@@ -22,6 +22,7 @@ import { readOwed } from './lib/algo-complete.mjs';
 import { callableAt, callableOf, callableRefusal, defaultBase } from './lib/callable.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { judgeLabs, labTools, typescriptOnly } from './lib/lab-tools.mjs';
+import { authoredText, loadConfig } from './lib/trunk-derived.mjs';
 import { silent } from './lib/inputs.mjs';
 import { folderGlobs, shippedBytes, shippedFiles } from './lib/shipped-bytes.mjs';
 
@@ -47,11 +48,13 @@ const spellings = (slug) => [slug, slug.replaceAll('-', '_'), slug.replace(/-(\w
 
 /** Named corpora of files a `mentions` column searches. */
 function corpora() {
+  // the README's derived regions are written from this matrix: as evidence they would be a circle
+  const derived = loadConfig(ROOT);
   const tests = [...files('test', (p) => /\.(ts|mjs)$/.test(p)), ...files('crates', (p) => /\.rs$|fixture\.json$/.test(p)),
     ...files('algorithms', (p) => /test/.test(p))].map((p) => ({ p: rel(p), t: read(p) }))
     .filter((f) => !f.p.endsWith('.rs') || /#\[(cfg\()?test/.test(f.t));
   const docs = [join(ROOT, 'README.md'), ...files('docs', (p) => p.endsWith('.md')), ...files('algorithms', (p) => p.endsWith('.md'))]
-    .filter((p) => !p.endsWith('COVERAGE.md')).map((p) => ({ p: rel(p), t: read(p) }));
+    .filter((p) => !p.endsWith('COVERAGE.md')).map((p) => ({ p: rel(p), t: authoredText(derived, rel(p), read(p)) }));
   return { tests, docs };
 }
 

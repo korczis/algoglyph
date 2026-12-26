@@ -5027,6 +5027,399 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:837f5b75aef93060f604bd6a5f762076512518ea1ae66625f4f95097ee62bec8",
+        "origin": {
+          "check": true,
+          "digest": "sha256:a91bef592263ca42d07a77aea31604fc1961b81d1b85d2f24772b363c49614f1",
+          "entry": "bipartite-matching",
+          "kind": "rhai",
+          "package": "bipartite-matching",
+          "path": "algorithms/bipartite-matching/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                5,
+                1
+              ]
+            ],
+            "help": "edges [left vertex, right vertex]",
+            "label": "Edges",
+            "max_items": 2000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 6,
+            "help": "the left vertices are 0 to left − 1",
+            "label": "Left",
+            "max": 100,
+            "min": 1,
+            "path": "left",
+            "type": "integer"
+          },
+          {
+            "default": 6,
+            "help": "the right vertices are 0 to right − 1",
+            "label": "Right",
+            "max": 100,
+            "min": 1,
+            "path": "right",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "edge_checks",
+              "size"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "cover_left",
+            "kind": "chart"
+          },
+          {
+            "key": "cover_right",
+            "kind": "chart"
+          },
+          {
+            "key": "pairs",
+            "kind": "points"
+          },
+          {
+            "columns": [
+              "examined",
+              "left",
+              "path",
+              "size"
+            ],
+            "key": "searches",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                5,
+                1
+              ]
+            ],
+            "left": 6,
+            "right": 6
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "left": 3,
+            "right": 1
+          },
+          "name": "star"
+        }
+      ],
+      "id": "algoglyph.bipartite-matching",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "edges [left vertex, right vertex]",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "type": "array"
+          },
+          "left": {
+            "description": "the left vertices are 0 to left − 1",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "right": {
+            "description": "the right vertices are 0 to right − 1",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "left",
+          "right"
+        ],
+        "title": "Bipartite matching request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "cover_left": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "cover_right": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "edge_checks": {
+            "type": "integer"
+          },
+          "pairs": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "searches": {
+            "items": {
+              "properties": {
+                "examined": {
+                  "type": "integer"
+                },
+                "left": {
+                  "type": "integer"
+                },
+                "path": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "examined",
+                "left",
+                "path",
+                "size"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cover_left",
+          "cover_right",
+          "edge_checks",
+          "pairs",
+          "searches",
+          "size"
+        ],
+        "title": "Bipartite matching result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Pair as many vertices of the left side with vertices of the right side as the edges allow, no vertex twice: from each left vertex in turn, search for a free right vertex along edges that may ask a paired left vertex to take another partner (Kuhn's algorithm).",
+      "title": "Bipartite matching"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:aaf0aa96397898c6b0dc56ef9dbdac36382ac7c82f3c06e081dfefdd5fc65d56",
         "origin": {
           "check": true,
@@ -8032,6 +8425,384 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:2beb67e4a48f9f3515668c0275eacf52181274879ca790927061521c6d6de539",
+        "origin": {
+          "check": true,
+          "digest": "sha256:6206e2635792fac76f17990661ef471f661b62f9944a0cafade0dc825ec556c5",
+          "entry": "critical-path",
+          "kind": "rhai",
+          "package": "critical-path",
+          "path": "algorithms/critical-path/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              3,
+              2,
+              4,
+              1,
+              5,
+              2,
+              3
+            ],
+            "help": "how long each task takes, 0 to 1,000,000; the tasks are numbered from 0",
+            "label": "Durations",
+            "max_items": 300,
+            "path": "durations",
+            "type": "json"
+          },
+          {
+            "default": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                6
+              ],
+              [
+                5,
+                6
+              ]
+            ],
+            "help": "[a, b]: task b waits for task a; no cycle",
+            "label": "Edges",
+            "max_items": 3000,
+            "path": "edges",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "length",
+              "tasks"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "critical",
+            "kind": "chart"
+          },
+          {
+            "key": "earliest",
+            "kind": "chart"
+          },
+          {
+            "key": "latest",
+            "kind": "chart"
+          },
+          {
+            "key": "path",
+            "kind": "chart"
+          },
+          {
+            "key": "slack",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "finish",
+              "pass",
+              "start",
+              "task"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "durations": [
+              3,
+              2,
+              4,
+              1,
+              5,
+              2,
+              3
+            ],
+            "edges": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                6
+              ],
+              [
+                5,
+                6
+              ]
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "durations": [
+              2,
+              5,
+              1
+            ],
+            "edges": []
+          },
+          "name": "independent"
+        }
+      ],
+      "id": "algoglyph.critical-path",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "durations": {
+            "description": "how long each task takes, 0 to 1,000,000; the tasks are numbered from 0",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 300,
+            "type": "array"
+          },
+          "edges": {
+            "description": "[a, b]: task b waits for task a; no cycle",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          }
+        },
+        "required": [
+          "durations",
+          "edges"
+        ],
+        "title": "Critical path request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "critical": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "earliest": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "latest": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "length": {
+            "type": "integer"
+          },
+          "path": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "slack": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "finish": {
+                  "type": "integer"
+                },
+                "pass": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "integer"
+                },
+                "task": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "finish",
+                "pass",
+                "start",
+                "task"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "tasks": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "critical",
+          "earliest",
+          "latest",
+          "length",
+          "path",
+          "slack",
+          "steps",
+          "tasks"
+        ],
+        "title": "Critical path result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Schedule tasks that wait for each other: a forward pass gives every task its earliest start, a backward pass the latest one that delays nothing, and the tasks for which the two agree decide how long the project takes.",
+      "title": "Critical path"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:ee33f2b3e6de4d01b2985ef13accc5cfbf68ef74e4b663c614935e2740d56faa",
         "origin": {
           "check": true,
@@ -8738,6 +9509,400 @@
       },
       "summary": "Count the paths from a source to every vertex of a directed graph, sorted by which labels each path passed. Each edge carries a label: a set of up to eight flags, written as a number from 0 to 255. A path's labels are the union of its edges' labels, so for every vertex the answer is a short list of [labels, paths]: how many paths from the source arrive having passed exactly those flags. Asking \"does every path to v pass flag 1?\" is then asking whether every entry of v's list has bit 1.",
       "title": "Paths of a DAG, counted by the labels they pass"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:8238193b9165e128826d21fea1e7a0e324b99df069475d5789bd9d12737bac25",
+        "origin": {
+          "check": true,
+          "digest": "sha256:04ecc1c3febf4efb0a359ac300455c2d8739b400679e554cce8364035dd25b11",
+          "entry": "dag-shortest-paths",
+          "kind": "rhai",
+          "package": "dag-shortest-paths",
+          "path": "algorithms/dag-shortest-paths/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                1,
+                4,
+                5
+              ],
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                4,
+                -4
+              ],
+              [
+                2,
+                6,
+                7
+              ],
+              [
+                4,
+                3,
+                2
+              ],
+              [
+                6,
+                3,
+                -6
+              ],
+              [
+                3,
+                5,
+                1
+              ],
+              [
+                4,
+                5,
+                9
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ],
+            "help": "directed edges [from, to, weight], |weight| ≤ 1,000,000, without a cycle",
+            "label": "Edges",
+            "max_items": 3000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 1,
+            "help": "the vertex the distances are measured from",
+            "label": "Source",
+            "max": 299,
+            "min": 0,
+            "path": "source",
+            "type": "integer"
+          },
+          {
+            "default": 7,
+            "help": "the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 300,
+            "min": 1,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "edge_checks",
+              "reached",
+              "relaxations"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "order",
+            "kind": "chart"
+          },
+          {
+            "key": "parent",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "distance",
+              "edges",
+              "shorter",
+              "vertex"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                1,
+                4,
+                5
+              ],
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                4,
+                -4
+              ],
+              [
+                2,
+                6,
+                7
+              ],
+              [
+                4,
+                3,
+                2
+              ],
+              [
+                6,
+                3,
+                -6
+              ],
+              [
+                3,
+                5,
+                1
+              ],
+              [
+                4,
+                5,
+                9
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ],
+            "source": 1,
+            "vertices": 7
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                1,
+                2,
+                -1
+              ]
+            ],
+            "source": 2,
+            "vertices": 3
+          },
+          "name": "sink"
+        }
+      ],
+      "id": "algoglyph.dag-shortest-paths",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges [from, to, weight], |weight| ≤ 1,000,000, without a cycle",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "source": {
+            "description": "the vertex the distances are measured from",
+            "maximum": 299,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "vertices": {
+            "description": "the vertices are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "source",
+          "vertices"
+        ],
+        "title": "Shortest paths in a DAG request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "dist": {
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "type": "array"
+          },
+          "edge_checks": {
+            "type": "integer"
+          },
+          "order": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "parent": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "reached": {
+            "type": "integer"
+          },
+          "relaxations": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "distance": {
+                  "type": "integer"
+                },
+                "edges": {
+                  "type": "integer"
+                },
+                "shorter": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "distance",
+                "edges",
+                "shorter",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "dist",
+          "edge_checks",
+          "order",
+          "parent",
+          "reached",
+          "relaxations",
+          "steps"
+        ],
+        "title": "Shortest paths in a DAG result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Shortest distances from one source in a directed graph without cycles, whose edge weights may be negative: put the vertices in a topological order, then relax the edges out of each reached vertex once, in that order.",
+      "title": "Shortest paths in a DAG"
     },
     {
       "catalogue": [],
@@ -18341,6 +19506,394 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:01dfbe73e53f8127c7824008c83f042d9b864d6ce622c0e77bb40649dba1a509",
+        "origin": {
+          "check": true,
+          "digest": "sha256:c43f5a42d7f02d983e979bf335ecd7406f6285b4253065f702d1309519071395",
+          "entry": "kosaraju-scc",
+          "kind": "rhai",
+          "package": "kosaraju-scc",
+          "path": "algorithms/kosaraju-scc/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                8,
+                8
+              ]
+            ],
+            "help": "directed edges [from, to]",
+            "label": "Edges",
+            "max_items": 3000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 9,
+            "help": "the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 300,
+            "min": 1,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "count",
+              "edge_checks",
+              "largest",
+              "vertices"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "component",
+            "kind": "chart"
+          },
+          {
+            "key": "finished",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "component",
+              "pass",
+              "vertex"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                8,
+                8
+              ]
+            ],
+            "vertices": 9
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "vertices": 4
+          },
+          "name": "acyclic"
+        }
+      ],
+      "id": "algoglyph.kosaraju-scc",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges [from, to]",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "vertices": {
+            "description": "the vertices are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "vertices"
+        ],
+        "title": "Strong components (Kosaraju) request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "component": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "components": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "edge_checks": {
+            "type": "integer"
+          },
+          "finished": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "largest": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "component": {
+                  "type": "integer"
+                },
+                "pass": {
+                  "type": "string"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "component",
+                "pass",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "vertices": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "component",
+          "components",
+          "count",
+          "edge_checks",
+          "finished",
+          "largest",
+          "steps",
+          "vertices"
+        ],
+        "title": "Strong components (Kosaraju) result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Split the vertices of a directed graph into its strong components, the largest sets in which every vertex reaches every other, by two plain searches: one against the edges to find an order, one along them to collect the components.",
+      "title": "Strong components (Kosaraju)"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:a0c16306af1874d4ca14db76bc2af7dc5620f6bbe98ff0da055dc86fa1fc80f3",
         "origin": {
           "check": true,
@@ -27892,6 +29445,315 @@
       },
       "summary": "Order the vertices of a directed acyclic graph so that every edge points forward: run a depth-first search from every vertex not yet visited and take the reverse of the order in which the vertices finish.",
       "title": "Topological sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:7d4833c88b0f27eb316fb38e9f232c801b35b4ee1042f03e4ba06b50cf2421e1",
+        "origin": {
+          "check": true,
+          "digest": "sha256:1379c55c3f7efbbda911496d3075cc0cab9de1e0c0fe842472974c0e946382a4",
+          "entry": "transitive-closure",
+          "kind": "rhai",
+          "package": "transitive-closure",
+          "path": "algorithms/transitive-closure/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            "help": "directed edges [from, to]",
+            "label": "Edges",
+            "max_items": 2000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 6,
+            "help": "the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 64,
+            "min": 1,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "pairs",
+              "rounds",
+              "vertices"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "filled",
+              "round",
+              "via"
+            ],
+            "key": "by_round",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            "vertices": 6
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "vertices": 4
+          },
+          "name": "path"
+        }
+      ],
+      "id": "algoglyph.transitive-closure",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges [from, to]",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "type": "array"
+          },
+          "vertices": {
+            "description": "the vertices are 0 to n − 1",
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "vertices"
+        ],
+        "title": "Transitive closure request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "by_round": {
+            "items": {
+              "properties": {
+                "filled": {
+                  "type": "integer"
+                },
+                "round": {
+                  "type": "integer"
+                },
+                "via": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "filled",
+                "round",
+                "via"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "pairs": {
+            "type": "integer"
+          },
+          "reaches": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "rounds": {
+            "type": "integer"
+          },
+          "vertices": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "by_round",
+          "pairs",
+          "reaches",
+          "rounds",
+          "vertices"
+        ],
+        "title": "Transitive closure result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Find out for every pair of vertices of a directed graph whether the first reaches the second: enter the edges into a matrix, then in round k let every way pass through vertex k, so that whoever reaches k also reaches everything k reaches (Warshall's algorithm).",
+      "title": "Transitive closure"
     },
     {
       "catalogue": [],
@@ -40486,6 +42348,1046 @@
       },
       "summary": "Run breadth-first and depth-first search from the same start to the same goal of one grid; return the cells each visits, the path each finds and its length.",
       "title": "Graph search lab"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:c9aecf25aca927dcc4a39c965b35a531049e835e237f554ef1bac8b81bafe93b",
+        "origin": {
+          "crate": "algoglyph-runtime",
+          "kind": "rust",
+          "lab": "shortest-paths",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                2
+              ],
+              [
+                2,
+                1,
+                3
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                8
+              ],
+              [
+                3,
+                4,
+                2
+              ],
+              [
+                2,
+                4,
+                9
+              ],
+              [
+                4,
+                5,
+                1
+              ],
+              [
+                6,
+                5,
+                1
+              ]
+            ],
+            "help": "directed edges [from, to, weight], |weight| ≤ 1,000,000, without a cycle",
+            "label": "Edges",
+            "max_items": 3000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 0,
+            "help": "the vertex the distances are measured from",
+            "label": "Source",
+            "max": 299,
+            "min": 0,
+            "path": "source",
+            "type": "integer"
+          },
+          {
+            "default": 7,
+            "help": "the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 300,
+            "min": 1,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "contract_version",
+              "input.edges",
+              "input.least_weight",
+              "input.reached",
+              "input.vertices",
+              "lab",
+              "work_unit"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "ranking",
+            "kind": "list"
+          },
+          {
+            "columns": [
+              "counts_as_plate",
+              "differs",
+              "entry",
+              "kernel",
+              "note",
+              "status",
+              "title",
+              "work"
+            ],
+            "key": "runs",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "graph_too_large"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1,
+                7
+              ],
+              [
+                0,
+                2,
+                2
+              ],
+              [
+                2,
+                1,
+                3
+              ],
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                8
+              ],
+              [
+                3,
+                4,
+                2
+              ],
+              [
+                2,
+                4,
+                9
+              ],
+              [
+                4,
+                5,
+                1
+              ],
+              [
+                6,
+                5,
+                1
+              ]
+            ],
+            "source": 0,
+            "vertices": 7
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                1,
+                4,
+                5
+              ],
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                4,
+                -4
+              ],
+              [
+                2,
+                6,
+                7
+              ],
+              [
+                4,
+                3,
+                2
+              ],
+              [
+                6,
+                3,
+                -6
+              ],
+              [
+                3,
+                5,
+                1
+              ],
+              [
+                4,
+                5,
+                9
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ],
+            "source": 1,
+            "vertices": 7
+          },
+          "name": "negative-weights"
+        }
+      ],
+      "id": "algoglyph.lab.shortest-paths",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges [from, to, weight], |weight| ≤ 1,000,000, without a cycle",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "source": {
+            "description": "the vertex the distances are measured from",
+            "maximum": 299,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "vertices": {
+            "description": "the vertices are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "source",
+          "vertices"
+        ],
+        "title": "Shortest paths in a DAG request",
+        "type": "object"
+      },
+      "limits": {
+        "dag-shortest-paths": {
+          "max_items": 65536,
+          "max_operations": 200000000,
+          "max_request_bytes": 1048576
+        },
+        "max_edges": 1600,
+        "max_vertices": 40
+      },
+      "output_schema": {
+        "$defs": {
+          "LabRunStatus": {
+            "oneOf": [
+              {
+                "const": "finished",
+                "description": "It answered, and the lab checked the answer.",
+                "type": "string"
+              },
+              {
+                "const": "unsorted",
+                "description": "It ended with a wrong answer: a defect of the kernel, never ranked.",
+                "type": "string"
+              },
+              {
+                "const": "truncated",
+                "description": "The step limit ended it first.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported",
+                "description": "The input is outside the algorithm's domain.",
+                "type": "string"
+              }
+            ]
+          },
+          "LabRun_PathMeasures": {
+            "properties": {
+              "counts_as_plate": {
+                "description": "Whether the entry's plate counts the same on the same input.",
+                "type": "boolean"
+              },
+              "differs": {
+                "description": "Why it does not.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "entry": {
+                "description": "The catalogue entry (`#/p/<entry>`).",
+                "type": "string"
+              },
+              "kernel": {
+                "description": "What ran: a compiled kernel's id, or an algorithm package's name.",
+                "type": "string"
+              },
+              "measures": {
+                "$ref": "#/$defs/PathMeasures"
+              },
+              "note": {
+                "description": "Why the run did not finish, in the kernel's words.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "$ref": "#/$defs/LabRunStatus"
+              },
+              "title": {
+                "type": "string"
+              },
+              "work": {
+                "description": "The work counted, in `work_unit`.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "entry",
+              "title",
+              "kernel",
+              "status",
+              "work",
+              "measures",
+              "counts_as_plate"
+            ],
+            "type": "object"
+          },
+          "PathMeasures": {
+            "properties": {
+              "all_pairs": {
+                "description": "Whether the work covers every source, not only the one asked for.",
+                "type": "boolean"
+              },
+              "distances": {
+                "description": "The distance of each vertex from the source, null where there is no path; empty when the run\nis unsupported.",
+                "items": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "distances",
+              "all_pairs"
+            ],
+            "type": "object"
+          },
+          "WeightedGraph": {
+            "properties": {
+              "edges": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "least_weight": {
+                "description": "The least weight of an edge; null without edges.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "reached": {
+                "description": "The vertices the source reaches, itself included.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "vertices": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "vertices",
+              "edges",
+              "reached"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "What a lab answers: `S` is what the input is and every run agrees on, `M` one run's measures.",
+        "properties": {
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/WeightedGraph"
+          },
+          "lab": {
+            "description": "The lab's id (`#/lab/<lab>`).",
+            "type": "string"
+          },
+          "ranking": {
+            "description": "The entries whose run finished, least work first; equal work keeps the lab's order.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "runs": {
+            "description": "One run per entry asked for, in the lab's order.",
+            "items": {
+              "$ref": "#/$defs/LabRun_PathMeasures"
+            },
+            "type": "array"
+          },
+          "work_unit": {
+            "description": "What one unit of `work` is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_version",
+          "lab",
+          "work_unit",
+          "input",
+          "runs",
+          "ranking"
+        ],
+        "title": "LabResult_WeightedGraph_PathMeasures",
+        "type": "object"
+      },
+      "rules": {
+        "all_pairs": "Floyd-Warshall answers for every source at once, so its work counts the distances of all pairs; the distances shown are its row of the source",
+        "graph": "one directed graph without a cycle; every package reads its edges in the given order",
+        "kernels": "each entry's own algorithm package runs unedited; Dijkstra's gets a target nothing reaches, so that it settles every vertex the source reaches",
+        "negative_weights": "Dijkstra's method needs weights from 0 up; with a negative weight its run is unsupported and not ranked",
+        "work": "distances written: each one set for the first time or lowered, the source's own 0 not counted"
+      },
+      "summary": "Run Dijkstra, Bellman-Ford, the single pass over an acyclic graph and Floyd-Warshall on one directed acyclic graph; return the distances each finds and how many it had to write.",
+      "title": "Shortest paths lab"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:9cdd247b9ec9e622ad927b8e43944076fa36cbe14242f968f6e2e9477d5d3e0c",
+        "origin": {
+          "crate": "algoglyph-runtime",
+          "kind": "rust",
+          "lab": "strong-components",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                8,
+                8
+              ]
+            ],
+            "help": "directed edges [from, to]",
+            "label": "Edges",
+            "max_items": 3000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 9,
+            "help": "the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 300,
+            "min": 1,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "contract_version",
+              "input.edges",
+              "input.vertices",
+              "lab",
+              "work_unit"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "ranking",
+            "kind": "list"
+          },
+          {
+            "columns": [
+              "counts_as_plate",
+              "differs",
+              "entry",
+              "kernel",
+              "note",
+              "status",
+              "title",
+              "work"
+            ],
+            "key": "runs",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                8,
+                8
+              ]
+            ],
+            "vertices": 9
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "vertices": 4
+          },
+          "name": "acyclic"
+        }
+      ],
+      "id": "algoglyph.lab.strong-components",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges [from, to]",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "vertices": {
+            "description": "the vertices are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "vertices"
+        ],
+        "title": "Strong components (Kosaraju) request",
+        "type": "object"
+      },
+      "limits": {
+        "kosaraju-scc": {
+          "max_items": 65536,
+          "max_operations": 200000000,
+          "max_request_bytes": 1048576
+        },
+        "tarjan-scc": {
+          "max_items": 65536,
+          "max_operations": 200000000,
+          "max_request_bytes": 1048576
+        }
+      },
+      "output_schema": {
+        "$defs": {
+          "ComponentMeasures": {
+            "properties": {
+              "components": {
+                "description": "The vertices of each, ascending; the components by their least vertex.",
+                "items": {
+                  "items": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "count": {
+                "description": "How many strong components there are.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "passes": {
+                "description": "How many times the graph is searched from end to end.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count",
+              "components",
+              "passes"
+            ],
+            "type": "object"
+          },
+          "Digraph": {
+            "properties": {
+              "edges": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "vertices": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "vertices",
+              "edges"
+            ],
+            "type": "object"
+          },
+          "LabRunStatus": {
+            "oneOf": [
+              {
+                "const": "finished",
+                "description": "It answered, and the lab checked the answer.",
+                "type": "string"
+              },
+              {
+                "const": "unsorted",
+                "description": "It ended with a wrong answer: a defect of the kernel, never ranked.",
+                "type": "string"
+              },
+              {
+                "const": "truncated",
+                "description": "The step limit ended it first.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported",
+                "description": "The input is outside the algorithm's domain.",
+                "type": "string"
+              }
+            ]
+          },
+          "LabRun_ComponentMeasures": {
+            "properties": {
+              "counts_as_plate": {
+                "description": "Whether the entry's plate counts the same on the same input.",
+                "type": "boolean"
+              },
+              "differs": {
+                "description": "Why it does not.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "entry": {
+                "description": "The catalogue entry (`#/p/<entry>`).",
+                "type": "string"
+              },
+              "kernel": {
+                "description": "What ran: a compiled kernel's id, or an algorithm package's name.",
+                "type": "string"
+              },
+              "measures": {
+                "$ref": "#/$defs/ComponentMeasures"
+              },
+              "note": {
+                "description": "Why the run did not finish, in the kernel's words.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "$ref": "#/$defs/LabRunStatus"
+              },
+              "title": {
+                "type": "string"
+              },
+              "work": {
+                "description": "The work counted, in `work_unit`.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "entry",
+              "title",
+              "kernel",
+              "status",
+              "work",
+              "measures",
+              "counts_as_plate"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "What a lab answers: `S` is what the input is and every run agrees on, `M` one run's measures.",
+        "properties": {
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/Digraph"
+          },
+          "lab": {
+            "description": "The lab's id (`#/lab/<lab>`).",
+            "type": "string"
+          },
+          "ranking": {
+            "description": "The entries whose run finished, least work first; equal work keeps the lab's order.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "runs": {
+            "description": "One run per entry asked for, in the lab's order.",
+            "items": {
+              "$ref": "#/$defs/LabRun_ComponentMeasures"
+            },
+            "type": "array"
+          },
+          "work_unit": {
+            "description": "What one unit of `work` is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_version",
+          "lab",
+          "work_unit",
+          "input",
+          "runs",
+          "ranking"
+        ],
+        "title": "LabResult_Digraph_ComponentMeasures",
+        "type": "object"
+      },
+      "rules": {
+        "components": "listed by their least vertex, so that the two answers can be compared; each package numbers them in the order it finds them",
+        "graph": "one directed graph; both packages read its edges in the given order",
+        "kernels": "each entry's own algorithm package runs unedited",
+        "work": "edges looked at, each time one is followed or skipped"
+      },
+      "summary": "Split one directed graph into its strong components by Kosaraju's two searches and by Tarjan's one; return the components each finds and how many edges it looked at.",
+      "title": "Strong components lab"
     }
   ],
   "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",

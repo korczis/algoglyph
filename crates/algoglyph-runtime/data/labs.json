@@ -656,6 +656,54 @@
      "differs": "the plate counts every scan, discovery and write over its whole graph; this run is the algorithm package on a grid, counted in cells visited until the goal"
     }
    ]
+  },
+  {
+   "id": "shortest-paths",
+   "title": "Shortest paths lab",
+   "members": [
+    {
+     "entry": "bellman-ford",
+     "title": "Bellman–Ford",
+     "kernel": "bellman-ford",
+     "differs": "the plate counts scans, relaxations and matrix writes over its own graph; this run is the algorithm package, counted in distances set or lowered"
+    },
+    {
+     "entry": "dijkstra",
+     "title": "Dijkstra's algorithm",
+     "kernel": "dijkstra",
+     "differs": "the plate counts scans, relaxations and matrix writes over its own graph; this run is the algorithm package, counted in distances set or lowered"
+    },
+    {
+     "entry": "floyd-warshall",
+     "title": "Floyd–Warshall",
+     "kernel": "floyd-warshall",
+     "differs": "the plate counts scans, relaxations and matrix writes over its own graph; this run is the algorithm package, counted in distances set or lowered"
+    },
+    {
+     "entry": "dag-shortest-paths",
+     "title": "Shortest paths in a DAG",
+     "kernel": "dag-shortest-paths",
+     "differs": "the plate counts scans, relaxations and matrix writes over its own graph; this run is the algorithm package, counted in distances set or lowered"
+    }
+   ]
+  },
+  {
+   "id": "strong-components",
+   "title": "Strong components lab",
+   "members": [
+    {
+     "entry": "kosaraju-scc",
+     "title": "Strong components (Kosaraju)",
+     "kernel": "kosaraju-scc",
+     "differs": "the plate counts scans, discoveries and writes over its own graph; this run is the algorithm package, counted in edges looked at"
+    },
+    {
+     "entry": "tarjan-scc",
+     "title": "Strong components (Tarjan)",
+     "kernel": "tarjan-scc",
+     "differs": "the plate counts scans, discoveries and writes over its own graph; this run is the algorithm package, counted in edges looked at"
+    }
+   ]
   }
  ]
 }

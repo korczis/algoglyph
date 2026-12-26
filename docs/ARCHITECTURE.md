@@ -192,8 +192,10 @@ when they finish, and measures each one's work for n = 16 … 512, one size per 
 growth exponent by least squares on a log–log scale.
 
 Some labs can also be called (ADR 0038), as `algoglyph.lab.sorting` (the Sorting lab: up to 512 keys,
-any of its entries) and `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
-cells, a start and a goal). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
+any of its entries), `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
+cells, a start and a goal), `algoglyph.lab.shortest-paths` (the Shortest paths lab: a directed
+graph without a cycle, up to 40 vertices, and a source) and `algoglyph.lab.strong-components` (the
+Strong components lab: a directed graph of up to 300 vertices). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
 already compiles, or the entries' own Rhai packages, and answers one envelope: a run per entry with
 its status, work and measures, and the ranking by work. A run whose kernel counts otherwise than the
 plate's says so (`counts_as_plate`, `differs`). `scripts/labs.mjs` derives which kernel stands for

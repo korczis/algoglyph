@@ -9,6 +9,7 @@ import * as m_bellman_ford from './bellman-ford.mjs';
 import * as m_bin_packing from './bin-packing.mjs';
 import * as m_binary_insertion_sort from './binary-insertion-sort.mjs';
 import * as m_binary_search from './binary-search.mjs';
+import * as m_bipartite_matching from './bipartite-matching.mjs';
 import * as m_breadth_first_search from './breadth-first-search.mjs';
 import * as m_bridges from './bridges.mjs';
 import * as m_bubble_sort from './bubble-sort.mjs';
@@ -19,8 +20,10 @@ import * as m_civil_days from './civil-days.mjs';
 import * as m_comb_sort from './comb-sort.mjs';
 import * as m_connected_components from './connected-components.mjs';
 import * as m_counting_sort from './counting-sort.mjs';
+import * as m_critical_path from './critical-path.mjs';
 import * as m_cycle_sort from './cycle-sort.mjs';
 import * as m_dag_path_labels from './dag-path-labels.mjs';
+import * as m_dag_shortest_paths from './dag-shortest-paths.mjs';
 import * as m_damerau_levenshtein from './damerau-levenshtein.mjs';
 import * as m_depth_first_search from './depth-first-search.mjs';
 import * as m_dijkstra from './dijkstra.mjs';
@@ -46,6 +49,7 @@ import * as m_kahn_waves from './kahn-waves.mjs';
 import * as m_karatsuba from './karatsuba.mjs';
 import * as m_kepler_orbits from './kepler-orbits.mjs';
 import * as m_knuth_morris_pratt from './knuth-morris-pratt.mjs';
+import * as m_kosaraju_scc from './kosaraju-scc.mjs';
 import * as m_library_sort from './library-sort.mjs';
 import * as m_linear_congruential from './linear-congruential.mjs';
 import * as m_longest_common_subsequence from './longest-common-subsequence.mjs';
@@ -73,6 +77,7 @@ import * as m_stooge_sort from './stooge-sort.mjs';
 import * as m_strassen from './strassen.mjs';
 import * as m_tarjan_scc from './tarjan-scc.mjs';
 import * as m_topological_sort from './topological-sort.mjs';
+import * as m_transitive_closure from './transitive-closure.mjs';
 import * as m_two_way_insertion_sort from './two-way-insertion-sort.mjs';
 import * as m_union_find_entity_merge from './union-find-entity-merge.mjs';
 
@@ -86,6 +91,7 @@ export const MODULES = {
   'bin-packing.mjs': m_bin_packing,
   'binary-insertion-sort.mjs': m_binary_insertion_sort,
   'binary-search.mjs': m_binary_search,
+  'bipartite-matching.mjs': m_bipartite_matching,
   'breadth-first-search.mjs': m_breadth_first_search,
   'bridges.mjs': m_bridges,
   'bubble-sort.mjs': m_bubble_sort,
@@ -96,8 +102,10 @@ export const MODULES = {
   'comb-sort.mjs': m_comb_sort,
   'connected-components.mjs': m_connected_components,
   'counting-sort.mjs': m_counting_sort,
+  'critical-path.mjs': m_critical_path,
   'cycle-sort.mjs': m_cycle_sort,
   'dag-path-labels.mjs': m_dag_path_labels,
+  'dag-shortest-paths.mjs': m_dag_shortest_paths,
   'damerau-levenshtein.mjs': m_damerau_levenshtein,
   'depth-first-search.mjs': m_depth_first_search,
   'dijkstra.mjs': m_dijkstra,
@@ -123,6 +131,7 @@ export const MODULES = {
   'karatsuba.mjs': m_karatsuba,
   'kepler-orbits.mjs': m_kepler_orbits,
   'knuth-morris-pratt.mjs': m_knuth_morris_pratt,
+  'kosaraju-scc.mjs': m_kosaraju_scc,
   'library-sort.mjs': m_library_sort,
   'linear-congruential.mjs': m_linear_congruential,
   'longest-common-subsequence.mjs': m_longest_common_subsequence,
@@ -150,6 +159,7 @@ export const MODULES = {
   'strassen.mjs': m_strassen,
   'tarjan-scc.mjs': m_tarjan_scc,
   'topological-sort.mjs': m_topological_sort,
+  'transitive-closure.mjs': m_transitive_closure,
   'two-way-insertion-sort.mjs': m_two_way_insertion_sort,
   'union-find-entity-merge.mjs': m_union_find_entity_merge,
 };

@@ -27,6 +27,61 @@ pedagogy:
     - See every component of the layered DAG be a single vertex, since no vertex of a DAG reaches back to itself.
   prerequisites:
     - depth-first-search
+  misconceptions:
+    - One search along the edges would be enough; from a vertex that leads out of its component it runs on into the next one and mixes the two.
+    - The two searches may both follow the edges; one of them has to go against, or the order of finishing says nothing about where to begin.
+    - The second search has to be depth first as well; any search will do there, since only the set of vertices it reaches counts.
+  exercises:
+    - id: never-turn-round
+      prompt: Let the second search go against the edges as well, then run it and read which properties the independent oracle names. Which vertex joins a component that it does not belong to?
+      input: { vertices: 3, edges: [[0, 1], [1, 0], [1, 2]] }
+      mutations:
+        - { find: 'for w in along[u] {', replace: 'for w in against[u] {' }
+      violates: [two-share-a-component-when-mutual, found-in-sink-order, two-searches-replay]
+    - id: first-finished-first
+      prompt: Begin the second search at the vertex finished first instead of last. Why does it now run out of its component?
+      input: { vertices: 2, edges: [[1, 0]] }
+      mutations:
+        - { find: 'let root = finished[n - 1 - i];', replace: 'let root = finished[i];' }
+      violates: [two-share-a-component-when-mutual, found-in-sink-order, two-searches-replay]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { vertices: 3, edges: [[0, 1], [1, 0], [1, 2]] }
+      mutations:
+        - { find: 'for w in along[u] {', replace: 'for w in against[u] {' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [two-share-a-component-when-mutual, found-in-sink-order, two-searches-replay]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: edges-among-the-vertices, statement: 'vertices is an integer from 1 to 300, and edges is a list of at most 3,000 integer pairs [from, to] with both ends from 0 to vertices − 1.' }
+  oracle: kosaraju-scc-reference
+  properties:
+  - two-share-a-component-when-mutual
+  - found-in-sink-order
+  - two-searches-replay
+  trace:
+    path: steps
+    adapter: finish-then-collect
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that when the first search finishes a vertex before another that reaches it only if it reaches that one too, each tree of the second search is exactly one strong component, and states the components of each reference case; nothing proves that a depth-first search finishes in such an order, or that algorithm.rhai computes this model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.KosarajuScc
+      title: Kosaraju, the components of the reference cases stated to Lean
+      statement: 'onLists {vertices} {edges} {finished} = {components}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'for w in along[u] {', replace: 'for w in against[u] {' }
+    editViolates: two-share-a-component-when-mutual
+    editLabel: which way the second search goes
+    stepWord: Vertex
+    lieViolates: [two-share-a-component-when-mutual]
 algorithm:
   paradigm: search
 bounds:
@@ -148,3 +203,53 @@ A DFS on the reverse graph, then one on the graph in reverse postorder: each tre
 The first pass walks the edges backwards and fills vertices as they finish. Then every vertex is cleared, and the second pass, taking roots in reverse finishing order, paints each tree it grows a colour of its own: vertices that can reach each other share a colour.
 
 On the layered DAG every component is a single vertex, since no vertex of a DAG reaches back to itself; on the directed input with cycles the reverse edges glue larger components together.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `edges` | json | [[0, 1], [1, 2], [2, 0], [2, 3], … 12 items] | at most 3000 items |
+| `vertices` | integer | 9 | 1 to 300 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `component` | [3, 3, 3, 1, … 9 items] |
+| `components` | [[8], [3, 4], [5, 6, 7], [0, 1, 2]] |
+| `count` | 4 |
+| `edge_checks` | 24 |
+| `finished` | [1, 2, 0, 6, … 9 items] |
+| `largest` | 3 |
+| `steps` | [{"component":-1,"pass":"against","vertex":1}, {"component":-1,"pass":"against","vertex":2}, {"component":-1,"pass":"against","vertex":0}, {"component":-1,"pass":"against","vertex":6}, … 18 items] |
+| `vertices` | 9 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `count`, `edge_checks`, `largest`, `vertices`
+- a chart of `component`
+- a chart of `finished`
+- a table of `steps` (["component", "pass", "vertex"])
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.kosaraju-scc) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/kosaraju-scc) |
+| CLI | `echo '{"edges":[[0,1],[1,2],[2,0],[2,3],[3,4],[4,3],[5,4],[5,6],[6,7],[7,5],[1,6],[8,8]],"vertices":9}' \| just capabilities invoke algoglyph.kosaraju-scc -` |
+| Rhai | `kosaraju_scc(#{ … })` or `invoke("algoglyph.kosaraju-scc", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.kosaraju-scc/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_kosaraju-scc` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

@@ -6,17 +6,13 @@ title: "Graphs and networks: Rhai and Lean, batch 3"
 slug: graphs-and-networks-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: credible-path, dag-shortest-paths, yen-k-shortest, bipartite-matching."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: credible-path, yen-k-shortest."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/credible-path
   - algorithms/credible-path/README.md
-  - algorithms/dag-shortest-paths
-  - algorithms/dag-shortest-paths/README.md
   - algorithms/yen-k-shortest
   - algorithms/yen-k-shortest/README.md
-  - algorithms/bipartite-matching
-  - algorithms/bipartite-matching/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

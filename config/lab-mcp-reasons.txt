@@ -14,10 +14,8 @@ search-trees: TypeScript only: bst-search-insert, bst-root-insertion, avl-tree, 
 union-find: TypeScript only: quick-find, quick-union, union-by-rank, weighted-quick-union, path-compression. The union-find package that exists merges entities and counts no array accesses, so it stands for none of them.
 stochastic-search: TypeScript only: particle-swarm, simulated-annealing. Both draw from the page's generator over landscapes written in TypeScript; a package needs the landscapes and a seeded generator in Rhai.
 uncertainty: TypeScript only: bootstrap-ci, conformal-intervals. Both repeat a sampled experiment with the page's generator; a package needs that sampling in Rhai.
-shortest-paths: TypeScript only: dag-shortest-paths. The other three have packages, each a tool of its own; the lab becomes callable with this one's package.
 spanning-trees: TypeScript only: boruvka-mst, kruskal-mst, prim-mst. All three run only in the graph engine's kernels.
 max-flow: TypeScript only: ford-fulkerson, preflow-push, edmonds-karp. All three run only in the graph engine's kernels.
-strong-components: TypeScript only: kosaraju-scc. Tarjan's search has a package, a tool of its own; the lab becomes callable with this one's package.
 communities: TypeScript only: label-propagation, louvain-leiden. Both run only in the graph engine's kernels.
 centrality: TypeScript only: brandes-betweenness, centrality-comparison, pagerank, personalised-pagerank. All four run only in the graph engine's kernels.
 string-search: TypeScript only: boyer-moore, brute-force-search. Knuth-Morris-Pratt and Rabin-Karp have packages, each a tool of its own; the lab becomes callable with these two.

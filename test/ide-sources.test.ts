@@ -303,7 +303,7 @@ describe('the build plugin', () => {
     expect(withRhai.length).toBeGreaterThan(0);
     expect(facts.rhai).toEqual(Object.fromEntries(withRhai.map((p) => [p.id, p.rhai])));
     // a comparison lab has the tool that runs it, or the reason it has none, never both
-    expect(facts.labs!.tools).toEqual({ sorting: ['algoglyph_lab_sorting'], 'graph-search': ['algoglyph_lab_graph-search'] });
+    expect(facts.labs!.tools).toEqual({ sorting: ['algoglyph_lab_sorting'], 'graph-search': ['algoglyph_lab_graph-search'], 'shortest-paths': ['algoglyph_lab_shortest-paths'], 'strong-components': ['algoglyph_lab_strong-components'] });
     expect(Object.keys(facts.labs!.reasons).filter((l) => facts.labs!.tools[l])).toEqual([]);
     expect(Object.values(facts.labs!.reasons).every((t) => t.startsWith('TypeScript only: '))).toBe(true);
     expect(codeDocsModule(built)).toBe(`export default ${JSON.stringify(facts)};`);

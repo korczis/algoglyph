@@ -39,3 +39,12 @@ labs:
     # the graph both search
     packages: true
     differs: the plate counts every scan, discovery and write over its whole graph; this run is the algorithm package on a grid, counted in cells visited until the goal
+  shortest-paths:
+    # each entry's own Rhai package, unedited, on one directed graph without a cycle: the only kind
+    # all of them read
+    packages: true
+    differs: the plate counts scans, relaxations and matrix writes over its own graph; this run is the algorithm package, counted in distances set or lowered
+  strong-components:
+    # both entries' own Rhai packages, unedited: they read the same request
+    packages: true
+    differs: the plate counts scans, discoveries and writes over its own graph; this run is the algorithm package, counted in edges looked at

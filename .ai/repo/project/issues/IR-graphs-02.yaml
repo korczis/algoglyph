@@ -6,13 +6,9 @@ title: "Graphs and networks: Rhai and Lean, batch 2"
 slug: graphs-and-networks-rhai-packages-batch-2
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: kosaraju-scc, transitive-closure, boruvka-mst, euclidean-mst, kruskal-mst, prim-mst."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: boruvka-mst, euclidean-mst, kruskal-mst, prim-mst."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/kosaraju-scc
-  - algorithms/kosaraju-scc/README.md
-  - algorithms/transitive-closure
-  - algorithms/transitive-closure/README.md
   - algorithms/boruvka-mst
   - algorithms/boruvka-mst/README.md
   - algorithms/euclidean-mst
