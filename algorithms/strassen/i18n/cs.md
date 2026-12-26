@@ -18,7 +18,7 @@ translates:
   property.matrix-matches-row-by-column: "sha256:ebc88dcfdc6f0465"
   property.strassen-depth-rows-replay: "sha256:c15c04c4007e6eda"
   property.triple-loop-count: "sha256:ace4bccc303f50cb"
-  formal.scope: "sha256:55b145e3530a9a24"
+  formal.scope: "sha256:57f73b9e56a4aaea"
   param.a: "sha256:9d09753147567040"
   param.b: "sha256:b9735fedf1a11b7b"
   motivation: "sha256:938b8cc5699d8d63"
@@ -173,8 +173,9 @@ trojitý cyklus by provedl tolik násobení, kolik je třetí mocnina strany
 ## formal.scope
 
 Lean dokazuje, že vzorec se sedmi součiny se rovná obyčejnému součinu blokových matic 2 × 2 nad
-libovolným okruhem, a uzavřené vzorce obou počtů; rekurze jako celek ani referenční případy ve větách
-Leanu nejsou a nic nedokazuje, že algorithm.rhai počítá právě tento model.
+libovolným okruhem, dále uzavřené vzorce obou počtů a každý referenční případ celou rekurzí; že je
+rekurze správná pro každou velikost, dokázáno není a nic nedokazuje, že algorithm.rhai počítá právě
+tento model.
 
 ## param.a
 

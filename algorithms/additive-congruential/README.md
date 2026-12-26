@@ -65,7 +65,7 @@ pedagogy:
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [numbers-are-lagged-sums, lowest-bit-relation-counted, lagged-trace-replays]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -82,8 +82,14 @@ contract:
     adapter: lagged-sums
   formal:
     lean: algorithm.lean
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.AdditiveCongruential
+      title: Additive congruential generator, the reference cases stated to Lean
+      statement: 'outputs {seed} {count} = {values}'
+      proof: 'by decide +kernel'
     relation_to_rhai: model-only
-    scope: Lean proves, for its own sequence, that every number lies below 2^30, that the lowest bit is the exclusive or of the two lagged ones, and that the circular table computes the sequence; the table's seeding, the statistics and the reference cases are not stated to Lean, and nothing proves that algorithm.rhai computes that model.
+    scope: Lean proves, for its own sequence, that every number lies below 2^30, that the lowest bit is the exclusive or of the two lagged ones, and that the circular table computes the sequence, and it states every reference case, seeding included; the statistics are not stated to Lean, and nothing proves that algorithm.rhai computes that model.
   cases: cases.json
   walk:
     edit: { find: 'let sum = t[j] + t[(j + 31) % 55];', replace: 'let sum = t[j] + t[(j + 30) % 55];' }
