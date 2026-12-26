@@ -284,7 +284,9 @@ frame does not say is NaN in both, never 0; the header of `dsp/abi.rs` lists the
 number codes. `ag_dsp_mode_s_reference` tells the receiver where it stands; that place only goes in:
 no call gives it back and `Debug` withholds it. `cargo run -p algoglyph-kernels --example mode-s --
 <hex> ...` reads frames from the command line, and `just dsp-bench` times the receiver in a crowded
-sky and the reading of one message, each against a bound. The capability's contract stays narrower than
+sky and the reading of one message, each against a bound. The package `algorithms/adsb-cpr/` does the
+same arithmetic for a pair of position reports in Rhai, and its `algorithm.lean` proves what the CRC,
+Gillham's code and the zones of a position report promise, and says what it does not prove. The capability's contract stays narrower than
 `Message`: of a report from the ground it gives no position. The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's

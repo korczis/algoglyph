@@ -1,0 +1,70 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "adsb-cpr"
+title = "ADS-B position decoding"
+status = "live"
+engine = "signal"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field even (string) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.adsb-cpr"
+tool = "algoglyph_adsb-cpr"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/adsb-cpr/algorithm.rhai"
+digest = "sha256:861a1a3a495ec60a2b3aeb320e6e820efe53c7fa2a47649baf108ae38591bc7f"
+contract_digest = "sha256:dc744e05fd1e8fdfbc8ec658bb95c963186982eaf4c4452c7579c2930656d9e3"
+check = true
+
+[[capability.params]]
+default = "8D40621D58C382D690C8AC2863A7"
+help = "an airborne position report (format 17, type 9 to 18) with an even position"
+label = "Even"
+path = "even"
+type = "string"
+
+[[capability.params]]
+default = false
+help = "the odd report came last"
+label = "Newest odd"
+path = "newest_odd"
+type = "boolean"
+
+[[capability.params]]
+default = "8D40621D58C386435CC412692AD6"
+help = "one of the same aircraft with an odd position, at most 10 s apart"
+label = "Odd"
+path = "odd"
+type = "string"
+
+[[capability.views]]
+keys = ["address", "altitude_ft", "latitude", "longitude", "zones_of_longitude"]
+kind = "readouts"
+
+[[capability.views]]
+key = "latitude_zones"
+kind = "chart"
+
+[[capability.views]]
+key = "longitude_zones"
+kind = "chart"
