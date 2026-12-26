@@ -1,0 +1,18 @@
+{
+  "requests": [
+    {"id":"every-quarter-of-the-cycle","input":{"accumulator_bits":8,"table_bits":8,"output_bits":8,"tuning_word":1,"sample_rate":8000,"samples":256}},
+    {"id":"more-address-bits-than-the-register","input":{"accumulator_bits":4,"table_bits":5,"output_bits":8,"tuning_word":3,"sample_rate":8000,"samples":4},"refused":"the table cannot have more address bits than the register has bits"},
+    {"id":"at-half-the-range","input":{"accumulator_bits":4,"table_bits":4,"output_bits":8,"tuning_word":8,"sample_rate":8000,"samples":4},"refused":"the tuning word must lie below half of the register's range"}
+  ],
+  "lies": [
+    {"id":"another-frequency","input":{"accumulator_bits":8,"table_bits":4,"output_bits":8,"tuning_word":12,"sample_rate":8000,"samples":4},"set":{"/frequency":1}},
+    {"id":"another-resolution","input":{"accumulator_bits":8,"table_bits":4,"output_bits":8,"tuning_word":12,"sample_rate":8000,"samples":4},"set":{"/resolution":1}},
+    {"id":"a-period-too-short","input":{"accumulator_bits":8,"table_bits":4,"output_bits":8,"tuning_word":12,"sample_rate":8000,"samples":4},"set":{"/period":32}},
+    {"id":"a-period-too-long","input":{"accumulator_bits":8,"table_bits":4,"output_bits":8,"tuning_word":12,"sample_rate":8000,"samples":4},"set":{"/period":128}},
+    {"id":"no-steps","input":{"accumulator_bits":8,"table_bits":4,"output_bits":8,"tuning_word":12,"sample_rate":8000,"samples":4},"set":{"/steps":[]}},
+    {"id":"a-step-out-of-order","input":{"accumulator_bits":8,"table_bits":4,"output_bits":8,"tuning_word":12,"sample_rate":8000,"samples":4},"set":{"/steps/2/n":3}},
+    {"id":"a-phase-that-is-not","input":{"accumulator_bits":8,"table_bits":4,"output_bits":8,"tuning_word":12,"sample_rate":8000,"samples":4},"set":{"/steps/2/phase":25}},
+    {"id":"an-address-too-high","input":{"accumulator_bits":8,"table_bits":4,"output_bits":8,"tuning_word":12,"sample_rate":8000,"samples":4},"set":{"/steps/2/address":2}},
+    {"id":"another-value","input":{"accumulator_bits":8,"table_bits":4,"output_bits":8,"tuning_word":12,"sample_rate":8000,"samples":4},"set":{"/steps/2/value":0}}
+  ]
+}
