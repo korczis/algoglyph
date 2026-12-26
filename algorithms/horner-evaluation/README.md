@@ -58,6 +58,69 @@ claims:
     expect: { value: 16 }
     setup:
       params: { degree: 16 }
+pedagogy:
+  difficulty: introductory
+  objectives:
+  - Nest a polynomial from its leading coefficient, so that one multiplication and one addition absorb each remaining coefficient.
+  - Read a row b_n … b_0 as the partial values of that nesting, the last of them p(x).
+  - Compare n multiplications with 2n − 1 when the powers are carried along and n(n + 1)/2 when each power is computed anew.
+  misconceptions:
+  - The powers of x must be known before the terms can be added; the nesting never forms a power of x on its own.
+  - Fewer multiplications mean a different result; over the integers all three methods give the same number.
+  - The coefficients are read from the constant term up; the loop starts at the leading one and ends at the constant.
+  exercises:
+  - id: add-before-multiplying
+    prompt: Add the next coefficient before multiplying by x instead of after, then run it and read which properties the independent oracle names.
+    input: { coefficients: [-6, 11, -6, 1], points: [0, 1, 2, 3, 4] }
+    mutations:
+    - { find: 'v = v * x + a[k];', replace: 'v = (v + a[k]) * x;' }
+    violates: [values-match-power-sum, nested-rows-replay, methods-agree]
+  - id: wrong-count
+    prompt: Report the multiplications of the from-scratch method as Horner's. Every value stays right; which property still refuses the result?
+    input: { coefficients: [-6, 11, -6, 1], points: [0, 1, 2, 3, 4] }
+    mutations:
+    - { find: 'horner_multiplications: counts.hm,', replace: 'horner_multiplications: counts.sm,' }
+    violates: [operation-counts]
+  - id: check-lies
+    prompt: The first broken loop with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { coefficients: [-6, 11, -6, 1], points: [0, 1, 2, 3, 4] }
+    mutations:
+    - { find: 'v = v * x + a[k];', replace: 'v = (v + a[k]) * x;' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [values-match-power-sum, nested-rows-replay, methods-agree]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: polynomial-is-integers, statement: 'coefficients holds 1 to 17 integers, lowest power first, and points 1 to 256 integers.' }
+  - { id: values-stay-exact, statement: 'The sum of the coefficients'' magnitudes times max(1, |x|)^n stays within 2^53 at every point, so every partial value is exact.' }
+  oracle: horner-evaluation-reference
+  properties:
+  - values-match-power-sum
+  - nested-rows-replay
+  - methods-agree
+  - operation-counts
+  trace:
+    path: nested
+    adapter: horner-rows
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves, for its own loop over the integers, that Horner's rule gives the power sum at every point and that it takes n multiplications and n additions, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.HornerEvaluation
+      title: Horner's rule, the reference cases stated to Lean
+      statement: '({points} : List Int).map (fun x => (hornerLoop x ({coefficients} : List Int).dropLast (({coefficients} : List Int).getLastD 0)).1) = {values}'
+      proof: by decide
+  cases: cases.json
+  walk:
+    edit: { find: 'v = v * x + a[k];', replace: 'v = (v + a[k]) * x;' }
+    editViolates: values-match-power-sum
+    editLabel: the values
+    stepWord: Point
+    lieViolates: [values-match-power-sum, nested-rows-replay, methods-agree]
 ---
 
 Evaluate a polynomial with n multiplications by nesting it from the highest coefficient.
