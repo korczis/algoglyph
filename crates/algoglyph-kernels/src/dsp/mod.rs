@@ -18,6 +18,7 @@
 //! - [`narrow`]: narrowband FM and AM receivers, from wideband IQ to 48 kHz audio.
 //! - [`mode_s`]: a receiver of the squitters aircraft send on 1090 MHz, and [`squitter`]: what they
 //!   say (address, callsign, altitude, position, velocity) and the parity that guards it.
+//! - [`modem`]: modulation and demodulation as parametric families over shared layers.
 //! - [`fft`]: the planned in-place FFT, in `f32` or `f64`.
 //! - [`spectrum`]: [`spectrum::SpectrumAnalyzer`], a stream's averaged power spectrum in dBFS at a
 //!   display's bins, its noise floor and its peaks.
@@ -38,6 +39,7 @@ pub mod fir;
 pub mod fm;
 pub mod measure;
 pub mod mode_s;
+pub mod modem;
 pub mod narrow;
 pub mod nco;
 pub mod rds;
