@@ -244,7 +244,7 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
 (304 to 398 KB gzipped).
 
 The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
-wasm) is served as four capabilities behind the `dsp-capability` feature
+wasm) is served as five capabilities behind the `dsp-capability` feature
 (`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
 broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
 RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
@@ -265,12 +265,17 @@ a confidence, CRC-24 with a repair of one doubtful bit in formats 17 and 18, and
 `squitter::Tracker`, which pairs even and odd position reports at most 10 s apart by the stream's
 own sample clock. A radio streams the same receiver through the C ABI (`ag_dsp_mode_s_*`), and a
 simulator the same transmitter (`ag_dsp_sky_*`). Replies whose parity hides the address (formats
-0, 4, 5, 16, 20, 21), surface positions and Gillham altitudes are not read. The kernels call the platform's
+0, 4, 5, 16, 20, 21), surface positions and Gillham altitudes are not read. `algoglyph.dsp.ook-bursts` (`contract_version: 1`) puts described on-off
+keyed transmitters on the air with `synth::Keyers` and receives the band with
+`burst::BurstReceiver`, which finds each burst by a short FFT against every bin's own noise, mixes
+its carrier to zero from two frames before, and cuts the amplitude halfway between its two levels.
+It gives pulses and gaps, never what they mean: that is the caller's (waveglass reads them by its
+protocol records). The C ABI streams both (`ag_dsp_burst_*`, `ag_dsp_keyers_*`). The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
 fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `fixtures/dsp-spectrum/`,
-`fixtures/dsp-mode-s/`, `just dsp-fixtures`) are
+`fixtures/dsp-mode-s/`, `fixtures/dsp-ook-bursts/`, `just dsp-fixtures`) are
 compared as JSON values. The first two each drive a live plate (`#/p/fm-quadrature-demodulation`,
 `#/p/window-method-fir`, in `algorithms/<id>/plate/`). Neither plate has a wasm ABI of its own: a
 run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
@@ -483,7 +488,7 @@ browser gate's `certified` section, run on the built site and on production afte
 ### Workflow: intent → plan → run
 
 `#/workflow` (`src/workflow/`) turns a sentence into a plan of declared steps and runs it, in the
-browser; the same four capabilities serve an MCP client. One implementation of each part, in
+browser; the same five capabilities serve an MCP client. One implementation of each part, in
 `crates/algoglyph-kernels/src/workflow/` (feature `workflow`), reached by the page through wasm
 in a Web Worker (`ag_wfsearch_*`, `ag_wfinterp_*`, `ag_wfplan_*`, `ag_wfrun_*`) and by every
 other caller through the registry (`crates/algoglyph-runtime/src/workflow.rs`).

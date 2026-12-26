@@ -730,6 +730,114 @@ impl Flying {
     }
 }
 
+/// A transmitter that keys its carrier on and off: a remote, a door contact, a thermometer.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Keyer {
+    /// Its carrier, in Hz from the band's centre.
+    pub hz: f64,
+    /// The height of its pulses, dBFS.
+    pub level_db: f64,
+    /// The pulses and gaps of one burst in turn, in microseconds, a pulse first.
+    pub runs: Vec<f32>,
+    /// When it first sends, in seconds, and how long from one burst's start to the next; it sends
+    /// once when that is 0.
+    pub first_s: f64,
+    pub every_s: f64,
+}
+
+/// The length of a pulse's edges, in microseconds: a switched oscillator starts this slowly.
+const KEYED_EDGE_US: f64 = 10.0;
+
+/// A band in which [`Keyer`]s send, plus its noise. A stream cut into blocks of any size is the
+/// same stream.
+#[derive(Clone, Debug)]
+pub struct Keyers {
+    rate: f64,
+    keyers: Vec<(Keyer, Vec<f64>)>,
+    noise: Option<(f64, u64)>,
+    /// The samples made so far.
+    n: u64,
+}
+
+impl Keyers {
+    /// An empty band at `rate`.
+    pub fn new(rate: f64) -> Self {
+        Self {
+            rate,
+            keyers: Vec::new(),
+            noise: None,
+            n: 0,
+        }
+    }
+
+    /// Put a transmitter on the air. `false`, and nothing changes, when it cannot be sent: outside
+    /// the band, without a run, a run that is not a length, or a burst longer than its period.
+    pub fn add(&mut self, k: Keyer) -> bool {
+        let mut edges = vec![0.0];
+        for &us in &k.runs {
+            edges.push(edges[edges.len() - 1] + f64::from(us) * 1e-6);
+        }
+        let long = edges[edges.len() - 1];
+        let good = !k.runs.is_empty()
+            && k.runs.iter().all(|&us| us > 0.0 && us.is_finite())
+            && k.hz.abs() < self.rate / 2.0
+            && k.level_db.is_finite()
+            && k.first_s >= 0.0
+            && k.first_s.is_finite()
+            && (k.every_s == 0.0 || (k.every_s > long && k.every_s.is_finite()));
+        if good {
+            self.keyers.push((k, edges));
+        }
+        good
+    }
+
+    /// Complex Gaussian noise of total power `level_db` dBFS from the seeded generator `seed`.
+    pub fn set_noise(&mut self, level_db: f64, seed: u64) {
+        self.noise = Some((level_db, seed.max(1)));
+    }
+
+    /// Append the next `n` samples to `out`.
+    pub fn process(&mut self, n: usize, out: &mut Vec<C32>) {
+        let (from, first) = (self.n, out.len());
+        self.n += n as u64;
+        out.resize(first + n, C32::default());
+        let edge = KEYED_EDGE_US * 1e-6;
+        for (k, edges) in &self.keyers {
+            let amp = 10f64.powf(k.level_db / 20.0);
+            let long = edges[edges.len() - 1];
+            let mut run = 0;
+            for (i, v) in out[first..].iter_mut().enumerate() {
+                let sample = (from + i as u64) as f64;
+                let mut t = sample / self.rate - k.first_s;
+                if k.every_s > 0.0 && t >= 0.0 {
+                    t %= k.every_s;
+                }
+                if t < 0.0 || t >= long + edge {
+                    continue;
+                }
+                if t < edges[run] {
+                    run = 0; // the next burst
+                }
+                while run + 1 < edges.len() && t >= edges[run + 1] {
+                    run += 1;
+                }
+                // each edge is a ramp from its time on
+                let on = |r: usize| r + 1 < edges.len() && r % 2 == 0;
+                let into = ((t - edges[run]) / edge).min(1.0);
+                let was = f64::from(u8::from(run > 0 && on(run - 1)));
+                let e = amp * (was + (f64::from(u8::from(on(run))) - was) * into);
+                if e > 0.0 {
+                    let (s, c) = (TAU * (k.hz * sample / self.rate).fract()).sin_cos();
+                    *v += C32::new((e * c) as f32, (e * s) as f32);
+                }
+            }
+        }
+        if let Some((level, seed)) = &mut self.noise {
+            *seed = add_noise_from(&mut out[first..], *level, *seed);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1061,5 +1169,27 @@ mod tests {
         assert!((78..=92).contains(&whole.sent()), "{}", whole.sent());
         let peak = a.iter().map(|v| v.norm_sqr()).fold(0.0, f32::max).sqrt();
         assert!((0.095..0.14).contains(&peak), "{peak}");
+    }
+
+    #[test]
+    fn keyed_bursts_are_the_same_stream_however_it_is_cut_and_repeat_on_time() {
+        let make = |piece: usize| {
+            let mut k = Keyers::new(1e6);
+            let runs = vec![300.0, 600.0, 900.0];
+            assert!(k.add(Keyer { hz: 1e5, level_db: 0.0, runs, first_s: 0.001, every_s: 0.004 }));
+            k.set_noise(-60.0, 4);
+            let mut out = Vec::new();
+            while out.len() < 12_000 {
+                k.process(piece.min(12_000 - out.len()), &mut out);
+            }
+            out
+        };
+        let whole = make(12_000);
+        assert_eq!(make(777), whole);
+        let on = |us: usize| whole[us].norm_sqr() > 0.5;
+        for burst in [1_000, 5_000, 9_000] {
+            assert!(!on(burst - 5) && on(burst + 20) && on(burst + 290) && !on(burst + 320));
+            assert!(!on(burst + 890) && on(burst + 920) && on(burst + 1_790) && !on(burst + 1_820));
+        }
     }
 }

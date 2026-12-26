@@ -35549,6 +35549,907 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:6afe29787238b0fcd12e35443c56a2cadc04c221798447cb2114a6c35b62c414",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": -45,
+            "help": "The total power of its noise, in dBFS, -100 to 0; -45 when absent.",
+            "label": "Noise dbfs",
+            "path": "noise_dbfs",
+            "type": "number"
+          },
+          {
+            "default": 2000000,
+            "help": "The band's sample rate, in Hz, 250000 to 24000000; 2000000 when absent.",
+            "label": "Rate hz",
+            "min": 0,
+            "path": "rate_hz",
+            "type": "integer"
+          },
+          {
+            "default": 0.25,
+            "help": "How long it is received, in seconds: at most 6000000 samples; 0.5 when absent.",
+            "label": "Seconds",
+            "path": "seconds",
+            "type": "number"
+          },
+          {
+            "default": 7,
+            "help": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "label": "Seed",
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": [
+              {
+                "hz": -250000,
+                "level_dbfs": -20,
+                "runs_us": [
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350
+                ],
+                "start_s": 0.03
+              },
+              {
+                "hz": 310000,
+                "level_dbfs": -32,
+                "runs_us": [
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500
+                ],
+                "start_s": 0.05
+              }
+            ],
+            "help": "What sends, at most 8; none leaves the band to its noise.",
+            "label": "Transmitters",
+            "path": "transmitters",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "capability",
+              "contract_version",
+              "opened"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "at_s",
+              "cut",
+              "hz",
+              "level_dbfs",
+              "snr_db"
+            ],
+            "key": "bursts",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "enum": [
+                  "too_many_runs"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_transmitter",
+                "description": "A transmitter has a value that cannot be sent.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_transmitters",
+                "description": "More than `MAX_TRANSMITTERS` transmitters, or `MAX_RUNS` runs in one.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_samples",
+                "description": "A band longer than `MAX_SAMPLES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_transmitter"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_transmitters"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_runs"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_samples"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "contract_version": 1,
+            "noise_dbfs": -45,
+            "rate_hz": 2000000,
+            "seconds": 0.25,
+            "seed": 7,
+            "transmitters": [
+              {
+                "hz": -250000,
+                "level_dbfs": -20,
+                "runs_us": [
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350
+                ],
+                "start_s": 0.03
+              },
+              {
+                "hz": 310000,
+                "level_dbfs": -32,
+                "runs_us": [
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500
+                ],
+                "start_s": 0.05
+              }
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.dsp.ook-bursts",
+      "input_schema": {
+        "$defs": {
+          "Transmitter": {
+            "additionalProperties": false,
+            "description": "A transmitter to put on the air.",
+            "properties": {
+              "hz": {
+                "description": "Its carrier, in Hz from the band's centre, within half the rate.",
+                "format": "double",
+                "type": "number"
+              },
+              "level_dbfs": {
+                "default": -20.0,
+                "description": "The height of its pulses, in dBFS, -100 to 0; -20 when absent.",
+                "format": "double",
+                "type": "number"
+              },
+              "runs_us": {
+                "description": "Its pulses and gaps in turn, in microseconds, a pulse first: 1 to 2048 of them, each 50 to\n1000000.",
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "start_s": {
+                "default": 0.0,
+                "description": "When its burst begins, in seconds; 0 when absent.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "hz",
+              "runs_us"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.ook-bursts`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "noise_dbfs": {
+            "default": -45.0,
+            "description": "The total power of its noise, in dBFS, -100 to 0; -45 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "rate_hz": {
+            "default": 2000000,
+            "description": "The band's sample rate, in Hz, 250000 to 24000000; 2000000 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "seconds": {
+            "default": 0.5,
+            "description": "How long it is received, in seconds: at most 6000000 samples; 0.5 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "seed": {
+            "default": 1,
+            "description": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "transmitters": {
+            "description": "What sends, at most 8; none leaves the band to its noise.",
+            "items": {
+              "$ref": "#/$defs/Transmitter"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "transmitters"
+        ],
+        "title": "BurstsRequest",
+        "type": "object"
+      },
+      "limits": {
+        "level_dbfs": [
+          -100.0,
+          0.0
+        ],
+        "max_request_bytes": 1048576,
+        "max_runs": 2048,
+        "max_samples": 6000000.0,
+        "max_transmitters": 8,
+        "rate_hz": [
+          250000,
+          24000000
+        ],
+        "run_us": [
+          50.0,
+          1000000.0
+        ]
+      },
+      "output_schema": {
+        "$defs": {
+          "ReadBurst": {
+            "description": "A burst received.",
+            "properties": {
+              "at_s": {
+                "description": "When its first pulse came, in seconds.",
+                "format": "double",
+                "type": "number"
+              },
+              "cut": {
+                "description": "Whether it was longer than a burst may be, and this is a part of it.",
+                "type": "boolean"
+              },
+              "hz": {
+                "description": "Its carrier, in Hz from the band's centre.",
+                "format": "double",
+                "type": "number"
+              },
+              "level_dbfs": {
+                "description": "The height of its pulses, in dBFS.",
+                "format": "double",
+                "type": "number"
+              },
+              "runs_us": {
+                "description": "Its pulses and gaps in turn, in microseconds, a pulse first and last.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "snr_db": {
+                "description": "How far they stand out of the gaps, in dB.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "at_s",
+              "hz",
+              "level_dbfs",
+              "snr_db",
+              "cut",
+              "runs_us"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.ook-bursts`.",
+        "properties": {
+          "bursts": {
+            "description": "The bursts, by when they began.",
+            "items": {
+              "$ref": "#/$defs/ReadBurst"
+            },
+            "type": "array"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "opened": {
+            "description": "The places in the band that stood out of the noise, bursts or not.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "opened",
+          "bursts"
+        ],
+        "title": "BurstsResult",
+        "type": "object"
+      },
+      "rules": {
+        "burst": "it ends after 25 ms of quiet or at 1.25 s, when it is marked cut; what does not keep to two amplitudes at least 8 dB apart, or has under 8 runs, is no burst",
+        "detection": "a bin of a short FFT opens a burst when it stands 13 dB out of its own noise; the band's 0 Hz and its neighbours are skipped, and so is what lies nearer than 75 kHz to a burst already followed",
+        "noise": "complex Gaussian noise of total power noise_dbfs over the whole band, from the seeded xorshift generator `seed` (Box-Muller); level_dbfs is the height of the pulses",
+        "precision": "runs to 10 us, at_s to 1e-4 s, hz to 100 Hz, levels to 1 dB. The platform's sine may differ in the last bit between machines, the rounded values do not",
+        "runs": "pulses and gaps in turn, a pulse first and last, cut halfway between the two amplitudes; a run under 40 us is a splinter of noise and joins the runs about it",
+        "signal": "each transmitter switches a carrier hz from the band's centre on for its first run, off for the next and so on, once from start_s; an edge takes 10 us"
+      },
+      "summary": "Put up to 8 on-off keyed transmitters on the air in noise, each with the pulses and gaps it sends, and receive the whole band without being told of them: the answer gives each burst's carrier, start, level and the length of every pulse and gap.",
+      "title": "Pulses and gaps of remotes and thermometers, received (OOK)"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:7c8fbe577fe4cc71ec7b0cb4ea8c179c9059512b7161600c856950274ced2846",
         "origin": {
           "crate": "algoglyph-kernels",
