@@ -176,6 +176,14 @@ fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
     assert_eq!(v["sinad_db"]["clean"], station["left"]["sinad_db"]);
     assert_eq!((&v["noise_costs_sinad"], &v["station"]), (&json!(true), &station["rds"]["ps"]));
     assert_eq!(v["audio_filter_taps"], dsp("dsp-fir-design").1["taps"]);
+    // a script overrules the noise floor: the station under its raised half is gone, the other stays
+    let (code, out) = algoglyph(
+        &["capabilities", "rhai", "examples/dsp/a-floor-of-your-own.rhai", "--input", "crates/algoglyph-kernels/fixtures/dsp-spectrum/reference.json"],
+        "",
+    );
+    assert_eq!(code, 0, "{out}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v, json!({ "measured": [101_281_250.0, 97_906_250.0], "mine": [97_906_250.0], "overruled": 1 }));
 }
 
 #[test]

@@ -256,7 +256,11 @@ taps, beta, ripple, worst stopband and magnitude response. `algoglyph.dsp.spectr
 (`contract_version: 1`) averages the power spectra of IQ, given or described as tones and noise,
 through `spectrum::SpectrumAnalyzer` (Welch's method without overlap, a Blackman-Harris window)
 and answers dBFS per bin, the median floor and the peaks, each with its bin's middle and its
-frequency between bins; a radio streams the same analyser through the C ABI (`ag_dsp_spectrum_*`
+frequency between bins; with `local_floor` it measures the floor as a curve along the band
+(`floor::LocalFloor`, an ordered statistic of the levels around each place) and holds the peaks
+against that. The floor is a place to plug in: anything that implements `floor::Floor`, a closure
+included, replaces, wraps or corrects it, and a host writes its own through
+`ag_dsp_spectrum_floor_data`; a radio streams the same analyser through the C ABI (`ag_dsp_spectrum_*`
 in `crates/algoglyph-kernels/src/dsp/abi.rs`, fed floats, 16-bit or 8-bit IQ), its numbers held to
 a numpy implementation (`fixtures/dsp-spectrum/numpy.py`). `algoglyph.dsp.mode-s`
 (`contract_version: 1`) reads Mode S frames given as hexadecimal, or puts described aircraft on
