@@ -1,0 +1,307 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "alias-method",
+  "note": "Reference cases written apart from algorithm.rhai: whole weights, and a table made another way, by pairing the poorest entry with the richest each time. keeps is what the own entry has of a column, out of the sum of the weights, and others who has the rest. A table is not unique; what every entry has of it is, and cases.lean proves that for these. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "one-to-four",
+      "why": "the example: ten shared among four columns",
+      "input": {
+        "weights": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "uniforms": [
+          0.05,
+          0.2,
+          0.3,
+          0.55,
+          0.7,
+          0.95
+        ]
+      },
+      "expect": {
+        "weights": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "keeps": [
+          4,
+          8,
+          10,
+          10
+        ],
+        "others": [
+          3,
+          2,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "fair",
+      "why": "equal weights need no alias",
+      "input": {
+        "weights": [
+          1,
+          1,
+          1
+        ],
+        "uniforms": [
+          0,
+          0.4,
+          0.8
+        ]
+      },
+      "expect": {
+        "weights": [
+          1,
+          1,
+          1
+        ],
+        "keeps": [
+          3,
+          3,
+          3
+        ],
+        "others": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "never-drawn",
+      "why": "an entry without weight has no part of its own column",
+      "input": {
+        "weights": [
+          0,
+          5
+        ],
+        "uniforms": [
+          0,
+          0.25,
+          0.75
+        ]
+      },
+      "expect": {
+        "weights": [
+          0,
+          5
+        ],
+        "keeps": [
+          0,
+          5
+        ],
+        "others": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "one-heavy",
+      "why": "one entry tops up all the others",
+      "input": {
+        "weights": [
+          1,
+          1,
+          1,
+          1,
+          12
+        ],
+        "uniforms": [
+          0.01,
+          0.1,
+          0.3,
+          0.5,
+          0.9
+        ]
+      },
+      "expect": {
+        "weights": [
+          1,
+          1,
+          1,
+          1,
+          12
+        ],
+        "keeps": [
+          5,
+          5,
+          5,
+          5,
+          16
+        ],
+        "others": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "rich-turns-poor",
+      "why": "a rich entry pays until it is poor itself",
+      "input": {
+        "weights": [
+          2,
+          9,
+          9,
+          2,
+          3
+        ],
+        "uniforms": [
+          0.02,
+          0.15,
+          0.35,
+          0.62,
+          0.77,
+          0.99
+        ]
+      },
+      "expect": {
+        "weights": [
+          2,
+          9,
+          9,
+          2,
+          3
+        ],
+        "keeps": [
+          10,
+          25,
+          20,
+          10,
+          15
+        ],
+        "others": [
+          2,
+          1,
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "two-dice",
+      "why": "the sum of two dice",
+      "input": {
+        "weights": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "uniforms": [
+          0.03,
+          0.21,
+          0.48,
+          0.5,
+          0.77,
+          0.96
+        ]
+      },
+      "expect": {
+        "weights": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "keeps": [
+          11,
+          22,
+          33,
+          36,
+          35,
+          35,
+          30,
+          30,
+          33,
+          22,
+          11
+        ],
+        "others": [
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          5,
+          4,
+          7,
+          6
+        ]
+      }
+    },
+    {
+      "id": "zeros-among",
+      "why": "several without weight",
+      "input": {
+        "weights": [
+          0,
+          3,
+          0,
+          0,
+          1
+        ],
+        "uniforms": [
+          0.1,
+          0.3,
+          0.5,
+          0.7,
+          0.9
+        ]
+      },
+      "expect": {
+        "weights": [
+          0,
+          3,
+          0,
+          0,
+          1
+        ],
+        "keeps": [
+          0,
+          3,
+          0,
+          0,
+          4
+        ],
+        "others": [
+          1,
+          4,
+          1,
+          1,
+          4
+        ]
+      }
+    }
+  ]
+}

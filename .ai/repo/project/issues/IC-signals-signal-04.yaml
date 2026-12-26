@@ -6,7 +6,7 @@ title: "Signals and sound: batch 4, the signal plates"
 slug: signals-and-sound-batch-4-signal-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: karplus-strong, mcaulay-quatieri, modal-synthesis, polyblep, waveshaping-synthesis, allpass-filter, bilinear-transform, butterworth-filter, chebyshev-filter, comb-filter, elliptic-filter, moog-ladder-filter, running-median-filter, savitzky-golay, state-variable-filter, zero-phase-filtfilt, bs1770-loudness."
+objective: "Make live, each with its Rhai package: karplus-strong, mcaulay-quatieri, modal-synthesis, polyblep, waveshaping-synthesis, allpass-filter, bilinear-transform, comb-filter, elliptic-filter, moog-ladder-filter, state-variable-filter, zero-phase-filtfilt, bs1770-loudness."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/signal/karplus-strong.ts
@@ -30,12 +30,6 @@ scope:
   - src/kernels/signal/bilinear-transform.ts
   - algorithms/bilinear-transform
   - catalogue/entries/bilinear-transform.md
-  - src/kernels/signal/butterworth-filter.ts
-  - algorithms/butterworth-filter
-  - catalogue/entries/butterworth-filter.md
-  - src/kernels/signal/chebyshev-filter.ts
-  - algorithms/chebyshev-filter
-  - catalogue/entries/chebyshev-filter.md
   - src/kernels/signal/comb-filter.ts
   - algorithms/comb-filter
   - catalogue/entries/comb-filter.md
@@ -45,12 +39,6 @@ scope:
   - src/kernels/signal/moog-ladder-filter.ts
   - algorithms/moog-ladder-filter
   - catalogue/entries/moog-ladder-filter.md
-  - src/kernels/signal/running-median-filter.ts
-  - algorithms/running-median-filter
-  - catalogue/entries/running-median-filter.md
-  - src/kernels/signal/savitzky-golay.ts
-  - algorithms/savitzky-golay
-  - catalogue/entries/savitzky-golay.md
   - src/kernels/signal/state-variable-filter.ts
   - algorithms/state-variable-filter
   - catalogue/entries/state-variable-filter.md

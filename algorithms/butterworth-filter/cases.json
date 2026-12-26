@@ -1,0 +1,439 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "butterworth-filter",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions: filters of order one and three, whose dampings are whole, at cut-offs whose tangent is the fraction p/q. expect holds the case for Lean and every output as nums/dens, proved in cases.lean. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "a-step-in-and-out",
+      "why": "third order at a quarter of the rate: every coefficient is a fraction",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 48000,
+        "cutoff": 12000,
+        "order": 3,
+        "highpass": false
+      },
+      "expect": {
+        "order": 3,
+        "high": 0,
+        "p": 1,
+        "q": 1,
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          1,
+          2,
+          10,
+          10,
+          43,
+          8,
+          -8,
+          -8
+        ],
+        "dens": [
+          6,
+          3,
+          9,
+          9,
+          54,
+          27,
+          81,
+          81
+        ]
+      }
+    },
+    {
+      "id": "one-pole",
+      "why": "the first order is a running mean of two before it is anything else",
+      "input": {
+        "samples": [
+          4,
+          0,
+          0,
+          0,
+          2
+        ],
+        "sample_rate": 48000,
+        "cutoff": 12000,
+        "order": 1,
+        "highpass": false
+      },
+      "expect": {
+        "order": 1,
+        "high": 0,
+        "p": 1,
+        "q": 1,
+        "samples": [
+          4,
+          0,
+          0,
+          0,
+          2
+        ],
+        "nums": [
+          2,
+          2,
+          0,
+          0,
+          1
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "one-pole-lower",
+      "why": "the cut-off where the tangent is a half",
+      "input": {
+        "samples": [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 48000,
+        "cutoff": 7084.013647220797,
+        "order": 1,
+        "highpass": false
+      },
+      "expect": {
+        "order": 1,
+        "high": 0,
+        "p": 1,
+        "q": 2,
+        "samples": [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          3,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "dens": [
+          1,
+          1,
+          3,
+          9,
+          27,
+          81
+        ]
+      }
+    },
+    {
+      "id": "highpass-one-pole",
+      "why": "a constant leaks away",
+      "input": {
+        "samples": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "sample_rate": 8000,
+        "cutoff": 1180.6689412034661,
+        "order": 1,
+        "highpass": true
+      },
+      "expect": {
+        "order": 1,
+        "high": 1,
+        "p": 1,
+        "q": 2,
+        "samples": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "nums": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "dens": [
+          1,
+          3,
+          9,
+          27,
+          81,
+          243
+        ]
+      }
+    },
+    {
+      "id": "highpass-of-order-three",
+      "why": "only the edges are left",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 48000,
+        "cutoff": 12000,
+        "order": 3,
+        "highpass": true
+      },
+      "expect": {
+        "order": 3,
+        "high": 1,
+        "p": 1,
+        "q": 1,
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          1,
+          -1,
+          1,
+          1,
+          -11,
+          8,
+          -8,
+          -8
+        ],
+        "dens": [
+          6,
+          3,
+          9,
+          9,
+          54,
+          27,
+          81,
+          81
+        ]
+      }
+    },
+    {
+      "id": "third-order-lower",
+      "why": "a click through three poles, the tangent a half",
+      "input": {
+        "samples": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 44100,
+        "cutoff": 6508.437538384108,
+        "order": 3,
+        "highpass": false
+      },
+      "expect": {
+        "order": 3,
+        "high": 0,
+        "p": 1,
+        "q": 2,
+        "samples": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          1,
+          88,
+          3208,
+          63064,
+          682504,
+          1441624,
+          -95514488,
+          -1939020968
+        ],
+        "dens": [
+          21,
+          441,
+          9261,
+          194481,
+          4084101,
+          85766121,
+          1801088541,
+          37822859361
+        ]
+      }
+    },
+    {
+      "id": "highpass-lower",
+      "why": "the tangent a third",
+      "input": {
+        "samples": [
+          2,
+          -1,
+          0,
+          0,
+          3,
+          0
+        ],
+        "sample_rate": 44100,
+        "cutoff": 4516.562461615893,
+        "order": 3,
+        "highpass": true
+      },
+      "expect": {
+        "order": 3,
+        "high": 1,
+        "p": 1,
+        "q": 3,
+        "samples": [
+          2,
+          -1,
+          0,
+          0,
+          3,
+          0
+        ],
+        "nums": [
+          27,
+          -621,
+          648,
+          8964,
+          2651265,
+          -72058977
+        ],
+        "dens": [
+          26,
+          338,
+          2197,
+          28561,
+          1485172,
+          38614472
+        ]
+      }
+    },
+    {
+      "id": "above-a-quarter",
+      "why": "the tangent two: the cut-off above a quarter of the rate",
+      "input": {
+        "samples": [
+          1,
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "sample_rate": 48000,
+        "cutoff": 16915.986352779204,
+        "order": 3,
+        "highpass": false
+      },
+      "expect": {
+        "order": 3,
+        "high": 0,
+        "p": 2,
+        "q": 1,
+        "samples": [
+          1,
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "nums": [
+          8,
+          136,
+          -2392,
+          6376,
+          414152,
+          -9197624
+        ],
+        "dens": [
+          21,
+          441,
+          9261,
+          194481,
+          4084101,
+          85766121
+        ]
+      }
+    },
+    {
+      "id": "one-sample",
+      "why": "a single value",
+      "input": {
+        "samples": [
+          5
+        ],
+        "sample_rate": 1000,
+        "cutoff": 147.58361765043327,
+        "order": 3,
+        "highpass": false
+      },
+      "expect": {
+        "order": 3,
+        "high": 0,
+        "p": 1,
+        "q": 2,
+        "samples": [
+          5
+        ],
+        "nums": [
+          5
+        ],
+        "dens": [
+          21
+        ]
+      }
+    }
+  ]
+}

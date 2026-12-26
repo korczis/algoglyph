@@ -22,6 +22,12 @@ import { lock } from '../algorithms/digital-pll/plate/signal';
 import { design as lowpass, resample } from '../algorithms/polyphase-resampler/plate/signal';
 import { decimate, wordLength } from '../algorithms/cic-decimator/plate/signal';
 import { bursts, encode, remainder } from '../algorithms/rds-block-sync/plate/signal';
+import { design as designFlat, filter } from '../algorithms/butterworth-filter/plate/signal';
+import { design as designRippled, filter as filterRippled } from '../algorithms/chebyshev-filter/plate/signal';
+import { median, outvoted } from '../algorithms/running-median-filter/plate/signal';
+import { design as designFit, smooth } from '../algorithms/savitzky-golay/plate/signal';
+import { compress } from '../algorithms/dynamic-range-compressor/plate/signal';
+import { adapt } from '../algorithms/lms-adaptive-filter/plate/signal';
 import { boost, undo } from '../algorithms/de-emphasis/plate/signal';
 import { gainAt, halve } from '../algorithms/halfband-decimation/plate/signal';
 import { synthesise } from '../algorithms/direct-digital-synthesis/plate/signal';
@@ -100,6 +106,57 @@ const REFERENCES: Record<string, () => void> = {
     expect(remainder(encode(0xffff, 0x1b4) ^ (1 << 7))).toBe(0x1b4 ^ (1 << 7));
     expect(bursts(5).size).toBe(26 + 25 + 2 * 24 + 4 * 23 + 8 * 22);
     expect(bursts(5).has(0)).toBe(false);
+  },
+  'butterworth-filter': () => {
+    // three poles at a quarter of the rate: every coefficient is a fraction, and so is every answer to a click
+    const y = filter(Float64Array.of(1, 0, 0, 0, 0), designFlat(0.25, 3, false));
+    [1 / 6, 1 / 2, 4 / 9, 0, -4 / 27].forEach((v, n) => expect(y[n]).toBeCloseTo(v, 14));
+    // two poles: the damping is the root of two, and a constant passes whole
+    const [s] = designFlat(0.1, 2, false), k = Math.tan(0.1 * Math.PI);
+    expect(s.b0).toBeCloseTo(k * k / (1 + Math.SQRT2 * k + k * k), 14);
+    expect(filter(new Float64Array(400).fill(1), [s])[399]).toBeCloseTo(1, 12);
+  },
+  'chebyshev-filter': () => {
+    // an ellipse a half wide at a quarter of the rate: every coefficient is a fraction
+    const three = designRippled(0.25, 3, 10 * Math.log10(1.25), false);
+    [[1 / 3, 1 / 3, 0, -1 / 3, 0], [2 / 5, 4 / 5, 2 / 5, 0, 3 / 5]].forEach(([b0, b1, b2, a1, a2], i) => {
+      for (const [k, v] of Object.entries({ b0, b1, b2, a1, a2 })) expect(three[i][k as keyof typeof three[0]]).toBeCloseTo(v, 14);
+    });
+    // an even order lets a constant through at the bottom of a wave
+    expect(20 * Math.log10(filterRippled(new Float64Array(4000).fill(1), designRippled(0.1, 4, 2, false))[3999])).toBeCloseTo(-2, 9);
+  },
+  'running-median-filter': () => {
+    // Tukey's own use: threes, with one wild value and one step
+    expect([...median(Float64Array.of(4, 5, 90, 6, 5, 20, 21, 20), 1)]).toEqual([4, 5, 6, 6, 6, 20, 20, 20]);
+    // two of three struck, or all three, when one in five is
+    expect(outvoted(0.2, 1)).toBeCloseTo(3 * 0.04 * 0.8 + 0.008, 15);
+  },
+  'savitzky-golay': () => {
+    // the first table of the 1964 paper: a parabola over five samples
+    [-3, 12, 17, 12, -3].forEach((w, i) => expect(35 * designFit(2, 2)[2][i]).toBeCloseTo(w, 12));
+    // a cubic comes out as it went in, at the ends too when a cubic is fitted
+    const cubic = Float64Array.from({ length: 12 }, (_, n) => (n - 5) ** 3 - 4 * n);
+    smooth(cubic, 3, 3).forEach((v, n) => expect(v).toBeCloseTo(cubic[n], 9));
+  },
+  'dynamic-range-compressor': () => {
+    // ratio 4 over -20 dB, no memory: 0 dB goes out at -15 dB, and what is below the threshold as it came
+    const { y, held } = compress(Float64Array.of(1, -1, 0.05), { threshold: -20, ratio: 4, attack: 0, release: 0 });
+    [10 ** -0.75, -(10 ** -0.75), 0.05].forEach((v, n) => expect(y[n]).toBeCloseTo(v, 12));
+    expect(held[0]).toBeCloseTo(15, 12);
+    // under one level the distance from the goal halves at every sample
+    const way = compress(new Float64Array(5).fill(1), { threshold: -20, ratio: 4, attack: 0.5, release: 0.5 }).held;
+    way.forEach((h, n) => expect(h).toBeCloseTo(15 * (1 - 0.5 ** (n + 1)), 12));
+  },
+  'lms-adaptive-filter': () => {
+    // one weight, a constant input and a rate of a half: the error halves at every sample
+    const one = adapt([1, 1, 1, 1], [2, 2, 2, 2], 1, 0.5, [2]);
+    expect([...one.error]).toEqual([2, 1, 0.5, 0.25]);
+    expect(one.weights[0]).toBe(1.875);
+    expect([...one.apart]).toEqual([1, 0.25, 0.0625, 0.015625]);
+    // a wanted signal that is a filtered input, without noise: the filter is found
+    const x = Array.from({ length: 4000 }, (_, n) => Math.sin(n * n)), h = [1, -0.5, 0.25];
+    const found = adapt(x, x.map((_, n) => h.reduce((s, c, i) => s + c * (x[n - i] ?? 0), 0)), 3, 0.3, h).weights;
+    h.forEach((c, i) => expect(found[i]).toBeCloseTo(c, 9));
   },
   'de-emphasis': () => {
     // of a step the share d/(1 + d) to the power of the samples so far is missing; the station's side undoes it

@@ -1,0 +1,20 @@
+{
+  "requests": [
+    {"id":"no-samples","input":{"samples":[],"sample_rate":48000,"cutoff":6000,"order":2,"highpass":false,"ripple":1},"refused":"there are no samples"},
+    {"id":"cutoff-too-high","input":{"samples":[1],"sample_rate":1000,"cutoff":500,"order":2,"highpass":false,"ripple":1},"refused":"the cut-off must lie from 0.001 to 0.499 of the sample rate"},
+    {"id":"cutoff-too-low","input":{"samples":[1],"sample_rate":48000,"cutoff":1,"order":2,"highpass":false,"ripple":1},"refused":"the cut-off must lie from 0.001 to 0.499 of the sample rate"},
+    {"id":"whole-numbers","input":{"samples":[3,-1,2],"sample_rate":48000,"cutoff":6000,"order":5,"highpass":true,"ripple":1}},
+    {"id":"silence","input":{"samples":[0,0],"sample_rate":48000,"cutoff":6000,"order":2,"highpass":false,"ripple":1}}
+  ],
+  "lies": [
+    {"id":"a-value-left-out","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/steps":[]}},
+    {"id":"a-section-left-out","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/sections":[]}},
+    {"id":"another-coefficient","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/sections/1/b1":0.3}},
+    {"id":"a-pole-outside","input":{"samples":[1],"sample_rate":48000,"cutoff":8000,"order":1,"highpass":false,"ripple":1},"set":{"/sections/0/b0":8.428086063476599,"/sections/0/b1":8.428086063476599,"/sections/0/a1":15.856172126953203}},
+    {"id":"out-of-order","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/steps/1/n":0}},
+    {"id":"another-first","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/steps/1/first":0}},
+    {"id":"another-value","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/steps/1/value":0}},
+    {"id":"two-values-of-one-section","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":2,"highpass":false,"ripple":1},"set":{"/steps/1/value":0}},
+    {"id":"another-width","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/width":0.1}}
+  ]
+}

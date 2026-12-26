@@ -1,0 +1,91 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "butterworth-filter"
+title = "Butterworth filter"
+status = "live"
+engine = "signal"
+taxonomy = "signals/filters"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the result has no numeric field for a port"
+
+[capability]
+id = "algoglyph.butterworth-filter"
+tool = "algoglyph_butterworth-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/butterworth-filter/algorithm.rhai"
+digest = "sha256:a8033e2fd6281794978bf77628b6a2efdf7c077ad8c339c7f941f2e4cc5a0c6e"
+contract_digest = "sha256:c10f52ca6badbc98f86a07b8f02147f0df3fc71474878c34b47fe2eccb6def3a"
+check = true
+
+[[capability.params]]
+default = 12000
+help = "where the gain is the root of a half, from 0.001 to 0.499 of the sample rate"
+label = "Cutoff"
+max = 4990000
+min = 0.001
+path = "cutoff"
+type = "number"
+unit = "Hz"
+
+[[capability.params]]
+default = false
+help = "true keeps what lies above the cut-off, false what lies below"
+label = "Highpass"
+path = "highpass"
+type = "boolean"
+
+[[capability.params]]
+default = 3
+help = "the number of poles, 1 to 8: 6 dB an octave each"
+label = "Order"
+max = 8
+min = 1
+path = "order"
+type = "integer"
+
+[[capability.params]]
+default = 48000
+help = "samples a second, 1 to 1e7"
+label = "Sample rate"
+max = 10000000
+min = 1
+path = "sample_rate"
+type = "number"
+unit = "Hz"
+
+[[capability.params]]
+default = [1, 1, 1, 1, 0, 0, 0, 0]
+help = "the signal, 1 to 1024 values within ±1e6"
+label = "Samples"
+max_items = 1024
+path = "samples"
+type = "json"
+
+[[capability.views]]
+columns = ["a1", "a2", "b0", "b1", "b2"]
+key = "sections"
+kind = "table"
+
+[[capability.views]]
+columns = ["first", "n", "value"]
+key = "steps"
+kind = "table"

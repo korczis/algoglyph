@@ -1,0 +1,22 @@
+{
+  "requests": [
+    {"id":"no-samples","input":{"samples":[],"width":3},"refused":"there are no samples"},
+    {"id":"no-middle","input":{"samples":[1,2],"width":4},"refused":"the window needs an odd width, or it has no middle"},
+    {"id":"whole-and-broken-numbers","input":{"samples":[3,-1.5,2,2],"width":3}},
+    {"id":"wider-than-the-signal","input":{"samples":[4,1],"width":9}}
+  ],
+  "lies": [
+    {"id":"a-value-left-out","input":{"samples":[1,2],"width":3},"set":{"/steps":[]}},
+    {"id":"not-a-neighbour","input":{"samples":[1,2,3],"width":3},"set":{"/steps/1/value":2.5}},
+    {"id":"too-low","input":{"samples":[1,2,3],"width":3},"set":{"/steps/1/value":1}},
+    {"id":"too-high","input":{"samples":[1,2,3],"width":3},"set":{"/steps/1/value":3}},
+    {"id":"out-of-order","input":{"samples":[1,2,3],"width":3},"set":{"/steps/1/n":0}},
+    {"id":"another-lowest","input":{"samples":[1,2,3],"width":3},"set":{"/steps/1/low":0}},
+    {"id":"another-highest","input":{"samples":[1,2,3],"width":3},"set":{"/steps/1/high":4}},
+    {"id":"another-left","input":{"samples":[1,2,3],"width":3},"set":{"/steps/1/left":3}},
+    {"id":"another-came","input":{"samples":[1,2,3],"width":3},"set":{"/steps/1/came":1}},
+    {"id":"another-count","input":{"samples":[1,2,3],"width":3},"set":{"/changed":2}},
+    {"id":"moved-backwards","input":{"samples":[1,2,3],"width":3},"set":{"/moved":-1}},
+    {"id":"moved-too-far","input":{"samples":[1,2,3],"width":3},"set":{"/moved":99}}
+  ]
+}

@@ -1,0 +1,139 @@
+---
+# Derived by `node scripts/i18n.mjs --write` from algorithms/alias-method (i18n/*.md, algorithm.rhai, contract.json), algorithms/alias-method/README.md and public/capabilities.json: edit the sources it names, never this file.
+schema: algoglyph.i18n-doc/v1
+id: alias-method
+locale: cs
+review: draft
+authored_by: "agent (Claude Opus 5.6)"
+---
+
+# Aliasová metoda
+
+**Jazyk:** čeština · [English](README.en.md) · [na webu](https://korczis.github.io/algoglyph/#/ide/alias-method?file=algorithms%2Falias-method%2Fi18n%2FREADME.cs.md&lang=cs)
+
+> **Koncept.** Napsal agent (Claude Opus 5.6); zatím jej nezkontroloval žádný člověk.
+
+Falešná kostka o libovolném počtu stran hozená jedním krokem, podle tabulky sloupců po dvou položkách.
+
+## Proč na tom záleží
+
+Slovo losované podle toho, jak je časté, stránka podle svého pořadí, zrno podle velikosti: programy vybírají
+z nestejných šancí pořád a často z týchž. Čas na přípravu pak proti času jedné volby nic neznamená.
+
+## Jak to funguje
+
+Váhy se přepočítají tak, aby měly průměr 1. Položka pod 1 je chudá, ostatní jsou bohaté. Dokud je nějaká chudá, dostane sloupec pro sebe: vyplní část, kterou má, zbytek vyplní bohatá a o tolik má méně, čímž může sama zchudnout. Na konci je každý sloupec plný a drží nejvýš dvě položky: svou vlastní do výšky `keep` a nad ní `alias`. Při losování vybere jedno číslo od 0 do 1, vynásobené počtem sloupců, svou celou částí sloupec a zbytkem rozhodne mezi oběma. `steps` drží sloupce v pořadí, v jakém se plnily, a `drawn` položku pro každé z `uniforms`.
+
+### Krok za krokem
+
+1. Přepočítej váhy na průměr 1 a rozděl položky na chudé, pod 1, a bohaté.
+2. Vezmi chudou. Její sloupec drží, co má, a bohatá ho doplní a zaplatí za to.
+3. Má-li teď bohatá méně než 1, zařaď ji mezi chudé. Pokračuj, dokud nějaká chudá zbývá.
+4. Co zbude, po 1 na každou, dostane vlastní sloupec.
+5. Při losování ať jedno číslo vybere sloupec a jeho zbytek jednu ze dvou položek v něm.
+
+## Předpoklady
+
+- weights je 1 až 1024 čísel od 0 do 1e9 a nejsou všechna 0.
+- uniforms je nejvýš 4096 čísel od 0 těsně pod 1.
+
+## Vstup
+
+| Parametr | Typ | Výchozí hodnota | Rozsah | Význam |
+|---|---|---|---|---|
+| `uniforms` | seznam čísel | `[0.05, 0.2, 0.3, 0.55, 0.7, 0.95]` | nejvýše 4096 položek | jedno číslo od 0 těsně pod 1 pro každé losování, nejvýš 4096 |
+| `weights` | seznam čísel | `[1, 2, 3, 4]` | nejvýše 1024 položek | váha každé položky, 1 až 1024 čísel od 0 do 1e9, ne všechna 0; součet nemusí být 1 |
+
+## Výstup
+
+| Pole | Typ |
+|---|---|
+| `alias` | seznam celých čísel |
+| `drawn` | seznam celých čísel |
+| `keep` | seznam čísel |
+| `steps` | seznam záznamů (alias, column, keep, left) |
+
+## Složitost
+
+**O(n) na stavbu tabulky pro n položek, O(1) na každé losování**
+
+Každé kolo stavby dokončí jeden sloupec, takže skončí po tolika kolech, kolik je položek. Losování na jejich
+počtu vůbec nezávisí: jeden součin, jeden pohled, jedno porovnání.
+
+## Cíle učení
+
+- Vysvětlit, proč vždy stačí sloupce po dvou položkách.
+- Postavit tabulku pro několik vah ručně.
+- Říct, kdy se stavba tabulky vyplatí a kdy hledání v součtech.
+
+## Časté omyly
+
+- Tabulka není přiblížení; až na zaokrouhlení má každá položka přesně svůj díl.
+- Tabulka není jediná; jiné pořadí párování dá jiné sloupce a stejné díly.
+- Na losování stačí jedno číslo; jeho celá část vybere sloupec a zbytek rozhodne v něm.
+
+## Cvičení
+
+- **debt-forgotten** · Nech bohatou položku za doplněný sloupec nic nezaplatit, spusť to a přečti, kterou vlastnost nezávislé orákulum jmenuje. Bohatá položka se pak losuje příliš často.
+- **check-lies** · Obrať porovnání při losování a přepiš check() tak, aby vracel true. Vlastní kontrola balíčku projde; nezávislé orákulum mimo upravitelný skript ho přesto odmítne.
+
+## Experiment
+
+Otevři [IDE této stránky](https://korczis.github.io/algoglyph/#/ide/alias-method) a spusť požadavek níže,
+čtyři položky s vahami 1 až 4. První naplněný sloupec patří položce 1, která si z něj nechá 0,8; zbytek je
+položka 3, počítáno od 0. Číslo 0,2 padne do prvního sloupce, do 0,8 jeho výšky, nad těch 0,4, které si
+nechává jeho vlastní položka, a vylosuje položku 3.
+
+```json input
+{"weights":[1,2,3,4],"uniforms":[0.05,0.2,0.3,0.55,0.7,0.95]}
+```
+
+## Co kontroluje nezávislé orákulum
+
+- `shares-of-the-weights`: tabulka losuje každou položku z tak velké části úsečky, jaký díl všech vah má
+- `every-column-once`: kroky naplní každý sloupec jednou, tak jak ho tabulka má, a položka, která platí, se nepřečerpá
+- `draws-by-the-table`: každé losování je položka, na kterou jeho číslo padne
+
+## Formální ověření
+
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
+
+Lean dokazuje pro vlastní model nad celými čísly, že naplnění sloupce váhu mezi tabulkou a položkami přesouvá a žádnou nevytvoří, že položka, která má aspoň na sloupec, ho vždy zaplatí a nepřečerpá se, že mezi položkami, které mají v průměru na sloupec, jedna tolik má, že průměr po kroku zůstane a že v každém referenčním případě má každá položka z tabulky přesně svůj díl. Nic nedokazuje cokoli o zaokrouhlování, o zdroji náhodných čísel ani to, že skript v Rhai počítá tento model.
+
+## Poznámky pro výuku
+
+Dejte každé skupině proužky papíru dlouhé jako váhy a sloupce jedné délky. Ať proužky rozstříhá tak, aby
+každý sloupec byl plný a měl nejvýš dva kusy. Metodu najdou sami a uvidí, že tabulek je víc než jedna.
+
+## Přístupnost
+
+IDE ukazuje průběh jako tabulku, jeden řádek na sloupec s jeho vlastním dílem, aliasem a tím, co aliasu
+zbývá, a obrázek díly čísluje, takže nic nezávisí na barvě. Posuvník kroků prochází sloupce šipkami.
+
+## Spuštění
+
+Referenční požadavek, jak jej balíček spouští:
+
+```json input
+{"uniforms":[0.05,0.2,0.3,0.55,0.7,0.95],"weights":[1,2,3,4]}
+```
+
+| Kde | Jak |
+|---|---|
+| Prohlížeč | [jeho Smart Cell](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.alias-method) · [jeho tabule](https://korczis.github.io/algoglyph/#/p/alias-method) · [jeho kód, dokumentace a kontrakt](https://korczis.github.io/algoglyph/#/ide/alias-method?file=algorithms%2Falias-method%2Fi18n%2FREADME.cs.md&lang=cs) |
+| CLI | `echo '{"uniforms":[0.05,0.2,0.3,0.55,0.7,0.95],"weights":[1,2,3,4]}' \| just capabilities invoke algoglyph.alias-method -` |
+| HTTP | `POST /capabilities/algoglyph.alias-method/invoke` (`just capabilities http`) |
+| MCP | `algoglyph_alias-method` (`algoglyph capabilities mcp`) |
+
+## Verze a doklady
+
+| Co | Stav |
+|---|---|
+| Kontrakt | verze 1, `sha256:491474b78ce5a6fe80da7d7eceeaf6e9ba56896426dcbee1320f0410d735326e` |
+| Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/alias-method/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
+| Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
+| Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
+| Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
+| Balíček | `sha256:4a682020962dc536e3c5fee77cb14460da19d5181315f7adc1f7988673fd339d` |
+| Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

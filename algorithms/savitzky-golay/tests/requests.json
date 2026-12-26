@@ -1,0 +1,19 @@
+{
+  "requests": [
+    {"id":"window-too-wide","input":{"samples":[1,2,3],"half":2,"degree":1},"refused":"the window is wider than the signal"},
+    {"id":"degree-too-high","input":{"samples":[1,2,3,4],"half":1,"degree":3},"refused":"a polynomial of that degree goes through any so few samples"},
+    {"id":"through-every-sample","input":{"samples":[3,-1,2,5],"half":1,"degree":2}},
+    {"id":"silence","input":{"samples":[0,0,0],"half":1,"degree":0}}
+  ],
+  "lies": [
+    {"id":"a-value-left-out","input":{"samples":[1,2,4,3],"half":1,"degree":1},"set":{"/steps":[]}},
+    {"id":"a-weight-left-out","input":{"samples":[1,2,4,3],"half":1,"degree":1},"set":{"/weights":[]}},
+    {"id":"weights-that-lean","input":{"samples":[1,2,4,3],"half":1,"degree":1},"set":{"/weights":[0.5,0.3,0.2]}},
+    {"id":"weights-with-more-noise","input":{"samples":[1,2,4,3],"half":1,"degree":1},"set":{"/weights":[0.25,0.5,0.25]}},
+    {"id":"out-of-order","input":{"samples":[1,2,4,3],"half":1,"degree":1},"set":{"/steps/1/n":0}},
+    {"id":"another-window","input":{"samples":[1,2,4,3],"half":1,"degree":1},"set":{"/steps/1/start":1}},
+    {"id":"moved-otherwise","input":{"samples":[1,2,4,3],"half":1,"degree":1},"set":{"/steps/1/moved":0}},
+    {"id":"another-value","input":{"samples":[1,2,4,3],"half":1,"degree":1},"set":{"/steps/1/value":2,"/steps/1/moved":0}},
+    {"id":"another-noise","input":{"samples":[1,2,4,3],"half":1,"degree":1},"set":{"/noise":0.5}}
+  ]
+}

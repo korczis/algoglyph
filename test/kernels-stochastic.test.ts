@@ -30,11 +30,15 @@ import type { SobolResult } from '../src/kernels/stochastic/sobol-indices';
 import { model as tornadoModel, triangular, type TornadoResult } from '../src/kernels/stochastic/tornado-sensitivity';
 import type { RiskResult } from '../src/kernels/stochastic/var-cvar';
 import { betaCdf, Sampler } from '../src/engines/stochastic/sample';
+import { build, draw as drawAlias } from '../algorithms/alias-method/plate/stochastic';
 import { mulberry32 } from '../src/core/random';
 
-const modules = import.meta.glob<StochasticKernel>('../src/kernels/stochastic/[!_]*.ts', { import: 'kernel', eager: true });
+const modules = {
+  ...import.meta.glob<StochasticKernel>('../src/kernels/stochastic/[!_]*.ts', { import: 'kernel', eager: true }),
+  ...import.meta.glob<StochasticKernel>('../algorithms/*/plate/stochastic.ts', { import: 'kernel', eager: true }),
+};
 const live = ENTRIES.filter((e) => e.engine === 'stochastic' && e.status === 'live');
-const kernelOf = (id: string) => modules[`../src/kernels/stochastic/${id}.ts`];
+const kernelOf = (id: string) => modules[`../algorithms/${id}/plate/stochastic.ts`] ?? modules[`../src/kernels/stochastic/${id}.ts`];
 const run = <R>(id: string, params: Params = {}, seed = 12345) => trace(kernelOf(id) as StochasticKernel<R>, params, seed).result;
 
 // --- independent references ---------------------------------------------------------------
@@ -71,6 +75,16 @@ const varOf = (xs: ArrayLike<number>) => {
 const median = (xs: number[]) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 const CHECKS: Record<string, () => void> = {
+  'alias-method'() {
+    // weights 1 and 3: the first column is half its own, and all the rest is the second entry
+    const t = build([1, 3]);
+    expect([[...t.keep], [...t.alias]]).toEqual([[0.5, 1], [1, 1]]);
+    expect([0, 0.24, 0.25, 0.49, 0.5, 0.99].map((u) => drawAlias(t, u))).toEqual([0, 0, 1, 1, 1, 1]);
+    // two dice: a line of 36000 even numbers draws every sum as often as it has ways, a thousand times over
+    const seen = new Array(11).fill(0), dice = build([1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]);
+    for (let k = 0; k < 36000; k++) seen[drawAlias(dice, (k + 0.5) / 36000)]++;
+    seen.forEach((c, i) => expect(Math.abs(c - 1000 * Math.min(i + 1, 11 - i))).toBeLessThanOrEqual(11));
+  },
   'box-muller'() {
     const r = run<BoxMullerResult>('box-muller', { n: 40000 });
     const n = r.z.length;
@@ -471,7 +485,7 @@ const CHECKS: Record<string, () => void> = {
 
 describe('stochastic kernels', () => {
   it('every live stochastic entry has its kernel and every kernel its entry', () => {
-    const files = Object.keys(modules).map((f) => f.replace(/^.*\/(.*)\.ts$/, '$1')).sort();
+    const files = Object.keys(modules).map((f) => f.replace(/\/plate\/stochastic\.ts$/, '.ts').replace(/^.*\/(.*)\.ts$/, '$1')).sort();
     expect(files).toEqual(live.map((e) => e.id).sort());
   });
 

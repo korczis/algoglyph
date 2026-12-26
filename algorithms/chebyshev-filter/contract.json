@@ -1,0 +1,205 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "chebyshev-filter",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-to-ripple",
+          "statement": "samples holds 1 to 1024 numbers within ±1e6, and highpass is true or false."
+        },
+        {
+          "id": "edge-below-half-the-rate",
+          "statement": "sample_rate is from 1 to 1e7 and cutoff from 0.001 to 0.499 of it."
+        },
+        {
+          "id": "ripple-in-decibels",
+          "statement": "ripple is a number from 0.01 to 6."
+        },
+        {
+          "id": "one-to-eight-rippled-poles",
+          "statement": "order is a whole number from 1 to 8."
+        }
+      ],
+      "oracle": "poles-on-the-ellipse",
+      "properties": [
+        "waves-within-the-ripple",
+        "poles-from-the-ellipse",
+        "signal-obeys-the-rippled-filter"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "section-waves"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over any commutative ring, that the squared sizes of the sections' denominators multiply to a constant times 1 + e²T(w)² for the orders two and three, that T is 1 at the edge for every order, that T(w)² and (1 - w²)U(w)² add to 1 for every order so that no wave in the band is higher than another, that the transposed form gives what the equation gives and only the output satisfies it, that outputs of weighted sums are weighted sums of outputs, and that the filters of order one and three in the reference cases give exactly the fractions stated. Nothing proves the sizes above order three, that a section is stable, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.ChebyshevFilter",
+          "title": "Chebyshev filter, the reference cases stated to Lean",
+          "statement": "Answers {order} {high} {p} {q} {r} {t} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "- s.a1 * y + kept[i][1];",
+          "replace": "- s.a1 * y;"
+        },
+        "editViolates": "signal-obeys-the-rippled-filter",
+        "editLabel": "a section",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "signal-obeys-the-rippled-filter"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a polynomial that waves evenly within the band grows the fastest beyond it.",
+        "Relate the ripple allowed to the width of the ellipse on which the poles lie.",
+        "Choose between a level band and a steep edge for a task."
+      ],
+      "misconceptions": [
+        "The edge is not where the power is halved; it is where the gain leaves the ripple.",
+        "The ripple is not a flaw of the arithmetic; it is the price agreed on, and every wave uses all of it.",
+        "An even order does not start at a gain of one; it starts at the bottom of a wave."
+      ],
+      "exercises": [
+        {
+          "id": "on-the-circle",
+          "prompt": "Put the pair of poles at the distance they would have on a circle of the ellipse's width, run it and read which property the independent oracle names.",
+          "input": {
+            "samples": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 48000,
+            "cutoff": 6000,
+            "order": 4,
+            "ripple": 1,
+            "highpass": false
+          },
+          "mutations": [
+            {
+              "find": "let far = width * width + cos(angle) ** 2;",
+              "replace": "let far = width * width;"
+            }
+          ],
+          "violates": [
+            "waves-within-the-ripple",
+            "poles-from-the-ellipse"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first number kept left out of the second one's sum, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 48000,
+            "cutoff": 6000,
+            "order": 4,
+            "ripple": 1,
+            "highpass": false
+          },
+          "mutations": [
+            {
+              "find": "- s.a1 * y + kept[i][1];",
+              "replace": "- s.a1 * y;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "signal-obeys-the-rippled-filter"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · order) for n samples, five multiplications for each section of two poles"
+  },
+  "declarations_digest": "sha256:a9f527a1e1e3b8b07e6e5e7b5c299b1c34a5f37f38985a5d7325dea2c9a3884b",
+  "sources": {
+    "entry": "sha256:436fc13822cd280f2b3cf8ce7971c10b3a5be707b5fd8dc70a0c6b381b816bf2",
+    "rhai": "sha256:dbac5ee827090d1d97df2cc0f7bc022e4887d54e3b2e7edc98b4b6727d9a0eb8",
+    "cases": "sha256:a101a09cd51cd16aca5e7381eda6e138cd9b9d6816429954268920a6db9b7181",
+    "readme": "sha256:436fc13822cd280f2b3cf8ce7971c10b3a5be707b5fd8dc70a0c6b381b816bf2",
+    "lean": "sha256:d03f4c28775c90d7a8cccb4f0114e7c7595d74085c97a8ae3169a68ee70e52fa"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:fb2958dd4eca4edb57860b366c2814b1d8b31482caae38c29c0d18e015829a93"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-to-ripple",
+      "edge-below-half-the-rate",
+      "ripple-in-decibels",
+      "one-to-eight-rippled-poles"
+    ],
+    "oracle": "poles-on-the-ellipse",
+    "properties": [
+      "waves-within-the-ripple",
+      "poles-from-the-ellipse",
+      "signal-obeys-the-rippled-filter"
+    ],
+    "adapter": "section-waves"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/chebyshev-filter/algorithm.lean",
+      "digest": "sha256:d03f4c28775c90d7a8cccb4f0114e7c7595d74085c97a8ae3169a68ee70e52fa",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:a9f527a1e1e3b8b07e6e5e7b5c299b1c34a5f37f38985a5d7325dea2c9a3884b"
+    }
+  ],
+  "digest": "sha256:b7a5317fe40876435b0f3d4c0ed8ef33c04ebcf4bb3f473875ba7aca48c48e62"
+}

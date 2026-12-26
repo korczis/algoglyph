@@ -11,8 +11,8 @@
    "url": null,
    "inventoried": true,
    "cited": 185,
-   "live": 9,
-   "planned": 176,
+   "live": 10,
+   "planned": 175,
    "chapters": [
     {
      "n": 1,
@@ -326,8 +326,8 @@
      "n": 8,
      "title": "Logistic regression",
      "total": 10,
-     "live": 0,
-     "planned": 10,
+     "live": 1,
+     "planned": 9,
      "algorithms": [
       {
        "section": "8.3.4",
@@ -397,7 +397,7 @@
        "name": "Least mean squares",
        "entry": "lms-adaptive-filter",
        "title": "LMS adaptive filter",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "8.6.3",
@@ -3020,6 +3020,20 @@
    "chapters": []
   },
   {
+   "id": "smith-dsp-guide",
+   "title": "The Scientist and Engineer's Guide to Digital Signal Processing",
+   "author": "Steven W. Smith",
+   "publisher": "California Technical Publishing",
+   "year": 1997,
+   "kind": "book",
+   "url": "https://www.dspguide.com/",
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "leighton-1985",
    "title": "Tight bounds on the complexity of parallel sorting",
    "author": "T. Leighton",
@@ -3139,6 +3153,20 @@
    "year": 2001,
    "kind": "paper",
    "url": "https://doi.org/10.1080/0022250X.2001.9990249",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "vose-alias-1991",
+   "title": "A Linear Algorithm for Generating Random Numbers with a Given Distribution (IEEE Transactions on Software Engineering 17(9), 972–975)",
+   "author": "Michael D. Vose",
+   "publisher": null,
+   "year": 1991,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/32.92917",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -3314,6 +3342,20 @@
    "chapters": []
   },
   {
+   "id": "widrow-hoff-1960",
+   "title": "Adaptive Switching Circuits (1960 IRE WESCON Convention Record, Part 4, 96–104)",
+   "author": "Bernard Widrow, Marcian E. Hoff",
+   "publisher": null,
+   "year": 1960,
+   "kind": "paper",
+   "url": "https://isl.stanford.edu/~widrow/publications.html",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "de-leva-1996",
    "title": "Adjustments to Zatsiorsky-Seluyanov's segment inertia parameters (Journal of Biomechanics 29(9), 1223–1230)",
    "author": "Paolo de Leva",
@@ -3377,6 +3419,20 @@
    "year": 1981,
    "kind": "paper",
    "url": "https://doi.org/10.1109/TASSP.1981.1163535",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "walker-alias-1977",
+   "title": "An Efficient Method for Generating Discrete Random Variables with General Distributions (ACM Transactions on Mathematical Software 3(3), 253–256)",
+   "author": "Alastair J. Walker",
+   "publisher": null,
+   "year": 1977,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/355744.355749",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -3958,6 +4014,20 @@
    "chapters": []
   },
   {
+   "id": "giannoulis-compressor-2012",
+   "title": "Digital Dynamic Range Compressor Design: A Tutorial and Analysis (Journal of the Audio Engineering Society 60(6), 399–408)",
+   "author": "Dimitrios Giannoulis, Michael Massberg, Joshua D. Reiss",
+   "publisher": null,
+   "year": 2012,
+   "kind": "paper",
+   "url": "https://www.aes.org/e-lib/browse.cfm?elib=16354",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "etsi-en-302-307-2",
    "title": "Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 2: DVB-S2 Extensions (DVB-S2X), EN 302 307-2 V1.4.1",
    "author": "ETSI",
@@ -4147,6 +4217,20 @@
    "year": 1975,
    "kind": "paper",
    "url": "https://people.csail.mit.edu/rivest/pubs/FR75a.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "tukey-eda-1977",
+   "title": "Exploratory Data Analysis",
+   "author": "John W. Tukey",
+   "publisher": "Addison-Wesley",
+   "year": 1977,
+   "kind": "book",
+   "url": "https://archive.org/details/exploratorydataa0000tuke_7616",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -5050,6 +5134,20 @@
    "chapters": []
   },
   {
+   "id": "butterworth-1930",
+   "title": "On the Theory of Filter Amplifiers (Experimental Wireless and the Wireless Engineer 7, 536–541)",
+   "author": "Stephen Butterworth",
+   "publisher": null,
+   "year": 1930,
+   "kind": "paper",
+   "url": "https://www.changpuak.ch/electronics/downloads/On_the_Theory_of_Filter_Amplifiers.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "auger-2018",
    "title": "On the Worst-Case Complexity of TimSort",
    "author": "N. Auger et al.",
@@ -5547,6 +5645,20 @@
    "year": 2013,
    "kind": "paper",
    "url": "https://jcgt.org/published/0002/02/01/",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "savitzky-golay-1964",
+   "title": "Smoothing and Differentiation of Data by Simplified Least Squares Procedures (Analytical Chemistry 36(8), 1627–1639)",
+   "author": "Abraham Savitzky, Marcel J. E. Golay",
+   "publisher": null,
+   "year": 1964,
+   "kind": "paper",
+   "url": "https://doi.org/10.1021/ac60214a047",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -6079,20 +6191,6 @@
    "year": 1911,
    "kind": "paper",
    "url": "https://doi.org/10.1080/14786440508637080",
-   "inventoried": false,
-   "cited": 1,
-   "live": 1,
-   "planned": 0,
-   "chapters": []
-  },
-  {
-   "id": "smith-dsp-guide",
-   "title": "The Scientist and Engineer's Guide to Digital Signal Processing",
-   "author": "Steven W. Smith",
-   "publisher": "California Technical Publishing",
-   "year": 1997,
-   "kind": "book",
-   "url": "https://www.dspguide.com/",
    "inventoried": false,
    "cited": 1,
    "live": 1,

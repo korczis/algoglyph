@@ -1843,6 +1843,49 @@ sources:
     year: 1998
     kind: report
     url: https://www.dinmedia.de/en/standard/en-50067/10130364
+  - id: butterworth-1930
+    title: 'On the Theory of Filter Amplifiers (Experimental Wireless and the Wireless Engineer 7, 536–541)'
+    author: Stephen Butterworth
+    year: 1930
+    kind: paper
+    url: https://www.changpuak.ch/electronics/downloads/On_the_Theory_of_Filter_Amplifiers.pdf
+  - id: tukey-eda-1977
+    title: Exploratory Data Analysis
+    author: John W. Tukey
+    publisher: Addison-Wesley
+    year: 1977
+    kind: book
+    url: https://archive.org/details/exploratorydataa0000tuke_7616
+  - id: savitzky-golay-1964
+    title: 'Smoothing and Differentiation of Data by Simplified Least Squares Procedures (Analytical Chemistry 36(8), 1627–1639)'
+    author: Abraham Savitzky, Marcel J. E. Golay
+    year: 1964
+    kind: paper
+    url: https://doi.org/10.1021/ac60214a047
+  - id: giannoulis-compressor-2012
+    title: 'Digital Dynamic Range Compressor Design: A Tutorial and Analysis (Journal of the Audio Engineering Society 60(6), 399–408)'
+    author: Dimitrios Giannoulis, Michael Massberg, Joshua D. Reiss
+    year: 2012
+    kind: paper
+    url: https://www.aes.org/e-lib/browse.cfm?elib=16354
+  - id: walker-alias-1977
+    title: 'An Efficient Method for Generating Discrete Random Variables with General Distributions (ACM Transactions on Mathematical Software 3(3), 253–256)'
+    author: Alastair J. Walker
+    year: 1977
+    kind: paper
+    url: https://doi.org/10.1145/355744.355749
+  - id: vose-alias-1991
+    title: 'A Linear Algorithm for Generating Random Numbers with a Given Distribution (IEEE Transactions on Software Engineering 17(9), 972–975)'
+    author: Michael D. Vose
+    year: 1991
+    kind: paper
+    url: https://doi.org/10.1109/32.92917
+  - id: widrow-hoff-1960
+    title: 'Adaptive Switching Circuits (1960 IRE WESCON Convention Record, Part 4, 96–104)'
+    author: Bernard Widrow, Marcian E. Hoff
+    year: 1960
+    kind: paper
+    url: https://isl.stanford.edu/~widrow/publications.html
   - id: gardner-phaselock-2005
     title: Phaselock Techniques (third edition)
     author: Floyd M. Gardner

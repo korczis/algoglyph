@@ -218,11 +218,11 @@ describe('the published data', () => {
     const inLab = new Set(labs.map((l) => l.tool));
     expect(withoutLab).toEqual(Object.keys(CERTIFIED).filter((id) => !inLab.has(id)).sort());
     expect(withoutLab).toEqual([
-      'algoglyph_am-envelope-detector', 'algoglyph_bin-packing', 'algoglyph_cic-decimator', 'algoglyph_dag-path-labels', 'algoglyph_damerau-levenshtein',
+      'algoglyph_alias-method', 'algoglyph_am-envelope-detector', 'algoglyph_bin-packing', 'algoglyph_butterworth-filter', 'algoglyph_chebyshev-filter', 'algoglyph_cic-decimator', 'algoglyph_dag-path-labels', 'algoglyph_damerau-levenshtein',
       'algoglyph_de-emphasis', 'algoglyph_digital-pll', 'algoglyph_direct-digital-synthesis', 'algoglyph_direction-optimizing-bfs', 'algoglyph_dominator-tree',
-      'algoglyph_dynamic-time-warping', 'algoglyph_floyd-rivest-selection',
-      'algoglyph_goertzel-algorithm', 'algoglyph_halfband-decimation', 'algoglyph_introselect', 'algoglyph_kahn-waves', 'algoglyph_kepler-orbits', 'algoglyph_median-of-medians',
-      'algoglyph_modulation-and-demodulation', 'algoglyph_partial-quicksort', 'algoglyph_pcg-random', 'algoglyph_poisson-grid', 'algoglyph_polyphase-resampler', 'algoglyph_rds-block-sync', 'algoglyph_tarjan-scc',
+      'algoglyph_dynamic-range-compressor', 'algoglyph_dynamic-time-warping', 'algoglyph_floyd-rivest-selection',
+      'algoglyph_goertzel-algorithm', 'algoglyph_halfband-decimation', 'algoglyph_introselect', 'algoglyph_kahn-waves', 'algoglyph_kepler-orbits', 'algoglyph_lms-adaptive-filter', 'algoglyph_median-of-medians',
+      'algoglyph_modulation-and-demodulation', 'algoglyph_partial-quicksort', 'algoglyph_pcg-random', 'algoglyph_poisson-grid', 'algoglyph_polyphase-resampler', 'algoglyph_rds-block-sync', 'algoglyph_running-median-filter', 'algoglyph_savitzky-golay', 'algoglyph_tarjan-scc',
     ]);
     expect(certified.filter((t: { lab: string | null; plate: string | null }) => t.lab === null).every((t: { plate: string | null }) => t.plate === null)).toBe(true);
     expect(pub.tools.every((t: { status: string }) => ['certified', 'candidate', 'none'].includes(t.status))).toBe(true);

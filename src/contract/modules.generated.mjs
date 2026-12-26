@@ -2,6 +2,7 @@
 // Never edited; a stale copy is refused (rule project.algorithm-contract).
 import * as m_ach_matrix from './ach-matrix.mjs';
 import * as m_additive_congruential from './additive-congruential.mjs';
+import * as m_alias_method from './alias-method.mjs';
 import * as m_am_envelope_detector from './am-envelope-detector.mjs';
 import * as m_articulation_points from './articulation-points.mjs';
 import * as m_avl_tree_sort from './avl-tree-sort.mjs';
@@ -14,8 +15,10 @@ import * as m_bipartite_matching from './bipartite-matching.mjs';
 import * as m_breadth_first_search from './breadth-first-search.mjs';
 import * as m_bridges from './bridges.mjs';
 import * as m_bubble_sort from './bubble-sort.mjs';
+import * as m_butterworth_filter from './butterworth-filter.mjs';
 import * as m_cartesian_tree_sort from './cartesian-tree-sort.mjs';
 import * as m_ccw_intersection from './ccw-intersection.mjs';
+import * as m_chebyshev_filter from './chebyshev-filter.mjs';
 import * as m_cic_decimator from './cic-decimator.mjs';
 import * as m_circle_sort from './circle-sort.mjs';
 import * as m_civil_days from './civil-days.mjs';
@@ -35,6 +38,7 @@ import * as m_direct_digital_synthesis from './direct-digital-synthesis.mjs';
 import * as m_direction_optimizing_bfs from './direction-optimizing-bfs.mjs';
 import * as m_dominator_tree from './dominator-tree.mjs';
 import * as m_double_selection_sort from './double-selection-sort.mjs';
+import * as m_dynamic_range_compressor from './dynamic-range-compressor.mjs';
 import * as m_dynamic_time_warping from './dynamic-time-warping.mjs';
 import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_euler_tour from './euler-tour.mjs';
@@ -59,6 +63,7 @@ import * as m_knuth_morris_pratt from './knuth-morris-pratt.mjs';
 import * as m_kosaraju_scc from './kosaraju-scc.mjs';
 import * as m_library_sort from './library-sort.mjs';
 import * as m_linear_congruential from './linear-congruential.mjs';
+import * as m_lms_adaptive_filter from './lms-adaptive-filter.mjs';
 import * as m_longest_common_subsequence from './longest-common-subsequence.mjs';
 import * as m_merkle_tree from './merkle-tree.mjs';
 import * as m_modulation_and_demodulation from './modulation-and-demodulation.mjs';
@@ -78,6 +83,8 @@ import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
 import * as m_rds_block_sync from './rds-block-sync.mjs';
 import * as m_roots_and_logarithms from './roots-and-logarithms.mjs';
+import * as m_running_median_filter from './running-median-filter.mjs';
+import * as m_savitzky_golay from './savitzky-golay.mjs';
 import * as m_selection_sort from './selection-sort.mjs';
 import * as m_selection from './selection.mjs';
 import * as m_shaker_sort from './shaker-sort.mjs';
@@ -99,6 +106,7 @@ import * as m_weighted_quick_union from './weighted-quick-union.mjs';
 export const MODULES = {
   'ach-matrix.mjs': m_ach_matrix,
   'additive-congruential.mjs': m_additive_congruential,
+  'alias-method.mjs': m_alias_method,
   'am-envelope-detector.mjs': m_am_envelope_detector,
   'articulation-points.mjs': m_articulation_points,
   'avl-tree-sort.mjs': m_avl_tree_sort,
@@ -111,8 +119,10 @@ export const MODULES = {
   'breadth-first-search.mjs': m_breadth_first_search,
   'bridges.mjs': m_bridges,
   'bubble-sort.mjs': m_bubble_sort,
+  'butterworth-filter.mjs': m_butterworth_filter,
   'cartesian-tree-sort.mjs': m_cartesian_tree_sort,
   'ccw-intersection.mjs': m_ccw_intersection,
+  'chebyshev-filter.mjs': m_chebyshev_filter,
   'cic-decimator.mjs': m_cic_decimator,
   'circle-sort.mjs': m_circle_sort,
   'civil-days.mjs': m_civil_days,
@@ -132,6 +142,7 @@ export const MODULES = {
   'direction-optimizing-bfs.mjs': m_direction_optimizing_bfs,
   'dominator-tree.mjs': m_dominator_tree,
   'double-selection-sort.mjs': m_double_selection_sort,
+  'dynamic-range-compressor.mjs': m_dynamic_range_compressor,
   'dynamic-time-warping.mjs': m_dynamic_time_warping,
   'euclid-gcd.mjs': m_euclid_gcd,
   'euler-tour.mjs': m_euler_tour,
@@ -156,6 +167,7 @@ export const MODULES = {
   'kosaraju-scc.mjs': m_kosaraju_scc,
   'library-sort.mjs': m_library_sort,
   'linear-congruential.mjs': m_linear_congruential,
+  'lms-adaptive-filter.mjs': m_lms_adaptive_filter,
   'longest-common-subsequence.mjs': m_longest_common_subsequence,
   'merkle-tree.mjs': m_merkle_tree,
   'modulation-and-demodulation.mjs': m_modulation_and_demodulation,
@@ -175,6 +187,8 @@ export const MODULES = {
   'rabin-karp.mjs': m_rabin_karp,
   'rds-block-sync.mjs': m_rds_block_sync,
   'roots-and-logarithms.mjs': m_roots_and_logarithms,
+  'running-median-filter.mjs': m_running_median_filter,
+  'savitzky-golay.mjs': m_savitzky_golay,
   'selection-sort.mjs': m_selection_sort,
   'selection.mjs': m_selection,
   'shaker-sort.mjs': m_shaker_sort,

@@ -1,0 +1,85 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "running-median-filter"
+title = "Running median"
+status = "live"
+engine = "signal"
+taxonomy = "signals/filters"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["changed", "moved"]
+
+[[flow.params]]
+key = "width"
+label = "Width"
+kind = "range"
+min = 1
+max = 63
+step = 1
+value = 3
+
+[capability]
+id = "algoglyph.running-median-filter"
+tool = "algoglyph_running-median-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/running-median-filter/algorithm.rhai"
+digest = "sha256:bf29da227c4fbf0b56fe5115996807427050f37e9566b1d77a0ff9133c7e5d3a"
+contract_digest = "sha256:c57c72a7b6db90db11cde65235cdde52182703f232d0ee0cc9787f65bb0ce810"
+check = true
+
+[[capability.params]]
+default = [1, 2, 30, 1, 2, 9, 10, -20, 9, 10]
+help = "the signal, 1 to 1024 values within ±1e9"
+label = "Samples"
+max_items = 1024
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = 3
+help = "how many samples the window holds, an odd number from 1 to 63"
+label = "Width"
+max = 63
+min = 1
+path = "width"
+type = "integer"
+
+[[capability.views]]
+keys = ["changed", "moved"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["came", "high", "left", "low", "n", "value"]
+key = "steps"
+kind = "table"
