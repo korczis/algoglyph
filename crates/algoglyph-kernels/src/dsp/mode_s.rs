@@ -76,8 +76,6 @@ impl Frame {
     /// order, NaN where the frame does not say.
     pub fn row(&self) -> [f64; ROW.len()] {
         let m = &self.message;
-        let or_nan = |v: Option<f64>| v.unwrap_or(f64::NAN);
-        let flag = |v: Option<bool>| or_nan(v.map(|b| f64::from(u8::from(b))));
         let velocity = m.velocity;
         [
             self.at,
@@ -106,7 +104,49 @@ impl Frame {
             or_nan(m.cpr.map(|c| f64::from(c.lon))),
         ]
     }
+
+    /// What the frame says of the aircraft's state and of its flight on the ground: the columns
+    /// [`STATUS`] names, in its order, NaN where the frame does not say.
+    pub fn status_row(&self) -> [f64; STATUS.len()] {
+        let m = &self.message;
+        [
+            or_nan(m.squawk.map(f64::from)),
+            flag(m.on_ground),
+            or_nan(m.surface.and_then(|s| s.speed_kt)),
+            or_nan(m.surface.and_then(|s| s.track_deg)),
+            or_nan(m.emergency.map(|e| f64::from(e.code()))),
+            or_nan(m.flight_status.map(|s| f64::from(s.code()))),
+            flag(m.alert),
+            flag(m.ident),
+            or_nan(m.target.and_then(|t| t.altitude_ft)),
+            or_nan(m.target.and_then(|t| t.heading_deg)),
+        ]
+    }
 }
+
+/// A column of a frame that does not say it is no number.
+fn or_nan(v: Option<f64>) -> f64 {
+    v.unwrap_or(f64::NAN)
+}
+
+fn flag(v: Option<bool>) -> f64 {
+    or_nan(v.map(|b| f64::from(u8::from(b))))
+}
+
+/// The columns of [`Frame::status_row`]. A host asks how many there are; new ones are only ever
+/// appended.
+pub const STATUS: [&str; 10] = [
+    "squawk, its four digits as a number, 7700",
+    "on the ground, 1 or 0",
+    "speed on the ground, kt",
+    "track on the ground, degrees",
+    "emergency: 0 none, 1 general, 2 medical, 3 minimum fuel, 4 no radio, 5 unlawful interference, 6 downed",
+    "flight status: 0 airborne, 1 ground, 2 alert airborne, 3 alert ground, 4 alert and ident, 5 ident, 6 and 7 unassigned",
+    "alert, 1 or 0",
+    "ident, 1 or 0",
+    "altitude selected, ft",
+    "heading selected, degrees",
+];
 
 /// The columns of [`Frame::row`].
 pub const ROW: [&str; 20] = [
@@ -266,7 +306,7 @@ impl ModeSReceiver {
         let shapes: Vec<Shape> = (0..steps)
             .map(|k| Shape::new(chip, len, k as f64 / steps as f64))
             .collect();
-        let ahead = shapes.iter().map(|s| s.first + s.data.len()).max()? + 1;
+        let ahead = shapes.iter().fold(0, |n, s| n.max(s.first + s.data.len())) + 1;
         let near = chip.ceil() as usize;
         let span = ahead + near + 2;
         Some(Self {
@@ -719,6 +759,7 @@ mod tests {
                 let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
                 let end = (start + 120e-6 * f64::from(rate)).ceil() as usize;
                 assert_eq!(r.process(&iq[..end + r.latency()]).len(), 1, "{rate} {start}");
+                assert_eq!(r.frames()[0].bytes(), &b.frame, "{rate} {start}");
             }
         }
     }
@@ -831,6 +872,40 @@ mod tests {
         let mut wrong = b;
         wrong.frame[6] ^= 1;
         assert!(receive(&sky(&[wrong], rate, 10_000, -50.0, 3), rate).is_empty());
+    }
+
+    #[test]
+    fn a_repair_that_makes_another_format_of_it_is_none() {
+        // format 19, a military squitter nobody reads here, with a parity that holds
+        let mut frame = [0x5A; LONG];
+        frame[0] = 19 << 3;
+        let parity = crc24(&frame[..11]);
+        frame[11..].copy_from_slice(&parity.to_be_bytes()[1..]);
+        let rate = 8_000_000;
+        let b = Burst { frame, ..burst(EVEN, 5_000.0, -20.0) };
+        let mut iq = sky(&[b], rate, 10_000, -50.0, 3);
+        // the bit that tells it from format 17
+        hurt(&mut iq, &b, rate, 3);
+        let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+        assert!(r.process(&iq).is_empty());
+        assert!(r.counts().preambles > 0);
+    }
+
+    #[test]
+    fn an_airspeed_says_which_it_is() {
+        let rate = 2_400_000;
+        // the published airspeed, and the same frame with the bit that says indicated
+        let kind = |indicated: bool| {
+            let mut b = burst("8DA05F219B06B6AF189400CBC33F", 5_000.3, -20.0);
+            if indicated {
+                b.frame[7] &= 0x7F;
+                let parity = crc24(&b.frame[..11]);
+                b.frame[11..].copy_from_slice(&parity.to_be_bytes()[1..]);
+            }
+            let row = receive(&sky(&[b], rate, 10_000, -50.0, 3), rate)[0].row();
+            (row[13], row[16])
+        };
+        assert_eq!((kind(true), kind(false)), ((375.0, 1.0), (375.0, 2.0)));
     }
 
     #[test]

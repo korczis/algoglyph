@@ -41,12 +41,23 @@ fn apart(a: (f64, f64), b: (f64, f64)) -> f64 {
     2.0 * h.sqrt().min(1.0).asin().to_degrees()
 }
 
+/// Where the receiver stands. It is told and never told on: `Debug` withholds it, so no log or
+/// panic message of a receiver holds it.
+#[derive(Clone, Copy)]
+struct Here((f64, f64));
+
+impl core::fmt::Debug for Here {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str("withheld")
+    }
+}
+
 /// The aircraft heard, and their last position reports.
 #[derive(Clone, Debug)]
 pub struct Tracker {
     tracks: Vec<Track>,
     /// Where the receiver stands, when it was told.
-    here: Option<(f64, f64)>,
+    here: Option<Here>,
     /// The last position decoded in the air, whoever's.
     aloft: Option<(f64, f64)>,
 }
@@ -73,7 +84,7 @@ impl Tracker {
     pub fn set_reference(&mut self, here: Option<(f64, f64)>) -> bool {
         let good = here.is_none_or(|(lat, lon)| lat.abs() <= 90.0 && lon.abs() <= 180.0);
         if good {
-            self.here = here;
+            self.here = here.map(Here);
         }
         good
     }
@@ -104,7 +115,7 @@ impl Tracker {
         }
         if let Some(s) = m.surface {
             t.surface[usize::from(s.report.odd)] = Some((s.report, at));
-            if let Some(here) = self.here {
+            if let Some(Here(here)) = self.here {
                 return surface_position_near(s.report, here);
             }
             // dump1090 reads one report by the mean of all positions in the air. They may lie past
@@ -199,8 +210,24 @@ mod tests {
         assert!(t.set_reference(Some((51.990, 4.375))));
         assert!(!t.set_reference(Some((91.0, 0.0))) && !t.set_reference(Some((0.0, f64::NAN))));
         assert!(is_place(t.take(&read(ODD), 0.0)));
+        let shown = format!("{t:?}");
+        assert!(shown.contains("withheld") && !shown.contains("51.99") && !shown.contains("4.375"), "{shown}");
         assert!(t.set_reference(None));
         assert_eq!(t.take(&read(ODD), 0.1), None);
+    }
+
+    #[test]
+    fn a_pair_that_fits_no_place_gives_none_and_keeps_the_last() {
+        let at = |lat, odd| Message { cpr: Some(Cpr { odd, lat, lon: 0 }), ..read("8D40621D58C382D690C8AC2863A7") };
+        let mut t = Tracker::new();
+        t.take(&read("8D40621D58C382D690C8AC2863A7"), 0.0);
+        t.take(&read("8D40621D58C386435CC412692AD6"), 0.0);
+        let last = t.aloft;
+        assert!(last.is_some());
+        // a latitude past the pole
+        t.take(&at(0, false), 1.0);
+        assert_eq!(t.take(&at(65_536, true), 1.0), None);
+        assert_eq!(t.aloft, last);
     }
 
     #[test]

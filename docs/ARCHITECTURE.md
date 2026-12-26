@@ -276,9 +276,14 @@ needs a place to start from: `set_reference` tells the receiver where it stands,
 reports within 45 NM; without it a pair is placed by the last aircraft placed in the air, and with
 neither there is none. Not read: the other Comm-B registers, heights in metres, type codes 23 (test)
 and 24 (surface system), resolution advisories (28, subtype 2), DO-260A's target state (29, subtype
-0), coarse TIS-B and format 24. The capability's contract and the C ABI's 20 columns stay narrower
-than `Message`: of a report from the ground the ABI gives at most the position, the capability
-none. The kernels call the platform's
+0), coarse TIS-B and format 24. The C ABI gives each frame two rows: `ag_dsp_mode_s_rows`, whose 20
+columns stay as they are, and `ag_dsp_mode_s_status` beside it (squawk, on the ground, speed and
+track there, emergency, flight status, alert, ident, altitude and heading selected), whose length
+`ag_dsp_mode_s_status_columns` answers and whose later columns are only ever appended. A value a
+frame does not say is NaN in both, never 0; the header of `dsp/abi.rs` lists the columns and the
+number codes. `ag_dsp_mode_s_reference` tells the receiver where it stands; that place only goes in:
+no call gives it back and `Debug` withholds it. The capability's contract stays narrower than
+`Message`: of a report from the ground it gives no position. The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their

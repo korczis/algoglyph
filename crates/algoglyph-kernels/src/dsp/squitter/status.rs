@@ -105,6 +105,19 @@ impl FlightStatus {
         }
     }
 
+    /// Its field, 0 to 7, as [`crate::dsp::mode_s::STATUS`] gives it to a host.
+    pub fn code(self) -> u8 {
+        match self {
+            Self::Airborne => 0,
+            Self::Ground => 1,
+            Self::AlertAirborne => 2,
+            Self::AlertGround => 3,
+            Self::AlertIdent => 4,
+            Self::Ident => 5,
+            Self::Unassigned(code) => code,
+        }
+    }
+
     pub fn on_ground(self) -> Option<bool> {
         match self {
             Self::Airborne | Self::AlertAirborne => Some(false),
@@ -220,6 +233,19 @@ impl Emergency {
         }
     }
 
+    /// The number an aircraft status message gives it, 0 to 6; a squawk's emergency has the same.
+    pub fn code(self) -> u8 {
+        match self {
+            Self::No => 0,
+            Self::General => 1,
+            Self::Medical => 2,
+            Self::MinimumFuel => 3,
+            Self::RadioFailure => 4,
+            Self::UnlawfulInterference => 5,
+            Self::Downed => 6,
+        }
+    }
+
     /// The emergency state of an aircraft status message; 7 is reserved.
     pub(super) fn read(code: u32) -> Option<Self> {
         Some(match code {
@@ -261,6 +287,7 @@ mod tests {
             assert_eq!((s.on_ground(), s.alert(), s.ident()), want, "{s:?}");
         }
         assert_eq!(FlightStatus::read(7), FlightStatus::Unassigned(7));
+        assert!((0..8).all(|code| u32::from(FlightStatus::read(code).code()) == code));
         assert_eq!([0, 1, 2, 3].map(surveillance_status),
             [(false, no), (true, None), (true, None), (false, yes)]);
     }
@@ -296,5 +323,6 @@ mod tests {
         assert_eq!([0, 1, 2, 3, 4, 5, 6, 7].map(Emergency::read), [Some(No), Some(General),
             Some(Medical), Some(MinimumFuel), Some(RadioFailure), Some(UnlawfulInterference),
             Some(Downed), None]);
+        assert!((0..7).all(|code| Emergency::read(code).map(|e| u32::from(e.code())) == Some(code)));
     }
 }
