@@ -30,7 +30,9 @@ if (process.argv.includes('--negative-control')) {
     const contract = JSON.parse(readFileSync(`${root}/algorithms/${id}/contract.json`, 'utf8'));
     const c = JSON.parse(readFileSync(`${root}/algorithms/${id}/cases.json`, 'utf8')).cases[0];
     const oracle = ORACLES[contract.registry.oracle];
-    const refused = oracle.matchesCase(oracle.contradict(c), JSON.parse(JSON.stringify(c.expect))) !== null || oracle.caseError(oracle.contradict(c)) !== null;
+    // the oracle's own judgement first: an expectation is not a whole answer, and matchesCase may need one
+    const lie = oracle.contradict(c);
+    const refused = oracle.caseError(lie) !== null || oracle.matchesCase(lie, structuredClone(c.expect)) !== null;
     console.log(`mcp-contract: ${refused ? 'refused' : 'NOT REFUSED'}: a doctored expectation for ${id}`);
     if (!refused) bad++;
   }

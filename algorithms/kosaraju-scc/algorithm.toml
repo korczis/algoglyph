@@ -1,0 +1,71 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "kosaraju-scc"
+title = "Strong components (Kosaraju)"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/digraphs"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.kosaraju-scc"
+tool = "algoglyph_kosaraju-scc"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/kosaraju-scc/algorithm.rhai"
+digest = "sha256:c43f5a42d7f02d983e979bf335ecd7406f6285b4253065f702d1309519071395"
+contract_digest = "sha256:01dfbe73e53f8127c7824008c83f042d9b864d6ce622c0e77bb40649dba1a509"
+check = true
+
+[[capability.params]]
+default = [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 3], [5, 4], [5, 6], [6, 7], [7, 5], [1, 6], [8, 8]]
+help = "directed edges [from, to]"
+label = "Edges"
+max_items = 3000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 9
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 300
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["count", "edge_checks", "largest", "vertices"]
+kind = "readouts"
+
+[[capability.views]]
+key = "component"
+kind = "chart"
+
+[[capability.views]]
+key = "finished"
+kind = "chart"
+
+[[capability.views]]
+columns = ["component", "pass", "vertex"]
+key = "steps"
+kind = "table"

@@ -1,0 +1,242 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "dag-shortest-paths",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "acyclic-weighted-graph-and-a-source",
+          "statement": "vertices is an integer from 1 to 300; edges is a list of at most 3,000 integer triples [from, to, weight] with both ends from 0 to vertices − 1, |weight| ≤ 1,000,000 and no directed cycle; and source is one of the vertices."
+        }
+      ],
+      "oracle": "dag-shortest-paths-reference",
+      "properties": [
+        "dag-order-points-every-edge-forward",
+        "dag-distances-least-of-all-paths",
+        "dag-parents-carry-the-distances",
+        "one-pass-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "dag-pass"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that one pass over edges in a topological order of their tails leaves the least cost of any walk from the source, whatever the signs of the weights, and states the order and the distances of each reference case; nothing proves that every graph without a cycle has such an order, or that algorithm.rhai computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DagShortestPaths",
+          "title": "Shortest paths in a DAG, the distances of the reference cases stated to Lean",
+          "statement": "onLists {vertices} {source} {order} {edges} = ({distances}, true)",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let via = dist[u] + e[2];",
+          "replace": "let via = dist[u] + e[2].abs();"
+        },
+        "editViolates": "dag-distances-least-of-all-paths",
+        "editLabel": "what an edge costs",
+        "stepWord": "Vertex",
+        "lieViolates": [
+          "dag-distances-least-of-all-paths"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Build a topological order first, then relax each reached vertex's out-edges exactly once, in that order.",
+        "Explain why one pass suffices, every predecessor being final before a vertex is reached, so that negative weights do no harm.",
+        "Compare its relaxations with Bellman–Ford's rounds on the layered DAG of the shortest-paths lab."
+      ],
+      "misconceptions": [
+        "Negative weights do not force a slower algorithm on a DAG; where Dijkstra's greedy settling could go wrong, the topological order still gives the distances Bellman–Ford does in a single pass.",
+        "One pass works because the edges are sorted by weight; the weights play no part in the order, only the directions of the edges do.",
+        "The source has to come first in the order; vertices before it cannot be reached from it, and the pass skips them."
+      ],
+      "exercises": [
+        {
+          "id": "lengths-without-sign",
+          "prompt": "Take the absolute value of every weight, then run it and read which properties the independent oracle names. Which way to vertex 1 is now preferred, and what does it really cost?",
+          "input": {
+            "vertices": 3,
+            "source": 0,
+            "edges": [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                5
+              ],
+              [
+                2,
+                1,
+                -3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let via = dist[u] + e[2];",
+              "replace": "let via = dist[u] + e[2].abs();"
+            }
+          ],
+          "violates": [
+            "dag-distances-least-of-all-paths",
+            "one-pass-replays",
+            "dag-parents-carry-the-distances"
+          ]
+        },
+        {
+          "id": "take-them-by-number",
+          "prompt": "Relax the vertices by their numbers instead of in topological order. Which vertex is looked at too early here, and which one is therefore never reached?",
+          "input": {
+            "vertices": 4,
+            "source": 0,
+            "edges": [
+              [
+                0,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                1
+              ],
+              [
+                1,
+                3,
+                1
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "for u in order {",
+              "replace": "for u in 0..n {"
+            }
+          ],
+          "violates": [
+            "dag-distances-least-of-all-paths",
+            "one-pass-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "vertices": 3,
+            "source": 0,
+            "edges": [
+              [
+                0,
+                1,
+                4
+              ],
+              [
+                0,
+                2,
+                5
+              ],
+              [
+                2,
+                1,
+                -3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let via = dist[u] + e[2];",
+              "replace": "let via = dist[u] + e[2].abs();"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "dag-distances-least-of-all-paths",
+            "one-pass-replays",
+            "dag-parents-carry-the-distances"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E)"
+  },
+  "declarations_digest": "sha256:43b7a4e6b19835872247248007e817cfa0f0bc3a8bde6f206e250fce6d0543bd",
+  "sources": {
+    "entry": "sha256:7e25a01f45cc86d5e769ed734762ec59fa7a655a9a4578d0f8963c2042b4455f",
+    "rhai": "sha256:04ecc1c3febf4efb0a359ac300455c2d8739b400679e554cce8364035dd25b11",
+    "cases": "sha256:6d65bb268e74425129bc3c741bcb95ccf8fbb68132c847cea7525bb57c1dd74e",
+    "readme": "sha256:7e25a01f45cc86d5e769ed734762ec59fa7a655a9a4578d0f8963c2042b4455f",
+    "lean": "sha256:5619ad60a346b85e35df4675f6ff9a5e2fcdd9d16fe56984a4e82ca4a08f721f"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:8238193b9165e128826d21fea1e7a0e324b99df069475d5789bd9d12737bac25"
+    }
+  },
+  "registry": {
+    "validators": [
+      "acyclic-weighted-graph-and-a-source"
+    ],
+    "oracle": "dag-shortest-paths-reference",
+    "properties": [
+      "dag-order-points-every-edge-forward",
+      "dag-distances-least-of-all-paths",
+      "dag-parents-carry-the-distances",
+      "one-pass-replays"
+    ],
+    "adapter": "dag-pass"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/dag-shortest-paths/algorithm.lean",
+      "digest": "sha256:5619ad60a346b85e35df4675f6ff9a5e2fcdd9d16fe56984a4e82ca4a08f721f",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:43b7a4e6b19835872247248007e817cfa0f0bc3a8bde6f206e250fce6d0543bd"
+    }
+  ],
+  "digest": "sha256:46c9b81107692a9695059cf59558d1fe548180571cb1d83c2838a283e4845a52"
+}

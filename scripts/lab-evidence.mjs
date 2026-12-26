@@ -10,6 +10,7 @@
 //                                                 and refuse any difference from the lab module
 //   --wasm <file>                                 the lab module (default src/wasm/algoglyph_lab.wasm)
 // Exit 1 on any finding.
+import { request } from './lib/mcp.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -33,7 +34,7 @@ const ask = (request) => {
   return new TextDecoder().decode(new Uint8Array(exports.memory.buffer, exports.ag_lab_output(), len));
 };
 let id = 0;
-const line = (tool, a) => JSON.stringify({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name: tool, arguments: a } });
+const line = (tool, a) => JSON.stringify(request(++id, 'tools/call', { name: tool, arguments: a }));
 const result = (reply) => { const r = JSON.parse(reply).result; return { text: r.content[0].text, isError: r.isError }; };
 const viaLab = (tool, a) => {
   const e = JSON.parse(ask(JSON.stringify({ op: 'mcp', line: line(tool, a) })));

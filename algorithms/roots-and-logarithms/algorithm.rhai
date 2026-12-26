@@ -14,6 +14,7 @@
 //! as the plate reads them. Ladder: rung k is ⌊√(r_{k−1}·S)⌋ from r_0 = 10·S, so r_k ≈ 10^(1/2^k);
 //! each rung that fits beneath what is left of a divides it out and adds the bit 1/2^k;
 //! `ladder_corrected` adds Feynman's δ/ln 10 with ln 10 ≈ 2^k(r_k − S) from the ladder itself.
+//! `steps` sets Newton and the secant method side by side: each iterate with its correct digits.
 //!
 //! Correct digits, ratios and rates are rounded to nine decimals, so that a platform's last bit
 //! of log₁₀ never changes a recorded result.
@@ -39,6 +40,8 @@ fn meta() {
         examples: #{
             seven: #{ a: 7, digits: 8, iterations: 14, steps: 400, rungs: 24 },
             three_short: #{ a: 3, digits: 4, iterations: 6, steps: 20, rungs: 12 },
+            // too short a run to measure any rate: those answers are null
+            least: #{ a: 2, digits: 2, iterations: 1, steps: 1, rungs: 2 },
         },
     }
 }
@@ -81,6 +84,16 @@ fn run(input) {
     let e_last = (lad.ln10[n - 1] - lad.ln10_reference).abs();
     let e_prev = (lad.ln10[n - 2] - lad.ln10_reference).abs();
     let t = a * s * s;
+    let steps = [];
+    for k in 0..=input.iterations {
+        steps.push(#{
+            k: k,
+            newton: roots.newton[k],
+            newton_digits: dn[k],
+            secant: roots.secant[k],
+            secant_digits: ds[k],
+        });
+    }
     #{
         scale: s,
         newton: roots.newton,
@@ -106,6 +119,7 @@ fn run(input) {
         bits_rate: slope(p1),
         corrected_rate: slope(p2),
         ln10_error_ratio: if e_last == 0 { () } else { ((e_prev * 1_000_000) / e_last).to_float() / 1e6 },
+        steps: steps,
     }
 }
 
@@ -284,7 +298,7 @@ fn round9(x) {
     (x * 1e9).round() / 1e9
 }
 
-// The least-squares slope of y against x; () with fewer than two points.
+// The least-squares slope of y against x, no two x equal; () with fewer than two points.
 fn slope(pts) {
     if pts.len() < 2 {
         return ();
@@ -303,14 +317,17 @@ fn slope(pts) {
         sxy += (p[0] - mx) * (p[1] - my);
         sxx += (p[0] - mx) * (p[0] - mx);
     }
-    if sxx == 0.0 { () } else { round9(sxy / sxx) }
+    round9(sxy / sxx)
 }
 
 // Independent of `run`: the reference root r satisfies r² ≤ T < (r + 1)², so it is ⌊√T⌋; every
 // Newton iterate after the start is at least r and none rises except from r to r + 1, as the integer iteration's
 // arithmetic–geometric mean bound says; bisection keeps lo² ≤ T and never moves down; each rung
 // satisfies r_k² ≤ r_{k−1}·S < (r_k + 1)²; the sums are the bits times S/2^k, the ln 10 estimates
-// are 2^k(r_k − S), and every digit count lies in [0, digits].
+// are 2^k(r_k − S), both references are the library's logarithms and the sums end within the last
+// rung of log₁₀ a; every digit count, raised back to a power of ten, gives its value's error; a digit
+// ratio takes one count to the next, a rate leaves residuals that no longer lean on the step, and the
+// steps are the iterates and their digits again.
 fn check(input, output) {
     let s = output.scale;
     let t = input.a * s * s;
@@ -337,6 +354,9 @@ fn check(input, output) {
             return false;
         }
     }
+    if output.ladder_rungs.len() != input.rungs {
+        return false;
+    }
     let prev = 10 * s;
     let sum = 0;
     for i in 0..output.ladder_rungs.len() {
@@ -355,11 +375,94 @@ fn check(input, output) {
         }
         prev = q;
     }
-    for list in [output.digits_newton, output.digits_secant, output.digits_bisection, output.digits_bits, output.digits_corrected] {
-        for d in list {
-            if d < 0.0 || d > input.digits.to_float() {
-                return false;
-            }
+    // truncation costs the series a few units of the last place: at most 30 of ln 10, 2 of log₁₀ a
+    let scale = s.to_float();
+    let exact = input.a.to_float().log() * scale;
+    if (output.ln10_reference.to_float() - 10.0.ln() * scale).abs() > 40.0
+        || (output.log10_reference.to_float() - exact).abs() > 4.0
+        || (sum.to_float() - exact).abs() > scale / (1 << input.rungs).to_float() + 4.0 {
+        return false;
+    }
+    let lg = output.log10_reference;
+    digits_hold(output.digits_newton, nw, r, input.digits)
+        && digits_hold(output.digits_secant, output.secant, r, input.digits)
+        && digits_hold(output.digits_bisection, bs, r, input.digits)
+        && digits_hold(output.digits_bits, output.ladder_sums, lg, input.digits)
+        && digits_hold(output.digits_corrected, output.ladder_corrected, lg, input.digits)
+        && ratio_holds(output.newton_ratio, output.digits_newton, input.digits)
+        && ratio_holds(output.secant_ratio, output.digits_secant, input.digits)
+        && rate_holds(output.bisection_rate, output.digits_bisection, 20)
+        && rate_holds(output.bits_rate, output.digits_bits, 4)
+        && rate_holds(output.corrected_rate, output.digits_corrected, 4)
+        && ln10_ratio_holds(output) && steps_hold(input, output)
+}
+
+// Whether the ratio takes the digits of the last pair past 5 and short of 90 % of the cap from one to
+// the next, and is missing when there is no such pair.
+fn ratio_holds(ratio, d, cap) {
+    let k = d.len() - 2;
+    while k >= 0 && (d[k] < 5.0 || d[k + 1] > 0.9 * cap) {
+        k -= 1;
+    }
+    (k < 0 && type_of(ratio) == "()") || (k >= 0 && (ratio * d[k] - d[k + 1]).abs() < 1e-6)
+}
+
+// Whether the rate is the least-squares slope of the digits from place `from` on: what is left after
+// taking the line away is uncorrelated with the step. Missing with fewer than two points.
+fn rate_holds(rate, d, from) {
+    let n = d.len() - from;
+    if n < 2 {
+        return type_of(rate) == "()";
+    }
+    let middle = (n - 1) / 2.0;
+    let lean = 0.0;
+    let spread = 0.0;
+    for i in 0..n {
+        lean += (i - middle) * (d[from + i] - rate * i);
+        spread += (i - middle) * (i - middle);
+    }
+    lean.abs() < 1e-6 * spread
+}
+
+// Whether the last two errors of ln 10 from the ladder stand in the ratio told, six decimals kept.
+fn ln10_ratio_holds(output) {
+    let l = output.ladder_ln10;
+    let last = (l[l.len() - 1] - output.ln10_reference).abs();
+    let before = (l[l.len() - 2] - output.ln10_reference).abs();
+    (output.ln10_error_ratio * last - before).abs() <= 2e-6 * last
+}
+
+// Whether the steps are the iterates of both methods with their digits, in order.
+fn steps_hold(input, output) {
+    if output.steps.len() != input.iterations + 1 {
+        return false;
+    }
+    for k in 0..output.steps.len() {
+        let row = #{
+            k: k,
+            newton: output.newton[k],
+            newton_digits: output.digits_newton[k],
+            secant: output.secant[k],
+            secant_digits: output.digits_secant[k],
+        };
+        if output.steps[k] != row {
+            return false;
+        }
+    }
+    true
+}
+
+// Whether d correct digits say |x − r| = r/10^d of each x, with no logarithm taken: x may be nearer
+// only where d is cut off at the cap, and farther only where it is cut off at 0.
+fn digits_hold(ds, xs, r, cap) {
+    if ds.len() != xs.len() {
+        return false;
+    }
+    for i in 0..xs.len() {
+        let d = ds[i];
+        let part = (xs[i] - r).abs().to_float() * 10.0 ** d / r.to_float();
+        if d < 0 || d > cap || (d > 0 && part > 1.000001) || (d < cap && part < 0.999999) {
+            return false;
         }
     }
     true

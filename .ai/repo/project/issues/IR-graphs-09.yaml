@@ -12,9 +12,9 @@ scope:
   - algorithms/maze-flood
   - algorithms/maze-flood/README.md
   - algorithms/maze-runner
-  - catalogue/entries/maze-runner.md
+  - algorithms/maze-runner/README.md
   - algorithms/pathfinding-compare
-  - catalogue/entries/pathfinding-compare.md
+  - algorithms/pathfinding-compare/README.md
   - algorithms/pathfinding-terrain
   - algorithms/pathfinding-terrain/README.md
   - algorithms/track-planning

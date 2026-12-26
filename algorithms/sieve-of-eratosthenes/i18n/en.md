@@ -48,9 +48,9 @@ the 74 composites from 4 to 100. Finally set n to a square, such as 121, and see
 
 Ask learners to compute ⌊n/p⌋ − p + 1 for each prime up to √n by hand before running it, then add
 the numbers and compare the sum with `crossings`. The broken exercises are chosen so that the output
-can still look right: starting each prime at 2p instead of p² lists the same primes, and the package's
-own check, which only tests the primes, passes, while the independent oracle refuses the crossing
-count. Say aloud what the Lean file proves: that its own list model of the sieve lists exactly the
+can still look right: starting each prime at 2p instead of p² lists the same primes, so a check
+of the primes alone would pass, while the package's own check and the independent oracle both refuse
+the crossing count. Say aloud what the Lean file proves: that its own list model of the sieve lists exactly the
 primes up to n by trial division, not that this Rhai computes that model, nor anything about its
 crossings; the Rhai is conformance-tested by the oracle and the reference cases.
 

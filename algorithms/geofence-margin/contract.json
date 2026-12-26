@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "geofence-margin",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -33,7 +33,14 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for a model over exact rationals, that inside and outside exclude each other, that a larger accuracy error can only turn a side into unknown, that a decided side holds at the true position when the margin is 1-Lipschitz, that a circle's and a corridor's margin grow with their size, and that the clamped point is the nearest of its segment. Nothing proves that algorithm.rhai computes that model, and the polygon's Lipschitz bound is a hypothesis."
+        "scope": "Lean proves, for a model over exact rationals, that inside and outside exclude each other, that a larger accuracy error can only turn a side into unknown, that a decided side holds at the true position when the margin is 1-Lipschitz, that a circle's and a corridor's margin grow with their size, and that the clamped point is the nearest of its segment. Nothing proves that algorithm.rhai computes that model, and the polygon's Lipschitz bound is a hypothesis.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.GeofenceMargin",
+          "title": "Geofence margin, the side of each reference case stated to Lean",
+          "statement": "Answers ({margin_m}) {tolerance_m} {hysteresis_m} {accuracy_m} {side}",
+          "proof": "answersAt_sound (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -285,13 +292,13 @@
     },
     "complexity": "O(n) per position for a shape of n edges; O(1) for a circle"
   },
-  "declarations_digest": "sha256:09becb872b8d411c080687ea995fdea513c6afbf2b0e04a69b67b5ab37275266",
+  "declarations_digest": "sha256:cb7d96bb61f71321cc53dcaa43e9c787b03cb33b2593ad7345e4417316daeaf4",
   "sources": {
-    "entry": "sha256:4112e883b2e83e1899ddedfff6becb9dc472f4589ebf5de583f0300b7dbe70b1",
-    "rhai": "sha256:e4a00dc44bcff88761d2161ca8c3b340289d5fbebf7f88bf1338794305d136f1",
+    "entry": "sha256:552b09612214fb7648bf577ff0682531dc0d585afa1480d88244d4bc97684301",
+    "rhai": "sha256:59e3c6498992785c11125e51f0c7ce7a8e273278fd6ac8f6a3074716d697d4d2",
     "cases": "sha256:466276472db967748a9e4ebe40afb235052dd4c98ea5b09c5fbfccae6d90829f",
-    "readme": "sha256:4112e883b2e83e1899ddedfff6becb9dc472f4589ebf5de583f0300b7dbe70b1",
-    "lean": "sha256:63aa83896da28122b049d137310fdd4bf51eb83dfeeee4c6a3dfe83330d4768e"
+    "readme": "sha256:552b09612214fb7648bf577ff0682531dc0d585afa1480d88244d4bc97684301",
+    "lean": "sha256:d0e0dd5640885f3b050b563f83dd7eea0a0ab6e38d6e6ad5cd77891901191b22"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -320,7 +327,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/geofence-margin/algorithm.lean",
-      "digest": "sha256:63aa83896da28122b049d137310fdd4bf51eb83dfeeee4c6a3dfe83330d4768e",
+      "digest": "sha256:d0e0dd5640885f3b050b563f83dd7eea0a0ab6e38d6e6ad5cd77891901191b22",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -333,8 +340,9 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 3,
-      "name": "compiled-properties",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 12 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -344,7 +352,11 @@
     {
       "version": 1,
       "digest": "sha256:09becb872b8d411c080687ea995fdea513c6afbf2b0e04a69b67b5ab37275266"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:cb7d96bb61f71321cc53dcaa43e9c787b03cb33b2593ad7345e4417316daeaf4"
     }
   ],
-  "digest": "sha256:9c11a8dfba51812d1b0f2308d50522c074e5e8ba1b7ac6a3541b4cfbafd64516"
+  "digest": "sha256:0dc4d4bd11379c079fba76ded109e0f577e6f3861a358542c1273482d47502fa"
 }

@@ -1,0 +1,25 @@
+{
+  "requests": [
+    {"id":"edge-to-outside-the-graph","input":{"vertices":2,"edges":[[0,2]]},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"},
+    {"id":"edge-of-three-numbers","input":{"vertices":2,"edges":[[0,1,1]]},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"}
+  ],
+  "lies": [
+    {"id":"wrong-number-of-vertices","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/vertices":2}},
+    {"id":"wrong-count","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/count":3}},
+    {"id":"wrong-edge-checks","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/edge_checks":3}},
+    {"id":"wrong-largest","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/largest":3}},
+    {"id":"an-edge-into-a-later-component","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/component":[0,0,1]}},
+    {"id":"finished-twice","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/finished/1":2}},
+    {"id":"finished-otherwise-than-shown","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/steps/0/vertex":0}},
+    {"id":"a-component-without-vertices","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/components/0":[]}},
+    {"id":"a-vertex-in-another-component","input":{"vertices":2,"edges":[]},"set":{"/component":[0,0]}},
+    {"id":"components-swapped","input":{"vertices":2,"edges":[]},"set":{"/components":[[0],[1]]}},
+    {"id":"numbers-swapped","input":{"vertices":2,"edges":[]},"set":{"/component":[0,1],"/components":[[0],[1]],"/steps/2/vertex":0,"/steps/3/vertex":1}},
+    {"id":"numbers-swapped-in-the-list-alone","input":{"vertices":2,"edges":[]},"set":{"/component":[0,1]}},
+    {"id":"a-number-that-is-not-there","input":{"vertices":2,"edges":[]},"set":{"/component":[1,1]}},
+    {"id":"taken-into-another-component","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/steps/3/component":1}},
+    {"id":"members-out-of-order","input":{"vertices":3,"edges":[[0,1],[1,0],[1,2]]},"set":{"/components/1":[1,0]}},
+    {"id":"two-that-do-not-reach-each-other","input":{"vertices":2,"edges":[[1,0]]},"set":{"/count":1,"/largest":2,"/component":[0,0],"/components":[[0,1]],"/steps/3/component":0}},
+    {"id":"a-component-left-out","input":{"vertices":2,"edges":[]},"set":{"/count":1,"/components":[[1]]}}
+  ]
+}

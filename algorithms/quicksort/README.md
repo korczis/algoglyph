@@ -50,7 +50,7 @@ pedagogy:
   questions:
     - Why does sorting the smaller side first keep the stack small?
 contract:
-  version: 2
+  version: 3
   runtime:
     mode: live
   preconditions:
@@ -67,8 +67,15 @@ contract:
     path: steps
     adapter: partition-rows
   formal:
-    relation_to_rhai: none
-    scope: There is no Lean file for quicksort; nothing here is formally proved. The Rhai is conformance-tested by the independent oracle and the reference cases.
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own list model of quicksort returns an ascending permutation of its input, and that an output the script's check accepts equals the model's; nothing proves that algorithm.rhai computes that model, nor its comparison, exchange, step and stack counts.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.Quicksort
+      title: Quicksort, the reference cases stated to Lean
+      statement: 'quicksort {keys} = {sorted}'
+      proof: by decide +kernel
   cases: cases.json
   walk:
     edit: { find: 'a[i] = v;', replace: 'a[i] = v + 1;' }

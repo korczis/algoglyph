@@ -110,9 +110,9 @@ and loosen `tol` to 1e-4 to see how many iterations the last digits cost.
 
 ## Formal verification
 
-No formal model.
+Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-There is no Lean file for poisson-grid (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a Gauss–Seidel solve written apart from it within the bound the operator's least eigenvalue gives, and every MCP answer is certified by its residual recomputed from the potential.
+Lean proves, over exact rationals, the maximum principle for the five-point equations, that they have one solution at most, that a potential missing each of them by at most r is within r·c²/8 of it, and that any solution lies within the stated tolerance of every reference value. Nothing proves that a solution exists, that conjugate gradients converge, or that algorithm.rhai computes its residual rightly; the Rhai is conformance-tested against a Gauss–Seidel solve written apart from it within the bound the operator's least eigenvalue gives, and every MCP answer is certified by its residual recomputed from the potential.
 
 ## Teaching notes
 
@@ -120,7 +120,8 @@ Ask learners where the potential is largest before they run, and why the plate's
 The broken exercise moves the potential only half way along each search direction while the residual
 recurrence assumes the full step: the solve still reports convergence, so only the residual
 recomputed from the potential itself, and the independent Gauss–Seidel solution, expose it. Say
-aloud that there is no Lean proof here; the certificate is the recomputed residual, and the
+aloud that the Lean file proves what a small residual is worth, not that the solve reaches one; the
+certificate is the recomputed residual, and the
 operator's least eigenvalue turns it into a bound on the error.
 
 ## Accessibility
@@ -149,10 +150,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:67cb92eb43ea7956b8abd810071a8b921237ebcccfa39fa62ed0df3fd0d00a7c` |
+| Contract | version 2, `sha256:9e3cb05cac5812d07b0d0053256e9f7f3c9e4ce634b3f861dff5b2d411e9864c` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
+| Lean model | `algorithms/poisson-grid/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1` |
+| Package | `sha256:fa4dd8751f42b9c95521ef39f258461462aa10254fdc187311f4fbad04e1fb5b` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

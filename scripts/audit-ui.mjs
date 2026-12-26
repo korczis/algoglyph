@@ -76,6 +76,8 @@
 //   - the livebooks (scripts/lib/audit-book.mjs, ADR 0036): a lock of another lab build is said, with
 //     both digests, until it is updated; stored results stay within 50 MB and no draft is removed;
 //     the document is shown while its lab is held back, and when its lab does not start
+//   - the Academy's lessons (scripts/lib/audit-lessons.mjs): one per algorithm contract, a search,
+//     exercises whose links open the changed script and are judged, a reader's draft kept
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
@@ -111,10 +113,12 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
-import { auditLeave, auditLock, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditLessons } from './lib/audit-lessons.mjs';
+import { loadLessons } from './lib/lessons.mjs';
+import { auditFlowCells, auditLeave, auditLock, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
-import { auditContract } from './lib/audit-contract.mjs';
+import { auditContract, contractSample } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
@@ -137,7 +141,7 @@ import { auditInputs } from './lib/audit-inputs.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
-import { placeSolo, unmeasured } from './lib/shard-plan.mjs';
+import { deal, placeSolo, unmeasured } from './lib/shard-plan.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -165,7 +169,7 @@ for (const [flag, list] of [['--only', ONLY], ['--skip', SKIP]]) {
 if (ONLY.length && SKIP.length) { console.error('audit-ui: --only and --skip together: pass one'); process.exit(2); }
 const section = (s) => (ONLY.length === 0 || ONLY.includes(s)) && !SKIP.includes(s);
 // --shard k/n: the k-th of n parts, so CI can run the gate as n jobs side by side. Plates, wings,
-// data pages, labs and the doctrine pass's routes are dealt round-robin (each part gets every n-th),
+// data pages, labs, contracts and the doctrine pass's routes are dealt round-robin (each part gets every n-th),
 // the wing pages by their cards (the thumbnails each proves), heaviest first to the lightest part.
 // Every other section runs once per pass, and each (section, pass) runs in one part: the part with
 // the fewest measured seconds placed so far, heaviest first (config/budgets.yaml browser.solo_s).
@@ -178,7 +182,7 @@ if (!(Number.isInteger(K) && Number.isInteger(N) && K >= 1 && K <= N)) {
   console.error(`audit-ui: --shard ${SHARD}: not k/n with 1 <= k <= n`);
   process.exit(2);
 }
-const share = (list) => list.filter((_, i) => i % N === K - 1);
+const share = (list) => deal(list, K, N);
 /** The items of part k when each item weighs `weight`: heaviest first, each to the lightest part. */
 const shareBy = (list, weight) => {
   const load = Array(N).fill(0);
@@ -220,8 +224,8 @@ async function served(t) {
 async function facetTools(p, f, want, where, walk) {
   const expected = Object.fromEntries(want.map((id) => [id, (f.tools?.[id] ?? []).map(toolRoute)]));
   const page = await cardTools(p, 'main', 'data-gallery-card', false);
-  if (!f.from) {
-    // negative control: a tag facet carries no tools, so its cards, here and on the landing, link none
+  if (f.from !== 'served-tools') {
+    // negative control: a tag facet, or the facet of what is complete, carries no tools, so its cards, here and on the landing, link none
     const any = Object.entries(page).filter(([, ts]) => ts.length).map(([id]) => id);
     await p.goto(base, { waitUntil: 'load' });
     await p.waitForSelector(`[data-facet-home="${f.id}"]`, { timeout: READOUT_MS }).catch(() => undefined);
@@ -412,7 +416,7 @@ const passLabel = (theme, w) => `${theme} ${w}px`;
 // The sections that run once per pass, not over a list dealt to the parts. Each (section, pass) is
 // placed in the part with the fewest seconds so far, heaviest first, by its measured seconds
 // (config/budgets.yaml browser.solo_s), so no part carries them all.
-const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'contract', 'i18n', 'json'];
+const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'i18n', 'json'];
 const SOLO_S = BROWSER.solo_s ?? {};
 const PASS_LABELS = PASSES.map(([theme, w]) => passLabel(theme, w));
 const missing = unmeasured({ passes: PASS_LABELS, sections: SOLO, seconds: SOLO_S });
@@ -549,7 +553,7 @@ try {
         reducedMotion: 'no-preference',
         serviceWorkers: 'block',
       });
-      await context.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+      await context.addInitScript((t) => { if (location.protocol !== 'about:') localStorage.setItem('color-theme', t); }, theme);
       // every off-screen thumbnail render appends one host to <body> (src/core/stage.ts thumbnail)
       await context.addInitScript(() => {
         window.__thumbStarts = 0;
@@ -825,7 +829,7 @@ try {
           if (await readouts() !== at) fail(where, `${what}: the run moved on its own`);
         };
         // one Step moves the run and leaves it paused (that it moves each search by exactly one
-        // cell is test/pathfinding-compare.test.ts's); a step starts the run, so the guess locks
+        // cell is algorithms/pathfinding-compare/tests/pathfinding-compare.test.ts's); a step starts the run, so the guess locks
         const unstepped = await readouts();
         await p.click('button[data-step]');
         await p.waitForFunction((b) => [...document.querySelectorAll('#main dl [data-readout]')]
@@ -1202,9 +1206,12 @@ try {
       if (alone('book', label)) {
         const where = `${label} book`;
         log(where);
+        // the main page still draws the last lab, all through this section: on a hosted runner that held
+        // the load of a lesson past 30 s (the book took 814 s), so it is parked until the flow editor
+        await p.goto('about:blank');
         // its own context: it goes offline and keeps IndexedDB, and neither may touch the other pages
         const bc = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, reducedMotion: 'no-preference', serviceWorkers: 'block' });
-        await bc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        await bc.addInitScript((t) => { if (location.protocol !== 'about:') localStorage.setItem('color-theme', t); }, theme);
         const bp = await page(bc, where);
         const status = (id) => bp.evaluate((c) => document.querySelector(`[data-cell="${c}"]`)?.dataset.status ?? '', id);
         const until = (fn, arg, timeout = 120000) => bp.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
@@ -1287,6 +1294,7 @@ try {
           if (!(await cellsAre('evaluated'))) fail(where, 'the package and its Smart Cell did not evaluate in the browser');
           if ((await bp.textContent('[data-cell="nine"] [data-readout="y"] dd'))?.trim() !== '81') fail(where, 'user.square(9) is not 81');
           await bp.click('[data-revert]');
+          await auditFlowCells(bp, { base, where, fail, until, axe, overflow });
           // the runbook waits for approval, then runs the laboratory and reports
           await bp.goto(`${base}#/book/pathfinding-verification`, { waitUntil: 'load' });
           await bp.click('[data-run-runbook]');
@@ -1299,6 +1307,10 @@ try {
           await bp.goto(`${base}#/book`, { waitUntil: 'load' });
           if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6, null, 30000))) fail(where, 'the index lists no Smart Cells');
           await axe(bp, `${where} index`);
+          // the lessons derived from the contracts, in a page of its own: it edits a script
+          const lp = await page(bc, where);
+          for (const f of await auditLessons({ page: lp, base, lessons: loadLessons(process.cwd()).lessons, axe: (q, w) => axe(q, `${where} ${w}`) })) fail(where, `lessons: ${f}`);
+          await lp.close();
           // every Academy topic leads to a working example: its document opens and its section exists
           const topics = await bp.evaluate(() => [...document.querySelectorAll('[data-academy-link]')].map((x) => [x.dataset.academyLink, x.getAttribute('href')]));
           if (topics.length < 10) fail(where, `${topics.length} Academy topics`);
@@ -1344,6 +1356,7 @@ try {
           fail(where, `stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
         }
         await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
+        await guarded(`${where} shipped`, () => auditShipped(bp, { base, where, fail, until, axe, overflow }));
         await guarded(`${where} leave`, () => auditLeave(bp, { base, where, fail, until }));
         await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));
@@ -1833,8 +1846,9 @@ try {
         await guarded(`${label} coverage`, () => auditCapabilityCoverage({ context, base, label, page, fail, axe, overflow, log, model, desktop }));
       }
       lap(label, 'contract');
-      if (alone('contract', label)) {
-        await guarded(`${label} contract`, () => auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w }));
+      // dealt to the parts: walked whole in one part it took 990 s and later crashed (job 160394994141 has the time)
+      if (section('contract')) {
+        await guarded(`${label} contract`, () => auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, ids: share(contractSample()) }));
       }
       lap(label, 'i18n');
       if (alone('i18n', label)) {

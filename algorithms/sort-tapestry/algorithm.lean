@@ -18,6 +18,8 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
   often as it went in.
 - `ascending_iff`: the pairwise reading of a row is `Sorted`.
 - `sameKeys_iff`: the two-way tally is equality of every key's count.
+- `accepted_alone`: a row the check accepts is the only one it accepts for that input, so all ten
+  algorithms that pass it leave the very same row.
 
 Not proved:
 - That the `fn check` of `algorithm.rhai` computes `checkRow`: the script reads arrays of integers
@@ -78,5 +80,15 @@ theorem sameKeys_iff (a s : List Nat) : sameKeys a s = true ↔ ∀ x, s.count x
 theorem checkRow_iff (a s : List Nat) :
     checkRow a s = true ↔ Sorted s ∧ ∀ x, s.count x = a.count x := by
   simp only [checkRow, Bool.and_eq_true, ascending_iff, sameKeys_iff]
+
+/-- The check accepts `s` for the input `a`, and no other row. -/
+def Only (a s : List Nat) : Prop := checkRow a s = true ∧ ∀ t, checkRow a t = true → t = s
+
+theorem accepted_alone {a s : List Nat} (h : checkRow a s = true) : Only a s := by
+  refine ⟨h, fun t ht => ?_⟩
+  obtain ⟨hs, cs⟩ := (checkRow_iff a s).1 h
+  obtain ⟨hr, ct⟩ := (checkRow_iff a t).1 ht
+  have same : t.Perm s := List.perm_iff_count.2 fun x => by rw [ct x, cs x]
+  exact same.eq_of_pairwise (fun x y _ _ hxy hyx => Nat.le_antisymm hxy hyx) hr hs
 
 end SortTapestry

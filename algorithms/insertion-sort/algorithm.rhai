@@ -67,9 +67,6 @@ fn run(input) {
 // must equal its length.
 fn same_keys(a, s) {
     let n = s.len();
-    if a.len() != n {
-        return false;
-    }
     let taken = [];
     taken.pad(n, 0);
     for x in a {
@@ -103,13 +100,16 @@ fn same_keys(a, s) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the shifts equal the inversions counted pair by pair, and the comparisons lie between the
-// inversions and the inversions plus n − 1.
+// each key shifts exactly the larger keys before it, counted one by one, a comparison each, and one
+// more where a key not larger stopped it, unless it reached the front. A key that moves is one
+// write more than its shifts.
 fn check(input, output) {
     let a = input.keys;
     let s = output.sorted;
+    let steps = output.steps;
     let n = a.len();
-    if s.len() != n {
+    let rows = if n > 0 { n - 1 } else { 0 };
+    if s.len() != n || steps.len() != rows {
         return false;
     }
     for i in 1..n {
@@ -120,16 +120,40 @@ fn check(input, output) {
     if !same_keys(a, s) {
         return false;
     }
-    let inversions = 0;
-    for i in 0..n {
-        for j in (i + 1)..n {
-            if a[i] > a[j] {
-                inversions += 1;
-            }
+    let comparisons = 0;
+    let shifts = 0;
+    let moving = 0;
+    for i in 1..n {
+        let r = steps[i - 1];
+        let passed = larger(a, i, a[i]);
+        let stopped = if passed < i { 1 } else { 0 };
+        if r.step != i
+            || r.key != a[i]
+            || r.shifts != passed
+            || r.slot != i - passed
+            || r.comparisons != passed + stopped
+        {
+            return false;
+        }
+        comparisons += passed + stopped;
+        shifts += passed;
+        if passed > 0 {
+            moving += 1;
         }
     }
-    let slack = if n > 0 { n - 1 } else { 0 };
-    output.shifts == inversions
-        && output.comparisons >= inversions
-        && output.comparisons <= inversions + slack
+    output.n == n
+        && output.comparisons == comparisons
+        && output.shifts == shifts
+        && output.writes == shifts + moving
+}
+
+// How many of the first `m` keys of `a` are larger than `x`.
+fn larger(a, m, x) {
+    let c = 0;
+    for j in 0..m {
+        if a[j] > x {
+            c += 1;
+        }
+    }
+    c
 }

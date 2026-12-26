@@ -120,20 +120,23 @@ fn run(input) {
 fn check(input, output) {
     let n = input.n;
     let known = [1, 0, 0, 2, 10, 4, 40, 92, 352];
-    if output.solutions != known[n - 1] {
+    if output.n != n || output.solutions != known[n - 1] || !counted(output) {
         return false;
     }
     let q = output.first;
-    if output.solutions == 0 {
-        return q.len() == 0;
-    }
-    if q.len() != n {
+    if q.len() != (if output.solutions == 0 { 0 } else { n }) || output.board.len() != n {
         return false;
     }
     for r in 0..n {
         let queens = 0;
         for c in 0..n {
-            queens += output.board[r][c];
+            queens += output.board[r][c].abs();
+        }
+        if q.is_empty() {
+            if queens != 0 {
+                return false;
+            }
+            continue;
         }
         if queens != 1 || output.board[r][q[r]] != 1 {
             return false;
@@ -145,4 +148,40 @@ fn check(input, output) {
         }
     }
     true
+}
+
+// Whether the counters fit each other. The row above sends the search into a row once for each
+// queen placed there; every visit tries all n columns and, below the first row, ends in one
+// backtrack; the last row takes the solutions. The first two rows are counted in closed form. In
+// the rows between, only another search would tell the exact numbers: they are mirror images, as
+// the boards are, and r queens attack at least r and at most 3r squares of the next row.
+fn counted(output) {
+    let n = output.n;
+    if output.placed_by_row.len() != n || output.placed_on.len() != n {
+        return false;
+    }
+    let above = 1;
+    let visits = 0;
+    let placed = 0;
+    for r in 0..n {
+        let row = output.placed_on[r];
+        let sum = 0;
+        for c in 0..n {
+            sum += row[c];
+            if row[c] < 0 || row[c] > above || row[c] != row[n - 1 - c] {
+                return false;
+            }
+            if r == 0 && row[c] != 1 || r == 1 && row[c] != n - (if c == 0 || c == n - 1 { 2 } else { 3 }) {
+                return false;
+            }
+        }
+        if row.len() != n || sum != output.placed_by_row[r] || sum > (n - r) * above || sum < (n - 3 * r) * above {
+            return false;
+        }
+        visits += above;
+        placed += sum;
+        above = sum;
+    }
+    above == output.solutions && output.placements == placed && output.tries == n * visits
+        && output.backtracks == visits - 1
 }

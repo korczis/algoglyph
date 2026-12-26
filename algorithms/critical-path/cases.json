@@ -1,0 +1,466 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "critical-path",
+  "note": "Reference cases written apart from algorithm.rhai: the starts and the slack come from two recursions over the waits. The contract gate checks them against the oracle; the tests run the package on them; cases.lean lets Lean check the certificate of each, a schedule and a chain of the same length.",
+  "cases": [
+    {
+      "id": "one-task",
+      "why": "the project is the task",
+      "input": {
+        "durations": [
+          4
+        ],
+        "edges": []
+      },
+      "expect": {
+        "length": 4,
+        "earliest": [
+          0
+        ],
+        "slack": [
+          0
+        ],
+        "path": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "a-task-without-length",
+      "why": "a milestone alone takes no time",
+      "input": {
+        "durations": [
+          0
+        ],
+        "edges": []
+      },
+      "expect": {
+        "length": 0,
+        "earliest": [
+          0
+        ],
+        "slack": [
+          0
+        ],
+        "path": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "independent",
+      "why": "nothing waits: the longest task alone is critical",
+      "input": {
+        "durations": [
+          2,
+          5,
+          1
+        ],
+        "edges": []
+      },
+      "expect": {
+        "length": 5,
+        "earliest": [
+          0,
+          0,
+          0
+        ],
+        "slack": [
+          3,
+          0,
+          4
+        ],
+        "path": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "a-row",
+      "why": "every task is critical",
+      "input": {
+        "durations": [
+          1,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "length": 6,
+        "earliest": [
+          0,
+          1,
+          3
+        ],
+        "slack": [
+          0,
+          0,
+          0
+        ],
+        "path": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "two-predecessors",
+      "why": "the longer one decides",
+      "input": {
+        "durations": [
+          5,
+          1,
+          2
+        ],
+        "edges": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "length": 7,
+        "earliest": [
+          0,
+          0,
+          5
+        ],
+        "slack": [
+          0,
+          4,
+          0
+        ],
+        "path": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "two-successors",
+      "why": "the longer one decides backward",
+      "input": {
+        "durations": [
+          1,
+          5,
+          1
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "length": 6,
+        "earliest": [
+          0,
+          1,
+          1
+        ],
+        "slack": [
+          0,
+          0,
+          4
+        ],
+        "path": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "two-critical-chains",
+      "why": "both ways are as long, and the path names one",
+      "input": {
+        "durations": [
+          1,
+          3,
+          3,
+          1
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "length": 5,
+        "earliest": [
+          0,
+          1,
+          1,
+          4
+        ],
+        "slack": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "path": [
+          0,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "shared-slack",
+      "why": "two short tasks on one chain share the same slack",
+      "input": {
+        "durations": [
+          9,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "length": 9,
+        "earliest": [
+          0,
+          0,
+          2
+        ],
+        "slack": [
+          0,
+          4,
+          4
+        ],
+        "path": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "milestone-in-between",
+      "why": "a task of length 0 passes the wait on",
+      "input": {
+        "durations": [
+          2,
+          0,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "length": 5,
+        "earliest": [
+          0,
+          2,
+          2
+        ],
+        "slack": [
+          0,
+          0,
+          0
+        ],
+        "path": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "numbers-against-the-order",
+      "why": "the last task by number comes first",
+      "input": {
+        "durations": [
+          1,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "length": 6,
+        "earliest": [
+          5,
+          3,
+          0
+        ],
+        "slack": [
+          0,
+          0,
+          0
+        ],
+        "path": [
+          2,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "repeated-wait",
+      "why": "the same wait twice changes nothing",
+      "input": {
+        "durations": [
+          1,
+          1
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "length": 2,
+        "earliest": [
+          0,
+          1
+        ],
+        "slack": [
+          0,
+          0
+        ],
+        "path": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "seven-tasks",
+      "why": "the reference request",
+      "input": {
+        "durations": [
+          3,
+          2,
+          4,
+          1,
+          5,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "expect": {
+        "length": 15,
+        "earliest": [
+          0,
+          0,
+          3,
+          2,
+          7,
+          3,
+          12
+        ],
+        "slack": [
+          0,
+          1,
+          0,
+          4,
+          0,
+          7,
+          0
+        ],
+        "path": [
+          0,
+          2,
+          4,
+          6
+        ]
+      }
+    }
+  ]
+}

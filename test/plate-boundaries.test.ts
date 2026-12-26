@@ -1,12 +1,21 @@
 // A plate never imports another plate (rule project.viz-component-layer): code that several
 // bespoke plates share lives in src/plates/_shared/<name>/, which has no plate.ts and so is never
-// discovered as a plate. Derived from the tree, so a new plate or a new import is judged at once.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+// discovered as a plate. A plate is algorithms/<id>/plate/ (ADR 0021). Derived from the tree, so a new plate or a new import is judged at once.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+const ALGORITHMS = resolve('algorithms');
 const PLATES = resolve('src/plates');
 const SHARED = '_shared';
+
+/** The plate a path belongs to: algorithms/<id>/plate/…, src/plates/<id>/… or null outside both. */
+function plateOf(path: string): string | null {
+  const [id, part] = relative(ALGORITHMS, path).split(sep);
+  if (id !== '..' && part === 'plate') return id;
+  const old = relative(PLATES, path).split(sep)[0];
+  return old === '..' ? null : old;
+}
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -17,14 +26,13 @@ function files(dir: string): string[] {
 
 /** Every relative import of a file, resolved to the plate directory it lands in (or null). */
 export function crossings(file: string, text: string): string[] {
-  const own = relative(PLATES, file).split(sep)[0];
+  const own = plateOf(file);
   const out: string[] = [];
   for (const m of text.matchAll(/(?:import|export)[^'"`]*?from\s*['"`](\.{1,2}\/[^'"`]+)['"`]|import\(\s*['"`](\.{1,2}\/[^'"`]+)['"`]\s*\)/g)) {
     const spec = m[1] ?? m[2];
     const target = resolve(join(file, '..'), spec);
-    const rel = relative(PLATES, target);
-    if (rel.startsWith('..')) continue; // outside src/plates: core, engines, kernels
-    const dir = rel.split(sep)[0];
+    const dir = plateOf(target);
+    if (dir === null) continue; // no plate: core, engines, kernels
     if (dir !== own && dir !== SHARED) out.push(`${relative(process.cwd(), file)} imports ${spec} (plate ${dir})`);
   }
   return out;
@@ -32,10 +40,10 @@ export function crossings(file: string, text: string): string[] {
 
 describe('plate boundaries', () => {
   it('no plate imports another plate; shared code goes through src/plates/_shared/', () => {
-    const found = readdirSync(PLATES)
-      .filter((d) => statSync(join(PLATES, d)).isDirectory())
-      .flatMap((d) => files(join(PLATES, d)))
-      .flatMap((f) => crossings(f, readFileSync(f, 'utf8')));
+    const dirs = [...readdirSync(PLATES).map((d) => join(PLATES, d)), ...readdirSync(ALGORITHMS).map((d) => join(ALGORITHMS, d, 'plate'))]
+      .filter((d) => existsSync(d) && statSync(d).isDirectory());
+    expect(dirs.length).toBeGreaterThan(50);
+    const found = dirs.flatMap(files).flatMap((f) => crossings(f, readFileSync(f, 'utf8')));
     expect(found).toEqual([]);
   });
 

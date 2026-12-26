@@ -20,10 +20,10 @@ and `just algo sync` writes the derived manifest.
 | contract | `contract.json` | optional |  | The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests. |
 | case_theorems | `cases.lean` | optional |  | The reference cases stated to Lean as one theorem each (ADR 0032, Lean maturity level 4), derived by `npm run contract` from cases.json when the contract declares formal.case_theorems; built by the Lean gate. Never edited. |
 | i18n | `i18n/` | optional |  | The bilingual documentation (rule project.bilingual-algorithm-docs, ADR 0032) - one authored file per locale (en.md, cs.md) and the derived README.<locale>.md pages, judged complete and fresh by scripts/i18n.mjs. |
-| plate | `plate/` | optional (one implementation part for live) | `src/plates/{id}/`, `src/kernels/{engine}/{id}.ts` | The TypeScript plate (plate.ts) or instrumented array kernel (array.ts) and its private modules. The registry loads both lazily. Legacy kernels under src/kernels remain scattered until migrated. |
+| plate | `plate/` | optional (one implementation part for live) | `src/plates/{id}/`, `src/kernels/{engine}/{id}.ts` | The TypeScript plate (plate.ts) or instrumented kernel of the array, the string or the signal engine (array.ts, string.ts, signal.ts) and its private modules. The registry loads each lazily. Legacy kernels under src/kernels remain scattered until migrated. |
 | rust | `rust/` | optional (one implementation part for live) | `crates/algoglyph-kernels/src/sorting/algorithms/{kernel}.rs` | The Rust implementation. A sidecar-played kernel still lives in crates/algoglyph-kernels and is reported scattered until the kernels' build script finds the folders. |
 | tests | `tests/` | live | `test/{id}.test.ts`, `test/{id}-*.test.ts` | Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science). |
-| benches | `benches/` | optional |  | Benchmarks, run by `just algo bench <id>` with the harness test/support/bench.ts (fixed runs, the monotonic clock, median and minimum). They measure; nothing compares their numbers or a float's bits. |
+| benches | `benches/` | optional |  | Benchmarks, run by `just algo bench <id>` (every algorithm - `--all`) with the harness test/support/bench.ts - a warm-up, then samples for a fixed time, reported as calls per second, average, deviation, median, 99th percentile and extremes. `bench('<id>')` derives what to time from the registry and the plate. They measure; nothing compares their numbers or a float's bits. |
 
 ## `algorithm.toml`
 
@@ -100,10 +100,10 @@ and `just algo sync` writes the derived manifest.
 | `parts.contract` | boolean | yes | The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests. |
 | `parts.case_theorems` | boolean | yes | The reference cases stated to Lean as one theorem each (ADR 0032, Lean maturity level 4), derived by `npm run contract` from cases.json when the contract declares formal.case_theorems; built by the Lean gate. Never edited. |
 | `parts.i18n` | boolean | yes | The bilingual documentation (rule project.bilingual-algorithm-docs, ADR 0032) - one authored file per locale (en.md, cs.md) and the derived README.<locale>.md pages, judged complete and fresh by scripts/i18n.mjs. |
-| `parts.plate` | boolean | yes | The TypeScript plate (plate.ts) or instrumented array kernel (array.ts) and its private modules. The registry loads both lazily. Legacy kernels under src/kernels remain scattered until migrated. |
+| `parts.plate` | boolean | yes | The TypeScript plate (plate.ts) or instrumented kernel of the array, the string or the signal engine (array.ts, string.ts, signal.ts) and its private modules. The registry loads each lazily. Legacy kernels under src/kernels remain scattered until migrated. |
 | `parts.rust` | boolean | yes | The Rust implementation. A sidecar-played kernel still lives in crates/algoglyph-kernels and is reported scattered until the kernels' build script finds the folders. |
 | `parts.tests` | boolean | yes | Tests of this algorithm, found by the vitest glob algorithms/*/tests/**/*.test.ts. Reference values come from an independent source (rule project.no-fake-science). |
-| `parts.benches` | boolean | yes | Benchmarks, run by `just algo bench <id>` with the harness test/support/bench.ts (fixed runs, the monotonic clock, median and minimum). They measure; nothing compares their numbers or a float's bits. |
+| `parts.benches` | boolean | yes | Benchmarks, run by `just algo bench <id>` (every algorithm - `--all`) with the harness test/support/bench.ts - a warm-up, then samples for a fixed time, reported as calls per second, average, deviation, median, 99th percentile and extremes. `bench('<id>')` derives what to time from the registry and the plate. They measure; nothing compares their numbers or a float's bits. |
 
 ## README front matter (the catalogue entry)
 
@@ -127,6 +127,7 @@ and `just algo sync` writes the derived manifest.
 | `interaction` | string |  | What a reader sees each input change, in this plate's own words. The inputs themselves are derived by running the plate (catalogue/inputs.json, `npm run inputs`), and a sentence that disagrees with them is refused. |
 | `motivation` | string |  | Why it is in the collection |
 | `capability` | string |  | The id of the runtime capability the plate computes with (public/capabilities.json, crates/algoglyph-runtime); the manifest must list this entry back. |
+| `also_calls` | list |  | Other runtime capabilities the plate calls beside `capability`; the manifest must list this entry under each. |
 | `order` | integer |  | Position within its shelf. |
 | `related` | list |  | v1 form of relations: each id reads as related_to. |
 | `relations` | list |  | Typed links to other entries; inverses are derived (catalogue/relations.yaml). |
@@ -224,7 +225,7 @@ and `just algo sync` writes the derived manifest.
 | `contract.formal.lean` | string |  | The Lean 4 file of the package |
 | `contract.formal.relation_to_rhai` | enum | yes | model-only: Lean proves a model, not the Rhai; bridged needs a separate proof of the bridge. |
 | `contract.formal.scope` | string |  | What the proof covers and does not. |
-| `contract.formal.case_theorems` | map |  | Output correspondence on a stated domain (Lean maturity level 4, ADR 0032): the reference cases, stated to Lean as one theorem each in a derived file the Lean gate builds. `{name}` substitutes `input.<name>` and `expect.<name>`. |
+| `contract.formal.case_theorems` | map |  | Output correspondence on a stated domain (Lean maturity level 4, ADR 0032): the reference cases, stated to Lean as one theorem each in a derived file the Lean gate builds. In the statement and the proof, `{name}` or `{a.b}` substitutes a value of the case's input or expectation, `{edges[from,to]}` a list of records as tuples of the named fields, and `{cost?}` a value the case may leave out, as `some` or `none`. Any other field a case does not state is refused. |
 | `contract.formal.case_theorems.file` | string | yes | The derived Lean file in the package folder (cases.lean). |
 | `contract.formal.case_theorems.statement` | string | yes | The theorem body, e.g. `euclid {a} {b} = {gcd}`. |
 | `contract.formal.case_theorems.proof` | string | yes | The tactic block, e.g. `by rw [euclid_eq_gcd]; decide`. |

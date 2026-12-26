@@ -24,13 +24,13 @@ translates:
   property.circle-sweeps-until-quiet: sha256:07e3e70adc3338c0
   property.circle-writes-are-two-per-exchange: sha256:6b30953344556f18
   property.circle-rows-consistent: sha256:47990be6343b5752
-  formal.scope: sha256:d30b9c6c0e779569
+  formal.scope: sha256:5c07f91c99f31fe7
   param.keys: sha256:4abfadfd09042b83
   motivation: sha256:0ed71dedc87dae99
   steps: sha256:d3e9c8d016d1e1c5
   complexity-interpretation: sha256:6df5c20c10815080
   experiment: sha256:8f7e07455f11d214
-  teaching: sha256:daab1ab060c8f1b4
+  teaching: sha256:3c784714282b110f
   accessibility: sha256:fd4ddf26b2ae92a9
   objective.sweeps: sha256:d92f5bc7691ebf83
   objective.sorted-one-sweep: sha256:719c901cf832392d
@@ -110,7 +110,7 @@ jeden typovaný řádek na tah, každý přehraný na vstupu: jeho srovnání a 
 
 ## formal.scope
 
-algorithm.lean modeluje řazení v Leanu a dokazuje, že jen přeskupuje klíče, ale jeho vzestupná polovina (CircleSort.circleSort_sorted) je otevřený cíl uvedený v config/lean-open-goals.yaml a otevřený cíl není opora: tato smlouva necituje žádný důkaz v Leanu. Rhai je ověřeno jen shodou s nezávislým orákulem a referenčními případy.
+Lean dokazuje pro svůj vlastní model nad přirozenými čísly, že tah bez výměny najde klíče seřazené, že každá výměna zvýší omezený vážený součet, takže tahy skončí, a že výsledek je proto jediné vzestupné uspořádání klíčů. Nic nedokazuje, že algorithm.rhai počítá tento model, ani počty, které hlásí, ani jak málo tahů stačí; Rhai je ověřeno shodou s nezávislým orákulem a referenčními případy.
 
 ## param.keys
 
@@ -141,7 +141,7 @@ Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/circle-sort), zvo
 
 ## teaching
 
-Nech žáky spočítat srovnání jednoho tahu ručně, ⌈len/2⌉ pro celý rozsah a pak pro každou polovinu, dřív než cokoli spustí; každý řádek stopy musí ukázat toto číslo. Pak se zeptej, co se mění od vstupu ke vstupu: jen počet řádků. Pokažené cvičení, které vždy udělá druhý tah, seznam stále seřadí, a nezávislé orákulum odmítne jeho počet tahů. Řekni nahlas, že soubor v Leanu dokazuje jen to, že tah přeskupí klíče: že je tahy seřadí, je otevřený cíl, a proto tato smlouva necituje žádný důkaz v Leanu.
+Nech žáky spočítat srovnání jednoho tahu ručně, ⌈len/2⌉ pro celý rozsah a pak pro každou polovinu, dřív než cokoli spustí; každý řádek stopy musí ukázat toto číslo. Pak se zeptej, co se mění od vstupu ke vstupu: jen počet řádků. Pokažené cvičení, které vždy udělá druhý tah, seznam stále seřadí, a nezávislé orákulum odmítne jeho počet tahů. Řekni nahlas, proč tahy skončí, jak to dokazuje soubor v Leanu: každá výměna posune větší klíč doprava, takže součet klíčů vážený jejich pozicemi roste, a růst donekonečna nemůže.
 
 ## accessibility
 

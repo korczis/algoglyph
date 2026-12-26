@@ -1,0 +1,14 @@
+{
+  "requests": [
+    {"id":"empty-factor","input":{"a":[],"b":[1,0,-1]},"refused":"each factor has at least one coefficient"},
+    {"id":"eleven-times-one","input":{"a":[1,1],"b":[1,0]}},
+    {"id":"coefficient-past-a-million","input":{"a":[1000003,1],"b":[1,0,-1]},"refused":"every coefficient is an integer within ±1,000,000"}
+  ],
+  "lies": [
+    {"id":"one-addition-too-many","input":{"a":[1,1],"b":[1,0]},"set":{"/additions":8}},
+    {"id":"one-level-too-many","input":{"a":[1,1],"b":[1,0]},"set":{"/levels":2}},
+    {"id":"empty-product","input":{"a":[1,1],"b":[1,0]},"set":{"/product":[]}},
+    {"id":"schoolbook-count-off-by-one","input":{"a":[1,1],"b":[1,0]},"set":{"/schoolbook":5}},
+    {"id":"integer-off-by-one","input":{"a":[1,1],"b":[1,0]},"set":{"/integer":"12"}}
+  ]
+}

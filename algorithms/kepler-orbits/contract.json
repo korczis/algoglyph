@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "kepler-orbits",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -27,8 +27,16 @@
         "adapter": "newton-iterates"
       },
       "formal": {
-        "relation_to_rhai": "none",
-        "scope": "There is no Lean file for kepler-orbits (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against bisection with the host's sine, and every MCP answer is certified by |E − e·sin E − M| ≤ tol, the root being unique because f′ ≥ 1 − e."
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, over exact rationals and for every function that changes by no more than its argument does, as the sine is known to, that Kepler's equation has one root at most below the eccentricity 1, that an answer lies within its residual over 1 − e of the root, and that each reference anomaly is within its tolerance of the root. Nothing proves that the sine is such a function, that Newton's method converges, or that algorithm.rhai computes the residual rightly; the Rhai is conformance-tested against bisection with the host's sine, and every MCP answer is certified by |E − e·sin E − M| ≤ tol.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.KeplerOrbits",
+          "title": "The equation of Kepler, the reference cases stated to Lean",
+          "statement": "Answers {eccentricity} {mean_anomaly} {eccentric_anomaly} {tolerance}",
+          "proof": "answers_of_residual (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -103,13 +111,13 @@
     },
     "complexity": "O(steps) per orbit, ten perihelia at 2000 steps per time 2π; scattering O(particles × ~850 RK4 steps)"
   },
-  "declarations_digest": "sha256:63ea023974184a9e3f75864ca4769cc820e9f2755f316a38c1bb10de7d29e120",
+  "declarations_digest": "sha256:48d62add1219c33f8d28e11382f629bc7823d0cda761d36d96ef3021e96c0bad",
   "sources": {
-    "entry": "sha256:8cc1078acf69d294c39f1f2b6cedf18c49ab4c555d7088bfa52aa6d74d4736b7",
-    "rhai": "sha256:c01605945ccd0ecbf6db24df444a95efe297dc2d7c9d31e0d5a9665b23a38309",
+    "entry": "sha256:6091db9e3a6acdcbdfec3b625ab9572439c6c738fe9675fb083721007f19c0b4",
+    "rhai": "sha256:a03bb23f734a0e5e26999e9d9520314b47a12b6de8a2cae4a7623b47686e5a1c",
     "cases": "sha256:33450b276f87ed91faec55bc762a74776d7bf00f3cb3a17dae5d3dd46abc275f",
-    "readme": "sha256:8cc1078acf69d294c39f1f2b6cedf18c49ab4c555d7088bfa52aa6d74d4736b7",
-    "lean": null
+    "readme": "sha256:6091db9e3a6acdcbdfec3b625ab9572439c6c738fe9675fb083721007f19c0b4",
+    "lean": "sha256:ef8db4846d95d3e6e067e6bb8362a9458f5f0bb4d482c3e41fa443313519184a"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -135,7 +143,12 @@
     "adapter": "newton-iterates"
   },
   "evidence": {
-    "lean": null,
+    "lean": {
+      "file": "algorithms/kepler-orbits/algorithm.lean",
+      "digest": "sha256:ef8db4846d95d3e6e067e6bb8362a9458f5f0bb4d482c3e41fa443313519184a",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
     "tests": [
       "test/contract.test.ts",
       "test/contract-gate.test.ts"
@@ -145,18 +158,23 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 1,
-      "name": "none",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
-    "relation_to_rhai": "none",
+    "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
   "history": [
     {
       "version": 1,
       "digest": "sha256:63ea023974184a9e3f75864ca4769cc820e9f2755f316a38c1bb10de7d29e120"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:48d62add1219c33f8d28e11382f629bc7823d0cda761d36d96ef3021e96c0bad"
     }
   ],
-  "digest": "sha256:dd8b34b1743f220c9751d5a2cbe1145248c1a76602c436e4ab3d635eb947eeec"
+  "digest": "sha256:7b6182b17f38e8c5b25b4fe316075329fc0e6eca8a10fe9575dc0cc445c4c267"
 }

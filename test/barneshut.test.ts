@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../src/core/random';
 import {
   accelerate, bodies, leapfrog, QuadTree, SlicedStep, treeAccel, type Bodies,
-} from '../src/plates/barnes-hut/quadtree';
+} from '../algorithms/barnes-hut/plate/quadtree';
 
 const G = 1;
 const EPS = 0.01;

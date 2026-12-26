@@ -17,6 +17,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { headers, request } from './mcp.mjs';
 import { cover } from './v8-coverage.mjs';
 
 /** How long a new build's worker may take to install (the whole precache) and take control. */
@@ -134,11 +135,12 @@ async function visit({ browser, serve, dist, page, fail, where, planted, viewpor
     // the page reloads itself once B's worker controls it, then lists B's tools with a 200
     const settled = await poll(async () => ({ ok: loads >= 1 && await p.evaluate(() => document.readyState === 'complete') }), 30000);
     if (!settled?.ok) fail(where, 'the page did not reload itself when B\'s worker took over');
-    const list = await p.evaluate(async () => {
-      const r = await fetch('mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
+    const message = request(1, 'tools/list');
+    const list = await p.evaluate(async ([line, h]) => {
+      const r = await fetch('mcp', { method: 'POST', headers: h, body: line });
       const body = await r.json().catch(() => ({}));
       return { status: r.status, by: r.headers.get('x-algoglyph-mcp') ?? '', tools: body.result?.tools?.length ?? -1 };
-    });
+    }, [JSON.stringify(message), headers(message)]);
     const listed = JSON.parse(readFileSync(join(dist, 'mcp/tools.json'), 'utf8')).tools.length;
     if (list.status !== 200 || !list.by.includes(`revision=${b.revB}`) || list.tools !== listed) {
       fail(where, `tools/list after the update answered ${list.status} from ${list.by} with ${list.tools} tools (B's lab lists ${listed})`);

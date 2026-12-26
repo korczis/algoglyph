@@ -184,7 +184,7 @@ describe('shellsort-knuth (algorithm.rhai)', () => {
       .map((x) => ({ name: `exercise ${x.id}`, mutations: x.mutations!, input: x.input, violates: x.violates! })),
     { name: 'equal keys pass each other', mutations: [{ find: 'if !(v < u) {', replace: 'if !(v <= u) {' }], input: { keys: [3, 1, 3, 2, 1, 3] },
       violates: [P('shifts-equal-chain-inversions'), P('rows-consistent')] },
-    { name: 'a comparison counted twice', mutations: [{ find: 'c += 1;', replace: 'c += 2;' }], input: { keys: [3, 1, 2] },
+    { name: 'a comparison counted twice', mutations: [{ find: 'c += 1;\n                if !(v < u) {', replace: 'c += 2;\n                if !(v < u) {' }], input: { keys: [3, 1, 2] },
       violates: [P('comparisons-predicted'), P('rows-consistent')] },
     { name: 'the drop not counted as a write', mutations: [{ find: 'd += 1;', replace: 'd += 0;' }],
       input: { keys: [2, 1] }, violates: [P('writes-are-shifts-plus-moved'), P('rows-consistent')] },

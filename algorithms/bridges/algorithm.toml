@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,8 +32,8 @@ tool = "algoglyph_bridges"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/bridges/algorithm.rhai"
-digest = "sha256:d0ce56789c2de3d79e432cec60c837cbc6e700adba0db5a6bf6215eb7c9d2b45"
-contract_digest = "sha256:1882ab24225edeb5a74f4a0471df7a5bfa3dbc9212a0acacf40445f958d60e30"
+digest = "sha256:34e0bd0a6250811b5010f81c4c1989e322bbe124b73ed4d5cfbe6966567dc8a7"
+contract_digest = "sha256:b763609a1c1aa4e86c64bd9b1f49b97195efbc0888c1d8013d7670e80a9a3e80"
 check = true
 
 [[capability.params]]
@@ -69,3 +69,8 @@ kind = "readouts"
 [[capability.views]]
 key = "bridges"
 kind = "chart"
+
+[[capability.views]]
+columns = ["edge", "event", "low", "other", "vertex"]
+key = "events"
+kind = "table"

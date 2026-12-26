@@ -17,7 +17,8 @@
 # the prefix of the branches whose pull requests carry the outputs (and nothing else)
 branch: derive/
 
-# run in this order by --write and --check: the README reads the coverage matrix
+# run in this order by --write and --check: the README reads the coverage matrix,
+# which counts only the README's authored text as documentation, so one pass settles both
 generators:
   - name: capability coverage matrix (rule project.capability-coverage)
     write: [node, scripts/capability-matrix.mjs]

@@ -122,7 +122,8 @@ fn run(input) {
 
 // Independent of `run`: the day number counted a different way, by whole years from year 0 (365
 // each, plus the leap years before it) and whole months of the year, never by eras or a March
-// year; the date back must be the input, and it must exist.
+// year; the date back must be the input, and it must exist. The weekday is counted from 1 January of
+// year 0, a Saturday, and a leap year is one that adds to the leap years before it.
 fn check(input, output) {
     if input.day < 1 || input.day > month_length(input.year, input.month) {
         return false;
@@ -131,14 +132,21 @@ fn check(input, output) {
     let y = input.year;
     let after_february = if input.month > 2 && leap(y) { 1 } else { 0 };
     let in_year = before[input.month - 1] + after_february + input.day;
-    // the leap years in [0, y), negative when y is: those divisible by 4, less by 100, plus by 400
-    let leaps = floor_div(y + 3, 4) - floor_div(y + 99, 100) + floor_div(y + 399, 400);
-    let counted = 365 * y + leaps + in_year - 1 - 719528;
-    if output.days != counted || output.day_of_year != in_year {
+    let since_year_0 = 365 * y + leaps_before(y) + in_year - 1;
+    if output.days != since_year_0 - 719528 || output.day_of_year != in_year {
+        return false;
+    }
+    let weekday = since_year_0 + 5 - 7 * floor_div(since_year_0 + 5, 7) + 1;
+    if output.weekday != weekday || output.leap != (leaps_before(y + 1) > leaps_before(y)) {
         return false;
     }
     let back = output.steps[1];
     back.year == input.year && back.month == input.month && back.day == input.day
+}
+
+// The leap years in [0, y), negative when y is: those divisible by 4, less by 100, plus by 400.
+fn leaps_before(y) {
+    floor_div(y + 3, 4) - floor_div(y + 99, 100) + floor_div(y + 399, 400)
 }
 
 fn floor_div(a, b) {

@@ -1,0 +1,24 @@
+{
+  "requests": [
+    {"id":"source-outside-the-graph","input":{"vertices":2,"source":2,"edges":[[0,1,4]]},"refused":"the source is one of the vertices 0 to vertices − 1"},
+    {"id":"edge-from-outside-the-graph","input":{"vertices":2,"source":0,"edges":[[2,1,1]]},"refused":"an edge is [from, to, weight] with both ends in 0 to vertices − 1"},
+    {"id":"weight-too-large","input":{"vertices":2,"source":0,"edges":[[0,1,1000001]]},"refused":"an edge weight lies in −1,000,000 to 1,000,000"},
+    {"id":"a-directed-cycle","input":{"vertices":3,"source":0,"edges":[[0,1,1],[1,2,1],[2,1,1]]},"refused":"the graph has a directed cycle, so its vertices have no topological order"}
+  ],
+  "lies": [
+    {"id":"a-vertex-missing-from-the-order","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/order":[0,2,1]}},
+    {"id":"a-vertex-twice-in-the-order","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/order/3":0}},
+    {"id":"an-edge-points-backward","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/order":[0,1,2,3]}},
+    {"id":"let-in-before-its-turn","input":{"vertices":3,"source":0,"edges":[[0,2,1]]},"set":{"/order":[1,0,2]}},
+    {"id":"later-predecessor-first","input":{"vertices":4,"source":0,"edges":[[0,2,1],[1,3,1]]},"set":{"/order":[0,1,3,2]}},
+    {"id":"source-not-at-zero","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/dist/0":1}},
+    {"id":"distance-too-long","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/dist/3":1}},
+    {"id":"unreached-with-a-distance","input":{"vertices":2,"source":1,"edges":[[0,1,1]]},"set":{"/dist/0":0}},
+    {"id":"another-parent","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/parent/1":0}},
+    {"id":"a-source-with-a-parent","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/parent/0":2}},
+    {"id":"wrong-count-of-improvements","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/steps/1/shorter":0}},
+    {"id":"wrong-number-reached","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/reached":3}},
+    {"id":"wrong-edge-checks","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/edge_checks":5}},
+    {"id":"wrong-relaxations","input":{"vertices":4,"source":0,"edges":[[0,1,4],[0,2,1],[2,1,-3],[1,3,2]]},"set":{"/relaxations":3}}
+  ]
+}

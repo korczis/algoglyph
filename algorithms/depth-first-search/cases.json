@@ -1,0 +1,25 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "depth-first-search",
+  "note": "Derived by hand from the definitions, apart from algorithm.rhai and its check().",
+  "cases": [
+    {"id": "one-vertex", "why": "the smallest graph: entered and finished at once", "input": {"vertices": 1, "edges": [], "start": 0, "directed": true}, "expect": {"pre": [0], "post": [0], "back": 0, "trees": 1, "scans": 0}},
+    {"id": "directed-path", "why": "a path finishes in the reverse of the order it is entered", "input": {"vertices": 3, "edges": [[0, 1], [1, 2]], "start": 0, "directed": true}, "expect": {"pre": [0, 1, 2], "post": [2, 1, 0], "back": 0, "trees": 1, "scans": 2}},
+    {"id": "start-inside-a-path", "why": "a directed search does not go back: vertex 0 needs a tree of its own", "input": {"vertices": 3, "edges": [[0, 1], [1, 2]], "start": 1, "directed": true}, "expect": {"pre": [2, 0, 1], "post": [2, 1, 0], "back": 0, "trees": 2, "scans": 2}},
+    {"id": "directed-ring", "why": "the last edge returns to a vertex still open: one back edge", "input": {"vertices": 3, "edges": [[0, 1], [1, 2], [2, 0]], "start": 0, "directed": true}, "expect": {"pre": [0, 1, 2], "post": [2, 1, 0], "back": 1, "trees": 1, "scans": 3}},
+    {"id": "undirected-ring", "why": "the closing edge is met from both ends and is a back edge only from below", "input": {"vertices": 3, "edges": [[0, 1], [1, 2], [2, 0]], "start": 0, "directed": false}, "expect": {"pre": [0, 1, 2], "post": [2, 1, 0], "back": 1, "trees": 1, "scans": 4}},
+    {"id": "undirected-double-edge", "why": "the second of two parallel edges is a way back, though it joins a vertex to its parent", "input": {"vertices": 2, "edges": [[0, 1], [0, 1]], "start": 0, "directed": false}, "expect": {"pre": [0, 1], "post": [1, 0], "back": 1, "trees": 1, "scans": 3}},
+    {"id": "loop", "why": "an edge from a vertex to itself leads to an open vertex", "input": {"vertices": 1, "edges": [[0, 0]], "start": 0, "directed": true}, "expect": {"pre": [0], "post": [0], "back": 1, "trees": 1, "scans": 1}},
+    {"id": "edge-order-decides", "why": "the first listed edge is followed first, not the one to the smaller vertex", "input": {"vertices": 3, "edges": [[0, 2], [0, 1]], "start": 0, "directed": true}, "expect": {"pre": [0, 2, 1], "post": [2, 1, 0], "back": 0, "trees": 1, "scans": 2}},
+    {"id": "no-edges", "why": "every vertex is a tree, the start first", "input": {"vertices": 3, "edges": [], "start": 2, "directed": false}, "expect": {"pre": [1, 2, 0], "post": [1, 2, 0], "back": 0, "trees": 3, "scans": 0}},
+    {"id": "reference-graph", "why": "the package's own example, walked by hand: 3 to 0 and 6 to 4 are the back edges", "input": {"vertices": 8, "edges": [[0, 1], [0, 2], [1, 3], [3, 0], [2, 3], [3, 4], [4, 5], [5, 6], [6, 4], [7, 5]], "start": 0, "directed": true}, "expect": {"pre": [0, 1, 6, 2, 3, 4, 5, 7], "post": [6, 4, 5, 3, 2, 1, 0, 7], "back": 2, "trees": 2, "scans": 10}}
+  ],
+  "refused": [
+    {"id": "no-vertices", "why": "a graph has at least one vertex", "input": {"vertices": 0, "edges": [], "start": 0, "directed": true}, "validator": "graph-with-start"},
+    {"id": "too-many-vertices", "why": "one more than the limit", "input": {"vertices": 301, "edges": [], "start": 0, "directed": true}, "validator": "graph-with-start"},
+    {"id": "edge-to-nowhere", "why": "an edge to a vertex the graph does not have", "input": {"vertices": 2, "edges": [[0, 2]], "start": 0, "directed": true}, "validator": "graph-with-start"},
+    {"id": "negative-end", "why": "vertices are numbered from 0", "input": {"vertices": 2, "edges": [[-1, 1]], "start": 0, "directed": true}, "validator": "graph-with-start"},
+    {"id": "half-an-edge", "why": "an edge has two ends", "input": {"vertices": 2, "edges": [[0]], "start": 0, "directed": true}, "validator": "graph-with-start"},
+    {"id": "start-outside", "why": "the start must be a vertex", "input": {"vertices": 2, "edges": [[0, 1]], "start": 2, "directed": true}, "validator": "graph-with-start"}
+  ]
+}

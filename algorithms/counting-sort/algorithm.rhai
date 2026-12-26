@@ -73,14 +73,18 @@ fn run(input) {
     }
 }
 
-// Independent of `run`: the result is ascending; `counts` matches a tally of the input; the slots
-// in `placed` are each used once, each holds its key in the result, and equal keys keep their
-// input order (stability).
+// Independent of `run`: the result is ascending; `counts` matches a tally of the input and `starts`
+// its running sum; the slots in `placed` are each used once, each holds its key in the result, and
+// equal keys keep their input order (stability). Nothing is compared, and every key is written once
+// to each array.
 fn check(input, output) {
     let a = input.keys;
     let s = output.sorted;
     let n = a.len();
-    if s.len() != n || output.placed.len() != n || output.counts.len() != input.range {
+    if s.len() != n || output.placed.len() != n
+        || output.counts.len() != input.range
+        || output.starts.len() != input.range
+    {
         return false;
     }
     for i in 1..n {
@@ -95,6 +99,14 @@ fn check(input, output) {
     }
     if output.counts != tally {
         return false;
+    }
+    // each run begins where the one before it ends
+    let begin = 0;
+    for k in 0..input.range {
+        if output.starts[k] != begin {
+            return false;
+        }
+        begin += tally[k];
     }
     let used = [];
     used.pad(n, false);
@@ -115,5 +127,8 @@ fn check(input, output) {
         used[p.to] = true;
         last[p.key] = p.to;
     }
-    true
+    output.n == n
+        && output.comparisons == 0
+        && output.aux_writes == n
+        && output.array_writes == n
 }

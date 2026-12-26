@@ -80,7 +80,7 @@ inputs:
     npm run inputs
 
 [group('catalogue')]
-[doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], baseline, bench <id>, schema-doc')]
+[doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], complete [id] (what each still owes), baseline, bench <id>|--all [--smoke], schema-doc')]
 algo *args:
     npm run algo -- "$@"
 
@@ -164,6 +164,11 @@ cli *args:
     cargo run --quiet -p algoglyph-cli -- "$@"
 
 [group('rust')]
+[doc('Format every Rhai file (ADR 0040); --check names each that is not formatted')]
+fmt-rhai *args:
+    cargo run --quiet --locked -p algoglyph-cli -- fmt "$@"
+
+[group('rust')]
 [doc('The derived-facts gate, Rust port with the Rhai checks of tools/checks')]
 facts-rs *args:
     cargo run --quiet -p algoglyph-cli -- facts "$@"
@@ -209,9 +214,9 @@ dsp-fixtures:
     cargo test --quiet -p algoglyph-kernels --lib dsp::capability -- --ignored write_fixtures
 
 [group('rust')]
-[doc('Time the FFT, the spectrum analyser and the Mode S receiver (with its decode rates) at opt-level 3, as waveglass builds them; the numpy version: fixtures/dsp-spectrum/numpy.py --bench')]
+[doc('Time the FFT, the spectrum analyser and the Mode S receiver (with its decode rates) at opt-level 3, as waveglass builds them')]
 dsp-bench:
-    CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_TARGET_DIR=target/dsp-bench cargo test --quiet --release -p algoglyph-kernels --no-default-features --features dsp --lib -- --ignored --nocapture --test-threads=1 throughput
+    CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_TARGET_DIR=target/dsp-bench cargo test --quiet --release -p algoglyph-kernels --no-default-features --features dsp-capability --lib -- --ignored --nocapture --test-threads=1 throughput
 
 [group('rust')]
 [doc('Time what MCP tools/list asks of the packages: described from the recorded schemas, and from running every example')]
@@ -243,17 +248,18 @@ mcp-e2e-real native='target/debug/algoglyph':
     [ -x "{{native}}" ] || { echo "mcp-e2e-real: no native server at {{native}} (cargo build -p algoglyph-cli)" >&2; exit 2; }
     rev="$(git rev-parse HEAD)"
     [ "$(tr -d '[:space:]' < dist/revision.txt 2>/dev/null)" = "$rev" ] || { echo "mcp-e2e-real: dist/ is not the build of $rev (npm run build)" >&2; exit 2; }
-    port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
-    python3 -m http.server "$port" --bind 127.0.0.1 --directory dist >/dev/null 2>&1 & srv=$!
-    trap 'kill $srv' EXIT
-    until curl -fsS "http://127.0.0.1:$port/revision.txt" >/dev/null 2>&1; do sleep 0.2; done
+    at="$(mktemp)"
+    "{{native}}" serve dist > "$at" & srv=$!
+    trap 'kill $srv; rm -f "$at"' EXIT
+    until [ -s "$at" ]; do kill -0 $srv; sleep 0.2; done
+    url="$(cat "$at")"
     node examples/pathfinding/mcp-client.mjs "{{native}}"
     node examples/workflow/mcp-client.mjs "{{native}}"
     node examples/output-schema/mcp-client.mjs "{{native}}"
     AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native "{{native}}"
     AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --dist dist --native "{{native}}"
-    AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "http://127.0.0.1:$port/" --native "{{native}}"
-    node scripts/install-check.mjs --base "http://127.0.0.1:$port/" --revision "$rev" --real-claude
+    AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "$url" --native "{{native}}"
+    node scripts/install-check.mjs --base "$url" --revision "$rev" --real-claude
     echo "mcp-e2e-real: ok ($rev)"
 
 # ---- delivery -----------------------------------------------------------------------------

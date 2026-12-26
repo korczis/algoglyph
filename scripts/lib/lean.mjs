@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 /** The directories a proof lives under, each a glob of the Lake library (lakefile.lean): an
- * algorithm's proof in its folder, and `proofs/<subject>/` for one about the runtime. */
+ * algorithm's proof in its folder, and `proofs/<subject>/` or `proofs/<tool>.lean` for one about
+ * the runtime or a tool. */
 export const PROOF_ROOTS = Object.freeze(['algorithms', 'proofs']);
 /**
  * The open goals: theorems stated and checked by Lean whose proof is still an explicit `sorry`,
@@ -60,8 +61,8 @@ export function moduleOf(path) {
     .map((s) => (/^[A-Za-z_][\w']*$/.test(s) ? s : `«${s}»`)).join('.');
 }
 
-/** The algorithm (or, under `proofs/`, the subject) a proof belongs to: its folder. */
-export const algorithmOf = (path) => path.split('/')[1];
+/** The algorithm (or, under `proofs/`, the subject or the tool) a proof belongs to: its folder, or its file. */
+export const algorithmOf = (path) => path.split('/')[1].replace(/\.lean$/, '');
 
 /**
  * `text` with every comment and string replaced by spaces (newlines kept, so line numbers hold).

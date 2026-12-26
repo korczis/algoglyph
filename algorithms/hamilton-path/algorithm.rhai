@@ -11,7 +11,8 @@
 //! with no edge, mean there is no path. The problem is NP-complete, so the search is bounded:
 //! `status` is `found`, `none` when every branch was tried, or `stopped` when `max_steps` path
 //! extensions and retreats ran out first. `steps` counts them, `path` lists the vertices and
-//! `edges` the edge indices between them.
+//! `edges` the edge indices between them. `moves` tells the first 500 moves of the search: a start,
+//! an extension or a retreat, the vertex it concerns and how long the path is after it.
 
 fn example() {
     #{
@@ -137,8 +138,9 @@ fn run(input) {
         }
     }
     let steps = 0;
+    let moves = [];
     if prune && n > 1 && (leaves.len() > 2 || isolated) {
-        return #{ status: "none", path: [], edges: [], steps: steps };
+        return #{ status: "none", path: [], edges: [], steps: steps, moves: moves };
     }
     let starts = [];
     if prune && leaves.len() > 0 {
@@ -154,6 +156,7 @@ fn run(input) {
         let path = [start];
         let edges = [];
         on[start] = true;
+        moves.tell("start", start, 1);
         let options = [];
         if !prune || still_connected(out, eu, ev, on, start, n - 1) {
             options.push(choices(out, eu, ev, on, start));
@@ -162,10 +165,10 @@ fn run(input) {
         }
         while path.len() > 0 {
             if path.len() == n {
-                return #{ status: "found", path: path, edges: edges, steps: steps };
+                return #{ status: "found", path: path, edges: edges, steps: steps, moves: moves };
             }
             if steps >= budget {
-                return #{ status: "stopped", path: [], edges: [], steps: steps };
+                return #{ status: "stopped", path: [], edges: [], steps: steps, moves: moves };
             }
             let top = options.len() - 1;
             if options[top].len() == 0 {
@@ -176,18 +179,17 @@ fn run(input) {
                     edges.pop();
                 }
                 steps += 1;
+                moves.tell("retreat", v, path.len());
                 continue;
             }
             let e = options[top].shift();
             let u = path[path.len() - 1];
             let v = if eu[e] == u { ev[e] } else { eu[e] };
-            if on[v] {
-                continue;
-            }
             on[v] = true;
             path.push(v);
             edges.push(e);
             steps += 1;
+            moves.tell("extend", v, path.len());
             if !prune || still_connected(out, eu, ev, on, v, n - path.len()) {
                 options.push(choices(out, eu, ev, on, v));
             } else {
@@ -195,17 +197,96 @@ fn run(input) {
             }
         }
     }
-    #{ status: "none", path: [], edges: [], steps: steps }
+    #{ status: "none", path: [], edges: [], steps: steps, moves: moves }
+}
+
+// One more row of the trace, while it has fewer than 500.
+fn tell(action, vertex, length) {
+    if this.len() < 500 {
+        this.push(#{ action: action, vertex: vertex, length: length });
+    }
+}
+
+// The moves followed one by one: a start with no path, an extension along an edge to a vertex off the
+// path, a retreat from its end, each leaving a path as long as told. A trace that was not cut short
+// makes as many moves as steps were counted and leaves the path reported.
+fn moves_hold(input, output) {
+    let path = [];
+    let counted = 0;
+    for m in output.moves {
+        let end = path.len() - 1;
+        let right = switch m.action {
+            "start" => end < 0,
+            "extend" => end >= 0 && !path.contains(m.vertex) && joined(input.edges, path[end], m.vertex),
+            _ => m.action == "retreat" && end >= 0 && path[end] == m.vertex,
+        };
+        if !right {
+            return false;
+        }
+        if m.action == "retreat" {
+            path.pop();
+        } else {
+            path.push(m.vertex);
+        }
+        if m.action != "start" {
+            counted += 1;
+        }
+        if m.length != path.len() {
+            return false;
+        }
+    }
+    if output.moves.len() >= 500 {
+        return output.moves.len() == 500 && counted <= output.steps;
+    }
+    counted == output.steps && (output.status == "stopped" || path == output.path)
+}
+
+fn joined(edges, u, v) {
+    edges.some(|e| (e[0] == u && e[1] == v) || (e[0] == v && e[1] == u))
+}
+
+// What the number of steps must satisfy. A start given up took one retreat more than extensions, an
+// odd number of steps; the start of a path found took n − 1 extensions more than retreats. So the
+// starts tried give the least number of steps and whether it is even. How often the search went
+// wrong in between only the search can tell, up to the budget.
+fn steps_add_up(input, output) {
+    let n = input.vertices;
+    let deg = [];
+    deg.pad(n, 0);
+    for e in input.edges {
+        deg[e[0]] += 1;
+        deg[e[1]] += 1;
+    }
+    let leaves = deg.filter(|d| d == 1).len();
+    let found = output.status == "found";
+    if input.prune && n > 1 && (leaves > 2 || deg.contains(0)) {
+        // no start is tried
+        return !found && output.steps == 0;
+    }
+    let least = 0;
+    for v in 0..n {
+        if found && v == output.path[0] {
+            least += n - 1;
+            break;
+        }
+        if !input.prune || leaves == 0 || deg[v] == 1 {
+            least += 1;
+        }
+    }
+    output.steps >= least && output.steps <= input.max_steps && (output.steps - least) % 2 == 0
 }
 
 // Independent of `run`. A path found is checked directly: every vertex once, each edge joining
 // the two vertices around it. A verdict of none is checked, on graphs of up to 14 vertices, by a
 // dynamic programme over vertex sets (Held–Karp reachability, no search order): no set of all the
 // vertices has a path ending anywhere. Above 14 vertices a verdict of none is not re-derived here.
+// A search stopped only when it had used every step it was given. Otherwise `steps` is held to what
+// `steps_add_up` proves of it. The moves are followed last.
 fn check(input, output) {
     let n = input.vertices;
     if output.status == "stopped" {
-        return output.path.len() == 0;
+        return output.path.len() == 0 && output.edges.len() == 0 && output.steps == input.max_steps
+            && moves_hold(input, output);
     }
     if output.status == "found" {
         let p = output.path;
@@ -226,13 +307,16 @@ fn check(input, output) {
                 return false;
             }
         }
-        return true;
+        return steps_add_up(input, output) && moves_hold(input, output);
     }
-    if output.status != "none" || output.path.len() != 0 {
+    if output.status != "none" || output.path.len() != 0 || output.edges.len() != 0 {
+        return false;
+    }
+    if !steps_add_up(input, output) {
         return false;
     }
     if n > 14 {
-        return true;
+        return moves_hold(input, output);
     }
     let adj = [];
     adj.pad(n, 0);
@@ -265,5 +349,5 @@ fn check(input, output) {
             }
         }
     }
-    ends[full] == 0
+    ends[full] == 0 && moves_hold(input, output)
 }

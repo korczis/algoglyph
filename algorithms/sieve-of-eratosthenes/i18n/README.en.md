@@ -79,7 +79,7 @@ crossings, close to linear for every n a computer can store.
 ## Exercises
 
 - **count-the-crossings** · Before you run it, list the primes up to √100 and count the multiples each one crosses from its square to 100; then run it and read every crossing row against your counts.
-- **start-at-twice-p** · Start each prime's crossing at 2p instead of p². The primes do not change; run it and read which counts the independent oracle refuses, and why the package's own check does not notice.
+- **start-at-twice-p** · Start each prime's crossing at 2p instead of p². The primes do not change; run it and read which counts the independent oracle refuses, and why a check of the primes alone would not notice.
 - **stop-before-n** · Stop each prime's crossing one short, before it reaches n itself. Run it on n = 100 and read which number survives as a false prime.
 - **count-one-as-prime** · Let the running count of primes take 1 in as well. The list of primes is right; run it and read which table the oracle refuses.
 - **check-lies** · Start the sieve at 3, so 2 never crosses anything, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
@@ -113,9 +113,9 @@ Lean proves that its own list model of the sieve, which takes the first number l
 
 Ask learners to compute ⌊n/p⌋ − p + 1 for each prime up to √n by hand before running it, then add
 the numbers and compare the sum with `crossings`. The broken exercises are chosen so that the output
-can still look right: starting each prime at 2p instead of p² lists the same primes, and the package's
-own check, which only tests the primes, passes, while the independent oracle refuses the crossing
-count. Say aloud what the Lean file proves: that its own list model of the sieve lists exactly the
+can still look right: starting each prime at 2p instead of p² lists the same primes, so a check
+of the primes alone would pass, while the package's own check and the independent oracle both refuse
+the crossing count. Say aloud what the Lean file proves: that its own list model of the sieve lists exactly the
 primes up to n by trial division, not that this Rhai computes that model, nor anything about its
 crossings; the Rhai is conformance-tested by the oracle and the reference cases.
 
@@ -147,11 +147,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:e97e0b15d863833e813bb088dd0400f35cb48b4071e7eb5cb2a68b8d3431c3ba` |
+| Contract | version 2, `sha256:b3c39edf4a6896efe7e4f0005d14712c254d9c8ef4795519f30a3eacce81463d` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/sieve-of-eratosthenes/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931` |
+| Package | `sha256:27d26d4dcf1bd94e3cabe334b0d88e92244d7af0e0072332f7e5480d3f062125` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

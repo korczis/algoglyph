@@ -23,7 +23,7 @@ describe('double-selection-sort (algorithm.rhai)', () => {
     planted: [
       { name: 'a comparison counted twice', mutations: [{ find: '            c += 1;\n            if a[j] < a[mn] {', replace: '            c += 2;\n            if a[j] < a[mn] {' }],
         input: { keys: [3, 1, 2] }, violates: ['double-selection-comparisons-from-records', 'double-selection-rows-consistent'] },
-      { name: 'only the minimum exchanged', mutations: [{ find: '        if mx != hi {', replace: '        if false {' }],
+      { name: 'only the minimum exchanged', mutations: [{ find: '        if mx != hi {\n            let t = a[hi];', replace: '        if false {\n            let t = a[hi];' }],
         input: { keys: [3, 1, 2] }, violates: ['sorted-is-ascending', 'agrees-with-reference-sort'] },
     ],
   });

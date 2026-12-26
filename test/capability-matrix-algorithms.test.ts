@@ -5,7 +5,8 @@
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { folderTools, judgeFolders, overCeilings, parseReasons } from '../scripts/lib/algorithm-tools.mjs';
+import { readOwed } from '../scripts/lib/algo-complete.mjs';
+import { folderTools, judgeFolders, overCeilings, OWES_PACKAGE, parseReasons, withOwed } from '../scripts/lib/algorithm-tools.mjs';
 
 const rhai = (id: string, path: string) => ({ id, cell: { origin: { kind: 'rhai', path } } });
 const rust = (id: string, catalogue: string[] = []) => ({ id, catalogue, cell: { origin: { kind: 'rust' } } });
@@ -19,6 +20,15 @@ describe('algorithm folders: which served tool belongs to which folder', () => {
     rust('algoglyph.kepler-orbits'),
     rust('algoglyph.maze.generate', ['maze-runner']),
   ];
+
+  it('takes the reason of a folder with no tool from the completeness list, never of another', () => {
+    const { tools } = folderTools(folders, caps);
+    const owed = { 'kepler-orbits': ['rhai'], 'euclid-gcd': ['rhai'], 'one-euro-filter': ['lean'] };
+    expect([...withOwed(new Map(), folders, tools, owed)]).toEqual([['kepler-orbits', OWES_PACKAGE]]);
+    expect([...withOwed(new Map([['kepler-orbits', 'written']]), folders, tools, owed)]).toEqual([['kepler-orbits', 'written']]);
+    // a folder the list does not name for its package stays without a reason, and is refused
+    expect(judgeFolders(folders, tools, withOwed(new Map(), folders, tools, { 'kepler-orbits': ['lean'] })).missing).toEqual(['kepler-orbits']);
+  });
 
   it('links a Rhai package by its origin.path and a Rust kernel by its catalogue, never by name', () => {
     const { tools, errors } = folderTools(folders, caps, new Map([['one-euro-filter', 'algoglyph.filter.one-euro']]));
@@ -72,7 +82,10 @@ describe('algorithm folders: the repository', () => {
     const gaps = rows.filter((r: { cells: Record<string, { ok: boolean | null }> }) => r.cells['mcp-tool'].ok === false).map((r: { id: string }) => r.id.slice('algorithms/'.length));
     const { reasons, errors } = parseReasons(readFileSync('config/algorithm-mcp-reasons.txt', 'utf8'));
     expect(errors).toEqual([]);
-    expect(gaps).toEqual([...reasons.keys()].sort());
+    // a gap has its written reason, or the completeness list says the folder owes its package
+    const { owed } = readOwed('.')!;
+    expect(gaps.filter((g: string) => !reasons.has(g) && !owed[g]?.includes('rhai'))).toEqual([]);
+    expect([...reasons.keys()].filter((f) => !gaps.includes(f))).toEqual([]);
     expect(coverage.gaps['mcp-tool']).toBe(gaps.length);
     // a folder with a Rust kernel and a Rhai package holds both tools: the kernel by its catalogue, the package by its path
     const oneEuro = rows.find((r: { id: string }) => r.id === 'algorithms/one-euro-filter');
@@ -94,6 +107,12 @@ describe('algorithm folders: the repository', () => {
     expect(ceiling).toBe(coverage.gaps['mcp-tool']);
     expect(overCeilings(['mcp-tool'], gaps, { 'mcp-tool': { max: ceiling - 1 } })).toEqual(['mcp-tool']);
     expect(overCeilings(['mcp-tool'], gaps, { 'mcp-tool': { max: ceiling } })).toEqual([]);
+  });
+
+  it('ends by itself, so a slow pipe gets the whole list', () => {
+    // process.exit() drops what the pipe has not taken; a loaded runner lost the reasons after the letter i
+    const code = readFileSync('scripts/capability-matrix.mjs', 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    expect(code).not.toMatch(/process\.exit\(/);
   });
 
   it('passes --check, prints every reason, and its negative control refuses each planted defect', () => {

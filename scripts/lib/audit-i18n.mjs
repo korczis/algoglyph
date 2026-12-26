@@ -85,6 +85,12 @@ const snap = (p) => p.evaluate(() => {
 const ready = (p, id) => p.waitForSelector(`[data-ide][data-ide-plate="${id}"] [data-ide-contract][data-contract-ready="true"]`, { timeout: 90000 });
 const docIn = (p, l) => p.waitForFunction((x) => document.querySelector('[data-ide-preview]')?.getAttribute('lang') === x, l, { timeout: 30000 });
 
+/** Every button the IDE put on the page since the last call had its name when it appeared. */
+async function namedButtons(p, fail, where) {
+  const empty = await p.evaluate(() => { const b = window.__emptyButtons; window.__emptyButtons = []; return b; });
+  if (empty.length) fail(where, `${empty.length} button(s) appeared without a name: ${empty[0]}`);
+}
+
 async function walk(p, ctx, id, want) {
   const { base, fail } = ctx;
   const where = `${ctx.label} i18n ${id}`;
@@ -133,6 +139,7 @@ async function walk(p, ctx, id, want) {
   await ready(p, id);
   await docIn(p, 'cs');
   obs.reload = await snap(p);
+  await namedButtons(p, fail, where);
   for (const m of judge(obs, want)) fail(where, m);
 }
 
@@ -143,12 +150,18 @@ export async function auditI18n({ context, base, label, page, fail, axe, overflo
   const p = await page(context, `${label} i18n`);
   const ctx = { base, label, fail, axe, overflow, shots };
   // an editor has its accessible name when it appears, not only once its file has loaded: axe may
-  // look in between, and so may a screen reader
+  // look in between, and so may a screen reader. A button of the IDE too: the status line's stood empty until
+  // the script was analysed, which only a slow machine showed
   await p.addInitScript(() => {
     window.__unnamed = 0;
+    window.__emptyButtons = [];
     new MutationObserver((records) => {
       for (const n of records.flatMap((r) => [...r.addedNodes])) {
         for (const e of n.querySelectorAll?.('.cm-content') ?? []) if (!e.getAttribute('aria-label')) window.__unnamed++;
+        for (const b of n.querySelectorAll?.('button') ?? []) {
+          const named = b.textContent.trim() || b.title || b.getAttribute('aria-label') || b.getAttribute('aria-labelledby') || b.querySelector('img[alt], svg title');
+          if (!named && b.closest('[data-ide]') && !b.closest('[hidden], .hidden')) window.__emptyButtons.push(b.outerHTML.slice(0, 120));
+        }
       }
     }).observe(document, { childList: true, subtree: true });
   });
@@ -164,6 +177,7 @@ export async function auditI18n({ context, base, label, page, fail, axe, overflo
         await p.waitForFunction(() => [...document.querySelectorAll('.cm-content')].every((e) => e.getAttribute('aria-label') || e.getAttribute('aria-labelledby')), null, { timeout: 30000 });
         const unnamed = await p.evaluate(() => { const n = window.__unnamed; window.__unnamed = 0; return n; });
         if (unnamed) fail(`${label} i18n ${id}`, `${unnamed} editor(s) appeared without an accessible name`);
+        await namedButtons(p, fail, `${label} i18n ${id}`);
         await axe(p, `${label} i18n ${id} cs`);
         await overflow(p, `${label} i18n ${id} cs`);
       }

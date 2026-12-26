@@ -1,0 +1,67 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "quick-find"
+title = "Quick-find"
+status = "live"
+engine = "tree"
+taxonomy = "foundations/connectivity"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field pairs (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.quick-find"
+tool = "algoglyph_quick-find"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/quick-find/algorithm.rhai"
+digest = "sha256:c99310359e3df169eddf5b8d4d3e1d3735e49cb0e8683644213b29c760abe372"
+contract_digest = "sha256:075416dc10f34ce1aeda25b1a3aa5c12e0ace2191b4d43f9b7d8ac02de8e4020"
+check = true
+
+[[capability.params]]
+default = [[4, 3], [3, 8], [6, 5], [9, 4], [2, 1], [8, 9], [5, 0], [7, 2], [6, 1], [1, 0], [6, 7]]
+help = "connections [site, site], made in this order"
+label = "Pairs"
+max_items = 3000
+path = "pairs"
+type = "json"
+
+[[capability.params]]
+default = 10
+help = "the sites are 0 to n − 1"
+label = "Sites"
+max = 300
+min = 1
+path = "sites"
+type = "integer"
+
+[[capability.views]]
+keys = ["accesses", "components", "sites"]
+kind = "readouts"
+
+[[capability.views]]
+key = "id"
+kind = "chart"
+
+[[capability.views]]
+columns = ["accesses", "first", "left", "moved", "root", "second", "under"]
+key = "steps"
+kind = "table"

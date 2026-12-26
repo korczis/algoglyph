@@ -128,3 +128,6 @@ The owner answered on 2026-12-16 (AskUserQuestion, session 50d31860, recorded wi
   --restore` puts main's copies back before a package commit.
 - A branch cut before this change that carries an output is refused until it restores them
   (`--restore --base origin/main`).
+- A branch that moves files leaves main's copy of an output linking to where they were. The commit
+  hook runs `check-facts.mjs --leave-trunk-owned`, which leaves those links alone and nothing else;
+  CI derives the outputs first and judges them whole.

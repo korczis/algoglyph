@@ -11,7 +11,8 @@ MAJORDOMUS_DOCTOR_CONTEXT=commit majordomus doctor || exit $?
 # trunk-owned (rule project.trunk-derived, ADR 0035): a package commit leaves them as main has them,
 # CI derives them in every build, and a derive pull request refreshes main's copy.
 if [ -f scripts/check-facts.mjs ] && [ -d node_modules/yaml ]; then
-  node scripts/check-facts.mjs >/dev/null || { node scripts/check-facts.mjs; exit 1; }
+  # main's copy of a trunk-owned output may link to a file this branch moved; CI judges the derived one
+  node scripts/check-facts.mjs --leave-trunk-owned >/dev/null || { node scripts/check-facts.mjs --leave-trunk-owned; exit 1; }
   node scripts/catalogue.mjs --check >/dev/null || { node scripts/catalogue.mjs --check; exit 1; }
 fi
 # rule project.lean-proofs: a staged proof, lakefile or pin passes the pinned compiler's check,

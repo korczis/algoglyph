@@ -19,7 +19,7 @@ translates:
   property.true-anomaly-matches: "sha256:7771e56f48562307"
   property.radius-is-one-minus-e-cos-e: "sha256:b30bf62335b8644f"
   property.steps-are-newton: "sha256:dfaba15a83976c9f"
-  formal.scope: "sha256:d4d975d46272a958"
+  formal.scope: "sha256:eb3430aa9da9b779"
   param.eccentricity: "sha256:5a6a90f15e8678b1"
   param.mean_anomaly: "sha256:239ce86ce5ba998a"
   param.tol: "sha256:a8b07de5cf1de007"
@@ -27,7 +27,7 @@ translates:
   steps: "sha256:be130588fab8ce59"
   complexity-interpretation: "sha256:2bbc9604e9267908"
   experiment: "sha256:c5415e8bde6d7ff4"
-  teaching: "sha256:4d266083e0a9ac99"
+  teaching: "sha256:881d73d26b3faf49"
   accessibility: "sha256:002fcdff10bafc00"
   objective.kepler-third-law: "sha256:27c24f5a3cd58dbe"
   objective.equal-areas: "sha256:d20747846c2e31ab"
@@ -90,7 +90,7 @@ iterace začínají v M (e < 0.8) nebo v π, každá je Newtonovým krokem E −
 
 ## formal.scope
 
-Pro kepler-orbits neexistuje soubor v Leanu (úroveň Leanu 1); nic zde není formálně dokázáno. Rhai je ověřováno shodou s bisekcí se sinem hostitele a každá odpověď MCP je certifikována podmínkou |E − e·sin E − M| ≤ tol, přičemž kořen je jednoznačný, protože f′ ≥ 1 − e.
+Lean dokazuje v přesných zlomcích a pro každou funkci, která se nezmění o víc než její argument, což je o sinu známo, že Keplerova rovnice má pod výstředností 1 nejvýš jeden kořen, že odpověď leží od kořene nejvýš o své reziduum dělené 1 − e a že každá referenční anomálie je od kořene v uvedené toleranci. Nic nedokazuje, že sinus takovou funkcí je, že Newtonova metoda konverguje, ani že algorithm.rhai počítá reziduum správně; Rhai je ověřováno shodou s bisekcí se sinem hostitele a každá odpověď MCP je certifikována podmínkou |E − e·sin E − M| ≤ tol.
 
 ## param.eccentricity
 
@@ -142,7 +142,8 @@ nastav na 0 a uvidíš, že odpověď přijde před jakýmkoli krokem, protože 
 Nech žáky načrtnout f(E) pro e = 0.5, než výpočet spustí: je rostoucí, takže má právě jeden kořen.
 Pokažené cvičení odstraní z aktualizace derivaci a promění Newtonovu metodu v iteraci pevného bodu
 E = M + e·sin E: odpověď stále splňuje Keplerovu rovnici, takže ji odhalí až přehrání každého kroku
-jako Newtonova kroku. Řekni nahlas, že tu není důkaz v Leanu; sinus a kosinus se počítají z řad, aby
+jako Newtonova kroku. Řekni nahlas, že soubor v Leanu dokazuje jednoznačnost kořene a
+to, že malé reziduum leží blízko něj, ne že k němu Newtonova metoda dojde; sinus a kosinus se počítají z řad, aby
 každý stroj dostal tytéž bity.
 
 ## accessibility

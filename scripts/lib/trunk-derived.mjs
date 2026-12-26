@@ -63,6 +63,12 @@ function rewrite(text, markers, fill) {
 /** The authored part of `text`: every derived region emptied. */
 export const authored = (text, markers) => rewrite(text, markers, () => '');
 
+/** The authored part of the file at `path`: the whole text unless the policy derives regions of it. */
+export function authoredText(cfg, path, text) {
+  const markers = regionFiles(cfg).find((r) => r.file === path);
+  return markers ? authored(text, markers) : text;
+}
+
 /** The names of the regions that differ between two texts (added, removed or changed). */
 export function changedRegions(before, after, markers) {
   const a = regions(before ?? '', markers);

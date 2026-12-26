@@ -150,9 +150,9 @@ describe('library-sort (algorithm.rhai)', () => {
       .map((x) => ({ name: `exercise ${x.id}`, mutations: x.mutations!, input: x.input, violates: x.violates! })),
     { name: 'a probe counted twice', mutations: [{ find: 'probes += 1;', replace: 'probes += 2;' }], input: { keys: [3, 1, 2] },
       violates: ['library-shelf-replayed'] },
-    { name: 'a rebalance not counted', mutations: [{ find: 'rebalances += 1;', replace: 'rebalances += 0;' }],
+    { name: 'a rebalance not counted', mutations: [{ find: 'rebalances += 1;\n                for c in 0..end {', replace: 'rebalances += 0;\n                for c in 0..end {' }],
       input: { keys: [2, 1] }, violates: ['library-rebalances-are-powers-of-two', 'library-rows-consistent'] },
-    { name: 'rebalances at the powers of three', mutations: [{ find: 'next *= 2;', replace: 'next *= 3;' }],
+    { name: 'rebalances at the powers of three', mutations: [{ find: 'next *= 2;\n                rebalances += 1;', replace: 'next *= 3;\n                rebalances += 1;' }],
       input: { keys: [5, 1, 4, 2, 3, 9, 7, 8, 6, 0] },
       violates: ['library-rebalances-are-powers-of-two', 'library-shelf-replayed', 'library-rows-consistent'] },
   ];

@@ -10,17 +10,17 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: rand
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/randomized-bst
-  - catalogue/entries/randomized-bst.md
+  - algorithms/randomized-bst/README.md
   - algorithms/red-black-tree
-  - catalogue/entries/red-black-tree.md
+  - algorithms/red-black-tree/README.md
   - algorithms/splay-tree
-  - catalogue/entries/splay-tree.md
+  - algorithms/splay-tree/README.md
   - algorithms/two-three-four-tree
-  - catalogue/entries/two-three-four-tree.md
+  - algorithms/two-three-four-tree/README.md
   - algorithms/binary-trie
-  - catalogue/entries/binary-trie.md
+  - algorithms/binary-trie/README.md
   - algorithms/digital-search-tree
-  - catalogue/entries/digital-search-tree.md
+  - algorithms/digital-search-tree/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

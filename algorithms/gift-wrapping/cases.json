@@ -1,0 +1,415 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "gift-wrapping",
+  "note": "Reference cases written apart from algorithm.rhai: every hull comes from Andrew's monotone chain over BigInt. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "square-with-a-middle",
+      "why": "the corners of a square; the point inside it is dropped",
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "hull": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "triangle",
+      "why": "the fewest corners an area can have",
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "hull": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "all-on-one-line",
+      "why": "no area: only the two ends remain",
+      "input": {
+        "points": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "hull": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "level-line",
+      "why": "the lowest points tie, so the leftmost one starts",
+      "input": {
+        "points": [
+          [
+            3,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "hull": [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lattice",
+      "why": "nine points of a grid: the middles of the sides are no corners",
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "hull": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "all-corners",
+      "why": "a convex hexagon given out of order: nothing is dropped",
+      "input": {
+        "points": [
+          [
+            6,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            6
+          ]
+        ]
+      },
+      "expect": {
+        "hull": [
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "largest-coordinates",
+      "why": "a corner that is off the line by one unit in two hundred million",
+      "input": {
+        "points": [
+          [
+            -100000000,
+            -100000000
+          ],
+          [
+            100000000,
+            100000000
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            -100000000,
+            100000000
+          ]
+        ]
+      },
+      "expect": {
+        "hull": [
+          [
+            -100000000,
+            -100000000
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            100000000,
+            100000000
+          ],
+          [
+            -100000000,
+            100000000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thirteen-points",
+      "why": "the reference request",
+      "input": {
+        "points": [
+          [
+            3,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            10,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "hull": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            10,
+            4
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            0,
+            8
+          ]
+        ]
+      }
+    }
+  ]
+}

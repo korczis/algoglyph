@@ -155,11 +155,80 @@ fn run(input) {
     }
 }
 
+// The rows of `by_round` and the totals over them. Which vertices a round reaches first, and so how
+// many edges it looks at, depends on the order of the edges and not on their weights: it is counted
+// again exactly, without distances. How many edges a round relaxed and by how much it lowered the
+// distances is known only to the rounds themselves, so those two are held between bounds. In a round,
+// each relaxation reaches a vertex or takes at least 1 off a distance. Over all rounds, the decrease
+// is what the first distances were above the last ones, and a first distance is the weight of the
+// edge plus its tail's distance then: at most the tail's first, at least its last.
+fn rounds_add_up(input, output) {
+    let n = input.vertices;
+    let d = output.dist;
+    let rows = output.by_round;
+    let negative = output.status == "negative_cycle";
+    if rows.len() != output.rounds || output.decrease_by_round.len() != rows.len()
+        || rows.len() > n || (negative && rows.len() != n) {
+        return false;
+    }
+    // most[v]: the weight of the way v was first reached by, the most its first distance can be
+    let most = [];
+    most.pad(n, ());
+    most[input.source] = 0;
+    let above = -d[input.source];
+    let below = above;
+    let met = 1;
+    let from_all = 0;
+    for e in input.edges {
+        if type_of(d[e[0]]) != "()" {
+            from_all += 1;
+        }
+    }
+    let checks = 0;
+    let relaxed = 0;
+    let decrease = 0;
+    for k in 0..rows.len() {
+        let row = rows[k];
+        let fresh = 0;
+        let looked = 0;
+        if met == output.reached {
+            looked = from_all;
+        } else {
+            for e in input.edges {
+                if type_of(most[e[0]]) == "()" {
+                    continue;
+                }
+                looked += 1;
+                if type_of(most[e[1]]) == "()" {
+                    most[e[1]] = most[e[0]] + e[2];
+                    above += most[e[1]] - d[e[1]];
+                    below += d[e[0]] + e[2] - d[e[1]];
+                    fresh += 1;
+                }
+            }
+        }
+        met += fresh;
+        checks += looked;
+        relaxed += row.relaxed;
+        decrease += row.decrease;
+        let lowered = row.relaxed - fresh;
+        // only the round that ends the search changes nothing, and with a negative cycle none does
+        let ends = !negative && k == rows.len() - 1;
+        if row.round != k + 1 || row.reached != fresh || row.decrease != output.decrease_by_round[k]
+            || lowered < 0 || row.relaxed > looked || (row.relaxed == 0) != ends
+            || row.decrease < lowered || (lowered == 0 && row.decrease != 0) {
+            return false;
+        }
+    }
+    met == output.reached && checks == output.edge_checks && relaxed == output.relaxations
+        && decrease >= below && decrease <= above
+}
+
 // Independent of `run`. The vertices with a distance are exactly those a graph search from the
 // source reaches. Without a negative cycle: the source is at 0, no edge can still relax, and
 // every other distance is its parent's plus a real edge's weight, along parents that lead back to
 // the source. With one: the reported cycle is made of edges of the graph, reachable from the
-// source, and its weight is negative.
+// source, and its weight is negative. `rounds_add_up` judges the rows of the rounds.
 fn check(input, output) {
     let n = input.vertices;
     let s = input.source;
@@ -184,10 +253,20 @@ fn check(input, output) {
         }
     }
     let d = output.dist;
+    if d.len() != n || output.parent.len() != n {
+        return false;
+    }
+    let reached = 0;
     for v in 0..n {
         if seen[v] == (type_of(d[v]) == "()") {
             return false;
         }
+        if seen[v] {
+            reached += 1;
+        }
+    }
+    if output.reached != reached || !rounds_add_up(input, output) {
+        return false;
     }
     if output.status == "negative_cycle" {
         let c = output.cycle;
@@ -209,9 +288,37 @@ fn check(input, output) {
             }
             weight += best;
         }
-        return weight < 0;
+        if weight >= 0 {
+            return false;
+        }
+        // the cycle was read off the parents, and a distance was its parent's plus the edge's weight
+        // when it was set; the parent's may have fallen since
+        for i in 0..c.len() {
+            if output.parent[c[(i + 1) % c.len()]] != c[i] {
+                return false;
+            }
+        }
+        for v in 0..n {
+            let p = output.parent[v];
+            if p == -1 && (v == s || !seen[v]) {
+                continue;
+            }
+            if p < 0 || p >= n || !seen[p] {
+                return false;
+            }
+            let led = false;
+            for e in out[p] {
+                if e[1] == v && d[p] + e[2] <= d[v] {
+                    led = true;
+                }
+            }
+            if !led {
+                return false;
+            }
+        }
+        return true;
     }
-    if d[s] != 0 || output.cycle.len() != 0 {
+    if output.status != "ok" || d[s] != 0 || output.cycle.len() != 0 {
         return false;
     }
     for e in input.edges {
@@ -221,6 +328,9 @@ fn check(input, output) {
     }
     for v in 0..n {
         if v == s || !seen[v] {
+            if output.parent[v] != -1 {
+                return false;
+            }
             continue;
         }
         let p = output.parent[v];

@@ -1,0 +1,119 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "adsb-cpr"
+title = "ADS-B position decoding"
+status = "live"
+engine = "signal"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = false
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = false
+rust = false
+tests = false
+benches = true
+
+[flow]
+block = true
+inputs = []
+params = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["contract_version", "sent"]
+
+[[flow.outputs]]
+id = "unread"
+label = "Unread"
+kind = "series"
+unit = "1"
+index = "1"
+
+[capability]
+id = "algoglyph.dsp.mode-s"
+tool = "algoglyph_dsp_mode-s"
+contract_version = 1
+kind = "rust"
+contract_digest = "sha256:57ea0995098782bfc70420446e8bcd01879563f60ecc2cfab05d909561a18efd"
+
+[[capability.params]]
+help = "The aircraft of a described band, at most 16."
+label = "Aircraft"
+path = "aircraft"
+type = "json"
+
+[[capability.params.default]]
+altitude_ft = 36000
+callsign = "SWR123"
+carrier_hz = 150000
+category = "A3"
+climb_fpm = 0
+icao = "4B1805"
+lat = 50.1
+level_dbfs = -22
+lon = 14.26
+speed_kt = 480
+track_deg = 285
+
+[[capability.params.default]]
+altitude_ft = 2500
+callsign = "OKTVR"
+carrier_hz = -300000
+category = "A1"
+climb_fpm = 512
+icao = "49D0C7"
+lat = 50.08
+level_dbfs = -12
+lon = 14.44
+speed_kt = 95
+track_deg = 40
+
+[[capability.params]]
+default = -45
+help = "The total power of its noise, in dBFS, -100 to 0; -40 when absent."
+label = "Noise dbfs"
+path = "noise_dbfs"
+type = "number"
+
+[[capability.params]]
+default = 2400000
+help = "The band's sample rate, in Hz, 2000000 to 24000000; 2400000 when absent."
+label = "Rate hz"
+min = 0
+path = "rate_hz"
+type = "integer"
+
+[[capability.params]]
+default = 1.2
+help = "How long it is received, in seconds: at most 6000000 samples; 1.2 when absent."
+label = "Seconds"
+path = "seconds"
+type = "number"
+
+[[capability.params]]
+default = 7
+help = "The noise generator's seed, 1 to 4294967295; 1 when absent."
+label = "Seed"
+min = 0
+path = "seed"
+type = "integer"
+
+[[capability.views]]
+keys = ["capability", "contract_version", "sent"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["altitude_by_satellite", "altitude_ft", "at_s", "confidence", "df", "hex", "icao", "level_dbfs", "odd", "repaired", "type_code", "climb_fpm", "speed_kt", "speed_over", "track_deg", "callsign", "category", "lat", "lon"]
+key = "frames"
+kind = "table"

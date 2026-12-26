@@ -110,17 +110,17 @@ klesá. Pak zvyš `cells` na 32 a uvidíš, že počet iterací roste zhruba úm
 
 ## Formální ověření
 
-Formální model chybí.
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Pro poisson-grid neexistuje soubor v Leanu (úroveň Leanu 1); nic zde není formálně dokázáno. Rhai je ověřováno shodou s Gaussovým–Seidelovým řešením napsaným odděleně od něj v mezích, které dává nejmenší vlastní číslo operátoru, a každá odpověď MCP je certifikována reziduem přepočteným z potenciálu.
+Lean dokazuje v přesných zlomcích princip maxima pro pětibodové rovnice, že mají nejvýš jedno řešení, že potenciál, který každou z nich mine nejvýš o r, je od něj nejvýš o r·c²/8, a že každé řešení leží v uvedené toleranci od všech referenčních hodnot. Nic nedokazuje, že řešení existuje, že sdružené gradienty konvergují, ani že algorithm.rhai počítá své reziduum správně; Rhai je ověřováno shodou s Gaussovým–Seidelovým řešením napsaným odděleně od něj v mezích, které dává nejmenší vlastní číslo operátoru, a každá odpověď MCP je certifikována reziduem přepočteným z potenciálu.
 
 ## Poznámky pro výuku
 
 Nech žáky odhadnout, kde je potenciál největší, než spustí výpočet, a proč se uzly desky nehýbou.
 Pokažené cvičení posune potenciál podél každého směru hledání jen do poloviny, zatímco rekurence
 rezidua předpokládá celý krok: řešení stále hlásí konvergenci, takže ho odhalí až reziduum přepočtené
-ze samotného potenciálu a nezávislé Gaussovo–Seidelovo řešení. Řekni nahlas, že tu není důkaz
-v Leanu; certifikátem je přepočtené reziduum a nejmenší vlastní číslo operátoru z něj dělá mez chyby.
+ze samotného potenciálu a nezávislé Gaussovo–Seidelovo řešení. Řekni nahlas, že soubor v Leanu
+dokazuje, co malé reziduum znamená, ne že ho řešení dosáhne; certifikátem je přepočtené reziduum a nejmenší vlastní číslo operátoru z něj dělá mez chyby.
 
 ## Přístupnost
 
@@ -148,10 +148,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:67cb92eb43ea7956b8abd810071a8b921237ebcccfa39fa62ed0df3fd0d00a7c` |
+| Kontrakt | verze 2, `sha256:9e3cb05cac5812d07b0d0053256e9f7f3c9e4ce634b3f861dff5b2d411e9864c` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/poisson-grid/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1` |
+| Balíček | `sha256:fa4dd8751f42b9c95521ef39f258461462aa10254fdc187311f4fbad04e1fb5b` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

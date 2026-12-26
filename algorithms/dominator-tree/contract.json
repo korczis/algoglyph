@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "dominator-tree",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -30,7 +30,14 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean maturity: compiled property proofs of dominance as its definition states it, for a model of a graph as a list of edges: the root dominates every vertex it reaches, dominance is reflexive and transitive, a vertex whose removal cuts the root off w dominates w and conversely, and a dominator of w lies on every walk to w, the depth-first search's included. Nothing proves that algorithm.rhai computes Lengauer and Tarjan's semidominators or the correction rightly, nor that the JavaScript oracle or the Rust kernel computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+        "scope": "Lean maturity: compiled property proofs of dominance as its definition states it, for a model of a graph as a list of edges: the root dominates every vertex it reaches, dominance is reflexive and transitive, a vertex whose removal cuts the root off w dominates w and conversely, and a dominator of w lies on every walk to w, the depth-first search's included. Nothing proves that algorithm.rhai computes Lengauer and Tarjan's semidominators or the correction rightly, nor that the JavaScript oracle or the Rust kernel computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DominatorTree",
+          "title": "Dominator tree, the reference cases stated to Lean",
+          "statement": "States {vertices} (edges {edges}) {root} {idom}",
+          "proof": "accepts_sound (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -380,13 +387,13 @@
     },
     "complexity": "O(m log n) with simple path compression"
   },
-  "declarations_digest": "sha256:0818f7eb153f28c0e39a00ec5a2cff1cbaca4809e332a6fa7d329120ad717f01",
+  "declarations_digest": "sha256:df288758f891319c004bb6e5487c4ce713c9d86b83fbc09dec98eac62024f4ab",
   "sources": {
-    "entry": "sha256:c87f6625bb9b6dc0789ca69908aa293ce7705b9d4b1886b2f1f7c0dea49970fc",
-    "rhai": "sha256:bfb635052b40e1da39e57d776f9cb56ad3716691bd61b852702df634ddffe662",
+    "entry": "sha256:8027791fd52c9629329a5e3a8cf9f33811f82d8e2de78df5df50e5543a9b5e87",
+    "rhai": "sha256:e8413f31d0bbe93efa9ea05f7382b5b6ee6d0e33f5d7c616389e13e5132a9e23",
     "cases": "sha256:63ed61324febf472e514f163b035925c25dc8edcc28942b8ed38bbc5e012982c",
-    "readme": "sha256:c87f6625bb9b6dc0789ca69908aa293ce7705b9d4b1886b2f1f7c0dea49970fc",
-    "lean": "sha256:4f8de075c7641db0c9552e6acdde7b96372c99f307ff176763d4c1624c9f41b2"
+    "readme": "sha256:8027791fd52c9629329a5e3a8cf9f33811f82d8e2de78df5df50e5543a9b5e87",
+    "lean": "sha256:77bf08f3fbc4a1fa9eddfd5ecc20aa7570d0e61c2b76221e7f441d675dd942d6"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -415,7 +422,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/dominator-tree/algorithm.lean",
-      "digest": "sha256:4f8de075c7641db0c9552e6acdde7b96372c99f307ff176763d4c1624c9f41b2",
+      "digest": "sha256:77bf08f3fbc4a1fa9eddfd5ecc20aa7570d0e61c2b76221e7f441d675dd942d6",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -428,8 +435,9 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 3,
-      "name": "compiled-properties",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -439,7 +447,11 @@
     {
       "version": 1,
       "digest": "sha256:0818f7eb153f28c0e39a00ec5a2cff1cbaca4809e332a6fa7d329120ad717f01"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:df288758f891319c004bb6e5487c4ce713c9d86b83fbc09dec98eac62024f4ab"
     }
   ],
-  "digest": "sha256:98225ae43038395573b24cbb4d80b63bcfe13198b6d2f176774985e96261145a"
+  "digest": "sha256:44e54d8e7581e18313d6525510b235509114e79b6dc04992b57e313c7d9970f7"
 }

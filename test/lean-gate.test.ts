@@ -241,7 +241,7 @@ group('the repository', () => {
       expect(p.theorems.length).toBeGreaterThan(0);
       expect(scan(p.path, texts.get(p.path), goals)).toEqual([]);
       if (p.path.startsWith('proofs/')) {
-        expect(p.path).toBe(`proofs/${p.id}/proof.lean`);
+        expect([`proofs/${p.id}/proof.lean`, `proofs/${p.id}.lean`]).toContain(p.path);
         // every source the header names is there
         const named = [...(moduleDoc(texts.get(p.path)) ?? '').matchAll(/`(crates\/[\w./-]+\.rs)`/g)].map((m) => m[1]);
         expect(named.length).toBeGreaterThan(0);

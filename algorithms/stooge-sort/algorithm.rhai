@@ -84,14 +84,40 @@ fn calls_of(n) {
     }
 }
 
-// Independent of `run`: the result is ascending and holds every key of the input exactly as often
-// (each key is counted in both lists by a linear search of the distinct keys); the comparisons
-// equal the recurrence; and the swaps, one row each, are no more than the input's inversions.
+// Independent of `run`: the comparisons equal the recurrence. The rows are replayed on the input:
+// each exchanges two keys out of order at the ends of its range, as long as every range at its depth
+// is, and must leave the two keys it names; they end in the result, which therefore holds the
+// input's keys, and it is ascending. The deepest call is where a range has fewer than three keys.
 fn check(input, output) {
-    let a = input.keys;
+    let b = input.keys;
     let s = output.sorted;
-    let n = a.len();
-    if s.len() != n {
+    let n = b.len();
+    // the length of a range at each depth
+    let lengths = [n];
+    let m = n;
+    while m >= 3 {
+        m -= m / 3;
+        lengths.push(m);
+    }
+    let latest = 0;
+    for r in output.steps {
+        if r.call_no <= latest
+            || r.lo < 0
+            || r.hi >= n
+            || r.depth < 0
+            || r.depth >= lengths.len()
+            || r.hi - r.lo + 1 != lengths[r.depth]
+            || r.low != b[r.hi]
+            || r.high != b[r.lo]
+            || r.low >= r.high
+        {
+            return false;
+        }
+        b[r.lo] = r.low;
+        b[r.hi] = r.high;
+        latest = r.call_no;
+    }
+    if b != s {
         return false;
     }
     for i in 1..n {
@@ -99,31 +125,11 @@ fn check(input, output) {
             return false;
         }
     }
-    for x in a {
-        let in_a = 0;
-        let in_s = 0;
-        for y in a {
-            if y == x {
-                in_a += 1;
-            }
-        }
-        for y in s {
-            if y == x {
-                in_s += 1;
-            }
-        }
-        if in_a != in_s {
-            return false;
-        }
-    }
-    let inversions = 0;
-    for i in 0..n {
-        for j in (i + 1)..n {
-            if a[i] > a[j] {
-                inversions += 1;
-            }
-        }
-    }
-    let swaps = output.swaps;
-    output.comparisons == calls_of(n) && swaps == output.steps.len() && swaps <= inversions
+    let swaps = output.steps.len();
+    output.n == n
+        && output.comparisons == calls_of(n)
+        && latest <= output.comparisons
+        && output.max_depth == lengths.len() - 1
+        && output.swaps == swaps
+        && output.writes == 2 * swaps
 }

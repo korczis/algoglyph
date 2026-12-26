@@ -45,7 +45,7 @@ function runGuard(served: string | null, status: string | null): { out: string; 
   const out = join(dir, 'out');
   writeFileSync(out, '');
   execFileSync('bash', ['-e', '-o', 'pipefail', '-c', action.runs.steps[0].run], {
-    // the runner's own environment (HOME and all: python3 may be a shim that needs it), with
+    // the runner's own environment (HOME and all: a tool on PATH may be a shim that needs it), with
     // GitHub's variables and the stand-in curl first on PATH
     env: {
       ...process.env,

@@ -117,17 +117,53 @@ fn run(input) {
     }
 }
 
-// Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the copy back is n writes, and the comparisons lie between Σ⌊lg i⌋ and Σ(⌊lg i⌋ + 1).
+// Independent of `run`: the result is ascending and holds every key as often as the input does,
+// and the copy back is n writes. A key's slot leaves out exactly the larger keys before it, counted
+// one by one; the shorter side opens there, the right one when they are equal, and an insertion
+// changes the cells it shifts to and its own. The probes of a search among i keys have a bound
+// alone, ⌊lg(i + 1)⌋ to ⌊lg i⌋ + 1, the depths of the tree of its i + 1 outcomes, since which of
+// the two it is only the search tells. The totals are the sums of the rows.
 fn check(input, output) {
     let a = input.keys;
     let n = a.len();
+    let steps = output.steps;
+    let rows = if n > 0 { n - 1 } else { 0 };
+    if !ascending(output.sorted) || !same_keys(a, output.sorted) || steps.len() != rows {
+        return false;
+    }
     let writes = if n >= 2 { n } else { 0 };
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
+    let comparisons = 0;
+    let left = 0;
+    let right = 0;
+    for i in 1..n {
+        let r = steps[i - 1];
+        let above = larger(a, i, a[i]);
+        let below = i - above;
+        let side = if below < above { "left" } else { "right" };
+        let shifted = if below < above { below } else { above };
+        if r.step != i
+            || r.key != a[i]
+            || r.slot != below
+            || r.side != side
+            || r.shifted != shifted
+            || r.comparisons < lg(i + 1)
+            || r.comparisons > lg(i) + 1
+        {
+            return false;
+        }
+        comparisons += r.comparisons;
+        if below < above {
+            left += shifted;
+        } else {
+            right += shifted;
+        }
+    }
+    output.n == n
+        && output.comparisons == comparisons
+        && output.left_shifts == left
+        && output.right_shifts == right
         && output.writes == writes
-        && output.comparisons >= lg_sum(n, 0)
-        && output.comparisons <= lg_sum(n, 1)
+        && output.aux_writes == left + right + writes
 }
 
 // True when every key of `s` is at most the key after it.
@@ -180,18 +216,24 @@ fn same_keys(a, s) {
     true
 }
 
-// Σ over i = 1 … n − 1 of (⌊lg i⌋ + plus): the comparisons of binary searches over 1, 2, …,
-// n − 1 keys, at least (plus 0) and at most (plus 1).
-fn lg_sum(n, plus) {
-    let s = 0;
-    for i in 1..n {
-        let lg = 0;
-        let p = 1;
-        while p * 2 <= i {
-            p *= 2;
-            lg += 1;
+// How many of the first `m` keys of `a` are larger than `x`.
+fn larger(a, m, x) {
+    let c = 0;
+    for j in 0..m {
+        if a[j] > x {
+            c += 1;
         }
-        s += lg + plus;
     }
-    s
+    c
+}
+
+// ⌊lg m⌋, and 0 below 2.
+fn lg(m) {
+    let e = 0;
+    let p = 2;
+    while p <= m {
+        p *= 2;
+        e += 1;
+    }
+    e
 }

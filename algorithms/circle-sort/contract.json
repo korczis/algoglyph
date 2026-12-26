@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "circle-sort",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -30,8 +30,16 @@
         "adapter": "circle-sweeps"
       },
       "formal": {
-        "relation_to_rhai": "none",
-        "scope": "algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (CircleSort.circleSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only."
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model on natural numbers, that a sweep exchanging nothing finds the keys sorted, that every exchange adds to a bounded weighted sum so that the sweeps end, and hence that the result is the one ascending arrangement of the keys. Nothing proves that algorithm.rhai computes that model, nor the counts it reports, nor how few sweeps suffice; the Rhai is conformance-tested by the independent oracle and the reference cases.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "CircleSort",
+          "title": "Circle sort, the reference cases stated to Lean",
+          "statement": "circleSort {keys} = {sorted}",
+          "proof": "circleSort_eq (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -165,13 +173,13 @@
     },
     "complexity": "n log n best, unknown average and worst; extra space log n"
   },
-  "declarations_digest": "sha256:072a93f2da47a8993bb9cfcc494c5ce179d7b15eef49df4105641ef04cacde31",
+  "declarations_digest": "sha256:5c5a8bfc031754a9e2f3d9f32607ab948645d8ff83a87d7f7757547a17279450",
   "sources": {
-    "entry": "sha256:2fc23fa21af7c2a63a67a3ecdeda415fa89c63a5ebdfa97ce739a36dfcc37aa6",
-    "rhai": "sha256:5b0045f79e0b89bff8b1988fd9c38bc68daaaca7c703bc4038ec52a9c9bc8b5a",
+    "entry": "sha256:900ea62567aab1f70ff0a7c02accef44e26c520a27556081015caad0eb0c76f1",
+    "rhai": "sha256:7fa3ff767a99f401cd85b636495c9fd9cb402dffd8b6e1e822499690a5ba03e5",
     "cases": "sha256:1f84213feaa4e8bc5db473e864c33383413e78f96db8fda50be5cbac84a063e5",
-    "readme": "sha256:2fc23fa21af7c2a63a67a3ecdeda415fa89c63a5ebdfa97ce739a36dfcc37aa6",
-    "lean": null
+    "readme": "sha256:900ea62567aab1f70ff0a7c02accef44e26c520a27556081015caad0eb0c76f1",
+    "lean": "sha256:9840e75cc577506c72827b86a8d918ae3410859b8b97a9a5d7577ac4f184a2de"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -200,7 +208,12 @@
     "adapter": "circle-sweeps"
   },
   "evidence": {
-    "lean": null,
+    "lean": {
+      "file": "algorithms/circle-sort/algorithm.lean",
+      "digest": "sha256:9840e75cc577506c72827b86a8d918ae3410859b8b97a9a5d7577ac4f184a2de",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
     "tests": [
       "test/contract.test.ts",
       "test/contract-gate.test.ts"
@@ -210,18 +223,23 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 1,
-      "name": "none",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
-    "relation_to_rhai": "none",
+    "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
   "history": [
     {
       "version": 1,
       "digest": "sha256:072a93f2da47a8993bb9cfcc494c5ce179d7b15eef49df4105641ef04cacde31"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:5c5a8bfc031754a9e2f3d9f32607ab948645d8ff83a87d7f7757547a17279450"
     }
   ],
-  "digest": "sha256:0102bde1b566ef1968fcb84b93380d3b32d4ebac53f7c576e9442b9632293067"
+  "digest": "sha256:3aedbec31b9191d9d655d02a97557544da67e0cc16445bd92ea99b7c3335e56c"
 }

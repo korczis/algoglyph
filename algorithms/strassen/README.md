@@ -58,6 +58,67 @@ claims:
     expect: { value: 0 }
     setup:
       params: { n: '16' }
+pedagogy:
+  difficulty: intermediate
+  objectives:
+  - Form the seven products of quadrant sums and assemble the four quadrants of C from them.
+  - Read each row as one depth of the recursion, with seven times the calls of the row above on half the side.
+  - Explain why seven products instead of eight give n^2.807 multiplications, and what the 18 extra block additions cost.
+  misconceptions:
+  - The factors of a product may be swapped as numbers may; matrices do not commute, so every product keeps A on the left.
+  - Fewer multiplications make it faster at every size; for small blocks the additions outweigh them, so practical code stops the recursion early.
+  - The method is approximate; over the integers it gives exactly the entries of the triple loop.
+  exercises:
+  - id: wrong-sign
+    prompt: Add M5 to the top left quadrant instead of subtracting it, then run it and read which property the independent oracle names.
+    input: { a: [[1, 2], [3, 4]], b: [[5, 6], [7, 8]] }
+    mutations:
+    - { find: 'plus(plus(plus(m1.c, m4.c, 1), m5.c, -1), m7.c, 1)', replace: 'plus(plus(plus(m1.c, m4.c, 1), m5.c, 1), m7.c, 1)' }
+    violates: [matrix-matches-row-by-column]
+  - id: missed-additions
+    prompt: Count 17 block additions a call instead of 18. The matrix stays right; which property refuses the result?
+    input: { a: [[1, 2], [3, 4]], b: [[5, 6], [7, 8]] }
+    mutations:
+    - { find: 'm7.add + 18 * h * h;', replace: 'm7.add + 17 * h * h;' }
+    violates: [strassen-depth-rows-replay]
+  - id: check-lies
+    prompt: The wrong sign again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { a: [[1, 2], [3, 4]], b: [[5, 6], [7, 8]] }
+    mutations:
+    - { find: 'plus(plus(plus(m1.c, m4.c, 1), m5.c, -1), m7.c, 1)', replace: 'plus(plus(plus(m1.c, m4.c, 1), m5.c, 1), m7.c, 1)' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [matrix-matches-row-by-column]
+contract:
+  version: 2
+  runtime:
+    mode: live
+  preconditions:
+  - { id: operands-are-square-powers-of-two, statement: 'a and b are square matrices of the same side, a power of two up to 32, with integer entries within ±1,000,000.' }
+  oracle: strassen-reference
+  properties:
+  - matrix-matches-row-by-column
+  - strassen-depth-rows-replay
+  - triple-loop-count
+  trace:
+    path: steps
+    adapter: recursion-depth-rows
+  formal:
+    lean: algorithm.lean
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.Strassen
+      title: Strassen's matrix multiplication, the reference cases stated to Lean
+      statement: 'product {a} {b} = ({c}, {multiplications})'
+      proof: 'by decide +kernel'
+    relation_to_rhai: model-only
+    scope: Lean proves that the seven-product formula equals the ordinary product of 2 × 2 block matrices over every ring, the closed forms of both counts, and every reference case by the whole recursion; that the recursion is right at every size is not proved, and nothing proves that algorithm.rhai computes that model.
+  cases: cases.json
+  walk:
+    edit: { find: 'plus(plus(plus(m1.c, m4.c, 1), m5.c, -1), m7.c, 1)', replace: 'plus(plus(plus(m1.c, m4.c, 1), m5.c, 1), m7.c, 1)' }
+    editViolates: matrix-matches-row-by-column
+    editLabel: the matrix
+    stepWord: Depth
+    lieViolates: [matrix-matches-row-by-column]
 ---
 
 Seven half-size products instead of eight: n^2.81.
@@ -86,6 +147,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `levels` | 2 |
 | `multiplications` | 49 |
 | `n` | 4 |
+| `steps` | [{ 5 fields }, { 5 fields }, { 5 fields }] |
 | `triple_loop` | 64 |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
@@ -96,6 +158,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `additions`, `levels`, `multiplications`, `n`, `triple_loop`
 - a grid of `c`
+- a table of `steps` (["additions", "calls", "depth", "multiplications", "size"])
 
 ## Run it
 

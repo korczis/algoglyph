@@ -1,0 +1,211 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "modulation-and-demodulation",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "message-in-whole-symbols",
+          "statement": "bits_per_axis is a whole number from 1 to 5, and bits a list of 1 to 640 zeros and ones whose length is a multiple of two times bits_per_axis."
+        },
+        {
+          "id": "push-within-the-plane",
+          "statement": "push_i and push_q are whole numbers from -6400 to 6400, hundredths of half the distance between two levels."
+        }
+      ],
+      "oracle": "reflected-gray-table",
+      "properties": [
+        "points-are-gray-labelled",
+        "decisions-are-the-nearest-points",
+        "received-bits-name-the-decisions",
+        "table-energy-is-the-mean"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "constellation-decisions"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over whole numbers, that the folds undo every Gray label the tables use, that two neighbouring labels differ in one bit, that the level read is no farther than any other for every push, that a push below half the distance between two levels changes no decision, and that each reference case has the table, the energy, the number of wrong bits and the last point stated. Nothing proves anything about filters, clock or carrier recovery or error rates under noise, or that the Rhai script or the kernel computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.Modulation",
+          "title": "Modulation and demodulation, the reference cases stated to Lean",
+          "statement": "Answers {bits_per_axis} {bits} ({push_i}) ({push_q}) {levels} {mean_energy} {bit_errors} ({last_i}) ({last_q})",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "2 * level_of(label) - (2 ** count - 1)",
+          "replace": "2 * label - (2 ** count - 1)"
+        },
+        "editViolates": "points-are-gray-labelled",
+        "editLabel": "the labels",
+        "stepWord": "Symbol",
+        "lieViolates": [
+          "points-are-gray-labelled"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read a modulation as a table of points, a step of the phase, a tone, a pulse or a waveform made of these.",
+        "Say what more points a symbol cost, by the noise at which each table reaches the same error rate.",
+        "Tell a receiver that is given its carrier and clock from one that finds them, and a lost one from a poor one."
+      ],
+      "misconceptions": [
+        "The number of points alone does not define a modulation; 16-QAM, 16-PSK and 16-APSK stand the noise differently.",
+        "Spreading a signal does not make it stronger against white noise; DSSS at the same energy a symbol errs as BPSK does."
+      ],
+      "exercises": [
+        {
+          "id": "plain-labels",
+          "prompt": "Let the sender number the levels in plain binary while the receiver still reads Gray labels, then run it and read which property the independent oracle names. Every point is read right, yet four bits come back wrong; the two sides must agree on the names, not only on the points.",
+          "input": {
+            "bits_per_axis": 2,
+            "bits": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "push_i": 60,
+            "push_q": -80
+          },
+          "mutations": [
+            {
+              "find": "2 * level_of(label) - (2 ** count - 1)",
+              "replace": "2 * label - (2 ** count - 1)"
+            }
+          ],
+          "violates": [
+            "points-are-gray-labelled"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same plain labels with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "bits_per_axis": 2,
+            "bits": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "push_i": 60,
+            "push_q": -80
+          },
+          "mutations": [
+            {
+              "find": "2 * level_of(label) - (2 ** count - 1)",
+              "replace": "2 * label - (2 ** count - 1)"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "points-are-gray-labelled"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(N) samples each way; a symbol costs O(1) to decide on a square lattice, O(M) on any other table and O(states) for the likeliest sequence"
+  },
+  "declarations_digest": "sha256:5dcab3b2ad62369a2e107564dc8991491984231a3f1654f011d93de64943f1c7",
+  "sources": {
+    "entry": "sha256:42ed0096fe7b0c5ff89891388459dae78f8c0bcf4368e95cb998e788f48ebff1",
+    "rhai": "sha256:4966e011c406f889f9b150f30c8e1e5ecd0a26359c42fcb5b625fd7a5cd444ac",
+    "cases": "sha256:df6a2809da386a31b6e5aaa7dd534034be8667ccdc07af60b11338fd9b8b4882",
+    "readme": "sha256:42ed0096fe7b0c5ff89891388459dae78f8c0bcf4368e95cb998e788f48ebff1",
+    "lean": "sha256:791cf98c90c65069241d8f8d2bf2136f4077523e7319ed7665118ae003f29866"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:5ed93336d78cd6a17d7e564de89892f424bc8500bbf009f0877b112d8d1e87a8"
+    }
+  },
+  "registry": {
+    "validators": [
+      "message-in-whole-symbols",
+      "push-within-the-plane"
+    ],
+    "oracle": "reflected-gray-table",
+    "properties": [
+      "points-are-gray-labelled",
+      "decisions-are-the-nearest-points",
+      "received-bits-name-the-decisions",
+      "table-energy-is-the-mean"
+    ],
+    "adapter": "constellation-decisions"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/modulation-and-demodulation/algorithm.lean",
+      "digest": "sha256:791cf98c90c65069241d8f8d2bf2136f4077523e7319ed7665118ae003f29866",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:5dcab3b2ad62369a2e107564dc8991491984231a3f1654f011d93de64943f1c7"
+    }
+  ],
+  "digest": "sha256:451fdce21d9fe0c85e6bffee9427e1df74faa1156f9a92e932ce12d954d8ed92"
+}

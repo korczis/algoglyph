@@ -1,0 +1,27 @@
+{
+  "requests": [
+    {"id":"no-tasks","input":{"durations":[],"edges":[]},"refused":"a project has at least one task"},
+    {"id":"negative-duration","input":{"durations":[1,-1],"edges":[]},"refused":"a duration lies in 0 to 1,000,000"},
+    {"id":"edge-to-no-task","input":{"durations":[1,1],"edges":[[0,2]]},"refused":"an edge is [before, after] with both ends among the tasks"},
+    {"id":"tasks-in-a-cycle","input":{"durations":[1,1,1],"edges":[[0,1],[1,2],[2,1]]},"refused":"the tasks wait for each other in a cycle, so none of them can start"}
+  ],
+  "lies": [
+    {"id":"wrong-number-of-tasks","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/tasks":2}},
+    {"id":"a-step-missing","input":{"durations":[2,2],"edges":[]},"set":{"/steps":[]}},
+    {"id":"starts-too-early","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/earliest/1":1}},
+    {"id":"starts-too-early-in-both","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/earliest/1":1,"/steps/1/start":1,"/steps/1/finish":4,"/slack/1":1}},
+    {"id":"finishes-too-late","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/latest/0":3}},
+    {"id":"a-pass-misnamed","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/steps/0/pass":"backward"}},
+    {"id":"a-task-twice","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/steps/1/task":0}},
+    {"id":"backward-in-another-order","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/steps/3/task":1}},
+    {"id":"before-what-it-waits-for","input":{"durations":[0,0],"edges":[[0,1]]},"set":{"/steps/0/task":1,"/steps/1/task":0,"/steps/2/task":0,"/steps/3/task":1}},
+    {"id":"free-tasks-out-of-order","input":{"durations":[2,2],"edges":[]},"set":{"/steps/0/task":1,"/steps/1/task":0,"/steps/2/task":0,"/steps/3/task":1}},
+    {"id":"slack-that-is-not-there","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/slack/1":1}},
+    {"id":"a-critical-task-left-out","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/critical":[0]}},
+    {"id":"length-too-short","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/length":4}},
+    {"id":"path-without-an-edge","input":{"durations":[2,3,1],"edges":[[0,1]]},"set":{"/path":[0,2]}},
+    {"id":"path-too-short","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/path":[0]}},
+    {"id":"path-without-a-task","input":{"durations":[0],"edges":[]},"set":{"/path":[]}},
+    {"id":"path-starts-late","input":{"durations":[2,3,1],"edges":[[0,1],[0,2]]},"set":{"/path":[1]}}
+  ]
+}

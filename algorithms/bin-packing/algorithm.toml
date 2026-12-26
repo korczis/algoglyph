@@ -12,15 +12,15 @@ taxonomy = "systems/scheduling"
 readme = true
 manifest = true
 rhai = true
-lean = false
+lean = true
 cases = true
 contract = true
-case_theorems = false
+case_theorems = true
 i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -68,7 +68,7 @@ tool = "algoglyph_bin-packing"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/bin-packing/algorithm.rhai"
-digest = "sha256:78979d7533e5c47c26a59c14f67252f9146627bc343c10ea713b51eb7504519e"
+digest = "sha256:26598e6c95c319a4280447504bdbaaf692547d0e982881787d6406542a5cd614"
 contract_digest = "sha256:90888f53e3e439abc6e8d8fc12a177be740e8433d057876b82cbf055675d92cf"
 check = true
 

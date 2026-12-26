@@ -1,0 +1,71 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "weighted-quick-union"
+title = "Weighted quick-union"
+status = "live"
+engine = "tree"
+taxonomy = "foundations/connectivity"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field pairs (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.weighted-quick-union"
+tool = "algoglyph_weighted-quick-union"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/weighted-quick-union/algorithm.rhai"
+digest = "sha256:ac40dfa75a4b65a9b4b257c1daf0e0b2274066e1cb2e00f41b07759524349e06"
+contract_digest = "sha256:360e8efda6b1ca8690edfb56ecf1bc6acf25e3fab754b025d56199792786d672"
+check = true
+
+[[capability.params]]
+default = [[4, 3], [3, 8], [6, 5], [9, 4], [2, 1], [8, 9], [5, 0], [7, 2], [6, 1], [1, 0], [6, 7]]
+help = "connections [site, site], made in this order"
+label = "Pairs"
+max_items = 3000
+path = "pairs"
+type = "json"
+
+[[capability.params]]
+default = 10
+help = "the sites are 0 to n − 1"
+label = "Sites"
+max = 300
+min = 1
+path = "sites"
+type = "integer"
+
+[[capability.views]]
+keys = ["accesses", "components", "deepest", "sites"]
+kind = "readouts"
+
+[[capability.views]]
+key = "parent"
+kind = "chart"
+
+[[capability.views]]
+key = "size"
+kind = "chart"
+
+[[capability.views]]
+columns = ["accesses", "first", "left", "links", "root", "second", "under"]
+key = "steps"
+kind = "table"

@@ -1,0 +1,196 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "sort-tapestry",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "keys-from-zero-up",
+          "statement": "keys is a list of at most 192 integers, none of them negative."
+        }
+      ],
+      "oracle": "sort-tapestry-reference",
+      "properties": [
+        "rows-hold-the-sorted-keys",
+        "neighbour-exchanges-count-inversions",
+        "costs-recounted-per-method"
+      ],
+      "trace": {
+        "path": "algorithms",
+        "adapter": "sorts-side-by-side"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that the check accepts a row exactly when it is ascending and holds every key as often as the input, that no input has two such rows, and states the row of each reference case; nothing proves that any of the methods sorts, or that algorithm.rhai computes this check.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "SortTapestry",
+          "title": "Sort Tapestry, the rows of the reference cases stated to Lean",
+          "statement": "Only {keys} {sorted}",
+          "proof": "accepted_alone (by decide +kernel)"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if a[j] < a[m] {",
+          "replace": "if a[j] > a[m] {"
+        },
+        "editViolates": "rows-hold-the-sorted-keys",
+        "editLabel": "which key selection sort picks",
+        "stepWord": "Method",
+        "lieViolates": [
+          "rows-hold-the-sorted-keys"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Choose Radix LSD, base 4, at 96 values per row: 0 comparisons / row and 384 writes / row, one pass of n writes per base-4 digit of n − 1, four at 96.",
+        "Choose Selection at 96 values per row: 4,560 comparisons / row, n(n − 1)/2 on every row, and at most 2(n − 1) writes."
+      ],
+      "misconceptions": [
+        "Every sort compares keys; radix sort sorts every row with no comparison at all, only writes.",
+        "The sort with fewer comparisons is the faster one; an exchange costs two writes, and selection sort, the hungriest for comparisons, writes less than any other here on a shuffled row.",
+        "A cost belongs to an algorithm alone; it belongs to an algorithm and an input, and insertion sort on a sorted row needs only n − 1 comparisons."
+      ],
+      "exercises": [
+        {
+          "id": "largest-first",
+          "prompt": "Let selection sort pick the largest key instead of the smallest, then run it and read which properties the independent oracle names. What does its row look like now, and did its comparisons change?",
+          "input": {
+            "keys": [
+              2,
+              3,
+              1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if a[j] < a[m] {",
+              "replace": "if a[j] > a[m] {"
+            }
+          ],
+          "violates": [
+            "rows-hold-the-sorted-keys",
+            "costs-recounted-per-method"
+          ]
+        },
+        {
+          "id": "skip-a-digit",
+          "prompt": "Let radix sort jump over every second base-4 digit. Which keys end up in the wrong order, and why not all?",
+          "input": {
+            "keys": [
+              7,
+              2,
+              5,
+              1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "exp *= 4;",
+              "replace": "exp *= 16;"
+            }
+          ],
+          "violates": [
+            "rows-hold-the-sorted-keys",
+            "costs-recounted-per-method"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "keys": [
+              2,
+              3,
+              1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if a[j] < a[m] {",
+              "replace": "if a[j] > a[m] {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "rows-hold-the-sorted-keys",
+            "costs-recounted-per-method"
+          ]
+        }
+      ]
+    },
+    "complexity": "see the algorithm"
+  },
+  "declarations_digest": "sha256:9588faaf25a24dc92833ef5e19a4b5822c8ff07aa1f585ffb9fe343e3568d030",
+  "sources": {
+    "entry": "sha256:b8ada927c15e5d3e23874e0abd323e552bf8b533ff6c9059b7925e6af1f7a83d",
+    "rhai": "sha256:b95328a2b96d70ef7b3eb12faecf9d590da0dedee2ab52c17f7e4a05bacb0691",
+    "cases": "sha256:db773769df8c2705fe3d1ffd0791a82d8b81f3be9a114dcfbc1ce0878d255748",
+    "readme": "sha256:b8ada927c15e5d3e23874e0abd323e552bf8b533ff6c9059b7925e6af1f7a83d",
+    "lean": "sha256:b1606b8d78427b3398e54603aaa4951a253584c0d43a466f335d00b337da1b8c"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6"
+    }
+  },
+  "registry": {
+    "validators": [
+      "keys-from-zero-up"
+    ],
+    "oracle": "sort-tapestry-reference",
+    "properties": [
+      "rows-hold-the-sorted-keys",
+      "neighbour-exchanges-count-inversions",
+      "costs-recounted-per-method"
+    ],
+    "adapter": "sorts-side-by-side"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/sort-tapestry/algorithm.lean",
+      "digest": "sha256:b1606b8d78427b3398e54603aaa4951a253584c0d43a466f335d00b337da1b8c",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:9588faaf25a24dc92833ef5e19a4b5822c8ff07aa1f585ffb9fe343e3568d030"
+    }
+  ],
+  "digest": "sha256:b4820786d9b6ac7e744f158bc8142d7fe292b12661f892829ab48933c9442965"
+}

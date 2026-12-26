@@ -53,10 +53,15 @@ fn run(input) {
 }
 
 // Independent of `run`: every listed number passes trial division, and every number left out
-// fails it.
+// fails it. pi steps up at exactly those numbers, and the crossings of a prime p are the multiples
+// of p from p² to n, of which there are ⌊n/p⌋ − p + 1.
 fn check(input, output) {
+    let n = input.n;
+    if output.pi.len() != n + 1 || output.pi[0] != 0 || output.pi[1] != 0 {
+        return false;
+    }
     let listed = 0;
-    for x in 2..=input.n {
+    for x in 2..=n {
         let prime = true;
         let d = 2;
         while d * d <= x {
@@ -72,6 +77,23 @@ fn check(input, output) {
             }
             listed += 1;
         }
+        if output.pi[x] != listed {
+            return false;
+        }
+    }
+    let crossings = 0;
+    let rows = 0;
+    for p in output.primes {
+        if p * p > n {
+            break;
+        }
+        let row = output.by_prime[rows];
+        if row.prime != p || row.crossed != n / p - p + 1 {
+            return false;
+        }
+        crossings += row.crossed;
+        rows += 1;
     }
     listed == output.primes.len() && output.count == listed
+        && rows == output.by_prime.len() && output.crossings == crossings
 }

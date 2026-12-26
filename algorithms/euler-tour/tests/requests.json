@@ -1,0 +1,24 @@
+{
+  "requests": [
+    {"id":"no-vertices","input":{"edges":[],"start":0,"vertices":0},"refused":"a graph has at least one vertex"},
+    {"id":"start-outside-the-graph","input":{"edges":[],"start":1,"vertices":1},"refused":"the start is one of the vertices 0 to vertices − 1"},
+    {"id":"edge-outside-the-graph","input":{"edges":[[0,1]],"start":0,"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"},
+    {"id":"edges-in-another-piece","input":{"edges":[[0,1],[1,0],[2,3],[3,2]],"start":0,"vertices":4}},
+    {"id":"loop-at-the-start","input":{"edges":[[0,0],[0,1],[1,0]],"start":0,"vertices":2}},
+    {"id":"four-odd-vertices","input":{"edges":[[0,1],[0,2],[0,3]],"start":0,"vertices":4}}
+  ],
+  "lies": [
+    {"id":"walk-by-an-edge-that-is-not-there","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/steps/1/edge":2}},
+    {"id":"another-vertex-emitted","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/steps/3/vertex":2}},
+    {"id":"stack-one-too-deep","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/steps/0/depth":3}},
+    {"id":"no-steps-told","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/steps":[]}},
+    {"id":"closed-tour-called-open","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/closed":false}},
+    {"id":"full-tour-called-partial","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/covers":false}},
+    {"id":"no-edges-listed","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/edges":[]}},
+    {"id":"edge-walked-twice","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/edges/1":0}},
+    {"id":"edge-outside-the-list","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/edges/0":-1}},
+    {"id":"trail-called-broken","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/trail":false}},
+    {"id":"broken-walk-with-every-degree-even","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/tour":[0,2,1,2],"/edges":[2,0,1],"/trail":false,"/closed":false,"/steps":[{"event":"walk","vertex":1,"edge":0,"depth":2},{"event":"walk","vertex":2,"edge":1,"depth":3},{"event":"emit","vertex":2,"edge":1,"depth":2},{"event":"emit","vertex":1,"edge":0,"depth":1},{"event":"walk","vertex":2,"edge":2,"depth":2},{"event":"emit","vertex":2,"edge":2,"depth":1},{"event":"emit","vertex":0,"edge":-1,"depth":0}]}},
+    {"id":"broken-walk-between-two-odd-vertices","input":{"edges":[[0,1],[1,2],[2,1]],"start":0,"vertices":3},"set":{"/tour":[0,1,2,2],"/edges":[0,2,1],"/trail":false,"/steps":[{"event":"walk","vertex":1,"edge":0,"depth":2},{"event":"walk","vertex":2,"edge":1,"depth":3},{"event":"emit","vertex":2,"edge":1,"depth":2},{"event":"walk","vertex":2,"edge":2,"depth":3},{"event":"emit","vertex":2,"edge":2,"depth":2},{"event":"emit","vertex":1,"edge":0,"depth":1},{"event":"emit","vertex":0,"edge":-1,"depth":0}]}}
+  ]
+}

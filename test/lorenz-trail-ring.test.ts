@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { GROUNDS, palette as lookupPalette, ramp } from '../src/core/palette';
 import type { Chart, Params, PlateContext, Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
-import { lorenzAttractor, makeLorenz } from '../src/plates/lorenz-attractor/plate';
-import { drawTrail, strideFor, Trail, VERTEX_CAP, type V3 } from '../src/plates/lorenz-attractor/trail';
+import { lorenzAttractor, makeLorenz } from '../algorithms/lorenz-attractor/plate/plate';
+import { drawTrail, strideFor, Trail, VERTEX_CAP, type V3 } from '../algorithms/lorenz-attractor/plate/trail';
 
 /** A p5 that records every call with its arguments exactly. */
 function exactRecorder() {
