@@ -1,0 +1,404 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "bellman-ford",
+  "note": "Reference cases written apart from algorithm.rhai: the distances come from a matrix of all pairs and, where a negative cycle leaves none, from a replay of the rounds. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "alone",
+      "why": "one vertex and no edge: a single round that changes nothing",
+      "input": {
+        "vertices": 1,
+        "source": 0,
+        "edges": []
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            0
+          ]
+        ],
+        "settled": true,
+        "rounds": 1
+      }
+    },
+    {
+      "id": "worst-order",
+      "why": "a path listed backwards needs a round per edge and one more",
+      "input": {
+        "vertices": 4,
+        "source": 0,
+        "edges": [
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "settled": true,
+        "rounds": 4
+      }
+    },
+    {
+      "id": "best-order",
+      "why": "the same path listed forwards is done in the first round",
+      "input": {
+        "vertices": 4,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "settled": true,
+        "rounds": 2
+      }
+    },
+    {
+      "id": "detour-pays",
+      "why": "the longer way over a negative edge is cheaper",
+      "input": {
+        "vertices": 3,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            0,
+            2,
+            5
+          ],
+          [
+            2,
+            1,
+            -3
+          ]
+        ]
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "settled": true,
+        "rounds": 2
+      }
+    },
+    {
+      "id": "out-of-reach",
+      "why": "an edge into the reached part does not make its tail reached",
+      "input": {
+        "vertices": 3,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "settled": true,
+        "rounds": 2
+      }
+    },
+    {
+      "id": "parallel-edges-and-a-loop",
+      "why": "of parallel edges the lightest counts, and a loop of cost 0 changes nothing",
+      "input": {
+        "vertices": 2,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            0,
+            1,
+            -2
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -2
+          ]
+        ],
+        "settled": true,
+        "rounds": 2
+      }
+    },
+    {
+      "id": "zero-cycle",
+      "why": "a cycle of cost 0 is no negative cycle",
+      "input": {
+        "vertices": 3,
+        "source": 1,
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            -3
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            -2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            -3
+          ]
+        ],
+        "settled": true,
+        "rounds": 2
+      }
+    },
+    {
+      "id": "negative-loop",
+      "why": "one edge from a vertex to itself is the shortest negative cycle",
+      "input": {
+        "vertices": 2,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            -1
+          ]
+        ]
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        "settled": false,
+        "rounds": 2
+      }
+    },
+    {
+      "id": "negative-cycle",
+      "why": "three vertices in a ring lose 1 with every turn",
+      "input": {
+        "vertices": 4,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            1,
+            -3
+          ]
+        ]
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -3
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "settled": false,
+        "rounds": 4
+      }
+    },
+    {
+      "id": "negative-cycle-out-of-reach",
+      "why": "a negative cycle the source does not reach spoils nothing",
+      "input": {
+        "vertices": 4,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            2,
+            -5
+          ]
+        ]
+      },
+      "expect": {
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "settled": true,
+        "rounds": 2
+      }
+    }
+  ]
+}

@@ -70,8 +70,8 @@ tool = "algoglyph_additive-congruential"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/additive-congruential/algorithm.rhai"
-digest = "sha256:66f963d0df8ca22f3ad51c167f349d6aa2225b7261677c29c5137bb99df7853b"
-contract_digest = "sha256:a1cc50923c88d3aa20d11548daa810b6d40b78714a6679177e4f1cbc278c2837"
+digest = "sha256:7f32e73563c3e4a9293f8eb5ba294870d9ae02b7dfd2dfc006838173fe0be258"
+contract_digest = "sha256:7b60cb0aba7694fe5eefb3c0d4f811d94046332a451ea33b596d439821d743cf"
 check = true
 
 [[capability.params]]

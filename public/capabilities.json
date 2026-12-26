@@ -2412,10 +2412,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:a1cc50923c88d3aa20d11548daa810b6d40b78714a6679177e4f1cbc278c2837",
+        "contract_digest": "sha256:7b60cb0aba7694fe5eefb3c0d4f811d94046332a451ea33b596d439821d743cf",
         "origin": {
           "check": true,
-          "digest": "sha256:66f963d0df8ca22f3ad51c167f349d6aa2225b7261677c29c5137bb99df7853b",
+          "digest": "sha256:7f32e73563c3e4a9293f8eb5ba294870d9ae02b7dfd2dfc006838173fe0be258",
           "entry": "additive-congruential",
           "kind": "rhai",
           "package": "additive-congruential",
@@ -2570,6 +2570,13 @@
             "seed": 7
           },
           "name": "short"
+        },
+        {
+          "input": {
+            "count": 2,
+            "seed": 7
+          },
+          "name": "two_numbers"
         }
       ],
       "id": "algoglyph.additive-congruential",
@@ -2612,7 +2619,10 @@
             "type": "number"
           },
           "serial_correlation": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "steps": {
             "items": {
@@ -18601,10 +18611,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:76adf7182a1fc65a3518e9a8585620873929d73e02efcccc8d03a8b5c7ae2dee",
+        "contract_digest": "sha256:2dee5738db8275cc0a2b5e0d5d79b88ff6d6d8ccfed92e6dc90ed975b543fc27",
         "origin": {
           "check": true,
-          "digest": "sha256:0083afc8fad8b862e5d9fb03fcbeab65edec8c83f2ed5e6df1cb1eaf7a61a411",
+          "digest": "sha256:34df2d9d3aec40e848be379478cd66d44fabdce66e5a64b3e8c9ff759967b52a",
           "entry": "linear-congruential",
           "kind": "rhai",
           "package": "linear-congruential",
@@ -18784,6 +18794,16 @@
         },
         {
           "input": {
+            "a": 1,
+            "c": 0,
+            "count": 4,
+            "m": 10,
+            "seed": 1
+          },
+          "name": "constant"
+        },
+        {
+          "input": {
             "a": 65539,
             "c": 0,
             "count": 4096,
@@ -18900,7 +18920,10 @@
             ]
           },
           "serial_correlation": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "start": {
             "type": "integer"
@@ -19462,10 +19485,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:91b9192a6285db52798bc9c5f2aecd8f3cd9ea33bccf49b0b77eb132f74e18bc",
+        "contract_digest": "sha256:75e83cb264bc5f6df7a4924b1afa9d74238b34221fee248ba7ee174deba585fd",
         "origin": {
           "check": true,
-          "digest": "sha256:8e414a43e3fdf7af688b5fa1baf17bf7d0c8f3641118afa5563f445b0174602b",
+          "digest": "sha256:d830fd905c74bd08a0570f839a1862eec3681f4046a25cf0a56df6153c6324d9",
           "entry": "merkle-tree",
           "kind": "rhai",
           "package": "merkle-tree",
@@ -19702,6 +19725,17 @@
           {
             "key": "heads",
             "kind": "list"
+          },
+          {
+            "columns": [
+              "a",
+              "b",
+              "found",
+              "level",
+              "node"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "transferred",
@@ -20144,6 +20178,36 @@
           "root": {
             "type": "string"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "a": {
+                  "type": "string"
+                },
+                "b": {
+                  "type": "string"
+                },
+                "found": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "integer"
+                },
+                "node": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "a",
+                "b",
+                "found",
+                "level",
+                "node"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "transferred": {
             "items": {
               "type": "integer"
@@ -20162,6 +20226,7 @@
           "proofs",
           "repaired_root",
           "root",
+          "steps",
           "transferred"
         ],
         "title": "Merkle tree and hash chain result",

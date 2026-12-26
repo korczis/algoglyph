@@ -11,6 +11,7 @@
     {"id":"nothing-tampered-with","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"none"}}
   ],
   "lies": [
+    {"id":"difference-called-equal","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/steps/2/found":"equal"}},
     {"id":"digest-count-off-by-one","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/all_digests":4}},
     {"id":"copy-root-with-a-letter-more","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/copy_root":"0ce316aa9cfae7716af6cee510b6d94e30f83ce441aa32340a0ac8130e2dd700x"}},
     {"id":"no-chain-heads","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/heads":[]}},

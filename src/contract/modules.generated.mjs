@@ -5,6 +5,7 @@ import * as m_additive_congruential from './additive-congruential.mjs';
 import * as m_articulation_points from './articulation-points.mjs';
 import * as m_avl_tree_sort from './avl-tree-sort.mjs';
 import * as m_bayes_update from './bayes-update.mjs';
+import * as m_bellman_ford from './bellman-ford.mjs';
 import * as m_bin_packing from './bin-packing.mjs';
 import * as m_binary_insertion_sort from './binary-insertion-sort.mjs';
 import * as m_binary_search from './binary-search.mjs';
@@ -30,6 +31,7 @@ import * as m_dynamic_time_warping from './dynamic-time-warping.mjs';
 import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_euler_tour from './euler-tour.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
+import * as m_floyd_warshall from './floyd-warshall.mjs';
 import * as m_geofence_margin from './geofence-margin.mjs';
 import * as m_gift_wrapping from './gift-wrapping.mjs';
 import * as m_gnome_sort from './gnome-sort.mjs';
@@ -47,6 +49,7 @@ import * as m_knuth_morris_pratt from './knuth-morris-pratt.mjs';
 import * as m_library_sort from './library-sort.mjs';
 import * as m_linear_congruential from './linear-congruential.mjs';
 import * as m_longest_common_subsequence from './longest-common-subsequence.mjs';
+import * as m_merkle_tree from './merkle-tree.mjs';
 import * as m_n_queens from './n-queens.mjs';
 import * as m_odd_even_sort from './odd-even-sort.mjs';
 import * as m_one_euro_filter from './one-euro-filter.mjs';
@@ -77,6 +80,7 @@ export const MODULES = {
   'articulation-points.mjs': m_articulation_points,
   'avl-tree-sort.mjs': m_avl_tree_sort,
   'bayes-update.mjs': m_bayes_update,
+  'bellman-ford.mjs': m_bellman_ford,
   'bin-packing.mjs': m_bin_packing,
   'binary-insertion-sort.mjs': m_binary_insertion_sort,
   'binary-search.mjs': m_binary_search,
@@ -102,6 +106,7 @@ export const MODULES = {
   'euclid-gcd.mjs': m_euclid_gcd,
   'euler-tour.mjs': m_euler_tour,
   'exchange-sort.mjs': m_exchange_sort,
+  'floyd-warshall.mjs': m_floyd_warshall,
   'geofence-margin.mjs': m_geofence_margin,
   'gift-wrapping.mjs': m_gift_wrapping,
   'gnome-sort.mjs': m_gnome_sort,
@@ -119,6 +124,7 @@ export const MODULES = {
   'library-sort.mjs': m_library_sort,
   'linear-congruential.mjs': m_linear_congruential,
   'longest-common-subsequence.mjs': m_longest_common_subsequence,
+  'merkle-tree.mjs': m_merkle_tree,
   'n-queens.mjs': m_n_queens,
   'odd-even-sort.mjs': m_odd_even_sort,
   'one-euro-filter.mjs': m_one_euro_filter,

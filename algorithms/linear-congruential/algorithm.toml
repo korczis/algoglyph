@@ -98,8 +98,8 @@ tool = "algoglyph_linear-congruential"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/linear-congruential/algorithm.rhai"
-digest = "sha256:0083afc8fad8b862e5d9fb03fcbeab65edec8c83f2ed5e6df1cb1eaf7a61a411"
-contract_digest = "sha256:76adf7182a1fc65a3518e9a8585620873929d73e02efcccc8d03a8b5c7ae2dee"
+digest = "sha256:34df2d9d3aec40e848be379478cd66d44fabdce66e5a64b3e8c9ff759967b52a"
+contract_digest = "sha256:2dee5738db8275cc0a2b5e0d5d79b88ff6d6d8ccfed92e6dc90ed975b543fc27"
 check = true
 
 [[capability.params]]

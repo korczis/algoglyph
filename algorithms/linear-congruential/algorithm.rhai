@@ -34,6 +34,8 @@ fn meta() {
         examples: #{
             // Hull–Dobell: c = 187 prime to 256 and 4 | a − 1 = 136, so the period is the full 256
             toy: #{ a: 137, c: 187, m: 256, seed: 4242, count: 256 },
+            // a = 1 and c = 0 never move, so there is no correlation to tell
+            constant: #{ a: 1, c: 0, m: 10, seed: 1, count: 4 },
             // RANDU, whose cycle is longer than the search for the period
             randu: #{ a: 65539, c: 0, m: 2147483648, seed: 4242, count: 4096 },
             // a prime modulus of 2^31 − 1 and no short spectral vector, yet the numbers repeat after

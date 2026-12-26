@@ -28,6 +28,8 @@ fn meta() {
         examples: #{
             seed_1: #{ seed: 1, count: 4096 },
             short: #{ seed: 7, count: 64 },
+            // one pair of numbers, too few for a correlation
+            two_numbers: #{ seed: 7, count: 2 },
         },
     }
 }
