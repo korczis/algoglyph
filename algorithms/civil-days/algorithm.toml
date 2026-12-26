@@ -20,7 +20,7 @@ i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -65,7 +65,7 @@ tool = "algoglyph_civil-days"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/civil-days/algorithm.rhai"
-digest = "sha256:956f5b05867c5e5d3443e01f6f941279af02ffc270d8bd913d01b339cb76a2f2"
+digest = "sha256:0482676f4d30f2ae4126575f806f62ad409c3e9b11ae8a0bb13c89440f7b6e38"
 contract_digest = "sha256:3ff172db1561cb1673ef45528a3144e0194d7660898ea3ea74890e2fc8f1d809"
 check = true
 

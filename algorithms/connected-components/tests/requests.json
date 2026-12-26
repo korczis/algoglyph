@@ -1,0 +1,13 @@
+{
+  "requests": [
+    {"id":"parallel-edges-and-a-lone-vertex","input":{"edges":[[2,0],[2,0]],"vertices":3}}
+  ],
+  "lies": [
+    {"id":"no-labels","input":{"edges":[],"vertices":1},"set":{"/comp":[]}},
+    {"id":"labels-start-at-one","input":{"edges":[],"vertices":1},"set":{"/comp/0":1}},
+    {"id":"size-too-large","input":{"edges":[],"vertices":1},"set":{"/sizes/0":2}},
+    {"id":"edge-between-two-labels","input":{"edges":[[0,1]],"vertices":2},"set":{"/comp/0":1}},
+    {"id":"two-components-counted-as-one","input":{"edges":[],"vertices":2},"set":{"/comp":[0,0],"/count":1,"/sizes":[2],"/largest":2}},
+    {"id":"neighbour-left-for-a-later-take","input":{"edges":[[0,1],[0,2],[1,2]],"vertices":3},"set":{"/events":[{"event":"seed","vertex":0,"other":-1,"label":0},{"event":"take","vertex":0,"other":-1,"label":0},{"event":"label","vertex":1,"other":0,"label":0},{"event":"take","vertex":1,"other":-1,"label":0},{"event":"label","vertex":2,"other":1,"label":0},{"event":"take","vertex":2,"other":-1,"label":0}]}}
+  ]
+}

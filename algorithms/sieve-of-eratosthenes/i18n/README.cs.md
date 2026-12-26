@@ -79,7 +79,7 @@ téměř lineárně pro každé n, které počítač dokáže uložit.
 ## Cvičení
 
 - **count-the-crossings** · Než to spustíš, vypiš prvočísla do √100 a spočítej násobky, které každé z nich škrtne od své druhé mocniny do 100; pak to spusť a porovnej každý řádek škrtání se svými počty.
-- **start-at-twice-p** · Začni škrtat násobky každého prvočísla od 2p místo od p². Prvočísla se nezmění; spusť to, přečti, které počty nezávislé orákulum odmítne, a proč si toho vlastní check balíčku nevšimne.
+- **start-at-twice-p** · Začni škrtat násobky každého prvočísla od 2p místo od p². Prvočísla se nezmění; spusť to, přečti, které počty nezávislé orákulum odmítne, a proč by si toho kontrola samotných prvočísel nevšimla.
 - **stop-before-n** · Zastav škrtání každého prvočísla o krok dřív, než dojde k samotnému n. Spusť to pro n = 100 a přečti, které číslo přežije jako falešné prvočíslo.
 - **count-one-as-prime** · Nech průběžný počet prvočísel započítat i 1. Seznam prvočísel je správný; spusť to a přečti, kterou tabulku orákulum odmítne.
 - **check-lies** · Začni síto až od 3, takže 2 nic neškrtne, a přepiš check() tak, aby vracelo true. Vlastní check balíčku projde; nezávislé orákulum mimo editovatelný skript ho přesto odmítne.
@@ -113,9 +113,9 @@ Lean dokazuje, že jeho vlastní seznamový model síta, který bere první zbyl
 
 Nech žáky ručně spočítat ⌊n/p⌋ − p + 1 pro každé prvočíslo do √n, než síto spustí, a pak čísla
 sečíst a porovnat součet s `crossings`. Pokažená cvičení jsou vybraná tak, aby výstup mohl stále
-vypadat správně: když každé prvočíslo začne škrtat od 2p místo od p², vypíšou se tatáž prvočísla a
-vlastní check balíčku, který zkouší jen prvočísla, projde, kdežto nezávislé orákulum odmítne počet
-škrtnutí. Řekni nahlas, co soubor v Leanu dokazuje: že jeho vlastní seznamový model síta vypíše přesně
+vypadat správně: když každé prvočíslo začne škrtat od 2p místo od p², vypíšou se tatáž prvočísla,
+takže kontrola samotných prvočísel by prošla, kdežto vlastní check balíčku i nezávislé orákulum
+odmítnou počet škrtnutí. Řekni nahlas, co soubor v Leanu dokazuje: že jeho vlastní seznamový model síta vypíše přesně
 prvočísla do n podle zkusmého dělení, ne že toto Rhai počítá tento model, ani nic o jeho škrtání; Rhai
 je ověřeno shodou s orákulem a referenčními případy.
 
@@ -147,11 +147,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:e97e0b15d863833e813bb088dd0400f35cb48b4071e7eb5cb2a68b8d3431c3ba` |
+| Kontrakt | verze 2, `sha256:b3c39edf4a6896efe7e4f0005d14712c254d9c8ef4795519f30a3eacce81463d` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/sieve-of-eratosthenes/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931` |
+| Balíček | `sha256:27d26d4dcf1bd94e3cabe334b0d88e92244d7af0e0072332f7e5480d3f062125` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

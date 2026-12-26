@@ -169,17 +169,31 @@ fn check(input, output) {
         }
         times[f] += 1;
     }
+    // a vertex is left for good only when its list is used up, so each edge of the piece is examined
+    // from both its ends, a loop once
+    let scans = 0;
     for i in 0..m {
-        let inside = reach[input.edges[i][0]];
+        let e = input.edges[i];
+        let inside = reach[e[0]];
+        if inside {
+            scans += if e[0] == e[1] { 1 } else { 2 };
+        }
         if times[i] != (if inside { 1 } else { 0 }) {
             return false;
         }
+    }
+    if scans != output.scans {
+        return false;
     }
     let trail = true;
     for i in 0..es.len() {
         let e = input.edges[es[i]];
         if !((e[0] == t[i] && e[1] == t[i + 1]) || (e[1] == t[i] && e[0] == t[i + 1])) {
             trail = false;
+        }
+        // broken or not, a vertex is emitted with the edge that led to it
+        if t[i + 1] != e[0] && t[i + 1] != e[1] {
+            return false;
         }
     }
     if trail != output.trail {

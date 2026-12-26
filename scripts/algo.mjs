@@ -12,7 +12,13 @@
 //                                     its folder and rewrite every import and path to them
 //   baseline [--seed]                 shrink the ratchet's baseline to what still fails (only
 //                                     --seed, with no baseline yet, may write a first one)
-//   bench <id>                        run the folder's benchmarks (test/support/bench.ts)
+//   complete [id] [--write] [--json]  what every live algorithm still owes (tests, Rhai, every line
+//                                     of it run, a check that judges every field, Lean, contract,
+//                                     docs in both languages, benchmarks) against the shrink-only
+//                                     list config/algorithm-completeness.yaml (ADR 0042);
+//                                     --negative-control plants a gap of each kind
+//   bench <id>... | --all [--smoke]   time the algorithms (test/support/bench.ts); --smoke takes two
+//                                     samples of each, to show that every benchmark runs
 //   schema-doc [--check]              write (or check) docs/ALGORITHM-SCHEMA.md
 //
 // Exit 0 ok, 1 a refusal, 2 a usage error.
@@ -24,6 +30,7 @@ import {
   BASELINE, baselineText, checkAll, checkOne, loadContext, migrate, missingTally, ratchet,
   readBaseline, scaffold, SCHEMA_DOC, schemaDoc, syncManifest,
 } from './lib/algo.mjs';
+import { judge, measureLines, owedText, owes, OWED, PARTS, readOwed, shrink } from './lib/algo-complete.mjs';
 import { folderEntries, folderIds } from './lib/folders.mjs';
 
 const ROOT = resolve(process.env.ALGO_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -130,10 +137,68 @@ if (verb === 'check') {
   const next = old === null ? failing : old.filter((id) => failing.includes(id));
   put(BASELINE, baselineText(next));
   say(`${BASELINE}: ${next.length} id(s)${old === null ? ' (seeded)' : `, ${old.length - next.length} removed`}`);
-} else if (verb === 'bench') {
+} else if (verb === 'complete') {
+  const live = loadContext(ROOT).model.entries.filter((e) => e.status === 'live').map((e) => e.id);
+  const coverage = measureLines(ROOT);
   const id = positional[1];
-  if (!id || !existsSync(join(ROOT, 'algorithms', id, 'benches'))) die(2, `usage: bench <id>, an id whose folder has benches/ (${id ?? 'none given'})`);
-  const r = spawnSync('npx', ['vitest', 'run', `algorithms/${id}/benches`], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, ALGO_BENCH: '1' } });
+  if (id) {
+    if (!live.includes(id)) die(2, `${id} is not a live algorithm`);
+    const gaps = Object.entries(owes(ROOT, id, coverage));
+    for (const [part, why] of gaps) say(`${id} owes ${part}: ${why}`);
+    if (!gaps.length) say(`${id} is complete`);
+    process.exit(gaps.length ? 1 : 0);
+  }
+  if (flag('--negative-control')) {
+    // the first algorithm that is whole in a part, with that part taken away, must be refused
+    const { found } = judge(ROOT, live, coverage);
+    const whole = (part) => live.find((x) => !found[x]?.includes(part));
+    const planted = [
+      ['a line no request runs', whole('lines'), 'lines', (c) => ({ ...c, missed: [1] })],
+      ['a field check never judges', whole('judged'), 'judged', (c) => ({ ...c, unjudged: ['answer'] })],
+      ['a package the tool cannot run', whole('lines'), 'lines', () => ({ error: 'planted' })],
+    ];
+    let missed = 0;
+    for (const [what, x, part, change] of planted) {
+      const refused = x && judge(ROOT, live, { ...coverage, [x]: change(coverage[x]) }).errors.some((e) => e.startsWith(`${x}: ${part}: `));
+      say(`${what} (${x}): ${refused ? 'refused' : 'ACCEPTED'}`);
+      if (!refused) missed++;
+    }
+    const listed = readOwed(ROOT);
+    const stranger = Object.keys(listed.owed)[0];
+    if (stranger) {
+      const { [stranger]: _, ...rest } = listed.owed;
+      const refused = judge(ROOT, live, coverage, { ...listed, owed: rest }).errors.some((e) => e.startsWith(`${stranger}: `));
+      say(`an incomplete algorithm the list does not name (${stranger}): ${refused ? 'refused' : 'ACCEPTED'}`);
+      if (!refused) missed++;
+    }
+    process.exit(missed ? 1 : 0);
+  }
+  const listed = readOwed(ROOT);
+  let v = judge(ROOT, live, coverage, listed);
+  if (flag('--write')) {
+    put(OWED, owedText(shrink(listed, v.found)));
+    v = judge(ROOT, live, coverage);
+  }
+  if (flag('--json')) console.log(JSON.stringify(v, null, 2));
+  else {
+    say(`${v.live} live algorithm(s), ${v.complete} complete; still owed: ${PARTS.map((p) => `${p} ${v.count[p]}`).join(', ')}`);
+    for (const e of v.errors) console.error(`algo: refused: ${e}`);
+  }
+  if (v.errors.length) process.exit(1);
+} else if (verb === 'bench') {
+  const ids = positional.slice(1);
+  const live = new Set(loadContext(ROOT).model.entries.filter((e) => e.status === 'live').map((e) => e.id));
+  const unknown = ids.filter((x) => !live.has(x));
+  if (unknown.length || (!ids.length && !flag('--all'))) die(2, `usage: bench <id>... | --all [--smoke], live algorithms (${unknown.join(', ') || 'none given'})`);
+  // an algorithm's own bench file, or the one that times those without a folder
+  const files = flag('--all') ? [] : [...new Set(ids.map((x) => (existsSync(join(ROOT, 'algorithms', x, 'benches')) ? `algorithms/${x}/benches/` : 'test/bench/')))];
+  const none = files.filter((f) => !existsSync(join(ROOT, f)));
+  if (none.length) die(2, `bench: no benchmark for ${ids.join(', ')} (${none.join(', ')} is missing)`);
+  const env = { ...process.env, ALGO_BENCH: '1' };
+  if (!flag('--all')) env.BENCH_IDS = ids.join(',');
+  if (flag('--smoke')) Object.assign(env, { BENCH_WARMUP_MS: '0', BENCH_TIME_MS: '0' });
+  // one file at a time unless it is only shown to run: a neighbour on the next core changes the numbers
+  const r = spawnSync('npx', ['vitest', 'run', ...(flag('--smoke') ? [] : ['--no-file-parallelism']), ...files], { cwd: ROOT, stdio: 'inherit', env });
   process.exit(r.status ?? 1);
 } else if (verb === 'schema-doc') {
   if (flag('--check')) {

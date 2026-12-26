@@ -20,7 +20,7 @@ i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_direction-optimizing-bfs"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/direction-optimizing-bfs/algorithm.rhai"
-digest = "sha256:9fcad5287d04b94cb950763353648fedd20cf35aad2582d97f1fddb9e2d8bb64"
+digest = "sha256:db51220d61996bb55a8eedbd3c115a352b113c552d32aef72245181a421719ae"
 contract_digest = "sha256:566fdfa447d0fe093d1ebc7fec3518705f72ada4e4d4b234a958e9ba6f10843e"
 check = true
 

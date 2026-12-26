@@ -60,7 +60,7 @@ tool = "algoglyph_shellsort-sedgewick"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/shellsort-sedgewick/algorithm.rhai"
-digest = "sha256:f993388104072802fcb293557ae898230e74b65357d4c32b94fbfa4a6a7bcf55"
+digest = "sha256:096fea14e56e6c26fa1bb31e288e4981cdee286d26508dcaed5f7c255c14012d"
 contract_digest = "sha256:26b3feafa5ef096d0b4445e9f050cde967f5d53e955225a67188d03e23c27d25"
 check = true
 

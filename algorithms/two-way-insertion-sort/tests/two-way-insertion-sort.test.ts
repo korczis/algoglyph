@@ -152,7 +152,7 @@ describe('two-way-insertion-sort (algorithm.rhai)', () => {
   const planted: { name: string; mutations: { find: string; replace: string }[]; input: unknown; violates: string[] }[] = [
     ...contract.declarations.pedagogy.exercises.filter((x) => x.mutations?.length)
       .map((x) => ({ name: `exercise ${x.id}`, mutations: x.mutations!, input: x.input, violates: x.violates! })),
-    { name: 'a probe counted twice', mutations: [{ find: 'c += 1;', replace: 'c += 2;' }], input: { keys: [3, 1, 2] },
+    { name: 'a probe counted twice', mutations: [{ find: 'c += 1;\n                if x < key[m] {', replace: 'c += 2;\n                if x < key[m] {' }], input: { keys: [3, 1, 2] },
       violates: ['two-way-comparisons-are-probes', 'two-way-rows-consistent'] },
     { name: 'the left shifts not counted', mutations: [{ find: 'left_shifts += pos - lo;', replace: 'left_shifts += 0;' }],
       input: { keys: [5, 1, 9, 3, 4] }, violates: ['two-way-shifts-take-the-shorter-side', 'two-way-rows-consistent'] },

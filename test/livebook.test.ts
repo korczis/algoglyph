@@ -34,7 +34,7 @@ const edit = (doc: Doc, id: string, source: string): Doc => {
 
 describe('the format', () => {
   it('reads every shipped document, and each is written back byte for byte', () => {
-    expect(BOOKS.map((b) => b.id).sort()).toEqual(['pathfinding-laboratory', 'pathfinding-verification', 'what-waits-for-what']);
+    expect(BOOKS.map((b) => b.id).sort()).toEqual(['count-a-sort', 'pathfinding-laboratory', 'pathfinding-verification', 'what-waits-for-what']);
     for (const b of BOOKS) {
       expect(serialize(b.doc), `${b.file} is not canonical; run LIVEBOOK_WRITE=1`).toBe(b.text);
       expect(parse(serialize(b.doc))).toEqual(b.doc);

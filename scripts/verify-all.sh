@@ -19,6 +19,11 @@ node scripts/catalogue.mjs --check
 step "algorithm folders (ADR 0021: layout, derived manifests, the ratchet of those not yet moved)"
 node scripts/algo.mjs check
 
+step "algorithm completeness (ADR 0042: tests, Rhai with every line run, a check that judges, Lean, contract, docs, benchmarks; what is owed only shrinks; planted gaps refused)"
+cargo test --release --quiet -p algoglyph-rhai-coverage --locked
+node scripts/algo.mjs complete
+node scripts/algo.mjs complete --negative-control
+
 step "algorithm contracts (registry ids, derived README, cases, Lean, contract.json; planted defects refused)"
 node scripts/contract.mjs
 node scripts/contract.mjs --negative-control
@@ -67,6 +72,9 @@ npx tsc --noEmit
 
 step "unit tests"
 npm test
+
+step "every benchmark runs (two samples each; the numbers are not judged)"
+node scripts/algo.mjs bench --all --smoke
 
 step "README derived sections are current"
 node scripts/build-readme.mjs --check

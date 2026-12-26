@@ -20,7 +20,7 @@ i18n = false
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -61,7 +61,7 @@ tool = "algoglyph_karatsuba"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/karatsuba/algorithm.rhai"
-digest = "sha256:e0277387273015a2e51caa47cac7a09450bfe5bf250d462d99cdfd2fae45d909"
+digest = "sha256:3fbfdecc718f3f08789ef36a5e7810352c1aa76fab3dad694fb0e21b67a00c24"
 contract_digest = "sha256:602087d0d6ba0450464b723aab331fd61010e5f1f4de262e869d06ed0225b394"
 check = true
 

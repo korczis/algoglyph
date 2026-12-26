@@ -26,6 +26,14 @@ gates:
     job: validate
     runs: node scripts/capability-matrix.mjs --check
     summary: no column has more gaps than its ceiling, every algorithm folder has an MCP tool or a current reason, and the derived files are current
+  - id: algorithm-complete
+    job: validate
+    runs: node scripts/algo.mjs complete
+    summary: every live algorithm has its tests, a Rhai package whose every line its requests run and whose check judges every field, a Lean proof, a contract, docs in both languages and benchmarks, or is on the shrink-only list
+  - id: algorithm-complete-negative-control
+    job: validate
+    runs: node scripts/algo.mjs complete --negative-control
+    summary: a line no request runs, a field check never judges, a package that does not run and an incomplete algorithm the list does not name are refused
   - id: callable-labs
     job: validate
     runs: node scripts/labs.mjs --check

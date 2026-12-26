@@ -336,8 +336,18 @@ export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mc
  * data the collection already owns, never tagged. `served-tools` is every live entry that a served
  * MCP tool belongs to, by the link of the capability matrix's mcp-tool column
  * (scripts/lib/algorithm-tools.mjs): a Rhai package's cell.origin.path, a Rust kernel's catalogue.
+ * `complete` is every live entry that owes no part (config/algorithm-completeness.yaml, which
+ * `algo complete` holds to the tree; rule project.algorithm-complete).
  */
-export const DERIVED_FACETS = ['served-tools'];
+export const DERIVED_FACETS = ['served-tools', 'complete'];
+
+/** The live entries that owe nothing; none when there is no list to say so. */
+function completeOf(dir, live) {
+  const file = join(dir, '..', 'config/algorithm-completeness.yaml');
+  if (!existsSync(file)) return [];
+  const owed = parseYaml(readFileSync(file, 'utf8'))?.owed ?? {};
+  return live.filter((id) => !owed[id]);
+}
 
 /**
  * Facets (catalogue/facets.yaml): sections of the collection across its wings, at the route
@@ -369,6 +379,12 @@ export function loadFacets(dir, entries, reserved, code, errors, capabilities = 
         continue;
       }
       const live = entries.filter((e) => e.status === 'live').map((e) => e.id);
+      if (f.from === 'complete') {
+        const members = completeOf(dir, live);
+        if (code && !members.length) errors.push(`${at}: no live entry is complete`);
+        out.push({ id: f.id, title: f.title, summary: f.summary, from: f.from, modes: [], entries: members });
+        continue;
+      }
       const tools = entryTools(live, capabilities);
       const members = live.filter((id) => tools.has(id));
       if (code && !members.length) errors.push(`${at}: no live entry has a served MCP tool`);

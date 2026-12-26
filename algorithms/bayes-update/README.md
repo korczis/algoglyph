@@ -32,17 +32,17 @@ pedagogy:
     prompt: Break the likelihood of a miss so it favours high rates, then run it and read which property the independent oracle names. The posterior is still a distribution.
     input: { a: 2, b: 2, cells: 101, observations: [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0] }
     mutations:
-    - { find: 'else { 1.0 - rates[i] }', replace: 'else { rates[i] }' }
+    - { find: 'misses.push(1.0 - x);', replace: 'misses.push(x);' }
     violates: [mean-matches-closed-form]
   - id: check-lies
     prompt: The same broken likelihood with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
     input: { a: 2, b: 2, cells: 101, observations: [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0] }
     mutations:
-    - { find: 'else { 1.0 - rates[i] }', replace: 'else { rates[i] }' }
+    - { find: 'misses.push(1.0 - x);', replace: 'misses.push(x);' }
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [mean-matches-closed-form]
 contract:
-  version: 2
+  version: 3
   runtime:
     mode: live
   preconditions:
@@ -71,7 +71,7 @@ contract:
       proof: 'accepts_sound (by decide +kernel)'
   cases: cases.json
   walk:
-    edit: { find: 'else { 1.0 - rates[i] }', replace: 'else { rates[i] }' }
+    edit: { find: 'misses.push(1.0 - x);', replace: 'misses.push(x);' }
     editViolates: mean-matches-closed-form
     editLabel: the conjugate closed form
     stepWord: Observation

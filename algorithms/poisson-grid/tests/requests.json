@@ -1,0 +1,15 @@
+{
+  "requests": [
+    {"id":"charge-on-the-edge","input":{"cells":3,"charges":[{"i":0,"j":1,"q":1}],"electrodes":[],"tol":1e-10,"max_iterations":10},"refused":"a charge sits on the box's edge or outside it; i and j run from 1 to cells − 1"},
+    {"id":"charge-too-large","input":{"cells":3,"charges":[{"i":1,"j":1,"q":1000003}],"electrodes":[],"tol":1e-10,"max_iterations":10},"refused":"a charge lies outside ±1e6"},
+    {"id":"electrode-potential-too-high","input":{"cells":2,"charges":[],"electrodes":[{"i0":1,"j0":1,"i1":1,"j1":1,"v":1000003}],"tol":1e-10,"max_iterations":10},"refused":"an electrode's potential lies outside ±1e6"}
+  ],
+  "lies": [
+    {"id":"gives-up-before-the-last-iteration","input":{"cells":2,"charges":[{"i":1,"j":1,"q":1.5}],"electrodes":[],"tol":1e-10,"max_iterations":10},"set":{"/converged":false}},
+    {"id":"edge-of-the-box-not-grounded","input":{"cells":2,"charges":[{"i":1,"j":1,"q":1.5}],"electrodes":[],"tol":1e-10,"max_iterations":10},"set":{"/phi/1/0":0.375}},
+    {"id":"electrode-not-at-its-potential","input":{"cells":2,"charges":[],"electrodes":[{"i0":1,"j0":1,"i1":1,"j1":1,"v":0.5}],"tol":1e-10,"max_iterations":10},"set":{"/phi/1/1":0}},
+    {"id":"half-the-potential","input":{"cells":2,"charges":[{"i":1,"j":1,"q":1.5}],"electrodes":[],"tol":1e-10,"max_iterations":10},"set":{"/phi/1/1":0.1875}},
+    {"id":"one-iteration-too-many","input":{"cells":2,"charges":[{"i":1,"j":1,"q":1.5}],"electrodes":[],"tol":1e-10,"max_iterations":10},"set":{"/iterations":2}},
+    {"id":"held-node-counted-free","input":{"cells":2,"charges":[],"electrodes":[{"i0":1,"j0":1,"i1":1,"j1":1,"v":0.5}],"tol":1e-10,"max_iterations":10},"set":{"/free":1}}
+  ]
+}

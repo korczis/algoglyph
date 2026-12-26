@@ -196,12 +196,12 @@ The Rust functions behind the same answers are `algoglyph_kernels::waves::waves`
     "algoglyph.kahn-waves": {
       "version": 1,
       "contract_digest": "sha256:c9661170a12004392f65b91a6e1a0cca2b13bcfd02b73ae1ed1374ba591d7c2e",
-      "digest": "sha256:55b920ddb40787237f1aff9f66041acbdd3ac45728b0ffaebda1c5a2cc90c2f1"
+      "digest": "sha256:f89e95ba76db835c0126b91645ffc7476c1fc1659f778cb3fdc8e2e925c7359c"
     },
     "algoglyph.tarjan-scc": {
       "version": 1,
       "contract_digest": "sha256:e0f5398e606c63545dd702d4b447a494747d5096cad62a838c5a2c4b307b24c6",
-      "digest": "sha256:0c4b3ef7d2095aa665a16a083b0c17b71d235f1093576009dd552a6549157ac3"
+      "digest": "sha256:a64a4d9e834df914f28e07b3deaae79846b272577eba34ceec1d6da613add837"
     }
   }
 }

@@ -20,7 +20,7 @@ i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_bridges"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/bridges/algorithm.rhai"
-digest = "sha256:718d124202e25b926ee898ea5b8e1b865d3486b8becbd490745db328ce324183"
+digest = "sha256:34e0bd0a6250811b5010f81c4c1989e322bbe124b73ed4d5cfbe6966567dc8a7"
 contract_digest = "sha256:b763609a1c1aa4e86c64bd9b1f49b97195efbc0888c1d8013d7670e80a9a3e80"
 check = true
 

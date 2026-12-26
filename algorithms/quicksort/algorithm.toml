@@ -53,7 +53,7 @@ tool = "algoglyph_quicksort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/quicksort/algorithm.rhai"
-digest = "sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e"
+digest = "sha256:f19b4200e7a14479d74ea4282d916b3f724008ada0f004776bb356aea6bce9ad"
 contract_digest = "sha256:f4517fde550407b0bcb0482402d46a3043ed8002813a068e305558bf327a1850"
 check = true
 

@@ -151,9 +151,10 @@ fn run(input) {
 
 // Apart from `run`: walks backwards from the state it ended in, by the inverse of the multiplier,
 // and meets the numbers from the last to the first. The word is built by dividing instead of
-// shifting, and the state it arrives at must be the one the jump gives with the digits of `skip`
-// read from the highest. It shares `start`, `times_plus` and `multiplier` with `run`, so an error in
-// the start passes here; the contract's oracle, which shares nothing, refuses it.
+// shifting, each step told of must hold the word met there and the state it came from, and the
+// state it arrives at must be the one the jump gives with the digits of `skip` read from the
+// highest. It shares `start`, `times_plus` and `multiplier` with `run`, so an error in the start
+// passes here; the contract's oracle, which shares nothing, refuses it.
 fn check(input, output) {
     // the inverse of the multiplier modulo 2^64
     let back = [0xc097ef87, 0x329e28a5];
@@ -162,7 +163,8 @@ fn check(input, output) {
     let below = if input.bound == 0 { 0 } else { 4294967296 % input.bound };
     let state = [output.state_high, output.state_low];
     let left = output.values.len();
-    if left != input.count || output.words != left + output.thrown_away {
+    if left != input.count || output.words != left + output.thrown_away || output.threshold != below
+        || output.steps.len() != min(output.words, 24) {
         return false;
     }
     for i in 0..output.words {
@@ -172,6 +174,14 @@ fn check(input, output) {
         let by = state[0] / 134217728;
         let half = 1 << by;
         let word = folded / half + folded % half * (4294967296 / half);
+        let at = output.words - 1 - i;
+        if at < output.steps.len() {
+            let s = output.steps[at];
+            if s.state_high != state[0] || s.state_low != state[1] || s.folded != folded || s.turn != by
+                || s.word != word || s.outcome != (if word >= below { "kept" } else { "thrown away" }) {
+                return false;
+            }
+        }
         if word >= below {
             left -= 1;
             if left < 0 || output.values[left] != (if input.bound == 0 { word } else { word % input.bound }) {

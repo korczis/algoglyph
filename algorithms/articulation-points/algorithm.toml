@@ -20,7 +20,7 @@ i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_articulation-points"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/articulation-points/algorithm.rhai"
-digest = "sha256:29693f730b6430a7bf2762e474ad82d85be6f4e33d4274ac82bd837a1496ed6a"
+digest = "sha256:fc9598e4dd0c71a712e8a95df03c3997e1f76967e935ebb2c98291f05909f802"
 contract_digest = "sha256:9bffc6197290b22ece1fda34edc532616aff37b720f9d7477d7b6b5b182c2d43"
 check = true
 

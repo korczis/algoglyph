@@ -53,7 +53,7 @@ tool = "algoglyph_circle-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/circle-sort/algorithm.rhai"
-digest = "sha256:5b0045f79e0b89bff8b1988fd9c38bc68daaaca7c703bc4038ec52a9c9bc8b5a"
+digest = "sha256:7fa3ff767a99f401cd85b636495c9fd9cb402dffd8b6e1e822499690a5ba03e5"
 contract_digest = "sha256:b365814553bd2765f9d881944977598a4e57c2e3497d7dd9df3554c4e3df5a0c"
 check = true
 

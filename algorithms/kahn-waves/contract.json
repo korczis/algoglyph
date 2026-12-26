@@ -322,7 +322,7 @@
   "declarations_digest": "sha256:e1926ea8ef6bbb98ca258789f8369481e63e02e588ee07820dcd67411eb57435",
   "sources": {
     "entry": "sha256:0d0ff8374eef5ad9c70c69a9a86e36be8ba9fd8f4bd5bea1ed1bb44221e436ef",
-    "rhai": "sha256:55b920ddb40787237f1aff9f66041acbdd3ac45728b0ffaebda1c5a2cc90c2f1",
+    "rhai": "sha256:f89e95ba76db835c0126b91645ffc7476c1fc1659f778cb3fdc8e2e925c7359c",
     "cases": "sha256:b2ce2dc58ecfea7f384567d306eec0cb2fc29740f0f737f78704d86f44bf8a6b",
     "readme": "sha256:0d0ff8374eef5ad9c70c69a9a86e36be8ba9fd8f4bd5bea1ed1bb44221e436ef",
     "lean": "sha256:0c2badf2941994e781ee4eb69c8face57837ad3e8e29e241b26603e3daf4a0f9"
@@ -379,5 +379,5 @@
       "digest": "sha256:e1926ea8ef6bbb98ca258789f8369481e63e02e588ee07820dcd67411eb57435"
     }
   ],
-  "digest": "sha256:840c19be367922f709ab358a98a48648cf6936a61bcd01a41d73f9b67823e58f"
+  "digest": "sha256:094aec6e6faa7499c5d1701bd6bfbdc09b648fa6f63726d92afaa05f827da348"
 }

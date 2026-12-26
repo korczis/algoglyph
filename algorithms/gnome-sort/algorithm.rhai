@@ -76,18 +76,35 @@ fn run(input) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the writes are twice the inversions, counted pair by pair, and the comparisons lie between
-// twice the inversions and twice the inversions plus n − 1.
+// each key is carried back past exactly the larger keys before it, counted one by one, an exchange
+// each. The walk compares once for every exchange on its way back and once for each on its way
+// forward again, and once more where a key not larger stopped it, unless it reached the front.
 fn check(input, output) {
     let a = input.keys;
     let n = a.len();
-    let inv = inversions(a);
-    let slack = if n > 0 { n - 1 } else { 0 };
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
-        && output.writes == 2 * inv
-        && output.comparisons >= 2 * inv
-        && output.comparisons <= 2 * inv + slack
+    let steps = output.steps;
+    let rows = if n > 0 { n - 1 } else { 0 };
+    if !ascending(output.sorted) || !same_keys(a, output.sorted) || steps.len() != rows {
+        return false;
+    }
+    for i in 1..n {
+        let r = steps[i - 1];
+        let passed = larger(a, i, a[i]);
+        let stopped = if passed < i { 1 } else { 0 };
+        if r.step != i
+            || r.key != a[i]
+            || r.from != i
+            || r.to != i - passed
+            || r.exchanges != passed
+            || r.comparisons != 2 * passed + stopped
+        {
+            return false;
+        }
+    }
+    output.n == n
+        && output.comparisons == total(steps, "comparisons")
+        && output.exchanges == total(steps, "exchanges")
+        && output.writes == 2 * output.exchanges
 }
 
 // True when every key of `s` is at most the key after it.
@@ -140,15 +157,21 @@ fn same_keys(a, s) {
     true
 }
 
-// The pairs i < j with a[i] > a[j], counted pair by pair.
-fn inversions(a) {
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
+}
+
+// How many of the first `m` keys of `a` are larger than `x`.
+fn larger(a, m, x) {
     let c = 0;
-    let n = a.len();
-    for i in 0..n {
-        for j in (i + 1)..n {
-            if a[i] > a[j] {
-                c += 1;
-            }
+    for j in 0..m {
+        if a[j] > x {
+            c += 1;
         }
     }
     c

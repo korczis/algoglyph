@@ -194,7 +194,7 @@ ran. A copy shared as a GitHub Gist opens as a preview and runs only after its r
     "algoglyph.breadth-first-search": {
       "version": 1,
       "contract_digest": "sha256:aaf0aa96397898c6b0dc56ef9dbdac36382ac7c82f3c06e081dfefdd5fc65d56",
-      "digest": "sha256:fc099d6dd18c9a4cd233948f1e3c811433d6bd04aed502dbdc8875d56d508b72"
+      "digest": "sha256:76acd080bee4723ffb0a95a762c9b7fc2f4a31028f42938850edb526cb110677"
     },
     "algoglyph.pathfinding.compare": {
       "version": 1,

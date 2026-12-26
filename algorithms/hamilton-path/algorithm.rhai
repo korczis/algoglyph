@@ -181,9 +181,6 @@ fn run(input) {
             let e = options[top].shift();
             let u = path[path.len() - 1];
             let v = if eu[e] == u { ev[e] } else { eu[e] };
-            if on[v] {
-                continue;
-            }
             on[v] = true;
             path.push(v);
             edges.push(e);
@@ -198,14 +195,47 @@ fn run(input) {
     #{ status: "none", path: [], edges: [], steps: steps }
 }
 
+// What the number of steps must satisfy. A start given up took one retreat more than extensions, an
+// odd number of steps; the start of a path found took n − 1 extensions more than retreats. So the
+// starts tried give the least number of steps and whether it is even. How often the search went
+// wrong in between only the search can tell, up to the budget.
+fn steps_add_up(input, output) {
+    let n = input.vertices;
+    let deg = [];
+    deg.pad(n, 0);
+    for e in input.edges {
+        deg[e[0]] += 1;
+        deg[e[1]] += 1;
+    }
+    let leaves = deg.filter(|d| d == 1).len();
+    let found = output.status == "found";
+    if input.prune && n > 1 && (leaves > 2 || deg.contains(0)) {
+        // no start is tried
+        return !found && output.steps == 0;
+    }
+    let least = 0;
+    for v in 0..n {
+        if found && v == output.path[0] {
+            least += n - 1;
+            break;
+        }
+        if !input.prune || leaves == 0 || deg[v] == 1 {
+            least += 1;
+        }
+    }
+    output.steps >= least && output.steps <= input.max_steps && (output.steps - least) % 2 == 0
+}
+
 // Independent of `run`. A path found is checked directly: every vertex once, each edge joining
 // the two vertices around it. A verdict of none is checked, on graphs of up to 14 vertices, by a
 // dynamic programme over vertex sets (Held–Karp reachability, no search order): no set of all the
 // vertices has a path ending anywhere. Above 14 vertices a verdict of none is not re-derived here.
+// A search stopped only when it had used every step it was given. Otherwise `steps` is held to what
+// `steps_add_up` proves of it.
 fn check(input, output) {
     let n = input.vertices;
     if output.status == "stopped" {
-        return output.path.len() == 0;
+        return output.path.len() == 0 && output.edges.len() == 0 && output.steps == input.max_steps;
     }
     if output.status == "found" {
         let p = output.path;
@@ -226,9 +256,12 @@ fn check(input, output) {
                 return false;
             }
         }
-        return true;
+        return steps_add_up(input, output);
     }
-    if output.status != "none" || output.path.len() != 0 {
+    if output.status != "none" || output.path.len() != 0 || output.edges.len() != 0 {
+        return false;
+    }
+    if !steps_add_up(input, output) {
         return false;
     }
     if n > 14 {

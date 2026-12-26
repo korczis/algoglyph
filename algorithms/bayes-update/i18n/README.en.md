@@ -24,7 +24,7 @@ calculus, and the closed form of the conjugate prior gives an independent answer
 
 ## How it works
 
-The grid's posterior mean is checked against the closed form of the conjugate prior, (a + events) / (a + b + observations). Only the four arithmetic operations are used, and IEEE 754 rounds each of them correctly, so the numbers are the same on every machine; no transcendental function is called. `mean_by_step` is the posterior mean after each observation.
+The grid's posterior mean is checked against the closed form of the conjugate prior, (a + events) / (a + b + observations). Only the four arithmetic operations are used, and IEEE 754 rounds each of them correctly, so the numbers are the same on every machine; no transcendental function is called. A weight too small for a float keeps its size in a count of its own, so a rate that a long run of one outcome made all but impossible can still win later. `mean_by_step` is the posterior mean after each observation.
 
 ### Step by step
 
@@ -145,11 +145,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:c09bacae9be584c84bdb35e7844f35d41e1b0895b64a8e980b6a9210a1446cf9` |
+| Contract | version 3, `sha256:7ca6d8601ed1a9544bc7489754c2a954ac3e9f747e7d0d6a10a75c5d3f618702` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/bayes-update/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468` |
+| Package | `sha256:fd0380019f2689c4468891bb2893c10bcce967c8cb3a43912f5ee5cab2a30e41` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

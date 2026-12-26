@@ -53,7 +53,7 @@ tool = "algoglyph_double-selection-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/double-selection-sort/algorithm.rhai"
-digest = "sha256:5404d50ef7f2ba8aded10bdadb1f98715c831291ccba24c8e8b4c96af9696439"
+digest = "sha256:621ed9bcfdfef5b5f983998ab1dd943998278fa6da32dabd95b7f3b8bda3c3ff"
 contract_digest = "sha256:6af11611763811101fee8dfb8dbd83c2ec1c17962b05b772c957a0e433999e68"
 check = true
 

@@ -118,7 +118,7 @@ export default defineConfig({
   worker: { format: 'es' },
   test: {
     // the folders' benchmarks run only when asked (`just algo bench <id>` sets ALGO_BENCH)
-    include: process.env.ALGO_BENCH ? ['algorithms/*/benches/**/*.bench.ts'] : ['test/**/*.test.ts', 'algorithms/*/tests/**/*.test.ts'],
+    include: process.env.ALGO_BENCH ? ['algorithms/*/benches/**/*.bench.ts', 'test/bench/*.bench.ts'] : ['test/**/*.test.ts', 'algorithms/*/tests/**/*.test.ts'],
     globalSetup: ['test/setup/wasm.ts'],
     environment: 'node',
     // Correctness tests are judged on their result, not on wall-clock time: speed is the budget

@@ -154,11 +154,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:120b15ee2cdb0fbad899e1efda634f2be8f3006b3f2f5d624d03020be59cd921` |
+| Contract | version 2, `sha256:614264583a65749c2fd4fa335b9359a3348e41a1d655d11ccbc0138ec78ba165` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/selection-sort/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:74c3cc7d3647386bf6321db984a55a7f6c3e4bb39269327b68dd2102f6728e46` |
+| Package | `sha256:7e2cd9b7fb35312207f33fa08cfcf984b7b6542dfaff60f5138dfaaafb1c8b34` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

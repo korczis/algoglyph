@@ -47,7 +47,7 @@ catalogue/                         authored: the only description of the collect
   taxonomy.yaml                    the classification tree, any depth, display order
   labs.yaml                        comparison labs: id, title, summary, engine
   facets.yaml                      sections across the wings: id, title, summary, and a tag (with
-                                   a mode) or a `from` that derives the members (served-tools)
+                                   a mode) or a `from` that derives the members (served-tools, complete)
   sources.yaml                     cited works and practice areas
   sources/<id>.yaml                a cited work's algorithms by chapter and section, one entry per row
                                    (ADR 0028); its citations and the Sources page (#/sources) derive from it
@@ -1253,6 +1253,7 @@ session.ts  cell states, evaluation, cache vs           runbook.ts  steps: pre, 
 lab.ts      the lab module's JSON ABI (ag_lab_*)        worker.ts   one lab per worker
 client.ts   a worker per lane; cancel ends it           store.ts    IndexedDB: results by fingerprint,
 gist.ts     gist import pinned by revision and digest               drafts
+flow.ts     a flow cell's reference (ADR 0043)          flow-run.ts the workflow it names, run by src/flow
 books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
 views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
@@ -1301,6 +1302,17 @@ written against (`lock.lab`). When that is not this build's lab, the document ru
 gives both digests; a lock with no `lab`, or with this build's, shows none. "Update lock", in the
 notice or the toolbar, accepts this build's contracts and lab and is kept in the draft like any
 other edit. A cell pinned to a contract this build does not have stays blocked until then.
+
+**A flow cell and a package's preview** (ADR 0043). A cell of kind `flow` holds
+`{"flow": id, "digest": sha256}`; `bind` sets a parameter of a node (`keys.n`) from another cell.
+`src/livebook/flow-run.ts`, loaded on first use, finds the workflow by its digest among those the
+document carries (the `algoglyph:flows` comment, a FlowLink each), then by its id among the studio's
+starting graphs, refuses any other digest, and runs it in `src/flow/runtime.ts`. The cell's
+fingerprint includes the build, because the nodes are the page's own code and not the lab's. **Add a
+flow** takes a starting graph or a studio link, and every export attaches what the cells name.
+**Preview** beside a package's **Install** shows what the lab's `describe` read: nothing is installed.
+`test/livebook-flow.test.ts` and `auditFlowCells` of the browser gate hold both, on
+`livebooks/count-a-sort.livemd` and a new document.
 
 **What the browser keeps** (ADR 0036, `src/livebook/store.ts`). Stored results take at most 50 MB
 (`RESULTS_LIMIT`, measured as the bytes of their JSON). A write that passes it removes the least
@@ -1461,6 +1473,7 @@ just verify                        # everything CI runs, in CI's order
 | `project.no-python` | the check `no-python` in both facts gates (`tools/checks/no-python.rhai`, `scripts/lib/facts-gate.mjs`); `crates/algoglyph-cli/tests/no_python.rs`; a directory is served by `algoglyph serve` | pre-commit, verify, CI |
 | `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow and links); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
 | `project.modules-take-hooks` | `test/hooks.test.ts` (every shipped hook file on every contracted package); the hooks walk of the browser gate's contract section | verify, CI |
+| `project.algorithm-complete` | `scripts/algo.mjs complete` (eight parts of every live algorithm, every line of a Rhai package run, `config/algorithm-completeness.yaml` only shrinks) and its `--negative-control`; `crates/algoglyph-rhai-coverage/tests`; `test/algo-complete.test.ts`, `test/bench-harness.test.ts` | verify, CI |
 | `project.rhai-is-formatted` | `crates/algoglyph-cli/tests/fmt.rs` (every script formatted, its program unchanged, time growing with the text), `proofs/rhai-format.lean`, `test/rhai-assist.test.ts`; the editor walk of the browser gate's contract section | verify, CI |
 | `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `--callable`: no fewer live entries with a served tool of their own than at the commit the change starts from (`scripts/lib/callable.mjs`); `test/capability-matrix-algorithms.test.ts`, `test/callable.test.ts` | verify, CI |
 | `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |

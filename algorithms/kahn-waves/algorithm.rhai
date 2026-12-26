@@ -145,10 +145,64 @@ fn run(input) {
     }
 }
 
+// Whether `events` takes the vertices wave by wave, as `waves` lists them, and frees each one when the
+// last of those it waits for is taken. An edge is examined when its tail is taken. The order in which
+// one vertex frees several is not judged.
+fn replays(input, output) {
+    let n = input.vertices;
+    let line = []; // the vertices in the order they are taken
+    let turn = []; // turn[v]: how many are taken once v is, 0 for one never taken
+    turn.pad(n, 0);
+    for w in output.waves {
+        for v in w {
+            line.push(v);
+            turn[v] = line.len();
+        }
+    }
+    let ready = []; // how many are taken once v is free
+    ready.pad(n, 0);
+    let examined = 0;
+    for e in input.edges {
+        if turn[e[0]] > 0 {
+            examined += 1;
+        }
+        ready[e[1]] = max(ready[e[1]], turn[e[0]]);
+    }
+    if output.vertices != n || output.edges != input.edges.len() || output.edges_examined != examined
+        || output.events.len() != 2 * line.len() {
+        return false;
+    }
+    let taken = 0;
+    let freed = [];
+    freed.pad(n, false);
+    let last = -1;
+    for e in output.events {
+        let v = e.vertex;
+        if v < 0 || v >= n || e.wave != output.wave[v] {
+            return false;
+        }
+        if e.event == "take" {
+            if taken >= line.len() || line[taken] != v || !freed[v] {
+                return false;
+            }
+            taken += 1;
+        } else {
+            // the first wave is freed before anything is taken, in increasing order
+            if e.event != "free" || freed[v] || ready[v] != taken || (taken == 0 && v < last) {
+                return false;
+            }
+            freed[v] = true;
+            last = v;
+        }
+    }
+    taken == line.len()
+}
+
 // Independent of `run`: what a vertex's wave means, read off the edges once. Nothing leads into a
 // vertex from its own wave, a later one or a vertex left; something leads into it from the wave
 // before, unless it is in the first; and something left leads into every vertex left. algorithm.lean
-// proves that these three make each wave the longest chain that ends at the vertex.
+// proves that these three make each wave the longest chain that ends at the vertex. `replays` holds the
+// steps to those waves.
 fn check(input, output) {
     let n = input.vertices;
     let wave = output.wave;
@@ -221,5 +275,5 @@ fn check(input, output) {
             return false;
         }
     }
-    true
+    replays(input, output)
 }

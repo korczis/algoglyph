@@ -1,0 +1,22 @@
+{
+  "requests": [
+    {"id":"refused-the-matrix-has-at-least-one-item-of-evidence","input":{"cells":[],"weights":[1,1.5,0.5]},"refused":"the matrix has at least one item of evidence"},
+    {"id":"refused-there-is-one-weight-for-each-row-of-cells","input":{"cells":[[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"refused":"there is one weight for each row of cells"},
+    {"id":"refused-the-matrix-compares-2-to-12-hypotheses","input":{"cells":[[],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"refused":"the matrix compares 2 to 12 hypotheses"},
+    {"id":"refused-every-item-of-evidence-rates-every-hypothesis","input":{"cells":[[1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"refused":"every item of evidence rates every hypothesis"},
+    {"id":"refused-a-weight-is-0-5-to-100-in-steps-of-0-5","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[0,1.5,0.5]},"refused":"a weight is 0.5 to 100 in steps of 0.5"},
+    {"id":"refused-a-rating-is-an-integer-from-2-ii-to-2-cc","input":{"cells":[[-7,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"refused":"a rating is an integer from -2 (II) to 2 (CC)"}
+  ],
+  "lies": [
+    {"id":"wrong-diagnosticity","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/diagnosticity":[]}},
+    {"id":"wrong-lead","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/lead":1}},
+    {"id":"wrong-lead-2","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/lead":-1}},
+    {"id":"wrong-least-contradicted","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/least_contradicted":[]}},
+    {"id":"wrong-ranking-1","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/ranking/1":0}},
+    {"id":"wrong-rated-alike","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/rated_alike":4}},
+    {"id":"wrong-diagnosticity-0","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/diagnosticity/0":1}},
+    {"id":"wrong-inconsistency-0","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/inconsistency/0":1}},
+    {"id":"wrong-running-0","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/running/0":[]}},
+    {"id":"wrong-running-0-0","input":{"cells":[[1,1,1],[0,0,0],[1,1,1]],"weights":[1,1.5,0.5]},"set":{"/running/0/0":1}}
+  ]
+}

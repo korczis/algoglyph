@@ -53,7 +53,7 @@ tool = "algoglyph_insertion-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/insertion-sort/algorithm.rhai"
-digest = "sha256:7b875ff0c35d7339e386282921e6176aa62d247492ab943967ebf168d8476951"
+digest = "sha256:9d18fe7b3faf46c0f3cf7258f275ba8f71bc913f38867cdd920700a9257c22c0"
 contract_digest = "sha256:9b9048543e172dff81f6cc7376d3066f656a3fc06fe2bd1436dfcb47354bf487"
 check = true
 

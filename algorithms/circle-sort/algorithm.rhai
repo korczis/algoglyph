@@ -103,16 +103,37 @@ fn sweep_comparisons(lo, hi) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the comparisons are the sweeps times what one sweep over n keys makes, and every exchange is
-// two writes.
+// every sweep makes the comparisons one sweep over n keys makes, and exchanges something unless it
+// is the last. How many exchanges a sweep makes only the sweeps before it tell, so their sum has
+// bounds alone: an exchange puts at most two keys in place and removes at least one inversion.
 fn check(input, output) {
     let a = input.keys;
+    let s = output.sorted;
     let n = a.len();
+    let steps = output.steps;
+    if !ascending(s) || !same_keys(a, s) || (steps.len() == 0) != (n < 2) {
+        return false;
+    }
     let one = if n >= 2 { sweep_comparisons(0, n - 1) } else { 0 };
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
+    for i in 0..steps.len() {
+        let r = steps[i];
+        let quiet = i + 1 == steps.len();
+        if r.step != i + 1
+            || r.comparisons != one
+            || r.exchanges < 0
+            || r.exchanges > one
+            || (r.exchanges == 0) != quiet
+        {
+            return false;
+        }
+    }
+    output.n == n
+        && output.sweeps == steps.len()
         && output.comparisons == output.sweeps * one
+        && output.exchanges == total(steps, "exchanges")
         && output.writes == 2 * output.exchanges
+        && output.writes >= misplaced(a, s)
+        && output.exchanges <= inversions(a, s)
 }
 
 // True when every key of `s` is at most the key after it.
@@ -163,4 +184,58 @@ fn same_keys(a, s) {
         i = j;
     }
     true
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
+}
+
+// The positions whose key is not the one the ordered list `s` has there.
+fn misplaced(a, s) {
+    let c = 0;
+    for i in 0..a.len() {
+        if a[i] != s[i] {
+            c += 1;
+        }
+    }
+    c
+}
+
+// The pairs i < j with a[i] > a[j], in O(n log n): from the right, each key asks a Fenwick tree
+// over the places of the ordered list `s` how many smaller keys came after it.
+fn inversions(a, s) {
+    let n = a.len();
+    let seen = [];
+    seen.pad(n + 1, 0);
+    let c = 0;
+    let i = n - 1;
+    while i >= 0 {
+        let lo = 0;
+        let hi = n;
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            if s[mid] < a[i] {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        let k = lo;
+        while k > 0 {
+            c += seen[k];
+            k -= k & -k;
+        }
+        k = lo + 1;
+        while k <= n {
+            seen[k] += 1;
+            k += k & -k;
+        }
+        i -= 1;
+    }
+    c
 }

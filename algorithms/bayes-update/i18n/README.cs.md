@@ -24,7 +24,7 @@ analýzu a uzavřený tvar sdruženého rozdělení dává nezávislou odpověď
 
 ## Jak to funguje
 
-Střední hodnota aposteriorního rozdělení na mřížce se porovnává s uzavřeným tvarem sdruženého apriorního rozdělení, (a + events) / (a + b + observations). Používají se jen čtyři aritmetické operace a IEEE 754 každou z nich zaokrouhluje správně, takže čísla jsou na každém stroji stejná; nevolá se žádná transcendentní funkce. `mean_by_step` je střední hodnota aposteriorního rozdělení po každém pozorování.
+Střední hodnota aposteriorního rozdělení na mřížce se porovnává s uzavřeným tvarem sdruženého apriorního rozdělení, (a + events) / (a + b + observations). Používají se jen čtyři aritmetické operace a IEEE 754 každou z nich zaokrouhluje správně, takže čísla jsou na každém stroji stejná; nevolá se žádná transcendentní funkce. Váha příliš malá pro číslo s plovoucí čárkou si svou velikost drží ve vlastním počítadle, takže míra, kterou dlouhá řada stejných výsledků téměř vyloučila, může později přesto zvítězit. `mean_by_step` je střední hodnota aposteriorního rozdělení po každém pozorování.
 
 ### Krok za krokem
 
@@ -143,11 +143,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:c09bacae9be584c84bdb35e7844f35d41e1b0895b64a8e980b6a9210a1446cf9` |
+| Kontrakt | verze 3, `sha256:7ca6d8601ed1a9544bc7489754c2a954ac3e9f747e7d0d6a10a75c5d3f618702` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/bayes-update/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468` |
+| Balíček | `sha256:fd0380019f2689c4468891bb2893c10bcce967c8cb3a43912f5ee5cab2a30e41` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

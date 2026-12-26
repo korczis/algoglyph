@@ -20,7 +20,7 @@ i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -65,7 +65,7 @@ tool = "algoglyph_kepler-orbits"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/kepler-orbits/algorithm.rhai"
-digest = "sha256:c01605945ccd0ecbf6db24df444a95efe297dc2d7c9d31e0d5a9665b23a38309"
+digest = "sha256:a03bb23f734a0e5e26999e9d9520314b47a12b6de8a2cae4a7623b47686e5a1c"
 contract_digest = "sha256:21239960f9466518b82088ec5bec3efbac724d737547542048d18e41a19f0342"
 check = true
 

@@ -5496,7 +5496,10 @@ contract; a change makes exactly the cells that read it stale; results say wheth
 computed or cached; branches run in their own workers; a document shared as a GitHub Gist opens
 pinned to its revision and digest and runs nothing until its reader trusts it; one written
 against another lab build says so and still runs. Stored results stay within 50 MB, least recently
-used out first, and a draft is never removed (ADR 0036). Start with the
+used out first, and a draft is never removed (ADR 0036). A package cell shows what it declares before
+it is installed, and a flow cell runs a workflow of the flow studio, named by id and digest; an
+exported document carries it (ADR 0043,
+[Count a sort](https://korczis.github.io/algoglyph/#/book/count-a-sort)). Start with the
 [Pathfinding Laboratory](https://korczis.github.io/algoglyph/#/book/pathfinding-laboratory) and
 its verification runbook. An algorithm that needs no Rust is one Rhai file,
 `algorithms/<name>/algorithm.rhai`; its card and every interface are derived from it
@@ -5512,6 +5515,13 @@ names every part a folder lacks and refuses a live algorithm outside a conformin
 `config/algorithm-folders-baseline.txt`, the list of those not yet moved, names it; that list
 only shrinks. A folder whose manifest declares a flow block appears in the flow studio's library
 with exactly the manifest's ports and parameters.
+
+**Complete, or on a list.** `just algo complete` says what each live algorithm still owes: tests, a
+Rhai package, every line of it run by its own requests, a `check` that judges every field of the
+answer, a Lean proof, a contract, docs in both languages and benchmarks (ADR 0042, rule
+`project.algorithm-complete`). `config/algorithm-completeness.yaml` lists the older ones that owe
+something; it only shrinks, and a new algorithm that lacks a part is refused. `just algo bench --all`
+times every algorithm: calls per second, average, deviation, median and 99th percentile.
 
 **Offline.** After the first visit the site works with the network off, a cold reload
 included: a service worker (`src/sw.ts`) keeps every file of the build, the wasm kernels and
@@ -5794,8 +5804,8 @@ A new live algorithm gets its own folder from its first commit (ADR 0021, rule
 2. Add its implementation in the folder: `plate/plate.ts` for a bespoke plate,
    `algorithm.rhai` for a Rhai package; its tests in `tests/`, benchmarks in `benches/`
    (`just algo bench <id>`). Write the summary and reading notes in the README, set
-   `status: live`, then `just algo sync` and `just algo check <id>`, which names every part
-   still missing.
+   `status: live`, then `just algo sync`, `just algo check <id>` and `just algo complete <id>`,
+   which name every part still missing.
 3. `just algo migrate <id>` moves an algorithm that is still scattered (its entry, plate and
    tests) into its folder with `git mv`, rewriting every import and path to the moved files;
    `--guard <branch>` refuses when an open branch changes a file it would move, or changes a

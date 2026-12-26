@@ -91,7 +91,7 @@ describe('insertion-sort (algorithm.rhai)', () => {
   const planted: { name: string; mutations: { find: string; replace: string }[]; input: unknown; violates: string[] }[] = [
     ...contract.declarations.pedagogy.exercises.filter((x) => x.mutations?.length)
       .map((x) => ({ name: `exercise ${x.id}`, mutations: x.mutations!, input: x.input, violates: x.violates! })),
-    { name: 'a comparison counted twice', mutations: [{ find: 'c += 1;', replace: 'c += 2;' }], input: { keys: [3, 1, 2] },
+    { name: 'a comparison counted twice', mutations: [{ find: 'c += 1;\n            if a[j] <= key {', replace: 'c += 2;\n            if a[j] <= key {' }], input: { keys: [3, 1, 2] },
       violates: ['comparisons-equal-inversions-plus-stops', 'insertion-rows-consistent'] },
     { name: 'the drop always counted as a write', mutations: [{ find: 'writes: shifts + moved,', replace: 'writes: shifts + n - 1,' }],
       input: { keys: [1, 3, 2] }, violates: ['writes-equal-shifts-plus-moved'] },

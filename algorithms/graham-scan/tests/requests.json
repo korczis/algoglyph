@@ -1,0 +1,20 @@
+{
+  "requests": [
+    {"id":"no-points","input":{"points":[]},"refused":"at least three points"},
+    {"id":"a-point-twice","input":{"points":[[0,0],[4,0],[0,4],[0,0]]},"refused":"the points are distinct"},
+    {"id":"a-point-without-coordinates","input":{"points":[[],[4,0],[0,4]]},"refused":"a point is [x, y]"},
+    {"id":"coordinate-too-large","input":{"points":[[0,0],[100000001,0],[0,4]]},"refused":"a coordinate is an integer of at most 100 000 000 in size"},
+    {"id":"lowest-point-first","input":{"points":[[0,0],[4,0],[8,0],[10,4],[8,8],[0,8],[4,4]]}},
+    {"id":"all-on-one-line","input":{"points":[[0,0],[1,1],[2,2]]}}
+  ],
+  "lies": [
+    {"id":"no-corners","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/hull":[]}},
+    {"id":"corner-moved","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/hull/1/0":3}},
+    {"id":"corner-used-twice","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/indices/1":0}},
+    {"id":"starts-above-the-lowest","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/indices/0":2}},
+    {"id":"point-in-the-middle-of-an-edge-as-a-corner","input":{"points":[[0,0],[2,0],[4,0],[0,4]]},"set":{"/indices":[0,1,2,3],"/hull":[[0,0],[2,0],[4,0],[0,4]],"/vertices":4,"/pops":0}},
+    {"id":"corner-left-out","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/indices":[0,1,2],"/hull":[[0,0],[4,0],[4,4]],"/vertices":3,"/pops":1}},
+    {"id":"segment-ends-too-early","input":{"points":[[0,0],[1,1],[2,2]]},"set":{"/indices":[0,1],"/hull":[[0,0],[1,1]]}},
+    {"id":"more-tests-than-the-bound","input":{"points":[[0,0],[4,0],[4,4],[0,4]]},"set":{"/scan_tests":5}}
+  ]
+}

@@ -132,11 +132,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:431708eb96adec1a62f16183b7a9ddd94dc536f646d97a812851cb800695a91c` |
+| Kontrakt | verze 2, `sha256:af90e75999dd02f7690eab1ec5c3ec8268e9851ac5afa5e6dd08f8fd0a520455` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/odd-even-sort/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:197ee318de748e2d227749092051dbe721f07577461387f5076ef5b8e7d2f9d5` |
+| Balíček | `sha256:a7f9c651ec4d93d54fb932476f78054f380df700e6915171b2432880d29e986f` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

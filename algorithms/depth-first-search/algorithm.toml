@@ -20,7 +20,7 @@ i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_depth-first-search"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/depth-first-search/algorithm.rhai"
-digest = "sha256:99313f03257b6c935669d150b873be1601b3684b59ac0e2f62e0cac078585ab6"
+digest = "sha256:b101ae2ddad368ccdf771025cc7460543dce056264a635653f3376825410029d"
 contract_digest = "sha256:ef60f356cd0c74a4fc0812bc3651680d03273ef3f4df0e1df78208a173d3fafc"
 check = true
 

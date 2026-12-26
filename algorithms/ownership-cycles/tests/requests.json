@@ -1,0 +1,13 @@
+{
+  "requests": [
+    {"id":"no-companies","input":{"edges":[],"vertices":0},"refused":"a graph has at least one vertex"},
+    {"id":"holding-outside-the-graph","input":{"edges":[[0,1]],"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"}
+  ],
+  "lies": [
+    {"id":"chain-called-cyclic","input":{"edges":[[0,1]],"vertices":2},"set":{"/acyclic":false}},
+    {"id":"cycle-counted-but-not-listed","input":{"edges":[[0,1]],"vertices":2},"set":{"/count":1}},
+    {"id":"cycle-through-the-wrong-company","input":{"edges":[[0,1],[1,0],[2,0]],"vertices":3},"set":{"/cycles/0/0":2}},
+    {"id":"empty-cycle","input":{"edges":[[0,1],[1,0]],"vertices":2},"set":{"/cycles/0":[]}},
+    {"id":"cycle-walked-twice","input":{"edges":[[0,1],[1,0]],"vertices":2},"set":{"/cycles/0":[0,1,0,1],"/edges/0":[0,1,0,1]}}
+  ]
+}

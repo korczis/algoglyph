@@ -131,7 +131,8 @@ fn serial(xs) {
 // Independent of `run`'s circular table: the whole sequence, table then numbers, is read as one
 // list, and every number must be the sum of the two 24 and 55 places before it mod 2^30, in
 // [0, 2^30); the table has 55 words in range with an odd first one; the lowest-bit relation,
-// tallied apart, holds for every number; and χ² is recomputed from bins found by division.
+// tallied apart, holds for every number; χ² is recomputed from bins found by division, and the
+// serial correlation from raw moments.
 fn check(input, output) {
     let table = output.table;
     if table.len() != 55 || (table[0] & 1) != 1 || output.values.len() != input.count {
@@ -166,4 +167,31 @@ fn check(input, output) {
         chi += (k.to_float() - e) * (k.to_float() - e) / e;
     }
     (chi - output.chi_square).abs() <= 1e-9 * (1.0 + chi)
+        && serial_holds(output.values, 1073741824, output.serial_correlation)
+}
+
+// Whether r is the lag-one correlation of x/m, read from the raw moments with no mean taken off:
+// r·√(D_u·D_v) = n·Σuv − Σu·Σv with D = n·Σu² − (Σu)². A stream that does not vary has none (0/0).
+fn serial_holds(xs, m, r) {
+    let n = (xs.len() - 1).to_float();
+    let su = 0.0;
+    let sv = 0.0;
+    let suu = 0.0;
+    let svv = 0.0;
+    let suv = 0.0;
+    for i in 1..xs.len() {
+        let u = xs[i - 1].to_float() / m.to_float();
+        let v = xs[i].to_float() / m.to_float();
+        su += u;
+        sv += v;
+        suu += u * u;
+        svv += v * v;
+        suv += u * v;
+    }
+    let d = (max(0.0, n * suu - su * su) * max(0.0, n * svv - sv * sv)).sqrt();
+    let slack = 1e-9 * n * n;
+    if type_of(r) == "()" || r != r {
+        return d <= slack;
+    }
+    d > 0.0 && (r * d - (n * suv - su * sv)).abs() <= slack
 }

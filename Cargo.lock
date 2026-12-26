@@ -71,6 +71,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "algoglyph-rhai-coverage"
+version = "0.1.0"
+dependencies = [
+ "algoglyph-runtime",
+ "rhai",
+ "serde_json",
+]
+
+[[package]]
 name = "algoglyph-runtime"
 version = "0.1.0"
 dependencies = [

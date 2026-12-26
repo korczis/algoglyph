@@ -108,7 +108,8 @@ fn run(input) {
 // get the answer an upward ray gives, an edge counting when one end is strictly right of the point
 // and the other on or left of it (half-open again) and the crossing lies above. A point on an edge
 // (orientation zero within the edge's box) is left out of that comparison: the two rays may
-// disagree there. Each count's parity is its answer, and the totals are the tallies.
+// disagree there. Each count's parity is its answer, and the totals are the tallies; an orientation
+// test is due for each edge whose ends lie on two sides of a point's height.
 fn check(input, output) {
     let poly = input.polygon;
     let pts = input.points;
@@ -118,6 +119,7 @@ fn check(input, output) {
         return false;
     }
     let tally = 0;
+    let spanning = 0;
     for k in 0..q {
         let p = pts[k];
         let odd = output.inside[k];
@@ -134,6 +136,9 @@ fn check(input, output) {
             let a = poly[j];
             let b = poly[i];
             j = i;
+            if (a[1] > p[1]) != (b[1] > p[1]) {
+                spanning += 1;
+            }
             let o = orient(a, b, p);
             let lo_x = if a[0] < b[0] { a[0] } else { b[0] };
             let hi_x = if a[0] < b[0] { b[0] } else { a[0] };
@@ -152,5 +157,5 @@ fn check(input, output) {
             return false;
         }
     }
-    tally == output.count_inside
+    tally == output.count_inside && spanning == output.orientation_tests
 }

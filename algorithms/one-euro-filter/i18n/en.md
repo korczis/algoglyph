@@ -47,9 +47,9 @@ weight of each update. Then set `beta` to 0 and run it again: how far behind is 
 
 Let learners tune by hand first: lower `min_cutoff` until the line is calm at rest, then raise `beta`
 until it keeps up. Ask why `beta` must change when the same motion is given in millimetres. The first
-exercise is worth a discussion: with the speed ignored, the package's own check still passes, because
-a plain low-pass also moves between the last output and the sample; only an oracle that recomputes
-the weights notices. Lean proves the bounds for a model over the rationals, not for the script.
+exercise is worth a discussion: with the speed ignored, a check of the bounds alone would pass, because a
+plain low-pass also moves between the last output and the sample; only recomputing the weights, as the
+package's own check and the independent oracle do, notices. Lean proves the bounds for a model over the rationals, not for the script.
 
 ## accessibility
 

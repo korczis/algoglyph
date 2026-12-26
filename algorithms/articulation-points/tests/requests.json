@@ -1,0 +1,15 @@
+{
+  "requests": [
+    {"id":"parallel-edge-in-a-triangle","input":{"edges":[[0,1],[1,2],[2,0],[0,1]],"start":0,"vertices":3}}
+  ],
+  "lies": [
+    {"id":"block-without-an-edge","input":{"edges":[],"start":0,"vertices":1},"set":{"/blocks":1}},
+    {"id":"point-counted-but-not-listed","input":{"edges":[],"start":0,"vertices":1},"set":{"/count":1}},
+    {"id":"lone-vertex-called-a-cut","input":{"edges":[],"start":0,"vertices":1},"set":{"/cut/0":true}},
+    {"id":"block-number-too-large","input":{"edges":[[0,1]],"start":0,"vertices":2},"set":{"/block/0":1}},
+    {"id":"loop-given-a-block","input":{"edges":[[0,0],[0,1],[1,0]],"start":0,"vertices":2},"set":{"/block/0":0}},
+    {"id":"two-blocks-share-a-number","input":{"edges":[[0,1],[1,2]],"start":0,"vertices":3},"set":{"/block/1":1}},
+    {"id":"wrong-vertex-listed","input":{"edges":[[0,1],[1,2]],"start":0,"vertices":3},"set":{"/points/0":2}},
+    {"id":"edge-moved-to-the-other-triangle","input":{"edges":[[0,1],[1,2],[2,0],[2,3],[3,4],[4,2]],"start":0,"vertices":5},"set":{"/block/0":0}}
+  ]
+}

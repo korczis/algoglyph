@@ -80,7 +80,7 @@ inputs:
     npm run inputs
 
 [group('catalogue')]
-[doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], baseline, bench <id>, schema-doc')]
+[doc('The algorithm folders (ADR 0021): check [id] (the default), sync [id], new <id>, migrate <id> [--dry-run] [--guard <ref>], complete [id] (what each still owes), baseline, bench <id>|--all [--smoke], schema-doc')]
 algo *args:
     npm run algo -- "$@"
 

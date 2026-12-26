@@ -9,7 +9,7 @@ provenance:
 translates:
   title: "sha256:85546f6ccfa4d8df"
   summary: "sha256:15a6fd6f1d1f9004"
-  explanation: "sha256:09cf1fcf593a226a"
+  explanation: "sha256:64241339cdb023d6"
   complexity: "sha256:ba4fc650a070ffb4"
   exercise.wrong-likelihood: "sha256:4bdbf341c801e49e"
   exercise.check-lies: "sha256:942f84e8e10bd17a"
@@ -45,7 +45,7 @@ Míra výskytu události, odvozená z toho, co bylo vidět: začni apriorním ro
 
 ## explanation
 
-Střední hodnota aposteriorního rozdělení na mřížce se porovnává s uzavřeným tvarem sdruženého apriorního rozdělení, (a + events) / (a + b + observations). Používají se jen čtyři aritmetické operace a IEEE 754 každou z nich zaokrouhluje správně, takže čísla jsou na každém stroji stejná; nevolá se žádná transcendentní funkce. `mean_by_step` je střední hodnota aposteriorního rozdělení po každém pozorování.
+Střední hodnota aposteriorního rozdělení na mřížce se porovnává s uzavřeným tvarem sdruženého apriorního rozdělení, (a + events) / (a + b + observations). Používají se jen čtyři aritmetické operace a IEEE 754 každou z nich zaokrouhluje správně, takže čísla jsou na každém stroji stejná; nevolá se žádná transcendentní funkce. Váha příliš malá pro číslo s plovoucí čárkou si svou velikost drží ve vlastním počítadle, takže míra, kterou dlouhá řada stejných výsledků téměř vyloučila, může později přesto zvítězit. `mean_by_step` je střední hodnota aposteriorního rozdělení po každém pozorování.
 
 ## complexity
 

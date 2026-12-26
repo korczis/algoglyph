@@ -125,7 +125,8 @@ fn run(input) {
 // cell, and its length is the reported cost. That no path is shorter follows from the distances
 // alone: the start has 0, and every open neighbour of a cell nearer than the goal has a distance at
 // most one more, so k moves never lead past distance k. With no path the same rule holds for every
-// cell reached, so the cells reached are all there are.
+// cell reached, so the cells reached are all there are. The steps are replayed as a queue: the k-th
+// cell taken is the k-th reached, and each cell is reached once, from the cell just taken.
 fn check(input, output) {
     let g = input.grid;
     let w = g.width;
@@ -138,6 +139,9 @@ fn check(input, output) {
     }
     let s = input.start;
     let t = input.goal;
+    if far.len() != h || far.some(|row| row.len() != w) {
+        return false;
+    }
     if far[s[1]][s[0]] != 0 || far[t[1]][t[0]] != output.cost {
         return false;
     }
@@ -160,9 +164,61 @@ fn check(input, output) {
             }
         }
     }
+    let reached = 0;
+    for row in far {
+        for d in row {
+            if d != -1 {
+                reached += 1;
+            }
+        }
+    }
+    let queue = [];
+    let head = 0;
+    let met = [];
+    met.pad(w * h, false);
+    let from = [];
+    from.pad(w * h, s);
+    for e in output.events {
+        let c = [e.x, e.y];
+        if !inside(w, h, c) || e.distance != far[e.y][e.x] {
+            return false;
+        }
+        if e.event == "take" {
+            if head >= queue.len() || queue[head] != c {
+                return false;
+            }
+            head += 1;
+        } else {
+            let k = e.y * w + e.x;
+            if e.event != "reach" || met[k] || blocked[k] {
+                return false;
+            }
+            // the start comes first; every other cell is beside the one just taken, and one farther
+            let follows = c == s;
+            if queue.len() > 0 && head > 0 {
+                let u = queue[head - 1];
+                let apart = (e.x - u[0]).abs() + (e.y - u[1]).abs();
+                follows = apart == 1 && e.distance == far[u[1]][u[0]] + 1;
+                from[k] = u;
+            }
+            if !follows {
+                return false;
+            }
+            met[k] = true;
+            queue.push(c);
+        }
+        if e.queue != queue.len() - head {
+            return false;
+        }
+    }
+    // the search ends when the goal is taken, or with nothing left to take
+    let ended = if found { head > 0 && queue[head - 1] == t } else { head == reached };
+    if queue.len() != reached || head != output.processed || !ended {
+        return false;
+    }
     let p = output.path;
     if !found {
-        return p.len() == 0 && output.cost == -1;
+        return output.status == "no_path" && p.len() == 0 && output.cost == -1;
     }
     if p.len() != output.cost + 1 || p[0] != s || p[p.len() - 1] != t {
         return false;
@@ -170,6 +226,10 @@ fn check(input, output) {
     for i in 1..p.len() {
         let step = (p[i][0] - p[i - 1][0]).abs() + (p[i][1] - p[i - 1][1]).abs();
         if step != 1 || !inside(w, h, p[i]) || blocked[p[i][1] * w + p[i][0]] {
+            return false;
+        }
+        // of several shortest paths, the one the steps found
+        if from[p[i][1] * w + p[i][0]] != p[i - 1] {
             return false;
         }
     }
