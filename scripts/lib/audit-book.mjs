@@ -3,6 +3,8 @@
 //   auditLock    a document whose lock names another lab build runs and says so, with both digests,
 //                in axe and without overflow; a document with no lock, or with this build's, says
 //                nothing; Update lock, in the notice or the toolbar, ends it, a reload included
+//   auditShipped every document of livebooks/ but the runbooks, found on disk: all its cells
+//                evaluate, and evaluated it fits the page and passes axe
 //   auditStore   (desktop) on Chromium's own IndexedDB: a write past 50 MB removes the least
 //                recently used results, those of an older build first, and no draft; a restore
 //                counts as a use; a store that refuses a write breaks no run, gives its results up
@@ -11,6 +13,7 @@
 //                lab is starting and evaluates once it has; another build's manifest is not
 //                believed; a module that does not start leaves the document readable and says so,
 //                and an evaluation starts it again
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const OTHER = `sha256:${'ab12'.repeat(16)}`;
@@ -83,6 +86,28 @@ export async function auditLeave(p, { base, where, fail, until }) {
   await p.goto(`${base}#/book/pathfinding-verification`, { waitUntil: 'load' });
   if (!(await until(() => window.__late === 1, null, LAB_START_MS))) { fail(at, 'the late delete never reported'); return; }
   if (!(await until(() => document.querySelector('[data-run-runbook]'), null, LAB_START_MS))) fail(at, `the page left by Revert came back over the next one: ${await p.textContent('#book-title').catch(() => 'no title')}`);
+}
+
+/** The ids of the shipped documents a reader evaluates as a whole: every one but the runbooks. */
+export function shippedBooks(dir = 'livebooks') {
+  return readdirSync(dir).filter((f) => f.endsWith('.livemd')).sort()
+    .map((f) => JSON.parse(/<!-- algoglyph:(\{.*?\}) -->/.exec(readFileSync(join(dir, f), 'utf8'))[1]))
+    .filter((d) => d.kind !== 'runbook').map((d) => d.id);
+}
+
+export async function auditShipped(p, { base, where, fail, until, axe, overflow }) {
+  for (const id of shippedBooks()) {
+    const at = `${where} ${id}`;
+    await p.goto(`${base}#/book/${id}`, { waitUntil: 'load' });
+    if (!(await until(() => document.querySelector('[data-evaluate-all]') && document.querySelector('[data-cell]'), null, LAB_START_MS))) { fail(at, 'the document is not shown'); continue; }
+    await p.click('[data-evaluate-all]');
+    if (!(await until(evaluated, null, LAB_START_MS))) {
+      const left = await p.$$eval('[data-cell]', (cs) => cs.filter((c) => c.dataset.status !== 'evaluated').map((c) => `${c.dataset.cell} ${c.dataset.status}`));
+      fail(at, `not every cell evaluated: ${left.join(', ')}`);
+    }
+    await overflow(p, at);
+    await axe(p, at);
+  }
 }
 
 export async function auditLock(p, { base, where, fail, until, axe, overflow, shot }) {
@@ -287,6 +312,9 @@ export async function auditStart(p, { base, where, fail, until, axe, overflow, s
     const broken = (r) => r.fulfill({ contentType: 'application/wasm', body: 'no module' });
     await p.route(LAB_MODULE, broken);
     await p.goto(`${base}#/book`, { waitUntil: 'load' });
+    // the list has to show first: two changes of the address handled at once are none to the page,
+    // which then keeps the document it had, with its working lab (job 160004169506)
+    if (!(await until(() => !document.querySelector('[data-source-toggle]'), null, LAB_START_MS))) fail(at, 'the list of livebooks did not replace the document');
     await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
     if (!(await until(() => /The lab did not start/.test(document.querySelector('[data-book-page] [role="alert"]')?.textContent ?? ''), null, LAB_START_MS))) fail(at, 'with neither a manifest nor a lab the page does not say so');
     await p.unroute(MANIFEST);

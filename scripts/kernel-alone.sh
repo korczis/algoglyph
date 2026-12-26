@@ -38,9 +38,13 @@ check() {
 
 check one-euro ""
 check geo ""
+check components ""
+check waves ""
 check dominators ""
 check path-labels ""
+check pcg ""
 check segments ""
+check edits ""
 check civil ""
 check cover ""
 check dsp ""

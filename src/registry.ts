@@ -1,5 +1,6 @@
 // The registry is discovered, never listed (ADR 0004 §3): a bespoke plate is
-// algorithms/<id>/plate/plate.ts, an array kernel algorithms/<id>/plate/array.ts. Legacy
+// algorithms/<id>/plate/plate.ts, a kernel of the array or the string engine
+// algorithms/<id>/plate/<engine>.ts. Legacy
 // implementations live in src/plates/<id> and src/kernels/<engine>/<id>.ts. The
 // catalogue entry of the same id says which. An array entry with no kernel file may instead be
 // mapped by a catalogue/<family>-sidecar.yaml to a compiled kernel, which the adapter
@@ -37,7 +38,7 @@ const PLATES = {
 };
 const KERNELS = {
   ...import.meta.glob<unknown>('./kernels/*/[!_]*.ts', { import: 'kernel' }),
-  ...import.meta.glob<ArrayKernel>('../algorithms/*/plate/array.ts', { import: 'kernel' }),
+  ...import.meta.glob<unknown>('../algorithms/*/plate/{array,string}.ts', { import: 'kernel' }),
 };
 const ENGINES = import.meta.glob<Engine>('./engines/*/index.ts', { import: 'engine' });
 // A glob, not a literal import(): each adapter becomes its own lazy chunk, and the bundle

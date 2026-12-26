@@ -76,6 +76,8 @@
 //   - the livebooks (scripts/lib/audit-book.mjs, ADR 0036): a lock of another lab build is said, with
 //     both digests, until it is updated; stored results stay within 50 MB and no draft is removed;
 //     the document is shown while its lab is held back, and when its lab does not start
+//   - the Academy's lessons (scripts/lib/audit-lessons.mjs): one per algorithm contract, a search,
+//     exercises whose links open the changed script and are judged, a reader's draft kept
 //   - offline (src/sw.ts): the service worker installs on the first visit with every hashed asset
 //     of the build in a cache named by its revision; with the context offline and its server
 //     stopped, a cold reload renders the landing page, a plate and the livebooks with readouts
@@ -111,7 +113,9 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
-import { auditLeave, auditLock, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditLessons } from './lib/audit-lessons.mjs';
+import { loadLessons } from './lib/lessons.mjs';
+import { auditLeave, auditLock, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract } from './lib/audit-contract.mjs';
@@ -1299,6 +1303,10 @@ try {
           await bp.goto(`${base}#/book`, { waitUntil: 'load' });
           if (!(await until(() => document.querySelectorAll('[data-capability]').length >= 6, null, 30000))) fail(where, 'the index lists no Smart Cells');
           await axe(bp, `${where} index`);
+          // the lessons derived from the contracts, in a page of its own: it edits a script
+          const lp = await bp.context().newPage();
+          for (const f of await auditLessons({ page: lp, base, lessons: loadLessons(process.cwd()).lessons, axe: (q, w) => axe(q, `${where} ${w}`) })) fail(where, `lessons: ${f}`);
+          await lp.close();
           // every Academy topic leads to a working example: its document opens and its section exists
           const topics = await bp.evaluate(() => [...document.querySelectorAll('[data-academy-link]')].map((x) => [x.dataset.academyLink, x.getAttribute('href')]));
           if (topics.length < 10) fail(where, `${topics.length} Academy topics`);
@@ -1344,6 +1352,7 @@ try {
           fail(where, `stopped: ${e.message.split('\n').slice(0, 3).join(' ')}`);
         }
         await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
+        await guarded(`${where} shipped`, () => auditShipped(bp, { base, where, fail, until, axe, overflow }));
         await guarded(`${where} leave`, () => auditLeave(bp, { base, where, fail, until }));
         await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));

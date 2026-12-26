@@ -1,0 +1,67 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "kahn-waves"
+title = "Kahn's algorithm and parallel waves"
+status = "live"
+engine = "graph"
+taxonomy = "systems/scheduling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.kahn-waves"
+tool = "algoglyph_kahn-waves"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/kahn-waves/algorithm.rhai"
+digest = "sha256:55b920ddb40787237f1aff9f66041acbdd3ac45728b0ffaebda1c5a2cc90c2f1"
+contract_digest = "sha256:c9661170a12004392f65b91a6e1a0cca2b13bcfd02b73ae1ed1374ba591d7c2e"
+check = true
+
+[[capability.params]]
+default = [[0, 2], [1, 2], [1, 3], [2, 4], [3, 4], [3, 5], [0, 6], [4, 7], [5, 7], [6, 7], [0, 7], [8, 5]]
+help = "directed edges [from, to]: to depends on from"
+label = "Edges"
+max_items = 3000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 10
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 300
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["acyclic", "count", "edges", "edges_examined", "removed", "vertices", "widest"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["event", "vertex", "wave"]
+key = "events"
+kind = "table"
+
+[[capability.views]]
+key = "wave"
+kind = "chart"

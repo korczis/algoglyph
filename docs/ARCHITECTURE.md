@@ -297,6 +297,12 @@ thumbnail asks for none.
   the coverage of a window by intervals arriving in any order (`algoglyph_kernels::cover`, feature
   `cover`), which Grand Finale's evaluator asks of a channel's health reports; its package is
   `algorithms/interval-cover`.
+  Seeded numbers (`algoglyph_kernels::pcg`, feature `pcg`: PCG32 with streams, jumping ahead and
+  unbiased bounds) are meant for the decoration of its pictures; the package is
+  `algorithms/pcg-random`, and nothing secret may come from it. How far two texts lie apart
+  (`algoglyph_kernels::edits`, feature `edits`) is taken the same way and is meant for its site
+  search, to suggest the word a mistyped one stands for; its package is
+  `algorithms/damerau-levenshtein`.
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
@@ -952,7 +958,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/flow?g=<graph>…` or `#/flow?preset=<id>` | the flow editor: a typed graph (ADR 0011). `g=ag2.…&p=…&seed=…&ui=…` is a FlowLink version 2 link, its topology, configuration, seed and card positions as separate canonical parts, with optional `set.<node>.<parameter>=<value>` overrides; a `g` of plain base64url is a version 1 link, the whole document (ADR 0014, `docs/rfc/0002-flowlink-v2.md`) |
 | `#/book`, `#/book/<id>`, `#/book/cell/<capability id>`, `#/book/new` | the livebooks: the index, a shipped document (`livebooks/<id>.livemd`), a one-cell livebook on a capability, a blank one (ADR 0015) |
 | `#/book/gist/<id>/<revision>?digest=sha256:<hex>` | one revision of a public gist, refused unless its text has that digest; a preview until trusted |
-| `#/ide/<id>?file=<path>&theme=light&view=source&max=1&h=<heading>&shell=<state>` | a live plate's code and docs (ADR 0019): the IDE opened on one file, its theme, its rendered or source view, its maximised editor, a heading of a rendered document and its terminal's state; every part optional |
+| `#/ide/<id>?file=<path>&theme=light&view=source&max=1&h=<heading>&shell=<state>&ex=<exercise>` | a live plate's code and docs (ADR 0019): the IDE opened on one file, its theme, its rendered or source view, its maximised editor, a heading of a rendered document, its terminal's state and an exercise of its contract, set up in the script; every part optional |
 | `…&shell=<tab>.<theme>.max` | the terminal shell's state on any page that hosts one (ADR 0024): `#/p/<id>` (its "Try it"), `#/ide/<id>`, `#/mcp`; each part optional, e.g. `shell=docs.light` |
 | `#/<collection>` and `#/<collection>/<vol>/<ch>` | a figure collection, or one chapter of it (ADR 0009) |
 | `#/<collection>/<vol>/<ch>/<fig>?seed=<n>&<key>=<value>` | a figure page: its plate with the figure's setup |
@@ -1176,6 +1182,13 @@ source, `##` headings are sections, a comment before a section makes it a branch
 step, and the lock (contract and source digests) comes last. An Elixir Livebook file opens
 read-only, its Elixir cells shown but not run; nothing more of Elixir Livebook is claimed.
 
+`what-waits-for-what.livemd` is the tutorial of the kind: a plan in plain words becomes a graph, two
+packages answer it (`kahn-waves` says what can be done together, `tarjan-scc` what waits for itself),
+and assertions outside both hold the text's numbers. `test/livebook.test.ts` runs it, its "what if"
+branch and its own exercises, so the tutorial cannot drift from the packages it teaches. The browser
+gate opens every document of `livebooks/` but the runbooks, evaluates it and holds it to the page's
+width and to axe (`auditShipped`).
+
 ```text
 format.ts   the parser and canonical serializer         graph.ts    inferred dependencies, visibility,
             (one truth for every document)                          diagnostics, fingerprints
@@ -1189,7 +1202,18 @@ views.ts    outputs from inferred views, maps and       prose.ts    safe Markdow
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
 view.ts     the pages, a projection of the session      manifest.ts the build's manifest, read before
                                                                    the lab has started
+lessons.ts  a lesson per algorithm contract, joined
+            with its plate and its livebooks
 ```
+
+**The Academy's lessons are derived.** `#/book` shows one per package with a contract: what to look
+for, what often goes wrong and the exercises, all from the `pedagogy` its README declares
+(`scripts/lib/lessons.mjs`, served to the page as `virtual:lessons` and published as `lessons.json`).
+Nothing lists them, so a new package has its lesson in the build that ships it, and a contract
+without an objective or an exercise stops the build by name. An exercise's link
+(`#/ide/<id>?ex=<exercise>`) opens the script with the change already made and says what to do; it
+never replaces a draft the reader wrote. `test/lessons.test.ts` checks the derivation,
+`scripts/lib/audit-lessons.mjs` the pages in the browser gate's `book` section.
 
 The lab is `crates/algoglyph-lab`: the whole registry (Rust capabilities and algorithm packages)
 and the Rhai engine compiled to one WebAssembly module with no imports, answering `manifest`,

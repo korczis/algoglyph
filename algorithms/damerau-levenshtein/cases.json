@@ -1,0 +1,274 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "damerau-levenshtein",
+  "note": "Reference cases written apart from algorithm.rhai: an unrestricted distance is the number of edits a breadth-first search over whole strings needs, a restricted one the least over all alignments, both computed in Python. The contract gate checks every case against a shortest way over the pairs of prefixes (src/contract/damerau-levenshtein.mjs); the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "ie-and-ei",
+      "why": "two neighbours changed places: one edit, where the plain edit distance counts two",
+      "input": {
+        "a": "recieve",
+        "b": "receive",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 1
+      }
+    },
+    {
+      "id": "both-empty",
+      "why": "nothing to do",
+      "input": {
+        "a": "",
+        "b": "",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 0
+      }
+    },
+    {
+      "id": "from-empty",
+      "why": "only insertions",
+      "input": {
+        "a": "",
+        "b": "word",
+        "variant": "restricted"
+      },
+      "expect": {
+        "distance": 4
+      }
+    },
+    {
+      "id": "to-empty",
+      "why": "only deletions",
+      "input": {
+        "a": "word",
+        "b": "",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 4
+      }
+    },
+    {
+      "id": "equal",
+      "why": "equal strings are at distance 0",
+      "input": {
+        "a": "podpis",
+        "b": "podpis",
+        "variant": "restricted"
+      },
+      "expect": {
+        "distance": 0
+      }
+    },
+    {
+      "id": "one-letter-off",
+      "why": "one replacement",
+      "input": {
+        "a": "cat",
+        "b": "cut",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 1
+      }
+    },
+    {
+      "id": "one-letter-less",
+      "why": "one deletion",
+      "input": {
+        "a": "kernel",
+        "b": "kernl",
+        "variant": "restricted"
+      },
+      "expect": {
+        "distance": 1
+      }
+    },
+    {
+      "id": "one-letter-more",
+      "why": "one replacement and one insertion",
+      "input": {
+        "a": "graf",
+        "b": "graph",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 2
+      }
+    },
+    {
+      "id": "edited-between",
+      "why": "the swapped letters get one between them: a swap and an insertion",
+      "input": {
+        "a": "ca",
+        "b": "abc",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 2
+      }
+    },
+    {
+      "id": "not-edited-twice",
+      "why": "the same pair when no part may be edited twice: three edits",
+      "input": {
+        "a": "ca",
+        "b": "abc",
+        "variant": "restricted"
+      },
+      "expect": {
+        "distance": 3
+      }
+    },
+    {
+      "id": "deleted-between",
+      "why": "the same way back: a deletion between the two, then the swap",
+      "input": {
+        "a": "abc",
+        "b": "ca",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 2
+      }
+    },
+    {
+      "id": "edited-on-both-sides",
+      "why": "four letters between the crosswise pair: a swap around them would cost five, replacing costs four",
+      "input": {
+        "a": "axxb",
+        "b": "byya",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 4
+      }
+    },
+    {
+      "id": "two-swaps",
+      "why": "two swaps side by side",
+      "input": {
+        "a": "badc",
+        "b": "abcd",
+        "variant": "restricted"
+      },
+      "expect": {
+        "distance": 2
+      }
+    },
+    {
+      "id": "last-place-counts",
+      "why": "the letters stand crosswise at several places; the best use is one deletion and one insertion, or two swaps",
+      "input": {
+        "a": "abab",
+        "b": "baba",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 2
+      }
+    },
+    {
+      "id": "accent",
+      "why": "an accent is another character, and two letters changed places",
+      "input": {
+        "a": "podpís",
+        "b": "popdis",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 2
+      }
+    },
+    {
+      "id": "beyond-one-unit",
+      "why": "a character is a code point, also when JavaScript stores it in two units",
+      "input": {
+        "a": "a😀b",
+        "b": "a b😀",
+        "variant": "restricted"
+      },
+      "expect": {
+        "distance": 2
+      }
+    },
+    {
+      "id": "nothing-shared",
+      "why": "every character replaced and the rest inserted",
+      "input": {
+        "a": "abc",
+        "b": "uvwxy",
+        "variant": "unrestricted"
+      },
+      "expect": {
+        "distance": 5
+      }
+    },
+    {
+      "id": "novinar",
+      "why": "a mistyped Czech word, one swap away",
+      "input": {
+        "a": "novniar",
+        "b": "novinar",
+        "variant": "restricted"
+      },
+      "expect": {
+        "distance": 1
+      }
+    }
+  ],
+  "refused": [
+    {
+      "id": "a-too-long",
+      "why": "one character more than the table takes",
+      "validator": "edit-strings-at-most-64",
+      "input": {
+        "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "b": "",
+        "variant": "unrestricted"
+      }
+    },
+    {
+      "id": "b-too-long",
+      "why": "one character more than the table takes",
+      "validator": "edit-strings-at-most-64",
+      "input": {
+        "a": "",
+        "b": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "variant": "restricted"
+      }
+    },
+    {
+      "id": "no-second-string",
+      "why": "the second string is missing",
+      "validator": "edit-strings-at-most-64",
+      "input": {
+        "a": "word",
+        "variant": "unrestricted"
+      }
+    },
+    {
+      "id": "number-for-a-string",
+      "why": "a number is no string",
+      "validator": "edit-strings-at-most-64",
+      "input": {
+        "a": 12,
+        "b": "12",
+        "variant": "unrestricted"
+      }
+    },
+    {
+      "id": "unknown-variant",
+      "why": "only the two variants are known",
+      "validator": "edit-strings-at-most-64",
+      "input": {
+        "a": "a",
+        "b": "b",
+        "variant": "weighted"
+      }
+    }
+  ]
+}

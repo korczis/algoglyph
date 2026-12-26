@@ -1,14 +1,14 @@
-// catalogue/entries/kahn-waves.md: "Ringed vertices are the current wave" and "The number of waves
+// algorithms/kahn-waves/README.md: "Ringed vertices are the current wave" and "The number of waves
 // is one more than the number of edges on the longest dependency chain." The largest current wave
 // must be the widest wave, and the plate publishes the longest chain, counted in vertices, so that
 // the number of waves can be checked against it.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SEED } from '../src/core/claims';
-import { makeGraph, type Graph } from '../src/engines/graph/graph';
-import { defaultParams, trace } from '../src/engines/graph/trace';
-import { kernel, type WavesResult } from '../src/kernels/graph/kahn-waves';
-import { holds, read, type Claim } from './support/claims';
-import { installBrowserStubs } from './support/p5-stub';
+import { DEFAULT_SEED } from '../../../src/core/claims';
+import { makeGraph, type Graph } from '../../../src/engines/graph/graph';
+import { defaultParams, trace } from '../../../src/engines/graph/trace';
+import { kernel, type WavesResult } from '../../../src/kernels/graph/kahn-waves';
+import { holds, read, type Claim } from '../../../test/support/claims';
+import { installBrowserStubs } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
 

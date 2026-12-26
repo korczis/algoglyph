@@ -10,6 +10,8 @@
 pub mod civil;
 #[cfg(feature = "contract")]
 pub mod contract;
+#[cfg(feature = "components")]
+pub mod components;
 #[cfg(feature = "dominators")]
 pub mod dominators;
 #[cfg(feature = "cover")]
@@ -18,6 +20,8 @@ pub mod cover;
 pub mod dsp;
 #[cfg(feature = "path-labels")]
 pub mod path_labels;
+#[cfg(feature = "edits")]
+pub mod edits;
 #[cfg(feature = "one-euro")]
 pub mod filter;
 #[cfg(feature = "fluids")]
@@ -28,6 +32,8 @@ pub mod geo;
 pub mod maze;
 #[cfg(feature = "pathfinding")]
 pub mod pathfinding;
+#[cfg(feature = "pcg")]
+pub mod pcg;
 #[cfg(feature = "segments")]
 pub mod segments;
 #[cfg(feature = "sorting")]
@@ -40,3 +46,5 @@ pub mod workflow;
 pub mod sorting_abi;
 #[cfg(all(target_arch = "wasm32", feature = "fluids"))]
 pub mod wasm;
+#[cfg(feature = "waves")]
+pub mod waves;
