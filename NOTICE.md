@@ -30,7 +30,7 @@ file is part of this repository or of the built site.
 
 ## Ported source
 
-`crates/algoglyph-kernels/src/dsp/squitter.rs` ports the reading of Mode S replies (the address
+`crates/algoglyph-kernels/src/dsp/squitter/` ports the reading of Mode S replies (the address
 recovered from the parity, the identity code and Gillham's altitude code) from dump1090
 (https://github.com/antirez/dump1090), and `fixtures/dsp-mode-s/vectors.txt` holds what it reads in
 its own test recording. Its licence, BSD 3-clause:
