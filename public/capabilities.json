@@ -17225,10 +17225,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:602087d0d6ba0450464b723aab331fd61010e5f1f4de262e869d06ed0225b394",
+        "contract_digest": "sha256:0981bddc2a68848062e2aa459cd38b9660e99b14affb0c6601b1d99b2a2671fd",
         "origin": {
           "check": true,
-          "digest": "sha256:3fbfdecc718f3f08789ef36a5e7810352c1aa76fab3dad694fb0e21b67a00c24",
+          "digest": "sha256:b6d9b6c035a16dacc3a53e93897a92d300a649fd135823e9e1fd4dbfa5a50ab4",
           "entry": "karatsuba",
           "kind": "rhai",
           "package": "karatsuba",
@@ -17285,6 +17285,17 @@
           {
             "key": "product",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "additions",
+              "calls",
+              "depth",
+              "multiplications",
+              "size"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -17541,6 +17552,36 @@
           },
           "schoolbook": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "additions": {
+                  "type": "integer"
+                },
+                "calls": {
+                  "type": "integer"
+                },
+                "depth": {
+                  "type": "integer"
+                },
+                "multiplications": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "additions",
+                "calls",
+                "depth",
+                "multiplications",
+                "size"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -17550,7 +17591,8 @@
           "multiplications",
           "n",
           "product",
-          "schoolbook"
+          "schoolbook",
+          "steps"
         ],
         "title": "Polynomial multiplication by divide and conquer result",
         "type": "object"
@@ -25975,10 +26017,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:160d0a940158ea9f44b8b54f5cda0d526e3a2f67bffa60104b0b0500b172886e",
+        "contract_digest": "sha256:55c80dec8ff65a8b04c2482197cdbd7eea357035fc205be14b0f5875fb2f2f65",
         "origin": {
           "check": true,
-          "digest": "sha256:e232b8f9b19330ea43d71f708aa892a8d5eee959770f80664c322f8e6fd494c5",
+          "digest": "sha256:d8a52c5094d30bf4d62d10e604c95cab4aaf8e26dc37255810d365e849769b33",
           "entry": "strassen",
           "kind": "rhai",
           "package": "strassen",
@@ -26066,6 +26108,17 @@
           {
             "key": "c",
             "kind": "grid"
+          },
+          {
+            "columns": [
+              "additions",
+              "calls",
+              "depth",
+              "multiplications",
+              "size"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -26467,6 +26520,36 @@
           "n": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "additions": {
+                  "type": "integer"
+                },
+                "calls": {
+                  "type": "integer"
+                },
+                "depth": {
+                  "type": "integer"
+                },
+                "multiplications": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "additions",
+                "calls",
+                "depth",
+                "multiplications",
+                "size"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "triple_loop": {
             "type": "integer"
           }
@@ -26477,6 +26560,7 @@
           "levels",
           "multiplications",
           "n",
+          "steps",
           "triple_loop"
         ],
         "title": "Strassen's matrix multiplication result",

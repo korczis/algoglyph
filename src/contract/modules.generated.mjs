@@ -34,6 +34,7 @@ import * as m_horner_evaluation from './horner-evaluation.mjs';
 import * as m_insertion_sort from './insertion-sort.mjs';
 import * as m_interval_cover from './interval-cover.mjs';
 import * as m_kahn_waves from './kahn-waves.mjs';
+import * as m_karatsuba from './karatsuba.mjs';
 import * as m_kepler_orbits from './kepler-orbits.mjs';
 import * as m_knuth_morris_pratt from './knuth-morris-pratt.mjs';
 import * as m_library_sort from './library-sort.mjs';
@@ -53,6 +54,7 @@ import * as m_shellsort_knuth from './shellsort-knuth.mjs';
 import * as m_shellsort_sedgewick from './shellsort-sedgewick.mjs';
 import * as m_sieve_of_eratosthenes from './sieve-of-eratosthenes.mjs';
 import * as m_stooge_sort from './stooge-sort.mjs';
+import * as m_strassen from './strassen.mjs';
 import * as m_tarjan_scc from './tarjan-scc.mjs';
 import * as m_topological_sort from './topological-sort.mjs';
 import * as m_two_way_insertion_sort from './two-way-insertion-sort.mjs';
@@ -92,6 +94,7 @@ export const MODULES = {
   'insertion-sort.mjs': m_insertion_sort,
   'interval-cover.mjs': m_interval_cover,
   'kahn-waves.mjs': m_kahn_waves,
+  'karatsuba.mjs': m_karatsuba,
   'kepler-orbits.mjs': m_kepler_orbits,
   'knuth-morris-pratt.mjs': m_knuth_morris_pratt,
   'library-sort.mjs': m_library_sort,
@@ -111,6 +114,7 @@ export const MODULES = {
   'shellsort-sedgewick.mjs': m_shellsort_sedgewick,
   'sieve-of-eratosthenes.mjs': m_sieve_of_eratosthenes,
   'stooge-sort.mjs': m_stooge_sort,
+  'strassen.mjs': m_strassen,
   'tarjan-scc.mjs': m_tarjan_scc,
   'topological-sort.mjs': m_topological_sort,
   'two-way-insertion-sort.mjs': m_two_way_insertion_sort,
