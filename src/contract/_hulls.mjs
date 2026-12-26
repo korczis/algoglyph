@@ -1,4 +1,4 @@
-// What the convex hull packages share (gift-wrapping, graham-scan): the hull by Andrew's monotone
+// What the packages on a set of points share (gift-wrapping, graham-scan, simple-closed-path): the hull by Andrew's monotone
 // chain over BigInt, which neither walks around the set nor sorts by angle.
 
 /** The declared bounds of the packages' points (meta().params). */
@@ -30,9 +30,9 @@ export function hullOf(pts) {
 
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isInteger(v) && Math.abs(v) <= MAX_COORDINATE);
 /** null for a valid request, else what is wrong with it. */
-export function pointsError(input) {
+export function pointsError(input, most = MAX_POINTS) {
   const pts = input?.points;
-  if (!Array.isArray(pts) || pts.length < MIN_POINTS || pts.length > MAX_POINTS || !pts.every(isPoint)) return `points must be ${MIN_POINTS} to ${MAX_POINTS} points [x, y] with integers within ±${MAX_COORDINATE}`;
+  if (!Array.isArray(pts) || pts.length < MIN_POINTS || pts.length > most || !pts.every(isPoint)) return `points must be ${MIN_POINTS} to ${most} points [x, y] with integers within ±${MAX_COORDINATE}`;
   return new Set(pts.map(String)).size === pts.length ? null : 'the points must be different';
 }
 

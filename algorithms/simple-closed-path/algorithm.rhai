@@ -7,7 +7,8 @@
 //! [0, π) from it, so one orientation test orders two of them, nearer first on a common ray. On
 //! the last ray the points are taken farther first, or the closing edge back to the anchor would
 //! run over them. `path` is the polygon, starting at the anchor, and `order` the input index of
-//! each of its vertices. The points are distinct integers `[x, y]`, not all on one line.
+//! each of its vertices. `steps` has one row per vertex with the number of its ray, counted from 1
+//! by angle; the anchor has 0. The points are distinct integers `[x, y]`, not all on one line.
 
 fn example() {
     #{
@@ -137,10 +138,17 @@ fn run(input) {
         i -= 1;
     }
     let path = [];
-    for v in idx {
+    let steps = [];
+    let ray = 0;
+    for i in 0..idx.len() {
+        let v = idx[i];
         path.push(pts[v]);
+        if i == 1 || (i > 1 && orient(pts[o], pts[idx[i - 1]], pts[v]) != 0) {
+            ray += 1;
+        }
+        steps.push(#{ vertex: v, x: pts[v][0], y: pts[v][1], ray: ray });
     }
-    #{ path: path, order: idx, vertices: idx.len(), anchor: o }
+    #{ path: path, order: idx, vertices: idx.len(), anchor: o, steps: steps }
 }
 
 // Independent of `run`, with no sort: the path visits every input point once, and the closed
@@ -148,7 +156,8 @@ fn run(input) {
 // by solving for the meeting point in exact integer fractions; two neighbours share only their
 // common vertex, so they make a real turn there, or go straight on. That is the claim itself (a
 // polygon that does not cross itself), whatever order made it. The anchor is where the path starts,
-// and no point is lower, or as low and further left.
+// and no point is lower, or as low and further left. Last, no vertex turns back around the anchor,
+// and a new ray in `steps` starts exactly where the angle grows.
 fn check(input, output) {
     let pts = input.points;
     let n = pts.len();
@@ -195,7 +204,19 @@ fn check(input, output) {
             }
         }
     }
-    true
+    let told = [];
+    let ray = 0;
+    for k in 0..n {
+        let turn = if k > 1 { orient(low, pts[idx[k - 1]], pts[idx[k]]) } else { k };
+        if turn < 0 {
+            return false;
+        }
+        if turn > 0 {
+            ray += 1;
+        }
+        told.push(#{ vertex: idx[k], x: pts[idx[k]][0], y: pts[idx[k]][1], ray: ray });
+    }
+    output.steps == told
 }
 
 fn unit_fraction(num, den) {

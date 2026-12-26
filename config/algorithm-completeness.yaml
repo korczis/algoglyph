@@ -314,7 +314,6 @@ owed:
   shiverssort: [tests, rhai, lines, judged, lean, contract, docs]
   simd-sorting-network: [tests, rhai, lines, judged, lean, contract, docs]
   simhash: [tests, rhai, lines, judged, lean, contract, docs]
-  simple-closed-path: [contract, docs]
   simplex-method: [tests, rhai, lines, judged, lean, contract, docs]
   simpson-quadrature: [tests, rhai, lines, judged, lean, contract, docs]
   simulated-annealing: [tests, rhai, lines, judged, lean, contract, docs]

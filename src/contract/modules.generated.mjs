@@ -59,6 +59,7 @@ import * as m_shaker_sort from './shaker-sort.mjs';
 import * as m_shellsort_knuth from './shellsort-knuth.mjs';
 import * as m_shellsort_sedgewick from './shellsort-sedgewick.mjs';
 import * as m_sieve_of_eratosthenes from './sieve-of-eratosthenes.mjs';
+import * as m_simple_closed_path from './simple-closed-path.mjs';
 import * as m_stooge_sort from './stooge-sort.mjs';
 import * as m_strassen from './strassen.mjs';
 import * as m_tarjan_scc from './tarjan-scc.mjs';
@@ -126,6 +127,7 @@ export const MODULES = {
   'shellsort-knuth.mjs': m_shellsort_knuth,
   'shellsort-sedgewick.mjs': m_shellsort_sedgewick,
   'sieve-of-eratosthenes.mjs': m_sieve_of_eratosthenes,
+  'simple-closed-path.mjs': m_simple_closed_path,
   'stooge-sort.mjs': m_stooge_sort,
   'strassen.mjs': m_strassen,
   'tarjan-scc.mjs': m_tarjan_scc,
