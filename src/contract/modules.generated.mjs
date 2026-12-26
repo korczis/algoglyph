@@ -44,6 +44,7 @@ import * as m_shellsort_knuth from './shellsort-knuth.mjs';
 import * as m_shellsort_sedgewick from './shellsort-sedgewick.mjs';
 import * as m_sieve_of_eratosthenes from './sieve-of-eratosthenes.mjs';
 import * as m_stooge_sort from './stooge-sort.mjs';
+import * as m_tarjan_scc from './tarjan-scc.mjs';
 import * as m_topological_sort from './topological-sort.mjs';
 import * as m_two_way_insertion_sort from './two-way-insertion-sort.mjs';
 
@@ -92,6 +93,7 @@ export const MODULES = {
   'shellsort-sedgewick.mjs': m_shellsort_sedgewick,
   'sieve-of-eratosthenes.mjs': m_sieve_of_eratosthenes,
   'stooge-sort.mjs': m_stooge_sort,
+  'tarjan-scc.mjs': m_tarjan_scc,
   'topological-sort.mjs': m_topological_sort,
   'two-way-insertion-sort.mjs': m_two_way_insertion_sort,
 };

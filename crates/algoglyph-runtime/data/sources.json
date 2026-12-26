@@ -2222,6 +2222,20 @@
    "chapters": []
   },
   {
+   "id": "tarjan-1972-dfs",
+   "title": "Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing 1(2), 146–160)",
+   "author": "R. Tarjan",
+   "publisher": null,
+   "year": 1972,
+   "kind": "paper",
+   "url": "https://doi.org/10.1137/0201010",
+   "inventoried": false,
+   "cited": 3,
+   "live": 3,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "bergdoll-2024b",
    "title": "driftsort: an efficient, generic and robust stable sort implementation (design write-up, 16 April 2024)",
    "author": "L. Bergdoll and O. Peters",
@@ -2593,20 +2607,6 @@
    "year": 1999,
    "kind": "paper",
    "url": "https://doi.org/10.1109/SFFCS.1999.814600",
-   "inventoried": false,
-   "cited": 2,
-   "live": 2,
-   "planned": 0,
-   "chapters": []
-  },
-  {
-   "id": "tarjan-1972-dfs",
-   "title": "Depth-First Search and Linear Graph Algorithms (SIAM Journal on Computing 1(2), 146–160)",
-   "author": "R. Tarjan",
-   "publisher": null,
-   "year": 1972,
-   "kind": "paper",
-   "url": "https://doi.org/10.1137/0201010",
    "inventoried": false,
    "cited": 2,
    "live": 2,
