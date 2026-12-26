@@ -1,0 +1,264 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "matched-filter",
+  "note": "Reference cases written apart from algorithm.rhai, in whole numbers and fractions: every score is a quarter of the difference between the energy of signal and pulse added and that of the two taken apart. amplitude_of and left_of are fractions; cases.lean proves them for the products added up. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "biphase-bit",
+      "why": "a biphase bit the right way up, with silence around it",
+      "input": {
+        "samples": [
+          0,
+          0,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ],
+        "pulse": [
+          1,
+          1,
+          -1,
+          -1
+        ]
+      },
+      "expect": {
+        "energy": 4,
+        "scores": [
+          -2,
+          1,
+          4,
+          1,
+          -2
+        ],
+        "at": 2,
+        "amplitude_of": [
+          1,
+          1
+        ],
+        "left_of": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "biphase-bit-turned",
+      "why": "the bit that says nought: the same upside down and in noise, so the strength is below zero",
+      "input": {
+        "samples": [
+          1,
+          -1,
+          -2,
+          -3,
+          2,
+          3,
+          0,
+          1
+        ],
+        "pulse": [
+          1,
+          1,
+          -1,
+          -1
+        ]
+      },
+      "expect": {
+        "energy": 4,
+        "scores": [
+          5,
+          -2,
+          -10,
+          -4,
+          4
+        ],
+        "at": 2,
+        "amplitude_of": [
+          -5,
+          2
+        ],
+        "left_of": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "on-off-burst",
+      "why": "a carrier switched on for three samples, in noise",
+      "input": {
+        "samples": [
+          1,
+          0,
+          4,
+          5,
+          3,
+          0,
+          1
+        ],
+        "pulse": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expect": {
+        "energy": 3,
+        "scores": [
+          5,
+          9,
+          12,
+          8,
+          4
+        ],
+        "at": 2,
+        "amplitude_of": [
+          4,
+          1
+        ],
+        "left_of": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "first-of-two",
+      "why": "two pulses alike: the first one is taken",
+      "input": {
+        "samples": [
+          0,
+          2,
+          2,
+          0,
+          2,
+          2
+        ],
+        "pulse": [
+          1,
+          1
+        ]
+      },
+      "expect": {
+        "energy": 2,
+        "scores": [
+          2,
+          4,
+          2,
+          2,
+          4
+        ],
+        "at": 1,
+        "amplitude_of": [
+          2,
+          1
+        ],
+        "left_of": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "one-place",
+      "why": "a pulse as long as the signal has one place",
+      "input": {
+        "samples": [
+          2,
+          0,
+          1
+        ],
+        "pulse": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "energy": 14,
+        "scores": [
+          5
+        ],
+        "at": 0,
+        "amplitude_of": [
+          5,
+          14
+        ],
+        "left_of": [
+          45,
+          14
+        ]
+      }
+    },
+    {
+      "id": "nothing-in-common",
+      "why": "a steady signal has nothing in common with a pulse that adds up to nothing",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "pulse": [
+          1,
+          -1
+        ]
+      },
+      "expect": {
+        "energy": 2,
+        "scores": [
+          0,
+          0,
+          0
+        ],
+        "at": 0,
+        "amplitude_of": [
+          0,
+          1
+        ],
+        "left_of": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "ramp",
+      "why": "a pulse that is no box: the place is where the ramp climbs, not where the signal is loudest alone",
+      "input": {
+        "samples": [
+          5,
+          1,
+          2,
+          4,
+          0
+        ],
+        "pulse": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "energy": 14,
+        "scores": [
+          13,
+          17,
+          10
+        ],
+        "at": 1,
+        "amplitude_of": [
+          17,
+          14
+        ],
+        "left_of": [
+          5,
+          14
+        ]
+      }
+    }
+  ]
+}

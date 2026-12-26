@@ -40,6 +40,13 @@ import { digital, maximallyFlat } from '../algorithms/bilinear-transform/plate/s
 import { bothWays, flatRow } from '../algorithms/zero-phase-filtfilt/plate/signal';
 import { overlapAdd } from '../algorithms/overlap-add-convolution/plate/signal';
 import { cleaned, leftOf } from '../algorithms/spectral-subtraction/plate/signal';
+import { along, pulseOf, rises } from '../algorithms/matched-filter/plate/signal';
+import { beyond, raisedCosine, send } from '../algorithms/raised-cosine-pulse-shaping/plate/signal';
+import { follow, normalised } from '../algorithms/nlms-adaptive-filter/plate/signal';
+import { bestWeights } from '../algorithms/wiener-filter/plate/signal';
+import { lostHalfWay, readCubic } from '../algorithms/farrow-interpolator/plate/signal';
+import { design as designElliptic, filter as filterElliptic, shape as ellipticShape } from '../algorithms/elliptic-filter/plate/signal';
+import { gain as ladderGain, ladder } from '../algorithms/moog-ladder-filter/plate/signal';
 import { boost, undo } from '../algorithms/de-emphasis/plate/signal';
 import { gainAt, halve } from '../algorithms/halfband-decimation/plate/signal';
 import { synthesise } from '../algorithms/direct-digital-synthesis/plate/signal';
@@ -271,6 +278,76 @@ const REFERENCES: Record<string, () => void> = {
     cleaned(hum, 4, 8, 1, 0.5).y.slice(0, 6).forEach((v, n) => expect(v).toBeCloseTo(hum[n] / 2, 12));
     // the share of white noise left by one mean: exp(-π/4) - (π/2) erfc(√π/2)
     expect(leftOf(1, 0)).toBeCloseTo(0.1259, 3);
+  },
+  'matched-filter': () => {
+    // a biphase bit upside down: five places, and the largest score below zero in the middle
+    expect(Array.from(along([1, -1, -2, -3, 2, 3, 0, 1], pulseOf('biphase', 4)))).toEqual([5, -2, -10, -4, 4]);
+    // a filter of half a flat pulse uses half of its energy, one of twice the length hears as much noise again
+    expect(rises(pulseOf('burst', 8), pulseOf('burst', 8))).toBe(8);
+    expect(rises(pulseOf('burst', 8), pulseOf('burst', 4))).toBe(4);
+    expect(rises(pulseOf('burst', 8), pulseOf('burst', 16))).toBe(4);
+  },
+  'raised-cosine-pulse-shaping': () => {
+    // the widest slope is a half halfway to the next symbol, so the line has the mean of two neighbours there
+    const widest = raisedCosine(2, 2, 1);
+    [0, 0, 0, 0.5, 1, 0.5, 0, 0, 0].forEach((v, i) => expect(widest[i]).toBeCloseTo(v, 14));
+    [0, 0, 0, 0.5, 1, 0, -1, -0.5, 0, 0, 0].forEach((v, i) => expect(send([1, -1], widest, 2)[i]).toBeCloseTo(v, 14));
+    // no slope is the sine over its angle: two over pi at the same place
+    expect(raisedCosine(2, 1, 0)[1]).toBeCloseTo(2 / Math.PI, 14);
+    expect(beyond(raisedCosine(8, 6, 0.5), 8, 0.75)).toBeLessThan(1e-5);
+  },
+  'nlms-adaptive-filter': () => {
+    // one weight and a rate of a half: the error halves at every sample, for a whisper as for a shout
+    for (const c of [0.01, 1, 1000]) {
+      const one = follow([c, c, c, c], [2 * c, 2 * c, 2 * c, 2 * c], 1, normalised(0.5), [2]);
+      [2, 1, 0.5, 0.25].forEach((e, n) => expect(one.error[n] / c).toBeCloseTo(e, 12));
+      expect(one.weights[0]).toBeCloseTo(1.875, 12);
+    }
+    // a whole step goes to the nearest weights that are right: from nothing, a multiple of the samples held
+    const whole = follow([3, 4], [0, 50], 2, normalised(1), [0]);
+    expect(whole.weights[0]).toBeCloseTo(8, 12);
+    expect(whole.weights[1]).toBeCloseTo(6, 12);
+  },
+  'wiener-filter': () => {
+    // a power of 2, a likeness of 1 to the sample before, 3 in common at both places: 1.5 alone, 1 and 1 together
+    const steps = [...bestWeights([2, 1], [3, 3], 6)];
+    expect([...steps[0].weights]).toEqual([1.5]);
+    expect(steps[0].left).toBe(1.5);
+    steps[1].weights.forEach((w) => expect(w).toBeCloseTo(1, 12));
+    expect(steps[1].left).toBeCloseTo(0, 12);
+    // white samples: every weight is what its place has in common, over the power
+    const white = [...bestWeights([4, 0, 0], [4, 2, -1], 9)].at(-1)!;
+    expect([...white.weights]).toEqual([1, 0.5, -0.25]);
+  },
+  'farrow-interpolator': () => {
+    // half-way the four samples weigh -1, 9, 9, -1 sixteenths; on a sample only that one counts
+    expect(readCubic([-16, 0, 0, 0], 2, 0.5)).toBe(1);
+    expect(readCubic([0, 16, 0, 0], 2, 0.5)).toBe(9);
+    expect(readCubic([3, 1, 4, 1], 2, 0)).toBe(4);
+    // a cubic is read exactly wherever the place lies
+    for (const part of [0.1, 0.37, 0.9]) expect(readCubic([0, 1, 8, 27, 64], 3, part)).toBeCloseTo((3 - part) ** 3, 12);
+    // a tone at a quarter of the rate keeps (9 cos 45 - cos 135) / 8 = 5 / (4 sqrt 2) of itself half-way
+    expect(1 - lostHalfWay(0.25, true)).toBeCloseTo(5 / (4 * Math.SQRT2), 12);
+  },
+  'elliptic-filter': () => {
+    // at a quarter of the rate, with the lone pole and the sine of a third of the way at 4/7: every coefficient is a fraction
+    const three = designElliptic(0.25, 3, ellipticShape(3, 1.2271727661434189, 22.732071860269393), false);
+    [[4 / 11, 4 / 11, 0, -3 / 11, 0], [161 / 260, 63 / 130, 161 / 260, 0, 47 / 65]].forEach(([b0, b1, b2, a1, a2], i) => {
+      for (const [k, v] of Object.entries({ b0, b1, b2, a1, a2 })) expect(three[i][k as keyof typeof three[0]]).toBeCloseTo(v, 13);
+    });
+    // an even order lets a constant through at the bottom of a wave, and the fastest swing at the top of one beyond the gap
+    const four = designElliptic(0.1, 4, ellipticShape(4, 2, 50), false);
+    expect(20 * Math.log10(filterElliptic(new Float64Array(4000).fill(1), four)[3999])).toBeCloseTo(-2, 9);
+    expect(20 * Math.log10(Math.abs(filterElliptic(Float64Array.from({ length: 4000 }, (_, n) => 1 - 2 * (n % 2)), four)[3999]))).toBeCloseTo(-50, 6);
+  },
+  'moog-ladder-filter': () => {
+    // at a quarter of the rate every stage passes on half of what enters and of what it holds
+    expect([...ladder([16, 0, 0, 0], () => 1, 0)]).toEqual([1, 4, 6, 4]);
+    // with the way back open as far as it goes, a click of 20 enters as 16 and comes back
+    expect(ladder([20], () => 1, 4)[0]).toBeCloseTo(1, 14);
+    // a constant is left with one part in one and the resonance, and a tone at the cut-off with one in four less it
+    expect(ladder(new Array(2000).fill(1), () => 0.3, 3)[1999]).toBeCloseTo(1 / 4, 12);
+    expect(ladderGain(0.1, 0.1, 3.5)).toBeCloseTo(2, 12);
   },
   'de-emphasis': () => {
     // of a step the share d/(1 + d) to the power of the samples so far is missing; the station's side undoes it

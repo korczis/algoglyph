@@ -37,6 +37,7 @@ import { build as buildZiggurat, draw as drawZiggurat } from '../algorithms/zigg
 import { weightAt, worth, type ImportanceResult } from '../algorithms/importance-sampling/plate/stochastic';
 import { chanceToGo, hills, propose } from '../algorithms/metropolis-hastings/plate/stochastic';
 import { given as givenTheOther, Pairs as GibbsPairs } from '../algorithms/gibbs-sampling/plate/stochastic';
+import { theory, toLevel } from '../algorithms/tpdf-dither/plate/stochastic';
 import { mulberry32 } from '../src/core/random';
 
 const modules = {
@@ -166,6 +167,25 @@ const CHECKS: Record<string, () => void> = {
     const p = new GibbsPairs();
     for (const y of z) p.add(2 * y, y);
     expect(p.correlation).toBeCloseTo(1, 12);
+  },
+  'tpdf-dither'() {
+    // all pairs of the middles of 101 parts: no mean error and a quarter of a step squared, at every place alike
+    const m = 101;
+    for (const place of [0, 17 / m, 50 / m, 93 / m]) {
+      let sum = 0;
+      let squares = 0;
+      for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+        const e = toLevel('triangle', place, (i + 0.5) / m, (j + 0.5) / m) - place;
+        sum += e;
+        squares += e * e;
+      }
+      expect(sum / (m * m)).toBeCloseTo(0, 9);
+      expect(squares / (m * m)).toBeCloseTo((1 - 1 / (m * m)) / 4, 9);
+    }
+    // plain rounding: a twelfth of a step squared over all places, as in the textbooks
+    const plain = Array.from({ length: 10000 }, (_, i) => theory('none', (i + 0.5) / 10000)[1]);
+    expect(plain.reduce((s, v) => s + v, 0) / 10000).toBeCloseTo(1 / 12, 6);
+    expect(toLevel('none', 0.4, 0.9, 0.9)).toBe(0);
   },
   'box-muller'() {
     const r = run<BoxMullerResult>('box-muller', { n: 40000 });

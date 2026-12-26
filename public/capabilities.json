@@ -17328,6 +17328,417 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:e30bcda2fc8ffe51566d473f878b1c8e0d45adfce14283ad2c1f605660fe2a0c",
+        "origin": {
+          "check": true,
+          "digest": "sha256:3f7c68ae03a132800da7bcadc0a65d166be15d7029fe6d6527cf982b1c3bb5e0",
+          "entry": "elliptic-filter",
+          "kind": "rhai",
+          "package": "elliptic-filter",
+          "path": "algorithms/elliptic-filter/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 12000.0,
+            "help": "the band's edge, where the gain leaves the ripple, from 0.001 to 0.499 of the sample rate",
+            "label": "Cutoff",
+            "max": 4990000.0,
+            "min": 0.001,
+            "path": "cutoff",
+            "type": "number",
+            "unit": "Hz"
+          },
+          {
+            "default": false,
+            "help": "true keeps what lies above the edge, false what lies below",
+            "label": "Highpass",
+            "path": "highpass",
+            "type": "boolean"
+          },
+          {
+            "default": 40.0,
+            "help": "how far down everything in the stop band must be, 20 to 120",
+            "label": "Loss",
+            "max": 120.0,
+            "min": 20.0,
+            "path": "loss",
+            "type": "number",
+            "unit": "dB"
+          },
+          {
+            "default": 3,
+            "help": "the number of poles, 1 to 8",
+            "label": "Order",
+            "max": 8,
+            "min": 1,
+            "path": "order",
+            "type": "integer"
+          },
+          {
+            "default": 0.5,
+            "help": "how far the gain may dip within the band, 0.01 to 6",
+            "label": "Ripple",
+            "max": 6.0,
+            "min": 0.01,
+            "path": "ripple",
+            "type": "number",
+            "unit": "dB"
+          },
+          {
+            "default": 48000.0,
+            "help": "samples a second, 1 to 1e7",
+            "label": "Sample rate",
+            "max": 10000000.0,
+            "min": 1.0,
+            "path": "sample_rate",
+            "type": "number",
+            "unit": "Hz"
+          },
+          {
+            "default": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the signal, 1 to 1024 values within ±1e6",
+            "label": "Samples",
+            "max_items": 1024,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "selectivity",
+              "stop"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "a1",
+              "a2",
+              "b0",
+              "b1",
+              "b2"
+            ],
+            "key": "sections",
+            "kind": "table"
+          },
+          {
+            "columns": [
+              "first",
+              "n",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "cutoff": 12000.0,
+            "highpass": false,
+            "loss": 40.0,
+            "order": 3,
+            "ripple": 0.5,
+            "sample_rate": 48000.0,
+            "samples": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "cutoff": 6000.0,
+            "highpass": false,
+            "loss": 60.0,
+            "order": 8,
+            "ripple": 0.5,
+            "sample_rate": 48000.0,
+            "samples": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "click"
+        },
+        {
+          "input": {
+            "cutoff": 12000.0,
+            "highpass": true,
+            "loss": 30.0,
+            "order": 2,
+            "ripple": 1.0,
+            "sample_rate": 48000.0,
+            "samples": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "highpass"
+        }
+      ],
+      "id": "algoglyph.elliptic-filter",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "cutoff": {
+            "description": "the band's edge, where the gain leaves the ripple, from 0.001 to 0.499 of the sample rate",
+            "maximum": 4990000.0,
+            "minimum": 0.001,
+            "type": "number"
+          },
+          "highpass": {
+            "description": "true keeps what lies above the edge, false what lies below",
+            "type": "boolean"
+          },
+          "loss": {
+            "description": "how far down everything in the stop band must be, 20 to 120",
+            "maximum": 120.0,
+            "minimum": 20.0,
+            "type": "number"
+          },
+          "order": {
+            "description": "the number of poles, 1 to 8",
+            "maximum": 8,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "ripple": {
+            "description": "how far the gain may dip within the band, 0.01 to 6",
+            "maximum": 6.0,
+            "minimum": 0.01,
+            "type": "number"
+          },
+          "sample_rate": {
+            "description": "samples a second, 1 to 1e7",
+            "maximum": 10000000.0,
+            "minimum": 1.0,
+            "type": "number"
+          },
+          "samples": {
+            "description": "the signal, 1 to 1024 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          }
+        },
+        "required": [
+          "cutoff",
+          "highpass",
+          "loss",
+          "order",
+          "ripple",
+          "sample_rate",
+          "samples"
+        ],
+        "title": "Elliptic filter request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "sections": {
+            "items": {
+              "properties": {
+                "a1": {
+                  "type": "number"
+                },
+                "a2": {
+                  "type": "number"
+                },
+                "b0": {
+                  "type": "number"
+                },
+                "b1": {
+                  "type": "number"
+                },
+                "b2": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "a1",
+                "a2",
+                "b0",
+                "b1",
+                "b2"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "selectivity": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "first": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "first",
+                "n",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "stop": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "sections",
+          "selectivity",
+          "steps",
+          "stop"
+        ],
+        "title": "Elliptic filter result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A low-pass or high-pass filter that waves on both sides of its edge, and so has the narrowest gap between what passes and what is stopped.",
+      "title": "Elliptic filter"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:b85cd07a5c7ad86614e8ddbcb3f935c06bb017d9cf445bc43403681b71034263",
         "origin": {
           "check": true,
@@ -18212,6 +18623,307 @@
       },
       "summary": "Sort a list of integer keys by comparing each position with every later one and exchanging the two whenever the later key is smaller, so that after its inner loop each position holds the minimum of the keys from it onwards.",
       "title": "Exchange sort"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:ae011a0f8c2821f35d65725908a270bf079abb03dc11acbf976fed22c94988b8",
+        "origin": {
+          "check": true,
+          "digest": "sha256:2fc54488815444c4b35429e0d32ea13f4b5141a460aee2147e95c693f237b833",
+          "entry": "farrow-interpolator",
+          "kind": "rhai",
+          "package": "farrow-interpolator",
+          "path": "algorithms/farrow-interpolator/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              1.0,
+              1.0,
+              1.25,
+              1.5,
+              1.75,
+              2.0
+            ],
+            "help": "the delay at every sample, in samples from 1 to 2048; as many as samples",
+            "label": "Delays",
+            "max_items": 4096,
+            "path": "delays",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.0,
+              6.0,
+              12.0,
+              6.0,
+              0.0,
+              -6.0
+            ],
+            "help": "the signal, 1 to 4096 values within ±1e6",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "from",
+              "n",
+              "part",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "delays": [
+              1.0,
+              1.0,
+              1.25,
+              1.5,
+              1.75,
+              2.0
+            ],
+            "samples": [
+              0.0,
+              6.0,
+              12.0,
+              6.0,
+              0.0,
+              -6.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "delays": [
+              4.0,
+              3.5,
+              3.0,
+              2.5,
+              2.0,
+              1.5,
+              1.0
+            ],
+            "samples": [
+              0.0,
+              1.0,
+              2.0,
+              3.0,
+              4.0,
+              5.0,
+              6.0
+            ]
+          },
+          "name": "catching_up"
+        },
+        {
+          "input": {
+            "delays": [
+              1.5,
+              1.5,
+              1.5,
+              1.5,
+              1.5
+            ],
+            "samples": [
+              16.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "half"
+        }
+      ],
+      "id": "algoglyph.farrow-interpolator",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "delays": {
+            "description": "the delay at every sample, in samples from 1 to 2048; as many as samples",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "samples": {
+            "description": "the signal, 1 to 4096 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          }
+        },
+        "required": [
+          "delays",
+          "samples"
+        ],
+        "title": "Farrow variable fractional delay request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "c0": {
+                  "type": "number"
+                },
+                "c1": {
+                  "type": "number"
+                },
+                "c2": {
+                  "type": "number"
+                },
+                "c3": {
+                  "type": "number"
+                },
+                "from": {
+                  "type": "integer"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "part": {
+                  "type": "number"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "c0",
+                "c1",
+                "c2",
+                "c3",
+                "from",
+                "n",
+                "part",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "title": "Farrow variable fractional delay result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A delay that may change at every sample and need not be whole: a cubic through four samples, read where the delay falls.",
+      "title": "Farrow variable fractional delay"
     },
     {
       "catalogue": [],
@@ -27707,6 +28419,319 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:c0fc85b8f27c0e022f12358c930d382b7d93e00e8ee6d8163255ed61186d3374",
+        "origin": {
+          "check": true,
+          "digest": "sha256:b0db70c024547a6fbcb1d345d9a03e31a180dad801762dafe581967c4c443f57",
+          "entry": "matched-filter",
+          "kind": "rhai",
+          "package": "matched-filter",
+          "path": "algorithms/matched-filter/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              1.0,
+              1.0,
+              1.0,
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            "help": "the pulse as it was sent, 1 to 64 samples within ±1e6, one of them at least 0.001 in size",
+            "label": "Pulse",
+            "max_items": 64,
+            "path": "pulse",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.4,
+              -0.3,
+              -1.2,
+              -0.7,
+              -1.4,
+              0.8,
+              1.3,
+              0.9,
+              0.2,
+              -0.5
+            ],
+            "help": "the signal, 1 to 1024 samples within ±1e6, no fewer than the pulse has",
+            "label": "Samples",
+            "max_items": 1024,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "amplitude",
+              "at",
+              "energy",
+              "left"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "at",
+              "best",
+              "score"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "pulse": [
+              1.0,
+              1.0,
+              1.0,
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            "samples": [
+              0.4,
+              -0.3,
+              -1.2,
+              -0.7,
+              -1.4,
+              0.8,
+              1.3,
+              0.9,
+              0.2,
+              -0.5
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "pulse": [
+              0.5,
+              1.0,
+              0.5,
+              -0.5,
+              -1.0,
+              -0.5
+            ],
+            "samples": [
+              0.1,
+              0.6,
+              0.9,
+              0.8,
+              -0.4,
+              -1.1,
+              -0.6,
+              0.0
+            ]
+          },
+          "name": "biphase_symbol"
+        },
+        {
+          "input": {
+            "pulse": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "samples": [
+              0.1,
+              0.3,
+              0.2,
+              1.1,
+              0.8,
+              1.3,
+              0.9,
+              0.2,
+              0.0,
+              0.3
+            ]
+          },
+          "name": "on_off_pulse"
+        }
+      ],
+      "id": "algoglyph.matched-filter",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pulse": {
+            "description": "the pulse as it was sent, 1 to 64 samples within ±1e6, one of them at least 0.001 in size",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 64,
+            "type": "array"
+          },
+          "samples": {
+            "description": "the signal, 1 to 1024 samples within ±1e6, no fewer than the pulse has",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          }
+        },
+        "required": [
+          "pulse",
+          "samples"
+        ],
+        "title": "Matched filter request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "amplitude": {
+            "type": "number"
+          },
+          "at": {
+            "type": "integer"
+          },
+          "energy": {
+            "type": "number"
+          },
+          "left": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "at": {
+                  "type": "integer"
+                },
+                "best": {
+                  "type": "integer"
+                },
+                "score": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "at",
+                "best",
+                "score"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "amplitude",
+          "at",
+          "energy",
+          "left",
+          "steps"
+        ],
+        "title": "Matched filter result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Lays a known pulse over the signal at every place and finds the one where it fits best, whatever the noise.",
+      "title": "Matched filter"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:56492774ccc7d56a63f3e020fdd81bddd3fc9ba63811fdd8354c7b3143264cd0",
         "origin": {
           "check": true,
@@ -29444,6 +30469,337 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:90d48e7ab5879b8e41505282158d02a1076d9a0f48283a06d5a3cb7e1aade6c4",
+        "origin": {
+          "check": true,
+          "digest": "sha256:67fdddb1468ba2048432fa2a324ba4f40a36bcb33a1f7550e47ab3720d2d9033",
+          "entry": "moog-ladder-filter",
+          "kind": "rhai",
+          "package": "moog-ladder-filter",
+          "path": "algorithms/moog-ladder-filter/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              6000.0
+            ],
+            "help": "the cut-off, from 0.001 to 0.499 of the sample rate: one value, or one for each sample",
+            "label": "Cutoffs",
+            "max_items": 4096,
+            "path": "cutoffs",
+            "type": "json",
+            "unit": "Hz"
+          },
+          {
+            "default": 2.0,
+            "help": "how much of the output is taken off the input, 0 to 4; at 4 the filter sings by itself",
+            "label": "Resonance",
+            "max": 4.0,
+            "min": 0.0,
+            "path": "resonance",
+            "type": "number"
+          },
+          {
+            "default": 48000.0,
+            "help": "samples a second, 1 to 1e7",
+            "label": "Sample rate",
+            "max": 10000000.0,
+            "min": 1.0,
+            "path": "sample_rate",
+            "type": "number",
+            "unit": "Hz"
+          },
+          {
+            "default": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the sound, 1 to 4096 values within ±1e6",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "fed",
+              "first",
+              "n",
+              "pull",
+              "second",
+              "third",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "cutoffs": [
+              6000.0
+            ],
+            "resonance": 2.0,
+            "sample_rate": 48000.0,
+            "samples": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "cutoffs": [
+              6000.0
+            ],
+            "resonance": 4.0,
+            "sample_rate": 48000.0,
+            "samples": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "singing"
+        },
+        {
+          "input": {
+            "cutoffs": [
+              20000.0,
+              15000.0,
+              10000.0,
+              6000.0,
+              3000.0,
+              1000.0
+            ],
+            "resonance": 1.0,
+            "sample_rate": 48000.0,
+            "samples": [
+              1.0,
+              -1.0,
+              1.0,
+              -1.0,
+              1.0,
+              -1.0
+            ]
+          },
+          "name": "sweep"
+        }
+      ],
+      "id": "algoglyph.moog-ladder-filter",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "cutoffs": {
+            "description": "the cut-off, from 0.001 to 0.499 of the sample rate: one value, or one for each sample",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "resonance": {
+            "description": "how much of the output is taken off the input, 0 to 4; at 4 the filter sings by itself",
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "sample_rate": {
+            "description": "samples a second, 1 to 1e7",
+            "maximum": 10000000.0,
+            "minimum": 1.0,
+            "type": "number"
+          },
+          "samples": {
+            "description": "the sound, 1 to 4096 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          }
+        },
+        "required": [
+          "cutoffs",
+          "resonance",
+          "sample_rate",
+          "samples"
+        ],
+        "title": "Moog ladder filter request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "fed": {
+                  "type": "number"
+                },
+                "first": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "pull": {
+                  "type": "number"
+                },
+                "second": {
+                  "type": "number"
+                },
+                "third": {
+                  "type": "number"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "fed",
+                "first",
+                "n",
+                "pull",
+                "second",
+                "third",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "title": "Moog ladder filter result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The low-pass filter of the Moog synthesizer: four equal stages in a row, with what leaves the last taken off what enters the first.",
+      "title": "Moog ladder filter"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:c7fde207de044ad142b8936d7e623259d7e143c7a90ff916e2adb85080527723",
         "origin": {
           "check": true,
@@ -29673,6 +31029,352 @@
       },
       "summary": "Place n queens on an n × n board so that none attacks another, row by row: in each row try every column, take a square only if no queen above shares its column or either diagonal, and when a row has no free square left take back the queen above it and move it on.",
       "title": "Eight queens by backtracking"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:1ce9fc868dfa867b3144396841c8bead5832d8961530249f275b8db0ba3f3f9c",
+        "origin": {
+          "check": true,
+          "digest": "sha256:470dec911d1b6e5a5b7ce534c2f6d989b63d3815ffd14014bab08743edb964e5",
+          "entry": "nlms-adaptive-filter",
+          "kind": "rhai",
+          "package": "nlms-adaptive-filter",
+          "path": "algorithms/nlms-adaptive-filter/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.5,
+            "help": "the share of the error a move takes away, 0 to 2; at 1 all of it",
+            "label": "Rate",
+            "max": 2.0,
+            "min": 0.0,
+            "path": "rate",
+            "type": "number"
+          },
+          {
+            "default": [
+              10.0,
+              0.0,
+              -10.0,
+              20.0,
+              10.0,
+              -10.0
+            ],
+            "help": "the input, 1 to 2048 values within ±1000",
+            "label": "Samples",
+            "max_items": 2048,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 0.0,
+            "help": "added to the power before the division, 0 to 1000",
+            "label": "Small",
+            "max": 1000.0,
+            "min": 0.0,
+            "path": "small",
+            "type": "number"
+          },
+          {
+            "default": 2,
+            "help": "how many of the last samples are weighed, 1 to 32",
+            "label": "Taps",
+            "max": 32,
+            "min": 1,
+            "path": "taps",
+            "type": "integer"
+          },
+          {
+            "default": [
+              20.0,
+              10.0,
+              -20.0,
+              30.0,
+              40.0,
+              -10.0
+            ],
+            "help": "the value wanted at every sample, as many, within ±1000",
+            "label": "Wanted",
+            "max_items": 2048,
+            "path": "wanted",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "after",
+              "error",
+              "guess",
+              "n",
+              "power"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "weights",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "rate": 0.5,
+            "samples": [
+              10.0,
+              0.0,
+              -10.0,
+              20.0,
+              10.0,
+              -10.0
+            ],
+            "small": 0.0,
+            "taps": 2,
+            "wanted": [
+              20.0,
+              10.0,
+              -20.0,
+              30.0,
+              40.0,
+              -10.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "rate": 0.5,
+            "samples": [
+              100.0,
+              0.0,
+              -100.0,
+              200.0
+            ],
+            "small": 0.0,
+            "taps": 2,
+            "wanted": [
+              200.0,
+              100.0,
+              -200.0,
+              300.0
+            ]
+          },
+          "name": "loud"
+        },
+        {
+          "input": {
+            "rate": 0.5,
+            "samples": [
+              1.0,
+              0.0,
+              -1.0,
+              2.0
+            ],
+            "small": 0.0,
+            "taps": 2,
+            "wanted": [
+              2.0,
+              1.0,
+              -2.0,
+              3.0
+            ]
+          },
+          "name": "soft"
+        }
+      ],
+      "id": "algoglyph.nlms-adaptive-filter",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "rate": {
+            "description": "the share of the error a move takes away, 0 to 2; at 1 all of it",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "samples": {
+            "description": "the input, 1 to 2048 values within ±1000",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2048,
+            "type": "array"
+          },
+          "small": {
+            "description": "added to the power before the division, 0 to 1000",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "taps": {
+            "description": "how many of the last samples are weighed, 1 to 32",
+            "maximum": 32,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "wanted": {
+            "description": "the value wanted at every sample, as many, within ±1000",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2048,
+            "type": "array"
+          }
+        },
+        "required": [
+          "rate",
+          "samples",
+          "small",
+          "taps",
+          "wanted"
+        ],
+        "title": "Normalised LMS request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "after": {
+                  "type": "number"
+                },
+                "error": {
+                  "type": "number"
+                },
+                "guess": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "power": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "after",
+                "error",
+                "guess",
+                "n",
+                "power"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "weights": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps",
+          "weights"
+        ],
+        "title": "Normalised LMS result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The LMS filter with its step divided by the power it holds, so that it learns as fast from a whisper as from a shout.",
+      "title": "Normalised LMS"
     },
     {
       "catalogue": [],
@@ -34882,6 +36584,309 @@
       },
       "summary": "Find every occurrence of a pattern in a text by fingerprints: read each window of m characters as a number in base R modulo q, roll it one position in constant work, and compare characters only where a window's hash equals the pattern's.",
       "title": "Rabin–Karp"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:d87c75daddeddcf7862e7931ff2c509ee96b7456f41f4a2b976b865d3fe1d68d",
+        "origin": {
+          "check": true,
+          "digest": "sha256:c944d3ba6240e3886a2ab5664ceae020a01bc442ccfe65ed4ab29f09eeb0432f",
+          "entry": "raised-cosine-pulse-shaping",
+          "kind": "rhai",
+          "package": "raised-cosine-pulse-shaping",
+          "path": "algorithms/raised-cosine-pulse-shaping/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 4,
+            "help": "samples from one symbol to the next, 1 to 16",
+            "label": "Per symbol",
+            "max": 16,
+            "min": 1,
+            "path": "per_symbol",
+            "type": "integer"
+          },
+          {
+            "default": 3,
+            "help": "symbols the pulse lasts to either side, 1 to 8",
+            "label": "Reach",
+            "max": 8,
+            "min": 1,
+            "path": "reach",
+            "type": "integer"
+          },
+          {
+            "default": 0.35,
+            "help": "how much more band than the narrowest is taken, 0 to 1",
+            "label": "Rolloff",
+            "max": 1.0,
+            "min": 0.0,
+            "path": "rolloff",
+            "type": "number"
+          },
+          {
+            "default": [
+              1.0,
+              -1.0,
+              -1.0,
+              1.0
+            ],
+            "help": "the symbols, 1 to 64 numbers within ±1e6",
+            "label": "Symbols",
+            "max_items": 64,
+            "path": "symbols",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "at",
+              "before",
+              "symbol",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "taps",
+            "kind": "chart"
+          },
+          {
+            "key": "values",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "per_symbol": 4,
+            "reach": 3,
+            "rolloff": 0.35,
+            "symbols": [
+              1.0,
+              -1.0,
+              -1.0,
+              1.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "per_symbol": 4,
+            "reach": 4,
+            "rolloff": 0.22,
+            "symbols": [
+              3.0,
+              -1.0,
+              1.0,
+              -3.0
+            ]
+          },
+          "name": "four_levels"
+        },
+        {
+          "input": {
+            "per_symbol": 8,
+            "reach": 2,
+            "rolloff": 1.0,
+            "symbols": [
+              1.0,
+              1.0,
+              -1.0
+            ]
+          },
+          "name": "widest_band"
+        }
+      ],
+      "id": "algoglyph.raised-cosine-pulse-shaping",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "per_symbol": {
+            "description": "samples from one symbol to the next, 1 to 16",
+            "maximum": 16,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reach": {
+            "description": "symbols the pulse lasts to either side, 1 to 8",
+            "maximum": 8,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rolloff": {
+            "description": "how much more band than the narrowest is taken, 0 to 1",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "symbols": {
+            "description": "the symbols, 1 to 64 numbers within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 64,
+            "type": "array"
+          }
+        },
+        "required": [
+          "per_symbol",
+          "reach",
+          "rolloff",
+          "symbols"
+        ],
+        "title": "Raised-cosine pulse shaping request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "at": {
+                  "type": "integer"
+                },
+                "before": {
+                  "type": "number"
+                },
+                "symbol": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "at",
+                "before",
+                "symbol",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "taps": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps",
+          "taps",
+          "values"
+        ],
+        "title": "Raised-cosine pulse shaping result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Turns a row of symbols into a smooth line in which every symbol can still be read by itself.",
+      "title": "Raised-cosine pulse shaping"
     },
     {
       "catalogue": [],
@@ -41117,6 +43122,349 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:c2c0f2ab091dbdd7ea9f963a2b605e9b7ebb0bd535af80bc93444089e389b38b",
+        "origin": {
+          "check": true,
+          "digest": "sha256:d73d7f4d03a8391240aa260a2f45ee4f7bdc4889056b3deda30748307dc614cb",
+          "entry": "tpdf-dither",
+          "kind": "rhai",
+          "package": "tpdf-dither",
+          "path": "algorithms/tpdf-dither/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": "triangle",
+            "help": "what is added before rounding: none, even or triangle",
+            "label": "Kind",
+            "path": "kind",
+            "type": "string"
+          },
+          {
+            "default": [
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "help": "the signal, 1 to 4096 values, none beyond a million steps",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 1.0,
+            "help": "the height of one step, from 1e-9 to 1e6",
+            "label": "Step",
+            "path": "step",
+            "type": "number"
+          },
+          {
+            "default": [
+              0.875,
+              0.625,
+              0.25,
+              0.5,
+              0.5,
+              0.625,
+              0.125,
+              0.0
+            ],
+            "help": "two numbers from 0 to just under 1 for every sample",
+            "label": "Uniforms",
+            "max_items": 8192,
+            "path": "uniforms",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "mean",
+              "power"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "dither",
+              "error",
+              "level",
+              "n",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "kind": "triangle",
+            "samples": [
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "step": 1.0,
+            "uniforms": [
+              0.875,
+              0.625,
+              0.25,
+              0.5,
+              0.5,
+              0.625,
+              0.125,
+              0.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "kind": "none",
+            "samples": [
+              0.0,
+              0.25,
+              0.375,
+              0.25,
+              0.0,
+              -0.25,
+              -0.375,
+              -0.25
+            ],
+            "step": 1.0,
+            "uniforms": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "lost"
+        },
+        {
+          "input": {
+            "kind": "even",
+            "samples": [
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "step": 1.0,
+            "uniforms": [
+              0.125,
+              0.0,
+              0.375,
+              0.0,
+              0.625,
+              0.0,
+              0.875,
+              0.0
+            ]
+          },
+          "name": "one_in_four"
+        }
+      ],
+      "id": "algoglyph.tpdf-dither",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "description": "what is added before rounding: none, even or triangle",
+            "type": "string"
+          },
+          "samples": {
+            "description": "the signal, 1 to 4096 values, none beyond a million steps",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "step": {
+            "description": "the height of one step, from 1e-9 to 1e6",
+            "type": "number"
+          },
+          "uniforms": {
+            "description": "two numbers from 0 to just under 1 for every sample",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 8192,
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "samples",
+          "step",
+          "uniforms"
+        ],
+        "title": "TPDF dither request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "mean": {
+            "type": "number"
+          },
+          "power": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "dither": {
+                  "type": "number"
+                },
+                "error": {
+                  "type": "number"
+                },
+                "level": {
+                  "type": "integer"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "dither",
+                "error",
+                "level",
+                "n",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "mean",
+          "power",
+          "steps"
+        ],
+        "title": "TPDF dither result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Noise added before rounding, so that the error no longer follows the signal: neither its mean nor its power.",
+      "title": "TPDF dither"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:7d4833c88b0f27eb316fb38e9f232c801b35b4ee1042f03e4ba06b50cf2421e1",
         "origin": {
           "check": true,
@@ -43426,6 +45774,316 @@
       },
       "summary": "How the power of a noisy signal is spread over the frequencies, read calmly: many short spectra, averaged.",
       "title": "Welch's method"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:010f816f89dbdffa1bccd98dd07438eeefef6540aa6cd8dc1dcf8f8624152e7b",
+        "origin": {
+          "check": true,
+          "digest": "sha256:706af4eaa1d20700e30342438069d4b37f5ca710d0370969938fbe427713da81",
+          "entry": "wiener-filter",
+          "kind": "rhai",
+          "package": "wiener-filter",
+          "path": "algorithms/wiener-filter/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              1.0,
+              2.0,
+              -1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "help": "the signal to be filtered, 1 to 2048 values within ±1000",
+            "label": "Samples",
+            "max_items": 2048,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 2,
+            "help": "how many of the last samples are weighed, 1 to 32",
+            "label": "Taps",
+            "max": 32,
+            "min": 1,
+            "path": "taps",
+            "type": "integer"
+          },
+          {
+            "default": [
+              2.0,
+              5.0,
+              0.0,
+              -1.0,
+              2.0,
+              3.0
+            ],
+            "help": "what should come out, as many values, within ±1000",
+            "label": "Wanted",
+            "max_items": 2048,
+            "path": "wanted",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "cross",
+              "left",
+              "n",
+              "own"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "weights",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "samples": [
+              1.0,
+              2.0,
+              -1.0,
+              0.0,
+              1.0,
+              1.0
+            ],
+            "taps": 2,
+            "wanted": [
+              2.0,
+              5.0,
+              0.0,
+              -1.0,
+              2.0,
+              3.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "samples": [
+              3.0,
+              -1.0,
+              2.0,
+              0.0
+            ],
+            "taps": 2,
+            "wanted": [
+              0.0,
+              3.0,
+              -1.0,
+              2.0
+            ]
+          },
+          "name": "late"
+        },
+        {
+          "input": {
+            "samples": [
+              1.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            "taps": 1,
+            "wanted": [
+              1.0,
+              0.0,
+              -1.0,
+              0.0
+            ]
+          },
+          "name": "unrelated"
+        }
+      ],
+      "id": "algoglyph.wiener-filter",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "samples": {
+            "description": "the signal to be filtered, 1 to 2048 values within ±1000",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2048,
+            "type": "array"
+          },
+          "taps": {
+            "description": "how many of the last samples are weighed, 1 to 32",
+            "maximum": 32,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "wanted": {
+            "description": "what should come out, as many values, within ±1000",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2048,
+            "type": "array"
+          }
+        },
+        "required": [
+          "samples",
+          "taps",
+          "wanted"
+        ],
+        "title": "Wiener filter request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "cross": {
+                  "type": "number"
+                },
+                "left": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "own": {
+                  "type": "number"
+                },
+                "weights": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "cross",
+                "left",
+                "n",
+                "own",
+                "weights"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "weights": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps",
+          "weights"
+        ],
+        "title": "Wiener filter result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The weights whose answers come closest to a wanted signal, computed at once from what the two signals have in common.",
+      "title": "Wiener filter"
     },
     {
       "catalogue": [],

@@ -1,0 +1,78 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "moog-ladder-filter"
+title = "Moog ladder filter"
+status = "live"
+engine = "signal"
+taxonomy = "signals/filters"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the result has no numeric field for a port"
+
+[capability]
+id = "algoglyph.moog-ladder-filter"
+tool = "algoglyph_moog-ladder-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/moog-ladder-filter/algorithm.rhai"
+digest = "sha256:67fdddb1468ba2048432fa2a324ba4f40a36bcb33a1f7550e47ab3720d2d9033"
+contract_digest = "sha256:90d48e7ab5879b8e41505282158d02a1076d9a0f48283a06d5a3cb7e1aade6c4"
+check = true
+
+[[capability.params]]
+default = [6000]
+help = "the cut-off, from 0.001 to 0.499 of the sample rate: one value, or one for each sample"
+label = "Cutoffs"
+max_items = 4096
+path = "cutoffs"
+type = "json"
+unit = "Hz"
+
+[[capability.params]]
+default = 2
+help = "how much of the output is taken off the input, 0 to 4; at 4 the filter sings by itself"
+label = "Resonance"
+max = 4
+min = 0
+path = "resonance"
+type = "number"
+
+[[capability.params]]
+default = 48000
+help = "samples a second, 1 to 1e7"
+label = "Sample rate"
+max = 10000000
+min = 1
+path = "sample_rate"
+type = "number"
+unit = "Hz"
+
+[[capability.params]]
+default = [1, 1, 1, 1, 0, 0, 0, 0]
+help = "the sound, 1 to 4096 values within ±1e6"
+label = "Samples"
+max_items = 4096
+path = "samples"
+type = "json"
+
+[[capability.views]]
+columns = ["fed", "first", "n", "pull", "second", "third", "value"]
+key = "steps"
+kind = "table"

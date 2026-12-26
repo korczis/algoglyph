@@ -1,0 +1,209 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "tpdf-dither",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "steps-to-round-to",
+          "statement": "step is a number from 1e-9 to 1e6, and kind is none, even or triangle."
+        },
+        {
+          "id": "samples-within-a-million-steps",
+          "statement": "samples holds 1 to 4096 numbers, none beyond a million steps."
+        },
+        {
+          "id": "two-numbers-a-sample",
+          "statement": "uniforms holds two numbers from 0 to just under 1 for every sample."
+        }
+      ],
+      "oracle": "no-level-is-nearer",
+      "properties": [
+        "noise-from-its-numbers",
+        "nearest-level",
+        "errors-averaged"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "dithered-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for a step cut into equal parts and random numbers spread evenly over the middles of all parts, that without dither a sample below the middle has itself as its error, that with the even dither the errors add up to nought at every place while their squares follow the place, that with the triangular dither over an odd count of parts the errors add up to nought and their squares to the same sum at every place, a quarter of a step squared but for a share that goes as the parts get finer, and that every reference case has the levels and the two means stated. Nothing proves the passage from evenly spread numbers to random ones, that higher powers of the error still follow the signal, anything about rounding of floats, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.TpdfDither",
+          "title": "TPDF dither, the reference cases stated to Lean",
+          "statement": "Answers {kind_of} {over} {step_of} {samples_of} {uniforms_of} {levels} {mean_of} {power_of}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "dither = one + two - 1.0;",
+          "replace": "dither = one + one - 1.0;"
+        },
+        "editViolates": "noise-from-its-numbers",
+        "editLabel": "how the noise is made",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "nearest-level"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why the error of plain rounding follows the signal.",
+        "Say what the even dither mends and what it leaves.",
+        "Say what the triangular dither costs in power, and what it buys."
+      ],
+      "misconceptions": [
+        "Dither does not hide the error under noise; it changes the error itself, so that nothing of the signal is left in its mean.",
+        "The error is not independent of the signal in every respect; only its mean and its power are.",
+        "The noise has to be added before rounding; added after it, it mends nothing."
+      ],
+      "exercises": [
+        {
+          "id": "one-number",
+          "prompt": "Build the triangular noise from one number taken twice, run it and read which property the independent oracle names. The noise is as wide as before, but no longer a triangle.",
+          "input": {
+            "samples": [
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "step": 1,
+            "kind": "triangle",
+            "uniforms": [
+              0.875,
+              0.625,
+              0.25,
+              0.5,
+              0.5,
+              0.625,
+              0.125,
+              0
+            ]
+          },
+          "mutations": [
+            {
+              "find": "dither = one + two - 1.0;",
+              "replace": "dither = one + one - 1.0;"
+            }
+          ],
+          "violates": [
+            "noise-from-its-numbers"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Round down instead of to the nearest level, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              0.25,
+              0.25,
+              0.25,
+              0.25
+            ],
+            "step": 1,
+            "kind": "triangle",
+            "uniforms": [
+              0.875,
+              0.625,
+              0.25,
+              0.5,
+              0.5,
+              0.625,
+              0.125,
+              0
+            ]
+          },
+          "mutations": [
+            {
+              "find": "dither + 0.5).floor()",
+              "replace": "dither).floor()"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "nearest-level"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) for every sample"
+  },
+  "declarations_digest": "sha256:720ac338ae6e68f2d2c5c23ae8e1d9fe3d9cb5aa68985e1968eca3fe1c87b529",
+  "sources": {
+    "entry": "sha256:92a8e7093276562ff06e893f60a45cd9b9cfdc7f1703b898a1f6256ba0c6fff2",
+    "rhai": "sha256:d73d7f4d03a8391240aa260a2f45ee4f7bdc4889056b3deda30748307dc614cb",
+    "cases": "sha256:53ed7685def8ea00b36772a360716f2e3da9b35651772ea2736a6b2151416848",
+    "readme": "sha256:92a8e7093276562ff06e893f60a45cd9b9cfdc7f1703b898a1f6256ba0c6fff2",
+    "lean": "sha256:59e9e925fee68f416a2d53e9ffcb98be00dcd86ba076ecf1d77d23d191f38a6d"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:c2c0f2ab091dbdd7ea9f963a2b605e9b7ebb0bd535af80bc93444089e389b38b"
+    }
+  },
+  "registry": {
+    "validators": [
+      "steps-to-round-to",
+      "samples-within-a-million-steps",
+      "two-numbers-a-sample"
+    ],
+    "oracle": "no-level-is-nearer",
+    "properties": [
+      "noise-from-its-numbers",
+      "nearest-level",
+      "errors-averaged"
+    ],
+    "adapter": "dithered-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/tpdf-dither/algorithm.lean",
+      "digest": "sha256:59e9e925fee68f416a2d53e9ffcb98be00dcd86ba076ecf1d77d23d191f38a6d",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:720ac338ae6e68f2d2c5c23ae8e1d9fe3d9cb5aa68985e1968eca3fe1c87b529"
+    }
+  ],
+  "digest": "sha256:34fb3075190f4c7b6b9059917cb796463aa79f01af1ed3aeedb95f922b38d1dc"
+}

@@ -1889,6 +1889,256 @@ export function certifyGibbs({ table, row, col, uniforms }, ans) {
   return { ok: reasons.length === 0, reasons };
 }
 
+/** A pulse of 1 to 16 hundredths and a signal up to 60 samples longer, with the pulse in it somewhere and noise. */
+export function randomMatched(seed) {
+  const r = rng(seed), whole = (top) => Math.round(2 * top * r()) - top;
+  const pulse = Array.from({ length: 1 + Math.floor(r() * 16) }, () => whole(200) / 100);
+  if (!pulse.some((p) => Math.abs(p) >= 0.01)) pulse[0] = 1;
+  const room = Math.floor(r() * 60), at = Math.floor(r() * (room + 1)), strength = 4 * r() - 2;
+  return { samples: Array.from({ length: pulse.length + room }, (_, n) => Math.round(100 * strength * (pulse[n - at] ?? 0) + whole(80)) / 100), pulse };
+}
+
+/**
+ * Whole numbers: in hundredths every score is a whole number and is worked out without rounding. The place must have
+ * the largest, and strength and rest are held against it multiplied out. Certifies algoglyph.matched-filter.
+ */
+export function certifyMatched({ samples, pulse }, ans) {
+  const [x, p] = [samples, pulse].map((v) => v.map((w) => Math.round(100 * w))), S = ans.steps, reasons = [];
+  const exact = Array.from({ length: x.length - p.length + 1 }, (_, n) => p.reduce((s, v, i) => s + v * x[n + i], 0)), energy = p.reduce((s, v) => s + v * v, 0);
+  if (S?.length !== exact.length || !Number.isInteger(ans.at) || !(ans.at >= 0 && ans.at < exact.length)) return { ok: false, reasons: [`${S?.length} steps and place ${ans.at} for ${exact.length} places`] };
+  let top = 0;
+  exact.forEach((want, n) => {
+    top = Math.max(top, Math.abs(want));
+    if (S[n].at !== n || !(Math.abs(1e4 * S[n].score - want) <= 1e-5)) reasons.push(`place ${n}: the score is ${want / 1e4}, not ${S[n].score}`);
+    if (!(S[n].best <= n && Math.abs(exact[S[n].best]) === top)) reasons.push(`up to place ${n} the largest score is not at ${S[n].best}`);
+  });
+  if (Math.abs(exact[ans.at]) !== top) reasons.push(`the largest score is not at ${ans.at}`);
+  const own = x.slice(ans.at, ans.at + p.length).reduce((s, v) => s + v * v, 0);
+  if (!(Math.abs(1e4 * ans.energy - energy) <= 1e-5)) reasons.push(`the energy is ${energy / 1e4}, not ${ans.energy}`);
+  if (!(Math.abs(ans.amplitude * energy - exact[ans.at]) <= 1e-5)) reasons.push(`a strength of ${ans.amplitude} is not the score over the energy`);
+  if (!(Math.abs(1e4 * ans.left * energy - (own * energy - exact[ans.at] ** 2)) <= 1e-9 * (own * energy + 1))) reasons.push(`${ans.left} is not what is left`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** 1 to 20 symbols in tenths, any spacing and reach, and a slope that is often one where the formula has nought over nought. */
+export function randomShaping(seed) {
+  const r = rng(seed);
+  return { symbols: Array.from({ length: 1 + Math.floor(r() * 20) }, () => Math.round(100 * r() - 50) / 10), per_symbol: 1 + Math.floor(r() * 16), reach: 1 + Math.floor(r() * 8), rolloff: r() < 0.4 ? [0, 0.125, 0.25, 0.5, 1][Math.floor(r() * 5)] : Math.round(1000 * r()) / 1000 };
+}
+
+/**
+ * Multiplied out: the pulse times pi t times 1 - (2 b t)^2 is the sine of pi t times the cosine of pi b t, and where
+ * both sides are nought its value is b / 2 times the sine of pi / 2 b. The line less the pulse of every symbol, the
+ * last one first, is nothing. Certifies algoglyph.raised-cosine-pulse-shaping.
+ */
+export function certifyShaping({ symbols, per_symbol: per, reach, rolloff: b }, ans) {
+  const half = per * reach, reasons = [], S = ans.steps, loud = symbols.reduce((m, s) => Math.max(m, Math.abs(s)), 0);
+  if (ans.taps?.length !== 2 * half + 1 || ans.values?.length !== 2 * half + (symbols.length - 1) * per + 1 || S?.length !== symbols.length) return { ok: false, reasons: [`${ans.taps?.length} taps, ${ans.values?.length} values and ${S?.length} steps`] };
+  ans.taps.forEach((h, i) => {
+    const t = (i - half) / per, short = 1 - (2 * b * t) ** 2;
+    const off = t === 0 ? h - 1 : Math.abs(short) < 1e-9 ? h - (b / 2) * Math.sin(Math.PI / (2 * b)) : h * Math.PI * t * short - Math.sin(Math.PI * t) * Math.cos(Math.PI * b * t);
+    if (!(Math.abs(off) <= 1e-11)) reasons.push(`tap ${i} is ${h}, off by ${off}`);
+  });
+  const rest = [...ans.values];
+  for (let k = symbols.length - 1; k >= 0; k--) {
+    const at = half + k * per, near = (v, want) => Math.abs(v - want) <= 1e-10 * loud;
+    if (S[k].symbol !== k || S[k].at !== at || !near(S[k].before, 0) || !near(S[k].value, symbols[k]) || !near(ans.values[at], symbols[k])) reasons.push(`symbol ${k} is ${symbols[k]}, read as ${S[k].value} at ${S[k].at}`);
+    ans.taps.forEach((h, i) => { rest[k * per + i] -= symbols[k] * h; });
+  }
+  rest.forEach((v, n) => { if (!(Math.abs(v) <= 1e-10 * loud)) reasons.push(`${v} is left of the line at sample ${n}`); });
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** 1 to 120 samples at any loudness from a thousandth to a hundred, 1 to 12 weights, any rate up to 2. */
+export function randomNlms(seed) {
+  const r = rng(seed), n = 1 + Math.floor(r() * 120), loud = 10 ** (5 * r() - 3), some = () => loud * (Math.round(1000 * (2 * r() - 1)) / 1000);
+  return { samples: Array.from({ length: n }, some), wanted: Array.from({ length: n }, some), taps: 1 + Math.floor(r() * 12), rate: Math.round(2000 * r()) / 1000, small: r() < 0.5 ? 0 : Math.min(1000, loud * loud * r()) };
+}
+
+/**
+ * The recording backwards: the last weights must give the last error asked again; without the last move they must
+ * give the last guess, and so on, until before the first sample no weight is left. Certifies algoglyph.nlms-adaptive-filter.
+ */
+export function certifyNlms({ samples, wanted, taps, rate, small }, ans) {
+  const reasons = [], w = [...(ans.weights ?? [])], high = (v) => v.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+  if (ans.steps?.length !== samples.length || w.length !== taps) return { ok: false, reasons: [`${ans.steps?.length} steps for ${samples.length} samples, ${w.length} weights of ${taps}`] };
+  let widest = high(w);
+  const loudest = high(samples), off = [];
+  for (let n = samples.length - 1; n >= 0; n--) {
+    const s = ans.steps[n], held = w.map((_, i) => samples[n - i] ?? 0), power = held.reduce((t, x) => t + x * x, 0), answer = () => held.reduce((t, x, i) => t + x * w[i], 0);
+    if (s.n !== n || !(Math.abs(s.power - power) <= 1e-9 * power)) reasons.push(`sample ${n} says it is ${s.n} at a power of ${s.power}, the samples held have ${power}`);
+    const after = wanted[n] - answer(), by = power > 1e-12 ? (rate * s.error) / (small + power) : 0;
+    held.forEach((x, i) => { w[i] -= by * x; });
+    widest = Math.max(widest, high(w));
+    off.push([n, Math.max(Math.abs(s.after - after), Math.abs(s.guess - answer()), Math.abs(s.guess + s.error - wanted[n]))]);
+  }
+  const tol = 1e-9 * (high(wanted) + taps * widest * loudest);
+  for (const [n, by] of off) if (!(by <= tol)) reasons.push(`sample ${n}: ${JSON.stringify(ans.steps[n])} is off by ${by} from the weights traced back`);
+  if (!w.every((v) => Math.abs(v) <= 1e-9 * widest)) reasons.push(`the weights did not start at nothing but at ${w}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** 1 to 80 samples of noise, some of it smoothed, a wanted signal made from it and noise, and 1 to 10 weights. */
+export function randomWiener(seed) {
+  const r = rng(seed), n = 1 + Math.floor(80 * r()), keeps = 0.8 * r(), loud = 10 ** (3 * r() - 1), near = (v) => Math.round(1e6 * v) / 1e6;
+  let was = 0;
+  const samples = Array.from({ length: n }, () => near((was = keeps * was + loud * (2 * r() - 1)))), late = Math.floor(4 * r()), noise = loud * r();
+  if (samples.every((v) => Math.abs(v) < 0.001)) samples[0] = 1;
+  return { samples, wanted: samples.map((_, k) => near((samples[k - late] ?? 0) + noise * (2 * r() - 1))), taps: 1 + Math.floor(10 * r()) };
+}
+
+/**
+ * The bottom of a bowl: with any one weight a little larger or a little smaller the squared error, summed afresh
+ * from the signals, must grow, and by the same amount both ways. No correlation is taken and nothing is solved.
+ * Certifies algoglyph.wiener-filter.
+ */
+export function certifyWiener({ samples, wanted, taps }, ans) {
+  const S = ans.steps, reasons = [], power = (v) => v.reduce((s, x) => s + x * x, 0);
+  if (S?.length !== taps || S.some((s, n) => s.n !== n || s.weights?.length !== n + 1) || JSON.stringify(ans.weights) !== JSON.stringify(S.at(-1).weights)) return { ok: false, reasons: [`${S?.length} steps for ${taps} weights, or not one weight more in each`] };
+  const cost = (w) => { let t = 0; for (let n = 0; n < samples.length + w.length - 1; n++) t += ((wanted[n] ?? 0) - w.reduce((s, v, i) => s + v * (samples[n - i] ?? 0), 0)) ** 2; return t; };
+  const strength = power(samples), energy = power(wanted), alike = (a, lag) => a.reduce((s, v, n) => s + v * (samples[n - lag] ?? 0), 0);
+  for (const { n, own, cross, weights, left } of S) {
+    const size = weights.reduce((s, w) => s + Math.abs(w), 0), room = (Math.sqrt(energy) + size * Math.sqrt(strength)) ** 2, least = cost(weights), by = Math.sqrt(room / strength);
+    if (!(Math.abs(left - least) <= 1e-9 * room)) reasons.push(`step ${n}: ${left} is said to be left, the weights leave ${least}`);
+    if (!(Math.abs(own - alike(samples, n)) <= 1e-9 * strength) || !(Math.abs(cross - alike(wanted, n)) <= 1e-9 * Math.sqrt(strength * energy))) reasons.push(`step ${n}: ${own} and ${cross} are not what the signals have in common`);
+    for (let i = 0; i <= n; i++) {
+      const [up, down] = [by, -by].map((d) => cost(weights.map((w, k) => (k === i ? w + d : w))));
+      if (!(Math.abs(up - down) <= 1e-8 * room && up > least && down > least)) reasons.push(`step ${n}, weight ${i}: moved up it leaves ${up}, moved down ${down}, where it is ${least}`);
+    }
+  }
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** Up to 50 samples and a delay for each, still, slowly moving or jumping about. */
+export function randomFarrow(seed) {
+  const r = rng(seed), wide = [0.5, 4, 60][Math.floor(3 * r())], still = r() < 0.3;
+  const samples = Array.from({ length: 1 + Math.floor(50 * r()) }, () => Math.round(2000 * r() - 1000) / 10);
+  return { samples, delays: samples.map(() => (still ? 2.5 : Math.round(1000 * (1 + wide * r())) / 1000)) };
+}
+
+/**
+ * Neville's scheme: the value at the place is reached by drawing straight lines, first through neighbouring
+ * samples, then through what those give, until one number is left; the coefficients must be the differences of
+ * the four samples over the right factorials. Certifies algoglyph.farrow-interpolator.
+ */
+export function certifyFarrow({ samples, delays }, ans) {
+  const S = ans.steps, reasons = [];
+  if (S?.length !== samples.length || S.some((s, n) => s.n !== n)) return { ok: false, reasons: [`${S?.length} steps for ${samples.length} samples, or not in their order`] };
+  const get = (k) => (k >= 0 && k < samples.length ? samples[k] : 0);
+  S.forEach((s, n) => {
+    const from = Math.ceil(n - delays[n]), part = from - (n - delays[n]);
+    if (s.from !== from || !(Math.abs(s.part - part) <= 1e-9)) { reasons.push(`sample ${n} reads ${s.part} past ${s.from}, not ${part} past ${from}`); return; }
+    const four = [from + 1, from, from - 1, from - 2].map(get), tol = 1e-9 * (1e-3 + Math.max(...four.map(Math.abs)));
+    let row = four;
+    for (let gap = 1; gap < 4; gap++) row = row.slice(1).map((v, i) => row[i] + ((part - (i - 1)) / gap) * (v - row[i]));
+    if (!(Math.abs(s.value - row[0]) <= tol)) reasons.push(`sample ${n} is ${s.value}, straight lines through straight lines give ${row[0]}`);
+    const [a, b, c, d] = four, third = (d - a - 3 * (c - b)) / 6;
+    for (const [key, want] of [['c0', b], ['c1', (c - a) / 2 - third], ['c2', (a - 2 * b + c) / 2], ['c3', third]]) if (!(Math.abs(s[key] - want) <= tol)) reasons.push(`sample ${n}: ${key} is ${s[key]}, the differences give ${want}`);
+  });
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** Up to 60 samples within a few steps, a step of any size, one of the three dithers and two numbers a sample. */
+export function randomTpdf(seed) {
+  const r = rng(seed), step = [0.01, 0.5, 1, 300][Math.floor(4 * r())];
+  const samples = Array.from({ length: 1 + Math.floor(60 * r()) }, () => (Math.round(8000 * r() - 4000) / 1000) * step);
+  return { samples, step, kind: ['none', 'even', 'triangle'][Math.floor(3 * r())], uniforms: Array.from({ length: 2 * samples.length }, () => Math.floor(1e6 * r()) / 1e6) };
+}
+
+/**
+ * What came out with its noise taken off again must lie in the cell of its level: the remainder of the sample after
+ * whole levels tells which. The means come from the totals of the values, the samples and their products, not
+ * from the errors. Certifies algoglyph.tpdf-dither.
+ */
+export function certifyTpdf({ samples, step, kind, uniforms }, ans) {
+  const S = ans.steps, count = samples.length, reasons = [];
+  if (S?.length !== count || S.some((s, n) => s.n !== n)) return { ok: false, reasons: [`${S?.length} steps for ${count} samples, or not in their order`] };
+  const totals = { v: 0, x: 0, vv: 0, vx: 0, xx: 0 };
+  S.forEach((s, n) => {
+    const [u, v] = uniforms.slice(2 * n), noise = { none: 0, even: (2 * u - 1) / 2, triangle: u - (1 - v) }[kind];
+    if (!(Math.abs(s.dither - noise) <= 1e-9)) reasons.push(`sample ${n} has a noise of ${s.dither}, not ${noise}`);
+    const doubled = 2 * (samples[n] / step + noise) + 1, rest = ((doubled % 2) + 2) % 2, level = (doubled - rest) / 2;
+    if (!(Math.abs(s.level - level) <= 1e-8) && !(Math.min(rest, 2 - rest) <= 1e-8 && Math.abs(s.level - level) <= 1 + 1e-8)) reasons.push(`sample ${n} is on level ${s.level}, not ${level}`);
+    if (!(Math.abs(s.value - s.level * step) <= 1e-9 * step) || !(Math.abs(s.value - samples[n] - s.error) <= 1e-9 * step)) reasons.push(`sample ${n}: ${s.value} with an error of ${s.error} does not belong to level ${s.level}`);
+    const [a, b] = [s.value / step, samples[n] / step];
+    totals.v += a; totals.x += b; totals.vv += a * a; totals.vx += a * b; totals.xx += b * b;
+  });
+  const mean = ((totals.v - totals.x) / count) * step, power = ((totals.vv - 2 * totals.vx + totals.xx) / count) * step * step;
+  if (!(Math.abs(ans.mean - mean) <= 1e-9 * step)) reasons.push(`a mean of ${ans.mean}, the totals give ${mean}`);
+  if (!(Math.abs(ans.power - power) <= 1e-9 * step * step)) reasons.push(`a power of ${ans.power}, the totals give ${power}`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** 1 to 60 samples through 1 to 8 poles, the edge from 0.02 to 0.47 of the rate, a ripple up to 6 dB and a loss from 20 to 100. */
+export function randomElliptic(seed) {
+  const r = rng(seed), sample_rate = [8000, 48000, 192000][Math.floor(r() * 3)], loud = 10 ** Math.floor(r() * 4);
+  return { samples: Array.from({ length: 1 + Math.floor(r() * 60) }, () => Math.round(1000 * loud * (2 * r() - 1)) / 1000), sample_rate, cutoff: Math.round(sample_rate * (0.02 + 0.45 * r())),
+    order: 1 + Math.floor(r() * 8), ripple: Math.round(100 * (0.05 + 5.9 * r())) / 100, loss: Math.round(20 + 80 * r()), highpass: r() < 0.5 };
+}
+
+/**
+ * Nothing is designed: the gain of the sections is read closely over the band and beyond the gap, where it must
+ * keep both bounds and reach them at both edges. Of all filters with so many poles only one does.
+ * Then the signal goes through a chain that remembers inputs and outputs. Certifies algoglyph.elliptic-filter.
+ */
+export function certifyElliptic(req, ans) {
+  const { samples, order, highpass } = req, k = Math.tan((Math.PI * req.cutoff) / req.sample_rate), reasons = [], S = ans.sections, most = 1 / 10 ** (req.loss / 10), least = 1 / 10 ** (req.ripple / 10);
+  if (S?.length !== Math.ceil(order / 2) || ans.steps?.length !== samples.length) return { ok: false, reasons: [`${S?.length} sections and ${ans.steps?.length} steps for ${order} poles and ${samples.length} samples`] };
+  const gain = (w) => { const t = highpass ? k / w : k * w; return S.reduce((p, s) => p * (((s.b0 + s.b1 + s.b2 - (s.b0 - s.b1 + s.b2) * t * t) ** 2 + (2 * (s.b0 - s.b2) * t) ** 2) / ((1 + s.a1 + s.a2 - (1 - s.a1 + s.a2) * t * t) ** 2 + (2 * (1 - s.a2) * t) ** 2)), 1); };
+  const begins = Math.tan((Math.PI * ans.stop) / req.sample_rate) / k, far = highpass ? 1 / begins : begins;
+  if (!(Math.abs(ans.selectivity * far - 1) <= 1e-6) || !(far > 1)) reasons.push(`the stop band is said to begin at ${ans.stop}, ${far} times the edge, with a selectivity of ${ans.selectivity}`);
+  const is = (g, want, what) => { if (!(Math.abs(g / want - 1) <= 1e-5)) reasons.push(`${what}: a squared gain of ${g}, not ${want}`); };
+  is(gain(1), least, 'at the edge');
+  is(gain(1 / ans.selectivity), most, 'at the end of the gap');
+  // the places crowd towards the edge, where the waves are the closest
+  for (let i = 0; i <= 2000; i++) {
+    const w = Math.tanh((8 * i) / 2000) / Math.tanh(8), g = gain(w || 1e-9), h = gain(1 / (ans.selectivity * (w || 1e-9)));
+    if (!(g <= 1 + 1e-5) || !(g >= least * (1 - 1e-5))) { reasons.push(`at ${w} of the edge the squared gain is ${g}`); break; }
+    if (!(h <= most * (1 + 1e-4))) { reasons.push(`beyond the gap the squared gain is ${h}`); break; }
+  }
+  for (const [i, s] of S.entries()) if (!(Math.abs(s.a2) < 1) || !(Math.abs(s.a1) < 1 + s.a2)) reasons.push(`section ${i} never settles`);
+  const loud = samples.reduce((m, v) => Math.max(m, Math.abs(v)), 0), lines = [];
+  let line = samples;
+  for (const s of S) {
+    const y = [];
+    line.forEach((v, n) => y.push(s.b0 * v + s.b1 * (line[n - 1] ?? 0) + s.b2 * (line[n - 2] ?? 0) - s.a1 * (y[n - 1] ?? 0) - s.a2 * (y[n - 2] ?? 0)));
+    lines.push(line = y);
+  }
+  ans.steps.forEach((s, n) => {
+    if (s.n !== n || !(Math.abs(s.first - lines[0][n]) <= 1e-8 * loud) || !(Math.abs(s.value - line[n]) <= 1e-8 * loud)) reasons.push(`sample ${n}: ${s.first} and ${s.value}, not ${lines[0][n]} and ${line[n]}`);
+  });
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** Up to 200 samples, a cut-off that stands still or jumps in every sample, and a resonance up to 4. */
+export function randomLadder(seed) {
+  const r = rng(seed), loud = 10 ** Math.floor(4 * r()), n = 1 + Math.floor(r() * 200), sample_rate = [8000, 44100, 192000][Math.floor(3 * r())], cutoff = () => Math.round(sample_rate * (0.002 + 0.49 * r() ** 2));
+  return { samples: Array.from({ length: n }, () => Math.round(1000 * loud * (2 * r() - 1)) / 1000), sample_rate, cutoffs: Array.from({ length: r() < 0.5 ? 1 : n }, cutoff), resonance: Math.round(4000 * r()) / 1000 };
+}
+
+/**
+ * No loop is solved: the answer is put into its five equations. What entered must be the sample less what came
+ * back, and each stage must have moved by the rule of the trapezium. Certifies algoglyph.moog-ladder-filter.
+ */
+export function certifyLadder({ samples, sample_rate, cutoffs, resonance }, ans) {
+  const S = ans.steps, reasons = [];
+  if (S?.length !== samples.length) return { ok: false, reasons: [`${S?.length} steps for ${samples.length} samples`] };
+  let was = [0, 0, 0, 0, 0], before = 0, size = 0;
+  S.forEach((s, n) => {
+    const g = Math.tan((Math.PI * cutoffs[cutoffs.length === 1 ? 0 : n]) / sample_rate), now = [s.fed, s.first, s.second, s.third, s.value];
+    size = Math.max(size, Math.abs(samples[n]), ...was.map(Math.abs));
+    if (s.n !== n || !(Math.abs(s.pull / g - 1) <= 1e-9)) reasons.push(`sample ${n}: a pull of ${s.pull}, not ${g}`);
+    if (!(Math.abs(s.fed + resonance * s.value - samples[n]) <= 1e-8 * size)) reasons.push(`sample ${n}: ${s.fed} enters, with ${s.value} coming back`);
+    for (let i = 1; i < 5; i++) {
+      const by = now[i] - was[i] - g * (now[i - 1] - now[i]) - before * (was[i - 1] - was[i]);
+      if (!(Math.abs(by) <= 1e-8 * size * (1 + g + before))) reasons.push(`sample ${n}: stage ${i} is off by ${by}`);
+    }
+    was = now;
+    before = g;
+  });
+  return { ok: reasons.length === 0, reasons };
+}
+
 /** 1 to 80 samples through either side, at a rate and a constant of 0.05 to 20 samples. */
 export function randomEmphasis(seed) {
   const r = rng(seed), loud = 10 ** Math.floor(r() * 5);
@@ -2471,6 +2721,114 @@ export const CERTIFIED = {
       'the last value left out': { ...a, steps: a.steps.slice(0, -1) },
       'the first value a thousand more': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1000, change: s.change + 1000 })) },
       'another change': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, change: s.change + 1 })) },
+    }),
+  },
+  'algoglyph_moog-ladder-filter': {
+    gen: randomLadder,
+    certify: certifyLadder,
+    predict: (req, a) => Math.abs(a.steps[0].fed + req.resonance * a.steps[0].value - req.samples[0]) <= 1e-9 * (1 + Math.abs(req.samples[0])),
+    mutants: (a) => ({
+      'the last sample left out': { ...a, steps: a.steps.slice(0, -1) },
+      'another pull': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, pull: 2 * s.pull })) },
+      'something else fed': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, fed: s.fed + 1e6 })) },
+      'another second stage': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, second: s.second + 1e6 })) },
+      'another value': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1e6 })) },
+      'the samples counted from one': { ...a, steps: a.steps.map((s) => ({ ...s, n: s.n + 1 })) },
+    }),
+  },
+  'algoglyph_elliptic-filter': {
+    gen: randomElliptic,
+    certify: certifyElliptic,
+    predict: (req, a) => (a.stop > req.cutoff) !== req.highpass,
+    mutants: (a) => ({
+      'a section left out': { ...a, sections: a.sections.slice(1) },
+      'another damping': { ...a, sections: a.sections.map((s, i) => (i ? s : { ...s, a1: s.a1 + 0.01 })) },
+      'a narrower gap': { ...a, selectivity: 0.5 + a.selectivity / 2 },
+      'another start of the stop band': { ...a, stop: a.stop * 1.01 },
+      'half the gain': { ...a, sections: a.sections.map((s, i) => (i ? s : { ...s, b0: s.b0 / 2, b1: s.b1 / 2, b2: s.b2 / 2 })) },
+      'the last value left out': { ...a, steps: a.steps.slice(0, -1) },
+      'the first value a thousand more': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1000 })) },
+    }),
+  },
+  'algoglyph_tpdf-dither': {
+    gen: randomTpdf,
+    certify: certifyTpdf,
+    predict: (req, a) => a.steps.length === req.samples.length && a.steps.every((s) => Math.abs(s.error) <= 1.5000001 * req.step),
+    mutants: (a) => ({
+      'the last sample left out': { ...a, steps: a.steps.slice(0, -1) },
+      'the level above': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, level: s.level + 1 })) },
+      'another value': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1 })) },
+      'another noise': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, dither: s.dither + 0.25 })) },
+      'the error turned round': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, error: 1 - s.error })) },
+      'another mean': { ...a, mean: a.mean + 1 },
+      'another power': { ...a, power: a.power + 1 },
+    }),
+  },
+  'algoglyph_farrow-interpolator': {
+    gen: randomFarrow,
+    certify: certifyFarrow,
+    predict: (req, a) => a.steps.length === req.samples.length && a.steps.every((s) => s.part >= 0 && s.part < 1),
+    mutants: (a) => ({
+      'the last sample left out': { ...a, steps: a.steps.slice(0, -1) },
+      'another value': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1 })) },
+      'another place': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, from: s.from - 1 })) },
+      'another part': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, part: s.part + 0.25 })) },
+      'one filter off': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, c2: s.c2 + 1 })) },
+      'the samples counted from one': { ...a, steps: a.steps.map((s) => ({ ...s, n: s.n + 1 })) },
+    }),
+  },
+  'algoglyph_wiener-filter': {
+    gen: randomWiener,
+    certify: certifyWiener,
+    predict: (req, a) => a.steps.every((s, n) => s.left <= (n ? a.steps[n - 1].left : req.wanted.reduce((t, v) => t + v * v, 0)) * (1 + 1e-9) + 1e-9),
+    mutants: (a) => {
+      const last = a.steps.length - 1, change = (over) => a.steps.map((s, n) => (n === last ? { ...s, ...over(s) } : s)), moved = a.weights.map((w, i) => (i ? w : 1.01 * w + 0.01));
+      return {
+        'the last weight left out': { ...a, steps: a.steps.slice(0, -1) },
+        'another weight': { weights: moved, steps: change(() => ({ weights: moved })) },
+        'other weights than the last step has': { ...a, weights: moved },
+        'less left': { ...a, steps: change((s) => ({ left: s.left / 2 - 1 })) },
+        'another likeness to itself': { ...a, steps: change((s) => ({ own: 2 * s.own + 1 })) },
+        'another likeness to the wanted signal': { ...a, steps: change((s) => ({ cross: 2 * s.cross + 1 })) },
+      };
+    },
+  },
+  'algoglyph_nlms-adaptive-filter': {
+    gen: randomNlms,
+    certify: certifyNlms,
+    predict: (req, a) => a.steps[0].guess === 0 && a.steps.every((s) => Math.abs(s.after) <= Math.abs(s.error) + 1e-6 * (1 + Math.abs(s.guess))),
+    mutants: (a) => ({
+      'the last sample left out': { ...a, steps: a.steps.slice(0, -1) },
+      'another weight': { ...a, weights: a.weights.map((w, i) => (i ? w : 2 * w + 1)) },
+      'another guess': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, guess: s.guess + 1 + Math.abs(s.error) })) },
+      'another error asked again': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, after: s.after + 1 + Math.abs(s.error) })) },
+      'another power': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, power: 2 * s.power + 1 })) },
+    }),
+  },
+  'algoglyph_raised-cosine-pulse-shaping': {
+    gen: randomShaping,
+    certify: certifyShaping,
+    predict: (req, a) => a.values.length === a.taps.length + (req.symbols.length - 1) * req.per_symbol && a.steps[0].at === req.per_symbol * req.reach,
+    mutants: (a) => ({
+      'the last value left out': { ...a, values: a.values.slice(0, -1) },
+      'another tap': { ...a, taps: a.taps.map((h, i) => (i ? h : h + 0.01)) },
+      'another value': { ...a, values: a.values.map((v, i) => (i ? v : v + 0.01)) },
+      'the instants one late': { ...a, steps: a.steps.map((s) => ({ ...s, at: s.at + 1 })) },
+      'something there before': { ...a, steps: a.steps.map((s) => ({ ...s, before: s.before + 0.01 })) },
+      'another symbol read': { ...a, steps: a.steps.map((s) => ({ ...s, value: s.value + 0.01 })) },
+    }),
+  },
+  'algoglyph_matched-filter': {
+    gen: randomMatched,
+    certify: certifyMatched,
+    predict: (req, a) => a.steps.length === req.samples.length - req.pulse.length + 1 && a.steps.at(-1).best === a.at,
+    mutants: (a) => ({
+      'the last place left out': { ...a, steps: a.steps.slice(0, -1) },
+      'another score': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, score: s.score + 0.01 })) },
+      'another place': { ...a, at: a.steps.length },
+      'twice the strength and a little': { ...a, amplitude: 2 * a.amplitude + 0.1 },
+      'more left': { ...a, left: a.left + 0.1 },
+      'another energy': { ...a, energy: a.energy + 0.01 },
     }),
   },
   'algoglyph_gibbs-sampling': {

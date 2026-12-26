@@ -1,0 +1,27 @@
+{
+  "requests": [
+    {"id":"no-samples","input":{"samples":[],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"refused":"there are no samples"},
+    {"id":"cutoff-too-high","input":{"samples":[1],"sample_rate":1000,"cutoff":500,"order":3,"ripple":1,"loss":50,"highpass":false},"refused":"the cut-off must lie from 0.001 to 0.499 of the sample rate"},
+    {"id":"cutoff-too-low","input":{"samples":[1],"sample_rate":48000,"cutoff":1,"order":3,"ripple":1,"loss":50,"highpass":false},"refused":"the cut-off must lie from 0.001 to 0.499 of the sample rate"},
+    {"id":"whole-numbers","input":{"samples":[3,-1,2],"sample_rate":48000,"cutoff":6000,"order":5,"ripple":1,"loss":50,"highpass":true}},
+    {"id":"silence","input":{"samples":[0,0],"sample_rate":48000,"cutoff":6000,"order":2,"ripple":1,"loss":50,"highpass":false}},
+    {"id":"deepest-loss","input":{"samples":[1,0,0,0],"sample_rate":48000,"cutoff":6000,"order":8,"ripple":0.01,"loss":120,"highpass":false}},
+    {"id":"nearly-no-gap","input":{"samples":[1,0,0,0],"sample_rate":48000,"cutoff":6000,"order":8,"ripple":6,"loss":20,"highpass":false}},
+    {"id":"highest-edge","input":{"samples":[1,-1,1],"sample_rate":1000,"cutoff":499,"order":4,"ripple":1,"loss":50,"highpass":false}},
+    {"id":"lowest-edge","input":{"samples":[1,-1,1],"sample_rate":1000,"cutoff":1,"order":7,"ripple":1,"loss":50,"highpass":true}}
+  ],
+  "lies": [
+    {"id":"a-value-left-out","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"set":{"/steps":[]}},
+    {"id":"a-section-left-out","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"set":{"/sections":[]}},
+    {"id":"out-of-order","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"set":{"/steps/1/n":0}},
+    {"id":"no-gap-at-all","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"set":{"/selectivity":1.5}},
+    {"id":"a-narrower-gap","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"set":{"/selectivity":0.9}},
+    {"id":"another-start","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"set":{"/stop":9000}},
+    {"id":"another-start-below","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":true},"set":{"/stop":1000}},
+    {"id":"another-coefficient","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"set":{"/sections/1/b1":0.3}},
+    {"id":"a-pole-outside","input":{"samples":[1],"sample_rate":48000,"cutoff":8000,"order":1,"ripple":1,"loss":50,"highpass":false},"set":{"/sections/0/b0":8.428086063476599,"/sections/0/b1":8.428086063476599,"/sections/0/a1":15.856172126953203}},
+    {"id":"another-first","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"set":{"/steps/1/first":0}},
+    {"id":"another-value","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"ripple":1,"loss":50,"highpass":false},"set":{"/steps/1/value":0}},
+    {"id":"two-values-of-one-section","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":2,"ripple":1,"loss":50,"highpass":false},"set":{"/steps/1/value":0}}
+  ]
+}

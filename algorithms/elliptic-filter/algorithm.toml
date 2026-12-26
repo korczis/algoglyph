@@ -1,0 +1,179 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "elliptic-filter"
+title = "Elliptic filter"
+status = "live"
+engine = "signal"
+taxonomy = "signals/filters"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["selectivity", "stop"]
+
+[[flow.params]]
+key = "cutoff"
+label = "Cutoff"
+kind = "range"
+min = 0.001
+max = 4990000
+step = 4989.999999
+value = 12000
+
+[[flow.params]]
+key = "highpass"
+label = "Highpass"
+kind = "toggle"
+value = false
+
+[[flow.params]]
+key = "loss"
+label = "Loss"
+kind = "range"
+min = 20
+max = 120
+step = 0.1
+value = 40
+
+[[flow.params]]
+key = "order"
+label = "Order"
+kind = "range"
+min = 1
+max = 8
+step = 1
+value = 3
+
+[[flow.params]]
+key = "ripple"
+label = "Ripple"
+kind = "range"
+min = 0.01
+max = 6
+step = 0.0059900000000000005
+value = 0.5
+
+[[flow.params]]
+key = "sample_rate"
+label = "Sample rate"
+kind = "range"
+min = 1
+max = 10000000
+step = 9999.999
+value = 48000
+
+[capability]
+id = "algoglyph.elliptic-filter"
+tool = "algoglyph_elliptic-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/elliptic-filter/algorithm.rhai"
+digest = "sha256:3f7c68ae03a132800da7bcadc0a65d166be15d7029fe6d6527cf982b1c3bb5e0"
+contract_digest = "sha256:e30bcda2fc8ffe51566d473f878b1c8e0d45adfce14283ad2c1f605660fe2a0c"
+check = true
+
+[[capability.params]]
+default = 12000
+help = "the band's edge, where the gain leaves the ripple, from 0.001 to 0.499 of the sample rate"
+label = "Cutoff"
+max = 4990000
+min = 0.001
+path = "cutoff"
+type = "number"
+unit = "Hz"
+
+[[capability.params]]
+default = false
+help = "true keeps what lies above the edge, false what lies below"
+label = "Highpass"
+path = "highpass"
+type = "boolean"
+
+[[capability.params]]
+default = 40
+help = "how far down everything in the stop band must be, 20 to 120"
+label = "Loss"
+max = 120
+min = 20
+path = "loss"
+type = "number"
+unit = "dB"
+
+[[capability.params]]
+default = 3
+help = "the number of poles, 1 to 8"
+label = "Order"
+max = 8
+min = 1
+path = "order"
+type = "integer"
+
+[[capability.params]]
+default = 0.5
+help = "how far the gain may dip within the band, 0.01 to 6"
+label = "Ripple"
+max = 6
+min = 0.01
+path = "ripple"
+type = "number"
+unit = "dB"
+
+[[capability.params]]
+default = 48000
+help = "samples a second, 1 to 1e7"
+label = "Sample rate"
+max = 10000000
+min = 1
+path = "sample_rate"
+type = "number"
+unit = "Hz"
+
+[[capability.params]]
+default = [1, 1, 1, 1, 0, 0, 0, 0]
+help = "the signal, 1 to 1024 values within ±1e6"
+label = "Samples"
+max_items = 1024
+path = "samples"
+type = "json"
+
+[[capability.views]]
+keys = ["selectivity", "stop"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["a1", "a2", "b0", "b1", "b2"]
+key = "sections"
+kind = "table"
+
+[[capability.views]]
+columns = ["first", "n", "value"]
+key = "steps"
+kind = "table"

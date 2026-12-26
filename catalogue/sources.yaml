@@ -2001,6 +2001,65 @@ sources:
     year: 1990
     kind: paper
     url: https://doi.org/10.1080/01621459.1990.10476213
+  - id: turin-matched-1960
+    title: 'An introduction to matched filters (IRE Transactions on Information Theory 6(3), 311–329)'
+    author: George L. Turin
+    year: 1960
+    kind: paper
+    url: https://doi.org/10.1109/TIT.1960.1057571
+  - id: nyquist-telegraph-1928
+    title: 'Certain topics in telegraph transmission theory (Transactions of the American Institute of Electrical Engineers 47(2), 617–644)'
+    author: Harry Nyquist
+    year: 1928
+    kind: paper
+    url: https://doi.org/10.1109/T-AIEE.1928.5055024
+  - id: nagumo-noda-1967
+    title: 'A learning method for system identification (IEEE Transactions on Automatic Control 12(3), 282–287)'
+    author: Jin-ichi Nagumo, Atsuhiko Noda
+    year: 1967
+    kind: paper
+    url: https://doi.org/10.1109/TAC.1967.1098599
+  - id: levinson-wiener-1946
+    title: 'The Wiener (root mean square) error criterion in filter design and prediction (Journal of Mathematics and Physics 25(1–4), 261–278)'
+    author: Norman Levinson
+    year: 1946
+    kind: paper
+    url: https://doi.org/10.1002/sapm1946251261
+  - id: wiener-time-series-1949
+    title: 'Extrapolation, Interpolation, and Smoothing of Stationary Time Series, with Engineering Applications (Technology Press of MIT and Wiley)'
+    author: Norbert Wiener
+    year: 1949
+    kind: book
+  - id: farrow-delay-1988
+    title: 'A continuously variable digital delay element (IEEE International Symposium on Circuits and Systems 1988, 2641–2645)'
+    author: C. W. Farrow
+    year: 1988
+    kind: paper
+    url: https://doi.org/10.1109/ISCAS.1988.15483
+  - id: laakso-unit-delay-1996
+    title: 'Splitting the unit delay: tools for fractional delay filter design (IEEE Signal Processing Magazine 13(1), 30–60)'
+    author: Timo I. Laakso, Vesa Välimäki, Matti Karjalainen, Unto K. Laine
+    year: 1996
+    kind: paper
+    url: https://doi.org/10.1109/79.482137
+  - id: lipshitz-dither-1992
+    title: 'Quantization and dither: a theoretical survey (Journal of the Audio Engineering Society 40(5), 355–375)'
+    author: Stanley P. Lipshitz, Robert A. Wannamaker, John Vanderkooy
+    year: 1992
+    kind: paper
+    url: https://www.aes.org/e-lib/browse.cfm?elib=7047
+  - id: wannamaker-dither-2000
+    title: 'A theory of nonsubtractive dither (IEEE Transactions on Signal Processing 48(2), 499–516)'
+    author: Robert A. Wannamaker, Stanley P. Lipshitz, John Vanderkooy, J. Nelson Wright
+    year: 2000
+    kind: paper
+    url: https://doi.org/10.1109/78.823976
+  - id: stilson-smith-moog-1996
+    title: 'Analyzing the Moog VCF with Considerations for Digital Implementation (Proceedings of the 1996 International Computer Music Conference)'
+    author: Tim Stilson, Julius Smith
+    year: 1996
+    kind: paper
+    url: https://ccrma.stanford.edu/~stilti/papers/moogvcf.pdf
   - id: gardner-phaselock-2005
     title: Phaselock Techniques (third edition)
     author: Floyd M. Gardner

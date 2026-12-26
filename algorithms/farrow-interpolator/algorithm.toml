@@ -1,0 +1,58 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "farrow-interpolator"
+title = "Farrow variable fractional delay"
+status = "live"
+engine = "signal"
+taxonomy = "signals/sampling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the result has no numeric field for a port"
+
+[capability]
+id = "algoglyph.farrow-interpolator"
+tool = "algoglyph_farrow-interpolator"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/farrow-interpolator/algorithm.rhai"
+digest = "sha256:2fc54488815444c4b35429e0d32ea13f4b5141a460aee2147e95c693f237b833"
+contract_digest = "sha256:ae011a0f8c2821f35d65725908a270bf079abb03dc11acbf976fed22c94988b8"
+check = true
+
+[[capability.params]]
+default = [1, 1, 1.25, 1.5, 1.75, 2]
+help = "the delay at every sample, in samples from 1 to 2048; as many as samples"
+label = "Delays"
+max_items = 4096
+path = "delays"
+type = "json"
+
+[[capability.params]]
+default = [0, 6, 12, 6, 0, -6]
+help = "the signal, 1 to 4096 values within ±1e6"
+label = "Samples"
+max_items = 4096
+path = "samples"
+type = "json"
+
+[[capability.views]]
+columns = ["c0", "c1", "c2", "c3", "from", "n", "part", "value"]
+key = "steps"
+kind = "table"

@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {"id":"longer-pulse","input":{"samples":[1],"pulse":[1,1]},"refused":"the pulse is longer than the signal"},
+    {"id":"empty-pulse","input":{"samples":[1,2],"pulse":[0,0]},"refused":"the pulse has no energy"},
+    {"id":"one-sample","input":{"samples":[-3],"pulse":[2]}},
+    {"id":"silence","input":{"samples":[0,0,0],"pulse":[1,-1]}},
+    {"id":"nothing-in-common","input":{"samples":[1,1,1,1],"pulse":[1,-1]}},
+    {"id":"loud-signal-faint-pulse","input":{"samples":[1000000,-1000000,1000000,1000000],"pulse":[0.001,0.001]}},
+    {"id":"exactly-the-pulse","input":{"samples":[0.1,0.2,-0.3,0],"pulse":[0.1,0.2,-0.3]}}
+  ],
+  "lies": [
+    {"id":"a-place-left-out","input":{"samples":[0,1,1,0],"pulse":[1,1]},"set":{"/steps":[]}},
+    {"id":"another-score","input":{"samples":[0,1,1,0],"pulse":[1,1]},"set":{"/steps/0/score":0}},
+    {"id":"another-place","input":{"samples":[0,1,1,0],"pulse":[1,1]},"set":{"/steps/1/at":2}},
+    {"id":"another-best","input":{"samples":[0,1,1,0],"pulse":[1,1]},"set":{"/steps/2/best":2}},
+    {"id":"another-answer","input":{"samples":[0,1,1,0],"pulse":[1,1]},"set":{"/at":0}},
+    {"id":"another-strength","input":{"samples":[0,1,1,0],"pulse":[1,1]},"set":{"/amplitude":2}},
+    {"id":"another-energy","input":{"samples":[0,1,1,0],"pulse":[1,1]},"set":{"/energy":1}},
+    {"id":"something-left","input":{"samples":[0,1,1,0],"pulse":[1,1]},"set":{"/left":1}}
+  ]
+}

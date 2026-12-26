@@ -1,0 +1,204 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "nlms-adaptive-filter",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "as-many-wanted",
+          "statement": "samples and wanted hold equally many numbers within ±1000, 1 to 2048."
+        },
+        {
+          "id": "taps-rate-and-small",
+          "statement": "taps is a whole number from 1 to 32, rate from 0 to 2, small from 0 to 1000."
+        }
+      ],
+      "oracle": "moves-explain-every-error",
+      "properties": [
+        "one-equation-a-sample",
+        "a-share-of-the-error-gone",
+        "weights-of-all-moves"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "moved-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that a recording made louder by any factor but nothing, with the small number made larger by its square, ends at the same weights with every error larger by that factor, that asked again at once the filter is wrong by the old error times one less the share, that the share is the rate when no small number is added and never lies outside nothing to the rate, that when the wanted signal is itself such a weighted sum no sample takes the weights further from its weights for any rate up to two, however loud the sample is, and that every reference case has the errors and the last weights stated. Nothing proves how fast the weights arrive, what noise does to them, anything about rounding or about the power below which the script does not move, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.NlmsAdaptiveFilter",
+          "title": "Normalised LMS, the reference cases stated to Lean",
+          "statement": "Answers {taps} {rate_of} {small_of} {samples} {wanted} {errNums} {errDens} {wNums} {wDens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "weights[i] += step",
+          "replace": "weights[i] -= step"
+        },
+        "editViolates": "a-share-of-the-error-gone",
+        "editLabel": "the direction of the move",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "one-equation-a-sample"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Show why dividing by the power held takes the loudness out of the rule.",
+        "Read the rate as the share of the error that one move takes away.",
+        "Say what the small number beside the power is for and what it costs."
+      ],
+      "misconceptions": [
+        "Normalising does not change the volume of the signal; only the size of the step is divided.",
+        "A rate above 1 does not learn faster; it goes past the answer, and at 2 it ends as far on the other side.",
+        "Independence of the level is not independence of the signal; one that is strong at some frequencies only is still learnt slowly at the others."
+      ],
+      "exercises": [
+        {
+          "id": "forget-the-power",
+          "prompt": "Leave the division out, run it and read which property the independent oracle names. The signal is ten times too loud for the plain rule, and the error grows with every sample.",
+          "input": {
+            "samples": [
+              10,
+              10,
+              10,
+              10
+            ],
+            "wanted": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "taps": 1,
+            "rate": 0.5,
+            "small": 0
+          },
+          "mutations": [
+            {
+              "find": "let step = if power > silence() { input.rate / (input.small + power) }",
+              "replace": "let step = if power > silence() { input.rate }"
+            }
+          ],
+          "violates": [
+            "one-equation-a-sample",
+            "a-share-of-the-error-gone",
+            "weights-of-all-moves"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Divide by the newest sample alone, not by all that are held, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              10,
+              5,
+              -10,
+              20,
+              10,
+              -10
+            ],
+            "wanted": [
+              20,
+              10,
+              -20,
+              30,
+              40,
+              -10
+            ],
+            "taps": 2,
+            "rate": 0.5,
+            "small": 0
+          },
+          "mutations": [
+            {
+              "find": "let step = if power > silence() { input.rate / (input.small + power) }",
+              "replace": "let step = if power > silence() { input.rate / (input.small + held[0] * held[0]) }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "one-equation-a-sample"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · t) for n samples and t weights"
+  },
+  "declarations_digest": "sha256:0e7938f051952366a71c51837606e2677dcee3ef48808b037a973a37a58a220f",
+  "sources": {
+    "entry": "sha256:07b8e0a5006ac3c345b7eea40fe71467443691bc8c943065b30197ce9f0f5334",
+    "rhai": "sha256:470dec911d1b6e5a5b7ce534c2f6d989b63d3815ffd14014bab08743edb964e5",
+    "cases": "sha256:45166578b0e5a34a441ca4ae57068628b9c0ecaec68609f700350f3ed7d3c34d",
+    "readme": "sha256:07b8e0a5006ac3c345b7eea40fe71467443691bc8c943065b30197ce9f0f5334",
+    "lean": "sha256:84878897eda56eb9dd1499191eeabd383ec2543ab80f85b454906ad2a3a405ff"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:1ce9fc868dfa867b3144396841c8bead5832d8961530249f275b8db0ba3f3f9c"
+    }
+  },
+  "registry": {
+    "validators": [
+      "as-many-wanted",
+      "taps-rate-and-small"
+    ],
+    "oracle": "moves-explain-every-error",
+    "properties": [
+      "one-equation-a-sample",
+      "a-share-of-the-error-gone",
+      "weights-of-all-moves"
+    ],
+    "adapter": "moved-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/nlms-adaptive-filter/algorithm.lean",
+      "digest": "sha256:84878897eda56eb9dd1499191eeabd383ec2543ab80f85b454906ad2a3a405ff",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:0e7938f051952366a71c51837606e2677dcee3ef48808b037a973a37a58a220f"
+    }
+  ],
+  "digest": "sha256:3ff2de0425ca1208c360e8115a32ce1d9594e8eadcf923793bda4e61147e8f34"
+}

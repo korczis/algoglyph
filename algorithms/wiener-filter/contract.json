@@ -1,0 +1,203 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "wiener-filter",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "signal-and-wanted",
+          "statement": "samples and wanted hold equally many numbers within ±1000, 1 to 2048, and the samples are not silent."
+        },
+        {
+          "id": "taps-to-weigh",
+          "statement": "taps is a whole number from 1 to 32."
+        }
+      ],
+      "oracle": "judged-by-the-error",
+      "properties": [
+        "measured-in-common",
+        "error-has-nothing-in-common",
+        "left-is-the-squared-error"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "growing-filter"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that the errors of some weights times the answers of any others are those others times what the errors have in common with the samples at each place, that when this is nothing at every place the squared error of any other weights is larger by the squared differences of the answers, so that no other weights do better, that the squared error is then the errors times the wanted values, and that for the weights of every reference case the errors have nothing in common with the samples and leave the squared error stated. Nothing proves that the recursion of the script finds such weights, that they are the only ones, how they do on another signal, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.WienerFilter",
+          "title": "Wiener filter, the reference cases stated to Lean",
+          "statement": "Answers {taps} {samples} {wanted} {wNums} {wDens} {left_of}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let turn = miss / power;",
+          "replace": "let turn = -miss / power;"
+        },
+        "editViolates": "error-has-nothing-in-common",
+        "editLabel": "the sign of what one sample foretells of the next",
+        "stepWord": "Weight",
+        "lieViolates": [
+          "left-is-the-squared-error"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why the error of the best weights has nothing in common with any sample the filter holds.",
+        "Write down the equations for two weights from the correlations of two short signals.",
+        "Say what waiting for a few more samples buys, and why more weights alone cannot replace it."
+      ],
+      "misconceptions": [
+        "The best filter is not the one that lets the wanted signal through whole; where noise is as strong as the signal, half is best.",
+        "An error with nothing in common with the samples is not a small error; it is one that no weights can make smaller.",
+        "The weights are best for signals like the one they were computed from; when the signal changes they are not."
+      ],
+      "exercises": [
+        {
+          "id": "no-look-at-the-neighbours",
+          "prompt": "Compute each new weight as if the samples had nothing in common with each other, run it and read which property the independent oracle names. The first weight is right, the second is not.",
+          "input": {
+            "samples": [
+              1,
+              2,
+              -1,
+              0,
+              1,
+              1
+            ],
+            "wanted": [
+              2,
+              5,
+              0,
+              -1,
+              2,
+              3
+            ],
+            "taps": 2
+          },
+          "mutations": [
+            {
+              "find": "gap -= weights[j] * own[m - j];",
+              "replace": "gap -= 0.0;"
+            }
+          ],
+          "violates": [
+            "error-has-nothing-in-common",
+            "left-is-the-squared-error"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Add the new weight and leave the older ones as they were, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              2,
+              1,
+              0,
+              1,
+              1
+            ],
+            "wanted": [
+              2,
+              5,
+              4,
+              1,
+              2,
+              3
+            ],
+            "taps": 2
+          },
+          "mutations": [
+            {
+              "find": "weights[j] += gain * foretold[m - j];",
+              "replace": "weights[j] += if j == m { gain } else { 0.0 };"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "error-has-nothing-in-common"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · t + t²) for n samples and t weights"
+  },
+  "declarations_digest": "sha256:d5e296b3f2c943741d652047ae202326e912bcebe0dade988061f6cfa01cc463",
+  "sources": {
+    "entry": "sha256:305648e5580fa840119578faf2cd32f406781d6088ae69dfbfd246894faa9e72",
+    "rhai": "sha256:706af4eaa1d20700e30342438069d4b37f5ca710d0370969938fbe427713da81",
+    "cases": "sha256:7f1f1ca43b826ebcf83db7b8666316bd7a3aebbac4874c7509ac771be35c6517",
+    "readme": "sha256:305648e5580fa840119578faf2cd32f406781d6088ae69dfbfd246894faa9e72",
+    "lean": "sha256:8cdc5f7fc220fa9d137fecf11fa26eed97cde737a246bb97ffc05a8d66601e25"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:010f816f89dbdffa1bccd98dd07438eeefef6540aa6cd8dc1dcf8f8624152e7b"
+    }
+  },
+  "registry": {
+    "validators": [
+      "signal-and-wanted",
+      "taps-to-weigh"
+    ],
+    "oracle": "judged-by-the-error",
+    "properties": [
+      "measured-in-common",
+      "error-has-nothing-in-common",
+      "left-is-the-squared-error"
+    ],
+    "adapter": "growing-filter"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/wiener-filter/algorithm.lean",
+      "digest": "sha256:8cdc5f7fc220fa9d137fecf11fa26eed97cde737a246bb97ffc05a8d66601e25",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:d5e296b3f2c943741d652047ae202326e912bcebe0dade988061f6cfa01cc463"
+    }
+  ],
+  "digest": "sha256:8f12fff61b010141623216d825cc36d5f1a618042fd47d6f855889728ffe7757"
+}
