@@ -20,13 +20,15 @@
 //!   say (address, callsign, altitude, position, velocity) and the parity that guards it.
 //! - [`burst`]: on-off keyed bursts anywhere in a band, as remotes and thermometers send them: where
 //!   each lies and the lengths of its pulses and gaps.
+//! - [`fsk`]: its sibling for bursts of binary frequency keying: where each lies and how long it
+//!   keeps to each of its two tones.
 //! - [`fft`]: the planned in-place FFT, in `f32` or `f64`.
 //! - [`spectrum`]: [`spectrum::SpectrumAnalyzer`], a stream's averaged power spectrum in dBFS at a
 //!   display's bins, its noise floor and its peaks.
 //! - [`measure`]: tone power and SINAD.
 //! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM, and
 //!   [`synth::Transmitter`], a station streamed block by block (pilot, L-R, RDS, noise), and
-//!   [`synth::Keyers`], transmitters that send bursts.
+//!   [`synth::Keyers`] and [`synth::FskKeyer`], transmitters that send bursts.
 //! - [`abi`] (feature `dsp-abi`): the streaming C ABI, for wasm32 and for native hosts.
 //! - [`capability`] (feature `dsp-capability`): the capabilities `algoglyph.dsp.fm-receive`,
 //!   `algoglyph.dsp.fir-design` and `algoglyph.dsp.spectrum`, JSON in and out, served by the
@@ -40,16 +42,20 @@ pub mod decim;
 pub mod fft;
 pub mod fir;
 pub mod fm;
+pub mod fsk;
+mod gate;
 pub mod measure;
 pub mod mode_s;
 pub mod narrow;
 pub mod nco;
 pub mod rds;
 pub mod resample;
+mod slice;
 pub mod spectrum;
 pub mod squitter;
 pub mod stereo;
 pub mod synth;
+mod two_tone;
 pub mod window;
 
 #[cfg(feature = "dsp-abi")]

@@ -748,6 +748,51 @@ pub struct Keyer {
 /// The length of a pulse's edges, in microseconds: a switched oscillator starts this slowly.
 const KEYED_EDGE_US: f64 = 10.0;
 
+/// A transmitter that keys its frequency between two tones, its phase unbroken: a thermometer, a
+/// meter.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FskKeyer {
+    /// The middle of its tones, in Hz from the band's centre.
+    pub hz: f64,
+    /// How far each tone lies from it.
+    pub deviation_hz: f64,
+    pub level_db: f64,
+    /// How long it keeps to the higher tone, the lower and so on in turn, in microseconds.
+    pub runs: Vec<f32>,
+    /// When its carrier comes, in seconds.
+    pub first_s: f64,
+}
+
+impl FskKeyer {
+    /// Add what of it falls into `out`, whose first sample is the stream's `from`, at `rate`. Its
+    /// carrier comes and goes as slowly as a [`Keyer`]'s pulse, half way at its time.
+    pub fn add_to(&self, out: &mut [C32], from: u64, rate: f64) {
+        let amp = 10f64.powf(self.level_db / 20.0);
+        let long = self.runs.iter().map(|&us| f64::from(us) * 1e-6).sum::<f64>();
+        let edge = KEYED_EDGE_US * 1e-6;
+        // the run under way: when it began, when it ends, and the deviation's turns before it
+        let (mut run, mut began, mut turns) = (0, 0.0, 0.0);
+        for (i, v) in out.iter_mut().enumerate() {
+            let sample = (from + i as u64) as f64;
+            let t = sample / rate - self.first_s;
+            if t.min(long - t) <= -edge / 2.0 {
+                continue;
+            }
+            let sign = |run: usize| if run % 2 == 0 { 1.0 } else { -1.0 };
+            while run + 1 < self.runs.len() && t >= began + f64::from(self.runs[run]) * 1e-6 {
+                let us = f64::from(self.runs[run]) * 1e-6;
+                turns += sign(run) * self.deviation_hz * us;
+                began += us;
+                run += 1;
+            }
+            let e = amp * (t.min(long - t) / edge + 0.5).min(1.0);
+            let turn = self.hz * sample / rate + turns + sign(run) * self.deviation_hz * (t - began);
+            let (s, c) = (TAU * turn.fract()).sin_cos();
+            *v += C32::new((e * c) as f32, (e * s) as f32);
+        }
+    }
+}
+
 /// A band in which [`Keyer`]s send, plus its noise. A stream cut into blocks of any size is the
 /// same stream.
 #[derive(Clone, Debug)]
