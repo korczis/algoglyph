@@ -1,4 +1,7 @@
 //! Slicing: where a signal that keeps to two levels goes from one to the other.
+//!
+//! That the runs between the crossings are positive, alternate and fill the record is proved over
+//! integers in `proofs/dsp-bursts.lean`.
 
 /// Where `a` crosses `mid`, in samples: of each crossing that leaves the zone `dead` wide on both
 /// sides of `mid`, the last before it left. `on` says which side `a` was on before it began.

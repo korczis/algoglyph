@@ -1,7 +1,7 @@
-//! Short bursts of binary frequency keying anywhere in a band, as thermometers, tyre sensors and
-//! meters send them near 433.92, 868.3 and 915 MHz: [`FskReceiver`] finds each, says where it lies
-//! and gives how long it kept to each of its two tones, which is all a decoder of such a device
-//! needs. The sibling of [`super::burst`], for keying that leaves the amplitude alone.
+//! Short bursts of binary frequency keying anywhere in a band, as thermometers and meters send
+//! them near 433.92, 868.3 and 915 MHz: [`FskReceiver`] finds each, says where it lies and gives how
+//! long it kept to each of its two tones, which is all a decoder of such a device needs. The sibling
+//! of [`super::burst`], for keying that leaves the amplitude alone.
 //!
 //! The receiver
 //!
@@ -52,7 +52,8 @@ const STAYS: f32 = 0.7;
 /// A bin belongs to the burst when it holds this share of what the strongest does.
 const SHARE: f32 = 0.03;
 /// How far outside its tones a burst may have opened its place, in Hz: its sidebands reach there.
-/// With the widest tones this is no more than [`APART_HZ`] across, so only one place reads a burst.
+/// Up to 80 kHz of deviation this is no more than [`APART_HZ`] across, so only one place reads a
+/// burst (proved in `proofs/dsp-bursts.lean`).
 const ASTRAY_HZ: f64 = 20_000.0;
 
 /// A burst received.
@@ -626,7 +627,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "a measurement: cargo test --release -- --ignored throughput --nocapture"]
+    #[ignore = "a measurement (just dsp-bench)"]
     fn throughput() {
         let sent: Vec<FskKeyer> = (0..8)
             .map(|i| {
@@ -634,13 +635,20 @@ mod tests {
                 keyer(hz, 35e3, -30.0, 0.1 + 0.2 * i as f64, NRZ.runs(i as u64 + 1).0)
             })
             .collect();
-        for (what, sent) in [("noise alone", &sent[..0]), ("4 bursts a second", &sent[..])] {
+        let four = &sent[..];
+        for (what, sent, most) in [("noise", &four[..0], 0.4), ("4 bursts a second", four, 0.6)] {
             let iq = band(RATE, sent, -50.0, 2.0, 1);
-            let mut r = FskReceiver::new(RATE).unwrap();
-            let t = std::time::Instant::now();
-            let n: usize = iq.chunks(20_000).map(|c| r.process(c).len()).sum();
-            let took = t.elapsed().as_secs_f64();
-            println!("{what}: {n} read, {:.1} % of one core at 2 MS/s", 50.0 * took);
+            // the best of five: another process takes time and never gives any
+            let mut best = f64::INFINITY;
+            for _ in 0..5 {
+                let mut r = FskReceiver::new(RATE).unwrap();
+                let t = std::time::Instant::now();
+                let n: usize = iq.chunks(20_000).map(|c| r.process(c).len()).sum();
+                best = best.min(t.elapsed().as_secs_f64() / 2.0);
+                assert_eq!(n, sent.len(), "{what}");
+            }
+            println!("fsk at 2 MS/s, {what}: {:.1} % of one core", 100.0 * best);
+            assert!(best < most, "{what}: {best}");
         }
     }
 }

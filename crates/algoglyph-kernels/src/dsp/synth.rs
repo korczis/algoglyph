@@ -749,7 +749,7 @@ pub struct Keyer {
 const KEYED_EDGE_US: f64 = 10.0;
 
 /// A transmitter that keys its frequency between two tones, its phase unbroken: a thermometer, a
-/// tyre sensor, a meter.
+/// meter.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FskKeyer {
     /// The middle of its tones, in Hz from the band's centre.

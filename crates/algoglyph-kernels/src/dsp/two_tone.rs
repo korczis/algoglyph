@@ -138,11 +138,8 @@ impl Record<'_> {
         if stop >= 0.5 {
             return (iq, self.noise * self.rate, 0.0);
         }
-        let mut taps = fir::lowpass(pass, stop, ATTENUATION_DB);
-        if taps.len() % 2 == 0 {
-            let beta = super::window::kaiser_beta(ATTENUATION_DB);
-            taps = fir::windowed_sinc(taps.len() + 1, (pass + stop) / 2.0, beta);
-        }
+        let taps = fir::lowpass(pass, stop, ATTENUATION_DB);
+        // their number is odd, so the delay is whole
         let late = taps.len() / 2;
         iq.resize(iq.len() + late, C32::default());
         let mut out = Vec::with_capacity(iq.len());
@@ -356,5 +353,58 @@ impl Tones {
         let spread = *off.select_nth_unstable_by(at, f32::total_cmp).1 / 0.674;
         let begins_high = frequency[0] > middle;
         Some(Self { middle, deviation, spread, kept, begins_high, frequency, step, stretch })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RATE: f64 = 500_000.0;
+
+    /// Tones of `hz` in turn, 200 samples each, 40 of them, over 1000 samples of nothing.
+    fn keyed_in(band: (f64, f64), hz: [f64; 2]) -> Vec<Keyed> {
+        let mut turn = 0f64;
+        let mut iq = vec![C32::default(); 10_000];
+        for (i, z) in iq[1_000..9_000].iter_mut().enumerate() {
+            turn = (turn + hz[i / 200 % 2] / RATE).fract();
+            let (s, c) = (core::f64::consts::TAU * turn).sin_cos();
+            *z = C32::new(c as f32, s as f32);
+        }
+        Record { iq: &iq, rate: RATE, band, noise: 1e-10 }.keyed()
+    }
+
+    #[test]
+    fn a_band_as_wide_as_the_channel_is_read_unfiltered_and_a_narrow_one_filtered() {
+        for band in [(-60e3, 60e3), (-240e3, 240e3)] {
+            let got = keyed_in(band, [40e3, -20e3]);
+            assert_eq!(got.len(), 1, "{band:?}");
+            let k = &got[0];
+            assert!((k.mark - 40e3).abs() < 500.0 && (k.space + 20e3).abs() < 500.0, "{k:?}");
+            assert_eq!((k.runs.len(), k.lead), (40, 0.0), "{band:?}");
+            assert!(k.runs.iter().all(|r| (r - 200.0).abs() < 4.0), "{:?}", k.runs);
+            let sum = k.lead + k.runs.iter().sum::<f64>();
+            assert!((sum - (k.off - k.on)).abs() < 1e-6, "the runs fill the burst: {sum}");
+        }
+    }
+
+    #[test]
+    fn nothing_and_what_hardly_stands_out_of_the_noise_hold_no_part() {
+        let of = |power: f32, noise: f64| {
+            let iq = [];
+            let r = Record { iq: &iq, rate: RATE, band: (0.0, 0.0), noise: 0.0 };
+            r.parts(&[power; 2_000], noise)
+        };
+        assert_eq!(of(0.5, 1.0), vec![], "less than the noise");
+        assert_eq!(of(1.3, 1.0), vec![], "less than it must stand out");
+        assert_eq!(of(2.0, 1.0), vec![(0, 2_000, 2.0)]);
+    }
+
+    #[test]
+    fn a_frequency_that_never_moves_has_no_two_tones_and_no_edge_no_passage() {
+        assert!(Tones::of(vec![1_000.0; 64], 1, 2).is_none());
+        let t = Tones::of([[2e4f32; 8], [-2e4; 8]].concat(), 1, 2).unwrap();
+        assert_eq!((t.middle, t.deviation), (0.0, 2e4));
+        assert_eq!((t.passage(&[]), t.passage(&[7.5])), (0.0, 0.0));
     }
 }

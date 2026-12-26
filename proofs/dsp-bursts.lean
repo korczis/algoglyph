@@ -28,9 +28,9 @@ Not proved:
 - The demodulator: that the frequency read from the noisy samples of a burst is near its tones, that
   the stretch it is read over is the right one, that the runs are the ones sent, or that anything
   else than keying is refused. Those are measured, by the tests of `fsk.rs` and `burst.rs`.
-- That the Rust computes these definitions: they follow it by hand. `slice.rs` works on floating
-  point and places an edge between two samples by a straight line; here an edge lies at the sample
-  after the crossing. The package has no `algorithm.rhai`; its kernel is Rust.
+- That `crates/algoglyph-kernels/src/dsp/slice.rs` and the other files compute these definitions: they
+  follow the Rust by hand. It works on floating point and places an edge between two samples by a
+  straight line; here an edge lies at the sample after the crossing.
 - What `burst.rs` does to its runs after the slicer: it joins runs shorter than 40 µs to their
   neighbours and leaves out a pulse cut off by either end of the record.
 - `one_place_reads_a_burst` for a deviation from 80 to 90 kHz, which `two_tone.rs` still takes: the
