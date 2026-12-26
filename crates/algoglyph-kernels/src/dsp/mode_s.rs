@@ -55,7 +55,8 @@ pub struct Frame {
     bytes: [u8; LONG],
     len: usize,
     pub message: Message,
-    /// Latitude and longitude, when this report completed a pair.
+    /// Latitude and longitude, when this report completed a pair, or came from the ground near the
+    /// receiver's known place.
     pub position: Option<(f64, f64)>,
     /// The height of its pulses, dBFS.
     pub level_db: f32,
@@ -291,6 +292,12 @@ impl ModeSReceiver {
             frames: Vec::with_capacity(16),
             counts: Counts::default(),
         })
+    }
+
+    /// Say where the receiver stands, latitude and longitude in degrees: what a report from the ground
+    /// needs to give a position by itself ([`Tracker::set_reference`]). `false` for no such place.
+    pub fn set_reference(&mut self, here: Option<(f64, f64)>) -> bool {
+        self.tracker.set_reference(here)
     }
 
     /// The samples after a frame's last that may pass before it is out.
@@ -662,6 +669,22 @@ mod tests {
             }
         }
         assert_eq!(heard, [19, 39, 59]);
+    }
+
+    #[test]
+    fn an_aircraft_on_the_ground_is_placed_when_the_receiver_knows_where_it_stands() {
+        let rate = 2_400_000;
+        let report = burst("8C4841753A8A35323FAEBDAC702D", 9_000.3, -20.0);
+        let iq = sky(&[report], rate, 12_000, -50.0, 3);
+        let place = |here| {
+            let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+            assert!(r.set_reference(here));
+            r.process(&iq)[0].position
+        };
+        assert_eq!(place(None), None);
+        let (lat, lon) = place(Some((51.99, 4.375))).unwrap();
+        assert!((lat - 52.320607).abs() < 1e-5 && (lon - 4.734735).abs() < 1e-5);
+        assert!(!ModeSReceiver::new(rate, 0.0).unwrap().set_reference(Some((0.0, 181.0))));
     }
 
     #[test]

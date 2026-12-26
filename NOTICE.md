@@ -31,8 +31,9 @@ file is part of this repository or of the built site.
 ## Ported source
 
 `crates/algoglyph-kernels/src/dsp/squitter/` ports the reading of Mode S replies (the address
-recovered from the parity, the identity code and Gillham's altitude code) from dump1090
-(https://github.com/antirez/dump1090), and `fixtures/dsp-mode-s/vectors.txt` holds what it reads in
+recovered from the parity, the identity code, Gillham's altitude code and the status fields) and of
+surface positions (the layout, the steps of the speed and the decoding beside a known place) from
+dump1090 (https://github.com/antirez/dump1090), and `fixtures/dsp-mode-s/vectors.txt` holds what it reads in
 its own test recording. Its licence, BSD 3-clause:
 
 > Copyright (c) 2012-present, Salvatore Sanfilippo <antirez@gmail.com>

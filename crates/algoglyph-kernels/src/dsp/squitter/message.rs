@@ -3,7 +3,10 @@
 //! 3-clause; NOTICE.md).
 
 use super::altitude::{altitude, altitude_13, Altitude};
-use super::identity::{callsign, squawk};
+use super::identity::{callsign, comm_b_callsign, squawk};
+use super::intent::{operation, target, Operation, Target};
+use super::status::{surveillance_status, Capability, Control, DownlinkRequest, Emergency, FlightStatus, Utility};
+use super::surface::{surface, Surface};
 use super::velocity::{velocity, Velocity};
 use super::{field, syndrome, Cpr, LONG, SHORT};
 
@@ -22,15 +25,35 @@ pub struct Message {
     pub type_code: u8,
     /// Letter and number, as hexadecimal shows them: `0xA3` is A3, a large aeroplane.
     pub category: Option<u8>,
-    /// Eight characters, spaces at the end.
+    /// Eight characters, spaces at the end; in formats 20 and 21 too, where one is surely sent.
     pub callsign: Option<[u8; 8]>,
     pub altitude: Option<Altitude>,
+    /// A position report from the air.
     pub cpr: Option<Cpr>,
+    /// Speed, track and position report from the ground.
+    pub surface: Option<Surface>,
     pub velocity: Option<Velocity>,
     /// The four digits the pilot set, as they are read: 7700 is an emergency.
     pub squawk: Option<u16>,
-    /// Whether a reply says it stands on the ground.
+    /// Whether it says it stands on the ground.
     pub on_ground: Option<bool>,
+    /// The squawk was changed lately, or is one of an emergency.
+    pub alert: Option<bool>,
+    /// The pilot pressed the ident button: the special position identification.
+    pub ident: Option<bool>,
+    pub emergency: Option<Emergency>,
+    /// In formats 11 and 17.
+    pub capability: Option<Capability>,
+    /// In format 18.
+    pub control: Option<Control>,
+    /// These three in formats 4, 5, 20 and 21.
+    pub flight_status: Option<FlightStatus>,
+    pub downlink_request: Option<DownlinkRequest>,
+    pub utility: Option<Utility>,
+    /// Whether a position was taken at a time kept to UTC.
+    pub utc: Option<bool>,
+    pub target: Option<Target>,
+    pub operation: Option<Operation>,
 }
 
 /// The bytes of a frame of this downlink format; `None` for one that is not read.
@@ -57,8 +80,16 @@ impl Message {
         }
         let mut m = Self::empty(df, field(frame, 8, 24));
         m.interrogator = left as u8;
-        // formats 18 of control fields 3, 4 and 7 lay their bits out another way
-        if long && !(df == 18 && matches!(frame[0] & 7, 3 | 4 | 7)) {
+        let code = field(frame, 5, 3);
+        if df == 18 {
+            m.control = Some(Control::read(code));
+        } else {
+            let capability = Capability::read(code);
+            m.capability = Some(capability);
+            m.on_ground = capability.on_ground();
+        }
+        // three kinds of format 18 lay their bits out another way
+        if long && !matches!(m.control, Some(Control::TisbCoarse | Control::Management | Control::Reserved)) {
             m.squitter(frame);
         }
         Some(m)
@@ -74,9 +105,21 @@ impl Message {
             callsign: None,
             altitude: None,
             cpr: None,
+            surface: None,
             velocity: None,
             squawk: None,
             on_ground: None,
+            alert: None,
+            ident: None,
+            emergency: None,
+            capability: None,
+            control: None,
+            flight_status: None,
+            downlink_request: None,
+            utility: None,
+            utc: None,
+            target: None,
+            operation: None,
         }
     }
 
@@ -95,37 +138,57 @@ impl Message {
         let mut m = Self::empty(df, icao);
         let code = field(frame, 19, 13);
         if matches!(df, 5 | 21) {
-            m.squawk = Some(squawk(code));
+            let squawk = squawk(code);
+            m.squawk = Some(squawk);
+            m.emergency = Emergency::of_squawk(squawk);
         } else {
             m.altitude = altitude_13(code);
         }
-        m.on_ground = match (df, frame[0] & 7) {
+        if matches!(df, 0 | 16) {
             // between aircraft one bit says it
-            (0 | 16, _) => Some(field(frame, 5, 1) == 1),
-            (_, 0 | 2) => Some(false),
-            (_, 1 | 3) => Some(true),
-            // an alert or an ident is given in the air and on the ground alike
-            _ => None,
-        };
+            m.on_ground = Some(field(frame, 5, 1) == 1);
+            return Some(m);
+        }
+        let status = FlightStatus::read(field(frame, 5, 3));
+        m.flight_status = Some(status);
+        (m.on_ground, m.alert, m.ident) = (status.on_ground(), status.alert(), status.ident());
+        m.downlink_request = Some(DownlinkRequest::read(field(frame, 8, 5)));
+        m.utility = Some(Utility::read(field(frame, 13, 6)));
+        if df >= 20 {
+            m.callsign = comm_b_callsign(frame);
+        }
         Some(m)
     }
 
     fn squitter(&mut self, f: &[u8]) {
         self.type_code = field(f, 32, 5) as u8;
+        // a ground station that tells of others leaves out what only their own equipment knows
+        let own = !matches!(self.control, Some(Control::Tisb | Control::TisbOther));
         match self.type_code {
             tc @ 1..=4 => {
                 self.category = Some(((14 - tc) << 4) | field(f, 37, 3) as u8);
                 self.callsign = Some(callsign(f, 40));
             }
+            5..=8 => {
+                self.surface = Some(surface(f));
+                self.on_ground = Some(true);
+                self.utc = own.then(|| field(f, 52, 1) == 1);
+            }
             tc @ (9..=18 | 20..=22) => {
                 self.altitude = altitude(field(f, 40, 12), tc >= 20);
-                self.cpr = Some(Cpr {
-                    odd: field(f, 53, 1) == 1,
-                    lat: field(f, 54, 17),
-                    lon: field(f, 71, 17),
-                });
+                self.cpr = Some(Cpr::read(f));
+                self.utc = own.then(|| field(f, 52, 1) == 1);
+                let (alert, ident) = surveillance_status(field(f, 37, 2));
+                (self.alert, self.ident) = (Some(alert), ident);
             }
             19 => self.velocity = velocity(f),
+            28 if own && field(f, 37, 3) == 1 => {
+                self.emergency = Emergency::read(field(f, 40, 3));
+                // older versions of the standard leave the squawk's bits at zero
+                self.squawk = Some(squawk(field(f, 43, 13))).filter(|&s| s != 0);
+            }
+            29 if own => self.target = target(f),
+            31 if own => self.operation = operation(f),
             _ => {}
         }
     }
@@ -136,11 +199,14 @@ mod tests {
     use super::*;
     use crate::dsp::squitter::crc24;
     use crate::dsp::squitter::tests::{hex, read, VECTORS};
+    use crate::dsp::squitter::Reservation;
+    use crate::dsp::synth::extended_squitter;
 
     fn holds(m: &Message, key: &str, v: &str) -> bool {
         let num = || v.parse::<f64>().unwrap();
         let near = |got: Option<f64>, by: f64| (got.unwrap() - num()).abs() < by;
-        let (cpr, speed) = (|| m.cpr.unwrap(), || m.velocity.unwrap());
+        let speed = || m.velocity.unwrap();
+        let cpr = || m.cpr.or(m.surface.map(|s| s.report)).unwrap();
         match key {
             "df" => f64::from(m.df) == num(),
             "icao" => format!("{:06X}", m.icao) == v,
@@ -150,6 +216,8 @@ mod tests {
             "odd" => cpr().odd == (v == "1"),
             "latcpr" => f64::from(cpr().lat) == num(),
             "loncpr" => f64::from(cpr().lon) == num(),
+            "taxi" => m.surface.unwrap().speed_kt == Some(num()),
+            "roll" => m.surface.unwrap().track_deg == Some(num()),
             "speed" => near(speed().speed_kt, 0.01),
             "track" => near(speed().track_deg, 0.01),
             "vertical" => speed().vertical_fpm == Some(num()),
@@ -229,5 +297,104 @@ mod tests {
         f[11..].copy_from_slice(&crc.to_be_bytes()[1..]);
         let m = Message::read(&f).unwrap();
         assert_eq!((m.df, m.icao, m.type_code, m.callsign), (18, 0x4840D6, 0, None));
+    }
+
+    /// A type code and fields of so many bits after it, from an invented aircraft.
+    fn sent(code: u64, fields: &[(u32, u64)]) -> [u8; LONG] {
+        assert_eq!(fields.iter().map(|f| f.0).sum::<u32>(), 51);
+        extended_squitter(0xABCDEF, fields.iter().fold(code, |v, &(len, x)| v << len | x))
+    }
+
+    /// The same frame in a format 18 of this control field.
+    fn from_the_ground(mut f: [u8; LONG], control: u8) -> Message {
+        f[0] = 18 << 3 | control;
+        let parity = crc24(&f[..11]);
+        f[11..].copy_from_slice(&parity.to_be_bytes()[1..]);
+        Message::read(&f).unwrap()
+    }
+
+    #[test]
+    fn replies_say_their_status_as_the_reference_and_the_book_read_it() {
+        let mut seen = 0;
+        for line in VECTORS.lines().filter_map(|l| l.strip_prefix("said ")) {
+            let words: Vec<&str> = line.split(' ').collect();
+            let m = Message::reply(&hex(words[0]), |_| true).unwrap();
+            for pair in &words[1..] {
+                let (key, v) = pair.split_once('=').unwrap();
+                let code = || v.parse().unwrap();
+                assert!(match key {
+                    "icao" => format!("{:06X}", m.icao) == v,
+                    "fs" => m.flight_status == Some(FlightStatus::read(code())),
+                    "dr" => m.downlink_request == Some(DownlinkRequest::read(code())),
+                    "um" => m.utility == Some(Utility::read(code())),
+                    "callsign" => m.callsign == (v != "none").then(|| format!("{v:<8}").into_bytes().try_into().unwrap()),
+                    _ => panic!("{key} is no field"),
+                }, "{pair}: {m:?}");
+            }
+            let status = m.flight_status.unwrap();
+            assert_eq!((m.on_ground, m.alert, m.ident), (status.on_ground(), status.alert(), status.ident()));
+            seen += 1;
+        }
+        assert!(seen > 15, "{seen}");
+        // request 4, interrogator 5 with Comm-B reserved, squawk 7600, an alert on the ground
+        let m = Message::reply(&[5 << 3 | 3, 4 << 3 | 0b010, 0b1010_1010, 0xA0 | 0b1010, 0, 0, 0], |_| true).unwrap();
+        assert_eq!(m.downlink_request, Some(DownlinkRequest::Broadcast(1)));
+        assert_eq!(m.utility, Some(Utility { interrogator: 5, reserved: Reservation::CommB }));
+        assert_eq!((m.on_ground, m.alert, m.ident), (Some(true), Some(true), Some(false)));
+        // between aircraft none of this is said
+        let m = Message::reply(&[0; SHORT], |_| true).unwrap();
+        assert_eq!((m.flight_status, m.downlink_request, m.utility, m.alert), (None, None, None, None));
+    }
+
+    #[test]
+    fn an_emergency_is_declared_by_squawk_or_in_words() {
+        let reply = |code: u32| {
+            let [.., a, b] = code.to_be_bytes();
+            Message::reply(&[5 << 3, 0, a, b, 0, 0, 0], |_| true).unwrap()
+        };
+        assert_eq!((reply(0x0AAA).squawk, reply(0x0AAA).emergency), (Some(7700), Some(Emergency::General)));
+        assert_eq!(reply(0).emergency, None);
+        let status = |subtype, state, squawk| {
+            let f = sent(28, &[(3, subtype), (3, state), (13, squawk), (32, 0)]);
+            let m = Message::read(&f).unwrap();
+            assert_eq!(from_the_ground(f, 6).emergency, m.emergency);
+            assert_eq!(from_the_ground(f, 2).emergency, None, "a ground station knows of none");
+            (m.emergency, m.squawk)
+        };
+        assert_eq!(status(1, 5, 0x0AAA), (Some(Emergency::UnlawfulInterference), Some(7700)));
+        assert_eq!(status(1, 0, 0), (Some(Emergency::No), None));
+        assert_eq!(status(1, 7, 0), (None, None));
+        assert_eq!(status(2, 5, 0x0AAA), (None, None), "a resolution advisory");
+    }
+
+    #[test]
+    fn a_position_in_the_air_says_an_alert_or_an_ident_and_its_clock() {
+        let said = |status, utc| {
+            let m = Message::read(&sent(11, &[(2, status), (1, 0), (12, 0xC38), (1, utc), (35, 0)])).unwrap();
+            (m.alert, m.ident, m.utc)
+        };
+        assert_eq!(said(0, 0), (Some(false), Some(false), Some(false)));
+        assert_eq!(said(1, 1), (Some(true), None, Some(true)));
+        assert_eq!(said(2, 0), (Some(true), None, Some(false)));
+        assert_eq!(said(3, 0), (Some(false), Some(true), Some(false)));
+    }
+
+    #[test]
+    fn a_sender_says_what_it_is_and_where_it_stands() {
+        let own = read("8C4841753A9A153237AEF0F275BE");
+        assert_eq!((own.capability, own.on_ground, own.cpr), (Some(Capability::Ground), Some(true), None));
+        let all_call = read("5D484FDEA248F5");
+        assert_eq!((all_call.capability, all_call.on_ground), (Some(Capability::Airborne), Some(false)));
+        // the surface says so itself where the capability does not
+        let f = sent(6, &[(7, 0), (1, 0), (7, 0), (1, 1), (35, 0)]);
+        assert_eq!(Message::read(&f).unwrap().on_ground, Some(true));
+        for (code, control, utc) in [(0, Control::Adsb, Some(true)), (5, Control::TisbOther, None)] {
+            let m = from_the_ground(f, code);
+            assert_eq!((m.control, m.capability, m.on_ground, m.utc), (Some(control), None, Some(true), utc));
+        }
+        for code in [3, 4, 7] {
+            let m = from_the_ground(f, code);
+            assert_eq!((m.control, m.surface, m.type_code), (Some(Control::read(u32::from(code))), None, 0));
+        }
     }
 }

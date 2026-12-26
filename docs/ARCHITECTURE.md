@@ -264,8 +264,21 @@ the air with `synth::Squitters` and receives them with `mode_s::ModeSReceiver`: 
 a confidence, CRC-24 with a repair of one doubtful bit in formats 17 and 18, and
 `squitter::Tracker`, which pairs even and odd position reports at most 10 s apart by the stream's
 own sample clock. A radio streams the same receiver through the C ABI (`ag_dsp_mode_s_*`), and a
-simulator the same transmitter (`ag_dsp_sky_*`). Replies whose parity hides the address (formats
-0, 4, 5, 16, 20, 21), surface positions and Gillham altitudes are not read. The kernels call the platform's
+simulator the same transmitter (`ag_dsp_sky_*`). `squitter::Message` holds what a frame says, each
+field absent where the frame does not say it: of a squitter (17, 18) the callsign and category, the
+position and height in the air, the speed, track and position on the ground, the velocity with the
+climb's source, an emergency (type code 28), the altitude and heading selected (29, DO-260B) and the
+version and quality of its reports (31); of a reply to a radar (0, 4, 5, 16, 20, 21), taken only of
+an aircraft that proved its address within a minute, the height (25 ft steps or Gillham's code) or
+the squawk, the flight status with alert and ident, the downlink request, the utility message, and
+the callsign where a Comm-B message is one in every part (register 2,0). A position on the ground
+needs a place to start from: `set_reference` tells the receiver where it stands, which reads single
+reports within 45 NM; without it a pair is placed by the last aircraft placed in the air, and with
+neither there is none. Not read: the other Comm-B registers, heights in metres, type codes 23 (test)
+and 24 (surface system), resolution advisories (28, subtype 2), DO-260A's target state (29, subtype
+0), coarse TIS-B and format 24. The capability's contract and the C ABI's 20 columns stay narrower
+than `Message`: of a report from the ground the ABI gives at most the position, the capability
+none. The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
