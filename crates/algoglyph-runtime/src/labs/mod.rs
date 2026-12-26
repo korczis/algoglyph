@@ -18,6 +18,7 @@ pub mod graph_search;
 pub mod shortest_paths;
 pub mod sorting;
 pub mod strong_components;
+pub mod union_find;
 
 const DATA: &str = include_str!("../../data/labs.json");
 pub const CONTRACT_VERSION: u32 = 1;
@@ -160,8 +161,10 @@ pub fn register(r: &mut Registry) {
     let search = graph_search::GraphSearch::new(r);
     let paths = shortest_paths::ShortestPaths::new(r);
     let strong = strong_components::StrongComponents::new(r);
+    let sets = union_find::UnionFind::new(r);
     // by their ids: a descriptor reads those of its packages, which would load them here
     r.push(graph_search::CAPABILITY_ID.into(), Arc::new(search));
     r.push(shortest_paths::CAPABILITY_ID.into(), Arc::new(paths));
     r.push(strong_components::CAPABILITY_ID.into(), Arc::new(strong));
+    r.push(union_find::CAPABILITY_ID.into(), Arc::new(sets));
 }

@@ -6,6 +6,9 @@
 // search from every vertex.
 // scripts/mcp-proof.mjs judges the native server and the page's worker with it.
 
+import { leaders, replay, trees } from '../../src/contract/_union-find.mjs';
+import { relabel } from '../../src/contract/quick-find.mjs';
+
 const isWork = (r) => r.measures.comparisons + r.measures.writes + 2 * r.measures.swaps + r.measures.aux_writes;
 
 /** Per key after the first, how many keys before it are greater: an insertion's shifts. */
@@ -150,10 +153,32 @@ function components(req, out) {
   return bad;
 }
 
+const UNION_FINDS = { 'quick-find': relabel, 'quick-union': replay('none'), 'weighted-quick-union': replay('size'), 'union-by-rank': replay('rank'), 'path-compression': replay('size', true) };
+
+function connections(req, out) {
+  const bad = [];
+  envelope('union-find', out, bad);
+  const leader = leaders(req);
+  const sets = [...new Set(leader)].map((l) => leader.flatMap((x, v) => (x === l ? [v] : [])));
+  described(out.input, { sites: req.sites, pairs: req.pairs.length }, bad);
+  if (!same(out.runs.map((r) => r.entry).sort(), Object.keys(UNION_FINDS).sort())) bad.push('the runs are not the entries of the lab');
+  for (const r of out.runs) {
+    const { components: count, sets: got, deepest, dearest } = r.measures;
+    if (!same(got, sets) || count !== sets.length) bad.push(`${r.entry}: ${count} sets ${JSON.stringify(got)}, not ${JSON.stringify(sets)}`);
+    const run = UNION_FINDS[r.entry]?.(req);
+    if (!run) continue;
+    const links = run.parent ? Math.max(...trees(run.parent).map((t) => t.depth)) : null;
+    if (deepest !== links) bad.push(`${r.entry}: its deepest site is ${deepest} links down, not ${links}`);
+    if (r.work !== run.accesses || dearest !== Math.max(0, ...run.steps.map((s) => s.accesses))) bad.push(`${r.entry}: ${r.work} accesses, ${dearest} for the dearest connection; the replay made ${run.accesses}`);
+  }
+  return bad;
+}
+
 const wall = (gap) => Array.from({ length: 13 }, (_, y) => [10, y]).filter(([, y]) => y !== gap);
 const grid = (gap) => ({ grid: { width: 21, height: 13, walls: wall(gap) }, start: [2, 6], goal: [18, 6] });
 const WAYS = [[0, 1, 7], [0, 2, 2], [2, 1, 3], [1, 3, 1], [2, 3, 8], [4, 3, 1]];
 const RINGS = [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 3], [5, 5]];
+const CHAIN = [[0, 1], [1, 2], [2, 3], [3, 4], [5, 6], [6, 7], [0, 4]];
 const KEYS = [22, 7, 41, 7, 63, 18, 35, 2, 50, 29, 11, 47, 5, 38, 26, 14];
 
 /** Per lab tool: a valid request, the same with one thing changed, one it must refuse, and the judge. */
@@ -169,6 +194,10 @@ export const LAB_CASES = {
   'algoglyph_lab_shortest-paths': {
     valid: { vertices: 5, source: 0, edges: WAYS }, changed: { vertices: 5, source: 2, edges: WAYS },
     invalid: { vertices: 41, source: 0, edges: [] }, refusal: ['limit_exceeded', 'graph_too_large'], judge: paths,
+  },
+  'algoglyph_lab_union-find': {
+    valid: { sites: 9, pairs: CHAIN }, changed: { sites: 9, pairs: [...CHAIN, [8, 0]] },
+    invalid: { sites: 9, pairs: [[0, 9]] }, refusal: ['invalid_input', 'refused_by_algorithm'], judge: connections,
   },
   'algoglyph_lab_strong-components': {
     valid: { vertices: 6, edges: RINGS }, changed: { vertices: 6, edges: [...RINGS, [4, 0]] },

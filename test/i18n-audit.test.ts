@@ -2,12 +2,12 @@
 // input, the mode, the step and the result across a language switch passes, and each doctored
 // observation is refused by name: a remount, a lost input or step, an English fallback shown as
 // Czech, a URL that forgets the language.
-import { resolve } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { expected, judge } from '../scripts/lib/audit-i18n.mjs';
-// @ts-expect-error -- plain ESM shared with the node tooling
-import { optedIn, packages } from '../scripts/lib/i18n.mjs';
 
 const ROOT = resolve(__dirname, '..');
 const want = expected(ROOT, 'binary-search');
@@ -27,10 +27,13 @@ describe('the i18n walk', () => {
   it('reads what each locale must show from the model', () => {
     expect(want.cs.title).toBe('Binární vyhledávání');
     expect(want.en.title).toBe('Binary search');
-    // a package that has not opted in, found from the files rather than named (packages opt in over time)
-    const plain = (packages(ROOT) as string[]).find((id) => !(optedIn(ROOT) as string[]).includes(id));
-    expect(plain).toBeDefined();
-    expect(expected(ROOT, plain)).toBeNull();
+    // a package that has not opted in: planted, for in the repository every package has its i18n/
+    const root = mkdtempSync(join(tmpdir(), 'i18n-audit-'));
+    try {
+      mkdirSync(join(root, 'algorithms/plain'), { recursive: true });
+      writeFileSync(join(root, 'algorithms/plain/algorithm.rhai'), '//! # Plain\n');
+      expect(expected(root, 'plain')).toBeNull();
+    } finally { rmSync(root, { recursive: true, force: true }); }
   });
   it('passes a switch that kept everything', () => expect(judge(good(), want)).toEqual([]));
   const doctored: [string, (o: ReturnType<typeof good>) => void, RegExp][] = [

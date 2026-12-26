@@ -147,6 +147,23 @@ describe('the oracle of the lab tools', () => {
     expect(judge(valid, answer).join('\n')).toMatch(why);
   });
 
+  const setLies: Lie[] = [
+    ['a connection too many', (a) => { a.input.pairs++; }, /described as/],
+    ['a run left out', (a) => { a.runs.pop(); }, /not the entries/],
+    ['a run of another entry', (a) => { a.runs[0].entry = 'kruskal-mst'; }, /not the entries/],
+    ['two sets joined', (a) => { run(a, 'quick-find').measures.components = 2; }, /quick-find: 2 sets/],
+    ['a deeper forest', (a) => { run(a, 'quick-union').measures.deepest++; }, /quick-union: its deepest site/],
+    ['an access too few', (a) => { run(a, 'path-compression').work--; }, /path-compression: \d+ accesses/],
+    ['a dearer connection', (a) => { run(a, 'union-by-rank').measures.dearest++; }, /for the dearest connection/],
+  ];
+  it.each(setLies)('union-find: refuses %s', (_, lie, why) => {
+    const { valid, judge } = LAB_CASES['algoglyph_lab_union-find'];
+    const { answer } = ask('algoglyph_lab_union-find', valid);
+    expect(judge(valid, answer)).toEqual([]);
+    lie(answer);
+    expect(judge(valid, answer).join('\n')).toMatch(why);
+  });
+
   it('graph search: judges a goal nothing reaches', () => {
     const { valid, judge } = LAB_CASES['algoglyph_lab_graph-search'];
     const closed = { ...valid, grid: { ...valid.grid, walls: [...valid.grid.walls, [10, 2]] } };

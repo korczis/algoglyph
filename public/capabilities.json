@@ -23726,6 +23726,416 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:0702f6645841a0b5f72883d5ee04218dc73bb3d63ff9c69233c308f312303f39",
+        "origin": {
+          "check": true,
+          "digest": "sha256:de67f9ce033c41718849456751662ef38e05a52423a6904d1046b03cbf83587d",
+          "entry": "path-compression",
+          "kind": "rhai",
+          "package": "path-compression",
+          "path": "algorithms/path-compression/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "help": "connections [site, site], made in this order",
+            "label": "Pairs",
+            "max_items": 3000,
+            "path": "pairs",
+            "type": "json"
+          },
+          {
+            "default": 10,
+            "help": "the sites are 0 to n − 1",
+            "label": "Sites",
+            "max": 300,
+            "min": 1,
+            "path": "sites",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "accesses",
+              "components",
+              "deepest",
+              "sites"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "parent",
+            "kind": "chart"
+          },
+          {
+            "key": "size",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "accesses",
+              "first",
+              "left",
+              "links",
+              "root",
+              "second",
+              "under"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "pairs": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "sites": 10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                4,
+                6
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                7,
+                7
+              ],
+              [
+                7,
+                3
+              ]
+            ],
+            "sites": 8
+          },
+          "name": "flattened"
+        }
+      ],
+      "id": "algoglyph.path-compression",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "description": "connections [site, site], made in this order",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "sites": {
+            "description": "the sites are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pairs",
+          "sites"
+        ],
+        "title": "Weighted quick-union with path compression request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "accesses": {
+            "type": "integer"
+          },
+          "components": {
+            "type": "integer"
+          },
+          "deepest": {
+            "type": "integer"
+          },
+          "parent": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "sites": {
+            "type": "integer"
+          },
+          "size": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "accesses": {
+                  "type": "integer"
+                },
+                "first": {
+                  "type": "integer"
+                },
+                "left": {
+                  "type": "integer"
+                },
+                "links": {
+                  "type": "integer"
+                },
+                "root": {
+                  "type": "integer"
+                },
+                "second": {
+                  "type": "integer"
+                },
+                "under": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "accesses",
+                "first",
+                "left",
+                "links",
+                "root",
+                "second",
+                "under"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "accesses",
+          "components",
+          "deepest",
+          "parent",
+          "sites",
+          "size",
+          "steps"
+        ],
+        "title": "Weighted quick-union with path compression result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Keep track of which sites are connected as connections arrive, in a forest of parents, hang the smaller tree under the larger, and after each find point every site on its way straight at the root.",
+      "title": "Weighted quick-union with path compression"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:6087ad4e11410d56ca00b615cffe095323238c21a8c4a3c740be3c85a48ade8e",
         "origin": {
           "check": true,
@@ -24838,6 +25248,775 @@
       },
       "summary": "The potential in a grounded square box with line charges and electrodes, as on the plate: −∇²φ = ρ sampled at (cells + 1)² nodes with spacing h = 1/cells, the box's edge held at 0, each electrode a rectangle of interior nodes held at its potential (a later electrode wins where two overlap), and the free nodes solved by conjugate gradients with a Jacobi preconditioner until the relative residual ‖ρ − Aφ‖ / ‖b‖ is at most `tol`.",
       "title": "Poisson's equation on a grid by conjugate gradients"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:075416dc10f34ce1aeda25b1a3aa5c12e0ace2191b4d43f9b7d8ac02de8e4020",
+        "origin": {
+          "check": true,
+          "digest": "sha256:c99310359e3df169eddf5b8d4d3e1d3735e49cb0e8683644213b29c760abe372",
+          "entry": "quick-find",
+          "kind": "rhai",
+          "package": "quick-find",
+          "path": "algorithms/quick-find/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "help": "connections [site, site], made in this order",
+            "label": "Pairs",
+            "max_items": 3000,
+            "path": "pairs",
+            "type": "json"
+          },
+          {
+            "default": 10,
+            "help": "the sites are 0 to n − 1",
+            "label": "Sites",
+            "max": 300,
+            "min": 1,
+            "path": "sites",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "accesses",
+              "components",
+              "sites"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "id",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "accesses",
+              "first",
+              "left",
+              "moved",
+              "root",
+              "second",
+              "under"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "pairs": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "sites": 10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "sites": 6
+          },
+          "name": "chain"
+        }
+      ],
+      "id": "algoglyph.quick-find",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "description": "connections [site, site], made in this order",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "sites": {
+            "description": "the sites are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pairs",
+          "sites"
+        ],
+        "title": "Quick-find request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "accesses": {
+            "type": "integer"
+          },
+          "components": {
+            "type": "integer"
+          },
+          "id": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "sites": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "accesses": {
+                  "type": "integer"
+                },
+                "first": {
+                  "type": "integer"
+                },
+                "left": {
+                  "type": "integer"
+                },
+                "moved": {
+                  "type": "integer"
+                },
+                "root": {
+                  "type": "integer"
+                },
+                "second": {
+                  "type": "integer"
+                },
+                "under": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "accesses",
+                "first",
+                "left",
+                "moved",
+                "root",
+                "second",
+                "under"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "accesses",
+          "components",
+          "id",
+          "sites",
+          "steps"
+        ],
+        "title": "Quick-find result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Keep track of which sites are connected as connections arrive, with one id for each site: two sites are connected exactly when they carry the same id.",
+      "title": "Quick-find"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:240b19ab5ca788ac5c91d675e6aab1fb32d580de158706714f2875a8d9aedde4",
+        "origin": {
+          "check": true,
+          "digest": "sha256:4092fda68c8e34294a1551bc2a9abc1477e6a418150f5dd85ceb6ff1aa0d8523",
+          "entry": "quick-union",
+          "kind": "rhai",
+          "package": "quick-union",
+          "path": "algorithms/quick-union/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "help": "connections [site, site], made in this order",
+            "label": "Pairs",
+            "max_items": 3000,
+            "path": "pairs",
+            "type": "json"
+          },
+          {
+            "default": 10,
+            "help": "the sites are 0 to n − 1",
+            "label": "Sites",
+            "max": 300,
+            "min": 1,
+            "path": "sites",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "accesses",
+              "components",
+              "deepest",
+              "sites"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "parent",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "accesses",
+              "first",
+              "left",
+              "links",
+              "root",
+              "second",
+              "under"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "pairs": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "sites": 10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "sites": 6
+          },
+          "name": "chain"
+        }
+      ],
+      "id": "algoglyph.quick-union",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "description": "connections [site, site], made in this order",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "sites": {
+            "description": "the sites are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pairs",
+          "sites"
+        ],
+        "title": "Quick-union request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "accesses": {
+            "type": "integer"
+          },
+          "components": {
+            "type": "integer"
+          },
+          "deepest": {
+            "type": "integer"
+          },
+          "parent": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "sites": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "accesses": {
+                  "type": "integer"
+                },
+                "first": {
+                  "type": "integer"
+                },
+                "left": {
+                  "type": "integer"
+                },
+                "links": {
+                  "type": "integer"
+                },
+                "root": {
+                  "type": "integer"
+                },
+                "second": {
+                  "type": "integer"
+                },
+                "under": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "accesses",
+                "first",
+                "left",
+                "links",
+                "root",
+                "second",
+                "under"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "accesses",
+          "components",
+          "deepest",
+          "parent",
+          "sites",
+          "steps"
+        ],
+        "title": "Quick-union result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Keep track of which sites are connected as connections arrive, with one parent for each site: a find climbs to the root of its tree, and a union hangs one root under the other.",
+      "title": "Quick-union"
     },
     {
       "catalogue": [],
@@ -30033,6 +31212,412 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:1d6caf99ae1644cae33583e73684bfdd69988d41ac9c9d36943b76bfae891275",
+        "origin": {
+          "check": true,
+          "digest": "sha256:5298ac2e36ce1408a1c26486e342b5a9d8b9457f95687d85bc40e92733aae7f7",
+          "entry": "union-by-rank",
+          "kind": "rhai",
+          "package": "union-by-rank",
+          "path": "algorithms/union-by-rank/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "help": "connections [site, site], made in this order",
+            "label": "Pairs",
+            "max_items": 3000,
+            "path": "pairs",
+            "type": "json"
+          },
+          {
+            "default": 10,
+            "help": "the sites are 0 to n − 1",
+            "label": "Sites",
+            "max": 300,
+            "min": 1,
+            "path": "sites",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "accesses",
+              "components",
+              "deepest",
+              "sites"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "parent",
+            "kind": "chart"
+          },
+          {
+            "key": "rank",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "accesses",
+              "first",
+              "left",
+              "links",
+              "root",
+              "second",
+              "under"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "pairs": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "sites": 10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                4,
+                6
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "sites": 8
+          },
+          "name": "balanced"
+        }
+      ],
+      "id": "algoglyph.union-by-rank",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "description": "connections [site, site], made in this order",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "sites": {
+            "description": "the sites are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pairs",
+          "sites"
+        ],
+        "title": "Union by rank request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "accesses": {
+            "type": "integer"
+          },
+          "components": {
+            "type": "integer"
+          },
+          "deepest": {
+            "type": "integer"
+          },
+          "parent": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "rank": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "sites": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "accesses": {
+                  "type": "integer"
+                },
+                "first": {
+                  "type": "integer"
+                },
+                "left": {
+                  "type": "integer"
+                },
+                "links": {
+                  "type": "integer"
+                },
+                "root": {
+                  "type": "integer"
+                },
+                "second": {
+                  "type": "integer"
+                },
+                "under": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "accesses",
+                "first",
+                "left",
+                "links",
+                "root",
+                "second",
+                "under"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "accesses",
+          "components",
+          "deepest",
+          "parent",
+          "rank",
+          "sites",
+          "steps"
+        ],
+        "title": "Union by rank result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Keep track of which sites are connected as connections arrive, in a forest of parents, and always hang the root of lower rank under the other.",
+      "title": "Union by rank"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:0a8e5e068dabea60be8b1fdd1018b1d2d7ddf05d809e36851aba4dad9f63ac94",
         "origin": {
           "check": true,
@@ -30616,6 +32201,412 @@
       },
       "summary": "Resolve noisy records to entities: take the candidate pairs from the most similar down, call a pair at or above the threshold a match, and let each match unite the clusters of its two records.",
       "title": "Merging duplicates with union-find"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:360e8efda6b1ca8690edfb56ecf1bc6acf25e3fab754b025d56199792786d672",
+        "origin": {
+          "check": true,
+          "digest": "sha256:ac40dfa75a4b65a9b4b257c1daf0e0b2274066e1cb2e00f41b07759524349e06",
+          "entry": "weighted-quick-union",
+          "kind": "rhai",
+          "package": "weighted-quick-union",
+          "path": "algorithms/weighted-quick-union/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "help": "connections [site, site], made in this order",
+            "label": "Pairs",
+            "max_items": 3000,
+            "path": "pairs",
+            "type": "json"
+          },
+          {
+            "default": 10,
+            "help": "the sites are 0 to n − 1",
+            "label": "Sites",
+            "max": 300,
+            "min": 1,
+            "path": "sites",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "accesses",
+              "components",
+              "deepest",
+              "sites"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "parent",
+            "kind": "chart"
+          },
+          {
+            "key": "size",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "accesses",
+              "first",
+              "left",
+              "links",
+              "root",
+              "second",
+              "under"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "pairs": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "sites": 10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                4,
+                6
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "sites": 8
+          },
+          "name": "balanced"
+        }
+      ],
+      "id": "algoglyph.weighted-quick-union",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "description": "connections [site, site], made in this order",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "sites": {
+            "description": "the sites are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pairs",
+          "sites"
+        ],
+        "title": "Weighted quick-union request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "accesses": {
+            "type": "integer"
+          },
+          "components": {
+            "type": "integer"
+          },
+          "deepest": {
+            "type": "integer"
+          },
+          "parent": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "sites": {
+            "type": "integer"
+          },
+          "size": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "accesses": {
+                  "type": "integer"
+                },
+                "first": {
+                  "type": "integer"
+                },
+                "left": {
+                  "type": "integer"
+                },
+                "links": {
+                  "type": "integer"
+                },
+                "root": {
+                  "type": "integer"
+                },
+                "second": {
+                  "type": "integer"
+                },
+                "under": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "accesses",
+                "first",
+                "left",
+                "links",
+                "root",
+                "second",
+                "under"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "accesses",
+          "components",
+          "deepest",
+          "parent",
+          "sites",
+          "size",
+          "steps"
+        ],
+        "title": "Weighted quick-union result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Keep track of which sites are connected as connections arrive, in a forest of parents, and always hang the smaller tree under the root of the larger.",
+      "title": "Weighted quick-union"
     },
     {
       "catalogue": [],
@@ -43388,6 +45379,524 @@
       },
       "summary": "Split one directed graph into its strong components by Kosaraju's two searches and by Tarjan's one; return the components each finds and how many edges it looked at.",
       "title": "Strong components lab"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:fc328dc4aab35ffef404588906c7c0d51eec004583fe8a884d9cc56f074bb6f4",
+        "origin": {
+          "crate": "algoglyph-runtime",
+          "kind": "rust",
+          "lab": "union-find",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "help": "connections [site, site], made in this order",
+            "label": "Pairs",
+            "max_items": 3000,
+            "path": "pairs",
+            "type": "json"
+          },
+          {
+            "default": 10,
+            "help": "the sites are 0 to n − 1",
+            "label": "Sites",
+            "max": 300,
+            "min": 1,
+            "path": "sites",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "contract_version",
+              "input.pairs",
+              "input.sites",
+              "lab",
+              "work_unit"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "ranking",
+            "kind": "list"
+          },
+          {
+            "columns": [
+              "counts_as_plate",
+              "differs",
+              "entry",
+              "kernel",
+              "note",
+              "status",
+              "title",
+              "work"
+            ],
+            "key": "runs",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "pairs": [
+              [
+                4,
+                3
+              ],
+              [
+                3,
+                8
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                8,
+                9
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                7,
+                2
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            "sites": 10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "sites": 6
+          },
+          "name": "chain"
+        }
+      ],
+      "id": "algoglyph.lab.union-find",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pairs": {
+            "description": "connections [site, site], made in this order",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "sites": {
+            "description": "the sites are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pairs",
+          "sites"
+        ],
+        "title": "Quick-find request",
+        "type": "object"
+      },
+      "limits": {
+        "path-compression": {
+          "max_items": 65536,
+          "max_operations": 200000000,
+          "max_request_bytes": 1048576
+        },
+        "quick-find": {
+          "max_items": 65536,
+          "max_operations": 200000000,
+          "max_request_bytes": 1048576
+        },
+        "quick-union": {
+          "max_items": 65536,
+          "max_operations": 200000000,
+          "max_request_bytes": 1048576
+        },
+        "union-by-rank": {
+          "max_items": 65536,
+          "max_operations": 200000000,
+          "max_request_bytes": 1048576
+        },
+        "weighted-quick-union": {
+          "max_items": 65536,
+          "max_operations": 200000000,
+          "max_request_bytes": 1048576
+        }
+      },
+      "output_schema": {
+        "$defs": {
+          "Connections": {
+            "properties": {
+              "pairs": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sites": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sites",
+              "pairs"
+            ],
+            "type": "object"
+          },
+          "LabRunStatus": {
+            "oneOf": [
+              {
+                "const": "finished",
+                "description": "It answered, and the lab checked the answer.",
+                "type": "string"
+              },
+              {
+                "const": "unsorted",
+                "description": "It ended with a wrong answer: a defect of the kernel, never ranked.",
+                "type": "string"
+              },
+              {
+                "const": "truncated",
+                "description": "The step limit ended it first.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported",
+                "description": "The input is outside the algorithm's domain.",
+                "type": "string"
+              }
+            ]
+          },
+          "LabRun_UnionFindMeasures": {
+            "properties": {
+              "counts_as_plate": {
+                "description": "Whether the entry's plate counts the same on the same input.",
+                "type": "boolean"
+              },
+              "differs": {
+                "description": "Why it does not.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "entry": {
+                "description": "The catalogue entry (`#/p/<entry>`).",
+                "type": "string"
+              },
+              "kernel": {
+                "description": "What ran: a compiled kernel's id, or an algorithm package's name.",
+                "type": "string"
+              },
+              "measures": {
+                "$ref": "#/$defs/UnionFindMeasures"
+              },
+              "note": {
+                "description": "Why the run did not finish, in the kernel's words.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "$ref": "#/$defs/LabRunStatus"
+              },
+              "title": {
+                "type": "string"
+              },
+              "work": {
+                "description": "The work counted, in `work_unit`.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "entry",
+              "title",
+              "kernel",
+              "status",
+              "work",
+              "measures",
+              "counts_as_plate"
+            ],
+            "type": "object"
+          },
+          "UnionFindMeasures": {
+            "properties": {
+              "components": {
+                "description": "How many sets are left.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "dearest": {
+                "description": "The accesses of the connection that cost most, 0 without one.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "deepest": {
+                "description": "The links from the deepest site up to its root in the end; quick-find keeps ids, one look away.",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "sets": {
+                "description": "The sites of each, ascending; the sets by their least site.",
+                "items": {
+                  "items": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "components",
+              "sets",
+              "dearest"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "What a lab answers: `S` is what the input is and every run agrees on, `M` one run's measures.",
+        "properties": {
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/$defs/Connections"
+          },
+          "lab": {
+            "description": "The lab's id (`#/lab/<lab>`).",
+            "type": "string"
+          },
+          "ranking": {
+            "description": "The entries whose run finished, least work first; equal work keeps the lab's order.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "runs": {
+            "description": "One run per entry asked for, in the lab's order.",
+            "items": {
+              "$ref": "#/$defs/LabRun_UnionFindMeasures"
+            },
+            "type": "array"
+          },
+          "work_unit": {
+            "description": "What one unit of `work` is.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_version",
+          "lab",
+          "work_unit",
+          "input",
+          "runs",
+          "ranking"
+        ],
+        "title": "LabResult_Connections_UnionFindMeasures",
+        "type": "object"
+      },
+      "rules": {
+        "connections": "one list of connections; every package makes them in the given order",
+        "kernels": "each entry's own algorithm package runs unedited",
+        "sets": "listed by their least site, so that the five answers can be compared; each package names a set by a site of its own choice",
+        "work": "array accesses: every read and write, those that fill the arrays included"
+      },
+      "summary": "Make one list of connections with quick-find, quick-union, its weighted forms and path compression; return the sets each leaves, how deep its forest is and how many array accesses it made.",
+      "title": "Union-find lab"
     }
   ],
   "generator": "algoglyph capabilities export (crates/algoglyph-runtime)",

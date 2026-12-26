@@ -48,3 +48,7 @@ labs:
     # both entries' own Rhai packages, unedited: they read the same request
     packages: true
     differs: the plate counts scans, discoveries and writes over its own graph; this run is the algorithm package, counted in edges looked at
+  union-find:
+    # the entries' own Rhai packages, unedited: they read the same request and count the same reads
+    # and writes as the plates
+    packages: true

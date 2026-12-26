@@ -11,7 +11,6 @@ interpolation: TypeScript only: cubic-splines, polynomial-interpolation. The sam
 dynamic-programming: TypeScript only: knapsack-dp, matrix-chain, optimal-bst. Only the longest common subsequence has a package, and the four tables take four different problems, so a tool also needs an input that sets one size for each.
 hashing: TypeScript only: double-hashing, dynamic-hash-table, linear-probing, separate-chaining, extendible-hashing. The tables and their probe counts live in the hash engine's kernels.
 search-trees: TypeScript only: bst-search-insert, bst-root-insertion, avl-tree, randomized-bst, red-black-tree, splay-tree, two-three-four-tree, b-tree. The trees and their step counts live in the tree engine's kernels.
-union-find: TypeScript only: quick-find, quick-union, union-by-rank, weighted-quick-union, path-compression. The union-find package that exists merges entities and counts no array accesses, so it stands for none of them.
 stochastic-search: TypeScript only: particle-swarm, simulated-annealing. Both draw from the page's generator over landscapes written in TypeScript; a package needs the landscapes and a seeded generator in Rhai.
 uncertainty: TypeScript only: bootstrap-ci, conformal-intervals. Both repeat a sampled experiment with the page's generator; a package needs that sampling in Rhai.
 spanning-trees: TypeScript only: boruvka-mst, kruskal-mst, prim-mst. All three run only in the graph engine's kernels.

@@ -704,6 +704,37 @@
      "differs": "the plate counts scans, discoveries and writes over its own graph; this run is the algorithm package, counted in edges looked at"
     }
    ]
+  },
+  {
+   "id": "union-find",
+   "title": "Union-find lab",
+   "members": [
+    {
+     "entry": "quick-find",
+     "title": "Quick-find",
+     "kernel": "quick-find"
+    },
+    {
+     "entry": "quick-union",
+     "title": "Quick-union",
+     "kernel": "quick-union"
+    },
+    {
+     "entry": "union-by-rank",
+     "title": "Union by rank",
+     "kernel": "union-by-rank"
+    },
+    {
+     "entry": "weighted-quick-union",
+     "title": "Weighted quick-union",
+     "kernel": "weighted-quick-union"
+    },
+    {
+     "entry": "path-compression",
+     "title": "Weighted quick-union with path compression",
+     "kernel": "path-compression"
+    }
+   ]
   }
  ]
 }

@@ -63,6 +63,8 @@ lab are ported; in the other 19 at least one entry has neither.
   directed graph without a cycle is the one input all four read, at most 40 vertices because of the
   matrix. A negative weight leaves Dijkstra's run `unsupported` and out of the ranking.
 - `algoglyph_lab_strong-components` followed with Kosaraju's package; it and Tarjan's read one request.
+- `algoglyph_lab_union-find` followed when all five of its entries had packages. They count the array
+  reads and writes the plates count, so none of its runs differs from its plate.
 - The page keeps running its own TypeScript kernels; the 8 differences stay visible until a plate
   plays the compiled kernel (ADR 0034).
 - Precomputed answers were rejected: a tool that returns stored counts computes nothing.

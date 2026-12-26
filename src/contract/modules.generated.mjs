@@ -59,9 +59,12 @@ import * as m_odd_even_sort from './odd-even-sort.mjs';
 import * as m_one_euro_filter from './one-euro-filter.mjs';
 import * as m_ownership_cycles from './ownership-cycles.mjs';
 import * as m_pair_insertion_sort from './pair-insertion-sort.mjs';
+import * as m_path_compression from './path-compression.mjs';
 import * as m_pcg_random from './pcg-random.mjs';
 import * as m_point_in_polygon from './point-in-polygon.mjs';
 import * as m_poisson_grid from './poisson-grid.mjs';
+import * as m_quick_find from './quick-find.mjs';
+import * as m_quick_union from './quick-union.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
 import * as m_roots_and_logarithms from './roots-and-logarithms.mjs';
@@ -79,7 +82,9 @@ import * as m_tarjan_scc from './tarjan-scc.mjs';
 import * as m_topological_sort from './topological-sort.mjs';
 import * as m_transitive_closure from './transitive-closure.mjs';
 import * as m_two_way_insertion_sort from './two-way-insertion-sort.mjs';
+import * as m_union_by_rank from './union-by-rank.mjs';
 import * as m_union_find_entity_merge from './union-find-entity-merge.mjs';
+import * as m_weighted_quick_union from './weighted-quick-union.mjs';
 
 export const MODULES = {
   'ach-matrix.mjs': m_ach_matrix,
@@ -141,9 +146,12 @@ export const MODULES = {
   'one-euro-filter.mjs': m_one_euro_filter,
   'ownership-cycles.mjs': m_ownership_cycles,
   'pair-insertion-sort.mjs': m_pair_insertion_sort,
+  'path-compression.mjs': m_path_compression,
   'pcg-random.mjs': m_pcg_random,
   'point-in-polygon.mjs': m_point_in_polygon,
   'poisson-grid.mjs': m_poisson_grid,
+  'quick-find.mjs': m_quick_find,
+  'quick-union.mjs': m_quick_union,
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,
   'roots-and-logarithms.mjs': m_roots_and_logarithms,
@@ -161,5 +169,7 @@ export const MODULES = {
   'topological-sort.mjs': m_topological_sort,
   'transitive-closure.mjs': m_transitive_closure,
   'two-way-insertion-sort.mjs': m_two_way_insertion_sort,
+  'union-by-rank.mjs': m_union_by_rank,
   'union-find-entity-merge.mjs': m_union_find_entity_merge,
+  'weighted-quick-union.mjs': m_weighted_quick_union,
 };
