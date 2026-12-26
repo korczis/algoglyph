@@ -81,9 +81,8 @@ struct Sideband {
     narrow: Decimator<C32>,
     channel: Resampler<C32>,
     detector: AmplitudeDemodulator,
-    /// The sound's mean square, and how fast it follows up and down.
-    power: f32,
-    rise: f32,
+    /// The square of the sound's peak: it follows a louder sound at once, and lets go of it slowly.
+    peak: f32,
     fall: f32,
     level_db: f32,
     wide: Vec<C32>,
@@ -92,8 +91,8 @@ struct Sideband {
     other: Vec<f32>,
 }
 
-/// The level single sideband is brought to, and what a silent channel may be raised by.
-const SOUND: f32 = 0.2;
+/// The peak single sideband is brought to, and what a silent channel may be raised by.
+const SOUND: f32 = 0.5;
 const MOST_GAIN: f32 = 3000.0;
 
 impl Sideband {
@@ -101,15 +100,13 @@ impl Sideband {
         let (front, narrow) = front(rate, offset)?;
         let spec = Amplitude { sidebands, carrier: 0.0, edge: 300.0, rate: f64::from(AUDIO_RATE) };
         let detector = AmplitudeDemodulator::new(spec, AmplitudeDetector::Sideband).map_err(|_| StreamError::Plan)?;
-        let follow = |seconds: f64| (1.0 - (-1.0 / (f64::from(AUDIO_RATE) * seconds)).exp()) as f32;
         Ok(Self {
             front,
             narrow,
-            channel: Resampler::new(f64::from(NARROW_RATE), 3, 5, width, width + 600.0, 70.0),
+            channel: Self::filter(width),
             detector,
-            power: 0.0,
-            rise: follow(0.005),
-            fall: follow(0.5),
+            peak: 0.0,
+            fall: (1.0 - (-1.0 / (f64::from(AUDIO_RATE) * 0.5)).exp()) as f32,
             level_db: -120.0,
             wide: Vec::new(),
             near: Vec::new(),
@@ -125,14 +122,28 @@ impl Sideband {
         self.narrow.process(&self.wide, &mut self.near);
         self.chan.clear();
         self.channel.process(&self.near, &mut self.chan);
-        self.level_db = power_db(&self.chan).unwrap_or(self.level_db);
         let start = out.len();
         self.detector.process(&self.chan, out, &mut self.other);
+        // of the wanted side alone, before the gain below: whoever sends on the other side is not this signal
+        let own = &out[start..];
+        if !own.is_empty() {
+            let power = own.iter().map(|v| v * v).sum::<f32>() / own.len() as f32 * 2.0;
+            self.level_db = 10.0 * (power + 1e-12).log10();
+        }
         for v in &mut out[start..] {
             let now = *v * *v;
-            self.power += if now > self.power { self.rise } else { self.fall } * (now - self.power);
-            *v = (*v * (SOUND / self.power.sqrt().max(1e-9)).min(MOST_GAIN)).clamp(-1.0, 1.0);
+            self.peak = now.max(self.peak + self.fall * (now - self.peak));
+            *v *= (SOUND / self.peak.sqrt().max(1e-9)).min(MOST_GAIN);
         }
+    }
+
+    fn filter(width: f64) -> Resampler<C32> {
+        Resampler::new(f64::from(NARROW_RATE), 3, 5, width, width + 600.0, 70.0)
+    }
+
+    /// Another channel filter in front of everything else as it runs, so the sound keeps its level.
+    fn set_width(&mut self, width: f64) {
+        self.channel = Self::filter(width);
     }
 }
 
@@ -262,6 +273,7 @@ impl Stream {
             (Receiver::Wfm(w), "blend") => w.blend.enabled = value != 0.0,
             (Receiver::Nfm(r), "width") => r.set_width(value)?,
             (Receiver::Am(r), "width") => r.set_width(value)?,
+            (Receiver::Sideband(r), "width") => r.set_width(value),
             _ => {
                 let mut values = self.values.clone();
                 values[i] = value;
@@ -495,6 +507,24 @@ mod tests {
         let out = hear(&mut new("usb"), &iq);
         let end = &out[out.len() - 4_800..];
         assert!(power(end, 1_000.0) - power(end, 1_700.0) > 40.0, "{} {}", power(end, 1_000.0), power(end, 1_700.0));
+        // the level is its own side's too: the same whether the other side sends, and far down when it alone does
+        for (id, own, beside) in [("usb", (1_000.0, 0.0), (0.0, 1_700.0)), ("lsb", (0.0, 1_700.0), (1_000.0, 0.0))] {
+            let level = |(upper, lower)| {
+                let (mut s, sent) = (new(id), sidebands(upper, lower, 0.3)); // a tone of 0 Hz is silence
+                hear(&mut s, &sent);
+                (s.status().level_db, f64::from(power_db(&sent[sent.len() / 2..]).unwrap()))
+            };
+            let ((alone, sent), (both, _), (none, _)) = (level(own), level((1_000.0, 1_700.0)), level(beside));
+            assert!((alone - sent).abs() < 0.5 && (alone - both).abs() < 0.5 && alone - none > 40.0, "{id}: {sent} {alone} {both} {none}");
+        }
+        // it starts, and is given another width, without a burst: nothing is ever louder than the level it is held at
+        let mut s = new("usb");
+        let start = hear(&mut s, &iq);
+        s.set("width", 2_000.0).unwrap();
+        let after = hear(&mut s, &iq);
+        let loudest = |x: &[f32]| x.iter().fold(0.0f32, |m, v| m.max(v.abs()));
+        assert!(loudest(&start) <= SOUND * 1.001 && loudest(&after) <= SOUND * 1.001, "{} {}", loudest(&start), loudest(&after));
+        assert!(loudest(&after[after.len() - 4_800..]) > SOUND * 0.9 && s.get("width") == Some(2_000.0));
         let weak = hear(&mut new("usb"), &faint);
         let rms = |x: &[f32]| (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
         assert!((rms(&weak[weak.len() - 4_800..]) / rms(end) - 1.0).abs() < 0.05, "ten times fainter sounds as loud");
