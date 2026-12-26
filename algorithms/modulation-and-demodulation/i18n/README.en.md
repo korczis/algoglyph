@@ -82,7 +82,7 @@ six decibels, which is the price of two more bits a symbol.
 
 ## Exercises
 
-- **plain-labels** · Number the levels in plain binary instead of by Gray labels, then run it and read which property the independent oracle names. The points are the same; only their names changed, and now a slip to the next level can cost two bits.
+- **plain-labels** · Let the sender number the levels in plain binary while the receiver still reads Gray labels, then run it and read which property the independent oracle names. Every point is read right, yet four bits come back wrong; the two sides must agree on the names, not only on the points.
 - **check-lies** · The same plain labels with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
 
 ## Experiment
@@ -112,8 +112,8 @@ Lean proves, for its own model over whole numbers, that the folds undo every Gra
 ## Teaching notes
 
 Ask learners why the labels in the order of the levels are 00, 01, 11, 10 and not 00, 01, 10, 11.
-The broken exercise uses the second order, and without a push nothing seems wrong to the eye; it is
-the names of the points that are wrong. Say aloud that the push here is one steady shift, chosen by
+The broken exercise gives the sender the second order and leaves the receiver the first. The picture
+shows every point read right, and bits still come back wrong: the two sides must share the names. Say aloud that the push here is one steady shift, chosen by
 hand. Real noise is random, and its error rates are measured on the plate, not proved in Lean.
 
 ## Accessibility
@@ -141,7 +141,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:fe5c98bf72aa3d7a1ff1f6ccc0d01eab8dbb8396b569784bb2c04a90793334b2` |
+| Contract | version 1, `sha256:f074d6f44adfac40b5d828914dfd7db1513d4ffb94ae7c6421158f7e6000a920` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/modulation-and-demodulation/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

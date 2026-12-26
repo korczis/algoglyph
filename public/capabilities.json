@@ -43686,10 +43686,11 @@
     },
     {
       "catalogue": [
-        "welch-psd"
+        "welch-psd",
+        "modulation-and-demodulation"
       ],
       "cell": {
-        "contract_digest": "sha256:545f640e154e55a2002800395b43b083d57630ebd87994773cb0a9996ce1ce9b",
+        "contract_digest": "sha256:0ec815a9a06dcd48cf29a76d7591d57a8a139e82dec70ae0967b93bffff93e49",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -46076,13 +46077,21 @@
         "modulation-and-demodulation"
       ],
       "cell": {
-        "contract_digest": "sha256:5c9b37997330e6a4ef75d967cbcfc97e9345966eb7adcc491db43a299afc52e1",
+        "contract_digest": "sha256:e1593ae8cb531fe718c2b44b9e7e9c9e14872cc05290901634f8e4aeb4c6ef3d",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
           "version": "0.1.0"
         },
-        "params": [],
+        "params": [
+          {
+            "default": "",
+            "help": "Only this row, by its id, name or another name (`J3E`, `8-DPSK`); all of them when absent or empty.",
+            "label": "Modulation",
+            "path": "modulation",
+            "type": "string"
+          }
+        ],
         "views": [
           {
             "keys": [
@@ -46265,11 +46274,9 @@
             "type": "integer"
           },
           "modulation": {
-            "description": "Only this row, by its id, name or another name (`J3E`, `8-DPSK`); all of them when absent.",
-            "type": [
-              "string",
-              "null"
-            ]
+            "default": "",
+            "description": "Only this row, by its id, name or another name (`J3E`, `8-DPSK`); all of them when absent or empty.",
+            "type": "string"
           }
         },
         "title": "ListRequest",
