@@ -1875,10 +1875,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:01a7bee3847373a31a191bc406ee17f9fa49687c84206d18a17f13baf22b353a",
+        "contract_digest": "sha256:1219689f4b8b88f506dccb42ca6ab1a1f2e82c6a83bd634691fbdd7e3547318a",
         "origin": {
           "check": true,
-          "digest": "sha256:ee86c1803c1c1805ce0c991c1865367a860d562754abb8503703c64ea2bf6e7c",
+          "digest": "sha256:a9d8f728f1057f74a4fa04d9b0ec3d23d432c4cd8f342f888b7f9a3413120ae6",
           "entry": "ach-matrix",
           "kind": "rhai",
           "package": "ach-matrix",
@@ -2017,6 +2017,16 @@
           {
             "key": "running",
             "kind": "grid"
+          },
+          {
+            "columns": [
+              "diagnosticity",
+              "item",
+              "lead",
+              "leader"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -2345,6 +2355,32 @@
               "type": "array"
             },
             "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "diagnosticity": {
+                  "type": "integer"
+                },
+                "item": {
+                  "type": "integer"
+                },
+                "lead": {
+                  "type": "number"
+                },
+                "leader": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "diagnosticity",
+                "item",
+                "lead",
+                "leader"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -2357,7 +2393,8 @@
           "place",
           "ranking",
           "rated_alike",
-          "running"
+          "running",
+          "steps"
         ],
         "title": "Analysis of competing hypotheses result",
         "type": "object"

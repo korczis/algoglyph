@@ -3,7 +3,6 @@
 # algorithm it does not name is complete, and the gate refuses it otherwise. `exempt` names a part
 # that cannot apply to an algorithm, with the reason; it is written by hand and reviewed.
 owed:
-  ach-matrix: [contract, docs]
   action-plan: [rhai, lines, judged, lean, contract, docs]
   adaptive-quadrature: [tests, rhai, lines, judged, lean, contract, docs]
   adaptiveshiverssort: [tests, rhai, lines, judged, lean, contract, docs]

@@ -1,5 +1,6 @@
 // Derived by scripts/contract.mjs (npm run contract): every src/contract/<id>.mjs, in code-unit order.
 // Never edited; a stale copy is refused (rule project.algorithm-contract).
+import * as m_ach_matrix from './ach-matrix.mjs';
 import * as m_additive_congruential from './additive-congruential.mjs';
 import * as m_articulation_points from './articulation-points.mjs';
 import * as m_avl_tree_sort from './avl-tree-sort.mjs';
@@ -71,6 +72,7 @@ import * as m_two_way_insertion_sort from './two-way-insertion-sort.mjs';
 import * as m_union_find_entity_merge from './union-find-entity-merge.mjs';
 
 export const MODULES = {
+  'ach-matrix.mjs': m_ach_matrix,
   'additive-congruential.mjs': m_additive_congruential,
   'articulation-points.mjs': m_articulation_points,
   'avl-tree-sort.mjs': m_avl_tree_sort,
