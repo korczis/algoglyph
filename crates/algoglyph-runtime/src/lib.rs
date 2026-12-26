@@ -179,16 +179,28 @@ impl Registry {
     }
 
     /// Every capability this build serves. A package is loaded when it is first asked for
-    /// ([`script::Packaged`]): loading runs its examples, and doing that for all of them took most
-    /// of the browser lab's start (issue #157). [`Registry::manifest`] and
-    /// [`Registry::descriptors`] ask for all, so the export refuses an invalid package by name.
+    /// ([`script::Packaged`]), and is described by the output schema the build recorded for its
+    /// source: running every package's examples took most of the browser lab's start (issue #157)
+    /// and more than an MCP client waits for `tools/list`. [`Registry::computed`] runs them all,
+    /// so the export refuses an invalid package by name.
     pub fn builtin() -> Self {
+        Self::with_packages(script::Packaged::recorded)
+    }
+
+    /// The same registry with nothing taken from `public/capabilities.json`: every package runs its
+    /// examples when it is described. What writes and checks that file reads this one, so a stale
+    /// record cannot vouch for itself.
+    pub fn computed() -> Self {
+        Self::with_packages(script::Packaged::new)
+    }
+
+    fn with_packages(package: fn(&'static str, &'static str) -> script::Packaged) -> Self {
         let mut r = Registry::empty();
         r.register(Box::new(pathfinding::Compare));
         r.register(Box::new(one_euro::OneEuro));
         r.register(Box::new(contract::Contracts));
         for (name, source) in script::packages() {
-            r.push(format!("{}{name}", script::BUILTIN_PREFIX), Arc::new(script::Packaged::new(name, source)));
+            r.push(format!("{}{name}", script::BUILTIN_PREFIX), Arc::new(package(name, source)));
         }
         workflow::register(&mut r);
         r.register(Box::new(maze::Generate));

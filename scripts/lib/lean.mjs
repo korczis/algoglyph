@@ -6,8 +6,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
-/** The directory every proof lives under; the Lake library's one glob (lakefile.lean) is its name. */
-export const PROOF_ROOT = 'algorithms';
+/** The directories a proof lives under, each a glob of the Lake library (lakefile.lean): an
+ * algorithm's proof in its folder, and `proofs/<subject>/` for one about the runtime. */
+export const PROOF_ROOTS = Object.freeze(['algorithms', 'proofs']);
 /**
  * The open goals: theorems stated and checked by Lean whose proof is still an explicit `sorry`,
  * each with its reason. The gate passes a listed goal, refuses any other `sorry`, and refuses an
@@ -37,7 +38,7 @@ export const FORBIDDEN = Object.freeze([
   { re: /@\[\s*(extern|implemented_by)\b/, why: 'a declaration whose code is not its definition' },
 ]);
 
-/** Every `.lean` file under `algorithms/`, as repository paths, sorted: what the Lake glob builds. */
+/** Every `.lean` file under the proof roots, as repository paths, sorted in each: what Lake builds. */
 export function discover(root) {
   const out = [];
   const walk = (rel) => {
@@ -49,7 +50,7 @@ export function discover(root) {
       else if (name.endsWith('.lean')) out.push(r);
     }
   };
-  walk(PROOF_ROOT);
+  PROOF_ROOTS.forEach(walk);
   return out;
 }
 
@@ -59,7 +60,7 @@ export function moduleOf(path) {
     .map((s) => (/^[A-Za-z_][\w']*$/.test(s) ? s : `«${s}»`)).join('.');
 }
 
-/** The algorithm a proof belongs to: the folder under `algorithms/`. */
+/** The algorithm (or, under `proofs/`, the subject) a proof belongs to: its folder. */
 export const algorithmOf = (path) => path.split('/')[1];
 
 /**
@@ -277,8 +278,10 @@ export function describe(path, text) {
   const notProved = section(doc, 'Not proved');
   if (!proved?.length) errors.push('the module docstring has no "Proved" list');
   if (!notProved?.length) errors.push('the module docstring has no "Not proved" list (no-fake-science: say what is not)');
-  if (notProved && !notProved.some((s) => s.includes('algorithm.rhai'))) {
-    errors.push('the "Not proved" list does not say how `algorithm.rhai` relates to the Lean definition');
+  // what the model stands for: the package's script, or the runtime's Rust for a proof in proofs/
+  const [models, named] = path.startsWith('proofs/') ? [/`[\w./-]+\.rs`/, 'the Rust source'] : [/algorithm\.rhai/, '`algorithm.rhai`'];
+  if (notProved && !notProved.some((s) => models.test(s))) {
+    errors.push(`the "Not proved" list does not say how ${named} relates to the Lean definition`);
   }
   const names = declared(text);
   for (const item of proved ?? []) {

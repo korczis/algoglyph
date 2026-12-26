@@ -47,8 +47,9 @@ if (real) {
   if (!claude) { console.error('install-check: --real-claude: no claude on PATH'); process.exit(2); }
   symlinkSync(claude, join(bin, 'claude'));
 } else {
-  // records each call; `mcp add` keeps the server, `mcp get` starts it and asks it to initialize,
-  // as Claude Code's health check does, and says Connected only when it answers
+  // records each call; `mcp add` keeps the server, `mcp get` starts it, asks it to initialize and
+  // to list its tools, as Claude Code's health check does, and gives the list as long as it does
+  // (5 s, measured on 2.x: a server that needed 5.3 s was "Connected · tools fetch failed")
   writeFileSync(join(bin, 'claude'), `#!${process.execPath}
 const fs = require('fs'), cp = require('child_process');
 const a = process.argv.slice(2), store = ${JSON.stringify(join(tmp, 'claude.json'))};
@@ -61,9 +62,10 @@ if (a[1] === 'add') { const k = a.indexOf('--'); servers[a[k - 1]] = { command: 
 if (a[1] === 'get') {
   const s = servers[a[2]];
   if (!s) { console.log('No MCP server found with name: ' + a[2]); process.exit(1); }
-  const r = cp.spawnSync(s.command, s.args, { input: '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"stand-in","version":"1"}}}\\n', encoding: 'utf8' });
+  const r = cp.spawnSync(s.command, s.args, { input: '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"stand-in","version":"1"}}}\\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\\n', encoding: 'utf8', timeout: 5000, maxBuffer: 1 << 26 });
   const ok = /"result":\\{"capabilities"/.test(r.stdout || '');
-  console.log(a[2] + ':\\n  Status: ' + (ok ? '✓ Connected' : '✘ Failed to connect'));
+  const listed = /"result":\\{"tools":\\[\\{/.test(r.stdout || '');
+  console.log(a[2] + ':\\n  Status: ' + (!ok ? '✘ Failed to connect' : listed ? '✓ Connected' : '! Connected · tools fetch failed'));
   process.exit(0);
 }
 process.exit(1);
@@ -99,7 +101,7 @@ try {
   if (real) {
     const list = spawnSync('claude', ['mcp', 'list'], { env, cwd: home, encoding: 'utf8' });
     log(`claude mcp list (real claude, HOME=${home}):\n${list.stdout}`);
-    check(/algoglyph: .*algoglyph-mcp\.mjs.*Connected/.test(list.stdout), 'the real claude does not list algoglyph as connected');
+    check(/algoglyph: .*algoglyph-mcp\.mjs.*Connected\s*$/m.test(list.stdout), 'the real claude does not list algoglyph as connected with its tools');
   } else {
     const c = claudeCalls();
     check(JSON.stringify(c[0]) === JSON.stringify(['mcp', 'remove', 'algoglyph', '-s', 'user']), `first claude call: ${JSON.stringify(c[0])}`);

@@ -378,14 +378,21 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
   `${XDG_DATA_HOME:-~/.local/share}/algoglyph/<revision>/`, switches the link `current` with one
   rename and removes older revisions, then `claude mcp remove`/`add -s user algoglyph -- <node>
   <dir>/current/algoglyph-mcp.mjs` and refuses to finish unless `claude mcp get algoglyph` reports
-  it connected. A version manager's shim is replaced by the executable it resolves to. Without
+  it connected with its tools: "Connected · tools fetch failed" is a refusal. A version manager's shim is replaced by the executable it resolves to. Without
   `claude` it prints the `mcpServers` entry to add by hand. Any failure before registering leaves
   nothing installed or registered. Running it again is the update; `--uninstall` removes both.
+- **Listed in time**: Claude Code asks for `tools/list` as soon as it connects and gives up after a
+  few seconds. A package's output schema comes from running its examples, so the runtime's build
+  script embeds the one `public/capabilities.json` records for the same source digest
+  (`script::recorded_output`), and listing runs none. A package whose source changed since runs its
+  examples as before; `capabilities export` and its `--check` always run them all
+  (`Registry::computed`), so a stale record is refused and never confirms itself. Proved over a model in
+  `proofs/recorded-output/proof.lean`; timed, recorded against computed, by `just describe-bench`.
 - **Checked**: `test/capability-host.test.ts` (the published tools; the fixtures; the native
   binary line for line on one session that calls every capability), `test/install-channel.test.ts`
   (the build's functions, the host's self-test, and the line end to end against a local server:
   `scripts/install-check.mjs` in a fresh HOME with a stand-in `claude` that connects to what is
-  registered, the official MCP SDK through `examples/*/mcp-client.mjs`, the update, the uninstall;
+  registered and lists its tools within Claude Code's limit, the official MCP SDK through `examples/*/mcp-client.mjs`, the update, the uninstall;
   a tampered file, a failing self-test, a wrong manifest, no `claude`, no Node), the browser gate's
   `install` section (the line and both copy buttons in a real browser, the served files against
   their manifest), and after every deploy `verify.yml` runs `install-check.mjs` against production
@@ -782,6 +789,9 @@ the algorithm and theorems about it, under a header that lists what is proved an
   `set_option warn.sorry false in` in its file and named in its "Not proved" list. The gate prints
   them on every run, lets `sorryAx` stand behind them alone, and refuses an entry once its theorem
   is proved, so the list only shrinks.
+- **The runtime's proofs** are `proofs/<subject>/proof.lean`, under the same gate.
+  `proofs/recorded-output/proof.lean`: a package described from its record is described as its
+  examples would describe it, and a changed source is always computed anew.
 - **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.
@@ -1194,9 +1204,11 @@ the network may already serve a newer deploy's to a page the offline cache answe
 asks the lab. The badge beside the lab's digest says whether the lab is starting, ready, stopped or
 did not start, a cell with no result says the same, and a lab that did not start leaves the document
 readable and is started again by the next evaluation. A cell's time does not count the lab's start.
-The start itself is short because a package loads (compiles, and runs its examples) when it is first
-asked for (`script::Packaged`), not when the registry is built; what asks for every descriptor
-(`manifest`, MCP `tools/list`) still loads them all.
+The start itself is short because a package loads (compiles) when it is first asked for
+(`script::Packaged`), not when the registry is built, and takes its output schema from the build's
+record instead of running its examples; what asks for every descriptor (`manifest`, MCP
+`tools/list`) loads them all, and `manifest` also runs the reference
+request of each package that names no views of its own.
 
 Everything below the page runs without a DOM. A cell's fingerprint hashes its definition, its
 capability pin, the lab digest and the fingerprints of what it reads; a change makes exactly that
