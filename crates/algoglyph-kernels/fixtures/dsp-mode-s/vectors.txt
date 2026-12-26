@@ -1,5 +1,5 @@
 # Mode S frames and position reports with their published values (Junzi Sun, "The 1090 Megahertz
-# Riddle", mode-s.org). Read by the kernel (src/dsp/squitter.rs) and by the plate adsb-cpr
+# Riddle", mode-s.org). Read by the kernel (src/dsp/squitter/) and by the plate adsb-cpr
 # (test/mode-s-vectors.test.ts), so the two implementations answer to one source.
 #   frame <hex> field=value ...
 #   pair <even lat> <even lon> <odd lat> <odd lon> <newest is odd> <latitude> <longitude>
@@ -23,3 +23,58 @@ zones 86.6 2
 zones 87 2
 zones 87.1 1
 zones 90 1
+# Replies to radars, as antirez/dump1090 (BSD 3-clause) reads them in the recording of its own
+# tests, testfiles/modes1.bin: the address, and the height in feet or the squawk.
+reply 02E60DB1AC27F4 df=0 icao=4D2023 alt=21025
+reply 02E60E95BFC8F2 df=0 icao=4D2023 alt=22325
+reply 02E60E964020E0 df=0 icao=4D2023 alt=22350
+reply 02E60E99BF80A8 df=0 icao=4D2023 alt=22425
+reply 02E60E9A4068BA df=0 icao=4D2023 alt=22450
+reply 02E60EB841B511 df=0 icao=4D2023 alt=22800
+reply 02E60EB9BE4118 df=0 icao=4D2023 alt=22825
+reply 20000E30982614 df=4 icao=4D2023 alt=21800
+reply 20000E909EE164 df=4 icao=4D2023 alt=22200
+reply 20000F1F684A6C df=4 icao=4D2023 alt=23375
+reply 280010248C796B df=5 icao=4D2023 squawk=112
+reply A0000DB2B65A37277E1FC25DE2A0 df=20 icao=4D2023 alt=21050
+reply A0200E9910010080E60000A90752 df=20 icao=4D2023 alt=22425
+reply A0200E999D500031E40000C661EC df=20 icao=4D2023 alt=22425
+reply A0200E99B62A35287E17C2D5EC8F df=20 icao=4D2023 alt=22425
+reply A0200EB0000000000000003FC97C df=20 icao=4D2023 alt=22600
+reply A0200EB02004D0F4CB18200BA365 df=20 icao=4D2023 alt=22600
+reply A80010248017072FFFFCC1E82DB8 df=21 icao=4D2023 squawk=112
+reply A80010248077072F7FFCBF13B03E df=21 icao=4D2023 squawk=112
+reply A800102480B70530200CC1BE9F9E df=21 icao=4D2023 squawk=112
+reply A8201024807705306004C369C73C df=21 icao=4D2023 squawk=112
+reply A8201024FA8103000000004DA3BC df=21 icao=4D2023 squawk=112
+# On the ground, from the same book: the speed (taxi) and the track (roll), and the published pair
+# with the receiver's place.
+#   surface <even lat> <even lon> <odd lat> <odd lon> <newest is odd> <receiver> <latitude> <longitude>
+frame 8C4841753A9A153237AEF0F275BE df=17 icao=484175 tc=7 taxi=17 roll=92.8125 odd=1
+frame 8C4841753AAB238733C8CD4020B1 df=17 icao=484175 tc=7 taxi=18 roll=140.625 odd=0 latcpr=115609 loncpr=116941
+frame 8C4841753A8A35323FAEBDAC702D df=17 icao=484175 tc=7 taxi=16 roll=98.4375 odd=1 latcpr=39199 loncpr=110269
+surface 115609 116941 39199 110269 1 51.990 4.375 52.320607 4.734735
+# Replies from that book, the address taken from the parity.
+reply 2000171806A983 df=4 icao=4CA7E8 alt=36000
+reply 2A00516D492B80 df=5 icao=510AF9 squawk=356
+# What a reply says beside its height or squawk, as numbers: flight status, downlink request and
+# utility message; and the callsign of a Comm-B reply, or none. The first two are the book's, the
+# rest are what dump1090 prints of its recording; the callsign there is the one the same aircraft
+# squitters.
+said 2A00516D492B80 icao=510AF9 fs=2 dr=0 um=2
+said A000083E202CC371C31DE0AA1CCF icao=484163 fs=0 dr=0 um=0 callsign=KLM1017
+said 20000E30982614 icao=4D2023 fs=0 dr=0 um=0
+said 20000E909EE164 icao=4D2023 fs=0 dr=0 um=0
+said 20000F1F684A6C icao=4D2023 fs=0 dr=0 um=0
+said 280010248C796B icao=4D2023 fs=0 dr=0 um=0
+said A0000DB2B65A37277E1FC25DE2A0 icao=4D2023 fs=0 dr=0 um=0 callsign=none
+said A0200E9910010080E60000A90752 icao=4D2023 fs=0 dr=4 um=0 callsign=none
+said A0200E999D500031E40000C661EC icao=4D2023 fs=0 dr=4 um=0 callsign=none
+said A0200E99B62A35287E17C2D5EC8F icao=4D2023 fs=0 dr=4 um=0 callsign=none
+said A0200EB0000000000000003FC97C icao=4D2023 fs=0 dr=4 um=0 callsign=none
+said A0200EB02004D0F4CB18200BA365 icao=4D2023 fs=0 dr=4 um=0 callsign=AMC421
+said A80010248017072FFFFCC1E82DB8 icao=4D2023 fs=0 dr=0 um=0 callsign=none
+said A80010248077072F7FFCBF13B03E icao=4D2023 fs=0 dr=0 um=0 callsign=none
+said A800102480B70530200CC1BE9F9E icao=4D2023 fs=0 dr=0 um=0 callsign=none
+said A8201024807705306004C369C73C icao=4D2023 fs=0 dr=4 um=0 callsign=none
+said A8201024FA8103000000004DA3BC icao=4D2023 fs=0 dr=4 um=0 callsign=none

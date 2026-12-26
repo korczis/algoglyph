@@ -1,5 +1,5 @@
-//! Mode S on 1090 MHz: [`ModeSReceiver`] finds the squitters of aircraft in a stream of IQ and
-//! reads them ([`super::squitter`]).
+//! Mode S on 1090 MHz: [`ModeSReceiver`] finds the squitters of aircraft, and their replies to
+//! radars, in a stream of IQ and reads them ([`super::squitter`]).
 //!
 //! A frame is an 8 µs preamble of four pulses and 56 or 112 bits of 1 µs, each a half-microsecond
 //! pulse in its first half (a one) or its second (a zero). The receiver
@@ -12,7 +12,8 @@
 //! 4. decides the bits together. A sample that straddles two pulses holds a part of each, and at
 //!    2 MS/s every sample may; a two-state trellis (the only memory is whether the bit before
 //!    ended in a pulse) finds the bits whose pulses, cut into samples the same way, lie nearest;
-//! 5. checks the parity, and in formats 17 and 18 flips back one bit when the parity locates it
+//! 5. checks the parity, takes a reply to a radar only from an aircraft that proved its address
+//!    within a minute, and in formats 17 and 18 flips back one bit when the parity locates it
 //!    and the trellis had held it among the most doubtful.
 //!
 //! The stream is worked through in hops of a fixed size counted from its first sample, so it gives
@@ -21,7 +22,7 @@
 //! after its last.
 
 use super::nco::Nco;
-use super::squitter::{damaged_bit, syndrome, Message, SpeedKind, Tracker, LONG, SHORT};
+use super::squitter::{damaged_bit, length, syndrome, Message, SpeedKind, Tracker, LONG};
 use super::C32;
 
 /// The sample rates a receiver takes, in Hz.
@@ -54,7 +55,8 @@ pub struct Frame {
     bytes: [u8; LONG],
     len: usize,
     pub message: Message,
-    /// Latitude and longitude, when this report completed a pair.
+    /// Latitude and longitude, when this report completed a pair, or came from the ground near the
+    /// receiver's known place.
     pub position: Option<(f64, f64)>,
     /// The height of its pulses, dBFS.
     pub level_db: f32,
@@ -74,8 +76,6 @@ impl Frame {
     /// order, NaN where the frame does not say.
     pub fn row(&self) -> [f64; ROW.len()] {
         let m = &self.message;
-        let or_nan = |v: Option<f64>| v.unwrap_or(f64::NAN);
-        let flag = |v: Option<bool>| or_nan(v.map(|b| f64::from(u8::from(b))));
         let velocity = m.velocity;
         [
             self.at,
@@ -104,7 +104,49 @@ impl Frame {
             or_nan(m.cpr.map(|c| f64::from(c.lon))),
         ]
     }
+
+    /// What the frame says of the aircraft's state and of its flight on the ground: the columns
+    /// [`STATUS`] names, in its order, NaN where the frame does not say.
+    pub fn status_row(&self) -> [f64; STATUS.len()] {
+        let m = &self.message;
+        [
+            or_nan(m.squawk.map(f64::from)),
+            flag(m.on_ground),
+            or_nan(m.surface.and_then(|s| s.speed_kt)),
+            or_nan(m.surface.and_then(|s| s.track_deg)),
+            or_nan(m.emergency.map(|e| f64::from(e.code()))),
+            or_nan(m.flight_status.map(|s| f64::from(s.code()))),
+            flag(m.alert),
+            flag(m.ident),
+            or_nan(m.target.and_then(|t| t.altitude_ft)),
+            or_nan(m.target.and_then(|t| t.heading_deg)),
+        ]
+    }
 }
+
+/// A column of a frame that does not say it is no number.
+fn or_nan(v: Option<f64>) -> f64 {
+    v.unwrap_or(f64::NAN)
+}
+
+fn flag(v: Option<bool>) -> f64 {
+    or_nan(v.map(|b| f64::from(u8::from(b))))
+}
+
+/// The columns of [`Frame::status_row`]. A host asks how many there are; new ones are only ever
+/// appended.
+pub const STATUS: [&str; 10] = [
+    "squawk, its four digits as a number, 7700",
+    "on the ground, 1 or 0",
+    "speed on the ground, kt",
+    "track on the ground, degrees",
+    "emergency: 0 none, 1 general, 2 medical, 3 minimum fuel, 4 no radio, 5 unlawful interference, 6 downed",
+    "flight status: 0 airborne, 1 ground, 2 alert airborne, 3 alert ground, 4 alert and ident, 5 ident, 6 and 7 unassigned",
+    "alert, 1 or 0",
+    "ident, 1 or 0",
+    "altitude selected, ft",
+    "heading selected, degrees",
+];
 
 /// The columns of [`Frame::row`].
 pub const ROW: [&str; 20] = [
@@ -264,7 +306,7 @@ impl ModeSReceiver {
         let shapes: Vec<Shape> = (0..steps)
             .map(|k| Shape::new(chip, len, k as f64 / steps as f64))
             .collect();
-        let ahead = shapes.iter().map(|s| s.first + s.data.len()).max()? + 1;
+        let ahead = shapes.iter().fold(0, |n, s| n.max(s.first + s.data.len())) + 1;
         let near = chip.ceil() as usize;
         let span = ahead + near + 2;
         Some(Self {
@@ -290,6 +332,12 @@ impl ModeSReceiver {
             frames: Vec::with_capacity(16),
             counts: Counts::default(),
         })
+    }
+
+    /// Say where the receiver stands, latitude and longitude in degrees: what a report from the ground
+    /// needs to give a position by itself ([`Tracker::set_reference`]). `false` for no such place.
+    pub fn set_reference(&mut self, here: Option<(f64, f64)>) -> bool {
+        self.tracker.set_reference(here)
     }
 
     /// The samples after a frame's last that may pass before it is out.
@@ -439,18 +487,21 @@ impl ModeSReceiver {
         let mut damaged: Option<(Read, usize, usize)> = None;
         for (_, at, k) in best.into_iter().filter(|b| b.0 < MISFIT) {
             let read = self.shapes[k].read(&self.mag[at..]);
-            let len = match read.bytes[0] >> 3 {
-                11 => SHORT,
-                17 | 18 => LONG,
-                _ => continue,
-            };
+            let df = read.bytes[0] >> 3;
+            let Some(len) = length(df) else { continue };
+            let start = at as f64 + k as f64 / steps as f64;
+            let now = (self.base as f64 + start) / self.rate;
+            let known = |icao| self.tracker.proven(icao, now);
+            if let Some(m) = Message::reply(&read.bytes[..len], known) {
+                return Some(self.keep(&read, len, m, start, 0));
+            }
             if let Some(m) = Message::read(&read.bytes[..len]) {
                 // the answer to an interrogator leaves seven bits of the parity open, so it is
                 // taken only from an aircraft already heard
                 if m.interrogator == 0 || self.tracker.knows(m.icao) {
-                    return Some(self.keep(&read, len, m, at as f64 + k as f64 / steps as f64, 0));
+                    return Some(self.keep(&read, len, m, start, 0));
                 }
-            } else if len == LONG && damaged.as_ref().is_none_or(|(d, ..)| read.error < d.error) {
+            } else if matches!(df, 17 | 18) && damaged.as_ref().is_none_or(|(d, ..)| read.error < d.error) {
                 damaged = Some((read, at, k));
             }
         }
@@ -551,6 +602,7 @@ impl Shape {
 mod tests {
     use super::*;
     use crate::dsp::squitter::tests::hex;
+    use crate::dsp::squitter::{crc24, KNOWN_S, SHORT};
     use crate::dsp::Sample;
     use crate::dsp::synth::{add_noise, quantise_int8, Aircraft, Burst, Squitters};
 
@@ -627,6 +679,54 @@ mod tests {
         }
     }
 
+    /// A reply of format 5 that says squawk 7700, from this address.
+    fn emergency(icao: u32) -> String {
+        let data = [5 << 3, 0, 0x0A, 0xAA];
+        let parity = crc24(&data) ^ icao;
+        data.iter().map(|b| format!("{b:02X}")).collect::<String>() + &format!("{parity:06X}")
+    }
+
+    #[test]
+    fn a_reply_is_taken_only_from_an_aircraft_that_proved_itself_lately() {
+        let rate = 2_000_000;
+        let fs = f64::from(rate);
+        let own = emergency(0x4840D6);
+        let bursts = [burst(&own, 0.1 * fs, -20.0), burst(CALLSIGN, 0.2 * fs, -20.0),
+            burst(&own, 0.3 * fs, -20.0), burst(&emergency(0x4840D7), 0.4 * fs, -20.0)];
+        let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+        let first = r.process(&sky(&bursts, rate, (0.5 * fs) as usize, -50.0, 9)).to_vec();
+        let said: Vec<_> = first.iter().map(|f| (f.message.df, f.message.icao, f.message.squawk)).collect();
+        assert_eq!(said, [(17, 0x4840D6, None), (5, 0x4840D6, Some(7700))]);
+        assert_eq!(first[1].bytes(), hex(&own));
+        // a minute later its word alone is worth nothing, however often it was believed
+        let quiet = vec![C32::default(); rate as usize];
+        let again = sky(&[burst(&own, 5000.0, -20.0)], rate, 9000, -50.0, 3);
+        let mut heard = Vec::new();
+        for second in 1..KNOWN_S as usize + 5 {
+            r.process(&quiet);
+            if second % 20 == 19 || second > KNOWN_S as usize {
+                heard.extend(r.process(&again).iter().map(|_| second));
+            }
+        }
+        assert_eq!(heard, [19, 39, 59]);
+    }
+
+    #[test]
+    fn an_aircraft_on_the_ground_is_placed_when_the_receiver_knows_where_it_stands() {
+        let rate = 2_400_000;
+        let report = burst("8C4841753A8A35323FAEBDAC702D", 9_000.3, -20.0);
+        let iq = sky(&[report], rate, 12_000, -50.0, 3);
+        let place = |here| {
+            let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+            assert!(r.set_reference(here));
+            r.process(&iq)[0].position
+        };
+        assert_eq!(place(None), None);
+        let (lat, lon) = place(Some((51.99, 4.375))).unwrap();
+        assert!((lat - 52.320607).abs() < 1e-5 && (lon - 4.734735).abs() < 1e-5);
+        assert!(!ModeSReceiver::new(rate, 0.0).unwrap().set_reference(Some((0.0, 181.0))));
+    }
+
     #[test]
     fn a_stream_cut_anywhere_gives_the_same_frames() {
         for rate in RATES {
@@ -659,6 +759,7 @@ mod tests {
                 let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
                 let end = (start + 120e-6 * f64::from(rate)).ceil() as usize;
                 assert_eq!(r.process(&iq[..end + r.latency()]).len(), 1, "{rate} {start}");
+                assert_eq!(r.frames()[0].bytes(), &b.frame, "{rate} {start}");
             }
         }
     }
@@ -771,6 +872,40 @@ mod tests {
         let mut wrong = b;
         wrong.frame[6] ^= 1;
         assert!(receive(&sky(&[wrong], rate, 10_000, -50.0, 3), rate).is_empty());
+    }
+
+    #[test]
+    fn a_repair_that_makes_another_format_of_it_is_none() {
+        // format 19, a military squitter nobody reads here, with a parity that holds
+        let mut frame = [0x5A; LONG];
+        frame[0] = 19 << 3;
+        let parity = crc24(&frame[..11]);
+        frame[11..].copy_from_slice(&parity.to_be_bytes()[1..]);
+        let rate = 8_000_000;
+        let b = Burst { frame, ..burst(EVEN, 5_000.0, -20.0) };
+        let mut iq = sky(&[b], rate, 10_000, -50.0, 3);
+        // the bit that tells it from format 17
+        hurt(&mut iq, &b, rate, 3);
+        let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+        assert!(r.process(&iq).is_empty());
+        assert!(r.counts().preambles > 0);
+    }
+
+    #[test]
+    fn an_airspeed_says_which_it_is() {
+        let rate = 2_400_000;
+        // the published airspeed, and the same frame with the bit that says indicated
+        let kind = |indicated: bool| {
+            let mut b = burst("8DA05F219B06B6AF189400CBC33F", 5_000.3, -20.0);
+            if indicated {
+                b.frame[7] &= 0x7F;
+                let parity = crc24(&b.frame[..11]);
+                b.frame[11..].copy_from_slice(&parity.to_be_bytes()[1..]);
+            }
+            let row = receive(&sky(&[b], rate, 10_000, -50.0, 3), rate)[0].row();
+            (row[13], row[16])
+        };
+        assert_eq!((kind(true), kind(false)), ((375.0, 1.0), (375.0, 2.0)));
     }
 
     #[test]
@@ -895,6 +1030,54 @@ mod tests {
             let c = invented(rate, 2, 77);
             assert!(c.preambles > 1000 && c.frames == 0, "{rate}: {c:?}");
         }
+    }
+
+    #[test]
+    #[ignore = "a measurement (just dsp-bench)"]
+    fn throughput_in_a_crowded_sky_and_of_one_message() {
+        /// The seconds of the quickest of some runs: the others waited for a busy machine.
+        fn quickest(mut run: impl FnMut()) -> f64 {
+            let one = |_| {
+                let t = std::time::Instant::now();
+                run();
+                t.elapsed().as_secs_f64()
+            };
+            (0..7).map(one).fold(f64::INFINITY, f64::min)
+        }
+        // 200 aircraft near and far, some nine hundred frames a second, many over one another
+        for rate in [2_000_000u32, 10_000_000] {
+            let mut sky = Squitters::new(f64::from(rate), 0.0);
+            for i in 0..200 {
+                let far = f64::from(i % 20);
+                sky.add(Aircraft { icao: 1000 + i, lat: 50.0 + far / 10.0, level_db: -15.0 - 1.5 * far, ..craft() });
+            }
+            sky.set_noise(-45.0, 11);
+            let mut iq = Vec::new();
+            sky.process(2 * rate as usize, &mut iq);
+            quantise_int8(&mut iq);
+            let mut counts = Counts::default();
+            let times = 2.0 / quickest(|| {
+                let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+                for c in iq.chunks(131_072) {
+                    r.process(c);
+                }
+                counts = r.counts();
+            });
+            println!("mode-s {rate} S/s, crowded: {times:.1} times real time; {} sent, {counts:?}", sky.sent());
+            // slower than the radio, it would lose samples
+            assert!(times > 1.0, "{rate}: {times:.2} times real time");
+        }
+        let squitters = [CALLSIGN, EVEN, "8D485020994409940838175B284F", "8C4841753A8A35323FAEBDAC702D"].map(hex);
+        let replies = ["2000171806A983", "2A00516D492B80", "A000083E202CC371C31DE0AA1CCF"].map(hex);
+        let time = |what: &str, frames: &[Vec<u8>], read: &dyn Fn(&[u8]) -> bool| {
+            const ROUNDS: usize = 20_000;
+            let s = quickest(|| assert!((0..ROUNDS).all(|_| frames.iter().all(|f| read(std::hint::black_box(f))))));
+            let ns = s * 1e9 / (ROUNDS * frames.len()) as f64;
+            println!("mode-s, one {what} read: {ns:.0} ns");
+            assert!(ns < 5_000.0, "{what}: {ns:.0} ns");
+        };
+        time("squitter", &squitters, &|f| std::hint::black_box(Message::read(f)).is_some());
+        time("reply", &replies, &|f| std::hint::black_box(Message::reply(f, |_| true)).is_some());
     }
 
     #[test]

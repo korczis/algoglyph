@@ -64,3 +64,52 @@ An extended squitter is 112 bits sent by pulse-position modulation at 1 Mbit/s a
 A compact position report encodes latitude and longitude as 17-bit fractions of a zone. Even frames divide latitude into 60 zones and odd frames into 59, and longitude zones depend on the latitude band NL(lat); combining one even and one odd report resolves which zone the aircraft is in, and gives a global position to about 5 m. The plate's aircraft is time-lapsed, a few seconds of flight between reports, set by a control up to the 10 s within which a receiver pairs two reports; a report left older than that by a dropped frame is not paired, since the two could lie in different zones. Without that limit a single dropped frame at the default 8 s gap decoded a fix 681 km off (seed 1); the plate's test checks every decoded fix against its own quantisation over forty seeds at gaps of 8 and 10 s, with frames dropped.
 
 **Data.** The plate takes no data of a reader's. A position needs an even and an odd report up to 10 s apart, so a capture of the received pulses at 2 samples per microsecond would run to some twenty million samples, far beyond what a series holds; and the error of each fix is measured against the track the plate flew.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `even` | string | "8D40621D58C382D690C8AC2863A7" |  |
+| `newest_odd` | boolean | false |  |
+| `odd` | string | "8D40621D58C386435CC412692AD6" |  |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `address` | "40621D" |
+| `altitude_ft` | 38000 |
+| `latitude` | 52.2572021484375 |
+| `latitude_zones` | [8, 8] |
+| `longitude` | 3.91937255859375 |
+| `longitude_zones` | [0, 0] |
+| `zones_of_longitude` | 36 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `address`, `altitude_ft`, `latitude`, `longitude`, `zones_of_longitude`
+- a chart of `latitude_zones`
+- a chart of `longitude_zones`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.adsb-cpr) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/adsb-cpr) |
+| CLI | `echo '{"even":"8D40621D58C382D690C8AC2863A7","newest_odd":false,"odd":"8D40621D58C386435CC412692AD6"}' \| just capabilities invoke algoglyph.adsb-cpr -` |
+| Rhai | `adsb_cpr(#{ … })` or `invoke("algoglyph.adsb-cpr", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.adsb-cpr/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_adsb-cpr` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

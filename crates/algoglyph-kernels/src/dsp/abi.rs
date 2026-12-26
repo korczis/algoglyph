@@ -88,6 +88,36 @@
 //!                                               16 speed: 0 over ground, 1 indicated, 2 true
 //!                                               17 position report is odd
 //!                                               18 its 17-bit latitude   19 its longitude
+//!   ag_dsp_mode_s_status(h) -> *f64             what the same frames say beside that, one row each
+//!                                               of ag_dsp_mode_s_status_columns() f64, valid
+//!                                               until the next run on h; NaN, never 0, where a
+//!                                               frame does not say:
+//!                                                0 squawk, 7700 as its digits read
+//!                                                1 on the ground, 1 or 0
+//!                                                2 speed on the ground, kt
+//!                                                3 track on the ground, degrees
+//!                                                4 emergency: 0 it says none, 1 general (squawk
+//!                                                  7700), 2 medical, 3 minimum fuel, 4 no radio
+//!                                                  (7600), 5 unlawful interference (7500),
+//!                                                  6 downed
+//!                                                5 flight status: 0 airborne, 1 on the ground,
+//!                                                  2 alert, airborne, 3 alert, on the ground,
+//!                                                  4 alert and ident, 5 ident, 6 and 7 unassigned
+//!                                                6 alert, 1 or 0 (the squawk was changed lately
+//!                                                  or is an emergency's)
+//!                                                7 ident, 1 or 0 (the pilot pressed the button)
+//!                                                8 altitude selected, ft
+//!                                                9 heading selected, degrees
+//!   ag_dsp_mode_s_status_columns() -> u32       the f64 in such a row: step by it, for later
+//!                                               columns are only ever appended
+//!   ag_dsp_mode_s_reference(h, lat, lon) -> u32 where the receiver stands, degrees: a report from
+//!                                               the ground then gives its position alone, right
+//!                                               within 45 NM of there. 1, or 0 when h is no Mode S
+//!                                               receiver or the place is not on Earth or not a
+//!                                               number, and nothing changes. It only goes in: no
+//!                                               call gives it back. Without it a pair from the
+//!                                               ground is placed by the last aircraft placed in the
+//!                                               air, and is NaN before there is one
 //!   ag_dsp_mode_s_text(h) -> *u8                beside each row 22 bytes: the frame's 14 (a short
 //!                                               one's last 7 are 0), then the callsign's 8
 //!                                               characters (0 without one)
@@ -141,6 +171,8 @@ struct Slot {
     text: Vec<u8>,
     /// Rows of numbers: a spectrum's peaks, or the frames received.
     rows: Vec<f64>,
+    /// Beside the rows of the frames received, what [`mode_s::STATUS`] names.
+    status: Vec<f64>,
 }
 
 thread_local! {
@@ -159,6 +191,7 @@ fn add(block: Block) -> u32 {
             out_f: Vec::new(),
             text: Vec::new(),
             rows: Vec::new(),
+            status: Vec::new(),
         });
         match s.iter().position(Option::is_none) {
             Some(i) => {
@@ -190,6 +223,7 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
         out_f,
         text,
         rows,
+        status,
         ..
     } = slot;
     match block {
@@ -230,10 +264,12 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
         Block::Spectrum(a) => a.process(&input[..n]) as u32,
         Block::ModeS(r) => {
             rows.clear();
+            status.clear();
             text.clear();
             let frames = r.process(&input[..n]);
             for f in frames {
                 rows.extend_from_slice(&f.row());
+                status.extend_from_slice(&f.status_row());
                 let end = text.len() + LONG;
                 text.extend_from_slice(f.bytes());
                 text.resize(end, 0);
@@ -594,14 +630,21 @@ pub extern "C" fn ag_dsp_spectrum_peaks_data(h: u32) -> *const f64 {
     spectrum(h, |_, out| out.as_ptr()).unwrap_or(core::ptr::null())
 }
 
+/// What a receiver's last run gave its host to read.
+struct Rows<'a> {
+    rows: &'a [f64],
+    status: &'a [f64],
+    text: &'a [u8],
+}
+
 #[no_mangle]
 pub extern "C" fn ag_dsp_mode_s_new(rate: u32, offset: f64) -> u32 {
     ModeSReceiver::new(rate, offset).map_or(0, |r| add(Block::ModeS(Box::new(r))))
 }
 
-fn mode_s<R>(h: u32, f: impl FnOnce(&ModeSReceiver, &[f64], &[u8]) -> R) -> Option<R> {
-    with(h, |s| match &s.block {
-        Block::ModeS(r) => Some(f(r, &s.rows, &s.text)),
+fn mode_s<R>(h: u32, f: impl FnOnce(&mut ModeSReceiver, &Rows) -> R) -> Option<R> {
+    with(h, |s| match &mut s.block {
+        Block::ModeS(r) => Some(f(r, &Rows { rows: &s.rows, status: &s.status, text: &s.text })),
         _ => None,
     })
     .flatten()
@@ -609,17 +652,32 @@ fn mode_s<R>(h: u32, f: impl FnOnce(&ModeSReceiver, &[f64], &[u8]) -> R) -> Opti
 
 #[no_mangle]
 pub extern "C" fn ag_dsp_mode_s_rows(h: u32) -> *const f64 {
-    mode_s(h, |_, rows, _| rows.as_ptr()).unwrap_or(core::ptr::null())
+    mode_s(h, |_, out| out.rows.as_ptr()).unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_mode_s_status(h: u32) -> *const f64 {
+    mode_s(h, |_, out| out.status.as_ptr()).unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_mode_s_status_columns() -> u32 {
+    mode_s::STATUS.len() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_mode_s_reference(h: u32, lat: f64, lon: f64) -> u32 {
+    mode_s(h, |r, _| u32::from(r.set_reference(Some((lat, lon))))).unwrap_or(0)
 }
 
 #[no_mangle]
 pub extern "C" fn ag_dsp_mode_s_text(h: u32) -> *const u8 {
-    mode_s(h, |_, _, text| text.as_ptr()).unwrap_or(core::ptr::null())
+    mode_s(h, |_, out| out.text.as_ptr()).unwrap_or(core::ptr::null())
 }
 
 #[no_mangle]
 pub extern "C" fn ag_dsp_mode_s_count(h: u32, what: u32) -> f64 {
-    mode_s(h, |r, _, _| {
+    mode_s(h, |r, _| {
         let c = r.counts();
         match what {
             0 => c.preambles as f64,
@@ -633,7 +691,7 @@ pub extern "C" fn ag_dsp_mode_s_count(h: u32, what: u32) -> f64 {
 
 #[no_mangle]
 pub extern "C" fn ag_dsp_mode_s_latency(h: u32) -> u32 {
-    mode_s(h, |r, _, _| r.latency() as u32).unwrap_or(0)
+    mode_s(h, |r, _| r.latency() as u32).unwrap_or(0)
 }
 
 #[no_mangle]
@@ -701,6 +759,7 @@ pub extern "C" fn ag_dsp_sky_sent(h: u32) -> f64 {
 
 #[cfg(test)]
 mod tests {
+    use super::super::squitter::{crc24, tests::hex};
     use super::super::{fm, synth};
     use super::*;
 
@@ -1098,5 +1157,135 @@ mod tests {
         assert_eq!(ag_dsp_mode_s_new(1_000_000, 0.0), 0);
         assert_eq!(ag_dsp_sky_new(1_000_000, 0.0), 0);
         assert_eq!(ag_dsp_sky_new(RATE, 1.2e6), 0);
+    }
+
+    /// Send frames given in hexadecimal to a receiver, a quarter of a millisecond apart: of each its
+    /// 20 columns and those of its status, `None` where one is NaN.
+    fn heard(rx: u32, frames: &[String]) -> Vec<(Vec<Option<f64>>, Vec<Option<f64>>)> {
+        const RATE: f64 = 2_400_000.0;
+        let gap = 600;
+        let mut iq = vec![C32::default(); gap * (frames.len() + 1) + ag_dsp_mode_s_latency(rx) as usize];
+        for (k, f) in frames.iter().enumerate() {
+            let bytes = hex(f);
+            let mut frame = [0; LONG];
+            frame[..bytes.len()].copy_from_slice(&bytes);
+            let start = (gap * k) as f64 + 100.3;
+            synth::Burst { frame, len: bytes.len(), start, level_db: -10.0, carrier_hz: 0.0, phase: 0.1 }
+                .add_to(&mut iq, 0, RATE);
+        }
+        write_f32(rx, &iq);
+        let n = ag_dsp_run(rx, iq.len()) as usize;
+        assert_eq!(n, frames.len(), "{frames:?}");
+        let columns = ag_dsp_mode_s_status_columns() as usize;
+        // SAFETY: n rows of each until the next run on rx.
+        let (rows, status) = unsafe {
+            (core::slice::from_raw_parts(ag_dsp_mode_s_rows(rx), 20 * n),
+                core::slice::from_raw_parts(ag_dsp_mode_s_status(rx), columns * n))
+        };
+        let said = |row: &[f64]| row.iter().map(|&v| (!v.is_nan()).then_some(v)).collect();
+        rows.chunks_exact(20).zip(status.chunks_exact(columns)).map(|(r, s)| (said(r), said(s))).collect()
+    }
+
+    const ICAO: u32 = 0xABCDEF;
+
+    fn written(bytes: &[u8]) -> String {
+        bytes.iter().map(|b| format!("{b:02X}")).collect()
+    }
+
+    /// A squitter of the invented aircraft: fields of so many bits, each with its value, in order.
+    fn squitter(fields: &[(u32, u64)]) -> String {
+        assert_eq!(fields.iter().map(|f| f.0).sum::<u32>(), 56);
+        written(&synth::extended_squitter(ICAO, fields.iter().fold(0, |v, &(len, x)| v << len | x)))
+    }
+
+    /// Its reply of format 5 with this flight status and identity code.
+    fn reply(status: u8, code: u16) -> String {
+        let [a, b] = code.to_be_bytes();
+        let data = [5 << 3 | status, 0, a, b];
+        written(&data) + &format!("{:06X}", crc24(&data) ^ ICAO)
+    }
+
+    #[test]
+    fn every_column_of_the_status_is_there_when_it_is_said_and_no_number_when_it_is_not() {
+        let rx = ag_dsp_mode_s_new(2_400_000, 0.0);
+        assert_eq!(ag_dsp_mode_s_status_columns(), 10);
+        let (yes, no) = (Some(1.0), Some(0.0));
+        let emergency = |state, squawk| squitter(&[(5, 28), (3, 1), (3, state), (13, squawk), (32, 0)]);
+        let surface = |speed, valid, track| squitter(&[(5, 6), (7, speed), (1, valid), (7, track), (1, 0), (35, 0)]);
+        let aloft = |status| squitter(&[(5, 11), (2, status), (1, 0), (12, 0xC38), (36, 0)]);
+        let target = |altitude, valid, heading| squitter(&[(5, 29), (2, 1), (2, 0), (11, altitude), (9, 0),
+            (1, valid), (9, heading), (17, 0)]);
+        // squawk, ground, speed, track, emergency, flight status, alert, ident, altitude, heading
+        let mut want = vec![
+            // a callsign from an aircraft whose transponder says it flies
+            ("8D4840D6202CC371C32CE0576098".to_owned(), [None, no, None, None, None, None, None, None, None, None]),
+            (surface(39, 1, 32), [None, yes, Some(15.0), Some(90.0), None, None, None, None, None, None]),
+            // standing still, and heading north, are numbers
+            (surface(1, 1, 0), [None, yes, no, no, None, None, None, None, None, None]),
+            (surface(0, 0, 32), [None, yes, None, None, None, None, None, None, None, None]),
+            (emergency(5, 0x0AA2), [Some(7500.0), no, None, None, Some(5.0), None, None, None, None, None]),
+            (emergency(0, 0), [None, no, None, None, no, None, None, None, None, None]),
+            (emergency(7, 0), [None, no, None, None, None, None, None, None, None, None]),
+            (aloft(0), [None, no, None, None, None, None, no, no, None, None]),
+            (aloft(1), [None, no, None, None, None, None, yes, None, None, None]),
+            (aloft(3), [None, no, None, None, None, None, no, yes, None, None]),
+            (target(1126, 1, 384), [None, no, None, None, None, None, None, None, Some(36_000.0), Some(270.0)]),
+            (target(1, 1, 0), [None, no, None, None, None, None, None, None, no, no]),
+            (target(0, 0, 384), [None, no, None, None, None, None, None, None, None, None]),
+            // a squawk of 0000 is one
+            (reply(0, 0), [no, no, None, None, None, no, no, no, None, None]),
+            (reply(0, 0x0AAA), [Some(7700.0), no, None, None, yes, no, no, no, None, None]),
+        ];
+        for (code, ground, alert, ident) in [(1, yes, no, no), (2, no, yes, no), (3, yes, yes, no),
+            (4, None, yes, yes), (5, None, no, yes), (6, None, None, None), (7, None, None, None)] {
+            want.push((reply(code, 0), [no, ground, None, None, None, Some(f64::from(code)), alert, ident, None, None]));
+        }
+        let frames: Vec<String> = want.iter().map(|w| w.0.clone()).collect();
+        let got = heard(rx, &frames);
+        for ((row, status), (frame, want)) in got.iter().zip(&want) {
+            assert_eq!(status, want, "{frame}");
+            // the row of 20 has no column for any of it
+            assert_eq!(row.len(), 20);
+            assert!(row[13].is_none() && row[14].is_none(), "{frame}");
+        }
+        // the next run's rows take their place
+        assert_eq!(heard(rx, &frames[1..2])[0].1, want[1].1);
+        ag_dsp_free(rx);
+        let sky = ag_dsp_sky_new(2_400_000, 0.0);
+        for other in [0, sky, rx, u32::MAX] {
+            assert!(ag_dsp_mode_s_status(other).is_null());
+        }
+        ag_dsp_free(sky);
+    }
+
+    #[test]
+    fn a_receiver_told_where_it_stands_places_an_aircraft_on_the_ground() {
+        const GROUND: &str = "8C4841753A8A35323FAEBDAC702D";
+        let rx = ag_dsp_mode_s_new(2_400_000, 0.0);
+        let place = || {
+            let row = &heard(rx, &[GROUND.to_owned()])[0].0;
+            row[11].zip(row[12])
+        };
+        assert_eq!(place(), None, "eight places fit");
+        // refused, and nothing changes
+        let bad = [(90.1, 4.0), (-90.1, 4.0), (52.0, 180.1), (52.0, -180.1), (f64::NAN, 4.0), (52.0, f64::NAN),
+            (f64::INFINITY, 4.0), (52.0, f64::NEG_INFINITY)];
+        assert!(bad.iter().all(|&(lat, lon)| ag_dsp_mode_s_reference(rx, lat, lon) == 0));
+        assert_eq!(place(), None);
+        assert_eq!(ag_dsp_mode_s_reference(rx, 51.99, 4.375), 1);
+        assert!(bad.iter().all(|&(lat, lon)| ag_dsp_mode_s_reference(rx, lat, lon) == 0));
+        let (lat, lon) = place().unwrap();
+        assert!((lat - 52.320607).abs() < 1e-5 && (lon - 4.734735).abs() < 1e-5, "{lat} {lon}");
+        // what it was told is in no row
+        let (row, status) = heard(rx, &[GROUND.to_owned()]).remove(0);
+        assert!(row.iter().chain(&status).flatten().all(|&v| v != 51.99 && v != 4.375));
+        // the ends of the Earth are on it
+        assert!([(90.0, 180.0), (-90.0, -180.0)].iter().all(|&(lat, lon)| ag_dsp_mode_s_reference(rx, lat, lon) == 1));
+        ag_dsp_free(rx);
+        let sky = ag_dsp_sky_new(2_400_000, 0.0);
+        for other in [0, sky, rx, u32::MAX] {
+            assert_eq!(ag_dsp_mode_s_reference(other, 51.99, 4.375), 0);
+        }
+        ag_dsp_free(sky);
     }
 }
