@@ -1034,6 +1034,54 @@ mod tests {
 
     #[test]
     #[ignore = "a measurement (just dsp-bench)"]
+    fn throughput_in_a_crowded_sky_and_of_one_message() {
+        /// The seconds of the quickest of some runs: the others waited for a busy machine.
+        fn quickest(mut run: impl FnMut()) -> f64 {
+            let one = |_| {
+                let t = std::time::Instant::now();
+                run();
+                t.elapsed().as_secs_f64()
+            };
+            (0..7).map(one).fold(f64::INFINITY, f64::min)
+        }
+        // 200 aircraft near and far, some nine hundred frames a second, many over one another
+        for rate in [2_000_000u32, 10_000_000] {
+            let mut sky = Squitters::new(f64::from(rate), 0.0);
+            for i in 0..200 {
+                let far = f64::from(i % 20);
+                sky.add(Aircraft { icao: 1000 + i, lat: 50.0 + far / 10.0, level_db: -15.0 - 1.5 * far, ..craft() });
+            }
+            sky.set_noise(-45.0, 11);
+            let mut iq = Vec::new();
+            sky.process(2 * rate as usize, &mut iq);
+            quantise_int8(&mut iq);
+            let mut counts = Counts::default();
+            let times = 2.0 / quickest(|| {
+                let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+                for c in iq.chunks(131_072) {
+                    r.process(c);
+                }
+                counts = r.counts();
+            });
+            println!("mode-s {rate} S/s, crowded: {times:.1} times real time; {} sent, {counts:?}", sky.sent());
+            // slower than the radio, it would lose samples
+            assert!(times > 1.0, "{rate}: {times:.2} times real time");
+        }
+        let squitters = [CALLSIGN, EVEN, "8D485020994409940838175B284F", "8C4841753A8A35323FAEBDAC702D"].map(hex);
+        let replies = ["2000171806A983", "2A00516D492B80", "A000083E202CC371C31DE0AA1CCF"].map(hex);
+        let time = |what: &str, frames: &[Vec<u8>], read: &dyn Fn(&[u8]) -> bool| {
+            const ROUNDS: usize = 20_000;
+            let s = quickest(|| assert!((0..ROUNDS).all(|_| frames.iter().all(|f| read(std::hint::black_box(f))))));
+            let ns = s * 1e9 / (ROUNDS * frames.len()) as f64;
+            println!("mode-s, one {what} read: {ns:.0} ns");
+            assert!(ns < 5_000.0, "{what}: {ns:.0} ns");
+        };
+        time("squitter", &squitters, &|f| std::hint::black_box(Message::read(f)).is_some());
+        time("reply", &replies, &|f| std::hint::black_box(Message::reply(f, |_| true)).is_some());
+    }
+
+    #[test]
+    #[ignore = "a measurement (just dsp-bench)"]
     fn throughput_of_the_mode_s_receiver_and_its_decode_rates() {
         for off in [0.0, 1e6] {
             for rate in RATES {
