@@ -18,88 +18,88 @@
   ],
   "summary": {
     "package": {
-      "total": 73,
+      "total": 91,
       "dimensions": {
         "catalogue": {
-          "real": 73,
+          "real": 91,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 73,
+          "real": 91,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 47,
-          "partial": 26,
+          "real": 91,
+          "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 47,
+          "real": 91,
           "partial": 0,
-          "missing": 26,
+          "missing": 0,
           "n/a": 0
         },
         "lean": {
-          "real": 64,
-          "partial": 2,
-          "missing": 7,
+          "real": 91,
+          "partial": 0,
+          "missing": 0,
           "n/a": 0
         },
         "tests": {
-          "real": 47,
-          "partial": 26,
+          "real": 91,
+          "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 47,
-          "partial": 21,
-          "missing": 5,
+          "real": 91,
+          "partial": 0,
+          "missing": 0,
           "n/a": 0
         },
         "doc-en": {
-          "real": 73,
+          "real": 91,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 47,
+          "real": 91,
           "partial": 0,
-          "missing": 26,
+          "missing": 0,
           "n/a": 0
         },
         "trace": {
-          "real": 47,
+          "real": 91,
           "partial": 0,
-          "missing": 26,
+          "missing": 0,
           "n/a": 0
         },
         "visualization": {
-          "real": 5,
-          "partial": 68,
+          "real": 24,
+          "partial": 67,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 73,
+          "real": 91,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 73,
+          "real": 91,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 73,
+          "real": 91,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -107,10 +107,10 @@
       }
     },
     "legacy-live": {
-      "total": 385,
+      "total": 374,
       "dimensions": {
         "catalogue": {
-          "real": 385,
+          "real": 374,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -118,60 +118,60 @@
         "rhai": {
           "real": 0,
           "partial": 0,
-          "missing": 385,
+          "missing": 374,
           "n/a": 0
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 385
+          "n/a": 374
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 385
+          "n/a": 374
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 385
+          "n/a": 374
         },
         "tests": {
-          "real": 43,
+          "real": 0,
           "partial": 0,
-          "missing": 342,
+          "missing": 374,
           "n/a": 0
         },
         "pedagogy": {
           "real": 0,
-          "partial": 365,
+          "partial": 354,
           "missing": 20,
           "n/a": 0
         },
         "doc-en": {
           "real": 0,
-          "partial": 385,
+          "partial": 374,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 385,
+          "missing": 374,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 385
+          "n/a": 374
         },
         "visualization": {
-          "real": 42,
-          "partial": 343,
+          "real": 113,
+          "partial": 261,
           "missing": 0,
           "n/a": 0
         },
@@ -179,27 +179,27 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 385
+          "n/a": 374
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 385
+          "n/a": 374
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 385
+          "n/a": 374
         }
       }
     },
     "legacy-planned": {
-      "total": 1766,
+      "total": 1761,
       "dimensions": {
         "catalogue": {
-          "real": 1766,
+          "real": 1761,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -208,79 +208,79 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "tests": {
           "real": 1,
           "partial": 0,
           "missing": 0,
-          "n/a": 1765
+          "n/a": 1760
         },
         "pedagogy": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "doc-en": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 1766,
+          "missing": 1761,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "visualization": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "smart-cell": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1766
+          "n/a": 1761
         }
       }
     }
@@ -311,7 +311,6 @@
     "binary-quicksort",
     "binary-trie",
     "binomial-queue",
-    "bipartite-matching",
     "biquad-filters",
     "bitonic-sort",
     "blitsort",
@@ -361,7 +360,6 @@
     "crc-division",
     "crdt-convergence",
     "credible-path",
-    "critical-path",
     "crumsort",
     "crystal-diffraction",
     "crystal-lattices",
@@ -369,7 +367,6 @@
     "currents-and-magnetic-fields",
     "curved-spacetime",
     "d-ary-heapsort",
-    "dag-shortest-paths",
     "daubechies-dwt",
     "dbscan",
     "dempster-shafer",
@@ -450,13 +447,11 @@
     "josephus-circle",
     "k-means-plus-plus",
     "k-way-merge-sort",
-    "kahn-waves",
     "kd-tree",
     "kinematics-graphs",
     "kinetic-chain",
     "kirkpatrick-reisch-sort",
     "knapsack-dp",
-    "kosaraju-scc",
     "kruskal-mst",
     "kuramoto",
     "label-propagation",
@@ -504,6 +499,7 @@
     "noise-colours",
     "noisy-or",
     "octosort",
+    "on-off-keyed-bursts",
     "optimal-bst",
     "orthogonal-sweep",
     "oscillating-merge-sort",
@@ -518,7 +514,6 @@
     "parallel-samplesort",
     "pareto-front",
     "particle-swarm",
-    "path-compression",
     "path-tracing",
     "pathfinding-compare",
     "pathfinding-terrain",
@@ -550,8 +545,6 @@
     "punch-impulse",
     "quadsort",
     "quantum-tunnelling",
-    "quick-find",
-    "quick-union",
     "quickhull",
     "quickselect",
     "quicksort-median-of-three",
@@ -624,7 +617,6 @@
     "tag-sort",
     "takens-embedding",
     "tape-merge-sort",
-    "tarjan-scc",
     "terasort",
     "ternary-search-trie",
     "thermo-diagrams",
@@ -638,7 +630,6 @@
     "tournament-sort",
     "towers-of-hanoi",
     "track-planning",
-    "transitive-closure",
     "transitive-support",
     "transport-investment",
     "tree-sort",
@@ -648,7 +639,6 @@
     "two-slit-amplitudes",
     "two-slit-classical",
     "two-three-four-tree",
-    "union-by-rank",
     "var-cvar",
     "vector-algebra",
     "vector-calculus",
@@ -660,7 +650,6 @@
     "water-waves-two-slit",
     "weak-heapsort",
     "weavesort",
-    "weighted-quick-union",
     "whitted-ray-tracing",
     "wikisort",
     "window-leakage",
@@ -688,39 +677,38 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 17 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/ach-matrix/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/ach-matrix/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -751,34 +739,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "missing"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/additive-congruential/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -813,35 +801,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 3 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 4 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/articulation-points/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -945,7 +932,8 @@
           "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 10 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -999,34 +987,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 16 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/bellman-ford/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -1068,7 +1056,8 @@
           "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 16 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -1090,8 +1079,8 @@
           "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/bin-packing/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -1214,6 +1203,68 @@
           "status": "real"
         },
         "visualization": {
+          "status": "real",
+          "why": "algorithms/binary-search/plate"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.binary-search (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "bipartite-matching",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/flows",
+      "path": "algorithms/bipartite-matching",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 4 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/bipartite-matching/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
           "status": "partial",
           "why": "generic Smart Cell views only"
         },
@@ -1227,7 +1278,7 @@
         },
         "mcp": {
           "status": "real",
-          "why": "capability algoglyph.binary-search (ADR 0015)"
+          "why": "capability algoglyph.bipartite-matching (ADR 0015)"
         }
       }
     },
@@ -1246,35 +1297,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 2 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/breadth-first-search/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -1309,35 +1359,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 5 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/bridges/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -1496,35 +1545,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 25 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 36 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/ccw-intersection/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -1566,8 +1614,8 @@
           "status": "real"
         },
         "lean": {
-          "status": "partial",
-          "why": "contains sorry/admit/axiom: the Lean gate refuses it"
+          "status": "real",
+          "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -1651,8 +1699,8 @@
           "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/civil-days/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -1745,35 +1793,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 10 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/connected-components/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -1852,6 +1899,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.counting-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "critical-path",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "systems/scheduling",
+      "path": "algorithms/critical-path",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/critical-path/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.critical-path (ADR 0015)"
         }
       }
     },
@@ -1940,7 +2049,7 @@
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -1962,6 +2071,68 @@
           "status": "real"
         },
         "visualization": {
+          "status": "real",
+          "why": "algorithms/dag-path-labels/plate"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.dag-path-labels (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "dag-shortest-paths",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/shortest-paths",
+      "path": "algorithms/dag-shortest-paths",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 14 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/dag-shortest-paths/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
           "status": "partial",
           "why": "generic Smart Cell views only"
         },
@@ -1975,7 +2146,69 @@
         },
         "mcp": {
           "status": "real",
-          "why": "capability algoglyph.dag-path-labels (ADR 0015)"
+          "why": "capability algoglyph.dag-shortest-paths (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "damerau-levenshtein",
+      "class": "package",
+      "engine": "string",
+      "entryStatus": "live",
+      "taxonomy": "strings/similarity",
+      "path": "algorithms/damerau-levenshtein",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 30 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/damerau-levenshtein/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/damerau-levenshtein/plate/string.ts via the string engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.damerau-levenshtein (ADR 0015)"
         }
       }
     },
@@ -1994,35 +2227,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 5 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/depth-first-search/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2065,7 +2297,7 @@
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 10 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -2105,12 +2337,74 @@
       }
     },
     {
-      "id": "dominator-tree",
+      "id": "direct-digital-synthesis",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/radio",
+      "path": "algorithms/direct-digital-synthesis",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 4 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/direct-digital-synthesis/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/direct-digital-synthesis/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.direct-digital-synthesis (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "direction-optimizing-bfs",
       "class": "package",
       "engine": "custom",
       "entryStatus": "live",
-      "taxonomy": "graphs/digraphs",
-      "path": "algorithms/dominator-tree",
+      "taxonomy": "graphs/search",
+      "path": "algorithms/direction-optimizing-bfs",
       "dimensions": {
         "catalogue": {
           "status": "real"
@@ -2143,14 +2437,76 @@
         },
         "doc-cs": {
           "status": "real",
+          "why": "algorithms/direction-optimizing-bfs/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/direction-optimizing-bfs/plate"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.direction-optimizing-bfs (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "dominator-tree",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "graphs/digraphs",
+      "path": "algorithms/dominator-tree",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
           "why": "algorithms/dominator-tree/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
           "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/dominator-tree/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -2250,7 +2606,8 @@
           "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -2272,8 +2629,8 @@
           "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/dynamic-time-warping/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -2316,7 +2673,7 @@
         },
         "tests": {
           "status": "real",
-          "why": "named test files: 1"
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
           "status": "real",
@@ -2366,35 +2723,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/euler-tour/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2553,34 +2909,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 14 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/floyd-warshall/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2623,7 +2979,7 @@
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 15 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -2645,8 +3001,8 @@
           "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/geofence-margin/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -2677,35 +3033,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/gift-wrapping/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2788,6 +3143,68 @@
       }
     },
     {
+      "id": "goertzel-algorithm",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/transforms",
+      "path": "algorithms/goertzel-algorithm",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/goertzel-algorithm/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/goertzel-algorithm/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.goertzel-algorithm (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "graham-scan",
       "class": "package",
       "engine": "geometry",
@@ -2802,35 +3219,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 15 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/graham-scan/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2865,35 +3281,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 3 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/hamilton-path/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -2990,34 +3405,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "missing"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/horner-evaluation/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -3052,35 +3467,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 17 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/huffman-coding/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -3207,8 +3621,8 @@
           "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/interval-cover/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -3287,6 +3701,68 @@
       }
     },
     {
+      "id": "kahn-waves",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "systems/scheduling",
+      "path": "algorithms/kahn-waves",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 12 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/kahn-waves/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.kahn-waves (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "karatsuba",
       "class": "package",
       "engine": "numeric",
@@ -3301,34 +3777,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 10 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "missing"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/karatsuba/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -3370,7 +3846,8 @@
           "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 5 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -3392,8 +3869,8 @@
           "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/kepler-orbits/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -3468,6 +3945,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.knuth-morris-pratt (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "kosaraju-scc",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/digraphs",
+      "path": "algorithms/kosaraju-scc",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 9 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/kosaraju-scc/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.kosaraju-scc (ADR 0015)"
         }
       }
     },
@@ -3548,34 +4087,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "missing"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/linear-congruential/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -3734,35 +4273,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/merkle-tree/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -3779,6 +4317,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.merkle-tree (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "modulation-and-demodulation",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "signals/radio",
+      "path": "algorithms/modulation-and-demodulation",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 26 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/modulation-and-demodulation/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/modulation-and-demodulation/plate"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.modulation-and-demodulation (ADR 0015)"
         }
       }
     },
@@ -3866,8 +4466,8 @@
           "status": "real"
         },
         "lean": {
-          "status": "partial",
-          "why": "contains sorry/admit/axiom: the Lean gate refuses it"
+          "status": "real",
+          "why": "structure only: 13 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -3951,8 +4551,8 @@
           "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/one-euro-filter/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -3983,35 +4583,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 3 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/ownership-cycles/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -4156,6 +4755,130 @@
       }
     },
     {
+      "id": "path-compression",
+      "class": "package",
+      "engine": "tree",
+      "entryStatus": "live",
+      "taxonomy": "foundations/connectivity",
+      "path": "algorithms/path-compression",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 5 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/path-compression/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.path-compression (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "pcg-random",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "numerics/random",
+      "path": "algorithms/pcg-random",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 26 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/pcg-random/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/pcg-random/plate"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.pcg-random (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "point-in-polygon",
       "class": "package",
       "engine": "geometry",
@@ -4170,35 +4893,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 11 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/point-in-polygon/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -4240,7 +4962,8 @@
           "status": "real"
         },
         "lean": {
-          "status": "missing"
+          "status": "real",
+          "why": "structure only: 11 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -4262,6 +4985,68 @@
           "status": "real"
         },
         "visualization": {
+          "status": "real",
+          "why": "algorithms/poisson-grid/plate"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.poisson-grid (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "quick-find",
+      "class": "package",
+      "engine": "tree",
+      "entryStatus": "live",
+      "taxonomy": "foundations/connectivity",
+      "path": "algorithms/quick-find",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/quick-find/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
           "status": "partial",
           "why": "generic Smart Cell views only"
         },
@@ -4275,7 +5060,69 @@
         },
         "mcp": {
           "status": "real",
-          "why": "capability algoglyph.poisson-grid (ADR 0015)"
+          "why": "capability algoglyph.quick-find (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "quick-union",
+      "class": "package",
+      "engine": "tree",
+      "entryStatus": "live",
+      "taxonomy": "foundations/connectivity",
+      "path": "algorithms/quick-union",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/quick-union/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.quick-union (ADR 0015)"
         }
       }
     },
@@ -4418,35 +5265,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/roots-and-logarithms/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -4489,7 +5335,7 @@
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 5 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 11 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -4791,35 +5637,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 20 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/simple-closed-path/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -4854,39 +5699,38 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 3 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 4 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/sort-tapestry/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "real",
-          "why": "src/plates/sort-tapestry"
+          "why": "algorithms/sort-tapestry/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -4947,8 +5791,8 @@
           "status": "real"
         },
         "visualization": {
-          "status": "partial",
-          "why": "generic Smart Cell views only"
+          "status": "real",
+          "why": "algorithms/stooge-sort/plate"
         },
         "smart-cell": {
           "status": "real",
@@ -4979,34 +5823,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 4 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 5 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "missing"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/strassen/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -5023,6 +5867,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.strassen (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "tarjan-scc",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/digraphs",
+      "path": "algorithms/tarjan-scc",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 16 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/tarjan-scc/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.tarjan-scc (ADR 0015)"
         }
       }
     },
@@ -5049,7 +5955,7 @@
         },
         "lean": {
           "status": "real",
-          "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
+          "why": "structure only: 20 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
           "status": "real",
@@ -5085,6 +5991,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.topological-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "transitive-closure",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/digraphs",
+      "path": "algorithms/transitive-closure",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/transitive-closure/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.transitive-closure (ADR 0015)"
         }
       }
     },
@@ -5151,6 +6119,68 @@
       }
     },
     {
+      "id": "union-by-rank",
+      "class": "package",
+      "engine": "tree",
+      "entryStatus": "live",
+      "taxonomy": "foundations/connectivity",
+      "path": "algorithms/union-by-rank",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 4 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/union-by-rank/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.union-by-rank (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "union-find-entity-merge",
       "class": "package",
       "engine": "graph",
@@ -5165,35 +6195,34 @@
           "status": "real"
         },
         "runtime-checker": {
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
         },
         "contract": {
-          "status": "missing",
-          "why": "package without a contract block"
+          "status": "real"
         },
         "lean": {
           "status": "real",
           "why": "structure only: 14 theorem(s), model only; compilation is the Lean gate's verdict"
         },
         "tests": {
-          "status": "partial",
-          "why": "covered only by the generic package tests"
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
         },
         "pedagogy": {
-          "status": "partial",
-          "why": "no exercises"
+          "status": "real",
+          "why": "objectives and exercises"
         },
         "doc-en": {
           "status": "real",
           "why": "derived README (English)"
         },
         "doc-cs": {
-          "status": "missing"
+          "status": "real",
+          "why": "algorithms/union-find-entity-merge/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
         },
         "trace": {
-          "status": "missing",
-          "why": "no declared trace adapter"
+          "status": "real"
         },
         "visualization": {
           "status": "partial",
@@ -5210,6 +6239,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.union-find-entity-merge (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "weighted-quick-union",
+      "class": "package",
+      "engine": "tree",
+      "entryStatus": "live",
+      "taxonomy": "foundations/connectivity",
+      "path": "algorithms/weighted-quick-union",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 5 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/weighted-quick-union/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.weighted-quick-union (ADR 0015)"
         }
       }
     }

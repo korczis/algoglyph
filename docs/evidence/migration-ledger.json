@@ -3,111 +3,18 @@
   "packages": [
     {
       "id": "ach-matrix",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "additive-congruential",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "articulation-points",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "avl-tree-sort",
@@ -116,66 +23,18 @@
     },
     {
       "id": "bayes-update",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "bellman-ford",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "bin-packing",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "binary-insertion-sort",
@@ -188,76 +47,19 @@
       "blockers": []
     },
     {
+      "id": "bipartite-matching",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "breadth-first-search",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "bridges",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "bubble-sort",
@@ -271,50 +73,13 @@
     },
     {
       "id": "ccw-intersection",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "circle-sort",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "lean",
-          "status": "partial",
-          "why": "contains sorry/admit/axiom: the Lean gate refuses it"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "civil-days",
@@ -328,42 +93,16 @@
     },
     {
       "id": "connected-components",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "counting-sort",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "critical-path",
       "state": "migrated",
       "blockers": []
     },
@@ -378,43 +117,32 @@
       "blockers": []
     },
     {
+      "id": "dag-shortest-paths",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "damerau-levenshtein",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "depth-first-search",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "dijkstra",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "direct-digital-synthesis",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "direction-optimizing-bfs",
       "state": "migrated",
       "blockers": []
     },
@@ -430,14 +158,8 @@
     },
     {
       "id": "dynamic-time-warping",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "euclid-gcd",
@@ -446,39 +168,8 @@
     },
     {
       "id": "euler-tour",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "exchange-sort",
@@ -492,44 +183,8 @@
     },
     {
       "id": "floyd-warshall",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "geofence-margin",
@@ -538,39 +193,8 @@
     },
     {
       "id": "gift-wrapping",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "gnome-sort",
@@ -578,76 +202,19 @@
       "blockers": []
     },
     {
+      "id": "goertzel-algorithm",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "graham-scan",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "hamilton-path",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "heapsort",
@@ -656,75 +223,13 @@
     },
     {
       "id": "horner-evaluation",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "huffman-coding",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "insertion-sort",
@@ -742,54 +247,27 @@
       "blockers": []
     },
     {
+      "id": "kahn-waves",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "karatsuba",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "kepler-orbits",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "knuth-morris-pratt",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "kosaraju-scc",
       "state": "migrated",
       "blockers": []
     },
@@ -800,39 +278,8 @@
     },
     {
       "id": "linear-congruential",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "longest-common-subsequence",
@@ -846,39 +293,13 @@
     },
     {
       "id": "merkle-tree",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "modulation-and-demodulation",
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "n-queens",
@@ -887,14 +308,8 @@
     },
     {
       "id": "odd-even-sort",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "lean",
-          "status": "partial",
-          "why": "contains sorry/admit/axiom: the Lean gate refuses it"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "one-euro-filter",
@@ -903,39 +318,8 @@
     },
     {
       "id": "ownership-cycles",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "pair-insertion-sort",
@@ -948,51 +332,34 @@
       "blockers": []
     },
     {
+      "id": "path-compression",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "pcg-random",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "point-in-polygon",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "poisson-grid",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "lean",
-          "status": "missing",
-          "why": null
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "quick-find",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "quick-union",
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "quicksort",
@@ -1006,39 +373,8 @@
     },
     {
       "id": "roots-and-logarithms",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "selection-sort",
@@ -1067,75 +403,13 @@
     },
     {
       "id": "simple-closed-path",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "sort-tapestry",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "stooge-sort",
@@ -1144,42 +418,21 @@
     },
     {
       "id": "strassen",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "tarjan-scc",
+      "state": "migrated",
+      "blockers": []
     },
     {
       "id": "topological-sort",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "transitive-closure",
       "state": "migrated",
       "blockers": []
     },
@@ -1189,44 +442,23 @@
       "blockers": []
     },
     {
+      "id": "union-by-rank",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "union-find-entity-merge",
-      "state": "migrating",
-      "blockers": [
-        {
-          "dimension": "runtime-checker",
-          "status": "partial",
-          "why": "only the editable check(), which a reader can rewrite to true"
-        },
-        {
-          "dimension": "contract",
-          "status": "missing",
-          "why": "package without a contract block"
-        },
-        {
-          "dimension": "tests",
-          "status": "partial",
-          "why": "covered only by the generic package tests"
-        },
-        {
-          "dimension": "pedagogy",
-          "status": "partial",
-          "why": "no exercises"
-        },
-        {
-          "dimension": "doc-cs",
-          "status": "missing",
-          "why": null
-        },
-        {
-          "dimension": "trace",
-          "status": "missing",
-          "why": "no declared trace adapter"
-        }
-      ]
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "weighted-quick-union",
+      "state": "migrated",
+      "blockers": []
     }
   ],
   "legacyLive": {
-    "count": 385,
+    "count": 374,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
       "action-plan",
@@ -1254,7 +486,6 @@
       "binary-quicksort",
       "binary-trie",
       "binomial-queue",
-      "bipartite-matching",
       "biquad-filters",
       "bitonic-sort",
       "blitsort",
@@ -1304,7 +535,6 @@
       "crc-division",
       "crdt-convergence",
       "credible-path",
-      "critical-path",
       "crumsort",
       "crystal-diffraction",
       "crystal-lattices",
@@ -1312,7 +542,6 @@
       "currents-and-magnetic-fields",
       "curved-spacetime",
       "d-ary-heapsort",
-      "dag-shortest-paths",
       "daubechies-dwt",
       "dbscan",
       "dempster-shafer",
@@ -1393,13 +622,11 @@
       "josephus-circle",
       "k-means-plus-plus",
       "k-way-merge-sort",
-      "kahn-waves",
       "kd-tree",
       "kinematics-graphs",
       "kinetic-chain",
       "kirkpatrick-reisch-sort",
       "knapsack-dp",
-      "kosaraju-scc",
       "kruskal-mst",
       "kuramoto",
       "label-propagation",
@@ -1447,6 +674,7 @@
       "noise-colours",
       "noisy-or",
       "octosort",
+      "on-off-keyed-bursts",
       "optimal-bst",
       "orthogonal-sweep",
       "oscillating-merge-sort",
@@ -1461,7 +689,6 @@
       "parallel-samplesort",
       "pareto-front",
       "particle-swarm",
-      "path-compression",
       "path-tracing",
       "pathfinding-compare",
       "pathfinding-terrain",
@@ -1493,8 +720,6 @@
       "punch-impulse",
       "quadsort",
       "quantum-tunnelling",
-      "quick-find",
-      "quick-union",
       "quickhull",
       "quickselect",
       "quicksort-median-of-three",
@@ -1567,7 +792,6 @@
       "tag-sort",
       "takens-embedding",
       "tape-merge-sort",
-      "tarjan-scc",
       "terasort",
       "ternary-search-trie",
       "thermo-diagrams",
@@ -1581,7 +805,6 @@
       "tournament-sort",
       "towers-of-hanoi",
       "track-planning",
-      "transitive-closure",
       "transitive-support",
       "transport-investment",
       "tree-sort",
@@ -1591,7 +814,6 @@
       "two-slit-amplitudes",
       "two-slit-classical",
       "two-three-four-tree",
-      "union-by-rank",
       "var-cvar",
       "vector-algebra",
       "vector-calculus",
@@ -1603,7 +825,6 @@
       "water-waves-two-slit",
       "weak-heapsort",
       "weavesort",
-      "weighted-quick-union",
       "whitted-ray-tracing",
       "wikisort",
       "window-leakage",
@@ -1616,5 +837,5 @@
       "zig-zag-sort"
     ]
   },
-  "plannedCount": 1766
+  "plannedCount": 1761
 }
