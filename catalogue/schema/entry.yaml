@@ -241,7 +241,10 @@ fields:
             doc: >-
               Output correspondence on a stated domain (Lean maturity level 4, ADR 0032): the
               reference cases, stated to Lean as one theorem each in a derived file the Lean gate
-              builds. `{name}` substitutes `input.<name>` and `expect.<name>`.
+              builds. In the statement and the proof, `{name}` or `{a.b}` substitutes a value of the
+              case's input or expectation, `{edges[from,to]}` a list of records as tuples of the named
+              fields, and `{cost?}` a value the case may leave out, as `some` or `none`. Any other
+              field a case does not state is refused.
             fields:
               file: { type: string, required: true, doc: The derived Lean file in the package folder (cases.lean). }
               statement: { type: string, required: true, min_length: 3, doc: "The theorem body, e.g. `euclid {a} {b} = {gcd}`." }

@@ -14,10 +14,13 @@ export const FALLBACK = 'index.html';
  * plate (ADR 0019, scripts/lib/vite-sources.mjs) are megabytes that only the IDE reads, and so are
  * Mermaid's chunks (scripts/lib/vite-diagrams.mjs DIAGRAMS_DIR), which only a document with a
  * diagram reads, and so is the camera's pose model (src/core/pose/files.ts POSE_DIR, ADR 0037), which
- * only a press of a camera button reads; a visit pays for the files it opens and a file once opened
+ * only a press of a camera button reads, and so are the papers and the blog (ADR 0041), pages of their
+ * own that this document never opens; a visit pays for the files it opens and a file once opened
  * works offline (cache-first).
  */
-export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/'];
+export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/'];
+/** The LAZY folders that are pages for a reader (ADR 0041), so the sitemap lists them. */
+export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/'];
 /** Files that say what production serves now: the network first, the cache only offline. */
 export const NETWORK_FIRST: readonly string[] = ['revision.txt', 'capabilities.json'];
 

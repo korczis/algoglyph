@@ -17,7 +17,8 @@ import { bracketMatching, foldGutter, foldKeymap, indentOnInput, syntaxHighlight
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { EditorState, type Extension } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
-import { classHighlighter } from '@lezer/highlight';
+import { siteHighlighter } from './highlighter';
+import { faultRange, formatEditor, rhaiAssist, type Analysis, type Ask } from './rhai-assist';
 import codeDocs from 'virtual:code-docs';
 import { CATALOGUE, entry } from '../core/catalogue';
 import { RHAI_KEYWORDS } from '../livebook/editor';
@@ -103,9 +104,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     h('div', { class: 'flex flex-wrap items-center w-full gap-2 sm:w-auto', 'data-ide-actions': '' }, treeBtn, inspBtn, langGroup, maxBtn, themeBtn, fullBtn));
 
   const tree = h('nav', { id: 'ide-tree', class: 'ag-ide-side ag-ide-left flex-col w-64 shrink-0 overflow-y-auto bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Files of the plate', 'data-ide-tree': '' });
-  const tablist = h('div', { role: 'group', 'aria-label': 'Open files', class: 'flex overflow-x-auto bg-gray-100 border-b border-gray-200 dark:bg-gray-900 dark:border-gray-700', 'data-ide-tabs': '' });
-  const pathBar = h('div', { class: 'flex flex-wrap items-center gap-2 px-3 py-1.5 text-xs bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'data-ide-pathbar': '' });
-  const editorHost = h('div', { class: 'ag-editor ag-ide-editor flex-1 min-h-0 overflow-hidden', 'data-ide-editor': '' });
+  const tablist = h('div', { role: 'group', 'aria-label': 'Open files', class: 'flex shrink-0 overflow-x-auto bg-gray-100 border-b border-gray-200 dark:bg-gray-900 dark:border-gray-700', 'data-ide-tabs': '' });
+  const pathBar = h('div', { class: 'flex shrink-0 flex-wrap items-center gap-2 px-3 py-1.5 text-xs bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'data-ide-pathbar': '' });
+  const editorHost = h('div', { class: 'ag-editor ag-ide-editor flex-1 min-h-32 overflow-hidden', 'data-ide-editor': '' });
   const preview = h('article', { class: 'ag-markdown flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-8 bg-white dark:bg-gray-900 hidden', 'data-ide-preview': '', tabindex: 0, 'aria-label': 'Rendered document' });
   // a JSON file, shown as the JSON view (Compact, Pretty, Tree); Source is the editor over its bytes
   const jsonPane = h('div', { class: 'flex flex-col flex-1 min-h-0 p-2 bg-white dark:bg-gray-900 hidden', 'data-ide-json': '' });
@@ -165,7 +166,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const cursor = h('span', { 'data-ide-cursor': '' }, 'Ln 1, Col 1');
   const statusLang = h('span', { 'data-ide-lang': '' });
   const statusRev = h('span', { class: 'ml-auto truncate', 'data-ide-revision': '' });
-  status.append(cursor, statusLang, statusRev);
+  const statusFault = h('button', { type: 'button', class: 'truncate enabled:underline disabled:cursor-default', 'data-ide-fault': 'unknown', disabled: true }) as HTMLButtonElement;
+  status.append(cursor, statusLang, statusFault, statusRev);
 
   const completeRhai = (ctx: CompletionContext) => {
     const word = ctx.matchBefore(/\w*/);
@@ -173,12 +175,25 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const fns = [...ctx.state.doc.toString().matchAll(/\bfn\s+(\w+)/g)].map((m) => m[1]);
     return { from: word.from, options: [...new Set(fns)].map((f) => ({ label: f, type: 'function', boost: 2 })).concat(RHAI_KEYWORDS.map((k) => ({ label: k, type: 'keyword', boost: 0 }))) };
   };
+  const askLab: Ask = (req) => (lab ??= workerClient()).ask(req);
+  /** The edited script's first error in the status line; choosing it goes there. */
+  function showFault(a: Analysis | null) {
+    const fault = a?.fault;
+    statusFault.dataset.ideFault = !a ? 'unknown' : fault ? 'error' : 'none';
+    statusFault.textContent = !a ? '' : fault ? `Line ${fault.line}: ${fault.message}` : 'No problems';
+    statusFault.disabled = !fault;
+    statusFault.onclick = () => {
+      if (!fault) return;
+      view.dispatch({ selection: { anchor: faultRange(view.state.doc.toString(), fault).from }, scrollIntoView: true });
+      view.focus();
+    };
+  }
   function extensions(t: Tab): Extension[] {
     const editable = t.path === data?.plate.rhai;
     const lang = languageOf(t.record?.lang ?? 'json');
     const exts: Extension[] = [
       lineNumbers(), foldGutter(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(),
-      highlightActiveLine(), highlightSelectionMatches(), syntaxHighlighting(classHighlighter),
+      highlightActiveLine(), highlightSelectionMatches(), syntaxHighlighting(siteHighlighter),
       keymap.of([
         { key: 'Mod-Enter', run: () => { void run(); return true; } },
         ...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, indentWithTab,
@@ -194,7 +209,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       }),
     ];
     if (lang) exts.push(lang);
-    if (editable) exts.push(closeBrackets(), autocompletion({ override: [completeRhai] }));
+    if (editable) exts.push(closeBrackets(), autocompletion({ override: [completeRhai] }), rhaiAssist({ ask: askLab, onAnalysis: showFault }));
     else exts.push(EditorState.readOnly.of(true));
     return exts;
   }
@@ -344,6 +359,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     if (lang) preview.setAttribute('lang', lang);
     else preview.removeAttribute('lang');
     statusLang.textContent = t.record?.lang ?? '';
+    statusFault.classList.toggle('hidden', t.path !== data?.plate.rhai);
     root.dataset.ideLoaded = t.path;
   }
 
@@ -374,6 +390,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   function renderPathBar(t: Tab) {
     const f = t.record!;
     const copy = h('button', { type: 'button', class: BTN, 'data-ide-copy-file': '', onclick: () => void copyText(t.text, copy, 'Copy') }, 'Copy');
+    const format = t.path === data?.plate.rhai ? h('button', { type: 'button', class: BTN, 'data-ide-format': '', title: 'Format the script (Shift-Alt-F)', onclick: () => void formatEditor(view, askLab) }, 'Format') : null;
     const raw = f.url ? h('a', { href: new URL(f.url, base).href, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-raw': '' }, 'Raw') : null;
     const gh = f.url.startsWith('sources/files/') ? h('a', { href: `${REPO}${f.path}`, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-github': '' }, 'GitHub') : null;
     const toggle = f.lang === 'markdown' || f.lang === 'json' ? h('div', { class: 'inline-flex rounded-lg shadow-sm', role: 'group', 'aria-label': 'Show the document as' },
@@ -386,7 +403,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       h('span', { class: 'font-mono text-gray-900 break-all dark:text-gray-100', 'data-ide-path': '' }, f.path),
       badge(f.provenance, { 'data-ide-badge': '' }),
       f.generator ? h('span', { class: MUTED, 'data-ide-generator': '' }, `by ${f.generator}`) : null,
-      h('span', { class: 'flex-1' }), toggle, copy, raw, gh].filter((x): x is HTMLElement => x !== null));
+      h('span', { class: 'flex-1' }), toggle, format, copy, raw, gh].filter((x): x is HTMLElement => x !== null));
   }
 
   function renderInspector(t: Tab) {
@@ -652,7 +669,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     }
     renderLang();
     const chosen = localeDocs(data.plate.files).find((d) => d.lang === st.lang)?.path;
-    const first = st.file && (data.files[st.file] || st.file === runtimePath(opts.id)) ? st.file : chosen ?? docsFile(opts.id, codeDocs);
+    const first = st.file && (data.files[st.file] || st.file === runtimePath(opts.id)) ? st.file
+      // an exercise changes the script, so its link shows the script
+      : st.ex && data.plate.rhai ? data.plate.rhai : chosen ?? docsFile(opts.id, codeDocs);
     if (first !== data.plate.rhai && data.plate.rhai) {
       // the Rhai tab is open beside the first file, ready to run
       const rt = tabs[0];
@@ -690,8 +709,10 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       original: () => rhaiTab()?.original ?? '',
       setSource: setRhai,
       lab: () => (lab ??= workerClient()),
-      state: { mode: st.mode, step: st.step, max: st.cmax },
-      onState: (s) => { st.mode = s.mode; st.step = s.step; st.cmax = s.max; write(); },
+      state: { mode: st.mode, step: st.step, max: st.cmax, hooks: st.hooks },
+      exercise: st.ex,
+      onExercise: (id) => { st.ex = id; write(); },
+      onState: (s) => { st.mode = s.mode; st.step = s.step; st.cmax = s.max; st.hooks = s.hooks; write(); },
       onSource: (f) => sourceListeners.push(f),
     });
     contractHost.replaceChildren(contract.el);
@@ -707,11 +728,13 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       if (langDoc) next.file = langDoc;
       const fileChanged = next.file && next.file !== st.file;
       const viewChanged = next.view !== st.view;
+      const exercise = next.ex !== st.ex ? next.ex : '';
       st = next;
       applyTheme();
       applyMax();
       term?.setState(st.shell);
-      contract?.setState({ mode: st.mode, step: st.step, max: st.cmax });
+      contract?.setState({ mode: st.mode, step: st.step, max: st.cmax, hooks: st.hooks });
+      if (exercise) { contract?.openExercise(exercise); if (!next.file && data?.plate.rhai) void open(data.plate.rhai); }
       if (fileChanged || viewChanged) void open(st.file);
       else if (st.h) document.getElementById(st.h)?.scrollIntoView({ block: 'start' });
     },

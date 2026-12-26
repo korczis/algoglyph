@@ -56,7 +56,7 @@ pedagogy:
 algorithm:
   paradigm: search
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -75,6 +75,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: "Lean maturity: compiled property proofs, of the two certificates the oracle checks and of Kahn's algorithm as a model. It proves that an order of all vertices in which every edge points forward rules out every directed cycle, that a closed walk of edges rules out every order, and that Kahn's algorithm on a finite graph either orders every vertex with all edges forward or leaves a non-empty set in which every vertex has a predecessor, the first exactly when the graph is acyclic. Nothing proves that algorithm.rhai computes its depth-first search rightly, nor that the JavaScript oracle or the Rust topo_order computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.TopologicalSort
+      title: Topological sort, the reference cases stated to Lean
+      statement: 'Certified (List.range {vertices}) (edges {edges}) (answer {acyclic} {order} {cycle})'
+      proof: accepts_sound (by decide +kernel)
   cases: cases.json
   walk:
     edit: { find: 'for s in 0..n {', replace: "for r in 0..n {\n        let s = n - 1 - r;" }

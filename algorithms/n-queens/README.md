@@ -30,7 +30,7 @@ pedagogy:
     - { find: 'if !used[c] && !down[row + c] && !up[row - c + n - 1] {', replace: 'if !used[c] && !down[row + c] {' }
     violates: [queens-count-matches-known, queens-first-is-first-solution, queens-placements-replay]
   - id: double-the-backtracks
-    prompt: Count every backtrack twice. The solutions and the first board are still right and the package's own check passes; run it and read which identity the oracle refuses.
+    prompt: Count every backtrack twice. The solutions and the first board are still right, and only the count of the search is wrong; run it and read which identity the oracle refuses.
     input: { n: 6 }
     mutations:
     - { find: 'backtracks += 1;', replace: 'backtracks += 2;' }
@@ -44,7 +44,7 @@ pedagogy:
     violates: [queens-count-matches-known, queens-first-is-first-solution, queens-placements-replay]
 interaction: Choose the board size; the search places a queen row by row in the first free column, shades the squares it attacks and backs up when a row has no free square left, counting every solution to the end of the tree.
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

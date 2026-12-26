@@ -47,8 +47,9 @@ every key as often as the input does.
 
 Ask learners to predict where the pivot ends before each partition, and why sorted input is the
 worst case for this pivot rule. The first broken exercise writes the pivot back changed: the result
-may still look sorted, yet the independent oracle names the lost multiset of keys. Say aloud that there
-is no Lean proof for this package: it is conformance-tested by a reference sort, a multiset count and the
+may still look sorted, yet the independent oracle names the lost multiset of keys. Say aloud what
+is proved and what is not: Lean proves its own model of quicksort and that an accepted output is the
+sorted input; the script itself is conformance-tested by a reference sort, a multiset count and the
 documented worst-case bound, and that is a weaker claim than a proof.
 
 ## accessibility

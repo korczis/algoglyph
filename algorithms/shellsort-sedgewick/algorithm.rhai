@@ -93,22 +93,62 @@ fn run(input) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the last increment is 1, and every increment h < n compares each of the n − h keys it inserts
-// at least once.
+// the increments end in 1 and the k-th before it is 4^k + 3·2^(k − 1) + 1, up to the largest below n.
+// An h-sort inserts n − h keys: one that stays costs one comparison, one that moves a comparison
+// per shift and, unless it reached the front, the one that stopped it, which bounds its
+// comparisons by its shifts and drops. The first pass shifts exactly the pairs out of order h, 2h,
+// … apart in the input. What a later pass finds only the passes before it tell, so its shifts have
+// a bound alone: every shift removes an inversion, and every key out of place is written.
 fn check(input, output) {
     let a = input.keys;
-    let n = a.len();
+    let s = output.sorted;
     let gaps = output.gaps;
-    if gaps.len() == 0 || gaps[gaps.len() - 1] != 1 {
+    let steps = output.steps;
+    let n = a.len();
+    if !ascending(s) || !same_keys(a, s) || gaps.len() == 0 || gaps[gaps.len() - 1] != 1 {
         return false;
     }
-    let least = 0;
-    for h in gaps {
-        if h < n {
-            least += n - h;
+    let p = gaps.len() - 1;
+    let two = 1;
+    let h = 8;
+    while p > 0 {
+        p -= 1;
+        if gaps[p] != h || h >= n {
+            return false;
+        }
+        two *= 2;
+        h = 4 * two * two + 3 * two + 1;
+    }
+    if h < n {
+        return false;
+    }
+    let passes = if n >= 2 { gaps.len() } else { 0 };
+    if steps.len() != passes {
+        return false;
+    }
+    for p in 0..passes {
+        let r = steps[p];
+        let keys = n - gaps[p];
+        let drops = r.writes - r.shifts;
+        if r.step != p + 1
+            || r.gap != gaps[p]
+            || drops < 0
+            || drops > keys
+            || drops > r.shifts
+            || (drops == 0 && r.shifts > 0)
+            || r.comparisons < r.shifts + keys - drops
+            || r.comparisons > r.shifts + keys
+            || (p == 0 && r.shifts != chain_inversions(a, r.gap))
+        {
+            return false;
         }
     }
-    ascending(output.sorted) && same_keys(a, output.sorted) && output.comparisons >= least
+    output.n == n
+        && output.comparisons == total(steps, "comparisons")
+        && output.shifts == total(steps, "shifts")
+        && output.writes == total(steps, "writes")
+        && output.shifts <= inversions(a, s)
+        && output.writes >= misplaced(a, s)
 }
 
 // True when every key of `s` is at most the key after it.
@@ -159,4 +199,73 @@ fn same_keys(a, s) {
         i = j;
     }
     true
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
+}
+
+// The positions whose key is not the one the ordered list `s` has there.
+fn misplaced(a, s) {
+    let c = 0;
+    for i in 0..a.len() {
+        if a[i] != s[i] {
+            c += 1;
+        }
+    }
+    c
+}
+
+// The pairs i < j with a[i] > a[j], in O(n log n): from the right, each key asks a Fenwick tree
+// over the places of the ordered list `s` how many smaller keys came after it.
+fn inversions(a, s) {
+    let n = a.len();
+    let seen = [];
+    seen.pad(n + 1, 0);
+    let c = 0;
+    let i = n - 1;
+    while i >= 0 {
+        let lo = 0;
+        let hi = n;
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            if s[mid] < a[i] {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        let k = lo;
+        while k > 0 {
+            c += seen[k];
+            k -= k & -k;
+        }
+        k = lo + 1;
+        while k <= n {
+            seen[k] += 1;
+            k += k & -k;
+        }
+        i -= 1;
+    }
+    c
+}
+
+// The pairs of keys a multiple of h apart that are out of order.
+fn chain_inversions(a, h) {
+    let c = 0;
+    for i in h..a.len() {
+        let j = i - h;
+        while j >= 0 {
+            if a[j] > a[i] {
+                c += 1;
+            }
+            j -= h;
+        }
+    }
+    c
 }

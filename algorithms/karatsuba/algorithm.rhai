@@ -27,7 +27,7 @@ fn meta() {
         examples: #{
             // 2^5 coefficients each: 3^5 = 243 multiplications against 32² = 1,024
             ones_32: #{ a: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-                        b: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+                b: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
             // (1 + t)(1 − t) = 1 − t²: signed coefficients, factors of different lengths
             signed: #{ a: [1, 1], b: [1, 0, -1] },
         },
@@ -153,6 +153,9 @@ fn check(input, output) {
     }
     let n = output.n;
     if (1 << output.levels) != n || n < a.len() || n < b.len() || (n > 1 && n / 2 >= a.len() && n / 2 >= b.len()) {
+        return false;
+    }
+    if output.schoolbook != a.len() * b.len() {
         return false;
     }
     if output.multiplications != p3 || 2 * output.additions != 19 * p3 - 24 * n + 5 {

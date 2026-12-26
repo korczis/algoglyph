@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "sieve-of-eratosthenes",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -72,7 +72,7 @@
         },
         {
           "id": "start-at-twice-p",
-          "prompt": "Start each prime's crossing at 2p instead of p². The primes do not change; run it and read which counts the independent oracle refuses, and why the package's own check does not notice.",
+          "prompt": "Start each prime's crossing at 2p instead of p². The primes do not change; run it and read which counts the independent oracle refuses, and why a check of the primes alone would not notice.",
           "input": {
             "n": 100
           },
@@ -148,12 +148,12 @@
     },
     "complexity": "Θ(N log log N) crossings"
   },
-  "declarations_digest": "sha256:8c2b08ef391c1b9a6c0b9c0056bc3fe03dc039ff63d17b2bdb658e24ce7f6227",
+  "declarations_digest": "sha256:9b81b46c8e1d7c7058996a2f5b5093a0f4d302e8f60e6d555ea5ed64d3789c0d",
   "sources": {
-    "entry": "sha256:ca98c186631d001ac156664fe8a63619ac65cabdeafc5a393462ab92fd4baf6f",
-    "rhai": "sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931",
+    "entry": "sha256:cdec9035bfbdc12d47bf50a74815741703a9cd6b3f10e272ae9d0909d23c5ac6",
+    "rhai": "sha256:27d26d4dcf1bd94e3cabe334b0d88e92244d7af0e0072332f7e5480d3f062125",
     "cases": "sha256:c971aa6a9692697ad9b59eab181d7f86a159126dc26d9ebba27e66839e65b861",
-    "readme": "sha256:ca98c186631d001ac156664fe8a63619ac65cabdeafc5a393462ab92fd4baf6f",
+    "readme": "sha256:cdec9035bfbdc12d47bf50a74815741703a9cd6b3f10e272ae9d0909d23c5ac6",
     "lean": "sha256:001555426c745f1002d715fcaa6308ecf862c48d5a06cfc76be38656c9422177"
   },
   "versions": {
@@ -207,7 +207,11 @@
     {
       "version": 1,
       "digest": "sha256:8c2b08ef391c1b9a6c0b9c0056bc3fe03dc039ff63d17b2bdb658e24ce7f6227"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:9b81b46c8e1d7c7058996a2f5b5093a0f4d302e8f60e6d555ea5ed64d3789c0d"
     }
   ],
-  "digest": "sha256:e97e0b15d863833e813bb088dd0400f35cb48b4071e7eb5cb2a68b8d3431c3ba"
+  "digest": "sha256:b3c39edf4a6896efe7e4f0005d14712c254d9c8ef4795519f30a3eacce81463d"
 }

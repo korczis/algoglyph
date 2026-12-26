@@ -188,9 +188,115 @@ fn run(input) {
     }
 }
 
+// The depth-first search is one when its numbers are a preorder of the parents' tree and no edge leads
+// from a vertex to one numbered later outside its subtree: such an edge would have been followed. The
+// semidominators are judged from the last number down by Lengauer and Tarjan's theorem: w's is the
+// least-numbered of the vertices with an edge to w and of the semidominators, judged before, of the
+// tree ancestors numbered above w of those vertices. No forest compresses the walk up: it stops at a
+// vertex already passed for w. The order in which a vertex's edges are tried is not judged.
+fn replays(input, output) {
+    let n = input.vertices;
+    let root = input.root;
+    let order = output.order;
+    let number = output.number;
+    let parent = output.parent;
+    let count = order.len();
+    if output.vertices != n || output.root != root || output.edges != input.edges.len()
+        || number.len() != n || parent.len() != n || output.semi.len() != n
+        || output.idom.len() != n || output.depth.len() != n || order[0] != root {
+        return false;
+    }
+    let numbered = 0;
+    for v in 0..n {
+        if number[v] != -1 {
+            numbered += 1;
+        } else if parent[v] != -1 || output.semi[v] != -1 || output.depth[v] != -1 {
+            return false;
+        }
+    }
+    let end = []; // the last number in each vertex's subtree
+    end.pad(n, count - 1);
+    let path = [];
+    for i in 0..count {
+        let v = order[i];
+        if v < 0 || v >= n || number[v] != i {
+            return false;
+        }
+        while path.len() > 0 && path[path.len() - 1] != parent[v] {
+            end[path.pop()] = i - 1;
+        }
+        if (path.len() == 0) != (i == 0) {
+            return false;
+        }
+        path.push(v);
+    }
+    let back = [];
+    let entered = []; // an edge leads to the vertex from its parent
+    for v in 0..n {
+        back.push([]);
+        entered.push(v == root || number[v] == -1);
+    }
+    let examined = 0;
+    for e in input.edges {
+        let u = e[0];
+        let v = e[1];
+        if number[u] == -1 {
+            continue;
+        }
+        examined += 1;
+        back[v].push(u);
+        if number[v] > end[u] {
+            return false;
+        }
+        if parent[v] == u {
+            entered[v] = true;
+        }
+    }
+    if entered.contains(false) || numbered != count || examined != output.edges_examined
+        || parent[root] != -1 || output.semi[root] != -1 || output.depth[root] != 0
+        || output.events.len() != 3 * count - 2 {
+        return false;
+    }
+    let climbed = []; // the last w whose walk passed the vertex
+    climbed.pad(n, -1);
+    let i = count;
+    while i > 0 {
+        i -= 1;
+        let w = order[i];
+        let e = output.events[i];
+        if e.event != "visit" || e.vertex != w || e.number != i || e.parent != parent[w] {
+            return false;
+        }
+        if i == 0 {
+            continue;
+        }
+        let least = i;
+        for v in back[w] {
+            least = min(least, number[v]);
+            let u = v;
+            while number[u] > i && climbed[u] != w {
+                climbed[u] = w;
+                least = min(least, number[output.semi[u]]);
+                u = parent[u];
+            }
+        }
+        if output.semi[w] != order[least] || output.depth[w] != output.depth[output.idom[w]] + 1 {
+            return false;
+        }
+        let s = output.events[2 * count - 1 - i];
+        let d = output.events[2 * count - 2 + i];
+        if s.event != "semi" || s.vertex != w || s.semi != output.semi[w] || d.event != "idom"
+            || d.vertex != w || d.idom != output.idom[w] {
+            return false;
+        }
+    }
+    true
+}
+
 // Independent of `run`: d dominates w exactly when w cannot be reached once d is taken out. Each
 // reported idom(w) must be such a vertex, every vertex that is one must dominate idom(w) too, and a
-// vertex the root does not reach must have none.
+// vertex the root does not reach must have none. `replays` judges the search, the semidominators and
+// the steps.
 fn check(input, output) {
     let n = input.vertices;
     let adj = [];
@@ -236,12 +342,15 @@ fn check(input, output) {
         if d < 0 || d >= n || d == w || reached[d][w] {
             return false;
         }
-        for x in 0..n {
-            // x strictly dominates w, so it must be d or dominate d
-            if x != w && x != d && all[x] && !reached[x][w] && reached[x][d] {
+    }
+    for x in 0..n {
+        let kept = reached[x];
+        for w in 0..n {
+            // x strictly dominates w, so it must be idom(w) or dominate it
+            if !kept[w] && all[w] && w != x && output.idom[w] != x && kept[output.idom[w]] {
                 return false;
             }
         }
     }
-    output.reachable == count && output.order.len() == count
+    output.reachable == count && output.order.len() == count && replays(input, output)
 }

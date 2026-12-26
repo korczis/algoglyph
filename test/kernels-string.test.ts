@@ -1,16 +1,15 @@
 // Every live string kernel of the catalogue, checked by one harness: each runs on every input
 // shape at several sizes, its replayed counts equal its recorded counts, and its result agrees
 // with an independent reference (ADR 0004 §4; rule project.no-fake-science).
+import { distances } from '../src/contract/damerau-levenshtein.mjs';
 import { crc32 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { ENTRIES } from '../src/core/catalogue';
 import { Board } from '../src/engines/string/board';
 import { input, KINDS, type InputKind } from '../src/engines/string/inputs';
-import { OP, S, trace, type Ev, type StringKernel, type Trace } from '../src/engines/string/trace';
+import { OP, S, trace, type Ev, type Trace } from '../src/engines/string/trace';
+import { kernelOf, KERNELS } from './support/string-kernels';
 
-type K = StringKernel<InputKind, unknown>;
-const modules = import.meta.glob<K>('../src/kernels/string/[!_]*.ts', { import: 'kernel', eager: true });
-const kernelOf = (id: string) => modules[`../src/kernels/string/${id}.ts`];
 const live = ENTRIES.filter((e) => e.engine === 'string' && e.status === 'live');
 const SEEDS = [1, 2, 3, 5, 8, 13, 21, 34];
 
@@ -316,6 +315,22 @@ const CHECKS: Record<string, () => void> = {
       expect(jw(x.b, x.a).jaro).toBeCloseTo(r.jaro, 12);
     }
   },
+  'damerau-levenshtein': () => {
+    type R = { distance: number; plain: number; script: string[] };
+    for (const shape of ['person', 'company']) for (const x of inputs('slips', 14, shape)) {
+      const r = run<R>('damerau-levenshtein', x);
+      expect(r.distance).toBe(distances(x.a, x.b, 'unrestricted').at(-1)!.at(-1));
+      expect(r.plain).toBe(ref.levenshtein(x.a, x.b));
+      // the script rewrites a into b
+      let from = '', to = '';
+      for (const s of r.script) {
+        const [u, v = u] = s.slice(1).split('→');
+        if (s[0] !== '+') from += u;
+        if (s[0] !== '-') to += v;
+      }
+      expect([from, to]).toEqual([x.a, x.b]);
+    }
+  },
   'levenshtein-matrix': () => {
     const lev = (a: string, b: string) => run<{ distance: number; script: string[] }>('levenshtein-matrix', { a, b });
     expect(lev('kitten', 'sitting').distance).toBe(3);
@@ -505,7 +520,7 @@ function searchCheck(id: string): void {
 
 describe('string kernels', () => {
   it('every live string entry has its kernel and its check, and every kernel its entry', () => {
-    const files = Object.keys(modules).map((f) => f.replace(/^.*\/(.*)\.ts$/, '$1')).sort();
+    const files = Object.keys(KERNELS).sort();
     expect(files).toEqual(live.map((e) => e.id).sort());
     for (const e of live) expect(CHECKS[e.id], `${e.id} has an independent check`).toBeTypeOf('function');
   });

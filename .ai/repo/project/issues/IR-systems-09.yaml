@@ -6,19 +6,15 @@ title: "Distributed systems: Rhai and Lean, batch 9"
 slug: distributed-systems-rhai-packages-batch-9
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: action-plan, bin-packing, hash-avalanche, critical-path, kahn-waves."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: action-plan, hash-avalanche, critical-path."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/action-plan
   - algorithms/action-plan/README.md
-  - algorithms/bin-packing
-  - algorithms/bin-packing/README.md
   - algorithms/hash-avalanche
   - algorithms/hash-avalanche/README.md
   - algorithms/critical-path
   - catalogue/entries/critical-path.md
-  - algorithms/kahn-waves
-  - catalogue/entries/kahn-waves.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

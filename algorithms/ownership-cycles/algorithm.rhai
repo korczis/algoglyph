@@ -195,5 +195,6 @@ fn check(input, output) {
             listed.push(v);
         }
     }
-    listed == output.on_cycle
+    // every company is searched once, and each of its holdings examined then
+    listed == output.on_cycle && output.scans == input.edges.len()
 }

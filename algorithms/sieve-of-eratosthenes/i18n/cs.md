@@ -12,7 +12,7 @@ translates:
   explanation: "sha256:9371bd72943e40af"
   complexity: "sha256:1639b36d3d1ee16c"
   exercise.count-the-crossings: "sha256:c2d807ad3a4c70e0"
-  exercise.start-at-twice-p: "sha256:d0574debad0520fd"
+  exercise.start-at-twice-p: "sha256:ff52aea82fe13842"
   exercise.stop-before-n: "sha256:431b2cfe9c87322b"
   exercise.count-one-as-prime: "sha256:70739b506e6b9b54"
   exercise.check-lies: "sha256:4dc2f37349bd2107"
@@ -27,7 +27,7 @@ translates:
   steps: "sha256:23c78cd1d973549e"
   complexity-interpretation: "sha256:e1f57f64946d3e96"
   experiment: "sha256:ce462dc5547f2f86"
-  teaching: "sha256:08875a9d8d70abc5"
+  teaching: "sha256:a4e4ec15849fda26"
   accessibility: "sha256:0e9a41d5d37ce6e2"
   objective.read-the-readouts: "sha256:18c1510119338cee"
   objective.start-at-the-square: "sha256:2bd95b2335fc2511"
@@ -57,7 +57,7 @@ Než to spustíš, vypiš prvočísla do √100 a spočítej násobky, které ka
 
 ## exercise.start-at-twice-p
 
-Začni škrtat násobky každého prvočísla od 2p místo od p². Prvočísla se nezmění; spusť to, přečti, které počty nezávislé orákulum odmítne, a proč si toho vlastní check balíčku nevšimne.
+Začni škrtat násobky každého prvočísla od 2p místo od p². Prvočísla se nezmění; spusť to, přečti, které počty nezávislé orákulum odmítne, a proč by si toho kontrola samotných prvočísel nevšimla.
 
 ## exercise.stop-before-n
 
@@ -139,9 +139,9 @@ a spusť referenční požadavek níže, pak čti každý řádek škrtání: pr
 
 Nech žáky ručně spočítat ⌊n/p⌋ − p + 1 pro každé prvočíslo do √n, než síto spustí, a pak čísla
 sečíst a porovnat součet s `crossings`. Pokažená cvičení jsou vybraná tak, aby výstup mohl stále
-vypadat správně: když každé prvočíslo začne škrtat od 2p místo od p², vypíšou se tatáž prvočísla a
-vlastní check balíčku, který zkouší jen prvočísla, projde, kdežto nezávislé orákulum odmítne počet
-škrtnutí. Řekni nahlas, co soubor v Leanu dokazuje: že jeho vlastní seznamový model síta vypíše přesně
+vypadat správně: když každé prvočíslo začne škrtat od 2p místo od p², vypíšou se tatáž prvočísla,
+takže kontrola samotných prvočísel by prošla, kdežto vlastní check balíčku i nezávislé orákulum
+odmítnou počet škrtnutí. Řekni nahlas, co soubor v Leanu dokazuje: že jeho vlastní seznamový model síta vypíše přesně
 prvočísla do n podle zkusmého dělení, ne že toto Rhai počítá tento model, ani nic o jeho škrtání; Rhai
 je ověřeno shodou s orákulem a referenčními případy.
 

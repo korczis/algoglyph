@@ -20,7 +20,7 @@ i18n = false
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -184,7 +184,7 @@ tool = "algoglyph_roots-and-logarithms"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/roots-and-logarithms/algorithm.rhai"
-digest = "sha256:2979b203e9c7903440408fed34a3849a70ebe9b7d26c9c95dc0637122e095e6d"
+digest = "sha256:2c87e1a9e43a73e9226e30de4edf97ccf7b4d4346fdb63db615754a979858fb8"
 contract_digest = "sha256:c61870230997df82c0a6aab0ea58954b11ff19b41dba16df335970219b8d6c2d"
 check = true
 

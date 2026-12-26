@@ -1,0 +1,10 @@
+{
+  "requests": [
+    {"id":"smaller-first","input":{"a":2,"b":4}},
+    {"id":"largest-pair","input":{"a":1000000000000,"b":999999999999}}
+  ],
+  "lies": [
+    {"id":"wrong-gcd","input":{"a":7,"b":7},"set":{"/gcd":8}},
+    {"id":"common-divisor-not-the-last-divisor","input":{"a":4,"b":2},"set":{"/gcd":1}}
+  ]
+}

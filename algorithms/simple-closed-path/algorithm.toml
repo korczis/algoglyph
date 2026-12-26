@@ -20,7 +20,7 @@ i18n = false
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_simple-closed-path"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/simple-closed-path/algorithm.rhai"
-digest = "sha256:ddb25efefd8c9975c590f8a44ba35d059a9faa81a081b0c8bfe66cc314074dbd"
+digest = "sha256:455d71171b602d25c3b7b001d265c575c6ddb2ff3cdfae2ee64c8585d85ce218"
 contract_digest = "sha256:d4cc698d3349812eda3602faf3086194065255fb874a0814a4a10a6a2d43a30a"
 check = true
 

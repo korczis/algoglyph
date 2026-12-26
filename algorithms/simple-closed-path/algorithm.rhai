@@ -147,7 +147,8 @@ fn run(input) {
 // path is simple, checked edge by edge. Two edges that are not neighbours share no point, decided
 // by solving for the meeting point in exact integer fractions; two neighbours share only their
 // common vertex, so they make a real turn there, or go straight on. That is the claim itself (a
-// polygon that does not cross itself), whatever order made it.
+// polygon that does not cross itself), whatever order made it. The anchor is where the path starts,
+// and no point is lower, or as low and further left.
 fn check(input, output) {
     let pts = input.points;
     let n = pts.len();
@@ -164,6 +165,15 @@ fn check(input, output) {
         }
         used[v] = true;
         if output.path[k][0] != pts[v][0] || output.path[k][1] != pts[v][1] {
+            return false;
+        }
+    }
+    if output.anchor != idx[0] {
+        return false;
+    }
+    let low = pts[idx[0]];
+    for p in pts {
+        if p[1] < low[1] || (p[1] == low[1] && p[0] < low[0]) {
             return false;
         }
     }

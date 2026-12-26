@@ -182,7 +182,7 @@ export function readSidecars(root, errors = []) {
       }
       records.push({ id: r.id, kernel: r.kernel, engine: r.engine, existing: r.existing === true,
         inPlace: typeof r.in_place === 'boolean' ? r.in_place : undefined,
-        maxN: r.max_n, maxNOf: r.max_n_of, options: r.options,
+        maxN: r.max_n, maxNOf: r.max_n_of, options: r.options, auxScale: r.aux_scale,
         meta: kernels.get(r.kernel), manifest, sidecar: file, adapter });
     }
   }
@@ -190,15 +190,18 @@ export function readSidecars(root, errors = []) {
 }
 
 /** The keys of one sidecar option, all of them; any other key is refused. */
-export const OPTION_KEYS = ['name', 'label', 'min', 'max', 'step', 'default', 'unit'];
+export const OPTION_KEYS = ['name', 'label', 'min', 'max', 'step', 'default', 'own', 'unit'];
 /** An option's values are the u32 words the kernel reads (abi.rs ag_sort_options). */
 const U32_MAX = 2 ** 32 - 1;
 
 /**
  * A record's `options`, validated: the constants of its kernel a plate may tune, each a slider
- * `{ name, label, min, max, step, default, unit? }`. Every name is one the kernel's manifest
+ * `{ name, label, min, max, step, default, own?, unit? }`. Every name is one the kernel's manifest
  * says it reads (derived from its source by build.rs), every number a whole u32, the default on
- * the slider's grid. Returns the options to ship (none when any is wrong) and pushes the errors.
+ * the slider's grid. `own` is the kernel's own value where the plate opens at another, so that the
+ * method shows at a size a plate can play: also on the grid, never the default, and named by the
+ * label, so the plate always says its constant is not the full-size one. Returns the options to
+ * ship (none when any is wrong) and pushes the errors.
  */
 export function sidecarOptions(raw, reads, what, errors) {
   if (raw === undefined) return [];
@@ -237,9 +240,17 @@ export function sidecarOptions(raw, reads, what, errors) {
       errors.push(`${at}: default ${o.default} lies outside ${o.min}..${o.max}`);
     } else if ((o.default - o.min) % o.step) {
       errors.push(`${at}: default ${o.default} is off the slider's grid (${o.min} + a multiple of ${o.step})`);
+    } else if (o.own !== undefined) {
+      if (!Number.isInteger(o.own) || o.own < o.min || o.own > o.max || (o.own - o.min) % o.step) {
+        errors.push(`${at}: own ${o.own} is not a value of the slider ${o.min}..${o.max} by ${o.step}`);
+      } else if (o.own === o.default) {
+        errors.push(`${at}: own ${o.own} is the default; name it only when the plate opens at another value`);
+      } else if (!new RegExp(`(^|\\D)${o.own}(\\D|$)`).test(String(o.label))) {
+        errors.push(`${at}: opens at ${o.default}, but its label does not say the kernel's own value ${o.own}`);
+      }
     }
     out.push({ name: o.name, label: o.label, min: o.min, max: o.max, step: o.step, default: o.default,
-      ...(o.unit !== undefined ? { unit: o.unit } : {}) });
+      ...(o.own !== undefined ? { own: o.own } : {}), ...(o.unit !== undefined ? { unit: o.unit } : {}) });
   }
   return errors.length > before ? [] : out;
 }
@@ -269,13 +280,14 @@ export function discoverCode(root, errors = []) {
     for (const f of list(join(root, 'src/kernels', engine), (_, f) => f.endsWith('.ts')
       && !f.startsWith('_'))) kernels.push({ engine, id: basename(f, '.ts') });
   }
-  for (const id of folderIds(root)) {
-    const file = `algorithms/${id}/plate/array.ts`;
+  // the engines whose kernels may live in their algorithm's folder; src/registry.ts globs the same
+  for (const id of folderIds(root)) for (const engine of ['array', 'string']) {
+    const file = `algorithms/${id}/plate/${engine}.ts`;
     if (!existsSync(join(root, file))) continue;
     if (kernels.some((k) => k.id === id) || plates.includes(id)) {
       errors.push(`${file}: another implementation already plays ${id}`);
     }
-    kernels.push({ engine: 'array', id });
+    kernels.push({ engine, id });
   }
   const engines = list(join(root, 'src/engines'), (p) => statSync(p).isDirectory()
     && existsSync(join(p, 'index.ts')));
@@ -324,8 +336,18 @@ export const RESERVED_ROUTES = ['p', 'c', 'lab', 'flow', 'book', 'workflow', 'mc
  * data the collection already owns, never tagged. `served-tools` is every live entry that a served
  * MCP tool belongs to, by the link of the capability matrix's mcp-tool column
  * (scripts/lib/algorithm-tools.mjs): a Rhai package's cell.origin.path, a Rust kernel's catalogue.
+ * `complete` is every live entry that owes no part (config/algorithm-completeness.yaml, which
+ * `algo complete` holds to the tree; rule project.algorithm-complete).
  */
-export const DERIVED_FACETS = ['served-tools'];
+export const DERIVED_FACETS = ['served-tools', 'complete'];
+
+/** The live entries that owe nothing; none when there is no list to say so. */
+function completeOf(dir, live) {
+  const file = join(dir, '..', 'config/algorithm-completeness.yaml');
+  if (!existsSync(file)) return [];
+  const owed = parseYaml(readFileSync(file, 'utf8'))?.owed ?? {};
+  return live.filter((id) => !owed[id]);
+}
 
 /**
  * Facets (catalogue/facets.yaml): sections of the collection across its wings, at the route
@@ -357,6 +379,12 @@ export function loadFacets(dir, entries, reserved, code, errors, capabilities = 
         continue;
       }
       const live = entries.filter((e) => e.status === 'live').map((e) => e.id);
+      if (f.from === 'complete') {
+        const members = completeOf(dir, live);
+        if (code && !members.length) errors.push(`${at}: no live entry is complete`);
+        out.push({ id: f.id, title: f.title, summary: f.summary, from: f.from, modes: [], entries: members });
+        continue;
+      }
       const tools = entryTools(live, capabilities);
       const members = live.filter((id) => tools.has(id));
       if (code && !members.length) errors.push(`${at}: no live entry has a served MCP tool`);
@@ -664,6 +692,10 @@ export function loadCatalogue(root, { code = true } = {}) {
         errors.push(`${what}: options on a record whose kernel does not play its entry `
           + `(${r.existing ? "existing: its entry's own code plays" : `engine ${r.engine} has no adapter`})`);
       }
+      // aux_scale: own, when the auxiliary row holds no keys (bits, positions), so it has its own scale
+      if (r.auxScale !== undefined && (r.auxScale !== 'own' || !plays)) {
+        errors.push(`${what}: aux_scale is only ever own, on a record whose kernel plays its entry`);
+      }
       r.opts = plays ? sidecarOptions(r.options, r.meta.options ?? [], what, errors) : [];
       if (r.inPlace !== undefined && r.inPlace !== r.meta.in_place) {
         errors.push(`${what}: in_place ${r.inPlace}, but the kernel declares in_place ${r.meta.in_place}`);
@@ -704,6 +736,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       } else if (!prev) {
         backed.set(e.id, { sidecar: r.sidecar, adapter: r.adapter, kernel: r.kernel,
           ...(Number.isInteger(r.maxN) ? { maxN: r.maxN } : {}),
+          ...(r.auxScale === 'own' ? { auxOwnScale: true } : {}),
           ...(r.opts.length ? { options: r.opts } : {}) });
       }
     }

@@ -148,7 +148,7 @@ jobs:
           path: |
             ~/.elan/toolchains
             .lake
-          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.lean', 'lake-manifest.json', 'algorithms/**/*.lean') }}
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.lean', 'lake-manifest.json', 'algorithms/**/*.lean', 'proofs/*.lean') }}
           restore-keys: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
       - name: The pinned compiler, the scan, the headers, lake build and the axiom audit
         run: node scripts/lean.mjs
@@ -207,6 +207,13 @@ jobs:
           node scripts/labs.mjs --check
           node scripts/capability-matrix.mjs --check
           node scripts/capability-matrix.mjs --negative-control
+      # The floor is the commit this build starts from (HEAD's first parent: main under a pull
+      # request or in the merge queue, the previous main after a merge), never a typed number.
+      - name: Callable over MCP (no fewer live entries with a served tool of their own than at the base)
+        run: |
+          base="$(git cat-file -p HEAD | awk '/^parent /{print $2; exit}')"
+          git fetch --no-tags --depth=1 origin "$base"
+          node scripts/capability-matrix.mjs --callable --base "$base"
       # The CLI's tests include its equivalence with the Node facts gate (needs npm ci, done above).
       # The runtime's tests and the CLI's run every interface of each capability (invoke, Rhai, HTTP,
       # MCP) against the kernel's committed outputs; export --check refuses a stale manifest; the
@@ -231,6 +238,13 @@ jobs:
         run: node scripts/catalogue.mjs --check
       - name: Algorithm folders (ADR 0021; layout, manifests, the ratchet of those not yet moved)
         run: node scripts/algo.mjs check
+      # ADR 0042: every line of every Rhai package run by its own requests, and what each live
+      # algorithm still owes; the list only shrinks, so a new algorithm is complete or refused.
+      - name: Algorithm completeness (rule project.algorithm-complete; planted gaps refused)
+        run: |
+          cargo test --release --quiet -p algoglyph-rhai-coverage --locked
+          node scripts/algo.mjs complete
+          node scripts/algo.mjs complete --negative-control
       - name: Algorithm contracts (rule project.algorithm-contract; planted defects refused)
         run: |
           node scripts/contract.mjs
@@ -247,6 +261,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Unit tests (algorithms against reference values, integrator invariants)
         run: npx vitest run --exclude 'test/budget/**' --exclude 'test/pacing/**'
+      - name: Every benchmark runs (two samples each; the numbers are not judged)
+        run: node scripts/algo.mjs bench --all --smoke
       # Alone, after the suite: wall-clock budgets read preemption by parallel test files on a
       # small runner as a slow plate (Pages run 43115536542: gray-scott 55 ms here, 1.9 ms alone).
       - name: Main-thread budget at the heaviest settings (test/budget/, config/budgets.yaml)
@@ -292,14 +308,20 @@ jobs:
         run: |
           node scripts/site-files-check.mjs --negative-control
           AUDIT_CHANNEL='' node scripts/site-files-check.mjs --dist dist
+      # rule project.pages-are-papers: every paper and post has its sections, a gap is listed, planted
+      # defects refused; every page opened in Chromium at both widths and themes (ADR 0041)
+      - name: Papers and blog (scripts/papers.mjs)
+        run: |
+          node scripts/papers.mjs --negative-control
+          AUDIT_CHANNEL='' node scripts/papers.mjs --dist dist
       # one algorithm (pathfinding) through the native server and the page's service worker, each
       # path judged by an independent breadth-first search; a changed map must change the answer,
       # an oversized one must be refused, and a POST outside the browser must not be answered
       - name: MCP proof against an independent oracle (scripts/mcp-proof.mjs)
         run: |
-          python3 -m http.server 8790 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
-          until curl -fsS http://127.0.0.1:8790/revision.txt >/dev/null 2>&1; do sleep 0.2; done
-          AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url http://127.0.0.1:8790/ --native target/debug/algoglyph
+          target/debug/algoglyph serve dist > "$RUNNER_TEMP/site-url" &
+          until [ -s "$RUNNER_TEMP/site-url" ]; do kill -0 $!; sleep 0.2; done
+          AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "$(cat "$RUNNER_TEMP/site-url")" --native target/debug/algoglyph
       # The certified labs' evidence (ADR 0027): seeds 1..500 of every lab through the lab module and
       # the native server must give the committed docs/evidence/certified-labs.json, byte for byte.
       - name: Certified labs evidence is current (scripts/lab-evidence.mjs --check)

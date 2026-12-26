@@ -1,0 +1,153 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "pcg-random"
+title = "PCG random number generator"
+status = "live"
+engine = "custom"
+taxonomy = "numerics/random"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["state_high", "state_low", "threshold", "thrown_away", "words"]
+
+[[flow.outputs]]
+id = "values"
+label = "Values"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "bound"
+label = "Bound"
+kind = "range"
+min = 0
+max = 4294967295
+step = 1
+value = 0
+
+[[flow.params]]
+key = "count"
+label = "Count"
+kind = "range"
+min = 1
+max = 1024
+step = 1
+value = 6
+
+[[flow.params]]
+key = "seed"
+label = "Seed"
+kind = "range"
+min = 0
+max = 9007199254740991
+step = 1
+value = 42
+
+[[flow.params]]
+key = "skip"
+label = "Skip"
+kind = "range"
+min = 0
+max = 9007199254740991
+step = 1
+value = 0
+
+[[flow.params]]
+key = "stream"
+label = "Stream"
+kind = "range"
+min = 0
+max = 9007199254740991
+step = 1
+value = 54
+
+[capability]
+id = "algoglyph.pcg-random"
+tool = "algoglyph_pcg-random"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/pcg-random/algorithm.rhai"
+digest = "sha256:6546ff6bb4b273308e13084f37b547a7dd0160345f72c3990cc9bbb3f3614b1e"
+contract_digest = "sha256:6087ad4e11410d56ca00b615cffe095323238c21a8c4a3c740be3c85a48ade8e"
+check = true
+
+[[capability.params]]
+default = 0
+help = "numbers from 0 to one less than this; 0 gives whole 32-bit words"
+label = "Bound"
+max = 4294967295
+min = 0
+path = "bound"
+type = "integer"
+
+[[capability.params]]
+default = 6
+help = "how many numbers"
+label = "Count"
+max = 1024
+min = 1
+path = "count"
+type = "integer"
+
+[[capability.params]]
+default = 42
+help = "where in its stream it starts"
+label = "Seed"
+max = 9007199254740991
+min = 0
+path = "seed"
+type = "integer"
+
+[[capability.params]]
+default = 0
+help = "words to jump over first"
+label = "Skip"
+max = 9007199254740991
+min = 0
+path = "skip"
+type = "integer"
+
+[[capability.params]]
+default = 54
+help = "which of the sequences"
+label = "Stream"
+max = 9007199254740991
+min = 0
+path = "stream"
+type = "integer"
+
+[[capability.views]]
+keys = ["state_high", "state_low", "threshold", "thrown_away", "words"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["folded", "outcome", "state_high", "state_low", "turn", "word"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "values"
+kind = "chart"

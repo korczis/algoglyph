@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {"id":"source-outside-the-graph","input":{"edges":[[0,1,4]],"source":2,"vertices":2},"refused":"the source is one of the vertices 0 to vertices − 1"},
+    {"id":"edge-from-outside-the-graph","input":{"edges":[[0,1,4],[2,1,1]],"source":0,"vertices":2},"refused":"an edge is [from, to, weight] with both ends in 0 to vertices − 1"},
+    {"id":"weight-too-large","input":{"edges":[[0,1,1000001]],"source":0,"vertices":2},"refused":"an edge weight lies in −1,000,000 to 1,000,000"}
+  ],
+  "lies": [
+    {"id":"reached-vertex-without-a-distance","input":{"edges":[[0,1,4],[2,1,1]],"source":0,"vertices":3},"set":{"/dist/1":null}},
+    {"id":"parent-not-reached","input":{"edges":[[0,1,4],[2,1,1]],"source":0,"vertices":3},"set":{"/parent/1":2}},
+    {"id":"source-not-at-zero","input":{"edges":[[0,1,4],[2,1,1]],"source":0,"vertices":3},"set":{"/dist/0":1}},
+    {"id":"distance-too-long","input":{"edges":[[0,1,4],[2,1,1]],"source":0,"vertices":3},"set":{"/dist/1":5}},
+    {"id":"distance-too-short","input":{"edges":[[0,1,4],[2,1,1]],"source":0,"vertices":3},"set":{"/dist/1":3}},
+    {"id":"parents-circle-without-the-source","input":{"edges":[[0,1,5],[1,2,0],[2,1,0]],"source":0,"vertices":3},"set":{"/parent/1":2}},
+    {"id":"negative-cycle-not-shown","input":{"edges":[[0,1,1],[1,0,-2]],"source":0,"vertices":2},"set":{"/cycle":[]}},
+    {"id":"cycle-along-a-missing-edge","input":{"edges":[[0,1,1],[1,0,-2]],"source":0,"vertices":2},"set":{"/cycle":[0]}},
+    {"id":"cycle-not-negative","input":{"edges":[[0,1,1],[1,0,-2],[0,2,1],[2,0,1]],"source":0,"vertices":3},"set":{"/cycle":[0,2]}}
+  ],
+  "unreachable": [
+    {"line":"throw \"the parent walk left the graph; no cycle was found\";","why":"A vertex relaxed in round k has a parent whose distance last changed in round k - 1 or later, or the same edge would have relaxed it before. So from a vertex relaxed in round n every one of the n steps back finds a parent; the throw guards that theorem."}
+  ]
+}

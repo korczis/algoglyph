@@ -117,11 +117,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:cd1e017b7de3e7546a5e57fbebecf33507efeda8b88741c109a97b4bc2119556` |
+| Kontrakt | verze 2, `sha256:48cc912b756b22788589d9858949ee82d69fb9423b8d9fbeee1dc709b16fe376` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/partial-quicksort/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:0ef09e114510f7ebb2d1f490b8a05187484a608d16d40fa49eb48b7c34c7ebad` |
+| Balíček | `sha256:0a5e9ed367bcafe4c98ec1c6c13f790d3b2aab5994cd31a465e32004d1cebe65` |
 | Text tohoto dokumentu | Koncept: napsal Codex agent |

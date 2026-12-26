@@ -1,8 +1,10 @@
+import algorithms.«connected-components».algorithm
+
 /-!
 # Bridges
 
 An undirected graph as its list of edges, in Lean 4 core (no Mathlib), and the definition
-`fn check` applies edge by edge: an edge is a bridge exactly when its two ends are no longer
+the contract's oracle applies edge by edge: an edge is a bridge exactly when its two ends are no longer
 joined once it is deleted. The theorem here is why that definition is the right one: deleting an
 edge whose ends stay joined keeps every pair of vertices joined (`reach_of_not_bridge`), so only
 a bridge can disconnect anything, and a bridge does disconnect its own two ends
@@ -14,12 +16,15 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `reach_of_not_bridge`: if the ends `a`, `b` of the deleted edge are still joined in the rest,
   every walk of the whole graph has a walk of the rest with the same ends.
 - `bridge_disconnects`: if they are not, the rest does not join `a` to `b` although the graph does.
+- `mem_bridges_iff`: the model `bridges` lists exactly the edges whose deletion leaves their two ends
+  unjoined; it rests on `ConnectedComponents.labels_iff`.
 
 Not proved:
 - That `algorithm.rhai` computes these flags: the script compares low points in one depth-first
   search, `low[v] > disc[u]`, and no theorem here connects low points to the definition.
   `test/rhai-graphs-batch-01.test.ts` holds the script to the graph engine's kernel, and its own
-  `fn check` deletes each edge and asks union-find, which no theorem here states correct.
+  `fn check` marks the edges on the cycles that edges off a spanning forest close, which no theorem
+  here connects to deletion; the contract's oracle deletes each edge and floods.
 - The other numbers the result reports (`roots`, `scans`).
 -/
 
@@ -79,5 +84,33 @@ theorem reach_of_not_bridge {pre post : Edges} {a b : Nat}
 theorem bridge_disconnects {pre post : Edges} {a b : Nat} (h : ¬ Reach (pre ++ post) a b) :
     Reach (pre ++ (a, b) :: post) a b ∧ ¬ Reach (pre ++ post) a b :=
   ⟨Reach.step (Or.inl (by simp)) (Reach.refl _), h⟩
+
+/-- The model: an edge is a bridge when, with it deleted, its two ends carry different labels. -/
+def isBridge (es : Edges) (i : Nat) : Bool :=
+  match es[i]? with
+  | some e => ConnectedComponents.labels (es.eraseIdx i) e.1 != ConnectedComponents.labels (es.eraseIdx i) e.2
+  | none => false
+
+/-- The indices of the bridges, in input order. -/
+def bridges (es : Edges) : List Nat := (List.range es.length).filter (isBridge es)
+
+/-- The model is right: it lists exactly the edges whose deletion leaves their ends unjoined. -/
+theorem mem_bridges_iff (es : Edges) (i : Nat) :
+    i ∈ bridges es ↔ ∃ e, es[i]? = some e ∧ ¬ ConnectedComponents.Reach (es.eraseIdx i) e.1 e.2 := by
+  unfold bridges isBridge
+  rw [List.mem_filter, List.mem_range]
+  constructor
+  · rintro ⟨h, hb⟩
+    refine ⟨es[i], List.getElem?_eq_getElem h, fun r => ?_⟩
+    rw [List.getElem?_eq_getElem h] at hb
+    have := (ConnectedComponents.labels_iff _ _ _).mpr r
+    simp [this] at hb
+  · rintro ⟨e, he, hn⟩
+    obtain ⟨h, _⟩ := List.getElem?_eq_some_iff.mp he
+    refine ⟨h, ?_⟩
+    rw [he]
+    have : ConnectedComponents.labels (es.eraseIdx i) e.1 ≠ ConnectedComponents.labels (es.eraseIdx i) e.2 :=
+      fun q => hn ((ConnectedComponents.labels_iff _ _ _).mp q)
+    simpa using this
 
 end Bridges

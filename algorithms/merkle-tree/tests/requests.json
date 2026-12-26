@@ -1,0 +1,26 @@
+{
+  "requests": [
+    {"id":"no-blocks","input":{"blocks":[],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"refused":"the number of blocks is a power of two"},
+    {"id":"copy-with-one-block-more","input":{"blocks":[[7,8,9,10,11,12]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"refused":"the copy has as many blocks as the original"},
+    {"id":"one-block-differs","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"}},
+    {"id":"empty-log","input":{"blocks":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[],"tamper":"edit"},"refused":"the log has at least one entry, each four integers from 0 to 4294967295"},
+    {"id":"empty-block","input":{"blocks":[[],[7,8,9,10,11,12]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"refused":"a block is six integers from 0 to 4294967295"},
+    {"id":"block-word-below-zero","input":{"blocks":[[-7,2,3,4,5,6],[7,8,9,10,11,12]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"refused":"a block is six integers from 0 to 4294967295"},
+    {"id":"entry-past-the-log","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":3,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"refused":"the entry tampered with is one of the log's"},
+    {"id":"rewrite-from-the-first-entry","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":0,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"rewrite"}},
+    {"id":"nothing-tampered-with","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"none"}}
+  ],
+  "lies": [
+    {"id":"digest-count-off-by-one","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/all_digests":4}},
+    {"id":"copy-root-with-a-letter-more","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/copy_root":"0ce316aa9cfae7716af6cee510b6d94e30f83ce441aa32340a0ac8130e2dd700x"}},
+    {"id":"no-chain-heads","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/heads":[]}},
+    {"id":"chain-head-changed","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/heads/1":"658fce7342d3c8e1edebd0ef0b72612346500b72ceeb1aeed11845f1ad1401f6"}},
+    {"id":"no-proofs","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/proofs":[]}},
+    {"id":"sibling-from-elsewhere","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/proofs/1/0":"6187ff15c039a81ec3fa264e1d243c8c59b7690902d74c6d2a49432d69b4fdfa"}},
+    {"id":"differing-block-not-transferred","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/transferred":[]}},
+    {"id":"proof-without-siblings","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/proofs/0":[]}},
+    {"id":"sibling-with-a-letter-more","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/proofs/0/0":"6187ff15c039a81ec3fa264e1d243c8c59b7690902d74c6d2a49432d69b4fdfax"}},
+    {"id":"unhashed-half-of-a-sibling-changed","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/proofs/0/0":"6187ff15c039a81ec3fa264e1d243c8c59b7690902d74c6d2a49432d69b4fdf0"}},
+    {"id":"edit-said-not-found","input":{"blocks":[[1,2,3,4,5,6],[1,2,3,4,5,6]],"copy":[[1,2,3,4,5,6],[7,8,9,10,11,12]],"entry":1,"log":[[1,0,0,0],[2,0,0,0],[3,0,0,0]],"tamper":"edit"},"set":{"/found":-1}}
+  ]
+}

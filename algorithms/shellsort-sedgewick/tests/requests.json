@@ -1,0 +1,13 @@
+{
+  "requests": [
+    {"id":"longest-list","input":{"keys":[5,2,9,2,0,7,3]},"repeat":{"/keys":1024}}
+  ],
+  "lies": [
+    {"id":"wrong-gaps","input":{"keys":[]},"set":{"/gaps":[]}},
+    {"id":"wrong-sorted","input":{"keys":[5]},"set":{"/sorted":[]}},
+    {"id":"wrong-sorted-0","input":{"keys":[5]},"set":{"/sorted/0":6}},
+    {"id":"wrong-sorted-2","input":{"keys":[2,1]},"set":{"/sorted":[1,2,1]}},
+    {"id":"wrong-sorted-0-2","input":{"keys":[4,4,4,4,4,4]},"set":{"/sorted/0":3}},
+    {"id":"increment-left-out","input":{"keys":[9,8,7,6,5,4,3,2,1]},"set":{"/gaps":[1]}}
+  ]
+}

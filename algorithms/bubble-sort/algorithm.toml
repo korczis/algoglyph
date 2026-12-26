@@ -53,7 +53,7 @@ tool = "algoglyph_bubble-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/bubble-sort/algorithm.rhai"
-digest = "sha256:5adb16141ea441e2fd42e0c3304a8cf3cf19823520be592cd074cc3fb0a13406"
+digest = "sha256:a83b83fde2603c531b07a54e205e6ff311b9e80389505aac4ffddc9a42ddbd98"
 contract_digest = "sha256:d506ccebb3a1902df5a8ccb3dfd3ea248e49449928af97ad677722cda99966ff"
 check = true
 

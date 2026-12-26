@@ -20,7 +20,7 @@ i18n = false
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_ownership-cycles"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/ownership-cycles/algorithm.rhai"
-digest = "sha256:944ac3eed7ce55ce99594b9ae65fd03a8515786881385339e7f30d3bc92add4c"
+digest = "sha256:de3a8386d0ddf40897e64c6a0f30836e12a405de5572c371b10e79bd8b3cc155"
 contract_digest = "sha256:e04abe96fbb7d2d482072a4872dc554bd413761be81b63208de8ac66c9099429"
 check = true
 

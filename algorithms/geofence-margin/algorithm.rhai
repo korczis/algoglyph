@@ -79,13 +79,13 @@ fn less(a, b) { (a - b).sign() < 0 }
 fn kernel_sin(r) {
     let z = r * r;
     r + r * z * (-1.6666666666666632e-1 + z * (8.33333333332249e-3 + z * (-1.984126982985795e-4
-        + z * (2.7557313707070068e-6 + z * (-2.5050760253406863e-8 + z * 1.58969099521155e-10)))))
+            + z * (2.7557313707070068e-6 + z * (-2.5050760253406863e-8 + z * 1.58969099521155e-10)))))
 }
 
 fn kernel_cos(r) {
     let z = r * r;
     1.0 - 0.5 * z + z * z * (4.16666666666666e-2 + z * (-1.388888888887411e-3 + z * (2.480158728947673e-5
-        + z * (-2.7557314351390663e-7 + z * (2.087572321298175e-9 + z * -1.1359647557788195e-11)))))
+            + z * (-2.7557314351390663e-7 + z * (2.087572321298175e-9 + z * -1.1359647557788195e-11)))))
 }
 
 // [k mod 4, r] with x = k·π/2 + r: the nearest k, half away from zero, and π/2 in two parts.
@@ -328,12 +328,18 @@ fn refuse_out_of_domain(input) {
 // Apart from `run`: a polygon's containment is the parity of the winding number, over the integer
 // coordinates and so without rounding; a distance to a segment is the smaller of the distances to
 // its ends and, where the foot of the perpendicular falls on it, twice the triangle's area over the
-// segment's length; a circle's distance comes from the chord between two unit vectors.
+// segment's length; a circle's distance comes from the chord between two unit vectors. The nearest
+// distance reported must be the one the margin implies. Each step is judged the same way, and its
+// nearest distance is the least so far.
 fn check(input, output) {
     let band = input.hysteresis_m + input.accuracy_m;
     let m = output.margin_m;
     let decided = less(band.to_float(), m.abs());
     if (output.side == "unknown") == decided || (decided && (output.side == "inside") != less(0.0, m)) {
+        return false;
+    }
+    let implied = if input.shape == "polygon" { m.abs() } else { input.size_m - m };
+    if output.band_m != band || (output.nearest_m - implied).abs() > 1e-5 {
         return false;
     }
     if input.shape == "circle" {
@@ -344,12 +350,38 @@ fn check(input, output) {
         let half = if chord2 < 4.0 { chord2.sqrt() / 2.0 } else { 1.0 };
         let d = 2.0 * earth_radius() * arcsin(half);
         // near the antipode both formulas lose half the digits
-        return (input.size_m - d - m).abs() < if half < 0.9 { 1e-6 } else { 0.5 };
+        let slack = if half < 0.9 { 1e-6 } else { 0.5 };
+        let s = output.steps[0];
+        return (input.size_m - d - m).abs() < slack && output.steps.len() == 1 && output.crossings == 0
+            && s.ring == 0 && s.edge == 0 && !s.crosses && (s.distance_m - d).abs() < slack
+            && s.distance_m == output.nearest_m && s.nearest_m == output.nearest_m;
+    }
+    let edges = edges_of(input);
+    let turns = if input.shape == "polygon" { turns_of(input) } else { [] };
+    if output.steps.len() != edges.len() {
+        return false;
     }
     let best = ();
-    for e in edges_of(input) {
+    let least = ();
+    let crossings = 0;
+    for k in 0..edges.len() {
+        let e = edges[k];
+        let s = output.steps[k];
         let d = by_area(e[2], e[3], e[4]);
         if best == () || d < best { best = d; }
+        if least == () || less(s.distance_m, least) { least = s.distance_m; }
+        if s.ring != e[0] || s.edge != e[1] || (s.distance_m - d).abs() > 1e-6 * (1.0 + d) || s.nearest_m != least {
+            return false;
+        }
+        // on the edge itself, rounding decides which side of it the ray starts
+        let crosses = if turns.is_empty() { false } else { turns[k] != 0 };
+        if s.crosses != crosses && (turns.is_empty() || d > 1e-6) {
+            return false;
+        }
+        if s.crosses { crossings += 1; }
+    }
+    if output.crossings != crossings || output.nearest_m != least {
+        return false;
     }
     if input.shape == "corridor" {
         return (input.size_m - best - m).abs() < 1e-6 * (1.0 + best);
@@ -357,7 +389,7 @@ fn check(input, output) {
     if (best - m.abs()).abs() > 1e-6 * (1.0 + best) {
         return false;
     }
-    m.abs() < 1e-6 || (winding(input) % 2 != 0) == (m > 0.0)
+    m.abs() < 1e-6 || (turns.reduce(|n, t| n + t, 0) % 2 != 0) == (m > 0.0)
 }
 
 fn unit(p) {
@@ -379,11 +411,12 @@ fn by_area(p, a, b) {
     ((b[0] - a[0]) * (p[1] - a[1]) - (p[0] - a[0]) * (b[1] - a[1])).abs() / l
 }
 
-// The winding number of all the rings around the position, over integers.
-fn winding(input) {
+// What each edge adds to the winding number of the rings around the position, over integers: 1 or
+// −1 where it passes east of the position, northward or southward, and 0 elsewhere.
+fn turns_of(input) {
     let centre = bbox_centre(open_ring(input.geometry[0]));
     let p = [input.point[0], dlon(centre, input.point)];
-    let n = 0;
+    let turns = [];
     for ring in input.geometry {
         let ring = open_ring(ring);
         for i in 0..ring.len() {
@@ -391,9 +424,9 @@ fn winding(input) {
             let next = ring[(i + 1) % ring.len()];
             let b = [next[0], dlon(centre, next)];
             let left = (b[1] - a[1]) * (p[0] - a[0]) - (p[1] - a[1]) * (b[0] - a[0]);
-            if a[0] <= p[0] && b[0] > p[0] && left > 0 { n += 1; }
-            if a[0] > p[0] && b[0] <= p[0] && left < 0 { n -= 1; }
+            turns.push(if a[0] <= p[0] && b[0] > p[0] && left > 0 { 1 }
+                else if a[0] > p[0] && b[0] <= p[0] && left < 0 { -1 } else { 0 });
         }
     }
-    n
+    turns
 }

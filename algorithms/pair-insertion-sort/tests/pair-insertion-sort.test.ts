@@ -166,7 +166,7 @@ describe('pair-insertion-sort (algorithm.rhai)', () => {
       input: { keys: [3, 1, 2] }, violates: ['pair-insertion-comparisons-predicted', 'pair-insertion-rows-consistent'] },
     { name: 'the drop of the larger key not counted', mutations: [{ find: 'a[k + 2] = big;\n            writes += 1;', replace: 'a[k + 2] = big;' }],
       input: { keys: [3, 1, 2] }, violates: ['pair-insertion-writes-predicted', 'pair-insertion-rows-consistent'] },
-    { name: 'the pair left unordered', mutations: [{ find: 'if big < small {', replace: 'if false {' }],
+    { name: 'the pair left unordered', mutations: [{ find: 'if big < small {\n                let t = big;', replace: 'if false {\n                let t = big;' }],
       input: { keys: [3, 1, 2] }, violates: ['sorted-is-ascending', 'agrees-with-reference-sort'] },
     { name: 'the pairs not counted', mutations: [{ find: 'pairs += 1;', replace: 'pairs += 0;' }],
       input: { keys: [3, 1, 2] }, violates: ['pair-insertion-pairs-are-half'] },

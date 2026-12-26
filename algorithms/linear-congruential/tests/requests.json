@@ -1,0 +1,32 @@
+{
+  "requests": [
+    {"id":"multiplier-shares-a-factor-with-the-modulus","input":{"a":138,"c":187,"count":256,"m":256,"seed":4242},"refused":"a must be prime to m"},
+    {"id":"multiplier-above-the-modulus","input":{"a":1000003,"c":187,"count":256,"m":256,"seed":4242},"refused":"2 ≤ m ≤ 2^31, 1 ≤ a < m and 0 ≤ c < m"},
+    {"id":"one-number-asked-for","input":{"a":5,"c":3,"m":16,"seed":7,"count":1},"refused":"2 to 65,536 numbers from a seed of at least 0"},
+    {"id":"odd-start-would-reach-the-modulus","input":{"a":2,"c":0,"m":3,"seed":2,"count":4}},
+    {"id":"multiplicative-with-a-power-of-two-modulus","input":{"a":5,"c":0,"m":16,"seed":7,"count":8}},
+    {"id":"identity-map-never-varies","input":{"a":1,"c":0,"m":7,"seed":3,"count":4}}
+  ],
+  "lies": [
+    {"id":"triple-not-orthogonal","input":{"a":137,"c":187,"count":256,"m":256,"seed":4242},"set":{"/normal/1":2}},
+    {"id":"pair-length-off-by-one","input":{"a":137,"c":187,"count":256,"m":256,"seed":4242},"set":{"/nu2_squared":275}},
+    {"id":"period-one-too-long","input":{"a":137,"c":187,"count":256,"m":256,"seed":4242},"set":{"/period":257}},
+    {"id":"period-one-too-short","input":{"a":137,"c":187,"count":256,"m":256,"seed":4242},"set":{"/period":255}},
+    {"id":"period-of-zero","input":{"a":5,"c":3,"m":16,"seed":7,"count":16},"set":{"/period":0}},
+    {"id":"start-is-not-the-seed-reduced","input":{"a":137,"c":187,"count":256,"m":256,"seed":4242},"set":{"/start":147}},
+    {"id":"start-below-zero","input":{"a":137,"c":187,"count":256,"m":256,"seed":4242},"set":{"/start":-7}},
+    {"id":"short-period-said-not-found","input":{"a":5,"c":3,"m":16,"seed":7,"count":16},"set":{"/period":null}},
+    {"id":"test-modulus-not-the-modulus","input":{"a":1,"c":0,"m":7,"seed":3,"count":4},"set":{"/test_modulus":8}},
+    {"id":"longer-pair-given-as-shortest","input":{"a":5,"c":3,"m":16,"seed":7,"count":16},"set":{"/pair_vector":[16,0],"/nu2_squared":256}},
+    {"id":"longer-triple-given-as-shortest","input":{"a":5,"c":3,"m":16,"seed":7,"count":16},"set":{"/normal":[16,0,0],"/nu3_squared":256}},
+    {"id":"pair-length-one-below-a-square-past-2-53","input":{"a":1000002,"c":0,"m":1000003,"seed":5,"count":4},"set":{"/pair_vector":[93222358,93222358],"/nu2_squared":17380816062160328}},
+    {"id":"chi-square-of-zero","input":{"a":5,"c":3,"m":16,"seed":7,"count":15},"set":{"/chi_square":0.0}},
+    {"id":"correlation-said-undefined","input":{"a":5,"c":3,"m":16,"seed":7,"count":16},"set":{"/serial_correlation":null}},
+    {"id":"normal-without-a-length","input":{"a":1761855083,"c":0,"m":2147483647,"seed":4242,"count":8},"set":{"/normal":[1,2,3]}},
+    {"id":"short-triple-said-not-found","input":{"a":5,"c":3,"m":16,"seed":7,"count":16},"set":{"/nu3_squared":null}},
+    {"id":"short-triple-and-its-normal-left-out","input":{"a":5,"c":3,"m":16,"seed":7,"count":16},"set":{"/nu3_squared":null,"/normal":null}}
+  ],
+  "unreachable": [
+    {"line":"big += 1;","why":"a guard on the rounded square root: it never falls below ⌊√cap⌋, for k² rounded to a double has k itself as its rounded root and both roundings keep order"}
+  ]
+}

@@ -8,6 +8,8 @@ import { parse as parseYaml } from 'yaml';
 
 /** The directory every proof lives under; the Lake library's one glob (lakefile.lean) is its name. */
 export const PROOF_ROOT = 'algorithms';
+/** Proofs about the tooling, one file a tool; the "Not proved" list names the source it models. */
+export const TOOL_PROOF_ROOT = 'proofs';
 /**
  * The open goals: theorems stated and checked by Lean whose proof is still an explicit `sorry`,
  * each with its reason. The gate passes a listed goal, refuses any other `sorry`, and refuses an
@@ -50,6 +52,7 @@ export function discover(root) {
     }
   };
   walk(PROOF_ROOT);
+  walk(TOOL_PROOF_ROOT);
   return out;
 }
 
@@ -60,7 +63,7 @@ export function moduleOf(path) {
 }
 
 /** The algorithm a proof belongs to: the folder under `algorithms/`. */
-export const algorithmOf = (path) => path.split('/')[1];
+export const algorithmOf = (path) => path.split('/')[1].replace(/\.lean$/, '');
 
 /**
  * `text` with every comment and string replaced by spaces (newlines kept, so line numbers hold).
@@ -277,8 +280,9 @@ export function describe(path, text) {
   const notProved = section(doc, 'Not proved');
   if (!proved?.length) errors.push('the module docstring has no "Proved" list');
   if (!notProved?.length) errors.push('the module docstring has no "Not proved" list (no-fake-science: say what is not)');
-  if (notProved && !notProved.some((s) => s.includes('algorithm.rhai'))) {
-    errors.push('the "Not proved" list does not say how `algorithm.rhai` relates to the Lean definition');
+  const model = path.startsWith(`${TOOL_PROOF_ROOT}/`) ? /`crates\/[^`]+\.rs`/ : /algorithm\.rhai/;
+  if (notProved && !notProved.some((s) => model.test(s))) {
+    errors.push(`the "Not proved" list does not say how ${path.startsWith(`${TOOL_PROOF_ROOT}/`) ? 'the Rust source' : '`algorithm.rhai`'} relates to the Lean definition`);
   }
   const names = declared(text);
   for (const item of proved ?? []) {

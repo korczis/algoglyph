@@ -1,0 +1,22 @@
+{
+  "requests": [
+    {"id":"one-symbol-with-a-message","input":{"message":"x","symbols":"a","weights":[7]},"refused":"one symbol has the empty code, so a message over it cannot be read back"},
+    {"id":"symbol-without-a-weight","input":{"message":"","symbols":"ax","weights":[7]},"refused":"each symbol has one weight"},
+    {"id":"no-symbols","input":{"message":"","symbols":"","weights":[7]},"refused":"there are 1 to 64 symbols"},
+    {"id":"symbol-listed-twice","input":{"message":"","symbols":"aa","weights":[1,2]},"refused":"the symbol a is listed twice"},
+    {"id":"weight-zero","input":{"message":"","symbols":"a","weights":[0]},"refused":"every weight is an integer from 1 to 10,000,000,000,000"},
+    {"id":"message-too-long","input":{"message":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","symbols":"ab","weights":[1,1]},"refused":"the message has at most 1,000 characters"},
+    {"id":"message-outside-the-alphabet","input":{"message":"abcdefghx","symbols":"abcdefgh","weights":[5,5,5,5,5,5,5,5]},"refused":"the message holds x, which is not a symbol"}
+  ],
+  "lies": [
+    {"id":"bits-for-an-empty-message","input":{"message":"","symbols":"a","weights":[7]},"set":{"/bits":"x"}},
+    {"id":"code-table-empty","input":{"message":"","symbols":"a","weights":[7]},"set":{"/codes":[]}},
+    {"id":"encoded-length-off-by-one","input":{"message":"","symbols":"a","weights":[7]},"set":{"/encoded_length":1}},
+    {"id":"code-longer-than-reported","input":{"message":"","symbols":"a","weights":[7]},"set":{"/codes/0/code":"x"}},
+    {"id":"merge-of-the-wrong-tree","input":{"message":"abcdefgh","symbols":"abcdefgh","weights":[5,5,5,5,5,5,5,5]},"set":{"/merges/4/left":5}},
+    {"id":"code-not-in-bits","input":{"message":"","symbols":"ab","weights":[1,1]},"set":{"/codes/0/code":"x"}},
+    {"id":"two-symbols-with-one-code","input":{"message":"","symbols":"ab","weights":[1,1]},"set":{"/codes/1/code":"0"}},
+    {"id":"code-word-left-unused","input":{"message":"","symbols":"abc","weights":[0,0,0]},"output":{"codes":[{"symbol":"a","weight":0,"code":"00","length":2},{"symbol":"b","weight":0,"code":"01","length":2},{"symbol":"c","weight":0,"code":"10","length":2}],"merges":[{"left":0,"right":0,"weight":0},{"left":0,"right":0,"weight":0}],"total_weight":0,"encoded_length":0,"longest_code":2,"comparisons":0,"bits":"","message_bits":0,"decoded":""}},
+    {"id":"message-read-from-no-bits","input":{"message":"a","symbols":"a","weights":[7]},"output":{"codes":[{"symbol":"a","weight":7,"code":"","length":0}],"merges":[],"total_weight":7,"encoded_length":0,"longest_code":0,"comparisons":0,"bits":"","message_bits":0,"decoded":"a"}}
+  ]
+}

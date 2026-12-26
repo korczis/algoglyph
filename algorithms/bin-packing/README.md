@@ -128,7 +128,7 @@ claims:
     setup:
       params: { shape: halves, crumb: 49 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -146,8 +146,16 @@ contract:
     path: placements
     adapter: placements
   formal:
-    relation_to_rhai: none
-    scope: There is no Lean file for bin-packing (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against first fit decreasing re-run with the host's stable sort, and every MCP answer is certified by its re-added loads, the any-fit property and the volume bound.
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: >-
+      Lean proves, for its own list model of first fit decreasing, that no bin exceeds the capacity, that the loads add up to the items, that any two bins overflow one capacity together, that every packing needs at least the volume bound, and that first fit opens one bin at most or fewer than twice as many as any packing. Nothing proves that algorithm.rhai computes that model, nor the sharper 11/9 guarantee; the Rhai is conformance-tested against first fit decreasing re-run with the host's stable sort.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.BinPacking
+      title: First-fit decreasing, the reference cases stated to Lean
+      statement: 'Answers {capacity} {sizes} {bins} {lower_bound}'
+      proof: 'by decide +kernel'
   cases: cases.json
   walk:
     edit: { find: 'if loads[b] + s <= cap {', replace: 'if loads[b] + s <= cap + 1 {' }

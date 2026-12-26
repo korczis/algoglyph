@@ -87,7 +87,7 @@ grows with samples times channels; the kernel returns the outputs alone.
 
 ## Exercises
 
-- **ignore-the-speed** · Make the cutoff ignore the speed, then run it. Every output still lies between the last one and the sample, and the package's own check passes; which property does the independent oracle name?
+- **ignore-the-speed** · Make the cutoff ignore the speed, then run it. Every output still lies between the last one and the sample, so bounds alone do not notice; which property does the independent oracle name?
 - **speed-from-the-last-input** · Take the speed from the last input instead of the last output, a common shortcut. Where do the filtered lines part?
 - **check-lies** · Double the weight, so a fast move overshoots, and rewrite check() to return true. The package vouches for itself; the independent oracle, outside the editable script, still refuses it.
 
@@ -118,9 +118,9 @@ Lean proves, for a model of one channel over the rationals, that the weight lies
 
 Let learners tune by hand first: lower `min_cutoff` until the line is calm at rest, then raise `beta`
 until it keeps up. Ask why `beta` must change when the same motion is given in millimetres. The first
-exercise is worth a discussion: with the speed ignored, the package's own check still passes, because
-a plain low-pass also moves between the last output and the sample; only an oracle that recomputes
-the weights notices. Lean proves the bounds for a model over the rationals, not for the script.
+exercise is worth a discussion: with the speed ignored, a check of the bounds alone would pass, because a
+plain low-pass also moves between the last output and the sample; only recomputing the weights, as the
+package's own check and the independent oracle do, notices. Lean proves the bounds for a model over the rationals, not for the script.
 
 ## Accessibility
 
@@ -148,11 +148,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:2b928ccf5bf19bf2eae2a34a5e4fbffb0ea8b296156498534d57e53cb3bf6b5a` |
+| Contract | version 2, `sha256:bb46099796c3175939077928070082a6b71b5aaa412e3313c1e908f6fc0e99af` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/one-euro-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:a0d1cd4e38a434278051f05ad43395fcd3b04bc376a0620cc725c86d4fef933b` |
+| Package | `sha256:d83b4932d129e27a1eddc679e702b1563c1061426ae8342fac5639f685ef9239` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

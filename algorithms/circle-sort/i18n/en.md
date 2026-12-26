@@ -49,8 +49,8 @@ Ask learners to compute the comparisons of one sweep by hand, ⌈len/2⌉ for th
 for each half, before running anything; every row of the trace must show that number. Then ask
 what changes from input to input: only the number of rows. The broken exercise that always runs a
 second sweep still sorts the list, and the independent oracle refuses its sweep count. Say aloud
-that the Lean file proves only that a sweep rearranges the keys: that the sweeps sort them is an
-open goal, so this contract cites no Lean proof.
+why the sweeps end, as the Lean file proves it: every exchange moves a larger key to the right, so the
+sum of the keys weighted by their positions grows, and it cannot grow for ever.
 
 ## accessibility
 
