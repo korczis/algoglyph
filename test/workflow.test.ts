@@ -226,15 +226,21 @@ describe('the screen model', () => {
     expect(readQuery(q)).toEqual({ mode: 'compare_expansions', input: 'csv', text: undefined, start: undefined, target: undefined, example: undefined });
   });
 
-  it('reads the request a reader wrote as JSON, filling what the planner would, and names the form\'s input for it', () => {
+  it('sends the request a reader wrote as JSON as it stands, the planner its only judge, and names the form\'s input for it', () => {
     const input = { kind: 'fixture' as const, id: 'sample-map' };
     const intent = { goal: 'shortest_path', start: 'A', target: 'B' };
-    const r = requestOf({ intent, input })!;
-    expect(r).toEqual({ intent: { ...intent, compare_expansions: false, heuristic: 'auto' }, input });
-    // as the planner fills it: the plan's own intent
-    expect(ok(call('plan', { intent, input } as never)).intent).toEqual(r.intent);
-    expect(requestOf({ intent: { ...intent, compare_expansions: true, heuristic: 'zero' }, input })!.intent).toMatchObject({ compare_expansions: true, heuristic: 'zero' });
-    for (const bad of [undefined, null, 3, {}, { intent }, { input }, { intent: 'x', input }, { intent, input: 'x' }]) expect(requestOf(bad)).toBeNull();
+    const asked = { intent, input };
+    expect(requestOf(asked)).toBe(asked);
+    // the planner fills what the intent leaves out, and the form follows the plan's own intent
+    expect(ok(call('plan', requestOf(asked)!)).intent).toEqual({ ...intent, compare_expansions: false, heuristic: 'auto' });
+    // what the schema refuses and the planner takes is planned; what the planner refuses, it names
+    expect(call('plan', requestOf({ intent: ['shortest_path', 'A', 'B', false, 'auto'], input })!).ok).toBe(true);
+    for (const bad of [{}, { intent }, { input }, { intent: 'x', input }, { intent, input: 'x' }]) {
+      const r = call('plan', requestOf(bad)!);
+      expect(r.ok ? '' : r.error.message).toMatch(/missing field|invalid type/);
+    }
+    // MCP's arguments are an object: any other JSON asks nobody
+    for (const none of [undefined, null, 3, 'x', [], [intent, input]]) expect(requestOf(none)).toBeNull();
     expect(formInput(input, cat)).toBe('sample-map');
     expect(formInput({ kind: 'csv', text: '' }, cat)).toBe('csv');
     for (const none of [{ kind: 'fixture' as const, id: 'gone' }, { kind: 'graph' as const, graph: { edges: [] } }]) expect(formInput(none, cat)).toBe(REQUEST_INPUT);

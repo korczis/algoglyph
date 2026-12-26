@@ -659,7 +659,8 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       return;
     }
     const n = await fetch(new URL(NAMES_FILE_PATH, base).href, { signal: alive.signal }).then((x) => x.json()).catch(() => ({ adrs: [], rules: [] }));
-    const tools = [...new Set(Object.values(codeDocs.tools).flat())];
+    // every tool the server publishes has its page on #/mcp; without the file, those of the plates
+    const tools: string[] = n.tools ?? [...new Set(Object.values(codeDocs.tools).flat())];
     names = nameIndex({ entries: CATALOGUE.entries, tools, adrs: n.adrs ?? [], rules: n.rules ?? [] });
     root.dataset.ideReady = 'true';
     const subtitle = root.querySelector('[data-ide-subtitle]')!;

@@ -333,7 +333,7 @@
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) a { color: var(--color-primary-400); }
 .ag-markdown a:hover { text-decoration: none; }
 .ag-markdown a.ag-anchor { margin-left: 0.4em; color: var(--color-gray-500); text-decoration: none; opacity: 0.7; }
-.ag-markdown :not(pre) > code, .ag-markdown a > code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 0.375rem; background: var(--color-gray-100); color: var(--color-gray-900); }
+.ag-markdown :not(pre) > code, .ag-markdown a > code { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 0.375rem; background: var(--color-gray-100); color: var(--color-gray-900); }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) :not(pre) > code, .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) a > code { background: var(--color-gray-800); color: var(--color-gray-100); }
 .ag-markdown blockquote { border-left: 4px solid var(--color-gray-300); padding-left: 1em; color: var(--color-gray-600); }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) blockquote { border-left-color: var(--color-gray-600); color: var(--color-gray-400); }
@@ -432,7 +432,12 @@
 .ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--color-primary-700); color: var(--color-white); }
 .ag-json .cm-completionLabel { flex-shrink: 0; }
 .ag-json .cm-completionDetail { margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; font-style: normal; font-size: 0.75rem; }
+/* on a phone a tool's arguments are typed at 16 px (a smaller field makes iOS zoom the page) and
+   every control around them takes a finger */
 @media (max-width: 40rem) {
+  [data-schema-editor] .cm-editor, [data-schema-field] textarea, [data-schema-editor] [data-json-search],
+  .ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li, [data-schema-status], [data-schema-problem], [data-schema-field-note] { font-size: 1rem; }
+  [data-schema-editor] button[type], [data-schema-editor] [data-json-search] { min-width: 2.75rem; min-height: 2.75rem; justify-content: center; }
   .ag-json .cm-tooltip.cm-tooltip-autocomplete > ul > li { min-height: 2.75rem; }
   /* beside the list there is no room: a field's description would cover the choices a finger wants */
   .ag-json .cm-completionInfo { display: none; }

@@ -128,14 +128,10 @@ export function resultView(cat: Catalogue, type: string, value: unknown): Result
 export const REQUEST_INPUT = 'request';
 
 /**
- * The planner's request a reader wrote as JSON (algoglyph_workflow_plan's arguments), what the
- * intent may leave out filled as the planner fills it; null when it has no intent or no input.
+ * The planner's request a reader wrote as JSON: algoglyph_workflow_plan's arguments, an object as
+ * MCP requires, sent as written; null for any other JSON. What it holds is the planner's to judge.
  */
-export function requestOf(v: unknown): Requests['plan'] | null {
-  const { intent, input } = (v ?? {}) as Partial<Requests['plan']>;
-  if (!intent || typeof intent !== 'object' || !input || typeof input !== 'object') return null;
-  return { intent: { ...intent, compare_expansions: intent.compare_expansions ?? false, heuristic: intent.heuristic ?? 'auto' }, input };
-}
+export const requestOf = (v: unknown): Requests['plan'] | null => (v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Requests['plan'] : null);
 
 /** Which of the form's inputs a request's input is: a fixture it lists, the CSV box, or neither. */
 export const formInput = (input: InputSource, cat: Catalogue): string => (input.kind === 'csv' ? 'csv'

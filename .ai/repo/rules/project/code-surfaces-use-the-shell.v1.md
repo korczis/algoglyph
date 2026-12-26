@@ -25,8 +25,10 @@ theme only, and nothing runs in it.
   `<pre>`, calls `highlightToHtml`, or renders Markdown for a reader (`renderDoc`); the grammars
   stay in `src/ide/languages.ts` and the renderer in `src/ide/markdown.ts`, whose fences are the
   shell's `codeBlockHtml`.
-- **No second library.** No highlighting or Markdown library beside `marked` and the CodeMirror
-  grammars, in `package.json` or imported in `src/`.
+- **No second library, no parser of its own.** No highlighting or Markdown library beside `marked`
+  and the CodeMirror grammars, in `package.json` or imported in `src/`, and no Markdown parser
+  written by hand. A livebook's prose is `renderDoc` too, as `untrusted`: no script, no image
+  fetched, links only to http(s) and the site's routes.
 - **Reused.** The IDE (`src/ide/page.ts`), the plate page (`src/ide/try.ts`), the MCP page
   (`src/mcp-routes/page.ts`) and the landing's certified labs (`src/landing/labs/mount.ts`, ADR
   0027) mount the shell; the livebooks, the workflow screen and the flow studio's type schema use
@@ -45,8 +47,10 @@ theme only, and nothing runs in it.
 - **A tool's arguments follow its schema** (korczis/algoglyph#55). Where a reader edits a tool's
   arguments (`#/mcp`, `#/workflow`), completion and marks are derived by `src/ui/schema-model.ts`
   from the `inputSchema` the server publishes, never from a list typed for a tool. A mark agrees
-  with the tool's own refusal; the editor never stops a call; a tool with no usable schema gets the
-  plain editor, which says so.
+  with the tool's own refusal; the editor never stops a call, and a marked request the tool takes is
+  answered; a tool with no usable schema gets the plain editor, which says so. The editor's code
+  loads when the reader comes to the field (`src/ui/schema-field.ts`), and where it does not load a
+  textarea does the same work. On a phone its text is 16 px and its controls 44 px.
 - **Exemptions** are `{path, what, count, because}` in `test/ui-shell-boundary.test.ts`, printed
   on every run; a finding beyond an exemption's count is refused.
 
@@ -63,7 +67,7 @@ restore, an axe violation or an overflow fails the browser gate, and the deploy 
 
 - `test/ui-shell-boundary.test.ts`: the scan of `src/` and `index.html`, the dependencies, the
   four mounts and the block's users, and the negative controls (a planted `<pre>`, highlighter,
-  renderer call, `marked` import, library import and an exemption exceeded are each refused).
+  renderer call, `marked` import, hand-written parser, library import and an exemption exceeded are each refused).
 - `test/ui-shell-model.test.ts`: the state in the link, the block, the links, the prompt's grammar
   and history, the status line, and the Lean 4 and shell grammars.
 - `test/ui-json-model.test.ts`: the JSON view's pure helpers and its paths in a CodeMirror
@@ -72,8 +76,9 @@ restore, an axe violation or an overflow fails the browser gate, and the deploy 
   livebook and the IDE, by keyboard and pointer, at 390 and 1440 px in both themes.
 - `test/schema-model.test.ts`: every published schema, judged against the real tools in the lab
   module, with negative controls; the `json` and `workflow` sections
-  (`scripts/lib/audit-schema-editor.mjs`): both editors by keyboard and by touch, and each check
-  refused on a page whose schema was taken away.
+  (`scripts/lib/audit-schema-editor.mjs`): both editors by keyboard and by touch, each check
+  refused on a page whose schema was taken away, the phone's sizes refused once its rules are undone,
+  and the textarea on a page whose editor code is broken.
 - `node scripts/audit-ui.mjs --only ide` (in `scripts/verify-all.sh` and CI's browser gate,
   `--url https://korczis.github.io/algoglyph/` after a deploy): the shell on every sampled Rhai
   plate's page, in the IDE and on the MCP page, at 390 and 1440 px in both themes, as

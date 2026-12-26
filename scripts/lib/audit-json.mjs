@@ -288,6 +288,7 @@ async function mcp({ browser, base, page, where, fail, axe, overflow, theme, wid
     await p.reload({ waitUntil: 'load' });
     await p.waitForFunction((t) => document.querySelector('[data-mcp-tool]')?.value === t && document.querySelector('[data-mcp-status]')?.dataset.mcpStatus === 'ready', tool, { timeout: 60000 });
     const args = '[data-mcp-args-view] [data-json-view]', req = '[data-mcp-request]', res = '[data-mcp-response]';
+    await p.locator('[data-mcp-args-view]').scrollIntoViewIfNeeded(); // the editor comes with the reader
     if ((await mode(p, args)) !== 'tree') fail(where, 'the arguments do not follow the global switch');
     // an example, then Call: the request carries it, the response is a view in the global mode
     const ex = p.locator('[data-mcp-example]').first();
@@ -353,7 +354,7 @@ async function mcp({ browser, base, page, where, fail, axe, overflow, theme, wid
     // the arguments completed and checked by the chosen tool's own input schema (#55)
     await auditArguments({
       p, base, where: `${where} arguments`, fail, axe, overflow, touch: width < 1024, whole,
-      plantedPage: async () => { const q = await page(c, `${where} control`); await plant(q); return q; },
+      plantedPage: async (planted = true) => { const q = await page(c, `${where} control`); if (planted) await plant(q); return q; },
       shot: shots ? (q, name) => q.screenshot({ path: join(shots, `${name}-${theme}-${width}.png`) }) : null,
     });
     await p.goto(`${base}#/`, { waitUntil: 'load' });

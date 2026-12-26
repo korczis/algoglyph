@@ -179,6 +179,21 @@ describe('Mermaid diagrams and derived figures (korczis/algoglyph#55)', () => {
     expect(diagramHtml('x')).not.toContain('data-mermaid-links');
   });
 
+  it('renders a document from anyone without its script, its foreign links or its images', () => {
+    const md = '### A [b](javascript:alert(1))\n\n[c](../x.md) [d](#/p/quicksort) [e](https://example.org/) <img src=x onerror=y>\n\n![a "pixel"](https://example.org/p.png)\n';
+    const { html, headings } = renderMarkdown(md, { path: '', untrusted: true, idPrefix: 'prose-1-' });
+    expect(headings[0].id).toBe('prose-1-a-b');
+    expect([...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1])).toEqual(['#/p/quicksort', 'https://example.org/']);
+    expect(html).not.toMatch(/<img|javascript:/);
+    expect(html).toContain('a &quot;pixel&quot;');
+    expect(html).toContain('&lt;img src=x onerror=y&gt;');
+    // the repository's own documents keep theirs
+    const own = renderMarkdown('![a](p.png "t") ![b](q.png) [c](x.md)', { path: 'docs/y.md' }).html;
+    expect(own).toContain('<img src="p.png" alt="a" title="t">');
+    expect(own).toContain('<img src="q.png" alt="b">');
+    expect(own).toContain(`href="${REPO}docs/x.md"`);
+  });
+
   it('derives a plate\'s relations as a flowchart, each related plate a node linked to its page', () => {
     const d = relationsDiagram({ id: 'quicksort', title: 'Quick "sort" #1' }, [
       { to: 'heapsort', relation: 'compared with', title: 'Heapsort' },
@@ -192,16 +207,16 @@ describe('Mermaid diagrams and derived figures (korczis/algoglyph#55)', () => {
     expect(relationsDiagram({ id: 'a', title: 'A' }, [])).toEqual({ src: 'flowchart LR\n  p0["A"]', links: {} });
   });
 
-  it('gives the browser gate\'s document judge the IDE\'s own plates, ADRs and rules', () => {
+  it('gives the browser gate\'s document judge the IDE\'s own names', () => {
     const src = {
       entries: [{ id: 'quicksort', title: 'Quicksort' }, { id: 'x', title: 'X' }],
       tools: ['algoglyph_quicksort'],
       adrs: [{ n: '0019', title: 'Code and docs', path: '.ai/repo/adrs/0019-x.md' }],
       rules: [{ id: 'project.plate-code-and-docs', title: 'Bar', path: '.ai/repo/rules/project/plate-code-and-docs.v1.md' }],
     };
-    const ide = nameIndex(src).filter((n) => n.kind !== 'tool' && n.text.length > 1).map((n) => ({ text: n.text, href: n.href }));
+    const ide = nameIndex(src).filter((n) => n.text.length > 1).map((n) => ({ text: n.text, href: n.href, ...(n.kind === 'tool' || n.kind === 'rule' ? { code: true } : {}) }));
     expect(docNames(src)).toEqual(ide);
     // every check of the judge has its planted page, so none goes unproven
-    expect(PLANTED.map((t) => t.check).sort()).toEqual(['diagram', 'raw-markdown', 'unlinked-name']);
+    expect([...new Set(PLANTED.map((t) => t.check))].sort()).toEqual(['diagram', 'raw-markdown', 'unlinked-name']);
   });
 });
