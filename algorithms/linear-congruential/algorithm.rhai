@@ -13,7 +13,8 @@
 //! vector; m′ is m, or m/4 for a multiplicative generator with a power-of-two modulus (Knuth).
 //! Lines of pairs lie 1/ν₂ apart and planes of triples 1/ν₃. `chi_square` is Pearson's χ² of the
 //! numbers scaled to [0, 1) over 16 equal bins and `serial_correlation` their lag-one correlation,
-//! in double precision.
+//! in double precision, or `()` for numbers that do not vary. `steps` shows the first 24 draws: the
+//! number before, how many times m was taken off a·x + c, and the number left.
 
 fn example() {
     // Hull–Dobell at 2^16: c = 1 and a − 1 = 1,364 = 4 · 341, so the period is the full 65,536
@@ -64,9 +65,14 @@ fn run(input) {
         }
     }
     let values = [];
+    let steps = [];
     let x = x0;
     for i in 0..input.count {
-        x = (a * x + c) % m;
+        let y = a * x + c;
+        if i < 24 {
+            steps.push(#{ before: x, taken_off: y / m, value: y % m });
+        }
+        x = y % m;
         values.push(x);
     }
     let t = test_modulus(a, c, m);
@@ -82,7 +88,10 @@ fn run(input) {
         nu3_squared: s3.len2,
         normal: s3.u,
         chi_square: chi_square(values, m),
-        serial_correlation: serial(values, m),
+        // the map is a permutation, so numbers that repeat at once never vary and have no correlation;
+        // without the guard the rounding of their mean would make one up
+        serial_correlation: if values[0] == values[1] { () } else { serial(values, m) },
+        steps: steps,
     }
 }
 
@@ -197,6 +206,10 @@ fn chi_square(xs, m) {
 // The lag-one serial correlation of x/m, in the plate's order of summation.
 fn serial(xs, m) {
     let n = xs.len() - 1;
+    // one pair has no spread, so no correlation
+    if n < 2 {
+        return ();
+    }
     let fm = m.to_float();
     let mx = 0.0;
     let my = 0.0;
@@ -240,6 +253,17 @@ fn check(input, output) {
         x = v;
     }
     let x0 = output.start;
+    // a row holds when putting m back gives a·x + c, with the numbers of `values` on both sides
+    if output.steps.len() != min(input.count, 24) {
+        return false;
+    }
+    for i in 0..output.steps.len() {
+        let s = output.steps[i];
+        let before = if i == 0 { x0 } else { output.values[i - 1] };
+        if s.before != before || s.value != output.values[i] || s.taken_off * m + s.value != a * before + c {
+            return false;
+        }
+    }
     let y = x0;
     let limit = if type_of(output.period) == "()" { 1 << 19 } else { output.period };
     for j in 1..=limit {
@@ -301,6 +325,9 @@ fn chi_holds(xs, m, chi) {
 // Whether r is the lag-one correlation of x/m, read from the raw moments with no mean taken off:
 // r·√(D_u·D_v) = n·Σuv − Σu·Σv with D = n·Σu² − (Σu)². A stream that does not vary has none (0/0).
 fn serial_holds(xs, m, r) {
+    if xs[0] == xs[1] {
+        return type_of(r) == "()";
+    }
     let n = (xs.len() - 1).to_float();
     let su = 0.0;
     let sv = 0.0;
@@ -318,7 +345,7 @@ fn serial_holds(xs, m, r) {
     }
     let d = (max(0.0, n * suu - su * su) * max(0.0, n * svv - sv * sv)).sqrt();
     let slack = 1e-9 * n * n;
-    if type_of(r) == "()" || r != r {
+    if type_of(r) == "()" {
         return d <= slack;
     }
     (r * d - (n * suv - su * sv)).abs() <= slack

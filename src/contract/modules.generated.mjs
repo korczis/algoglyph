@@ -1,5 +1,6 @@
 // Derived by scripts/contract.mjs (npm run contract): every src/contract/<id>.mjs, in code-unit order.
 // Never edited; a stale copy is refused (rule project.algorithm-contract).
+import * as m_additive_congruential from './additive-congruential.mjs';
 import * as m_articulation_points from './articulation-points.mjs';
 import * as m_avl_tree_sort from './avl-tree-sort.mjs';
 import * as m_bayes_update from './bayes-update.mjs';
@@ -38,6 +39,7 @@ import * as m_karatsuba from './karatsuba.mjs';
 import * as m_kepler_orbits from './kepler-orbits.mjs';
 import * as m_knuth_morris_pratt from './knuth-morris-pratt.mjs';
 import * as m_library_sort from './library-sort.mjs';
+import * as m_linear_congruential from './linear-congruential.mjs';
 import * as m_longest_common_subsequence from './longest-common-subsequence.mjs';
 import * as m_n_queens from './n-queens.mjs';
 import * as m_odd_even_sort from './odd-even-sort.mjs';
@@ -60,6 +62,7 @@ import * as m_topological_sort from './topological-sort.mjs';
 import * as m_two_way_insertion_sort from './two-way-insertion-sort.mjs';
 
 export const MODULES = {
+  'additive-congruential.mjs': m_additive_congruential,
   'articulation-points.mjs': m_articulation_points,
   'avl-tree-sort.mjs': m_avl_tree_sort,
   'bayes-update.mjs': m_bayes_update,
@@ -98,6 +101,7 @@ export const MODULES = {
   'kepler-orbits.mjs': m_kepler_orbits,
   'knuth-morris-pratt.mjs': m_knuth_morris_pratt,
   'library-sort.mjs': m_library_sort,
+  'linear-congruential.mjs': m_linear_congruential,
   'longest-common-subsequence.mjs': m_longest_common_subsequence,
   'n-queens.mjs': m_n_queens,
   'odd-even-sort.mjs': m_odd_even_sort,

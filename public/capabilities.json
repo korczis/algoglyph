@@ -2375,10 +2375,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:10f6fb96169ac6e500d93976d8fb40f6eb1d4b2f2de736e1c30a2d6d1421aa19",
+        "contract_digest": "sha256:a1cc50923c88d3aa20d11548daa810b6d40b78714a6679177e4f1cbc278c2837",
         "origin": {
           "check": true,
-          "digest": "sha256:24b2ba4525e4e2a7c26e945d7d4f0b089c4746d81651a904c205e60db3c22339",
+          "digest": "sha256:66f963d0df8ca22f3ad51c167f349d6aa2225b7261677c29c5137bb99df7853b",
           "entry": "additive-congruential",
           "kind": "rhai",
           "package": "additive-congruential",
@@ -2412,6 +2412,16 @@
               "serial_correlation"
             ],
             "kind": "readouts"
+          },
+          {
+            "columns": [
+              "back_24",
+              "back_55",
+              "outcome",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "table",
@@ -2567,6 +2577,32 @@
           "serial_correlation": {
             "type": "number"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "back_24": {
+                  "type": "integer"
+                },
+                "back_55": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "back_24",
+                "back_55",
+                "outcome",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "table": {
             "items": {
               "type": "integer"
@@ -2584,6 +2620,7 @@
           "bit_relation_held",
           "chi_square",
           "serial_correlation",
+          "steps",
           "table",
           "values"
         ],
@@ -18400,10 +18437,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:36ac9c6dc05cdaeeddebd527d78f921ce2aad018fd92e770b92707adb718f03f",
+        "contract_digest": "sha256:76adf7182a1fc65a3518e9a8585620873929d73e02efcccc8d03a8b5c7ae2dee",
         "origin": {
           "check": true,
-          "digest": "sha256:0a200efa2ce263340c739d05cd776ed29c484ca314a0f624955485c1e5cfe9d7",
+          "digest": "sha256:0083afc8fad8b862e5d9fb03fcbeab65edec8c83f2ed5e6df1cb1eaf7a61a411",
           "entry": "linear-congruential",
           "kind": "rhai",
           "package": "linear-congruential",
@@ -18475,6 +18512,15 @@
           {
             "key": "pair_vector",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "before",
+              "taken_off",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "values",
@@ -18695,6 +18741,28 @@
           "start": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "before": {
+                  "type": "integer"
+                },
+                "taken_off": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "before",
+                "taken_off",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "test_modulus": {
             "type": "integer"
           },
@@ -18714,6 +18782,7 @@
           "period",
           "serial_correlation",
           "start",
+          "steps",
           "test_modulus",
           "values"
         ],

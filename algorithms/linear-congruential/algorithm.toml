@@ -13,10 +13,10 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -98,8 +98,8 @@ tool = "algoglyph_linear-congruential"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/linear-congruential/algorithm.rhai"
-digest = "sha256:0a200efa2ce263340c739d05cd776ed29c484ca314a0f624955485c1e5cfe9d7"
-contract_digest = "sha256:36ac9c6dc05cdaeeddebd527d78f921ce2aad018fd92e770b92707adb718f03f"
+digest = "sha256:0083afc8fad8b862e5d9fb03fcbeab65edec8c83f2ed5e6df1cb1eaf7a61a411"
+contract_digest = "sha256:76adf7182a1fc65a3518e9a8585620873929d73e02efcccc8d03a8b5c7ae2dee"
 check = true
 
 [[capability.params]]
@@ -157,6 +157,11 @@ kind = "chart"
 [[capability.views]]
 key = "pair_vector"
 kind = "chart"
+
+[[capability.views]]
+columns = ["before", "taken_off", "value"]
+key = "steps"
+kind = "table"
 
 [[capability.views]]
 key = "values"
