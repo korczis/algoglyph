@@ -1,0 +1,28 @@
+{
+  "requests": [
+    {"id":"no-records","input":{"entities":[],"pairs":[],"similarity":[],"threshold":0.45},"refused":"there is at least one record"},
+    {"id":"pair-with-a-record-outside-the-list","input":{"entities":[0,1],"pairs":[[1,2]],"similarity":[0.5],"threshold":0.45},"refused":"a pair is [record, record], two different records from 0 to n − 1"},
+    {"id":"similarity-without-a-pair","input":{"entities":[0,0],"pairs":[],"similarity":[0.9],"threshold":0.45},"refused":"every pair has one similarity"},
+    {"id":"similarity-above-one","input":{"entities":[0,0],"pairs":[[0,1]],"similarity":[1.9],"threshold":0.45},"refused":"a similarity is from 0 to 1"},
+    {"id":"smaller-cluster-listed-first","input":{"entities":[0,0,1],"pairs":[[0,2],[1,2],[0,1]],"similarity":[0.9,0.5,0.1],"threshold":0.45}},
+    {"id":"three-entities-chained-into-one","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45}},
+    {"id":"nothing-alike-nothing-merged","input":{"entities":[0,1],"pairs":[[0,1]],"similarity":[0.1],"threshold":0.45}}
+  ],
+  "lies": [
+    {"id":"no-pairs-told","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/steps":[]}},
+    {"id":"pair-told-twice","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/steps/1/pair":0}},
+    {"id":"pair-below-the-threshold-told-as-merged","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/steps/2/outcome":"merged"}},
+    {"id":"alike-pair-invented","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/alike":1}},
+    {"id":"no-clusters","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/comp":[]}},
+    {"id":"match-below-the-threshold-counted","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/matches":3}},
+    {"id":"merges-not-listed","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/merges":[]}},
+    {"id":"merge-listed-twice","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/merges/1":0}},
+    {"id":"cluster-under-two-names","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/comp/0":1}},
+    {"id":"merge-outside-the-pairs","input":{"entities":[2,0,1],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.5,0.1],"threshold":0.45},"set":{"/merges/0":-1}},
+    {"id":"merges-close-a-triangle","input":{"entities":[0,0,0,0],"pairs":[[0,1],[1,2],[0,2],[2,3]],"similarity":[0.9,0.8,0.7,0.6],"threshold":0.45},"set":{"/merges":[0,1,2]}},
+    {"id":"more-similar-match-passed-over","input":{"entities":[0,0,0],"pairs":[[0,1],[1,2],[0,2]],"similarity":[0.9,0.8,0.7],"threshold":0.45},"set":{"/merges":[0,2]}}
+  ],
+  "unreachable": [
+    {"line":"order.sort(|p, q| if p[1] == q[1] { 0 } else if before(p[0], p[1], q[0], q[1]) { -1 } else { 1 });","why":"Only the 0 never runs: each entry has its own place in the list, so two are equal only when an entry is compared with itself, which the sort does not do. The 0 keeps the comparison a total order."}
+  ]
+}

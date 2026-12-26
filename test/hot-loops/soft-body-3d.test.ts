@@ -1,4 +1,4 @@
-// soft-body-3d's springs and velocity Verlet step (src/plates/soft-body-3d/softbody.ts: three
+// soft-body-3d's springs and velocity Verlet step (algorithms/soft-body-3d/plate/softbody.ts: three
 // flush calls inlined) without imported calls per spring or component
 // (scripts/check-hot-loops.mjs), against its modules as they were (test/fixtures/hot-loops-before:
 // plate and softbody.ts frozen together): every p5 call and every readout equal, frame by frame,
@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
 import before from '../fixtures/hot-loops-before/src/plates/soft-body-3d/plate';
-import now from '../../src/plates/soft-body-3d/plate';
+import now from '../../algorithms/soft-body-3d/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
 const CORNERS: Params[] = [

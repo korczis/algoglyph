@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "bin-packing",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -32,8 +32,16 @@
         "adapter": "placements"
       },
       "formal": {
-        "relation_to_rhai": "none",
-        "scope": "There is no Lean file for bin-packing (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against first fit decreasing re-run with the host's stable sort, and every MCP answer is certified by its re-added loads, the any-fit property and the volume bound."
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own list model of first fit decreasing, that no bin exceeds the capacity, that the loads add up to the items, that any two bins overflow one capacity together, that every packing needs at least the volume bound, and that first fit opens one bin at most or fewer than twice as many as any packing. Nothing proves that algorithm.rhai computes that model, nor the sharper 11/9 guarantee; the Rhai is conformance-tested against first fit decreasing re-run with the host's stable sort.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.BinPacking",
+          "title": "First-fit decreasing, the reference cases stated to Lean",
+          "statement": "Answers {capacity} {sizes} {bins} {lower_bound}",
+          "proof": "by decide +kernel"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -121,13 +129,13 @@
     },
     "complexity": "next fit O(n); first fit O(n · bins) as scanned here, O(n log n) with a tournament tree; first fit decreasing adds an O(n log n) sort"
   },
-  "declarations_digest": "sha256:44edaa17502ac605ce619198a4c6956954c5a06f280e6be9e831bcb8fe4a0cf1",
+  "declarations_digest": "sha256:70baac091735b9d17e1292662f6afe763c939509ea4ce62379903f4d1a5616a3",
   "sources": {
-    "entry": "sha256:c5781a9a34e18792b8abb4e44b96a6ffc2c40217c0a2aef83137a89c22284305",
-    "rhai": "sha256:78979d7533e5c47c26a59c14f67252f9146627bc343c10ea713b51eb7504519e",
+    "entry": "sha256:183558be8ea3d5c6452c3991904e60beaa6f7c6efb2af62eb173c4a52a61bb3c",
+    "rhai": "sha256:26598e6c95c319a4280447504bdbaaf692547d0e982881787d6406542a5cd614",
     "cases": "sha256:2075ff2f927c329276c47195cea091f09908575bbe7dfcc43aa56987957f41f4",
-    "readme": "sha256:c5781a9a34e18792b8abb4e44b96a6ffc2c40217c0a2aef83137a89c22284305",
-    "lean": null
+    "readme": "sha256:183558be8ea3d5c6452c3991904e60beaa6f7c6efb2af62eb173c4a52a61bb3c",
+    "lean": "sha256:1f6b9497922ad42efc7823eb6a3d4d2a00d25fbf70d66c05bfcb30ef1dd9c49e"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -155,7 +163,12 @@
     "adapter": "placements"
   },
   "evidence": {
-    "lean": null,
+    "lean": {
+      "file": "algorithms/bin-packing/algorithm.lean",
+      "digest": "sha256:1f6b9497922ad42efc7823eb6a3d4d2a00d25fbf70d66c05bfcb30ef1dd9c49e",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
     "tests": [
       "test/contract.test.ts",
       "test/contract-gate.test.ts"
@@ -165,18 +178,23 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 1,
-      "name": "none",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 6 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
-    "relation_to_rhai": "none",
+    "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
   "history": [
     {
       "version": 1,
       "digest": "sha256:44edaa17502ac605ce619198a4c6956954c5a06f280e6be9e831bcb8fe4a0cf1"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:70baac091735b9d17e1292662f6afe763c939509ea4ce62379903f4d1a5616a3"
     }
   ],
-  "digest": "sha256:56ae727b0f3cdaf47eec530752f7e9ce31be3507626df566e23fb8b8128963fe"
+  "digest": "sha256:571ed231182b34eaf69858b8a48c2023427512bb3d20a1a86cc6f40847b3e354"
 }

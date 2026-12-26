@@ -1,0 +1,580 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "floyd-warshall",
+  "note": "Reference cases written apart from algorithm.rhai: the distances come from relaxing edges from every vertex and, where a negative cycle leaves none, from a replay of the rounds. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "alone",
+      "why": "one vertex: the way to itself costs nothing",
+      "input": {
+        "vertices": 1,
+        "edges": []
+      },
+      "expect": {
+        "passed": 1,
+        "distances": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "negative": false
+      }
+    },
+    {
+      "id": "no-edges",
+      "why": "two vertices with no way between them",
+      "input": {
+        "vertices": 2,
+        "edges": []
+      },
+      "expect": {
+        "passed": 2,
+        "distances": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "negative": false
+      }
+    },
+    {
+      "id": "through-the-last-vertex",
+      "why": "the best way passes the last intermediate vertex",
+      "input": {
+        "vertices": 3,
+        "edges": [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            2,
+            1,
+            -1
+          ],
+          [
+            0,
+            1,
+            9
+          ]
+        ]
+      },
+      "expect": {
+        "passed": 3,
+        "distances": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            2,
+            1,
+            -1
+          ],
+          [
+            2,
+            2,
+            0
+          ]
+        ],
+        "negative": false
+      }
+    },
+    {
+      "id": "one-way",
+      "why": "edges that run one way leave the way back empty",
+      "input": {
+        "vertices": 3,
+        "edges": [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            1,
+            2,
+            -1
+          ]
+        ]
+      },
+      "expect": {
+        "passed": 3,
+        "distances": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          [
+            2,
+            2,
+            0
+          ]
+        ],
+        "negative": false
+      }
+    },
+    {
+      "id": "parallel-edges-and-a-loop",
+      "why": "of parallel edges the lightest is entered, and a loop of positive cost is never used",
+      "input": {
+        "vertices": 2,
+        "edges": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            1,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "passed": 2,
+        "distances": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "negative": false
+      }
+    },
+    {
+      "id": "zero-cycle",
+      "why": "a cycle of cost 0 leaves the diagonal at 0",
+      "input": {
+        "vertices": 3,
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            -3
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "passed": 3,
+        "distances": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            -1
+          ],
+          [
+            1,
+            0,
+            -2
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            -3
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            3
+          ],
+          [
+            2,
+            2,
+            0
+          ]
+        ],
+        "negative": false
+      }
+    },
+    {
+      "id": "negative-loop",
+      "why": "a negative loop is seen as soon as the edges are entered",
+      "input": {
+        "vertices": 2,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            -1
+          ]
+        ]
+      },
+      "expect": {
+        "passed": 0,
+        "distances": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            -1
+          ]
+        ],
+        "negative": true
+      }
+    },
+    {
+      "id": "negative-cycle",
+      "why": "the diagonal turns negative in the round that closes the cycle",
+      "input": {
+        "vertices": 3,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            -3
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "passed": 2,
+        "distances": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            -2
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            -3
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            2
+          ],
+          [
+            2,
+            2,
+            -1
+          ]
+        ],
+        "negative": true
+      }
+    },
+    {
+      "id": "five-vertices",
+      "why": "the reference request, a textbook graph with negative edges",
+      "input": {
+        "vertices": 5,
+        "edges": [
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            8
+          ],
+          [
+            0,
+            4,
+            -4
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            1,
+            4,
+            7
+          ],
+          [
+            2,
+            1,
+            4
+          ],
+          [
+            3,
+            0,
+            2
+          ],
+          [
+            3,
+            2,
+            -5
+          ],
+          [
+            4,
+            3,
+            6
+          ]
+        ]
+      },
+      "expect": {
+        "passed": 5,
+        "distances": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            -3
+          ],
+          [
+            0,
+            3,
+            2
+          ],
+          [
+            0,
+            4,
+            -4
+          ],
+          [
+            1,
+            0,
+            3
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            -4
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            1,
+            4,
+            -1
+          ],
+          [
+            2,
+            0,
+            7
+          ],
+          [
+            2,
+            1,
+            4
+          ],
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            2,
+            3,
+            5
+          ],
+          [
+            2,
+            4,
+            3
+          ],
+          [
+            3,
+            0,
+            2
+          ],
+          [
+            3,
+            1,
+            -1
+          ],
+          [
+            3,
+            2,
+            -5
+          ],
+          [
+            3,
+            3,
+            0
+          ],
+          [
+            3,
+            4,
+            -2
+          ],
+          [
+            4,
+            0,
+            8
+          ],
+          [
+            4,
+            1,
+            5
+          ],
+          [
+            4,
+            2,
+            1
+          ],
+          [
+            4,
+            3,
+            6
+          ],
+          [
+            4,
+            4,
+            0
+          ]
+        ],
+        "negative": false
+      }
+    }
+  ]
+}

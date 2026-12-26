@@ -59,7 +59,7 @@ pedagogy:
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [sorted-is-permutation]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -79,8 +79,15 @@ contract:
     path: steps
     adapter: odd-even-rounds
   formal:
-    relation_to_rhai: none
-    scope: 'algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (OddEvenSort.oddEvenSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only.'
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that its own list model of odd-even transposition sort, n pairs of rounds, returns an ascending permutation of any input with the same count of every key; nothing proves that algorithm.rhai computes that model, that its earlier stop is sound, nor its round, comparison, exchange and write counts.
+    case_theorems:
+      file: cases.lean
+      namespace: OddEvenSort
+      title: Odd-even transposition sort, the reference cases stated to Lean
+      statement: 'oddEvenSort {keys} = {sorted}'
+      proof: 'by decide +kernel'
   cases: cases.json
   walk:
     edit: { find: 'a[i + 1] = t;', replace: 'a[i + 1] = a[i];' }

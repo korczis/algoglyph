@@ -19,7 +19,7 @@ import { mulberry32 } from '../src/core/random';
 import { KIND, OP, STRIDE, trace, type Step } from '../src/engines/hash/table';
 import { keys } from '../src/engines/hash/workload';
 import { kernel as extendible } from '../src/kernels/hash/extendible-hashing';
-import { Isam } from '../src/plates/indexed-sequential-access/isam';
+import { Isam } from '../algorithms/indexed-sequential-access/plate/isam';
 import { binarySearch, sortedKeys } from '../src/plates/_shared/sorted-search/search';
 
 describe('searching (hash and custom plates): exact bounds against counted runs', () => {

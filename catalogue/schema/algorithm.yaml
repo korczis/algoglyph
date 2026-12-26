@@ -49,10 +49,10 @@ parts:
   plate:
     path: plate
     kind: dir
-    match: [plate.ts, array.ts]
+    match: [plate.ts, array.ts, string.ts, signal.ts]
     implementation: true
     legacy: ['src/plates/{id}/', 'src/kernels/{engine}/{id}.ts']
-    doc: The TypeScript plate (plate.ts) or instrumented array kernel (array.ts) and its private modules. The registry loads both lazily. Legacy kernels under src/kernels remain scattered until migrated.
+    doc: The TypeScript plate (plate.ts) or instrumented kernel of the array, the string or the signal engine (array.ts, string.ts, signal.ts) and its private modules. The registry loads each lazily. Legacy kernels under src/kernels remain scattered until migrated.
   rust:
     path: rust
     kind: dir
@@ -71,7 +71,7 @@ parts:
     path: benches
     kind: dir
     suffix: .bench.ts
-    doc: Benchmarks, run by `just algo bench <id>` with the harness test/support/bench.ts (fixed runs, the monotonic clock, median and minimum). They measure; nothing compares their numbers or a float's bits.
+    doc: Benchmarks, run by `just algo bench <id>` (every algorithm - `--all`) with the harness test/support/bench.ts - a warm-up, then samples for a fixed time, reported as calls per second, average, deviation, median, 99th percentile and extremes. `bench('<id>')` derives what to time from the registry and the plate. They measure; nothing compares their numbers or a float's bits.
 # a live algorithm needs one of the parts marked `implementation` inside its folder
 implementation_required: [live]
 fields:

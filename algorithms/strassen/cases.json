@@ -1,0 +1,313 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "strassen",
+  "note": "Reference cases written apart from algorithm.rhai: every matrix is the row-by-column product over BigInt. The contract gate checks them against the oracle; the tests run the package on them.",
+  "cases": [
+    {
+      "id": "one-by-one",
+      "why": "no recursion: one multiplication",
+      "input": {
+        "a": [
+          [
+            7
+          ]
+        ],
+        "b": [
+          [
+            -6
+          ]
+        ]
+      },
+      "expect": {
+        "c": [
+          [
+            -42
+          ]
+        ],
+        "multiplications": 1
+      }
+    },
+    {
+      "id": "two-by-two",
+      "why": "the seven products once",
+      "input": {
+        "a": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "b": [
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      "expect": {
+        "c": [
+          [
+            19,
+            22
+          ],
+          [
+            43,
+            50
+          ]
+        ],
+        "multiplications": 7
+      }
+    },
+    {
+      "id": "identity-left",
+      "why": "the identity leaves B unchanged",
+      "input": {
+        "a": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "b": [
+          [
+            4,
+            -3
+          ],
+          [
+            2,
+            9
+          ]
+        ]
+      },
+      "expect": {
+        "c": [
+          [
+            4,
+            -3
+          ],
+          [
+            2,
+            9
+          ]
+        ],
+        "multiplications": 7
+      }
+    },
+    {
+      "id": "zero-matrix",
+      "why": "a zero operand gives zeros",
+      "input": {
+        "a": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "b": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "c": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "multiplications": 7
+      }
+    },
+    {
+      "id": "not-commutative",
+      "why": "the operands of two-by-two swapped give another matrix",
+      "input": {
+        "a": [
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ]
+        ],
+        "b": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "c": [
+          [
+            23,
+            34
+          ],
+          [
+            31,
+            46
+          ]
+        ],
+        "multiplications": 7
+      }
+    },
+    {
+      "id": "four-by-four",
+      "why": "two levels: 49 multiplications against 64",
+      "input": {
+        "a": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7,
+            8
+          ],
+          [
+            9,
+            8,
+            7,
+            6
+          ],
+          [
+            5,
+            4,
+            3,
+            2
+          ]
+        ],
+        "b": [
+          [
+            1,
+            0,
+            -1,
+            2
+          ],
+          [
+            0,
+            3,
+            1,
+            0
+          ],
+          [
+            2,
+            -2,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "c": [
+          [
+            11,
+            4,
+            5,
+            9
+          ],
+          [
+            27,
+            12,
+            9,
+            25
+          ],
+          [
+            29,
+            16,
+            5,
+            31
+          ],
+          [
+            13,
+            8,
+            1,
+            15
+          ]
+        ],
+        "multiplications": 49
+      }
+    },
+    {
+      "id": "largest-magnitude",
+      "why": "entries at the bound, of both signs",
+      "input": {
+        "a": [
+          [
+            1000000,
+            -1000000
+          ],
+          [
+            1000000,
+            1000000
+          ]
+        ],
+        "b": [
+          [
+            1000000,
+            1000000
+          ],
+          [
+            -1000000,
+            1000000
+          ]
+        ]
+      },
+      "expect": {
+        "c": [
+          [
+            2000000000000,
+            0
+          ],
+          [
+            0,
+            2000000000000
+          ]
+        ],
+        "multiplications": 7
+      }
+    }
+  ]
+}

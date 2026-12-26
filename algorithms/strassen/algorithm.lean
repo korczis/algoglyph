@@ -18,13 +18,15 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
   6(7^k − 4^k) `fn check` requires.
 - `reference_two`: the package's `two` example, [[1, 2], [3, 4]]·[[5, 6], [7, 8]] =
   [[19, 22], [43, 50]], by Strassen's formula over the integers, checked by `decide`.
+- `multiply_count`: the recursion on whole matrices (`multiply`, lists of integer rows split into
+  quadrants down to one entry) forms 7^k products. `cases.lean` runs it on the reference cases.
 
 Not proved:
 - That `algorithm.rhai` computes this: the script recurses on integer quadrants in 64-bit
   arithmetic, and no proof connects it to the definitions here. Its tests hold it to the plate's
   kernel and to the triple loop, and its own `fn check` recomputes the triple loop.
-- The recursion as a whole: the theorem is the induction step for blocks drawn from any ring,
-  but this file does not construct the ring of 2^k × 2^k integer matrices, so the statement
+- That the recursion is right at every size: `strassen_eq_mul` is the induction step for blocks
+  drawn from any ring, but this file does not show that lists of rows form one, so the statement
   "the recursive product equals the triple loop at every size" is not derived from it.
 - That the integer entries never overflow; the package bounds them at ±1,000,000 and n ≤ 32.
 -/
@@ -89,5 +91,48 @@ theorem addCount_eq (k : Nat) : addCount k + 6 * 4 ^ k = 6 * 7 ^ k := by
 
 theorem reference_two :
     strassen (⟨1, 2, 3, 4⟩ : M2 Int) ⟨5, 6, 7, 8⟩ = ⟨19, 22, 43, 50⟩ := by decide
+
+/-- A matrix as the list of its rows. -/
+abbrev Rows := List (List Int)
+
+def add (A B : Rows) : Rows := List.zipWith (List.zipWith (· + ·)) A B
+def sub (A B : Rows) : Rows := List.zipWith (List.zipWith (· - ·)) A B
+
+/-- The product of two 2^k × 2^k matrices by Strassen's recursion, and the scalar products formed. -/
+def multiply : Nat → Rows → Rows → Rows × Nat
+  | 0, A, B => (List.zipWith (List.zipWith (· * ·)) A B, 1)
+  | k + 1, A, B =>
+    let h := 2 ^ k
+    let a11 := (A.take h).map (List.take h)
+    let a12 := (A.take h).map (List.drop h)
+    let a21 := (A.drop h).map (List.take h)
+    let a22 := (A.drop h).map (List.drop h)
+    let b11 := (B.take h).map (List.take h)
+    let b12 := (B.take h).map (List.drop h)
+    let b21 := (B.drop h).map (List.take h)
+    let b22 := (B.drop h).map (List.drop h)
+    let m1 := multiply k (add a11 a22) (add b11 b22)
+    let m2 := multiply k (add a21 a22) b11
+    let m3 := multiply k a11 (sub b12 b22)
+    let m4 := multiply k a22 (sub b21 b11)
+    let m5 := multiply k (add a11 a12) b22
+    let m6 := multiply k (sub a21 a11) (add b11 b12)
+    let m7 := multiply k (sub a12 a22) (add b21 b22)
+    let c11 := add (sub (add m1.1 m4.1) m5.1) m7.1
+    let c12 := add m3.1 m5.1
+    let c21 := add m2.1 m4.1
+    let c22 := add (add (sub m1.1 m2.1) m3.1) m6.1
+    (List.zipWith (· ++ ·) c11 c12 ++ List.zipWith (· ++ ·) c21 c22,
+      m1.2 + m2.2 + m3.2 + m4.2 + m5.2 + m6.2 + m7.2)
+
+theorem multiply_count (k : Nat) (A B : Rows) : (multiply k A B).2 = 7 ^ k := by
+  induction k generalizing A B with
+  | zero => rfl
+  | succ k ih =>
+    simp only [multiply, ih, Nat.pow_succ]
+    omega
+
+/-- The product of two square matrices whose side is a power of two. -/
+def product (A B : Rows) : Rows × Nat := multiply (Nat.log2 A.length) A B
 
 end Algoglyph.Strassen

@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -70,8 +70,8 @@ tool = "algoglyph_additive-congruential"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/additive-congruential/algorithm.rhai"
-digest = "sha256:17e2123c084a3450ea59f576845deed11b999ac5e867f43cf7787b5f54fe1938"
-contract_digest = "sha256:10f6fb96169ac6e500d93976d8fb40f6eb1d4b2f2de736e1c30a2d6d1421aa19"
+digest = "sha256:7f32e73563c3e4a9293f8eb5ba294870d9ae02b7dfd2dfc006838173fe0be258"
+contract_digest = "sha256:7b60cb0aba7694fe5eefb3c0d4f811d94046332a451ea33b596d439821d743cf"
 check = true
 
 [[capability.params]]
@@ -95,6 +95,11 @@ type = "integer"
 [[capability.views]]
 keys = ["bit_relation_held", "chi_square", "serial_correlation"]
 kind = "readouts"
+
+[[capability.views]]
+columns = ["back_24", "back_55", "outcome", "value"]
+key = "steps"
+kind = "table"
 
 [[capability.views]]
 key = "table"

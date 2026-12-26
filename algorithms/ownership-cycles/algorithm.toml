@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,8 +32,8 @@ tool = "algoglyph_ownership-cycles"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/ownership-cycles/algorithm.rhai"
-digest = "sha256:944ac3eed7ce55ce99594b9ae65fd03a8515786881385339e7f30d3bc92add4c"
-contract_digest = "sha256:e04abe96fbb7d2d482072a4872dc554bd413761be81b63208de8ac66c9099429"
+digest = "sha256:00653c012b9f6403a03921ac8ce1b25634f403eb095ca7b5ef1de662abb9af60"
+contract_digest = "sha256:616bda8477d1ddac0dd3f13995a06515f05d9c942e83027e750d093ddd41bc06"
 check = true
 
 [[capability.params]]
@@ -68,3 +68,8 @@ kind = "grid"
 [[capability.views]]
 key = "on_cycle"
 kind = "chart"
+
+[[capability.views]]
+columns = ["colour", "from", "holding", "to"]
+key = "steps"
+kind = "table"

@@ -180,7 +180,7 @@ describe('pathfinding-terrain: a map whose every attempt fails (the latent crash
       for (let f = 0; f < 3 * HOLD_FRAMES; f++) sim.draw();
       expect(value('path cost')).toBe('no map found');
     } finally {
-      vi.doUnmock('../algorithms/pathfinding-terrain/plate/search');
+      vi.doUnmock('../plate/search');
       vi.resetModules();
     }
   });

@@ -62,7 +62,7 @@ tool = "algoglyph_introselect"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/introselect/algorithm.rhai"
-digest = "sha256:edddf08e8b43b1a131606c15c47249f13a38003ab4f8ca9649890fafa6c5ae63"
+digest = "sha256:7d5f965e8bcdbc21de031c5f2e3814a5df889a629504378f00b6fb39881509ab"
 contract_digest = "sha256:6a612f310cb38b4766a1511439a30d5ba5767d442709c1bce0555832dadab759"
 check = true
 

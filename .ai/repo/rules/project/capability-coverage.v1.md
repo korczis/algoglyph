@@ -31,7 +31,7 @@ cell missing and nobody could say how many (review 2026-12-10).
   the folder, read from data the registry owns: a Rhai package's `cell.origin.path`
   (`algorithms/<folder>/algorithm.rhai`), a Rust kernel's `catalogue` (its origin names only the
   crate). When a folder's README names its capability in front matter, the registry must agree.
-  A folder without a tool has one line in `config/algorithm-mcp-reasons.txt` (`<folder>: <reason>`),
+  A folder without a tool has one line in `config/algorithm-mcp-reasons.txt` (`<folder>: <reason>`) or owes its package in `config/algorithm-completeness.yaml`,
   printed on every run; a folder with neither, and a reason for a folder that has a tool or no
   longer exists, fail. The ceiling is the count of those lines and only falls (issue #92).
 - **Every comparison lab can be called, or says why not** (issue #68, ADR 0038). A lab's `mcp` and
@@ -46,6 +46,13 @@ cell missing and nobody could say how many (review 2026-12-10).
   live entries, and each card links its plate (`#/p/<id>`) and its tool (`#/mcp?tool=<name>`).
   A new tool with a live entry therefore holds its landing cell with no edit; the `landing`
   ceiling counts only the capabilities that link no live entry, and falls when one gains a plate.
+- **"Callable N of M" has one source and never falls** (issue #56). M is the live entries; N is
+  those whose own computation a served tool answers: the members of the `served-tools` facet, so a
+  lab's tool that also runs an entry does not count. The landing's card (`src/core/facts.ts`), the
+  README's `counts` region and `docs/CAPABILITY-COVERAGE.md` read that facet.
+  `node scripts/capability-matrix.mjs --callable` compares N with the same link read from the commit
+  the change starts from (`scripts/lib/callable.mjs`; no typed floor) and fails, naming the lost
+  entries, when N is lower; a base it cannot read is exit 2, never a pass.
 - **The matrix is read where it is shown.** `public/capability-coverage.json` (with each column's
   ceiling and its reason) is the one source of the site's `#/coverage` page (`src/capability-coverage/`,
   issue #75: a table per row kind, the gaps of a column as a filter, each cell's evidence in a modal
@@ -67,7 +74,8 @@ The gate exits non-zero; the failing columns and rows are printed. It is fixed b
 
 # Verification
 
-`node scripts/capability-matrix.mjs --check` and `node scripts/capability-matrix.mjs --negative-control`;
+`node scripts/capability-matrix.mjs --check`, `--callable` and `--negative-control`; `test/callable.test.ts` proves
+the callable gate on a fixture repository (a fall, a rise, a retired entry, an unreadable base);
 `test/capability-coverage-page.test.ts` proves the page's route, state and counts and the README region, the browser gate's `coverage` section (`scripts/lib/audit-capability-coverage.mjs`) drives the page; `test/capability-matrix-algorithms.test.ts` proves the folder links and each refusal on fixtures, and
 runs both on the repository; `test/lab-tools.test.ts` does the same for the labs; `test/facets.test.ts` proves the derived facet's members and each
 refusal of `loadFacets`, and the browser gate's `facets` section opens the facet on the landing

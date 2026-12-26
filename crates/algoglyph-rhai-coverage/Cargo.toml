@@ -1,0 +1,15 @@
+[package]
+name = "algoglyph-rhai-coverage"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version = "1.85"
+description = "Which lines of every algorithm.rhai its own reference cases run, and which of a result's planted lies its check refuses."
+
+# Its own crate: Rhai's debugger, which reports every node it evaluates, slows each of them. Built
+# apart (`cargo run -p algoglyph-rhai-coverage`), it never reaches the CLI, the servers or the wasm.
+[dependencies]
+algoglyph-runtime = { path = "../algoglyph-runtime", default-features = false }
+rhai = { version = "=1.27.0", default-features = false, features = ["std", "serde", "internals", "debugging"] }
+serde_json = "1"

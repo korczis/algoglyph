@@ -144,21 +144,80 @@ fn run(input) {
     }
 }
 
-// Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the output is n writes, and the queue never holds more than n − 1 nodes after a step, nor more
-// than one on sorted input, where every node's only child is its right one.
+// Independent of `run`: the result is ascending and holds every key as often as the input does,
+// and the output is n writes. A row gives up a node of its key, no node twice. In the Cartesian
+// tree a node has a left child exactly when the key before it is larger, and a right one when the
+// key after it is not smaller, so the input alone tells how the queue grows and shrinks. The
+// stack's comparisons are counted from the input; those of the heap, and the cells it changes, have
+// bounds alone, from the queue's size, since the heap's order within the queue is in no row.
 fn check(input, output) {
     let a = input.keys;
+    let s = output.sorted;
     let n = a.len();
-    if !ascending(output.sorted) || !same_keys(a, output.sorted) {
+    let steps = output.steps;
+    let rows = if n >= 2 { n } else { 0 };
+    if !ascending(s) || !same_keys(a, s) || steps.len() != rows {
         return false;
     }
-    if n < 2 {
-        return output.writes == 0;
+    let used = [];
+    used.pad(n, false);
+    let queue = 1;
+    let widest = 0;
+    let least_cells = rows;
+    let most_cells = rows;
+    for k in 0..rows {
+        let r = steps[k];
+        let m = r.node;
+        if r.step != k + 1
+            || r.key != s[k]
+            || m < 0
+            || m >= n
+            || used[m]
+            || a[m] != s[k]
+            || queue < 1
+        {
+            return false;
+        }
+        used[m] = true;
+        queue -= 1;
+        // the last node of the queue takes the root's cell and sinks: two comparisons a level, one
+        // where there is a single child
+        let least = if queue > 2 { 2 } else { queue / 2 };
+        let most = if queue > 2 { 2 * lg(queue) } else { least };
+        let moved = if queue > 0 { 1 } else { 0 };
+        let cells = if queue > 0 { lg(queue) + 1 } else { 0 };
+        let children = 0;
+        if m > 0 && a[m - 1] > a[m] {
+            children += 1;
+        }
+        if m + 1 < n && a[m + 1] >= a[m] {
+            children += 1;
+        }
+        // each child rises from a new cell at the end of the queue
+        for child in 0..children {
+            queue += 1;
+            if queue > 1 {
+                least += 1;
+            }
+            most += lg(queue);
+            cells += lg(queue) + 1;
+        }
+        if r.queue != queue || r.comparisons < least || r.comparisons > most {
+            return false;
+        }
+        least_cells += if children > moved { children } else { moved };
+        most_cells += if cells < queue { cells } else { queue };
+        if queue > widest {
+            widest = queue;
+        }
     }
-    output.writes == n
-        && output.widest_queue <= n - 1
-        && (!ascending(a) || output.widest_queue <= 1)
+    let built = if n >= 2 { building(a) } else { 0 };
+    output.n == n
+        && output.widest_queue == widest
+        && output.writes == rows
+        && output.comparisons == built + total(steps, "comparisons")
+        && output.aux_writes >= least_cells
+        && output.aux_writes <= most_cells
 }
 
 // True when every key of `s` is at most the key after it.
@@ -209,4 +268,49 @@ fn same_keys(a, s) {
         i = j;
     }
     true
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
+}
+
+// ⌊lg m⌋, and 0 below 2.
+fn lg(m) {
+    let e = 0;
+    let p = 2;
+    while p <= m {
+        p *= 2;
+        e += 1;
+    }
+    e
+}
+
+// The comparisons that build the Cartesian tree of `a` on the stack: one for each key a smaller
+// later one takes off it, and one for each key that finds one not larger to stay on.
+fn building(a) {
+    let n = a.len();
+    let c = 0;
+    let least = a[0];
+    for i in 1..n {
+        if a[i] >= least {
+            c += 1;
+        } else {
+            least = a[i];
+        }
+    }
+    least = a[n - 1];
+    for i in 1..n {
+        let x = a[n - 1 - i];
+        if x > least {
+            c += 1;
+        } else {
+            least = x;
+        }
+    }
+    c
 }

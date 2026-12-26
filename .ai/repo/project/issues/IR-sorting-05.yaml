@@ -10,41 +10,41 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: crum
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/crumsort
-  - catalogue/entries/crumsort.md
+  - algorithms/crumsort/README.md
   - algorithms/fluxsort
-  - catalogue/entries/fluxsort.md
+  - algorithms/fluxsort/README.md
   - algorithms/ford-johnson
-  - catalogue/entries/ford-johnson.md
+  - algorithms/ford-johnson/README.md
   - algorithms/introsort
-  - catalogue/entries/introsort.md
+  - algorithms/introsort/README.md
   - algorithms/octosort
-  - catalogue/entries/octosort.md
+  - algorithms/octosort/README.md
   - algorithms/quickxsort
-  - catalogue/entries/quickxsort.md
+  - algorithms/quickxsort/README.md
   - algorithms/weavesort
-  - catalogue/entries/weavesort.md
+  - algorithms/weavesort/README.md
   - algorithms/wolfsort
-  - catalogue/entries/wolfsort.md
+  - algorithms/wolfsort/README.md
   - algorithms/aks-sorting-network
-  - catalogue/entries/aks-sorting-network.md
+  - algorithms/aks-sorting-network/README.md
   - algorithms/batcher-merge-exchange
-  - catalogue/entries/batcher-merge-exchange.md
+  - algorithms/batcher-merge-exchange/README.md
   - algorithms/bitonic-sort
-  - catalogue/entries/bitonic-sort.md
+  - algorithms/bitonic-sort/README.md
   - algorithms/columnsort
-  - catalogue/entries/columnsort.md
+  - algorithms/columnsort/README.md
   - algorithms/gpu-bitonic-sort
-  - catalogue/entries/gpu-bitonic-sort.md
+  - algorithms/gpu-bitonic-sort/README.md
   - algorithms/pairwise-sorting-network
-  - catalogue/entries/pairwise-sorting-network.md
+  - algorithms/pairwise-sorting-network/README.md
   - algorithms/perfect-shuffle-merge
-  - catalogue/entries/perfect-shuffle-merge.md
+  - algorithms/perfect-shuffle-merge/README.md
   - algorithms/shear-sort
-  - catalogue/entries/shear-sort.md
+  - algorithms/shear-sort/README.md
   - algorithms/simd-sorting-network
-  - catalogue/entries/simd-sorting-network.md
+  - algorithms/simd-sorting-network/README.md
   - algorithms/zig-zag-sort
-  - catalogue/entries/zig-zag-sort.md
+  - algorithms/zig-zag-sort/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

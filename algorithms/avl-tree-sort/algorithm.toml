@@ -53,7 +53,7 @@ tool = "algoglyph_avl-tree-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/avl-tree-sort/algorithm.rhai"
-digest = "sha256:1825335045e36da275fd03ac7072ae68acca7a9e266d61395419183e5f261bb4"
+digest = "sha256:00bdf284737c04dca649bf9583110341131e271b632ef6286c3c8f29226c9f72"
 contract_digest = "sha256:61a0e16a260f4b6dd80f8ee4a77304f1d0b7b5a33563c31d50d6d5a87b7afefc"
 check = true
 

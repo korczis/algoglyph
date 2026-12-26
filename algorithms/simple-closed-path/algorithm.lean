@@ -265,6 +265,27 @@ theorem neighbours_meet_at_vertex {a b c : P} (h : turnsOrGoesOn a b c = true)
     · have := Int.mul_pos (show 0 < U by omega) h
       omega
 
+/-- A point as `cases.json` lists it, `[x, y]`. -/
+def pointOf (v : List Int) : P := (v.getD 0 0, v.getD 1 0)
+
+/-- The lowest point, the leftmost of those. -/
+def lowest (pts : List P) : P :=
+  pts.foldl (fun a b => if b.2 < a.2 || (b.2 == a.2 && b.1 < a.1) then b else a) (pts.getD 0 (0, 0))
+
+/-- Put p into a list ordered by angle around o, nearer first on a common ray. -/
+def place (o p : P) : List P → List P
+  | [] => [p]
+  | q :: t =>
+    if 0 < orient o p q || (orient o p q == 0 && along o p p < along o p q) then p :: q :: t
+    else q :: place o p t
+
+/-- The path: the anchor, the others by angle, and the last ray farther first. -/
+def closedPath (pts : List P) : List P :=
+  let o := lowest pts
+  let back := ((pts.filter (· != o)).foldr (place o) []).reverse
+  let onLast := fun p => orient o (back.getD 0 o) p == 0
+  o :: (back.dropWhile onLast).reverse ++ back.takeWhile onLast
+
 /-- The reference request of `algorithm.rhai`, `fn example()`. -/
 def referencePoints : List P := [(6, 3), (1, 1), (3, 4), (7, 0), (3, 0), (-1, 2), (3, 2), (5, 0), (1, 3)]
 

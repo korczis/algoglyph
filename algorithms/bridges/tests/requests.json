@@ -1,0 +1,10 @@
+{
+  "requests": [],
+  "lies": [
+    {"id":"bridge-counted-but-not-listed","input":{"edges":[],"start":0,"vertices":1},"set":{"/count":1}},
+    {"id":"listed-bridge-not-flagged","input":{"edges":[[0,1]],"start":0,"vertices":2},"set":{"/bridge/0":false}},
+    {"id":"wrong-edge-listed","input":{"edges":[[0,1]],"start":0,"vertices":2},"set":{"/bridges/0":1}},
+    {"id":"bridge-left-out","input":{"edges":[[0,1]],"start":0,"vertices":2},"set":{"/bridge/0":false,"/bridges":[],"/count":0}},
+    {"id":"cycle-edge-called-a-bridge","input":{"edges":[[0,1],[1,2],[2,0]],"start":0,"vertices":3},"set":{"/bridge/0":true,"/bridges":[0],"/count":1}}
+  ]
+}

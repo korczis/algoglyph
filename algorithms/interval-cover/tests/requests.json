@@ -1,0 +1,13 @@
+{
+  "requests": [],
+  "lies": [
+    {"id":"covered-by-no-interval","input":{"lo":3,"hi":4,"intervals":[]},"set":{"/covered":true}},
+    {"id":"first-covered-by-no-interval","input":{"lo":3,"hi":4,"intervals":[]},"set":{"/first_covered":0}},
+    {"id":"reach-without-an-interval","input":{"lo":3,"hi":4,"intervals":[]},"set":{"/reach":4}},
+    {"id":"no-answers","input":{"lo":0,"hi":10,"intervals":[[0,10]]},"set":{"/answers":[]}},
+    {"id":"answers-do-not-follow-the-first","input":{"lo":0,"hi":10,"intervals":[[0,10]]},"set":{"/first_covered":1}},
+    {"id":"covered-one-interval-too-early","input":{"lo":0,"hi":10,"intervals":[[0,5],[5,10]]},"set":{"/first_covered":0,"/answers":[true,true]}},
+    {"id":"covered-one-interval-too-late","input":{"lo":0,"hi":10,"intervals":[[0,10],[0,1]]},"set":{"/first_covered":1,"/answers":[false,true]}},
+    {"id":"covered-but-never-first","input":{"lo":0,"hi":10,"intervals":[[0,10]]},"set":{"/first_covered":-1,"/answers":[false]}}
+  ]
+}

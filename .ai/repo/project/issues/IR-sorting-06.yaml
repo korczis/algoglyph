@@ -10,41 +10,41 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: enum
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/enumeration-sort
-  - catalogue/entries/enumeration-sort.md
+  - algorithms/enumeration-sort/README.md
   - algorithms/gpu-merge-sort
-  - catalogue/entries/gpu-merge-sort.md
+  - algorithms/gpu-merge-sort/README.md
   - algorithms/gpu-radix-sort
-  - catalogue/entries/gpu-radix-sort.md
+  - algorithms/gpu-radix-sort/README.md
   - algorithms/ips4o
-  - catalogue/entries/ips4o.md
+  - algorithms/ips4o/README.md
   - algorithms/mapreduce-sort
-  - catalogue/entries/mapreduce-sort.md
+  - algorithms/mapreduce-sort/README.md
   - algorithms/parallel-counting-sort
-  - catalogue/entries/parallel-counting-sort.md
+  - algorithms/parallel-counting-sort/README.md
   - algorithms/parallel-merge-sort
-  - catalogue/entries/parallel-merge-sort.md
+  - algorithms/parallel-merge-sort/README.md
   - algorithms/parallel-quicksort
-  - catalogue/entries/parallel-quicksort.md
+  - algorithms/parallel-quicksort/README.md
   - algorithms/parallel-radix-sort
-  - catalogue/entries/parallel-radix-sort.md
+  - algorithms/parallel-radix-sort/README.md
   - algorithms/parallel-samplesort
-  - catalogue/entries/parallel-samplesort.md
+  - algorithms/parallel-samplesort/README.md
   - algorithms/ps4o
-  - catalogue/entries/ps4o.md
+  - algorithms/ps4o/README.md
   - algorithms/psrs
-  - catalogue/entries/psrs.md
+  - algorithms/psrs/README.md
   - algorithms/samplesort
-  - catalogue/entries/samplesort.md
+  - algorithms/samplesort/README.md
   - algorithms/terasort
-  - catalogue/entries/terasort.md
+  - algorithms/terasort/README.md
   - algorithms/buffer-tree-sort
-  - catalogue/entries/buffer-tree-sort.md
+  - algorithms/buffer-tree-sort/README.md
   - algorithms/cascade-merge-sort
-  - catalogue/entries/cascade-merge-sort.md
+  - algorithms/cascade-merge-sort/README.md
   - algorithms/external-bucket-sort
-  - catalogue/entries/external-bucket-sort.md
+  - algorithms/external-bucket-sort/README.md
   - algorithms/external-merge-sort
-  - catalogue/entries/external-merge-sort.md
+  - algorithms/external-merge-sort/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

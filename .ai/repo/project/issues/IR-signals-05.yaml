@@ -10,13 +10,13 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: sine
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/sine-sweep-ir
-  - catalogue/entries/sine-sweep-ir.md
+  - algorithms/sine-sweep-ir/README.md
   - algorithms/xcorr-alignment
-  - catalogue/entries/xcorr-alignment.md
+  - algorithms/xcorr-alignment/README.md
   - algorithms/yin-pitch
-  - catalogue/entries/yin-pitch.md
+  - algorithms/yin-pitch/README.md
   - algorithms/adsb-cpr
-  - catalogue/entries/adsb-cpr.md
+  - algorithms/adsb-cpr/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

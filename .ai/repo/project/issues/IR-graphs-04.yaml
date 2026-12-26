@@ -10,21 +10,21 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: edmo
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/edmonds-karp
-  - catalogue/entries/edmonds-karp.md
+  - algorithms/edmonds-karp/README.md
   - algorithms/ford-fulkerson
-  - catalogue/entries/ford-fulkerson.md
+  - algorithms/ford-fulkerson/README.md
   - algorithms/min-cost-flow
-  - catalogue/entries/min-cost-flow.md
+  - algorithms/min-cost-flow/README.md
   - algorithms/preflow-push
-  - catalogue/entries/preflow-push.md
+  - algorithms/preflow-push/README.md
   - algorithms/brandes-betweenness
-  - catalogue/entries/brandes-betweenness.md
+  - algorithms/brandes-betweenness/README.md
   - algorithms/centrality-comparison
-  - catalogue/entries/centrality-comparison.md
+  - algorithms/centrality-comparison/README.md
   - algorithms/effective-ownership
-  - catalogue/entries/effective-ownership.md
+  - algorithms/effective-ownership/README.md
   - algorithms/ego-network
-  - catalogue/entries/ego-network.md
+  - algorithms/ego-network/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

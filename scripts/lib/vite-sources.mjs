@@ -113,6 +113,8 @@ export function codeDocsFacts({ manifest, labs }) {
   return {
     tools: Object.fromEntries(plates.filter((p) => p.tools.length).map((p) => [p.id, p.tools.map((t) => t.name)])),
     docs: Object.fromEntries(plates.filter((p) => p.docs !== `catalogue/entries/${p.id}.md`).map((p) => [p.id, p.docs])),
+    // the plates whose package has the text a paper is made of (scripts/lib/papers.mjs, ADR 0041)
+    papers: plates.filter((p) => p.files.includes(`algorithms/${p.id}/i18n/en.md`)).map((p) => p.id),
     // the plates a Rhai package computes: the page's "try it" shell (src/ide/try.ts, ADR 0024)
     rhai: Object.fromEntries(plates.filter((p) => p.rhai).map((p) => [p.id, p.rhai])),
     labs,

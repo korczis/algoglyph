@@ -62,7 +62,7 @@ tool = "algoglyph_partial-quicksort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/partial-quicksort/algorithm.rhai"
-digest = "sha256:0ef09e114510f7ebb2d1f490b8a05187484a608d16d40fa49eb48b7c34c7ebad"
+digest = "sha256:0a5e9ed367bcafe4c98ec1c6c13f790d3b2aab5994cd31a465e32004d1cebe65"
 contract_digest = "sha256:ec7ed492d9395f8794ab4c0bd0b2c2d210d66887327df40bf6acb57adc26ac2f"
 check = true
 

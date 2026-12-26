@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "ccw-intersection",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -27,7 +27,14 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean maturity: compiled property proofs for a model on integer points: the test of four orientations and a box says yes exactly when two segments with distinct ends share a point, in both directions (nothing reported that does not meet, nothing missed), and the six pairs of the reference request are the meeting ones. Not proved: that algorithm.rhai, the JavaScript oracle or the Rust kernel compute this test, or the counts; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+        "scope": "Lean maturity: compiled property proofs for a model on integer points: the test of four orientations and a box says yes exactly when two segments with distinct ends share a point, in both directions (nothing reported that does not meet, nothing missed), and the six pairs of the reference request are the meeting ones. Not proved: that algorithm.rhai, the JavaScript oracle or the Rust kernel compute this test, or the counts; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "CcwIntersection",
+          "title": "Segment intersection, the reference cases stated to Lean",
+          "statement": "hits {segments} = {pairs}",
+          "proof": "by decide +kernel"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -198,13 +205,13 @@
     },
     "complexity": "four orientation tests per pair, 2n(n − 1) for n segments"
   },
-  "declarations_digest": "sha256:9ee85f914d23725c16accd8b3e58e927a27b84cf02f3bb0cc4d8e26c185a89bd",
+  "declarations_digest": "sha256:b047e1a13229c864aa77efa51ef0a28b979131d1e2ed71a90f6b12a083fa2772",
   "sources": {
-    "entry": "sha256:47944d741d8679f230eb8031bc991a7617600d9d3028896c59101148f454bd9d",
+    "entry": "sha256:98949cc838ed2517dc51ba19e988322314348ae9e319d4b5f3305c65bc331027",
     "rhai": "sha256:d09cd04bd9e40d1aa7a246e5a829640134e9f9e532c5136b0433d70b0a8b67b1",
     "cases": "sha256:c70f85d245d6a05e9aef6bba19db6864a2ec456ebcfcdfd30c2c2e410a703f79",
-    "readme": "sha256:47944d741d8679f230eb8031bc991a7617600d9d3028896c59101148f454bd9d",
-    "lean": "sha256:59c37b2b22f120f9ec370875893453f7ce1723391ecd204bd2efcf1dc8db5e3e"
+    "readme": "sha256:98949cc838ed2517dc51ba19e988322314348ae9e319d4b5f3305c65bc331027",
+    "lean": "sha256:3455b33e5f55e36c7d6667a7deaf3fa5a87f626a0cddec4802447f17f9183b67"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -230,7 +237,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/ccw-intersection/algorithm.lean",
-      "digest": "sha256:59c37b2b22f120f9ec370875893453f7ce1723391ecd204bd2efcf1dc8db5e3e",
+      "digest": "sha256:3455b33e5f55e36c7d6667a7deaf3fa5a87f626a0cddec4802447f17f9183b67",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -243,8 +250,9 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 3,
-      "name": "compiled-properties",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 14 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -254,7 +262,11 @@
     {
       "version": 1,
       "digest": "sha256:9ee85f914d23725c16accd8b3e58e927a27b84cf02f3bb0cc4d8e26c185a89bd"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:b047e1a13229c864aa77efa51ef0a28b979131d1e2ed71a90f6b12a083fa2772"
     }
   ],
-  "digest": "sha256:8468d2c0f3b1c0ff905142632bf75d11fc496665ff16617170bbfb691401a5eb"
+  "digest": "sha256:3b93abd2be9c419274bbc6f38d354489c5209df70da9cdbcd9787cf0b322fdc4"
 }

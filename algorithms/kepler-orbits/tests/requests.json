@@ -1,0 +1,13 @@
+{
+  "requests": [
+    {"id":"circle-after-a-whole-period","input":{"eccentricity":0,"mean_anomaly":6.283185307179586,"tol":1e-12}},
+    {"id":"tolerance-below-zero-is-never-reached","input":{"eccentricity":0.5,"mean_anomaly":1.25,"tol":-1},"refused":"Newton's method did not reach the tolerance in 50 steps"}
+  ],
+  "lies": [
+    {"id":"mean-anomaly-for-the-eccentric","input":{"eccentricity":0.5,"mean_anomaly":1.25,"tol":1e-12},"set":{"/eccentric_anomaly":1.25}},
+    {"id":"mean-anomaly-for-the-true","input":{"eccentricity":0.5,"mean_anomaly":1.25,"tol":1e-12},"set":{"/true_anomaly":1.25}},
+    {"id":"radius-of-a-circle","input":{"eccentricity":0.5,"mean_anomaly":1.25,"tol":1e-12},"set":{"/radius":1}},
+    {"id":"residual-that-is-not-there","input":{"eccentricity":0.5,"mean_anomaly":1.25,"tol":1e-12},"set":{"/residual":0.5}},
+    {"id":"one-iteration-more-than-the-steps","input":{"eccentricity":0.5,"mean_anomaly":1.25,"tol":1e-12},"set":{"/iterations":50}}
+  ]
+}

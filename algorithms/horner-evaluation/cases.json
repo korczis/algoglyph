@@ -1,0 +1,204 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "horner-evaluation",
+  "note": "Reference cases written apart from algorithm.rhai: every value is the power sum over BigInt. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "constant",
+      "why": "degree 0: no multiplication, the same value at every point",
+      "input": {
+        "coefficients": [
+          7
+        ],
+        "points": [
+          -3,
+          0,
+          5
+        ]
+      },
+      "expect": {
+        "values": [
+          7,
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "id": "line",
+      "why": "degree 1: one multiplication and one addition",
+      "input": {
+        "coefficients": [
+          2,
+          3
+        ],
+        "points": [
+          -1,
+          0,
+          4
+        ]
+      },
+      "expect": {
+        "values": [
+          -1,
+          2,
+          14
+        ]
+      }
+    },
+    {
+      "id": "roots",
+      "why": "(x − 1)(x − 2)(x − 3) vanishes at its roots",
+      "input": {
+        "coefficients": [
+          -6,
+          11,
+          -6,
+          1
+        ],
+        "points": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expect": {
+        "values": [
+          -6,
+          0,
+          0,
+          0,
+          6
+        ]
+      }
+    },
+    {
+      "id": "zero-leading",
+      "why": "a leading zero is a coefficient like any other",
+      "input": {
+        "coefficients": [
+          5,
+          1,
+          0
+        ],
+        "points": [
+          -2,
+          2
+        ]
+      },
+      "expect": {
+        "values": [
+          3,
+          7
+        ]
+      }
+    },
+    {
+      "id": "all-zero",
+      "why": "the zero polynomial is zero everywhere",
+      "input": {
+        "coefficients": [
+          0,
+          0,
+          0
+        ],
+        "points": [
+          -9,
+          9
+        ]
+      },
+      "expect": {
+        "values": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "only-the-top",
+      "why": "x^5 alone: the nesting carries one coefficient through",
+      "input": {
+        "coefficients": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "points": [
+          -3,
+          2,
+          10
+        ]
+      },
+      "expect": {
+        "values": [
+          -243,
+          32,
+          100000
+        ]
+      }
+    },
+    {
+      "id": "geometric",
+      "why": "1 + x + … + x^16 at 2 is 2^17 − 1, and at −1 it is 1",
+      "input": {
+        "coefficients": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "points": [
+          -1,
+          1,
+          2
+        ]
+      },
+      "expect": {
+        "values": [
+          1,
+          17,
+          131071
+        ]
+      }
+    },
+    {
+      "id": "negative-point",
+      "why": "signs alternate with the power at a negative point",
+      "input": {
+        "coefficients": [
+          3,
+          -1,
+          4,
+          -1,
+          5
+        ],
+        "points": [
+          -7
+        ]
+      },
+      "expect": {
+        "values": [
+          12554
+        ]
+      }
+    }
+  ]
+}

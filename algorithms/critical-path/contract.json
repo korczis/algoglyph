@@ -1,0 +1,230 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "critical-path",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "tasks-that-wait-without-a-cycle",
+          "statement": "durations is a list of 1 to 300 integers from 0 to 1,000,000, and edges is a list of at most 3,000 pairs [before, after] of tasks numbered from 0, without a cycle."
+        }
+      ],
+      "oracle": "critical-path-reference",
+      "properties": [
+        "starts-are-longest-waits",
+        "slack-is-what-does-no-harm",
+        "a-path-explains-the-length",
+        "two-passes-replay"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "task-passes"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that a chain of waiting tasks bounds the length of every schedule from below, so that a schedule as long as such a chain is the shortest and the tasks of the chain cannot slip in it, and checks that certificate for each reference case; nothing proves that such a chain always exists, or that algorithm.rhai computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.CriticalPath",
+          "title": "Critical path, the certificates of the reference cases checked by Lean",
+          "statement": "onLists {durations} {edges} {earliest} {path} {length} = true",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if before[w] == -1 || finish > earliest[w] {",
+          "replace": "if true {"
+        },
+        "editViolates": "starts-are-longest-waits",
+        "editLabel": "which predecessor a task waits for",
+        "stepWord": "Task",
+        "lieViolates": [
+          "starts-are-longest-waits"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Run the forward pass that fixes each task's earliest start and the backward pass that gives each task its slack.",
+        "Identify the critical tasks, those with no slack, and the tight dependencies between them.",
+        "Explain why delaying a critical task delays the whole project by as much, while every other task can slip by its slack."
+      ],
+      "misconceptions": [
+        "The critical path is the one with the most tasks; it is the one that takes longest, and a single long task can outweigh many short ones.",
+        "Shortening any critical task shortens the project; when another chain is just as long, that one still holds the end where it was.",
+        "The slack of a task is its own; tasks on one chain share it, and what the first uses up the later ones no longer have."
+      ],
+      "exercises": [
+        {
+          "id": "trust-the-last-predecessor",
+          "prompt": "Let a task start when the predecessor looked at last is over, whatever the others say, then run it and read which properties the independent oracle names. Which wait is broken here?",
+          "input": {
+            "durations": [
+              5,
+              1,
+              2
+            ],
+            "edges": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if before[w] == -1 || finish > earliest[w] {",
+              "replace": "if true {"
+            }
+          ],
+          "violates": [
+            "starts-are-longest-waits",
+            "a-path-explains-the-length",
+            "two-passes-replay"
+          ]
+        },
+        {
+          "id": "finish-with-the-last-successor",
+          "prompt": "In the backward pass let the successor looked at last decide the latest finish. Which task now believes that it can slip?",
+          "input": {
+            "durations": [
+              1,
+              5,
+              1
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if start < latest[u] {",
+              "replace": "if true {"
+            }
+          ],
+          "violates": [
+            "slack-is-what-does-no-harm",
+            "two-passes-replay"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "durations": [
+              5,
+              1,
+              2
+            ],
+            "edges": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if before[w] == -1 || finish > earliest[w] {",
+              "replace": "if true {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "starts-are-longest-waits",
+            "a-path-explains-the-length",
+            "two-passes-replay"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E)"
+  },
+  "declarations_digest": "sha256:eb0389a08234e9d6338af9e3901009018ba776f8a382962fe5323a7ddf42c0fb",
+  "sources": {
+    "entry": "sha256:fd72afd81f1b2483383e3c79eec12007384d049c48b34ce6aa958baa23065d10",
+    "rhai": "sha256:6206e2635792fac76f17990661ef471f661b62f9944a0cafade0dc825ec556c5",
+    "cases": "sha256:cb25e58c28e0b99426f1c3cb17e86683b1d44d5eb39a3770125a47a3f54b6be5",
+    "readme": "sha256:fd72afd81f1b2483383e3c79eec12007384d049c48b34ce6aa958baa23065d10",
+    "lean": "sha256:b033372d5cc6fd8c3556c16757b364ebae9f5b6fdd36d1d1ce83817a11e47eb5"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:2beb67e4a48f9f3515668c0275eacf52181274879ca790927061521c6d6de539"
+    }
+  },
+  "registry": {
+    "validators": [
+      "tasks-that-wait-without-a-cycle"
+    ],
+    "oracle": "critical-path-reference",
+    "properties": [
+      "starts-are-longest-waits",
+      "slack-is-what-does-no-harm",
+      "a-path-explains-the-length",
+      "two-passes-replay"
+    ],
+    "adapter": "task-passes"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/critical-path/algorithm.lean",
+      "digest": "sha256:b033372d5cc6fd8c3556c16757b364ebae9f5b6fdd36d1d1ce83817a11e47eb5",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 12 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:eb0389a08234e9d6338af9e3901009018ba776f8a382962fe5323a7ddf42c0fb"
+    }
+  ],
+  "digest": "sha256:84214d03bb53247a15ec7f16f49664186d8ae6e25635060708add1f74e0a2aa2"
+}

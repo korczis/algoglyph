@@ -10,11 +10,11 @@ import { ENTRIES, type Entry } from '../src/core/catalogue';
 import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import type { Params, PlateContext, Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
-import { engine, exponent } from '../src/engines/array';
+import { engine, exponent, optionValues } from '../src/engines/array';
 import { apply, input, OP, SHAPES, trace, type ArrayKernel, type ArrayOps, type Trace } from '../src/engines/array/trace';
 import { loadSorting, SOP, STRIDE, type RunOptions, type WasmRun } from '../src/kernels/sorting-wasm/_abi';
 import {
-  auxCell, auxLayout, replay, ROUND_UNIT, seedOf, sidecarKernel, traceCache, traceKey, traceOf,
+  optionWords, auxCell, auxLayout, replay, ROUND_UNIT, seedOf, sidecarKernel, traceCache, traceKey, traceOf,
 } from '../src/kernels/sorting-wasm/_adapter';
 import { defaultLimits, hashWords, TraceCache } from '../src/kernels/sorting-wasm/_cache';
 import { kernelOf } from '../src/kernels/sorting-wasm/_sidecar';
@@ -352,7 +352,9 @@ for (const { e, kernel } of played) {
       const value = (label: string) => rows.find((r) => r.label === label)?.value;
       expect(value('Result')).toBe('ascending, verified');
       const data = input('random', 64, 77);
-      const m = rustMarks(S.run(id, data, { seed: seedOf(data) }));
+      // the plate plays its options at the values it opens with, which may not be the kernel's own
+      const options = optionWords(kernel.options ?? [], optionValues(kernel, {}));
+      const m = rustMarks(S.run(id, data, { seed: seedOf(data), options }));
       const rounds = m.filter((x) => x.startsWith('round ')).length;
       const lanes = new Set(m.filter((x) => x.startsWith('lane '))).size;
       const phases = m.filter((x) => x.startsWith('phase '));

@@ -48,7 +48,8 @@ Ask learners where the potential is largest before they run, and why the plate's
 The broken exercise moves the potential only half way along each search direction while the residual
 recurrence assumes the full step: the solve still reports convergence, so only the residual
 recomputed from the potential itself, and the independent Gauss–Seidel solution, expose it. Say
-aloud that there is no Lean proof here; the certificate is the recomputed residual, and the
+aloud that the Lean file proves what a small residual is worth, not that the solve reaches one; the
+certificate is the recomputed residual, and the
 operator's least eigenvalue turns it into a bound on the error.
 
 ## accessibility

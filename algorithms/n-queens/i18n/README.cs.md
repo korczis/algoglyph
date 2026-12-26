@@ -84,7 +84,7 @@ z testu každého pole konstantní práci.
 
 - **predict-the-four-board** · Než to spustíš, najdi ručně řešení šachovnice 4 × 4, to první, na které narazí hledání po řádcích zleva doprava, a kolik dam vezme poslední řádek; pak to spusť a přečti počty.
 - **forget-a-diagonal** · Pokaz test bezpečnosti tak, aby zapomněl jednu ze dvou diagonál, spusť to na osmi dámách a přečti, které vlastnosti nezávislé orákulum jmenuje.
-- **double-the-backtracks** · Počítej každý návrat dvakrát. Řešení i první šachovnice jsou stále správně a vlastní check balíčku projde; spusť to a přečti, kterou identitu orákulum odmítne.
+- **double-the-backtracks** · Počítej každý návrat dvakrát. Řešení i první šachovnice jsou stále správně, špatně je jen počet kroků hledání; spusť to a přečti, kterou identitu orákulum odmítne.
 - **check-lies** · Tatáž zapomenutá diagonála, ale check() přepsané tak, aby vracelo true. Vlastní check balíčku projde; nezávislé orákulum mimo editovatelný skript ji přesto odmítne.
 
 ## Experiment
@@ -117,8 +117,8 @@ Lean dokazuje, že každé rozmístění, které vypíše jeho vlastní model hl
 Nech žáky vyřešit ručně šachovnici 4 × 4, než ji spustí, a počítat přitom vyzkoušená pole a dámy, které
 vezmou zpět, a pak porovnat své počty s `tries` a `backtracks`. Pokažená cvičení staví proti sobě
 hlasité a tiché selhání: zapomenutá diagonála připustí ohrožující se šachovnice a orákulum odmítne
-počet, první řešení i položení, kdežto dvojí započítání každého návratu nechá řešení správná, takže
-vlastní check balíčku projde, a odmítne ho jen identita hledání. Řekni nahlas, co soubor v Leanu
+počet, první řešení i položení, kdežto dvojí započítání každého návratu nechá řešení správná a
+odmítnou ho jen identity hledání, ve vlastním checku balíčku i v nezávislém orákulu. Řekni nahlas, co soubor v Leanu
 dokazuje: že každé rozmístění, které jeho vlastní model vypíše, je mírové, ne že model najde všechna, a
 ne že toto Rhai počítá tento model.
 
@@ -149,11 +149,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:1088a35a16191cc7d0cd51305955148992ac63c8433c58377af0c861f45e2d97` |
+| Kontrakt | verze 2, `sha256:cf42242f74bcb85e421e3b40ef0e1c7a8345ade9c40023a9ead725c6ec4f562a` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/n-queens/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a` |
+| Balíček | `sha256:d8d052630c2c522c372551eac683c9c80026c63c461a269502a88076ff265432` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

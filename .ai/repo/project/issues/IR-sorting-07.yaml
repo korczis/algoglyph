@@ -10,33 +10,33 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: exte
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/external-quicksort
-  - catalogue/entries/external-quicksort.md
+  - algorithms/external-quicksort/README.md
   - algorithms/external-radix-sort
-  - catalogue/entries/external-radix-sort.md
+  - algorithms/external-radix-sort/README.md
   - algorithms/external-samplesort
-  - catalogue/entries/external-samplesort.md
+  - algorithms/external-samplesort/README.md
   - algorithms/funnel-sort
-  - catalogue/entries/funnel-sort.md
+  - algorithms/funnel-sort/README.md
   - algorithms/oscillating-merge-sort
-  - catalogue/entries/oscillating-merge-sort.md
+  - algorithms/oscillating-merge-sort/README.md
   - algorithms/polyphase-merge-sort
-  - catalogue/entries/polyphase-merge-sort.md
+  - algorithms/polyphase-merge-sort/README.md
   - algorithms/tape-merge-sort
-  - catalogue/entries/tape-merge-sort.md
+  - algorithms/tape-merge-sort/README.md
   - algorithms/two-phase-multiway-merge-sort
-  - catalogue/entries/two-phase-multiway-merge-sort.md
+  - algorithms/two-phase-multiway-merge-sort/README.md
   - algorithms/quickselect
-  - catalogue/entries/quickselect.md
+  - algorithms/quickselect/README.md
   - algorithms/bead-sort
-  - catalogue/entries/bead-sort.md
+  - algorithms/bead-sort/README.md
   - algorithms/pancake-sort
-  - catalogue/entries/pancake-sort.md
+  - algorithms/pancake-sort/README.md
   - algorithms/spaghetti-sort
-  - catalogue/entries/spaghetti-sort.md
+  - algorithms/spaghetti-sort/README.md
   - algorithms/tag-sort
-  - catalogue/entries/tag-sort.md
+  - algorithms/tag-sort/README.md
   - algorithms/sleep-sort
-  - catalogue/entries/sleep-sort.md
+  - algorithms/sleep-sort/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

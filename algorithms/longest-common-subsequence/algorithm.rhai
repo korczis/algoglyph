@@ -88,7 +88,8 @@ fn run(input) {
 
 // Independent of `run`: the witness is a subsequence of both strings and as long as reported;
 // when the shorter string has at most 12 characters, every subset of it is tried and none longer
-// is common to both (a brute force over 2^12 subsets at most).
+// is common to both (a brute force over 2^12 subsets at most). `traced` judges the table, the
+// path and the counts.
 fn check(input, output) {
     let x = input.a.to_chars();
     let y = input.b.to_chars();
@@ -111,7 +112,7 @@ fn check(input, output) {
     let long = if x.len() <= y.len() { y } else { x };
     let k = short.len();
     if k > 12 {
-        return true;
+        return traced(x, y, output);
     }
     let best = 0;
     for mask in 0..(1 << k) {
@@ -145,5 +146,65 @@ fn check(input, output) {
             best = size;
         }
     }
-    best == output.length
+    best == output.length && traced(x, y, output)
+}
+
+// Whether every cell of the table is the largest its three neighbours allow, which by induction
+// fixes them all; the path walks back from the corner by those cells and spells the witness; and
+// the matching cells are, for each character, its count in one string times that in the other.
+fn traced(x, y, output) {
+    let m = x.len();
+    let n = y.len();
+    let t = output.table;
+    if t.len() != m + 1 || output.cells != m * n || output.length != t[m][n] {
+        return false;
+    }
+    for i in 0..=m {
+        if t[i].len() != n + 1 {
+            return false;
+        }
+        for j in 0..=n {
+            let most = 0;
+            if i > 0 && j > 0 {
+                most = max(max(t[i - 1][j], t[i][j - 1]), t[i - 1][j - 1] + if x[i - 1] == y[j - 1] { 1 } else { 0 });
+            }
+            if t[i][j] != most {
+                return false;
+            }
+        }
+    }
+    let i = m;
+    let j = n;
+    let taken = "";
+    for k in 0..output.path.len() {
+        let to = output.path[k];
+        if k > 0 {
+            if i == 0 || j == 0 {
+                return false;
+            }
+            if x[i - 1] == y[j - 1] {
+                taken = x[i - 1] + taken;
+                i -= 1;
+                j -= 1;
+            } else if t[i - 1][j] == t[i][j] {
+                // a cell without a match equals its larger neighbour, and up goes first
+                i -= 1;
+            } else {
+                j -= 1;
+            }
+        }
+        if to != [i, j] {
+            return false;
+        }
+    }
+    let count = #{};
+    for c in y {
+        let c = c.to_string();
+        count[c] = (count[c] ?? 0) + 1;
+    }
+    let matching = 0;
+    for c in x {
+        matching += count[c.to_string()] ?? 0;
+    }
+    (i == 0 || j == 0) && taken == output.lcs && matching == output.matching_cells
 }

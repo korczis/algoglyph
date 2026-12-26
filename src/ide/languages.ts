@@ -6,9 +6,10 @@
 // carry the `tok-*` classes app.css styles for light and dark.
 import { jsonLanguage } from '@codemirror/lang-json';
 import { StreamLanguage, type StringStream } from '@codemirror/language';
-import { classHighlighter, highlightCode } from '@lezer/highlight';
+import { highlightCode } from '@lezer/highlight';
 import type { Parser } from '@lezer/common';
 import { rhai } from '../livebook/editor';
+import { siteHighlighter } from './highlighter';
 import type { Lang } from './sources';
 
 export interface CLikeSpec {
@@ -345,7 +346,7 @@ export function highlightToHtml(code: string, lang: Lang): string {
   if (!language) return escapeHtml(code);
   const parser = (language as { parser: Parser }).parser;
   let html = '';
-  highlightCode(code, parser.parse(code), classHighlighter,
+  highlightCode(code, parser.parse(code), siteHighlighter,
     (text, classes) => { html += classes ? `<span class="${classes}">${escapeHtml(text)}</span>` : escapeHtml(text); },
     () => { html += '\n'; });
   return html;

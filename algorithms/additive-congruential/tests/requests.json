@@ -1,0 +1,13 @@
+{
+  "requests": [
+    {"id":"one-number-asked-for","input":{"count":1,"seed":7},"refused":"2 to 65,536 numbers from a seed in 0 to 2^32 − 1"},
+    {"id":"two-numbers-have-no-correlation","input":{"count":2,"seed":7}}
+  ],
+  "lies": [
+    {"id":"more-bit-relations-than-numbers","input":{"count":64,"seed":7},"set":{"/bit_relation_held":65}},
+    {"id":"empty-table","input":{"count":64,"seed":7},"set":{"/table":[]}},
+    {"id":"table-word-changed","input":{"count":64,"seed":7},"set":{"/table/1":12567883}},
+    {"id":"table-word-below-zero","input":{"count":64,"seed":7},"set":{"/table/0":-7}},
+    {"id":"correlation-of-one","input":{"count":64,"seed":7},"set":{"/serial_correlation":1.0}}
+  ]
+}

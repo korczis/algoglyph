@@ -45,7 +45,7 @@ const ids = contractedIds(process.cwd());
 
 const open = async (p, id) => {
   await p.goto(`${base}#/ide/${encodeURIComponent(id)}?file=${encodeURIComponent(`algorithms/${id}/algorithm.rhai`)}`, { waitUntil: 'load' });
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90_000 });
+  await p.waitForSelector(`[data-ide-plate="${id}"] [data-ide-contract][data-contract-ready="true"]`, { timeout: 90_000 });
   await p.evaluate(() => localStorage.clear());
 };
 const runCases = async (p) => {
@@ -93,8 +93,8 @@ try {
     await p.close();
   }
 
-  // A correct answer with a malformed equal band still passes the editable check.
-  // The replay must refuse it and the preview must not draw an impossible partition.
+  // A correct answer with a malformed equal band: the package's own check and the replay refuse it,
+  // no other property does, and the preview must not draw an impossible partition.
   if (ids.includes('partial-quicksort')) {
     const p = await context.newPage();
     await cover(p);
@@ -109,8 +109,10 @@ try {
     await p.waitForSelector('[data-contract-verdict="violated"]', { timeout: 90_000 });
     const error = await p.locator('[data-contract-trace-error]').textContent();
     check(error?.includes('Invalid partition'), 'an impossible equal band reached the preview');
-    check(await p.locator('[data-contract-own-check="passed"]').count() === 1,
-      'the malformed partition changed the result');
+    check(await p.locator('[data-contract-own-check="failed"]').count() === 1,
+      'the package\'s own check accepted an impossible equal band');
+    check(await p.locator('[data-violation]').count() === 1,
+      'the malformed partition changed the result: more than its replay is refused');
     check(await p.locator('[data-violation="partial-quicksort-replay"]').count() === 1,
       'replay accepted an impossible equal band');
     log(`planted partition: ${error}`);

@@ -6,13 +6,16 @@ import { CapabilityHost } from '../core/capability-host';
 
 const ready = init({}).then((instance) => new CapabilityHost(instance.exports));
 
-type Ask = { id: number } & ({ op: 'tools' } | { op: 'call'; name: string; args: unknown });
+type Ask = { id: number } & (
+  { op: 'tools' } | { op: 'call'; name: string; args: unknown } | { op: 'reply'; line: string }
+);
 
 self.onmessage = async (ev: MessageEvent<Ask>) => {
   const msg = ev.data;
   try {
     const host = await ready;
-    const value = msg.op === 'tools' ? host.tools() : host.call(msg.name, msg.args);
+    const value = msg.op === 'reply' ? host.reply(msg.line)
+      : msg.op === 'tools' ? host.tools() : host.call(msg.name, msg.args);
     (self as unknown as Worker).postMessage({ id: msg.id, value });
   } catch (e) {
     (self as unknown as Worker).postMessage({ id: msg.id, failed: e instanceof Error ? e.message : String(e) });

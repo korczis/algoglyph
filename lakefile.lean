@@ -10,7 +10,8 @@ Each algorithm folder may hold `algorithms/<id>/algorithm.lean` beside its `algo
 `algorithms.«euclid-gcd».algorithm` is `algorithms/euclid-gcd/algorithm.lean`), so a new proof joins the build by being written.
 A proof about the runtime, which no algorithm owns, is `proofs/<subject>/proof.lean`, found the same way. `lean-toolchain` pins the
 compiler; `node scripts/lean.mjs` refuses a different one, any `sorry`, `admit` or `axiom`, and
-any axiom a theorem depends on beyond Lean's own three.
+any axiom a theorem depends on beyond Lean's own three. `proofs/<tool>.lean` holds the proofs about
+the repository's own tools, found the same way.
 -/
 
 package algoglyph where

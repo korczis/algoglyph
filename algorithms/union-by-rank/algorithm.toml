@@ -1,0 +1,71 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "union-by-rank"
+title = "Union by rank"
+status = "live"
+engine = "tree"
+taxonomy = "foundations/connectivity"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field pairs (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.union-by-rank"
+tool = "algoglyph_union-by-rank"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/union-by-rank/algorithm.rhai"
+digest = "sha256:5298ac2e36ce1408a1c26486e342b5a9d8b9457f95687d85bc40e92733aae7f7"
+contract_digest = "sha256:1d6caf99ae1644cae33583e73684bfdd69988d41ac9c9d36943b76bfae891275"
+check = true
+
+[[capability.params]]
+default = [[4, 3], [3, 8], [6, 5], [9, 4], [2, 1], [8, 9], [5, 0], [7, 2], [6, 1], [1, 0], [6, 7]]
+help = "connections [site, site], made in this order"
+label = "Pairs"
+max_items = 3000
+path = "pairs"
+type = "json"
+
+[[capability.params]]
+default = 10
+help = "the sites are 0 to n − 1"
+label = "Sites"
+max = 300
+min = 1
+path = "sites"
+type = "integer"
+
+[[capability.views]]
+keys = ["accesses", "components", "deepest", "sites"]
+kind = "readouts"
+
+[[capability.views]]
+key = "parent"
+kind = "chart"
+
+[[capability.views]]
+key = "rank"
+kind = "chart"
+
+[[capability.views]]
+columns = ["accesses", "first", "left", "links", "root", "second", "under"]
+key = "steps"
+kind = "table"

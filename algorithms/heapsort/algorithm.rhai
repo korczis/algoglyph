@@ -95,9 +95,6 @@ fn run(input) {
 // must equal its length.
 fn same_keys(a, s) {
     let n = s.len();
-    if a.len() != n {
-        return false;
-    }
     let taken = [];
     taken.pad(n, 0);
     for x in a {
@@ -131,14 +128,21 @@ fn same_keys(a, s) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// `heap` holds the same keys with every parent at least as large as its children; and the
-// comparisons stay within 2n⌊lg n⌋.
+// `heap` holds the same keys with every parent at least as large as its children; each removal
+// takes the largest key left. How far a key sinks is in no field, so the work has bounds that tie
+// the fields together: a sink compares on its first level and, but for the last, on every level it
+// is exchanged down to, twice, or once where there is a single child. In the construction the
+// first levels alone make n − 1 comparisons, one for each key with a parent, and the exchanges are
+// at most the heights of all the parents, Σ⌊n / 2^j⌋, and at least half the places they changed.
+// Every total is the construction's plus the rows'.
 fn check(input, output) {
     let a = input.keys;
     let s = output.sorted;
     let h = output.heap;
+    let steps = output.steps;
     let n = a.len();
-    if s.len() != n || h.len() != n {
+    let removals = if n > 0 { n - 1 } else { 0 };
+    if s.len() != n || h.len() != n || steps.len() != removals {
         return false;
     }
     for i in 1..n {
@@ -149,11 +153,65 @@ fn check(input, output) {
     if !same_keys(a, s) || !same_keys(h, s) {
         return false;
     }
-    let lg = 0;
-    let p = 1;
-    while p * 2 <= n {
-        p *= 2;
-        lg += 1;
+    for i in 0..removals {
+        let r = steps[i];
+        let m = n - 1 - i;
+        let sunk = r.exchanges - 1;
+        let first = if m > 2 { 2 } else { m / 2 };
+        if r.removed != s[m]
+            || r.heap_size != m
+            || sunk < 0
+            || sunk > lg(m)
+            || r.comparisons < first
+            || r.comparisons < 2 * sunk - 1
+            || r.comparisons > first + 2 * sunk
+            || r.comparisons > 2 * lg(m)
+        {
+            return false;
+        }
     }
-    output.comparisons <= 2 * n * lg
+    let changed = 0;
+    for i in 0..n {
+        if a[i] != h[i] {
+            changed += 1;
+        }
+    }
+    let heights = 0;
+    let parents = n / 2;
+    while parents > 0 {
+        heights += parents;
+        parents /= 2;
+    }
+    let build_c = output.build_comparisons;
+    let build_x = output.build_exchanges;
+    output.n == n
+        && 2 * build_x >= changed
+        && build_x <= heights
+        && (build_x == 0) == (changed == 0)
+        && build_c >= removals
+        && build_c <= removals + 2 * build_x
+        && build_c <= 2 * heights
+        && output.comparisons == build_c + total(steps, "comparisons")
+        && output.exchanges == build_x + total(steps, "exchanges")
+        && output.writes == 2 * output.exchanges
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
+}
+
+// ⌊lg m⌋, and 0 below 2.
+fn lg(m) {
+    let e = 0;
+    let p = 2;
+    while p <= m {
+        p *= 2;
+        e += 1;
+    }
+    e
 }

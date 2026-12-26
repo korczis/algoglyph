@@ -9,7 +9,7 @@ provenance:
 translates:
   title: "sha256:85546f6ccfa4d8df"
   summary: "sha256:15a6fd6f1d1f9004"
-  explanation: "sha256:09cf1fcf593a226a"
+  explanation: "sha256:64241339cdb023d6"
   complexity: "sha256:ba4fc650a070ffb4"
   exercise.wrong-likelihood: "sha256:4bdbf341c801e49e"
   exercise.check-lies: "sha256:942f84e8e10bd17a"
@@ -20,12 +20,12 @@ translates:
   property.mean-is-the-grid-mean: "sha256:7bef36197a141f9a"
   property.mean-matches-closed-form: "sha256:fad1bbd3b4097309"
   property.mean-by-step-matches-closed-form: "sha256:d832960354b8d6a5"
-  formal.scope: "sha256:2304524e117338c8"
+  formal.scope: "sha256:10383ce40f2d48aa"
   motivation: "sha256:449af3f1c241901d"
   steps: "sha256:950b303e628b0817"
   complexity-interpretation: "sha256:43c4a835cc1b4d11"
   experiment: "sha256:9b18dae7aaf4e21d"
-  teaching: "sha256:8ea710c7b9e1a2b7"
+  teaching: "sha256:e9a77bfca734061c"
   accessibility: "sha256:90763cf7f5a41516"
   objective.bayes-rule: "sha256:c9796921d63acb1e"
   objective.closed-form: "sha256:737b152ee677279d"
@@ -45,7 +45,7 @@ Míra výskytu události, odvozená z toho, co bylo vidět: začni apriorním ro
 
 ## explanation
 
-Střední hodnota aposteriorního rozdělení na mřížce se porovnává s uzavřeným tvarem sdruženého apriorního rozdělení, (a + events) / (a + b + observations). Používají se jen čtyři aritmetické operace a IEEE 754 každou z nich zaokrouhluje správně, takže čísla jsou na každém stroji stejná; nevolá se žádná transcendentní funkce. `mean_by_step` je střední hodnota aposteriorního rozdělení po každém pozorování.
+Střední hodnota aposteriorního rozdělení na mřížce se porovnává s uzavřeným tvarem sdruženého apriorního rozdělení, (a + events) / (a + b + observations). Používají se jen čtyři aritmetické operace a IEEE 754 každou z nich zaokrouhluje správně, takže čísla jsou na každém stroji stejná; nevolá se žádná transcendentní funkce. Váha příliš malá pro číslo s plovoucí čárkou si svou velikost drží ve vlastním počítadle, takže míra, kterou dlouhá řada stejných výsledků téměř vyloučila, může později přesto zvítězit. `mean_by_step` je střední hodnota aposteriorního rozdělení po každém pozorování.
 
 ## complexity
 
@@ -89,7 +89,7 @@ střední hodnota po každém pozorování se rovná uzavřenému tvaru daného 
 
 ## formal.scope
 
-Pro bayes-update neexistuje soubor v Leanu; nic zde není formálně dokázáno. Rhai je ověřováno shodou s uzavřeným tvarem sdruženého rozdělení s deklarovanou tolerancí dvou buněk mřížky.
+Lean dokazuje pro svůj vlastní model v přesných zlomcích, že aktualizace po jednom pozorování se rovná zvážení všemi najednou, že pořadí pozorování nemění aposteriorní průměr, že váhy dávají v součtu 1 a že průměr na mřížce je v každém referenčním případu v uvedené toleranci. Nic nedokazuje, že algorithm.rhai počítá tento model, ani neomezuje jeho zaokrouhlení, ani že se mřížka blíží uzavřenému tvaru pro každý vstup; Rhai je ověřováno shodou s uzavřeným tvarem s tolerancí dvou buněk mřížky.
 
 ## motivation
 
@@ -127,9 +127,9 @@ prodluž a uvidíš, že každé apriorní skončí poblíž téže křivky.
 
 Nech žáky odhadnout, zda střední hodnota s každým pozorováním stoupne, nebo klesne, než krokují.
 První pokažené cvičení dává minutí věrohodnost zásahu: aposteriorní rozdělení je stále řádné
-rozdělení, takže ho odhalí až nezávislé porovnání s uzavřeným tvarem. Řekni nahlas, že pro tento
-balíček není důkaz v Leanu: je ověřen shodou s uzavřeným tvarem s deklarovanou tolerancí, a to je
-slabší tvrzení než důkaz.
+rozdělení, takže ho odhalí až nezávislé porovnání s uzavřeným tvarem. Řekni nahlas, že soubor
+v Leanu dokazuje pro svůj vlastní přesný model, že na pořadí pozorování nezáleží, kdežto skript je
+ověřen jen shodou s uzavřeným tvarem s deklarovanou tolerancí, a to je slabší tvrzení než důkaz.
 
 ## accessibility
 

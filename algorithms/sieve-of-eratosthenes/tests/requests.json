@@ -1,0 +1,8 @@
+{
+  "requests": [
+    {"id":"square-of-a-prime","input":{"n":25}}
+  ],
+  "lies": [
+    {"id":"wrong-primes","input":{"n":2},"set":{"/primes":[]}}
+  ]
+}

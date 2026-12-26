@@ -1,0 +1,157 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "additive-congruential",
+  "note": "Reference cases written apart from algorithm.rhai: the numbers are read as one list after a table drawn with Math.imul. The contract gate checks them against the oracle; the tests run the package on them.",
+  "cases": [
+    {
+      "id": "two-numbers",
+      "why": "the fewest numbers allowed: one pair, so no correlation",
+      "input": {
+        "seed": 7,
+        "count": 2
+      },
+      "expect": {
+        "values": [
+          680032466,
+          796769223
+        ]
+      }
+    },
+    {
+      "id": "seed-zero",
+      "why": "the lowest seed",
+      "input": {
+        "seed": 0,
+        "count": 8
+      },
+      "expect": {
+        "values": [
+          851532503,
+          220221229,
+          378653937,
+          509921296,
+          770773110,
+          959733044,
+          941089194,
+          887377591
+        ]
+      }
+    },
+    {
+      "id": "largest-seed",
+      "why": "the highest seed, 2^31 - 1",
+      "input": {
+        "seed": 2147483647,
+        "count": 8
+      },
+      "expect": {
+        "values": [
+          704316513,
+          261990671,
+          472252128,
+          421455603,
+          1003760693,
+          387037935,
+          486921664,
+          466921261
+        ]
+      }
+    },
+    {
+      "id": "seed-of-the-plate",
+      "why": "the first numbers of the reference request",
+      "input": {
+        "seed": 4242,
+        "count": 12
+      },
+      "expect": {
+        "values": [
+          974812462,
+          433175285,
+          843494838,
+          630652279,
+          353058858,
+          1043632475,
+          615314601,
+          269314025,
+          394947887,
+          626061777,
+          893457318,
+          260999918
+        ]
+      }
+    },
+    {
+      "id": "past-the-first-table",
+      "why": "60 numbers: the last five add numbers that were generated, none from the seed",
+      "input": {
+        "seed": 1,
+        "count": 60
+      },
+      "expect": {
+        "values": [
+          880348006,
+          777049190,
+          1053966780,
+          806879176,
+          1033918778,
+          558814787,
+          397112842,
+          938465475,
+          804370679,
+          438108053,
+          756433705,
+          688135997,
+          928827922,
+          1052359558,
+          402368393,
+          450059699,
+          577530679,
+          740441542,
+          279593117,
+          6015350,
+          295535798,
+          976223197,
+          477844751,
+          783568254,
+          440524557,
+          560888012,
+          296839069,
+          1027500679,
+          666838279,
+          71424434,
+          137742817,
+          71756140,
+          504740587,
+          925732887,
+          509917426,
+          682266925,
+          112068297,
+          791441684,
+          566941813,
+          797234382,
+          1021197552,
+          1008031597,
+          442896655,
+          785664473,
+          914377716,
+          39073006,
+          762018710,
+          835884675,
+          34886414,
+          416761865,
+          552920272,
+          1016094843,
+          364370708,
+          503388509,
+          462413191,
+          952104146,
+          208047953,
+          905957843,
+          243054778,
+          642443879
+        ]
+      }
+    }
+  ]
+}

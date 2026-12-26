@@ -31,6 +31,13 @@ export function randomShortestPath(seed: number): any;
 export function certifyTopologicalSort(req: any, answer: any): Verdict;
 export function predictTopologicalSort(req: any): { acyclic: boolean; cycle: number[]; order: number[] };
 export function randomDigraph(seed: number): { edges: [number, number][]; vertices: number };
+/** reach[u][v]: v can be reached from u along the edges, u itself included. */
+export function mutualClasses(req: { vertices: number; edges: number[][] }): boolean[][];
+export function certifyStrongComponents(req: any, answer: any): Verdict;
+export function predictStrongComponents(req: any): number[];
+/** The most edges on a chain that ends at each vertex; -1 on a cycle or behind one. */
+export function longestChains(req: { vertices: number; edges: number[][] }): number[];
+export function certifyWaves(req: any, answer: any): Verdict;
 export interface Flowgraph { vertices: number; root: number; edges: [number, number][] }
 /** What the root still reaches with the vertex `gone` taken out (-1: nothing taken out). */
 export function reachAvoiding(req: Flowgraph, gone: number): boolean[];

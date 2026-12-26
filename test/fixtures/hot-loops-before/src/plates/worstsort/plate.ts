@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/worstsort/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/worstsort/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 // Worstsort: every permutation of the input as one row, the rows bubble-sorted lexicographically
 // (one level), or every permutation of that list of permutations as one row (two levels). The
@@ -18,7 +18,7 @@ import { DISTINCT, input, isSorted, runSeed, SHAPES, shapeOf, shapeParam } from 
 import { factorial } from '../../../../../../src/plates/_shared/theory/combinatorics';
 import {
   bubbleCost, bubbleItems, kernelLevels, KERNEL_MAX_N, leaves, MAX_ITEMS, worstRun, type Val, type WorstRun,
-} from '../../../../../../src/plates/worstsort/worstsort';
+} from '../../../../../../algorithms/worstsort/plate/worstsort';
 
 const HOLD = 90;
 

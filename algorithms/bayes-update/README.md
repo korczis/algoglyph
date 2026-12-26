@@ -32,17 +32,17 @@ pedagogy:
     prompt: Break the likelihood of a miss so it favours high rates, then run it and read which property the independent oracle names. The posterior is still a distribution.
     input: { a: 2, b: 2, cells: 101, observations: [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0] }
     mutations:
-    - { find: 'else { 1.0 - rates[i] }', replace: 'else { rates[i] }' }
+    - { find: 'misses.push(1.0 - x);', replace: 'misses.push(x);' }
     violates: [mean-matches-closed-form]
   - id: check-lies
     prompt: The same broken likelihood with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
     input: { a: 2, b: 2, cells: 101, observations: [1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0] }
     mutations:
-    - { find: 'else { 1.0 - rates[i] }', replace: 'else { rates[i] }' }
+    - { find: 'misses.push(1.0 - x);', replace: 'misses.push(x);' }
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [mean-matches-closed-form]
 contract:
-  version: 1
+  version: 3
   runtime:
     mode: live
   preconditions:
@@ -59,11 +59,19 @@ contract:
     path: mean_by_step
     adapter: posterior-mean-steps
   formal:
-    relation_to_rhai: none
-    scope: There is no Lean file for bayes-update; nothing here is formally proved. The Rhai is conformance-tested against the conjugate closed form with a declared tolerance of two grid cells.
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: >-
+      Lean proves, for its own model over exact rationals, that updating one observation at a time equals weighting by all of them at once, that their order does not change the posterior mean, that the weights add up to 1, and that the grid mean of each reference case is within the stated tolerance. Nothing proves that algorithm.rhai computes that model or bounds its rounding, nor that the grid comes near the closed form for every input; the Rhai is conformance-tested against the closed form with a tolerance of two grid cells.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.BayesUpdate
+      title: Bayesian updating on a grid, the reference cases stated to Lean
+      statement: 'Answers {a} {b} {cells} {observations} {events} {mean} {tolerance}'
+      proof: 'accepts_sound (by decide +kernel)'
   cases: cases.json
   walk:
-    edit: { find: 'else { 1.0 - rates[i] }', replace: 'else { rates[i] }' }
+    edit: { find: 'misses.push(1.0 - x);', replace: 'misses.push(x);' }
     editViolates: mean-matches-closed-form
     editLabel: the conjugate closed form
     stepWord: Observation

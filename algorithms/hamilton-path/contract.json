@@ -1,0 +1,249 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "hamilton-path",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "graph-and-step-budget",
+          "statement": "vertices is 1 to 36, edges holds at most 700 pairs of vertices from 0 to vertices − 1, prune is true or false, and max_steps is 1 to 2,000,000."
+        }
+      ],
+      "oracle": "hamilton-path-reference",
+      "properties": [
+        "path-visits-every-vertex",
+        "verdict-by-counting",
+        "search-replayed"
+      ],
+      "trace": {
+        "path": "moves",
+        "adapter": "path-moves"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that a vertex with one neighbour can only be an end of such a path, and states for each reference case the verdict of its own exhaustive search; that the pruning by reachability loses no path is not proved, and nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "HamiltonPath",
+          "title": "Hamilton path, the verdicts of the reference cases stated to Lean",
+          "statement": "hasPath {vertices} (List.map edgeOf {edges}) = {exists}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if path.len() == n {",
+          "replace": "if path.len() == n - 1 {"
+        },
+        "editViolates": "path-visits-every-vertex",
+        "editLabel": "when the path is complete",
+        "stepWord": "Move",
+        "lieViolates": [
+          "path-visits-every-vertex"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Search exhaustively with backtracking, extending the path by a neighbour not on it and clearing the last vertex at every retreat, from each start in turn.",
+        "Try the neighbours with the fewest free neighbours first, and abandon a path as soon as its end can no longer reach every remaining vertex.",
+        "Use the structure of the input, a rectangular grid always having a path (row by row, like a snake) and three vertices of degree one ruling a path out at once.",
+        "Switch the pruning off and watch the plain search try every start and every branch instead."
+      ],
+      "misconceptions": [
+        "Pruning does not make the search inexact; both prunings cut only branches that cannot succeed, so with them on or off the search finds a path exactly when one exists.",
+        "A graph where every vertex has an edge has such a path; a star of three rays has none, since each ray's tip would have to be an end.",
+        "Stopped means none; it means the steps ran out, and a longer search could still find a path."
+      ],
+      "exercises": [
+        {
+          "id": "stop-one-vertex-short",
+          "prompt": "Accept the path one vertex too early, then run it and read which properties the independent oracle names.",
+          "input": {
+            "vertices": 4,
+            "prune": true,
+            "max_steps": 100,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if path.len() == n {",
+              "replace": "if path.len() == n - 1 {"
+            }
+          ],
+          "violates": [
+            "path-visits-every-vertex",
+            "search-replayed"
+          ]
+        },
+        {
+          "id": "forget-to-clear",
+          "prompt": "Leave a vertex marked when the search retreats from it. This graph has a path; why is it now said to have none?",
+          "input": {
+            "vertices": 5,
+            "prune": true,
+            "max_steps": 1000,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "on[v] = false;",
+              "replace": "on[v] = true;"
+            }
+          ],
+          "violates": [
+            "verdict-by-counting",
+            "search-replayed"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "vertices": 4,
+            "prune": true,
+            "max_steps": 100,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if path.len() == n {",
+              "replace": "if path.len() == n - 1 {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "path-visits-every-vertex",
+            "search-replayed"
+          ]
+        }
+      ]
+    },
+    "complexity": "exponential in the worst case; the problem is NP-complete"
+  },
+  "declarations_digest": "sha256:fb9816f5a5174bf5f69109ddd73b46044c30dc54eb9dc9dc279537c1cf336f35",
+  "sources": {
+    "entry": "sha256:69424984adabcba948e578adc1da18b978fb0d5209b90428582cde9246cd7b20",
+    "rhai": "sha256:534d469d0bf971370794de8f95aacce11f9927ed7b4cfaecac05338ed9ec5472",
+    "cases": "sha256:1218006f8460c9dcb12e42ea36a83e9e53897823792eaa09ec3fb7e598cc0686",
+    "readme": "sha256:69424984adabcba948e578adc1da18b978fb0d5209b90428582cde9246cd7b20",
+    "lean": "sha256:1194e808a1ce10e6c26846e178d6c4d1faa3bb064e098fe70c814b812e4c50f6"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:9aacabfbaefccd2506131c8b65912f89247a22179b1144032d86258ec9743aa4"
+    }
+  },
+  "registry": {
+    "validators": [
+      "graph-and-step-budget"
+    ],
+    "oracle": "hamilton-path-reference",
+    "properties": [
+      "path-visits-every-vertex",
+      "verdict-by-counting",
+      "search-replayed"
+    ],
+    "adapter": "path-moves"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/hamilton-path/algorithm.lean",
+      "digest": "sha256:1194e808a1ce10e6c26846e178d6c4d1faa3bb064e098fe70c814b812e4c50f6",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:fb9816f5a5174bf5f69109ddd73b46044c30dc54eb9dc9dc279537c1cf336f35"
+    }
+  ],
+  "digest": "sha256:49f814e8fb11a21a9bdfba8a3602f8992baad0c85bed23fef2d872373d904ee0"
+}

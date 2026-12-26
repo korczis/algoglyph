@@ -105,8 +105,8 @@ describe('every published schema', () => {
     expect(marked).toBeGreaterThan(2000);
     expect(asked).toBeGreaterThan(marked);
     expect(missed).toEqual([]);
-    // MCP's arguments are an object; three of the tools whose every field is optional read [] as {}
-    expect(falseMarks).toEqual(['algoglyph.workflow.search $=[]', 'algoglyph.maze.generate $=[]', 'algoglyph.dsp.fm-receive $=[]']);
+    // MCP's arguments are an object; four of the tools whose every field is optional read [] as {}
+    expect(falseMarks).toEqual(['algoglyph.workflow.search $=[]', 'algoglyph.maze.generate $=[]', 'algoglyph.dsp.fm-receive $=[]', 'algoglyph.dsp.modulations $=[]']);
   }, 180_000);
 
   it('would name an editor that skips a bound, a missing field, or marks what the tool takes (negative controls)', () => {

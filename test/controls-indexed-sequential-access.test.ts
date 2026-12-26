@@ -11,7 +11,7 @@ import { PALETTES } from '../src/core/palette';
 import type { Params, PlateContext, RangeParam, Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
 import { parse, serialise } from '../src/core/share';
-import plate from '../src/plates/indexed-sequential-access/plate';
+import plate from '../algorithms/indexed-sequential-access/plate/plate';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
 
 installBrowserStubs();

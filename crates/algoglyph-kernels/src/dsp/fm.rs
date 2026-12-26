@@ -8,12 +8,14 @@
 //! anywhere in the band stays out (a one-stage boxcar does not: it folds a neighbour 1.9 MHz
 //! away into the channel at about -25 dB). Then the channel filter (pass +/- 110 kHz, stop from
 //! 170 kHz, 80 dB), the discriminator, de-emphasis, and the audio path to 48 kHz, which removes
-//! the 19 kHz pilot and the stereo subcarrier by at least 70 dB. A [`HighBlend`], off unless
+//! the 19 kHz pilot and the stereo subcarrier by at least 70 dB. A [`DcBlock`] takes out the constant
+//! a carrier beside the dial leaves. A [`HighBlend`], off unless
 //! asked for, cuts the treble of a station too weak for it. The pilot is always tracked: it
 //! clocks the RDS decoder, and with `stereo_out` the L-R channel comes down the same filters as
 //! the mono one and is mixed in as far as the station's SNR allows ([`stereo_share`]).
 
 use super::blend::{HighBlend, TARGET_SNR_DB};
+use super::dc::{DcBlock, DC_CORNER_HZ};
 use super::decim::Decimator;
 use super::fir::lowpass;
 use super::nco::Nco;
@@ -233,6 +235,9 @@ pub struct WfmReceiver {
     channel: Decimator<C32>,
     disc: Discriminator,
     deemph: Deemphasis,
+    /// Takes a carrier beside the dial, a constant here, out of the sound; its `mean` times
+    /// [`WFM_DEVIATION`] is how far beside it stands. [`WfmReceiver::set_dc_corner`] tunes it.
+    dc: DcBlock,
     audio: Decimator<f32>,
     resampler: Resampler<f32>,
     comp: Vec<C32>,
@@ -254,6 +259,8 @@ pub struct WfmReceiver {
     pub separation: f32,
     tau: f64,
     side_deemph: Deemphasis,
+    /// The same filter on L-R: a phase on one of the two alone would leak left into right.
+    side_dc: DcBlock,
     side_audio: Decimator<f32>,
     side_resampler: Resampler<f32>,
     side: Vec<f32>,
@@ -296,6 +303,7 @@ impl WfmReceiver {
             channel,
             disc: Discriminator::new(comp, WFM_DEVIATION),
             deemph: Deemphasis::new(comp, tau),
+            dc: DcBlock::new(80_000.0, DC_CORNER_HZ),
             audio,
             resampler,
             comp: Vec::new(),
@@ -311,6 +319,7 @@ impl WfmReceiver {
             separation: 0.0,
             tau,
             side_deemph: Deemphasis::new(comp, tau),
+            side_dc: DcBlock::new(80_000.0, DC_CORNER_HZ),
             side_audio,
             side_resampler,
             side: Vec::new(),
@@ -339,6 +348,18 @@ impl WfmReceiver {
         let comp = COMPOSITE_RATE as f64;
         self.channel = Decimator::new(&lowpass(pass / comp, stop / comp, CHANNEL_ATTEN_DB), 1);
         Ok(())
+    }
+
+    /// Take what lies below about `hz` for a constant and leave it out of the sound ([`DC_CORNER_HZ`]
+    /// until set); 0 keeps everything.
+    pub fn set_dc_corner(&mut self, hz: f64) {
+        self.dc.set_corner(hz);
+        self.side_dc.set_corner(hz);
+    }
+
+    /// How far the carrier stands beside the dial, in Hz, read off the constant it leaves.
+    pub fn beside_hz(&self) -> f64 {
+        self.dc.mean() * WFM_DEVIATION
     }
 
     /// Whether a stereo pilot is present and tracked.
@@ -372,6 +393,7 @@ impl WfmReceiver {
         self.deemph.process(&mut self.mpx);
         self.mid.clear();
         self.audio.process(&self.mpx, &mut self.mid);
+        self.dc.process(&mut self.mid);
         self.blend.measure_audio(&self.mid);
         if !self.stereo_out {
             let start = out.len();
@@ -384,6 +406,7 @@ impl WfmReceiver {
         self.side_deemph.process(&mut self.side);
         self.side_mid.clear();
         self.side_audio.process(&self.side, &mut self.side_mid);
+        self.side_dc.process(&mut self.side_mid);
         self.side_out.clear();
         self.side_resampler
             .process(&self.side_mid, &mut self.side_out);
@@ -854,5 +877,70 @@ mod tests {
         assert_eq!(st.rt.as_deref(), Some("tuned by algoglyph"));
         assert!(rx.rds_demod.quality > 0.5, "{}", rx.rds_demod.quality);
         assert!(st.block_errors * 20 < st.blocks, "{}", rx.rds.json());
+    }
+
+    /// A bare carrier `away` Hz beside the dial, received, its first half second left out.
+    fn beside(away: f64, block: usize) -> Vec<f32> {
+        let fs = 2_000_000.0;
+        let silence = vec![0.0; 2_000_000];
+        let iq = synth::fm(&silence, fs, -300_000.0 + away, WFM_DEVIATION, -30.0);
+        receive(2_000_000, -300_000.0, &iq, block)[24_000..].to_vec()
+    }
+
+    /// Measured on a HackRF (2026-12-26): a carrier 95 kHz beside the dial is a constant past full
+    /// scale after the discriminator, and it clipped every sample of the sound.
+    #[test]
+    fn a_carrier_beside_the_dial_leaves_no_constant_in_the_sound() {
+        for away in [95_000.0, 20_000.0, -60_000.0] {
+            let y = beside(away, 65_536);
+            let mean = y.iter().sum::<f32>() / y.len() as f32;
+            let top = y.iter().fold(0.0f32, |m, v| m.max(v.abs()));
+            assert!(
+                mean.abs() < 1e-3 && top < 0.02,
+                "{away} Hz: mean {mean}, peak {top}"
+            );
+        }
+    }
+
+    /// The filter turns the phase of low notes, so L+R and L-R must both go through it: on L+R alone
+    /// a 60 Hz note on the left is heard 28 dB down on the right.
+    #[test]
+    fn low_notes_stay_on_their_side() {
+        let iq = stereo_scene(&[60.0], &[3_000.0], 4.0, None, None, true);
+        let (lr, _) = run(stereo_rx(), &iq);
+        let (l, r) = split(&lr, 144_000);
+        let level = |x: &[f32]| {
+            let w = 2.0 * core::f64::consts::PI * 60.0 / 48_000.0;
+            let (mut re, mut im) = (0.0, 0.0);
+            for (n, v) in x[..x.len() / 800 * 800].iter().enumerate() {
+                re += *v as f64 * (w * n as f64).cos();
+                im += *v as f64 * (w * n as f64).sin();
+            }
+            10.0 * (re * re + im * im).log10()
+        };
+        assert!(level(&l) - level(&r) > 45.0, "{} dB", level(&l) - level(&r));
+    }
+
+    #[test]
+    fn reads_how_far_beside_the_dial_the_carrier_stands() {
+        let fs = 2_000_000.0;
+        let iq = synth::fm(
+            &vec![0.0; 1_000_000],
+            fs,
+            -300_000.0 + 12_000.0,
+            WFM_DEVIATION,
+            -30.0,
+        );
+        let mut rx = WfmReceiver::new(2_000_000, -300_000.0, 50e-6).unwrap();
+        rx.process(&iq, &mut Vec::new());
+        let hz = rx.beside_hz();
+        assert!((hz - 12_000.0).abs() < 50.0, "{hz} Hz");
+        rx.set_dc_corner(0.0);
+        let mut out = Vec::new();
+        rx.process(&iq, &mut out);
+        assert!(
+            (out[out.len() - 1] - 0.16).abs() < 1e-3,
+            "off, the constant stays"
+        );
     }
 }

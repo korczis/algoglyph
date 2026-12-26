@@ -361,13 +361,23 @@ fn run(input) {
 }
 
 // Independent of `run`: every algorithm leaves the keys ascending and holds each as often as the
-// input does; selection sort compares every pair once, and radix sort never compares.
+// input does; selection sort compares every pair once, and radix sort never compares. Bubble,
+// cocktail and insertion sort exchange neighbours only, and each such exchange takes away exactly one
+// pair that stands the wrong way round, so their writes are twice the number of those pairs.
 fn check(input, output) {
     let a = input.keys;
     let n = a.len();
     let ids = algorithm_ids();
-    if output.algorithms.len() != ids.len() {
+    if output.n != n || output.algorithms.len() != ids.len() {
         return false;
+    }
+    let wrong = 0;
+    for i in 0..n {
+        for j in (i + 1)..n {
+            if a[i] > a[j] {
+                wrong += 1;
+            }
+        }
     }
     let k = 0;
     for row in output.algorithms {
@@ -382,6 +392,9 @@ fn check(input, output) {
             return false;
         }
         if row.algorithm == "radix" && row.comparisons != 0 {
+            return false;
+        }
+        if row.algorithm in ["bubble", "cocktail", "insertion"] && row.writes != 2 * wrong {
             return false;
         }
     }

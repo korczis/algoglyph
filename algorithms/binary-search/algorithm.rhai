@@ -59,8 +59,9 @@ fn run(input) {
     #{ n: n, found: index >= 0, index: index, probes: steps.len(), bound: bound, steps: steps }
 }
 
-// Independent of `run`: a found index holds the key; a miss is confirmed by a linear scan; and
-// the probes stay within ⌊lg n⌋ + 1, counted here by halving n.
+// Independent of `run`: a found index holds the key; a miss is confirmed by a linear scan; the
+// probes stay within ⌊lg n⌋ + 1, counted here by halving n; and the probes replay: each is the
+// middle of what the ones before it left, and the last leaves the index or nothing.
 fn check(input, output) {
     let a = input.keys;
     if output.found {
@@ -83,5 +84,31 @@ fn check(input, output) {
         most += 1;
         m = m / 2;
     }
-    output.probes <= most && output.probes == output.steps.len()
+    if output.n != a.len() || output.bound != most || output.probes > most || output.probes != output.steps.len() {
+        return false;
+    }
+    let lo = 0;
+    let hi = a.len() - 1;
+    let at = -1;
+    for k in 0..output.steps.len() {
+        let s = output.steps[k];
+        // the halves beside the middle are equal, or the right one is longer by one
+        let longer = (s.hi - s.mid) - (s.mid - s.lo);
+        if at >= 0 || s.probe != k + 1 || s.lo != lo || s.hi != hi || lo > hi || longer < 0 || longer > 1 {
+            return false;
+        }
+        if s.value != a[s.mid] {
+            return false;
+        }
+        if s.went == "left" && s.value > input.key {
+            hi = s.mid - 1;
+        } else if s.went == "right" && s.value < input.key {
+            lo = s.mid + 1;
+        } else if s.went == "found" && s.value == input.key {
+            at = s.mid;
+        } else {
+            return false;
+        }
+    }
+    at == output.index && (at >= 0 || lo > hi)
 }

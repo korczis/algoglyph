@@ -1,0 +1,24 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "articulation-points",
+  "note": "Derived by hand from the definitions, apart from algorithm.rhai and its check().",
+  "cases": [
+    {"id": "one-vertex", "why": "no edge, no block, nothing to separate", "input": {"vertices": 1, "edges": [], "start": 0}, "expect": {"points": [], "count": 0, "block": [], "blocks": 0, "on_cycle": 0}},
+    {"id": "one-edge", "why": "deleting either end leaves one vertex, one piece", "input": {"vertices": 2, "edges": [[0, 1]], "start": 0}, "expect": {"points": [], "count": 0, "block": [0], "blocks": 1, "on_cycle": 0}},
+    {"id": "path-of-three", "why": "the middle vertex separates the ends; the far edge closes its block first", "input": {"vertices": 3, "edges": [[0, 1], [1, 2]], "start": 0}, "expect": {"points": [1], "count": 1, "block": [1, 0], "blocks": 2, "on_cycle": 0}},
+    {"id": "triangle", "why": "a cycle is one block and no vertex separates it", "input": {"vertices": 3, "edges": [[0, 1], [1, 2], [2, 0]], "start": 0}, "expect": {"points": [], "count": 0, "block": [0, 0, 0], "blocks": 1, "on_cycle": 0}},
+    {"id": "two-triangles-share-a-vertex", "why": "a vertex on two cycles separates them although it lies on a cycle", "input": {"vertices": 5, "edges": [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 2]], "start": 0}, "expect": {"points": [2], "count": 1, "block": [1, 1, 1, 0, 0, 0], "blocks": 2, "on_cycle": 1}},
+    {"id": "star-from-its-centre", "why": "the start itself separates: it has three tree children", "input": {"vertices": 4, "edges": [[0, 1], [0, 2], [0, 3]], "start": 0}, "expect": {"points": [0], "count": 1, "block": [0, 1, 2], "blocks": 3, "on_cycle": 0}},
+    {"id": "star-from-a-leaf", "why": "the same star from a leaf: the same cut vertex, the blocks closed in another order", "input": {"vertices": 4, "edges": [[0, 1], [0, 2], [0, 3]], "start": 1}, "expect": {"points": [0], "count": 1, "block": [2, 0, 1], "blocks": 3, "on_cycle": 0}},
+    {"id": "loop-and-double-edge", "why": "a loop belongs to no block, two parallel edges form one", "input": {"vertices": 2, "edges": [[0, 0], [0, 1], [1, 0]], "start": 0}, "expect": {"points": [], "count": 0, "block": [-1, 0, 0], "blocks": 1, "on_cycle": 0}},
+    {"id": "reference-graph", "why": "the package's own example: 2, 3 and 5, each on a cycle", "input": {"vertices": 10, "edges": [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]], "start": 0}, "expect": {"points": [2, 3, 5], "count": 3, "block": [3, 3, 3, 2, 1, 1, 1, 0, 4], "blocks": 5, "on_cycle": 3}}
+  ],
+  "refused": [
+    {"id": "no-vertices", "why": "a graph has at least one vertex", "input": {"vertices": 0, "edges": [], "start": 0}, "validator": "cut-vertex-graph"},
+    {"id": "too-many-vertices", "why": "one more than the limit", "input": {"vertices": 301, "edges": [], "start": 0}, "validator": "cut-vertex-graph"},
+    {"id": "edge-to-nowhere", "why": "an edge to a vertex the graph does not have", "input": {"vertices": 2, "edges": [[0, 2]], "start": 0}, "validator": "cut-vertex-graph"},
+    {"id": "negative-end", "why": "vertices are numbered from 0", "input": {"vertices": 2, "edges": [[-1, 1]], "start": 0}, "validator": "cut-vertex-graph"},
+    {"id": "half-an-edge", "why": "an edge has two ends", "input": {"vertices": 2, "edges": [[0]], "start": 0}, "validator": "cut-vertex-graph"},
+    {"id": "start-outside", "why": "the start must be a vertex", "input": {"vertices": 2, "edges": [[0, 1]], "start": 2}, "validator": "cut-vertex-graph"}
+  ]
+}

@@ -50,7 +50,7 @@ pedagogy:
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [sorted-is-permutation]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -71,6 +71,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: Lean proves that its own list model of insertion sort returns an ascending permutation of its input with the same length and the same count of every key; nothing proves that algorithm.rhai computes that model, nor its comparison, shift and write counts.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.InsertionSort
+      title: Insertion sort, the reference cases stated to Lean
+      statement: 'isort {keys} = {sorted}'
+      proof: by decide +kernel
   cases: cases.json
   walk:
     edit: { find: 'a[j + 1] = key;', replace: 'a[j + 1] = key + 1;' }

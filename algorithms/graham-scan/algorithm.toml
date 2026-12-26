@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,8 +32,8 @@ tool = "algoglyph_graham-scan"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/graham-scan/algorithm.rhai"
-digest = "sha256:60f4b4196c4666ada52760e44e7d4f02626813b637f4a6998bc3260222905bc3"
-contract_digest = "sha256:2c57479b303e1acda930ab7df07b1bb144c41749dc377500a7402fcf62fb0fb1"
+digest = "sha256:0b428a1ce3c4f9705e267c86b8d352332081eca9d32b490e5240a695aa755194"
+contract_digest = "sha256:426b760bb9da9ea08f71baf66f495bb1927db25383373279ea24df7befbe9ddb"
 check = true
 
 [[capability.params]]

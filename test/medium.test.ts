@@ -8,7 +8,7 @@ import {
   fSum, index, kramersKronig, localField, LockIn, logSlope, lorentz, measuredChi, measuredResponse, type Medium,
 } from '../src/plates/_shared/lumped/medium';
 import { lockIn } from '../src/plates/_shared/lumped/oscillator';
-import { mediumOf } from '../src/plates/bound-electron-medium/plate';
+import { mediumOf } from '../algorithms/bound-electron-medium/plate/plate';
 
 const one: Medium = { wp2: 0.5, resonances: [{ w0: 1, f: 1, gamma: 0.1 }], dense: false };
 

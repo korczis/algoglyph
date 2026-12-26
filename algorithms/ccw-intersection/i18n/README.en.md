@@ -134,7 +134,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:8468d2c0f3b1c0ff905142632bf75d11fc496665ff16617170bbfb691401a5eb` |
+| Contract | version 2, `sha256:3b93abd2be9c419274bbc6f38d354489c5209df70da9cdbcd9787cf0b322fdc4` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/ccw-intersection/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

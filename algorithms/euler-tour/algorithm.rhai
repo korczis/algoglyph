@@ -10,7 +10,9 @@
 //! start. When every degree is even and every edge is in the start's piece, the tour is closed and
 //! uses every edge. With odd degrees there is no closed tour: the walk is one trail, an Euler path,
 //! only from one of exactly two odd vertices, and `trail` says whether each edge joins the two
-//! vertices around it. `odd` counts the vertices of odd degree, `scans` the edges examined.
+//! vertices around it. `odd` counts the vertices of odd degree, `scans` the edges examined. `steps`
+//! tells the walk: each edge walked with the vertex it leads to, each vertex emitted with the edge
+//! that had led to it (−1 for the start), and how many vertices the stack then holds.
 
 fn example() {
     #{
@@ -81,6 +83,7 @@ fn run(input) {
     let tour = [];
     let edges = [];
     let scans = 0;
+    let steps = [];
     while stack.len() > 0 {
         let v = stack[stack.len() - 1];
         let e = -1;
@@ -97,10 +100,12 @@ fn run(input) {
             used[e] = true;
             stack.push(if eu[e] == v { ev[e] } else { eu[e] });
             via.push(e);
+            steps.push(#{ event: "walk", vertex: stack[stack.len() - 1], edge: e, depth: stack.len() });
         } else {
             stack.pop();
             let f = via.pop();
             tour.push(v);
+            steps.push(#{ event: "emit", vertex: v, edge: f, depth: stack.len() });
             if f >= 0 {
                 edges.push(f);
             }
@@ -131,6 +136,7 @@ fn run(input) {
         trail: trail,
         odd: odd,
         scans: scans,
+        steps: steps,
     }
 }
 
@@ -169,11 +175,21 @@ fn check(input, output) {
         }
         times[f] += 1;
     }
+    // a vertex is left for good only when its list is used up, so each edge of the piece is examined
+    // from both its ends, a loop once
+    let scans = 0;
     for i in 0..m {
-        let inside = reach[input.edges[i][0]];
+        let e = input.edges[i];
+        let inside = reach[e[0]];
+        if inside {
+            scans += if e[0] == e[1] { 1 } else { 2 };
+        }
         if times[i] != (if inside { 1 } else { 0 }) {
             return false;
         }
+    }
+    if scans != output.scans {
+        return false;
     }
     let trail = true;
     for i in 0..es.len() {
@@ -181,8 +197,39 @@ fn check(input, output) {
         if !((e[0] == t[i] && e[1] == t[i + 1]) || (e[1] == t[i] && e[0] == t[i + 1])) {
             trail = false;
         }
+        // broken or not, a vertex is emitted with the edge that led to it
+        if t[i + 1] != e[0] && t[i + 1] != e[1] {
+            return false;
+        }
     }
     if trail != output.trail {
+        return false;
+    }
+    // the walk, told again: an edge leads on from the top of the stack, and what is emitted is the
+    // top of the stack, the tour from its end
+    let at = [input.start];
+    let via = [-1];
+    let k = es.len();
+    for s in output.steps {
+        if s.event == "walk" {
+            let e = input.edges[s.edge];
+            let from = at[at.len() - 1];
+            if s.vertex != (if e[0] == from { e[1] } else { e[0] }) || (e[0] != from && e[1] != from) {
+                return false;
+            }
+            at.push(s.vertex);
+            via.push(s.edge);
+        } else {
+            if k < 0 || s.vertex != t[k] || at.pop() != t[k] || via.pop() != s.edge || (k > 0 && s.edge != es[k - 1]) {
+                return false;
+            }
+            k -= 1;
+        }
+        if s.depth != at.len() {
+            return false;
+        }
+    }
+    if k != -1 {
         return false;
     }
     let deg = [];

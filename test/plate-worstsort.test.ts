@@ -4,10 +4,10 @@
 // and the plate headless at every extreme setting.
 import { describe, expect, it } from 'vitest';
 import { calm } from '../src/core/pace';
-import plate from '../src/plates/worstsort/plate';
+import plate from '../algorithms/worstsort/plate/plate';
 import {
   bubbleCost, bubbleItems, kernelLevels, permutations, worstRun, type Val,
-} from '../src/plates/worstsort/worstsort';
+} from '../algorithms/worstsort/plate/worstsort';
 import { input, runSeed, SHAPES } from '../src/plates/_shared/sort-input/input';
 import { factorial } from '../src/plates/_shared/theory/combinatorics';
 import { extremes, headless, kernelRun, lead } from './support/esoteric';

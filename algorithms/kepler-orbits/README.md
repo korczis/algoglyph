@@ -231,7 +231,7 @@ data:
     url_bytes: 1800
     note: Each row is a test body launched at (x, y) with velocity (vx, vy) around a fixed centre of GM = 1; each is integrated for 20π with the integrator and step chosen, and its period, axis and eccentricity are measured from its own apsides.
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -247,8 +247,16 @@ contract:
     path: steps
     adapter: newton-iterates
   formal:
-    relation_to_rhai: none
-    scope: There is no Lean file for kepler-orbits (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against bisection with the host's sine, and every MCP answer is certified by |E − e·sin E − M| ≤ tol, the root being unique because f′ ≥ 1 − e.
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: >-
+      Lean proves, over exact rationals and for every function that changes by no more than its argument does, as the sine is known to, that Kepler's equation has one root at most below the eccentricity 1, that an answer lies within its residual over 1 − e of the root, and that each reference anomaly is within its tolerance of the root. Nothing proves that the sine is such a function, that Newton's method converges, or that algorithm.rhai computes the residual rightly; the Rhai is conformance-tested against bisection with the host's sine, and every MCP answer is certified by |E − e·sin E − M| ≤ tol.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.KeplerOrbits
+      title: The equation of Kepler, the reference cases stated to Lean
+      statement: 'Answers {eccentricity} {mean_anomaly} {eccentric_anomaly} {tolerance}'
+      proof: 'answers_of_residual (by decide +kernel)'
   cases: cases.json
   walk:
     edit: { find: 'big_e = big_e - f / fp;', replace: 'big_e = big_e - f;' }

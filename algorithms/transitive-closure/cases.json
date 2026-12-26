@@ -1,0 +1,473 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "transitive-closure",
+  "note": "Reference cases written apart from algorithm.rhai: the lists come from a search from every vertex and the rounds from a recount over rows of bits. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states the lists to Lean.",
+  "cases": [
+    {
+      "id": "one-vertex",
+      "why": "a vertex reaches itself without an edge",
+      "input": {
+        "vertices": 1,
+        "edges": []
+      },
+      "expect": {
+        "reaches": [
+          [
+            0
+          ]
+        ],
+        "filled": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "no-edges",
+      "why": "only the diagonal is filled",
+      "input": {
+        "vertices": 3,
+        "edges": []
+      },
+      "expect": {
+        "reaches": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "filled": [
+          3,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "own-edge",
+      "why": "an edge to itself fills no new cell",
+      "input": {
+        "vertices": 2,
+        "edges": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "reaches": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "filled": [
+          2,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "repeated-edge",
+      "why": "the second copy fills nothing",
+      "input": {
+        "vertices": 2,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "reaches": [
+          [
+            0,
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "filled": [
+          3,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "path-forward",
+      "why": "the stops come in order, and each round joins what is there",
+      "input": {
+        "vertices": 4,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "reaches": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3
+          ]
+        ],
+        "filled": [
+          7,
+          0,
+          1,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "stops-against-the-order",
+      "why": "the way 0 → 3 → 2 → 1 → 4 has its stops in falling order, and is complete only after the round of vertex 3",
+      "input": {
+        "vertices": 5,
+        "edges": [
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "reaches": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            4
+          ]
+        ],
+        "filled": [
+          9,
+          0,
+          1,
+          2,
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cycle",
+      "why": "every vertex reaches every other",
+      "input": {
+        "vertices": 4,
+        "edges": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "reaches": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        "filled": [
+          8,
+          1,
+          1,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "two-components",
+      "why": "no way leads from one to the other",
+      "input": {
+        "vertices": 5,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "reaches": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4
+          ]
+        ],
+        "filled": [
+          9,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "diamond",
+      "why": "two ways to one vertex are one pair",
+      "input": {
+        "vertices": 4,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "reaches": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3
+          ]
+        ],
+        "filled": [
+          8,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "six-vertices",
+      "why": "the reference request",
+      "input": {
+        "vertices": 6,
+        "edges": [
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "reaches": [
+          [
+            0,
+            1,
+            3,
+            5
+          ],
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            5
+          ],
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            4
+          ],
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "filled": [
+          11,
+          1,
+          1,
+          0,
+          3,
+          0,
+          3
+        ]
+      }
+    }
+  ]
+}

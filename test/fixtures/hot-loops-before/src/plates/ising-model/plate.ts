@@ -1,12 +1,12 @@
-// Frozen for test/hot-loops: src/plates/ising-model/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/ising-model/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { mix, paletteParam, ramp } from '../../../../../../src/core/palette';
 import { bool, num, str, type PlateCode } from '../../../../../../src/core/plate';
 import { Raster } from '../../../../../../src/core/raster';
 import {
   energy, lattice, magnetisation, spinSum, spontaneousMagnetisation, sweep, T_CRITICAL, type Lattice, type Start,
-} from '../../../../../../src/plates/ising-model/ising';
-import { FieldSweep } from '../../../../../../src/plates/ising-model/field-sweep';
+} from '../../../../../../algorithms/ising-model/plate/ising';
+import { FieldSweep } from '../../../../../../algorithms/ising-model/plate/field-sweep';
 import { RunCounter, runsParam } from '../../../../../../src/plates/_shared/settle/settle';
 import { bounded, cellWithin, stepsWithin } from '../../../../../../src/core/budget';
 import { Pacer, paceParam } from '../../../../../../src/core/pace';

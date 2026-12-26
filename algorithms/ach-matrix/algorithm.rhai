@@ -16,7 +16,8 @@
 //! share the first. `lead` is the runner-up's score minus the leader's. `diagnosticity` is each
 //! item's highest rating minus its lowest: an item at 0 rates every hypothesis alike, cannot tell
 //! them apart, and is counted in `rated_alike`. Row r of `running` holds the scores over the first
-//! r items.
+//! r items. `steps` has one row per item: its diagnosticity, and who leads after it and by how much,
+//! the first of equal leaders.
 
 fn example() {
     // the plate's case at its default seed and settings; it was built on hypothesis 2
@@ -82,6 +83,7 @@ fn run(input) {
     let running = [in_units(score)];
     let diagnosticity = [];
     let alike = 0;
+    let steps = [];
     for e in 0..n {
         let row = cells[e];
         if row.len() != k {
@@ -105,6 +107,16 @@ fn run(input) {
         if high == low {
             alike += 1;
         }
+        let leader = 0;
+        for h in 1..k {
+            if score[h] < score[leader] { leader = h; }
+        }
+        let gap = -1;
+        for h in 0..k {
+            let behind = score[h] - score[leader];
+            if h != leader && (gap < 0 || behind < gap) { gap = behind; }
+        }
+        steps.push(#{ item: e, diagnosticity: high - low, leader: leader, lead: gap / 2.0 });
     }
     // insertion sort, stable: equal scores keep their column order
     let ranking = [];
@@ -139,6 +151,7 @@ fn run(input) {
         diagnosticity: diagnosticity,
         rated_alike: alike,
         running: running,
+        steps: steps,
     }
 }
 
@@ -157,7 +170,8 @@ fn in_units(halves) {
 // (a lower score, or an equal one in an earlier column) and its place 1 plus the number with a
 // lower score; the lead is the least difference any rival has to the leader; an item is alike when
 // no two neighbouring ratings differ, and its diagnosticity is the largest difference of a pair;
-// and each running row differs from the one before by that item's own share.
+// and each running row differs from the one before by that item's own share. The steps are then read
+// off the running rows: the least score of a row, where it first stands, and the next above it.
 fn check(input, output) {
     let cells = input.cells;
     let weights = input.weights;
@@ -258,6 +272,24 @@ fn check(input, output) {
             if output.running[r][h] != earlier + share {
                 return false;
             }
+        }
+    }
+    if output.steps.len() != n {
+        return false;
+    }
+    for e in 0..n {
+        // one type for the sort, which refuses a row that mixes 0 with 0.0
+        let row = output.running[e + 1].map(|score| score * 1.0);
+        let sorted = row;
+        sorted.sort();
+        let want = #{
+            item: e,
+            diagnosticity: output.diagnosticity[e],
+            leader: row.index_of(sorted[0]),
+            lead: sorted[1] - sorted[0],
+        };
+        if output.steps[e] != want {
+            return false;
         }
     }
     true

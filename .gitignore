@@ -4,6 +4,9 @@ node_modules/
 dist/
 # the line-coverage gate's inputs: the build's source maps and the browser gate's V8 coverage
 coverage/
+# pages the build writes into dist/ (scripts/lib/vite-papers.mjs); a link to one is no broken path
+/papers
+/blog
 .DS_Store
 *.log
 src/wasm/

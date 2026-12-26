@@ -12,8 +12,8 @@ import { DEFAULT_SEED, type Claim } from '../src/core/claims';
 import { PALETTES } from '../src/core/palette';
 import type { Params, PlateCode, PlateContext, Stat } from '../src/core/plate';
 import { mulberry32, shuffle } from '../src/core/random';
-import plate from '../src/plates/sequential-search/plate';
-import { draw as drawRank, zipf } from '../src/plates/sequential-search/sequential';
+import plate from '../algorithms/sequential-search/plate/plate';
+import { draw as drawRank, zipf } from '../algorithms/sequential-search/plate/sequential';
 
 const stub = new Proxy({}, { get: () => () => undefined }) as unknown as p5;
 

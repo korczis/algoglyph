@@ -14,7 +14,7 @@ import { PALETTES } from '../src/core/palette';
 import type { Params, PlateCode, PlateContext, Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
 import { sortedKeys } from '../src/plates/_shared/sorted-search/search';
-import plate from '../src/plates/indexed-sequential-access/plate';
+import plate from '../algorithms/indexed-sequential-access/plate/plate';
 
 const stub = new Proxy({}, { get: () => () => undefined }) as unknown as p5;
 

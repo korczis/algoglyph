@@ -10,7 +10,7 @@ import { bracketMatching, indentOnInput, StreamLanguage, syntaxHighlighting, typ
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { EditorState, type Extension } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder } from '@codemirror/view';
-import { classHighlighter } from '@lezer/highlight';
+import { siteHighlighter } from '../ide/highlighter';
 
 export const RHAI_KEYWORDS = ['let', 'const', 'fn', 'if', 'else', 'switch', 'while', 'loop', 'for', 'in', 'do', 'until', 'break',
   'continue', 'return', 'throw', 'try', 'catch', 'import', 'export', 'as', 'private', 'this', 'global', 'is_def_var', 'is_def_fn'];
@@ -71,8 +71,11 @@ export interface EditorOptions {
   lang: 'rhai' | 'json';
   label: string;
   readonly?: boolean;
-  /** Names a cell may read here, offered first. */
-  names?: () => { label: string; detail?: string }[];
+  /** Names a cell may read here, offered first; `apply` is what choosing one writes. */
+  names?: () => { label: string; detail?: string; apply?: string }[];
+  /** More of the editor: the Rhai assistance (src/ide/rhai-assist.ts), attributes. */
+  extensions?: Extension[];
+  placeholder?: string;
   onChange?: (text: string) => void;
   onRun?: () => void;
 }
@@ -83,7 +86,7 @@ export function cellEditor(o: EditorOptions): CellEditor {
   const complete = (ctx: CompletionContext) => {
     const word = ctx.matchBefore(/[\w.]*/);
     if (!word || (word.from === word.to && !ctx.explicit)) return null;
-    const names = (o.names?.() ?? []).map((n) => ({ label: n.label, detail: n.detail ?? 'cell', type: 'variable', boost: 2 }));
+    const names = (o.names?.() ?? []).map((n) => ({ label: n.label, detail: n.detail ?? 'cell', apply: n.apply, type: 'variable', boost: 2 }));
     return {
       from: word.from,
       options: [...names, ...RHAI_KEYWORDS.map((k) => ({ label: k, type: 'keyword' })), ...BUILTINS.map((b) => ({ label: b, type: 'function' }))],
@@ -92,7 +95,7 @@ export function cellEditor(o: EditorOptions): CellEditor {
   };
   const exts: Extension[] = [
     lineNumbers(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(),
-    highlightActiveLine(), highlightSelectionMatches(), syntaxHighlighting(classHighlighter),
+    highlightActiveLine(), highlightSelectionMatches(), syntaxHighlighting(siteHighlighter),
     o.lang === 'json' ? json() : rhai,
     keymap.of([
       // Ctrl-Enter everywhere, Cmd-Enter on macOS too
@@ -102,7 +105,8 @@ export function cellEditor(o: EditorOptions): CellEditor {
     ]),
     EditorView.contentAttributes.of({ 'aria-label': o.label, 'aria-multiline': 'true' }),
     EditorView.lineWrapping,
-    placeholder(o.lang === 'json' ? '{ }' : '// Rhai: earlier cells are variables'),
+    placeholder(o.placeholder ?? (o.lang === 'json' ? '{ }' : '// Rhai: earlier cells are variables')),
+    ...(o.extensions ?? []),
   ];
   if (o.lang === 'rhai') exts.push(autocompletion({ override: [complete] }));
   if (o.readonly) exts.push(EditorState.readOnly.of(true), EditorView.editable.of(false));

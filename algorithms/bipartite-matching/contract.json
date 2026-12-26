@@ -1,0 +1,234 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "bipartite-matching",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "edges-between-two-sides",
+          "statement": "left and right are integers from 1 to 100, and edges is a list of at most 2,000 integer pairs [left vertex, right vertex], each numbered from 0 on its own side."
+        }
+      ],
+      "oracle": "bipartite-matching-reference",
+      "properties": [
+        "pairs-are-edges-apart",
+        "no-matching-is-larger",
+        "koenig-cover-as-large-as-the-matching",
+        "kuhn-searches-replay"
+      ],
+      "trace": {
+        "path": "searches",
+        "adapter": "left-vertex-searches"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that a matching never has more edges than a vertex cover has vertices, so that the two of one size are the largest and the smallest, and checks that certificate for each reference case; nothing proves that such a cover always exists, or that algorithm.rhai computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.BipartiteMatching",
+          "title": "Bipartite matching, the certificates of the reference cases checked by Lean",
+          "statement": "onLists {left} {edges} {pairs} {cover_left} {cover_right} = true",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "way.push([partner[r], 0]);",
+          "replace": "continue;"
+        },
+        "editViolates": "no-matching-is-larger",
+        "editLabel": "what a taken vertex is asked",
+        "stepWord": "Left vertex",
+        "lieViolates": [
+          "no-matching-is-larger"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "For each left vertex in turn, search depth-first along alternating paths, any edge to the right and the matched edge back, until a free right vertex is found, and flip the path to grow the matching by one.",
+        "Pair up two sides along alternating paths as a flow problem in disguise, Ford–Fulkerson on a network of unit capacities.",
+        "Certify the matching maximum with a vertex cover of the same size, which König's theorem guarantees in a bipartite graph."
+      ],
+      "misconceptions": [
+        "That a left vertex whose search failed must be tried again once the matching has grown; a left vertex that fails once never succeeds later, so one pass over the left side is enough.",
+        "A matching to which no edge can be added is a largest one; it may still grow when some pairs change partners, and only the lack of an augmenting path proves that it cannot.",
+        "A left vertex that has found a partner may lose it again; an augmenting path gives it another partner and never leaves it alone."
+      ],
+      "exercises": [
+        {
+          "id": "never-ask-for-a-change",
+          "prompt": "Give up on a right vertex that has a partner instead of asking that partner to take another one, then run it and read which properties the independent oracle names. Which left vertex stays alone?",
+          "input": {
+            "left": 2,
+            "right": 2,
+            "edges": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "way.push([partner[r], 0]);",
+              "replace": "continue;"
+            }
+          ],
+          "violates": [
+            "no-matching-is-larger",
+            "koenig-cover-as-large-as-the-matching",
+            "kuhn-searches-replay"
+          ]
+        },
+        {
+          "id": "meet-each-only-once",
+          "prompt": "Skip a right vertex that any earlier search has met, not only this one. Why does the second left vertex now find nobody?",
+          "input": {
+            "left": 2,
+            "right": 2,
+            "edges": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if seen[r] == root {",
+              "replace": "if seen[r] != -1 {"
+            }
+          ],
+          "violates": [
+            "no-matching-is-larger",
+            "koenig-cover-as-large-as-the-matching",
+            "kuhn-searches-replay"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "left": 2,
+            "right": 2,
+            "edges": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "way.push([partner[r], 0]);",
+              "replace": "continue;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "no-matching-is-larger",
+            "koenig-cover-as-large-as-the-matching",
+            "kuhn-searches-replay"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V E)"
+  },
+  "declarations_digest": "sha256:2771acd6743179633166d2d81cb922289d747c47a0f96ac498065c1ff7bdb5c8",
+  "sources": {
+    "entry": "sha256:5088d839cb5a835826a36a02eab6ef41a59ec571728c73739b4c9f1ce0852b1a",
+    "rhai": "sha256:a91bef592263ca42d07a77aea31604fc1961b81d1b85d2f24772b363c49614f1",
+    "cases": "sha256:d3b3ce1783c5b06c3c2071c2e95a90814ab51d912c4c1d6480db1f332348c067",
+    "readme": "sha256:5088d839cb5a835826a36a02eab6ef41a59ec571728c73739b4c9f1ce0852b1a",
+    "lean": "sha256:3e1ec7529f15b9402d1f5f117011261b10b454e149da76557b41631e9f134498"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:837f5b75aef93060f604bd6a5f762076512518ea1ae66625f4f95097ee62bec8"
+    }
+  },
+  "registry": {
+    "validators": [
+      "edges-between-two-sides"
+    ],
+    "oracle": "bipartite-matching-reference",
+    "properties": [
+      "pairs-are-edges-apart",
+      "no-matching-is-larger",
+      "koenig-cover-as-large-as-the-matching",
+      "kuhn-searches-replay"
+    ],
+    "adapter": "left-vertex-searches"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/bipartite-matching/algorithm.lean",
+      "digest": "sha256:3e1ec7529f15b9402d1f5f117011261b10b454e149da76557b41631e9f134498",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:2771acd6743179633166d2d81cb922289d747c47a0f96ac498065c1ff7bdb5c8"
+    }
+  ],
+  "digest": "sha256:691c89c9c6db18d6f64ae9d662aed8e58224c51e70a01da1be01b8e7d8a55f6e"
+}

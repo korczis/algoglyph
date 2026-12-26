@@ -315,4 +315,22 @@ theorem head_differ {E : Type} {link : D → E → D} (inj : Injective2 link) (z
     · subst hs; exact he hentry
     · exact ih (by omega) hprev
 
+/-! ## The repair on lists of blocks
+
+The digest that keeps the blocks themselves: a node is the blocks below it, so two nodes of one row
+are equal exactly when their blocks are, and the descent can be computed on a reference case with no
+hash at all. -/
+
+/-- A leaf's digest: its block. -/
+def blockAt (blocks : List (List Nat)) (i : Nat) : List (List Nat) := [blocks.getD i []]
+
+/-- A parent's digest: the blocks of its children, side by side. -/
+def beside (l r : List (List Nat)) : List (List Nat) := l ++ r
+
+/-- The blocks the repair transfers in trees of depth `k`. -/
+def repair (a b : List (List Nat)) (k : Nat) : List Nat := descend beside (blockAt a) (blockAt b) k 0
+
+/-- The digests it compares. -/
+def questions (a b : List (List Nat)) (k : Nat) : Nat := asked beside (blockAt a) (blockAt b) k 0
+
 end Algoglyph.MerkleTree

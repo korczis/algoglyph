@@ -22,6 +22,63 @@ pedagogy:
     - Repair a replica by descending two Merkle trees top-down, never into a matching subtree, so that the digests compared grow with the number of differences times the depth, not with the number of blocks.
     - State what hashing the first 128 bits of each child costs, collision resistance to about 2^64 work rather than 2^128.
     - Tell an entry edited in place, found where the chain's recomputation breaks, from one edited with every later link recomputed, found only by the heads an auditor anchored earlier.
+  misconceptions:
+    - Two replicas must be compared block by block; equal roots settle it with one digest, and a difference is found by asking only below digests that differ.
+    - A hash chain alone proves a log untouched; whoever can edit an entry can recompute every later link, and only a digest kept elsewhere shows it.
+    - Equal digests prove equal blocks; they make unequal ones infeasible to produce, since collisions exist and none is known how to find.
+  exercises:
+    - id: ask-the-left-child-twice
+      prompt: Ask for the left child twice instead of both children, then run it and read which properties the independent oracle names. Which blocks are never repaired?
+      input: { blocks: [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12]], copy: [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 0]], log: [[1, 0, 0, 0], [2, 0, 0, 0], [3, 0, 0, 0]], tamper: edit, entry: 1 }
+      mutations:
+        - { find: 'below.push(2 * i + 1);', replace: 'below.push(2 * i);' }
+      violates: [roots-rehashed, repair-finds-the-differences, descent-trace-replays]
+    - id: audit-without-anchors
+      prompt: Let the auditor ignore the digests kept from earlier. This log was rewritten from entry 1 on; what does the audit say?
+      input: { blocks: [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12]], copy: [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 0]], log: [[1, 0, 0, 0], [2, 0, 0, 0], [3, 0, 0, 0]], tamper: rewrite, entry: 1 }
+      mutations:
+        - { find: 'if anchors.len() > 0 && anchors[i] != stored[i] {', replace: 'if anchors.len() < 0 && anchors[i] != stored[i] {' }
+      violates: [audit-finds-the-tampering]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { blocks: [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12]], copy: [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 0]], log: [[1, 0, 0, 0], [2, 0, 0, 0], [3, 0, 0, 0]], tamper: edit, entry: 1 }
+      mutations:
+        - { find: 'below.push(2 * i + 1);', replace: 'below.push(2 * i);' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [roots-rehashed, repair-finds-the-differences, descent-trace-replays]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: replicas-and-a-log, statement: 'blocks and copy hold the same number of blocks, a power of two up to 64, each six 32-bit words; log holds at least one entry and at most 64, each four 32-bit words; tamper is edit, rewrite or none; and entry numbers one of the entries from 0.' }
+  oracle: merkle-tree-reference
+  properties:
+  - roots-rehashed
+  - repair-finds-the-differences
+  - proofs-climb-to-the-root
+  - audit-finds-the-tampering
+  - descent-trace-replays
+  trace:
+    path: steps
+    adapter: digests-compared
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves, for a pairing without collisions, that the descent reaches exactly the leaves that differ, that a valid proof names the leaf and that anchored heads expose a rewritten log, and states the repair of each reference case with digests that keep the blocks whole; SHA-256 meets that assumption only computationally, and nothing proves that algorithm.rhai computes this model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.MerkleTree
+      title: Merkle tree, the repairs of the reference cases stated to Lean
+      statement: 'repair {blocks} {copy} {depth} = {transferred} ∧ questions {blocks} {copy} {depth} = {compared}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'below.push(2 * i + 1);', replace: 'below.push(2 * i);' }
+    editViolates: repair-finds-the-differences
+    editLabel: which children are asked for
+    stepWord: Digest
+    lieViolates: [repair-finds-the-differences]
 bounds:
   model: digests compared
   worst: O(d log n)
@@ -112,6 +169,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `proofs` | [["10721b84224131ae64e30f4ff6baefdc02ef2f7d697dd8f2472b6282133a6a1e", "769c01208492e3804085084a018347288e9ea11eaab9f34e31fef3809d47ae71", "b2ae06c75eb2c655b5f6d753918857cf4997e74ae96e6e7b497b9508d8e5550d"], ["beca7d924a0f68ace9898dcb759161b07f129178b8bde6d2f548d7c39d0498b1", "769c01208492e3804085084a018347288e9ea11eaab9f34e31fef3809d47ae71", "b2ae06c75eb2c655b5f6d753918857cf4997e74ae96e6e7b497b9508d8e5550d"], ["842440254f6e6f11116c28eab5b7b5f2e1b5e49d5fa0ecd68353419d93b13f36", "40740a9fa5ea145b78f10a4c24d020f4545e52f2be221f216835e0e4c24cd7d1", "b2ae06c75eb2c655b5f6d753918857cf4997e74ae96e6e7b497b9508d8e5550d"], ["b126243dd87332c53a3e05c5d026685ddc95dcc3fe0bbb904bb70aa6e51dd1ab", "40740a9fa5ea145b78f10a4c24d020f4545e52f2be221f216835e0e4c24cd7d1", "b2ae06c75eb2c655b5f6d753918857cf4997e74ae96e6e7b497b9508d8e5550d"], … 8 items] |
 | `repaired_root` | "9277fa64e18836e94831aa1ce3c07c86fd6aa82500f3d881bb80350106bb1275" |
 | `root` | "9277fa64e18836e94831aa1ce3c07c86fd6aa82500f3d881bb80350106bb1275" |
+| `steps` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 7 items] |
 | `transferred` | [2, 3] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
@@ -122,6 +180,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `all_digests`, `compared`, `copy_root`, `depth`, `found`, `found_alone`, `repaired_root`, `root`
 - a list of `heads`
+- a table of `steps` (["a", "b", "found", "level", "node"])
 - a chart of `transferred`
 
 ## Run it

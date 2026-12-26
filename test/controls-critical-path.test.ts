@@ -165,7 +165,7 @@ describe('the graph engine at the defaults is what it was before the control', (
     // and topological-sort's cyclic input option (wave 7a phase 2, C4,
     // test/controls-topological-sort.test.ts): the rest of its input select is as it was; and
     // spreading-activation's decay, whose range ends at 0.85 where a run still finishes (wave 7b
-    // D3, test/spreading-activation-readouts.test.ts): the rest of that control is as it was
+    // D3, algorithms/spreading-activation/tests/spreading-activation-readouts.test.ts): the rest of that control is as it was
     const option = (id: string, d: ParamDef): ParamDef => {
       if (id === 'topological-sort' && d.kind === 'select' && d.key === 'shape') {
         return { ...d, options: d.options.filter((o) => o.value !== 'digraph') };

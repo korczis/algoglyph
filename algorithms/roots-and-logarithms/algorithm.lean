@@ -13,6 +13,7 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
   every iterate after the start.
 - `newton_lt`: above the root (T < x²) the step falls strictly, so the iterates descend to ⌊√T⌋.
 - `bisect_keeps`: a bisection step keeps lo² ≤ T, the bracket `fn check` requires.
+- `newtons_ge`: so every iterate after the first is at least ⌊√T⌋, however many are run.
 - `reference_sqrt2`: for the reference request, a = 2 at 8 digits, the pencil root 141,421,356
   satisfies the bound against T = 2·10¹⁶, by `decide`.
 
@@ -73,5 +74,46 @@ theorem bisect_keeps {lo hi T : Nat} (h : lo * lo ≤ T) :
 
 theorem reference_sqrt2 :
     141421356 * 141421356 ≤ 2 * 10 ^ 16 ∧ 2 * 10 ^ 16 < 141421357 * 141421357 := by decide
+
+/-- Newton's integer iterates from `x`: x itself and the next k. -/
+def newtons (T : Nat) : Nat → Nat → List Nat
+  | 0, x => [x]
+  | k + 1, x => x :: newtons T k ((x + T / x) / 2)
+
+/-- The lower end of the bracket from [lo, hi]: lo itself and after each of the next k halvings. -/
+def halvings (T : Nat) : Nat → Nat → Nat → List Nat
+  | 0, lo, _ => [lo]
+  | k + 1, lo, hi =>
+    let m := (lo + hi) / 2
+    lo :: (if m * m ≤ T then halvings T k m hi else halvings T k lo m)
+
+theorem newtons_ge {T r : Nat} (hr : r * r ≤ T) (pos : 0 < r) : ∀ (k x : Nat), 0 < x →
+    ∀ y ∈ (newtons T k x).tail, r ≤ y
+  | 0, _, _, y, hy => by simp [newtons] at hy
+  | k + 1, x, hx, y, hy => by
+    have low : r ≤ (x + T / x) / 2 := newton_ge hx hr
+    simp only [newtons, List.tail_cons] at hy
+    cases k with
+    | zero =>
+      simp only [newtons, List.mem_singleton] at hy
+      exact hy ▸ low
+    | succ k =>
+      have rest := newtons_ge hr pos (k + 1) ((x + T / x) / 2) (by omega) y
+      simp only [newtons, List.tail_cons] at rest
+      simp only [newtons, List.mem_cons] at hy
+      rcases hy with rfl | hy
+      · exact low
+      · exact rest hy
+
+/-- The root of a number a at a precision of `digits` places: r is ⌊√(a·10^(2·digits))⌋, and Newton and
+bisection from the scale itself pass through the iterates given. -/
+def Rooted (a digits r : Nat) (newton bisection : List Nat) : Prop :=
+  let S := 10 ^ digits
+  let T := a * S * S
+  (r * r ≤ T ∧ T < (r + 1) * (r + 1)) ∧ newtons T (newton.length - 1) S = newton ∧
+    halvings T (bisection.length - 1) S (a * S) = bisection
+
+instance (a digits r : Nat) (newton bisection : List Nat) :
+    Decidable (Rooted a digits r newton bisection) := by unfold Rooted; infer_instance
 
 end Algoglyph.RootsAndLogarithms

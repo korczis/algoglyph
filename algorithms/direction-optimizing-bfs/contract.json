@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "direction-optimizing-bfs",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -29,7 +29,14 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean maturity: compiled proofs, for a model of a graph as a list of links, that the certificate the package's check reads (the source at 0, no link that leads more than one farther, a parent one nearer for every other labelled vertex) is met only by the true distances, so it is met by one labelling at most, and that a level found top-down holds the same vertices as the level found bottom-up. Nothing proves that algorithm.rhai computes this model, nor its queue, its counters or the rule with alpha and beta, nor that the JavaScript oracle does; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+        "scope": "Lean maturity: compiled proofs, for a model of a graph as a list of links, that the certificate the package's check reads (the source at 0, no link that leads more than one farther, a parent one nearer for every other labelled vertex) is met only by the true distances, so it is met by one labelling at most, and that a level found top-down holds the same vertices as the level found bottom-up. Nothing proves that algorithm.rhai computes this model, nor its queue, its counters or the rule with alpha and beta, nor that the JavaScript oracle does; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DirectionOptimizingBfs",
+          "title": "Direction-optimizing breadth-first search, the reference cases stated to Lean",
+          "statement": "Certified (linksOf {links}) {source} (label {distance})",
+          "proof": "reads_sound (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -229,13 +236,13 @@
     },
     "complexity": "O(V + E) top-down; O(V + E) for each bottom-up level at worst, which passes every vertex and looks at links into those not yet reached"
   },
-  "declarations_digest": "sha256:823d5f5428d51d8efe441322379fa12557d34b17d2ed5e47ca012e2169ed1b8d",
+  "declarations_digest": "sha256:93180cb5fb9a15ce7880ec82646277f0eb8856f9736b67c39d41dfb8751ac35f",
   "sources": {
-    "entry": "sha256:83bba004dc183cddb4aaf86f2f0869f61bbe1f20a98d5ee999a30a273546c2a7",
-    "rhai": "sha256:9fcad5287d04b94cb950763353648fedd20cf35aad2582d97f1fddb9e2d8bb64",
+    "entry": "sha256:035773f6450935290f68a8f56e8789a2a523721a8b126cf367a4334d82212fff",
+    "rhai": "sha256:db51220d61996bb55a8eedbd3c115a352b113c552d32aef72245181a421719ae",
     "cases": "sha256:4d977db7ad62e9fc0c395371d8552dd87662ad14df30f5852b8208b5a4e8fcb2",
-    "readme": "sha256:83bba004dc183cddb4aaf86f2f0869f61bbe1f20a98d5ee999a30a273546c2a7",
-    "lean": "sha256:41a8f07295afd3d8b9940cd152d81b84dcde1d2c17a8b55f3def3ce60384083f"
+    "readme": "sha256:035773f6450935290f68a8f56e8789a2a523721a8b126cf367a4334d82212fff",
+    "lean": "sha256:ba7b123418769f4eda46b4e3c9738945d56b6bc808bacf2f55ccbe6290b8b83c"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -263,7 +270,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/direction-optimizing-bfs/algorithm.lean",
-      "digest": "sha256:41a8f07295afd3d8b9940cd152d81b84dcde1d2c17a8b55f3def3ce60384083f",
+      "digest": "sha256:ba7b123418769f4eda46b4e3c9738945d56b6bc808bacf2f55ccbe6290b8b83c",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -276,8 +283,9 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 3,
-      "name": "compiled-properties",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -287,7 +295,11 @@
     {
       "version": 1,
       "digest": "sha256:823d5f5428d51d8efe441322379fa12557d34b17d2ed5e47ca012e2169ed1b8d"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:93180cb5fb9a15ce7880ec82646277f0eb8856f9736b67c39d41dfb8751ac35f"
     }
   ],
-  "digest": "sha256:6f70b5111b2b8544154ae4cc824302427a2572f71ef83a114ecb97aaec1c7549"
+  "digest": "sha256:abf600341066583c3468b6d2d120325b1d60f43f4dc8170828f317b37f3ce11a"
 }

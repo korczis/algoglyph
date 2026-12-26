@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/soft-body-3d/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/soft-body-3d/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { bounded } from '../../../../../../src/core/budget';
 import { mix, paletteParam, ramp, scale, type RGB } from '../../../../../../src/core/palette';

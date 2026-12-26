@@ -10,15 +10,15 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: bst-
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/bst-delete-join
-  - catalogue/entries/bst-delete-join.md
+  - algorithms/bst-delete-join/README.md
   - algorithms/bst-root-insertion
-  - catalogue/entries/bst-root-insertion.md
+  - algorithms/bst-root-insertion/README.md
   - algorithms/bst-rotations
-  - catalogue/entries/bst-rotations.md
+  - algorithms/bst-rotations/README.md
   - algorithms/bst-search-insert
-  - catalogue/entries/bst-search-insert.md
+  - algorithms/bst-search-insert/README.md
   - algorithms/avl-tree
-  - catalogue/entries/avl-tree.md
+  - algorithms/avl-tree/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

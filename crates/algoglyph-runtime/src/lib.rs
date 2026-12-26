@@ -29,6 +29,7 @@
 pub mod cell;
 pub mod contract;
 pub mod dsp;
+pub mod format;
 #[cfg(feature = "hosts")]
 pub mod http;
 pub mod labs;

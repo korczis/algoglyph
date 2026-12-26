@@ -1,0 +1,12 @@
+{
+  "requests": [
+    {"id":"keys-not-ascending","input":{"key":2,"keys":[1,2,2,2,3,1]},"refused":"the keys are not in ascending order"},
+    {"id":"empty-list","input":{"key":5,"keys":[]}},
+    {"id":"equal-keys","input":{"key":2,"keys":[2,2,2,2]}}
+  ],
+  "lies": [
+    {"id":"found-in-an-empty-list","input":{"key":5,"keys":[]},"set":{"/found":true}},
+    {"id":"miss-with-an-index","input":{"key":5,"keys":[]},"set":{"/index":0}},
+    {"id":"present-key-called-a-miss","input":{"key":5,"keys":[3,5]},"set":{"/found":false,"/index":-1}}
+  ]
+}

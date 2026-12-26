@@ -1,0 +1,79 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "kahn-waves",
+  "note": "Reference cases written apart from algorithm.rhai: each wave is found by hand as the longest chain that ends at the vertex. The contract gate checks each against that chain found by relaxing every edge, and the documented rounds walked again; the tests run the package on them.",
+  "cases": [
+    {
+      "id": "reference-graph",
+      "why": "the reference request: 7 waits for the longest way, 1 to 2 or 3 to 4, although 0 also leads straight into it; 9 is joined to nothing",
+      "input": {"vertices": 10, "edges": [[0, 2], [1, 2], [1, 3], [2, 4], [3, 4], [3, 5], [0, 6], [4, 7], [5, 7], [6, 7], [0, 7], [8, 5]]},
+      "expect": {"waves": [[0, 1, 8, 9], [2, 3, 6], [4, 5], [7]], "left": [], "cycle": [], "edges_examined": 12}
+    },
+    {
+      "id": "single-vertex",
+      "why": "the smallest request: one vertex, one wave",
+      "input": {"vertices": 1, "edges": []},
+      "expect": {"waves": [[0]], "left": [], "cycle": [], "edges_examined": 0}
+    },
+    {
+      "id": "waits-for-itself",
+      "why": "an edge to itself is a cycle of one: nothing can ever be done",
+      "input": {"vertices": 1, "edges": [[0, 0]]},
+      "expect": {"waves": [], "left": [0], "cycle": [0], "edges_examined": 0}
+    },
+    {
+      "id": "all-at-once",
+      "why": "nothing depends on anything: one wave as wide as the graph",
+      "input": {"vertices": 4, "edges": []},
+      "expect": {"waves": [[0, 1, 2, 3]], "left": [], "cycle": [], "edges_examined": 0}
+    },
+    {
+      "id": "chain",
+      "why": "each waits for the one before: as many waves as vertices, one in each",
+      "input": {"vertices": 4, "edges": [[0, 1], [1, 2], [2, 3]]},
+      "expect": {"waves": [[0], [1], [2], [3]], "left": [], "cycle": [], "edges_examined": 3}
+    },
+    {
+      "id": "shortcut",
+      "why": "the edge straight to the end does not bring it forward: the longer way decides",
+      "input": {"vertices": 3, "edges": [[0, 1], [1, 2], [0, 2]]},
+      "expect": {"waves": [[0], [1], [2]], "left": [], "cycle": [], "edges_examined": 3}
+    },
+    {
+      "id": "edge-listed-twice",
+      "why": "a repeated edge is taken away twice and frees its end once",
+      "input": {"vertices": 2, "edges": [[0, 1], [0, 1]]},
+      "expect": {"waves": [[0], [1]], "left": [], "cycle": [], "edges_examined": 2}
+    },
+    {
+      "id": "diamond",
+      "why": "two tasks between the first and the last can run together",
+      "input": {"vertices": 4, "edges": [[0, 1], [0, 2], [1, 3], [2, 3]]},
+      "expect": {"waves": [[0], [1, 2], [3]], "left": [], "cycle": [], "edges_examined": 4}
+    },
+    {
+      "id": "ring",
+      "why": "every vertex waits for another: no wave at all, and the ring is named from where the walk comes round",
+      "input": {"vertices": 3, "edges": [[0, 1], [1, 2], [2, 0]]},
+      "expect": {"waves": [], "left": [0, 1, 2], "cycle": [0, 1, 2], "edges_examined": 0}
+    },
+    {
+      "id": "behind-a-ring",
+      "why": "4 is on no cycle and still can never be done; the part away from the ring goes on",
+      "input": {"vertices": 6, "edges": [[0, 1], [1, 2], [2, 3], [3, 1], [3, 4], [0, 5]]},
+      "expect": {"waves": [[0], [5]], "left": [1, 2, 3, 4], "cycle": [1, 2, 3], "edges_examined": 2}
+    },
+    {
+      "id": "walk-back-from-behind",
+      "why": "the smallest vertex left, 0, is behind the ring and not on it: the walk back enters the ring and names only that",
+      "input": {"vertices": 3, "edges": [[1, 2], [2, 1], [1, 0]]},
+      "expect": {"waves": [], "left": [0, 1, 2], "cycle": [1, 2], "edges_examined": 0}
+    },
+    {
+      "id": "wave-in-increasing-order",
+      "why": "0 frees 3 and then 1 frees 2: the wave still lists and takes 2 before 3",
+      "input": {"vertices": 4, "edges": [[0, 3], [1, 2]]},
+      "expect": {"waves": [[0, 1], [2, 3]], "left": [], "cycle": [], "edges_examined": 2}
+    }
+  ]
+}

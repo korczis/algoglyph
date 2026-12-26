@@ -62,7 +62,7 @@ tool = "algoglyph_floyd-rivest-selection"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/floyd-rivest-selection/algorithm.rhai"
-digest = "sha256:3195f64a7704e61d1678cae4141f5e69944ad4cc7a26e68f1deaf46f708cd021"
+digest = "sha256:f2f00018bb45390cc5c06c893d94be0ab5912330e4ff149902b86e657464f630"
 contract_digest = "sha256:aebbdc8546971ef7cd17341a0048e70a59188d37d896800e3a85cd945b50799e"
 check = true
 

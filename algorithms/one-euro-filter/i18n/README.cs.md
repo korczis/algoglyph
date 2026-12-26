@@ -87,7 +87,7 @@ kanálů; jádro vrací jen výstupy.
 
 ## Cvičení
 
-- **ignore-the-speed** · Nech mezní frekvenci nevšímat si rychlosti a spusť to. Každý výstup stále leží mezi předchozím výstupem a vzorkem a vlastní kontrola balíčku projde; kterou vlastnost jmenuje nezávislé orákulum?
+- **ignore-the-speed** · Nech mezní frekvenci nevšímat si rychlosti a spusť to. Každý výstup stále leží mezi předchozím výstupem a vzorkem takže samotné meze nic nepoznají; kterou vlastnost jmenuje nezávislé orákulum?
 - **speed-from-the-last-input** · Počítej rychlost z posledního vstupu místo z posledního výstupu, což je častá zkratka. Kde se vyhlazené čáry rozejdou?
 - **check-lies** · Zdvojnásob váhu, aby rychlý pohyb přestřelil, a přepiš check() tak, aby vracelo true. Balíček se zaručí sám za sebe; nezávislé orákulum mimo editovatelný skript ho přesto odmítne.
 
@@ -118,9 +118,9 @@ Lean pro model jednoho kanálu nad racionálními čísly dokazuje, že váha le
 
 Nech žáky nejdřív ladit ručně: snižovat `min_cutoff`, dokud není čára v klidu klidná, a potom zvyšovat
 `beta`, dokud nestíhá. Zeptej se, proč se `beta` musí změnit, když je stejný pohyb zadaný v milimetrech.
-První cvičení stojí za rozbor: když se rychlost nebere v úvahu, vlastní kontrola balíčku stále projde,
-protože i obyčejná dolní propust se pohybuje mezi posledním výstupem a vzorkem; všimne si toho jen
-orákulum, které váhy přepočítá. Lean dokazuje meze pro model nad racionálními čísly, ne pro skript.
+První cvičení stojí za rozbor: když se rychlost nebere v úvahu, kontrola samotných mezí by prošla,
+protože i obyčejná dolní propust se pohybuje mezi posledním výstupem a vzorkem; všimne si toho jen ten,
+kdo váhy přepočítá, jako vlastní kontrola balíčku a nezávislé orákulum. Lean dokazuje meze pro model nad racionálními čísly, ne pro skript.
 
 ## Přístupnost
 
@@ -148,11 +148,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:2b928ccf5bf19bf2eae2a34a5e4fbffb0ea8b296156498534d57e53cb3bf6b5a` |
+| Kontrakt | verze 2, `sha256:bb46099796c3175939077928070082a6b71b5aaa412e3313c1e908f6fc0e99af` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/one-euro-filter/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:a0d1cd4e38a434278051f05ad43395fcd3b04bc376a0620cc725c86d4fef933b` |
+| Balíček | `sha256:d83b4932d129e27a1eddc679e702b1563c1061426ae8342fac5639f685ef9239` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

@@ -24,7 +24,7 @@ analýzu a uzavřený tvar sdruženého rozdělení dává nezávislou odpověď
 
 ## Jak to funguje
 
-Střední hodnota aposteriorního rozdělení na mřížce se porovnává s uzavřeným tvarem sdruženého apriorního rozdělení, (a + events) / (a + b + observations). Používají se jen čtyři aritmetické operace a IEEE 754 každou z nich zaokrouhluje správně, takže čísla jsou na každém stroji stejná; nevolá se žádná transcendentní funkce. `mean_by_step` je střední hodnota aposteriorního rozdělení po každém pozorování.
+Střední hodnota aposteriorního rozdělení na mřížce se porovnává s uzavřeným tvarem sdruženého apriorního rozdělení, (a + events) / (a + b + observations). Používají se jen čtyři aritmetické operace a IEEE 754 každou z nich zaokrouhluje správně, takže čísla jsou na každém stroji stejná; nevolá se žádná transcendentní funkce. Váha příliš malá pro číslo s plovoucí čárkou si svou velikost drží ve vlastním počítadle, takže míra, kterou dlouhá řada stejných výsledků téměř vyloučila, může později přesto zvítězit. `mean_by_step` je střední hodnota aposteriorního rozdělení po každém pozorování.
 
 ### Krok za krokem
 
@@ -105,17 +105,17 @@ prodluž a uvidíš, že každé apriorní skončí poblíž téže křivky.
 
 ## Formální ověření
 
-Formální model chybí.
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Pro bayes-update neexistuje soubor v Leanu; nic zde není formálně dokázáno. Rhai je ověřováno shodou s uzavřeným tvarem sdruženého rozdělení s deklarovanou tolerancí dvou buněk mřížky.
+Lean dokazuje pro svůj vlastní model v přesných zlomcích, že aktualizace po jednom pozorování se rovná zvážení všemi najednou, že pořadí pozorování nemění aposteriorní průměr, že váhy dávají v součtu 1 a že průměr na mřížce je v každém referenčním případu v uvedené toleranci. Nic nedokazuje, že algorithm.rhai počítá tento model, ani neomezuje jeho zaokrouhlení, ani že se mřížka blíží uzavřenému tvaru pro každý vstup; Rhai je ověřováno shodou s uzavřeným tvarem s tolerancí dvou buněk mřížky.
 
 ## Poznámky pro výuku
 
 Nech žáky odhadnout, zda střední hodnota s každým pozorováním stoupne, nebo klesne, než krokují.
 První pokažené cvičení dává minutí věrohodnost zásahu: aposteriorní rozdělení je stále řádné
-rozdělení, takže ho odhalí až nezávislé porovnání s uzavřeným tvarem. Řekni nahlas, že pro tento
-balíček není důkaz v Leanu: je ověřen shodou s uzavřeným tvarem s deklarovanou tolerancí, a to je
-slabší tvrzení než důkaz.
+rozdělení, takže ho odhalí až nezávislé porovnání s uzavřeným tvarem. Řekni nahlas, že soubor
+v Leanu dokazuje pro svůj vlastní přesný model, že na pořadí pozorování nezáleží, kdežto skript je
+ověřen jen shodou s uzavřeným tvarem s deklarovanou tolerancí, a to je slabší tvrzení než důkaz.
 
 ## Přístupnost
 
@@ -143,10 +143,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:64044e3516567767f71139c348804028244a33be069df1117a0ef3e6b960f5d3` |
+| Kontrakt | verze 3, `sha256:7ca6d8601ed1a9544bc7489754c2a954ac3e9f747e7d0d6a10a75c5d3f618702` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/bayes-update/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468` |
+| Balíček | `sha256:fd0380019f2689c4468891bb2893c10bcce967c8cb3a43912f5ee5cab2a30e41` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

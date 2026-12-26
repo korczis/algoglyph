@@ -29,6 +29,59 @@ pedagogy:
     - Recognise a negative cycle by a negative entry on the diagonal at the end.
   misconceptions:
     - Negative weights do not break Floyd–Warshall; only a negative cycle does, and it shows as a negative entry on the diagonal.
+    - The three loops may stand in any order; the intermediate vertex belongs outside, since round k relies on the ways through the vertices before it being finished.
+    - One pass over the matrix is a multiplication; it is one intermediate vertex, and only after all n of them is every way allowed to pass every vertex.
+  exercises:
+    - id: skip-the-last-vertex
+      prompt: Stop before the last intermediate vertex, then run it and read which properties the independent oracle names. Which distance still ignores the way through vertex 2?
+      input: { vertices: 3, edges: [[0, 2, 4], [2, 1, -1], [0, 1, 9]] }
+      mutations:
+        - { find: 'while k < n && !negative {', replace: 'while k + 1 < n && !negative {' }
+      violates: [distances-least-of-all-pairs, intermediate-rounds-replay]
+    - id: no-way-to-itself
+      prompt: Leave the diagonal empty at the start. What does the matrix now say about the way from a vertex to itself?
+      input: { vertices: 2, edges: [[0, 1, 3], [1, 0, 4]] }
+      mutations:
+        - { find: 'row[i] = 0;', replace: 'row[i] = none;' }
+      violates: [distances-least-of-all-pairs, intermediate-rounds-replay]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { vertices: 3, edges: [[0, 2, 4], [2, 1, -1], [0, 1, 9]] }
+      mutations:
+        - { find: 'while k < n && !negative {', replace: 'while k + 1 < n && !negative {' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [distances-least-of-all-pairs, intermediate-rounds-replay]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: weighted-graph-of-all-pairs, statement: 'vertices is an integer from 1 to 40, and edges is a list of at most 1,600 integer triples [from, to, weight] with both ends from 0 to vertices − 1 and |weight| ≤ 1,000,000.' }
+  oracle: floyd-warshall-reference
+  properties:
+  - distances-least-of-all-pairs
+  - negative-cycle-on-the-diagonal
+  - intermediate-rounds-replay
+  trace:
+    path: by_round
+    adapter: intermediate-rounds
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves for a graph without a negative cycle that k rounds bound every walk whose inner vertices are below k and that all n rounds give the least costs, and in any graph that a negative entry on the diagonal is a negative cycle, and states the matrix of each reference case; nothing proves that algorithm.rhai computes this model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.FloydWarshall
+      title: Floyd–Warshall, the matrices of the reference cases stated to Lean
+      statement: 'onLists {vertices} {passed} {edges} = ({distances}, {negative})'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'while k < n && !negative {', replace: 'while k + 1 < n && !negative {' }
+    editViolates: distances-least-of-all-pairs
+    editLabel: the last intermediate vertex
+    stepWord: Round
+    lieViolates: [distances-least-of-all-pairs]
 data:
   - id: edges
     title: Your edges (from, to, weight)

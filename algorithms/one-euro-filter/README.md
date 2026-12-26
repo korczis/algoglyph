@@ -34,7 +34,7 @@ pedagogy:
     - beta is not a pure number; it is Hz per unit of speed, so it changes with the units of the signal.
   exercises:
     - id: ignore-the-speed
-      prompt: Make the cutoff ignore the speed, then run it. Every output still lies between the last one and the sample, and the package's own check passes; which property does the independent oracle name?
+      prompt: Make the cutoff ignore the speed, then run it. Every output still lies between the last one and the sample, so bounds alone do not notice; which property does the independent oracle name?
       mutations:
         - { find: 'min_cutoff + beta * speed.abs()', replace: 'min_cutoff + 0.0 * speed.abs()' }
       violates: [matches-weighted-sum]
@@ -50,7 +50,7 @@ pedagogy:
         - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
       violates: [matches-weighted-sum, stays-between]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

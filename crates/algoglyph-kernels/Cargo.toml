@@ -32,6 +32,14 @@ one-euro = []
 # holes and a corridor, and the side it decides. The same bits natively and in wasm32. No
 # dependency and no export: meant for Grand Finale, with default-features = false.
 geo = []
+# The strong components of a directed graph (src/components.rs), Tarjan's single search: the kernel
+# of algorithms/tarjan-scc, the same search, numbering and answer as its Rhai. No dependency and no
+# export: meant for Majordomus's dependency graphs, with default-features = false.
+components = []
+# The waves of a directed graph and its smallest order under a rank (src/waves.rs), Kahn's algorithm:
+# the kernel of algorithms/kahn-waves. No dependency and no export: meant for Majordomus's plans,
+# with default-features = false.
+waves = ["components"]
 # The dominator tree of a flowgraph (src/dominators.rs), Lengauer and Tarjan's simple algorithm:
 # the kernel of algorithms/dominator-tree, the same search and answer as its Rhai. No dependency
 # and no export: meant for Grand Finale, with default-features = false.
@@ -44,6 +52,22 @@ path-labels = []
 # algorithms/ccw-intersection, the same four orientation tests per pair as its Rhai. No dependency
 # and no export: meant for Grand Finale, with default-features = false.
 segments = []
+# Seeded numbers (src/pcg.rs), O'Neill's PCG32 with streams, jumping ahead and unbiased bounds: the
+# kernel of algorithms/pcg-random, the same words as its Rhai. Not for secrets. No dependency and no
+# export: meant for Grand Finale, with default-features = false.
+pcg = []
+# How many edits lead from one text to another (src/edits.rs), the Damerau-Levenshtein distance: the
+# kernel of algorithms/damerau-levenshtein, the same distance in both variants as its Rhai. No
+# dependency and no export: meant for Grand Finale, with default-features = false.
+edits = []
+# The nearest of known patterns by cosine similarity, with a refusal (src/prototypes.rs): several
+# patterns a label, the ranked labels, the margin, and unknown, ambiguous or insufficient instead
+# of a guess. No dependency and no export: for other crates, with default-features = false.
+prototypes = []
+# What a measured result is worth (src/evidence.rs): Wilson's interval, the Benjamini-Hochberg
+# false discovery rate, the average precision and the expected calibration error. No dependency
+# and no export: for other crates, with default-features = false.
+evidence = []
 # Days from a civil date and back (src/civil/): Hinnant's days_from_civil and civil_from_days over
 # eras of 400 years, the Gregorian rule, month lengths, the ISO weekday and checked calls within
 # ±10^6 years. No dependency and no export: meant for Grand Finale, with default-features = false.
@@ -59,8 +83,8 @@ dsp = []
 # The receiver's streaming C ABI (src/dsp/abi.rs): a page demodulating in wasm32, or a native host
 # (a cdylib through ctypes).
 dsp-abi = ["dsp"]
-# The radio's kernels as the capabilities algoglyph.dsp.fm-receive and algoglyph.dsp.fir-design
-# (src/dsp/capability/): a station received and measured, a Kaiser low-pass designed and measured.
+# The radio's kernels as the capabilities algoglyph.dsp.* (src/dsp/capability/): a station received
+# and measured, a filter designed, a spectrum, aircraft, and every modulation of src/dsp/modem/.
 dsp-capability = ["dsp", "contract", "serde_json?/float_roundtrip"]
 # What the capabilities share (src/contract.rs): the request cap, refusals and the envelope.
 # JSON in and out, so the browser and every native client share one entry point.

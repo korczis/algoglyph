@@ -82,6 +82,13 @@ def unite (comp : Nat → Nat) (m : Nat × Nat) : Nat → Nat :=
 /-- The labels after every match in turn, from every record alone. -/
 def clusters (ms : Matches) : Nat → Nat := ms.foldl unite id
 
+/-- The matches as `cases.json` lists them, each `[record, record]`. -/
+def matchesOf (ms : List (List Nat)) : Matches := ms.map fun m => (m.getD 0 0, m.getD 1 0)
+
+/-- How many clusters `n` records are left in. -/
+def resolved (n : Nat) (ms : Matches) : Nat :=
+  ((List.range n).map (clusters ms)).eraseDups.length
+
 /-- A record's label is a record of its own cluster, before and after every match. -/
 theorem label_merged {ms : Matches} : ∀ (ns : Matches) (comp : Nat → Nat), (∀ m ∈ ns, m ∈ ms) →
     (∀ v, Merged ms v (comp v)) → ∀ v, Merged ms v (ns.foldl unite comp v) := by

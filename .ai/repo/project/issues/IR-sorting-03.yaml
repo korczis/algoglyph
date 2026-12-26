@@ -10,41 +10,41 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: k-wa
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/k-way-merge-sort
-  - catalogue/entries/k-way-merge-sort.md
+  - algorithms/k-way-merge-sort/README.md
   - algorithms/mergesort-bottom-up
-  - catalogue/entries/mergesort-bottom-up.md
+  - algorithms/mergesort-bottom-up/README.md
   - algorithms/mergesort-natural
-  - catalogue/entries/mergesort-natural.md
+  - algorithms/mergesort-natural/README.md
   - algorithms/mergesort-top-down
-  - catalogue/entries/mergesort-top-down.md
+  - algorithms/mergesort-top-down/README.md
   - algorithms/peeksort
-  - catalogue/entries/peeksort.md
+  - algorithms/peeksort/README.md
   - algorithms/powersort
-  - catalogue/entries/powersort.md
+  - algorithms/powersort/README.md
   - algorithms/quadsort
-  - catalogue/entries/quadsort.md
+  - algorithms/quadsort/README.md
   - algorithms/shiverssort
-  - catalogue/entries/shiverssort.md
+  - algorithms/shiverssort/README.md
   - algorithms/strand-sort
-  - catalogue/entries/strand-sort.md
+  - algorithms/strand-sort/README.md
   - algorithms/symmerge-based-sort
-  - catalogue/entries/symmerge-based-sort.md
+  - algorithms/symmerge-based-sort/README.md
   - algorithms/timsort
-  - catalogue/entries/timsort.md
+  - algorithms/timsort/README.md
   - algorithms/wikisort
-  - catalogue/entries/wikisort.md
+  - algorithms/wikisort/README.md
   - algorithms/bottom-up-heapsort
-  - catalogue/entries/bottom-up-heapsort.md
+  - algorithms/bottom-up-heapsort/README.md
   - algorithms/d-ary-heapsort
-  - catalogue/entries/d-ary-heapsort.md
+  - algorithms/d-ary-heapsort/README.md
   - algorithms/poplar-sort
-  - catalogue/entries/poplar-sort.md
+  - algorithms/poplar-sort/README.md
   - algorithms/smoothsort
-  - catalogue/entries/smoothsort.md
+  - algorithms/smoothsort/README.md
   - algorithms/tournament-sort
-  - catalogue/entries/tournament-sort.md
+  - algorithms/tournament-sort/README.md
   - algorithms/weak-heapsort
-  - catalogue/entries/weak-heapsort.md
+  - algorithms/weak-heapsort/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

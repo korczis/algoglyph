@@ -85,17 +85,66 @@ fn run(input) {
     }
 }
 
-// Independent of `run`: the result is ascending and holds every key as often as the input does;
-// ⌊n²/4⌋ ≤ comparisons ≤ 2⌊n²/4⌋ and the writes are at most 4⌊n/2⌋.
+// Independent of `run`: the result is ascending and holds every key as often as the input does.
+// The rows are replayed on the input: each names a place of the smallest and of the largest key
+// of its middle, which the result has at the two ends, and exchanging them there must end in the
+// result; that gives the exchanges. A key is compared twice unless it is a new minimum. How many
+// were only the scan tells, so the comparisons have a bound: none when the first key is the
+// minimum, else at least one and at most the keys up to the minimum.
 fn check(input, output) {
-    let a = input.keys;
-    let n = a.len();
-    let q = n * n / 4;
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
-        && output.comparisons >= q
-        && output.comparisons <= 2 * q
-        && output.writes <= 4 * (n / 2)
+    let b = input.keys;
+    let s = output.sorted;
+    let n = b.len();
+    let steps = output.steps;
+    if !ascending(s) || !same_keys(b, s) || steps.len() != n / 2 {
+        return false;
+    }
+    for lo in 0..(n / 2) {
+        let r = steps[lo];
+        let hi = n - 1 - lo;
+        let mn = r.min;
+        let mx = r.max;
+        if r.step != lo + 1
+            || r.lo != lo
+            || r.hi != hi
+            || mn < lo
+            || mn > hi
+            || mx < lo
+            || mx > hi
+            || b[mn] != s[lo]
+            || b[mx] != s[hi]
+            || (b[lo] == s[lo] && mn != lo)
+            || (b[hi] == s[hi] && mx != hi)
+        {
+            return false;
+        }
+        let x = 0;
+        if mn != lo {
+            b[mn] = b[lo];
+            b[lo] = s[lo];
+            x += 1;
+        }
+        // the largest key was at the front, so the first exchange moved it
+        if r.max == lo {
+            mx = mn;
+        }
+        if mx != hi {
+            b[mx] = b[hi];
+            b[hi] = s[hi];
+            x += 1;
+        }
+        let twice = 2 * (hi - lo);
+        let fewest = twice - (mn - lo);
+        let most = if mn == lo { twice } else { twice - 1 };
+        if r.exchanges != x || r.comparisons < fewest || r.comparisons > most {
+            return false;
+        }
+    }
+    output.n == n
+        && output.passes == n / 2
+        && output.comparisons == total(steps, "comparisons")
+        && output.exchanges == total(steps, "exchanges")
+        && output.writes == 2 * output.exchanges
 }
 
 // True when every key of `s` is at most the key after it.
@@ -146,4 +195,13 @@ fn same_keys(a, s) {
         i = j;
     }
     true
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
 }

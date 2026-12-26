@@ -1,0 +1,488 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "union-find-entity-merge",
+  "note": "Reference cases written apart from algorithm.rhai: the clusters are plain labels rewritten at each merge. `records` and `matched` restate the input for Lean. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states the number of clusters to Lean.",
+  "cases": [
+    {
+      "id": "one-record",
+      "why": "no pair at all: both scores are 1",
+      "input": {
+        "entities": [
+          7
+        ],
+        "pairs": [],
+        "similarity": [],
+        "threshold": 0.5
+      },
+      "expect": {
+        "records": 1,
+        "matched": [],
+        "resolved": 1,
+        "merges": [],
+        "together": 0,
+        "alike": 0,
+        "both": 0
+      }
+    },
+    {
+      "id": "below-the-threshold",
+      "why": "two duplicates missed: recall 0, precision still 1",
+      "input": {
+        "entities": [
+          0,
+          0
+        ],
+        "pairs": [
+          [
+            0,
+            1
+          ]
+        ],
+        "similarity": [
+          0.3
+        ],
+        "threshold": 0.5
+      },
+      "expect": {
+        "records": 2,
+        "matched": [],
+        "resolved": 2,
+        "merges": [],
+        "together": 0,
+        "alike": 1,
+        "both": 0
+      }
+    },
+    {
+      "id": "exactly-the-threshold",
+      "why": "a pair as similar as the threshold is a match",
+      "input": {
+        "entities": [
+          0,
+          0,
+          1
+        ],
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "similarity": [
+          0.5,
+          0.2
+        ],
+        "threshold": 0.5
+      },
+      "expect": {
+        "records": 3,
+        "matched": [
+          [
+            0,
+            1
+          ]
+        ],
+        "resolved": 2,
+        "merges": [
+          0
+        ],
+        "together": 1,
+        "alike": 1,
+        "both": 1
+      }
+    },
+    {
+      "id": "chained",
+      "why": "one record resembles two entities and joins them: precision falls to a third",
+      "input": {
+        "entities": [
+          0,
+          0,
+          1
+        ],
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "similarity": [
+          0.9,
+          0.5,
+          0.1
+        ],
+        "threshold": 0.45
+      },
+      "expect": {
+        "records": 3,
+        "matched": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "resolved": 1,
+        "merges": [
+          0,
+          1
+        ],
+        "together": 3,
+        "alike": 1,
+        "both": 1
+      }
+    },
+    {
+      "id": "ties-as-listed",
+      "why": "equal similarities are taken in the order they are listed",
+      "input": {
+        "entities": [
+          0,
+          0,
+          0
+        ],
+        "pairs": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "similarity": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "threshold": 0.5
+      },
+      "expect": {
+        "records": 3,
+        "matched": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "resolved": 1,
+        "merges": [
+          0,
+          1
+        ],
+        "together": 3,
+        "alike": 3,
+        "both": 3
+      }
+    },
+    {
+      "id": "most-similar-first",
+      "why": "the last pair listed is taken first",
+      "input": {
+        "entities": [
+          0,
+          0,
+          0
+        ],
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "similarity": [
+          0.5,
+          0.8,
+          0.9
+        ],
+        "threshold": 0.4
+      },
+      "expect": {
+        "records": 3,
+        "matched": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "resolved": 1,
+        "merges": [
+          2,
+          1
+        ],
+        "together": 3,
+        "alike": 3,
+        "both": 3
+      }
+    },
+    {
+      "id": "threshold-zero",
+      "why": "every candidate is a match, however unlike",
+      "input": {
+        "entities": [
+          0,
+          1,
+          2,
+          2
+        ],
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "similarity": [
+          0,
+          1
+        ],
+        "threshold": 0
+      },
+      "expect": {
+        "records": 4,
+        "matched": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "resolved": 2,
+        "merges": [
+          1,
+          0
+        ],
+        "together": 2,
+        "alike": 1,
+        "both": 1
+      }
+    },
+    {
+      "id": "fourteen-records",
+      "why": "the noisy names of the plate",
+      "input": {
+        "entities": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          0,
+          0,
+          2,
+          0,
+          3,
+          4,
+          0,
+          2
+        ],
+        "pairs": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            4,
+            11
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            5,
+            12
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            6,
+            12
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            7,
+            12
+          ],
+          [
+            8,
+            13
+          ],
+          [
+            9,
+            12
+          ]
+        ],
+        "similarity": [
+          0.55,
+          0.55,
+          0.5,
+          0.75,
+          0.5,
+          1,
+          0.27,
+          0.38,
+          0.67,
+          1,
+          0.31,
+          0.43,
+          0.21,
+          0.31,
+          0.43,
+          0.21,
+          0.4,
+          0.38,
+          0.27,
+          0.4
+        ],
+        "threshold": 0.45
+      },
+      "expect": {
+        "records": 14,
+        "matched": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            0,
+            12
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            4,
+            11
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "resolved": 7,
+        "merges": [
+          5,
+          9,
+          3,
+          8,
+          0,
+          2,
+          4
+        ],
+        "together": 17,
+        "alike": 20,
+        "both": 17
+      }
+    }
+  ]
+}

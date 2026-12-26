@@ -1,0 +1,13 @@
+{
+  "requests": [],
+  "lies": [
+    {"id":"no-parents","input":{"directed":true,"edges":[],"start":0,"vertices":1},"set":{"/parent":[]}},
+    {"id":"tree-too-many","input":{"directed":true,"edges":[],"start":0,"vertices":1},"set":{"/trees":2}},
+    {"id":"vertex-its-own-parent","input":{"directed":true,"edges":[],"start":0,"vertices":1},"set":{"/parent/0":0}},
+    {"id":"finish-time-too-late","input":{"directed":true,"edges":[],"start":0,"vertices":1},"set":{"/post/0":1}},
+    {"id":"two-vertices-finish-at-once","input":{"directed":false,"edges":[[0,1],[0,1]],"start":0,"vertices":2},"set":{"/post/1":1}},
+    {"id":"parent-without-an-edge","input":{"directed":true,"edges":[[0,1],[1,2]],"start":0,"vertices":3},"set":{"/parent/2":0}},
+    {"id":"directed-edge-not-followed","input":{"directed":true,"edges":[[0,1]],"start":0,"vertices":2},"set":{"/post":[0,1],"/parent":[-1,-1],"/trees":2}},
+    {"id":"undirected-edge-not-followed","input":{"directed":false,"edges":[[0,1]],"start":0,"vertices":2},"set":{"/post":[0,1],"/parent":[-1,-1],"/trees":2,"/back":1}}
+  ]
+}

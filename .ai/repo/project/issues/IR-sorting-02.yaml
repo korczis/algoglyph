@@ -10,41 +10,41 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: pati
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/patience-sorting
-  - catalogue/entries/patience-sorting.md
+  - algorithms/patience-sorting/README.md
   - algorithms/splaysort
-  - catalogue/entries/splaysort.md
+  - algorithms/splaysort/README.md
   - algorithms/tree-sort
-  - catalogue/entries/tree-sort.md
+  - algorithms/tree-sort/README.md
   - algorithms/blockquicksort
-  - catalogue/entries/blockquicksort.md
+  - algorithms/blockquicksort/README.md
   - algorithms/dual-pivot-quicksort
-  - catalogue/entries/dual-pivot-quicksort.md
+  - algorithms/dual-pivot-quicksort/README.md
   - algorithms/ipnsort
-  - catalogue/entries/ipnsort.md
+  - algorithms/ipnsort/README.md
   - algorithms/multi-pivot-quicksort
-  - catalogue/entries/multi-pivot-quicksort.md
+  - algorithms/multi-pivot-quicksort/README.md
   - algorithms/pdqsort
-  - catalogue/entries/pdqsort.md
+  - algorithms/pdqsort/README.md
   - algorithms/proportion-extend-sort
-  - catalogue/entries/proportion-extend-sort.md
+  - algorithms/proportion-extend-sort/README.md
   - algorithms/quicksort-median-of-three
-  - catalogue/entries/quicksort-median-of-three.md
+  - algorithms/quicksort-median-of-three/README.md
   - algorithms/quicksort-three-way
-  - catalogue/entries/quicksort-three-way.md
+  - algorithms/quicksort-three-way/README.md
   - algorithms/randomized-quicksort
-  - catalogue/entries/randomized-quicksort.md
+  - algorithms/randomized-quicksort/README.md
   - algorithms/adaptiveshiverssort
-  - catalogue/entries/adaptiveshiverssort.md
+  - algorithms/adaptiveshiverssort/README.md
   - algorithms/block-merge-sort
-  - catalogue/entries/block-merge-sort.md
+  - algorithms/block-merge-sort/README.md
   - algorithms/driftsort
-  - catalogue/entries/driftsort.md
+  - algorithms/driftsort/README.md
   - algorithms/glidesort
-  - catalogue/entries/glidesort.md
+  - algorithms/glidesort/README.md
   - algorithms/grailsort
-  - catalogue/entries/grailsort.md
+  - algorithms/grailsort/README.md
   - algorithms/in-place-merge-sort
-  - catalogue/entries/in-place-merge-sort.md
+  - algorithms/in-place-merge-sort/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

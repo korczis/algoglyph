@@ -1,4 +1,4 @@
-# by numpy.py with numpy 2.3.5 and waveglass server/dsp.py, sha256 6088ecb8f796b410561ac142409543f388f6d343c5026ff4f639758be1f5fcca
+# recorded once, with numpy 2.3.5 and waveglass server/dsp.py, sha256 6088ecb8f796b410561ac142409543f388f6d343c5026ff4f639758be1f5fcca
 # input: size bins blocks seed noise checksum; tone: cycles per sample, amplitude;
 # db: dBFS; peak: bin, frequency at a rate of 1 around 0, dBFS
 case reduced

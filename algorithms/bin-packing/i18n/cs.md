@@ -21,14 +21,14 @@ translates:
   property.matches-first-fit-decreasing: "sha256:c7817ceae6952959"
   property.fit-tests-follow: "sha256:cf64c4cd5ddd5751"
   property.any-two-bins-overflow: "sha256:9570ce286f1b3ba0"
-  formal.scope: "sha256:14bfdcd4f531861a"
+  formal.scope: "sha256:05acc45e7bb6c8b6"
   param.capacity: "sha256:355eef5bd6317a13"
   param.sizes: "sha256:4bf8ca92bbc6ef45"
   motivation: "sha256:50e39582ac2d9976"
   steps: "sha256:e8ab60bb23abba73"
   complexity-interpretation: "sha256:0b8381b195fcbd31"
   experiment: "sha256:ad7a1c733a4a13cf"
-  teaching: "sha256:041951fb15094087"
+  teaching: "sha256:a174211c71236daf"
   accessibility: "sha256:3d427fd54b4db4af"
   objective.three-heuristics: "sha256:494dabe0434152b2"
   objective.halves-and-crumbs: "sha256:4a0e1b363feeeea7"
@@ -93,7 +93,7 @@ libovolné dva koše dohromady přesahují kapacitu (vlastnost libovolného vhod
 
 ## formal.scope
 
-Pro bin-packing neexistuje soubor v Leanu (úroveň Leanu 1); nic zde není formálně dokázáno. Rhai je ověřováno shodou s metodou první vhodný sestupně znovu spuštěnou se stabilním řazením hostitele a každá odpověď MCP je certifikována znovu sečtenými zatíženími, vlastností libovolného vhodného a objemovou mezí.
+Lean dokazuje pro svůj vlastní seznamový model metody první vhodný sestupně, že žádný koš nepřekročí kapacitu, že součet zatížení je součtem položek, že každé dva koše dohromady přesáhnou jednu kapacitu, že každé zabalení potřebuje aspoň tolik košů, kolik říká objemová mez, a že metoda otevře nejvýš jeden koš, nebo méně než dvojnásobek košů kteréhokoli zabalení. Nic nedokazuje, že algorithm.rhai počítá tento model, ani ostřejší záruku 11/9; Rhai je ověřováno shodou s metodou první vhodný sestupně znovu spuštěnou se stabilním řazením hostitele.
 
 ## param.capacity
 
@@ -143,7 +143,8 @@ Nech žáky zabalit předměty ručně, než požadavek spustí, a pak porovnej.
 vejití přijmout o jednotku víc: každý předmět má stále právě jeden koš, takže ho odhalí až nezávislé
 znovusečtení zatížení proti kapacitě. Ukaž vlastnost libovolného vhodného, kterou certifikát
 kontroluje: žádné dva koše zabalení prvním vhodným by se nevešly dohromady, a proto nikdy nepoužije
-víc než dvojnásobek optima. Řekni nahlas, že pro tento balíček není důkaz v Leanu.
+víc než dvojnásobek optima. Řekni nahlas, že soubor v Leanu obojí dokazuje
+pro svůj vlastní model metody první vhodný a že nic nedokazuje, že skript je tímto modelem.
 
 ## accessibility
 

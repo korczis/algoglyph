@@ -95,7 +95,7 @@ describe('every code or Markdown surface uses the terminal shell', () => {
     const mounts = Object.keys(files).filter((p) => !SHELL.includes(p) && /\bmountShell\s*\(/.test(files[p])).sort();
     expect(mounts).toEqual(['src/ide/page.ts', 'src/ide/try.ts', 'src/landing/labs/mount.ts', 'src/mcp-routes/page.ts']);
     const blocks = Object.keys(files).filter((p) => !SHELL.includes(p) && /\bcodeBlock\s*\(/.test(files[p])).sort();
-    expect(blocks).toEqual(['src/flow/studio.ts', 'src/livebook/prose.ts', 'src/livebook/views.ts', 'src/workflow/screen.ts']);
+    expect(blocks).toEqual(['src/flow/studio.ts', 'src/ide/hooks-panel.ts', 'src/livebook/prose.ts', 'src/livebook/views.ts', 'src/workflow/screen.ts']);
     expect(files['src/ide/markdown.ts']).toMatch(/codeBlockHtml\(/);
   });
 
@@ -103,7 +103,7 @@ describe('every code or Markdown surface uses the terminal shell', () => {
     const files = page();
     const users = Object.keys(files).filter((p) => p !== 'src/ui/json-view.ts' && /\b(new JsonView|mountJsonView)\s*\(|import\('\.\/ui\/json-view'\)/.test(files[p])).sort();
     expect(users).toEqual([
-      'src/ide/page.ts', 'src/landing/labs/mount.ts', 'src/livebook/smart.ts', 'src/livebook/view.ts', 'src/livebook/views.ts',
+      'src/ide/hooks-panel.ts', 'src/ide/page.ts', 'src/landing/labs/mount.ts', 'src/livebook/smart.ts', 'src/livebook/view.ts', 'src/livebook/views.ts',
       'src/main.ts', 'src/ui/schema-editor.ts', 'src/ui/shell.ts', 'src/workflow/screen.ts',
     ]);
     // no JSON is cut short for display any more: the views render it whole, lazily

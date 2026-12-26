@@ -31,6 +31,8 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `path_trans`, `path_goes_forward`, `ready_iff`, `kahn_none`, `kahn_some`, `idxOf_cons_of_ne`:
   the steps on the way. `kahn` terminates on every input: Lean accepts its recursion, which takes
   one vertex out each time.
+- `accepts_sound`: an answer that a one-pass check accepts is a topological order of the vertices, or a
+  closed walk; the check packs the places into one number, so the reference cases are proved by it.
 
 Not proved:
 - Anything about `algorithm.rhai`: the script runs a depth-first search and takes the reverse
@@ -309,5 +311,78 @@ theorem cycle_is_left_over {vs : List V} {g : List (V × V)} (hd : vs.Nodup)
   rcases List.mem_append.mp ((kahn_perm g vs).mem_iff.mpr hv) with h | h
   · exact absurd (back p h).2 (Nat.lt_irrefl _)
   · exact h
+
+/-! ## An answer checked in one pass -/
+
+/-- The places of the vertices of an order, packed into one number: digit `v` in base `b`. -/
+def pack (b : Nat) (o : List Nat) : Nat := (o.zipIdx).foldl (fun a e => a + e.2 * b ^ e.1) 0
+def digit (b p v : Nat) : Nat := p / b ^ v % b
+
+/-- An order checked in one pass over it and one over the edges, whatever number `p` is given. -/
+def forward (n : Nat) (p : Nat) (g : List (Nat × Nat)) (o : List Nat) : Bool :=
+  Nat.beq o.length n && (o.zipIdx).all (fun e => Nat.blt e.1 n && Nat.beq (digit (n + 1) p e.1) e.2) &&
+    g.all fun e => Nat.blt (digit (n + 1) p e.1) (digit (n + 1) p e.2)
+
+theorem forward_sound {n p : Nat} {g : List (Nat × Nat)} {o : List Nat}
+    (hg : ∀ e ∈ g, e.1 < n ∧ e.2 < n) (h : forward n p g o = true) :
+    TopoOrder (List.range n) g o := by
+  simp only [forward, Bool.and_eq_true, List.all_eq_true] at h
+  obtain ⟨⟨hl, ho⟩, he⟩ := h
+  have at' : ∀ i (hi : i < o.length), o[i] < n ∧ digit (n + 1) p o[i] = i := by
+    intro i hi
+    have := ho (o[i], i) (by rw [List.mk_mem_zipIdx_iff_getElem?]; simp [hi])
+    simpa [Nat.blt_eq] using this
+  have nd : o.Nodup := by
+    rw [List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem]
+    intro i j hi hj hij e
+    have a := (at' i hi).2
+    have b := (at' j hj).2
+    rw [e, b] at a
+    omega
+  have sub : ∀ v ∈ o, v < n := by
+    intro v hv
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
+    exact (at' i hi).1
+  have perm : o.Perm (List.range n) := by
+    refine (List.perm_ext_iff_of_nodup nd List.nodup_range).2 fun a =>
+      ⟨fun ha => List.mem_range.2 (sub a ha), fun ha => Classical.byContradiction fun hn => ?_⟩
+    have := (List.nodup_cons.2 ⟨hn, nd⟩).length_le_of_subset
+      (List.cons_subset.2 ⟨ha, fun v hv => List.mem_range.2 (sub v hv)⟩)
+    have hl' : o.length = n := by simpa using hl
+    simp only [List.length_cons, List.length_range] at this
+    omega
+  have idx : ∀ v, v < n → digit (n + 1) p v = o.idxOf v := by
+    intro v hv
+    have hm : v ∈ o := perm.mem_iff.2 (List.mem_range.2 hv)
+    have hi := List.idxOf_lt_length_iff.2 hm
+    have := (at' _ hi).2
+    rwa [List.getElem_idxOf] at this
+  refine ⟨perm, fun e hm => ?_⟩
+  have := he e hm
+  rw [Nat.blt_eq, idx _ (hg e hm).1, idx _ (hg e hm).2] at this
+  exact this
+
+instance (g : List (Nat × Nat)) (c : List Nat) : Decidable (ClosedWalk g c) := by
+  unfold ClosedWalk; infer_instance
+
+/-! ## The reference cases, as cases.json writes them -/
+
+def edges (l : List (List Nat)) : List (Nat × Nat) := l.map fun e => (e.getD 0 0, e.getD 1 0)
+
+def answer (acyclic : Bool) (o c : List Nat) : Answer Nat := if acyclic then .order o else .cycle c
+
+/-- The whole check of an answer: ends in range, then the order or the closed walk. -/
+def accepts (n : Nat) (g : List (Nat × Nat)) (acyclic : Bool) (o c : List Nat) : Bool :=
+  g.all (fun e => Nat.blt e.1 n && Nat.blt e.2 n) &&
+    match acyclic with
+    | true => forward n (pack (n + 1) o) g o
+    | false => decide (ClosedWalk g c)
+
+theorem accepts_sound {n : Nat} {g : List (Nat × Nat)} {acyclic : Bool} {o c : List Nat}
+    (h : accepts n g acyclic o c = true) : Certified (List.range n) g (answer acyclic o c) := by
+  simp only [accepts, Bool.and_eq_true, List.all_eq_true, Nat.blt_eq] at h
+  cases acyclic with
+  | true => exact forward_sound h.1 h.2
+  | false => exact (of_decide_eq_true h.2 : ClosedWalk g c)
 
 end Algoglyph.TopologicalSort

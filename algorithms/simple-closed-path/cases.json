@@ -1,0 +1,463 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "simple-closed-path",
+  "note": "Reference cases written apart from algorithm.rhai: every path is ordered by the signs of BigInt orientation tests. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "square",
+      "why": "four corners given out of order",
+      "input": {
+        "points": [
+          [
+            4,
+            4
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dent",
+      "why": "a point inside the hull becomes a dent",
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "two-on-the-first-ray",
+      "why": "on the first ray the nearer point comes first",
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "three-on-the-last-ray",
+      "why": "on the last ray the farther point comes first, so the way back is free",
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "two-rays-only",
+      "why": "all points on two rays: out along one, back along the other",
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lattice",
+      "why": "nine points of a grid, three rays with two points and more",
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expect": {
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "largest-coordinates",
+      "why": "two angles that differ by one unit in two hundred million",
+      "input": {
+        "points": [
+          [
+            -100000000,
+            -100000000
+          ],
+          [
+            100000000,
+            100000000
+          ],
+          [
+            99999999,
+            100000000
+          ],
+          [
+            0,
+            -100000000
+          ]
+        ]
+      },
+      "expect": {
+        "path": [
+          [
+            -100000000,
+            -100000000
+          ],
+          [
+            0,
+            -100000000
+          ],
+          [
+            100000000,
+            100000000
+          ],
+          [
+            99999999,
+            100000000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "nine-points",
+      "why": "the reference request",
+      "input": {
+        "points": [
+          [
+            6,
+            3
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "path": [
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    }
+  ]
+}

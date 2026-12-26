@@ -59,7 +59,7 @@ pedagogy:
 algorithm:
   paradigm: search
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -79,6 +79,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: "Lean maturity: compiled property proofs of dominance as its definition states it, for a model of a graph as a list of edges: the root dominates every vertex it reaches, dominance is reflexive and transitive, a vertex whose removal cuts the root off w dominates w and conversely, and a dominator of w lies on every walk to w, the depth-first search's included. Nothing proves that algorithm.rhai computes Lengauer and Tarjan's semidominators or the correction rightly, nor that the JavaScript oracle or the Rust kernel computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.DominatorTree
+      title: Dominator tree, the reference cases stated to Lean
+      statement: 'States {vertices} (edges {edges}) {root} {idom}'
+      proof: accepts_sound (by decide +kernel)
   cases: cases.json
   walk:
     edit: { find: 'idom[v] = if f.semi[u] < f.semi[v] { u } else { p };', replace: 'idom[v] = if f.semi[u] < f.semi[v] { p } else { u };' }

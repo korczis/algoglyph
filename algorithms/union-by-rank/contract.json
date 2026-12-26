@@ -1,0 +1,226 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "union-by-rank",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "sites-and-connections",
+          "statement": "sites is an integer from 1 to 300, and pairs is a list of at most 3,000 connections [site, site] with both sites from 0 to sites − 1."
+        }
+      ],
+      "oracle": "union-by-rank-reference",
+      "properties": [
+        "one-root-exactly-when-connected",
+        "rank-is-the-depth-within-lg",
+        "union-by-rank-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "roots-joined"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that while finds change nothing the rank of a root is the depth of its tree, that a root of rank r stands over at least 2^r sites, so no rank passes ⌊lg n⌋, and that ties alone reach this, and states the parents and ranks of each reference case; nothing proves what path compression does to the depths, or that algorithm.rhai computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.UnionByRank",
+          "title": "Union by rank, the parents and ranks of the reference cases stated to Lean",
+          "statement": "onLists {sites} {pairs} = ({parent}, {rank})",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if rank[root] < rank[under] {",
+          "replace": "if rank[root] > rank[under] {"
+        },
+        "editViolates": "rank-is-the-depth-within-lg",
+        "editLabel": "which of the two roots goes under",
+        "stepWord": "Connection",
+        "lieViolates": [
+          "rank-is-the-depth-within-lg"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Link two trees by rank and say which root survives and when a rank grows.",
+        "Follow the argument: a root of rank r holds at least 2^r sites, so no rank exceeds lg n.",
+        "Build the worst case, balanced pairing, and read its height off the plate."
+      ],
+      "misconceptions": [
+        "A rank counts the sites of a tree; it counts how many ties its root has won, which is how deep the tree is while finds change nothing.",
+        "The rank of the root that stays always grows; it grows on a tie alone, for a lower tree fits under it without making it deeper.",
+        "Ranks have to be kept up to date below the roots; a site that went under is never asked for its rank again."
+      ],
+      "exercises": [
+        {
+          "id": "high-under-low",
+          "prompt": "Turn the comparison round, so that the root of higher rank goes under, then run it and read which properties the independent oracle names. What does a rank say about its tree now?",
+          "input": {
+            "sites": 4,
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if rank[root] < rank[under] {",
+              "replace": "if rank[root] > rank[under] {"
+            }
+          ],
+          "violates": [
+            "rank-is-the-depth-within-lg",
+            "union-by-rank-replays"
+          ]
+        },
+        {
+          "id": "never-promote",
+          "prompt": "Leave the rank as it is on a tie. Why does every union now look like a tie?",
+          "input": {
+            "sites": 4,
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "rank[root] += 1;",
+              "replace": "rank[root] += 0;"
+            }
+          ],
+          "violates": [
+            "rank-is-the-depth-within-lg",
+            "union-by-rank-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "sites": 4,
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if rank[root] < rank[under] {",
+              "replace": "if rank[root] > rank[under] {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "rank-is-the-depth-within-lg",
+            "union-by-rank-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "at most ⌊lg n⌋ links per find"
+  },
+  "declarations_digest": "sha256:69b8f41ce7184ba69b01707493a45b3afdd8918d50041446c3081c0d9a7707d1",
+  "sources": {
+    "entry": "sha256:c609be3038af2fd56e596bc326e411bbc952909c0cffb810e27bcf723b7d93c4",
+    "rhai": "sha256:5298ac2e36ce1408a1c26486e342b5a9d8b9457f95687d85bc40e92733aae7f7",
+    "cases": "sha256:ef9593ee5bc99972e9a5cfba540281aea7bc76a862abaf988e33ca06369c3517",
+    "readme": "sha256:c609be3038af2fd56e596bc326e411bbc952909c0cffb810e27bcf723b7d93c4",
+    "lean": "sha256:413e8c4d699d0259e4898bef47e3dd07e5935d00c13e9300023a5f19baed34be"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:1d6caf99ae1644cae33583e73684bfdd69988d41ac9c9d36943b76bfae891275"
+    }
+  },
+  "registry": {
+    "validators": [
+      "sites-and-connections"
+    ],
+    "oracle": "union-by-rank-reference",
+    "properties": [
+      "one-root-exactly-when-connected",
+      "rank-is-the-depth-within-lg",
+      "union-by-rank-replays"
+    ],
+    "adapter": "roots-joined"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/union-by-rank/algorithm.lean",
+      "digest": "sha256:413e8c4d699d0259e4898bef47e3dd07e5935d00c13e9300023a5f19baed34be",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:69b8f41ce7184ba69b01707493a45b3afdd8918d50041446c3081c0d9a7707d1"
+    }
+  ],
+  "digest": "sha256:fd484c74c64fdcb9271d2c7138f0bebadee2d0ae60383bf271ceef493eb794e7"
+}

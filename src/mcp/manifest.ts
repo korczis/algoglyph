@@ -3,6 +3,7 @@
 // installed host must pass before Claude Code is told about it. Every value is derived at build
 // time (scripts/lib/vite-install.mjs); nothing in the manifest is typed by hand.
 
+import { LEGACY, request } from '../../scripts/lib/mcp.mjs';
 /** The shape of the manifest; install.sh and the host refuse any other. */
 export const MANIFEST_SCHEMA = 'algoglyph.install/v1';
 /** Where each file is served, relative to the site's base. */
@@ -59,14 +60,30 @@ export function uninstallLine(base: string): string {
   return `curl -fsSL ${base}${INSTALL_SCRIPT} | sh -s -- --uninstall`;
 }
 
-/** The self-test's requests, one stdio line each: a client's handshake, the list, one call. */
+/** The self-test's requests, one stdio line each: discovery, an independent list and a call. */
 export function selfTestLines(reference: unknown): { what: string; line: string }[] {
   const tool = SELF_TEST_CAPABILITY.replaceAll('.', '_');
   return [
-    { what: 'initialize', line: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'algoglyph-install', version: '1' } } }) },
-    { what: 'notifications/initialized', line: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) },
-    { what: 'tools/list', line: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) },
-    { what: `tools/call ${tool}`, line: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: tool, arguments: reference } }) },
+    { what: 'server/discover', line: JSON.stringify(request(1, 'server/discover')) },
+    { what: 'tools/list', line: JSON.stringify(request(2, 'tools/list')) },
+    {
+      what: 'tools/call ' + tool,
+      line: JSON.stringify(request(3, 'tools/call', { name: tool, arguments: reference })),
+    },
+    {
+      what: 'initialize',
+      line: JSON.stringify({
+        jsonrpc: '2.0', id: 4, method: 'initialize',
+        params: {
+          protocolVersion: LEGACY, capabilities: {},
+          clientInfo: { name: 'algoglyph-install', version: '1' },
+        },
+      }),
+    },
+    {
+      what: 'notifications/initialized',
+      line: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
+    },
   ];
 }
 

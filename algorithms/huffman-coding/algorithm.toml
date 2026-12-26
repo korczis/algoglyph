@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_huffman-coding"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/huffman-coding/algorithm.rhai"
-digest = "sha256:094c1df9fd79a269fd6bf2f21b288e8df4fc3eebe8cf049f9542275d60a8108b"
+digest = "sha256:5beb63a1f18b755b5be2c383ad3334f2f9f22a64b95ab00f9d788dcb25baa9d5"
 contract_digest = "sha256:19c9f0078bb0a1ecbae037b253c45fd8be76fe64c2557f3a3ca130e384f24531"
 check = true
 

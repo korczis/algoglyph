@@ -1,7 +1,7 @@
 // The labs an outside caller can run (ADR 0038), through the lab module's own MCP server: every
 // entry of the sorting lab counts what its plate counts on the same keys, or says why it does not;
 // and the oracle of scripts/mcp-proof.mjs (scripts/lib/lab-oracle.mjs) accepts the true answers of
-// both labs and refuses each planted lie.
+// every lab and refuses each planted lie.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { rng } from '../scripts/lib/mcp-certificates-core.mjs';
@@ -105,6 +105,61 @@ describe('the oracle of the lab tools', () => {
   it.each(searchLies)('graph search: refuses %s', (_, lie, why) => {
     const { valid, judge } = LAB_CASES['algoglyph_lab_graph-search'];
     const { answer } = ask('algoglyph_lab_graph-search', valid);
+    lie(answer);
+    expect(judge(valid, answer).join('\n')).toMatch(why);
+  });
+
+  const wayLies: Lie[] = [
+    ['an edge too many', (a) => { a.input.edges++; }, /described as/],
+    ['a run left out', (a) => { a.runs.pop(); }, /not the entries/],
+    ['a longer way called shortest', (a) => { run(a, 'dijkstra').measures.distances[1] = 7; }, /dijkstra: the distances/],
+    ['a run that gave up', (a) => { run(a, 'bellman-ford').status = 'truncated'; }, /bellman-ford: truncated/],
+    ['fewer writes than vertices', (a) => { run(a, 'dag-shortest-paths').work = 1; }, /1 distances written/],
+    ['more writes than edges', (a) => { run(a, 'dag-shortest-paths').work = 7; }, /7 distances written/],
+  ];
+  it.each(wayLies)('shortest paths: refuses %s', (_, lie, why) => {
+    const { valid, judge } = LAB_CASES['algoglyph_lab_shortest-paths'];
+    const { answer } = ask('algoglyph_lab_shortest-paths', valid);
+    expect(judge(valid, answer)).toEqual([]);
+    lie(answer);
+    expect(judge(valid, answer).join('\n')).toMatch(why);
+  });
+
+  it('shortest paths: judges negative weights, a vertex out of reach and a graph without edges', () => {
+    const { judge } = LAB_CASES['algoglyph_lab_shortest-paths'];
+    for (const req of [
+      { vertices: 4, source: 0, edges: [[0, 1, 4], [0, 2, 5], [2, 1, -3]] },
+      { vertices: 2, source: 1, edges: [] },
+    ]) expect(judge(req, ask('algoglyph_lab_shortest-paths', req).answer)).toEqual([]);
+  });
+
+  const ringLies: Lie[] = [
+    ['an edge too many', (a) => { a.input.edges++; }, /described as/],
+    ['a run left out', (a) => { a.runs.pop(); }, /not the entries/],
+    ['two components joined', (a) => { const m = run(a, 'tarjan-scc').measures; m.components = [[0, 1, 2, 3, 4], [5]]; m.count = 2; }, /tarjan-scc: 2 components/],
+    ['a search too few', (a) => { run(a, 'kosaraju-scc').measures.passes = 1; }, /in 1 passes/],
+  ];
+  it.each(ringLies)('strong components: refuses %s', (_, lie, why) => {
+    const { valid, judge } = LAB_CASES['algoglyph_lab_strong-components'];
+    const { answer } = ask('algoglyph_lab_strong-components', valid);
+    expect(judge(valid, answer)).toEqual([]);
+    lie(answer);
+    expect(judge(valid, answer).join('\n')).toMatch(why);
+  });
+
+  const setLies: Lie[] = [
+    ['a connection too many', (a) => { a.input.pairs++; }, /described as/],
+    ['a run left out', (a) => { a.runs.pop(); }, /not the entries/],
+    ['a run of another entry', (a) => { a.runs[0].entry = 'kruskal-mst'; }, /not the entries/],
+    ['two sets joined', (a) => { run(a, 'quick-find').measures.components = 2; }, /quick-find: 2 sets/],
+    ['a deeper forest', (a) => { run(a, 'quick-union').measures.deepest++; }, /quick-union: its deepest site/],
+    ['an access too few', (a) => { run(a, 'path-compression').work--; }, /path-compression: \d+ accesses/],
+    ['a dearer connection', (a) => { run(a, 'union-by-rank').measures.dearest++; }, /for the dearest connection/],
+  ];
+  it.each(setLies)('union-find: refuses %s', (_, lie, why) => {
+    const { valid, judge } = LAB_CASES['algoglyph_lab_union-find'];
+    const { answer } = ask('algoglyph_lab_union-find', valid);
+    expect(judge(valid, answer)).toEqual([]);
     lie(answer);
     expect(judge(valid, answer).join('\n')).toMatch(why);
   });

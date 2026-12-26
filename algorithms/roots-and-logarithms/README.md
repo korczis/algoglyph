@@ -53,11 +53,64 @@ pedagogy:
     - Newton's method does not gain a fixed number of digits a step; it doubles the number it has, so the first steps from a poor start gain almost nothing.
     - The secant method is not a slower Newton by a constant; its order is the golden ratio, so its digits multiply by 1.618 a step.
     - A logarithm does not need a series to begin; square roots and division alone give it, one bit at a time.
+  exercises:
+    - id: lean-on-the-old-guess
+      prompt: Weight the old iterate twice in Newton's mean, as one would for a cube root, then run it and read which properties the independent oracle names. Where do the iterates settle, and how fast do the digits come?
+      input: { a: 2, digits: 6, iterations: 8, steps: 30, rungs: 12 }
+      mutations:
+        - { find: 'newton.push((x + t / x) / 2);', replace: 'newton.push((2 * x + t / x) / 3);' }
+      violates: [iterates-computed-without-overflow, steps-trace-repeats-the-iterates]
+    - id: subtract-the-rung
+      prompt: Take each rung that fits away from the number by subtraction instead of dividing it out. A logarithm turns products into sums; what do the bits add up to now?
+      input: { a: 7, digits: 6, iterations: 8, steps: 30, rungs: 12 }
+      mutations:
+        - { find: 'x = (x * s) / r;', replace: 'x = x - (r - s);' }
+      violates: [ladder-climbed-rung-by-rung]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { a: 2, digits: 6, iterations: 8, steps: 30, rungs: 12 }
+      mutations:
+        - { find: 'newton.push((x + t / x) / 2);', replace: 'newton.push((2 * x + t / x) / 3);' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [iterates-computed-without-overflow, steps-trace-repeats-the-iterates]
   questions:
     - Why does Newton's error square each step, and what does that do to the number of correct digits?
     - Why is the secant method's order (1 + √5)/2?
     - Why does 2ᵏ(10^(1/2ᵏ) − 1) tend to ln 10, and why does its error halve each rung?
     - How many bisection steps give 200 digits?
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: number-and-precision-in-range, statement: 'a is an integer from 2 to 9, digits from 2 to 8, iterations from 1 to 30, steps from 1 to 400, and rungs from 2 to three times the digits.' }
+  oracle: roots-and-logarithms-reference
+  properties:
+  - root-found-in-exact-integers
+  - iterates-computed-without-overflow
+  - ladder-climbed-rung-by-rung
+  - digits-and-rates-measured
+  - steps-trace-repeats-the-iterates
+  trace:
+    path: steps
+    adapter: root-iterates
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that the bound on the reference root names one integer, that no Newton iterate after the first falls below it, and that bisection keeps its bracket, and states the root and both lists of iterates of each reference case; the orders of convergence and the logarithms are not proved, and nothing proves that algorithm.rhai computes this model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.RootsAndLogarithms
+      title: Roots and Logarithms by Hand, the roots of the reference cases stated to Lean
+      statement: 'Rooted {a} {digits} {reference} {newton} {bisection}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'newton.push((x + t / x) / 2);', replace: 'newton.push((2 * x + t / x) / 3);' }
+    editViolates: iterates-computed-without-overflow
+    editLabel: how Newton averages
+    stepWord: Iterate
+    lieViolates: [iterates-computed-without-overflow]
 algorithm:
   paradigm: iterative-refinement
   properties:
@@ -215,6 +268,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `scale` | 100000000 |
 | `secant` | [100000000, 200000000, 133333334, 140000000, … 15 items] |
 | `secant_ratio` | null |
+| `steps` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 15 items] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
 
@@ -236,6 +290,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 - a chart of `ladder_sums`
 - a chart of `newton`
 - a chart of `secant`
+- a table of `steps` (["k", "newton", "newton_digits", "secant", "secant_digits"])
 
 ## Run it
 

@@ -1,0 +1,9 @@
+{
+  "requests": [],
+  "lies": [
+    {"id":"day-of-the-year-off-by-one","input":{"year":0,"month":3,"day":1},"set":{"/day_of_year":62}},
+    {"id":"weekday-off-by-one","input":{"year":1970,"month":1,"day":1},"set":{"/weekday":5}},
+    {"id":"century-called-a-leap-year","input":{"year":1900,"month":3,"day":1},"set":{"/leap":true}},
+    {"id":"30-february-taken-for-1-march","input":{"year":2000,"month":2,"day":30},"output":{"days":11017,"weekday":3,"day_of_year":61,"leap":true,"steps":[{"phase":"to-days","days":11017},{"phase":"to-date","year":2000,"month":2,"day":30}]}}
+  ]
+}

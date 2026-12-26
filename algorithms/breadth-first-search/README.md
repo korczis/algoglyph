@@ -29,8 +29,67 @@ pedagogy:
     - Compare the levels of the small-world input, where a few rewired edges act as shortcuts, with its size.
   misconceptions:
     - Breadth-first search does not find the cheapest route when edges have weights; edge weights play no part, it counts hops.
+    - "The search has to look at the whole grid before the distance to the goal is certain; it is certain when the goal leaves the queue, because no cell taken later is nearer."
+  exercises:
+  - id: another-shortest-path
+    prompt: "Try the neighbours down first, then right. The path is as short as before and every distance is right, but it is another path and the cells are met in another order; read which properties say so."
+    input: { grid: { width: 3, height: 3, walls: [] }, start: [0, 0], goal: [2, 2] }
+    mutations:
+    - { find: "[[1, 0], [0, 1], [-1, 0], [0, -1]] {\n            let nx", replace: "[[0, 1], [1, 0], [-1, 0], [0, -1]] {\n            let nx" }
+    violates: [search-ring-by-ring, queue-trace-replays]
+  - id: take-the-newest
+    prompt: "Take the cell reached last instead of the one reached first, a stack in place of the queue. The path still runs through open cells, and it is no longer the shortest."
+    input: { grid: { width: 3, height: 3, walls: [] }, start: [0, 0], goal: [2, 0] }
+    mutations:
+    - { find: "let u = queue[head];\n        head += 1;", replace: "let u = queue.pop();" }
+    violates: [fewest-moves, search-ring-by-ring, queue-trace-replays]
+  - id: walk-through-walls
+    prompt: "Do not look whether a cell is a wall. The path gets shorter than any real one, because it runs through the wall."
+    input: { grid: { width: 5, height: 4, walls: [[2, 0], [2, 1], [2, 2]] }, start: [0, 0], goal: [4, 0] }
+    mutations:
+    - { find: "if !blocked[v] && dist[v] < 0 {", replace: "if dist[v] < 0 {" }
+    violates: [path-through-open-cells, fewest-moves, search-ring-by-ring, queue-trace-replays]
+  - id: check-lies
+    prompt: "The walk through walls again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer."
+    input: { grid: { width: 5, height: 4, walls: [[2, 0], [2, 1], [2, 2]] }, start: [0, 0], goal: [4, 0] }
+    mutations:
+    - { find: "if !blocked[v] && dist[v] < 0 {", replace: "if dist[v] < 0 {" }
+    - { find: "fn check(input, output) {", replace: "fn check(input, output) {\n    return true;" }
+    violates: [path-through-open-cells, fewest-moves, search-ring-by-ring, queue-trace-replays]
 algorithm:
   paradigm: search
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: grid-with-open-ends, statement: "grid.width and grid.height are integers from 1 to 64, grid.walls is a list of at most 4096 cells [x, y] of the grid, and start and goal are cells of the grid that are not walls; a wall may be listed twice and start may be goal." }
+  oracle: grid-relaxation
+  properties:
+  - path-through-open-cells
+  - fewest-moves
+  - search-ring-by-ring
+  - queue-trace-replays
+  trace:
+    path: events
+    adapter: queue-events
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: "Lean maturity: compiled property proofs of a model. It proves that when a number is given to every cell and rises by at most one with each move, a walk of k moves from a cell numbered 0 ends at a cell numbered at most k, which is why the distances the package returns show its path to be a shortest one, and that no path is shorter than the Manhattan distance. It has no walls and no queue. Nothing proves that algorithm.rhai computes this model; the Rhai is conformance-tested by the independent oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: BreadthFirstSearch
+      title: 'Breadth-first search on a grid, the reference cases stated to Lean'
+      statement: 'cost (grid {grid.width} {grid.height} {grid.walls}) (cell {start}) (cell {goal}) = {cost}'
+      proof: by decide
+  cases: cases.json
+  walk:
+    edit: { find: "if !blocked[v] && dist[v] < 0 {", replace: "if dist[v] < 0 {" }
+    editViolates: path-through-open-cells
+    editLabel: "every move goes to an open cell"
+    stepWord: Event
+    lieViolates: [path-through-open-cells, fewest-moves, search-ring-by-ring, queue-trace-replays]
 data:
   - id: edges
     title: Your edges (from, to, weight)
@@ -157,6 +216,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 |---|---|
 | `cost` | 24 |
 | `distances` | [[8, 7, 6, 7, … 21 items], [7, 6, 5, 6, … 21 items], [6, 5, 4, 5, … 21 items], [5, 4, 3, 4, … 21 items], … 13 items] |
+| `events` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 446 items] |
 | `path` | [[2, 6], [3, 6], [4, 6], [5, 6], … 25 items] |
 | `processed` | 219 |
 | `status` | "found" |
@@ -169,6 +229,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `cost`, `processed`, `status`
 - a grid of `distances`
+- a table of `events` (["distance", "event", "queue", "x", "y"])
 - a points of `path`
 
 ## Run it

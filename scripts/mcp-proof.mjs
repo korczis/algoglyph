@@ -17,6 +17,7 @@
 // Exit 1 on any finding.
 //
 //   node scripts/mcp-proof.mjs --url http://127.0.0.1:8787/ --native target/debug/algoglyph [--out dir]
+import { headers, request } from './lib/mcp.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -111,23 +112,23 @@ await page.goto(url, { waitUntil: 'load' });
 await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 60000 })
   .catch(async () => { await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 60000 }); });
 const controlled = await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? null);
-const rpc = (body) => page.evaluate(async ([u, b]) => {
-  const r = await fetch(new URL('mcp', u), { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(b) });
+const rpc = (body) => page.evaluate(async ([u, b, h]) => {
+  const r = await fetch(new URL('mcp', u), { method: 'POST', headers: h, body: JSON.stringify(b) });
   return { status: r.status, text: await r.text() };
-}, [url, body]);
-const init = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'proof', version: '1' } } });
-const list = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+}, [url, body, headers(body)]);
+const init = await rpc(request(1, 'server/discover'));
+const list = await rpc(request(2, 'tools/list'));
 const sw = {};
 let id = 10;
 for (const [name, a] of Object.entries(cases)) {
-  const r = await rpc({ jsonrpc: '2.0', id: id++, method: 'tools/call', params: { name: TOOL, arguments: a } });
+  const r = await rpc(request(id++, 'tools/call', { name: TOOL, arguments: a }));
   sw[name] = { status: r.status, result: JSON.parse(r.text).result };
 }
 const swCert = {};
 for (const [t, reqs] of Object.entries(certReqs)) {
   swCert[t] = [];
   for (const a of reqs) {
-    const r = await rpc({ jsonrpc: '2.0', id: id++, method: 'tools/call', params: { name: t, arguments: a } });
+    const r = await rpc(request(id++, 'tools/call', { name: t, arguments: a }));
     swCert[t].push(JSON.parse(r.text).result);
   }
 }
@@ -135,7 +136,7 @@ const swLab = {};
 for (const [t, reqs] of Object.entries(labReqs)) {
   swLab[t] = [];
   for (const a of reqs) {
-    const r = await rpc({ jsonrpc: '2.0', id: id++, method: 'tools/call', params: { name: t, arguments: a } });
+    const r = await rpc(request(id++, 'tools/call', { name: t, arguments: a }));
     swLab[t].push(JSON.parse(r.text).result);
   }
 }
@@ -149,7 +150,7 @@ if (!tools.some((t) => t.name === TOOL)) fail(`native tools/list has no ${TOOL}`
 const swTools = JSON.parse(list.text).result?.tools ?? [];
 if (swTools.length !== tools.length) fail(`tool count differs: native ${tools.length}, worker ${swTools.length}`);
 if (!controlled) fail('no service worker controls the page');
-if (init.status !== 200) fail(`worker initialize answered HTTP ${init.status}`);
+if (init.status !== 200) fail(`worker discovery answered HTTP ${init.status}`);
 const costs = {};
 for (const name of ['valid', 'changed']) {
   const n = native[name];

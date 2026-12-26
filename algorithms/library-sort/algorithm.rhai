@@ -106,37 +106,23 @@ fn run(input) {
                     end = pos + 1;
                 }
             } else {
+                // from `end` on every cell is a gap, and `end` stays below 2n: one lies to the right
                 let r = pos;
                 while r < cap && from[r] >= 0 {
                     r += 1;
                 }
-                if r < cap {
-                    let k = r;
-                    while k > pos {
-                        key[k] = key[k - 1];
-                        from[k] = from[k - 1];
-                        k -= 1;
-                    }
-                    key[pos] = x;
-                    from[pos] = i;
-                    cell = pos;
-                    moved = r - pos;
-                    if r + 1 > end {
-                        end = r + 1;
-                    }
-                } else {
-                    let l = pos - 1;
-                    while from[l] >= 0 {
-                        l -= 1;
-                    }
-                    for k in (l + 1)..pos {
-                        key[k - 1] = key[k];
-                        from[k - 1] = from[k];
-                    }
-                    key[pos - 1] = x;
-                    from[pos - 1] = i;
-                    cell = pos - 1;
-                    moved = pos - 1 - l;
+                let k = r;
+                while k > pos {
+                    key[k] = key[k - 1];
+                    from[k] = from[k - 1];
+                    k -= 1;
+                }
+                key[pos] = x;
+                from[pos] = i;
+                cell = pos;
+                moved = r - pos;
+                if r + 1 > end {
+                    end = r + 1;
                 }
             }
             count += 1;
@@ -169,25 +155,86 @@ fn run(input) {
     }
 }
 
-// Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the copy back is n writes and there are ⌊lg(n − 1)⌋ + 1 rebalances (none below two keys).
+// Independent of `run`: the result is ascending and holds every key as often as the input does,
+// and the copy back is n writes. The rows are replayed on a shelf of input positions: before the
+// 2nd, 3rd, 5th, 9th, … key it is spread out with a gap after each; a key goes into its row's cell,
+// past as many keys as the row says, up to the nearest gap. The shelf must end in the order of the
+// result, equal keys in input order, and the cells that change on the way are the auxiliary writes.
+// The probes of a search have a bound alone, since a row does not say where it looked: each leaves
+// less than half the cells in use, so ⌊lg cells⌋ + 1 at most, and one at least.
 fn check(input, output) {
     let a = input.keys;
+    let s = output.sorted;
     let n = a.len();
-    let lg = 0;
-    if n >= 2 {
-        let p = 1;
-        while p * 2 <= n - 1 {
-            p *= 2;
-            lg += 1;
+    let steps = output.steps;
+    let rows = if n >= 2 { n } else { 0 };
+    if !ascending(s) || !same_keys(a, s) || steps.len() != rows {
+        return false;
+    }
+    let shelf = [];
+    shelf.pad(2 * n + 2, -1);
+    let end = 0;
+    let next = 1;
+    let rebalances = 0;
+    let comparisons = 0;
+    let changed = 0;
+    for i in 0..rows {
+        let r = steps[i];
+        let due = i == next;
+        if due {
+            let keys = shelf.filter(|p| p >= 0);
+            for j in 0..i {
+                if shelf[2 * j + 1] != keys[j] {
+                    changed += 1;
+                }
+                shelf[2 * j] = -1;
+                shelf[2 * j + 1] = keys[j];
+            }
+            // the keys since the last spread reached at most cell 3i / 2, so nothing is left beyond
+            end = 2 * i;
+            next *= 2;
+            rebalances += 1;
+        }
+        let least = if i > 0 { 1 } else { 0 };
+        let most = if i > 0 { lg(end) + 1 } else { 0 };
+        let gap = r.cell + r.moved;
+        if r.step != i + 1
+            || r.key != a[i]
+            || r.rebalanced != due
+            || r.comparisons < least
+            || r.comparisons > most
+            || r.cell < 0
+            || r.moved < 0
+            || gap > 2 * n + 1
+            || shelf.index_of(-1, r.cell) != gap
+        {
+            return false;
+        }
+        // the gap closes and the key's cell opens: every cell from one to the other changes
+        shelf.remove(gap);
+        shelf.insert(r.cell, i);
+        changed += r.moved + 1;
+        comparisons += r.comparisons;
+        if gap + 1 > end {
+            end = gap + 1;
         }
     }
-    let rebalances = if n >= 2 { lg + 1 } else { 0 };
-    let writes = if n >= 2 { n } else { 0 };
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
-        && output.writes == writes
+    let k = 0;
+    let before = -1;
+    for p in shelf {
+        if p >= 0 {
+            if a[p] != s[k] || (k > 0 && s[k - 1] == s[k] && p < before) {
+                return false;
+            }
+            before = p;
+            k += 1;
+        }
+    }
+    output.n == n
         && output.rebalances == rebalances
+        && output.comparisons == comparisons
+        && output.writes == rows
+        && output.aux_writes == changed
 }
 
 // True when every key of `s` is at most the key after it.
@@ -238,4 +285,15 @@ fn same_keys(a, s) {
         i = j;
     }
     true
+}
+
+// ⌊lg m⌋, and 0 below 2.
+fn lg(m) {
+    let e = 0;
+    let p = 2;
+    while p <= m {
+        p *= 2;
+        e += 1;
+    }
+    e
 }

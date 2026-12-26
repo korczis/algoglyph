@@ -4,8 +4,8 @@
 // and the plate headless at every extreme setting.
 import { describe, expect, it } from 'vitest';
 import { calm } from '../src/core/pace';
-import plate from '../src/plates/bozosort/plate';
-import { bozoChain, bozoRun, countInversions, expectedSwaps, KERNEL_ATTEMPTS } from '../src/plates/bozosort/bozosort';
+import plate from '../algorithms/bozosort/plate/plate';
+import { bozoChain, bozoRun, countInversions, expectedSwaps, KERNEL_ATTEMPTS } from '../algorithms/bozosort/plate/bozosort';
 import { input, isSorted, runSeed } from '../src/plates/_shared/sort-input/input';
 import { factorial, solve } from '../src/plates/_shared/theory/combinatorics';
 import { extremes, headless, kernelRun, lead } from './support/esoteric';

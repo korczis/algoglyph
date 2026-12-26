@@ -14,7 +14,8 @@ export type LabRequest =
   | { op: 'eval'; script: string; scope?: Record<string, unknown> }
   | { op: 'describe'; name: string; source: string }
   | { op: 'install'; name: string; source: string }
-  | { op: 'views'; value: unknown };
+  | { op: 'views'; value: unknown }
+  | { op: 'analyse'; source: string };
 
 /** A function answering requests from an instantiated lab module. */
 export function labOf(instance: WebAssembly.Instance): (req: LabRequest) => Envelope<unknown> {

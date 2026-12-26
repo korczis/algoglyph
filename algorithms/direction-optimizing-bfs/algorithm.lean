@@ -19,6 +19,8 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `directions_agree`: from the same frontier and the same reached vertices, both sides find the same
   vertices at one level. That no choice of sides changes a whole run's distances is not a theorem
   here; it is what `certified_unique` says of any two runs whose labels both pass the reading.
+- `reads_sound`, `reads_shortest`: a program that reads each link once accepts only the shortest
+  distances; the reference cases are proved by it.
 
 Not proved:
 - Anything about `algorithm.rhai`: `topDown` and `bottomUp` model one level over lists; the queue,
@@ -154,5 +156,58 @@ theorem directions_agree [DecidableEq V] {all : List V} {g : List (V × V)} {f s
     exact ⟨h _ hl, hs, u, hu, hl⟩
   · rintro ⟨_, hs, u, hu, hl⟩
     exact ⟨hs, u, hu, hl⟩
+
+/-! ## The reading, run -/
+
+/-- The links of the adjacency lists `cases.json` writes: `links[u]` holds the ends of `u`. -/
+def linksOf (l : List (List Nat)) : List (Nat × Nat) :=
+  l.zipIdx.flatMap fun (ends, u) => ends.map fun v => (u, v)
+
+/-- A list of distances as a labelling, `-1` for a vertex no walk reaches. -/
+def label (ds : List Int) (v : Nat) : Option Nat :=
+  match ds[v]? with
+  | some (.ofNat k) => some k
+  | _ => none
+
+/-- What the package's `check` reads, as a program: each link once, and a parent for each vertex. -/
+def reads (g : List (Nat × Nat)) (s : Nat) (ds : List Int) : Bool :=
+  label ds s == some 0 &&
+    (g.all fun e => match label ds e.1, label ds e.2 with
+      | some k, some j => Nat.ble j (k + 1)
+      | some _, none => false
+      | none, _ => true) &&
+    (List.range ds.length).all fun v => match label ds v with
+      | none => true
+      | some k => Nat.beq v s || g.any fun e => Nat.beq e.2 v && label ds e.1 == some (k - 1) && Nat.ble 1 k
+
+theorem reads_sound {g : List (Nat × Nat)} {s : Nat} {ds : List Int} (h : reads g s ds = true) :
+    Certified g s (label ds) := by
+  simp only [reads, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
+  obtain ⟨⟨hs, hl⟩, hp⟩ := h
+  refine ⟨hs, ?_, ?_⟩
+  · intro u v k he hu
+    have := hl (u, v) he
+    simp only [hu] at this
+    cases hv : label ds v with
+    | none => simp [hv] at this
+    | some j => exact ⟨j, rfl, by simpa [hv] using this⟩
+  · intro v k hv ne
+    have hlt : v < ds.length := by
+      unfold label at hv
+      split at hv
+      · rename_i e
+        exact (List.getElem?_eq_some_iff.1 e).1
+      · simp at hv
+    have := hp v (List.mem_range.2 hlt)
+    simp only [hv, Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true, beq_iff_eq, Nat.beq_eq,
+      Nat.ble_eq] at this
+    rcases this with e | ⟨⟨a, b⟩, he, ⟨hb, ha⟩, h1⟩
+    · exact absurd e ne
+    · exact ⟨a, k - 1, by simpa [← hb] using he, ha, by omega⟩
+
+/-- Every answer that passes the reading holds the shortest distance of every vertex. -/
+theorem reads_shortest {g : List (Nat × Nat)} {s : Nat} {ds : List Int} (h : reads g s ds = true)
+    (v k : Nat) : label ds v = some k ↔ Walk g k s v ∧ ∀ n, Walk g n s v → k ≤ n :=
+  label_iff_shortest (reads_sound h) v k
 
 end Algoglyph.DirectionOptimizingBfs

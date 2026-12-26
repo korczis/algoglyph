@@ -1,0 +1,106 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "pathfinding-compare"
+title = "Dijkstra or A*? Predict, run, change the map"
+status = "live"
+engine = "custom"
+taxonomy = "graphs/shortest-paths"
+
+[parts]
+readme = true
+manifest = true
+rhai = false
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field goal (a value) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.pathfinding.compare"
+tool = "algoglyph_pathfinding_compare"
+contract_version = 1
+kind = "rust"
+contract_digest = "sha256:ec6caf0f1c687d1fe8ec9154a4da87b47b5b69c477c69f30b74ff80a64cebc0c"
+
+[[capability.params]]
+default = "summary"
+help = "How much of each run the result carries."
+label = "Detail"
+options = ["summary", "trace"]
+path = "detail"
+type = "string"
+
+[[capability.params]]
+default = [18, 6]
+help = "A cell, `[x, y]`."
+label = "Goal"
+max_items = 2
+path = "goal"
+type = "point"
+
+[[capability.params]]
+default = 13
+help = "Rows, 1 to 64."
+label = "Height"
+min = 0
+path = "grid.height"
+type = "integer"
+
+[[capability.params]]
+default = [[10, 0], [10, 1], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8], [10, 9], [10, 10], [10, 11], [10, 12]]
+help = "Impassable cells, `[x, y]` each."
+label = "Walls"
+path = "grid.walls"
+type = "json"
+
+[[capability.params]]
+default = 21
+help = "Columns, 1 to 64."
+label = "Width"
+min = 0
+path = "grid.width"
+type = "integer"
+
+[[capability.params]]
+default = "manhattan"
+help = "A*'s estimate of the distance left."
+label = "Heuristic"
+options = ["manhattan", "zero"]
+path = "heuristic"
+type = "string"
+
+[[capability.params]]
+default = [2, 6]
+help = "A cell, `[x, y]`."
+label = "Start"
+max_items = 2
+path = "start"
+type = "point"
+
+[[capability.views]]
+fields = ["algorithm", "cost", "processed", "pushed", "stale_skipped", "status"]
+kind = "compare"
+of = ["astar", "dijkstra"]
+
+[[capability.views]]
+keys = ["capability", "contract_version", "detail", "findings.both_found", "findings.fewer_processed", "findings.processed_difference", "findings.same_cost", "heuristic"]
+kind = "readouts"
+
+[[capability.views]]
+key = "astar.path"
+kind = "points"
+
+[[capability.views]]
+key = "dijkstra.path"
+kind = "points"

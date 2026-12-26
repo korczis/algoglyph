@@ -53,7 +53,7 @@ tool = "algoglyph_cartesian-tree-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/cartesian-tree-sort/algorithm.rhai"
-digest = "sha256:70c1647f4ed1d66aee1975e42b6ba64d512d41362dc3eb4675a270f799e0177f"
+digest = "sha256:ecb5a7724c645fac363fc4c3ae00a1055308dc71f05891008c3eb0ce14611e26"
 contract_digest = "sha256:b1bb2f121bdd3a5335b65ff3ffca2264fd92af7592710f2a071fd5e957f3f5e9"
 check = true
 

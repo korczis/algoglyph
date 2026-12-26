@@ -20,6 +20,8 @@
 //   { … }                            source verbatim (JSON for input and smart cells, Rhai for
 //   ```                              the rest)
 //
+//   <!-- algoglyph:flows {…} -->     the workflows its flow cells name, by digest (ADR 0043), when
+//                                    the document carries them
 //   <!-- algoglyph:lock {…} -->      the pins (capability versions and digests), last, so the
 //                                    prose stays readable
 //
@@ -33,11 +35,11 @@ const TAG = 'algoglyph:';
 const LIVEBOOK_TAG = 'livebook:';
 
 export type DocKind = 'livebook' | 'runbook';
-export type CellKind = 'input' | 'smart' | 'rhai' | 'assert' | 'package' | 'notebook' | 'foreign';
-export const CELL_KINDS: CellKind[] = ['input', 'smart', 'rhai', 'assert', 'package', 'notebook', 'foreign'];
+export type CellKind = 'input' | 'smart' | 'rhai' | 'assert' | 'package' | 'notebook' | 'flow' | 'foreign';
+export const CELL_KINDS: CellKind[] = ['input', 'smart', 'rhai', 'assert', 'package', 'notebook', 'flow', 'foreign'];
 /** The fence language each kind is written in. */
 export const LANG: Record<CellKind, string> = {
-  input: 'json', smart: 'json', rhai: 'rhai', assert: 'rhai', package: 'rhai', notebook: 'text', foreign: 'elixir',
+  input: 'json', smart: 'json', rhai: 'rhai', assert: 'rhai', package: 'rhai', notebook: 'text', flow: 'json', foreign: 'elixir',
 };
 
 /** What a runbook asks of a step (a section): an approval before it runs, and how often to retry. */
@@ -59,7 +61,8 @@ export interface Cell {
   /** A smart cell's capability and contract version. */
   capability?: string;
   version?: number;
-  /** A smart cell's request fields taken from another cell's value: request path → `cell.path`. */
+  /** A smart cell's request fields, or a flow cell's `node.param`, taken from another cell's value:
+   * path → `cell.path`. */
   bind?: Record<string, string>;
   /** Cells this one declares it reads, beyond those its source names. */
   uses?: string[];
@@ -90,6 +93,8 @@ export interface Doc {
   intro: string;
   sections: Section[];
   lock: Lock;
+  /** Workflows the document carries for its flow cells: digest → FlowLink query (ADR 0043). */
+  flows?: Record<string, string>;
   /** True when the file is Elixir Livebook's own, read here without running. */
   foreign?: boolean;
 }
@@ -205,19 +210,29 @@ export function parse(text: string): Doc {
   while (i < lines.length) {
     const line = lines[i];
     const trimmed = line.trim();
-    if (trimmed.startsWith(`<!-- ${TAG}lock`) || trimmed.startsWith(`<!--${TAG}lock`)) {
-      const body: string[] = [trimmed.replace(/^<!--\s*algoglyph:lock/, '')];
+    const block = /^<!--\s*algoglyph:(lock|flows)/.exec(trimmed);
+    if (block) {
+      const what = block[1];
+      const body: string[] = [trimmed.slice(block[0].length)];
       while (!body[body.length - 1].includes('-->')) {
         i++;
-        if (i >= lines.length) throw new FormatError(i, 'the lock comment never closes');
+        if (i >= lines.length) throw new FormatError(i, `the ${what} comment never closes`);
         body.push(lines[i]);
       }
       const json = body.join('\n').replace(/-->\s*$/, '');
       try {
-        const lock = JSON.parse(json) as Lock;
-        doc.lock = { ...(lock.lab ? { lab: lock.lab } : {}), capabilities: lock.capabilities ?? {} };
+        if (what === 'lock') {
+          const lock = JSON.parse(json) as Lock;
+          doc.lock = { ...(lock.lab ? { lab: lock.lab } : {}), capabilities: lock.capabilities ?? {} };
+        } else {
+          const flows = JSON.parse(json) as Record<string, unknown>;
+          if (!flows || typeof flows !== 'object' || Array.isArray(flows) || !Object.values(flows).every((v) => typeof v === 'string')) {
+            throw new Error('it is not a map of digests to links');
+          }
+          doc.flows = flows as Record<string, string>;
+        }
       } catch (e) {
-        throw new FormatError(i + 1, `the lock is not JSON: ${(e as Error).message}`);
+        throw new FormatError(i + 1, `the ${what} ${what === 'lock' ? 'is' : 'are'} not JSON: ${(e as Error).message}`);
       }
       i++;
       continue;
@@ -343,6 +358,10 @@ export function serialize(doc: Doc): string {
       const f = fence(b.source);
       out.push(cellMeta(b), '', `${f}${b.lang}`, b.source, f, '');
     }
+  }
+  const flows = Object.keys(doc.flows ?? {}).sort();
+  if (flows.length) {
+    out.push(`<!-- ${TAG}flows`, JSON.stringify(Object.fromEntries(flows.map((k) => [k, doc.flows![k]])), null, 2), '-->', '');
   }
   const caps = Object.keys(doc.lock.capabilities).sort();
   if (caps.length || doc.lock.lab) {

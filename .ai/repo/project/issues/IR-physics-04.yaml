@@ -10,9 +10,9 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: mink
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/minkowski-diagram
-  - catalogue/entries/minkowski-diagram.md
+  - algorithms/minkowski-diagram/README.md
   - algorithms/currents-and-magnetic-fields
-  - catalogue/entries/currents-and-magnetic-fields.md
+  - algorithms/currents-and-magnetic-fields/README.md
   - algorithms/magnetism-of-matter
   - algorithms/magnetism-of-matter/README.md
   - algorithms/superconductivity
@@ -24,13 +24,13 @@ scope:
   - algorithms/stable-fluids
   - algorithms/stable-fluids/README.md
   - algorithms/brownian-walkers
-  - catalogue/entries/brownian-walkers.md
+  - algorithms/brownian-walkers/README.md
   - algorithms/crystal-lattices
   - algorithms/crystal-lattices/README.md
   - algorithms/hard-disk-gas
   - algorithms/hard-disk-gas/README.md
   - algorithms/ising-model
-  - catalogue/entries/ising-model.md
+  - algorithms/ising-model/README.md
   - algorithms/rate-processes
   - algorithms/rate-processes/README.md
   - algorithms/thermo-diagrams

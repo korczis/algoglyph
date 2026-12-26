@@ -26,7 +26,7 @@ function errorsAfter(edit: (root: string) => void): string[] {
 
 /** Remove pedagogy, algorithm and bounds from an entry's front matter, keeping everything else. */
 function stripThirdPiece(root: string, id: string): void {
-  const file = join(root, 'catalogue', 'entries', `${id}.md`);
+  const file = join(root, 'algorithms', id, 'README.md');
   const text = readFileSync(file, 'utf8');
   const kept: string[] = [];
   let skipping = false;
@@ -50,7 +50,7 @@ describe('the documented-wing gate', () => {
   it('refuses a live entry of a documented wing without pedagogy, algorithm or bounds', () => {
     const errors = errorsAfter((root) => stripThirdPiece(root, 'towers-of-hanoi'));
     expect(errors).toHaveLength(1);
-    expect(errors[0]).toMatch(/towers-of-hanoi\.md: live in foundations, a documented wing .* missing one of pedagogy, algorithm, bounds/);
+    expect(errors[0]).toMatch(/towers-of-hanoi\/README\.md: live in foundations, a documented wing .* missing one of pedagogy, algorithm, bounds/);
   });
 
   it('leaves a wing that is not listed alone: its live entries may still be catalogued only', () => {
@@ -74,7 +74,7 @@ describe('the documented-wing gate', () => {
     cpSync('catalogue', join(root, 'catalogue'), { recursive: true });
     cpSync('algorithms', join(root, 'algorithms'), { recursive: true });
     stripThirdPiece(root, 'towers-of-hanoi');
-    const { head } = splitFrontMatter(readFileSync(join(root, 'catalogue', 'entries', 'towers-of-hanoi.md'), 'utf8'));
+    const { head } = splitFrontMatter(readFileSync(join(root, 'algorithms', 'towers-of-hanoi', 'README.md'), 'utf8'));
     const fm = parse(head) as Record<string, unknown>;
     expect(fm.pedagogy ?? fm.algorithm ?? fm.bounds).toBeUndefined();
     expect(fm.sources).toBeTruthy();

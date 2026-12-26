@@ -28,6 +28,60 @@ pedagogy:
     - Find the negative cycle by walking parent edges back from the vertex the last round improved.
   misconceptions:
     - Negative edge weights do not by themselves make a negative cycle; the signed input has negative edges but, by construction, no negative cycle.
+    - V − 1 rounds are always needed; the rounds end with the first that changes nothing, and a lucky order of the edges makes that the second.
+    - Adding a constant to every weight removes the negative edges safely; it charges a path once per edge, so another path can become the shortest.
+  exercises:
+    - id: lengths-without-sign
+      prompt: Take the absolute value of every weight, then run it and read which properties the independent oracle names. Which way to vertex 1 is now preferred, and what does it really cost?
+      input: { vertices: 3, source: 0, edges: [[0, 1, 4], [0, 2, 5], [2, 1, -3]] }
+      mutations:
+        - { find: 'let via = du + e[2];', replace: 'let via = du + e[2].abs();' }
+      violates: [distances-least-from-source, relaxation-rounds-replay]
+    - id: stop-too-early
+      prompt: End the search with a round that changed one distance instead of none. The edges stand in the worst order here; which vertex is never reached?
+      input: { vertices: 3, source: 0, edges: [[1, 2, 1], [0, 1, 1]] }
+      mutations:
+        - { find: 'if relaxed == 0 {', replace: 'if relaxed <= 1 {' }
+      violates: [distances-least-from-source, parents-lead-to-the-source, relaxation-rounds-replay]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { vertices: 3, source: 0, edges: [[0, 1, 4], [0, 2, 5], [2, 1, -3]] }
+      mutations:
+        - { find: 'let via = du + e[2];', replace: 'let via = du + e[2].abs();' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [distances-least-from-source, relaxation-rounds-replay]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: weighted-graph-and-a-source, statement: 'vertices is an integer from 1 to 100; edges is a list of at most 2,000 integer triples [from, to, weight] with both ends from 0 to vertices − 1 and |weight| ≤ 1,000,000; and source is one of the vertices.' }
+  oracle: bellman-ford-reference
+  properties:
+  - distances-least-from-source
+  - negative-cycle-told-and-shown
+  - parents-lead-to-the-source
+  - relaxation-rounds-replay
+  trace:
+    path: by_round
+    adapter: relaxation-rounds
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that k rounds bound the cost of every walk of at most k edges, that a round which changes nothing leaves the least costs, and that no round does so while the source reaches a negative cycle, and states the distances of each reference case; nothing proves that algorithm.rhai computes this model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.BellmanFord
+      title: Bellman–Ford, the distances of the reference cases stated to Lean
+      statement: 'onLists {vertices} {source} {edges} = ({distances}, {settled})'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'let via = du + e[2];', replace: 'let via = du + e[2].abs();' }
+    editViolates: distances-least-from-source
+    editLabel: what an edge costs
+    stepWord: Round
+    lieViolates: [distances-least-from-source]
 algorithm:
   paradigm: iterative-refinement
 data:

@@ -8,7 +8,7 @@
 // pass over the data) and the Phase readout. The kernels simulate a memory of M keys,
 // M = max(4, ⌈√n⌉), on the array as the file; polyphase, cascade and oscillating merging, the
 // distribution sorts, funnelsort and the buffer tree mark phases only, never a whole pass.
-// Balanced multiway merging is a custom plate (src/plates/balanced-multiway-merge/merge.ts):
+// Balanced multiway merging is a custom plate (algorithms/balanced-multiway-merge/plate/merge.ts):
 // Runs on the tapes, Merge passes done, Records written. Replacement selection is a tree-engine
 // plate (src/kernels/tree/replacement-selection.ts): Runs written and Average run length.
 // Block transfers (Aggarwal and Vitter's I/O model) are what the entries' notes reason about; the
@@ -23,7 +23,7 @@ import { loadSorting } from '../src/kernels/sorting-wasm/_abi';
 import { seedOf, sidecarKernel } from '../src/kernels/sorting-wasm/_adapter';
 import { trace as treeTrace, workload } from '../src/engines/tree/trace';
 import { kernel as replacementSelection } from '../src/kernels/tree/replacement-selection';
-import { sortExternally } from '../src/plates/balanced-multiway-merge/merge';
+import { sortExternally } from '../algorithms/balanced-multiway-merge/plate/merge';
 
 const IDS = ['external-merge-sort', 'two-phase-multiway-merge-sort', 'tape-merge-sort', 'polyphase-merge-sort',
   'cascade-merge-sort', 'oscillating-merge-sort', 'external-radix-sort', 'external-quicksort', 'external-samplesort',

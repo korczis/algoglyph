@@ -146,11 +146,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:0a0150d84b21cf78e18d67910ca70a4812eabb1dc86b40de920b975a9b625cb6` |
+| Kontrakt | verze 1, `sha256:c7e63dd04d94671e7b27356131f8a0f6e20df334af2712ffa59ae370b83ac221` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/civil-days/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:956f5b05867c5e5d3443e01f6f941279af02ffc270d8bd913d01b339cb76a2f2` |
+| Balíček | `sha256:0482676f4d30f2ae4126575f806f62ad409c3e9b11ae8a0bb13c89440f7b6e38` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

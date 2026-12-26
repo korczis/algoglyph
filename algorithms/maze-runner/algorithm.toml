@@ -1,0 +1,155 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "maze-runner"
+title = "Maze Runner, a 3D race for up to three"
+status = "live"
+engine = "custom"
+taxonomy = "graphs/search"
+
+[parts]
+readme = true
+manifest = true
+rhai = false
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "start"
+label = "Start"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["contract_version", "dead_ends", "height", "passages", "seed", "solution_steps", "walk_steps", "width"]
+
+[[flow.params]]
+key = "algorithm"
+label = "Algorithm"
+kind = "select"
+options = ["aldous-broder", "binary", "sidewinder", "wilson"]
+value = "wilson"
+
+[[flow.params]]
+key = "format"
+label = "Format"
+kind = "select"
+options = ["ascii", "cells", "links", "png"]
+value = "ascii"
+
+[[flow.params]]
+key = "solution"
+label = "Solution"
+kind = "toggle"
+value = true
+
+[capability]
+id = "algoglyph.maze.generate"
+tool = "algoglyph_maze_generate"
+contract_version = 1
+kind = "rust"
+contract_digest = "sha256:9ffe1bfa501a77990e4e0b0f3a27fef7f11b98d39fb8fa77be8d412062e22f2b"
+
+[[capability.params]]
+default = "wilson"
+help = "How the maze is carved."
+label = "Algorithm"
+options = ["aldous-broder", "binary", "sidewinder", "wilson"]
+path = "algorithm"
+type = "string"
+
+[[capability.params]]
+default = 8
+help = "Pixels of a cell's side (png only); 80 when absent."
+label = "Cell size"
+min = 0
+path = "cell_size"
+type = "integer"
+
+[[capability.params]]
+default = "#fff"
+help = "Any CSS colour (png only); #fff when absent."
+label = "Color cell"
+path = "color_cell"
+type = "string"
+
+[[capability.params]]
+default = "#000"
+help = "Any CSS colour (png only); #000 when absent."
+label = "Color wall"
+path = "color_wall"
+type = "string"
+
+[[capability.params]]
+default = "ascii"
+help = "The form the maze is answered in."
+label = "Format"
+options = ["ascii", "cells", "links", "png"]
+path = "format"
+type = "string"
+
+[[capability.params]]
+help = "Where the solution ends; the last cell when absent."
+label = "Goal"
+max_items = 2
+path = "goal"
+type = "json"
+
+[[capability.params]]
+default = 8
+help = "Cells down, 1 to 1000; 5 when absent."
+label = "Height"
+min = 0
+path = "height"
+type = "integer"
+
+[[capability.params]]
+default = 4242
+help = "0 when absent."
+label = "Seed"
+min = 0
+path = "seed"
+type = "integer"
+
+[[capability.params]]
+default = true
+help = "Mark the solution in the text (ascii only)."
+label = "Solution"
+path = "solution"
+type = "boolean"
+
+[[capability.params]]
+default = 2
+help = "Pixels of a wall's thickness (png only); 20 when absent."
+label = "Wall size"
+min = 0
+path = "wall_size"
+type = "integer"
+
+[[capability.params]]
+default = 12
+help = "Cells across, 1 to 1000; 5 when absent."
+label = "Width"
+min = 0
+path = "width"
+type = "integer"
+
+[[capability.views]]
+keys = ["algorithm", "capability", "contract_version", "dead_ends", "height", "output.format", "output.text", "passages", "seed", "solution_steps", "walk_steps", "width"]
+kind = "readouts"

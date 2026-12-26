@@ -55,7 +55,7 @@ pedagogy:
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [sorted-is-permutation]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -74,8 +74,16 @@ contract:
     path: steps
     adapter: circle-sweeps
   formal:
-    relation_to_rhai: none
-    scope: 'algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (CircleSort.circleSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only.'
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: >-
+      Lean proves, for its own model on natural numbers, that a sweep exchanging nothing finds the keys sorted, that every exchange adds to a bounded weighted sum so that the sweeps end, and hence that the result is the one ascending arrangement of the keys. Nothing proves that algorithm.rhai computes that model, nor the counts it reports, nor how few sweeps suffice; the Rhai is conformance-tested by the independent oracle and the reference cases.
+    case_theorems:
+      file: cases.lean
+      namespace: CircleSort
+      title: Circle sort, the reference cases stated to Lean
+      statement: 'circleSort {keys} = {sorted}'
+      proof: 'circleSort_eq (by decide +kernel)'
   cases: cases.json
   walk:
     edit: { find: 'this[h] = t;', replace: 'this[h] = this[l];' }

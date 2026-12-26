@@ -106,16 +106,17 @@ s výchozím nastavením.
 
 ## Formální ověření
 
-Formální model chybí.
+Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Pro dynamic-time-warping neexistuje soubor v Leanu (úroveň Leanu 1); nic zde není formálně dokázáno. Rhai je ověřováno shodou s dynamickým programem po řádcích napsaným odděleně od něj a každá odpověď MCP je certifikována dolní mezí z LP duality na mřížce pásma.
+Lean dokazuje pro svůj vlastní model v přesných zlomcích, že každé políčko tabulky je nejmenší cena borcené cesty ke své dvojici uvnitř pásu, nebo správně říká, že žádná není, a že každá referenční vzdálenost je touto nejmenší cenou. Nic nedokazuje, že algorithm.rhai počítá tento model, ani neomezuje jeho zaokrouhlení, ani že je jeho zpětná cesta optimální; Rhai je ověřováno shodou s dynamickým programem po řádcích napsaným odděleně od něj a každá odpověď MCP je certifikována dolní mezí z LP duality.
 
 ## Poznámky pro výuku
 
 Nech žáky předpovědět cestu dvou stejných řad a pak řady proti sobě samé přehrané dvakrát pomaleji,
 než kteroukoli spustí. Pokažené cvičení odstraní z ceny absolutní hodnotu: cesta je stále platnou
 borcenou cestou a její vlastní ceny se stále sečtou, takže ji odhalí až nezávislý přepočet nejmenší
-ceny borcení. Řekni nahlas, že tu není důkaz v Leanu; balíček je ověřen shodou s dynamickým programem
+ceny borcení. Řekni nahlas, že soubor v Leanu dokazuje optimálnost tabulky pro svůj vlastní
+přesný model, ne pro skript; skript je ověřen shodou s dynamickým programem
 napsaným odděleně od něj a každá odpověď MCP nese certifikát dolní meze.
 
 ## Přístupnost
@@ -144,10 +145,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:c0a8649a5bae53903464021ccae44475db8bfe154eb642829a5ac4675f42f989` |
+| Kontrakt | verze 2, `sha256:1d7c95cd97e378b5bde0f76cc7257724b1832be061ffeb05d2720b112ac2e71b` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
+| Model v Leanu | `algorithms/dynamic-time-warping/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:a24075ceb61cdc59f782f6a98bfb80ea4cf18a7cfc4aa238013babb181bc6bab` |
+| Balíček | `sha256:0e394b8a5b3ff495ec9d9f81ac10cbeee70c8a158f96a23175b1e60d803db28b` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.5) |

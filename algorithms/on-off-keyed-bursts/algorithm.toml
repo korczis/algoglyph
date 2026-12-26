@@ -1,0 +1,98 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "on-off-keyed-bursts"
+title = "On-off keyed bursts"
+status = "live"
+engine = "custom"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = false
+lean = false
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field transmitters (a list of values) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.dsp.ook-bursts"
+tool = "algoglyph_dsp_ook-bursts"
+contract_version = 1
+kind = "rust"
+contract_digest = "sha256:2774eb588a17990c81054bf0286d0933d9c5a311fcce81cc860d1407476ef037"
+
+[[capability.params]]
+default = -45
+help = "The total power of its noise, in dBFS, -100 to 0; -45 when absent."
+label = "Noise dbfs"
+path = "noise_dbfs"
+type = "number"
+
+[[capability.params]]
+default = 13
+help = "How far a bin must stand out of its noise to open a burst, in dB, 6 to 40; 13 when absent."
+label = "Opens db"
+path = "opens_db"
+type = "number"
+
+[[capability.params]]
+default = 2000000
+help = "The band's sample rate, in Hz, 250000 to 24000000; 2000000 when absent."
+label = "Rate hz"
+min = 0
+path = "rate_hz"
+type = "integer"
+
+[[capability.params]]
+default = 0.25
+help = "How long it is received, in seconds: at most 6000000 samples; 0.5 when absent."
+label = "Seconds"
+path = "seconds"
+type = "number"
+
+[[capability.params]]
+default = 7
+help = "The noise generator's seed, 1 to 4294967295; 1 when absent."
+label = "Seed"
+min = 0
+path = "seed"
+type = "integer"
+
+[[capability.params]]
+help = "What sends, at most 8; none leaves the band to its noise."
+label = "Transmitters"
+path = "transmitters"
+type = "json"
+
+[[capability.params.default]]
+hz = -250000
+level_dbfs = -20
+runs_us = [350, 10850, 350, 1050, 1050, 350, 350, 1050, 1050, 350, 1050, 350, 350, 1050, 1050, 350, 350, 1050, 350, 1050, 1050, 350, 350, 1050, 1050, 350, 1050, 350, 350, 1050, 1050, 350, 350, 1050, 350, 1050, 1050, 350, 350, 1050, 1050, 350, 1050, 350, 350, 1050, 350, 1050, 350, 1050, 350, 10850, 350, 1050, 1050, 350, 350, 1050, 1050, 350, 1050, 350, 350, 1050, 1050, 350, 350, 1050, 350, 1050, 1050, 350, 350, 1050, 1050, 350, 1050, 350, 350, 1050, 1050, 350, 350, 1050, 350, 1050, 1050, 350, 350, 1050, 1050, 350, 1050, 350, 350, 1050, 350, 1050, 350, 1050, 350, 10850, 350, 1050, 1050, 350, 350, 1050, 1050, 350, 1050, 350, 350, 1050, 1050, 350, 350, 1050, 350, 1050, 1050, 350, 350, 1050, 1050, 350, 1050, 350, 350, 1050, 1050, 350, 350, 1050, 350, 1050, 1050, 350, 350, 1050, 1050, 350, 1050, 350, 350, 1050, 350, 1050, 350, 1050, 350]
+start_s = 0.03
+
+[[capability.params.default]]
+hz = 310000
+level_dbfs = -32
+runs_us = [500, 4000, 500, 1000, 500, 2000, 500, 1000, 500, 2000, 500, 2000, 500, 1000, 500, 2000, 500, 1000, 500, 2000, 500, 1000, 500, 1000, 500, 2000, 500, 4000, 500, 1000, 500, 2000, 500, 1000, 500, 2000, 500, 2000, 500, 1000, 500, 2000, 500, 1000, 500, 2000, 500, 1000, 500, 1000, 500, 2000, 500, 4000, 500, 1000, 500, 2000, 500, 1000, 500, 2000, 500, 2000, 500, 1000, 500, 2000, 500, 1000, 500, 2000, 500, 1000, 500, 1000, 500, 2000, 500]
+start_s = 0.05
+
+[[capability.views]]
+keys = ["capability", "contract_version", "opened"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["at_s", "cut", "hz", "level_dbfs", "snr_db"]
+key = "bursts"
+kind = "table"

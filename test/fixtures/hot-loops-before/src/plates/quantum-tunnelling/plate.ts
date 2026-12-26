@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/quantum-tunnelling/plate.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/quantum-tunnelling/plate/plate.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 import { mix, paletteParam, ramp, type Palette, type RGB } from '../../../../../../src/core/palette';
 import { bool, num, str, type PlateCode } from '../../../../../../src/core/plate';

@@ -1,0 +1,11 @@
+{
+  "requests": [
+    {"id":"longest-list","input":{"keys":[5,2,9,2,0,7,3]},"repeat":{"/keys":32}}
+  ],
+  "lies": [
+    {"id":"wrong-sorted","input":{"keys":[7]},"set":{"/sorted":[]}},
+    {"id":"wrong-sorted-0","input":{"keys":[7]},"set":{"/sorted/0":8}},
+    {"id":"wrong-sorted-0-2","input":{"keys":[4,4,4,4,4,4,4,4]},"set":{"/sorted/0":5}},
+    {"id":"nothing-sorted","input":{"keys":[2,1]},"set":{"/sorted":[2,1],"/steps":[]}}
+  ]
+}

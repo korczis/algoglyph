@@ -1,0 +1,385 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "modulation-and-demodulation",
+  "note": "Reference cases written apart from algorithm.rhai: the table written out by mirroring the Gray sequence and each decision searched over every level. Each size, energy, error count and last point is proved in Lean (cases.lean). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "four-points",
+      "why": "QPSK: each axis is the sign of one bit, and nothing is pushed",
+      "input": {
+        "bits_per_axis": 1,
+        "bits": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "push_i": 0,
+        "push_q": 0
+      },
+      "expect": {
+        "levels": 2,
+        "mean_energy": 2,
+        "bit_errors": 0,
+        "last_i": 1,
+        "last_q": -1
+      }
+    },
+    {
+      "id": "just-inside",
+      "why": "a push of 99 hundredths stays on the near side of every boundary, so no bit is lost",
+      "input": {
+        "bits_per_axis": 2,
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "push_i": 99,
+        "push_q": -99
+      },
+      "expect": {
+        "levels": 4,
+        "mean_energy": 10,
+        "bit_errors": 0,
+        "last_i": 1,
+        "last_q": -3
+      }
+    },
+    {
+      "id": "just-outside",
+      "why": "two hundredths more and every level but the edge is read as its neighbour, one bit each",
+      "input": {
+        "bits_per_axis": 2,
+        "bits": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "push_i": 101,
+        "push_q": 0
+      },
+      "expect": {
+        "levels": 4,
+        "mean_energy": 10,
+        "bit_errors": 4,
+        "last_i": 1,
+        "last_q": 3
+      }
+    },
+    {
+      "id": "on-the-boundary",
+      "why": "a point exactly between two levels is read as the upper one",
+      "input": {
+        "bits_per_axis": 2,
+        "bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "push_i": -100,
+        "push_q": -100
+      },
+      "expect": {
+        "levels": 4,
+        "mean_energy": 10,
+        "bit_errors": 0,
+        "last_i": 3,
+        "last_q": 3
+      }
+    },
+    {
+      "id": "past-the-edge",
+      "why": "a push far beyond the table reads every point as its corner",
+      "input": {
+        "bits_per_axis": 3,
+        "bits": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "push_i": 6400,
+        "push_q": -6400
+      },
+      "expect": {
+        "levels": 8,
+        "mean_energy": 42,
+        "bit_errors": 13,
+        "last_i": -1,
+        "last_q": 1
+      }
+    },
+    {
+      "id": "sixty-four-points",
+      "why": "64-QAM with a push of two and a half levels up",
+      "input": {
+        "bits_per_axis": 3,
+        "bits": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "push_i": 40,
+        "push_q": 500
+      },
+      "expect": {
+        "levels": 8,
+        "mean_energy": 42,
+        "bit_errors": 11,
+        "last_i": -1,
+        "last_q": -3
+      }
+    },
+    {
+      "id": "two-hundred-fifty-six-points",
+      "why": "256-QAM, four bits an axis, pushed inside the boundary",
+      "input": {
+        "bits_per_axis": 4,
+        "bits": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "push_i": -70,
+        "push_q": 30
+      },
+      "expect": {
+        "levels": 16,
+        "mean_energy": 170,
+        "bit_errors": 0,
+        "last_i": -11,
+        "last_q": -13
+      }
+    },
+    {
+      "id": "largest-table",
+      "why": "1024-QAM, five bits an axis, one axis over the boundary",
+      "input": {
+        "bits_per_axis": 5,
+        "bits": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "push_i": 0,
+        "push_q": -130
+      },
+      "expect": {
+        "levels": 32,
+        "mean_energy": 682,
+        "bit_errors": 5,
+        "last_i": 15,
+        "last_q": -23
+      }
+    },
+    {
+      "id": "a-single-symbol",
+      "why": "one symbol of four points, both signs flipped by the channel",
+      "input": {
+        "bits_per_axis": 1,
+        "bits": [
+          1,
+          1
+        ],
+        "push_i": -250,
+        "push_q": -250
+      },
+      "expect": {
+        "levels": 2,
+        "mean_energy": 2,
+        "bit_errors": 2,
+        "last_i": 1,
+        "last_q": 1
+      }
+    }
+  ]
+}

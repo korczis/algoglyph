@@ -22,13 +22,13 @@ translates:
   property.agrees-with-counting-sort: "sha256:a60ba1cd2a3fea27"
   property.partition-rows-consistent: "sha256:bec56102d7bf6510"
   property.comparisons-within-worst-case: "sha256:b6e3fe05f88e2627"
-  formal.scope: "sha256:569a94e157e695a4"
+  formal.scope: "sha256:7f49eb7550a9e890"
   param.keys: "sha256:4abfadfd09042b83"
   motivation: "sha256:639303aa9569b4de"
   steps: "sha256:191ad024965a5ba7"
   complexity-interpretation: "sha256:2371382b0293a832"
   experiment: "sha256:1f16b9a7798800b6"
-  teaching: "sha256:e2323267aa610583"
+  teaching: "sha256:abce71e14d42b0d8"
   accessibility: "sha256:9954d7fab936b505"
   objective.partition: "sha256:5c0cf18004ddd7c8"
   objective.bad-pivot: "sha256:42af5c0203ed575d"
@@ -91,7 +91,7 @@ nejvýše (n - 1)(n + 4)/2 srovnání: nejhorší případ pivota vpravo
 
 ## formal.scope
 
-Pro quicksort neexistuje soubor v Leanu; nic zde není formálně dokázáno. Rhai je ověřováno shodou: nezávislým orákulem a referenčními případy.
+Lean dokazuje, že jeho vlastní seznamový model quicksortu vrací vzestupnou permutaci vstupu a že výstup, který kontrola ve skriptu přijme, se rovná výsledku modelu; nic nedokazuje, že algorithm.rhai počítá tento model, ani jeho počty srovnání, výměn, kroků a zásobníku.
 
 ## param.keys
 
@@ -134,8 +134,9 @@ případ. Nakonec přidej opakovaný klíč a ověř, že výstup stále obsahuj
 
 Nech žáky odhadnout, kde pivot skončí, před každým rozdělením, a zdůvodnit, proč je seřazený vstup
 pro toto pravidlo pivota nejhorší. První pokažené cvičení zapíše pivot zpět změněný: výsledek může
-stále vypadat seřazeně, ale nezávislé orákulum jmenuje ztracenou multimnožinu klíčů. Řekni nahlas, že
-pro tento balíček není důkaz v Leanu: je ověřen shodou s referenčním řazením, počtem klíčů v multimnožině
+stále vypadat seřazeně, ale nezávislé orákulum jmenuje ztracenou multimnožinu klíčů. Řekni nahlas, co
+je dokázáno a co ne: Lean dokazuje svůj vlastní model quicksortu a to, že přijatý výstup je seřazený
+vstup; samotný skript je ověřen shodou s referenčním řazením, počtem klíčů v multimnožině
 a zdokumentovanou mezí nejhoršího případu, a to je slabší tvrzení než důkaz.
 
 ## accessibility

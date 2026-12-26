@@ -56,8 +56,11 @@ describe('the repository', () => {
     expect(l.cs.complete + l.cs.incomplete + l.cs.gap).toBe(l.packages);
     expect(l.cs.gap).toBe(l.packages - l.optedIn);
     expect(l.rows.find((r: { id: string }) => r.id === 'binary-search')).toMatchObject({ opted: true, cs: 'complete', en: 'complete' });
-    const plain = packages(ROOT).find((id: string) => !optedIn(ROOT).includes(id));
-    expect(l.rows.find((r: { id: string }) => r.id === plain)).toMatchObject({ opted: false, cs: 'gap', en: 'gap' });
+    // a package without i18n/ is planted: the repository has none left
+    const root = tmp();
+    put(root, 'algorithms/plain/algorithm.rhai', '//! # Plain\n');
+    expect(ledger(root).rows).toEqual([{ id: 'plain', opted: false, cs: 'gap', en: 'gap', errors: 0 }]);
+    expect(ledger(root).cs.gap).toBe(1);
   });
 });
 

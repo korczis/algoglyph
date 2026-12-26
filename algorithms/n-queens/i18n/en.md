@@ -51,8 +51,8 @@ Ask learners to solve the 4 × 4 board by hand before running it, keeping a tall
 try and the queens they take back, and then compare their tallies with `tries` and `backtracks`. The
 broken exercises contrast a loud and a quiet failure: forgetting a diagonal admits attacking boards and
 the count, the first solution and the placements are refused, while counting every backtrack twice
-leaves the solutions right, so the package's own check passes, and only the identity of the search
-refuses it. Say aloud what the Lean file proves: that every placement its own model lists is a
+leaves the solutions right, and only the identities of the search, in the package's own check and in
+the independent oracle, refuse it. Say aloud what the Lean file proves: that every placement its own model lists is a
 peaceful one, not that the model finds them all, and not that this Rhai computes it.
 
 ## accessibility

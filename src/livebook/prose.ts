@@ -14,7 +14,7 @@ export function inline(text: string): (Node | string)[] {
   let last = 0;
   for (const m of text.matchAll(re)) {
     if (m.index! > last) out.push(text.slice(last, m.index));
-    if (m[1] !== undefined) out.push(h('code', { class: 'px-1 py-0.5 text-sm rounded bg-gray-100 dark:bg-gray-700' }, m[1]));
+    if (m[1] !== undefined) out.push(h('code', { class: 'px-1 py-0.5 text-sm rounded wrap-anywhere bg-gray-100 dark:bg-gray-700' }, m[1]));
     else if (m[2] !== undefined) out.push(h('strong', { class: 'font-semibold text-gray-900 dark:text-white' }, ...inline(m[2])));
     else if (m[3] !== undefined || m[4] !== undefined) out.push(h('em', {}, ...inline(m[3] ?? m[4])));
     else if (LINK.test(m[6])) out.push(h('a', { href: m[6], class: 'font-medium text-primary-700 underline dark:text-primary-400', ...(m[6].startsWith('http') ? { rel: 'noopener noreferrer', target: '_blank' } : {}) }, ...inline(m[5])));

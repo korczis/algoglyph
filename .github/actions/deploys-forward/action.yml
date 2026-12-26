@@ -35,7 +35,7 @@ runs:
           state="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" \
             -H 'Accept: application/vnd.github+json' \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/compare/$served...$GITHUB_SHA" \
-            | python3 -c 'import json, sys; print(json.load(sys.stdin)["status"])' || true)"
+            | jq -er .status || true)"
         fi
         case "$state" in
           identical)

@@ -143,7 +143,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:8468d2c0f3b1c0ff905142632bf75d11fc496665ff16617170bbfb691401a5eb` |
+| Kontrakt | verze 2, `sha256:3b93abd2be9c419274bbc6f38d354489c5209df70da9cdbcd9787cf0b322fdc4` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/ccw-intersection/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

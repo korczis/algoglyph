@@ -53,7 +53,7 @@ tool = "algoglyph_library-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/library-sort/algorithm.rhai"
-digest = "sha256:2b4df3ce3cbe9973c4720726bfefa87fd99d92d7bfb48f17468a021609a23d2d"
+digest = "sha256:c4905697ae6090a281825932c0e346971d6bd4b39f4ab0856ceebb5f4b26ea0a"
 contract_digest = "sha256:a0c16306af1874d4ca14db76bc2af7dc5620f6bbe98ff0da055dc86fa1fc80f3"
 check = true
 

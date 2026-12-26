@@ -3,8 +3,8 @@
 // the flips recounted by replaying the swaps and turns, and the plate headless.
 import { describe, expect, it } from 'vitest';
 import { calm } from '../src/core/pace';
-import plate from '../src/plates/burnt-pancake-sort/plate';
-import { countUp, pancakeRun } from '../src/plates/burnt-pancake-sort/pancake';
+import plate from '../algorithms/burnt-pancake-sort/plate/plate';
+import { countUp, pancakeRun } from '../algorithms/burnt-pancake-sort/plate/pancake';
 import { SOP, STRIDE } from '../src/kernels/sorting-wasm/_abi';
 import { DISTINCT, input, isSorted, runSeed, SHAPES } from '../src/plates/_shared/sort-input/input';
 import { extremes, headless, kernelRun, lead, S } from './support/esoteric';

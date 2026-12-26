@@ -1,0 +1,20 @@
+{
+  "requests": [
+    {"id":"past-both-edges","input":{"bits_per_axis":2,"bits":[0,0,0,0,1,0,1,0],"push_i":-900,"push_q":900}},
+    {"id":"no-message","input":{"bits_per_axis":1,"bits":[],"push_i":0,"push_q":0},"refused":"the message must fill whole symbols of two times bits_per_axis bits"},
+    {"id":"half-a-symbol","input":{"bits_per_axis":1,"bits":[0,1,1],"push_i":0,"push_q":0},"refused":"the message must fill whole symbols of two times bits_per_axis bits"},
+    {"id":"not-a-bit","input":{"bits_per_axis":1,"bits":[0,2],"push_i":0,"push_q":0},"refused":"a bit is 0 or 1"}
+  ],
+  "lies": [
+    {"id":"another-table","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/levels":4}},
+    {"id":"another-energy","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/mean_energy":3}},
+    {"id":"one-more-error","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/bit_errors":1}},
+    {"id":"a-lost-bit","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/received":[0,1,1]}},
+    {"id":"a-flipped-bit","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/received/0":1}},
+    {"id":"a-lost-symbol","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/steps":[]}},
+    {"id":"a-step-out-of-order","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/steps/1/n":0}},
+    {"id":"another-point","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/steps/0/i":1}},
+    {"id":"a-point-between-levels","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/steps/0/q":0}},
+    {"id":"the-farther-level","input":{"bits_per_axis":1,"bits":[0,1,1,1],"push_i":0,"push_q":0},"set":{"/steps/0/read_i":1,"/received/0":1,"/bit_errors":1}}
+  ]
+}

@@ -12,9 +12,9 @@ let noisy = dsp_fm_receive(noisy_input);
 let filter = dsp_fir_design(#{ rate_hz: 400000, pass_hz: 15000, stop_hz: 61000, atten_db: 80, points: 2 });
 
 #{
-  sinad_db: #{ clean: clean.left.sinad_db, noisy: noisy.left.sinad_db },
-  noise_costs_sinad: noisy.left.sinad_db < clean.left.sinad_db,
-  station: clean.rds.ps,
-  audio_filter_taps: filter.taps,
-  audio_filter_stopband_db: filter.worst_stopband_db,
+    sinad_db: #{ clean: clean.left.sinad_db, noisy: noisy.left.sinad_db },
+    noise_costs_sinad: noisy.left.sinad_db < clean.left.sinad_db,
+    station: clean.rds.ps,
+    audio_filter_taps: filter.taps,
+    audio_filter_stopband_db: filter.worst_stopband_db,
 }
