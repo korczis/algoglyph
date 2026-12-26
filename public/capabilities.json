@@ -34245,7 +34245,7 @@
         "welch-psd"
       ],
       "cell": {
-        "contract_digest": "sha256:7f1d91059e82c8c686994390a780243779e8ae2848b465ae4dc7afb516736557",
+        "contract_digest": "sha256:545f640e154e55a2002800395b43b083d57630ebd87994773cb0a9996ce1ce9b",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -34571,6 +34571,31 @@
       "id": "algoglyph.dsp.spectrum",
       "input_schema": {
         "$defs": {
+          "LocalFloorRequest": {
+            "additionalProperties": false,
+            "description": "How the noise floor is measured along the band; what is absent takes the usual value.",
+            "properties": {
+              "points": {
+                "default": 33,
+                "description": "The places it is measured at, 2 to fft_size; 33 when absent.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rank": {
+                "default": 0.2,
+                "description": "The rank taken of the levels there, 0.1 to 0.5 (the median); 0.2 when absent.",
+                "format": "double",
+                "type": "number"
+              },
+              "reach": {
+                "default": 0.25,
+                "description": "The part of the band each looks at, above 0 and at most 1, at least 16 transform bins; 0.25\nwhen absent. A signal wider than about half of it is taken for noise.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
           "Tone": {
             "additionalProperties": false,
             "description": "One tone of a described signal.",
@@ -34630,6 +34655,17 @@
             "minimum": 0,
             "type": "integer"
           },
+          "given_floor_db": {
+            "description": "A floor of the caller's own, in dBFS: 1 to 4096 levels evenly spaced from one end of the\nband to the other, drawn straight between; the peaks are held against it. Not with\n`local_floor`: a caller changes that one by sending back the curve it was answered.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "iq": {
             "default": null,
             "description": "The samples, I then Q of each, full scale 1: at least fft_size of them. Without it the\nsignal is described by `tones` and `noise_dbfs`.",
@@ -34641,6 +34677,17 @@
               "array",
               "null"
             ]
+          },
+          "local_floor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LocalFloorRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Measure the floor along the band and hold the peaks against that curve; `{}` for the usual\nrules. One median for the whole band when absent."
           },
           "margin_db": {
             "default": 6.0,
@@ -34804,6 +34851,17 @@
             "format": "double",
             "type": "number"
           },
+          "local_floor_db": {
+            "description": "With `local_floor` or `given_floor_db`, the floor at each bin, in dBFS.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "peaks": {
             "description": "The peaks, strongest first.",
             "items": {
@@ -34836,7 +34894,7 @@
         "average": "10 log10(P + 1e-20), P the mean over the blocks of |X|² of each bin, 0 Hz in the middle: silence reads -200 dBFS",
         "bins": "an fft_size above bins is reduced to them by the maximum of each group; one at or below bins is given as it is, fft_size bins",
         "blocks": "the samples are cut into blocks of fft_size that do not overlap; samples after the last whole block are not used and are counted in unused_samples",
-        "floor": "the median of the bins given",
+        "floor": "floor_db is the median of the bins given, and peaks stand above it; with local_floor they stand above local_floor_db instead: at each of `points` places, the `rank` of the transform's bins within `reach` of the band, raised by the distance of that rank from the mean of noise averaged over as many blocks (gamma distributed), drawn straight between the places in dB; with given_floor_db they stand above the caller's own curve",
         "peaks": "bins no lower than their neighbours and at least margin_db above the floor, strongest first (of equal ones the lowest frequency), each at least min_separation bins from every stronger one kept; the middle bin (0 Hz) and its two neighbours are skipped",
         "precision": "hz is the middle of the bin; refined_hz is the top of the parabola through the strongest transform bin of the group and its two neighbours in dB, to 1/1000 of fft_bin_hz, null at the band's edge; levels to 0.01 dB. The transform is 32-bit; the platform's sine and logarithm may differ in the last bit between machines, the rounded values do not",
         "signal": "either iq, the samples themselves, or a described one: tones (level_dbfs 0 is an amplitude of 1, phase 0 at the first sample) plus, with noise_dbfs, complex Gaussian noise of that total power from the seeded xorshift generator `seed` (Box-Muller), `blocks` blocks long",

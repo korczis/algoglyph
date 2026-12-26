@@ -9,8 +9,13 @@
 //!
 //! The analyser keeps the samples of an unfinished block, so a stream cut into pieces of any
 //! length gives the same spectrum. It allocates only when it is made.
+//!
+//! A peak stands above the floor at its own place ([`Spectrum::floor`]). That curve is flat, the
+//! median, until [`Spectrum::refloor`] puts another in its place: a [`super::floor::LocalFloor`],
+//! or anything else that says where the noise is.
 
 use super::fft::Fft;
+use super::floor::Floor;
 use super::window::blackman_harris;
 use super::C32;
 
@@ -69,6 +74,7 @@ pub struct Spectrum {
     db: Vec<f32>,
     fine: Vec<f32>,
     floor_db: f32,
+    floor: Vec<f32>,
     averages: u32,
     /// Room for the median's reordering and for the peaks' search.
     sorted: Vec<f32>,
@@ -84,6 +90,21 @@ impl Spectrum {
     pub fn floor_db(&self) -> f32 {
         self.floor_db
     }
+    /// The floor at each output bin, dBFS, that peaks are held against: the median everywhere,
+    /// unless [`Spectrum::refloor`] or [`Spectrum::floor_mut`] changed it since the spectrum was
+    /// taken.
+    pub fn floor(&self) -> &[f32] {
+        &self.floor
+    }
+    /// The same curve to write to: a floor known from elsewhere, or the one there corrected.
+    pub fn floor_mut(&mut self) -> &mut [f32] {
+        &mut self.floor
+    }
+    /// Have `by` say where the floor stands, from the transform's bins before their reduction.
+    /// Called again with another, that one sees the curve the first left.
+    pub fn refloor(&mut self, by: &mut dyn Floor) {
+        by.measure(&self.fine, self.averages, &mut self.floor);
+    }
     /// How many blocks were averaged.
     pub fn averages(&self) -> u32 {
         self.averages
@@ -97,16 +118,16 @@ impl Spectrum {
         let Self {
             db,
             fine,
+            floor,
             candidates,
             ..
         } = self;
         let (bins, dc) = (db.len(), db.len() / 2);
-        let least = self.floor_db + rules.margin_db;
         candidates.clear();
         candidates.extend((0..bins as u32).filter(|&i| {
             let i = i as usize;
             let (lo, hi) = (i.saturating_sub(1), (i + 2).min(bins));
-            db[i] >= least && i.abs_diff(dc) > 1 && db[lo..hi].iter().all(|&v| v <= db[i])
+            db[i] >= floor[i] + rules.margin_db && i.abs_diff(dc) > 1 && db[lo..hi].iter().all(|&v| v <= db[i])
         }));
         candidates.sort_unstable_by(|&a, &b| {
             db[b as usize].total_cmp(&db[a as usize]).then(a.cmp(&b))
@@ -196,6 +217,7 @@ impl SpectrumAnalyzer {
                 db: vec![0.0; bins],
                 fine: vec![0.0; size],
                 floor_db: f32::NAN,
+                floor: vec![f32::NAN; bins],
                 averages: 0,
                 sorted: vec![0.0; bins],
                 candidates: Vec::with_capacity(bins),
@@ -283,6 +305,7 @@ impl SpectrumAnalyzer {
         }
         out.sorted.copy_from_slice(&out.db);
         out.floor_db = median(&mut out.sorted);
+        out.floor.fill(out.floor_db);
         Some(out)
     }
 
@@ -337,6 +360,7 @@ mod tests {
             db: db.to_vec(),
             fine: db.to_vec(),
             floor_db: median(&mut db.to_vec()),
+            floor: vec![median(&mut db.to_vec()); db.len()],
             averages: 1,
             sorted: db.to_vec(),
             candidates: Vec::new(),
@@ -532,6 +556,49 @@ mod tests {
         assert_eq!(bins(&mut of(&db), PeakRules { count: 2, ..every }), [13, 10]);
         assert!(bins(&mut of(&db), PeakRules { count: 0, ..every }).is_empty());
         assert!(bins(&mut of(&[-80.0; 64]), rules).is_empty());
+    }
+
+    /// Half the band stands 25 dB up, as a multiplex would leave it, and a weak carrier lies in the
+    /// quiet half: the median is the loud half's, and only a floor of its own place finds it.
+    #[test]
+    fn a_floor_may_be_replaced_wrapped_or_given() {
+        use crate::dsp::floor::{stretch, FloorRules, LocalFloor};
+        let n = 4096;
+        let mut db = vec![-90.0f32; n];
+        db[..2400].fill(-65.0);
+        db[3500] = -75.0;
+        let mut s = of(&db);
+        let every = PeakRules { count: n, ..PeakRules::default() };
+        let found = |s: &mut Spectrum| peaks(s, every).iter().any(|p| p.bin == 3500);
+        assert_eq!(s.floor(), vec![s.floor_db(); n]);
+        assert!(!found(&mut s), "the median hides it");
+        // replaced
+        let mut local = LocalFloor::new(n, FloorRules::default()).unwrap();
+        s.refloor(&mut local);
+        assert!(found(&mut s));
+        // wrapped: the same measurement, held 20 dB higher over the upper half
+        s.refloor(&mut |levels: &[f32], averages: u32, out: &mut [f32]| {
+            local.measure(levels, averages, out);
+            out[n / 2..].iter_mut().for_each(|v| *v += 20.0);
+        });
+        assert!(!found(&mut s));
+        // corrected: a second floor sees what the first left
+        s.refloor(&mut |_: &[f32], _: u32, out: &mut [f32]| out.iter_mut().for_each(|v| *v -= 20.0));
+        assert!(found(&mut s));
+        // given, at two points
+        stretch(&[-60.0, -60.0], s.floor_mut());
+        assert!(!found(&mut s));
+        assert_eq!(s.floor_db(), median(&mut db), "the median is told as before");
+    }
+
+    #[test]
+    fn a_new_spectrum_starts_from_the_median_again() {
+        let (iq, _) = numpy_input(2048, 9, 0.1, &[]);
+        let mut a = analyse(&iq[..1024], 1024, 256);
+        a.last().unwrap().floor_mut().fill(0.0);
+        a.process(&iq[1024..]);
+        let s = a.take().unwrap();
+        assert_eq!(s.floor(), vec![s.floor_db(); 256]);
     }
 
     #[test]
