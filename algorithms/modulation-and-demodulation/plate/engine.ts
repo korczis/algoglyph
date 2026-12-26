@@ -67,6 +67,35 @@ export interface EchoResult {
   signal: Pair[];
 }
 
+export interface SpectrumResult { averages: number; bin_hz: number; first_hz: number; db: number[] }
+
+/** What algoglyph.dsp.spectrum is asked of a signal: its samples in whole blocks. */
+export type SpectrumRequest = { rate_hz: number; fft_size: number; bins: number; max_peaks: number; iq: number[] };
+/** The shortest and the longest block the plate asks for. */
+const BLOCK = [64, 256] as const;
+export const SPECTRUM = 'algoglyph_dsp_spectrum';
+
+/** The request for a signal's spectrum, or null when it is shorter than a block. */
+export function spectrumOf(signal: Pair[], rate_hz: number): SpectrumRequest | null {
+  let size: number = BLOCK[1];
+  while (size > signal.length) size /= 2;
+  return size < BLOCK[0] ? null : { rate_hz, fft_size: size, bins: size, max_peaks: 0, iq: signal.flat() };
+}
+
+/** The signal from where it first reaches half its mean amplitude: the silence before a sender starts is no level of an eye. */
+export function begun(signal: Pair[]): Pair[] {
+  const power = signal.map(([i, q]) => i * i + q * q);
+  const least = power.reduce((a, b) => a + b, 0) / Math.max(1, power.length) / 4;
+  return signal.slice(Math.max(0, power.findIndex((x) => x >= least)));
+}
+
+/** Pieces of `span` samples, one beginning every `step`: laid over each other, an eye. */
+export function eye(xs: number[], step: number, span: number): number[][] {
+  const pieces: number[][] = [];
+  for (let at = 0; at + span < xs.length; at += step) pieces.push(xs.slice(at, at + span + 1));
+  return pieces;
+}
+
 export type Request = { modulation: string; noise_db: number; seed: number; show: number } & Record<string, number | string>;
 export type Result = SymbolsResult | AudioResult | EchoResult;
 
@@ -85,25 +114,24 @@ let host: ToolHost | null = null;
  * Calls one after another. `ask` replaces what waits, so a dragged slider costs two runs, not
  * twenty; each request may bring more of them (a sweep), which are dropped when another comes.
  */
-export class Calls {
+export class Calls<Q extends object = Request, A = Result> {
   /** The latest answer to `ask`, and the request it answers. */
-  answer: Envelope<Result> | null = null;
+  answer: Envelope<A> | null = null;
   answered: string | null = null;
   failed: string | null = null;
   private asked: string | null = null;
-  private queue: { key: string; tool: string; req: Request; got: (e: Envelope<Result>) => void }[] = [];
+  private queue: { key: string; tool: string; req: Q; got: (e: Envelope<A>) => void }[] = [];
   private running = false;
 
   get busy(): boolean { return this.running || this.queue.length > 0; }
 
-  /** Ask for `req`, then for each of `more`, unless `req` is what was asked last. */
-  ask(tool: string, req: Request, more: Request[], got: (req: Request, e: Envelope<Result>) => void): void {
-    const key = tool + JSON.stringify(req);
+  /** Ask for `req`, then for each of `more`, unless `req` is what was asked last. `key` says what is asked, where the request is long. */
+  ask(tool: string, req: Q, more: Q[], got: (req: Q, e: Envelope<A>) => void, key = tool + JSON.stringify(req)): void {
     if (key === this.asked) return;
     this.asked = key;
     this.queue = [
       { key, tool, req, got: (e) => { this.answer = e; this.answered = key; } },
-      ...more.map((m) => ({ key, tool, req: m, got: (e: Envelope<Result>) => got(m, e) })),
+      ...more.map((m) => ({ key, tool, req: m, got: (e: Envelope<A>) => got(m, e) })),
     ];
     if (!this.running) void this.run();
   }
@@ -114,7 +142,7 @@ export class Calls {
       try {
         // no Worker here (Node, the budget and pacing gates): the plate says so and draws the rest
         host ??= workerHost();
-        const answer = envelope<Result>(await host.call(next.tool, next.req));
+        const answer = envelope<A>(await host.call(next.tool, next.req));
         this.failed = null;
         // an answer to what is no longer asked is dropped
         if (next.key === this.asked) next.got(answer);

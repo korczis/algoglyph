@@ -7,8 +7,8 @@ import { GROUNDS, palette as lookupPalette } from '../../../src/core/palette';
 import type { Chart, Params, PlateContext, Stat, Theme } from '../../../src/core/plate';
 import { mulberry32 } from '../../../src/core/random';
 import { CapabilityHost } from '../../../src/core/capability-host';
-import { Calls, envelope, FAMILIES, ROWS, toolOf, type AudioResult, type EchoResult, type Request, type Row, type SymbolsResult } from '../plate/engine';
-import plate, { chosen, R, readouts, request, SWEEP } from '../plate/plate';
+import { begun, Calls, envelope, eye, FAMILIES, ROWS, SPECTRUM, spectrumOf, toolOf, type Pair, type SpectrumResult, type AudioResult, type EchoResult, type Request, type Row, type SymbolsResult } from '../plate/engine';
+import plate, { ANALYSED, chosen, figure, R, readouts, request, SWEEP } from '../plate/plate';
 import { installBrowserStubs, p5Stub } from '../../../test/support/p5-stub';
 
 installBrowserStubs();
@@ -112,6 +112,62 @@ describe('modulation-and-demodulation: what it says', () => {
     expect(at(readouts(chirp, { ...echo, speed_apart: 2, fastest: 5 }), R.speed)).toBe('not seen');
     const am: AudioResult = { modulation: 'am', rate_hz: 1, heard: { tone_hz: 5, sinad_db: 9, audio: [] }, heard_below: null, signal: [] };
     expect(readouts(ROWS[0], am)).toHaveLength(1);
+  });
+});
+
+describe('modulation-and-demodulation: the eye and the spectrum', () => {
+  it('cuts an eye into pieces that begin a symbol apart, and drops the last that is not whole', () => {
+    expect(eye([0, 1, 2, 3, 4, 5, 6], 2, 4)).toEqual([[0, 1, 2, 3, 4], [2, 3, 4, 5, 6]]);
+    expect(eye([0, 1, 2, 3], 2, 4)).toEqual([]);
+  });
+
+  it('leaves out the silence before the sender starts, and no silence after it', () => {
+    const signal: Pair[] = [[0, 0], [0.01, 0], [1, 0], [0, 0], [0, 1]];
+    expect(begun(signal)).toEqual(signal.slice(2));
+    expect(begun([[0, 0], [0, 0]])).toHaveLength(2);
+    expect(begun([])).toEqual([]);
+  });
+
+  it('asks for whole blocks, a shorter one for a short signal, none for one under a block', () => {
+    const signal = (n: number): Pair[] => Array.from({ length: n }, (_, i) => [i, -i]);
+    expect(spectrumOf(signal(300), 8)).toMatchObject({ rate_hz: 8, fft_size: 256, bins: 256 });
+    expect(spectrumOf(signal(200), 8)!.fft_size).toBe(128);
+    expect(spectrumOf(signal(64), 8)!.iq.slice(0, 4)).toEqual([0, -0, 1, -1]);
+    expect(spectrumOf(signal(63), 8)).toBeNull();
+  });
+
+  it('finds a shaped signal within its roll-off, and a tone where it turns', () => {
+    const read = (signal: Pair[], rate: number) => {
+      const e = envelope<SpectrumResult>(direct.call(SPECTRUM, spectrumOf(signal, rate)));
+      if (!e.ok) throw new Error(e.error.message);
+      return e.result.db.map((db, i) => ({ db, at: e.result.first_hz + i * e.result.bin_hz }));
+    };
+    const tone = read(Array.from({ length: 1024 }, (_, i) => [0.5 * Math.cos(Math.PI * i / 4), 0.5 * Math.sin(Math.PI * i / 4)]), 8);
+    // the kernel names the middle of a bin: half of one, 8 / 256 wide, from the tone at most
+    expect(Math.abs(tone.reduce((a, b) => (b.db > a.db ? b : a)).at - 1)).toBeLessThanOrEqual(4 / 256);
+    const row = ROWS.find((r) => r.id === 'qpsk')!;
+    const e = envelope<SymbolsResult>(direct.call(toolOf(row), request({ ...defaults, ...pick(row), noise_db: 60, figure: 'spectrum' }, 1)));
+    if (!e.ok) throw new Error(e.error.message);
+    expect(e.result.signal).toHaveLength(ANALYSED);
+    const bins = read(e.result.signal, e.result.samples_per_symbol);
+    const top = Math.max(...bins.map((b) => b.db));
+    // a roll-off of at most 1 keeps the signal within one symbol rate either way
+    expect(Math.max(...bins.filter((b) => Math.abs(b.at) > 1.1).map((b) => b.db))).toBeLessThan(top - 30);
+  });
+
+  it('draws both for a row of each kind of answer, and asks for a spectrum once a setting', async () => {
+    for (const [id, want] of [['qpsk', 'symbols'], ['am', 'audio'], ['chirp', 'echo']] as const) {
+      const row = ROWS.find((r) => r.id === id) ?? ROWS.find((r) => r.answers === want)!;
+      const m = mount({ ...pick(row), symbols: 200, figure: 'spectrum', look: 'spectrum' });
+      expect(figure(m.params)).toBe('spectrum');
+      await m.frames();
+      expect(lab.calls.filter((c) => c === SPECTRUM), row.id).toHaveLength(1);
+      lab.calls = [];
+    }
+    const m = mount({ symbols: 1000, figure: 'eye' });
+    await m.frames(2);
+    expect(m.read(R.symbols)).toBeDefined();
+    expect(lab.calls).not.toContain(SPECTRUM);
   });
 });
 
