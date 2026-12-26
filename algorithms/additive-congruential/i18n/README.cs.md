@@ -115,9 +115,9 @@ tedy jedna za každé číslo, a změňte semínko: počet zůstane stejný.
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
 Lean pro vlastní posloupnost dokazuje, že každé číslo je menší než 2^30, že nejnižší bit je výlučným
-součtem obou zpožděných bitů a že kruhová tabulka tuto posloupnost počítá; plnění tabulky, statistiky
-ani referenční případy ve větách Leanu nejsou a nic nedokazuje, že algorithm.rhai počítá právě tento
-model.
+součtem obou zpožděných bitů a že kruhová tabulka tuto posloupnost počítá, a uvádí každý referenční
+případ i s plněním tabulky; statistiky ve větách Leanu nejsou a nic nedokazuje, že algorithm.rhai
+počítá právě tento model.
 
 ## Poznámky pro výuku
 
@@ -152,7 +152,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:7a857bae5103a1bb0f6a8b41bfbe1b2ad23e48a3deef1c38b7e2da47f97d172a` |
+| Kontrakt | verze 2, `sha256:27c04d2626441ce84e4a247218bfe54a716d60e6ceaf587327cb146e4456b98d` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/additive-congruential/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

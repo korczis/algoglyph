@@ -383,19 +383,30 @@ async function walk(p, ctx, id) {
   for (const m of judge(obs, want)) fail(where, m);
 }
 
-/** The contract section of the browser gate. */
-export async function auditContract({ context, base, label, page, fail, axe, overflow, log, shots, theme, width }) {
+/**
+ * The contract section of the browser gate, over the algorithms of this part (`ids`). Each one has a
+ * page of its own, closed when it is done: one page for all of them died after more than half an hour
+ * and took the part's verdict with it (jobs 160348781100 and 160393333060). The log names each before
+ * it is walked, so a page that dies says where. Returns the algorithms judged.
+ */
+export async function auditContract({ context, base, label, page, fail, axe, overflow, log, shots, theme, width, ids = contractSample() }) {
   const whole = theme === 'dark' && width >= 1024;
-  const ids = contractSample();
-  const p = await page(context, `${label} contract`);
   const ctx = { base, label, fail, axe, overflow, shots };
-  try {
-    if (ids.length) await earlyRun(p, ctx, ids[0], theme);
-  } catch (e) {
-    fail(`${label} contract ${ids[0]} early run`, `stopped: ${e.message.split('\n')[0]}`);
-  }
-  for (const id of ids) {
+  const alone = async (where, run) => {
+    log(where);
+    let p;
     try {
+      p = await page(context, where);
+      await run(p);
+    } catch (e) {
+      fail(where, `stopped: ${e.message.split('\n')[0]}`);
+    } finally {
+      await p?.close();
+    }
+  };
+  if (ids.length) await alone(`${label} contract ${ids[0]} early run`, (p) => earlyRun(p, ctx, ids[0], theme));
+  for (const id of ids) {
+    await alone(`${label} contract ${id}`, async (p) => {
       if (whole) await walk(p, ctx, id);
       else {
         await open(p, base, id, theme);
@@ -404,10 +415,8 @@ export async function auditContract({ context, base, label, page, fail, axe, ove
         await axe(p, `${label} contract ${id}`);
         await overflow(p, `${label} contract ${id}`);
       }
-    } catch (e) {
-      fail(`${label} contract ${id}`, `stopped: ${e.message.split('\n')[0]}`);
-    }
+    });
   }
   log(`contract ${label}: ${ids.length} algorithm(s)${whole ? ' walked whole' : ''}`);
-  await p.close();
+  return ids;
 }
