@@ -284,7 +284,18 @@ its carrier to zero from two frames before, and cuts the amplitude halfway betwe
 How far a bin must stand out is the caller's (`opens_db`), and `watch_hz` gives back what the
 receiver saw at one frequency: its level and the level that opens it frame by frame, and the envelope.
 It gives pulses and gaps, never what they mean: that is the caller's (waveglass reads them by its
-protocol records). The C ABI streams both (`ag_dsp_burst_*`, `ag_dsp_keyers_*`). The kernels call the platform's
+protocol records). The C ABI streams both (`ag_dsp_burst_*`, `ag_dsp_keyers_*`). Its sibling
+`fsk::FskReceiver` finds bursts of binary frequency keying, for a host that takes the crate: it has
+no capability and no C ABI yet. Both watch the band through one gate (`gate.rs`) and cut their runs
+with one slicer (`slice.rs`). It records a channel about the bin that stood out, filters it to the
+band the burst filled, reads the frequency from the products of neighbouring samples summed over the
+stretch that keeps nearest to two tones (`two_tone.rs`), and gives the carrier, the deviation and how
+long the burst kept to each tone. A carrier, on-off keying, a drift, speech in FM and noise are
+refused; two transmitters nearer than about 200 kHz are taken for one. `synth::FskKeyer` sends such
+bursts, `cargo run -p algoglyph-kernels --example fsk-burst` keys one and prints its runs,
+`just dsp-bench` times both receivers, and `proofs/dsp-bursts.lean` proves
+what the slicer, the framing and the two tones stand on over integers; the demodulator itself is
+measured, not proved. The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their

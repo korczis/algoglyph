@@ -15,6 +15,12 @@ name = "algoglyph_kernels"
 # scripts/wasm.sh asks for with `cargo rustc --crate-type cdylib` (the majordomus-core pattern).
 crate-type = ["rlib"]
 
+# Keys a burst of frequency keying and prints the runs received; its test runs with the crate's.
+[[example]]
+name = "fsk-burst"
+required-features = ["dsp"]
+test = true
+
 [features]
 default = ["fluids", "sorting-abi", "pathfinding", "one-euro-capability", "workflow", "maze", "dsp", "dsp-capability"]
 # Stable fluids (src/fluids.rs) and their C ABI (src/wasm.rs).
