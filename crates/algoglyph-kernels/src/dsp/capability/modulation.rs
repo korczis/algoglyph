@@ -162,9 +162,9 @@ pub struct ListRequest {
     /// The contract version the caller speaks; 1 when absent.
     #[serde(default = "default_version")]
     pub contract_version: u32,
-    /// Only this row, by its id, name or another name (`J3E`, `8-DPSK`); all of them when absent.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub modulation: Option<String>,
+    /// Only this row, by its id, name or another name (`J3E`, `8-DPSK`); all of them when absent or empty.
+    #[serde(default)]
+    pub modulation: String,
 }
 
 /// A modulation or a waveform.
@@ -303,9 +303,9 @@ fn find_for(name: &str, answers: Answers) -> Result<&'static Variant, ContractEr
 /// The rows.
 pub fn list(req: &ListRequest) -> Result<ListResult, ContractError> {
     versioned(req.contract_version)?;
-    let modulations = match &req.modulation {
-        Some(name) => vec![row(find(name)?)],
-        None => VARIANTS.iter().map(row).collect(),
+    let modulations = match req.modulation.trim() {
+        "" => VARIANTS.iter().map(row).collect(),
+        name => vec![row(find(name)?)],
     };
     Ok(ListResult { capability: LIST_ID.into(), contract_version: CONTRACT_VERSION, modulations })
 }
@@ -738,6 +738,8 @@ mod tests {
             };
             assert_eq!((&id, &of), (&r.id, &r.capability));
         }
+        // an empty field, as a form sends it, asks for no row in particular
+        assert_eq!(handle_list(r#"{"modulation":" "}"#).unwrap().modulations, all);
         let one = handle_list(r#"{"modulation":"8-dpsk"}"#).unwrap().modulations;
         assert_eq!((one.len(), one[0].id.as_str()), (1, "d8psk"));
     }

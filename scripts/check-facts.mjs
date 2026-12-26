@@ -64,5 +64,5 @@ if (process.argv.includes('--json')) {
 if (findings.length) {
   console.error('check-facts: derive the number (scripts/build-readme.mjs regions, src/core/facts.ts, the '
     + 'catalogue model) or cite the run or commit it was measured on; link plates by id.');
-  process.exit(1);
+  process.exitCode = 1; // not exit(): it cuts a long report short in a pipe on macOS
 }

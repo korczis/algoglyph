@@ -158,7 +158,7 @@ impl Capability for Spectrum {
                  dBFS, the median noise floor and the strongest peaks with their frequencies between bins.",
                 sp::FFT_SIZE.1
             ),
-            catalogue: vec!["welch-psd".into()],
+            catalogue: vec!["welch-psd".into(), "modulation-and-demodulation".into()],
             input_schema: schema_of::<sp::SpectrumRequest>(),
             output_schema: schema_of::<sp::SpectrumResult>(),
             error_schema: schema_of::<sp::ContractError>(),
