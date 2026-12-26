@@ -15,12 +15,8 @@ echarts.use([GraphChart, LineChart, ScatterChart, GridComponent, TooltipComponen
 const fmt = (v: number) => (Math.abs(v) >= 1e5 || (Math.abs(v) > 0 && Math.abs(v) < 1e-2)
   ? v.toExponential(2) : v.toLocaleString('en-US', { maximumFractionDigits: 3 }));
 
-export function renderChart(el: HTMLElement, c: Chart, theme: Theme): void {
-  let chart = echarts.getInstanceByDom(el);
-  if (!chart) {
-    chart = echarts.init(el, undefined, { renderer: 'canvas' });
-    new ResizeObserver(() => chart?.resize()).observe(el);
-  }
+/** What ECharts is asked to draw for a chart. */
+export function chartOption(c: Chart, theme: Theme) {
   const ink = INK[theme];
   const many = c.series.length;
   const axis = (a: Chart['x'], name: string) => ({
@@ -34,7 +30,7 @@ export function renderChart(el: HTMLElement, c: Chart, theme: Theme): void {
     splitLine: { lineStyle: { color: ink.grid } },
     scale: !a.log,
   });
-  chart.setOption({
+  return {
     animation: false,
     aria: { enabled: true, label: { description: `${c.title}: ${c.y.label} against ${c.x.label}.` } },
     textStyle: { color: ink.primary, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' },
@@ -53,12 +49,16 @@ export function renderChart(el: HTMLElement, c: Chart, theme: Theme): void {
     series: c.series.map((s, i) => {
       const color = i < 8 ? SERIES[theme][i] : ink.muted;
       const scatter = s.kind === 'scatter';
+      const data = s.points.filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)
+        && (!c.x.log || x > 0) && (!c.y.log || y > 0));
+      // a line through one point has no length: the first of a reader's runs is drawn as its point
+      const alone = !scatter && data.length === 1;
       return {
         type: scatter ? 'scatter' : 'line',
         name: s.name,
-        data: s.points.filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)
-          && (!c.x.log || x > 0) && (!c.y.log || y > 0)),
-        showSymbol: false,
+        data,
+        showSymbol: alone,
+        ...(alone ? { symbol: 'circle' } : {}),
         symbolSize: s.size ?? (scatter ? 6 : 8),
         step: s.step ? 'end' as const : undefined,
         lineStyle: scatter ? undefined : { width: 2, color },
@@ -67,7 +67,16 @@ export function renderChart(el: HTMLElement, c: Chart, theme: Theme): void {
         endLabel: many <= 4 && !scatter ? { show: true, formatter: '{a}', color: ink.secondary } : undefined,
       };
     }),
-  }, { notMerge: true });
+  };
+}
+
+export function renderChart(el: HTMLElement, c: Chart, theme: Theme): void {
+  let chart = echarts.getInstanceByDom(el);
+  if (!chart) {
+    chart = echarts.init(el, undefined, { renderer: 'canvas' });
+    new ResizeObserver(() => chart?.resize()).observe(el);
+  }
+  chart.setOption(chartOption(c, theme), { notMerge: true });
 }
 
 /** One graph the certificate talks about: vertices at fixed places, edges with their costs. */
