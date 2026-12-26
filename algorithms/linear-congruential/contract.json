@@ -1,0 +1,201 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "linear-congruential",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "congruential-request-in-range",
+          "statement": "m is an integer from 2 to 2^31, a one from 1 to m - 1 that is prime to m, c one from 0 to m - 1, seed one from 0 to 2^31 - 1 and count one from 2 to 65,536."
+        }
+      ],
+      "oracle": "congruential-reference",
+      "properties": [
+        "numbers-follow-the-recurrence",
+        "period-is-the-first-return",
+        "pair-vector-is-shortest",
+        "triple-vector-is-shortest",
+        "congruential-statistics",
+        "draw-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "congruential-draws"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own step on the naturals, that every number lies below the modulus, that the toy generator has its full period of 256 and that RANDU's triples lie on planes, and states the numbers of each reference case to Lean; the periods, spectral lengths and statistics of the cases are not stated to it, and nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.LinearCongruential",
+          "title": "Linear congruential generator, the numbers of the reference cases stated to Lean",
+          "statement": "orbit {a} {c} {m} {count} (step {a} {c} {m} {start}) = {values}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let y = a * x + c;",
+          "replace": "let y = a * x;"
+        },
+        "editViolates": "numbers-follow-the-recurrence",
+        "editLabel": "the increment",
+        "stepWord": "Draw",
+        "lieViolates": [
+          "numbers-follow-the-recurrence"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Draw the next number by one multiplication, one addition and one remainder, and read in each row how often the modulus was taken off.",
+        "Tell from the multiplier, the increment and the modulus whether every residue comes before the first repeats.",
+        "Read the spectral test as the distance between the lines and planes that all pairs and triples lie on."
+      ],
+      "misconceptions": [
+        "A large modulus gives a long period; a multiplier of small order repeats after 331 numbers even modulo 2^31 - 1.",
+        "A full period makes the numbers good; RANDU's triples lie on a few planes although each number alone looks uniform.",
+        "A stream that never changes is perfectly correlated; it does not vary, so its correlation is not defined."
+      ],
+      "exercises": [
+        {
+          "id": "forget-the-increment",
+          "prompt": "Leave the increment out of the draw, then run it and read which properties the independent oracle names.",
+          "input": {
+            "a": 137,
+            "c": 187,
+            "m": 256,
+            "seed": 4242,
+            "count": 256
+          },
+          "mutations": [
+            {
+              "find": "let y = a * x + c;",
+              "replace": "let y = a * x;"
+            }
+          ],
+          "violates": [
+            "numbers-follow-the-recurrence",
+            "draw-trace-replays"
+          ]
+        },
+        {
+          "id": "correlation-of-a-constant",
+          "prompt": "Take away the guard for a stream that never changes. Rounding then makes up a correlation of 1 where there is none; which property refuses it?",
+          "input": {
+            "a": 1,
+            "c": 0,
+            "m": 10,
+            "seed": 1,
+            "count": 4096
+          },
+          "mutations": [
+            {
+              "find": "if values[0] == values[1] { () } else { serial(values, m) }",
+              "replace": "serial(values, m)"
+            }
+          ],
+          "violates": [
+            "congruential-statistics"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The increment left out again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "a": 137,
+            "c": 187,
+            "m": 256,
+            "seed": 4242,
+            "count": 256
+          },
+          "mutations": [
+            {
+              "find": "let y = a * x + c;",
+              "replace": "let y = a * x;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "numbers-follow-the-recurrence",
+            "draw-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) per number; period at most m"
+  },
+  "declarations_digest": "sha256:d345e229b330cc391b2a65c469a3b574294b3883413feacfeabea1a149b003b9",
+  "sources": {
+    "entry": "sha256:8de5f14b10a40a7ece296681640a4e393421059b92aa4ad399b2b2f580eb43fd",
+    "rhai": "sha256:34df2d9d3aec40e848be379478cd66d44fabdce66e5a64b3e8c9ff759967b52a",
+    "cases": "sha256:72249c4ba1664a89891f4aa365bc7bf24f7666872c7385d2c24cc4dff1099a7e",
+    "readme": "sha256:8de5f14b10a40a7ece296681640a4e393421059b92aa4ad399b2b2f580eb43fd",
+    "lean": "sha256:82d70e7fdea879e25bd94fafff36bb015a2e710a2975d22bead34537bb646f4e"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v1",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:2dee5738db8275cc0a2b5e0d5d79b88ff6d6d8ccfed92e6dc90ed975b543fc27"
+    }
+  },
+  "registry": {
+    "validators": [
+      "congruential-request-in-range"
+    ],
+    "oracle": "congruential-reference",
+    "properties": [
+      "numbers-follow-the-recurrence",
+      "period-is-the-first-return",
+      "pair-vector-is-shortest",
+      "triple-vector-is-shortest",
+      "congruential-statistics",
+      "draw-trace-replays"
+    ],
+    "adapter": "congruential-draws"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/linear-congruential/algorithm.lean",
+      "digest": "sha256:82d70e7fdea879e25bd94fafff36bb015a2e710a2975d22bead34537bb646f4e",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:d345e229b330cc391b2a65c469a3b574294b3883413feacfeabea1a149b003b9"
+    }
+  ],
+  "digest": "sha256:848257fca18d853427497938e00848c8e91bc6339ac49fce6904a8ad422312b2"
+}

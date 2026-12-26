@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
+cases = true
 contract = false
-case_theorems = false
-i18n = false
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -184,8 +184,8 @@ tool = "algoglyph_roots-and-logarithms"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/roots-and-logarithms/algorithm.rhai"
-digest = "sha256:2979b203e9c7903440408fed34a3849a70ebe9b7d26c9c95dc0637122e095e6d"
-contract_digest = "sha256:c61870230997df82c0a6aab0ea58954b11ff19b41dba16df335970219b8d6c2d"
+digest = "sha256:41012d86717160fcee6329a3050ce7f345e9a885434a80284666c481794c2acb"
+contract_digest = "sha256:1df6484eaff01210d4117b3cc668936660274eb474fc1881944c285e699fa926"
 check = true
 
 [[capability.params]]
@@ -288,3 +288,8 @@ kind = "chart"
 [[capability.views]]
 key = "secant"
 kind = "chart"
+
+[[capability.views]]
+columns = ["k", "newton", "newton_digits", "secant", "secant_digits"]
+key = "steps"
+kind = "table"

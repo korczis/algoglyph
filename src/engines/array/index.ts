@@ -96,6 +96,8 @@ export class Replay {
   lo = -1;
   hi = -1;
   usesAux: boolean;
+  /** The auxiliary row's own scale, its largest value; 0 where it holds keys and shares theirs. */
+  readonly auxTop: number = 0;
   /** The phase the replay has reached, '' before the first phase event. */
   phase = '';
   /** Phases entered so far, counted from the phase events replayed. */
@@ -116,12 +118,17 @@ export class Replay {
    */
   history: [number, number, number, number, number][] = [[0, 0, 0, 0, 0]];
   private every: number;
-  constructor(readonly t: Trace) {
+  constructor(readonly t: Trace, kernel: Pick<ArrayKernel, 'auxOwnScale'> = {}) {
     this.a = t.input.slice();
     this.aux = new Array(t.auxN ?? t.input.length).fill(0);
     let aux = false;
     for (let e = 0; e < t.length && !aux; e++) aux = t.events[3 * e] === OP.auxWrite;
     this.usesAux = aux;
+    if (kernel.auxOwnScale) {
+      let top = 1;
+      for (let e = 0; e < t.length; e++) if (t.events[3 * e] === OP.auxWrite) top = Math.max(top, t.events[3 * e + 2]);
+      this.auxTop = top;
+    }
     this.every = Math.max(1, Math.floor(t.length / 120));
     // a kernel without annotations pays nothing for them: no lane row, no scan
     this.laneOf = t.marks.lanes ? new Int32Array(t.input.length).fill(-1) : null;
@@ -282,9 +289,9 @@ function drawBars(p: p5, ctx: PlateContext, r: Replay, x: number, y: number, w: 
     for (let i = 0; i < cells.length; i++) {
       const v = cells[i];
       if (!v) continue;
-      const c = ramp(pal, (v - 1) / Math.max(1, max - 1));
+      const c = r.auxTop ? ctx.fg : ramp(pal, (v - 1) / Math.max(1, max - 1));
       p.fill(c[0], c[1], c[2], 200);
-      const bh = Math.max(1, (v / max) * auxH);
+      const bh = Math.max(1, (v / (r.auxTop || max)) * auxH);
       p.rect(x + i * cw, ay + auxH - bh, Math.max(1, cw - (cw > 3 ? 1 : 0)), bh);
     }
   }
@@ -418,18 +425,21 @@ function run(kernel: ArrayKernel, ctx: PlateContext, generation: number): Trace 
 /**
  * The default number of keys: `want`, or the largest smaller size on the slider's grid whose
  * calm run (config/pacing.yaml) is still watchable. The run is traced at the canonical seed on a
- * random input; a lab is fitted to its longest kernel, the one every other pane waits for.
+ * random input; a lab is fitted to its longest kernel, the one every other pane waits for. `values`
+ * are the option values the run is played with: a plate's own defaults, nothing for a lab.
  */
-function defaultN(want: number, max: number, kernels: ArrayKernel[]): number {
+function defaultN(want: number, max: number, kernels: ArrayKernel[],
+  values: (k: ArrayKernel) => OptionValues | undefined = () => undefined): number {
   const length = (n: number) => Math.max(...kernels.map((k) =>
-    trace(k, input('random', n, 4242), k.goal === 'select' ? Math.floor((n - 1) / 2) : Math.floor(n / 2)).length));
+    trace(k, input('random', n, 4242), k.goal === 'select' ? Math.floor((n - 1) / 2) : Math.floor(n / 2), EVENT_CAP,
+      undefined, values(k)).length));
   return fitSize('replay', downFrom(Math.min(want, max), 8, 8), length);
 }
 
 function plate(info: KernelInfo, kernel: ArrayKernel): PlateCode {
   // a kernel's own bound, on the slider's grid and never below its minimum
   const max = kernel.maxN ? Math.max(8, Math.min(MAX_N, Math.floor(kernel.maxN / 8) * 8)) : MAX_N;
-  const params = baseParams(defaultN(64, max, [kernel]), max);
+  const params = baseParams(defaultN(64, max, [kernel], (k) => optionValues(k, {})), max);
   if (kernel.goal === 'select') {
     params.splice(2, 0, { kind: 'range', key: 'k', label: 'Rank k (percent of n)', min: 0, max: 100, step: 1, value: 50, rebuild: true });
   }
@@ -444,7 +454,7 @@ function plate(info: KernelInfo, kernel: ArrayKernel): PlateCode {
     pace: { kind: 'replay', unit: 'operations' },
     create(p, ctx) {
       let generation = 0;
-      let r = new Replay(run(kernel, ctx, generation));
+      let r = new Replay(run(kernel, ctx, generation), kernel);
       const pacer = new Pacer('replay', 'operations', MAX_OPS_PER_FRAME);
       pacer.start(r.t.length);
       let hold = 0;
@@ -464,7 +474,7 @@ function plate(info: KernelInfo, kernel: ArrayKernel): PlateCode {
             } else if (bool(ctx.params, 'loop') && ++hold > HOLD_FRAMES) {
               generation++;
               hold = 0;
-              r = new Replay(run(kernel, ctx, generation));
+              r = new Replay(run(kernel, ctx, generation), kernel);
               pacer.start(r.t.length);
             }
           }
@@ -572,7 +582,7 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: ArrayKernel }[]): 
           return true;
         }
         const k = incoming.list[incoming.built.length];
-        incoming.built.push({ ...k, r: new Replay(trace(k.kernel, incoming.data, incoming.half)), finished: 0 });
+        incoming.built.push({ ...k, r: new Replay(trace(k.kernel, incoming.data, incoming.half), k.kernel), finished: 0 });
         return true;
       };
       const build = (atOnce: boolean) => {

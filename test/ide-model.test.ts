@@ -76,12 +76,14 @@ describe('what the IDE says and runs', () => {
   });
 
   it('keeps the IDE\'s state in the URL and leaves defaults out', () => {
-    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '', shell: '', mode: 'run', step: 0, cmax: false, lang: '' });
+    expect(parseIdeQuery('')).toEqual({ file: '', theme: 'dark', view: 'preview', max: false, h: '', shell: '', mode: 'run', step: 0, cmax: false, hooks: '', lang: '', ex: '' });
     const q = parseIdeQuery('file=a%2Fb.md&theme=light&view=source&max=1&h=run-it&shell=light.max');
-    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it', shell: 'light.max', mode: 'run', step: 0, cmax: false, lang: '' });
+    expect(q).toEqual({ file: 'a/b.md', theme: 'light', view: 'source', max: true, h: 'run-it', shell: 'light.max', mode: 'run', step: 0, cmax: false, hooks: '', lang: '', ex: '' });
     const c = parseIdeQuery('mode=step&step=3&cmax=1');
     expect(c).toMatchObject({ mode: 'step', step: 3, cmax: true });
     expect(ideQueryString(c)).toBe('mode=step&step=3&cmax=1');
+    expect(ideQueryString(parseIdeQuery('hooks=count-events'))).toBe('hooks=count-events');
+    expect(parseIdeQuery('hooks=../x').hooks).toBe('');
     expect(parseIdeQuery('mode=live').mode).toBe('live');
     expect(parseIdeQuery('mode=bogus&step=x').mode).toBe('run');
     expect(ideQueryString(parseIdeQuery('mode=live'))).toBe('mode=live');
@@ -95,6 +97,10 @@ describe('what the IDE says and runs', () => {
     expect(ideQueryString(q)).toBe('mode=step&step=2&lang=cs');
     expect(parseIdeQuery('lang=czech').lang).toBe('');
     expect(parseIdeQuery('lang=<b>').lang).toBe('');
+    const e = parseIdeQuery('ex=max-heap');
+    expect(e.ex).toBe('max-heap');
+    expect(ideQueryString(e)).toBe('ex=max-heap');
+    expect(parseIdeQuery('ex=<b>').ex).toBe('');
     expect(docLang('algorithms/binary-search/i18n/README.cs.md')).toBe('cs');
     expect(docLang('algorithms/binary-search/i18n/cs.md')).toBeNull();
     expect(docLang('algorithms/binary-search/README.md')).toBeNull();

@@ -1,4 +1,4 @@
-// catalogue/entries/ticket-lock-semaphore.md: "Workers are therefore served strictly in the order
+// algorithms/ticket-lock-semaphore/README.md: "Workers are therefore served strictly in the order
 // they drew tickets". The plate publishes how many lock grants broke that order, and the number
 // must be a count of the run's grants, equal to a recount made here from every hold's ticket and
 // grant time, not a constant.

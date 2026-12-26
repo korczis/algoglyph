@@ -130,9 +130,100 @@ fn run(input) {
     }
 }
 
+// Whether `events` tells a depth-first search that ends in the reported order or cycle, with the path
+// on a stack. A finished vertex has had all its edges examined, one still on the path when a cycle
+// stops the search those up to the first that leads to the vertex after it, and the last of the path
+// those up to the first that leads back to the cycle's first; every other edge examined led to a
+// finished vertex. The order in which a vertex's edges are tried is not judged beyond that.
+fn replays(input, output) {
+    let n = input.vertices;
+    if output.vertices != n || output.edges != input.edges.len() {
+        return false;
+    }
+    let out = [];
+    for v in 0..n {
+        out.push([]);
+    }
+    for e in input.edges {
+        out[e[0]].push(e[1]);
+    }
+    let path = [];
+    let entered = [];
+    entered.pad(n, false);
+    let done = [];
+    done.pad(n, false);
+    let finished = 0;
+    let searches = 0;
+    let examined = 0;
+    let first = 0;
+    for e in output.events {
+        let v = e.vertex;
+        if v < 0 || v >= n {
+            return false;
+        }
+        if e.event == "enter" {
+            while first < n && entered[first] {
+                first += 1;
+            }
+            if entered[v] || e.depth != path.len() || e.place != -1 {
+                return false;
+            }
+            if path.len() == 0 {
+                searches += 1;
+            }
+            // a search begins at the first vertex not entered, and goes on along an edge
+            if if path.len() == 0 { v != first } else { !out[path[path.len() - 1]].contains(v) } {
+                return false;
+            }
+            entered[v] = true;
+            path.push(v);
+        } else {
+            if e.event != "finish" || path.len() == 0 || path.pop() != v || e.depth != path.len()
+                || e.place != n - 1 - finished {
+                return false;
+            }
+            if output.acyclic && output.place[v] != e.place {
+                return false;
+            }
+            for w in out[v] {
+                if !done[w] {
+                    return false;
+                }
+            }
+            done[v] = true;
+            finished += 1;
+            examined += out[v].len();
+        }
+    }
+    let c = output.cycle;
+    if output.acyclic {
+        if finished != n {
+            return false;
+        }
+    } else {
+        // the cycle is the end of the path
+        if path.len() < c.len() || path.extract(path.len() - c.len()) != c {
+            return false;
+        }
+        path.push(c[0]);
+        for i in 1..path.len() {
+            let u = path[i - 1];
+            let k = out[u].index_of(path[i]);
+            for w in out[u].extract(0, k) {
+                if !done[w] {
+                    return false;
+                }
+            }
+            examined += k + 1;
+        }
+    }
+    searches == output.searches && examined == output.edges_examined
+}
+
 // Independent of `run`: an order is a permutation of the vertices in which every edge points
-// forward; a reported cycle is made of edges of the graph, the last vertex leading back to the
-// first. Either is a certificate: a graph with a cycle has no such order.
+// forward, and `place` is its inverse; a reported cycle is made of edges of the graph, the last
+// vertex leading back to the first. Either is a certificate: a graph with a cycle has no such order.
+// `replays` judges the search.
 fn check(input, output) {
     let n = input.vertices;
     if output.acyclic {
@@ -154,7 +245,7 @@ fn check(input, output) {
                 return false;
             }
         }
-        return output.backward == 0;
+        return output.backward == 0 && output.place == pos && replays(input, output);
     }
     let c = output.cycle;
     if c.len() == 0 {
@@ -167,5 +258,5 @@ fn check(input, output) {
             return false;
         }
     }
-    true
+    output.backward == 0 && output.order.len() == 0 && output.place.len() == 0 && replays(input, output)
 }

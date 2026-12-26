@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "one-euro-filter",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -62,7 +62,7 @@
       "exercises": [
         {
           "id": "ignore-the-speed",
-          "prompt": "Make the cutoff ignore the speed, then run it. Every output still lies between the last one and the sample, and the package's own check passes; which property does the independent oracle name?",
+          "prompt": "Make the cutoff ignore the speed, then run it. Every output still lies between the last one and the sample, so bounds alone do not notice; which property does the independent oracle name?",
           "mutations": [
             {
               "find": "min_cutoff + beta * speed.abs()",
@@ -109,12 +109,12 @@
     },
     "complexity": "O(1) per sample: two first-order low-passes"
   },
-  "declarations_digest": "sha256:e2bab209328222385069fd65f7b7626f752e969b6af9e20e072f5b55d1c242df",
+  "declarations_digest": "sha256:86030a1ecee28d658ab5f6db9de4843ac3b632786e477873cdbabf921da7b377",
   "sources": {
-    "entry": "sha256:8bcd86009507a539deb7f0d3978d8991ec73ad5cdccab9fe5e94b015a5333e12",
-    "rhai": "sha256:a0d1cd4e38a434278051f05ad43395fcd3b04bc376a0620cc725c86d4fef933b",
+    "entry": "sha256:c6a631344e98f69f4d33ae11ae59688c5ac0bd79db4449078d663faaca9275ea",
+    "rhai": "sha256:d83b4932d129e27a1eddc679e702b1563c1061426ae8342fac5639f685ef9239",
     "cases": "sha256:cccd29c2e16c52ce270abd6821f56e04d64e1e1c9f300d631a4547f21c91f373",
-    "readme": "sha256:8bcd86009507a539deb7f0d3978d8991ec73ad5cdccab9fe5e94b015a5333e12",
+    "readme": "sha256:c6a631344e98f69f4d33ae11ae59688c5ac0bd79db4449078d663faaca9275ea",
     "lean": "sha256:f24fe1b363c1211afe579a290f62150585d5a0ee849800e5999607527c1ade6d"
   },
   "versions": {
@@ -167,7 +167,11 @@
     {
       "version": 1,
       "digest": "sha256:e2bab209328222385069fd65f7b7626f752e969b6af9e20e072f5b55d1c242df"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:86030a1ecee28d658ab5f6db9de4843ac3b632786e477873cdbabf921da7b377"
     }
   ],
-  "digest": "sha256:2b928ccf5bf19bf2eae2a34a5e4fbffb0ea8b296156498534d57e53cb3bf6b5a"
+  "digest": "sha256:bb46099796c3175939077928070082a6b71b5aaa412e3313c1e908f6fc0e99af"
 }

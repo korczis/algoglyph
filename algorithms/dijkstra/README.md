@@ -61,7 +61,7 @@ pedagogy:
 algorithm:
   paradigm: greedy
 contract:
-  version: 2
+  version: 3
   runtime:
     mode: live
   preconditions:
@@ -81,6 +81,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: "Lean maturity: compiled property proofs, of the shortest-path certificate the oracle checks and not of Dijkstra's loop. It proves that a feasible potential (d(start) = 0, finite tails give finite heads at most tail plus cost) bounds every walk from below, so a path of cost d(target) is optimal and an infinite d(target) proves there is no path, for integer costs. Nothing proves that algorithm.rhai computes Dijkstra's algorithm, nor that the JavaScript checker computes this model over doubles; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.Dijkstra
+      title: Dijkstra, the reference cases stated to Lean
+      statement: 'StatesIn 4 {edges[from,to,cost]} {start} {target} {cost?}'
+      proof: 'acceptsIn_sound {path?} (by decide +kernel)'
   cases: cases.json
   walk:
     edit: { find: "        if u == t {\n            break;\n        }\n", replace: "        // the stop at the target is removed\n" }

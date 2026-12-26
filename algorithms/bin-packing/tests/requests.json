@@ -1,0 +1,13 @@
+{
+  "requests": [
+    {"id":"refused-every-size-is-an-integer-from-1-to-the-capacity","input":{"capacity":1,"sizes":[2,1,1,1]},"refused":"every size is an integer from 1 to the capacity"},
+    {"id":"no-items","input":{"capacity":5,"sizes":[]}},
+    {"id":"one-item","input":{"capacity":5,"sizes":[5]}}
+  ],
+  "lies": [
+    {"id":"wrong-assignment","input":{"capacity":10,"sizes":[10,10,10]},"set":{"/assignment":[]}},
+    {"id":"wrong-assignment-1","input":{"capacity":10,"sizes":[10,10,10]},"set":{"/assignment/1":0}},
+    {"id":"wrong-bins","input":{"capacity":10,"sizes":[10,10,10]},"set":{"/bins":2}},
+    {"id":"second-bin-while-the-first-has-room","input":{"capacity":10,"sizes":[5,3]},"set":{"/bins":2,"/loads":[5,3],"/assignment/1":1,"/placements/1/bin":1,"/placements/1/opened":true}}
+  ]
+}

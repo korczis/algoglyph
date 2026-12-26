@@ -1,7 +1,7 @@
 // Facets (catalogue/facets.yaml): sections across the wings at #/<id>, their members derived from
 // the tags, or computed (`from: served-tools`, Try it over MCP: every live entry a served MCP tool
 // belongs to, issue #98).
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -156,7 +156,7 @@ describe('the derived facet (from: served-tools)', () => {
 
   it('refuses an unknown source, a tag or mode beside a source, and a missing title', () => {
     expect(load(DERIVED().replace('served-tools', 'popular'), entries, true, caps).errors)
-      .toEqual(['catalogue/facets.yaml facets[0]: from popular is not a derived facet (served-tools)']);
+      .toEqual([`catalogue/facets.yaml facets[0]: from popular is not a derived facet (${DERIVED_FACETS.join(', ')})`]);
     for (const extra of ['    tag: 3D\n', '    mode: webgl\n']) {
       expect(load(DERIVED(extra), entries, true, caps).errors)
         .toEqual(['catalogue/facets.yaml facets[0]: a derived facet (from: served-tools) computes its members, so it names no tag and no mode']);
@@ -171,6 +171,32 @@ describe('the derived facet (from: served-tools)', () => {
     const none = [rust('algoglyph.plain')];
     expect(load(DERIVED(), entries, true, none).errors).toEqual(['catalogue/facets.yaml facets[0]: no live entry has a served MCP tool']);
     expect(load(DERIVED(), entries, false, none).errors).toEqual([]);
+  });
+});
+
+describe('the derived facet (from: complete)', () => {
+  const entries = [entry('whole', '2d', []), entry('owing', '2d', []), entry('soon', '2d', [], 'planned')];
+  const text = DERIVED().replace('from: served-tools', 'from: complete');
+  const judged = (list: string | null, code = true) => {
+    const root = mkdtempSync(join(tmpdir(), 'facets-complete-'));
+    mkdirSync(join(root, 'catalogue'));
+    writeFileSync(join(root, 'catalogue/facets.yaml'), text);
+    if (list !== null) { mkdirSync(join(root, 'config')); writeFileSync(join(root, 'config/algorithm-completeness.yaml'), list); }
+    const errors: string[] = [];
+    return { facets: loadFacets(join(root, 'catalogue'), entries, RESERVED_ROUTES, code, errors), errors };
+  };
+
+  it('holds the live entries the list says owe nothing, and links no tools', () => {
+    const { facets, errors } = judged('owed:\n  owing: [lean]\n');
+    expect(errors).toEqual([]);
+    expect(facets[0]).toEqual({ id: 'try-mcp', title: 'Try it over MCP', summary: 'Every plate an agent can call.',
+      from: 'complete', modes: [], entries: ['whole'] });
+    expect(judged('').facets[0].entries).toEqual(['whole', 'owing']);
+  });
+
+  it('is refused empty with the code, and holds nothing without a list', () => {
+    expect(judged(null).errors).toEqual(['catalogue/facets.yaml facets[0]: no live entry is complete']);
+    expect(judged(null, false).errors).toEqual([]);
   });
 });
 

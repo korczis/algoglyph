@@ -168,22 +168,52 @@ fn most_height(m) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the walk is n writes; the tree is no higher than an AVL tree of n nodes can be, and the i-th
-// insertion compares at most as often as a tree of i nodes is high.
+// the walk is n writes and every node one auxiliary write; the totals are the sums of the rows. A
+// row is held to what is true of every AVL tree: its height h leaves room for its nodes and is no
+// greater than most_height allows; every way down it ends after ⌈h / 2⌉ to h nodes; an insertion
+// makes it at most one higher, only along a way of h nodes and without a rotation, and one at the
+// end of such a way that does not make it higher rotates, twice at most. Which of these the
+// rotations were only the tree itself tells, so they are judged by these bounds.
 fn check(input, output) {
     let a = input.keys;
     let n = a.len();
-    if !ascending(output.sorted) || !same_keys(a, output.sorted) {
+    let steps = output.steps;
+    let nodes = if n >= 2 { n } else { 0 };
+    if !ascending(output.sorted) || !same_keys(a, output.sorted) || steps.len() != nodes {
         return false;
     }
-    if n < 2 {
-        return output.writes == 0;
+    let high = 0;
+    // the nodes a full tree of this height has
+    let room = 0;
+    for i in 0..nodes {
+        let r = steps[i];
+        let grown = r.height - high;
+        if grown == 1 {
+            room = 2 * room + 1;
+        }
+        if r.step != i + 1
+            || r.key != a[i]
+            || grown < 0
+            || grown > 1
+            || room < i + 1
+            || r.height > most_height(i + 1)
+            || r.comparisons < (high + 1) / 2
+            || r.comparisons > high
+            || r.rotations < 0
+            || r.rotations > 2
+            || (grown == 1 && (r.comparisons != high || r.rotations != 0))
+            || (grown == 0 && r.comparisons == high && r.rotations == 0)
+        {
+            return false;
+        }
+        high = r.height;
     }
-    let most = 0;
-    for i in 0..n {
-        most += most_height(i);
-    }
-    output.writes == n && output.height <= most_height(n) && output.comparisons <= most
+    output.n == n
+        && output.height == high
+        && output.writes == nodes
+        && output.aux_writes == nodes
+        && output.comparisons == total(steps, "comparisons")
+        && output.rotations == total(steps, "rotations")
 }
 
 // True when every key of `s` is at most the key after it.
@@ -234,4 +264,13 @@ fn same_keys(a, s) {
         i = j;
     }
     true
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
 }

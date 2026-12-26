@@ -26,7 +26,8 @@ evidence_markers:
   - '\b[0-9a-f]{40}\b'
 
 files:
-  include: ['**/*.md', '**/*.html', '**/*.yaml', '**/*.yml', '**/*.ts', '**/*.mjs', '**/*.sh', '**/*.rs', '**/*.json']
+  include: ['**/*.md', '**/*.html', '**/*.yaml', '**/*.yml', '**/*.ts', '**/*.mjs', '**/*.sh', '**/*.rs', '**/*.json',
+    'justfile', '**/*.py', '**/*.ipynb']
   exclude: ['node_modules/**', 'dist/**', 'src/wasm/**', 'package-lock.json', '.ai/local/**',
     '.ai/repo/rules/vendor/**', 'crates/*/target/**', 'config/derived-facts.yaml',
     'test/fixtures/derived-facts/**']
@@ -55,6 +56,9 @@ exempt:
   - path: 'test/semantic.test.ts'
     checks: [link]
     because: The prose-link tests hold a deliberately dangling plate link, the case prose() must render as plain text.
+  - path: 'crates/algoglyph-cli/tests/no_python.rs'
+    checks: [no-python]
+    because: The check's own tests hold the lines it must refuse.
   - path: '.ai/repo/sessions/**'
     checks: [count, plate-number, path]
     because: Closed session records are history written by Majordomus.

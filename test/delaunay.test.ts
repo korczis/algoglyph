@@ -6,7 +6,7 @@ import { mulberry32, shuffle } from '../src/core/random';
 import {
   Delaunay, LATTICE, inCircle, minAngle, orient,
 } from '../src/plates/_shared/delaunay/delaunay';
-import plate, { FADE, highlight, scatter } from '../src/plates/bowyer-watson-delaunay/plate';
+import plate, { FADE, highlight, scatter } from '../algorithms/bowyer-watson-delaunay/plate/plate';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
 
 type Pt = [number, number];

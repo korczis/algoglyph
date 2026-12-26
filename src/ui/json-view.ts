@@ -15,7 +15,7 @@ import { bracketMatching, foldAll, foldGutter, foldKeymap, syntaxHighlighting, u
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
 import { EditorState, type Extension } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
-import { classHighlighter } from '@lezer/highlight';
+import { siteHighlighter } from '../ide/highlighter';
 import { h } from '../core/dom';
 import {
   children, countNodes, embedded, EMBED, EMPTY, formatJson, formatPath, isBranch, MODE_EVENT, MODES, parseJson, parseMode, prettyJson,
@@ -117,7 +117,7 @@ export class JsonView {
     if (o.maxHeight) this.root.style.setProperty('--jv-max', o.maxHeight);
     const exts: Extension[] = [
       lineNumbers(), foldGutter(), highlightActiveLineGutter(), history(), drawSelection(), bracketMatching(), highlightActiveLine(),
-      highlightSelectionMatches(), syntaxHighlighting(classHighlighter), json(), EditorView.lineWrapping,
+      highlightSelectionMatches(), syntaxHighlighting(siteHighlighter), json(), EditorView.lineWrapping,
       keymap.of([{ key: 'Mod-Enter', run: () => { o.onRun?.(); return Boolean(o.onRun); } }, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
       EditorView.contentAttributes.of({ 'aria-label': `${title}${o.editable ? ' (JSON)' : ' (read only)'}`, ...(o.contentAttrs ?? {}) }),
       EditorView.updateListener.of((u) => {

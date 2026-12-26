@@ -62,7 +62,7 @@ tool = "algoglyph_n-queens"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/n-queens/algorithm.rhai"
-digest = "sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a"
+digest = "sha256:d8d052630c2c522c372551eac683c9c80026c63c461a269502a88076ff265432"
 contract_digest = "sha256:c7fde207de044ad142b8936d7e623259d7e143c7a90ff916e2adb85080527723"
 check = true
 

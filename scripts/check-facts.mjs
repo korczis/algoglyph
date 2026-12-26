@@ -5,6 +5,11 @@
 //   node scripts/check-facts.mjs           report; exit 1 on any finding
 //   node scripts/check-facts.mjs --json    the findings as JSON, with the files scanned and
 //                                          the exemptions applied to each
+//   node scripts/check-facts.mjs --leave-trunk-owned
+//                                          the commit hook: a link in a trunk-owned output is not
+//                                          judged, since a package branch keeps main's copy (ADR
+//                                          0035) and may move what it links to; CI derives the
+//                                          output first and judges it whole
 //   node scripts/check-facts.mjs --fixtures <dir>
 //                                          scan every file under <dir> instead of the tree, each
 //                                          judged as the path it has below <dir> (the fixtures
@@ -16,6 +21,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { applied, gate, loadPolicy, scan } from './lib/facts-gate.mjs';
+import { loadConfig, outputs } from './lib/trunk-derived.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { errors, model } = loadCatalogue(ROOT);
@@ -42,14 +48,17 @@ function fixtures(dir) {
 }
 
 const at = process.argv.indexOf('--fixtures');
-const { findings, files, exempt, scanned, applied: exempted } = at > 0
+const { findings: all, files, exempt, scanned, applied: exempted } = at > 0
   ? fixtures(resolve(process.argv[at + 1]))
   : gate(ROOT, model);
+const owned = new Set(process.argv.includes('--leave-trunk-owned') ? outputs(loadConfig(ROOT)) : []);
+const findings = all.filter((f) => !(f.check === 'path' && owned.has(f.file)));
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify({ findings, files, exempt, scanned, applied: exempted }, null, 2));
 } else {
   for (const f of findings) console.error(`FAIL ${f.check.padEnd(12)} ${f.file}:${f.line}  "${f.text}"`);
   for (const x of exempt) console.log(`exempt ${x.checks.join(',')} ${x.path} — ${x.because}`);
+  if (findings.length < all.length) console.log(`check-facts: ${all.length - findings.length} link(s) of main's copy of a trunk-owned output left to CI`);
   console.log(`check-facts: ${files} file(s) scanned, ${findings.length} finding(s)`);
 }
 if (findings.length) {

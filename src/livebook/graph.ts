@@ -14,6 +14,7 @@
 // A cell's fingerprint is its own definition and the fingerprints of what it reads, so a change
 // marks exactly the cells downstream of it, and nothing else, stale.
 import { sha256Hex } from '../core/data';
+import { FLOW_BIND, flowRef } from './flow';
 import { cells, CELL_ID, type Cell, type Doc, type Section } from './format';
 
 export interface Diag { cell?: string; section?: string; message: string }
@@ -79,7 +80,7 @@ function reads(c: Cell, known: Set<string>): string[] {
     for (const w of identifiers(c.source)) if (known.has(w) && w !== c.id) out.add(w);
     for (const m of c.source.matchAll(/\buser[._]([a-z][a-z0-9_]*)/g)) if (known.has(m[1]) && m[1] !== c.id) out.add(m[1]);
   }
-  if (c.kind === 'smart') {
+  if (c.kind === 'smart' || c.kind === 'flow') {
     for (const ref of Object.values(c.bind ?? {})) out.add(ref.split('.')[0]);
     if (c.capability?.startsWith('user.')) out.add(c.capability.slice('user.'.length));
   }
@@ -125,7 +126,7 @@ export function graph(doc: Doc): Graph {
       continue;
     }
     for (const [path, ref] of Object.entries(cell.bind ?? {})) {
-      if (!safePath(path) || !safePath(ref)) diags.push({ cell: cell.id, message: `binds '${path}' to '${ref}': a binding names identifier paths only` });
+      if (!(cell.kind === 'flow' ? FLOW_BIND.test(path) : safePath(path)) || !safePath(ref)) diags.push({ cell: cell.id, message: `binds '${path}' to '${ref}': a binding names identifier paths only` });
     }
     const here = at.get(cell.id)!;
     const deps: string[] = [];
@@ -154,6 +155,10 @@ export function graph(doc: Doc): Graph {
         diags.push({ cell: cell.id, message: `its value is not JSON: ${(e as Error).message}` });
       }
     }
+    if (cell.kind === 'flow') {
+      const ref = flowRef(cell.source);
+      if (typeof ref === 'string') diags.push({ cell: cell.id, message: ref });
+    }
     if (cell.kind === 'package' && /_/.test(cell.id)) {
       diags.push({ cell: cell.id, message: 'a package cell is named as its package is: lowercase letters and digits' });
     }
@@ -166,7 +171,7 @@ export function graph(doc: Doc): Graph {
 /** Pins a fingerprint reads for a smart cell: the contract it was evaluated against. */
 export type PinOf = (capability: string) => string;
 /** What else a cell's result depends on that its definition does not show (a notebook cell: the
- * digest of the livebook it runs). */
+ * digest of the livebook it runs; a flow cell: the build whose nodes run it). */
 export type ExtraOf = (cell: Cell) => string;
 
 const stable = (v: unknown): string => JSON.stringify(v, (_, x) => (

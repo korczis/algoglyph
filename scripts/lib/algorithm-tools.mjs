@@ -11,6 +11,7 @@
 //
 // A folder with no tool carries a written reason, one line per folder in the reasons file:
 //   <folder>: <reason>
+// or owes its Rhai package on the completeness list (`withOwed`, ADR 0042).
 // A missing reason, a reason for a folder that now has a tool and a reason for a folder that no
 // longer exists are all refused.
 
@@ -102,6 +103,19 @@ export function parseReasons(text) {
   });
   return { reasons, errors };
 }
+
+/** The reason of a folder that owes its package and has no reason of its own (ADR 0042). */
+export const OWES_PACKAGE = 'owes its Rhai package (config/algorithm-completeness.yaml)';
+
+/**
+ * The written reasons, and for a folder with neither a tool nor one of them the reason that the
+ * completeness list gives: it owes its Rhai package. That list only shrinks and a new algorithm is
+ * never on it, so a new folder without a tool is still refused.
+ */
+export const withOwed = (reasons, folders, tools, owed) => new Map([
+  ...reasons,
+  ...folders.filter((f) => !reasons.has(f) && !(tools.get(f) ?? []).length && (owed[f] ?? []).includes('rhai')).map((f) => [f, OWES_PACKAGE]),
+]);
 
 /**
  * Each folder judged: covered by a tool, or uncovered with its reason; the folders with no tool

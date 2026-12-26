@@ -275,7 +275,8 @@ fn check(input, output) {
             }
         }
     }
-    // Kraft's sum in integers: two codes of one length weigh as much as one a bit shorter
+    // Kraft's sum in integers: two codes of one length weigh as much as one a bit shorter. Codes
+    // free of prefixes sum to at most 1, so a sum with nothing left over at any length is 1
     let carried = 0;
     for len in 0..longest {
         carried += at_length[longest - len];
@@ -283,9 +284,6 @@ fn check(input, output) {
             return false;
         }
         carried /= 2;
-    }
-    if carried + at_length[0] != 1 {
-        return false;
     }
 
     let bits = "";

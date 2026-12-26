@@ -89,7 +89,7 @@ export async function registerTools(context: ModelContext, host: ToolHost, signa
 }
 
 /** The tools of the lab module in a Web Worker; a failed worker is replaced on the next call. */
-export function workerHost(): ToolHost {
+export function workerHost(): ToolHost & { reply(line: string): Promise<string | null> } {
   let worker: Worker | null = null;
   let next = 1;
   const waiting = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
@@ -99,7 +99,8 @@ export function workerHost(): ToolHost {
     for (const w of waiting.values()) w.reject(new Error(message));
     waiting.clear();
   };
-  const ask = (msg: { op: 'tools' } | { op: 'call'; name: string; args: unknown }): Promise<unknown> => {
+  const ask = (msg: { op: 'tools' } | { op: 'call'; name: string; args: unknown }
+    | { op: 'reply'; line: string }): Promise<unknown> => {
     if (!worker) {
       worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
       worker.onmessage = (ev: MessageEvent<{ id: number; value?: unknown; failed?: string }>) => {
@@ -120,6 +121,7 @@ export function workerHost(): ToolHost {
     });
   };
   return {
+    reply: (line) => ask({ op: 'reply', line }) as Promise<string | null>,
     tools: () => ask({ op: 'tools' }) as Promise<McpTool[]>,
     call: (name, args) => ask({ op: 'call', name, args }) as Promise<McpCallResult>,
   };

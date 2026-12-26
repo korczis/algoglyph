@@ -1,10 +1,11 @@
 //! The radio's signal processing as capabilities: `algoglyph.dsp.fm-receive`, a broadcast FM
 //! station received and measured, `algoglyph.dsp.fir-design`, a Kaiser-window low-pass and its
-//! response, `algoglyph.dsp.spectrum`, a signal's averaged spectrum and its peaks, and
-//! `algoglyph.dsp.mode-s`, aircraft received on 1090 MHz. The computation, validation, limits and refusals are the kernel's
+//! response, `algoglyph.dsp.spectrum`, a signal's averaged spectrum and its peaks,
+//! `algoglyph.dsp.mode-s`, aircraft received on 1090 MHz, and `algoglyph.dsp.ook-bursts`, the pulses
+//! and gaps of remotes and thermometers. The computation, validation, limits and refusals are the kernel's
 //! (`algoglyph_kernels::dsp::capability`); this file only describes them to the registry.
 use algoglyph_kernels::contract::Refusal;
-use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm, mode_s as ms, spectrum as sp};
+use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm, mode_s as ms, ook_bursts as ob, spectrum as sp};
 use serde_json::{json, Value};
 
 use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError, Registry};
@@ -21,12 +22,16 @@ pub const MODE_S_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixture
 /// Published frames to read, one of them damaged.
 pub const MODE_S_FRAMES: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-mode-s/frames.json");
 
-/// Register the four capabilities.
+/// A door contact and a thermometer in one band.
+pub const OOK_BURSTS_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-ook-bursts/reference.json");
+
+/// Register the five capabilities.
 pub fn register(r: &mut Registry) {
     r.register(Box::new(FmReceive));
     r.register(Box::new(FirDesign));
     r.register(Box::new(Spectrum));
     r.register(Box::new(ModeS));
+    r.register(Box::new(OokBursts));
 }
 
 fn rules(rules: &[(&str, &str)]) -> Value {
@@ -221,9 +226,77 @@ impl Capability for ModeS {
     }
 }
 
+pub struct OokBursts;
+
+impl Capability for OokBursts {
+    fn descriptor(&self) -> Descriptor {
+        let input = |text| serde_json::from_str(text).expect("the fixture is JSON");
+        Descriptor {
+            id: ob::CAPABILITY_ID.into(),
+            contract_version: ob::CONTRACT_VERSION,
+            title: "Pulses and gaps of remotes and thermometers, received (OOK)".into(),
+            summary: format!(
+                "Put up to {} on-off keyed transmitters on the air in noise, each with the pulses and gaps it \
+                 sends, and receive the whole band without being told of them: the answer gives each burst's \
+                 carrier, start, level and the length of every pulse and gap, and, when asked, what the \
+                 receiver saw at one frequency.",
+                ob::MAX_TRANSMITTERS
+            ),
+            catalogue: vec!["on-off-keyed-bursts".into()],
+            input_schema: schema_of::<ob::BurstsRequest>(),
+            output_schema: schema_of::<ob::BurstsResult>(),
+            error_schema: schema_of::<ob::ContractError>(),
+            limits: json!({
+                "rate_hz": [ob::RATE_HZ.0, ob::RATE_HZ.1],
+                "max_transmitters": ob::MAX_TRANSMITTERS,
+                "max_runs": ob::MAX_RUNS,
+                "max_samples": ob::MAX_SAMPLES,
+                "level_dbfs": [ob::LEVEL_DBFS.0, ob::LEVEL_DBFS.1],
+                "run_us": [ob::RUN_US.0, ob::RUN_US.1],
+                "opens_db": [ob::OPENING_DB.0, ob::OPENING_DB.1],
+                "max_watch_s": ob::MAX_WATCH_S,
+                "max_request_bytes": ob::MAX_REQUEST_BYTES,
+            }),
+            rules: rules(&ob::RULES),
+            errors: ob::Reason::ALL.iter().map(|r| json!({ "code": word(r.code()), "reason": word(*r) })).collect(),
+            examples: vec![
+                Example { name: "reference".into(), input: input(OOK_BURSTS_REFERENCE) },
+                Example {
+                    name: "watched".into(),
+                    input: json!({
+                        "transmitters": [{ "hz": 125000, "start_s": 0.006, "runs_us": [300, 300, 300, 900, 900, 300, 300, 900, 900, 300, 300] }],
+                        "rate_hz": 1000000, "seconds": 0.014, "watch_hz": 125000
+                    }),
+                },
+            ],
+        }
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        let result = ob::handle(input)?;
+        Ok(serde_json::to_value(result).expect("the result types always serialise"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_ook_bursts_example_runs_and_the_descriptor_is_read_from_the_kernel() {
+        let d = OokBursts.descriptor();
+        let r = OokBursts.invoke(&d.examples[0].input.to_string()).unwrap();
+        let sent = d.examples[0].input["transmitters"].as_array().unwrap();
+        assert_eq!(r["bursts"].as_array().unwrap().len(), sent.len());
+        let watched = OokBursts.invoke(&d.examples[1].input.to_string()).unwrap();
+        assert_eq!(watched["bursts"][0]["runs_us"].as_array().unwrap().len(), 11);
+        assert!(!watched["watched"]["envelope_dbfs"].as_array().unwrap().is_empty() && r.get("watched").is_none());
+        assert_eq!(d.limits["max_transmitters"], ob::MAX_TRANSMITTERS);
+        assert_eq!(d.errors.as_array().unwrap().len(), ob::Reason::ALL.len());
+        assert_eq!(d.rules.as_object().unwrap().len(), ob::RULES.len());
+        let e = OokBursts.invoke(r#"{"transmitters":[{"hz":0,"runs_us":[1]}]}"#).unwrap_err();
+        assert_eq!((e.code.as_str(), e.reason.as_str(), e.field.as_deref()), ("invalid_input", "invalid_transmitter", Some("transmitters[0].runs_us[0]")));
+    }
 
     #[test]
     fn every_mode_s_example_runs_and_the_descriptor_is_read_from_the_kernel() {

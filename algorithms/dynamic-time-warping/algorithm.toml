@@ -12,15 +12,15 @@ taxonomy = "motion/grading"
 readme = true
 manifest = true
 rhai = true
-lean = false
+lean = true
 cases = true
 contract = true
-case_theorems = false
+case_theorems = true
 i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = true
@@ -62,7 +62,7 @@ tool = "algoglyph_dynamic-time-warping"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/dynamic-time-warping/algorithm.rhai"
-digest = "sha256:a24075ceb61cdc59f782f6a98bfb80ea4cf18a7cfc4aa238013babb181bc6bab"
+digest = "sha256:0e394b8a5b3ff495ec9d9f81ac10cbeee70c8a158f96a23175b1e60d803db28b"
 contract_digest = "sha256:00cb0515331fc078fd9310573377dc40b69b11c1f42f8247c3a17f11732120c0"
 check = true
 

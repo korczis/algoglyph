@@ -15,12 +15,12 @@ rhai = true
 lean = true
 cases = true
 contract = true
-case_theorems = false
+case_theorems = true
 i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false

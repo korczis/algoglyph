@@ -19,13 +19,15 @@ export interface CodeDocsFacts {
   docs: Record<string, string>;
   /** A plate's Rhai package, when one computes it: the plate page's "try it" shell (ADR 0024). */
   rhai?: Record<string, string>;
+  /** The plates with a paper (ADR 0041): the page papers/<id>/ of the build. */
+  papers?: readonly string[];
   /** The MCP tool of each comparison lab one runs, and the written reason of each lab without one (ADR 0038). */
   labs?: { tools: Record<string, string[]>; reasons: Record<string, string> };
 }
 
 export interface BarLink {
   /** `mcp-none`: no tool covers the plate yet, said plainly and linked nowhere. */
-  kind: 'mcp' | 'mcp-none' | 'docs' | 'ide';
+  kind: 'mcp' | 'mcp-none' | 'paper' | 'docs' | 'ide';
   label: string;
   /** '' for `mcp-none`, which is a statement, not a link. */
   href: string;
@@ -42,6 +44,9 @@ export const docsFile = (id: string, facts: CodeDocsFacts): string => facts.docs
 export function ideHref(id: string, file?: string): string {
   return `#/ide/${encodeURIComponent(id)}${file ? `?file=${encodeURIComponent(file)}` : ''}`;
 }
+
+/** A contracted algorithm's paper, a static page of the build. */
+export const paperHref = (id: string): string => `./papers/${encodeURIComponent(id)}/`;
 
 /** The #/mcp page opened on one tool (src/mcp-routes/page.ts reads `tool`). */
 export const toolHref = (name: string): string => `#/mcp?tool=${encodeURIComponent(name)}`;
@@ -62,6 +67,7 @@ export function codeDocsBar(id: string, facts: CodeDocsFacts): BarLink[] {
     : [{ kind: 'mcp-none', label: NO_TOOL, href: '', title: 'No MCP tool computes this plate yet: it can be seen and run here, not called' }];
   return [
     ...mcp,
+    ...(facts.papers?.includes(id) ? [{ kind: 'paper' as const, label: 'Paper', href: paperHref(id), title: 'Read its paper: definitions, theorems with their Lean statements, evaluation and references' }] : []),
     { kind: 'docs', label: 'Docs', href: ideHref(id, docs), title: `Read ${docs}, rendered` },
     { kind: 'ide', label: 'Code', href: ideHref(id), title: 'Open the plate\'s sources in the IDE' },
   ];

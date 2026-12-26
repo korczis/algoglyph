@@ -47,7 +47,8 @@ finally set it to 0 and see the answer arrive before any step, because E = M on 
 Ask learners to sketch f(E) for e = 0.5 before they run: it is increasing, so there is exactly one
 root. The broken exercise drops the derivative from the update, turning Newton's method into the
 fixed-point iteration E = M + e·sin E: the answer still satisfies Kepler's equation, so only the
-replay of every step as a Newton step exposes it. Say aloud that there is no Lean proof here; the
+replay of every step as a Newton step exposes it. Say aloud that the Lean
+file proves the root unique and a small residual near it, not that Newton's method gets there; the
 sine and cosine are computed from their series so that every machine gets the same bits.
 
 ## accessibility

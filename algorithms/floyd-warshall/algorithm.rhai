@@ -127,15 +127,89 @@ fn run(input) {
     }
 }
 
+// The counts. The round that enters the edges is counted again from the edges. How many entries a later
+// round improved only the rounds themselves can tell, so that is held between bounds: a round improves
+// an entry at most once, and only one that ends below what the edges alone gave, from a vertex with a
+// way to the round's vertex to one with a way from it; and each such entry was improved in some round.
+fn rounds_add_up(input, output) {
+    let n = input.vertices;
+    let d = output.dist;
+    let rows = output.by_round;
+    if output.vertices != n || output.rounds != rows.len() || output.improved_by_round.len() != rows.len()
+        || rows.len() < 1 || rows.len() > n + 1 || (!output.negative_cycle && rows.len() != n + 1) {
+        return false;
+    }
+    // direct[i * n + j]: the least edge from i to j, 0 from a vertex to itself
+    let direct = [];
+    direct.pad(n * n, ());
+    for i in 0..n {
+        direct[i * n + i] = 0;
+    }
+    let entered = 0;
+    for e in input.edges {
+        let at = e[0] * n + e[1];
+        if type_of(direct[at]) == "()" || e[2] < direct[at] {
+            direct[at] = e[2];
+            entered += 1;
+        }
+    }
+    let finite = 0;
+    let lowered = 0;
+    let into = []; // from how many others there is a way to the vertex, and to how many from it
+    into.pad(n, 0);
+    let out_of = into;
+    for i in 0..n {
+        for j in 0..n {
+            let x = d[i][j];
+            let first = direct[i * n + j];
+            if type_of(x) == "()" {
+                if type_of(first) != "()" {
+                    return false;
+                }
+                continue;
+            }
+            finite += 1;
+            if i != j {
+                out_of[i] += 1;
+                into[j] += 1;
+            }
+            if type_of(first) == "()" || x < first {
+                lowered += 1;
+            } else if x > first {
+                return false;
+            }
+        }
+    }
+    let improved = 0;
+    for k in 0..rows.len() {
+        let row = rows[k];
+        let least = entered;
+        let most = entered;
+        if k > 0 {
+            least = 0;
+            most = min(lowered, into[k - 1] * out_of[k - 1]);
+            improved += row.improved;
+        }
+        if row.round != k || row.via != k - 1 || row.improved != output.improved_by_round[k]
+            || row.improved < least || row.improved > most {
+            return false;
+        }
+    }
+    output.finite_pairs == finite && improved >= lowered
+}
+
 // Independent of `run`. Without a negative cycle: d(i, i) = 0, d(i, j) ≤ w(i, j) for every edge,
 // the triangle inequality d(i, j) ≤ d(i, k) + d(k, j) over every triple with a null exactly
 // where no path can be pieced together, and every finite d(i, j), i ≠ j, starts with an edge
 // that is tight: d(i, j) = w(i, x) + d(x, j). With one: Bellman–Ford rounds from a virtual
 // source over the edges still improve a distance after n rounds, which only a negative cycle
-// allows.
+// allows. `rounds_add_up` judges the counts and the rows of the rounds.
 fn check(input, output) {
     let n = input.vertices;
     let d = output.dist;
+    if d.len() != n || d.some(|row| row.len() != n) || !rounds_add_up(input, output) {
+        return false;
+    }
     if output.negative_cycle {
         let diagonal = false;
         for i in 0..n {
@@ -162,17 +236,8 @@ fn check(input, output) {
         }
         return changed;
     }
-    if d.len() != n {
-        return false;
-    }
     for i in 0..n {
-        if d[i].len() != n || d[i][i] != 0 {
-            return false;
-        }
-    }
-    for e in input.edges {
-        let x = d[e[0]][e[1]];
-        if type_of(x) == "()" || x > e[2] {
+        if d[i][i] != 0 {
             return false;
         }
     }

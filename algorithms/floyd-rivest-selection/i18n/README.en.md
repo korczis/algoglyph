@@ -116,11 +116,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:8aa739fb2f8e88b1e450c29f4ee66f642689493e17bfcf9832b144e46c302880` |
+| Contract | version 2, `sha256:95b2d5da434739e30b7c62a379ab3e91ef78cb09575e2249faf9411bb885d12a` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/floyd-rivest-selection/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:3195f64a7704e61d1678cae4141f5e69944ad4cc7a26e68f1deaf46f708cd021` |
+| Package | `sha256:f2f00018bb45390cc5c06c893d94be0ab5912330e4ff149902b86e657464f630` |
 | The prose of this document | Draft: written by Codex agent |

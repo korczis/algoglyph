@@ -1,0 +1,243 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "gift-wrapping",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "distinct-points-on-the-grid",
+          "statement": "points holds 3 to 1,000 different points [x, y] with integers of at most 100,000,000 in size."
+        }
+      ],
+      "oracle": "gift-wrapping-reference",
+      "properties": [
+        "hull-by-monotone-chain",
+        "march-cost-counted",
+        "march-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "hull-edges"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that the whole convex hull lies on the left of every edge the check accepts and that a corner never lies inside an edge, and states the hull of each reference case to Lean for its own march; that the march returns the hull on every input is not proved, and nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "GiftWrapping",
+          "title": "Gift wrapping, the hulls of the reference cases stated to Lean",
+          "statement": "wrap (List.map pointOf {points}) = List.map pointOf {hull}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if o < 0 || (o == 0",
+          "replace": "if o > 0 || (o == 0"
+        },
+        "editViolates": "hull-by-monotone-chain",
+        "editLabel": "the side of the candidate",
+        "stepWord": "Edge",
+        "lieViolates": [
+          "hull-by-monotone-chain"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Walk around the set from the lowest point, each step keeping the candidate that has all the others on its left, with one orientation test per point and no angles or division.",
+        "Explain why, among candidates on one line, the farthest wins, so points in the middle of a hull edge are never taken as corners.",
+        "Relate the work to the hull, n − 2 orientation tests for every hull vertex, so quick on a uniform set and quadratic on a circle, where every point is a corner."
+      ],
+      "misconceptions": [
+        "The march needs angles; one orientation test tells which of two candidates lies further right, exactly, with no angle and no division.",
+        "A point on the boundary is a corner; one in the middle of an edge lies on the hull but is no corner, and the farthest candidate on a line leaves it out.",
+        "It is slow because it is quadratic; the work is n − 2 orientation tests for each corner, so a set with few corners is wrapped faster than it could be sorted."
+      ],
+      "exercises": [
+        {
+          "id": "turn-the-other-way",
+          "prompt": "Keep the candidate with every point on its right instead of its left, then run it and read which properties the independent oracle names. What shape comes out?",
+          "input": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if o < 0 || (o == 0",
+              "replace": "if o > 0 || (o == 0"
+            }
+          ],
+          "violates": [
+            "hull-by-monotone-chain",
+            "march-trace-replays"
+          ]
+        },
+        {
+          "id": "nearest-on-the-line",
+          "prompt": "Prefer the nearest of the candidates on one line. Which corner is missed?",
+          "input": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                0,
+                4
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "dist2(pts[p], pts[r]) > dist2(pts[p], pts[q])",
+              "replace": "dist2(pts[p], pts[r]) < dist2(pts[p], pts[q])"
+            }
+          ],
+          "violates": [
+            "hull-by-monotone-chain",
+            "march-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if o < 0 || (o == 0",
+              "replace": "if o > 0 || (o == 0"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "hull-by-monotone-chain",
+            "march-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(nh) orientation tests for h hull vertices; O(n²) when every point is on the hull"
+  },
+  "declarations_digest": "sha256:5ed96811dda94dc4e2601856918d438738e52230ac76faf5bb216f367ae951f1",
+  "sources": {
+    "entry": "sha256:d637228320d429a3f83f091988f24a34620485ce9e5ed2123747b40ec98d7ad3",
+    "rhai": "sha256:a2baf41baee6c259ac7f56311a79bf629c75d5ebef1b6960be71a6773b6d613d",
+    "cases": "sha256:4931a5732b0cc6755e4b79ff2b1809a4efe55b33d09fba9ebc37cc6c6da23f38",
+    "readme": "sha256:d637228320d429a3f83f091988f24a34620485ce9e5ed2123747b40ec98d7ad3",
+    "lean": "sha256:db941fae7d647844c82f0ebdcb44a8d36c3dca37338a7bd5ad7c30d4b0f1eb2a"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:b5ad920d9e0aef170033979ddc4dbc64e5176227fe463a15d6a277951a040258"
+    }
+  },
+  "registry": {
+    "validators": [
+      "distinct-points-on-the-grid"
+    ],
+    "oracle": "gift-wrapping-reference",
+    "properties": [
+      "hull-by-monotone-chain",
+      "march-cost-counted",
+      "march-trace-replays"
+    ],
+    "adapter": "hull-edges"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/gift-wrapping/algorithm.lean",
+      "digest": "sha256:db941fae7d647844c82f0ebdcb44a8d36c3dca37338a7bd5ad7c30d4b0f1eb2a",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:5ed96811dda94dc4e2601856918d438738e52230ac76faf5bb216f367ae951f1"
+    }
+  ],
+  "digest": "sha256:8ae61dafc0f85c27ba00b7d7c70dc340ab6ac26b06ac65dee1ffadfe269fb086"
+}

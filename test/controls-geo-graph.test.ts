@@ -7,7 +7,7 @@
 // link; at both ends of each range the plate reads Rounds = iterations and Vertex moves =
 // n (iterations + 1) exactly (one place of every vertex on the starting circle, then one an
 // iteration), and its "Force balance" is still the virial ratio this test recomputes from the
-// run's last positions (as test/geo-graph-readouts.test.ts does at the defaults); cooling changes
+// run's last positions (as algorithms/geo-graph/tests/geo-graph-readouts.test.ts does at the defaults); cooling changes
 // the layout; and the iterations end at 410 because one step more passes the 300,000 recorded
 // events a trace may hold (test/kernels-graph.test.ts, "graph kernels at their maximum size").
 import { describe, expect, it } from 'vitest';
@@ -36,7 +36,7 @@ const plate = () => {
 };
 const runAt = (g: Graph, seed: number, p: Params) => trace(kernel, g, { s: g.s, t: g.t, p }, seed);
 
-/** The virial ratio of positions x, y, written as test/geo-graph-readouts.test.ts writes it. */
+/** The virial ratio of positions x, y, written as algorithms/geo-graph/tests/geo-graph-readouts.test.ts writes it. */
 function balance(g: Graph, pull: number, x: number[], y: number[]): number {
   const n = g.n;
   const cx = g.x.reduce((s, v) => s + v, 0) / n; const cy = g.y.reduce((s, v) => s + v, 0) / n;

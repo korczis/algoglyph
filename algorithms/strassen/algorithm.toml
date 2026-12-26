@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
+cases = true
+contract = true
 case_theorems = false
-i18n = false
+i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,8 +32,8 @@ tool = "algoglyph_strassen"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/strassen/algorithm.rhai"
-digest = "sha256:e232b8f9b19330ea43d71f708aa892a8d5eee959770f80664c322f8e6fd494c5"
-contract_digest = "sha256:160d0a940158ea9f44b8b54f5cda0d526e3a2f67bffa60104b0b0500b172886e"
+digest = "sha256:d8a52c5094d30bf4d62d10e604c95cab4aaf8e26dc37255810d365e849769b33"
+contract_digest = "sha256:55c80dec8ff65a8b04c2482197cdbd7eea357035fc205be14b0f5875fb2f2f65"
 check = true
 
 [[capability.params]]
@@ -59,3 +59,8 @@ kind = "readouts"
 [[capability.views]]
 key = "c"
 kind = "grid"
+
+[[capability.views]]
+columns = ["additions", "calls", "depth", "multiplications", "size"]
+key = "steps"
+kind = "table"

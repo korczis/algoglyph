@@ -102,9 +102,6 @@ fn run(input) {
 // must equal its length.
 fn same_keys(a, s) {
     let n = s.len();
-    if a.len() != n {
-        return false;
-    }
     let taken = [];
     taken.pad(n, 0);
     for x in a {
@@ -139,10 +136,13 @@ fn same_keys(a, s) {
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does,
 // and every pivot ended in a place its rank allows: within the run of keys equal to it in the
-// ordered input.
+// ordered input. The places alone tell which subarrays come next and how many wait. The scans of
+// m keys meet or cross by one, so they make m or m + 1 comparisons, and each exchange before the
+// pivot's own puts one key on either side of it; which of these it was only the scans tell.
 fn check(input, output) {
     let a = input.keys;
     let s = output.sorted;
+    let steps = output.steps;
     let n = a.len();
     if s.len() != n {
         return false;
@@ -157,10 +157,57 @@ fn check(input, output) {
     }
     // `sorted` is now proved to be the input in order, so the places a key of rank r may take are
     // exactly those of its run of equal keys there
-    for st in output.steps {
-        if st.at < 0 || st.at >= n || s[st.at] != st.pivot {
+    let waiting = [[0, n - 1]];
+    let widest = 1;
+    let k = 0;
+    while waiting.len() > 0 {
+        let next = waiting.pop();
+        let lo = next[0];
+        let hi = next[1];
+        if lo >= hi {
+            continue;
+        }
+        if k >= steps.len() {
             return false;
         }
+        let st = steps[k];
+        k += 1;
+        let below = st.at - lo;
+        let above = hi - st.at;
+        let fewer = if below < above { below } else { above };
+        let keys = hi - lo + 1;
+        if st.lo != lo
+            || st.hi != hi
+            || fewer < 0
+            || s[st.at] != st.pivot
+            || st.comparisons < keys
+            || st.comparisons > keys + 1
+            || st.exchanges < 1
+            || st.exchanges > fewer + 1
+        {
+            return false;
+        }
+        // the larger side waits below the smaller one
+        let left = [lo, st.at - 1];
+        let right = [st.at + 1, hi];
+        waiting += if below > above { [left, right] } else { [right, left] };
+        if waiting.len() > widest {
+            widest = waiting.len();
+        }
     }
-    output.partitions < n || n == 0
+    output.n == n
+        && k == steps.len()
+        && output.partitions == k
+        && output.max_pending == widest
+        && output.comparisons == total(steps, "comparisons")
+        && output.exchanges == total(steps, "exchanges")
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
 }

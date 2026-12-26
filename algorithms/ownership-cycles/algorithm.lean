@@ -21,6 +21,8 @@ Not proved:
   script colours vertices in a depth-first search, and no theorem here connects the colours to
   the verdict. `test/rhai-graphs-batch-01.test.ts` holds the script to the graph engine's kernel,
   and its own `fn check` runs Kahn's algorithm, which no theorem here states correct.
+- That `peel`, which decides the verdict of each reference case in `cases.lean`, empties exactly the
+  acyclic graphs.
 - The shares a holding may carry, and the counts the result reports (`count`, `scans`).
 -/
 
@@ -60,6 +62,17 @@ theorem no_rank_of_cycle {es : Edges} {v : Nat} {l : List Nat} (hc : Chain es (v
     ¬ ∃ rank, Ascending es rank := by
   intro ⟨rank, h⟩
   exact Nat.lt_irrefl _ (rank_lt_of_chain h v (l ++ [v]) hc v (by simp))
+
+/-- A holding as `cases.json` lists it, `[from, to]` or with a share after. -/
+def edgeOf (e : List Nat) : Nat × Nat := (e.getD 0 0, e.getD 1 0)
+
+/-- Kahn's peeling: `fuel` times over, keep only the companies that one still there holds. -/
+def peel (es : Edges) : Nat → List Nat → List Nat
+  | 0, vs => vs
+  | k + 1, vs => peel es k (vs.filter fun v => es.any fun e => e.2 == v && vs.contains e.1)
+
+/-- Whether the peeling leaves no company. -/
+def acyclic (n : Nat) (es : Edges) : Bool := (peel es n (List.range n)).isEmpty
 
 /-- The reference request of `algorithm.rhai`, `fn example()`. -/
 def reference : Edges :=

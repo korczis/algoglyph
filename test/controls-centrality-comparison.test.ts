@@ -35,7 +35,7 @@ const plate = () => {
 };
 const settings = (d: RangeParam) =>
   Array.from({ length: Math.round((d.max - d.min) / d.step) + 1 }, (_, i) => d.min + i * d.step);
-/** The inputs of test/centrality-comparison-readouts.test.ts: each input at the default size,
+/** The inputs of algorithms/centrality-comparison/tests/centrality-comparison-readouts.test.ts: each input at the default size,
  * geometric also at the largest. */
 const INPUTS: [Shape, number][] = [['communities', 50], ['grid', 50], ['small-world', 50], ['geometric', 80]];
 

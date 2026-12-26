@@ -1,0 +1,230 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "ownership-cycles",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "holdings-between-companies",
+          "statement": "vertices is 1 to 240, and edges holds at most 2,400 pairs [owner, owned] of companies from 0 to vertices − 1, each with or without a share."
+        }
+      ],
+      "oracle": "ownership-cycles-reference",
+      "properties": [
+        "verdict-by-reachability",
+        "cycles-are-closed-walks",
+        "holdings-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "holdings-examined"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that a ranking rising along every holding and a reported cycle exclude each other, and states for each reference case the verdict of its own peeling and that the cycles listed are chains of holdings; that the search finds a cycle whenever one exists is not proved, and nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "OwnershipCycles",
+          "title": "Ownership cycles, the verdicts and cycles of the reference cases stated to Lean",
+          "statement": "acyclic {vertices} (List.map edgeOf {edges}) = {acyclic} ∧ ∀ c ∈ {cycles}, Chain (List.map edgeOf {edges}) (c ++ c.take 1)",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "} else if colour[v] == 1 {",
+          "replace": "} else if colour[v] == 1 && v == root {"
+        },
+        "editViolates": "verdict-by-reachability",
+        "editLabel": "when a grey company closes a cycle",
+        "stepWord": "Holding",
+        "lieViolates": [
+          "verdict-by-reachability"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Colour the vertices white, grey and black as the depth-first search meets, enters and finishes them, an edge that reaches a grey vertex closing a cycle of companies owning each other.",
+        "Read each cycle off the stack when its closing edge is met, and see every vertex on a found cycle marked at the end.",
+        "Compare the ownership input, whose cross-holdings plant cycles, with the layered DAG input, which has none and reads acyclic."
+      ],
+      "misconceptions": [
+        "DFS colouring does not list every cycle of the graph; it reports one cycle per back edge, so cycles that overlap can hide behind one report, and only the strong components group every company that lies on any cycle.",
+        "A company met a second time closes a cycle; only a grey one does, for a black one is finished and is merely held by two owners.",
+        "One search from the first company is enough; a cycle that no path from it reaches is found only because every white company starts a search."
+      ],
+      "exercises": [
+        {
+          "id": "cycles-through-the-root-only",
+          "prompt": "Let a grey company close a cycle only when the search started there, then run it and read which properties the independent oracle names. Which rings are missed?",
+          "input": {
+            "vertices": 4,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "} else if colour[v] == 1 {",
+              "replace": "} else if colour[v] == 1 && v == root {"
+            }
+          ],
+          "violates": [
+            "verdict-by-reachability",
+            "holdings-trace-replays"
+          ]
+        },
+        {
+          "id": "first-company-only",
+          "prompt": "Search from the first company and no other. Which company of this request is never met?",
+          "input": {
+            "vertices": 3,
+            "edges": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "for root in 0..n {",
+              "replace": "for root in 0..1 {"
+            }
+          ],
+          "violates": [
+            "verdict-by-reachability",
+            "holdings-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "vertices": 4,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "} else if colour[v] == 1 {",
+              "replace": "} else if colour[v] == 1 && v == root {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "verdict-by-reachability",
+            "holdings-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E)"
+  },
+  "declarations_digest": "sha256:4be63cd29229823395ea438185bf80819bb80dfba5ff9c519c3b6454933322ed",
+  "sources": {
+    "entry": "sha256:86b3f6df863f0708360cc68e606ed5b366d26a4098092cedf2b754c9f50eae06",
+    "rhai": "sha256:00653c012b9f6403a03921ac8ce1b25634f403eb095ca7b5ef1de662abb9af60",
+    "cases": "sha256:95b09a36c550987b942fbe2d5be8878ea57a63491304b6752fb61b1ba0cc1ffa",
+    "readme": "sha256:86b3f6df863f0708360cc68e606ed5b366d26a4098092cedf2b754c9f50eae06",
+    "lean": "sha256:9c5bdc6694b128ccef166dde4fd4be289d4d06ecd1776276310c44d3fd3c4dd1"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:616bda8477d1ddac0dd3f13995a06515f05d9c942e83027e750d093ddd41bc06"
+    }
+  },
+  "registry": {
+    "validators": [
+      "holdings-between-companies"
+    ],
+    "oracle": "ownership-cycles-reference",
+    "properties": [
+      "verdict-by-reachability",
+      "cycles-are-closed-walks",
+      "holdings-trace-replays"
+    ],
+    "adapter": "holdings-examined"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/ownership-cycles/algorithm.lean",
+      "digest": "sha256:9c5bdc6694b128ccef166dde4fd4be289d4d06ecd1776276310c44d3fd3c4dd1",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:4be63cd29229823395ea438185bf80819bb80dfba5ff9c519c3b6454933322ed"
+    }
+  ],
+  "digest": "sha256:aa004940cf13abd683bef12b71161cbe4af4fd047333b04aac8b4a1f0f36ffaa"
+}

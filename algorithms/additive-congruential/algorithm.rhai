@@ -10,7 +10,8 @@
 //! the trinomial x^55 + x^24 + 1, because the lowest bit of a sum ignores every carry;
 //! `bit_relation_held` counts the outputs where it holds, which is every one. `chi_square` is
 //! Pearson's χ² of the numbers scaled to [0, 1) over 16 equal bins (15 degrees of freedom) and
-//! `serial_correlation` their lag-one correlation, in double precision.
+//! `serial_correlation` their lag-one correlation, in double precision. `steps` shows the first 24
+//! numbers with the two words each is the sum of, and whether the sum passed 2^30.
 
 fn example() {
     // the plate's default seed and its 4,096 numbers
@@ -27,6 +28,8 @@ fn meta() {
         examples: #{
             seed_1: #{ seed: 1, count: 4096 },
             short: #{ seed: 7, count: 64 },
+            // one pair of numbers, too few for a correlation
+            two_numbers: #{ seed: 7, count: 2 },
         },
     }
 }
@@ -40,9 +43,14 @@ fn run(input) {
     let t = table;
     let j = 0;
     let values = [];
+    let steps = [];
     for i in 0..count {
         // t[j] is x_{n−55} and t[(j + 31) mod 55] is x_{n−24}
-        let v = (t[j] + t[(j + 31) % 55]) % 1073741824;
+        let sum = t[j] + t[(j + 31) % 55];
+        let v = sum % 1073741824;
+        if i < 24 {
+            steps.push(#{ back_55: t[j], back_24: t[(j + 31) % 55], outcome: if sum == v { "fits" } else { "wraps" }, value: v });
+        }
         t[j] = v;
         j = (j + 1) % 55;
         values.push(v);
@@ -60,6 +68,7 @@ fn run(input) {
         bit_relation_held: held,
         chi_square: chi_square(values),
         serial_correlation: serial(values),
+        steps: steps,
     }
 }
 
@@ -106,6 +115,10 @@ fn chi_square(xs) {
 // The lag-one serial correlation of x/2^30, in the plate's order of summation.
 fn serial(xs) {
     let n = xs.len() - 1;
+    // one pair has no spread, so no correlation
+    if n < 2 {
+        return ();
+    }
     let fm = 1073741824.0;
     let mx = 0.0;
     let my = 0.0;
@@ -131,7 +144,8 @@ fn serial(xs) {
 // Independent of `run`'s circular table: the whole sequence, table then numbers, is read as one
 // list, and every number must be the sum of the two 24 and 55 places before it mod 2^30, in
 // [0, 2^30); the table has 55 words in range with an odd first one; the lowest-bit relation,
-// tallied apart, holds for every number; and χ² is recomputed from bins found by division.
+// tallied apart, holds for every number; χ² is recomputed from bins found by division, and the
+// serial correlation from raw moments.
 fn check(input, output) {
     let table = output.table;
     if table.len() != 55 || (table[0] & 1) != 1 || output.values.len() != input.count {
@@ -155,6 +169,15 @@ fn check(input, output) {
     if held != input.count || output.bit_relation_held != held {
         return false;
     }
+    // the rows of the trace, read off the same list
+    let rows = [];
+    for n in 55..min(xs.len(), 79) {
+        let wraps = xs[n] < xs[n - 55];
+        rows.push(#{ back_55: xs[n - 55], back_24: xs[n - 24], outcome: if wraps { "wraps" } else { "fits" }, value: xs[n] });
+    }
+    if output.steps != rows {
+        return false;
+    }
     let bins = [];
     bins.pad(16, 0);
     for x in output.values {
@@ -166,4 +189,31 @@ fn check(input, output) {
         chi += (k.to_float() - e) * (k.to_float() - e) / e;
     }
     (chi - output.chi_square).abs() <= 1e-9 * (1.0 + chi)
+        && serial_holds(output.values, 1073741824, output.serial_correlation)
+}
+
+// Whether r is the lag-one correlation of x/m, read from the raw moments with no mean taken off:
+// r·√(D_u·D_v) = n·Σuv − Σu·Σv with D = n·Σu² − (Σu)². A stream that does not vary has none (0/0).
+fn serial_holds(xs, m, r) {
+    let n = (xs.len() - 1).to_float();
+    let su = 0.0;
+    let sv = 0.0;
+    let suu = 0.0;
+    let svv = 0.0;
+    let suv = 0.0;
+    for i in 1..xs.len() {
+        let u = xs[i - 1].to_float() / m.to_float();
+        let v = xs[i].to_float() / m.to_float();
+        su += u;
+        sv += v;
+        suu += u * u;
+        svv += v * v;
+        suv += u * v;
+    }
+    let d = (max(0.0, n * suu - su * su) * max(0.0, n * svv - sv * sv)).sqrt();
+    let slack = 1e-9 * n * n;
+    if type_of(r) == "()" {
+        return d <= slack;
+    }
+    d > 0.0 && (r * d - (n * suv - su * sv)).abs() <= slack
 }

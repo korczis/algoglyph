@@ -25,7 +25,7 @@ pedagogy:
     prompt: Before you run it, list the primes up to √100 and count the multiples each one crosses from its square to 100; then run it and read every crossing row against your counts.
     input: { n: 100 }
   - id: start-at-twice-p
-    prompt: Start each prime's crossing at 2p instead of p². The primes do not change; run it and read which counts the independent oracle refuses, and why the package's own check does not notice.
+    prompt: Start each prime's crossing at 2p instead of p². The primes do not change; run it and read which counts the independent oracle refuses, and why a check of the primes alone would not notice.
     input: { n: 100 }
     mutations:
     - { find: 'let m = p * p;', replace: 'let m = 2 * p;' }
@@ -51,7 +51,7 @@ pedagogy:
     violates: [sieve-primes-by-trial-division, sieve-count-is-pi, sieve-pi-table]
 interaction: The slider sets N, the last number laid out; each prime still standing crosses out its multiples from its square on, the crossings and the primes found are counted live, and the survivors are filled in when the crossing ends.
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

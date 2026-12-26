@@ -1,5 +1,5 @@
 //! Every public interface of every capability against its one committed reference: the native
-//! outputs in crates/algoglyph-kernels/fixtures/, which test/pathfinding-compare.test.ts and
+//! outputs in crates/algoglyph-kernels/fixtures/, which algorithms/pathfinding-compare/tests/pathfinding-compare.test.ts and
 //! algorithms/one-euro-filter/tests/one-euro-filter.test.ts (and test/capability-host.test.ts for the radio's
 //! dsp capabilities) also hold the wasm build to, byte for byte. Here the real binary is run as a client would run
 //! it: `invoke`, a Rhai script, the HTTP host over a raw socket and the MCP server over stdio. The
@@ -147,13 +147,22 @@ fn dsp(dir: &str) -> (Value, Value) {
 
 #[test]
 fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
-    let cases = [("algoglyph.dsp.fm-receive", "dsp-fm-receive"), ("algoglyph.dsp.fir-design", "dsp-fir-design"), ("algoglyph.dsp.spectrum", "dsp-spectrum"), ("algoglyph.dsp.mode-s", "dsp-mode-s")];
+    let cases = [("algoglyph.dsp.fm-receive", "dsp-fm-receive"), ("algoglyph.dsp.fir-design", "dsp-fir-design"), ("algoglyph.dsp.spectrum", "dsp-spectrum"), ("algoglyph.dsp.mode-s", "dsp-mode-s"), ("algoglyph.dsp.ook-bursts", "dsp-ook-bursts")];
     let mut lines = String::new();
     for (k, (id, dir)) in cases.iter().enumerate() {
         let (request, want) = dsp(dir);
         let (code, out) = algoglyph(&["capabilities", "invoke", id, "-"], &request.to_string());
         assert_eq!((code, serde_json::from_str::<Value>(&out).unwrap()), (0, want), "{id}");
-        let call = json!({"jsonrpc":"2.0","id":k + 1,"method":"tools/call","params":{"name":id.replace('.', "_"),"arguments":request}});
+        let call = json!({
+            "jsonrpc":"2.0", "id":k + 1, "method":"tools/call",
+            "params":{
+                "name":id.replace('.', "_"), "arguments":request,
+                "_meta":{
+                    "io.modelcontextprotocol/protocolVersion":"2026-07-28",
+                    "io.modelcontextprotocol/clientCapabilities":{}
+                }
+            }
+        });
         lines.push_str(&format!("{call}\n"));
     }
     // a refusal names the field at fault, on every interface the same

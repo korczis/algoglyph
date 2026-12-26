@@ -30,7 +30,7 @@ Browser agents reach the tools through WebMCP, Chrome's proposed web standard fo
 offer tools to agents (<https://developer.chrome.com/docs/ai/webmcp>: an origin trial from Chrome
 149, `chrome://flags/#enable-webmcp-testing` on a developer's machine, DevTools and the Model
 Context Tool Inspector extension to debug it). Every other client speaks the Model Context
-Protocol (<https://modelcontextprotocol.io/specification/2025-06-18>) to the same server: Claude
+Protocol (<https://modelcontextprotocol.io/specification/2026-07-28>) to the same server: Claude
 Code through the install channel, any HTTP client through the MCP routes.
 
 The stages' facts (crate names, module names, tool count, deploy workflows) are never typed in a
@@ -47,7 +47,7 @@ catalogue/                         authored: the only description of the collect
   taxonomy.yaml                    the classification tree, any depth, display order
   labs.yaml                        comparison labs: id, title, summary, engine
   facets.yaml                      sections across the wings: id, title, summary, and a tag (with
-                                   a mode) or a `from` that derives the members (served-tools)
+                                   a mode) or a `from` that derives the members (served-tools, complete)
   sources.yaml                     cited works and practice areas
   sources/<id>.yaml                a cited work's algorithms by chapter and section, one entry per row
                                    (ADR 0028); its citations and the Sources page (#/sources) derive from it
@@ -112,7 +112,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 |--------|-------|---------------|
 | an algorithm of an existing family | `src/kernels/<engine>/<id>.ts` exporting `kernel` + its entry | path; the engine's harness test runs it |
 | a family (an engine) | `src/engines/<engine>/index.ts` exporting `engine: Engine` and a harness `test/kernels-<engine>.test.ts` | path; `ENGINES` in `scripts/lib/catalogue.mjs` names it |
-| a one-off visualisation | `src/plates/<id>/plate.ts` with a default `PlateCode` + its entry (`engine: custom`) | path |
+| a one-off visualisation | `algorithms/<id>/plate/plate.ts` with a default `PlateCode` + its entry (`engine: custom`) | path |
 | code shared by bespoke plates | `src/plates/_shared/<name>/` (no `plate.ts`, so never a plate) | imported |
 | a bound on per-frame work | `cellWithin` / `stepsWithin` / `bounded` from `src/core/budget.ts` | `test/budget/` |
 | a plate's pace | `pace` on the `PlateCode` and a `Pacer` from `src/core/pace.ts` (an engine's plates have both); the numbers are `config/pacing.yaml` | `test/pacing.test.ts`, `test/pacing/` |
@@ -127,6 +127,9 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
 | a heavy kernel | Rust in `crates/algoglyph-kernels`, a C ABI in `crates/algoglyph-kernels/src/wasm.rs`, a plate that imports `src/wasm/algoglyph_kernels.wasm?init` | built by `scripts/wasm.sh` |
 | a classification level | a node in `taxonomy.yaml` (any depth) | the tree |
+| a hook file | `hooks/<name>.rhai` (every contracted algorithm) or `algorithms/<id>/hooks/<name>.rhai` (one), defining any of `before`, `start`, `on_event`, `on_<kind>`, `after` | file name; `src/paper/hooks.ts`, the IDE's hooks panel |
+| a proof about a tool | `proofs/<tool>.lean`, its header naming the Rust source it models | file name; `scripts/lean.mjs` |
+| a blog post | `content/blog/<date>-<slug>.md` with front matter, an abstract, limitations and cited references | file name; `scripts/papers.mjs` |
 | a check of the facts gate | `tools/checks/<name>.rhai` defining `fn check(file)` + a refused fixture | file name; `algoglyph facts` |
 | a tunable constant of a compiled sorting kernel | the plugin reads `opt.<field>` of `Options::TUNABLE`; the sidecar record's `options` | the manifest (`build.rs`); a range control of the array engine; its law in `test/sorting-options.test.ts` |
 | a measured claim on a page | `claims:` in the entry (`statement`, `readout`, `expect`, `setup`), ADR 0007 | `test/claims.test.ts` runs the plate and reads the readout |
@@ -134,7 +137,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a figure of a cited work | a figure in `catalogue/figures/<coll>-<vol>-<ch>.yaml` naming a live entry's plate and a `setup` of its parameters (ADR 0009) | routed once the chapter has a `review` and the plate is live and tested; `test/figures.test.ts` checks the setup; its `claims` (an entry claim's form) run in `test/claims.test.ts` with the setup under each claim's own |
 | a node of the flow editor | for a whole engine: an `Adapter` in `src/flow/adapters.ts` added to `ADAPTERS`, with a test that its node reports the engine's own measurement (`test/flow-derive.test.ts`); for one helper: a `NodeDef` in `src/flow/nodes.ts` naming its entry, with a reference test in `test/flow-runtime.test.ts` (ADR 0011, rule `project.typed-flow`) | derived from the catalogue: an entry going live under an adapted engine needs no edit; the palette and the coverage panel list it |
 | a runtime capability (ADR 0013) | the contract and engine in `crates/algoglyph-kernels/src/<capability>/`, an `impl Capability` in `crates/algoglyph-runtime/src/`, one `register` in `Registry::builtin`, a reference request and its native outputs under `crates/algoglyph-kernels/fixtures/`, and `capability:` on the entry it serves (rule `project.capability-contract`) | the registry: `public/capabilities.json`, HTTP, MCP `tools/list` and Rhai derive from it; `capabilities export --check` refuses a stale manifest |
-| a guess before a run | `predict: Question[]` on the `PlateCode` and `ctx.outcome({ answers, lines })` once the run ends, the answers derived from the run (`src/plates/pathfinding-compare/explain.ts`) | the shell renders the questions, the run controls and the verdicts; the browser gate walks every entry tagged `experiment`, and refuses a plate that asks without the tag |
+| a guess before a run | `predict: Question[]` on the `PlateCode` and `ctx.outcome({ answers, lines })` once the run ends, the answers derived from the run (`algorithms/pathfinding-compare/plate/explain.ts`) | the shell renders the questions, the run controls and the verdicts; the browser gate walks every entry tagged `experiment`, and refuses a plate that asks without the tag |
 | a task | a recipe in `justfile` with `[group]` and `[doc]` | `just --list` |
 
 ### Engine and kernel
@@ -168,8 +171,15 @@ A compiled sorting kernel's constants (the fan-in k and memory M of an external 
 processors p of a parallel sort, a radix b, a heap's arity d) are tunable without a line of
 kernel-specific code. The Rust `Options` names them (`Options::TUNABLE`), `build.rs` derives
 from each plugin's source which ones it reads, and the manifest lists them per kernel. A sidecar
-record offers some of them as `options` (`{ name, label, min, max, step, default, unit? }`), which
-the catalogue gate checks against the manifest, the default being the kernel's own value. The
+record offers some of them as `options` (`{ name, label, min, max, step, default, own?, unit? }`), which
+the catalogue gate checks against the manifest, the default being the kernel's own value. Where
+the full-size constant would hide the method at a size a plate can show (BlockQuicksort's blocks
+of 128 keys), `own` names the kernel's value, the plate opens at another default and its label
+must say the own one; a lab, a growth curve or a flow, which sets no option, runs the kernel's
+own. `test/sorting-shows-its-method.test.ts` proves that each such plate runs its method as it
+opens, and that at the kernel's own value it does not. A record whose auxiliary structures hold no
+keys (reverse bits, positions in a block) says `aux_scale: own`, and the plate draws that row on
+its own scale (`ArrayKernel.auxOwnScale`). The
 adapter makes them the kernel's `ArrayKernel.options` and sends each value as the module's option
 word of that name (ABI 4, `ag_sort_options`), keyed into the trace cache; the array engine turns
 them into range controls beside the pace control, so a link carries them and the budget gate
@@ -244,7 +254,7 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
 (304 to 398 KB gzipped).
 
 The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
-wasm) is served as four capabilities behind the `dsp-capability` feature
+wasm) is served as five capabilities behind the `dsp-capability` feature
 (`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
 broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
 RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
@@ -258,21 +268,30 @@ through `spectrum::SpectrumAnalyzer` (Welch's method without overlap, a Blackman
 and answers dBFS per bin, the median floor and the peaks, each with its bin's middle and its
 frequency between bins; a radio streams the same analyser through the C ABI (`ag_dsp_spectrum_*`
 in `crates/algoglyph-kernels/src/dsp/abi.rs`, fed floats, 16-bit or 8-bit IQ), its numbers held to
-a numpy implementation (`fixtures/dsp-spectrum/numpy.py`). `algoglyph.dsp.mode-s`
+numpy's own answers (`fixtures/dsp-spectrum/numpy.txt`; the script that wrote them was removed with
+the last Python here and is in the history at `0af877f8`).
+`algoglyph.dsp.mode-s`
 (`contract_version: 1`) reads Mode S frames given as hexadecimal, or puts described aircraft on
 the air with `synth::Squitters` and receives them with `mode_s::ModeSReceiver`: preamble, bits with
 a confidence, CRC-24 with a repair of one doubtful bit in formats 17 and 18, and
 `squitter::Tracker`, which pairs even and odd position reports at most 10 s apart by the stream's
 own sample clock. A radio streams the same receiver through the C ABI (`ag_dsp_mode_s_*`), and a
 simulator the same transmitter (`ag_dsp_sky_*`). Replies whose parity hides the address (formats
-0, 4, 5, 16, 20, 21), surface positions and Gillham altitudes are not read. The kernels call the platform's
+0, 4, 5, 16, 20, 21), surface positions and Gillham altitudes are not read. `algoglyph.dsp.ook-bursts` (`contract_version: 1`) puts described on-off
+keyed transmitters on the air with `synth::Keyers` and receives the band with
+`burst::BurstReceiver`, which finds each burst by a short FFT against every bin's own noise, mixes
+its carrier to zero from two frames before, and cuts the amplitude halfway between its two levels.
+How far a bin must stand out is the caller's (`opens_db`), and `watch_hz` gives back what the
+receiver saw at one frequency: its level and the level that opens it frame by frame, and the envelope.
+It gives pulses and gaps, never what they mean: that is the caller's (waveglass reads them by its
+protocol records). The C ABI streams both (`ag_dsp_burst_*`, `ag_dsp_keyers_*`). The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
 fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `fixtures/dsp-spectrum/`,
-`fixtures/dsp-mode-s/`, `just dsp-fixtures`) are
-compared as JSON values. The first two each drive a live plate (`#/p/fm-quadrature-demodulation`,
-`#/p/window-method-fir`, in `algorithms/<id>/plate/`). Neither plate has a wasm ABI of its own: a
+`fixtures/dsp-mode-s/`, `fixtures/dsp-ook-bursts/`, `just dsp-fixtures`) are
+compared as JSON values. Three of them drive a live plate (`#/p/fm-quadrature-demodulation`,
+`#/p/window-method-fir` and `#/p/on-off-keyed-bursts`, in `algorithms/<id>/plate/`). No such plate has a wasm ABI of its own: a
 run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
 the page's capability worker (`workerHost` of `src/webmcp/index.ts`, the worker WebMCP uses), one
 request at a time with only the latest waiting, and draws the last answer meanwhile; a gallery
@@ -297,6 +316,17 @@ thumbnail asks for none.
   the coverage of a window by intervals arriving in any order (`algoglyph_kernels::cover`, feature
   `cover`), which Grand Finale's evaluator asks of a channel's health reports; its package is
   `algorithms/interval-cover`.
+  Seeded numbers (`algoglyph_kernels::pcg`, feature `pcg`: PCG32 with streams, jumping ahead and
+  unbiased bounds) are meant for the decoration of its pictures; the package is
+  `algorithms/pcg-random`, and nothing secret may come from it. How far two texts lie apart
+  (`algoglyph_kernels::edits`, feature `edits`) is taken the same way and is meant for its site
+  search, to suggest the word a mistyped one stands for; its package is
+  `algorithms/damerau-levenshtein`.
+  The nearest of known patterns with a refusal
+  (`algoglyph_kernels::prototypes`, feature `prototypes`) and the measures of what a result is
+  worth (`algoglyph_kernels::evidence`, feature `evidence`: Wilson's interval, the
+  Benjamini-Hochberg false discovery rate, the average precision, the expected calibration error)
+  are taken the same way.
 - **Registry and transports**: `crates/algoglyph-runtime`: the `Capability` trait, `Registry`,
   and generic adapters for HTTP (`http.rs`, `GET /capabilities`, `POST /capabilities/<id>/invoke`,
   `GET /openapi.json`; refusals 400/404/413/422), MCP over stdio (`mcp.rs`, one tool per
@@ -317,7 +347,7 @@ thumbnail asks for none.
   (`examples/pathfinding/mcp-client.mjs`) does too. `fixtures/one-euro/` holds the filter's
   reference recording and its native output (`just one-euro-fixtures`), held the same way;
   `fixtures/maze/` a 12-by-8 Wilson maze in each of the four formats (`just maze-fixtures`),
-  held byte for byte by `test/maze-runner.test.ts`.
+  held byte for byte by `algorithms/maze-runner/tests/maze-runner.test.ts`.
 
 - **Algorithm packages** (ADR 0015, rule `project.algorithm-package`): `algorithms/<name>/algorithm.rhai`
   is a capability `algoglyph.<name>`, found by its path (`crates/algoglyph-runtime/build.rs`) and
@@ -354,8 +384,8 @@ Code with one line, shown on the home page, on the workflow screen and in the RE
 curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
 ```
 
-- **One protocol, in Rust.** `algoglyph_runtime::mcp::reply(registry, line)` answers one line of
-  the stdio transport with the line the native server writes; `mcp::serve` writes exactly it.
+- **One protocol, in Rust.** The lab and `mcp::serve` call the same Rust function,
+  `algoglyph_runtime::mcp::reply(registry, line, session)`, for each line of stdio.
   The lab module (`crates/algoglyph-lab`, the whole registry in wasm) answers it as the op
   `{"op":"mcp","line":…}`. `src/core/capability-host.ts` (`CapabilityHost`: `reply`, `tools`,
   `call`) wraps the lab's exports and is pure, so the Node host and the page's WebMCP share it and
@@ -476,7 +506,7 @@ browser gate's `certified` section, run on the built site and on production afte
 ### Workflow: intent → plan → run
 
 `#/workflow` (`src/workflow/`) turns a sentence into a plan of declared steps and runs it, in the
-browser; the same four capabilities serve an MCP client. One implementation of each part, in
+browser; the same five capabilities serve an MCP client. One implementation of each part, in
 `crates/algoglyph-kernels/src/workflow/` (feature `workflow`), reached by the page through wasm
 in a Web Worker (`ag_wfsearch_*`, `ag_wfinterp_*`, `ag_wfplan_*`, `ag_wfrun_*`) and by every
 other caller through the registry (`crates/algoglyph-runtime/src/workflow.rs`).
@@ -592,6 +622,24 @@ Proved against the native server, never against the page's own code:
 
 ### MCP routes
 
+A client may call an algorithm immediately. Every modern request carries
+`io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` in
+`params._meta`. The server replies with `resultType` and its identity in `result._meta`.
+`server/discover` reports supported revisions and capabilities. An unsupported revision gets
+`-32022` with the requested and supported versions. Discovery and the tool list carry `ttlMs`
+and `cacheScope`, so a client may keep them. Older clients can still negotiate `2025-06-18` with
+`initialize` in their own stdio process, and their replies keep that revision's shape. Without
+either, a request other than `ping` is refused with `-32602`.
+
+The worker checks the same-origin request and the HTTP headers `MCP-Protocol-Version`,
+`Mcp-Method` and, on a tool call, `Mcp-Name` against the message before invoking the lab.
+A header mismatch gets HTTP 400 and `-32020`, an unsupported revision or incomplete metadata 400,
+a method that is not served 404. An error of the call itself, such as an unknown tool, stays a
+JSON-RPC error in a 200. The worker keeps no session: a browser stops it when it is idle and every
+tab shares it. `MCP-Protocol-Version: 2025-06-18` alone marks a legacy request, and all its
+JSON-RPC errors stay in a 200. See the
+[transport binding](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
+
 ADR 0018. The static site is an MCP server at a URL, in every browser and with no flag. GitHub
 Pages runs no server, so the routes are two halves, both derived from the registry and answered
 by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`):
@@ -607,8 +655,8 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
 
 - **Derived at build time.** `scripts/lib/vite-mcp-routes.mjs` finds the lab module among the
   bundle's assets (the one the page, the install channel and the worker use), asks it
-  `initialize` and `tools/list`, takes each capability's examples from its own manifest and writes
-  the files through `src/mcp-routes/routes.ts`. It runs before the offline plugin, so every route
+  `server/discover` and `tools/list`, reads the examples from the manifest and writes the
+  files through `src/mcp-routes/routes.ts`. It runs before the offline plugin, so every route
   file is in the precache. A capability added to the registry is a route with no change here.
 - **Answered in the worker.** The worker loads the lab module from this build's cache on the first
   MCP request and keeps it; a module that cannot load is a 503 JSON-RPC error, one that traps is a
@@ -627,7 +675,7 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   The site holds no MCP session, so no Connect control is drawn. `scripts/webmcp-check.mjs` checks
   every option against its source in Chromium with WebMCP and without it, locally and on production.
 - **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
-  control the tab, sends `initialize` and `tools/list` to the route, lists the tools, loads a
+  control the tab, sends `server/discover` and `tools/list` to the route, lists the tools, loads a
   tool's examples from its file, and sends `tools/call` with the reader's JSON arguments, completed
   and checked by the tool's `inputSchema` as they are typed ([JSON views](#json-views)); it shows
   the request, the response, the time and who answered. `?tool=` names the tool. The landing's
@@ -644,7 +692,7 @@ Proved against the native server:
   `--native target/debug/algoglyph`: CI's validate job and `npm run verify`) and on production
   (`--url`: the Verify production job). Every route file reproduces, byte for byte, from the lab
   module and revision the site serves; tools.json and every example reply are the reference's
-  bytes; in the browser, once the worker controls the page, `POST mcp` answers `initialize`,
+  bytes. In a controlled page the worker answers `server/discover`, `initialize`,
   `ping`, `tools/list`, every example of every capability, the kernels' fixtures, an invalid
   request, an unknown tool and a parse error with the reference's line, byte for byte, under the
   worker's header; `GET mcp` gives the card; the `#/mcp` page lists every tool and calls one, with
@@ -942,7 +990,7 @@ shows more changes a second than it did before ADR 0008 (`test/fixtures/pacing/b
 | `#/flow?g=<graph>…` or `#/flow?preset=<id>` | the flow editor: a typed graph (ADR 0011). `g=ag2.…&p=…&seed=…&ui=…` is a FlowLink version 2 link, its topology, configuration, seed and card positions as separate canonical parts, with optional `set.<node>.<parameter>=<value>` overrides; a `g` of plain base64url is a version 1 link, the whole document (ADR 0014, `docs/rfc/0002-flowlink-v2.md`) |
 | `#/book`, `#/book/<id>`, `#/book/cell/<capability id>`, `#/book/new` | the livebooks: the index, a shipped document (`livebooks/<id>.livemd`), a one-cell livebook on a capability, a blank one (ADR 0015) |
 | `#/book/gist/<id>/<revision>?digest=sha256:<hex>` | one revision of a public gist, refused unless its text has that digest; a preview until trusted |
-| `#/ide/<id>?file=<path>&theme=light&view=source&max=1&h=<heading>&shell=<state>` | a live plate's code and docs (ADR 0019): the IDE opened on one file, its theme, its rendered or source view, its maximised editor, a heading of a rendered document and its terminal's state; every part optional |
+| `#/ide/<id>?file=<path>&theme=light&view=source&max=1&h=<heading>&shell=<state>&ex=<exercise>` | a live plate's code and docs (ADR 0019): the IDE opened on one file, its theme, its rendered or source view, its maximised editor, a heading of a rendered document, its terminal's state and an exercise of its contract, set up in the script; every part optional |
 | `…&shell=<tab>.<theme>.max` | the terminal shell's state on any page that hosts one (ADR 0024): `#/p/<id>` (its "Try it"), `#/ide/<id>`, `#/mcp`; each part optional, e.g. `shell=docs.light` |
 | `#/<collection>` and `#/<collection>/<vol>/<ch>` | a figure collection, or one chapter of it (ADR 0009) |
 | `#/<collection>/<vol>/<ch>/<fig>?seed=<n>&<key>=<value>` | a figure page: its plate with the figure's setup |
@@ -959,6 +1007,30 @@ decimal integer from 1 to `SEED_MAX`, the range `freshSeed()` draws from, so two
 alias to one generator state. Every range default lies on its own grid, so opening a link never
 moves a knob. A key a plate no longer has is ignored: a link from before ADR 0008 that carries
 `speed` opens at the calm pace. `test/share.test.ts` round-trips every live entry and every runnable lab.
+
+### Papers, the blog and hooks
+
+The build writes one static page per contracted algorithm (`papers/<id>/`) and per post (`blog/<slug>/`),
+each with its index (ADR 0041, rule `project.pages-are-papers`). A paper is derived from its package:
+the abstract and method from the authored text, the theorems from the Lean source with their exact
+statements, the evaluation from the cases and the oracle, the limitations from what the Lean header
+says is not proved. A section with nothing in it is refused, or listed in `config/papers.yaml`, which
+only shrinks.
+
+A reader's hooks (rule `project.modules-take-hooks`) are Rhai functions called on a run's own events in
+the lab module: `#/ide/<id>?hooks=<file>` opens and runs one. `before(input)` may change the request,
+which the preconditions then judge; `after(input, output)` makes the report. The oracle judges the
+package's own output, which no hook can reach.
+
+### The Rhai editors
+
+One Rust module, `crates/algoglyph-runtime/src/format.rs`, formats and analyses Rhai (ADR 0040, rule
+`project.rhai-is-formatted`). `algoglyph fmt` runs it natively over every `.rhai` file. In the browser
+the lab module answers `{ "op": "analyse" }` with the first error, the functions with their comments and
+the formatted text, and `src/ide/rhai-assist.ts` gives that to the IDE, the hooks and the livebook: the
+error underlined, a function explained on hover, Shift-Alt-F to format. `src/ide/highlighter.ts` is the
+one highlighter of editors, code blocks and papers. `proofs/rhai-format.lean` proves that formatting
+changes only white space.
 
 ### Site files and the 404 page
 
@@ -1166,6 +1238,13 @@ source, `##` headings are sections, a comment before a section makes it a branch
 step, and the lock (contract and source digests) comes last. An Elixir Livebook file opens
 read-only, its Elixir cells shown but not run; nothing more of Elixir Livebook is claimed.
 
+`what-waits-for-what.livemd` is the tutorial of the kind: a plan in plain words becomes a graph, two
+packages answer it (`kahn-waves` says what can be done together, `tarjan-scc` what waits for itself),
+and assertions outside both hold the text's numbers. `test/livebook.test.ts` runs it, its "what if"
+branch and its own exercises, so the tutorial cannot drift from the packages it teaches. The browser
+gate opens every document of `livebooks/` but the runbooks, evaluates it and holds it to the page's
+width and to axe (`auditShipped`).
+
 ```text
 format.ts   the parser and canonical serializer         graph.ts    inferred dependencies, visibility,
             (one truth for every document)                          diagnostics, fingerprints
@@ -1174,12 +1253,24 @@ session.ts  cell states, evaluation, cache vs           runbook.ts  steps: pre, 
 lab.ts      the lab module's JSON ABI (ag_lab_*)        worker.ts   one lab per worker
 client.ts   a worker per lane; cancel ends it           store.ts    IndexedDB: results by fingerprint,
 gist.ts     gist import pinned by revision and digest               drafts
+flow.ts     a flow cell's reference (ADR 0043)          flow-run.ts the workflow it names, run by src/flow
 books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
 views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
 view.ts     the pages, a projection of the session      manifest.ts the build's manifest, read before
                                                                    the lab has started
+lessons.ts  a lesson per algorithm contract, joined
+            with its plate and its livebooks
 ```
+
+**The Academy's lessons are derived.** `#/book` shows one per package with a contract: what to look
+for, what often goes wrong and the exercises, all from the `pedagogy` its README declares
+(`scripts/lib/lessons.mjs`, served to the page as `virtual:lessons` and published as `lessons.json`).
+Nothing lists them, so a new package has its lesson in the build that ships it, and a contract
+without an objective or an exercise stops the build by name. An exercise's link
+(`#/ide/<id>?ex=<exercise>`) opens the script with the change already made and says what to do; it
+never replaces a draft the reader wrote. `test/lessons.test.ts` checks the derivation,
+`scripts/lib/audit-lessons.mjs` the pages in the browser gate's `book` section.
 
 The lab is `crates/algoglyph-lab`: the whole registry (Rust capabilities and algorithm packages)
 and the Rhai engine compiled to one WebAssembly module with no imports, answering `manifest`,
@@ -1211,6 +1302,17 @@ written against (`lock.lab`). When that is not this build's lab, the document ru
 gives both digests; a lock with no `lab`, or with this build's, shows none. "Update lock", in the
 notice or the toolbar, accepts this build's contracts and lab and is kept in the draft like any
 other edit. A cell pinned to a contract this build does not have stays blocked until then.
+
+**A flow cell and a package's preview** (ADR 0043). A cell of kind `flow` holds
+`{"flow": id, "digest": sha256}`; `bind` sets a parameter of a node (`keys.n`) from another cell.
+`src/livebook/flow-run.ts`, loaded on first use, finds the workflow by its digest among those the
+document carries (the `algoglyph:flows` comment, a FlowLink each), then by its id among the studio's
+starting graphs, refuses any other digest, and runs it in `src/flow/runtime.ts`. The cell's
+fingerprint includes the build, because the nodes are the page's own code and not the lab's. **Add a
+flow** takes a starting graph or a studio link, and every export attaches what the cells name.
+**Preview** beside a package's **Install** shows what the lab's `describe` read: nothing is installed.
+`test/livebook-flow.test.ts` and `auditFlowCells` of the browser gate hold both, on
+`livebooks/count-a-sort.livemd` and a new document.
 
 **What the browser keeps** (ADR 0036, `src/livebook/store.ts`). Stored results take at most 50 MB
 (`RESULTS_LIMIT`, measured as the bytes of their JSON). A write that passes it removes the least
@@ -1368,8 +1470,13 @@ just verify                        # everything CI runs, in CI's order
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
 | `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts` | verify, CI before every deploy, against production with `--url` |
-| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `test/capability-matrix-algorithms.test.ts` | verify, CI |
-| `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `test/pathfinding-compare.test.ts` and `test/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
+| `project.no-python` | the check `no-python` in both facts gates (`tools/checks/no-python.rhai`, `scripts/lib/facts-gate.mjs`); `crates/algoglyph-cli/tests/no_python.rs`; a directory is served by `algoglyph serve` | pre-commit, verify, CI |
+| `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow and links); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
+| `project.modules-take-hooks` | `test/hooks.test.ts` (every shipped hook file on every contracted package); the hooks walk of the browser gate's contract section | verify, CI |
+| `project.algorithm-complete` | `scripts/algo.mjs complete` (eight parts of every live algorithm, every line of a Rhai package run, `config/algorithm-completeness.yaml` only shrinks) and its `--negative-control`; `crates/algoglyph-rhai-coverage/tests`; `test/algo-complete.test.ts`, `test/bench-harness.test.ts` | verify, CI |
+| `project.rhai-is-formatted` | `crates/algoglyph-cli/tests/fmt.rs` (every script formatted, its program unchanged, time growing with the text), `proofs/rhai-format.lean`, `test/rhai-assist.test.ts`; the editor walk of the browser gate's contract section | verify, CI |
+| `project.capability-coverage` | `scripts/capability-matrix.mjs --check` and `--negative-control`: one row per capability, lab and algorithm folder, derived columns (an `mcp-tool` per folder: a served capability names it by its Rhai `origin.path` or Rust `catalogue`, or `config/algorithm-mcp-reasons.txt` says why not; a missing or stale reason fails), not-applicable cells with their reasons, a `landing` cell held for every capability with a live entry by the derived facet `try-mcp`, a ceiling per column in `config/capability-coverage.yaml`, `docs/CAPABILITY-COVERAGE.md` and `public/capability-coverage.json` current; `--callable`: no fewer live entries with a served tool of their own than at the commit the change starts from (`scripts/lib/callable.mjs`); `test/capability-matrix-algorithms.test.ts`, `test/callable.test.ts` | verify, CI |
+| `project.capability-contract` | `cargo test -p algoglyph-runtime -p algoglyph-cli` (every interface against the fixture), `capabilities export --check`, `examples/pathfinding/mcp-client.mjs` (the MCP SDK), `examples/output-schema/mcp-client.mjs` (answers with a null where the reference output has a number validate against the inferred outputSchema), `algorithms/pathfinding-compare/tests/pathfinding-compare.test.ts` and `algorithms/maze-runner/tests/maze-runner.test.ts` (wasm = native byte for byte), the catalogue's capability links, the browser gate's experiment walkthrough | verify, CI before every deploy |
 | `project.install-channel` | `test/capability-host.test.ts` (the native server byte for byte), `test/install-channel.test.ts` (the line end to end, every refusal), the browser gate's `install` section, `verify.yml`'s `scripts/install-check.mjs` against production | verify, CI before every deploy, after every deploy |
 | `project.algorithm-package` | `just algorithms readme --check`, `capabilities export --check`, `cargo test -p algoglyph-runtime -p algoglyph-lab`, `test/livebook.test.ts` (documents canonical, locks current, run on the real lab), the browser gate's `book` section | verify, CI before every deploy |
 | `project.plate-code-and-docs` | `test/ide-*.test.ts` (the derivation on a fixture tree and the repository, the wasm reader, the grammars, the bar, the linker, the renderer), the build's refusal of a tool it did not emit, the browser gate's `ide` section (every Rhai plate and one per wing: the bar, the docs, the bytes, the run) | verify, CI before every deploy, against production with `--url` |

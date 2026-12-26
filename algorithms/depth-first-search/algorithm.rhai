@@ -9,7 +9,9 @@
 //! `post` the time it was finished, both counted from 0; `parent` is the vertex each was entered
 //! from, −1 for the root of each tree. An edge to a vertex still on the stack closes a cycle: it
 //! is a back edge, and `back` counts them. With `directed` false each edge is walked either way and
-//! the edge a vertex was entered by is not walked back. `scans` counts the edges examined.
+//! the edge a vertex was entered by is not walked back. `scans` counts the edges examined. Each row
+//! of `events` is one step: a vertex entered or finished, with its parent as `other`, or a back edge
+//! met, with the open vertex it reaches; `depth` is how many vertices are open above the vertex.
 
 fn example() {
     #{
@@ -85,6 +87,7 @@ fn run(input) {
     let back = 0;
     let scans = 0;
     let trees = 0;
+    let events = [];
     let order = [s];
     for v in 0..n {
         if v != s {
@@ -98,6 +101,7 @@ fn run(input) {
         trees += 1;
         pre[root] = clock;
         clock += 1;
+        events.push(#{ event: "enter", vertex: root, other: -1, depth: 0 });
         let su = [root];
         let si = [0];
         while su.len() > 0 {
@@ -118,25 +122,110 @@ fn run(input) {
                     via[v] = e;
                     su.push(v);
                     si.push(0);
+                    events.push(#{ event: "enter", vertex: v, other: u, depth: top + 1 });
                 } else if post[v] < 0 {
                     back += 1;
+                    events.push(#{ event: "back", vertex: u, other: v, depth: top });
                 }
             } else {
                 su.pop();
                 si.pop();
                 post[u] = finished;
                 finished += 1;
+                events.push(#{ event: "finish", vertex: u, other: parent[u], depth: top });
             }
         }
     }
-    #{ pre: pre, post: post, parent: parent, back: back, trees: trees, scans: scans }
+    #{ pre: pre, post: post, parent: parent, back: back, trees: trees, scans: scans, events: events }
+}
+
+// Whether `events` tells the search that `pre`, `post` and `parent` report, with the open vertices on
+// a stack: each vertex is entered and finished at its times, and each edge that closes a cycle is met
+// once, from the vertex below. `scans` is exact too: directed, every edge is examined once;
+// undirected, from both its ends, a loop once, and never back along the edge a vertex was entered by.
+// The order in which a vertex's edges are tried is not judged.
+fn replays(input, output) {
+    let n = input.vertices;
+    let pre = output.pre;
+    let post = output.post;
+    // the edges that close a cycle, by their ends, the vertex below first
+    let closing = #{};
+    let scans = 0;
+    for e in input.edges {
+        let u = e[0];
+        let v = e[1];
+        scans += if input.directed || u == v { 1 } else { 2 };
+        if !input.directed && pre[u] < pre[v] {
+            u = e[1];
+            v = e[0];
+        }
+        if pre[v] <= pre[u] && post[u] <= post[v] {
+            let key = `${u} ${v}`;
+            closing[key] = if key in closing { closing[key] + 1 } else { 1 };
+        }
+    }
+    if !input.directed {
+        // one edge between a vertex and its parent is the tree's
+        for v in 0..n {
+            if output.parent[v] >= 0 {
+                closing[`${v} ${output.parent[v]}`] -= 1;
+                scans -= 1;
+            }
+        }
+    }
+    if scans != output.scans || output.events.len() != 2 * n + output.back {
+        return false;
+    }
+    let open = [];
+    let clock = 0;
+    let finished = 0;
+    let first = 0;
+    for e in output.events {
+        let v = e.vertex;
+        let u = e.other;
+        if v < 0 || v >= n {
+            return false;
+        }
+        let top = if open.len() > 0 { open[open.len() - 1] } else { -1 };
+        if e.event == "enter" {
+            while first < n && pre[first] < clock {
+                first += 1;
+            }
+            // a search begins at the start, and later ones at the first vertex not entered
+            let root = if clock == 0 { input.start } else { first };
+            if pre[v] != clock || output.parent[v] != u || u != top || e.depth != open.len()
+                || (u == -1 && v != root) {
+                return false;
+            }
+            open.push(v);
+            clock += 1;
+            continue;
+        }
+        if v != top || e.depth != open.len() - 1 {
+            return false;
+        }
+        if e.event == "finish" {
+            if post[v] != finished || u != output.parent[v] {
+                return false;
+            }
+            open.pop();
+            finished += 1;
+        } else {
+            let key = `${v} ${u}`;
+            if e.event != "back" || !(key in closing) || closing[key] == 0 {
+                return false;
+            }
+            closing[key] -= 1;
+        }
+    }
+    clock == n && finished == n
 }
 
 // Independent of `run`, from the times alone: they are two orderings of the vertices; every tree
 // edge nests the child's interval inside its parent's; and every edge either points to a vertex
 // finished earlier or to an ancestor (a back edge, which `back` counts), so no edge was skipped.
 // Undirected, every edge joins an ancestor and a descendant, and the edges off the forest are the
-// back edges.
+// back edges. `replays` holds the steps to these times.
 fn check(input, output) {
     let n = input.vertices;
     let pre = output.pre;
@@ -202,5 +291,5 @@ fn check(input, output) {
     if !input.directed {
         back = input.edges.len() - (n - roots);
     }
-    back == output.back
+    back == output.back && replays(input, output)
 }

@@ -9,6 +9,7 @@
 // prompt calls the chosen tool with the JSON typed there, its history on the arrow keys.
 // Above them, the connection options (./connection.ts, issue #57): every transport the server card
 // publishes, each with its live state here; no Connect control, since the site runs no session.
+import { discovery, request } from '../../scripts/lib/mcp.mjs';
 import { copyText, installCard, siteBase } from '../mcp/card';
 import { MANIFEST_FILE, MCP_DIR } from '../mcp/manifest';
 import { modelContext, registered } from '../webmcp';
@@ -17,7 +18,7 @@ import { mountShell, type Shell } from '../ui/shell';
 import { SHELL_PARAM, type RunOutcome } from '../ui/shell-model';
 import { controlled, endpoint, post, ranLocally, type Exchange } from './client';
 import { connectionOptions, type Live, type Tone, type WorkerState } from './connection';
-import { CARD_FILE, INDEX_FILE, PROTOCOL, SERVER_FILE, TOOLS_FILE, toolFile } from './routes';
+import { CARD_FILE, INDEX_FILE, SERVER_FILE, TOOLS_FILE, toolFile } from './routes';
 
 type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
 
@@ -231,7 +232,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   };
 
   const rpc = async (method: string, params?: unknown): Promise<{ x: Exchange; body: { result?: unknown; error?: { message: string } } }> => {
-    const x = await post(base, { jsonrpc: '2.0', id: next++, method, ...(params === undefined ? {} : { params }) });
+    const x = await post(base, request(next++, method, params));
     return { x, body: JSON.parse(x.response || 'null') ?? {} };
   };
 
@@ -287,10 +288,9 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
       return;
     }
     try {
-      const init = await rpc('initialize', { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'algoglyph-mcp-page', version: '1' } });
+      const init = await rpc('server/discover');
       if (!ranLocally(init.x)) throw new Error(`HTTP ${init.x.status} without the service worker's header`);
-      const info = init.body.result as { protocolVersion: string; serverInfo: { name: string; version: string } };
-      await post(base, { jsonrpc: '2.0', method: 'notifications/initialized' });
+      const info = discovery(init.body.result);
       const list = await rpc('tools/list');
       tools = (list.body.result as { tools: Tool[] }).tools;
       if (alive.signal.aborted) return;

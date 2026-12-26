@@ -106,17 +106,18 @@ cells with the default.
 
 ## Formal verification
 
-No formal model.
+Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-There is no Lean file for dynamic-time-warping (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a row-major dynamic programme written apart from it, and every MCP answer is certified by a lower bound from LP duality on the band's grid.
+Lean proves, for its own model over exact rationals, that every entry of the table is the least cost of a warping path to its pair inside the band, or says rightly that there is none, and that each reference distance is that least cost. Nothing proves that algorithm.rhai computes that model or bounds its rounding, nor that its traceback is optimal; the Rhai is conformance-tested against a row-major dynamic programme written apart from it, and every MCP answer is certified by a lower bound from LP duality.
 
 ## Teaching notes
 
 Ask learners to predict the path of two identical series, then of a series against itself played
 twice as slowly, before they run either. The broken exercise drops the absolute value from the cost:
 the path is still a valid warping path and its own costs still add up, so only the independent
-recomputation of the least warping cost exposes it. Say aloud that there is no Lean proof here; the
-package is conformance-tested against a dynamic programme written apart from it, and every MCP answer
+recomputation of the least warping cost exposes it. Say aloud that the Lean
+file proves the table optimal for its own exact model, not for the script; the script is
+conformance-tested against a dynamic programme written apart from it, and every MCP answer
 carries a lower-bound certificate.
 
 ## Accessibility
@@ -145,10 +146,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:c0a8649a5bae53903464021ccae44475db8bfe154eb642829a5ac4675f42f989` |
+| Contract | version 2, `sha256:1d7c95cd97e378b5bde0f76cc7257724b1832be061ffeb05d2720b112ac2e71b` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
+| Lean model | `algorithms/dynamic-time-warping/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:a24075ceb61cdc59f782f6a98bfb80ea4cf18a7cfc4aa238013babb181bc6bab` |
+| Package | `sha256:0e394b8a5b3ff495ec9d9f81ac10cbeee70c8a158f96a23175b1e60d803db28b` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

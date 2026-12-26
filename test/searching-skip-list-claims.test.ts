@@ -17,7 +17,7 @@ import { claimSeeds, DEFAULT_SEED, type Claim } from '../src/core/claims';
 import { PALETTES } from '../src/core/palette';
 import type { Params, PlateCode, PlateContext, Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
-import plate from '../src/plates/skip-list/plate';
+import plate from '../algorithms/skip-list/plate/plate';
 
 const stub = new Proxy({}, { get: () => () => undefined }) as unknown as p5;
 

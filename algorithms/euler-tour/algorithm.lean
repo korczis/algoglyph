@@ -16,7 +16,7 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 Not proved:
 - That `algorithm.rhai` walks every edge once: the script runs Hierholzer's algorithm with a
   stack, and no theorem here states that the walk closes, or covers the start's piece.
-  `test/rhai-graphs-batch-01.test.ts` holds the script to the graph engine's kernel, and its own
+  its tests hold the script to the graph engine's kernel, and its own
   `fn check` counts each edge's uses and tests each step instead.
 - The other numbers the result reports (`scans`).
 -/
@@ -30,6 +30,9 @@ abbrev Edges := List (Nat × Nat)
 def deg : Edges → Nat → Nat
   | [], _ => 0
   | e :: es, v => deg es v + (if e.1 = v then 1 else 0) + (if e.2 = v then 1 else 0)
+
+/-- The edges as `cases.json` lists them, each `[from, to]`. -/
+def pairs (es : List (List Nat)) : Edges := es.map fun e => (e.getD 0 0, e.getD 1 0)
 
 /-- The sum of `f` over the vertices 0 to n − 1. -/
 def total : Nat → (Nat → Nat) → Nat

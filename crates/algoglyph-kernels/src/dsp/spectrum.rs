@@ -343,7 +343,7 @@ mod tests {
         }
     }
 
-    /// The input of a case of `fixtures/dsp-spectrum/numpy.txt`, made as `numpy.py` makes it:
+    /// The input of a case of `fixtures/dsp-spectrum/numpy.txt`, made as the numpy script that wrote the file made it:
     /// tones and seeded uniform noise on a 16-bit grid, and the sum that proves it the same.
     fn numpy_input(n: usize, seed: u32, noise: f64, tones: &[(f64, f64)]) -> (Vec<C32>, i64) {
         let (mut s, mut sum) = (seed, 0i64);

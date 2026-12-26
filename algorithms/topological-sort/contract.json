@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "topological-sort",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -29,7 +29,14 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean maturity: compiled property proofs, of the two certificates the oracle checks and of Kahn's algorithm as a model. It proves that an order of all vertices in which every edge points forward rules out every directed cycle, that a closed walk of edges rules out every order, and that Kahn's algorithm on a finite graph either orders every vertex with all edges forward or leaves a non-empty set in which every vertex has a predecessor, the first exactly when the graph is acyclic. Nothing proves that algorithm.rhai computes its depth-first search rightly, nor that the JavaScript oracle or the Rust topo_order computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+        "scope": "Lean maturity: compiled property proofs, of the two certificates the oracle checks and of Kahn's algorithm as a model. It proves that an order of all vertices in which every edge points forward rules out every directed cycle, that a closed walk of edges rules out every order, and that Kahn's algorithm on a finite graph either orders every vertex with all edges forward or leaves a non-empty set in which every vertex has a predecessor, the first exactly when the graph is acyclic. Nothing proves that algorithm.rhai computes its depth-first search rightly, nor that the JavaScript oracle or the Rust topo_order computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.TopologicalSort",
+          "title": "Topological sort, the reference cases stated to Lean",
+          "statement": "Certified (List.range {vertices}) (edges {edges}) (answer {acyclic} {order} {cycle})",
+          "proof": "accepts_sound (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -350,13 +357,13 @@
     },
     "complexity": "O(V + E)"
   },
-  "declarations_digest": "sha256:6fb0f9e9426f04d521b818f2cd8311b98adea076ada6df7b82099feb6963d69b",
+  "declarations_digest": "sha256:da3432a34ec6a1ed221dee143657ddc0db08ad87ef7a31156b85a3b238f15ab3",
   "sources": {
-    "entry": "sha256:8339698862c792a5bd9a07a04c8fd513b8e2c27010bf375c4641bfcf8d29826a",
-    "rhai": "sha256:cd6e757d919049c6c8c3f27cec9e7115de755223ce1d46294e73d261b232c7cb",
+    "entry": "sha256:347e905a911bbad37e578f4a55254741350f8adc319a82326006352ce2425454",
+    "rhai": "sha256:98d97caedf7ecc194bc05d548ecb5fb5d0418554478240ad2aebee55a2671312",
     "cases": "sha256:ea1be5b693c1c759106028891767a0bd211e25f3f4aeadd2fc100186d2c0a37b",
-    "readme": "sha256:8339698862c792a5bd9a07a04c8fd513b8e2c27010bf375c4641bfcf8d29826a",
-    "lean": "sha256:0a22ee7cfb15404ee17b358f8a213470c89b66a5fb37b10319f1ad55e62216fd"
+    "readme": "sha256:347e905a911bbad37e578f4a55254741350f8adc319a82326006352ce2425454",
+    "lean": "sha256:1df7e3bef59876b84da770dfd80c4825f2e319c25d182579ce01a4d0758b4af1"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -384,7 +391,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/topological-sort/algorithm.lean",
-      "digest": "sha256:0a22ee7cfb15404ee17b358f8a213470c89b66a5fb37b10319f1ad55e62216fd",
+      "digest": "sha256:1df7e3bef59876b84da770dfd80c4825f2e319c25d182579ce01a4d0758b4af1",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -397,8 +404,9 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 3,
-      "name": "compiled-properties",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -408,7 +416,11 @@
     {
       "version": 1,
       "digest": "sha256:6fb0f9e9426f04d521b818f2cd8311b98adea076ada6df7b82099feb6963d69b"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:da3432a34ec6a1ed221dee143657ddc0db08ad87ef7a31156b85a3b238f15ab3"
     }
   ],
-  "digest": "sha256:227da79a323dafa6abe5f0dd935b270cb8463bba07b7414e144b39ad4621e23f"
+  "digest": "sha256:cf3a30cb14d122a68ae9bc2ace1eae8dd7f0da1ef6550aabaea289c2e90758d9"
 }

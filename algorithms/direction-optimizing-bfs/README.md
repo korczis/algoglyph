@@ -57,7 +57,7 @@ pedagogy:
 algorithm:
   paradigm: search
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -76,6 +76,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: "Lean maturity: compiled proofs, for a model of a graph as a list of links, that the certificate the package's check reads (the source at 0, no link that leads more than one farther, a parent one nearer for every other labelled vertex) is met only by the true distances, so it is met by one labelling at most, and that a level found top-down holds the same vertices as the level found bottom-up. Nothing proves that algorithm.rhai computes this model, nor its queue, its counters or the rule with alpha and beta, nor that the JavaScript oracle does; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.DirectionOptimizingBfs
+      title: Direction-optimizing breadth-first search, the reference cases stated to Lean
+      statement: 'Certified (linksOf {links}) {source} (label {distance})'
+      proof: reads_sound (by decide +kernel)
   cases: cases.json
   walk:
     edit: { find: 'if distance[u] == level {', replace: 'if distance[u] >= 0 {' }

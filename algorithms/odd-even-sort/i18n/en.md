@@ -52,8 +52,8 @@ that the brackets of one round never share a key, which is what makes a round on
 Then compare the Rounds readout with the comparisons: few rounds, quadratic work. The broken
 exercise that starts each pair of rounds with the even pairs still sorts the list; the independent
 oracle refuses its trace because the rounds no longer alternate as declared. Say aloud that the
-Lean file proves only that a round rearranges the keys: that the rounds sort them is an open goal,
-so this contract cites no Lean proof.
+Lean file proves that n pairs of rounds sort any keys, for its own model: that the script may stop
+earlier is held by the oracle and the tests, not by a proof.
 
 ## accessibility
 

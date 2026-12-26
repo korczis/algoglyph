@@ -1875,10 +1875,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:01a7bee3847373a31a191bc406ee17f9fa49687c84206d18a17f13baf22b353a",
+        "contract_digest": "sha256:1219689f4b8b88f506dccb42ca6ab1a1f2e82c6a83bd634691fbdd7e3547318a",
         "origin": {
           "check": true,
-          "digest": "sha256:ee86c1803c1c1805ce0c991c1865367a860d562754abb8503703c64ea2bf6e7c",
+          "digest": "sha256:a9d8f728f1057f74a4fa04d9b0ec3d23d432c4cd8f342f888b7f9a3413120ae6",
           "entry": "ach-matrix",
           "kind": "rhai",
           "package": "ach-matrix",
@@ -2017,6 +2017,16 @@
           {
             "key": "running",
             "kind": "grid"
+          },
+          {
+            "columns": [
+              "diagnosticity",
+              "item",
+              "lead",
+              "leader"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -2345,6 +2355,32 @@
               "type": "array"
             },
             "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "diagnosticity": {
+                  "type": "integer"
+                },
+                "item": {
+                  "type": "integer"
+                },
+                "lead": {
+                  "type": "number"
+                },
+                "leader": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "diagnosticity",
+                "item",
+                "lead",
+                "leader"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -2357,7 +2393,8 @@
           "place",
           "ranking",
           "rated_alike",
-          "running"
+          "running",
+          "steps"
         ],
         "title": "Analysis of competing hypotheses result",
         "type": "object"
@@ -2375,10 +2412,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:10f6fb96169ac6e500d93976d8fb40f6eb1d4b2f2de736e1c30a2d6d1421aa19",
+        "contract_digest": "sha256:7b60cb0aba7694fe5eefb3c0d4f811d94046332a451ea33b596d439821d743cf",
         "origin": {
           "check": true,
-          "digest": "sha256:17e2123c084a3450ea59f576845deed11b999ac5e867f43cf7787b5f54fe1938",
+          "digest": "sha256:7f32e73563c3e4a9293f8eb5ba294870d9ae02b7dfd2dfc006838173fe0be258",
           "entry": "additive-congruential",
           "kind": "rhai",
           "package": "additive-congruential",
@@ -2412,6 +2449,16 @@
               "serial_correlation"
             ],
             "kind": "readouts"
+          },
+          {
+            "columns": [
+              "back_24",
+              "back_55",
+              "outcome",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "table",
@@ -2523,6 +2570,13 @@
             "seed": 7
           },
           "name": "short"
+        },
+        {
+          "input": {
+            "count": 2,
+            "seed": 7
+          },
+          "name": "two_numbers"
         }
       ],
       "id": "algoglyph.additive-congruential",
@@ -2565,7 +2619,36 @@
             "type": "number"
           },
           "serial_correlation": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "back_24": {
+                  "type": "integer"
+                },
+                "back_55": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "back_24",
+                "back_55",
+                "outcome",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           },
           "table": {
             "items": {
@@ -2584,6 +2667,7 @@
           "bit_relation_held",
           "chi_square",
           "serial_correlation",
+          "steps",
           "table",
           "values"
         ],
@@ -2603,10 +2687,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:a8479c2d658427a669795813b6f5b5cf39fef8e619b95d2e595e2ad6bbd367a2",
+        "contract_digest": "sha256:9bffc6197290b22ece1fda34edc532616aff37b720f9d7477d7b6b5b182c2d43",
         "origin": {
           "check": true,
-          "digest": "sha256:9222be7d58fc3f502256dfb0dbd1e23d9ba96721bd1bc660bd79d96b38dc2b90",
+          "digest": "sha256:fc9598e4dd0c71a712e8a95df03c3997e1f76967e935ebb2c98291f05909f802",
           "entry": "articulation-points",
           "kind": "rhai",
           "package": "articulation-points",
@@ -2690,6 +2774,17 @@
           {
             "key": "block",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "block",
+              "event",
+              "low",
+              "other",
+              "vertex"
+            ],
+            "key": "events",
+            "kind": "table"
           },
           {
             "key": "points",
@@ -2887,6 +2982,36 @@
             },
             "type": "array"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "block": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "low": {
+                  "type": "integer"
+                },
+                "other": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "block",
+                "event",
+                "low",
+                "other",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "on_cycle": {
             "type": "integer"
           },
@@ -2905,6 +3030,7 @@
           "blocks",
           "count",
           "cut",
+          "events",
           "on_cycle",
           "points",
           "scans"
@@ -2928,7 +3054,7 @@
         "contract_digest": "sha256:61a0e16a260f4b6dd80f8ee4a77304f1d0b7b5a33563c31d50d6d5a87b7afefc",
         "origin": {
           "check": true,
-          "digest": "sha256:1825335045e36da275fd03ac7072ae68acca7a9e266d61395419183e5f261bb4",
+          "digest": "sha256:00bdf284737c04dca649bf9583110341131e271b632ef6286c3c8f29226c9f72",
           "entry": "avl-tree-sort",
           "kind": "rhai",
           "package": "avl-tree-sort",
@@ -3198,7 +3324,7 @@
         "contract_digest": "sha256:dbb5afaf680339331ea4105d0fbdab0548950e3749ee05f53c8354de81fef00d",
         "origin": {
           "check": true,
-          "digest": "sha256:3600bf42e93098ed2662dbdf4aba8b917985b7c9ecfa48b71727100a3e994468",
+          "digest": "sha256:fd0380019f2689c4468891bb2893c10bcce967c8cb3a43912f5ee5cab2a30e41",
           "entry": "bayes-update",
           "kind": "rhai",
           "package": "bayes-update",
@@ -3486,7 +3612,7 @@
         "contract_digest": "sha256:dd141827ceca91f353ae5589a42033f587fdc8053a24bfc59813198758f32cb3",
         "origin": {
           "check": true,
-          "digest": "sha256:99cec7c0bc03b2288b5710efccd67838405635aed39bbfdc85ea634b2e54dfe3",
+          "digest": "sha256:5db4a8c6f70063879c47cbb492dbc4f92373d16faf95099c5a8db60f0bb8d115",
           "entry": "bellman-ford",
           "kind": "rhai",
           "package": "bellman-ford",
@@ -4045,7 +4171,7 @@
         "contract_digest": "sha256:90888f53e3e439abc6e8d8fc12a177be740e8433d057876b82cbf055675d92cf",
         "origin": {
           "check": true,
-          "digest": "sha256:78979d7533e5c47c26a59c14f67252f9146627bc343c10ea713b51eb7504519e",
+          "digest": "sha256:26598e6c95c319a4280447504bdbaaf692547d0e982881787d6406542a5cd614",
           "entry": "bin-packing",
           "kind": "rhai",
           "package": "bin-packing",
@@ -4366,7 +4492,7 @@
         "contract_digest": "sha256:bc02a807bb1be7b1558bf09ea6357098ca728fa72361359045107cc6bc1784d3",
         "origin": {
           "check": true,
-          "digest": "sha256:820d97dc32d6094674c796b6acf9fd5d137491e364cff247ea8c1d0950b64ba0",
+          "digest": "sha256:4a20df394615b2d8f57587d142478136bba6d8d67f3318c1447bf2e4d5396708",
           "entry": "binary-insertion-sort",
           "kind": "rhai",
           "package": "binary-insertion-sort",
@@ -4626,7 +4752,7 @@
         "contract_digest": "sha256:f6d2b05af35eed7f5976d6a5345dfd9d75771a9bd5f7fd1bfde3c0208b9eac74",
         "origin": {
           "check": true,
-          "digest": "sha256:caaa4bf8ad669edf224f7448862b7215d39691ec666f6e4bc2cfce5c44b326f5",
+          "digest": "sha256:ccd6b37c207ba7afa21992ef90849515ef7f1ea2128157e1389138482931329c",
           "entry": "binary-search",
           "kind": "rhai",
           "package": "binary-search",
@@ -4901,10 +5027,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:bc867fce1febe1345ab428afc50da291d32af5d2d01f1627a8e049a5f0b31742",
+        "contract_digest": "sha256:aaf0aa96397898c6b0dc56ef9dbdac36382ac7c82f3c06e081dfefdd5fc65d56",
         "origin": {
           "check": true,
-          "digest": "sha256:7a9e6501423868fe8944229497932658dfb7745acc195cb512bf2debbf0759f7",
+          "digest": "sha256:76acd080bee4723ffb0a95a762c9b7fc2f4a31028f42938850edb526cb110677",
           "entry": "breadth-first-search",
           "kind": "rhai",
           "package": "breadth-first-search",
@@ -5016,6 +5142,17 @@
           {
             "key": "distances",
             "kind": "grid"
+          },
+          {
+            "columns": [
+              "distance",
+              "event",
+              "queue",
+              "x",
+              "y"
+            ],
+            "key": "events",
+            "kind": "table"
           },
           {
             "key": "path",
@@ -5251,6 +5388,36 @@
             },
             "type": "array"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "distance": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "queue": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "distance",
+                "event",
+                "queue",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "path": {
             "items": {
               "items": {
@@ -5270,6 +5437,7 @@
         "required": [
           "cost",
           "distances",
+          "events",
           "path",
           "processed",
           "status"
@@ -5290,10 +5458,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:1882ab24225edeb5a74f4a0471df7a5bfa3dbc9212a0acacf40445f958d60e30",
+        "contract_digest": "sha256:b763609a1c1aa4e86c64bd9b1f49b97195efbc0888c1d8013d7670e80a9a3e80",
         "origin": {
           "check": true,
-          "digest": "sha256:d0ce56789c2de3d79e432cec60c837cbc6e700adba0db5a6bf6215eb7c9d2b45",
+          "digest": "sha256:34e0bd0a6250811b5010f81c4c1989e322bbe124b73ed4d5cfbe6966567dc8a7",
           "entry": "bridges",
           "kind": "rhai",
           "package": "bridges",
@@ -5376,6 +5544,17 @@
           {
             "key": "bridges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "edge",
+              "event",
+              "low",
+              "other",
+              "vertex"
+            ],
+            "key": "events",
+            "kind": "table"
           }
         ]
       },
@@ -5566,6 +5745,36 @@
           "count": {
             "type": "integer"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "edge": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "low": {
+                  "type": "integer"
+                },
+                "other": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "edge",
+                "event",
+                "low",
+                "other",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "roots": {
             "type": "integer"
           },
@@ -5577,6 +5786,7 @@
           "bridge",
           "bridges",
           "count",
+          "events",
           "roots",
           "scans"
         ],
@@ -5599,7 +5809,7 @@
         "contract_digest": "sha256:d506ccebb3a1902df5a8ccb3dfd3ea248e49449928af97ad677722cda99966ff",
         "origin": {
           "check": true,
-          "digest": "sha256:5adb16141ea441e2fd42e0c3304a8cf3cf19823520be592cd074cc3fb0a13406",
+          "digest": "sha256:a83b83fde2603c531b07a54e205e6ff311b9e80389505aac4ffddc9a42ddbd98",
           "entry": "bubble-sort",
           "kind": "rhai",
           "package": "bubble-sort",
@@ -5864,7 +6074,7 @@
         "contract_digest": "sha256:b1bb2f121bdd3a5335b65ff3ffca2264fd92af7592710f2a071fd5e957f3f5e9",
         "origin": {
           "check": true,
-          "digest": "sha256:70c1647f4ed1d66aee1975e42b6ba64d512d41362dc3eb4675a270f799e0177f",
+          "digest": "sha256:ecb5a7724c645fac363fc4c3ae00a1055308dc71f05891008c3eb0ce14611e26",
           "entry": "cartesian-tree-sort",
           "kind": "rhai",
           "package": "cartesian-tree-sort",
@@ -6393,7 +6603,7 @@
         "contract_digest": "sha256:b365814553bd2765f9d881944977598a4e57c2e3497d7dd9df3554c4e3df5a0c",
         "origin": {
           "check": true,
-          "digest": "sha256:5b0045f79e0b89bff8b1988fd9c38bc68daaaca7c703bc4038ec52a9c9bc8b5a",
+          "digest": "sha256:7fa3ff767a99f401cd85b636495c9fd9cb402dffd8b6e1e822499690a5ba03e5",
           "entry": "circle-sort",
           "kind": "rhai",
           "package": "circle-sort",
@@ -6648,7 +6858,7 @@
         "contract_digest": "sha256:3ff172db1561cb1673ef45528a3144e0194d7660898ea3ea74890e2fc8f1d809",
         "origin": {
           "check": true,
-          "digest": "sha256:956f5b05867c5e5d3443e01f6f941279af02ffc270d8bd913d01b339cb76a2f2",
+          "digest": "sha256:0482676f4d30f2ae4126575f806f62ad409c3e9b11ae8a0bb13c89440f7b6e38",
           "entry": "civil-days",
           "kind": "rhai",
           "package": "civil-days",
@@ -6931,7 +7141,7 @@
         "contract_digest": "sha256:ae5e933a7a365f8650a5d27aa83724b0e736ede36f5a815535baf49bcecea1a7",
         "origin": {
           "check": true,
-          "digest": "sha256:1d35320f62208f533704068ca00987fc72b533153c5e6fff1d3fb3f91bcc6b07",
+          "digest": "sha256:9e50ff7479ea035bf42d73bbc0b2c72a979aebc8b31ef8aa1535898e29e68817",
           "entry": "comb-sort",
           "kind": "rhai",
           "package": "comb-sort",
@@ -7199,10 +7409,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:78c25b639f5649244f1badcaf8641b500d4ecac02659837b69d69adb260efd62",
+        "contract_digest": "sha256:c91f09c093405532dd2e1fa173ff61656a6f98d1694ca1ec6b56959edf73a1ce",
         "origin": {
           "check": true,
-          "digest": "sha256:f631322944d832a14229359cea691c5c960e2ff26177c7fef8b952d59e702895",
+          "digest": "sha256:a6503d48f97f1897f64c25099bd076d2a1c15defddbfdda80bc8ad8b75fb1f8b",
           "entry": "connected-components",
           "kind": "rhai",
           "package": "connected-components",
@@ -7276,6 +7486,16 @@
           {
             "key": "comp",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "event",
+              "label",
+              "other",
+              "vertex"
+            ],
+            "key": "events",
+            "kind": "table"
           },
           {
             "key": "sizes",
@@ -7456,6 +7676,32 @@
           "count": {
             "type": "integer"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "event": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "integer"
+                },
+                "other": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "event",
+                "label",
+                "other",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "largest": {
             "type": "integer"
           },
@@ -7472,6 +7718,7 @@
         "required": [
           "comp",
           "count",
+          "events",
           "largest",
           "scans",
           "sizes"
@@ -7495,7 +7742,7 @@
         "contract_digest": "sha256:d79a90cffa11f7e1d0a70b48b188957176f1dceb4ca43dfe4552617ae04d244b",
         "origin": {
           "check": true,
-          "digest": "sha256:9251366deabd35d02c24653e0ab7aab086bc514d4712901574e4f9763829638f",
+          "digest": "sha256:27e881a2b88ecdda74460f95c83b84fba04625075dc1679e88b3ad90315b397d",
           "entry": "counting-sort",
           "kind": "rhai",
           "package": "counting-sort",
@@ -7788,7 +8035,7 @@
         "contract_digest": "sha256:ee33f2b3e6de4d01b2985ef13accc5cfbf68ef74e4b663c614935e2740d56faa",
         "origin": {
           "check": true,
-          "digest": "sha256:099a8a114b81eb195af4a12393c49ced64e369f298d26257a9a67dca9332e89c",
+          "digest": "sha256:5e2524baaebd22853e7e1dbf153cc930e4a9266f490140af3f75b2dce75d5b4e",
           "entry": "cycle-sort",
           "kind": "rhai",
           "package": "cycle-sort",
@@ -8048,7 +8295,7 @@
         "contract_digest": "sha256:cffe054a1edc6dcc8546e2772919d77a0512a631375255ca3b5fff850f8e8322",
         "origin": {
           "check": true,
-          "digest": "sha256:76e2527390cd87b0acda1eec4aa06a0f72b3d887f7fc166a38e68b2aea1b4411",
+          "digest": "sha256:bd5f8ef8deb33dd86c111ef2561f546650c0d91a902ec0cae239571dec0b04b0",
           "entry": "dag-path-labels",
           "kind": "rhai",
           "package": "dag-path-labels",
@@ -8495,10 +8742,313 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:dbbc37e58fb13bcf1f3b9f42d0715aae55bffeb5de778b493166f2d40c128c42",
+        "contract_digest": "sha256:b28037fa3bd350cad4332dcd4a59957a3bb944d73e1aa32eb7c32bc621474556",
         "origin": {
           "check": true,
-          "digest": "sha256:4d6a9f91b5dbaf180bacf2f5995656743e627dfe1775e5035b56a185bf06bbdb",
+          "digest": "sha256:c695cf7e035dceff8fc64ba394b1f38c0fb2e328cc4ee75ad2f51f073bbb9cc8",
+          "entry": "damerau-levenshtein",
+          "kind": "rhai",
+          "package": "damerau-levenshtein",
+          "path": "algorithms/damerau-levenshtein/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": "recieve",
+            "help": "the rows, at most 64 characters",
+            "label": "First string",
+            "path": "a",
+            "type": "string"
+          },
+          {
+            "default": "receive",
+            "help": "the columns, at most 64 characters",
+            "label": "Second string",
+            "path": "b",
+            "type": "string"
+          },
+          {
+            "default": "unrestricted",
+            "help": "whether characters between two swapped ones may be edited too",
+            "label": "Variant",
+            "options": [
+              "unrestricted",
+              "restricted"
+            ],
+            "path": "variant",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "cells",
+              "distance",
+              "swaps"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "column",
+              "cost",
+              "distance",
+              "from",
+              "op",
+              "row",
+              "to"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "table",
+            "kind": "grid"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "a": "recieve",
+            "b": "receive",
+            "variant": "unrestricted"
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "a": "ca",
+            "b": "abc",
+            "variant": "unrestricted"
+          },
+          "name": "edited_between"
+        },
+        {
+          "input": {
+            "a": "",
+            "b": "word",
+            "variant": "restricted"
+          },
+          "name": "from_empty"
+        },
+        {
+          "input": {
+            "a": "ca",
+            "b": "abc",
+            "variant": "restricted"
+          },
+          "name": "not_edited_twice"
+        },
+        {
+          "input": {
+            "a": "abc",
+            "b": "uvwxy",
+            "variant": "unrestricted"
+          },
+          "name": "nothing_shared"
+        }
+      ],
+      "id": "algoglyph.damerau-levenshtein",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "the rows, at most 64 characters",
+            "type": "string"
+          },
+          "b": {
+            "description": "the columns, at most 64 characters",
+            "type": "string"
+          },
+          "variant": {
+            "description": "whether characters between two swapped ones may be edited too",
+            "enum": [
+              "unrestricted",
+              "restricted"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "variant"
+        ],
+        "title": "Damerau–Levenshtein distance request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "cells": {
+            "type": "integer"
+          },
+          "distance": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "column": {
+                  "type": "integer"
+                },
+                "cost": {
+                  "type": "integer"
+                },
+                "distance": {
+                  "type": "integer"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "op": {
+                  "type": "string"
+                },
+                "row": {
+                  "type": "integer"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "column",
+                "cost",
+                "distance",
+                "from",
+                "op",
+                "row",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "swaps": {
+            "type": "integer"
+          },
+          "table": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "cells",
+          "distance",
+          "steps",
+          "swaps",
+          "table"
+        ],
+        "title": "Damerau–Levenshtein distance result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The fewest edits that turn one string into another, where an edit replaces, inserts or deletes one character or swaps two neighbours.",
+      "title": "Damerau–Levenshtein distance"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:ef60f356cd0c74a4fc0812bc3651680d03273ef3f4df0e1df78208a173d3fafc",
+        "origin": {
+          "check": true,
+          "digest": "sha256:b101ae2ddad368ccdf771025cc7460543dce056264a635653f3376825410029d",
           "entry": "depth-first-search",
           "kind": "rhai",
           "package": "depth-first-search",
@@ -8587,6 +9137,16 @@
               "trees"
             ],
             "kind": "readouts"
+          },
+          {
+            "columns": [
+              "depth",
+              "event",
+              "other",
+              "vertex"
+            ],
+            "key": "events",
+            "kind": "table"
           },
           {
             "key": "parent",
@@ -8832,6 +9392,32 @@
           "back": {
             "type": "integer"
           },
+          "events": {
+            "items": {
+              "properties": {
+                "depth": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "other": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "depth",
+                "event",
+                "other",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "parent": {
             "items": {
               "type": "integer"
@@ -8859,6 +9445,7 @@
         },
         "required": [
           "back",
+          "events",
           "parent",
           "post",
           "pre",
@@ -8884,7 +9471,7 @@
         "contract_digest": "sha256:d661cd0470fb934c3bab409d1a2849417a5c97ccafececa767b503e7dcc58ad0",
         "origin": {
           "check": true,
-          "digest": "sha256:836d34fc4a59a4e3e356c325b1119725ea8c9a0bd4dab8cfe2a7f8e7224f83e5",
+          "digest": "sha256:c309e7a33927d14e3e5699fe3051b829ba24fb0461b590fb68dcef177b292d70",
           "entry": "dijkstra",
           "kind": "rhai",
           "package": "dijkstra",
@@ -9401,7 +9988,7 @@
         "contract_digest": "sha256:566fdfa447d0fe093d1ebc7fec3518705f72ada4e4d4b234a958e9ba6f10843e",
         "origin": {
           "check": true,
-          "digest": "sha256:9fcad5287d04b94cb950763353648fedd20cf35aad2582d97f1fddb9e2d8bb64",
+          "digest": "sha256:db51220d61996bb55a8eedbd3c115a352b113c552d32aef72245181a421719ae",
           "entry": "direction-optimizing-bfs",
           "kind": "rhai",
           "package": "direction-optimizing-bfs",
@@ -9889,7 +10476,7 @@
         "contract_digest": "sha256:bfe97ba852bd556d97ac239ff06b01f97b0d83a6c98756777d3109b48c8ac504",
         "origin": {
           "check": true,
-          "digest": "sha256:bfb635052b40e1da39e57d776f9cb56ad3716691bd61b852702df634ddffe662",
+          "digest": "sha256:e8413f31d0bbe93efa9ea05f7382b5b6ee6d0e33f5d7c616389e13e5132a9e23",
           "entry": "dominator-tree",
           "kind": "rhai",
           "package": "dominator-tree",
@@ -10366,7 +10953,7 @@
         "contract_digest": "sha256:6af11611763811101fee8dfb8dbd83c2ec1c17962b05b772c957a0e433999e68",
         "origin": {
           "check": true,
-          "digest": "sha256:5404d50ef7f2ba8aded10bdadb1f98715c831291ccba24c8e8b4c96af9696439",
+          "digest": "sha256:621ed9bcfdfef5b5f983998ab1dd943998278fa6da32dabd95b7f3b8bda3c3ff",
           "entry": "double-selection-sort",
           "kind": "rhai",
           "package": "double-selection-sort",
@@ -10641,7 +11228,7 @@
         "contract_digest": "sha256:00cb0515331fc078fd9310573377dc40b69b11c1f42f8247c3a17f11732120c0",
         "origin": {
           "check": true,
-          "digest": "sha256:a24075ceb61cdc59f782f6a98bfb80ea4cf18a7cfc4aa238013babb181bc6bab",
+          "digest": "sha256:0e394b8a5b3ff495ec9d9f81ac10cbeee70c8a158f96a23175b1e60d803db28b",
           "entry": "dynamic-time-warping",
           "kind": "rhai",
           "package": "dynamic-time-warping",
@@ -10972,7 +11559,7 @@
         "contract_digest": "sha256:b85cd07a5c7ad86614e8ddbcb3f935c06bb017d9cf445bc43403681b71034263",
         "origin": {
           "check": true,
-          "digest": "sha256:d029c4fcaa1f1c15f7d9a37ccb91600016edef66d5cea0d35b16535d70562ec1",
+          "digest": "sha256:70df22cb6d5ec33feaa95c6924ad07a5ecb25df8e44d476c0956d2bc4bc695e5",
           "entry": "euclid-gcd",
           "kind": "rhai",
           "package": "euclid-gcd",
@@ -11203,10 +11790,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:c91bb6f046dd44a798938a4d8ec2b937eb2c8586c65e11c06daac3a8bbea552a",
+        "contract_digest": "sha256:337386d4504fafc425aff8a1488c34f96dab357aab758509c5f491daa6671554",
         "origin": {
           "check": true,
-          "digest": "sha256:0e41f3549fc42955a58d24173a6f5e1dca3f198a5d4d9c5ac55aa3ca810de890",
+          "digest": "sha256:e6f994d53520737befa56d0d508ccda4e8a7b0919fa3284e55a45699ad3899ce",
           "entry": "euler-tour",
           "kind": "rhai",
           "package": "euler-tour",
@@ -11291,6 +11878,16 @@
           {
             "key": "edges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "depth",
+              "edge",
+              "event",
+              "vertex"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "tour",
@@ -11525,6 +12122,32 @@
           "scans": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "depth": {
+                  "type": "integer"
+                },
+                "edge": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "depth",
+                "edge",
+                "event",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "tour": {
             "items": {
               "type": "integer"
@@ -11541,6 +12164,7 @@
           "edges",
           "odd",
           "scans",
+          "steps",
           "tour",
           "trail"
         ],
@@ -11563,7 +12187,7 @@
         "contract_digest": "sha256:77b5ed787f5d9daff5c4cd9816d27c21c4fdc7f0210cfb8ca5bf58765e39e2a3",
         "origin": {
           "check": true,
-          "digest": "sha256:caf410d9d93933bb93b5c9f4a5fe2ef3a35789838b8c281639483d46bf628e75",
+          "digest": "sha256:1cc6d9267c8477b3367fe48639641b212a5280dc43f207aa12353776a1736d45",
           "entry": "exchange-sort",
           "kind": "rhai",
           "package": "exchange-sort",
@@ -11823,7 +12447,7 @@
         "contract_digest": "sha256:aebbdc8546971ef7cd17341a0048e70a59188d37d896800e3a85cd945b50799e",
         "origin": {
           "check": true,
-          "digest": "sha256:3195f64a7704e61d1678cae4141f5e69944ad4cc7a26e68f1deaf46f708cd021",
+          "digest": "sha256:f2f00018bb45390cc5c06c893d94be0ab5912330e4ff149902b86e657464f630",
           "entry": "floyd-rivest-selection",
           "kind": "rhai",
           "package": "floyd-rivest-selection",
@@ -12102,7 +12726,7 @@
         "contract_digest": "sha256:f0a5c31edba04c214796c29bb502b49bfae0ca276dbb646772462b0dfd6ba800",
         "origin": {
           "check": true,
-          "digest": "sha256:94e934156624ee71026aeab3b52859dca86aa79c4d87922bd0a16c0a21e7f4fa",
+          "digest": "sha256:f85c21188cab377239ff502a17b4d59c74195ab6ce8ea873a765f3ac4de9125e",
           "entry": "floyd-warshall",
           "kind": "rhai",
           "package": "floyd-warshall",
@@ -12474,7 +13098,7 @@
         "contract_digest": "sha256:66ed3c7fc6a81914402d91dd36ab72b6e39e2a3e7890fdfdb2759edb420aa8d1",
         "origin": {
           "check": true,
-          "digest": "sha256:e4a00dc44bcff88761d2161ca8c3b340289d5fbebf7f88bf1338794305d136f1",
+          "digest": "sha256:59e3c6498992785c11125e51f0c7ce7a8e273278fd6ac8f6a3074716d697d4d2",
           "entry": "geofence-margin",
           "kind": "rhai",
           "package": "geofence-margin",
@@ -12930,10 +13554,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:882c3bf3b4020694b758dc986eed20ea6bcedcc0be6e24fefb957fc70b7a8b46",
+        "contract_digest": "sha256:b5ad920d9e0aef170033979ddc4dbc64e5176227fe463a15d6a277951a040258",
         "origin": {
           "check": true,
-          "digest": "sha256:441e44eb0b25f35ebdb142b11b3725bb2f1fb016fec0fbe8b61ac1b29627b0bc",
+          "digest": "sha256:a2baf41baee6c259ac7f56311a79bf629c75d5ebef1b6960be71a6773b6d613d",
           "entry": "gift-wrapping",
           "kind": "rhai",
           "package": "gift-wrapping",
@@ -13206,6 +13830,32 @@
           "orientation_tests": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "corner": {
+                  "type": "integer"
+                },
+                "next": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "corner",
+                "next",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "vertices": {
             "type": "integer"
           }
@@ -13214,6 +13864,7 @@
           "hull",
           "indices",
           "orientation_tests",
+          "steps",
           "vertices"
         ],
         "title": "Gift wrapping result",
@@ -13235,7 +13886,7 @@
         "contract_digest": "sha256:d9d8fd74fab15d0670a06a872074e7579a2fc37edf917251b20841971419ffff",
         "origin": {
           "check": true,
-          "digest": "sha256:2c9400cf1b8a1896f4d1c22930c761165566a9a8b8d4c5df5bbcdbfbcab91618",
+          "digest": "sha256:512fdb4584b6d67f505270353f36999c5c988053d820b5fe2d57de1101efdcd3",
           "entry": "gnome-sort",
           "kind": "rhai",
           "package": "gnome-sort",
@@ -13497,10 +14148,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:2c57479b303e1acda930ab7df07b1bb144c41749dc377500a7402fcf62fb0fb1",
+        "contract_digest": "sha256:426b760bb9da9ea08f71baf66f495bb1927db25383373279ea24df7befbe9ddb",
         "origin": {
           "check": true,
-          "digest": "sha256:60f4b4196c4666ada52760e44e7d4f02626813b637f4a6998bc3260222905bc3",
+          "digest": "sha256:0b428a1ce3c4f9705e267c86b8d352332081eca9d32b490e5240a695aa755194",
           "entry": "graham-scan",
           "kind": "rhai",
           "package": "graham-scan",
@@ -13777,6 +14428,36 @@
           "scan_tests": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "depth": {
+                  "type": "integer"
+                },
+                "point": {
+                  "type": "integer"
+                },
+                "popped": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "depth",
+                "point",
+                "popped",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "vertices": {
             "type": "integer"
           }
@@ -13786,6 +14467,7 @@
           "indices",
           "pops",
           "scan_tests",
+          "steps",
           "vertices"
         ],
         "title": "Graham scan result",
@@ -13804,10 +14486,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:f0617fce663ee83ef123bbedc7f246d656d5ef62000d9ac2a681193e1209d34a",
+        "contract_digest": "sha256:9aacabfbaefccd2506131c8b65912f89247a22179b1144032d86258ec9743aa4",
         "origin": {
           "check": true,
-          "digest": "sha256:6931f8c7452bfdc8927c5823a6e3da6446e0642946d4621bdf3397e729756fa0",
+          "digest": "sha256:534d469d0bf971370794de8f95aacce11f9927ed7b4cfaecac05338ed9ec5472",
           "entry": "hamilton-path",
           "kind": "rhai",
           "package": "hamilton-path",
@@ -13956,6 +14638,15 @@
           {
             "key": "edges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "action",
+              "length",
+              "vertex"
+            ],
+            "key": "moves",
+            "kind": "table"
           },
           {
             "key": "path",
@@ -14233,6 +14924,28 @@
             },
             "type": "array"
           },
+          "moves": {
+            "items": {
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "length": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "action",
+                "length",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "path": {
             "items": {
               "type": "integer"
@@ -14248,6 +14961,7 @@
         },
         "required": [
           "edges",
+          "moves",
           "path",
           "status",
           "steps"
@@ -14271,7 +14985,7 @@
         "contract_digest": "sha256:d8a070ac01e21e729580832e157bb2f7c92b2e5e7b4af5419768cb234703bb08",
         "origin": {
           "check": true,
-          "digest": "sha256:178ad1e1354f39c50de7fc0c97a54edb6ad652132247742c25191e3c8a88d6a1",
+          "digest": "sha256:bad4cf760aaed9e8771d9f7f1dacbc12e82993e9825a9f659098d0cde80a88a0",
           "entry": "heapsort",
           "kind": "rhai",
           "package": "heapsort",
@@ -14547,7 +15261,7 @@
         "contract_digest": "sha256:7b8fc66260a38fbd3317343a6a69261a5adf75cf90c1edf51d89a7b84e570b45",
         "origin": {
           "check": true,
-          "digest": "sha256:168c06e2acb28da7b674ab194fa4805634d888153e34a4756cc78a756ab6d79a",
+          "digest": "sha256:a6331a78fe0919fab248c0744035ea03150f454d99623cd6b462dbf7f93aa2f4",
           "entry": "horner-evaluation",
           "kind": "rhai",
           "package": "horner-evaluation",
@@ -14972,7 +15686,7 @@
         "contract_digest": "sha256:19c9f0078bb0a1ecbae037b253c45fd8be76fe64c2557f3a3ca130e384f24531",
         "origin": {
           "check": true,
-          "digest": "sha256:094c1df9fd79a269fd6bf2f21b288e8df4fc3eebe8cf049f9542275d60a8108b",
+          "digest": "sha256:5beb63a1f18b755b5be2c383ad3334f2f9f22a64b95ab00f9d788dcb25baa9d5",
           "entry": "huffman-coding",
           "kind": "rhai",
           "package": "huffman-coding",
@@ -15337,7 +16051,7 @@
         "contract_digest": "sha256:9b9048543e172dff81f6cc7376d3066f656a3fc06fe2bd1436dfcb47354bf487",
         "origin": {
           "check": true,
-          "digest": "sha256:7b875ff0c35d7339e386282921e6176aa62d247492ab943967ebf168d8476951",
+          "digest": "sha256:9d18fe7b3faf46c0f3cf7258f275ba8f71bc913f38867cdd920700a9257c22c0",
           "entry": "insertion-sort",
           "kind": "rhai",
           "package": "insertion-sort",
@@ -16032,7 +16746,7 @@
         "contract_digest": "sha256:6a612f310cb38b4766a1511439a30d5ba5767d442709c1bce0555832dadab759",
         "origin": {
           "check": true,
-          "digest": "sha256:edddf08e8b43b1a131606c15c47249f13a38003ab4f8ca9649890fafa6c5ae63",
+          "digest": "sha256:7d5f965e8bcdbc21de031c5f2e3814a5df889a629504378f00b6fb39881509ab",
           "entry": "introselect",
           "kind": "rhai",
           "package": "introselect",
@@ -16308,10 +17022,424 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:602087d0d6ba0450464b723aab331fd61010e5f1f4de262e869d06ed0225b394",
+        "contract_digest": "sha256:c9661170a12004392f65b91a6e1a0cca2b13bcfd02b73ae1ed1374ba591d7c2e",
         "origin": {
           "check": true,
-          "digest": "sha256:2acf9ea79c2e5795c01ea5800619bfd98183286876ec11b73441ea4e49f65891",
+          "digest": "sha256:f89e95ba76db835c0126b91645ffc7476c1fc1659f778cb3fdc8e2e925c7359c",
+          "entry": "kahn-waves",
+          "kind": "rhai",
+          "package": "kahn-waves",
+          "path": "algorithms/kahn-waves/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                4,
+                7
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                8,
+                5
+              ]
+            ],
+            "help": "directed edges [from, to]: to depends on from",
+            "label": "Edges",
+            "max_items": 3000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 10,
+            "help": "the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 300,
+            "min": 1,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "acyclic",
+              "count",
+              "edges",
+              "edges_examined",
+              "removed",
+              "vertices",
+              "widest"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "event",
+              "vertex",
+              "wave"
+            ],
+            "key": "events",
+            "kind": "table"
+          },
+          {
+            "key": "wave",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                4,
+                7
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                8,
+                5
+              ]
+            ],
+            "vertices": 10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "vertices": 6
+          },
+          "name": "cycle"
+        }
+      ],
+      "id": "algoglyph.kahn-waves",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges [from, to]: to depends on from",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "vertices": {
+            "description": "the vertices are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "vertices"
+        ],
+        "title": "Kahn's algorithm and parallel waves request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "acyclic": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "cycle": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "edges": {
+            "type": "integer"
+          },
+          "edges_examined": {
+            "type": "integer"
+          },
+          "events": {
+            "items": {
+              "properties": {
+                "event": {
+                  "type": "string"
+                },
+                "vertex": {
+                  "type": "integer"
+                },
+                "wave": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "event",
+                "vertex",
+                "wave"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "left": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "type": "integer"
+          },
+          "vertices": {
+            "type": "integer"
+          },
+          "wave": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "waves": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "widest": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "acyclic",
+          "count",
+          "cycle",
+          "edges",
+          "edges_examined",
+          "events",
+          "left",
+          "removed",
+          "vertices",
+          "wave",
+          "waves",
+          "widest"
+        ],
+        "title": "Kahn's algorithm and parallel waves result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Remove every vertex without incoming edges at once, again and again: each round is a wave whose vertices depend on nothing among themselves and can be done in parallel.",
+      "title": "Kahn's algorithm and parallel waves"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:0981bddc2a68848062e2aa459cd38b9660e99b14affb0c6601b1d99b2a2671fd",
+        "origin": {
+          "check": true,
+          "digest": "sha256:b6d9b6c035a16dacc3a53e93897a92d300a649fd135823e9e1fd4dbfa5a50ab4",
           "entry": "karatsuba",
           "kind": "rhai",
           "package": "karatsuba",
@@ -16368,6 +17496,17 @@
           {
             "key": "product",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "additions",
+              "calls",
+              "depth",
+              "multiplications",
+              "size"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -16624,6 +17763,36 @@
           },
           "schoolbook": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "additions": {
+                  "type": "integer"
+                },
+                "calls": {
+                  "type": "integer"
+                },
+                "depth": {
+                  "type": "integer"
+                },
+                "multiplications": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "additions",
+                "calls",
+                "depth",
+                "multiplications",
+                "size"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -16633,7 +17802,8 @@
           "multiplications",
           "n",
           "product",
-          "schoolbook"
+          "schoolbook",
+          "steps"
         ],
         "title": "Polynomial multiplication by divide and conquer result",
         "type": "object"
@@ -16654,7 +17824,7 @@
         "contract_digest": "sha256:21239960f9466518b82088ec5bec3efbac724d737547542048d18e41a19f0342",
         "origin": {
           "check": true,
-          "digest": "sha256:c01605945ccd0ecbf6db24df444a95efe297dc2d7c9d31e0d5a9665b23a38309",
+          "digest": "sha256:a03bb23f734a0e5e26999e9d9520314b47a12b6de8a2cae4a7623b47686e5a1c",
           "entry": "kepler-orbits",
           "kind": "rhai",
           "package": "kepler-orbits",
@@ -16921,7 +18091,7 @@
         "contract_digest": "sha256:5def94d132b43300139a7e1fb2a8b2ed1a4d90e4b7e911075495eef1b25ca1a8",
         "origin": {
           "check": true,
-          "digest": "sha256:94a015733866b228fb5bcc8ab9d49c6748fa2d4b908dbb105af48d6fdd7ae314",
+          "digest": "sha256:2b81ac63ea030f11916d76506e3224f780904021c1523eaa531574e12daef157",
           "entry": "knuth-morris-pratt",
           "kind": "rhai",
           "package": "knuth-morris-pratt",
@@ -17174,7 +18344,7 @@
         "contract_digest": "sha256:a0c16306af1874d4ca14db76bc2af7dc5620f6bbe98ff0da055dc86fa1fc80f3",
         "origin": {
           "check": true,
-          "digest": "sha256:2b4df3ce3cbe9973c4720726bfefa87fd99d92d7bfb48f17468a021609a23d2d",
+          "digest": "sha256:c4905697ae6090a281825932c0e346971d6bd4b39f4ab0856ceebb5f4b26ea0a",
           "entry": "library-sort",
           "kind": "rhai",
           "package": "library-sort",
@@ -17441,10 +18611,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:36ac9c6dc05cdaeeddebd527d78f921ce2aad018fd92e770b92707adb718f03f",
+        "contract_digest": "sha256:2dee5738db8275cc0a2b5e0d5d79b88ff6d6d8ccfed92e6dc90ed975b543fc27",
         "origin": {
           "check": true,
-          "digest": "sha256:d6333997cd4df6cff4717a4917dec2828ff54c226c1e843cc9ecfdbb86379644",
+          "digest": "sha256:34df2d9d3aec40e848be379478cd66d44fabdce66e5a64b3e8c9ff759967b52a",
           "entry": "linear-congruential",
           "kind": "rhai",
           "package": "linear-congruential",
@@ -17516,6 +18686,15 @@
           {
             "key": "pair_vector",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "before",
+              "taken_off",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "values",
@@ -17612,6 +18791,16 @@
             "seed": 4242
           },
           "name": "reference"
+        },
+        {
+          "input": {
+            "a": 1,
+            "c": 0,
+            "count": 4,
+            "m": 10,
+            "seed": 1
+          },
+          "name": "constant"
         },
         {
           "input": {
@@ -17731,10 +18920,35 @@
             ]
           },
           "serial_correlation": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "start": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "before": {
+                  "type": "integer"
+                },
+                "taken_off": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "before",
+                "taken_off",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           },
           "test_modulus": {
             "type": "integer"
@@ -17755,6 +18969,7 @@
           "period",
           "serial_correlation",
           "start",
+          "steps",
           "test_modulus",
           "values"
         ],
@@ -17777,7 +18992,7 @@
         "contract_digest": "sha256:58b719c2099d952ea9608d68969d048fa9e95954ef4c8e168d173fe40e9f4bd8",
         "origin": {
           "check": true,
-          "digest": "sha256:be234a564c75e0040914ff1bb8f50572db038e163b9b774f5d81e9bdc40e84c5",
+          "digest": "sha256:9e71ef3d788d093ab114bd80f1a2a209484111788d07d1bbe856b1d67ba5b6df",
           "entry": "longest-common-subsequence",
           "kind": "rhai",
           "package": "longest-common-subsequence",
@@ -17994,7 +19209,7 @@
         "contract_digest": "sha256:56492774ccc7d56a63f3e020fdd81bddd3fc9ba63811fdd8354c7b3143264cd0",
         "origin": {
           "check": true,
-          "digest": "sha256:ca6d6cac38dbf0b4f518033cb6b675d3f0ef387a28198be575f8437a2241b27a",
+          "digest": "sha256:df95e69bd56d51b3f34d2868b4e36ba5bafd8f5f7f7db0184611145cf99b3518",
           "entry": "median-of-medians",
           "kind": "rhai",
           "package": "median-of-medians",
@@ -18270,10 +19485,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:91b9192a6285db52798bc9c5f2aecd8f3cd9ea33bccf49b0b77eb132f74e18bc",
+        "contract_digest": "sha256:75e83cb264bc5f6df7a4924b1afa9d74238b34221fee248ba7ee174deba585fd",
         "origin": {
           "check": true,
-          "digest": "sha256:8e414a43e3fdf7af688b5fa1baf17bf7d0c8f3641118afa5563f445b0174602b",
+          "digest": "sha256:d830fd905c74bd08a0570f839a1862eec3681f4046a25cf0a56df6153c6324d9",
           "entry": "merkle-tree",
           "kind": "rhai",
           "package": "merkle-tree",
@@ -18510,6 +19725,17 @@
           {
             "key": "heads",
             "kind": "list"
+          },
+          {
+            "columns": [
+              "a",
+              "b",
+              "found",
+              "level",
+              "node"
+            ],
+            "key": "steps",
+            "kind": "table"
           },
           {
             "key": "transferred",
@@ -18952,6 +20178,36 @@
           "root": {
             "type": "string"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "a": {
+                  "type": "string"
+                },
+                "b": {
+                  "type": "string"
+                },
+                "found": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "integer"
+                },
+                "node": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "a",
+                "b",
+                "found",
+                "level",
+                "node"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "transferred": {
             "items": {
               "type": "integer"
@@ -18970,6 +20226,7 @@
           "proofs",
           "repaired_root",
           "root",
+          "steps",
           "transferred"
         ],
         "title": "Merkle tree and hash chain result",
@@ -18991,7 +20248,7 @@
         "contract_digest": "sha256:c7fde207de044ad142b8936d7e623259d7e143c7a90ff916e2adb85080527723",
         "origin": {
           "check": true,
-          "digest": "sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a",
+          "digest": "sha256:d8d052630c2c522c372551eac683c9c80026c63c461a269502a88076ff265432",
           "entry": "n-queens",
           "kind": "rhai",
           "package": "n-queens",
@@ -19224,7 +20481,7 @@
         "contract_digest": "sha256:cf0289705d77bee66192c4f93b076be6f71836cf9ddf8b459307863d6e10e198",
         "origin": {
           "check": true,
-          "digest": "sha256:197ee318de748e2d227749092051dbe721f07577461387f5076ef5b8e7d2f9d5",
+          "digest": "sha256:a7f9c651ec4d93d54fb932476f78054f380df700e6915171b2432880d29e986f",
           "entry": "odd-even-sort",
           "kind": "rhai",
           "package": "odd-even-sort",
@@ -19489,7 +20746,7 @@
         "contract_digest": "sha256:3f6211a68c4dfe3a0f798768282829bc3fcb614ac0225d4b993a96d6d5e3c5c3",
         "origin": {
           "check": true,
-          "digest": "sha256:a0d1cd4e38a434278051f05ad43395fcd3b04bc376a0620cc725c86d4fef933b",
+          "digest": "sha256:d83b4932d129e27a1eddc679e702b1563c1061426ae8342fac5639f685ef9239",
           "entry": "one-euro-filter",
           "kind": "rhai",
           "package": "one-euro-filter",
@@ -19980,10 +21237,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:e04abe96fbb7d2d482072a4872dc554bd413761be81b63208de8ac66c9099429",
+        "contract_digest": "sha256:616bda8477d1ddac0dd3f13995a06515f05d9c942e83027e750d093ddd41bc06",
         "origin": {
           "check": true,
-          "digest": "sha256:944ac3eed7ce55ce99594b9ae65fd03a8515786881385339e7f30d3bc92add4c",
+          "digest": "sha256:00653c012b9f6403a03921ac8ce1b25634f403eb095ca7b5ef1de662abb9af60",
           "entry": "ownership-cycles",
           "kind": "rhai",
           "package": "ownership-cycles",
@@ -20069,6 +21326,16 @@
           {
             "key": "on_cycle",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "colour",
+              "from",
+              "holding",
+              "to"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -20304,6 +21571,32 @@
           },
           "scans": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "colour": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "integer"
+                },
+                "holding": {
+                  "type": "integer"
+                },
+                "to": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "colour",
+                "from",
+                "holding",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -20312,7 +21605,8 @@
           "cycles",
           "edges",
           "on_cycle",
-          "scans"
+          "scans",
+          "steps"
         ],
         "title": "Ownership cycles result",
         "type": "object"
@@ -20333,7 +21627,7 @@
         "contract_digest": "sha256:bc046d1917e7197c85626aa772a6640f81115731668650c4c6ed1f033e4451c7",
         "origin": {
           "check": true,
-          "digest": "sha256:f24535a3e65ba3121f76d07a27e7b09817175681b1c11d7e08c399f05ab5825e",
+          "digest": "sha256:f7fbcbba9c655f5bbb394fa62948035d810104b2bed0dfd5b169c35455ea99f4",
           "entry": "pair-insertion-sort",
           "kind": "rhai",
           "package": "pair-insertion-sort",
@@ -20603,7 +21897,7 @@
         "contract_digest": "sha256:ec7ed492d9395f8794ab4c0bd0b2c2d210d66887327df40bf6acb57adc26ac2f",
         "origin": {
           "check": true,
-          "digest": "sha256:0ef09e114510f7ebb2d1f490b8a05187484a608d16d40fa49eb48b7c34c7ebad",
+          "digest": "sha256:0a5e9ed367bcafe4c98ec1c6c13f790d3b2aab5994cd31a465e32004d1cebe65",
           "entry": "partial-quicksort",
           "kind": "rhai",
           "package": "partial-quicksort",
@@ -20879,10 +22173,361 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:00a9bf823fc45106cbe0293743cfd8eb650e2c79b74d3684391e65225346e6b7",
+        "contract_digest": "sha256:6087ad4e11410d56ca00b615cffe095323238c21a8c4a3c740be3c85a48ade8e",
         "origin": {
           "check": true,
-          "digest": "sha256:7ab062ef01e6dfe020f3723714085d27f893ed2e2b82f5d2c817b3c8dbfabe85",
+          "digest": "sha256:6546ff6bb4b273308e13084f37b547a7dd0160345f72c3990cc9bbb3f3614b1e",
+          "entry": "pcg-random",
+          "kind": "rhai",
+          "package": "pcg-random",
+          "path": "algorithms/pcg-random/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0,
+            "help": "numbers from 0 to one less than this; 0 gives whole 32-bit words",
+            "label": "Bound",
+            "max": 4294967295,
+            "min": 0,
+            "path": "bound",
+            "type": "integer"
+          },
+          {
+            "default": 6,
+            "help": "how many numbers",
+            "label": "Count",
+            "max": 1024,
+            "min": 1,
+            "path": "count",
+            "type": "integer"
+          },
+          {
+            "default": 42,
+            "help": "where in its stream it starts",
+            "label": "Seed",
+            "max": 9007199254740991,
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "help": "words to jump over first",
+            "label": "Skip",
+            "max": 9007199254740991,
+            "min": 0,
+            "path": "skip",
+            "type": "integer"
+          },
+          {
+            "default": 54,
+            "help": "which of the sequences",
+            "label": "Stream",
+            "max": 9007199254740991,
+            "min": 0,
+            "path": "stream",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "state_high",
+              "state_low",
+              "threshold",
+              "thrown_away",
+              "words"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "folded",
+              "outcome",
+              "state_high",
+              "state_low",
+              "turn",
+              "word"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "values",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "bound": 0,
+            "count": 6,
+            "seed": 42,
+            "skip": 0,
+            "stream": 54
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "bound": 0,
+            "count": 4,
+            "seed": 0,
+            "skip": 0,
+            "stream": 0
+          },
+          "name": "all_zero"
+        },
+        {
+          "input": {
+            "bound": 6,
+            "count": 20,
+            "seed": 42,
+            "skip": 0,
+            "stream": 54
+          },
+          "name": "die"
+        },
+        {
+          "input": {
+            "bound": 0,
+            "count": 6,
+            "seed": 42,
+            "skip": 1000000000,
+            "stream": 54
+          },
+          "name": "far_ahead"
+        },
+        {
+          "input": {
+            "bound": 2147483649,
+            "count": 12,
+            "seed": 7,
+            "skip": 0,
+            "stream": 1
+          },
+          "name": "many_thrown_away"
+        }
+      ],
+      "id": "algoglyph.pcg-random",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "bound": {
+            "description": "numbers from 0 to one less than this; 0 gives whole 32-bit words",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "count": {
+            "description": "how many numbers",
+            "maximum": 1024,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "seed": {
+            "description": "where in its stream it starts",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "skip": {
+            "description": "words to jump over first",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stream": {
+            "description": "which of the sequences",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bound",
+          "count",
+          "seed",
+          "skip",
+          "stream"
+        ],
+        "title": "PCG random number generator request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "state_high": {
+            "type": "integer"
+          },
+          "state_low": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "folded": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "state_high": {
+                  "type": "integer"
+                },
+                "state_low": {
+                  "type": "integer"
+                },
+                "turn": {
+                  "type": "integer"
+                },
+                "word": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "folded",
+                "outcome",
+                "state_high",
+                "state_low",
+                "turn",
+                "word"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "threshold": {
+            "type": "integer"
+          },
+          "thrown_away": {
+            "type": "integer"
+          },
+          "values": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "words": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "state_high",
+          "state_low",
+          "steps",
+          "threshold",
+          "thrown_away",
+          "values",
+          "words"
+        ],
+        "title": "PCG random number generator result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "PCG32 (O'Neill, PCG-XSH-RR 64/32): a 64-bit linear congruential state whose output is permuted. The state steps by one multiplication and one addition modulo 2^64. A word is read from the state before the step: its high bits are folded down, 32 bits are taken, and the top five bits say how far those are turned to the right.",
+      "title": "PCG random number generator"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:7eac956c5d6d235ce942e2760dd563ec7870042aab9a003349ada1bd21e99fc0",
+        "origin": {
+          "check": true,
+          "digest": "sha256:05516c6bba7f3aeb3b92c4a404a5f11c222eb1d08c58f9103fb18b7f918e98ef",
           "entry": "point-in-polygon",
           "kind": "rhai",
           "package": "point-in-polygon",
@@ -21198,6 +22843,36 @@
           },
           "orientation_tests": {
             "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "crossings": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "spanning": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "crossings",
+                "outcome",
+                "spanning",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -21205,7 +22880,8 @@
           "crossings",
           "edges_examined",
           "inside",
-          "orientation_tests"
+          "orientation_tests",
+          "steps"
         ],
         "title": "Point in polygon result",
         "type": "object"
@@ -21226,7 +22902,7 @@
         "contract_digest": "sha256:c14e03964652df92cbbc21dd84fa1b58cea7e05b447bf4b77941c5b3903e8860",
         "origin": {
           "check": true,
-          "digest": "sha256:afb5011ddfd39c4d2f0048dfa8720f48fd39ea277d4c727809e90d3712bed6e1",
+          "digest": "sha256:fa4dd8751f42b9c95521ef39f258461462aa10254fdc187311f4fbad04e1fb5b",
           "entry": "poisson-grid",
           "kind": "rhai",
           "package": "poisson-grid",
@@ -21616,7 +23292,7 @@
         "contract_digest": "sha256:f4517fde550407b0bcb0482402d46a3043ed8002813a068e305558bf327a1850",
         "origin": {
           "check": true,
-          "digest": "sha256:649fb7105a25996c663600cb92f947008d1c5516f1ce280f7bddc4d4ef99eb7e",
+          "digest": "sha256:f19b4200e7a14479d74ea4282d916b3f724008ada0f004776bb356aea6bce9ad",
           "entry": "quicksort",
           "kind": "rhai",
           "package": "quicksort",
@@ -21886,7 +23562,7 @@
         "contract_digest": "sha256:e16a926da1a4c8b653582dbec21061eab90275f61a1e89ae38f82d4d0e964848",
         "origin": {
           "check": true,
-          "digest": "sha256:d0855e441e1230eba0b395f25d41e006b03273a24cfe360cbd7c28dc753df897",
+          "digest": "sha256:714f04f660d69672bc8acb45010045c6f3a23668e1b153b4b82afe65c0a9c228",
           "entry": "rabin-karp",
           "kind": "rhai",
           "package": "rabin-karp",
@@ -22183,10 +23859,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:c61870230997df82c0a6aab0ea58954b11ff19b41dba16df335970219b8d6c2d",
+        "contract_digest": "sha256:1df6484eaff01210d4117b3cc668936660274eb474fc1881944c285e699fa926",
         "origin": {
           "check": true,
-          "digest": "sha256:2979b203e9c7903440408fed34a3849a70ebe9b7d26c9c95dc0637122e095e6d",
+          "digest": "sha256:41012d86717160fcee6329a3050ce7f345e9a885434a80284666c481794c2acb",
           "entry": "roots-and-logarithms",
           "kind": "rhai",
           "package": "roots-and-logarithms",
@@ -22307,6 +23983,17 @@
           {
             "key": "secant",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "k",
+              "newton",
+              "newton_digits",
+              "secant",
+              "secant_digits"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -22402,6 +24089,16 @@
         },
         {
           "input": {
+            "a": 2,
+            "digits": 2,
+            "iterations": 1,
+            "rungs": 2,
+            "steps": 1
+          },
+          "name": "least"
+        },
+        {
+          "input": {
             "a": 7,
             "digits": 8,
             "iterations": 14,
@@ -22488,10 +24185,16 @@
             ]
           },
           "bits_rate": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "corrected_rate": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "digits_bisection": {
             "items": {
@@ -22584,7 +24287,37 @@
             },
             "type": "array"
           },
-          "secant_ratio": {}
+          "secant_ratio": {},
+          "steps": {
+            "items": {
+              "properties": {
+                "k": {
+                  "type": "integer"
+                },
+                "newton": {
+                  "type": "integer"
+                },
+                "newton_digits": {
+                  "type": "number"
+                },
+                "secant": {
+                  "type": "integer"
+                },
+                "secant_digits": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "k",
+                "newton",
+                "newton_digits",
+                "secant",
+                "secant_digits"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
         },
         "required": [
           "bisection",
@@ -22610,7 +24343,8 @@
           "reference_holds",
           "scale",
           "secant",
-          "secant_ratio"
+          "secant_ratio",
+          "steps"
         ],
         "title": "Roots and Logarithms by Hand result",
         "type": "object"
@@ -22631,7 +24365,7 @@
         "contract_digest": "sha256:46b19860ba615a36608e09b336ec6800aeac407c5075de4ec51de8df1a187d38",
         "origin": {
           "check": true,
-          "digest": "sha256:74c3cc7d3647386bf6321db984a55a7f6c3e4bb39269327b68dd2102f6728e46",
+          "digest": "sha256:7e2cd9b7fb35312207f33fa08cfcf984b7b6542dfaff60f5138dfaaafb1c8b34",
           "entry": "selection-sort",
           "kind": "rhai",
           "package": "selection-sort",
@@ -22896,7 +24630,7 @@
         "contract_digest": "sha256:7b5e574988f420355409fe325560f272ea0f38a779d213b8d8e939131d169e53",
         "origin": {
           "check": true,
-          "digest": "sha256:198f91a84895a52a4635acff80243d23f2acef218b8585b5a8f4e29ed3c7b0dd",
+          "digest": "sha256:7eb98641776bbd6dccf34e416b07e525658d7b71ca7fe7ccd6f53e3c52c663d2",
           "entry": "shaker-sort",
           "kind": "rhai",
           "package": "shaker-sort",
@@ -23176,7 +24910,7 @@
         "contract_digest": "sha256:b9e50a47f095be8e389af7913935909a31e27c36538f667dec41c4883f07afd4",
         "origin": {
           "check": true,
-          "digest": "sha256:9d9b2b6bf19b5c3fffb8abc9e351b12ff111c52a8ff28b7be771fe7d2cac128f",
+          "digest": "sha256:41193edd50346753e447c21ff52cc1b1e347e4d2fb96942843e8c6a0d0c0ea35",
           "entry": "shellsort-knuth",
           "kind": "rhai",
           "package": "shellsort-knuth",
@@ -23447,7 +25181,7 @@
         "contract_digest": "sha256:26b3feafa5ef096d0b4445e9f050cde967f5d53e955225a67188d03e23c27d25",
         "origin": {
           "check": true,
-          "digest": "sha256:f993388104072802fcb293557ae898230e74b65357d4c32b94fbfa4a6a7bcf55",
+          "digest": "sha256:096fea14e56e6c26fa1bb31e288e4981cdee286d26508dcaed5f7c255c14012d",
           "entry": "shellsort-sedgewick",
           "kind": "rhai",
           "package": "shellsort-sedgewick",
@@ -23718,7 +25452,7 @@
         "contract_digest": "sha256:690acb345a5cf3f2c879fbaed47203ef976740c511f1fc962fba555a5e0373db",
         "origin": {
           "check": true,
-          "digest": "sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931",
+          "digest": "sha256:27d26d4dcf1bd94e3cabe334b0d88e92244d7af0e0072332f7e5480d3f062125",
           "entry": "sieve-of-eratosthenes",
           "kind": "rhai",
           "package": "sieve-of-eratosthenes",
@@ -23932,10 +25666,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:d4cc698d3349812eda3602faf3086194065255fb874a0814a4a10a6a2d43a30a",
+        "contract_digest": "sha256:78f188113bad480f96ac11c915138b7fc9df35d55a763981cbea5b2a61572346",
         "origin": {
           "check": true,
-          "digest": "sha256:ddb25efefd8c9975c590f8a44ba35d059a9faa81a081b0c8bfe66cc314074dbd",
+          "digest": "sha256:1cd3030bc033f9abcc2bcbf20b7698de2b71700de4ccbf652aa0fb0f5e780492",
           "entry": "simple-closed-path",
           "kind": "rhai",
           "package": "simple-closed-path",
@@ -24176,6 +25910,32 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "ray": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "ray",
+                "vertex",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "vertices": {
             "type": "integer"
           }
@@ -24184,6 +25944,7 @@
           "anchor",
           "order",
           "path",
+          "steps",
           "vertices"
         ],
         "title": "Simple closed path result",
@@ -24205,7 +25966,7 @@
         "contract_digest": "sha256:08955d73f62ce42ef340dd1ddf9b2811dd2eb5b7699c07ef3b93f0b1a2dd3ec6",
         "origin": {
           "check": true,
-          "digest": "sha256:f1fc8671557e43b439b9764bb548864233baff15cb4a415d9d2a84885937c098",
+          "digest": "sha256:b95328a2b96d70ef7b3eb12faecf9d590da0dedee2ab52c17f7e4a05bacb0691",
           "entry": "sort-tapestry",
           "kind": "rhai",
           "package": "sort-tapestry",
@@ -24444,7 +26205,7 @@
         "contract_digest": "sha256:f5c6e26195266d5824e587c016219c459135839de81a7c1e890b352cc2d1d15f",
         "origin": {
           "check": true,
-          "digest": "sha256:ab4efebf8b31996f7af2ae33f9394bddcf90a22b34fabd912eaf519da42cc625",
+          "digest": "sha256:8e27f493aa657891dbe10b1e2218fa0467dd0b725c437c83da6111c5fae41d7e",
           "entry": "stooge-sort",
           "kind": "rhai",
           "package": "stooge-sort",
@@ -24707,10 +26468,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:160d0a940158ea9f44b8b54f5cda0d526e3a2f67bffa60104b0b0500b172886e",
+        "contract_digest": "sha256:55c80dec8ff65a8b04c2482197cdbd7eea357035fc205be14b0f5875fb2f2f65",
         "origin": {
           "check": true,
-          "digest": "sha256:e232b8f9b19330ea43d71f708aa892a8d5eee959770f80664c322f8e6fd494c5",
+          "digest": "sha256:d8a52c5094d30bf4d62d10e604c95cab4aaf8e26dc37255810d365e849769b33",
           "entry": "strassen",
           "kind": "rhai",
           "package": "strassen",
@@ -24798,6 +26559,17 @@
           {
             "key": "c",
             "kind": "grid"
+          },
+          {
+            "columns": [
+              "additions",
+              "calls",
+              "depth",
+              "multiplications",
+              "size"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -25199,6 +26971,36 @@
           "n": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "additions": {
+                  "type": "integer"
+                },
+                "calls": {
+                  "type": "integer"
+                },
+                "depth": {
+                  "type": "integer"
+                },
+                "multiplications": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "additions",
+                "calls",
+                "depth",
+                "multiplications",
+                "size"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "triple_loop": {
             "type": "integer"
           }
@@ -25209,6 +27011,7 @@
           "levels",
           "multiplications",
           "n",
+          "steps",
           "triple_loop"
         ],
         "title": "Strassen's matrix multiplication result",
@@ -25227,10 +27030,448 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:e0f5398e606c63545dd702d4b447a494747d5096cad62a838c5a2c4b307b24c6",
+        "origin": {
+          "check": true,
+          "digest": "sha256:a64a4d9e834df914f28e07b3deaae79846b272577eba34ceec1d6da613add837",
+          "entry": "tarjan-scc",
+          "kind": "rhai",
+          "package": "tarjan-scc",
+          "path": "algorithms/tarjan-scc/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                7,
+                6
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                8,
+                8
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                9,
+                8
+              ]
+            ],
+            "help": "directed edges [from, to]",
+            "label": "Edges",
+            "max_items": 3000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 10,
+            "help": "the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 300,
+            "min": 1,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "between",
+              "count",
+              "edges",
+              "edges_examined",
+              "largest",
+              "later",
+              "most_waiting",
+              "searches",
+              "vertices"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "component",
+            "kind": "chart"
+          },
+          {
+            "key": "cyclic",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "depth",
+              "event",
+              "value",
+              "vertex"
+            ],
+            "key": "events",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                7,
+                6
+              ],
+              [
+                7,
+                5
+              ],
+              [
+                8,
+                8
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                9,
+                8
+              ]
+            ],
+            "vertices": 10
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "vertices": 5
+          },
+          "name": "acyclic"
+        }
+      ],
+      "id": "algoglyph.tarjan-scc",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "directed edges [from, to]",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 3000,
+            "type": "array"
+          },
+          "vertices": {
+            "description": "the vertices are 0 to n − 1",
+            "maximum": 300,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "vertices"
+        ],
+        "title": "Strong components request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "between": {
+            "type": "integer"
+          },
+          "component": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "components": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "cyclic": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "edges": {
+            "type": "integer"
+          },
+          "edges_examined": {
+            "type": "integer"
+          },
+          "events": {
+            "items": {
+              "properties": {
+                "depth": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "depth",
+                "event",
+                "value",
+                "vertex"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "largest": {
+            "type": "integer"
+          },
+          "later": {
+            "type": "integer"
+          },
+          "most_waiting": {
+            "type": "integer"
+          },
+          "searches": {
+            "type": "integer"
+          },
+          "vertices": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "between",
+          "component",
+          "components",
+          "count",
+          "cyclic",
+          "edges",
+          "edges_examined",
+          "events",
+          "largest",
+          "later",
+          "most_waiting",
+          "searches",
+          "vertices"
+        ],
+        "title": "Strong components result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Split the vertices of a directed graph into its strong components, the largest sets in which every vertex reaches every other along the edges: Tarjan's single depth-first search.",
+      "title": "Strong components"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:74b005d3632a473b232a937e2d947acfe9e2cd8eb5317861d423d125612ea198",
         "origin": {
           "check": true,
-          "digest": "sha256:cd6e757d919049c6c8c3f27cec9e7115de755223ce1d46294e73d261b232c7cb",
+          "digest": "sha256:98d97caedf7ecc194bc05d548ecb5fb5d0418554478240ad2aebee55a2671312",
           "entry": "topological-sort",
           "kind": "rhai",
           "package": "topological-sort",
@@ -25658,7 +27899,7 @@
         "contract_digest": "sha256:9cdfcec44ee26442572569575c4ec955bc000d0646671e5d12004d61540a4e41",
         "origin": {
           "check": true,
-          "digest": "sha256:a4c21d03a0aa5831a1bb70f2d856867bcf23675c9206e10d3dde1130d0a885d0",
+          "digest": "sha256:1d35995907ef6c0ff23114ceaa1586d249d3840bd76f904a8b0d786b79b301f6",
           "entry": "two-way-insertion-sort",
           "kind": "rhai",
           "package": "two-way-insertion-sort",
@@ -25930,10 +28171,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:9593c95b6a92412ab20991d9204d8a6d64f0ba5daaf3cbefee388349f449ec7b",
+        "contract_digest": "sha256:0a8e5e068dabea60be8b1fdd1018b1d2d7ddf05d809e36851aba4dad9f63ac94",
         "origin": {
           "check": true,
-          "digest": "sha256:01db29d05981311127c515ab40f653c5f5c42da0a26b752e36af90011bd4e1cc",
+          "digest": "sha256:07eeef8575cd8999a925b2f23f76343a3e43a53caf2be3144b575007c0fa9147",
           "entry": "union-find-entity-merge",
           "kind": "rhai",
           "package": "union-find-entity-merge",
@@ -26113,6 +28354,17 @@
           {
             "key": "merges",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "clusters",
+              "first",
+              "outcome",
+              "pair",
+              "second"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -26443,6 +28695,36 @@
           "scans": {
             "type": "integer"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "clusters": {
+                  "type": "integer"
+                },
+                "first": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "pair": {
+                  "type": "integer"
+                },
+                "second": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "clusters",
+                "first",
+                "outcome",
+                "pair",
+                "second"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "together": {
             "type": "integer"
           }
@@ -26457,6 +28739,7 @@
           "recall",
           "resolved",
           "scans",
+          "steps",
           "together"
         ],
         "title": "Merging duplicates with union-find result",
@@ -35545,6 +37828,1029 @@
       },
       "summary": "Read up to 256 Mode S frames given as hexadecimal, or put up to 16 described aircraft on the air in noise and receive the band: the answer gives each frame's address, callsign, altitude, position from paired even and odd reports, speed, track and climb.",
       "title": "Aircraft on 1090 MHz, received and read (Mode S, ADS-B)"
+    },
+    {
+      "catalogue": [
+        "on-off-keyed-bursts"
+      ],
+      "cell": {
+        "contract_digest": "sha256:2774eb588a17990c81054bf0286d0933d9c5a311fcce81cc860d1407476ef037",
+        "origin": {
+          "crate": "algoglyph-kernels",
+          "kind": "rust",
+          "version": "0.1.0"
+        },
+        "params": [
+          {
+            "default": -45,
+            "help": "The total power of its noise, in dBFS, -100 to 0; -45 when absent.",
+            "label": "Noise dbfs",
+            "path": "noise_dbfs",
+            "type": "number"
+          },
+          {
+            "default": 13.0,
+            "help": "How far a bin must stand out of its noise to open a burst, in dB, 6 to 40; 13 when absent.",
+            "label": "Opens db",
+            "path": "opens_db",
+            "type": "number"
+          },
+          {
+            "default": 2000000,
+            "help": "The band's sample rate, in Hz, 250000 to 24000000; 2000000 when absent.",
+            "label": "Rate hz",
+            "min": 0,
+            "path": "rate_hz",
+            "type": "integer"
+          },
+          {
+            "default": 0.25,
+            "help": "How long it is received, in seconds: at most 6000000 samples; 0.5 when absent.",
+            "label": "Seconds",
+            "path": "seconds",
+            "type": "number"
+          },
+          {
+            "default": 7,
+            "help": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "label": "Seed",
+            "min": 0,
+            "path": "seed",
+            "type": "integer"
+          },
+          {
+            "default": [
+              {
+                "hz": -250000,
+                "level_dbfs": -20,
+                "runs_us": [
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350
+                ],
+                "start_s": 0.03
+              },
+              {
+                "hz": 310000,
+                "level_dbfs": -32,
+                "runs_us": [
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500
+                ],
+                "start_s": 0.05
+              }
+            ],
+            "help": "What sends, at most 8; none leaves the band to its noise.",
+            "label": "Transmitters",
+            "path": "transmitters",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "capability",
+              "contract_version",
+              "opened"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "at_s",
+              "cut",
+              "hz",
+              "level_dbfs",
+              "snr_db"
+            ],
+            "key": "bursts",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$defs": {
+          "ErrorCode": {
+            "description": "The class of a refusal: stable across versions and identical on every interface.",
+            "oneOf": [
+              {
+                "const": "invalid_input",
+                "description": "The request is not a valid input of this contract.",
+                "type": "string"
+              },
+              {
+                "const": "limit_exceeded",
+                "description": "The request is valid in shape but larger than the limits allow.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "The request asks for a contract version this build does not implement.",
+                "type": "string"
+              }
+            ]
+          },
+          "Reason": {
+            "description": "Why a request is refused: stable, like its class.",
+            "oneOf": [
+              {
+                "enum": [
+                  "too_many_runs"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "malformed_request",
+                "description": "Not JSON, or JSON of the wrong shape.",
+                "type": "string"
+              },
+              {
+                "const": "request_too_large",
+                "description": "The request is larger than `MAX_REQUEST_BYTES`.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_parameter",
+                "description": "A number is not finite or lies outside its range.",
+                "type": "string"
+              },
+              {
+                "const": "invalid_transmitter",
+                "description": "A transmitter has a value that cannot be sent.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_transmitters",
+                "description": "More than `MAX_TRANSMITTERS` transmitters, or `MAX_RUNS` runs in one.",
+                "type": "string"
+              },
+              {
+                "const": "too_many_samples",
+                "description": "A band longer than `MAX_SAMPLES`.",
+                "type": "string"
+              },
+              {
+                "const": "unsupported_version",
+                "description": "`contract_version` is not one this build implements.",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal: the class, the reason, the field it concerns and a sentence for a person.",
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "field": {
+            "description": "The input field at fault, as a path such as `grid.walls[3]`; null when it is the whole.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "field",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_parameter"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "invalid_transmitter"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_transmitters"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_runs"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_samples"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "contract_version": 1,
+            "noise_dbfs": -45,
+            "rate_hz": 2000000,
+            "seconds": 0.25,
+            "seed": 7,
+            "transmitters": [
+              {
+                "hz": -250000,
+                "level_dbfs": -20,
+                "runs_us": [
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  10850,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350,
+                  1050,
+                  350
+                ],
+                "start_s": 0.03
+              },
+              {
+                "hz": 310000,
+                "level_dbfs": -32,
+                "runs_us": [
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  4000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500,
+                  1000,
+                  500,
+                  1000,
+                  500,
+                  2000,
+                  500
+                ],
+                "start_s": 0.05
+              }
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "rate_hz": 1000000,
+            "seconds": 0.014,
+            "transmitters": [
+              {
+                "hz": 125000,
+                "runs_us": [
+                  300,
+                  300,
+                  300,
+                  900,
+                  900,
+                  300,
+                  300,
+                  900,
+                  900,
+                  300,
+                  300
+                ],
+                "start_s": 0.006
+              }
+            ],
+            "watch_hz": 125000
+          },
+          "name": "watched"
+        }
+      ],
+      "id": "algoglyph.dsp.ook-bursts",
+      "input_schema": {
+        "$defs": {
+          "Transmitter": {
+            "additionalProperties": false,
+            "description": "A transmitter to put on the air.",
+            "properties": {
+              "hz": {
+                "description": "Its carrier, in Hz from the band's centre, within half the rate.",
+                "format": "double",
+                "type": "number"
+              },
+              "level_dbfs": {
+                "default": -20.0,
+                "description": "The height of its pulses, in dBFS, -100 to 0; -20 when absent.",
+                "format": "double",
+                "type": "number"
+              },
+              "runs_us": {
+                "description": "Its pulses and gaps in turn, in microseconds, a pulse first: 1 to 2048 of them, each 50 to\n1000000.",
+                "items": {
+                  "format": "float",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "start_s": {
+                "default": 0.0,
+                "description": "When its burst begins, in seconds; 0 when absent.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "hz",
+              "runs_us"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "The input of `algoglyph.dsp.ook-bursts`.",
+        "properties": {
+          "contract_version": {
+            "default": 1,
+            "description": "The contract version the caller speaks; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "noise_dbfs": {
+            "default": -45.0,
+            "description": "The total power of its noise, in dBFS, -100 to 0; -45 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "opens_db": {
+            "default": 13.0,
+            "description": "How far a bin must stand out of its noise to open a burst, in dB, 6 to 40; 13 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "rate_hz": {
+            "default": 2000000,
+            "description": "The band's sample rate, in Hz, 250000 to 24000000; 2000000 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "seconds": {
+            "default": 0.5,
+            "description": "How long it is received, in seconds: at most 6000000 samples; 0.5 when absent.",
+            "format": "double",
+            "type": "number"
+          },
+          "seed": {
+            "default": 1,
+            "description": "The noise generator's seed, 1 to 4294967295; 1 when absent.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "transmitters": {
+            "description": "What sends, at most 8; none leaves the band to its noise.",
+            "items": {
+              "$ref": "#/$defs/Transmitter"
+            },
+            "type": "array"
+          },
+          "watch_hz": {
+            "description": "A frequency, in Hz from the band's centre and within half the rate, whose level, opening\nlevel and envelope come back as `watched`, for a record of at most 0.1 s; none when absent.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "transmitters"
+        ],
+        "title": "BurstsRequest",
+        "type": "object"
+      },
+      "limits": {
+        "level_dbfs": [
+          -100.0,
+          0.0
+        ],
+        "max_request_bytes": 1048576,
+        "max_runs": 2048,
+        "max_samples": 6000000.0,
+        "max_transmitters": 8,
+        "max_watch_s": 0.1,
+        "opens_db": [
+          6.0,
+          40.0
+        ],
+        "rate_hz": [
+          250000,
+          24000000
+        ],
+        "run_us": [
+          50.0,
+          1000000.0
+        ]
+      },
+      "output_schema": {
+        "$defs": {
+          "ReadBurst": {
+            "description": "A burst received.",
+            "properties": {
+              "at_s": {
+                "description": "When its first pulse came, in seconds.",
+                "format": "double",
+                "type": "number"
+              },
+              "cut": {
+                "description": "Whether it was longer than a burst may be, and this is a part of it.",
+                "type": "boolean"
+              },
+              "hz": {
+                "description": "Its carrier, in Hz from the band's centre.",
+                "format": "double",
+                "type": "number"
+              },
+              "level_dbfs": {
+                "description": "The height of its pulses, in dBFS.",
+                "format": "double",
+                "type": "number"
+              },
+              "runs_us": {
+                "description": "Its pulses and gaps in turn, in microseconds, a pulse first and last.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "snr_db": {
+                "description": "How far they stand out of the gaps, in dB.",
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "at_s",
+              "hz",
+              "level_dbfs",
+              "snr_db",
+              "cut",
+              "runs_us"
+            ],
+            "type": "object"
+          },
+          "WatchedHz": {
+            "description": "What the receiver saw at `watch_hz`.",
+            "properties": {
+              "envelope_dbfs": {
+                "description": "The amplitude the pulses and gaps are cut from, in dBFS.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "envelope_from_us": {
+                "description": "When the envelope begins, in microseconds, and the time between two of its samples.",
+                "format": "double",
+                "type": "number"
+              },
+              "envelope_step_us": {
+                "format": "double",
+                "type": "number"
+              },
+              "frame_us": {
+                "description": "The time between two frames, in microseconds; the first begins with the record.",
+                "format": "double",
+                "type": "number"
+              },
+              "level_dbfs": {
+                "description": "Each frame's level, in dBFS: the bin about the frequency that stands out most.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "opens_dbfs": {
+                "description": "The level at which that bin opens a burst, in dBFS; null while the noise is learnt.",
+                "items": {
+                  "format": "double",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "frame_us",
+              "level_dbfs",
+              "opens_dbfs",
+              "envelope_from_us",
+              "envelope_step_us",
+              "envelope_dbfs"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The output of `algoglyph.dsp.ook-bursts`.",
+        "properties": {
+          "bursts": {
+            "description": "The bursts, by when they began.",
+            "items": {
+              "$ref": "#/$defs/ReadBurst"
+            },
+            "type": "array"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "contract_version": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "opened": {
+            "description": "The places in the band that stood out of the noise, bursts or not.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "watched": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WatchedHz"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What was seen at `watch_hz`; absent when it was not asked."
+          }
+        },
+        "required": [
+          "capability",
+          "contract_version",
+          "opened",
+          "bursts"
+        ],
+        "title": "BurstsResult",
+        "type": "object"
+      },
+      "rules": {
+        "burst": "it ends after 25 ms of quiet or at 1.25 s, when it is marked cut; what does not keep to two amplitudes at least 8 dB apart, or has under 8 runs, is no burst",
+        "detection": "a bin of a short FFT opens a burst when it stands opens_db (13 dB when absent) out of its own noise; the band's 0 Hz and its neighbours are skipped, and so is what lies nearer than 75 kHz to a burst already followed",
+        "noise": "complex Gaussian noise of total power noise_dbfs over the whole band, from the seeded xorshift generator `seed` (Box-Muller); level_dbfs is the height of the pulses",
+        "precision": "runs to 0.1 us, at_s to 1e-4 s, hz to 100 Hz, levels to 1 dB, watched levels to 0.01 dB. The platform's sine may differ in the last bit between machines, the rounded values do not",
+        "runs": "pulses and gaps in turn, a pulse first and last, cut halfway between the two amplitudes; a run under 40 us is a splinter of noise and joins the runs about it",
+        "signal": "each transmitter switches a carrier hz from the band's centre on for its first run, off for the next and so on, once from start_s; an edge takes 10 us",
+        "watched": "with watch_hz, what the receiver sees there: per frame, the power of the bin within 18.75 kHz that stands out most and the power that opens it (null while the noise is learnt), a full-scale carrier being 0 dBFS; and the amplitude the runs are cut from, through a filter about 45 kHz wide"
+      },
+      "summary": "Put up to 8 on-off keyed transmitters on the air in noise, each with the pulses and gaps it sends, and receive the whole band without being told of them: the answer gives each burst's carrier, start, level and the length of every pulse and gap, and, when asked, what the receiver saw at one frequency.",
+      "title": "Pulses and gaps of remotes and thermometers, received (OOK)"
     },
     {
       "catalogue": [],

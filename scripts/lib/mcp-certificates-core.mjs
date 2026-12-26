@@ -31,6 +31,85 @@ export function shuffle(xs, r) {
   return a;
 }
 
+// ---------------------------------------------------------------- edits between texts ------
+
+/**
+ * The fewest edits from every pair of ends (row i, column j: what is left from there), found from
+ * the back and trying a swap at every crosswise pair, near or far.
+ */
+export function fewestEdits({ a, b, variant }) {
+  const x = [...a], y = [...b], d = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+  for (let i = x.length; i >= 0; i--) {
+    for (let j = y.length; j >= 0; j--) {
+      if (i === x.length || j === y.length) { d[i][j] = x.length - i + y.length - j; continue; }
+      let best = Math.min(d[i + 1][j + 1] + (x[i] === y[j] ? 0 : 1), d[i + 1][j] + 1, d[i][j + 1] + 1);
+      const reach = variant === 'restricted' ? 1 : Infinity;
+      for (let p = i + 1; p < x.length && p - i <= reach; p++) {
+        if (x[p] !== y[j]) continue;
+        for (let q = j + 1; q < y.length && q - j <= reach; q++) if (y[q] === x[i]) best = Math.min(best, d[p + 1][q + 1] + (p - i) + (q - j) - 1);
+      }
+      d[i][j] = best;
+    }
+  }
+  return d;
+}
+
+/**
+ * The edits rewrite a into b at the claimed cost, so the distance is no larger. No cell of the table
+ * lies above a neighbour plus one edit, or above a crosswise place plus its swap, so by the same
+ * duality as for shortest paths the corner is no larger than any script's cost. Every cell also
+ * equals one of those offers, so by induction each holds the distance of its two prefixes.
+ */
+export function certifyEdits(req, a) {
+  const reasons = [], x = [...req.a], y = [...req.b], t = a.table ?? [];
+  let from = '', to = '', cost = 0, swaps = 0;
+  for (const [i, s] of (a.steps ?? []).entries()) {
+    const u = [...s.from], v = [...s.to], between = u.length + v.length - 4;
+    const price = s.op === 'swap' && u.length > 1 && v.length > 1 && u[0] === v.at(-1) && v[0] === u.at(-1) && (!between || req.variant === 'unrestricted') ? 1 + between
+      : u.length < 2 && v.length < 2 && s.op === (u.length ? (v.length ? (s.from === s.to ? 'keep' : 'replace') : 'delete') : v.length ? 'insert' : '') ? Number(s.from !== s.to) : NaN;
+    if (price !== s.cost) reasons.push(`edit ${i + 1} (${s.op} ${s.from} to ${s.to}) does not cost ${s.cost}`);
+    from += s.from; to += s.to; cost += s.cost; swaps += Number(s.op === 'swap');
+    if (s.row !== [...from].length || s.column !== [...to].length || s.distance !== cost) reasons.push(`edit ${i + 1} does not end in row ${s.row}, column ${s.column} at ${s.distance}`);
+  }
+  if (from !== req.a || to !== req.b) reasons.push('the edits do not lead from the first text to the second');
+  if (cost !== a.distance) reasons.push(`the edits cost ${cost}, the distance is ${a.distance}`);
+  if (swaps !== a.swaps) reasons.push(`the edits hold ${swaps} swaps, not ${a.swaps}`);
+  if (a.cells !== x.length * y.length) reasons.push(`${x.length} times ${y.length} cells were worked out, not ${a.cells}`);
+  if (t.length !== x.length + 1 || t.some((r) => r.length !== y.length + 1)) reasons.push('the table has not one row and one column per prefix');
+  if (t[0]?.[0] !== 0 || t[x.length]?.[y.length] !== a.distance) reasons.push('the table does not run from 0 to the distance');
+  const at = (i, j) => t[i]?.[j] ?? NaN, reach = req.variant === 'restricted' ? 1 : Infinity;
+  for (let i = 0; i <= x.length; i++) {
+    for (let j = 0; j <= y.length; j++) {
+      const v = at(i, j);
+      const offers = [];
+      if (i) offers.push(['a deletion', at(i - 1, j) + 1]);
+      if (j) offers.push(['an insertion', at(i, j - 1) + 1]);
+      if (i && j) offers.push(['its diagonal', at(i - 1, j - 1) + (x[i - 1] === y[j - 1] ? 0 : 1)]);
+      for (let p = i - 1; j && p >= 1 && i - p <= reach; p--) {
+        if (x[p - 1] !== y[j - 1]) continue;
+        for (let q = j - 1; q >= 1 && j - q <= reach; q--) if (y[q - 1] === x[i - 1]) offers.push(['a swap', at(p - 1, q - 1) + (i - p) + (j - q) - 1]);
+      }
+      for (const [what, offer] of offers) if (!(v <= offer)) reasons.push(`cell ${i}, ${j} lies above ${what}`);
+      if (offers.length && !offers.some(([, offer]) => v === offer)) reasons.push(`cell ${i}, ${j} holds ${v}, which nothing leads to`);
+    }
+  }
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+}
+
+/** Two texts over few letters, so characters stand crosswise often; the second is often the first with slips. */
+export function randomEditRequest(seed) {
+  const r = rng(seed), letters = 'abcdeř'.slice(0, 2 + Math.floor(r() * 5)), letter = () => letters[Math.floor(r() * letters.length)];
+  const a = Array.from({ length: 1 + Math.floor(r() * 14) }, letter), b = r() < 0.3 ? Array.from({ length: 1 + Math.floor(r() * 14) }, letter) : [...a];
+  for (let k = Math.floor(r() * 5); k > 0; k--) {
+    const i = Math.floor(r() * b.length), kind = Math.floor(r() * 4);
+    if (kind === 0) b.splice(i, 0, letter());
+    else if (kind === 1 && b.length > 1) b.splice(i, 1);
+    else if (kind === 2) b[i] = letter();
+    else if (i + 1 < b.length) [b[i], b[i + 1]] = [b[i + 1], b[i]];
+  }
+  return { a: a.join(''), b: b.join(''), variant: r() < 0.5 ? 'unrestricted' : 'restricted' };
+}
+
 // ---------------------------------------------------------------- shortest paths -------------
 
 export function vertices(edges) {
@@ -161,6 +240,85 @@ export function predictTopologicalSort(req) {
   };
   for (let v = 0; v < req.vertices && !cycle; v++) if (state[v] === 0) visit(v);
   return cycle ? { acyclic: false, cycle, order: [] } : { acyclic: true, cycle: [], order: post.reverse() };
+}
+
+// ---------------------------------------------------------------- strong components ----------
+
+/** Who reaches whom along the edges, every vertex itself included: a breadth-first search from every vertex. */
+export function mutualClasses({ vertices: n, edges }) {
+  const next = Array.from({ length: n }, () => []);
+  for (const [u, v] of edges) next[u].push(v);
+  return next.map((_, s) => {
+    const seen = new Array(n).fill(false), queue = [s];
+    seen[s] = true;
+    for (const u of queue) for (const v of next[u]) if (!seen[v]) { seen[v] = true; queue.push(v); }
+    return seen;
+  });
+}
+
+/** The components are the classes of mutual reachability, each listed once in increasing order, and the cyclic ones are those that hold a cycle. */
+export function certifyStrongComponents(req, a) {
+  const n = req.vertices, reach = mutualClasses(req), reasons = [], of = a.component ?? [], lists = a.components ?? [];
+  if (of.length !== n) reasons.push(`component holds ${of.length} entries, not ${n}`);
+  for (let u = 0; u < n && !reasons.length; u++) {
+    for (let v = u + 1; v < n; v++) {
+      const mutual = reach[u][v] && reach[v][u];
+      if (mutual !== (of[u] === of[v])) { reasons.push(`${u} and ${v} ${mutual ? 'reach each other, yet their components differ' : 'share a component, yet one does not reach the other'}`); break; }
+    }
+  }
+  const want = lists.map((_, c) => [...of.keys()].filter((v) => of[v] === c));
+  if (JSON.stringify(want) !== JSON.stringify(lists) || want.some((l) => !l.length) || want.flat().length !== n) reasons.push('components does not list the vertices of each component once, in increasing order');
+  if (a.count !== lists.length) reasons.push(`count = ${a.count}, components lists ${lists.length}`);
+  const largest = Math.max(...want.map((l) => l.length));
+  if (a.largest !== largest) reasons.push(`largest = ${a.largest}, the largest component has ${largest}`);
+  // a vertex is on a cycle when an edge leaves it for a vertex that reaches it back
+  const holds = new Set(req.edges.filter(([u, v]) => reach[v][u]).map(([u]) => of[u]));
+  const cyclic = [...lists.keys()].filter((c) => holds.has(c));
+  if (`${a.cyclic}` !== `${cyclic}`) reasons.push(`cyclic is [${a.cyclic}], a cycle runs in [${cyclic}]`);
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+}
+
+/** The numbers of the documented search, from its finishing order: Kosaraju's second pass, another method, taken in the order the roots finish. */
+export function predictStrongComponents(req) {
+  const out = Array.from({ length: req.vertices }, () => []), reach = mutualClasses(req), done = [], seen = new Set();
+  for (const [u, v] of req.edges) out[u].push(v);
+  const visit = (u) => { seen.add(u); for (const v of out[u]) if (!seen.has(v)) visit(v); done.push(u); };
+  for (let v = 0; v < req.vertices; v++) if (!seen.has(v)) visit(v);
+  // a component is taken off when its root finishes, the last of its vertices to finish
+  const last = new Map(done.map((v, i) => [Math.min(...reach[v].keys().filter((w) => reach[v][w] && reach[w][v])), i]));
+  const order = [...last].sort(([, a], [, b]) => a - b).map(([v]) => v);
+  return Array.from({ length: req.vertices }, (_, v) => order.findIndex((r) => reach[v][r] && reach[r][v]));
+}
+
+// ---------------------------------------------------------------- parallel waves -------------
+
+/** The longest chain of edges that ends at each vertex, by relaxing every edge until nothing grows (Bellman and Ford); −1 where it never stops, on a cycle or behind one. */
+export function longestChains({ vertices: n, edges }) {
+  const d = new Array(n).fill(0);
+  // a chain of n edges repeats a vertex, so whatever reaches n is fed by a cycle; it is held at n
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [u, v] of edges) { const to = Math.min(n, d[u] + 1); if (to > d[v]) { d[v] = to; grew = true; } }
+  }
+  return d.map((x) => (x >= n ? -1 : x));
+}
+
+/** Each vertex's wave is its longest chain; the lists, the counts and the vertices left say the same; the cycle is made of the graph's own edges. */
+export function certifyWaves(req, a) {
+  const n = req.vertices, want = longestChains(req), reasons = [], ids = [...want.keys()];
+  if (`${a.wave}` !== `${want}`) {
+    const v = ids.find((i) => a.wave?.[i] !== want[i]);
+    reasons.push(v === undefined ? `wave holds ${a.wave?.length} entries, not ${n}` : `vertex ${v} is in wave ${a.wave?.[v]}, the longest chain that ends at it has ${want[v]} edges`);
+  }
+  const waves = Array.from({ length: Math.max(...want) + 1 }, (_, w) => ids.filter((v) => want[v] === w)), left = ids.filter((v) => want[v] < 0);
+  if (JSON.stringify(a.waves) !== JSON.stringify(waves)) reasons.push('waves does not list the vertices of each wave once, in increasing order');
+  if (`${a.left}` !== `${left}`) reasons.push(`left is [${a.left}], a cycle holds back [${left}]`);
+  const counts = { count: waves.length, widest: Math.max(0, ...waves.map((w) => w.length)), removed: n - left.length, acyclic: !left.length };
+  for (const [k, v] of Object.entries(counts)) if (a[k] !== v) reasons.push(`${k} = ${a[k]}, not ${v}`);
+  const c = a.cycle ?? [], has = new Set(req.edges.map(([u, v]) => `${u},${v}`));
+  if (!c.length !== !left.length) reasons.push(left.length ? 'no cycle is named' : 'a cycle is named on a graph without one');
+  if (new Set(c).size !== c.length || !c.every((v, i) => has.has(`${v},${c[(i + 1) % c.length]}`))) reasons.push(`cycle [${c}] is not a cycle of the graph's edges`);
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
 }
 
 /** Half DAGs (edges forward in a hidden Fisher-Yates order), half anything. */
@@ -842,6 +1000,58 @@ function selectionTool(strategy) {
   };
 }
 
+// ---------------------------------------------------------------- seeded numbers ---------
+
+/**
+ * PCG32's word at a place, found on its own: the state there is the sum of the sequence, taken modulo
+ * 2^64 by halving the place, and never by stepping through the words before it.
+ */
+export function pcgStateAt(seed, stream, place) {
+  const M = 1n << 64n, a = 6364136223846793005n, c = 2n * BigInt(stream) + 1n;
+  // [a^n, 1 + a + ... + a^(n-1)]
+  const both = (n) => {
+    if (n === 0n) return [1n, 0n];
+    const [p, s] = both(n / 2n), twice = [(p * p) % M, (s * (p + 1n)) % M];
+    return n % 2n ? [(twice[0] * a) % M, (twice[1] * a + 1n) % M] : twice;
+  };
+  const [p, s] = both(BigInt(place) + 1n);
+  return (p * ((c + BigInt(seed)) % M) + s * c) % M;
+}
+
+/** The 32-bit word a state gives: its bits folded, then turned right by its top five. */
+export function pcgWordOf(state) {
+  const folded = (((state >> 18n) ^ state) >> 27n) % (1n << 32n), turn = state >> 59n;
+  return Number((folded >> turn) + (folded << (32n - turn)) % (1n << 32n));
+}
+
+/** The words of the request from its first place on, each found on its own, until enough are kept. */
+export function predictPcg(req) {
+  const threshold = req.bound ? 2 ** 32 % req.bound : 0, values = [];
+  let words = 0;
+  while (values.length < req.count) {
+    const w = pcgWordOf(pcgStateAt(req.seed, req.stream, BigInt(req.skip) + BigInt(words++)));
+    if (w >= threshold) values.push(req.bound ? w % req.bound : w);
+  }
+  const end = pcgStateAt(req.seed, req.stream, BigInt(req.skip) + BigInt(words));
+  return { values, words, thrown_away: words - req.count, threshold, state_high: Number(end >> 32n), state_low: Number(end % (1n << 32n)) };
+}
+
+/** Exact: every number, the words read and thrown away, the threshold and the state left behind. */
+export function certifyPcg(req, a) {
+  const want = predictPcg(req), reasons = [];
+  if (a.values?.length !== req.count) reasons.push(`values holds ${a.values?.length} numbers, ${req.count} were asked for`);
+  want.values.forEach((v, i) => { if (a.values?.[i] !== v) reasons.push(`values[${i}] is ${a.values?.[i]}, its place gives ${v}`); });
+  for (const k of ['words', 'thrown_away', 'threshold', 'state_high', 'state_low']) if (a[k] !== want[k]) reasons.push(`${k} is ${a[k]}, not ${want[k]}`);
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+}
+
+/** Seeds, streams and skips of every size; whole words, dice, powers of two and bounds that throw much away. */
+export function randomPcgRequest(seed) {
+  const r = rng(seed), size = () => Math.floor(r() * 2 ** Math.floor(1 + r() * 53));
+  const bound = [0, 6, 2 ** Math.floor(r() * 32), 2 ** 31 + 1 + Math.floor(r() * 2 ** 30), 1 + Math.floor(r() * 1000)][Math.floor(r() * 5)];
+  return { seed: size(), stream: size(), skip: size(), bound, count: 1 + Math.floor(r() * 40) };
+}
+
 /**
  * Every tool whose answers are certified: its name, a seeded generator, the certificate, the
  * exact prediction of its documented strategy, and the lies each checker must reject.
@@ -888,6 +1098,29 @@ export const CERTIFIED = {
       return m;
     },
   },
+  'algoglyph_kahn-waves': {
+    gen: randomDigraph,
+    certify: certifyWaves,
+    predict: (req, a) => a.edges_examined === req.edges.filter(([u]) => a.wave[u] >= 0).length,
+    mutants: (a) => {
+      const m = { 'one wave more': { ...a, count: a.count + 1 }, 'a wider widest': { ...a, widest: a.widest + 1 }, 'the other verdict': { ...a, acyclic: !a.acyclic, cycle: a.acyclic ? [0] : [] } };
+      if (a.count > 1) m['two waves done at once'] = { ...a, count: a.count - 1, wave: a.wave.map((w) => (w > 0 ? w - 1 : w)), waves: [[...a.waves[0], ...a.waves[1]].sort((x, y) => x - y), ...a.waves.slice(2)], widest: Math.max(a.widest, a.waves[0].length + a.waves[1].length) };
+      if (a.left.length) m['a vertex on a cycle done last'] = { ...a, removed: a.removed + 1, left: a.left.slice(1), wave: a.wave.map((w, v) => (v === a.left[0] ? a.count : w)), waves: [...a.waves, [a.left[0]]], count: a.count + 1 };
+      return m;
+    },
+  },
+  'algoglyph_tarjan-scc': {
+    gen: randomDigraph,
+    certify: certifyStrongComponents,
+    predict: (req, a) => `${predictStrongComponents(req)}` === `${a.component}` && a.edges_examined === req.edges.length && a.later === 0,
+    mutants: (a) => {
+      const n = a.component.length, m = { 'one component more': { ...a, count: a.count + 1 }, 'a larger largest': { ...a, largest: a.largest + 1 },
+        'a cycle forgotten or invented': { ...a, cyclic: a.cyclic.length ? a.cyclic.slice(1) : [0] } };
+      if (a.count > 1) m['two components merged'] = { ...a, count: 1, largest: n, component: a.component.map(() => 0), components: [[...Array(n).keys()]] };
+      if (a.largest > 1) m['every vertex alone'] = { ...a, count: n, largest: 1, component: [...Array(n).keys()], components: a.component.map((_, v) => [v]) };
+      return m;
+    },
+  },
   'algoglyph_dominator-tree': {
     gen: randomFlowgraph,
     certify: certifyDominatorTree,
@@ -918,6 +1151,25 @@ export const CERTIFIED = {
       }
       return m;
     },
+  },
+  'algoglyph_damerau-levenshtein': {
+    gen: randomEditRequest,
+    certify: certifyEdits,
+    predict: (req, a) => a.distance === fewestEdits(req)[0][0] && a.cells === [...req.a].length * [...req.b].length,
+    mutants: (a) => ({
+      'one edit fewer claimed': { ...a, distance: a.distance - 1 },
+      'one edit more claimed': { ...a, distance: a.distance + 1 },
+      'the last edit left out': { ...a, steps: a.steps.slice(0, -1) },
+      'a cell one more': { ...a, table: a.table.map((r, i) => (i ? r : r.map((v, j) => (j === 1 ? v + 1 : v)))) },
+      'a cell one less': { ...a, table: a.table.map((r, i) => (i ? r : r.map((v, j) => (j === 1 ? v - 1 : v)))) },
+      'one swap more claimed': { ...a, swaps: a.swaps + 1 },
+      'more cells claimed': { ...a, cells: a.cells + 1 },
+      'an edit in another row': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, row: s.row + 1 })) },
+      'an edit in another column': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, column: s.column + 1 })) },
+      'another distance on the way': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, distance: s.distance + 1 })) },
+      'an edit under another name': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, op: s.op === 'keep' ? 'replace' : 'keep' })) },
+      'an edit nobody knows': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, op: 'teleport' })) },
+    }),
   },
   'algoglyph_dag-path-labels': {
     gen: randomLabelledGraph,
@@ -1011,6 +1263,17 @@ export const CERTIFIED = {
       ...(a.steps.length > 1 ? { 'skip a step': { ...a, steps: [a.steps[0], ...a.steps.slice(2)], iterations: a.iterations - 1 } } : {}),
     }),
   },
+  'algoglyph_pcg-random': {
+    gen: randomPcgRequest,
+    certify: certifyPcg,
+    predict: (req, a) => { const p = predictPcg(req); return p.words === a.words && p.thrown_away === a.thrown_away; },
+    mutants: (a) => ({
+      'the first number one more': { ...a, values: a.values.map((v, i) => (i ? v : v + 1)) },
+      'the last number left out': { ...a, values: a.values.slice(0, -1) },
+      'one word more read': { ...a, words: a.words + 1 },
+      'another state left behind': { ...a, state_low: a.state_low ? a.state_low - 1 : 1 },
+    }),
+  },
 };
 
 // ---------------------------------------------------------------- every other served tool -----
@@ -1073,6 +1336,7 @@ export const UNCERTIFIED = {
   'algoglyph_dsp_fir-design': { status: 'none', reason: 'a design by formula: the taps are the Kaiser formulas themselves and the response a sum over them, so a check would re-run it; the kernel tests hold the design to its specification' },
   algoglyph_dsp_spectrum: { status: 'none', reason: 'a transform: every level is a sum over all the samples, so a check would re-run it; the kernel tests hold it to a numpy implementation and to tones of known level and frequency' },
   'algoglyph_dsp_mode-s': { status: 'none', reason: 'a receiver: its frames carry their own parity, which the kernel already checks, and a check would re-run it; the kernel tests hold it to published frames and to the aircraft it was sent' },
+  'algoglyph_dsp_ook-bursts': { status: 'none', reason: 'a receiver: a check of its runs would be the receiver again; the kernel tests hold it to the pulses and gaps that were sent, at 12 dB over the noise too' },
   algoglyph_workflow_search: { status: 'none', reason: 'lists the registry; checked against public/capabilities.json in test/webmcp.test.ts' },
   algoglyph_workflow_interpret: { status: 'none', reason: 'reads a sentence into an intent: language understanding has no certificate' },
   algoglyph_workflow_plan: { status: 'none', reason: 'a plan is re-validated by algoglyph_workflow_run before any node runs' },

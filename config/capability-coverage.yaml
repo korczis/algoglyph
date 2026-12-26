@@ -93,7 +93,7 @@ ceilings:
   api: { max: 19, reason: "labs have no JSON API: same cause as mcp" }
   perf: { max: 9, reason: "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite" }
   landing: { max: 10, reason: "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate, and algoglyph.dsp.spectrum until its entry welch-psd goes live (plan issue IC-signals-signal-07)" }
-  mcp-tool: { max: 68, reason: "plate-only folders (a TypeScript plate, no Rhai package or Rust kernel; batch 1 of the folder migration adds ten existing algorithms as rows, 59 to 69, whose gap was there before the move and only now is measured); each has its line in config/algorithm-mcp-reasons.txt, and contracts for more folders burn the list down (issue #92)" }
+  mcp-tool: { max: 378, reason: "folders with no Rhai package or Rust kernel. Every live algorithm has a folder now, so the gap that only the folders showed (68) is measured over all of them (378); no tool was lost. A folder has its line in config/algorithm-mcp-reasons.txt or owes its package in config/algorithm-completeness.yaml, which only shrinks (issue #92)" }
 
 # Every live plate, not only those with a capability: how many entries do not yet say what their
 # inputs change (`interaction`). What a plate takes is derived for all of them (catalogue/inputs.json,

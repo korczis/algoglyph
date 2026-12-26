@@ -1,0 +1,18 @@
+{
+  "requests": [
+    {"id":"no-edges","input":{"edges":[],"start":"B","target":"A"},"refused":"a graph needs at least one edge"},
+    {"id":"start-outside-the-graph","input":{"edges":[{"cost":1,"from":"A","to":"B"}],"start":"X","target":"A"},"refused":"the graph has no vertex 'X'"},
+    {"id":"target-outside-the-graph","input":{"edges":[{"cost":1,"from":"A","to":"B"}],"start":"B","target":"X"},"refused":"the graph has no vertex 'X'"},
+    {"id":"negative-cost","input":{"edges":[{"cost":-7,"from":"A","to":"B"}],"start":"A","target":"B"},"refused":"an edge cost lies in 0 to 1,000,000,000: Dijkstra's algorithm needs no negative cost"},
+    {"id":"cost-written-as-text","input":{"edges":[{"cost":"7","from":"A","to":"B"}],"start":"A","target":"B"},"refused":"an edge cost is a number"},
+    {"id":"vertex-without-a-name","input":{"edges":[{"cost":1,"from":"","to":"B"}],"start":"B","target":"B"},"refused":"an edge is { from, to, cost } with from and to non-empty vertex names"}
+  ],
+  "lies": [
+    {"id":"unreached-target-called-found","input":{"edges":[{"cost":1,"from":"A","to":"B"}],"start":"B","target":"A"},"set":{"/status":"found"}},
+    {"id":"path-along-a-missing-edge","input":{"edges":[{"cost":1,"from":"A","to":"B"}],"start":"A","target":"A"},"set":{"/path":["A","A"]}},
+    {"id":"edge-relaxed-before-a-vertex-is-settled","input":{"edges":[{"from":"A","to":"B","cost":1}],"start":"A","target":"B"},"set":{"/events/1/kind":"relaxation"}},
+    {"id":"edge-relaxed-at-another-cost","input":{"edges":[{"from":"A","to":"B","cost":1}],"start":"A","target":"B"},"set":{"/events/2/payload/via":5}},
+    {"id":"target-settled-before-a-cheaper-entry","input":{"edges":[{"from":"S","to":"T","cost":5},{"from":"S","to":"A","cost":1}],"start":"S","target":"T"},"set":{"/expansions":2,"/settled":[{"vertex":"S","cost":0},{"vertex":"T","cost":5}],"/events":[{"step":1,"kind":"frontier","payload":{"op":"push","vertex":"S","cost":0,"size":1}},{"step":2,"kind":"visit","payload":{"vertex":"S","cost":0,"size":0}},{"step":3,"kind":"relaxation","payload":{"from":"S","to":"T","cost":5,"via":5,"before":null,"improved":true}},{"step":4,"kind":"frontier","payload":{"op":"push","vertex":"T","cost":5,"size":1}},{"step":5,"kind":"relaxation","payload":{"from":"S","to":"A","cost":1,"via":1,"before":null,"improved":true}},{"step":6,"kind":"frontier","payload":{"op":"push","vertex":"A","cost":1,"size":2}},{"step":7,"kind":"visit","payload":{"vertex":"T","cost":5,"size":1}}]}},
+    {"id":"no-events","input":{"edges":[{"cost":1,"from":"A","to":"B"}],"start":"B","target":"A"},"set":{"/events":null}}
+  ]
+}

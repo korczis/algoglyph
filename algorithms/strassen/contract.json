@@ -1,0 +1,230 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "strassen",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "operands-are-square-powers-of-two",
+          "statement": "a and b are square matrices of the same side, a power of two up to 32, with integer entries within ±1,000,000."
+        }
+      ],
+      "oracle": "strassen-reference",
+      "properties": [
+        "matrix-matches-row-by-column",
+        "strassen-depth-rows-replay",
+        "triple-loop-count"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "recursion-depth-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that the seven-product formula equals the ordinary product of 2 × 2 block matrices over every ring, and the closed forms of both counts; the recursion as a whole and the reference cases are not stated to Lean, and nothing proves that algorithm.rhai computes that model."
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "plus(plus(plus(m1.c, m4.c, 1), m5.c, -1), m7.c, 1)",
+          "replace": "plus(plus(plus(m1.c, m4.c, 1), m5.c, 1), m7.c, 1)"
+        },
+        "editViolates": "matrix-matches-row-by-column",
+        "editLabel": "the matrix",
+        "stepWord": "Depth",
+        "lieViolates": [
+          "matrix-matches-row-by-column"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Form the seven products of quadrant sums and assemble the four quadrants of C from them.",
+        "Read each row as one depth of the recursion, with seven times the calls of the row above on half the side.",
+        "Explain why seven products instead of eight give n^2.807 multiplications, and what the 18 extra block additions cost."
+      ],
+      "misconceptions": [
+        "The factors of a product may be swapped as numbers may; matrices do not commute, so every product keeps A on the left.",
+        "Fewer multiplications make it faster at every size; for small blocks the additions outweigh them, so practical code stops the recursion early.",
+        "The method is approximate; over the integers it gives exactly the entries of the triple loop."
+      ],
+      "exercises": [
+        {
+          "id": "wrong-sign",
+          "prompt": "Add M5 to the top left quadrant instead of subtracting it, then run it and read which property the independent oracle names.",
+          "input": {
+            "a": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "b": [
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "plus(plus(plus(m1.c, m4.c, 1), m5.c, -1), m7.c, 1)",
+              "replace": "plus(plus(plus(m1.c, m4.c, 1), m5.c, 1), m7.c, 1)"
+            }
+          ],
+          "violates": [
+            "matrix-matches-row-by-column"
+          ]
+        },
+        {
+          "id": "missed-additions",
+          "prompt": "Count 17 block additions a call instead of 18. The matrix stays right; which property refuses the result?",
+          "input": {
+            "a": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "b": [
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "m7.add + 18 * h * h;",
+              "replace": "m7.add + 17 * h * h;"
+            }
+          ],
+          "violates": [
+            "strassen-depth-rows-replay"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The wrong sign again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "a": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "b": [
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "plus(plus(plus(m1.c, m4.c, 1), m5.c, -1), m7.c, 1)",
+              "replace": "plus(plus(plus(m1.c, m4.c, 1), m5.c, 1), m7.c, 1)"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "matrix-matches-row-by-column"
+          ]
+        }
+      ]
+    },
+    "complexity": "7^lg n = n^2.807 multiplications, with more additions than the triple loop"
+  },
+  "declarations_digest": "sha256:626cf962e146d3e2c1c12b15c8ac1690acd931c61574b3017d531e036c4106e4",
+  "sources": {
+    "entry": "sha256:1c4d096eb90b771148967b61746ff8af5c5e7f7d6ec7c6bdaa85825e8ee3eb78",
+    "rhai": "sha256:d8a52c5094d30bf4d62d10e604c95cab4aaf8e26dc37255810d365e849769b33",
+    "cases": "sha256:9b39918aa008015cf1241cae09ac28e1544c266e530114693eced19f6e7e7911",
+    "readme": "sha256:1c4d096eb90b771148967b61746ff8af5c5e7f7d6ec7c6bdaa85825e8ee3eb78",
+    "lean": "sha256:123055755ffee0159696d2dfb8aab2aad99749287837c8abeb2f0bc99613bd2f"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v1",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:55c80dec8ff65a8b04c2482197cdbd7eea357035fc205be14b0f5875fb2f2f65"
+    }
+  },
+  "registry": {
+    "validators": [
+      "operands-are-square-powers-of-two"
+    ],
+    "oracle": "strassen-reference",
+    "properties": [
+      "matrix-matches-row-by-column",
+      "strassen-depth-rows-replay",
+      "triple-loop-count"
+    ],
+    "adapter": "recursion-depth-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/strassen/algorithm.lean",
+      "digest": "sha256:123055755ffee0159696d2dfb8aab2aad99749287837c8abeb2f0bc99613bd2f",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 3,
+      "name": "compiled-properties",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:626cf962e146d3e2c1c12b15c8ac1690acd931c61574b3017d531e036c4106e4"
+    }
+  ],
+  "digest": "sha256:7a20c9c642f604dc5bc7346c8c0d700a1daee4a4c7e4af1a6a0634d6ee2009a7"
+}

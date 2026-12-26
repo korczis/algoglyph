@@ -235,10 +235,126 @@ fn run(input) {
     }
 }
 
+// Whether `events` tells a run of the queue that settles vertices at the distances `d`. No heap is
+// kept: the entries leave the queue in the order of (cost, push), so it is enough that each one taken
+// comes after the one before and before all that are left. Of one vertex the entry pushed last is the
+// cheapest, so `waiting[v]` is a stack of [cost, push], its top the next to go.
+fn replays(input, output, d) {
+    if type_of(output.events) != "array" {
+        return false;
+    }
+    let out = #{};
+    for e in input.edges {
+        for v in [e.from, e.to] {
+            if !(v in out) {
+                out[v] = [];
+            }
+        }
+        out[e.from].push(e);
+    }
+    let waiting = #{};
+    let best = #{};
+    let done = #{};
+    let size = 0;
+    let pushed = 0;
+    let stale = 0;
+    let settled = 0;
+    let last = [0, -1];       // the entry taken last
+    let at = ();              // the vertex settled last
+    let next = 0;             // how many of its edges have been relaxed
+    let due = [input.start, 0]; // a push that must come now
+    for i in 0..output.events.len() {
+        let e = output.events[i];
+        let p = e.payload;
+        if e.step != i + 1 || at == input.target {
+            return false;
+        }
+        if e.kind == "relaxation" {
+            if type_of(at) == "()" || type_of(due) != "()" || next >= out[at].len() {
+                return false;
+            }
+            let edge = out[at][next];
+            next += 1;
+            let before = if edge.to in best { best[edge.to] } else { () };
+            let via = best[at] + edge.cost;
+            let better = type_of(before) == "()" || via < before;
+            if p.from != at || p.to != edge.to || p.cost != edge.cost || p.via != via
+                || p.before != before || p.improved != better {
+                return false;
+            }
+            if better {
+                due = [edge.to, via];
+            }
+            continue;
+        }
+        let v = p.vertex;
+        if e.kind == "frontier" && p.op == "push" {
+            if type_of(due) == "()" || v != due[0] || p.cost != due[1] {
+                return false;
+            }
+            due = ();
+            best[v] = p.cost;
+            if !(v in waiting) {
+                waiting[v] = [];
+            }
+            waiting[v].push([p.cost, pushed]);
+            pushed += 1;
+            size += 1;
+        } else {
+            // an entry is taken once the edges of the vertex before are all relaxed
+            if type_of(due) != "()" || (type_of(at) != "()" && next != out[at].len())
+                || !(v in waiting) || waiting[v].len() == 0 {
+                return false;
+            }
+            let entry = waiting[v].pop();
+            size -= 1;
+            if p.cost != entry[0] || entry[0] < last[0] || (entry[0] == last[0] && entry[1] <= last[1]) {
+                return false;
+            }
+            last = entry;
+            if e.kind == "visit" {
+                if v in done || settled >= output.settled.len() || p.cost != d[v]
+                    || output.settled[settled].vertex != v || output.settled[settled].cost != p.cost {
+                    return false;
+                }
+                done[v] = true;
+                settled += 1;
+                at = v;
+                next = 0;
+            } else {
+                if e.kind != "frontier" || p.op != "stale" || !(v in done) {
+                    return false;
+                }
+                stale += 1;
+            }
+        }
+        if p.size != size {
+            return false;
+        }
+    }
+    // the run ends with the target settled, every entry left dearer or later, or with an empty queue
+    if at == input.target {
+        for v in waiting.keys() {
+            let left = waiting[v];
+            if left.len() > 0 {
+                let entry = left[left.len() - 1];
+                if entry[0] < last[0] || (entry[0] == last[0] && entry[1] < last[1]) {
+                    return false;
+                }
+            }
+        }
+    } else if size != 0 || type_of(due) != "()" || next != out[at].len() {
+        return false;
+    }
+    output.vertices == out.len() && output.pushed == pushed && output.stale_skipped == stale
+        && output.expansions == settled && output.settled.len() == settled
+}
+
 // Independent of `run`: Bellman-Ford distances from the start, by rounds over the edges in a
 // different order of work. A found path starts at the start, ends at the target, uses real edges
 // whose cheapest costs sum to the reported cost, and that cost is the Bellman-Ford distance; a
-// miss is real only when Bellman-Ford never reaches the target.
+// miss is real only when Bellman-Ford never reaches the target. `replays` holds the settled vertices,
+// the steps and the counts to the same distances.
 fn check(input, output) {
     let d = #{};
     d[input.start] = 0;
@@ -255,6 +371,9 @@ fn check(input, output) {
         }
     }
     let t = input.target;
+    if output.start != input.start || output.target != t || !replays(input, output, d) {
+        return false;
+    }
     if output.status == "no_path" {
         return !(t in d) && output.path.len() == 0 && type_of(output.cost) == "()";
     }
@@ -275,5 +394,5 @@ fn check(input, output) {
         }
         sum += best;
     }
-    sum == output.cost && output.cost == d[t]
+    output.status == "found" && sum == output.cost && output.cost == d[t]
 }

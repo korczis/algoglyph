@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
 import before from '../fixtures/hot-loops-before/src/plates/life-like-automata/plate';
-import now from '../../src/plates/life-like-automata/plate';
+import now from '../../algorithms/life-like-automata/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
 const CORNERS: Params[] = [{}, { cell: 2, density: 0.6, fade: 0.8 }];

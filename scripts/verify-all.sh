@@ -19,6 +19,11 @@ node scripts/catalogue.mjs --check
 step "algorithm folders (ADR 0021: layout, derived manifests, the ratchet of those not yet moved)"
 node scripts/algo.mjs check
 
+step "algorithm completeness (ADR 0042: tests, Rhai with every line run, a check that judges, Lean, contract, docs, benchmarks; what is owed only shrinks; planted gaps refused)"
+cargo test --release --quiet -p algoglyph-rhai-coverage --locked
+node scripts/algo.mjs complete
+node scripts/algo.mjs complete --negative-control
+
 step "algorithm contracts (registry ids, derived README, cases, Lean, contract.json; planted defects refused)"
 node scripts/contract.mjs
 node scripts/contract.mjs --negative-control
@@ -42,6 +47,7 @@ step "capability coverage matrix (every cell derived; a column never gets more g
 node scripts/labs.mjs --check
 node scripts/capability-matrix.mjs --check
 node scripts/capability-matrix.mjs --negative-control
+node scripts/capability-matrix.mjs --callable
 
 step "Lean 4 proofs (the pinned toolchain; no sorry, admit or axiom; a planted sorry refused)"
 node scripts/lean.mjs
@@ -67,6 +73,9 @@ npx tsc --noEmit
 step "unit tests"
 npm test
 
+step "every benchmark runs (two samples each; the numbers are not judged)"
+node scripts/algo.mjs bench --all --smoke
+
 step "README derived sections are current"
 node scripts/build-readme.mjs --check
 
@@ -76,6 +85,8 @@ npx vite build
 step "robots.txt, sitemap.xml, llms.txt and 404.html (derived, every address resolves; planted defects refused)"
 node scripts/site-files-check.mjs --negative-control
 node scripts/site-files-check.mjs --static
+node scripts/papers.mjs --negative-control
+node scripts/papers.mjs
 
 flowbite="$HOME/.claude/skills/flowbite-pro/verify.mjs"
 if [ -f "$flowbite" ]; then
@@ -102,16 +113,17 @@ else
   node scripts/coverage.mjs --base "$(git merge-base origin/main HEAD)"
   step "the 404 page in the browser (scripts/site-files-check.mjs)"
   node scripts/site-files-check.mjs --dist dist
+  node scripts/papers.mjs --dist dist
   step "WebMCP in the page (every tool answers as the native MCP server, byte for byte)"
   # Playwright's Chromium with --enable-features=WebMCP: Google Chrome needs the origin trial
   AUDIT_CHANNEL='' node scripts/webmcp-check.mjs --dist dist --native target/debug/algoglyph
   step "MCP routes (derived files, POST /mcp in the service worker, the #/mcp page)"
   AUDIT_CHANNEL='' node scripts/mcp-routes-check.mjs --dist dist --native target/debug/algoglyph
   step "one algorithm through every MCP path, against an independent oracle (scripts/mcp-proof.mjs)"
-  port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
-  python3 -m http.server "$port" --bind 127.0.0.1 --directory dist >/dev/null 2>&1 & srv=$!
-  until curl -fsS "http://127.0.0.1:$port/revision.txt" >/dev/null 2>&1; do sleep 0.2; done
-  AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "http://127.0.0.1:$port/" --native target/debug/algoglyph || { kill $srv; exit 1; }
+  url="$(mktemp)"
+  target/debug/algoglyph serve dist > "$url" & srv=$!
+  until [ -s "$url" ]; do kill -0 $srv; sleep 0.2; done
+  AUDIT_CHANNEL='' node scripts/mcp-proof.mjs --url "$(cat "$url")" --native target/debug/algoglyph || { kill $srv; exit 1; }
   kill $srv
   step "certified labs evidence is current (scripts/lab-evidence.mjs --check, native server too)"
   node scripts/lab-evidence.mjs --check --native target/debug/algoglyph

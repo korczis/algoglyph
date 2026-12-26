@@ -88,22 +88,61 @@ fn run(input) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the writes are the positions whose key differs from the result's, and the comparisons are at
-// least n(n − 1)/2.
+// the writes are the positions whose key differs from the result's. A start that opens a cycle
+// still holds its input key, out of place, and takes at least two writes to close; any other holds
+// its final key. Every write is found by one scan of the keys after the start and, unless it closes
+// the cycle, one probe more; the probes past equal keys already placed are the only ones no row
+// tells, and a key that occurs m times meets at most 0, 1, …, m − 1 of them.
 fn check(input, output) {
     let a = input.keys;
     let s = output.sorted;
     let n = a.len();
-    if !ascending(s) || !same_keys(a, s) {
+    let steps = output.steps;
+    let starts = if n > 0 { n - 1 } else { 0 };
+    if !ascending(s) || !same_keys(a, s) || steps.len() != starts {
         return false;
     }
     let out_of_place = 0;
+    // the most probes past equal keys: each key's equals before it in the result
+    let past_equals = 0;
+    let equals = 0;
     for i in 0..n {
         if a[i] != s[i] {
             out_of_place += 1;
         }
+        equals = if i > 0 && s[i - 1] == s[i] { equals + 1 } else { 0 };
+        past_equals += equals;
     }
-    output.writes == out_of_place && output.comparisons >= n * (n - 1) / 2
+    let cycles = 0;
+    let least = 0;
+    for i in 0..starts {
+        let r = steps[i];
+        let scan = n - 1 - i;
+        let opened = r.writes != 0;
+        let needed = scan;
+        let held = s[i];
+        if opened {
+            cycles += 1;
+            needed = r.writes * scan + r.writes - 1;
+            held = a[i];
+        }
+        if r.step != i + 1
+            || r.start != i
+            || r.key != held
+            || r.comparisons < needed
+            || (opened && (r.writes < 2 || a[i] == s[i]))
+            || (!opened && r.comparisons != needed)
+        {
+            return false;
+        }
+        least += needed;
+    }
+    output.n == n
+        && output.cycles == cycles
+        && output.writes == out_of_place
+        && output.writes == total(steps, "writes")
+        && output.comparisons == total(steps, "comparisons")
+        && output.comparisons <= least + past_equals
 }
 
 // True when every key of `s` is at most the key after it.
@@ -154,4 +193,13 @@ fn same_keys(a, s) {
         i = j;
     }
     true
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
 }

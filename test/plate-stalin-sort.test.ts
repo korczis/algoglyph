@@ -3,8 +3,8 @@
 // maxima, H_n as their mean on random permutations, and the plate headless.
 import { describe, expect, it } from 'vitest';
 import { calm } from '../src/core/pace';
-import plate from '../src/plates/stalin-sort/plate';
-import { stalinRun, survivors } from '../src/plates/stalin-sort/stalin';
+import plate from '../algorithms/stalin-sort/plate/plate';
+import { stalinRun, survivors } from '../algorithms/stalin-sort/plate/stalin';
 import { input, runSeed, SHAPES } from '../src/plates/_shared/sort-input/input';
 import { harmonic } from '../src/plates/_shared/theory/combinatorics';
 import { extremes, headless, kernelRun, lead } from './support/esoteric';

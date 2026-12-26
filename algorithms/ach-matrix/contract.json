@@ -1,0 +1,256 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "ach-matrix",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "rated-and-weighted-evidence",
+          "statement": "cells holds 1 to 100 rows of the same length, 2 to 12, with integers from −2 to 2, and weights one number per row, 0.5 to 100 in steps of 0.5."
+        }
+      ],
+      "oracle": "ach-matrix-reference",
+      "properties": [
+        "scores-rebuilt-by-column",
+        "ranked-by-least-against",
+        "evidence-spread-measured",
+        "running-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "evidence-weighed"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that the order of the evidence and an item rated alike for every hypothesis change no place, and that an item most against a hypothesis never improves it, and states the scores and the ranking of each reference case; nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.AchMatrix",
+          "title": "Analysis of competing hypotheses, the scores and rankings of the reference cases stated to Lean",
+          "statement": "(List.range {hypotheses}).map (score (List.zipWith item {half_weights} {cells})) = {half_scores} ∧ {ranking}.map (position {hypotheses} (score (List.zipWith item {half_weights} {cells}))) = List.range {hypotheses}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if r < 0 {",
+          "replace": "if r != 0 {"
+        },
+        "editViolates": "scores-rebuilt-by-column",
+        "editLabel": "which ratings count",
+        "stepWord": "Item",
+        "lieViolates": [
+          "scores-rebuilt-by-column"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Rank rival hypotheses by the weighted evidence that contradicts each, not by the evidence that fits it.",
+        "Recognise an item rated alike for every hypothesis as evidence with no diagnostic value.",
+        "Read the least contradicted hypothesis as a candidate to test further, and report equal scores as a tie."
+      ],
+      "misconceptions": [
+        "The hypothesis with the most evidence in its favour wins; evidence that fits it may fit its rivals as well, so only what contradicts a hypothesis counts.",
+        "Every item of evidence helps; one that is rated alike for every hypothesis changes no place, however credible it is.",
+        "The leader is the truth; it is the hypothesis least contradicted so far, and one missing or misleading item can change it."
+      ],
+      "exercises": [
+        {
+          "id": "count-what-fits",
+          "prompt": "Let evidence that fits a hypothesis pay its score back, then run it and read which properties the independent oracle names. Which hypothesis leads now, and what contradicts it?",
+          "input": {
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "cells": [
+              [
+                0,
+                2,
+                0
+              ],
+              [
+                0,
+                2,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                -2,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if r < 0 {",
+              "replace": "if r != 0 {"
+            }
+          ],
+          "violates": [
+            "scores-rebuilt-by-column",
+            "ranked-by-least-against",
+            "running-trace-replays"
+          ]
+        },
+        {
+          "id": "ties-backwards",
+          "prompt": "Let a hypothesis pass others with an equal score. No score changes; what does the ranking now say about hypotheses nothing tells apart?",
+          "input": {
+            "weights": [
+              1,
+              1.5
+            ],
+            "cells": [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "score[ranking[at - 1]] > score[h]",
+              "replace": "score[ranking[at - 1]] >= score[h]"
+            }
+          ],
+          "violates": [
+            "ranked-by-least-against"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "weights": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "cells": [
+              [
+                0,
+                2,
+                0
+              ],
+              [
+                0,
+                2,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                -2,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if r < 0 {",
+              "replace": "if r != 0 {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "scores-rebuilt-by-column",
+            "ranked-by-least-against",
+            "running-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(evidence × hypotheses) to score and rank"
+  },
+  "declarations_digest": "sha256:8e15c6f0d138cad7c094eb8cf27c585b7c6d4e078234edd845341aa5d4137557",
+  "sources": {
+    "entry": "sha256:8f6fd24e313acf8aa2efe8ff0916068faea18c0033f2ab3b0633b3dd96fa7e62",
+    "rhai": "sha256:a9d8f728f1057f74a4fa04d9b0ec3d23d432c4cd8f342f888b7f9a3413120ae6",
+    "cases": "sha256:16383080ae7409b2f47effbf06199e78f0f26b9f19a8d291fdbe9be9558b5358",
+    "readme": "sha256:8f6fd24e313acf8aa2efe8ff0916068faea18c0033f2ab3b0633b3dd96fa7e62",
+    "lean": "sha256:7adf661be766de80bd28a306057cb45c9ef056a01c6758db31f1208fc47389dd"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:1219689f4b8b88f506dccb42ca6ab1a1f2e82c6a83bd634691fbdd7e3547318a"
+    }
+  },
+  "registry": {
+    "validators": [
+      "rated-and-weighted-evidence"
+    ],
+    "oracle": "ach-matrix-reference",
+    "properties": [
+      "scores-rebuilt-by-column",
+      "ranked-by-least-against",
+      "evidence-spread-measured",
+      "running-trace-replays"
+    ],
+    "adapter": "evidence-weighed"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/ach-matrix/algorithm.lean",
+      "digest": "sha256:7adf661be766de80bd28a306057cb45c9ef056a01c6758db31f1208fc47389dd",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:8e15c6f0d138cad7c094eb8cf27c585b7c6d4e078234edd845341aa5d4137557"
+    }
+  ],
+  "digest": "sha256:bf01497315313ca8ce784543bbd3b294e357798355f83891308e3bcb6c752317"
+}

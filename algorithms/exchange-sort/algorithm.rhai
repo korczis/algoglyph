@@ -59,15 +59,46 @@ fn run(input) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the comparisons are n(n − 1)/2 and the writes at most twice the inversions, counted pair by
-// pair.
+// position i is compared with the n − 1 − i after it and ends with the i-th key of the result.
+// How many exchanges a scan makes only the scans before it tell, except the first, one for each
+// new smallest key of the input; their sum has bounds alone: an exchange puts at most two keys in
+// place and removes at least one inversion, counted pair by pair.
 fn check(input, output) {
     let a = input.keys;
+    let s = output.sorted;
     let n = a.len();
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
+    let steps = output.steps;
+    let rows = if n > 0 { n - 1 } else { 0 };
+    if !ascending(s) || !same_keys(a, s) || steps.len() != rows {
+        return false;
+    }
+    let minima = 0;
+    let least = if n > 0 { a[0] } else { 0 };
+    for x in a {
+        if x < least {
+            least = x;
+            minima += 1;
+        }
+    }
+    for i in 0..rows {
+        let r = steps[i];
+        if r.step != i + 1
+            || r.position != i
+            || r.key != s[i]
+            || r.comparisons != n - 1 - i
+            || r.exchanges < 0
+            || r.exchanges > r.comparisons
+            || (i == 0 && r.exchanges != minima)
+        {
+            return false;
+        }
+    }
+    output.n == n
         && output.comparisons == n * (n - 1) / 2
-        && output.writes <= 2 * inversions(a)
+        && output.exchanges == total(steps, "exchanges")
+        && output.writes == 2 * output.exchanges
+        && output.writes >= misplaced(a, s)
+        && output.exchanges <= inversions(a)
 }
 
 // True when every key of `s` is at most the key after it.
@@ -129,6 +160,26 @@ fn inversions(a) {
             if a[i] > a[j] {
                 c += 1;
             }
+        }
+    }
+    c
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
+}
+
+// The positions whose key is not the one the ordered list `s` has there.
+fn misplaced(a, s) {
+    let c = 0;
+    for i in 0..a.len() {
+        if a[i] != s[i] {
+            c += 1;
         }
     }
     c

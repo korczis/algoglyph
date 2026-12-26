@@ -47,7 +47,7 @@ describe('cycle-sort (algorithm.rhai)', () => {
     planted: [
       { name: 'a comparison counted twice', mutations: [{ find: '        for i in (start + 1)..n {\n            c += 1;', replace: '        for i in (start + 1)..n {\n            c += 2;' }],
         input: { keys: [3, 1, 2] }, violates: ['cycle-comparisons-at-least-all-pairs', 'cycle-rows-consistent'] },
-      { name: 'cycles never counted', mutations: [{ find: 'cycles += 1;', replace: 'cycles += 0;' }],
+      { name: 'cycles never counted', mutations: [{ find: 'cycles += 1;\n            loop {', replace: 'cycles += 0;\n            loop {' }],
         input: { keys: [2, 1] }, violates: ['cycle-cycles-replay'] },
     ],
   });

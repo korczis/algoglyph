@@ -1,4 +1,4 @@
-// catalogue/entries/bootstrap-ci.md: "The readout compares the bootstrap standard error with s/√n."
+// algorithms/bootstrap-ci/README.md: "The readout compares the bootstrap standard error with s/√n."
 // The settled readouts (after the repeated experiments) must still carry that comparison for the
 // sample shown, not only the first resampling frames.
 import { describe, expect, it } from 'vitest';

@@ -11,7 +11,7 @@ translates:
   summary: "sha256:651ec213dc959deb"
   explanation: "sha256:4329b30c7947e3b9"
   complexity: "sha256:6a8d21dfa72ed95e"
-  exercise.ignore-the-speed: "sha256:83d361041115692c"
+  exercise.ignore-the-speed: "sha256:fc33b3aec72a1785"
   exercise.speed-from-the-last-input: "sha256:a02ee8d61ce9776d"
   exercise.check-lies: "sha256:cdf512e37730e4f7"
   precondition.one-euro-parameters: "sha256:e829c6f4f7811730"
@@ -31,7 +31,7 @@ translates:
   steps: "sha256:9139cb27ef259b3b"
   complexity-interpretation: "sha256:0b067d26f7473546"
   experiment: "sha256:8a53b60b4d50a876"
-  teaching: "sha256:c256f64e8174caac"
+  teaching: "sha256:92e14bad606c82e6"
   accessibility: "sha256:7f015ab9599e5c56"
   objective.trade: "sha256:79fcef8859cc460a"
   objective.rising-cutoff: "sha256:c7e296700604eafe"
@@ -62,7 +62,7 @@ O(1) na vzorek: dvě dolní propusti prvního řádu
 
 ## exercise.ignore-the-speed
 
-Nech mezní frekvenci nevšímat si rychlosti a spusť to. Každý výstup stále leží mezi předchozím výstupem a vzorkem a vlastní kontrola balíčku projde; kterou vlastnost jmenuje nezávislé orákulum?
+Nech mezní frekvenci nevšímat si rychlosti a spusť to. Každý výstup stále leží mezi předchozím výstupem a vzorkem takže samotné meze nic nepoznají; kterou vlastnost jmenuje nezávislé orákulum?
 
 ## exercise.speed-from-the-last-input
 
@@ -163,9 +163,9 @@ Pak nastav `beta` na 0 a spusť to znovu: jak daleko je teď poslední výstup p
 
 Nech žáky nejdřív ladit ručně: snižovat `min_cutoff`, dokud není čára v klidu klidná, a potom zvyšovat
 `beta`, dokud nestíhá. Zeptej se, proč se `beta` musí změnit, když je stejný pohyb zadaný v milimetrech.
-První cvičení stojí za rozbor: když se rychlost nebere v úvahu, vlastní kontrola balíčku stále projde,
-protože i obyčejná dolní propust se pohybuje mezi posledním výstupem a vzorkem; všimne si toho jen
-orákulum, které váhy přepočítá. Lean dokazuje meze pro model nad racionálními čísly, ne pro skript.
+První cvičení stojí za rozbor: když se rychlost nebere v úvahu, kontrola samotných mezí by prošla,
+protože i obyčejná dolní propust se pohybuje mezi posledním výstupem a vzorkem; všimne si toho jen ten,
+kdo váhy přepočítá, jako vlastní kontrola balíčku a nezávislé orákulum. Lean dokazuje meze pro model nad racionálními čísly, ne pro skript.
 
 ## accessibility
 

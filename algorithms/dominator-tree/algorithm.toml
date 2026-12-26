@@ -15,12 +15,12 @@ rhai = true
 lean = true
 cases = true
 contract = true
-case_theorems = false
+case_theorems = true
 i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,7 +32,7 @@ tool = "algoglyph_dominator-tree"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/dominator-tree/algorithm.rhai"
-digest = "sha256:bfb635052b40e1da39e57d776f9cb56ad3716691bd61b852702df634ddffe662"
+digest = "sha256:e8413f31d0bbe93efa9ea05f7382b5b6ee6d0e33f5d7c616389e13e5132a9e23"
 contract_digest = "sha256:bfe97ba852bd556d97ac239ff06b01f97b0d83a6c98756777d3109b48c8ac504"
 check = true
 
