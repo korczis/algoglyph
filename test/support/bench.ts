@@ -59,12 +59,20 @@ export function statistics(samples: readonly number[], batch = 1): Statistics {
   };
 }
 
+/** The warm-up makes at least this many calls, so that one stall of the machine is not taken for the call's own length. */
+const WARMUP_CALLS = 3;
+
 /** Time `fn`: call it for the warm-up, then sample it for the time given, at least twice. */
 export async function measure(fn: () => unknown, { warmupMs, timeMs } = effort()): Promise<Statistics> {
   let calls = 0;
+  let each = Infinity;
   const from = now();
-  do { await fn(); calls++; } while (now() - from < warmupMs);
-  const each = (now() - from) / calls;
+  do {
+    const a = now();
+    await fn();
+    each = Math.min(each, now() - a);
+    calls++;
+  } while (now() - from < warmupMs || (warmupMs > 0 && calls < WARMUP_CALLS));
   const batch = Math.max(1, Math.ceil(SHORTEST_MS / Math.max(each, 1e-6)));
   const samples: number[] = [];
   const start = now();
