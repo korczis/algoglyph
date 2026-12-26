@@ -41,7 +41,8 @@ sketched a per-capability distribution manifest; it did not compile and is super
    the self-test's expected answers) and `install.sh`, from the lab asset the page itself serves.
    The tested build is the deployed build.
 4. **install.sh verifies before it registers**: digests, then a self-test of the installed host
-   in its own process, then `claude mcp add -s user`, then `claude mcp get` must say connected.
+   in its own process, then `claude mcp add -s user`, then `claude mcp get` must say connected
+   and must have fetched the tools.
 5. **Checked in production**: after every deploy, the line runs against production in a fresh
    HOME and the official MCP SDK compares the installed host's answers with the native fixtures.
 

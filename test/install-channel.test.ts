@@ -159,8 +159,26 @@ describe('install channel: the line, end to end', () => {
     expect(r.status).toBe(0);
   }, 240_000);
 
+  it('is refused when the server answers the handshake and lists its tools too late', async () => {
+    const reply = 'const reply = host.reply(line);';
+    const text = host.toString();
+    expect(text.split(reply)).toHaveLength(2);
+    // past the 5 s the stand-in claude gives, inside the self-test's minute: only the client refuses it
+    const slow = Buffer.from(text.replace(reply, `if (line.includes('tools/list')) await new Promise((r) => setTimeout(r, 7000));\n${reply}`));
+    const site = channelFiles({
+      revision: REVISION, site: SITE, host: slow, lab: LAB, labUrl: LAB_URL,
+      template: readFileSync(INSTALL_TEMPLATE, 'utf8'), reference: labReference(LAB),
+    });
+    const { base, server } = await serve({ ...site, [LAB_URL]: LAB });
+    servers.push(server);
+    const r = await run(process.execPath, ['scripts/install-check.mjs', '--base', base, '--revision', REVISION]);
+    expect(r.stderr).toContain('could not fetch the tools of algoglyph');
+    expect(r.stderr).toContain('install-check: the install does not report the server connected');
+    expect(r.status).toBe(1);
+  }, 240_000);
+
   /** Run the line against `site` in a fresh HOME; `claude` true puts a recording stand-in on PATH. */
-  async function attempt(site: Record<string, Buffer>, claude: boolean, extra = '', binDir = 'bin') {
+  async function attempt(site: Record<string, Buffer>, claude: boolean, extra = '', binDir = 'bin', status = '✘ Failed to connect') {
     const { base, server } = await serve(site);
     servers.push(server);
     const home = mkdtempSync(join(tmp, 'home-'));
@@ -169,7 +187,7 @@ describe('install channel: the line, end to end', () => {
     symlinkSync(process.execPath, join(bin, 'node'));
     const log = join(home, 'claude.log');
     if (claude) {
-      writeFileSync(join(bin, 'claude'), `#!/bin/sh\necho "$*" >> ${log}\n[ "$2" = get ] && echo "Status: ✘ Failed to connect"\nexit 0\n`);
+      writeFileSync(join(bin, 'claude'), `#!/bin/sh\necho "$*" >> ${log}\n[ "$2" = get ] && echo "Status: ${status}"\nexit 0\n`);
       chmodSync(join(bin, 'claude'), 0o755);
     }
     const r = await run('/bin/sh', ['-c', `curl -fsSL ${base}install.sh | sh${extra}`], {
@@ -211,6 +229,13 @@ describe('install channel: the line, end to end', () => {
     const { run, calls } = await attempt({ ...files, [LAB_URL]: LAB }, true);
     expect(calls).toContain('mcp add -s user algoglyph --');
     expect([run.status, run.stderr]).toEqual([1, expect.stringContaining('does not report algoglyph as connected')]);
+  });
+
+  it('does not call a server connected whose tools Claude Code could not fetch', async () => {
+    const { run } = await attempt({ ...files, [LAB_URL]: LAB }, true, '', 'bin', '! Connected · tools fetch failed');
+    expect([run.status, run.stderr]).toEqual([1, expect.stringContaining('could not fetch the tools of algoglyph')]);
+    expect(run.stderr).toContain('Status: ! Connected · tools fetch failed');
+    expect(run.stdout).not.toContain('is connected');
   });
 
   it('prints the configuration to add by hand when there is no claude command', async () => {
