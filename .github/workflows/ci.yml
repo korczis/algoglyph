@@ -148,7 +148,7 @@ jobs:
           path: |
             ~/.elan/toolchains
             .lake
-          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.lean', 'lake-manifest.json', 'algorithms/**/*.lean') }}
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.lean', 'lake-manifest.json', 'algorithms/**/*.lean', 'proofs/**/*.lean') }}
           restore-keys: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
       - name: The pinned compiler, the scan, the headers, lake build and the axiom audit
         run: node scripts/lean.mjs

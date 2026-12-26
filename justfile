@@ -214,6 +214,11 @@ dsp-bench:
     CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_TARGET_DIR=target/dsp-bench cargo test --quiet --release -p algoglyph-kernels --no-default-features --features dsp --lib -- --ignored --nocapture --test-threads=1 throughput
 
 [group('rust')]
+[doc('Time what MCP tools/list asks of the packages: described from the recorded schemas, and from running every example')]
+describe-bench:
+    cargo test --quiet --release -p algoglyph-runtime --lib -- --ignored --nocapture --test-threads=1 describing_every_package
+
+[group('rust')]
 [doc('Carve a maze in the terminal, with the flags of maze-rs; e.g. just maze -x 20 -y 10 -a wilson -s')]
 maze *args:
     cargo run --quiet -p algoglyph-cli -- maze "$@"

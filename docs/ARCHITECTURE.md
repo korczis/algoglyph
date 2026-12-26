@@ -386,7 +386,8 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
   script embeds the one `public/capabilities.json` records for the same source digest
   (`script::recorded_output`), and listing runs none. A package whose source changed since runs its
   examples as before; `capabilities export` and its `--check` always run them all
-  (`Registry::computed`), so a stale record is refused and never confirms itself.
+  (`Registry::computed`), so a stale record is refused and never confirms itself. Proved over a model in
+  `proofs/recorded-output/proof.lean`; timed, recorded against computed, by `just describe-bench`.
 - **Checked**: `test/capability-host.test.ts` (the published tools; the fixtures; the native
   binary line for line on one session that calls every capability), `test/install-channel.test.ts`
   (the build's functions, the host's self-test, and the line end to end against a local server:
@@ -788,6 +789,9 @@ the algorithm and theorems about it, under a header that lists what is proved an
   `set_option warn.sorry false in` in its file and named in its "Not proved" list. The gate prints
   them on every run, lets `sorryAx` stand behind them alone, and refuses an entry once its theorem
   is proved, so the list only shrinks.
+- **The runtime's proofs** are `proofs/<subject>/proof.lean`, under the same gate.
+  `proofs/recorded-output/proof.lean`: a package described from its record is described as its
+  examples would describe it, and a changed source is always computed anew.
 - **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.

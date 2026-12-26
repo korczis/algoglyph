@@ -1,12 +1,12 @@
 // The Lean 4 gate's reading of the proofs (scripts/lib/lean.mjs, rule project.lean-proofs): each
 // check by a refused and an allowed case, and the repository's own proofs read clean. Lean itself
 // runs in `node scripts/lean.mjs` (verify, CI), whose negative control plants a sorry in a copy.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe as group, expect, it } from 'vitest';
 import {
   ALLOWED_AXIOMS, algorithmOf, auditFindings, checkOpenGoals, code, describe, discover, enclosing,
-  moduleDoc, moduleOf, OPEN_GOAL_MARKER, parseOpenGoals, pinnedVersion, proofs, readOpenGoals,
+  moduleDoc, moduleOf, OPEN_GOAL_MARKER, parseOpenGoals, pinnedVersion, PROOF_ROOTS, proofs, readOpenGoals,
   runningVersion, scan, theorems, TOOLCHAIN_FILE,
   // @ts-expect-error -- plain ESM shared with the node tooling
 } from '../scripts/lib/lean.mjs';
@@ -176,6 +176,13 @@ group('the header', () => {
     expect(describe('x.lean', `${silent}theorem demo_holds : True := trivial\n`).errors.join()).toMatch(/algorithm\.rhai/);
   });
 
+  it('holds a proof about the runtime to naming the Rust it models', () => {
+    const at = 'proofs/demo/proof.lean';
+    const theorem = 'theorem demo_holds : True := trivial\n';
+    expect(describe(at, `${HEADER}${theorem}`).errors.join()).toMatch(/how the Rust source relates/);
+    expect(describe(at, `${HEADER.replace('algorithm.rhai', 'build.rs')}${theorem}`).errors).toEqual([]);
+  });
+
   it('refuses a "Proved" list that cites a theorem the file does not declare', () => {
     const d = describe('x.lean', `${HEADER}theorem demo_renamed : True := trivial\n`);
     expect(d.errors).toEqual(['the "Proved" list cites `demo_holds`, which the file does not declare']);
@@ -212,16 +219,16 @@ group('the repository', () => {
     expect(pinnedVersion(readFileSync(join(ROOT, TOOLCHAIN_FILE), 'utf8'))).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  it('builds what discovery finds: the lakefile globs algorithms/ and makes warnings errors', () => {
+  it('builds what discovery finds: the lakefile globs every proof root and makes warnings errors', () => {
     const raw = readFileSync(join(ROOT, 'lakefile.lean'), 'utf8');
     const lakefile = code(raw);
-    expect(lakefile).toMatch(/globs := #\[Glob\.submodules `algorithms\]/);
+    expect(lakefile).toContain(`globs := #[${PROOF_ROOTS.map((d: string) => `Glob.submodules \`${d}`).join(', ')}]`);
     // a line of code (a comment line starts with --), its string argument as written
     expect(raw).toMatch(/^\s+moreLeanArgs := #\["-DwarningAsError=true"\]$/m);
     expect(lakefile).not.toMatch(/roots :=/);
   });
 
-  it('has proofs, each in an algorithm folder beside its Rhai package, clean and with a header', () => {
+  it('has proofs, each beside its Rhai package or naming the Rust it models, clean and with a header', () => {
     const { goals, errors } = readOpenGoals(ROOT);
     expect(errors).toEqual([]);
     const all = proofs(ROOT, goals);
@@ -230,12 +237,20 @@ group('the repository', () => {
     expect(all.length).toBeGreaterThan(0);
     expect(all.map((p: { path: string }) => p.path)).toEqual(discover(ROOT));
     for (const p of all) {
-      // algorithm.lean, or the case theorems a contract derives from cases.json (ADR 0032)
-      expect([`algorithms/${p.id}/algorithm.lean`, `algorithms/${p.id}/cases.lean`]).toContain(p.path);
-      expect(readFileSync(join(ROOT, 'algorithms', p.id, 'algorithm.rhai'), 'utf8')).toContain(`entry: "${p.id}"`);
       expect(p.errors).toEqual([]);
       expect(p.theorems.length).toBeGreaterThan(0);
       expect(scan(p.path, texts.get(p.path), goals)).toEqual([]);
+      if (p.path.startsWith('proofs/')) {
+        expect(p.path).toBe(`proofs/${p.id}/proof.lean`);
+        // every source the header names is there
+        const named = [...(moduleDoc(texts.get(p.path)) ?? '').matchAll(/`(crates\/[\w./-]+\.rs)`/g)].map((m) => m[1]);
+        expect(named.length).toBeGreaterThan(0);
+        for (const file of named) expect(existsSync(join(ROOT, file)), file).toBe(true);
+        continue;
+      }
+      // algorithm.lean, or the case theorems a contract derives from cases.json (ADR 0032)
+      expect([`algorithms/${p.id}/algorithm.lean`, `algorithms/${p.id}/cases.lean`]).toContain(p.path);
+      expect(readFileSync(join(ROOT, 'algorithms', p.id, 'algorithm.rhai'), 'utf8')).toContain(`entry: "${p.id}"`);
     }
   });
 });
