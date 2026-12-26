@@ -1,0 +1,330 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "halfband-decimation",
+  "note": "Reference cases written apart from algorithm.rhai: the filter written out with its zeros, laid over the samples, and every second value kept. The values and the coefficients (nums, mid) are given scale times as large, so that they are whole; every value is proved in Lean of the whole convolution (cases.lean). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "the-shortest",
+      "why": "a quarter, a half, a quarter over a ramp",
+      "input": {
+        "samples": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "side": [
+          0.25
+        ]
+      },
+      "expect": {
+        "values": [
+          4,
+          12,
+          20
+        ],
+        "scale": 4,
+        "mid": 2,
+        "nums": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "seven-coefficients",
+      "why": "the classical nine and minus one of thirty-two",
+      "input": {
+        "samples": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "side": [
+          0.28125,
+          -0.03125
+        ]
+      },
+      "expect": {
+        "values": [
+          -1,
+          6,
+          63,
+          128,
+          192,
+          256
+        ],
+        "scale": 32,
+        "mid": 16,
+        "nums": [
+          9,
+          -1
+        ]
+      }
+    },
+    {
+      "id": "a-constant",
+      "why": "once the filter is full a constant comes out as it went in",
+      "input": {
+        "samples": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "side": [
+          0.28125,
+          -0.03125
+        ]
+      },
+      "expect": {
+        "values": [
+          -5,
+          120,
+          165,
+          160,
+          160,
+          160
+        ],
+        "scale": 32,
+        "mid": 16,
+        "nums": [
+          9,
+          -1
+        ]
+      }
+    },
+    {
+      "id": "the-fastest-alternation",
+      "why": "once the filter is full nothing is left of it",
+      "input": {
+        "samples": [
+          3,
+          -3,
+          3,
+          -3,
+          3,
+          -3,
+          3,
+          -3,
+          3,
+          -3,
+          3,
+          -3
+        ],
+        "side": [
+          0.28125,
+          -0.03125
+        ]
+      },
+      "expect": {
+        "values": [
+          3,
+          24,
+          -3,
+          0,
+          0,
+          0
+        ],
+        "scale": 32,
+        "mid": 16,
+        "nums": [
+          9,
+          -1
+        ]
+      }
+    },
+    {
+      "id": "one-kick-on-the-middle",
+      "why": "a kick at an even place meets the half only",
+      "input": {
+        "samples": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "side": [
+          0.28125,
+          -0.03125
+        ]
+      },
+      "expect": {
+        "values": [
+          0,
+          0,
+          16,
+          0,
+          0
+        ],
+        "scale": 32,
+        "mid": 16,
+        "nums": [
+          9,
+          -1
+        ]
+      }
+    },
+    {
+      "id": "one-kick-beside-it",
+      "why": "a kick at an odd place meets the side and never the half",
+      "input": {
+        "samples": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "side": [
+          0.28125,
+          -0.03125
+        ]
+      },
+      "expect": {
+        "values": [
+          0,
+          -1,
+          9,
+          9,
+          -1
+        ],
+        "scale": 32,
+        "mid": 16,
+        "nums": [
+          9,
+          -1
+        ]
+      }
+    },
+    {
+      "id": "eleven-coefficients",
+      "why": "three a side, of either sign",
+      "input": {
+        "samples": [
+          2,
+          -1,
+          4,
+          0,
+          -3,
+          5,
+          1,
+          1,
+          -2,
+          6,
+          0,
+          7
+        ],
+        "side": [
+          0.29296875,
+          -0.048828125,
+          0.005859375
+        ]
+      },
+      "expect": {
+        "values": [
+          -3,
+          25,
+          377,
+          752,
+          0,
+          1024
+        ],
+        "scale": 512,
+        "mid": 256,
+        "nums": [
+          150,
+          -25,
+          3
+        ]
+      }
+    },
+    {
+      "id": "one-sample-over",
+      "why": "the last sample waits for its partner",
+      "input": {
+        "samples": [
+          4,
+          4,
+          4
+        ],
+        "side": [
+          0.25
+        ]
+      },
+      "expect": {
+        "values": [
+          12
+        ],
+        "scale": 4,
+        "mid": 2,
+        "nums": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "a-filter-that-does-not-add-up",
+      "why": "the structure holds for any side",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "side": [
+          0.125,
+          0.125
+        ]
+      },
+      "expect": {
+        "values": [
+          1,
+          6,
+          7,
+          8
+        ],
+        "scale": 8,
+        "mid": 4,
+        "nums": [
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

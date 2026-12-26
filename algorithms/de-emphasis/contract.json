@@ -1,0 +1,194 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "de-emphasis",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-to-emphasise",
+          "statement": "samples holds 1 to 1024 numbers within ±1e6, and boost is true or false."
+        },
+        {
+          "id": "rate-and-time-constant",
+          "statement": "sample_rate is a number from 1000 to 1e7 and tau one from 1 to 1000."
+        }
+      ],
+      "oracle": "weights-that-shrink",
+      "properties": [
+        "one-value-a-sample",
+        "the-two-sides-undo-each-other",
+        "share-and-corner"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "emphasis-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over any commutative ring in which the two divisors have inverses, that the station's filter and the receiver's undo each other at every sample, that noise added in between comes out filtered beside the unchanged signal, how much of a constant is still missing after any number of samples, and that each reference case has the values stated. Nothing proves how far the difference is from the analogue network, how much noise is won, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DeEmphasis",
+          "title": "De-emphasis, the reference cases stated to Lean",
+          "statement": "Answers {up} {p} {q} {samples} {values}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "(x + d * before)",
+          "replace": "(x + d * last)"
+        },
+        "editViolates": "the-two-sides-undo-each-other",
+        "editLabel": "the filter",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "the-two-sides-undo-each-other"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Derive the receiver's recursion from the station's equation.",
+        "Explain why the noise falls and the music does not change.",
+        "Turn the time constant into a corner frequency and into a share kept a sample."
+      ],
+      "misconceptions": [
+        "De-emphasis does not dull the music; it takes back what the station added.",
+        "The constant is not a matter of taste; it is 50 µs in Europe and 75 µs in America, and the wrong one changes the treble.",
+        "It wins nothing against noise that was in the studio already; that went through both filters."
+      ],
+      "exercises": [
+        {
+          "id": "remembers-the-sample",
+          "prompt": "Keep the last sample in place of the last output, an easy slip in a filter with one memory, then run it and read which property the independent oracle names. A constant hides it.",
+          "input": {
+            "samples": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 60000,
+            "tau": 50,
+            "boost": false
+          },
+          "mutations": [
+            {
+              "find": "(x + d * before)",
+              "replace": "(x + d * last)"
+            }
+          ],
+          "violates": [
+            "the-two-sides-undo-each-other"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same slip with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 60000,
+            "tau": 50,
+            "boost": false
+          },
+          "mutations": [
+            {
+              "find": "(x + d * before)",
+              "replace": "(x + d * last)"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "the-two-sides-undo-each-other"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) a sample, two multiplications and one addition, and one number kept between samples"
+  },
+  "declarations_digest": "sha256:48b4416abc6c9aa5bb6a45f0d636f75d43fc3375382ded939c01d85a6a030e15",
+  "sources": {
+    "entry": "sha256:39894f4851b2eae379fd17db274a7ed81d1324ad0423631e3e8eda3acb14c7aa",
+    "rhai": "sha256:5d3dbcbf66df70db9a918eddf56815e12c28c72fccf59a7d380c64d116c2e0e8",
+    "cases": "sha256:2a2e12294c48dd484a6cde7c6d8afbc402c2df3d1382db751fb19a3a55b75de5",
+    "readme": "sha256:39894f4851b2eae379fd17db274a7ed81d1324ad0423631e3e8eda3acb14c7aa",
+    "lean": "sha256:5bfeb6e404968498569ef8607842e98b634c2e55a6e08aad0d4f3e79685fe871"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:3ad7f9c461edb3eee996db748a1fcf6a9800b8c55854add9d3523d1a816bbe65"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-to-emphasise",
+      "rate-and-time-constant"
+    ],
+    "oracle": "weights-that-shrink",
+    "properties": [
+      "one-value-a-sample",
+      "the-two-sides-undo-each-other",
+      "share-and-corner"
+    ],
+    "adapter": "emphasis-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/de-emphasis/algorithm.lean",
+      "digest": "sha256:5bfeb6e404968498569ef8607842e98b634c2e55a6e08aad0d4f3e79685fe871",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:48b4416abc6c9aa5bb6a45f0d636f75d43fc3375382ded939c01d85a6a030e15"
+    }
+  ],
+  "digest": "sha256:014ff686d1dbc0b0166ab1876ad7a8d14905405115d3b22e2b780b9057ba88f4"
+}

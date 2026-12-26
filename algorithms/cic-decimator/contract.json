@@ -1,0 +1,214 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "cic-decimator",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "whole-samples-that-fit",
+          "statement": "bits is a whole number from 2 to 48, and samples holds 1 to 1024 whole numbers that fit a register of so many bits."
+        },
+        {
+          "id": "sizes-and-gain",
+          "statement": "down is 1 to 64, stages 1 to 6 and delay 1 or 2, all whole, and (down·delay)^stages is at most 2^40."
+        }
+      ],
+      "oracle": "weights-of-the-moving-sums",
+      "properties": [
+        "one-output-a-block",
+        "values-are-the-weighted-sums",
+        "gain-and-width",
+        "wraps-of-the-running-sums"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "kept-values"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model in whole numbers, that the running sums, the decimation and the differences give the same outputs as that many moving sums kept once in down, that registers which wrap at every addition differ from that answer by a multiple of their size, that the answer is exact where the gain times the largest sample fits a register, that a constant comes out gain times as large once the filter has filled, and that each reference case has the values stated of the moving sums. Nothing proves what the filter passes or stops, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.CicDecimator",
+          "title": "The CIC decimation filter, the reference cases stated to Lean",
+          "statement": "Answers {down} {delay} {stages} {samples} {values}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "value -= before;",
+          "replace": "value -= 0;"
+        },
+        "editViolates": "values-are-the-weighted-sums",
+        "editLabel": "the differences",
+        "stepWord": "Output",
+        "lieViolates": [
+          "values-are-the-weighted-sums"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a running sum less its own past is a moving sum, and why the difference may be taken after decimation.",
+        "Work out the register's width from the decimation, the stages and the samples.",
+        "Find the frequencies the filter removes completely, and say why they are the right ones."
+      ],
+      "misconceptions": [
+        "The running sums overflow all the time, and this is not a fault; only an answer too large for the register is.",
+        "The filter is not flat in its band; it droops, more with every stage.",
+        "A wider register in the differences does not help where the running sums were narrower."
+      ],
+      "exercises": [
+        {
+          "id": "difference-too-short",
+          "prompt": "Take each difference from the value itself, not from the one kept before, by reading the line after the value went in. With a delay of one the output is nothing at all; run it and read which property the independent oracle names.",
+          "input": {
+            "samples": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "down": 4,
+            "stages": 2,
+            "delay": 1,
+            "bits": 6
+          },
+          "mutations": [
+            {
+              "find": "let before = kept[s].remove(0);\n            kept[s].push(value);",
+              "replace": "kept[s].push(value);\n            kept[s].remove(0);\n            let before = kept[s][0];"
+            }
+          ],
+          "violates": [
+            "values-are-the-weighted-sums"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same mistake with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "down": 4,
+            "stages": 2,
+            "delay": 1,
+            "bits": 6
+          },
+          "mutations": [
+            {
+              "find": "let before = kept[s].remove(0);\n            kept[s].push(value);",
+              "replace": "kept[s].push(value);\n            kept[s].remove(0);\n            let before = kept[s][0];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "values-are-the-weighted-sums"
+          ]
+        }
+      ]
+    },
+    "complexity": "N additions a sample coming in and N more an output, no multiplication, and N(1 + M) registers whatever the decimation"
+  },
+  "declarations_digest": "sha256:fe5bee362ff5caf8007cc7249efcb49e1f41fde5daff1ab90c69e0d3e2220f7f",
+  "sources": {
+    "entry": "sha256:a00064aa6732340ec25625f615507376d9a61a1f4aef67573640905396d9fa31",
+    "rhai": "sha256:6fc4c76912c846319a13db2e284a9f81163dc1cab8df1e753844006f703c3df8",
+    "cases": "sha256:2413e617ededd8597ab8d9165d339e97fc68c5229e6fb9dc4601cc72b81d0b13",
+    "readme": "sha256:a00064aa6732340ec25625f615507376d9a61a1f4aef67573640905396d9fa31",
+    "lean": "sha256:d79bec7042520cc5d071b262eebe54c4c93b4ea224f4f1b86231144c8134d9ca"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:c82eef779cfd141e63c1d17ed87feae283f0c8f6823d2450e33cc12d45d67584"
+    }
+  },
+  "registry": {
+    "validators": [
+      "whole-samples-that-fit",
+      "sizes-and-gain"
+    ],
+    "oracle": "weights-of-the-moving-sums",
+    "properties": [
+      "one-output-a-block",
+      "values-are-the-weighted-sums",
+      "gain-and-width",
+      "wraps-of-the-running-sums"
+    ],
+    "adapter": "kept-values"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/cic-decimator/algorithm.lean",
+      "digest": "sha256:d79bec7042520cc5d071b262eebe54c4c93b4ea224f4f1b86231144c8134d9ca",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:fe5bee362ff5caf8007cc7249efcb49e1f41fde5daff1ab90c69e0d3e2220f7f"
+    }
+  ],
+  "digest": "sha256:1e26969bfbe1e6f11938a646cd608176c3fbd646a7ae0942a82bf9f5bfb09e9d"
+}

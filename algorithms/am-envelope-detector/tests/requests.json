@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {"id":"silence-all-along","input":{"i":[0,0],"q":[0,0],"average":3}},
+    {"id":"no-samples","input":{"i":[],"q":[],"average":3},"refused":"every sample needs its in-phase and its quadrature part"},
+    {"id":"a-part-missing","input":{"i":[1,2],"q":[1],"average":3},"refused":"every sample needs its in-phase and its quadrature part"}
+  ],
+  "lies": [
+    {"id":"a-step-left-out","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps":[]}},
+    {"id":"a-step-out-of-order","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/n":0}},
+    {"id":"another-envelope","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/envelope":11}},
+    {"id":"an-envelope-below-zero","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/envelope":-10}},
+    {"id":"another-carrier","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/carrier":8}},
+    {"id":"another-audio","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/audio":0.5}},
+    {"id":"a-sound-out-of-silence","input":{"i":[0,0],"q":[0,0],"average":3},"set":{"/steps/1/audio":0.5}},
+    {"id":"another-last-carrier","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/carrier":5}},
+    {"id":"another-peak","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/peak":5}},
+    {"id":"another-valley","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/valley":10}},
+    {"id":"another-depth","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/depth":0.5}},
+    {"id":"a-depth-out-of-silence","input":{"i":[0,0],"q":[0,0],"average":3},"set":{"/depth":1}}
+  ]
+}

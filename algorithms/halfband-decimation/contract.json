@@ -1,0 +1,206 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "halfband-decimation",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "a-signal-to-halve",
+          "statement": "samples holds 1 to 1024 numbers within ±1e6."
+        },
+        {
+          "id": "one-side-of-the-filter",
+          "statement": "side holds 1 to 64 numbers within ±1e6."
+        }
+      ],
+      "oracle": "filter-with-its-zeros",
+      "properties": [
+        "one-output-a-pair",
+        "values-are-the-whole-filter",
+        "gains-add-up-to-one",
+        "half-the-products-and-half-again"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "halved-outputs"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over any commutative ring, that the middle sample and the pairs give the whole convolution with all the coefficients, the zeros among them, that the outputs for a signal and for the same signal with every other sample turned round add up to twice the middle coefficient times the middle sample, that a constant comes out times the sum of the filter, and that each reference case has the values stated of the whole convolution. Nothing proves how well a filter stops, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.HalfbandDecimation",
+          "title": "The half-band decimation filter, the reference cases stated to Lean",
+          "statement": "Answers {mid} {nums} {samples} {values}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let away = 2 * k + 1;",
+          "replace": "let away = 2 * k;"
+        },
+        "editViolates": "values-are-the-whole-filter",
+        "editLabel": "the pairs",
+        "stepWord": "Output",
+        "lieViolates": [
+          "values-are-the-whole-filter"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why half of the coefficients are zero when the filter cuts at a quarter of the sample rate.",
+        "Predict the gain of the tone that folds from the gain of the wanted one.",
+        "Count the multiplications the zeros and the mirror image save."
+      ],
+      "misconceptions": [
+        "The filter does not stop what lies just above the new half rate; there it still passes nearly a half.",
+        "The ripple in the band cannot be chosen apart from that in the stopband; the one is the other's mirror image.",
+        "The middle coefficient is a half exactly, not about a half, whatever the design."
+      ],
+      "exercises": [
+        {
+          "id": "distance-of-two",
+          "prompt": "Reach one place further out in every pair, as if the zeros were at the odd distances, then run it and read which property the independent oracle names. A constant hides the mistake.",
+          "input": {
+            "samples": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              7,
+              6,
+              5
+            ],
+            "side": [
+              0.28125,
+              -0.03125
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let away = 2 * k + 1;",
+              "replace": "let away = 2 * k;"
+            }
+          ],
+          "violates": [
+            "values-are-the-whole-filter"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same mistake with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              7,
+              6,
+              5
+            ],
+            "side": [
+              0.28125,
+              -0.03125
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let away = 2 * k + 1;",
+              "replace": "let away = 2 * k;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "values-are-the-whole-filter"
+          ]
+        }
+      ]
+    },
+    "complexity": "K + 1 multiplications and 2K additions an output, for a filter of 4K − 1 coefficients"
+  },
+  "declarations_digest": "sha256:fea53fdf529294ff6d8a99063c5da6ed5d79af088e53730b6b80ed2f01f83f5d",
+  "sources": {
+    "entry": "sha256:52fe8a6e21ccf4ff16b85ccac4a222cbfc739f0834e191f96243ee6023089b15",
+    "rhai": "sha256:fbd31b0cb59a165dea68ba261cad8883801ff805352ca6c4af6e540490ff3d63",
+    "cases": "sha256:b2e6b51a849e5eeb37ec96a42d8b0e3f7e24fad2a21db0ac1e65ee629c2cfd6b",
+    "readme": "sha256:52fe8a6e21ccf4ff16b85ccac4a222cbfc739f0834e191f96243ee6023089b15",
+    "lean": "sha256:f2865ae0451000903e89cf2858dc0eed5fa3a73c5c3f0342673e1c93c2cf1b62"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:eea5c27795468b3b4c18fde4ba7fccb2d24a9cda9e172dfaccd68bd376e725bd"
+    }
+  },
+  "registry": {
+    "validators": [
+      "a-signal-to-halve",
+      "one-side-of-the-filter"
+    ],
+    "oracle": "filter-with-its-zeros",
+    "properties": [
+      "one-output-a-pair",
+      "values-are-the-whole-filter",
+      "gains-add-up-to-one",
+      "half-the-products-and-half-again"
+    ],
+    "adapter": "halved-outputs"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/halfband-decimation/algorithm.lean",
+      "digest": "sha256:f2865ae0451000903e89cf2858dc0eed5fa3a73c5c3f0342673e1c93c2cf1b62",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:fea53fdf529294ff6d8a99063c5da6ed5d79af088e53730b6b80ed2f01f83f5d"
+    }
+  ],
+  "digest": "sha256:03ed911634ab8fb102eebf29a2849b38395b48d59eb037f9dea2ca1e61cc6943"
+}

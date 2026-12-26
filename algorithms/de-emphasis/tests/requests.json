@@ -1,0 +1,16 @@
+{
+  "requests": [
+    {"id":"no-samples","input":{"samples":[],"sample_rate":48000,"tau":50,"boost":false},"refused":"there are no samples"},
+    {"id":"whole-numbers","input":{"samples":[3,-1,2],"sample_rate":48000,"tau":50,"boost":true}},
+    {"id":"silence","input":{"samples":[0,0],"sample_rate":48000,"tau":50,"boost":false}}
+  ],
+  "lies": [
+    {"id":"a-value-left-out","input":{"samples":[1,2],"sample_rate":60000,"tau":50,"boost":false},"set":{"/steps":[]}},
+    {"id":"another-share","input":{"samples":[1,2],"sample_rate":60000,"tau":50,"boost":false},"set":{"/keep":0.7}},
+    {"id":"another-corner","input":{"samples":[1,2],"sample_rate":60000,"tau":50,"boost":false},"set":{"/corner":3000}},
+    {"id":"out-of-order","input":{"samples":[1,2],"sample_rate":60000,"tau":50,"boost":false},"set":{"/steps/1/n":0}},
+    {"id":"another-change","input":{"samples":[1,2],"sample_rate":60000,"tau":50,"boost":false},"set":{"/steps/1/change":0}},
+    {"id":"the-receiver-off","input":{"samples":[1],"sample_rate":60000,"tau":50,"boost":false},"set":{"/steps/0/value":1,"/steps/0/change":1}},
+    {"id":"the-station-off","input":{"samples":[1],"sample_rate":60000,"tau":50,"boost":true},"set":{"/steps/0/value":1,"/steps/0/change":1}}
+  ]
+}

@@ -1,0 +1,157 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "digital-pll"
+title = "Digital phase-locked loop"
+status = "live"
+engine = "signal"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "i"
+label = "I"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "q"
+label = "Q"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["damping", "frequency", "settled"]
+
+[[flow.params]]
+key = "ki"
+label = "Ki"
+kind = "range"
+min = 0.000001
+max = 3.999
+step = 0.001
+value = 0.25
+
+[[flow.params]]
+key = "kp"
+label = "Kp"
+kind = "range"
+min = 0.001
+max = 1.999
+step = 0.001
+value = 0.7
+
+[[flow.params]]
+key = "sample_rate"
+label = "Sample rate"
+kind = "range"
+min = 1
+max = 1000000000
+step = 999999.999
+value = 8000
+
+[[flow.params]]
+key = "start"
+label = "Start"
+kind = "range"
+min = -500000000
+max = 500000000
+step = 1000000
+value = 0
+
+[capability]
+id = "algoglyph.digital-pll"
+tool = "algoglyph_digital-pll"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/digital-pll/algorithm.rhai"
+digest = "sha256:d0dadc42ffaff3e46f2f24b94422528296f0a8f1a9b203e8c9b3e53f27b8acc0"
+contract_digest = "sha256:12736d283b93137a46c4167e1466150506f90d18f4c48f41b761fce5bec0a4e5"
+check = true
+
+[[capability.params]]
+default = [0, -0.8, -0.96, -0.352, 0.5376, 0.99712, 0.658944, -0.2063872, -0.90660864, -0.881543168]
+help = "the in-phase part of every sample, 1 to 512 values within ±1e6"
+label = "I"
+max_items = 512
+path = "i"
+type = "json"
+
+[[capability.params]]
+default = 0.25
+help = "how much of the error the frequency takes"
+label = "Ki"
+max = 3.999
+min = 0.000001
+path = "ki"
+step = 0.001
+type = "number"
+
+[[capability.params]]
+default = 0.7
+help = "how much of the error the phase takes at once"
+label = "Kp"
+max = 1.999
+min = 0.001
+path = "kp"
+step = 0.001
+type = "number"
+
+[[capability.params]]
+default = [1, 0.6, -0.28, -0.936, -0.8432, -0.07584, 0.752192, 0.9784704, 0.42197248, -0.472103424]
+help = "the quadrature part, one value for every in-phase one"
+label = "Q"
+max_items = 512
+path = "q"
+type = "json"
+
+[[capability.params]]
+default = 8000
+help = "samples a second"
+label = "Sample rate"
+max = 1000000000
+min = 1
+path = "sample_rate"
+type = "number"
+
+[[capability.params]]
+default = 0
+help = "the oscillator's frequency at the start, in Hz, within half the sample rate"
+label = "Start"
+max = 500000000
+min = -500000000
+path = "start"
+type = "number"
+
+[[capability.views]]
+keys = ["damping", "frequency", "settled"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["error", "frequency", "n", "phase"]
+key = "steps"
+kind = "table"

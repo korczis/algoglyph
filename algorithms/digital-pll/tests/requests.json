@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {"id":"no-samples","input":{"i":[],"q":[],"sample_rate":1,"kp":1,"ki":1,"start":0},"refused":"every sample needs its in-phase and its quadrature part"},
+    {"id":"gains-too-large","input":{"i":[1],"q":[0],"sample_rate":1,"kp":1.9,"ki":0.3,"start":0},"refused":"the loop is unstable with these gains"},
+    {"id":"start-beyond-half-the-rate","input":{"i":[1],"q":[0],"sample_rate":1,"kp":1,"ki":1,"start":0.6},"refused":"the start must lie within half of the sample rate"},
+    {"id":"every-quarter","input":{"i":[1,0,-1,0,-1,1,0.6],"q":[0,1,0,-1,-1,-1,0.8],"sample_rate":8,"kp":0.9,"ki":0.4,"start":1}}
+  ],
+  "lies": [
+    {"id":"no-steps","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/steps":[]}},
+    {"id":"a-step-out-of-order","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/steps/1/n":0}},
+    {"id":"another-phase","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/steps/1/phase":0.25}},
+    {"id":"another-error","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/steps/0/error":0.2}},
+    {"id":"the-opposite-error","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/steps/0/error":-0.25}},
+    {"id":"another-frequency-held","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/steps/1/frequency":0}},
+    {"id":"an-error-of-nothing","input":{"i":[0],"q":[0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/steps/0/error":0.001}},
+    {"id":"another-frequency-found","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/frequency":1}},
+    {"id":"another-damping","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/damping":0.6}},
+    {"id":"a-negative-damping","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/damping":-0.5}},
+    {"id":"settled-too-soon","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/settled":1}}
+  ]
+}

@@ -1830,6 +1830,37 @@ sources:
     author: Joseph Tierney, Charles M. Rader, Bernard Gold
     year: 1971
     kind: paper
+  - id: hogenauer-1981
+    title: An economical class of digital filters for decimation and interpolation
+    author: Eugene B. Hogenauer
+    publisher: IEEE Transactions on Acoustics, Speech, and Signal Processing
+    year: 1981
+    kind: paper
+    url: https://doi.org/10.1109/TASSP.1981.1163535
+  - id: cenelec-en-50067-1998
+    title: 'Specification of the radio data system (RDS) for VHF/FM sound broadcasting in the frequency range from 87,5 to 108,0 MHz (EN 50067:1998)'
+    publisher: CENELEC
+    year: 1998
+    kind: report
+    url: https://www.dinmedia.de/en/standard/en-50067/10130364
+  - id: gardner-phaselock-2005
+    title: Phaselock Techniques (third edition)
+    author: Floyd M. Gardner
+    publisher: Wiley
+    year: 2005
+    kind: book
+  - id: crochiere-rabiner-1983
+    title: Multirate Digital Signal Processing
+    author: Ronald E. Crochiere, Lawrence R. Rabiner
+    publisher: Prentice-Hall
+    year: 1983
+    kind: book
+  - id: haykin-communication-2001
+    title: Communication Systems (fourth edition)
+    author: Simon Haykin
+    publisher: Wiley
+    year: 2001
+    kind: book
   - id: lyons-udsp-2010
     title: Understanding Digital Signal Processing (third edition)
     author: Richard G. Lyons

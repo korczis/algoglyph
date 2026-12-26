@@ -6,9 +6,12 @@ title: "Signals and sound: batch 8, the signal plates"
 slug: signals-and-sound-batch-8-signal-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: adpcm, celp, delta-modulation, linear-predictive-coding, mdct-tdac, mu-law-companding, perceptual-entropy, polyphase-quadrature-filter, qmf-filter-bank, spectral-band-replication, temporal-noise-shaping, adaptive-noise-cancelling, constant-modulus-algorithm, delay-and-sum-beamformer, fast-block-lms, lms-adaptive-filter, nlms-adaptive-filter, wiener-filter."
+objective: "Make live, each with its Rhai package: wsola-time-stretch, adpcm, celp, delta-modulation, linear-predictive-coding, mdct-tdac, mu-law-companding, perceptual-entropy, polyphase-quadrature-filter, qmf-filter-bank, spectral-band-replication, temporal-noise-shaping, adaptive-noise-cancelling, constant-modulus-algorithm, delay-and-sum-beamformer, fast-block-lms, lms-adaptive-filter, nlms-adaptive-filter, wiener-filter."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/signal/wsola-time-stretch.ts
+  - algorithms/wsola-time-stretch
+  - catalogue/entries/wsola-time-stretch.md
   - src/kernels/signal/adpcm.ts
   - algorithms/adpcm
   - catalogue/entries/adpcm.md

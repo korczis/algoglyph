@@ -1,0 +1,208 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "polyphase-resampler",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "signal-and-filter",
+          "statement": "samples holds 1 to 512 numbers and filter 1 to 1024 numbers, all within ±1e6."
+        },
+        {
+          "id": "whole-ratio",
+          "statement": "up and down are whole numbers from 1 to 64, and at most 4096 values come out."
+        }
+      ],
+      "oracle": "zeros-written",
+      "properties": [
+        "places-in-the-fast-rate",
+        "values-are-the-whole-convolution",
+        "gains-of-the-phases",
+        "only-real-samples-multiplied"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "resampled-outputs"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over any commutative ring, that at every place of the fast rate the sum over one phase of the filter equals the whole convolution with the zero-stuffed signal, so every output is that convolution at its place, that a constant passes unchanged wherever a phase adds up to one, and that each reference case has the values stated of the zero-stuffed convolution. Nothing proves what a filter removes, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.PolyphaseResampler",
+          "title": "Polyphase rational resampling, the reference cases stated to Lean",
+          "statement": "Answers {up} {down} {filter} {samples} {values}",
+          "proof": "answers_of (by decide +kernel)"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let j = phase;",
+          "replace": "let j = 0;"
+        },
+        "editViolates": "values-are-the-whole-convolution",
+        "editLabel": "the phases",
+        "stepWord": "Output",
+        "lieViolates": [
+          "values-are-the-whole-convolution"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Find the newest sample and the phase of any output from its number and the ratio alone.",
+        "Explain where the copies of a tone come from and why the filter must cut at half of the slower rate.",
+        "Count the multiplications an output costs, with the zeros and without."
+      ],
+      "misconceptions": [
+        "The polyphase form is no approximation; it leaves out only products with a zero.",
+        "A larger L does not cost more an output; each phase is as short as the filter is long in samples of the slower rate.",
+        "Leaving samples out without a filter does not merely lose detail; tones above half of the new rate come back as false ones."
+      ],
+      "exercises": [
+        {
+          "id": "always-the-first-phase",
+          "prompt": "Start every output at the first coefficient, as if all phases were alike, then run it and read which property the independent oracle names. A signal that hardly changes hides the mistake.",
+          "input": {
+            "samples": [
+              0,
+              3,
+              6,
+              3,
+              0,
+              -3,
+              -6,
+              -3
+            ],
+            "up": 3,
+            "down": 2,
+            "filter": [
+              1,
+              2,
+              3,
+              2,
+              1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let j = phase;",
+              "replace": "let j = 0;"
+            }
+          ],
+          "violates": [
+            "values-are-the-whole-convolution"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same mistake with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              0,
+              3,
+              6,
+              3,
+              0,
+              -3,
+              -6,
+              -3
+            ],
+            "up": 3,
+            "down": 2,
+            "filter": [
+              1,
+              2,
+              3,
+              2,
+              1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let j = phase;",
+              "replace": "let j = 0;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "values-are-the-whole-convolution"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(K/L) multiplications an output for a filter of K coefficients and a rate going up by L, whatever it goes down by"
+  },
+  "declarations_digest": "sha256:094f8a4a9879d13c89d229e7acf253172b97fb7e095a77be4b2e19df49574857",
+  "sources": {
+    "entry": "sha256:f02b247b0248d629b1e56dfcf47c2e3ade5f94dd3e9da9198bccb0fa805a46b7",
+    "rhai": "sha256:f4890d4a1b7fadf361317f6a98d3009aca8618bea3fa2995e95871f51233f164",
+    "cases": "sha256:09f2a1e6d9db99ba482b219bee64c1c85a7da52f0a76ce275b8fcd17997d17f7",
+    "readme": "sha256:f02b247b0248d629b1e56dfcf47c2e3ade5f94dd3e9da9198bccb0fa805a46b7",
+    "lean": "sha256:0b89c3a462980cd0c7f13f4040ddff00959f94c78fbb4235bd42f828ed5834d4"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:032082c9aca200f0f3dba470d64a1954d1e55e4ef52bac2a8fda347c36051527"
+    }
+  },
+  "registry": {
+    "validators": [
+      "signal-and-filter",
+      "whole-ratio"
+    ],
+    "oracle": "zeros-written",
+    "properties": [
+      "places-in-the-fast-rate",
+      "values-are-the-whole-convolution",
+      "gains-of-the-phases",
+      "only-real-samples-multiplied"
+    ],
+    "adapter": "resampled-outputs"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/polyphase-resampler/algorithm.lean",
+      "digest": "sha256:0b89c3a462980cd0c7f13f4040ddff00959f94c78fbb4235bd42f828ed5834d4",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:094f8a4a9879d13c89d229e7acf253172b97fb7e095a77be4b2e19df49574857"
+    }
+  ],
+  "digest": "sha256:e661df8a2dc89cf6f8437eb6b51f8093faabe7fb858a7c92c4c130d03a5f3064"
+}

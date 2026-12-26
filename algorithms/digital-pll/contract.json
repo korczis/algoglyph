@@ -1,0 +1,223 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "digital-pll",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "tone-in-pairs",
+          "statement": "i and q are equally long and hold 1 to 512 numbers within ±1e6."
+        },
+        {
+          "id": "gains-that-hold",
+          "statement": "kp is above 0 and below 2, ki is above 0, and 2·kp + ki is below 4."
+        },
+        {
+          "id": "start-within-the-band",
+          "statement": "sample_rate is a number from 1 to 1e9, and start lies within half of it either way."
+        }
+      ],
+      "oracle": "loop-on-angles",
+      "properties": [
+        "errors-are-the-angle-left",
+        "phases-follow-the-gains",
+        "frequency-is-the-sum-of-errors",
+        "damping-and-settling"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "loop-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model in exact fractions and while no error wraps, the recursion the phase error obeys whatever the tone's frequency, that a locked loop stays locked, that a loop at rest has no phase error and the tone's own frequency, that the frequency is where it began plus the second gain times the errors added up, that both gains at 1 remove any error in two samples, and that each reference case has the exact last error and frequency stated. Nothing proves that the loop catches a tone from far away, or anything about noise or rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DigitalPll",
+          "title": "The digital phase-locked loop, the reference cases stated to Lean",
+          "statement": "Answers {p} {gi} {g} ({num}) ({start_num}) {den} {n} ({error}) ({frequency}) {scale}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "frequency += ki * error;",
+          "replace": "frequency += 0.0 * error;"
+        },
+        "editViolates": "phases-follow-the-gains",
+        "editLabel": "the loop",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "phases-follow-the-gains"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a loop with one correction trails a tone of another frequency, and one with two does not.",
+        "Choose the loop's own frequency between a fast catch and a calm phase.",
+        "Read from the damping whether the loop overshoots."
+      ],
+      "misconceptions": [
+        "A steady difference of frequency leaves no phase error in this loop; the second gain adds the error up until none is left.",
+        "A larger gain is not a better loop; it catches faster and passes more of the noise into the phase.",
+        "The error does not simply shrink from far away; it wraps round the circle, and the loop slips whole turns first."
+      ],
+      "exercises": [
+        {
+          "id": "one-gain-only",
+          "prompt": "Take the frequency correction out, as if turning the phase after the tone were enough, then run it and read which property the independent oracle names. The error settles at a constant and never reaches zero.",
+          "input": {
+            "i": [
+              1,
+              0,
+              -1,
+              0,
+              1,
+              0,
+              -1,
+              0
+            ],
+            "q": [
+              0,
+              1,
+              0,
+              -1,
+              0,
+              1,
+              0,
+              -1
+            ],
+            "sample_rate": 8000,
+            "kp": 1,
+            "ki": 0.5,
+            "start": 0
+          },
+          "mutations": [
+            {
+              "find": "frequency += ki * error;",
+              "replace": "frequency += 0.0 * error;"
+            }
+          ],
+          "violates": [
+            "phases-follow-the-gains"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same loop of one gain with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "i": [
+              1,
+              0,
+              -1,
+              0,
+              1,
+              0,
+              -1,
+              0
+            ],
+            "q": [
+              0,
+              1,
+              0,
+              -1,
+              0,
+              1,
+              0,
+              -1
+            ],
+            "sample_rate": 8000,
+            "kp": 1,
+            "ki": 0.5,
+            "start": 0
+          },
+          "mutations": [
+            {
+              "find": "frequency += ki * error;",
+              "replace": "frequency += 0.0 * error;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "phases-follow-the-gains"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) a sample, one sine and cosine, one arctangent and a few multiplications, and two numbers kept between samples"
+  },
+  "declarations_digest": "sha256:cb00dd1820f841175c8d127d32d17c0a1c881bc14264d7545ba6dc2410f584e4",
+  "sources": {
+    "entry": "sha256:d1b9d2bbafc1f43e4d2e3c43095ca0efaf35194c5c2d3d52a6645e4c9fac9b61",
+    "rhai": "sha256:d0dadc42ffaff3e46f2f24b94422528296f0a8f1a9b203e8c9b3e53f27b8acc0",
+    "cases": "sha256:2e1748e961c0a62c297a1b0d5e2dab63a366763a0853001abc5effd1f41af7b1",
+    "readme": "sha256:d1b9d2bbafc1f43e4d2e3c43095ca0efaf35194c5c2d3d52a6645e4c9fac9b61",
+    "lean": "sha256:74821f2c56c13713fe5e30f1e44f647adcdddd924d129dc9c07c88577664bf59"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:12736d283b93137a46c4167e1466150506f90d18f4c48f41b761fce5bec0a4e5"
+    }
+  },
+  "registry": {
+    "validators": [
+      "tone-in-pairs",
+      "gains-that-hold",
+      "start-within-the-band"
+    ],
+    "oracle": "loop-on-angles",
+    "properties": [
+      "errors-are-the-angle-left",
+      "phases-follow-the-gains",
+      "frequency-is-the-sum-of-errors",
+      "damping-and-settling"
+    ],
+    "adapter": "loop-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/digital-pll/algorithm.lean",
+      "digest": "sha256:74821f2c56c13713fe5e30f1e44f647adcdddd924d129dc9c07c88577664bf59",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:cb00dd1820f841175c8d127d32d17c0a1c881bc14264d7545ba6dc2410f584e4"
+    }
+  ],
+  "digest": "sha256:a9a07ac3231891bdbdc0090e87ca49b7b8d139686e07155e69ba20f938043608"
+}

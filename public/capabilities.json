@@ -2603,6 +2603,343 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:8aaa97a67f19478d9ec003d40f9190c47cd2564c8ae540f954551db8d858b820",
+        "origin": {
+          "check": true,
+          "digest": "sha256:d911fb2ca3a0e48b6eb4189974810b6023b5b89ed7619f797739a5e1fff3c108",
+          "entry": "am-envelope-detector",
+          "kind": "rhai",
+          "package": "am-envelope-detector",
+          "path": "algorithms/am-envelope-detector/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 4,
+            "help": "over how many samples the carrier is averaged; 1 follows every sample and leaves no sound",
+            "label": "Average",
+            "max": 4096,
+            "min": 1,
+            "path": "average",
+            "type": "integer"
+          },
+          {
+            "default": [
+              4.0,
+              6.0,
+              8.0,
+              6.0,
+              4.0,
+              2.0,
+              0.0,
+              2.0,
+              4.0
+            ],
+            "help": "the in-phase part of every sample, 1 to 512 values within ±1e6",
+            "label": "I",
+            "max_items": 512,
+            "path": "i",
+            "type": "json"
+          },
+          {
+            "default": [
+              3.0,
+              8.0,
+              15.0,
+              8.0,
+              3.0,
+              0.0,
+              1.0,
+              0.0,
+              3.0
+            ],
+            "help": "the quadrature part, one value for every in-phase one",
+            "label": "Q",
+            "max_items": 512,
+            "path": "q",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "carrier",
+              "depth",
+              "peak",
+              "valley"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "audio",
+              "carrier",
+              "envelope",
+              "n"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "average": 4,
+            "i": [
+              4.0,
+              6.0,
+              8.0,
+              6.0,
+              4.0,
+              2.0,
+              0.0,
+              2.0,
+              4.0
+            ],
+            "q": [
+              3.0,
+              8.0,
+              15.0,
+              8.0,
+              3.0,
+              0.0,
+              1.0,
+              0.0,
+              3.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "average": 2,
+            "i": [
+              0.0,
+              0.0,
+              3.0,
+              6.0,
+              3.0
+            ],
+            "q": [
+              0.0,
+              0.0,
+              4.0,
+              8.0,
+              4.0
+            ]
+          },
+          "name": "arrival"
+        },
+        {
+          "input": {
+            "average": 8,
+            "i": [
+              5.0,
+              4.0,
+              3.0,
+              0.0,
+              -3.0,
+              -4.0,
+              -5.0
+            ],
+            "q": [
+              0.0,
+              3.0,
+              4.0,
+              5.0,
+              4.0,
+              3.0,
+              0.0
+            ]
+          },
+          "name": "carrier"
+        }
+      ],
+      "id": "algoglyph.am-envelope-detector",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "average": {
+            "description": "over how many samples the carrier is averaged; 1 follows every sample and leaves no sound",
+            "maximum": 4096,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "i": {
+            "description": "the in-phase part of every sample, 1 to 512 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 512,
+            "type": "array"
+          },
+          "q": {
+            "description": "the quadrature part, one value for every in-phase one",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 512,
+            "type": "array"
+          }
+        },
+        "required": [
+          "average",
+          "i",
+          "q"
+        ],
+        "title": "AM envelope detection request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "carrier": {
+            "type": "number"
+          },
+          "depth": {
+            "type": "number"
+          },
+          "peak": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "audio": {
+                  "type": "number"
+                },
+                "carrier": {
+                  "type": "number"
+                },
+                "envelope": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "audio",
+                "carrier",
+                "envelope",
+                "n"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "valley": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "carrier",
+          "depth",
+          "peak",
+          "steps",
+          "valley"
+        ],
+        "title": "AM envelope detection result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The sound of an amplitude-modulated station from its IQ samples: the length of every sample is the envelope, its running average is the carrier, and what is left, divided by the carrier, is the message.",
+      "title": "AM envelope detection"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:9bffc6197290b22ece1fda34edc532616aff37b720f9d7477d7b6b5b182c2d43",
         "origin": {
           "check": true,
@@ -6516,6 +6853,375 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:c82eef779cfd141e63c1d17ed87feae283f0c8f6823d2450e33cc12d45d67584",
+        "origin": {
+          "check": true,
+          "digest": "sha256:6fc4c76912c846319a13db2e284a9f81163dc1cab8df1e753844006f703c3df8",
+          "entry": "cic-decimator",
+          "kind": "rhai",
+          "package": "cic-decimator",
+          "path": "algorithms/cic-decimator/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 6,
+            "help": "bits of every register, its sign included",
+            "label": "Bits",
+            "max": 48,
+            "min": 2,
+            "path": "bits",
+            "type": "integer"
+          },
+          {
+            "default": 1,
+            "help": "kept values a difference reaches back over, M",
+            "label": "Delay",
+            "max": 2,
+            "min": 1,
+            "path": "delay",
+            "type": "integer"
+          },
+          {
+            "default": 4,
+            "help": "how many samples go into one, R",
+            "label": "Down",
+            "max": 64,
+            "min": 1,
+            "path": "down",
+            "type": "integer"
+          },
+          {
+            "default": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "help": "the signal, 1 to 1024 whole numbers that fit a register",
+            "label": "Samples",
+            "max_items": 1024,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 2,
+            "help": "running sums, and as many differences, N",
+            "label": "Stages",
+            "max": 6,
+            "min": 1,
+            "path": "stages",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "fits",
+              "gain",
+              "needed",
+              "wraps"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "m",
+              "sum",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "bits": 6,
+            "delay": 1,
+            "down": 4,
+            "samples": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "stages": 2
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "bits": 8,
+            "delay": 1,
+            "down": 4,
+            "samples": [
+              5,
+              0,
+              -5,
+              0,
+              5,
+              0,
+              -5,
+              0,
+              5,
+              0,
+              -5,
+              0,
+              5,
+              0,
+              -5,
+              0
+            ],
+            "stages": 1
+          },
+          "name": "a-null"
+        },
+        {
+          "input": {
+            "bits": 5,
+            "delay": 1,
+            "down": 4,
+            "samples": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "stages": 2
+          },
+          "name": "too-narrow"
+        }
+      ],
+      "id": "algoglyph.cic-decimator",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "bits": {
+            "description": "bits of every register, its sign included",
+            "maximum": 48,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "delay": {
+            "description": "kept values a difference reaches back over, M",
+            "maximum": 2,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "down": {
+            "description": "how many samples go into one, R",
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "samples": {
+            "description": "the signal, 1 to 1024 whole numbers that fit a register",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          },
+          "stages": {
+            "description": "running sums, and as many differences, N",
+            "maximum": 6,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bits",
+          "delay",
+          "down",
+          "samples",
+          "stages"
+        ],
+        "title": "CIC decimation filter request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "fits": {
+            "type": "boolean"
+          },
+          "gain": {
+            "type": "integer"
+          },
+          "needed": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "m": {
+                  "type": "integer"
+                },
+                "sum": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "m",
+                "sum",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "wraps": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fits",
+          "gain",
+          "needed",
+          "steps",
+          "wraps"
+        ],
+        "title": "CIC decimation filter result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A sample rate brought down by `down` with additions alone: `stages` running sums, one value kept in every `down`, and `stages` differences over `delay` kept values.",
+      "title": "CIC decimation filter"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:b365814553bd2765f9d881944977598a4e57c2e3497d7dd9df3554c4e3df5a0c",
         "origin": {
           "check": true,
@@ -8961,6 +9667,308 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:3ad7f9c461edb3eee996db748a1fcf6a9800b8c55854add9d3523d1a816bbe65",
+        "origin": {
+          "check": true,
+          "digest": "sha256:5d3dbcbf66df70db9a918eddf56815e12c28c72fccf59a7d380c64d116c2e0e8",
+          "entry": "de-emphasis",
+          "kind": "rhai",
+          "package": "de-emphasis",
+          "path": "algorithms/de-emphasis/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": false,
+            "help": "true for what the station does, false for what the receiver does",
+            "label": "Boost",
+            "path": "boost",
+            "type": "boolean"
+          },
+          {
+            "default": 60000.0,
+            "help": "samples a second, 1000 to 1e7",
+            "label": "Sample rate",
+            "max": 10000000.0,
+            "min": 1000.0,
+            "path": "sample_rate",
+            "type": "number",
+            "unit": "Hz"
+          },
+          {
+            "default": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the signal, 1 to 1024 values within ±1e6",
+            "label": "Samples",
+            "max_items": 1024,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 50.0,
+            "help": "the time constant: 50 in Europe, 75 in America",
+            "label": "Tau",
+            "max": 1000.0,
+            "min": 1.0,
+            "path": "tau",
+            "type": "number",
+            "unit": "µs"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "corner",
+              "keep"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "change",
+              "n",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "boost": false,
+            "sample_rate": 60000.0,
+            "samples": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "tau": 50.0
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "boost": false,
+            "sample_rate": 60000.0,
+            "samples": [
+              0.0,
+              4.0,
+              1.0,
+              1.0,
+              -3.0,
+              0.0
+            ],
+            "tau": 50.0
+          },
+          "name": "receiver"
+        },
+        {
+          "input": {
+            "boost": true,
+            "sample_rate": 60000.0,
+            "samples": [
+              0.0,
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            "tau": 50.0
+          },
+          "name": "station"
+        }
+      ],
+      "id": "algoglyph.de-emphasis",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "boost": {
+            "description": "true for what the station does, false for what the receiver does",
+            "type": "boolean"
+          },
+          "sample_rate": {
+            "description": "samples a second, 1000 to 1e7",
+            "maximum": 10000000.0,
+            "minimum": 1000.0,
+            "type": "number"
+          },
+          "samples": {
+            "description": "the signal, 1 to 1024 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          },
+          "tau": {
+            "description": "the time constant: 50 in Europe, 75 in America",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "boost",
+          "sample_rate",
+          "samples",
+          "tau"
+        ],
+        "title": "De-emphasis request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "corner": {
+            "type": "number"
+          },
+          "keep": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "change": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "change",
+                "n",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "corner",
+          "keep",
+          "steps"
+        ],
+        "title": "De-emphasis result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The treble a station raised before it sent it, brought down again, and the noise of the way with it.",
+      "title": "De-emphasis"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:ef60f356cd0c74a4fc0812bc3651680d03273ef3f4df0e1df78208a173d3fafc",
         "origin": {
           "check": true,
@@ -9380,6 +10388,405 @@
       },
       "summary": "Walk a graph as deep as it goes before backing up: enter a vertex, follow its first edge to a vertex not yet entered, and back up only when a vertex has no edge left. Started from `start`, then from every vertex still unvisited in increasing order, so the result is a forest.",
       "title": "Depth-first search"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:12736d283b93137a46c4167e1466150506f90d18f4c48f41b761fce5bec0a4e5",
+        "origin": {
+          "check": true,
+          "digest": "sha256:d0dadc42ffaff3e46f2f24b94422528296f0a8f1a9b203e8c9b3e53f27b8acc0",
+          "entry": "digital-pll",
+          "kind": "rhai",
+          "package": "digital-pll",
+          "path": "algorithms/digital-pll/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              0.0,
+              -0.8,
+              -0.96,
+              -0.352,
+              0.5376,
+              0.99712,
+              0.658944,
+              -0.2063872,
+              -0.90660864,
+              -0.881543168
+            ],
+            "help": "the in-phase part of every sample, 1 to 512 values within ±1e6",
+            "label": "I",
+            "max_items": 512,
+            "path": "i",
+            "type": "json"
+          },
+          {
+            "default": 0.25,
+            "help": "how much of the error the frequency takes",
+            "label": "Ki",
+            "max": 3.999,
+            "min": 1e-6,
+            "path": "ki",
+            "step": 0.001,
+            "type": "number"
+          },
+          {
+            "default": 0.7,
+            "help": "how much of the error the phase takes at once",
+            "label": "Kp",
+            "max": 1.999,
+            "min": 0.001,
+            "path": "kp",
+            "step": 0.001,
+            "type": "number"
+          },
+          {
+            "default": [
+              1.0,
+              0.6,
+              -0.28,
+              -0.936,
+              -0.8432,
+              -0.07584,
+              0.752192,
+              0.9784704,
+              0.42197248,
+              -0.472103424
+            ],
+            "help": "the quadrature part, one value for every in-phase one",
+            "label": "Q",
+            "max_items": 512,
+            "path": "q",
+            "type": "json"
+          },
+          {
+            "default": 8000.0,
+            "help": "samples a second",
+            "label": "Sample rate",
+            "max": 1000000000,
+            "min": 1,
+            "path": "sample_rate",
+            "type": "number"
+          },
+          {
+            "default": 0.0,
+            "help": "the oscillator's frequency at the start, in Hz, within half the sample rate",
+            "label": "Start",
+            "max": 500000000,
+            "min": -500000000,
+            "path": "start",
+            "type": "number"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "damping",
+              "frequency",
+              "settled"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "error",
+              "frequency",
+              "n",
+              "phase"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "i": [
+              0.0,
+              -0.8,
+              -0.96,
+              -0.352,
+              0.5376,
+              0.99712,
+              0.658944,
+              -0.2063872,
+              -0.90660864,
+              -0.881543168
+            ],
+            "ki": 0.25,
+            "kp": 0.7,
+            "q": [
+              1.0,
+              0.6,
+              -0.28,
+              -0.936,
+              -0.8432,
+              -0.07584,
+              0.752192,
+              0.9784704,
+              0.42197248,
+              -0.472103424
+            ],
+            "sample_rate": 8000.0,
+            "start": 0.0
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "i": [
+              1.0,
+              0.0,
+              -1.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            "ki": 1.0,
+            "kp": 1.0,
+            "q": [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              0.0,
+              1.0
+            ],
+            "sample_rate": 8000.0,
+            "start": 0.0
+          },
+          "name": "deadbeat"
+        },
+        {
+          "input": {
+            "i": [
+              1.0,
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "ki": 1.0,
+            "kp": 1.0,
+            "q": [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -1.0
+            ],
+            "sample_rate": 8000.0,
+            "start": 0.0
+          },
+          "name": "dropout"
+        }
+      ],
+      "id": "algoglyph.digital-pll",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "i": {
+            "description": "the in-phase part of every sample, 1 to 512 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 512,
+            "type": "array"
+          },
+          "ki": {
+            "description": "how much of the error the frequency takes",
+            "maximum": 3.999,
+            "minimum": 1e-6,
+            "type": "number"
+          },
+          "kp": {
+            "description": "how much of the error the phase takes at once",
+            "maximum": 1.999,
+            "minimum": 0.001,
+            "type": "number"
+          },
+          "q": {
+            "description": "the quadrature part, one value for every in-phase one",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 512,
+            "type": "array"
+          },
+          "sample_rate": {
+            "description": "samples a second",
+            "maximum": 1000000000,
+            "minimum": 1,
+            "type": "number"
+          },
+          "start": {
+            "description": "the oscillator's frequency at the start, in Hz, within half the sample rate",
+            "maximum": 500000000,
+            "minimum": -500000000,
+            "type": "number"
+          }
+        },
+        "required": [
+          "i",
+          "ki",
+          "kp",
+          "q",
+          "sample_rate",
+          "start"
+        ],
+        "title": "Digital phase-locked loop request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "damping": {
+            "type": "number"
+          },
+          "frequency": {
+            "type": "number"
+          },
+          "settled": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "error": {
+                  "type": "number"
+                },
+                "frequency": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "phase": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "error",
+                "frequency",
+                "n",
+                "phase"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "damping",
+          "frequency",
+          "settled",
+          "steps"
+        ],
+        "title": "Digital phase-locked loop result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "An oscillator that locks itself to a tone: it compares its own phase with every sample's, turns by a part of the difference, and changes its frequency by a smaller part.",
+      "title": "Digital phase-locked loop"
     },
     {
       "catalogue": [],
@@ -14945,6 +16352,313 @@
       },
       "summary": "The convex hull of a set of points: sort them by angle around the lowest point, then walk them with a stack, popping every point that would make a right turn or no turn at all.",
       "title": "Graham scan"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:eea5c27795468b3b4c18fde4ba7fccb2d24a9cda9e172dfaccd68bd376e725bd",
+        "origin": {
+          "check": true,
+          "digest": "sha256:fbd31b0cb59a165dea68ba261cad8883801ff805352ca6c4af6e540490ff3d63",
+          "entry": "halfband-decimation",
+          "kind": "rhai",
+          "package": "halfband-decimation",
+          "path": "algorithms/halfband-decimation/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              0.0,
+              1.0,
+              2.0,
+              3.0,
+              4.0,
+              5.0,
+              6.0,
+              7.0,
+              8.0,
+              7.0,
+              6.0,
+              5.0
+            ],
+            "help": "the signal, 1 to 1024 values within ±1e6",
+            "label": "Samples",
+            "max_items": 1024,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.28125,
+              -0.03125
+            ],
+            "help": "the coefficients at the distances 1, 3, 5 ... from the middle, 1 to 64 values; they add up to about a quarter",
+            "label": "Side",
+            "max_items": 64,
+            "path": "side",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "multiplications",
+              "passes",
+              "stops",
+              "whole"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "centre",
+              "m",
+              "pairs",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "samples": [
+              0.0,
+              1.0,
+              2.0,
+              3.0,
+              4.0,
+              5.0,
+              6.0,
+              7.0,
+              8.0,
+              7.0,
+              6.0,
+              5.0
+            ],
+            "side": [
+              0.28125,
+              -0.03125
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "samples": [
+              3.0,
+              1.0,
+              3.0,
+              1.0,
+              3.0,
+              1.0,
+              3.0,
+              1.0,
+              3.0,
+              1.0,
+              3.0,
+              1.0
+            ],
+            "side": [
+              0.28125,
+              -0.03125
+            ]
+          },
+          "name": "constant-and-alternation"
+        },
+        {
+          "input": {
+            "samples": [
+              4.0,
+              8.0,
+              12.0,
+              8.0,
+              4.0,
+              0.0
+            ],
+            "side": [
+              0.25
+            ]
+          },
+          "name": "shortest"
+        }
+      ],
+      "id": "algoglyph.halfband-decimation",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "samples": {
+            "description": "the signal, 1 to 1024 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          },
+          "side": {
+            "description": "the coefficients at the distances 1, 3, 5 ... from the middle, 1 to 64 values; they add up to about a quarter",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 64,
+            "type": "array"
+          }
+        },
+        "required": [
+          "samples",
+          "side"
+        ],
+        "title": "Half-band decimation filter request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "multiplications": {
+            "type": "integer"
+          },
+          "passes": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "centre": {
+                  "type": "number"
+                },
+                "m": {
+                  "type": "integer"
+                },
+                "pairs": {
+                  "type": "number"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "centre",
+                "m",
+                "pairs",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "stops": {
+            "type": "number"
+          },
+          "whole": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "multiplications",
+          "passes",
+          "steps",
+          "stops",
+          "whole"
+        ],
+        "title": "Half-band decimation filter result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A sample rate halved by a filter of which every second coefficient is zero and the middle one a half.",
+      "title": "Half-band decimation filter"
     },
     {
       "catalogue": [],
@@ -23523,6 +25237,351 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:032082c9aca200f0f3dba470d64a1954d1e55e4ef52bac2a8fda347c36051527",
+        "origin": {
+          "check": true,
+          "digest": "sha256:f4890d4a1b7fadf361317f6a98d3009aca8618bea3fa2995e95871f51233f164",
+          "entry": "polyphase-resampler",
+          "kind": "rhai",
+          "package": "polyphase-resampler",
+          "path": "algorithms/polyphase-resampler/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 2,
+            "help": "how many times it goes down after that, M",
+            "label": "Down",
+            "max": 64,
+            "min": 1,
+            "path": "down",
+            "type": "integer"
+          },
+          {
+            "default": [
+              1.0,
+              2.0,
+              3.0,
+              2.0,
+              1.0
+            ],
+            "help": "the low-pass filter at the fast rate, 1 to 1024 coefficients that add up to about up",
+            "label": "Filter",
+            "max_items": 1024,
+            "path": "filter",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.0,
+              3.0,
+              6.0,
+              3.0,
+              0.0,
+              -3.0,
+              -6.0,
+              -3.0
+            ],
+            "help": "the signal, 1 to 512 values within ±1e6",
+            "label": "Samples",
+            "max_items": 512,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 3,
+            "help": "how many times the rate goes up, L",
+            "label": "Up",
+            "max": 64,
+            "min": 1,
+            "path": "up",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "multiplications",
+              "stuffed"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "gains",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "m",
+              "newest",
+              "phase",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "down": 2,
+            "filter": [
+              1.0,
+              2.0,
+              3.0,
+              2.0,
+              1.0
+            ],
+            "samples": [
+              0.0,
+              3.0,
+              6.0,
+              3.0,
+              0.0,
+              -3.0,
+              -6.0,
+              -3.0
+            ],
+            "up": 3
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "down": 1,
+            "filter": [
+              1.0,
+              1.0
+            ],
+            "samples": [
+              5.0,
+              -2.0,
+              7.0
+            ],
+            "up": 2
+          },
+          "name": "hold"
+        },
+        {
+          "input": {
+            "down": 5,
+            "filter": [
+              0.2,
+              0.4,
+              0.6,
+              0.6,
+              0.6,
+              0.4,
+              0.2
+            ],
+            "samples": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "up": 3
+          },
+          "name": "slower"
+        }
+      ],
+      "id": "algoglyph.polyphase-resampler",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "down": {
+            "description": "how many times it goes down after that, M",
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "filter": {
+            "description": "the low-pass filter at the fast rate, 1 to 1024 coefficients that add up to about up",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          },
+          "samples": {
+            "description": "the signal, 1 to 512 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 512,
+            "type": "array"
+          },
+          "up": {
+            "description": "how many times the rate goes up, L",
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "down",
+          "filter",
+          "samples",
+          "up"
+        ],
+        "title": "Polyphase rational resampling request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "gains": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "multiplications": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "m": {
+                  "type": "integer"
+                },
+                "newest": {
+                  "type": "integer"
+                },
+                "phase": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "m",
+                "newest",
+                "phase",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "stuffed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "gains",
+          "multiplications",
+          "steps",
+          "stuffed"
+        ],
+        "title": "Polyphase rational resampling result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A signal brought from one sample rate to another in the ratio `up`/`down`, by a filter split into `up` phases, so that no zero is ever multiplied.",
+      "title": "Polyphase rational resampling"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:f4517fde550407b0bcb0482402d46a3043ed8002813a068e305558bf327a1850",
         "origin": {
           "check": true,
@@ -24089,6 +26148,255 @@
       },
       "summary": "Find every occurrence of a pattern in a text by fingerprints: read each window of m characters as a number in base R modulo q, roll it one position in constant work, and compare characters only where a window's hash equals the pattern's.",
       "title": "Rabin–Karp"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:85ae3078807c47feb77a11855e949846df6dfa8aba717517e99d9b1a9fbae3d9",
+        "origin": {
+          "check": true,
+          "digest": "sha256:9109ac479de77bd3c698db89a60d2e221d613475188739b06ef69f889cd4115c",
+          "entry": "rds-block-sync",
+          "kind": "rhai",
+          "package": "rds-block-sync",
+          "path": "algorithms/rds-block-sync/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": "1010010001100101010001000000100000100000010000111101011111000001100110101111010010101001001000001000110111000100011001010100010000001000001000000100100010100101110000011001101011110100101000100010010011010101110",
+            "help": "the stream, 26 to 4096 characters 0 or 1",
+            "label": "Bits",
+            "path": "bits",
+            "type": "string"
+          },
+          {
+            "default": 2,
+            "help": "the longest burst of errors taken back, in bits; 0 repairs nothing",
+            "label": "Repair",
+            "max": 5,
+            "min": 0,
+            "path": "repair",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "lost",
+              "name",
+              "start",
+              "station"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "at",
+              "block",
+              "data",
+              "state",
+              "syndrome"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "bits": "1010010001100101010001000000100000100000010000111101011111000001100110101111010010101001001000001000110111000100011001010100010000001000001000000100100010100101110000011001101011110100101000100010010011010101110",
+            "repair": 2
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "bits": "0010001100101010001000000100000100111010000111101011111000001100110101111010010101001001000001000110111000100011001010100010000001",
+            "repair": 3
+          },
+          "name": "a-burst"
+        },
+        {
+          "input": {
+            "bits": "0000000000000000000000000000000000000000000000000000000000",
+            "repair": 0
+          },
+          "name": "nothing"
+        }
+      ],
+      "id": "algoglyph.rds-block-sync",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "bits": {
+            "description": "the stream, 26 to 4096 characters 0 or 1",
+            "type": "string"
+          },
+          "repair": {
+            "description": "the longest burst of errors taken back, in bits; 0 repairs nothing",
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bits",
+          "repair"
+        ],
+        "title": "RDS block synchronisation request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "lost": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start": {
+            "type": "integer"
+          },
+          "station": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "at": {
+                  "type": "integer"
+                },
+                "block": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "integer"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "syndrome": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "at",
+                "block",
+                "data",
+                "state",
+                "syndrome"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "lost",
+          "name",
+          "start",
+          "station",
+          "steps"
+        ],
+        "title": "RDS block synchronisation result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Where the blocks of the Radio Data System begin in a stream of bits, and what the station says in them.",
+      "title": "RDS block synchronisation"
     },
     {
       "catalogue": [],

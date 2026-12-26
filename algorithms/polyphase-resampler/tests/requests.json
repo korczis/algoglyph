@@ -1,0 +1,20 @@
+{
+  "requests": [
+    {"id":"no-signal","input":{"samples":[],"up":2,"down":1,"filter":[1]},"refused":"the signal and the filter each need at least one value"},
+    {"id":"no-filter","input":{"samples":[1],"up":2,"down":1,"filter":[]},"refused":"the signal and the filter each need at least one value"},
+    {"id":"too-much-output","input":{"samples":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"up":64,"down":1,"filter":[1]},"refused":"more than 4096 values would come out"}
+  ],
+  "lies": [
+    {"id":"an-output-left-out","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/steps":[]}},
+    {"id":"out-of-order","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/steps/1/m":2}},
+    {"id":"another-sample","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/steps/1/newest":1}},
+    {"id":"another-phase","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/steps/1/phase":0}},
+    {"id":"a-phase-past-the-last","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/steps/2/newest":0,"/steps/2/phase":2}},
+    {"id":"a-phase-below-the-first","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/steps/1/newest":1,"/steps/1/phase":-1}},
+    {"id":"another-value","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/steps/1/value":3}},
+    {"id":"another-gain","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/gains/0":1}},
+    {"id":"no-gains","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/gains":[]}},
+    {"id":"another-count","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/multiplications":12}},
+    {"id":"another-count-of-all","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/stuffed":5}}
+  ]
+}
