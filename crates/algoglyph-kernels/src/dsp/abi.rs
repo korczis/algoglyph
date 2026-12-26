@@ -127,17 +127,44 @@
 //!                                               and sends its position, velocity and callsign; 0
 //!                                               when a value cannot be sent
 //!   ag_dsp_sky_sent(h) -> f64                   the frames it has begun to send
+//!
+//!   ag_dsp_burst_new(rate)                      a BurstReceiver of on-off keyed bursts anywhere in
+//!                                               the band; 0 when refused (250 kS/s to 24 MS/s).
+//!                                               run, run_i16 and run_i8 answer how many bursts the
+//!                                               samples completed
+//!   ag_dsp_burst_rows(h) -> *f64                those bursts, 7 f64 each, valid until the next run
+//!                                               on h: 0 seconds from the stream's first sample to
+//!                                               the first pulse, 1 Hz from the band's centre,
+//!                                               2 height of the pulses, dBFS, 3 how far they stand
+//!                                               out of the gaps, dB, 4 cut for its length, 1 or 0,
+//!                                               5 the first of its runs, 6 how many runs
+//!   ag_dsp_burst_runs(h) -> *f32                the runs of all of them: pulses and gaps in turn,
+//!                                               microseconds, each burst a pulse first and last
+//!   ag_dsp_burst_count(h, what) -> f64          since new: 0 places that stood out, 1 bursts; NaN
+//!                                               otherwise
+//!   ag_dsp_burst_latency(h) -> u32              the samples after a last pulse until it is out
+//!
+//!   ag_dsp_keyers_new(rate)                     a Keyers: a band in which remotes send, as IQ;
+//!                                               run(h, n) makes n complex samples, ag_dsp_tx_noise
+//!                                               adds noise; 0 when refused (rates as above)
+//!   ag_dsp_keyers_add(h, hz, level_db, first_s, every_s, runs)
+//!                                               put one on the air whose burst is the first runs
+//!                                               floats written at ag_dsp_input: pulses and gaps in
+//!                                               microseconds. It sends at first_s and then every
+//!                                               every_s seconds, once when that is 0; 0 when it
+//!                                               cannot be sent
 //! ```
 //!
 //! Handles belong to the thread that made them (a worklet or a radio worker): another thread
 //! sees none of them.
+use super::burst::{self, BurstReceiver};
 use super::fm::{Channelizer, WfmReceiver};
 use super::mode_s::{self, ModeSReceiver};
 use super::modem::stream::{Status, Stream, StreamError};
 use super::narrow::{AmReceiver, NfmReceiver};
 use super::spectrum::{PeakRules, SpectrumAnalyzer};
 use super::squitter::LONG;
-use super::synth::{rds_bits, Aircraft, Modulation, Squitters, Transmitter};
+use super::synth::{rds_bits, Aircraft, Keyer, Keyers, Modulation, Squitters, Transmitter};
 use super::C32;
 use std::cell::RefCell;
 
@@ -154,6 +181,8 @@ enum Block {
     ModeS(Box<ModeSReceiver>),
     Sky(Box<Squitters>),
     Modem { rate: u32, offset: f64, stream: Option<Box<Stream>> },
+    Bursts(Box<BurstReceiver>),
+    Keyers(Box<Keyers>),
 }
 
 struct Slot {
@@ -228,6 +257,11 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
             s.process(n, out_c);
             return out_c.len() as u32;
         }
+        Block::Keyers(k) => {
+            out_c.clear();
+            k.process(n, out_c);
+            return out_c.len() as u32;
+        }
         _ => {}
     }
     let n = n.min(input.len());
@@ -272,7 +306,19 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
             s.process(&input[..n], out_f);
             out_f.len() as u32 / s.status().width as u32
         }
-        Block::Tx(_) | Block::Sky(_) => 0,
+        Block::Bursts(r) => {
+            rows.clear();
+            out_f.clear();
+            let bursts = r.process(&input[..n]);
+            for b in bursts {
+                let (first, runs) = (out_f.len() as f64, b.runs.len() as f64);
+                let (level, snr) = (f64::from(b.level_db), f64::from(b.snr_db));
+                rows.extend([b.at, b.hz, level, snr, f64::from(u8::from(b.cut)), first, runs]);
+                out_f.extend_from_slice(&b.runs);
+            }
+            bursts.len() as u32
+        }
+        Block::Tx(_) | Block::Sky(_) | Block::Keyers(_) => 0,
     }
 }
 
@@ -448,9 +494,9 @@ pub extern "C" fn ag_dsp_run_i8(h: u32, n: usize) -> u32 {
 pub extern "C" fn ag_dsp_output(h: u32) -> *const f32 {
     with(h, |s| match &mut s.block {
         Block::Spectrum(a) => a.last().map_or(core::ptr::null(), |l| l.db().as_ptr()),
-        Block::Chan(_) | Block::Tx(_) | Block::Sky(_) => s.out_c.as_ptr() as *const f32,
+        Block::Chan(_) | Block::Tx(_) | Block::Sky(_) | Block::Keyers(_) => s.out_c.as_ptr() as *const f32,
         Block::Wfm(_) | Block::Nfm(_) | Block::Am(_) | Block::Modem { .. } => s.out_f.as_ptr(),
-        Block::ModeS(_) => core::ptr::null(),
+        Block::ModeS(_) | Block::Bursts(_) => core::ptr::null(),
     })
     .unwrap_or(core::ptr::null())
 }
@@ -604,6 +650,10 @@ pub extern "C" fn ag_dsp_tx_noise(h: u32, level_db: f64, seed: u32) -> u32 {
         }
         Block::Sky(s) => {
             s.set_noise(level_db, u64::from(seed));
+            1
+        }
+        Block::Keyers(k) => {
+            k.set_noise(level_db, u64::from(seed));
             1
         }
         _ => 0,
@@ -778,6 +828,72 @@ pub extern "C" fn ag_dsp_sky_sent(h: u32) -> f64 {
         _ => f64::NAN,
     })
     .unwrap_or(f64::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_burst_new(rate: u32) -> u32 {
+    BurstReceiver::new(rate).map_or(0, |r| add(Block::Bursts(Box::new(r))))
+}
+
+fn bursts<R>(h: u32, f: impl FnOnce(&BurstReceiver, &[f64], &[f32]) -> R) -> Option<R> {
+    with(h, |s| match &s.block {
+        Block::Bursts(r) => Some(f(r, &s.rows, &s.out_f)),
+        _ => None,
+    })
+    .flatten()
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_burst_rows(h: u32) -> *const f64 {
+    bursts(h, |_, rows, _| rows.as_ptr()).unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_burst_runs(h: u32) -> *const f32 {
+    bursts(h, |_, _, runs| runs.as_ptr()).unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_burst_count(h: u32, what: u32) -> f64 {
+    bursts(h, |r, _, _| match what {
+        0 => r.counts().opened as f64,
+        1 => r.counts().bursts as f64,
+        _ => f64::NAN,
+    })
+    .unwrap_or(f64::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_burst_latency(h: u32) -> u32 {
+    bursts(h, |r, _, _| r.latency() as u32).unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_keyers_new(rate: u32) -> u32 {
+    if !(burst::RATES.0..=burst::RATES.1).contains(&rate) {
+        return 0;
+    }
+    add(Block::Keyers(Box::new(Keyers::new(f64::from(rate)))))
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_keyers_add(
+    h: u32,
+    hz: f64,
+    level_db: f64,
+    first_s: f64,
+    every_s: f64,
+    runs: u32,
+) -> u32 {
+    with(h, |s| {
+        let Block::Keyers(k) = &mut s.block else {
+            return 0;
+        };
+        let written = s.input.iter().flat_map(|c| [c.re, c.im]);
+        let runs: Vec<f32> = written.take(runs as usize).collect();
+        u32::from(k.add(Keyer { hz, level_db, runs, first_s, every_s }))
+    })
+    .unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -1216,5 +1332,59 @@ mod tests {
         for h in [h, tx, slow] {
             ag_dsp_free(h);
         }
+    }
+
+    #[test]
+    fn a_remote_through_the_abi_is_read_by_the_burst_receiver() {
+        const RATE: u32 = 1_000_000;
+        let air = ag_dsp_keyers_new(RATE);
+        let sent: Vec<f32> = (0..61).map(|i| [350.0, 1_050.0, 1_050.0, 350.0][i % 4]).collect();
+        let put = |hz: f64, every: f64, runs: usize| {
+            let p = ag_dsp_input(air, sent.len().div_ceil(2));
+            // SAFETY: ag_dsp_input made room for as many pairs of floats at p.
+            unsafe { core::ptr::copy_nonoverlapping(sent.as_ptr(), p, sent.len()) };
+            ag_dsp_keyers_add(air, hz, -20.0, 0.02, every, runs as u32)
+        };
+        assert_eq!(put(1.5e5, 0.1, sent.len()), 1);
+        for (hz, every, runs) in [(6e5, 0.1, 61), (0.0, 0.01, 61), (0.0, -1.0, 61), (0.0, 0.1, 0), (f64::NAN, 0.1, 61)] {
+            assert_eq!(put(hz, every, runs), 0, "{hz} {every} {runs}");
+        }
+        assert_eq!(ag_dsp_tx_noise(air, -50.0, 3), 1);
+        let rx = ag_dsp_burst_new(RATE);
+        let (mut got, mut opened) = (0, 0.0);
+        for _ in 0..10 {
+            let n = ag_dsp_run(air, RATE as usize / 20) as usize;
+            // SAFETY: the band's output holds n complex samples until its next run.
+            let iq = unsafe { core::slice::from_raw_parts(ag_dsp_output(air) as *const C32, n) };
+            write_f32(rx, &iq.to_vec());
+            let k = ag_dsp_run(rx, n) as usize;
+            // SAFETY: k rows of 7 numbers, and the runs they count, until the next run on rx.
+            let rows = unsafe { core::slice::from_raw_parts(ag_dsp_burst_rows(rx), 7 * k) };
+            for r in rows.chunks_exact(7) {
+                let runs = unsafe {
+                    core::slice::from_raw_parts(ag_dsp_burst_runs(rx).add(r[5] as usize), r[6] as usize)
+                };
+                assert!((r[0] - 0.02 - 0.1 * f64::from(got)).abs() < 2e-5, "{r:?}");
+                assert!((r[1] - 1.5e5).abs() < 60.0 && (r[2] + 20.0).abs() < 1.0 && r[3] > 20.0, "{r:?}");
+                assert_eq!((r[4], runs.len()), (0.0, sent.len()));
+                assert!(runs.iter().zip(&sent).all(|(a, b)| (a - b).abs() < 8.0));
+                got += 1;
+            }
+            opened = ag_dsp_burst_count(rx, 0);
+        }
+        assert!(got >= 4 && opened >= f64::from(got));
+        assert_eq!(ag_dsp_burst_count(rx, 1), f64::from(got));
+        assert!(ag_dsp_burst_count(rx, 2).is_nan() && ag_dsp_burst_latency(rx) > 25_000);
+        assert!(ag_dsp_output(rx).is_null() && ag_dsp_level(rx).is_nan());
+        for other in [air, 9_999] {
+            assert!(ag_dsp_burst_rows(other).is_null() && ag_dsp_burst_runs(other).is_null());
+            assert!(ag_dsp_burst_count(other, 0).is_nan() && ag_dsp_burst_latency(other) == 0);
+        }
+        for other in [rx, 9_999] {
+            assert_eq!(ag_dsp_keyers_add(other, 0.0, 0.0, 0.0, 0.0, 1), 0);
+        }
+        ag_dsp_free(rx);
+        ag_dsp_free(air);
+        assert_eq!((ag_dsp_burst_new(1_000), ag_dsp_keyers_new(1_000)), (0, 0));
     }
 }

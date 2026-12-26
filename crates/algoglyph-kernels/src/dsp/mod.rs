@@ -19,12 +19,15 @@
 //! - [`mode_s`]: a receiver of the squitters aircraft send on 1090 MHz, and [`squitter`]: what they
 //!   say (address, callsign, altitude, position, velocity) and the parity that guards it.
 //! - [`modem`]: modulation and demodulation as parametric families over shared layers.
+//! - [`burst`]: on-off keyed bursts anywhere in a band, as remotes and thermometers send them: where
+//!   each lies and the lengths of its pulses and gaps.
 //! - [`fft`]: the planned in-place FFT, in `f32` or `f64`.
 //! - [`spectrum`]: [`spectrum::SpectrumAnalyzer`], a stream's averaged power spectrum in dBFS at a
 //!   display's bins, its noise floor and its peaks.
 //! - [`measure`]: tone power and SINAD.
 //! - [`synth`]: test signals: tones, pre-emphasis, the FM stereo multiplex, FM and AM, and
-//!   [`synth::Transmitter`], a station streamed block by block (pilot, L-R, RDS, noise).
+//!   [`synth::Transmitter`], a station streamed block by block (pilot, L-R, RDS, noise), and
+//!   [`synth::Keyers`], transmitters that send bursts.
 //! - [`abi`] (feature `dsp-abi`): the streaming C ABI, for wasm32 and for native hosts.
 //! - [`capability`] (feature `dsp-capability`): the capabilities `algoglyph.dsp.fm-receive`,
 //!   `algoglyph.dsp.fir-design` and `algoglyph.dsp.spectrum`, JSON in and out, served by the
@@ -33,6 +36,7 @@
 //! Taken alone with `default-features = false, features = ["dsp"]`: no dependency, no export.
 
 pub mod blend;
+pub mod burst;
 pub mod decim;
 pub mod fft;
 pub mod fir;
