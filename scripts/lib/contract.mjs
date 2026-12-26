@@ -206,7 +206,11 @@ export function compile(root, id, prior = null) {
       }
       lean = { file: leanPath, digest: sha(text), sorry_free: leanProved(text), checked_by: 'scripts/lean.mjs, the pinned compiler, in CI' };
     }
-  } else if (c.formal.relation_to_rhai !== 'none') err('formal.relation_to_rhai must be none without a Lean file');
+  } else {
+    if (c.formal.relation_to_rhai !== 'none') err('formal.relation_to_rhai must be none without a Lean file');
+    // a proof the contract denies: the page would tell its reader that nothing is proved
+    if (has(root, `${dir}/algorithm.lean`) && leanProved(read(root, `${dir}/algorithm.lean`))) err(`${dir}/algorithm.lean is proved and the contract cites no Lean file: name it in formal.lean`);
+  }
   let caseTheoremsFresh = false;
   let caseCount = 0;
   if (c.formal.case_theorems) {
@@ -351,7 +355,7 @@ export const CONTROLS = [
   { name: 'run() is missing', refuses: () => /has no fn run\(\)/,
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/algorithm.rhai`, 'fn run(', 'fn runx(') },
   { name: 'the contract changed without a version bump', refuses: () => /changed without a version bump/, applies: (d) => d.hasObjectives,
-    edit: (r, id) => subRe(r, entryPathOf(r, id), /\n {2}objectives:\n/, '\n  objectives:\n  - A tampered declaration that the version did not follow.\n') },
+    edit: (r, id) => subRe(r, entryPathOf(r, id), /\n {2}objectives:\n( *)- /, '\n  objectives:\n$1- A tampered declaration that the version did not follow.\n$1- ') },
   { name: 'an unknown adapter id', refuses: (d) => new RegExp(`unknown adapter id "${esc(d.adapter)}-nope"`),
     edit: (r, id, d) => subRe(r, entryPathOf(r, id), new RegExp(`adapter: ${esc(d.adapter)}\\b`), `adapter: ${d.adapter}-nope`) },
   { name: 'an unknown validator id', refuses: (d) => new RegExp(`unknown validator id "${esc(d.validator)}-nope"`),
@@ -370,6 +374,8 @@ export const CONTROLS = [
     edit: (r, id) => sub(r, `${ALGORITHMS}/${id}/README.md`, REGION_BEGIN, '<!-- written by hand -->') },
   { name: 'a Lean sorry', refuses: () => /holds a sorry or admit/, applies: (d) => Boolean(d.lean),
     edit: (r, id, d) => append(r, `${ALGORITHMS}/${id}/${d.lean}`, '\ntheorem planted : 1 = 2 := by sorry\n') },
+  { name: 'a proved Lean file the contract does not cite', refuses: () => /is proved and the contract cites no Lean file/, applies: (d) => d.lean === 'algorithm.lean',
+    edit: (r, id) => subRe(r, entryPathOf(r, id), /\n {4}lean: algorithm\.lean\n/, '\n') },
   { name: 'a bridge claimed with no bridge theorem', refuses: () => /no theorem rhai_refines_model/, applies: (d) => d.relation === 'model-only',
     edit: (r, id) => sub(r, entryPathOf(r, id), 'relation_to_rhai: model-only', 'relation_to_rhai: bridged') },
   { name: 'a reference case its own oracle contradicts', refuses: (d) => new RegExp(`case ${esc(d.firstCase?.id)}: `), applies: (d) => Boolean(d.firstCase),
@@ -502,9 +508,32 @@ export function walkPlan(root, id) {
 
 export const LEAN_LEVELS = ['none', 'definition', 'compiled-properties', 'output-correspondence', 'implementation-correspondence'];
 const leanName = (id) => id.replace(/-/g, '_');
-/** A case value as a Lean term: an array is a list literal, item by item; a scalar its own text. */
-export const leanTerm = (v) => (Array.isArray(v) ? `[${v.map(leanTerm).join(', ')}]` : String(v));
-export const fill = (tpl, c) => tpl.replace(/\{(\w+)\}/g, (_, k) => leanTerm(c.input?.[k] ?? c.expect?.[k]));
+/** A case value as a Lean term: an array is a list literal, item by item; a string is quoted; a number or boolean is its own text. */
+export const leanTerm = (v) => {
+  if (Array.isArray(v)) return `[${v.map(leanTerm).join(', ')}]`;
+  if (typeof v === 'string') return JSON.stringify(v);
+  if (v === null || typeof v === 'object') throw new Error(`no Lean term for ${JSON.stringify(v)}: name the record's fields, as in {edges[from,to]}`);
+  return String(v);
+};
+/**
+ * A template filled from a case: `{a.b}` a value, `{edges[from,to]}` a list of records as tuples of
+ * the named fields, `{cost?}` a value the case may leave out, as `some` or `none`. Any other field a
+ * case does not state is refused, never written as text. A text may stand in its own quotes, `"{text}"`.
+ */
+export const fill = (tpl, c) => tpl.replace(/"(\{[\w.]+\})"/g, '$1').replace(/\{([\w.]+)(?:\[([\w,]+)\])?(\?)?\}/g, (_, path, fields, optional) => {
+  const at = (o) => path.split('.').reduce((v, k) => v?.[k], o);
+  const v = at(c.input) ?? at(c.expect);
+  if (v === undefined || v === null) {
+    if (optional) return 'none';
+    throw new Error(`case ${c.id} states no ${path}`);
+  }
+  const tuple = (r) => `(${fields.split(',').map((k) => {
+    if (r[k] === undefined || r[k] === null) throw new Error(`case ${c.id} states no ${path}.${k}`);
+    return leanTerm(r[k]);
+  }).join(', ')})`;
+  const term = fields ? `[${v.map(tuple).join(', ')}]` : leanTerm(v);
+  return optional ? `(some ${term})` : term;
+});
 
 /** The text of the derived case-theorem file: one theorem per reference case, stated to Lean. */
 export function caseTheoremsSource(id, ct, cases) {
@@ -529,7 +558,7 @@ export function caseTheoremsSource(id, ct, cases) {
     '',
     `namespace ${ct.namespace}`,
     '',
-    ...cases.flatMap((c, i) => [`theorem ${names[i]} : ${fill(ct.statement, c)} := ${ct.proof}`, '']),
+    ...cases.flatMap((c, i) => [`theorem ${names[i]} : ${fill(ct.statement, c)} := ${fill(ct.proof, c)}`, '']),
     `end ${ct.namespace}`,
     '',
   ].join('\n');

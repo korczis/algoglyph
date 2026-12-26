@@ -4,8 +4,8 @@
 // readouts that equal independently counted values.
 import { describe, expect, it } from 'vitest';
 import { calm } from '../src/core/pace';
-import plate from '../src/plates/bogosort/plate';
-import { bogoRun, expectedShuffles, KERNEL_ATTEMPTS } from '../src/plates/bogosort/bogosort';
+import plate from '../algorithms/bogosort/plate/plate';
+import { bogoRun, expectedShuffles, KERNEL_ATTEMPTS } from '../algorithms/bogosort/plate/bogosort';
 import { input, isSorted, runSeed } from '../src/plates/_shared/sort-input/input';
 import { factorial } from '../src/plates/_shared/theory/combinatorics';
 import { extremes, headless, kernelRun, lead } from './support/esoteric';

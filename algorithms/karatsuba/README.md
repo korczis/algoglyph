@@ -50,6 +50,68 @@ claims:
     expect: { value: 6160 }
     setup:
       params: { n: '64' }
+pedagogy:
+  difficulty: intermediate
+  objectives:
+  - Split both factors in half and find the middle coefficients from three half-size products instead of four.
+  - Read each row as one depth of the recursion, with three times the calls of the row above on half the size.
+  - Explain why the number of multiplications is 3^k for 2^k coefficients, and that the saving is paid for with additions.
+  misconceptions:
+  - The middle term needs two products of its own; one product of the two sums and two subtractions give it.
+  - Fewer multiplications mean less work at every size; for short factors the extra additions cost more than they save.
+  - The coefficients are digits, so they must carry; the product of polynomials has no carry, and carrying is a separate last step.
+  exercises:
+  - id: forget-a-subtraction
+    prompt: Leave the high product inside the middle term, then run it and read which properties the independent oracle names.
+    input: { a: [9, 9], b: [9, 9] }
+    mutations:
+    - { find: 'out[i + h] += q1[i] - q0[i] - q2[i];', replace: 'out[i + h] += q1[i] - q0[i];' }
+    violates: [product-matches-convolution, carried-integer-is-the-product]
+  - id: drop-a-carry
+    prompt: Carry the digits without adding what the column before passed on. The coefficients stay right; which property refuses the integer?
+    input: { a: [9, 9], b: [9, 9] }
+    mutations:
+    - { find: 'k = v / 10;', replace: 'k = 0;' }
+    violates: [carried-integer-is-the-product]
+  - id: check-lies
+    prompt: The first broken product with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+    input: { a: [9, 9], b: [9, 9] }
+    mutations:
+    - { find: 'out[i + h] += q1[i] - q0[i] - q2[i];', replace: 'out[i + h] += q1[i] - q0[i];' }
+    - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+    violates: [product-matches-convolution, carried-integer-is-the-product]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: factors-are-integer-lists, statement: 'a and b each hold 1 to 256 integers within ±1,000,000, lowest power first.' }
+  oracle: karatsuba-reference
+  properties:
+  - product-matches-convolution
+  - carried-integer-is-the-product
+  - karatsuba-depth-rows-replay
+  - schoolbook-count
+  trace:
+    path: steps
+    adapter: recursion-depth-rows
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves, for its own recursion on integer lists, that the product has the value of the two factors multiplied at every integer x, that it takes 3^k multiplications and the closed form of the additions, and states each reference case to Lean at one large x; nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.Karatsuba
+      title: Karatsuba's product, the reference cases stated to Lean
+      statement: 'eval 1000003 (kara {levels} {a} {b}).1 = eval 1000003 {product} ∧ (kara {levels} {a} {b}).2 = {multiplications}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'out[i + h] += q1[i] - q0[i] - q2[i];', replace: 'out[i + h] += q1[i] - q0[i];' }
+    editViolates: product-matches-convolution
+    editLabel: the product
+    stepWord: Depth
+    lieViolates: [product-matches-convolution, carried-integer-is-the-product]
 ---
 
 Three half-size products instead of four: n^1.58 instead of n².
@@ -80,6 +142,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `n` | 8 |
 | `product` | [15, 31, 72, 109, … 15 items] |
 | `schoolbook` | 64 |
+| `steps` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
 
@@ -89,6 +152,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `additions`, `integer`, `levels`, `multiplications`, `n`, `schoolbook`
 - a chart of `product`
+- a table of `steps` (["additions", "calls", "depth", "multiplications", "size"])
 
 ## Run it
 

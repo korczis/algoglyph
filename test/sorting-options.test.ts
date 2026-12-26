@@ -29,6 +29,8 @@ const TUNED = Object.keys(CATALOGUE.sidecar ?? {})
   .filter((id) => optionsOf(id)?.length)
   .map((id) => ({ id, kernel: kernelOf(id)!, options: optionsOf(id)! }));
 const defaults = (options: readonly KernelOption[]) => Object.fromEntries(options.map((o) => [o.name, o.default]));
+/** The kernel's own value of an option: its default, unless the plate opens at another. */
+const own = (o: KernelOption) => o.own ?? o.default;
 /** Every value an option's slider offers. */
 const grid = (o: KernelOption) => Array.from({ length: (o.max - o.min) / o.step + 1 }, (_, i) => o.min + i * o.step);
 const same = (a: WasmRun, b: WasmRun) => {
@@ -56,26 +58,31 @@ describe('sorting options: the adapter', () => {
     expect(() => S.run(t.kernel, [3, 1, 2], { options: { [t.options[0].name]: 1.5 } })).toThrow(/not a whole u32/);
   });
 
-  it("at every option's default, runs exactly what the kernel runs with no option set", () => {
-    // the sidecar default is the kernel's own constant: the plate's default run is the old one
+  it("at every option's own value, runs exactly what the kernel runs with no option set", () => {
+    // the sidecar's own value (its default, unless the plate opens elsewhere) is the kernel's constant
     for (const t of TUNED) {
       for (const shape of SHAPES) {
         for (const n of [2, 33, 200, 512]) {
           const keys = input(shape, n, 900 + n);
-          same(S.run(t.kernel, keys, { seed: seedOf(keys), options: defaults(t.options) }),
+          same(S.run(t.kernel, keys, { seed: seedOf(keys), options: Object.fromEntries(t.options.map((o) => [o.name, own(o)])) }),
             S.run(t.kernel, keys, { seed: seedOf(keys) }));
         }
       }
     }
   });
 
-  it('sends each option snapped onto its slider, and its default when the plate gives none', () => {
+  it('sends each option snapped onto its slider, and the kernel\'s own when a run gives none', () => {
     const o: KernelOption = { name: 'memory', label: 'M', min: 0, max: 64, step: 4, default: 0 };
     expect(optionWords([o])).toEqual({ memory: 0 });
     expect(optionWords([o], { memory: 13 })).toEqual({ memory: 12 });
     expect(optionWords([o], { memory: 1000 })).toEqual({ memory: 64 });
     expect(optionWords([o], { memory: -5 })).toEqual({ memory: 0 });
     expect(optionWords([o], { memory: Number.NaN })).toEqual({ memory: 0 });
+    // a plate that opens at a scaled value: a run that names none (a lab, a flow) is the kernel's own
+    const scaled = { ...o, own: 64, default: 8 };
+    expect(optionWords([scaled])).toEqual({ memory: 64 });
+    expect(optionWords([scaled], { memory: 8 })).toEqual({ memory: 8 });
+    expect(optionValues({ run() {}, options: [scaled] }, {})).toEqual({ memory: 8 });
     expect(() => optionWords([o], { k: 2 })).toThrow('sorting-wasm: no option k');
   });
 
@@ -83,15 +90,16 @@ describe('sorting options: the adapter', () => {
     for (const t of TUNED) {
       const k = await sidecarKernel(t.id);
       expect(k.options, t.id).toEqual(t.options);
-      const keys = new Int32Array(input('random', 256, 5));
+      // below every threshold a plate opens under (wolfsort distributes from 256 keys at its own)
+      const keys = new Int32Array(input('random', 200, 5));
       const o = t.options[0];
-      const other = o.default === o.max ? o.min : o.max;
+      const other = own(o) === o.max ? o.min : o.max;
       const a = traceOf(S, t.kernel, keys, optionWords(t.options));
       expect(traceOf(S, t.kernel, keys, optionWords(t.options))).toBe(a);
       const b = traceOf(S, t.kernel, keys, optionWords(t.options, { [o.name]: other }));
-      expect(b, `${t.id}: ${o.name} ${o.default} -> ${other}`).not.toBe(a);
+      expect(b, `${t.id}: ${o.name} ${own(o)} -> ${other}`).not.toBe(a);
       expect(traceKey(t.kernel, keys, { options: { [o.name]: other } }))
-        .not.toBe(traceKey(t.kernel, keys, { options: { [o.name]: o.default || other + o.step } }));
+        .not.toBe(traceKey(t.kernel, keys, { options: { [o.name]: own(o) || other + o.step } }));
       // the recorded run differs (a parallel kernel's p may move only its lanes, never its work)
       expect(b.steps, `${t.id}: ${o.name} changes the recorded run`).not.toEqual(a.steps);
     }
@@ -383,8 +391,92 @@ const LAWS: Record<string, { law: string; check: Law }> = {
       }
     },
   },
+  // the constants that decide whether a method runs at all (issue #163)
+  'crumsort:k': {
+    law: 'the fulcrum partitions exactly the ranges of more than k keys',
+    check: (kernel) => {
+      for (const k of valuesOf(kernel, 'k')) {
+        expect(markSpans(run(kernel, perm(k), { k }), 'fulcrum'), `n = k = ${k}`).toEqual([]);
+        for (const n of [k + 1, 200, 512]) {
+          const spans = markSpans(run(kernel, perm(n), { k }), 'fulcrum');
+          expect(spans[0], `n ${n} k ${k}: the whole array first`).toBe(n);
+          expect(Math.min(...spans), `n ${n} k ${k}`).toBeGreaterThan(k);
+        }
+      }
+    },
+  },
+  'blockquicksort:k': {
+    law: 'offsets below B are buffered from the first size with more than 2B keys beside the pivot',
+    check: (kernel) => {
+      for (const b of valuesOf(kernel, 'k')) {
+        expect(auxOf(run(kernel, perm(2 * b + 1), { k: b })).size, `B ${b} n ${2 * b + 1}`).toBe(0);
+        // a range of at most 16 keys is insertion sort's, whatever the block
+        for (const n of [Math.max(17, 2 * b + 2), 512]) {
+          const aux = auxOf(run(kernel, perm(n), { k: b }));
+          // one side of one partition may have nothing out of place; over 512 keys both buffers fill
+          expect(aux.size, `B ${b} n ${n}`).toBeGreaterThan(0);
+          if (n === 512) expect([...aux.keys()].sort(), `B ${b}`).toEqual(['offsetsL', 'offsetsR']);
+          for (const { cell, key } of aux.values()) expect(Math.max(cell, key), `B ${b} n ${n}`).toBeLessThan(b);
+        }
+      }
+    },
+  },
+  'wolfsort:k': {
+    law: 'a permutation of n keys fills max(2, floor(n / 16)) buckets from n = k on, and none below',
+    check: (kernel) => {
+      const buckets = (n: number, k: number) =>
+        [...auxOf(run(kernel, perm(n), { k })).keys()].filter((s) => s.startsWith('bucket ')).length;
+      for (const k of valuesOf(kernel, 'k')) {
+        expect(buckets(k - 1, k), `n ${k - 1} k ${k}`).toBe(0);
+        for (const n of [k, 512]) expect(buckets(n, k), `n ${n} k ${k}`).toBe(Math.max(2, Math.floor(n / 16)));
+      }
+    },
+  },
+  'wikisort:k': {
+    law: 'the cache never holds more than k keys, and runs longer than both k and a block are block-merged',
+    check: (kernel) => {
+      for (const k of valuesOf(kernel, 'k')) {
+        const r = run(kernel, perm(512), { k });
+        expect(auxOf(r).get('cache')?.cell ?? 0, `cache ${k}`).toBeLessThan(k);
+        // 512 keys: blocks of 32, and 464 keys beside the 48 of the tags and the buffer, so runs of 64, 128, 256
+        const longest = 256;
+        expect(markSpans(r, 'block merge').length > 0, `cache ${k}`).toBe(longest > k);
+        for (const s of markSpans(r, 'block merge')) expect(s, `cache ${k}`).toBeGreaterThan(Math.max(k, 32));
+      }
+    },
+  },
+  'weak-heapsort:k': {
+    law: 'at 1 every flip is one auxiliary write after the n first drawn: writes = exchanges + 1; the sort is the same',
+    check: (kernel) => {
+      for (const n of [2, 17, 128, 512]) {
+        const [phase, live] = [run(kernel, perm(n), { k: 0 }), run(kernel, perm(n), { k: 1 })];
+        expect(live.counts.auxWrites, `n ${n}`).toBe(live.counts.swap + 1);
+        expect({ ...live.counts, auxWrites: 0 }, `n ${n}`).toEqual({ ...phase.counts, auxWrites: 0 });
+        expect(live.output, `n ${n}`).toEqual(phase.output);
+      }
+    },
+  },
 };
 
+/** The [from, to) lengths of a run's range marks under `label`. */
+function markSpans(r: WasmRun, label: string): number[] {
+  const out: number[] = [];
+  for (let e = 0; e < r.steps.length; e += STRIDE) {
+    if ((r.steps[e] & 15) === SOP.mark && r.strings[r.steps[e + 2]] === label) out.push(r.steps[e + 1] - (r.steps[e] >>> 8));
+  }
+  return out;
+}
+/** The auxiliary structures a run writes, by name, each with the largest cell and key it wrote. */
+function auxOf(r: WasmRun): Map<string, { cell: number; key: number }> {
+  const out = new Map<string, { cell: number; key: number }>();
+  for (let e = 0; e < r.steps.length; e += STRIDE) {
+    if ((r.steps[e] & 15) !== SOP.auxWrite) continue;
+    const name = r.strings[r.steps[e] >>> 8];
+    const was = out.get(name) ?? { cell: 0, key: 0 };
+    out.set(name, { cell: Math.max(was.cell, r.steps[e + 1]), key: Math.max(was.key, r.steps[e + 2]) });
+  }
+  return out;
+}
 describe('sorting options: the counted law of each, across its range', () => {
   it('every option a sidecar declares has its law here, and every law an option', () => {
     const declared = TUNED.flatMap((t) => t.options.map((o) => `${t.kernel}:${o.name}`)).sort();

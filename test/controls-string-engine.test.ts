@@ -12,15 +12,14 @@ import { engine } from '../src/engines/string';
 import { input, KINDS, type InputKind } from '../src/engines/string/inputs';
 import { trace, type StringKernel } from '../src/engines/string/trace';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';
+import { kernelOf, KERNELS } from './support/string-kernels';
 import { GROUNDS } from '../src/core/palette';
 import { mulberry32 } from '../src/core/random';
 
 installBrowserStubs();
 
 type K = StringKernel<InputKind, unknown>;
-const modules = import.meta.glob<K>('../src/kernels/string/[!_]*.ts', { import: 'kernel', eager: true });
-const ids = Object.keys(modules).map((p) => p.replace(/^.*\/(.*)\.ts$/, '$1')).sort();
-const kernelOf = (id: string) => modules[`../src/kernels/string/${id}.ts`];
+const ids = Object.keys(KERNELS).sort();
 const hash = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
 const defaultsOf = (k: K): Params => Object.fromEntries((k.params ?? []).map((d) => [d.key, d.value]));
 

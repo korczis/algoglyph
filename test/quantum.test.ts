@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../src/core/random';
-import { DT, RANGES, Scattering, type RunSpec } from '../src/plates/quantum-tunnelling/experiment';
+import { DT, RANGES, Scattering, type RunSpec } from '../algorithms/quantum-tunnelling/plate/experiment';
 import {
   Fft, packetTransmission, potential, transmission, Wave, type Potential,
 } from '../src/plates/_shared/quantum/schrodinger';

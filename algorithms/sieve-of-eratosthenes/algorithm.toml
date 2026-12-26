@@ -61,7 +61,7 @@ tool = "algoglyph_sieve-of-eratosthenes"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/sieve-of-eratosthenes/algorithm.rhai"
-digest = "sha256:16eaf3a7e05d5e7140b167bfe6c5dfe25cd52ceeb0d66b9de0061f8017def931"
+digest = "sha256:27d26d4dcf1bd94e3cabe334b0d88e92244d7af0e0072332f7e5480d3f062125"
 contract_digest = "sha256:690acb345a5cf3f2c879fbaed47203ef976740c511f1fc962fba555a5e0373db"
 check = true
 

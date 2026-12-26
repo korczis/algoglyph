@@ -13,7 +13,8 @@
 //! they were taken; any other match lay inside one cluster already. `entities` says which entity
 //! each record truly belongs to. Of the record pairs, `together` were placed in one cluster,
 //! `alike` truly share an entity and `both` do both: `precision` is both / together and `recall`
-//! both / alike, each 1 when it would divide by zero.
+//! both / alike, each 1 when it would divide by zero. `steps` tells what became of each pair, in the
+//! order they were taken, and how many clusters were left after it.
 
 fn example() {
     // the plate's 14 noisy records at its default seed and threshold
@@ -94,9 +95,11 @@ fn run(input) {
     let scans = 0;
     let matches = 0;
     let merges = [];
+    let steps = [];
     for taken in order {
         let i = taken[1];
         scans += 1;
+        steps.push(#{ pair: i, first: pairs[i][0], second: pairs[i][1], outcome: "below", clusters: n - merges.len() });
         if similarity[i] < th {
             continue;
         }
@@ -119,6 +122,7 @@ fn run(input) {
         let a = ends[0];
         let b = ends[1];
         if a == b {
+            steps[steps.len() - 1].outcome = "same cluster";
             continue;
         }
         if size[a] < size[b] {
@@ -128,6 +132,8 @@ fn run(input) {
         parent[b] = a;
         size[a] += size[b];
         merges.push(i);
+        steps[steps.len() - 1].outcome = "merged";
+        steps[steps.len() - 1].clusters = n - merges.len();
     }
     let comp = [];
     for v in 0..n {
@@ -159,6 +165,7 @@ fn run(input) {
         comp: comp,
         resolved: n - merges.len(),
         merges: merges,
+        steps: steps,
         matches: matches,
         scans: scans,
         together: together,
@@ -284,6 +291,25 @@ fn check(input, output) {
                 return false;
             }
             u = forest.from[u];
+        }
+    }
+    // every pair is told once, in the order of similarity, with what the merges make of it
+    if output.steps.len() != pairs.len() {
+        return false;
+    }
+    let left = n;
+    for k in 0..output.steps.len() {
+        let s = output.steps[k];
+        let i = s.pair;
+        if k > 0 && !before(similarity[output.steps[k - 1].pair], output.steps[k - 1].pair, similarity[i], i) {
+            return false;
+        }
+        let outcome = if merging[i] { "merged" } else if similarity[i] < input.threshold { "below" } else { "same cluster" };
+        if merging[i] {
+            left -= 1;
+        }
+        if s != #{ pair: i, first: pairs[i][0], second: pairs[i][1], outcome: outcome, clusters: left } {
+            return false;
         }
     }
     let placed = #{};

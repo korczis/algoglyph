@@ -36,6 +36,9 @@ namespace PointInPolygon
 /-- A point of the integer grid. -/
 abbrev P := Int × Int
 
+/-- A point as `cases.json` lists it, `[x, y]`. -/
+def pointOf (v : List Int) : P := (v.getD 0 0, v.getD 1 0)
+
 /-- (b − a) × (c − a): positive when a, b, c turn counter-clockwise. -/
 def orient (a b c : P) : Int := (b.1 - a.1) * (c.2 - a.2) - (b.2 - a.2) * (c.1 - a.1)
 

@@ -11,10 +11,11 @@
 //! finished in linear time. The larger part is sorted in a loop, the
 //! smaller one recursively.
 //!
-//! Simplifications: partitions of at most 64 elements are finished by insertion sort
-//! instead of quadsort's small-array sort; the pivot is a pseudomedian of nine (the
-//! repository uses the median of a cube-root-sized sample for very large arrays); the
-//! fulcrum loop handles one element per iteration instead of unrolled blocks of 16.
+//! Simplifications: partitions of at most 64 elements (option `k`, never below the 32 the
+//! fulcrum parks) are finished by insertion sort instead of quadsort's small-array sort;
+//! the pivot is a pseudomedian of nine (the repository uses the median of a cube-root-sized
+//! sample for very large arrays); the fulcrum loop handles one element per iteration instead
+//! of unrolled blocks of 16.
 use crate::sorting::prelude::*;
 
 pub const META: Meta = Meta {
@@ -24,12 +25,17 @@ pub const META: Meta = Meta {
     kind: Kind::Comparison,
 };
 
+/// The default of option `k`: ranges of at most this many elements use insertion sort.
 const SMALL: usize = 64;
 const PARK: usize = 16;
 
-pub fn sort(t: &mut Tracer, v: &mut Vec<Item>, _opt: &Options) -> Outcome {
+pub fn sort(t: &mut Tracer, v: &mut Vec<Item>, opt: &Options) -> Outcome {
     let n = v.len();
-    if crum(t, v, 0, n, None) {
+    let small = match opt.k {
+        0 => SMALL,
+        k => (k as usize).max(2 * PARK),
+    };
+    if crum(t, v, 0, n, None, small) {
         Outcome::Sorted
     } else {
         Outcome::Truncated
@@ -42,12 +48,13 @@ fn crum(
     mut lo: usize,
     mut hi: usize,
     mut max: Option<Item>,
+    small: usize,
 ) -> bool {
     loop {
         if !t.ok() {
             return false;
         }
-        if hi - lo <= SMALL {
+        if hi - lo <= small {
             insertion(t, v, lo, hi);
             return t.ok();
         }
@@ -74,13 +81,13 @@ fn crum(
         }
         // Left [lo, mid) <= pivot, right [mid, hi) > pivot.
         if mid - lo <= hi - mid {
-            if !crum(t, v, lo, mid, max) {
+            if !crum(t, v, lo, mid, max, small) {
                 return false;
             }
             lo = mid;
             max = Some(pivot);
         } else {
-            if !crum(t, v, mid, hi, Some(pivot)) {
+            if !crum(t, v, mid, hi, Some(pivot), small) {
                 return false;
             }
             hi = mid;

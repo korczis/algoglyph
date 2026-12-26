@@ -1,0 +1,188 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "direct-digital-synthesis",
+  "version": 3,
+  "declarations": {
+    "contract": {
+      "version": 3,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "register-and-table-widths",
+          "statement": "accumulator_bits is a whole number from 2 to 32, table_bits from 1 to 12 and at most accumulator_bits, and output_bits from 2 to 16."
+        },
+        {
+          "id": "word-below-half-the-range",
+          "statement": "tuning_word is a whole number from 1 to below half of the register's range, samples from 1 to 512, and sample_rate a number from 1 to 1e9."
+        }
+      ],
+      "oracle": "phase-by-number",
+      "properties": [
+        "phases-are-multiples-of-the-word",
+        "addresses-are-the-top-bits",
+        "values-are-the-rounded-sine",
+        "register-period-is-the-first-return",
+        "frequency-follows-from-the-word"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "accumulator-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over the natural numbers, that after any number of samples the register holds that number times the tuning word modulo its range, that it is back at its start after a number of samples exactly when the stated period divides it, that the phase a table address stands for is less than one table step behind the register's, and that each reference case has the period and the last phase stated. Nothing proves anything about the sine table, its rounding or the spectrum, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DirectDigitalSynthesis",
+          "title": "Direct digital synthesis, the reference cases stated to Lean",
+          "statement": "Answers {accumulator_bits} {tuning_word} {period} {samples} {last_phase}",
+          "proof": "answers_of_eq (by decide +kernel)"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "phase = (phase + input.tuning_word) % range;",
+          "replace": "phase = (phase + input.tuning_word) % range / cut * cut;"
+        },
+        "editViolates": "phases-are-multiples-of-the-word",
+        "editLabel": "the phases",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "phases-are-multiples-of-the-word"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read a frequency off a tuning word, and the finest step off the register's width.",
+        "Explain why the wave never drifts, though its frequency is a fraction of the sample rate.",
+        "Relate the table's address bits to the strongest false tone, six decibels a bit."
+      ],
+      "misconceptions": [
+        "A larger table does not tune finer; the register's width sets the step, and the table only the purity.",
+        "Cutting phase bits off does not add noise evenly; the error repeats, so it gathers into a few false tones.",
+        "The period of the register is not the period of the wave; the wave may cross zero anywhere between two samples and still repeat exactly only much later."
+      ],
+      "exercises": [
+        {
+          "id": "rounded-phase",
+          "prompt": "Let the register keep only what the table can address, as if the low bits were not worth storing, then run it and read which property the independent oracle names. The wave still looks like a sine; its frequency is wrong.",
+          "input": {
+            "accumulator_bits": 16,
+            "table_bits": 6,
+            "output_bits": 8,
+            "tuning_word": 3000,
+            "sample_rate": 48000,
+            "samples": 32
+          },
+          "mutations": [
+            {
+              "find": "phase = (phase + input.tuning_word) % range;",
+              "replace": "phase = (phase + input.tuning_word) % range / cut * cut;"
+            }
+          ],
+          "violates": [
+            "phases-are-multiples-of-the-word"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same shortened register with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "accumulator_bits": 16,
+            "table_bits": 6,
+            "output_bits": 8,
+            "tuning_word": 3000,
+            "sample_rate": 48000,
+            "samples": 32
+          },
+          "mutations": [
+            {
+              "find": "phase = (phase + input.tuning_word) % range;",
+              "replace": "phase = (phase + input.tuning_word) % range / cut * cut;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "phases-are-multiples-of-the-word"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) a sample, one addition and one table look-up, and a table of 2^P entries for P address bits"
+  },
+  "declarations_digest": "sha256:7e5b6411b193034309be8f0aafdf92e4b4346c92795fe683b342806785228f26",
+  "sources": {
+    "entry": "sha256:4eab7dc23369c503e9ab3b0591d0557dc5b3316b23e315961ad809ddb4a5bc91",
+    "rhai": "sha256:b07f8e1b8ce416403784d34b608a3d015c94acc5ce6b606c8febd0b7fbe66202",
+    "cases": "sha256:4fc88cf853bfa77338a88176842583afdcd76759965146bdb1fbf4146c1b21e2",
+    "readme": "sha256:4eab7dc23369c503e9ab3b0591d0557dc5b3316b23e315961ad809ddb4a5bc91",
+    "lean": "sha256:e2a7ec982a888737a1af9989e781275c55b954b518bc0fbcce67695a50ae585b"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:a0e8db1366bddbae00339416d05ec6dcb923283bc1d707052f3ca72503e82f99"
+    }
+  },
+  "registry": {
+    "validators": [
+      "register-and-table-widths",
+      "word-below-half-the-range"
+    ],
+    "oracle": "phase-by-number",
+    "properties": [
+      "phases-are-multiples-of-the-word",
+      "addresses-are-the-top-bits",
+      "values-are-the-rounded-sine",
+      "register-period-is-the-first-return",
+      "frequency-follows-from-the-word"
+    ],
+    "adapter": "accumulator-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/direct-digital-synthesis/algorithm.lean",
+      "digest": "sha256:e2a7ec982a888737a1af9989e781275c55b954b518bc0fbcce67695a50ae585b",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 2,
+      "digest": "sha256:281317a6b3dd290eaab69599e873ef5b4434938e47276e4cd2818fd514772dea"
+    },
+    {
+      "version": 3,
+      "digest": "sha256:7e5b6411b193034309be8f0aafdf92e4b4346c92795fe683b342806785228f26"
+    }
+  ],
+  "digest": "sha256:961b0846c953790cffb6b76187333c1b649170cccadfc7efb7b756929dfd2ceb"
+}

@@ -135,3 +135,14 @@ new file somewhere else, and no reader could see what an algorithm still lacks.
 - Later slices: engine kernels into `plate/kernel.ts` behind one loader, Rust kernels into `rust/`
   found by the kernels' build script, Rust tests and `cargo bench` under `tests/` and `benches/`,
   the Rust port of `just algo`, and a manifest-driven inspector component.
+
+## Every live algorithm has its folder (2026-12-26)
+
+The last 371 scattered algorithms moved in one run: 446 files, with every import and written path
+that named them. `just algo migrate <id>...` plans all the ids at once and reads the tree once, so
+the run takes seconds where one id at a time took half an hour; a test holds that the tree is the same.
+It also rewrites a quoted relative path of a moved file, such as a module that a test mocks.
+
+`just algo sync` writes the bench file of a live algorithm that has none. Planned entries stay in
+`catalogue/entries/` until they are built. The engine kernels stay where item 7 says, so an
+algorithm with neither a Rhai package nor a bespoke plate stays on the baseline.

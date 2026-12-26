@@ -43,10 +43,23 @@ fn run(input) {
 // Independent of `run`: the answer divides both numbers, and a Bézout certificate shows that no
 // larger number does. With x = a/g and y = b/g, an s with s·x ≡ 1 (mod y) means every common
 // divisor of x and y divides 1. Finding s takes O(log y) steps and checking it O(log y) more, so
-// the check stays within the operation limit at the declared maximum.
+// the check stays within the operation limit at the declared maximum. The divisions are multiplied
+// out: each starts from the divisor and the remainder of the one before, and the last leaves none.
 fn check(input, output) {
     let g = output.gcd;
-    if g <= 0 || input.a % g != 0 || input.b % g != 0 {
+    if g <= 0 || input.a % g != 0 || input.b % g != 0 || output.divisions != output.steps.len() {
+        return false;
+    }
+    let a = input.a;
+    let b = input.b;
+    for s in output.steps {
+        if s.a != a || s.b != b || s.r < 0 || s.r >= b || s.q * b + s.r != a {
+            return false;
+        }
+        a = b;
+        b = s.r;
+    }
+    if b != 0 || a != g {
         return false;
     }
     let x = input.a / g;

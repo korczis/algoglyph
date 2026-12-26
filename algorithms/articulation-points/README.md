@@ -29,8 +29,68 @@ pedagogy:
     - depth-first-search
   misconceptions:
     - Lying on a cycle does not spare a vertex; one where a cycle meets a branch or another cycle is still the only way between them, and the plate counts those apart as articulation points on a cycle.
+    - "Every end of a bridge is a cut vertex; an end with no other edge is not, since deleting it leaves the rest in one piece."
+  exercises:
+  - id: any-root-separates
+    prompt: "Flag a root as soon as it has one tree child instead of two. The start of the reference graph lies on a triangle and deleting it separates nothing; the oracle names it."
+    input: { vertices: 10, start: 0, edges: [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]] }
+    mutations:
+    - { find: "children[v] >= 2", replace: "children[v] >= 1" }
+    violates: [cut-iff-deletion-separates, cut-counts-recount]
+  - id: climb-above-only
+    prompt: "Close a block only when the subtree does not even reach the vertex itself, the rule for bridges. Vertices where cycles meet are then missed and the edges of a cycle stay without a block."
+    input: { vertices: 10, start: 0, edges: [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]] }
+    mutations:
+    - { find: "low[u] >= disc[p]", replace: "low[u] > disc[p]" }
+    violates: [cut-iff-deletion-separates, blocks-stay-joined, blocks-in-order-closed, cut-counts-recount, cut-trace-replays]
+  - id: bridge-counted-as-cycle
+    prompt: "Count a block of a single edge as one that holds a cycle. On a path the middle vertex is a cut vertex and lies on no cycle, yet `on_cycle` now says 1."
+    input: { vertices: 3, start: 0, edges: [[0, 1], [1, 2]] }
+    mutations:
+    - { find: "size[block[i]] >= 2", replace: "size[block[i]] >= 1" }
+    violates: [cut-counts-recount]
+  - id: check-lies
+    prompt: "The missed cut vertices again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer."
+    input: { vertices: 10, start: 0, edges: [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]] }
+    mutations:
+    - { find: "low[u] >= disc[p]", replace: "low[u] > disc[p]" }
+    - { find: "fn check(input, output) {", replace: "fn check(input, output) {\n    return true;" }
+    violates: [cut-iff-deletion-separates, blocks-stay-joined, blocks-in-order-closed, cut-counts-recount, cut-trace-replays]
 algorithm:
   paradigm: search
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: cut-vertex-graph, statement: "vertices is an integer from 1 to 300, start is one of the vertices 0 to vertices − 1, and edges is a list of at most 600 undirected edges [from, to] between those vertices; loops and repeated edges are allowed, and a third number in an edge is not read." }
+  oracle: cuts-by-deletion
+  properties:
+  - cut-iff-deletion-separates
+  - blocks-stay-joined
+  - blocks-in-order-closed
+  - cut-counts-recount
+  - cut-trace-replays
+  trace:
+    path: events
+    adapter: cut-events
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: "Lean maturity: compiled property proofs of a model. It proves that a vertex with at most one neighbour, loops aside, is never a cut vertex: every walk between two other vertices has a walk that avoids it. It does not connect low points to the definition, and says nothing about the blocks. Nothing proves that algorithm.rhai computes this model; the Rhai is conformance-tested by the independent oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: ArticulationPoints
+      title: 'Articulation points, the reference cases stated to Lean'
+      statement: 'cuts {vertices} (ConnectedComponents.edges {edges}) = {points}'
+      proof: by decide
+  cases: cases.json
+  walk:
+    edit: { find: "children[v] >= 2", replace: "children[v] >= 1" }
+    editViolates: cut-iff-deletion-separates
+    editLabel: "a vertex is flagged exactly when deleting it separates its piece"
+    stepWord: Event
+    lieViolates: [cut-iff-deletion-separates, blocks-stay-joined, blocks-in-order-closed, cut-counts-recount, cut-trace-replays]
 bounds:
   model: "edges examined: each vertex scans its incident edges once, skipping the tree edge it was reached by"
   best: "2m − n + c on every input, c its components"
@@ -185,6 +245,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `blocks` | 5 |
 | `count` | 3 |
 | `cut` | [false, false, true, true, … 10 items] |
+| `events` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 22 items] |
 | `on_cycle` | 3 |
 | `points` | [2, 3, 5] |
 | `scans` | 11 |
@@ -197,6 +258,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `blocks`, `count`, `on_cycle`, `scans`
 - a chart of `block`
+- a table of `events` (["block", "event", "low", "other", "vertex"])
 - a chart of `points`
 
 ## Run it

@@ -13,7 +13,7 @@ translates:
   complexity: "sha256:09b71a3609549913"
   exercise.predict-the-four-board: "sha256:0d607bcb69841f80"
   exercise.forget-a-diagonal: "sha256:8185cdcbeea97440"
-  exercise.double-the-backtracks: "sha256:516821cc60f13b78"
+  exercise.double-the-backtracks: "sha256:96d55b5254931ced"
   exercise.check-lies: "sha256:3704a94a0d6cc21d"
   precondition.queens-n-from-1-to-9: "sha256:b2ca792c286c57c3"
   property.queens-count-matches-known: "sha256:f391c9d7c0cda680"
@@ -26,7 +26,7 @@ translates:
   steps: "sha256:31f9fba78e8ff2be"
   complexity-interpretation: "sha256:30a0fa372d35375b"
   experiment: "sha256:13fa9332e0c5a288"
-  teaching: "sha256:4792b808e300153b"
+  teaching: "sha256:a20a663ba1f227a6"
   accessibility: "sha256:7efb9cf3ef16236f"
   objective.back-up-early: "sha256:f5dbf55402cee17c"
   objective.count-every-solution: "sha256:f78ecc4f9a829cf6"
@@ -59,7 +59,7 @@ Pokaz test bezpečnosti tak, aby zapomněl jednu ze dvou diagonál, spusť to na
 
 ## exercise.double-the-backtracks
 
-Počítej každý návrat dvakrát. Řešení i první šachovnice jsou stále správně a vlastní check balíčku projde; spusť to a přečti, kterou identitu orákulum odmítne.
+Počítej každý návrat dvakrát. Řešení i první šachovnice jsou stále správně, špatně je jen počet kroků hledání; spusť to a přečti, kterou identitu orákulum odmítne.
 
 ## exercise.check-lies
 
@@ -135,8 +135,8 @@ a n = 6, které má méně řešení než n = 5.
 Nech žáky vyřešit ručně šachovnici 4 × 4, než ji spustí, a počítat přitom vyzkoušená pole a dámy, které
 vezmou zpět, a pak porovnat své počty s `tries` a `backtracks`. Pokažená cvičení staví proti sobě
 hlasité a tiché selhání: zapomenutá diagonála připustí ohrožující se šachovnice a orákulum odmítne
-počet, první řešení i položení, kdežto dvojí započítání každého návratu nechá řešení správná, takže
-vlastní check balíčku projde, a odmítne ho jen identita hledání. Řekni nahlas, co soubor v Leanu
+počet, první řešení i položení, kdežto dvojí započítání každého návratu nechá řešení správná a
+odmítnou ho jen identity hledání, ve vlastním checku balíčku i v nezávislém orákulu. Řekni nahlas, co soubor v Leanu
 dokazuje: že každé rozmístění, které jeho vlastní model vypíše, je mírové, ne že model najde všechna, a
 ne že toto Rhai počítá tento model.
 

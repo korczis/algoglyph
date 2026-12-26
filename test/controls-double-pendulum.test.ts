@@ -10,7 +10,7 @@ import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import { defaults, type Params, type Plate, type PlateContext, type Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
 import { parse, serialise } from '../src/core/share';
-import { energy, rk4, type Pendulum, type State } from '../src/plates/double-pendulum/dynamics';
+import { energy, rk4, type Pendulum, type State } from '../algorithms/double-pendulum/plate/dynamics';
 import { loadPlate } from '../src/registry';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs, p5Stub } from './support/p5-stub';

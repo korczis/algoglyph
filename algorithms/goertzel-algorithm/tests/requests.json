@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {"id":"silence-has-no-share","input":{"samples":[0,0,0],"sample_rate":8000,"frequency":1000}},
+    {"id":"first-quarter-turn","input":{"samples":[1,2,3,4],"sample_rate":8000,"frequency":100}},
+    {"id":"near-half-the-rate","input":{"samples":[1,-2,3,-4,5],"sample_rate":8000,"frequency":3999}},
+    {"id":"one-sample","input":{"samples":[1],"sample_rate":8000,"frequency":1000},"refused":"the block needs at least two samples"},
+    {"id":"at-half-the-rate","input":{"samples":[1,2],"sample_rate":8000,"frequency":4000},"refused":"the frequency must lie below half the sample rate"},
+    {"id":"a-sample-too-large","input":{"samples":[1,1000001],"sample_rate":8000,"frequency":1000},"refused":"a sample lies outside ±1e6"}
+  ],
+  "lies": [
+    {"id":"another-power","input":{"samples":[1,2,3,4],"sample_rate":8000,"frequency":1000},"set":{"/power":1}},
+    {"id":"another-coefficient","input":{"samples":[1,2,3,4],"sample_rate":8000,"frequency":1000},"set":{"/coefficient":1.5}},
+    {"id":"another-amplitude","input":{"samples":[1,2,3,4],"sample_rate":8000,"frequency":1000},"set":{"/amplitude":1}},
+    {"id":"another-share","input":{"samples":[1,2,3,4],"sample_rate":8000,"frequency":1000},"set":{"/share":1}},
+    {"id":"a-share-of-silence","input":{"samples":[0,0,0],"sample_rate":8000,"frequency":1000},"set":{"/share":1}},
+    {"id":"no-steps","input":{"samples":[1,2,3,4],"sample_rate":8000,"frequency":1000},"set":{"/steps":[]}},
+    {"id":"a-step-of-another-sample","input":{"samples":[1,2,3,4],"sample_rate":8000,"frequency":1000},"set":{"/steps/2/x":4}},
+    {"id":"a-step-out-of-order","input":{"samples":[1,2,3,4],"sample_rate":8000,"frequency":1000},"set":{"/steps/2/n":3}},
+    {"id":"a-step-not-of-the-recursion","input":{"samples":[1,2,3,4],"sample_rate":8000,"frequency":1000},"set":{"/steps/2/s":0}}
+  ]
+}

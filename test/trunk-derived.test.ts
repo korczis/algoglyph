@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { authored, carriedRefusals, changedRegions, loadConfig, outputs, regionFiles, regions, spans, spliceRegions } from '../scripts/lib/trunk-derived.mjs';
+import { authored, authoredText, carriedRefusals, changedRegions, loadConfig, outputs, regionFiles, regions, spans, spliceRegions } from '../scripts/lib/trunk-derived.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { ruleErrors } from '../scripts/lib/contract.mjs';
 
@@ -36,6 +36,13 @@ describe('the derived regions', () => {
     expect(changedRegions(doc('A'), doc('Z', 'Y'), M)).toEqual(['a', 'b']);
     expect(changedRegions(null, doc('A'), M)).toEqual(['a', 'b']);
   });
+  it('takes only the authored text of a regions file as evidence, and any other file whole', () => {
+    // the coverage matrix reads the README, and the README is then written from the matrix
+    const cfg = { generators: [{ regions: { file: 'README.md', ...M } }, {}] } as never;
+    expect(authoredText(cfg, 'README.md', doc('names a tool'))).toBe(authoredText(cfg, 'README.md', doc('')));
+    expect(authoredText(cfg, 'docs/A.md', doc('names a tool'))).toContain('names a tool');
+  });
+
   it('splices one text\'s regions into another, keeping its authored text', () => {
     const target = `prose\n${doc('mine', 'mine too')}`;
     expect(spliceRegions(target, doc('theirs'), M)).toBe(`prose\n${doc('theirs')}`);

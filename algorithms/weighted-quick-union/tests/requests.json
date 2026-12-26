@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {"id":"site-that-is-not-there","input":{"sites":2,"pairs":[[0,2]]},"refused":"a connection is [site, site] with both from 0 to sites − 1"},
+    {"id":"three-sites-at-once","input":{"sites":3,"pairs":[[0,1,2]]},"refused":"a connection is [site, site] with both from 0 to sites − 1"}
+  ],
+  "lies": [
+    {"id":"wrong-number-of-sites","input":{"sites":3,"pairs":[[0,1]]},"set":{"/sites":2}},
+    {"id":"a-parent-too-few","input":{"sites":3,"pairs":[[0,1]]},"set":{"/parent":[0,0]}},
+    {"id":"a-size-too-few","input":{"sites":3,"pairs":[[0,1]]},"set":{"/size":[1,1]}},
+    {"id":"a-row-left-out","input":{"sites":3,"pairs":[[0,1]]},"set":{"/steps":[]}},
+    {"id":"wrong-root","input":{"sites":3,"pairs":[[0,1]]},"set":{"/steps/0/root":1}},
+    {"id":"wrong-links","input":{"sites":3,"pairs":[[0,1]]},"set":{"/steps/0/links":1}},
+    {"id":"a-parent-of-another-set","input":{"sites":3,"pairs":[[0,1]]},"set":{"/parent/1":2}},
+    {"id":"a-site-cut-off","input":{"sites":3,"pairs":[[0,1]]},"set":{"/parent/1":1}},
+    {"id":"a-root-that-points-back","input":{"sites":3,"pairs":[[0,1]]},"set":{"/parent/0":1}},
+    {"id":"wrong-deepest","input":{"sites":3,"pairs":[[0,1]]},"set":{"/deepest":2}},
+    {"id":"wrong-components","input":{"sites":3,"pairs":[[0,1]]},"set":{"/components":1}},
+    {"id":"wrong-accesses","input":{"sites":3,"pairs":[[0,1]]},"set":{"/accesses":7}},
+    {"id":"wrong-size","input":{"sites":3,"pairs":[[0,1]]},"set":{"/size/0":5}}
+  ]
+}

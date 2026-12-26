@@ -33,14 +33,14 @@
 // Options: an entry's sidecar record may name constants of its kernel the plate tunes
 // (`options`, each one the kernel's manifest says it reads). They become the kernel's
 // ArrayKernel.options, which the array engine offers as controls; a run sends each option's
-// value, the plate's or its default, as the module's option word of that name, and the trace
-// cache keys the run by them, so a changed option re-traces and a default one is the run the
-// kernel always made.
+// value, the plate's or else the kernel's own (`own`, or the default where they are one), as the
+// module's option word of that name, and the trace cache keys the run by them, so a changed option
+// re-traces and a run that sets none is the run the kernel always made.
 import { AUX_CAP, EVENT_CAP, type ArrayKernel, type ArrayOps, type KernelOption,
   type OptionValues } from '../../engines/array/trace';
 import { loadSorting, SOP, STRIDE, type KernelMeta, type RunOptions, type Sorting, type WasmRun } from './_abi';
 import { hashWords, TraceCache } from './_cache';
-import { kernelOf, maxNOf, optionsOf } from './_sidecar';
+import { auxOwnScaleOf, kernelOf, maxNOf, optionsOf } from './_sidecar';
 
 const sizeOf = (r: WasmRun) => r.steps.byteLength + r.output.byteLength + r.tags.byteLength
   + r.strings.reduce((s, x) => s + 2 * x.length, 0) + 256;
@@ -70,9 +70,9 @@ export function traceKey(id: string, keys: ArrayLike<number>, opt: RunOptions): 
 }
 
 /**
- * The option words of one run: every declared option at the value `values` gives it, else at its
- * default. A value is snapped onto the option's slider (clamped into its range, on its step),
- * the grid the catalogue gate checked, so the kernel never gets a constant the sidecar does
+ * The option words of one run: every declared option at the value `values` gives it, else at the
+ * kernel's own (KernelOption.own, or the default when the plate opens at it). A value is snapped
+ * onto the option's slider (clamped into its range, on its step), the grid the catalogue gate checked, so the kernel never gets a constant the sidecar does
  * not offer. A value for an option the kernel does not declare is refused.
  */
 export function optionWords(options: readonly KernelOption[], values: OptionValues = {}):
@@ -82,7 +82,7 @@ export function optionWords(options: readonly KernelOption[], values: OptionValu
   }
   return Object.fromEntries(options.map((o) => {
     const v = values[o.name];
-    if (v === undefined || !Number.isFinite(v)) return [o.name, o.default];
+    if (v === undefined || !Number.isFinite(v)) return [o.name, o.own ?? o.default];
     const on = o.min + Math.round((Math.min(o.max, Math.max(o.min, v)) - o.min) / o.step) * o.step;
     return [o.name, Math.min(o.max, on)];
   }));
@@ -281,5 +281,5 @@ export async function sidecarKernel(entryId: string): Promise<WasmArrayKernel> {
   const s = await loadSorting();
   const k = wasmKernel(s, id, maxNOf(entryId), optionsOf(entryId));
   await traceCache(s).prefetch(`${id}|`);
-  return k;
+  return auxOwnScaleOf(entryId) ? Object.assign(k, { auxOwnScale: true }) : k;
 }

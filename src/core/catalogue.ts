@@ -34,6 +34,8 @@ export interface Entry {
   motivation: string;
   /** The runtime capability the plate computes with (crates/algoglyph-runtime), or null. */
   capability: string | null;
+  /** The other capabilities the plate calls; absent when there are none. */
+  also_calls?: string[];
   summary: string;
   notes: string[];
   /** Entries this one names as related, and the entries that name it (derived). */
@@ -147,7 +149,7 @@ export interface Source {
 /**
  * A section across the wings (catalogue/facets.yaml): every entry carrying its tag, or, for a
  * derived facet, every entry its `from` computes (`served-tools`: each live entry a served MCP
- * tool belongs to, with its tools).
+ * tool belongs to, with its tools; `complete`: each live entry that owes no part).
  */
 export interface Facet {
   id: string;
@@ -156,7 +158,7 @@ export interface Facet {
   /** A tag facet's tag; a derived facet has none. */
   tag?: string;
   /** A derived facet's source (scripts/lib/catalogue.mjs DERIVED_FACETS); a tag facet has none. */
-  from?: 'served-tools';
+  from?: 'served-tools' | 'complete';
   /** A plate drawn in one of these modes must carry the tag; the catalogue gate refuses one that does not. */
   modes: string[];
   entries: string[];

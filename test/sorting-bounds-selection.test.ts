@@ -1,5 +1,5 @@
 // Every exact count and every hard inequality the selection shelf (sorting/selection) states in a
-// bound or a postcondition (catalogue/entries/quickselect.md, ADR 0006 §4), driven at several n,
+// bound or a postcondition (algorithms/quickselect/README.md, ADR 0006 §4), driven at several n,
 // every rank k and every input shape and compared with what the array engine counts for the plate:
 // Comparisons and Array writes (an exchange is two writes). Quickselect is a TypeScript kernel
 // (src/kernels/array/quickselect.ts), traced as its plate traces it, with k = ⌊p·(n − 1)/100⌋ for

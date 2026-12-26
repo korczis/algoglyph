@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
 import before from '../fixtures/hot-loops-before/src/plates/water-waves-two-slit/plate';
-import now from '../../src/plates/water-waves-two-slit/plate';
+import now from '../../algorithms/water-waves-two-slit/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
 const CORNERS: Params[] = [

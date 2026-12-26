@@ -2747,7 +2747,7 @@
         },
         "visualization": {
           "status": "real",
-          "why": "src/plates/sort-tapestry"
+          "why": "algorithms/sort-tapestry/plate"
         },
         "smart-cell": {
           "status": "real",

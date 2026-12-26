@@ -3,7 +3,7 @@
 // picture, an oracle that names nothing, a Lean label that overclaims, a draft that left the machine).
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { contractSample, judge } from '../scripts/lib/audit-contract.mjs';
+import { auditContract, contractSample, judge } from '../scripts/lib/audit-contract.mjs';
 
 const snap = (o: object = {}) => ({ stamp: 's0', fresh: 'true', verdict: 'ok', violations: [] as string[], frames: 4, shown: 4, own: 'passed', epistemic: 'conformance-tested', previewFresh: 'true', stale: false, caption: '', ...o });
 const good = () => ({
@@ -16,11 +16,14 @@ const good = () => ({
   edit: { staleBeforeRun: true, previewFreshBeforeRun: 'false' },
   editRun: snap({ stamp: 's1', verdict: 'violated', violations: ['probes-within-bound', 'trace-replays'], frames: 11, epistemic: 'not-verified' }),
   draft: { saved: true, unchanged: true, restored: 'restored', sourceEdited: true, restoredRun: 'violated', keptOnLeave: true, discarded: true, leftTheBrowser: false },
+  early: { early: true, fresh: 'true', verdict: 'violated' },
   live: snap(),
   lie: snap({ own: 'passed', verdict: 'violated', violations: ['miss-is-real', 'agrees-with-linear-scan', 'trace-replays'], epistemic: 'not-verified' }),
   step: { shown: 2, caption: 'Probe 2 of 4: the interval 8..14', hash: '#/ide/binary-search?mode=step&step=2' },
   captions: [1, 2, 3, 4].map((k) => ({ step: k, shown: k, text: `Probe ${k} of 4: the interval` })),
   max: { filled: true, stillInIde: true },
+  hooks: { linked: 'ok', total: 4, events: 4, own: '"hooked"', refused: `fn before takes ${1} parameter, not 0`, closed: true, room: { source: 128, over: 0, cut: 0 } },
+  assist: { underlined: true, formatted: true, clean: true },
   cases: {
     summary: 'ok',
     cases: [{ id: 'a', state: 'ok' }, { id: 'b', state: 'ok' }],
@@ -55,7 +58,17 @@ describe('the browser gate judge', () => {
     expect(judge(one, { ...want, probes: 1, stepWord: 'Swap' })).toEqual([]);
   });
   const cases: [string, (o: Obs) => void, RegExp][] = [
+    ['hooks that hide the source', (o) => { o.hooks.room.source = 0; }, /leave the source 0 px/],
+    ['hooks that cut the file tabs', (o) => { o.hooks.room.cut = 1; }, /cut 1 bar\(s\) above the source/],
+    ['a column over the status line', (o) => { o.hooks.room.over = 6; }, /6 px over the status line/],
     ['a stale result shown as new', (o) => { o.edit = { staleBeforeRun: false, previewFreshBeforeRun: 'true' }; }, /stale result is shown as new/],
+    ['a hook file that misses an event', (o) => { o.hooks.total = 3; }, /3 of 4 events/],
+    ['a hook the reader typed that did not run', (o) => { o.hooks.own = '{}'; }, /own hook reported/],
+    ['a wrong hook that is not refused', (o) => { o.hooks.refused = ''; }, /not refused with its reason/],
+    ['a broken hook without its error', (o) => { o.assist.underlined = false; }, /no underlined error/],
+    ['a Format that does nothing', (o) => { o.assist.formatted = false; }, /Format did not indent/],
+    ['a status line that finds a fault in a good script', (o) => { o.assist.clean = false; }, /has no problems/],
+    ['closed hooks still in the URL', (o) => { o.hooks.closed = false; }, /left them in the URL/],
     ['a preview that stays fresh after an edit', (o) => { o.edit.previewFreshBeforeRun = 'true'; }, /preview still claims/],
     ['an edit that does not drive the picture', (o) => { o.editRun.stamp = 's0'; }, /did not follow the edit/],
     ['an oracle that names nothing', (o) => { o.editRun.violations = []; }, /did not name probes-within-bound \(the probe bound\)/],
@@ -71,6 +84,8 @@ describe('the browser gate judge', () => {
     ['a restored draft that is not the edited script', (o) => { o.draft.restoredRun = 'ok'; }, /not the edited script/],
     ['a package without Lean that claims a model proof', (o) => { o.leanText = 'Lean proves this algorithm.'; }, /not labelled|must say so/],
     ['an edit lost when the page is left', (o) => { o.draft.keptOnLeave = false; }, /just before the page was left/],
+    ['an early Run on an empty input', (o) => { o.early.verdict = 'precondition'; }, /before the panel was ready/],
+    ['an early Run that was not early', (o) => { o.early.early = false; }, /before the panel was ready/],
     ['a draft that is not discarded', (o) => { o.draft.discarded = false; }, /did not clear/],
     ['a draft that left the machine', (o) => { o.draft.leftTheBrowser = true; }, /left the browser/],
     ['Live that needs Run', (o) => { o.live.fresh = 'false'; }, /Live did not recompute/],
@@ -100,4 +115,25 @@ describe('the browser gate judge', () => {
     });
   }
   it('walks every contracted algorithm', () => expect(contractSample()).toContain('binary-search'));
+});
+
+describe('the contract section', () => {
+  it('gives each algorithm a page of its own, closes it, and goes on when one dies', async () => {
+    const opened: string[] = [], closed: string[] = [], failed: string[] = [], logged: string[] = [];
+    const page = async (_: unknown, where: string) => {
+      opened.push(where);
+      if (where.endsWith('contract b')) throw new Error('no page');
+      return { route: async () => {}, goto: async () => { throw new Error('Page crashed'); }, close: async () => { closed.push(where); } };
+    };
+    const ids = ['a', 'b', 'c'];
+    const walked = await auditContract({ context: {}, base: '/', label: 'light 390px', page, fail: (w: string, m: string) => failed.push(`${w}: ${m}`), axe: async () => {}, overflow: async () => {}, log: (m: string) => logged.push(m), shots: '', theme: 'light', width: 390, ids });
+    const names = ['a early run', 'a', 'b', 'c'].map((x) => `light 390px contract ${x}`);
+    expect(walked).toEqual(ids);
+    expect(opened).toEqual(names);
+    expect(closed).toEqual(names.filter((n) => !n.endsWith(' b')));
+    expect(failed).toEqual(names.map((n) => `${n}: stopped: ${n.endsWith(' b') ? 'no page' : 'Page crashed'}`));
+    // each is named before it is walked, so the last line of a run that dies says where
+    expect(logged.slice(0, 4)).toEqual(names);
+    expect(logged.at(-1)).toContain(`: ${ids.length} algorithm(s)`);
+  });
 });

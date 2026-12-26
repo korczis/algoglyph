@@ -19,7 +19,7 @@ translates:
   property.path-costs-re-add: "sha256:23b78a4fa99993ea"
   property.distance-is-the-least-warping-cost: "sha256:915bd09721cbf8da"
   property.path-counts-follow: "sha256:c5ddd04a2eb01e17"
-  formal.scope: "sha256:4a42af9ab55e68f6"
+  formal.scope: "sha256:a24db7e39daaefac"
   param.a: "sha256:c525ca0696fc6173"
   param.b: "sha256:f73e60cfad2efb17"
   param.band: "sha256:0c64621d65d07892"
@@ -27,7 +27,7 @@ translates:
   steps: "sha256:b869e6c04fa7a453"
   complexity-interpretation: "sha256:f3e08e83bac82ab9"
   experiment: "sha256:76f0d82433ec701a"
-  teaching: "sha256:831718781c0cd4d5"
+  teaching: "sha256:d4b8f9fcc1302068"
   accessibility: "sha256:87fc9b10fdf5864e"
   objective.fill-and-trace: "sha256:d77596e29a784552"
   objective.tempo-versus-form: "sha256:7708b99a461b779b"
@@ -88,7 +88,7 @@ steps je délka cesty, per_step vzdálenost dělená touto délkou a cells poče
 
 ## formal.scope
 
-Pro dynamic-time-warping neexistuje soubor v Leanu (úroveň Leanu 1); nic zde není formálně dokázáno. Rhai je ověřováno shodou s dynamickým programem po řádcích napsaným odděleně od něj a každá odpověď MCP je certifikována dolní mezí z LP duality na mřížce pásma.
+Lean dokazuje pro svůj vlastní model v přesných zlomcích, že každé políčko tabulky je nejmenší cena borcené cesty ke své dvojici uvnitř pásu, nebo správně říká, že žádná není, a že každá referenční vzdálenost je touto nejmenší cenou. Nic nedokazuje, že algorithm.rhai počítá tento model, ani neomezuje jeho zaokrouhlení, ani že je jeho zpětná cesta optimální; Rhai je ověřováno shodou s dynamickým programem po řádcích napsaným odděleně od něj a každá odpověď MCP je certifikována dolní mezí z LP duality.
 
 ## param.a
 
@@ -142,7 +142,8 @@ s výchozím nastavením.
 Nech žáky předpovědět cestu dvou stejných řad a pak řady proti sobě samé přehrané dvakrát pomaleji,
 než kteroukoli spustí. Pokažené cvičení odstraní z ceny absolutní hodnotu: cesta je stále platnou
 borcenou cestou a její vlastní ceny se stále sečtou, takže ji odhalí až nezávislý přepočet nejmenší
-ceny borcení. Řekni nahlas, že tu není důkaz v Leanu; balíček je ověřen shodou s dynamickým programem
+ceny borcení. Řekni nahlas, že soubor v Leanu dokazuje optimálnost tabulky pro svůj vlastní
+přesný model, ne pro skript; skript je ověřen shodou s dynamickým programem
 napsaným odděleně od něj a každá odpověď MCP nese certifikát dolní meze.
 
 ## accessibility

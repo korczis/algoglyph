@@ -1,0 +1,14 @@
+{
+  "requests": [
+    {"id":"no-coefficients","input":{"coefficients":[],"points":[0,1,2,3,4]},"refused":"one to 17 coefficients and at least one point"},
+    {"id":"point-too-large-for-the-degree","input":{"coefficients":[-6,11,-6,1],"points":[1000003,1,2,3,4]},"refused":"a value would pass 2^53"},
+    {"id":"fractional-coefficient","input":{"coefficients":[1.5,1],"points":[2]},"refused":"every coefficient is an integer"},
+    {"id":"coefficients-too-large-together","input":{"coefficients":[9007199254740992,1],"points":[0]},"refused":"the coefficients' sum of magnitudes passes 2^53"},
+    {"id":"fractional-point","input":{"coefficients":[1,1],"points":[0.5]},"refused":"every point is an integer"},
+    {"id":"constant-polynomial","input":{"coefficients":[7],"points":[-3,0,3]}}
+  ],
+  "lies": [
+    {"id":"degree-off-by-one","input":{"coefficients":[-6,11,-6,1],"points":[0,1,2,3,4]},"set":{"/degree":4}},
+    {"id":"nested-value-changed","input":{"coefficients":[-6,11,-6,1],"points":[0,1,2,3,4]},"set":{"/nested/1/1":-6}}
+  ]
+}

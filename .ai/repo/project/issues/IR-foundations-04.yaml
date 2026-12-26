@@ -10,11 +10,11 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: circ
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/circular-queue
-  - catalogue/entries/circular-queue.md
+  - algorithms/circular-queue/README.md
   - algorithms/josephus-circle
-  - catalogue/entries/josephus-circle.md
+  - algorithms/josephus-circle/README.md
   - algorithms/ruler-drawing
-  - catalogue/entries/ruler-drawing.md
+  - algorithms/ruler-drawing/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

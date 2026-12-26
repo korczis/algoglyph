@@ -75,7 +75,7 @@ tool = "algoglyph_counting-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/counting-sort/algorithm.rhai"
-digest = "sha256:9251366deabd35d02c24653e0ab7aab086bc514d4712901574e4f9763829638f"
+digest = "sha256:27e881a2b88ecdda74460f95c83b84fba04625075dc1679e88b3ad90315b397d"
 contract_digest = "sha256:d79a90cffa11f7e1d0a70b48b188957176f1dceb4ca43dfe4552617ae04d244b"
 check = true
 

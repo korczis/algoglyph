@@ -48,8 +48,9 @@ cells with the default.
 Ask learners to predict the path of two identical series, then of a series against itself played
 twice as slowly, before they run either. The broken exercise drops the absolute value from the cost:
 the path is still a valid warping path and its own costs still add up, so only the independent
-recomputation of the least warping cost exposes it. Say aloud that there is no Lean proof here; the
-package is conformance-tested against a dynamic programme written apart from it, and every MCP answer
+recomputation of the least warping cost exposes it. Say aloud that the Lean
+file proves the table optimal for its own exact model, not for the script; the script is
+conformance-tested against a dynamic programme written apart from it, and every MCP answer
 carries a lower-bound certificate.
 
 ## accessibility

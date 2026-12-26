@@ -21,6 +21,9 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `dom_of_tree_ancestor`: when the parent `p w` of every non-root vertex is passed by each edge
   into `w`, from a vertex below `p w` in the tree, every ancestor of `w` dominates it. This is the
   half of the tree's check that a single pass over the edges decides.
+- `dom_iff_not_met`, `accepts_sound`: a program that searches once for each vertex left out accepts an
+  answer only when every vertex it names is the immediate dominator, and every vertex it leaves
+  unnamed is the root or is reached by no walk; the reference cases are proved by it.
 
 Not proved:
 - Anything about `algorithm.rhai`: neither Lengauer and Tarjan's semidominators, nor the forest
@@ -152,5 +155,148 @@ theorem dom_of_tree_ancestor {g : List (V × V)} {r : V} {p : V → V}
     cases h with
     | self => exact hra rfl
     | up hw _ => exact hw rfl
+
+/-! ## The definition, run: which vertices a search that avoids `d` meets -/
+
+/-- `d` is the immediate dominator of `w` among the vertices below `n`: another vertex that
+dominates `w`, and every other dominator of `w` dominates `d` too. -/
+def Idom (n : Nat) (g : List (Nat × Nat)) (r d w : Nat) : Prop :=
+  d ≠ w ∧ Dom g r d w ∧ ∀ x, x < n → x ≠ w → Dom g r x w → Dom g r x d
+
+theorem reach_snoc {g : List (V × V)} {ok : V → Prop} {u v w : V} (p : Reach g ok u v)
+    (he : (v, w) ∈ g) (hw : ok w) : Reach g ok u w := by
+  induction p with
+  | refl h => exact .step h he (.refl hw)
+  | step hu he' _ ih => exact .step hu he' (ih he)
+
+/-- One pass over the edges, adding the ends that edges from met vertices lead to, except `d`. -/
+def pass (g : List (Nat × Nat)) (d : Nat) (s : List Nat) : List Nat :=
+  g.foldl (fun s e => if s.contains e.1 && !Nat.beq e.2 d && !s.contains e.2 then e.2 :: s else s) s
+
+/-- The vertices met from `r` without passing `d`, by at most `n` passes. -/
+def avoiding (n : Nat) (g : List (Nat × Nat)) (r d : Nat) : List Nat :=
+  (List.range n).foldl (fun s _ => pass g d s) (if Nat.beq r d then [] else [r])
+
+/-- No edge leads from a met vertex to one not met, except to `d`. -/
+def closed (g : List (Nat × Nat)) (d : Nat) (s : List Nat) : Bool :=
+  g.all fun e => !s.contains e.1 || Nat.beq e.2 d || s.contains e.2
+
+theorem pass_sound {g : List (Nat × Nat)} {r d : Nat} {s : List Nat}
+    (h : ∀ v ∈ s, Reach g (fun x => x ≠ d) r v) :
+    ∀ v ∈ pass g d s, Reach g (fun x => x ≠ d) r v := by
+  suffices ∀ (l : List (Nat × Nat)) (s : List Nat), (∀ e ∈ l, e ∈ g) →
+      (∀ v ∈ s, Reach g (fun x => x ≠ d) r v) →
+      ∀ v ∈ l.foldl (fun s e => if s.contains e.1 && !Nat.beq e.2 d && !s.contains e.2
+        then e.2 :: s else s) s, Reach g (fun x => x ≠ d) r v from this g s (fun _ h => h) h
+  intro l
+  induction l with
+  | nil => intro s _ h; exact h
+  | cons e l ih =>
+    intro s hl h
+    refine ih _ (fun e' he' => hl e' (List.mem_cons_of_mem _ he')) ?_
+    dsimp only
+    split
+    · rename_i c
+      simp only [Bool.and_eq_true, List.contains_iff_mem, Bool.not_eq_true'] at c
+      intro v hv
+      rcases List.mem_cons.1 hv with rfl | hv
+      · exact reach_snoc (h _ c.1.1) (hl e (List.mem_cons_self ..)) (Nat.ne_of_beq_eq_false c.1.2)
+      · exact h v hv
+    · exact h
+
+theorem avoiding_sound (n : Nat) (g : List (Nat × Nat)) (r d : Nat) :
+    ∀ v ∈ avoiding n g r d, Reach g (fun x => x ≠ d) r v := by
+  unfold avoiding
+  generalize List.range n = l
+  have start : ∀ v ∈ (if Nat.beq r d then [] else [r]), Reach g (fun x => x ≠ d) r v := by
+    intro v hv
+    split at hv
+    · simp at hv
+    · rename_i c
+      rw [List.mem_singleton.1 hv]
+      exact .refl (by simpa using c)
+  revert start
+  generalize (if Nat.beq r d then [] else [r]) = s
+  induction l generalizing s with
+  | nil => intro h; exact h
+  | cons _ l ih => intro h; exact ih _ (pass_sound h)
+
+theorem closed_complete {g : List (Nat × Nat)} {d : Nat} {s : List Nat} (hc : closed g d s = true)
+    {u w : Nat} (p : Reach g (fun x => x ≠ d) u w) (hu : u ∈ s) : w ∈ s := by
+  induction p with
+  | refl _ => exact hu
+  | step _ he q ih =>
+    apply ih
+    have := List.all_eq_true.1 hc _ he
+    simp only [Bool.or_eq_true, Bool.not_eq_true', List.contains_iff_mem, Nat.beq_eq] at this
+    rcases this with (h | h) | h
+    · rw [← Bool.not_eq_true, List.contains_iff_mem] at h
+      exact absurd hu h
+    · exact absurd h (reach_ends q).1
+    · exact h
+
+/-- Domination read off the vertices met, once no edge leads out of them. -/
+theorem dom_iff_not_met {n : Nat} {g : List (Nat × Nat)} {r d : Nat}
+    (hc : closed g d (avoiding n g r d) = true) (hr : r = d ∨ r ∈ avoiding n g r d) (w : Nat) :
+    Dom g r d w ↔ w ∉ avoiding n g r d := by
+  refine ⟨fun h m => h (avoiding_sound n g r d w m), fun h p => h ?_⟩
+  rcases hr with rfl | hr
+  · exact absurd rfl (reach_ends p).1
+  · exact closed_complete hc p hr
+
+/-- What an answer `idom` states, with `-1` for the root and for a vertex no walk reaches. -/
+def States (n : Nat) (g : List (Nat × Nat)) (r : Nat) (idom : List Int) : Prop :=
+  ∀ w, w < n → match idom.getD w (-1) with
+    | .ofNat d => Idom n g r d w
+    | .negSucc _ => w = r ∨ ¬ Reach g (fun x => x ≠ n) r w
+
+/-- The whole answer checked: one search for each vertex left out, and one with none left out. -/
+def accepts (n : Nat) (g : List (Nat × Nat)) (r : Nat) (idom : List Int) : Bool :=
+  let met := (List.range (n + 1)).map fun d => avoiding n g r d
+  let dom := fun d w => !(met.getD d []).contains w
+  ((List.range (n + 1)).all fun d =>
+    closed g d (met.getD d []) && (Nat.beq r d || (met.getD d []).contains r)) &&
+  (List.range n).all fun w => match idom.getD w (-1) with
+    | .ofNat d => Nat.blt d n && !Nat.beq d w && dom d w &&
+        (List.range n).all fun x => Nat.beq x w || !dom x w || dom x d
+    | .negSucc _ => Nat.beq w r || dom n w
+
+theorem accepts_sound {n : Nat} {g : List (Nat × Nat)} {r : Nat} {idom : List Int}
+    (h : accepts n g r idom = true) : States n g r idom := by
+  have get : ∀ d, d < n + 1 →
+      ((List.range (n + 1)).map fun d => avoiding n g r d).getD d [] = avoiding n g r d := by
+    intro d hd
+    simp [List.getD, hd]
+  simp only [accepts, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
+  obtain ⟨hm, hw⟩ := h
+  have dom : ∀ d, d < n + 1 → ∀ w,
+      (!(((List.range (n + 1)).map fun d => avoiding n g r d).getD d []).contains w) = true ↔
+        Dom g r d w := by
+    intro d hd w
+    have hc := hm d hd
+    rw [get d hd] at hc ⊢
+    simp only [Bool.or_eq_true, List.contains_iff_mem, Nat.beq_eq] at hc
+    rw [dom_iff_not_met hc.1 hc.2, Bool.not_eq_true', ← Bool.not_eq_true, List.contains_iff_mem]
+  intro w hn
+  have := hw w hn
+  split at this
+  · rename_i d e
+    simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, Nat.blt_eq] at this
+    obtain ⟨⟨⟨hd, ne⟩, hdom⟩, near⟩ := this
+    refine ⟨Nat.ne_of_beq_eq_false (by simpa using ne), (dom d (by omega) w).1 hdom, fun x hx hxw hxd => ?_⟩
+    have := near x hx
+    rw [Bool.or_eq_true, Bool.or_eq_true, dom x (by omega) d] at this
+    rcases this with (h | h) | h
+    · exact absurd (by simpa using h) hxw
+    · have := (dom x (by omega) w).2 hxd
+      rw [this] at h
+      simp at h
+    · exact h
+  · rename_i k e
+    rw [Bool.or_eq_true, dom n (by omega) w] at this
+    exact this.imp (by simp) id
+
+/-- The edges as cases.json writes them, `[from, to]`. -/
+def edges (l : List (List Nat)) : List (Nat × Nat) := l.map fun e => (e.getD 0 0, e.getD 1 0)
 
 end Algoglyph.DominatorTree

@@ -1,0 +1,361 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "depth-first-search",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "graph-with-start",
+          "statement": "vertices is an integer from 1 to 300, start is one of the vertices 0 to vertices − 1, directed is true or false, and edges is a list of at most 3000 edges [from, to] between those vertices; loops and repeated edges are allowed, and a third number in an edge is not read."
+        }
+      ],
+      "oracle": "depth-first-times",
+      "properties": [
+        "forest-of-real-edges",
+        "no-edge-was-skipped",
+        "times-match-documented-search",
+        "dfs-counts-recount",
+        "dfs-trace-replays"
+      ],
+      "trace": {
+        "path": "events",
+        "adapter": "dfs-events"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean maturity: compiled property proofs of a model. It proves that when every edge leads to a vertex finished earlier no directed walk returns to its start, so a search that meets no back edge has shown the graph acyclic, and that nesting of the intervals is a partial order. It does not prove the converse, nor anything about undirected graphs or the counts. Nothing proves that algorithm.rhai computes this model; the Rhai is conformance-tested by the independent oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "DepthFirstSearch",
+          "title": "Depth-first search, the reference cases stated to Lean",
+          "statement": "answer {vertices} {start} {directed} (edges {edges}) = ({pre}, {post}, {back})",
+          "proof": "by decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "} else if post[v] < 0 {",
+          "replace": "} else {"
+        },
+        "editViolates": "dfs-counts-recount",
+        "editLabel": "the number of back edges",
+        "stepWord": "Event",
+        "lieViolates": [
+          "no-edge-was-skipped",
+          "times-match-documented-search",
+          "dfs-counts-recount",
+          "dfs-trace-replays"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Follow a vertex turning grey when entered and black when its edges are exhausted, the stack growing deep before it backs up.",
+        "Tell the DFS tree edges from the back edges, each from a vertex to an ancestor still on the stack, and see that every back edge closes a cycle.",
+        "Count the trees of the forest a disconnected or directed input gives, the search restarting from the lowest-numbered vertex not yet visited.",
+        "Compare the depth of the stack on the grid with the breadth-first frontier on the same input."
+      ],
+      "misconceptions": [
+        "The entry times alone say which edges are back edges; an edge to a vertex entered earlier may lead to one already finished, and only an edge to a vertex still open closes a cycle.",
+        "A graph has one depth-first forest; the times and the parents depend on the start and on the order in which each vertex's edges are listed."
+      ],
+      "exercises": [
+        {
+          "id": "another-valid-search",
+          "prompt": "Start the later trees from the last vertex down instead of from 0 up. The result is still a depth-first forest, so the times nest and no edge is skipped, but it is not the documented search; read which properties say so.",
+          "input": {
+            "vertices": 6,
+            "directed": true,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "        if v != s {\n            order.push(v);",
+              "replace": "        if n - 1 - v != s {\n            order.push(n - 1 - v);"
+            }
+          ],
+          "violates": [
+            "times-match-documented-search",
+            "dfs-counts-recount",
+            "dfs-trace-replays"
+          ]
+        },
+        {
+          "id": "every-old-vertex-is-back",
+          "prompt": "Call every edge to a vertex entered before a back edge, whether that vertex is still open or already finished. Find an edge of the reference graph that is now counted and closes no cycle.",
+          "input": {
+            "vertices": 8,
+            "directed": true,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                7,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "} else if post[v] < 0 {",
+              "replace": "} else {"
+            }
+          ],
+          "violates": [
+            "dfs-counts-recount",
+            "dfs-trace-replays"
+          ]
+        },
+        {
+          "id": "skip-the-first-edge",
+          "prompt": "Let every root forget its first edge. A vertex that the root points to is then entered only after the root finished, which no depth-first search allows; the oracle names the edge.",
+          "input": {
+            "vertices": 8,
+            "directed": true,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                7,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let si = [0];",
+              "replace": "let si = [1];"
+            }
+          ],
+          "violates": [
+            "no-edge-was-skipped",
+            "times-match-documented-search",
+            "dfs-counts-recount",
+            "dfs-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The forgotten first edge again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "vertices": 8,
+            "directed": true,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                7,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let si = [0];",
+              "replace": "let si = [1];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "no-edge-was-skipped",
+            "times-match-documented-search",
+            "dfs-counts-recount",
+            "dfs-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E)"
+  },
+  "declarations_digest": "sha256:57febc8aac4952eff3acaa4319fc34e21fb0a3f9c36c54312b818b1f180b84b1",
+  "sources": {
+    "entry": "sha256:b1f764882dc09cd3cd0cc4a5f96da587efe0db877dff9d51a19c54ed08147876",
+    "rhai": "sha256:b101ae2ddad368ccdf771025cc7460543dce056264a635653f3376825410029d",
+    "cases": "sha256:49d38c498cfa98050140ec3aed44ef255eead74679a15a84c0969e37a93d8906",
+    "readme": "sha256:b1f764882dc09cd3cd0cc4a5f96da587efe0db877dff9d51a19c54ed08147876",
+    "lean": "sha256:d34777e619f90ac24a8c3ad00b2cd6ade6b426927b3f54bbea03d2126fb7b877"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:ef60f356cd0c74a4fc0812bc3651680d03273ef3f4df0e1df78208a173d3fafc"
+    }
+  },
+  "registry": {
+    "validators": [
+      "graph-with-start"
+    ],
+    "oracle": "depth-first-times",
+    "properties": [
+      "forest-of-real-edges",
+      "no-edge-was-skipped",
+      "times-match-documented-search",
+      "dfs-counts-recount",
+      "dfs-trace-replays"
+    ],
+    "adapter": "dfs-events"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/depth-first-search/algorithm.lean",
+      "digest": "sha256:d34777e619f90ac24a8c3ad00b2cd6ade6b426927b3f54bbea03d2126fb7b877",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:57febc8aac4952eff3acaa4319fc34e21fb0a3f9c36c54312b818b1f180b84b1"
+    }
+  ],
+  "digest": "sha256:91110f6a5718826013d58943c5337421b242de64ae0cefd65afe969f33f2d725"
+}

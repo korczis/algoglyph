@@ -1,0 +1,156 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "huffman-coding",
+  "note": "Reference cases written apart from algorithm.rhai: every encoded length comes from package-merge over BigInt. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "two-symbols",
+      "why": "the least code with a choice: one bit each",
+      "input": {
+        "symbols": "ab",
+        "weights": [
+          3,
+          5
+        ],
+        "message": "abba"
+      },
+      "expect": {
+        "encoded_length": 8
+      }
+    },
+    {
+      "id": "one-symbol",
+      "why": "a lone leaf has the empty code and spends nothing",
+      "input": {
+        "symbols": "a",
+        "weights": [
+          7
+        ],
+        "message": ""
+      },
+      "expect": {
+        "encoded_length": 0
+      }
+    },
+    {
+      "id": "equal-weights",
+      "why": "eight equal weights: three bits each",
+      "input": {
+        "symbols": "abcdefgh",
+        "weights": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "message": "headache"
+      },
+      "expect": {
+        "encoded_length": 120
+      }
+    },
+    {
+      "id": "fibonacci",
+      "why": "every merge takes the tree just made, so the tree is a path",
+      "input": {
+        "symbols": "abcdefgh",
+        "weights": [
+          1,
+          1,
+          2,
+          3,
+          5,
+          8,
+          13,
+          21
+        ],
+        "message": "headache"
+      },
+      "expect": {
+        "encoded_length": 132
+      }
+    },
+    {
+      "id": "ties-of-two-shapes",
+      "why": "two trees of different height cost the same",
+      "input": {
+        "symbols": "abcd",
+        "weights": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "message": "dabcad"
+      },
+      "expect": {
+        "encoded_length": 10
+      }
+    },
+    {
+      "id": "one-heavy-symbol",
+      "why": "a weight above all others together gets one bit",
+      "input": {
+        "symbols": "abcde",
+        "weights": [
+          100,
+          1,
+          2,
+          3,
+          4
+        ],
+        "message": "aaabacad"
+      },
+      "expect": {
+        "encoded_length": 129
+      }
+    },
+    {
+      "id": "largest-weights",
+      "why": "the largest weight the package takes",
+      "input": {
+        "symbols": "abc",
+        "weights": [
+          10000000000000,
+          10000000000000,
+          9999999999999
+        ],
+        "message": "cab"
+      },
+      "expect": {
+        "encoded_length": 49999999999998
+      }
+    },
+    {
+      "id": "fourteen-symbols",
+      "why": "the reference request",
+      "input": {
+        "symbols": "abcdefghijklmn",
+        "weights": [
+          125,
+          200,
+          71,
+          111,
+          91,
+          1000,
+          250,
+          100,
+          500,
+          83,
+          77,
+          333,
+          167,
+          143
+        ],
+        "message": "feedbackhelm"
+      },
+      "expect": {
+        "encoded_length": 10704
+      }
+    }
+  ]
+}

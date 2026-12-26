@@ -1,0 +1,80 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "dag-shortest-paths"
+title = "Shortest paths in a DAG"
+status = "live"
+engine = "graph"
+taxonomy = "graphs/shortest-paths"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.dag-shortest-paths"
+tool = "algoglyph_dag-shortest-paths"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/dag-shortest-paths/algorithm.rhai"
+digest = "sha256:04ecc1c3febf4efb0a359ac300455c2d8739b400679e554cce8364035dd25b11"
+contract_digest = "sha256:8238193b9165e128826d21fea1e7a0e324b99df069475d5789bd9d12737bac25"
+check = true
+
+[[capability.params]]
+default = [[1, 4, 5], [1, 2, 3], [2, 4, -4], [2, 6, 7], [4, 3, 2], [6, 3, -6], [3, 5, 1], [4, 5, 9], [0, 2, 1]]
+help = "directed edges [from, to, weight], |weight| ≤ 1,000,000, without a cycle"
+label = "Edges"
+max_items = 3000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 1
+help = "the vertex the distances are measured from"
+label = "Source"
+max = 299
+min = 0
+path = "source"
+type = "integer"
+
+[[capability.params]]
+default = 7
+help = "the vertices are 0 to n − 1"
+label = "Vertices"
+max = 300
+min = 1
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["edge_checks", "reached", "relaxations"]
+kind = "readouts"
+
+[[capability.views]]
+key = "order"
+kind = "chart"
+
+[[capability.views]]
+key = "parent"
+kind = "chart"
+
+[[capability.views]]
+columns = ["distance", "edges", "shorter", "vertex"]
+key = "steps"
+kind = "table"

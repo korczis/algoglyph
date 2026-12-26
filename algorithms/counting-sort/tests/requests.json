@@ -1,0 +1,14 @@
+{
+  "requests": [
+    {"id":"key-outside-the-range","input":{"keys":[3],"range":3},"refused":"a key lies outside 0 to range − 1"},
+    {"id":"longest-list","input":{"keys":[5,2,9,2,0,7,3],"range":1024},"repeat":{"/keys":4096}}
+  ],
+  "lies": [
+    {"id":"count-table-too-short","input":{"keys":[],"range":1},"set":{"/counts":[]}},
+    {"id":"key-counted-but-absent","input":{"keys":[],"range":1},"set":{"/counts/0":1}},
+    {"id":"key-changed-in-the-result","input":{"keys":[3],"range":4},"set":{"/sorted/0":4}},
+    {"id":"placement-from-the-wrong-slot","input":{"keys":[3],"range":4},"set":{"/placed/0/from":1}},
+    {"id":"result-out-of-order","input":{"keys":[0,0,0,0,0],"range":1},"set":{"/sorted/0":1}},
+    {"id":"equal-keys-swapped","input":{"keys":[0,0],"range":1},"set":{"/placed/0/to":1,"/placed/1/to":0}}
+  ]
+}

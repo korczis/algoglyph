@@ -193,7 +193,7 @@ describe('one-euro-filter: the judge can refuse', () => {
     ['the speed is ignored', 'min_cutoff + beta * speed.abs()', 'min_cutoff', ['matches-weighted-sum']],
     ['the speed comes from the last input', 'let d = (x - y[c]) / dt;', 'let d = (x - input.channels[c][k - 1].to_float()) / dt;', ['matches-weighted-sum', 'steps-show-the-run']],
     ['d_cutoff is ignored', 'weight(d_cutoff, dt)', 'weight(min_cutoff * 3.0, dt)', ['matches-weighted-sum']],
-    ['a missing sample is filtered', '} else if gone[c][k] {', '} else if false {', ['holds-repeat-the-output']],
+    ['a missing sample is filtered', '} else if gone[c][k] {\n                action = "hold-missing";', '} else if false {\n                action = "hold-missing";', ['holds-repeat-the-output']],
     ['a stopped clock is not recorded', 'action = "hold-clock";', 'action = "hold-missing";', ['steps-show-the-run']],
     ['a missing first sample passes', 'if gone[c][k] {\n                    action = "start-missing";', 'if false {\n                    action = "start-missing";', ['holds-repeat-the-output']],
     ['the output overshoots', 'y[c] += alpha * (x - y[c]);', 'y[c] += 2.0 * alpha * (x - y[c]);', ['stays-between']],

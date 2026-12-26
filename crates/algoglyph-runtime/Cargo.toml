@@ -17,6 +17,11 @@ default = ["hosts"]
 # wasm for the Node host the site installs (docs/ARCHITECTURE.md, "Install channel").
 hosts = ["dep:tiny_http"]
 
+[build-dependencies]
+# build.rs reads the recorded result schemas and checks each against its package's digest.
+serde_json = "1"
+sha2 = "0.10"
+
 [dependencies]
 # Only the kernels behind capabilities (the sorting ones behind algoglyph.lab.sorting): a sorting or
 # fluids ABI never comes along into a module that loads this crate (the browser's lab).

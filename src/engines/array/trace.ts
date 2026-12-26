@@ -61,8 +61,10 @@ export interface ArrayOps {
 
 /**
  * A constant of a kernel that its plate tunes: a slider over whole numbers whose value reaches
- * the kernel's run under `name`. `default` is the kernel's own value, so a plate at its defaults
- * runs exactly what the kernel always ran. Whoever provides the kernel declares them from data
+ * the kernel's run under `name`. `default` is where the plate opens: the kernel's own value, unless
+ * `own` names that value, because the full-size constant hides the method at a size a plate can
+ * show (a block of 128 keys among 64 bars). A run that names no value (a lab, a growth curve, a
+ * flow) always takes the kernel's own. Whoever provides the kernel declares them from data
  * (a sorting kernel from its sidecar record's `options`), never per kernel in engine code.
  */
 export interface KernelOption {
@@ -72,10 +74,12 @@ export interface KernelOption {
   max: number;
   step: number;
   default: number;
+  /** The kernel's own value, when the plate opens at another (`default`); its label says it. */
+  own?: number;
   unit?: string;
 }
 
-/** The values of a kernel's options, by name: the plate's, or each option's default. */
+/** The values of a kernel's options, by name; one left out is the kernel's own. */
 export type OptionValues = Readonly<Record<string, number>>;
 
 export interface ArrayKernel {
@@ -92,9 +96,14 @@ export interface ArrayKernel {
    * 'Layers', 'Passes'); 'Rounds' when it says nothing. Only a kernel that calls round() shows it.
    */
   roundUnit?: string;
+  /**
+   * The auxiliary row holds no keys (bits, positions in a block), so it is drawn on its own scale,
+   * its largest value full height, and in the text colour: on the keys' scale a bit is a pixel.
+   */
+  auxOwnScale?: boolean;
   /** The constants the plate offers as controls (KernelOption); each reaches run() by name. */
   options?: readonly KernelOption[];
-  /** `options`: the option values of this run; an option left out is at its default. */
+  /** `options`: the option values of this run; an option left out is at the kernel's own value. */
   run(a: ArrayOps, k: number, options?: OptionValues): void;
 }
 
@@ -144,7 +153,7 @@ class Stop extends Error {}
 /**
  * Run `kernel` on a copy of `input`, recording every operation. `order` replaces `<` as the key
  * order (tests use it to compare by key only and so observe stability); `options` are the values
- * of the kernel's options (ArrayKernel.options), its defaults where left out.
+ * of the kernel's options (ArrayKernel.options), the kernel's own where left out.
  */
 export function trace(kernel: ArrayKernel, input: number[], k = 0, cap = EVENT_CAP,
   order: (x: number, y: number) => boolean = (x, y) => x < y, options?: OptionValues): Trace {

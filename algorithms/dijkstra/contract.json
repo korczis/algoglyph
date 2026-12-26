@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "dijkstra",
-  "version": 2,
+  "version": 3,
   "declarations": {
     "contract": {
-      "version": 2,
+      "version": 3,
       "runtime": {
         "mode": "live"
       },
@@ -36,7 +36,14 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean maturity: compiled property proofs, of the shortest-path certificate the oracle checks and not of Dijkstra's loop. It proves that a feasible potential (d(start) = 0, finite tails give finite heads at most tail plus cost) bounds every walk from below, so a path of cost d(target) is optimal and an infinite d(target) proves there is no path, for integer costs. Nothing proves that algorithm.rhai computes Dijkstra's algorithm, nor that the JavaScript checker computes this model over doubles; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+        "scope": "Lean maturity: compiled property proofs, of the shortest-path certificate the oracle checks and not of Dijkstra's loop. It proves that a feasible potential (d(start) = 0, finite tails give finite heads at most tail plus cost) bounds every walk from below, so a path of cost d(target) is optimal and an infinite d(target) proves there is no path, for integer costs. Nothing proves that algorithm.rhai computes Dijkstra's algorithm, nor that the JavaScript checker computes this model over doubles; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.Dijkstra",
+          "title": "Dijkstra, the reference cases stated to Lean",
+          "statement": "StatesIn 4 {edges[from,to,cost]} {start} {target} {cost?}",
+          "proof": "acceptsIn_sound {path?} (by decide +kernel)"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -385,13 +392,13 @@
     },
     "complexity": "O(E log V) with a binary heap"
   },
-  "declarations_digest": "sha256:f0a257e4665de37505f22bc0df174b392137cb96b1e8cff11a941a410ee54de4",
+  "declarations_digest": "sha256:86c9972609b45b49f951cc082666b1b2a423f582a1200aa9bdba4a100338e040",
   "sources": {
-    "entry": "sha256:0c95a986e65716266b4d6745799c37eb8cb92c401cc0e580acbb659cf72c3d4e",
-    "rhai": "sha256:836d34fc4a59a4e3e356c325b1119725ea8c9a0bd4dab8cfe2a7f8e7224f83e5",
+    "entry": "sha256:b76e60b4c8e28cfca43f517d59965c7ec7b38a1ef6e538aa61320986bbf69fa1",
+    "rhai": "sha256:c309e7a33927d14e3e5699fe3051b829ba24fb0461b590fb68dcef177b292d70",
     "cases": "sha256:7f79d0b8085d405f4e28421ad0c7d0989dd92af68bae46e1a37902ec403cfd44",
-    "readme": "sha256:0c95a986e65716266b4d6745799c37eb8cb92c401cc0e580acbb659cf72c3d4e",
-    "lean": "sha256:f38ba190e09755ce5e4e6f4f1b8f4be449346fc6388804e71a32039e7b2caa09"
+    "readme": "sha256:b76e60b4c8e28cfca43f517d59965c7ec7b38a1ef6e538aa61320986bbf69fa1",
+    "lean": "sha256:17c2147f442d406abd641d25ec53c72503dccbefc5fac07ac86f9289fc89288a"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -420,7 +427,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/dijkstra/algorithm.lean",
-      "digest": "sha256:f38ba190e09755ce5e4e6f4f1b8f4be449346fc6388804e71a32039e7b2caa09",
+      "digest": "sha256:17c2147f442d406abd641d25ec53c72503dccbefc5fac07ac86f9289fc89288a",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -433,8 +440,9 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 3,
-      "name": "compiled-properties",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -448,7 +456,11 @@
     {
       "version": 2,
       "digest": "sha256:f0a257e4665de37505f22bc0df174b392137cb96b1e8cff11a941a410ee54de4"
+    },
+    {
+      "version": 3,
+      "digest": "sha256:86c9972609b45b49f951cc082666b1b2a423f582a1200aa9bdba4a100338e040"
     }
   ],
-  "digest": "sha256:71daa815b70714ebdbd350d9566be0827def37d90ab0e0d3efb6c8412c63b5ec"
+  "digest": "sha256:aaf88d6703231879a116ba95da26d378296e4717a4259152dffcdcc0b4ccb5b3"
 }

@@ -1,0 +1,14 @@
+{
+  "requests": [
+    {"id":"refused-each-series-needs-at-least-two-values","input":{"a":[],"b":[1,1],"band":2},"refused":"each series needs at least two values"},
+    {"id":"answered","input":{"a":[0,0,0],"b":[1,1],"band":2}},
+    {"id":"refused-a-value-of-a-lies-outside-1e6","input":{"a":[1000003,0],"b":[1,1],"band":2},"refused":"a value of a lies outside ±1e6"},
+    {"id":"refused-a-value-of-b-lies-outside-1e6","input":{"a":[0,0],"b":[1000003,1],"band":2},"refused":"a value of b lies outside ±1e6"},
+    {"id":"refused-the-band-leaves-no-path-from-the-first-pair-to-the-last-wide","input":{"a":[1,2,3],"b":[1,2,2,3],"band":0},"refused":"the band leaves no path from the first pair to the last; widen it"},
+    {"id":"band-between-two-frames","input":{"a":[1,2,3,4],"b":[1,2,2,3,4,4],"band":1}}
+  ],
+  "lies": [
+    {"id":"wrong-path","input":{"a":[0,0],"b":[1,1],"band":2},"set":{"/path":[]}},
+    {"id":"wrong-path-1-i","input":{"a":[0,0,0],"b":[1,1],"band":2},"set":{"/path/1/i":2}}
+  ]
+}

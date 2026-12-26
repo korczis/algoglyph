@@ -563,6 +563,8 @@ Alpine.data('app', () => ({
   view: 'browse' as View,
   /** The shipped livebooks and runbooks (livebooks/*.livemd), for the sidebar and the journeys. */
   books: BOOKS.map((b) => ({ id: b.id, title: b.doc.title, kind: b.doc.kind })),
+  /** The Experiment journey's livebook: the card's text describes this one, whatever else ships. */
+  experiment: BOOKS.map((b) => ({ id: b.id, title: b.doc.title })).find((b) => b.id === 'pathfinding-laboratory'),
   nodeKey: '',
   currentId: '',
   /** `<collection>/<vol>/<ch>/<fig>` on a figure page; the collection or chapter on its index. */

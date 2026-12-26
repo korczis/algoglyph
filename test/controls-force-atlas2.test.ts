@@ -3,7 +3,7 @@
 // so the default run is the old run (compared here within one run with a run that passes no
 // value, which takes the constant). The cost does not depend on it: each iteration is the same
 // all-pairs pass whatever kr is.
-// Checked here, with the energy and the virial ratio written as test/force-atlas2-readouts.test.ts
+// Checked here, with the energy and the virial ratio written as algorithms/force-atlas2/tests/force-atlas2-readouts.test.ts
 // writes them, but with the run's own kr: at both ends of the range and at its default, on every
 // input at seeds 4242 and 7, "Layout energy" is the energy of the run's first and last positions,
 // the end below the start, and "Force balance" is the ratio recomputed from its last positions.

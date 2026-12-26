@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
 import before from '../fixtures/hot-loops-before/src/plates/worstsort/plate';
-import now from '../../src/plates/worstsort/plate';
+import now from '../../algorithms/worstsort/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
 const CORNERS: Params[] = [{}, { n: 5, levels: '1' }, { n: 4, levels: '2' }];

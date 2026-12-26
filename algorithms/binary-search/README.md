@@ -45,7 +45,7 @@ pedagogy:
 algorithm:
   paradigm: search
 contract:
-  version: 2
+  version: 3
   runtime:
     mode: live
   preconditions:
@@ -65,6 +65,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: Lean proves termination, a found index holds the key, a miss is real on ascending input and the probe bound, for its own model; nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.BinarySearch
+      title: Binary search, the reference cases stated to Lean
+      statement: '(search ({keys} : List Int).toArray {key} 0 ({keys} : List Int).length).isSome = {found} ∧ probes ({keys} : List Int).toArray {key} 0 ({keys} : List Int).length = {probes}'
+      proof: by decide +kernel
   cases: cases.json
   walk:
     edit: { find: 'let mid = (lo + hi) / 2;', replace: 'let mid = lo;' }

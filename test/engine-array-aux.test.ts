@@ -77,6 +77,34 @@ describe('array engine auxiliary row wider than its pixels', () => {
     }
   });
 
+  it('draws a row of values that are no keys on its own scale, in the text colour', () => {
+    // a bit set among 64 keys: a sixty-fourth of the row on the keys' scale, the whole of it on its own
+    const top = (auxOwnScale: boolean) => {
+      const bits: ArrayKernel = { auxOwnScale, run(a: ArrayOps) { a.setAux(3, 1); } };
+      const plate = engine.plate({ id: 'bits', title: 'bits', group: 'g' }, bits);
+      const params: Params = { ...Object.fromEntries(plate.params.map((d) => [d.key, d.value])), n: 64, loop: false, pace: PACING.pace.max };
+      const { p, calls } = drawRecorder();
+      const ctx: PlateContext = {
+        width: 640, height: 360, params, seed: 3, rnd: mulberry32(3), theme: 'dark', bg: GROUNDS.dark.bg,
+        fg: GROUNDS.dark.fg, thumbnail: false, palette: () => lookupPalette('spectral'), stats() {}, chart() {},
+      };
+      const sim = plate.create(p, ctx);
+      sim.setup();
+      sim.draw();
+      calls.length = 0;
+      sim.draw();
+      // the last two rectangles are the row's ground and its one bar, with the bar's fill between
+      const at = calls.map((c, i) => (c.startsWith('rect(') ? i : -1)).filter((i) => i >= 0).slice(-2);
+      const height = (i: number) => Number(/([\d.]+)\)$/.exec(calls[i])![1]);
+      return { ground: height(at[0]), bar: height(at[1]), fill: calls.slice(at[0] + 1, at[1]).find((c) => c.startsWith('fill('))! };
+    };
+    const [own, keys] = [top(true), top(false)];
+    expect(own.bar).toBe(own.ground);
+    expect(own.fill).toContain(GROUNDS.dark.fg.join(','));
+    expect(keys.bar).toBeCloseTo(keys.ground / 64, 2);
+    expect(keys.fill).not.toBe(own.fill);
+  });
+
   it('draws at most one auxiliary bar per pixel column, however wide the row', () => {
     const wide: ArrayKernel = { run(a: ArrayOps) { a.reserveAux(AUX_CAP); for (let k = 0; k < AUX_CAP; k += 997) a.setAux(k, 1 + (k % 8)); } };
     const plate = engine.plate({ id: 'wide', title: 'wide', group: 'g' }, wide);

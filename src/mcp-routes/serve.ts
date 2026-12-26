@@ -6,6 +6,7 @@
 // server that opens none. Nothing leaves the browser: GitHub Pages has no server, and this route
 // exists only for same-origin requests of a page the worker controls. The browser objects are
 // arguments, so test/mcp-routes.test.ts runs the same code in Node.
+import { bare, LEGACY, mirrored, statusOf, VERSION } from '../../scripts/lib/mcp.mjs';
 import { ANSWERED_BY, MCP_ENDPOINT } from './routes';
 import type { LineServer } from './routes';
 
@@ -42,8 +43,8 @@ export interface Answer {
 }
 
 /** The answer to one POSTed message, from the server's reply to its line. */
-export function answerPost(server: LineServer, body: string, by: string): Answer {
-  const reply = server.reply(bodyLine(body));
+export function answerPost(server: LineServer, body: string, by: string, legacy = false): Answer {
+  const reply = server.reply(bodyLine(body), legacy);
   if (reply === null) return { status: 202, body: '', headers: { [ANSWERED_BY]: by } };
   return { status: 200, body: reply, headers: { 'content-type': 'application/json', [ANSWERED_BY]: by } };
 }
@@ -73,7 +74,41 @@ export async function serveMcp(o: McpServe, route: McpRoute, req: Request): Prom
       status: card.status, headers: { 'content-type': 'application/json', [ANSWERED_BY]: o.by },
     });
   }
+  const origin = req.headers.get('origin');
+  if (origin && origin !== new URL(req.url).origin) {
+    return json(403, { error: 'Invalid origin' }, o.by);
+  }
   const body = await req.text();
+  let message;
+  try {
+    message = JSON.parse(body);
+  } catch {
+    // Preserve native parse error bytes. Never fold bad multi-line strings into valid JSON.
+    if (!body.trim() || /[\r\n]/.test(body)) {
+      return json(400, { jsonrpc: '2.0', id: null, error: {
+        code: -32700, message: 'Parse error',
+      } }, o.by);
+    }
+  }
+  if (message !== undefined && typeof message?.method !== 'string') {
+    const id = ['string', 'number'].includes(typeof message?.id) ? message.id : null;
+    return json(400, { jsonrpc: '2.0', id, error: {
+      code: -32600, message: 'Invalid Request',
+    } }, o.by);
+  }
+  if (message && !mirrored(message, req.headers)) {
+    return json(400, { jsonrpc: '2.0', id: message.id ?? null, error: {
+      code: -32020, message: 'Missing or inconsistent MCP headers',
+    } }, o.by);
+  }
+  // The worker is stopped when idle and shared by every tab, so the era is the request's own.
+  const legacy = message !== undefined && bare(message) &&
+    (req.headers.get('MCP-Protocol-Version') === LEGACY || message.method === 'initialize');
+  if (message?.id !== undefined && !legacy && !message.params?._meta?.[VERSION]) {
+    return json(400, { jsonrpc: '2.0', id: message.id, error: {
+      code: -32602, message: 'Missing protocol version in _meta',
+    } }, o.by);
+  }
   let server: LineServer;
   try {
     server = await o.server();
@@ -82,11 +117,13 @@ export async function serveMcp(o: McpServe, route: McpRoute, req: Request): Prom
   }
   let a: Answer;
   try {
-    a = answerPost(server, body, o.by);
+    a = answerPost(server, body, o.by, legacy);
   } catch (e) {
     o.reset();
     return json(500, { jsonrpc: '2.0', id: null, error: { code: -32603, message: `the lab module stopped (${e instanceof Error ? e.message : String(e)}); send the request again` } }, o.by);
   }
-  return new Response(a.status === 202 ? null : a.body, { status: a.status, headers: a.headers });
+  if (a.status === 202) return new Response(null, { status: 202, headers: a.headers });
+  const code = JSON.parse(a.body).error?.code;
+  return new Response(a.body, { status: statusOf(code, message, legacy), headers: a.headers });
 }
 

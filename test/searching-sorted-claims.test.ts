@@ -14,7 +14,7 @@ import type { Params, PlateCode, PlateContext, Stat } from '../src/core/plate';
 import { mulberry32 } from '../src/core/random';
 import { query, sortedKeys, type Spread } from '../src/plates/_shared/sorted-search/search';
 import binaryPlate from '../algorithms/binary-search/plate/plate';
-import interpolationPlate from '../src/plates/interpolation-search/plate';
+import interpolationPlate from '../algorithms/interpolation-search/plate/plate';
 
 const stub = new Proxy({}, { get: () => () => undefined }) as unknown as p5;
 

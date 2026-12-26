@@ -1,4 +1,4 @@
-// Frozen for test/hot-loops: src/plates/quantum-tunnelling/experiment.ts as it was before fix/hot-loop-imports, verbatim except that
+// Frozen for test/hot-loops: algorithms/quantum-tunnelling/plate/experiment.ts as it was before fix/hot-loop-imports, verbatim except that
 // imports outside the frozen files point at today's modules under src/.
 // One scattering run as the plate performs it: the grid, where the packet starts, when the run
 // is over and how the probability is split. The plate and the tests share it, so a test of a

@@ -4,7 +4,8 @@
 // STFT's bound is not checked here; test/kernels-signal.test.ts measures FFT-based work growing as
 // n log n and the wavelet transform as n ("signal lab"), and checks the butterflies of one FFT.
 import { describe, expect, it } from 'vitest';
-import { BUTTERFLY, FRAME, Meter, MUL, recordAll, type SignalKernel } from '../src/engines/signal/trace';
+import { BUTTERFLY, FRAME, Meter, MUL, recordAll } from '../src/engines/signal/trace';
+import { kernelOf } from './support/signal-kernels';
 import { crc24, syndrome } from '../src/kernels/signal/_adsb';
 import { fft, nextPow2 } from '../src/kernels/signal/_fft';
 import { partialSum, type Wave } from '../src/kernels/signal/additive-gibbs';
@@ -18,8 +19,6 @@ import { yin } from '../src/kernels/signal/yin-pitch';
 import { mulberry32 } from '../src/core/random';
 
 const noise = (n: number, seed = 7) => { const r = mulberry32(seed); return Float64Array.from({ length: n }, () => r() - 0.5); };
-const modules = import.meta.glob<SignalKernel>('../src/kernels/signal/[!_]*.ts', { import: 'kernel', eager: true });
-const kernelOf = (id: string) => modules[`../src/kernels/signal/${id}.ts`];
 
 describe('signals: exact bounds against metered runs', () => {
   it('fft-butterfly: (N/2) log2 N butterflies and 2N log2 N real multiplies, on the plate too', () => {

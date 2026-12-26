@@ -16,6 +16,12 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `reference_respects`: the labels the package returns on its reference request respect that
   request's edges, checked by `decide`.
 
+- `labels_iff`: the model `labels`, which joins two labels at every edge, gives two vertices one
+  label exactly when a walk joins them; `reach_mono`, `join_congr` and `join_ends` are its steps.
+
+Computed, not proved in general: `components` numbers the pieces in the order they are first met and
+`sizes` counts them; `cases.lean` evaluates both on every reference case.
+
 Not proved:
 - That `algorithm.rhai` computes these labels: the script searches from each unlabelled vertex
   with a stack, the model here states only what a correct labelling satisfies, and no proof
@@ -79,5 +85,77 @@ def reference : Edges :=
 def referenceLabels (v : Nat) : Nat := [0, 0, 0, 0, 0, 0, 0, 1, 1, 2].getD v 0
 
 theorem reference_respects : Respects reference referenceLabels := by decide
+
+theorem reach_mono {es : Edges} {e : Nat × Nat} {u v : Nat} (h : Reach es u v) :
+    Reach (e :: es) u v := by
+  induction h with
+  | refl u => exact Reach.refl u
+  | step a _ ih => exact Reach.step (a.imp (List.mem_cons_of_mem _) (List.mem_cons_of_mem _)) ih
+
+/-- Give everything that carries the label of the edge's second end the label of its first. -/
+def join (f : Nat → Nat) (e : Nat × Nat) : Nat → Nat := fun w => if f w = f e.2 then f e.1 else f w
+
+/-- A label for every vertex: each starts with its own number, and each edge joins two labels. -/
+def labels : Edges → Nat → Nat
+  | [] => id
+  | e :: es => join (labels es) e
+
+theorem join_congr {f : Nat → Nat} (e : Nat × Nat) {a b : Nat} (h : f a = f b) :
+    join f e a = join f e b := by unfold join; rw [h]
+
+theorem join_ends (f : Nat → Nat) (e : Nat × Nat) : join f e e.1 = join f e e.2 := by
+  unfold join; split <;> simp_all
+
+/-- The model is right: two vertices get one label exactly when a walk joins them. -/
+theorem labels_iff (es : Edges) (a b : Nat) : labels es a = labels es b ↔ Reach es a b := by
+  constructor
+  · induction es generalizing a b with
+    | nil => intro h; have : a = b := h; subst this; exact Reach.refl a
+    | cons e es ih =>
+      intro h
+      have edge : Reach (e :: es) e.1 e.2 := Reach.step (Or.inl (by simp)) (Reach.refl _)
+      have up : ∀ {x y}, labels es x = labels es y → Reach (e :: es) x y :=
+        fun q => reach_mono (ih _ _ q)
+      have h' : join (labels es) e a = join (labels es) e b := h
+      unfold join at h'
+      split at h' <;> split at h'
+      · rename_i ha hb; exact up (ha.trans hb.symm)
+      · rename_i ha _; exact reach_trans (up ha) (reach_trans (reach_symm edge) (up h'))
+      · rename_i _ hb; exact reach_trans (up h') (reach_trans edge (reach_symm (up hb)))
+      · exact up h'
+  · intro h
+    induction h with
+    | refl _ => rfl
+    | step hadj _ ih =>
+      refine Eq.trans ?_ ih
+      clear ih
+      rename_i u v w _
+      have key : ∀ (es : Edges) (x y : Nat), (x, y) ∈ es → labels es x = labels es y := by
+        intro es
+        induction es with
+        | nil => intro x y m; cases m
+        | cons e es ih =>
+          intro x y m
+          cases m with
+          | head => exact join_ends (labels es) (x, y)
+          | tail _ m => exact join_congr e (ih x y m)
+      cases hadj with
+      | inl m => exact key es u v m
+      | inr m => exact (key es v u m).symm
+
+/-- The vertices no smaller vertex shares a label with: one for each piece, in order. -/
+def firsts (n : Nat) (es : Edges) : List Nat :=
+  (List.range n).filter fun v => (List.range v).all fun u => labels es u != labels es v
+
+/-- The number of each vertex's piece, the pieces counted in the order they are first met. -/
+def components (n : Nat) (es : Edges) : List Nat :=
+  (List.range n).map fun v => (firsts n es).findIdx fun f => labels es f == labels es v
+
+/-- The vertices in each piece. -/
+def sizes (n : Nat) (es : Edges) : List Nat :=
+  (firsts n es).map fun f => ((List.range n).filter fun v => labels es f == labels es v).length
+
+/-- An edge list as the request gives it. -/
+def edges (xs : List (List Nat)) : Edges := xs.map fun e => (e.getD 0 0, e.getD 1 0)
 
 end ConnectedComponents

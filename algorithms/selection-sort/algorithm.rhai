@@ -63,15 +63,45 @@ fn run(input) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the comparisons are n(n − 1)/2 and the writes at most 2(n − 1).
+// the scan for position i makes n − 1 − i comparisons. The rows are replayed on the input: each
+// names a place of the key the result has at its position, that position itself when the key is
+// already there, and exchanging the two each time gives the exchanges.
 fn check(input, output) {
-    let a = input.keys;
-    let n = a.len();
-    let most = if n > 0 { 2 * (n - 1) } else { 0 };
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
+    let b = input.keys;
+    let s = output.sorted;
+    let n = b.len();
+    let steps = output.steps;
+    let rows = if n > 0 { n - 1 } else { 0 };
+    if !ascending(s) || !same_keys(b, s) || steps.len() != rows {
+        return false;
+    }
+    let exchanges = 0;
+    for i in 0..rows {
+        let r = steps[i];
+        let m = r.min;
+        let moves = b[i] != s[i];
+        if r.step != i + 1
+            || r.position != i
+            || r.key != s[i]
+            || r.comparisons != n - 1 - i
+            || r.exchanged != moves
+            || m < i
+            || m >= n
+            || b[m] != s[i]
+            || (m != i) != moves
+        {
+            return false;
+        }
+        if moves {
+            b[m] = b[i];
+            b[i] = s[i];
+            exchanges += 1;
+        }
+    }
+    output.n == n
         && output.comparisons == n * (n - 1) / 2
-        && output.writes <= most
+        && output.exchanges == exchanges
+        && output.writes == 2 * exchanges
 }
 
 // True when every key of `s` is at most the key after it.

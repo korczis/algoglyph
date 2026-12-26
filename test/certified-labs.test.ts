@@ -218,11 +218,12 @@ describe('the published data', () => {
     const inLab = new Set(labs.map((l) => l.tool));
     expect(withoutLab).toEqual(Object.keys(CERTIFIED).filter((id) => !inLab.has(id)).sort());
     expect(withoutLab).toEqual([
-      'algoglyph_bin-packing', 'algoglyph_dag-path-labels', 'algoglyph_direction-optimizing-bfs',
-      'algoglyph_dominator-tree',
+      'algoglyph_bin-packing', 'algoglyph_dag-path-labels', 'algoglyph_damerau-levenshtein',
+      'algoglyph_direct-digital-synthesis', 'algoglyph_direction-optimizing-bfs', 'algoglyph_dominator-tree',
       'algoglyph_dynamic-time-warping', 'algoglyph_floyd-rivest-selection',
-      'algoglyph_introselect', 'algoglyph_kepler-orbits', 'algoglyph_median-of-medians',
-      'algoglyph_partial-quicksort', 'algoglyph_poisson-grid',
+      'algoglyph_goertzel-algorithm', 'algoglyph_introselect', 'algoglyph_kahn-waves', 'algoglyph_kepler-orbits', 'algoglyph_median-of-medians',
+      'algoglyph_modulation-and-demodulation',
+      'algoglyph_partial-quicksort', 'algoglyph_pcg-random', 'algoglyph_poisson-grid', 'algoglyph_tarjan-scc',
     ]);
     expect(certified.filter((t: { lab: string | null; plate: string | null }) => t.lab === null).every((t: { plate: string | null }) => t.plate === null)).toBe(true);
     expect(pub.tools.every((t: { status: string }) => ['certified', 'candidate', 'none'].includes(t.status))).toBe(true);

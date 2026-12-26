@@ -183,6 +183,11 @@ fn check(input, output) {
         if output.values[i] != sum || b.len() != n + 1 || b[0] != a[n] || b[n] != sum {
             return false;
         }
+        for j in 1..n {
+            if b[j] - a[n - j] != b[j - 1] * x {
+                return false;
+            }
+        }
     }
     let running = if n == 0 { 0 } else { 2 * n - 1 };
     let m = points.len();

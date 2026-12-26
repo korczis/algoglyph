@@ -1,0 +1,255 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "euler-tour",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "tour-graph-with-a-start",
+          "statement": "vertices is an integer from 1 to 200, start one of the vertices 0 to vertices - 1, and edges holds up to 2,000 undirected edges [from, to] between them, a third number in an edge being ignored."
+        }
+      ],
+      "oracle": "euler-reference",
+      "properties": [
+        "each-edge-of-the-piece-once",
+        "trail-exactly-when-possible",
+        "tour-ends-described",
+        "degrees-and-scans-counted",
+        "tour-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "tour-events"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that the degrees of a graph add up to twice its edges and that the number of odd vertices is even, and states the number of odd vertices of each reference case to Lean; no theorem says that the walk closes or covers the start's piece, and nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "EulerTour",
+          "title": "Euler tour, the odd vertices of the reference cases stated to Lean",
+          "statement": "total {vertices} (fun v => deg (pairs {edges}) v % 2) = {odd}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "used[e] = true;",
+          "replace": "used[e] = false;"
+        },
+        "editViolates": "each-edge-of-the-piece-once",
+        "editLabel": "the used mark",
+        "stepWord": "Step",
+        "lieViolates": [
+          "each-edge-of-the-piece-once"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Build a walk that uses every edge exactly once by splicing cycles, with a stack of the vertices walked.",
+        "Check the input's condition, a connected graph whose degrees are all even, which is exactly when a closed Euler tour exists. The midpoints are why the Graph readout can show more vertices than the control asks for.",
+        "Watch the walk get stuck only where its current cycle began, back up emitting vertices, and walk and splice in a new cycle wherever a vertex still has unused edges."
+      ],
+      "misconceptions": [
+        "A walk that gets stuck has not failed; with every degree even it can only get stuck where its current cycle began, and the edges it has not used are spliced in as further cycles as it backs up."
+      ],
+      "exercises": [
+        {
+          "id": "forget-the-used-mark",
+          "prompt": "Stop marking edges as used, then run it and read which properties the independent oracle names.",
+          "input": {
+            "vertices": 3,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "used[e] = true;",
+              "replace": "used[e] = false;"
+            }
+          ],
+          "violates": [
+            "each-edge-of-the-piece-once",
+            "tour-trace-replays"
+          ]
+        },
+        {
+          "id": "emit-in-list-order",
+          "prompt": "Sort the emitted edges instead of reversing them. Every edge is still there once; which properties refuse the tour?",
+          "input": {
+            "vertices": 7,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                4
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "edges.reverse();",
+              "replace": "edges.sort();"
+            }
+          ],
+          "violates": [
+            "trail-exactly-when-possible",
+            "tour-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The used mark forgotten again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "vertices": 3,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "used[e] = true;",
+              "replace": "used[e] = false;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "each-edge-of-the-piece-once",
+            "tour-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E)"
+  },
+  "declarations_digest": "sha256:362581dce6240c8c10abed4ecee60d76ae85b3e425a6187dac8d6a7274699998",
+  "sources": {
+    "entry": "sha256:b05ec9229c6dbbcd69c84724f03bfe322dfc235e5b14bbc9cc655271e78d001a",
+    "rhai": "sha256:e6f994d53520737befa56d0d508ccda4e8a7b0919fa3284e55a45699ad3899ce",
+    "cases": "sha256:4da1b9c73338c4a80856a9012af0612b4124c75d3b643407158a34fed74fc18a",
+    "readme": "sha256:b05ec9229c6dbbcd69c84724f03bfe322dfc235e5b14bbc9cc655271e78d001a",
+    "lean": "sha256:01f282d34954dbbc0d8d6e6e19fc6c7d52d521b17367280e30075f284b4d625f"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:337386d4504fafc425aff8a1488c34f96dab357aab758509c5f491daa6671554"
+    }
+  },
+  "registry": {
+    "validators": [
+      "tour-graph-with-a-start"
+    ],
+    "oracle": "euler-reference",
+    "properties": [
+      "each-edge-of-the-piece-once",
+      "trail-exactly-when-possible",
+      "tour-ends-described",
+      "degrees-and-scans-counted",
+      "tour-trace-replays"
+    ],
+    "adapter": "tour-events"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/euler-tour/algorithm.lean",
+      "digest": "sha256:01f282d34954dbbc0d8d6e6e19fc6c7d52d521b17367280e30075f284b4d625f",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:362581dce6240c8c10abed4ecee60d76ae85b3e425a6187dac8d6a7274699998"
+    }
+  ],
+  "digest": "sha256:6ee461be3ebcfdead5b757ac048620c22f14fa4d1f4dab7015f88e3157bc86c3"
+}

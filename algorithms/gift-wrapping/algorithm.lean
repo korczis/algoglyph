@@ -105,6 +105,16 @@ def marchFrom (pts : List P) (start p : P) : Nat → List P
   | 0 => [p]
   | k + 1 => let q := step pts p; if q == start then [p] else p :: marchFrom pts start q k
 
+/-- A point as `cases.json` lists it, `[x, y]`. -/
+def pointOf (v : List Int) : P := (v.getD 0 0, v.getD 1 0)
+
+/-- The lowest point, the leftmost of those. -/
+def lowest (pts : List P) : P :=
+  pts.foldl (fun a b => if b.2 < a.2 || (b.2 == a.2 && b.1 < a.1) then b else a) (pts.getD 0 (0, 0))
+
+/-- The whole march: from the lowest point back to it. -/
+def wrap (pts : List P) : List P := marchFrom pts (lowest pts) (lowest pts) pts.length
+
 /-- The reference request of `algorithm.rhai`, `fn example()`. -/
 def referencePoints : List P :=
   [(3, 1), (0, 0), (4, 0), (8, 0), (10, 4), (8, 4), (8, 8), (4, 8), (0, 8), (0, 4), (4, 4),

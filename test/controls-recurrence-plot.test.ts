@@ -1,5 +1,5 @@
 // recurrence-plot's shortest line counted becomes a control: recurrence quantification counted
-// diagonal and vertical lines of two points or more, a fixed 2 (catalogue/entries/recurrence-plot.md:
+// diagonal and vertical lines of two points or more, a fixed 2 (algorithms/recurrence-plot/README.md:
 // "diagonal lines of length two or more"). The control changes only which lines the quantification
 // counts, never the series, the threshold or the matrix, so the default is the old run. Checked:
 // the control exists with the old constant as its default, travels in a shared link, and drives

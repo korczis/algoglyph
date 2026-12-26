@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = true
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,8 +32,8 @@ tool = "algoglyph_ach-matrix"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/ach-matrix/algorithm.rhai"
-digest = "sha256:ee86c1803c1c1805ce0c991c1865367a860d562754abb8503703c64ea2bf6e7c"
-contract_digest = "sha256:01a7bee3847373a31a191bc406ee17f9fa49687c84206d18a17f13baf22b353a"
+digest = "sha256:a9d8f728f1057f74a4fa04d9b0ec3d23d432c4cd8f342f888b7f9a3413120ae6"
+contract_digest = "sha256:1219689f4b8b88f506dccb42ca6ab1a1f2e82c6a83bd634691fbdd7e3547318a"
 check = true
 
 [[capability.params]]
@@ -75,3 +75,8 @@ kind = "chart"
 [[capability.views]]
 key = "running"
 kind = "grid"
+
+[[capability.views]]
+columns = ["diagnosticity", "item", "lead", "leader"]
+key = "steps"
+kind = "table"

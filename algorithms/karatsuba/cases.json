@@ -1,0 +1,201 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "karatsuba",
+  "note": "Reference cases written apart from algorithm.rhai: every product is the schoolbook convolution over BigInt. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each to Lean.",
+  "cases": [
+    {
+      "id": "single-coefficients",
+      "why": "no recursion: one multiplication",
+      "input": {
+        "a": [
+          7
+        ],
+        "b": [
+          -6
+        ]
+      },
+      "expect": {
+        "product": [
+          -42
+        ],
+        "levels": 0,
+        "multiplications": 1
+      }
+    },
+    {
+      "id": "two-by-two",
+      "why": "the smallest split: three multiplications for four",
+      "input": {
+        "a": [
+          1,
+          2
+        ],
+        "b": [
+          3,
+          4
+        ]
+      },
+      "expect": {
+        "product": [
+          3,
+          10,
+          8
+        ],
+        "levels": 1,
+        "multiplications": 3
+      }
+    },
+    {
+      "id": "signed",
+      "why": "(1 + t)(1 − t²), factors of different lengths",
+      "input": {
+        "a": [
+          1,
+          1
+        ],
+        "b": [
+          1,
+          0,
+          -1
+        ]
+      },
+      "expect": {
+        "product": [
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "levels": 2,
+        "multiplications": 9
+      }
+    },
+    {
+      "id": "zero-factor",
+      "why": "the zero polynomial gives zeros",
+      "input": {
+        "a": [
+          0,
+          0,
+          0
+        ],
+        "b": [
+          5,
+          -1,
+          2
+        ]
+      },
+      "expect": {
+        "product": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "levels": 2,
+        "multiplications": 9
+      }
+    },
+    {
+      "id": "three-coefficients",
+      "why": "padded to four: nine multiplications",
+      "input": {
+        "a": [
+          1,
+          2,
+          3
+        ],
+        "b": [
+          4,
+          5,
+          6
+        ]
+      },
+      "expect": {
+        "product": [
+          4,
+          13,
+          28,
+          27,
+          18
+        ],
+        "levels": 2,
+        "multiplications": 9
+      }
+    },
+    {
+      "id": "carrying-digits",
+      "why": "99 times 99: every column carries",
+      "input": {
+        "a": [
+          9,
+          9
+        ],
+        "b": [
+          9,
+          9
+        ]
+      },
+      "expect": {
+        "product": [
+          81,
+          162,
+          81
+        ],
+        "levels": 1,
+        "multiplications": 3
+      }
+    },
+    {
+      "id": "one-long-factor",
+      "why": "five coefficients against one: padded to eight",
+      "input": {
+        "a": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "b": [
+          2
+        ]
+      },
+      "expect": {
+        "product": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "levels": 3,
+        "multiplications": 27
+      }
+    },
+    {
+      "id": "largest-magnitude",
+      "why": "coefficients at the bound, of both signs",
+      "input": {
+        "a": [
+          1000000,
+          -1000000
+        ],
+        "b": [
+          -1000000,
+          1000000
+        ]
+      },
+      "expect": {
+        "product": [
+          -1000000000000,
+          2000000000000,
+          -1000000000000
+        ],
+        "levels": 1,
+        "multiplications": 3
+      }
+    }
+  ]
+}

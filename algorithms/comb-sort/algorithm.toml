@@ -60,7 +60,7 @@ tool = "algoglyph_comb-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/comb-sort/algorithm.rhai"
-digest = "sha256:1d35320f62208f533704068ca00987fc72b533153c5e6fff1d3fb3f91bcc6b07"
+digest = "sha256:9e50ff7479ea035bf42d73bbc0b2c72a979aebc8b31ef8aa1535898e29e68817"
 contract_digest = "sha256:ae5e933a7a365f8650a5d27aa83724b0e736ede36f5a815535baf49bcecea1a7"
 check = true
 

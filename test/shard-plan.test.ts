@@ -5,12 +5,31 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { placeSolo, unmeasured } from '../scripts/lib/shard-plan.mjs';
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { contractSample } from '../scripts/lib/audit-contract.mjs';
+import { deal, placeSolo, unmeasured } from '../scripts/lib/shard-plan.mjs';
 
 const passes = ['dark 390px', 'dark 1440px', 'light 390px', 'light 1440px'];
 const source = readFileSync('scripts/audit-ui.mjs', 'utf8');
 const solo = JSON.parse((/^const SOLO = (\[[^\]]*\]);/m.exec(source)?.[1] ?? '[]').replaceAll("'", '"')) as string[];
 const seconds = parse(readFileSync('config/budgets.yaml', 'utf8')).browser.solo_s as Record<string, number[]>;
+
+describe('deal', () => {
+  it('gives every contracted algorithm to exactly one part, in parts of about one size', () => {
+    const ids: string[] = contractSample();
+    expect(ids.length).toBeGreaterThan(0);
+    for (const n of [1, 4, 8]) {
+      const parts = Array.from({ length: n }, (_, i) => deal(ids, i + 1, n));
+      expect(parts.flat().sort()).toEqual([...ids].sort());
+      expect(Math.max(...parts.map((p) => p.length)) - Math.min(...parts.map((p) => p.length))).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('is how the gate deals the contract section, which no one part could walk in its time', () => {
+    expect(source).toMatch(/ids: share\(contractSample\(\)\)/);
+    expect(solo).not.toContain('contract');
+  });
+});
 
 describe('placeSolo', () => {
   it('places every (section, pass) in exactly one part, for every part count', () => {

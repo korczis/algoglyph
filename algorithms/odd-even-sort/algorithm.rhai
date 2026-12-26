@@ -85,17 +85,51 @@ fn run(input) {
 }
 
 // Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the writes are twice the inversions, counted pair by pair; the last exchange falls within n
-// rounds and the sort stops within 2⌈n/2⌉ + 2.
+// the rounds start at 1 and at 0 in turn and compare every pair there is; an odd and an even round
+// without an exchange come last and nowhere before. Each exchange removes one inversion, so all
+// rounds together make as many as the input has, counted pair by pair; how they fall on the rounds
+// is judged by that sum. The last exchange falls within n rounds and the sort stops within
+// 2⌈n/2⌉ + 2.
 fn check(input, output) {
     let a = input.keys;
     let n = a.len();
+    let steps = output.steps;
     let most = if n < 2 { 0 } else { 2 * ((n + 1) / 2) + 2 };
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
-        && output.writes == 2 * inversions(a)
-        && output.last_exchange_round <= n
-        && output.rounds <= most
+    if !ascending(output.sorted)
+        || !same_keys(a, output.sorted)
+        || steps.len() > most
+        || steps.len() % 2 != 0
+        || (steps.len() == 0) != (n < 2)
+    {
+        return false;
+    }
+    let last = 0;
+    for i in 0..steps.len() {
+        let r = steps[i];
+        let start = 1 - i % 2;
+        if r.exchanges > 0 {
+            last = i + 1;
+        }
+        // after an even round: whether it and the odd one before it were quiet
+        let quiet = start == 0 && last < i;
+        if r.step != i + 1
+            || r.start != start
+            || r.comparisons != (n - start) / 2
+            || r.exchanges < 0
+            || r.exchanges > r.comparisons
+            || quiet != (i + 1 == steps.len())
+        {
+            return false;
+        }
+    }
+    output.n == n
+        && output.rounds == steps.len()
+        && output.last_exchange_round == last
+        && last <= n
+        && output.comparisons == total(steps, "comparisons")
+        && output.exchanges == total(steps, "exchanges")
+        && output.exchanges == inversions(a)
+        && output.writes == 2 * output.exchanges
 }
 
 // True when every key of `s` is at most the key after it.
@@ -160,4 +194,13 @@ fn inversions(a) {
         }
     }
     c
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
 }

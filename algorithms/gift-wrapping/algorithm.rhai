@@ -9,7 +9,8 @@
 //! edge is never taken as a corner. `hull` lists the corners counter-clockwise from the lowest
 //! point (the leftmost of the lowest), `indices` their input positions. Every step tests every
 //! point but its corner and its first candidate, so `orientation_tests` is h(n − 2) for h corners.
-//! The points are distinct integers `[x, y]`.
+//! The points are distinct integers `[x, y]`. `steps` has one row per edge of the hull: the corner,
+//! where it lies and the corner the march goes on to.
 
 fn example() {
     #{
@@ -102,10 +103,13 @@ fn run(input) {
         }
     }
     let hull = [];
-    for i in indices {
-        hull.push(pts[i]);
+    let steps = [];
+    for k in 0..indices.len() {
+        let c = pts[indices[k]];
+        hull.push(c);
+        steps.push(#{ corner: indices[k], x: c[0], y: c[1], next: indices[(k + 1) % indices.len()] });
     }
-    #{ hull: hull, indices: indices, vertices: indices.len(), orientation_tests: tests }
+    #{ hull: hull, indices: indices, vertices: indices.len(), orientation_tests: tests, steps: steps }
 }
 
 // Independent of `run`, with no march: the corners are distinct input points, starting at the
@@ -163,5 +167,10 @@ fn check(input, output) {
             }
         }
     }
-    true
+    // the edges as told are those just judged
+    let told = [];
+    for k in 0..h {
+        told.push(#{ corner: idx[k], x: pts[idx[k]][0], y: pts[idx[k]][1], next: idx[(k + 1) % h] });
+    }
+    output.steps == told
 }

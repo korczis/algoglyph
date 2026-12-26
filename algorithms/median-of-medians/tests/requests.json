@@ -1,0 +1,13 @@
+{
+  "requests": [
+    {"id":"one-key","input":{"k":0,"keys":[7]}},
+    {"id":"equal-keys","input":{"k":2,"keys":[4,4,4,4,4]}}
+  ],
+  "lies": [
+    {"id":"wrong-keys","input":{"k":0,"keys":[-5]},"set":{"/keys":[]}},
+    {"id":"wrong-keys-0","input":{"k":2,"keys":[8,8,8,8]},"set":{"/keys/0":9}},
+    {"id":"median-split-with-more-smaller-keys-than-exist","input":{"k":3,"keys":[6,5,4,3,2,1]},"set":{"/steps/0/lt":1,"/steps/0/gt":1}},
+    {"id":"median-split-with-more-larger-keys-than-exist","input":{"k":3,"keys":[6,5,4,3,2,1]},"set":{"/steps/0/pivot":6}},
+    {"id":"median-band-outside-its-span","input":{"k":3,"keys":[6,5,4,3,2,1]},"set":{"/steps/0/gt":5}}
+  ]
+}

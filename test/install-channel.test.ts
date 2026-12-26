@@ -81,9 +81,12 @@ describe('install channel: what the build publishes', () => {
       { name: LAB_FILE, url: LAB_URL, sha256: sha256(LAB), size: LAB.length },
     ]);
     expect(manifest.tools).toEqual(capabilities.capabilities.map((c: { id: string }) => c.id.replaceAll('.', '_')));
-    expect(manifest.self_test.map((s) => s.what)).toEqual(['initialize', 'notifications/initialized', 'tools/list', `tools/call ${SELF_TEST_CAPABILITY.replaceAll('.', '_')}`]);
-    expect(manifest.self_test[1].reply).toBeNull();
-    expect(selfTestSession(manifest).expected).toHaveLength(3);
+    expect(manifest.self_test.map((s) => s.what)).toEqual([
+      'server/discover', 'tools/list', `tools/call ${SELF_TEST_CAPABILITY.replaceAll('.', '_')}`,
+      'initialize', 'notifications/initialized',
+    ]);
+    expect(manifest.self_test[4].reply).toBeNull();
+    expect(selfTestSession(manifest).expected).toHaveLength(4);
   });
 
   it('writes install.sh from the template with every value derived and none left over', () => {
@@ -136,11 +139,16 @@ describe('install channel: the host on its own', () => {
 
   it('fails its self-test when an answer differs from the manifest or a reply is missing', async () => {
     const wrong = structuredClone(manifest);
-    wrong.self_test[3].reply = { sha256: '0'.repeat(64), bytes: 1 };
-    expect(await selfTest(join(dir, HOST_FILE), wrong)).toEqual([`${wrong.self_test[3].what}: the reply differs from the manifest's`]);
+    const call = wrong.self_test.find((item) => item.what.startsWith('tools/call '))!;
+    call.reply = { sha256: '0'.repeat(64), bytes: 1 };
+    expect(await selfTest(join(dir, HOST_FILE), wrong)).toEqual([
+      `${call.what}: the reply differs from the manifest's`,
+    ]);
     const more = structuredClone(manifest);
     more.self_test.push({ what: 'ping', line: '', reply: { sha256: '0'.repeat(64), bytes: 1 } });
-    expect(await selfTest(join(dir, HOST_FILE), more)).toEqual(['the server answered 3 of 4 requests']);
+    expect(await selfTest(join(dir, HOST_FILE), more)).toEqual([
+      'the server answered 4 of 5 requests',
+    ]);
     const failing = spawnSync(process.execPath, [join(dir, HOST_FILE), '--self-test', join(dir, 'wrong.json')], { encoding: 'utf8' });
     expect(failing.status).not.toBe(0);
     writeFileSync(join(dir, 'wrong.json'), JSON.stringify(wrong));
@@ -159,8 +167,26 @@ describe('install channel: the line, end to end', () => {
     expect(r.status).toBe(0);
   }, 240_000);
 
+  it('is refused when the server answers the handshake and lists its tools too late', async () => {
+    const reply = 'const reply = host.reply(line);';
+    const text = host.toString();
+    expect(text.split(reply)).toHaveLength(2);
+    // past the 5 s the stand-in claude gives, inside the self-test's minute: only the client refuses it
+    const slow = Buffer.from(text.replace(reply, `if (line.includes('tools/list')) await new Promise((r) => setTimeout(r, 7000));\n${reply}`));
+    const site = channelFiles({
+      revision: REVISION, site: SITE, host: slow, lab: LAB, labUrl: LAB_URL,
+      template: readFileSync(INSTALL_TEMPLATE, 'utf8'), reference: labReference(LAB),
+    });
+    const { base, server } = await serve({ ...site, [LAB_URL]: LAB });
+    servers.push(server);
+    const r = await run(process.execPath, ['scripts/install-check.mjs', '--base', base, '--revision', REVISION]);
+    expect(r.stderr).toContain('could not fetch the tools of algoglyph');
+    expect(r.stderr).toContain('install-check: the install does not report the server connected');
+    expect(r.status).toBe(1);
+  }, 240_000);
+
   /** Run the line against `site` in a fresh HOME; `claude` true puts a recording stand-in on PATH. */
-  async function attempt(site: Record<string, Buffer>, claude: boolean, extra = '', binDir = 'bin') {
+  async function attempt(site: Record<string, Buffer>, claude: boolean, extra = '', binDir = 'bin', status = '✘ Failed to connect') {
     const { base, server } = await serve(site);
     servers.push(server);
     const home = mkdtempSync(join(tmp, 'home-'));
@@ -169,7 +195,7 @@ describe('install channel: the line, end to end', () => {
     symlinkSync(process.execPath, join(bin, 'node'));
     const log = join(home, 'claude.log');
     if (claude) {
-      writeFileSync(join(bin, 'claude'), `#!/bin/sh\necho "$*" >> ${log}\n[ "$2" = get ] && echo "Status: ✘ Failed to connect"\nexit 0\n`);
+      writeFileSync(join(bin, 'claude'), `#!/bin/sh\necho "$*" >> ${log}\n[ "$2" = get ] && echo "Status: ${status}"\nexit 0\n`);
       chmodSync(join(bin, 'claude'), 0o755);
     }
     const r = await run('/bin/sh', ['-c', `curl -fsSL ${base}install.sh | sh${extra}`], {
@@ -191,7 +217,8 @@ describe('install channel: the line, end to end', () => {
 
   it('registers nothing when the installed host fails its self-test', async () => {
     const wrong = structuredClone(manifest);
-    wrong.self_test[2].reply = { sha256: '0'.repeat(64), bytes: 1 };
+    const list = wrong.self_test.find((item) => item.what === 'tools/list')!;
+    list.reply = { sha256: '0'.repeat(64), bytes: 1 };
     const { run, calls } = await attempt({ ...files, 'mcp/manifest.json': Buffer.from(JSON.stringify(wrong)), [LAB_URL]: LAB }, true);
     expect(run.status).toBe(1);
     expect(run.stderr).toContain('failed its self-test');
@@ -211,6 +238,13 @@ describe('install channel: the line, end to end', () => {
     const { run, calls } = await attempt({ ...files, [LAB_URL]: LAB }, true);
     expect(calls).toContain('mcp add -s user algoglyph --');
     expect([run.status, run.stderr]).toEqual([1, expect.stringContaining('does not report algoglyph as connected')]);
+  });
+
+  it('does not call a server connected whose tools Claude Code could not fetch', async () => {
+    const { run } = await attempt({ ...files, [LAB_URL]: LAB }, true, '', 'bin', '! Connected · tools fetch failed');
+    expect([run.status, run.stderr]).toEqual([1, expect.stringContaining('could not fetch the tools of algoglyph')]);
+    expect(run.stderr).toContain('Status: ! Connected · tools fetch failed');
+    expect(run.stdout).not.toContain('is connected');
   });
 
   it('prints the configuration to add by hand when there is no claude command', async () => {

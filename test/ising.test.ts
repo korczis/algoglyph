@@ -3,8 +3,8 @@ import { mulberry32 } from '../src/core/random';
 import {
   deltaE, energy, energyHundredths, lattice, magnetisation, spinSum, spontaneousMagnetisation, sweep, T_CRITICAL,
   type Lattice,
-} from '../src/plates/ising-model/ising';
-import { FieldSweep } from '../src/plates/ising-model/field-sweep';
+} from '../algorithms/ising-model/plate/ising';
+import { FieldSweep } from '../algorithms/ising-model/plate/field-sweep';
 
 // Independent brute force: sum over every site's right and lower bond, written from scratch.
 function bruteEnergy(s: ArrayLike<number>, w: number, h: number, field: number): number {

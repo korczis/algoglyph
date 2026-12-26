@@ -143,7 +143,7 @@ describe('rule-weaver: the oracles of the entry\'s claims', () => {
   const claims = claimsOf('rule-weaver');
   const byId = (id: string) => {
     const c = claims.find((x) => x.id === id);
-    expect(c, `catalogue/entries/rule-weaver.md claim ${id}`).toBeDefined();
+    expect(c, `algorithms/rule-weaver/README.md claim ${id}`).toBeDefined();
     return c as Claim;
   };
 

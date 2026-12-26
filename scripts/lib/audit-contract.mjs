@@ -17,6 +17,9 @@
 //   - the reference cases hold, each with a wrong expectation refused (a negative control), the
 //     file's refused requests are refused by the precondition each names, and each case's Use
 //     button runs its request in the panel, fresh and clean;
+//   - a link to a hook file opens the hooks, runs them and reports as many events as the trace has;
+//     a reader's own hook runs without a rebuild, a wrong one is refused with its reason, and the
+//     oracle's verdict is shown beside the report (rule project.modules-take-hooks);
 //   - Maximise fills the viewport and Escape restores it without leaving the IDE.
 // The other passes open the panel (both themes, 390 and 1440 px) for axe and overflow.
 // `judge` is pure: test/contract-audit.test.ts proves it refuses doctored observations (a stale
@@ -80,6 +83,7 @@ export function judge(obs, want) {
   need(obs.captions?.length > 0 && mute.length === 0, `${mute.length} of ${obs.captions?.length ?? 0} steps are not told by their caption (step ${mute[0]?.step} shows ${mute[0]?.shown}: ${mute[0]?.text})`);
   need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes(`step=${at}`), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
   need(obs.draft?.keptOnLeave === true, 'an edit made just before the page was left is not in the draft');
+  need(obs.early?.early === true && obs.early.fresh === 'true' && obs.early.verdict === 'violated', `Run pressed before the panel was ready did not run the draft on its input (early ${obs.early?.early}, ${obs.early?.fresh}/${obs.early?.verdict})`);
   need(obs.draft?.discarded === true, 'discarding the draft did not clear it');
   need(obs.draft?.leftTheBrowser === false, 'a request left the browser while a draft was kept');
   const cs = obs.cases;
@@ -88,6 +92,16 @@ export function judge(obs, want) {
   need(cs?.refusals?.length === want.refusals && cs.refusals.every((x) => x.state === 'ok'), `${cs?.refusals?.filter((x) => x.state === 'ok').length} of ${want.refusals} refused requests are shown refused by their precondition`);
   const ran = (cs?.used ?? []).filter((x) => x.fresh === 'true' && x.verdict === 'ok');
   need(ran.length === want.cases, `Use ran ${ran.length} of ${want.cases} reference cases in the panel, fresh and clean (${(cs?.used ?? []).filter((x) => !ran.includes(x)).map((x) => `${x.id}: ${x.fresh}/${x.verdict}`).join(', ')})`);
+  need(obs.hooks?.linked === 'ok' && obs.hooks?.total === obs.hooks?.events && obs.hooks?.events > 0, `the linked hook file reported ${obs.hooks?.total} of ${obs.hooks?.events} events (${obs.hooks?.linked})`);
+  need(obs.hooks?.own === '"hooked"', `the reader's own hook reported ${obs.hooks?.own}`);
+  need(/takes 1 param/.test(obs.hooks?.refused ?? ''), `a hook with wrong parameters was not refused with its reason (${obs.hooks?.refused})`);
+  need(obs.assist?.underlined === true, 'a hook that does not compile has no underlined error');
+  need(obs.assist?.formatted === true, 'Format did not indent the hook');
+  need(obs.assist?.clean === true, 'the IDE does not say that the repository\'s script has no problems');
+  need(obs.hooks?.room?.source >= 100, `open hooks leave the source ${obs.hooks?.room?.source} px`);
+  need(obs.hooks?.room?.cut === 0, `open hooks cut ${obs.hooks?.room?.cut} bar(s) above the source`);
+  need(obs.hooks?.room?.over <= 1, `open hooks push the column ${obs.hooks?.room?.over} px over the status line`);
+  need(obs.hooks?.closed === true, 'closing the hooks left them in the URL');
   need(obs.max?.filled === true && obs.max?.stillInIde === true, 'Maximise did not fill the viewport, or Escape left the IDE instead of restoring');
   return out;
 }
@@ -120,10 +134,12 @@ const replaceSource = async (p, text) => {
   await p.keyboard.insertText(text);
 };
 
+/** The panel of this algorithm: after a change of the hash the last one's panel is still there. */
+const panelReady = (p, id) => p.waitForSelector(`[data-ide-plate="${id}"] [data-ide-contract][data-contract-ready="true"]`, { timeout: 90000 });
+
 const open = async (p, base, id, theme) => {
   await p.goto(`${base}#/ide/${enc(id)}?file=${enc(FILE(id))}${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
-  // this algorithm's panel: the one before it is still on the page until the route has changed
-  await p.waitForSelector(`[data-ide-contract="${id}"][data-contract-ready="true"]`, { timeout: 90000 });
+  await panelReady(p, id);
 };
 
 /** The lab module, held back so that a panel is on the page before its reference request is. */
@@ -178,7 +194,7 @@ async function walk(p, ctx, id) {
   await open(p, base, id, 'dark');
   await p.evaluate(() => localStorage.clear());
   await p.reload({ waitUntil: 'load' });
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  await panelReady(p, id);
   const obs = { panel: true };
   obs.modes = await p.$$eval('[data-contract-mode-button]', (bs) => bs.map((b) => b.dataset.contractModeButton));
   await p.locator('[data-contract-evidence] summary').click();
@@ -218,7 +234,7 @@ async function walk(p, ctx, id) {
   const saved = await readDraft();
   obs.draft = { saved: Boolean(saved) };
   await p.reload({ waitUntil: 'load' });
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  await panelReady(p, id);
   // past the delay of a save: the note that a draft was restored stays until the next edit
   await p.waitForTimeout(800);
   await p.click('[data-contract-run]');
@@ -267,8 +283,21 @@ async function walk(p, ctx, id) {
   await p.waitForFunction(() => !document.querySelector('[data-ide-contract]'), null, { timeout: 30000 });
   const left = await readDraft();
   obs.draft.keptOnLeave = Boolean(left && JSON.parse(left).source === linear);
-  await p.evaluate((h) => { location.hash = h; }, here);
-  await p.waitForSelector('[data-ide-contract][data-contract-ready="true"]', { timeout: 90000 });
+  // back, with Run pressed the moment it is on screen, before the panel has read its example input
+  await p.evaluate((h) => {
+    new MutationObserver((_, o) => {
+      const run = document.querySelector('[data-contract-run]');
+      if (!run) return;
+      o.disconnect();
+      window.__early = run.closest('[data-ide-contract]').dataset.contractReady !== 'true';
+      run.click();
+    }).observe(document.body, { childList: true, subtree: true });
+    location.hash = h;
+  }, here.replace('mode=step', 'mode=run'));
+  await panelReady(p, id);
+  await waitFresh(p, 'true', 20000).catch(() => undefined);
+  const pressed = await snap(p);
+  obs.early = { early: await p.evaluate(() => window.__early), fresh: pressed.fresh, verdict: pressed.verdict };
 
   // discard the draft
   await replaceSource(p, linear);
@@ -296,6 +325,46 @@ async function walk(p, ctx, id) {
   }
   await p.click('[data-contract-reset]');
 
+  // hooks: a link opens and runs a hook file; the reader's own text runs as typed; closing leaves the URL
+  await p.evaluate(() => localStorage.clear());
+  await p.goto(`${base}#/ide/${enc(id)}?file=${enc(FILE(id))}&hooks=count-events`, { waitUntil: 'load' });
+  await p.reload({ waitUntil: 'load' });
+  const settled = () => p.waitForFunction(() => !['none', 'running'].includes(document.querySelector('[data-hooks-result]')?.dataset.hooksResult ?? 'none'), null, { timeout: 90000 });
+  await settled();
+  const report = () => p.getAttribute('[data-hooks-report]', 'data-json');
+  obs.hooks = { linked: await p.getAttribute('[data-hooks-result]', 'data-hooks-result'), total: JSON.parse(await report()).total };
+  obs.hooks.events = Number(/^(\d+) events/.exec(await p.locator('[data-hooks-result] p').nth(1).textContent())?.[1]);
+  // the source stays in view beside open hooks, and the column ends where the status line starts
+  obs.hooks.room = await p.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    const source = box('[data-ide-editor]'), row = document.querySelector('[data-ide-editor]').parentElement;
+    const over = Math.max(...[...row.querySelectorAll('.ag-ide-contract, .ag-ide-run')].map((e) => e.getBoundingClientRect().bottom)) - row.getBoundingClientRect().bottom;
+    const cut = [...row.children].filter((e) => !e.matches('[data-ide-editor], .ag-ide-contract, .ag-ide-run') && e.clientHeight > 0 && getComputedStyle(e).overflowY !== 'visible' && e.scrollHeight > e.clientHeight + 1).length;
+    return { source: Math.round(source.height), over: Math.round(over), cut };
+  });
+  await ctx.axe(p, `${where} hooks`);
+  await ctx.overflow(p, `${where} hooks`);
+  if (ctx.shots) await p.screenshot({ path: `${ctx.shots}/hooks-${id}.png` }).catch(() => undefined);
+  await p.fill('[data-hooks-editor]', 'fn after(input, output) { "hooked" }');
+  await p.press('[data-hooks-editor]', 'ControlOrMeta+Enter');
+  await settled();
+  obs.hooks.own = await report();
+  await p.fill('[data-hooks-editor]', 'fn before() { 1 }');
+  await p.click('[data-hooks-run]');
+  await settled();
+  obs.hooks.refused = await p.locator('[data-hooks-result]').textContent();
+  // the assistance (rule project.rhai-is-formatted): a fault underlined in the hooks and named in the
+  // IDE's status line, and Format, in both editors
+  await p.fill('[data-hooks-editor]', 'fn after(input, output) {\nlet x = ;\n}');
+  obs.assist = { underlined: await p.waitForSelector('[data-hooks] .ag-fault', { timeout: 20000 }).then(() => true, () => false) };
+  await p.fill('[data-hooks-editor]', 'fn after(input, output) {\n1\n}');
+  await p.waitForSelector('[data-hooks] .ag-fault', { state: 'detached', timeout: 20000 }).catch(() => undefined);
+  await p.click('[data-hooks-format]');
+  obs.assist.formatted = await p.waitForFunction(() => [...document.querySelectorAll('[data-hooks-editor] .cm-line')].some((l) => l.textContent === '    1'), null, { timeout: 20000 }).then(() => true, () => false);
+  obs.assist.clean = await p.waitForSelector('[data-ide-fault="none"]', { timeout: 20000 }).then(() => true, () => false);
+  await p.click('[data-hooks] > summary');
+  obs.hooks.closed = await p.waitForFunction(() => !location.hash.includes('hooks='), null, { timeout: 10000 }).then(() => true, () => false);
+
   // Maximise, then Escape restores without leaving the IDE
   await p.click('[data-contract-max]');
   const filled = await p.evaluate(() => {
@@ -314,19 +383,30 @@ async function walk(p, ctx, id) {
   for (const m of judge(obs, want)) fail(where, m);
 }
 
-/** The contract section of the browser gate. */
-export async function auditContract({ context, base, label, page, fail, axe, overflow, log, shots, theme, width }) {
+/**
+ * The contract section of the browser gate, over the algorithms of this part (`ids`). Each one has a
+ * page of its own, closed when it is done: one page for all of them died after more than half an hour
+ * and took the part's verdict with it (jobs 160348781100 and 160393333060). The log names each before
+ * it is walked, so a page that dies says where. Returns the algorithms judged.
+ */
+export async function auditContract({ context, base, label, page, fail, axe, overflow, log, shots, theme, width, ids = contractSample() }) {
   const whole = theme === 'dark' && width >= 1024;
-  const ids = contractSample();
-  const p = await page(context, `${label} contract`);
   const ctx = { base, label, fail, axe, overflow, shots };
-  try {
-    if (ids.length) await earlyRun(p, ctx, ids[0], theme);
-  } catch (e) {
-    fail(`${label} contract ${ids[0]} early run`, `stopped: ${e.message.split('\n')[0]}`);
-  }
-  for (const id of ids) {
+  const alone = async (where, run) => {
+    log(where);
+    let p;
     try {
+      p = await page(context, where);
+      await run(p);
+    } catch (e) {
+      fail(where, `stopped: ${e.message.split('\n')[0]}`);
+    } finally {
+      await p?.close();
+    }
+  };
+  if (ids.length) await alone(`${label} contract ${ids[0]} early run`, (p) => earlyRun(p, ctx, ids[0], theme));
+  for (const id of ids) {
+    await alone(`${label} contract ${id}`, async (p) => {
       if (whole) await walk(p, ctx, id);
       else {
         await open(p, base, id, theme);
@@ -335,10 +415,8 @@ export async function auditContract({ context, base, label, page, fail, axe, ove
         await axe(p, `${label} contract ${id}`);
         await overflow(p, `${label} contract ${id}`);
       }
-    } catch (e) {
-      fail(`${label} contract ${id}`, `stopped: ${e.message.split('\n')[0]}`);
-    }
+    });
   }
   log(`contract ${label}: ${ids.length} algorithm(s)${whole ? ' walked whole' : ''}`);
-  await p.close();
+  return ids;
 }

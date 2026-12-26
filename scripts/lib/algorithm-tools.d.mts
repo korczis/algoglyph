@@ -13,3 +13,5 @@ export function overCeilings(columns: readonly string[], gaps: Record<string, re
 export function toolName(id: string): string;
 export function toolTargets(c: CapabilityLike): { id: string; via: 'origin.path' | 'catalogue'; evidence: string }[];
 export function entryTools(ids: readonly string[], capabilities: readonly CapabilityLike[]): Map<string, string[]>;
+export const OWES_PACKAGE: string;
+export function withOwed(reasons: Map<string, string>, folders: string[], tools: Map<string, unknown[]>, owed: Record<string, string[]>): Map<string, string>;

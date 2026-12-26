@@ -1,0 +1,490 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "dag-shortest-paths",
+  "note": "Reference cases written apart from algorithm.rhai: the distances come from a recursion against the edges, the order and the count from the documented pass written again. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states the distances to Lean.",
+  "cases": [
+    {
+      "id": "one-vertex",
+      "why": "the source is all there is",
+      "input": {
+        "vertices": 1,
+        "source": 0,
+        "edges": []
+      },
+      "expect": {
+        "order": [
+          0
+        ],
+        "distances": [
+          [
+            0,
+            0
+          ]
+        ],
+        "relaxations": 0
+      }
+    },
+    {
+      "id": "nothing-reached",
+      "why": "no edge leaves the source",
+      "input": {
+        "vertices": 3,
+        "source": 2,
+        "edges": [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            1,
+            2,
+            -1
+          ]
+        ]
+      },
+      "expect": {
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "distances": [
+          [
+            2,
+            0
+          ]
+        ],
+        "relaxations": 0
+      }
+    },
+    {
+      "id": "negative-detour",
+      "why": "the longer way is cheaper",
+      "input": {
+        "vertices": 3,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            0,
+            2,
+            5
+          ],
+          [
+            2,
+            1,
+            -3
+          ]
+        ]
+      },
+      "expect": {
+        "order": [
+          0,
+          2,
+          1
+        ],
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "relaxations": 3
+      }
+    },
+    {
+      "id": "parallel-edges",
+      "why": "the lighter of two edges between the same vertices",
+      "input": {
+        "vertices": 2,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            -2
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "order": [
+          0,
+          1
+        ],
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -2
+          ]
+        ],
+        "relaxations": 2
+      }
+    },
+    {
+      "id": "tie",
+      "why": "two ways of equal cost: the first in the order is kept",
+      "input": {
+        "vertices": 4,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            2,
+            3,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "relaxations": 3
+      }
+    },
+    {
+      "id": "numbers-against-the-order",
+      "why": "the vertices stand in the order opposite to their numbers",
+      "input": {
+        "vertices": 4,
+        "source": 3,
+        "edges": [
+          [
+            3,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "order": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "distances": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "relaxations": 3
+      }
+    },
+    {
+      "id": "zero-weights",
+      "why": "an edge that costs nothing still carries the way",
+      "input": {
+        "vertices": 3,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "relaxations": 2
+      }
+    },
+    {
+      "id": "heaviest-weights",
+      "why": "the largest weights either way",
+      "input": {
+        "vertices": 3,
+        "source": 0,
+        "edges": [
+          [
+            0,
+            1,
+            1000000
+          ],
+          [
+            1,
+            2,
+            -1000000
+          ]
+        ]
+      },
+      "expect": {
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "distances": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1000000
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "relaxations": 2
+      }
+    },
+    {
+      "id": "source-in-the-middle",
+      "why": "the vertices before the source stay out of reach",
+      "input": {
+        "vertices": 4,
+        "source": 1,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            -9
+          ],
+          [
+            2,
+            3,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "distances": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "relaxations": 2
+      }
+    },
+    {
+      "id": "seven-vertices",
+      "why": "the reference request",
+      "input": {
+        "vertices": 7,
+        "source": 1,
+        "edges": [
+          [
+            1,
+            4,
+            5
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            4,
+            -4
+          ],
+          [
+            2,
+            6,
+            7
+          ],
+          [
+            4,
+            3,
+            2
+          ],
+          [
+            6,
+            3,
+            -6
+          ],
+          [
+            3,
+            5,
+            1
+          ],
+          [
+            4,
+            5,
+            9
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "order": [
+          0,
+          1,
+          2,
+          4,
+          6,
+          3,
+          5
+        ],
+        "distances": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            -1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "relaxations": 7
+      }
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "karatsuba",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "factors-are-integer-lists",
+          "statement": "a and b each hold 1 to 256 integers within ±1,000,000, lowest power first."
+        }
+      ],
+      "oracle": "karatsuba-reference",
+      "properties": [
+        "product-matches-convolution",
+        "carried-integer-is-the-product",
+        "karatsuba-depth-rows-replay",
+        "schoolbook-count"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "recursion-depth-rows"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own recursion on integer lists, that the product has the value of the two factors multiplied at every integer x, that it takes 3^k multiplications and the closed form of the additions, and states each reference case to Lean at one large x; nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.Karatsuba",
+          "title": "Karatsuba's product, the reference cases stated to Lean",
+          "statement": "eval 1000003 (kara {levels} {a} {b}).1 = eval 1000003 {product} ∧ (kara {levels} {a} {b}).2 = {multiplications}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "out[i + h] += q1[i] - q0[i] - q2[i];",
+          "replace": "out[i + h] += q1[i] - q0[i];"
+        },
+        "editViolates": "product-matches-convolution",
+        "editLabel": "the product",
+        "stepWord": "Depth",
+        "lieViolates": [
+          "product-matches-convolution",
+          "carried-integer-is-the-product"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Split both factors in half and find the middle coefficients from three half-size products instead of four.",
+        "Read each row as one depth of the recursion, with three times the calls of the row above on half the size.",
+        "Explain why the number of multiplications is 3^k for 2^k coefficients, and that the saving is paid for with additions."
+      ],
+      "misconceptions": [
+        "The middle term needs two products of its own; one product of the two sums and two subtractions give it.",
+        "Fewer multiplications mean less work at every size; for short factors the extra additions cost more than they save.",
+        "The coefficients are digits, so they must carry; the product of polynomials has no carry, and carrying is a separate last step."
+      ],
+      "exercises": [
+        {
+          "id": "forget-a-subtraction",
+          "prompt": "Leave the high product inside the middle term, then run it and read which properties the independent oracle names.",
+          "input": {
+            "a": [
+              9,
+              9
+            ],
+            "b": [
+              9,
+              9
+            ]
+          },
+          "mutations": [
+            {
+              "find": "out[i + h] += q1[i] - q0[i] - q2[i];",
+              "replace": "out[i + h] += q1[i] - q0[i];"
+            }
+          ],
+          "violates": [
+            "product-matches-convolution",
+            "carried-integer-is-the-product"
+          ]
+        },
+        {
+          "id": "drop-a-carry",
+          "prompt": "Carry the digits without adding what the column before passed on. The coefficients stay right; which property refuses the integer?",
+          "input": {
+            "a": [
+              9,
+              9
+            ],
+            "b": [
+              9,
+              9
+            ]
+          },
+          "mutations": [
+            {
+              "find": "k = v / 10;",
+              "replace": "k = 0;"
+            }
+          ],
+          "violates": [
+            "carried-integer-is-the-product"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken product with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "a": [
+              9,
+              9
+            ],
+            "b": [
+              9,
+              9
+            ]
+          },
+          "mutations": [
+            {
+              "find": "out[i + h] += q1[i] - q0[i] - q2[i];",
+              "replace": "out[i + h] += q1[i] - q0[i];"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "product-matches-convolution",
+            "carried-integer-is-the-product"
+          ]
+        }
+      ]
+    },
+    "complexity": "3^lg n = n^1.585 multiplications for n coefficients"
+  },
+  "declarations_digest": "sha256:714a0829c5fc7d3fd76038a2a9d3d7dde355d941d37fd9bea6dd5ef1681316df",
+  "sources": {
+    "entry": "sha256:9648cc125149ee488956e639478a9715e2c1540b8e0e669325900f864f0005ac",
+    "rhai": "sha256:b6d9b6c035a16dacc3a53e93897a92d300a649fd135823e9e1fd4dbfa5a50ab4",
+    "cases": "sha256:c69ffe33c72a8018364cb3001f0b2799b19ccfcb5b42c0cfe99899715e6bfcd1",
+    "readme": "sha256:9648cc125149ee488956e639478a9715e2c1540b8e0e669325900f864f0005ac",
+    "lean": "sha256:1517342b7aa981ba40a74bf749979867430580c4f7e6417fc31eeffc50846407"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v1",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:0981bddc2a68848062e2aa459cd38b9660e99b14affb0c6601b1d99b2a2671fd"
+    }
+  },
+  "registry": {
+    "validators": [
+      "factors-are-integer-lists"
+    ],
+    "oracle": "karatsuba-reference",
+    "properties": [
+      "product-matches-convolution",
+      "carried-integer-is-the-product",
+      "karatsuba-depth-rows-replay",
+      "schoolbook-count"
+    ],
+    "adapter": "recursion-depth-rows"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/karatsuba/algorithm.lean",
+      "digest": "sha256:1517342b7aa981ba40a74bf749979867430580c4f7e6417fc31eeffc50846407",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:714a0829c5fc7d3fd76038a2a9d3d7dde355d941d37fd9bea6dd5ef1681316df"
+    }
+  ],
+  "digest": "sha256:34d0906384616b7df5e45282e2c28b9aaf4e1c5cbb6f82625ea82b464ddc1f67"
+}

@@ -20,7 +20,7 @@ translates:
   property.residual-recomputes: "sha256:5c449ce4aeb706d8"
   property.potential-matches-gauss-seidel: "sha256:f9c9ecfd12973b9e"
   property.solve-counts-follow: "sha256:bcb6efafed39f829"
-  formal.scope: "sha256:91606baeb1ee0021"
+  formal.scope: "sha256:8e54542dd74058d8"
   param.cells: "sha256:554e50424048d657"
   param.charges: "sha256:451b4ef267504572"
   param.electrodes: "sha256:7584dedc3dfd8d52"
@@ -30,7 +30,7 @@ translates:
   steps: "sha256:3b75a05738637781"
   complexity-interpretation: "sha256:b02ed6804853d3f1"
   experiment: "sha256:7722ab11ad0d96cf"
-  teaching: "sha256:161be7837d3cebf1"
+  teaching: "sha256:5d565d82156ee5ce"
   accessibility: "sha256:a86267313b6376e0"
   objective.series-check: "sha256:c907c0381acdccf7"
   objective.flux-and-capacitance: "sha256:ef85a4dd0b5a1a40"
@@ -95,7 +95,7 @@ iterations je počet reziduí po prvním, residual poslední z nich a nodes a fr
 
 ## formal.scope
 
-Pro poisson-grid neexistuje soubor v Leanu (úroveň Leanu 1); nic zde není formálně dokázáno. Rhai je ověřováno shodou s Gaussovým–Seidelovým řešením napsaným odděleně od něj v mezích, které dává nejmenší vlastní číslo operátoru, a každá odpověď MCP je certifikována reziduem přepočteným z potenciálu.
+Lean dokazuje v přesných zlomcích princip maxima pro pětibodové rovnice, že mají nejvýš jedno řešení, že potenciál, který každou z nich mine nejvýš o r, je od něj nejvýš o r·c²/8, a že každé řešení leží v uvedené toleranci od všech referenčních hodnot. Nic nedokazuje, že řešení existuje, že sdružené gradienty konvergují, ani že algorithm.rhai počítá své reziduum správně; Rhai je ověřováno shodou s Gaussovým–Seidelovým řešením napsaným odděleně od něj v mezích, které dává nejmenší vlastní číslo operátoru, a každá odpověď MCP je certifikována reziduem přepočteným z potenciálu.
 
 ## param.cells
 
@@ -156,8 +156,8 @@ klesá. Pak zvyš `cells` na 32 a uvidíš, že počet iterací roste zhruba úm
 Nech žáky odhadnout, kde je potenciál největší, než spustí výpočet, a proč se uzly desky nehýbou.
 Pokažené cvičení posune potenciál podél každého směru hledání jen do poloviny, zatímco rekurence
 rezidua předpokládá celý krok: řešení stále hlásí konvergenci, takže ho odhalí až reziduum přepočtené
-ze samotného potenciálu a nezávislé Gaussovo–Seidelovo řešení. Řekni nahlas, že tu není důkaz
-v Leanu; certifikátem je přepočtené reziduum a nejmenší vlastní číslo operátoru z něj dělá mez chyby.
+ze samotného potenciálu a nezávislé Gaussovo–Seidelovo řešení. Řekni nahlas, že soubor v Leanu
+dokazuje, co malé reziduum znamená, ne že ho řešení dosáhne; certifikátem je přepočtené reziduum a nejmenší vlastní číslo operátoru z něj dělá mez chyby.
 
 ## accessibility
 

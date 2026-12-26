@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "n-queens",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -89,7 +89,7 @@
         },
         {
           "id": "double-the-backtracks",
-          "prompt": "Count every backtrack twice. The solutions and the first board are still right and the package's own check passes; run it and read which identity the oracle refuses.",
+          "prompt": "Count every backtrack twice. The solutions and the first board are still right, and only the count of the search is wrong; run it and read which identity the oracle refuses.",
           "input": {
             "n": 6
           },
@@ -129,12 +129,12 @@
     },
     "complexity": "exponential in n; the 8 x 8 board has 92 solutions"
   },
-  "declarations_digest": "sha256:e458593613f68846bbaf6f8fec79468892b478da4e86736d879e55cef990776a",
+  "declarations_digest": "sha256:3d87e113327ca27bf3051d612d5b8695cd0d1e2b50cc847b656ce4fc2774dc84",
   "sources": {
-    "entry": "sha256:62bfa0b798dbf418c4fd4ca0cf2e9bb1258a5224d709b7a8bd37f4536d82288c",
-    "rhai": "sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a",
+    "entry": "sha256:625459695607bbafe37999dd2fff52d8b17ef4d0f1f5db0be924777373193f23",
+    "rhai": "sha256:d8d052630c2c522c372551eac683c9c80026c63c461a269502a88076ff265432",
     "cases": "sha256:39889ea868ca65e62859d63a20ede5a846ede57ade7e75d09a6b2938099420c9",
-    "readme": "sha256:62bfa0b798dbf418c4fd4ca0cf2e9bb1258a5224d709b7a8bd37f4536d82288c",
+    "readme": "sha256:625459695607bbafe37999dd2fff52d8b17ef4d0f1f5db0be924777373193f23",
     "lean": "sha256:09e775554d8e9e9a58e64a582c4e45d001d70d4bb6c3dcafce85cf23b38c449a"
   },
   "versions": {
@@ -188,7 +188,11 @@
     {
       "version": 1,
       "digest": "sha256:e458593613f68846bbaf6f8fec79468892b478da4e86736d879e55cef990776a"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:3d87e113327ca27bf3051d612d5b8695cd0d1e2b50cc847b656ce4fc2774dc84"
     }
   ],
-  "digest": "sha256:1088a35a16191cc7d0cd51305955148992ac63c8433c58377af0c861f45e2d97"
+  "digest": "sha256:cf42242f74bcb85e421e3b40ef0e1c7a8345ade9c40023a9ead725c6ec4f562a"
 }

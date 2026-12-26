@@ -163,12 +163,18 @@ fn run(input) {
 
 // Independent of the recurrence: the box's edge is at 0, every electrode node at its potential,
 // and the residual recomputed from phi itself, ‖ρ − Aφ‖ over the free nodes, is within the
-// tolerance (with a hundredth of it to spare for the rounding between the two).
+// tolerance (with a hundredth of it to spare for the rounding between the two). The nodes and
+// the free ones are counted again, and the residual reported is the last of the list, which holds
+// one for each iteration and one before them.
 fn check(input, output) {
     let c = input.cells;
     let n = c + 1;
     let h2 = (1.0 / c.to_float()) * (1.0 / c.to_float());
     let p = output.phi;
+    if output.nodes != n || output.iterations != output.residuals.len() - 1
+        || output.residual != output.residuals[output.iterations] {
+        return false;
+    }
     for k in 0..n {
         if p[0][k] != 0.0 || p[n - 1][k] != 0.0 || p[k][0] != 0.0 || p[k][n - 1] != 0.0 {
             return false;
@@ -201,18 +207,23 @@ fn check(input, output) {
     }
     // ‖b‖: the residual of the starting potential (free nodes at zero)
     let res = 0.0;
+    let free = 0;
     let b = 0.0;
     for j in 1..(n - 1) {
         for i in 1..(n - 1) {
             if held[j * n + i] {
                 continue;
             }
+            free += 1;
             let s = (4.0 * p[j][i] - p[j][i - 1] - p[j][i + 1] - p[j - 1][i] - p[j + 1][i]) / h2;
             let f = (0.0 - (if held[j * n + i - 1] { p[j][i - 1] } else { 0.0 }) - (if held[j * n + i + 1] { p[j][i + 1] } else { 0.0 })
-                - (if held[(j - 1) * n + i] { p[j - 1][i] } else { 0.0 }) - (if held[(j + 1) * n + i] { p[j + 1][i] } else { 0.0 })) / h2;
+                    - (if held[(j - 1) * n + i] { p[j - 1][i] } else { 0.0 }) - (if held[(j + 1) * n + i] { p[j + 1][i] } else { 0.0 })) / h2;
             res += (rho[j * n + i] - s) * (rho[j * n + i] - s);
             b += (rho[j * n + i] - f) * (rho[j * n + i] - f);
         }
+    }
+    if output.free != free {
+        return false;
     }
     let norm = if b > 0.0 { b.sqrt() } else { 1.0 };
     if !output.converged {

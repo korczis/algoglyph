@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   circulation, ellipticKE, field, fluxThroughDisc, legendre01, loop, motionalEmf, neumann,
 } from '../src/plates/_shared/fields/biot-savart';
-import { R, R2 } from '../src/plates/currents-and-magnetic-fields/plate';
+import { R, R2 } from '../algorithms/currents-and-magnetic-fields/plate/plate';
 
 describe('currents-and-magnetic-fields', () => {
   it('K and E by the AGM match Abramowitz and Stegun, table 17.1, and Gauss–Legendre integrates x⁷ exactly', () => {

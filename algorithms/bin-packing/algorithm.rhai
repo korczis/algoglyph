@@ -125,10 +125,13 @@ fn run(input) {
 }
 
 // Independent of the placement loop: every item has one bin, the loads re-add from the
-// assignment, no bin is over capacity, and no packing could use fewer than ⌈Σ size / capacity⌉.
+// assignment, no bin is over capacity, and the lower bound is the least number of bins that holds
+// Σ size. The placements are replayed: largest first, ties in arrival order, each in a bin with
+// room while no earlier bin had any, after one test for each bin examined.
 fn check(input, output) {
     let n = input.sizes.len();
-    if output.assignment.len() != n {
+    let cap = input.capacity;
+    if output.assignment.len() != n || output.placements.len() != n || output.loads.len() != output.bins {
         return false;
     }
     let loads = [];
@@ -143,9 +146,78 @@ fn check(input, output) {
         total += input.sizes[k];
     }
     for b in 0..output.bins {
-        if loads[b] != output.loads[b] || loads[b] > input.capacity || loads[b] == 0 {
+        if loads[b] != output.loads[b] || loads[b] > cap || loads[b] == 0 {
             return false;
         }
     }
-    output.bins * input.capacity >= total
+    let least = output.lower_bound;
+    if least * cap < total || (least - 1) * cap >= total || output.bins < least {
+        return false;
+    }
+    // rank[k]: when item k was placed. The order is strict, so no item can come twice.
+    let rank = [];
+    rank.pad(n, 0);
+    let filled = [];
+    let tests = 0;
+    for at in 0..n {
+        let p = output.placements[at];
+        if p.size != input.sizes[p.item] || p.bin != output.assignment[p.item] {
+            return false;
+        }
+        if at > 0 {
+            let before = output.placements[at - 1];
+            if before.size < p.size || (before.size == p.size && before.item >= p.item) {
+                return false;
+            }
+        }
+        rank[p.item] = at;
+        for b in 0..p.bin {
+            if filled[b] + p.size <= cap {
+                return false;
+            }
+        }
+        if p.opened != (p.bin == filled.len()) || p.tests != (if p.opened { p.bin } else { p.bin + 1 }) {
+            return false;
+        }
+        if p.opened {
+            filled.push(p.size);
+        } else {
+            filled[p.bin] += p.size;
+        }
+        tests += p.tests;
+    }
+    output.tests == tests && output.compares == merge_compares(rank)
+}
+
+// The comparisons of a bottom-up merge sort, from the final ranks alone: a merge compares once for
+// each item it writes until one half runs out, and what is left then are the items ranked after
+// the last one of the half that ran out first.
+fn merge_compares(rank) {
+    let n = rank.len();
+    let compares = 0;
+    let w = 1;
+    while w < n {
+        let lo = 0;
+        while lo + w < n {
+            let hi = min(lo + 2 * w, n);
+            let last_left = -1;
+            let last_right = -1;
+            for k in lo..hi {
+                if k < lo + w {
+                    last_left = max(last_left, rank[k]);
+                } else {
+                    last_right = max(last_right, rank[k]);
+                }
+            }
+            let ran_out = min(last_left, last_right);
+            for k in lo..hi {
+                if rank[k] <= ran_out {
+                    compares += 1;
+                }
+            }
+            lo += 2 * w;
+        }
+        w *= 2;
+    }
+    compares
 }

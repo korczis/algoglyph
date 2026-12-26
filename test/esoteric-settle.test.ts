@@ -11,22 +11,22 @@ import {
   COMPLETED_RUNS, LAST_COMPLETED_RUN, RUNS_KEY, RunCounter, runsParam,
 } from '../src/plates/_shared/settle/settle';
 import { input, runSeed } from '../src/plates/_shared/sort-input/input';
-import bogobogosort from '../src/plates/bogobogosort/plate';
-import { bbsRun } from '../src/plates/bogobogosort/bogobogosort';
-import bogosort from '../src/plates/bogosort/plate';
-import { bogoRun } from '../src/plates/bogosort/bogosort';
-import bozosort from '../src/plates/bozosort/plate';
-import { bozoRun } from '../src/plates/bozosort/bozosort';
-import burntPancakeSort from '../src/plates/burnt-pancake-sort/plate';
-import { pancakeRun } from '../src/plates/burnt-pancake-sort/pancake';
-import slowsort from '../src/plates/slowsort/plate';
-import { slowRun } from '../src/plates/slowsort/slowsort';
-import stalinSort from '../src/plates/stalin-sort/plate';
-import { stalinRun } from '../src/plates/stalin-sort/stalin';
+import bogobogosort from '../algorithms/bogobogosort/plate/plate';
+import { bbsRun } from '../algorithms/bogobogosort/plate/bogobogosort';
+import bogosort from '../algorithms/bogosort/plate/plate';
+import { bogoRun } from '../algorithms/bogosort/plate/bogosort';
+import bozosort from '../algorithms/bozosort/plate/plate';
+import { bozoRun } from '../algorithms/bozosort/plate/bozosort';
+import burntPancakeSort from '../algorithms/burnt-pancake-sort/plate/plate';
+import { pancakeRun } from '../algorithms/burnt-pancake-sort/plate/pancake';
+import slowsort from '../algorithms/slowsort/plate/plate';
+import { slowRun } from '../algorithms/slowsort/plate/slowsort';
+import stalinSort from '../algorithms/stalin-sort/plate/plate';
+import { stalinRun } from '../algorithms/stalin-sort/plate/stalin';
 import stoogeSort from '../algorithms/stooge-sort/plate/plate';
 import { stoogeRun } from '../algorithms/stooge-sort/plate/stooge';
-import worstsort from '../src/plates/worstsort/plate';
-import { worstRun } from '../src/plates/worstsort/worstsort';
+import worstsort from '../algorithms/worstsort/plate/plate';
+import { worstRun } from '../algorithms/worstsort/plate/worstsort';
 import { nthNumber } from './support/claims';
 import { headless } from './support/esoteric';
 

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Params } from '../../src/core/plate';
 import before from '../fixtures/hot-loops-before/src/plates/rule-weaver/plate';
-import now from '../../src/plates/rule-weaver/plate';
+import now from '../../algorithms/rule-weaver/plate/plate';
 import { firstDifference, record } from '../support/identity';
 
 const CORNERS: Params[] = [{}, { rule: 110, cell: 2, start: 'random' }, { rule: 90, cell: 2 }];

@@ -86,16 +86,57 @@ fn run(input) {
     }
 }
 
-// Independent of `run`: the result is ascending and holds every key as often as the input does;
-// the writes are twice the inversions, counted pair by pair, and the comparisons at most
-// n(n − 1)/2.
+// Independent of `run`: the result is ascending and holds every key as often as the input does.
+// The windows are replayed from the bounds the rows give: a sweep compares its whole window and
+// moves one end of it, to where its last exchange was, so there is room for its exchanges up to
+// that bound, and a sweep without one closes the window; the sort ends when the window is empty
+// and not before. Each exchange removes one inversion, so all sweeps together make as many as the
+// input has, counted pair by pair; how they fall on the sweeps is judged by that sum.
 fn check(input, output) {
     let a = input.keys;
     let n = a.len();
-    ascending(output.sorted)
-        && same_keys(a, output.sorted)
-        && output.writes == 2 * inversions(a)
+    let steps = output.steps;
+    if !ascending(output.sorted) || !same_keys(a, output.sorted) || steps.len() % 2 != 0 {
+        return false;
+    }
+    let lo = 0;
+    let hi = n - 1;
+    for i in 0..steps.len() {
+        let r = steps[i];
+        let forward = i % 2 == 0;
+        let direction = if forward { "forward" } else { "backward" };
+        // the places from the window's fixed end to the bound: 0 when the window closes
+        let room = if forward { r.bound - lo } else { hi - r.bound };
+        if r.step != i + 1
+            || r.pass != i / 2 + 1
+            || r.direction != direction
+            || r.from != lo
+            || r.to != hi
+            || (forward && lo >= hi)
+            || r.comparisons != hi - lo
+            || room < 0
+            || room > hi - lo
+            || r.exchanges < 0
+            || r.exchanges > room + 1
+            || r.exchanges > r.comparisons
+            || (r.exchanges == 0 && room != 0)
+        {
+            return false;
+        }
+        if forward {
+            hi = r.bound;
+        } else {
+            lo = r.bound;
+        }
+    }
+    output.n == n
+        && lo >= hi
+        && output.passes == steps.len() / 2
+        && output.comparisons == total(steps, "comparisons")
         && output.comparisons <= n * (n - 1) / 2
+        && output.exchanges == total(steps, "exchanges")
+        && output.exchanges == inversions(a)
+        && output.writes == 2 * output.exchanges
 }
 
 // True when every key of `s` is at most the key after it.
@@ -160,4 +201,13 @@ fn inversions(a) {
         }
     }
     c
+}
+
+// What the rows of `steps` add up to in one counter.
+fn total(steps, counter) {
+    let sum = 0;
+    for r in steps {
+        sum += r[counter];
+    }
+    sum
 }

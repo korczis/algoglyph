@@ -18,6 +18,12 @@ describe('the code-and-docs bar', () => {
     ]);
   });
 
+  it('links the paper of a plate that has one', () => {
+    const paper = codeDocsBar('quicksort', { ...facts, papers: ['quicksort'] }).filter((l) => l.kind === 'paper');
+    expect(paper).toEqual([{ kind: 'paper', label: 'Paper', href: './papers/quicksort/', title: expect.stringContaining('theorems') }]);
+    expect(codeDocsBar('dijkstra', { ...facts, papers: ['quicksort'] }).map((l) => l.kind)).not.toContain('paper');
+  });
+
   it('names each tool when several cover a plate, and its catalogue entry when it has no README', () => {
     const bar = codeDocsBar('dijkstra', facts);
     expect(bar.map((l) => l.label)).toEqual(['MCP: algoglyph_graph_dijkstra', 'MCP: algoglyph_dijkstra', 'Docs', 'Code']);

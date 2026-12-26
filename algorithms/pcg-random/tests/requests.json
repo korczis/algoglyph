@@ -1,0 +1,11 @@
+{
+  "requests": [
+    {"id":"more-words-than-steps","input":{"seed":7,"stream":1,"skip":3,"bound":2147483649,"count":40}}
+  ],
+  "lies": [
+    {"id":"wrong-thrown-away","input":{"bound":0,"count":0,"seed":42,"skip":0,"stream":54},"set":{"/thrown_away":1}},
+    {"id":"wrong-state-high","input":{"bound":2226654199,"count":1,"seed":42,"skip":1,"stream":54},"set":{"/state_high":2335385966}},
+    {"id":"wrong-state-high-2","input":{"bound":2226654199,"count":1,"seed":42,"skip":1,"stream":54},"set":{"/state_high":0}},
+    {"id":"word-thrown-away-counted-as-kept","input":{"seed":42,"stream":54,"skip":1,"bound":2226654198,"count":1},"output":{"values":[1],"words":1,"thrown_away":0,"threshold":2068313098,"state_high":2335385965,"state_low":431971150,"steps":[{"state_high":726138584,"state_low":2271656709,"folded":1761509679,"turn":5,"word":2068313097,"outcome":"thrown away"}]}}
+  ]
+}

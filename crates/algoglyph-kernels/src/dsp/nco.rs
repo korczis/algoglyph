@@ -22,6 +22,11 @@ impl Nco {
         }
     }
 
+    /// Turn at `freq` Hz from now on, from the phase it has.
+    pub fn retune(&mut self, freq: f64, rate: f64) {
+        self.step = freq / rate;
+    }
+
     /// Multiply `x` by e^(-j 2 pi freq t), in place.
     pub fn mix(&mut self, x: &mut [C32]) {
         let tau = 2.0 * core::f64::consts::PI;

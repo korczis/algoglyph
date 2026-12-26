@@ -116,7 +116,7 @@ algorithm:
   - The planar frames are meant for shapes of geofence size; their error grows with the square of the extent.
   - The Earth is a sphere of the mean radius, up to about 0.5 % from the WGS 84 ellipsoid.
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -137,6 +137,12 @@ contract:
     relation_to_rhai: model-only
     scope: >-
       Lean proves, for a model over exact rationals, that inside and outside exclude each other, that a larger accuracy error can only turn a side into unknown, that a decided side holds at the true position when the margin is 1-Lipschitz, that a circle's and a corridor's margin grow with their size, and that the clamped point is the nearest of its segment. Nothing proves that algorithm.rhai computes that model, and the polygon's Lipschitz bound is a hypothesis.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.GeofenceMargin
+      title: Geofence margin, the side of each reference case stated to Lean
+      statement: 'Answers ({margin_m}) {tolerance_m} {hysteresis_m} {accuracy_m} {side}'
+      proof: 'answersAt_sound (by decide +kernel)'
   cases: cases.json
   walk:
     edit: { find: 't = if less(t, 0.0) { 0.0 } else if less(1.0, t) { 1.0 } else { t };', replace: '// no clamp' }

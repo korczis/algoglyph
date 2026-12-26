@@ -27,6 +27,9 @@ defect, and each is refused by a check, not by a reviewer's attention.
   package whose `meta().entry` is `<id>`. `lakefile.lean` builds every `.lean` file under
   `algorithms/` by its one glob (`Glob.submodules `algorithms`); no file lists the proofs, and
   the README's list of them is a derived region (`npm run readme`).
+- **A proof about the runtime** is `proofs/<subject>/proof.lean`: a property no algorithm owns. The
+  same glob, scan, header and axiom audit hold it; its "Not proved" list names the Rust file it
+  models instead of `algorithm.rhai`.
 - **Proved, not assumed.** No `sorry`, `admit`, `axiom`, `native_decide`, `@[extern]`,
   `@[implemented_by]` or option that weakens the build, outside comments and strings. The build
   treats every warning as an error. Every declaration of every proof module depends on no axiom

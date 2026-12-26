@@ -1,0 +1,11 @@
+{
+  "requests": [
+    {"id":"first-string-too-long","input":{"a":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","b":"A"},"refused":"each string has at most 64 characters"},
+    {"id":"empty-strings","input":{"a":"","b":""}},
+    {"id":"both-longer-than-the-brute-force","input":{"a":"ABCBDABABCBDAB","b":"BDCABABDCABAA"}}
+  ],
+  "lies": [
+    {"id":"witness-longer-than-reported","input":{"a":"","b":""},"set":{"/lcs":"x"}},
+    {"id":"witness-not-in-the-strings","input":{"a":"AC","b":"BC"},"set":{"/lcs":"B"}}
+  ]
+}

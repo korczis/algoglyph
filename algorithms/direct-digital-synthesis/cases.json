@@ -1,0 +1,151 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "direct-digital-synthesis",
+  "note": "Reference cases written apart from algorithm.rhai: the register run in whole numbers of any size, and its period from the lowest set bit of the word. Each period and last phase is proved in Lean (cases.lean). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "one-step-a-sample",
+      "why": "the smallest word visits every phase: the period is the whole range",
+      "input": {
+        "accumulator_bits": 4,
+        "table_bits": 4,
+        "output_bits": 8,
+        "tuning_word": 1,
+        "sample_rate": 48000,
+        "samples": 20
+      },
+      "expect": {
+        "period": 16,
+        "last_phase": 3
+      }
+    },
+    {
+      "id": "odd-word",
+      "why": "an odd word shares no factor with the range, so it visits every phase too",
+      "input": {
+        "accumulator_bits": 8,
+        "table_bits": 5,
+        "output_bits": 8,
+        "tuning_word": 37,
+        "sample_rate": 48000,
+        "samples": 300
+      },
+      "expect": {
+        "period": 256,
+        "last_phase": 55
+      }
+    },
+    {
+      "id": "a-power-of-two",
+      "why": "a word of 64 in 4096 returns after 64 samples",
+      "input": {
+        "accumulator_bits": 12,
+        "table_bits": 6,
+        "output_bits": 12,
+        "tuning_word": 64,
+        "sample_rate": 48000,
+        "samples": 65
+      },
+      "expect": {
+        "period": 64,
+        "last_phase": 0
+      }
+    },
+    {
+      "id": "quarter-of-the-rate",
+      "why": "a quarter of the range: four phases, 0, 1, 0, −1",
+      "input": {
+        "accumulator_bits": 16,
+        "table_bits": 8,
+        "output_bits": 16,
+        "tuning_word": 16384,
+        "sample_rate": 48000,
+        "samples": 9
+      },
+      "expect": {
+        "period": 4,
+        "last_phase": 0
+      }
+    },
+    {
+      "id": "two-bit-register",
+      "why": "the narrowest register and the only word below half its range",
+      "input": {
+        "accumulator_bits": 2,
+        "table_bits": 1,
+        "output_bits": 2,
+        "tuning_word": 1,
+        "sample_rate": 48000,
+        "samples": 6
+      },
+      "expect": {
+        "period": 4,
+        "last_phase": 1
+      }
+    },
+    {
+      "id": "wide-register",
+      "why": "a register of 32 bits with an odd word: the period is all of 2³²",
+      "input": {
+        "accumulator_bits": 32,
+        "table_bits": 10,
+        "output_bits": 14,
+        "tuning_word": 429496729,
+        "sample_rate": 48000,
+        "samples": 512
+      },
+      "expect": {
+        "period": 4294967296,
+        "last_phase": 429496423
+      }
+    },
+    {
+      "id": "even-word-in-a-wide-register",
+      "why": "twice an odd number: half of the range",
+      "input": {
+        "accumulator_bits": 32,
+        "table_bits": 12,
+        "output_bits": 16,
+        "tuning_word": 429496730,
+        "sample_rate": 48000,
+        "samples": 33
+      },
+      "expect": {
+        "period": 2147483648,
+        "last_phase": 858993472
+      }
+    },
+    {
+      "id": "largest-word",
+      "why": "one below half the range, just under half the sample rate",
+      "input": {
+        "accumulator_bits": 10,
+        "table_bits": 10,
+        "output_bits": 10,
+        "tuning_word": 511,
+        "sample_rate": 48000,
+        "samples": 100
+      },
+      "expect": {
+        "period": 1024,
+        "last_phase": 413
+      }
+    },
+    {
+      "id": "a-single-sample",
+      "why": "the first sample is always at phase 0",
+      "input": {
+        "accumulator_bits": 16,
+        "table_bits": 6,
+        "output_bits": 8,
+        "tuning_word": 3000,
+        "sample_rate": 48000,
+        "samples": 1
+      },
+      "expect": {
+        "period": 8192,
+        "last_phase": 0
+      }
+    }
+  ]
+}

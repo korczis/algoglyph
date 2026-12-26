@@ -53,7 +53,7 @@ tool = "algoglyph_shaker-sort"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/shaker-sort/algorithm.rhai"
-digest = "sha256:198f91a84895a52a4635acff80243d23f2acef218b8585b5a8f4e29ed3c7b0dd"
+digest = "sha256:7eb98641776bbd6dccf34e416b07e525658d7b71ca7fe7ccd6f53e3c52c663d2"
 contract_digest = "sha256:7b5e574988f420355409fe325560f272ea0f38a779d213b8d8e939131d169e53"
 check = true
 

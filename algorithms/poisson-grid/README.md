@@ -166,7 +166,7 @@ data:
     url_bytes: 1800
     note: Each row is a rectangular electrode from (x0, y0) to (x1, y1) in the unit box, held at v; the box's edge is grounded, later rows override earlier ones where they overlap, and each electrode's charge is measured by Gauss's law on the grid.
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -183,8 +183,16 @@ contract:
     path: residuals
     adapter: cg-residuals
   formal:
-    relation_to_rhai: none
-    scope: There is no Lean file for poisson-grid (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against a Gauss–Seidel solve written apart from it within the bound the operator's least eigenvalue gives, and every MCP answer is certified by its residual recomputed from the potential.
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: >-
+      Lean proves, over exact rationals, the maximum principle for the five-point equations, that they have one solution at most, that a potential missing each of them by at most r is within r·c²/8 of it, and that any solution lies within the stated tolerance of every reference value. Nothing proves that a solution exists, that conjugate gradients converge, or that algorithm.rhai computes its residual rightly; the Rhai is conformance-tested against a Gauss–Seidel solve written apart from it within the bound the operator's least eigenvalue gives, and every MCP answer is certified by its residual recomputed from the potential.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.PoissonGrid
+      title: Poisson's equation on a grid, the reference cases stated to Lean
+      statement: 'Answers {cells} {charges[i,j,q]} {electrodes[i0,j0,i1,j1,v]} {phi_at[i,j,value]} {tolerance}'
+      proof: 'accepts_sound (24 * 10 ^ 13) 70 (by decide +kernel)'
   cases: cases.json
   walk:
     edit: { find: 'phi[k] += alpha * d[k];', replace: 'phi[k] += 0.5 * alpha * d[k];' }

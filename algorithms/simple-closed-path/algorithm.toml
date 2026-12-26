@@ -13,14 +13,14 @@ readme = true
 manifest = true
 rhai = true
 lean = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
-benches = false
+benches = true
 
 [flow]
 block = false
@@ -32,8 +32,8 @@ tool = "algoglyph_simple-closed-path"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/simple-closed-path/algorithm.rhai"
-digest = "sha256:ddb25efefd8c9975c590f8a44ba35d059a9faa81a081b0c8bfe66cc314074dbd"
-contract_digest = "sha256:d4cc698d3349812eda3602faf3086194065255fb874a0814a4a10a6a2d43a30a"
+digest = "sha256:1cd3030bc033f9abcc2bcbf20b7698de2b71700de4ccbf652aa0fb0f5e780492"
+contract_digest = "sha256:78f188113bad480f96ac11c915138b7fc9df35d55a763981cbea5b2a61572346"
 check = true
 
 [[capability.params]]

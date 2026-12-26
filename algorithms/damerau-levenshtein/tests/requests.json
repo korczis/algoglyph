@@ -1,0 +1,15 @@
+{
+  "requests": [],
+  "lies": [
+    {"id":"wrong-cells","input":{"a":"","b":"","variant":"unrestricted"},"set":{"/cells":1}},
+    {"id":"wrong-distance","input":{"a":"","b":"","variant":"unrestricted"},"set":{"/distance":1}},
+    {"id":"wrong-table-0","input":{"a":"","b":"","variant":"unrestricted"},"set":{"/table/0":[0,0]}},
+    {"id":"wrong-steps","input":{"a":"a","b":"b","variant":"weighted"},"set":{"/steps":[{"column":1,"cost":1,"distance":1,"from":"a","op":"replace","row":1,"to":"b"},{"column":1,"cost":1,"distance":1,"from":"a","op":"replace","row":1,"to":"b"}]}},
+    {"id":"wrong-table-1-0","input":{"a":"a","b":"b","variant":"weighted"},"set":{"/table/1/0":0}},
+    {"id":"wrong-steps-0-cost","input":{"a":"a","b":"b","variant":"weighted"},"set":{"/steps/0/cost":2}},
+    {"id":"wrong-steps-0-op","input":{"a":"a","b":"b","variant":"weighted"},"set":{"/steps/0/op":"replacex"}},
+    {"id":"wrong-table-0-1","input":{"a":"a","b":"b","variant":"weighted"},"set":{"/table/0/1":2}},
+    {"id":"wrong-table-2-1","input":{"a":"ca","b":"abc","variant":"unrestricted"},"set":{"/table/2/1":2}},
+    {"id":"wrong-table-2-2","input":{"a":"badc","b":"abcd","variant":"restricted"},"set":{"/table/2/2":2}}
+  ]
+}

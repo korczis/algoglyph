@@ -194,6 +194,7 @@ fn run(input) {
 // rest, 2πf·dt/(1 + 2πf·dt) with f = min_cutoff, gives (exactly that share when beta is 0). The
 // first sample passes through; a missing sample and a clock that stands still repeat the output.
 // algorithm.lean proves that the model of the filter satisfies this (check_holds, check_exact).
+// `explained` judges the steps, which say how each output came about.
 fn check(input, output) {
     let gone = missing_table(input);
     let n = input.t_ms.len();
@@ -239,5 +240,57 @@ fn check(input, output) {
             }
         }
     }
+    explained(input, output, gone)
+}
+
+// Whether the steps account for the outputs: one for each channel of each sample, in that order,
+// with what the recording says and the output returned. A filtered step obeys the equations with
+// the divisions cleared: a low-pass of cutoff f that moves by the share w of a distance has
+// w·(1 + 2πf·dt) = 2πf·dt. Any other step leaves the speed and has no weight, but for the first.
+fn explained(input, output, gone) {
+    let width = input.channels.len();
+    let n = input.t_ms.len();
+    if output.steps.len() != n * width {
+        return false;
+    }
+    let turn = 2.0 * pi();
+    let clock = input.t_ms[0].to_float();
+    for k in 0..n {
+        let now = input.t_ms[k].to_float();
+        let dt = if below(clock, now) { (now - clock) / 1000.0 } else { 0.0 };
+        clock = if below(clock, now) { now } else { clock };
+        for c in 0..width {
+            let s = output.steps[k * width + c];
+            let x = input.channels[c][k].to_float();
+            let action = if k == 0 { if gone[c][k] { "start-missing" } else { "start" } }
+            else if dt.sign() == 0 { "hold-clock" } else if gone[c][k] { "hold-missing" } else { "filter" };
+            let cutoff = input.min_cutoff + input.beta * s.speed.abs();
+            if s.sample != k || s.channel != c || s.action != action || !near(s.dt, dt, dt) || !near(s.x, x, x)
+                || !near(s.y, output.filtered[c][k], 0.0) || !near(s.cutoff, cutoff, cutoff) {
+                return false;
+            }
+            let last = if k == 0 { 0.0 } else { output.steps[(k - 1) * width + c].speed };
+            if action != "filter" {
+                if !near(s.speed, last, 0.0) || !near(s.alpha, if action == "start" { 1.0 } else { 0.0 }, 0.0) {
+                    return false;
+                }
+                continue;
+            }
+            let y = output.filtered[c][k - 1];
+            let toward = (x - y) / dt;
+            let f = turn * input.d_cutoff * dt;
+            let g = turn * s.cutoff * dt;
+            if !near((s.speed - last) * (1.0 + f), f * (toward - last), (1.0 + f) * (last.abs() + toward.abs()))
+                || !near(s.alpha * (1.0 + g), g, g) || !near(s.y - y, s.alpha * (x - y), y.abs() + x.abs()) {
+                return false;
+            }
+        }
+    }
     true
+}
+
+// Whether two numbers differ by no more than rounding leaves of numbers of this size;
+// the last term is for numbers so small that they have fewer digits.
+fn near(a, b, size) {
+    !below(0.000000000001 * size.abs() + 1e-300, (a - b).abs())
 }

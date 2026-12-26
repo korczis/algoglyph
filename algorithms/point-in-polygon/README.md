@@ -23,6 +23,62 @@ pedagogy:
     - Decide inclusion by the parity of the crossings of a horizontal ray from the point to the right; odd is inside.
     - Count an edge only when one end is strictly above the ray and the other on or below it, so a vertex on the ray is counted once, not twice.
     - Tell whether a crossing lies right of the point with a single orientation test.
+  misconceptions:
+    - A ray through a vertex crosses two edges, so it must be counted twice; the half-open rule counts it once where the boundary passes through, and twice or not at all where it only touches.
+    - Inside means surrounded; by parity the centre of a five-pointed star drawn in one line is outside, because the boundary goes round it twice.
+    - The test decides points on the boundary; it gives them an answer, but which one depends on the edge.
+  exercises:
+    - id: count-both-ends
+      prompt: Let a rising edge count when it ends exactly on the ray, then run it and read which properties the independent oracle names.
+      input: { polygon: [[2, 0], [4, 2], [2, 4], [0, 2]], points: [[2, 2]] }
+      mutations:
+        - { find: 'let up = a[1] <= p[1] && b[1] > p[1];', replace: 'let up = a[1] <= p[1] && b[1] >= p[1];' }
+      violates: [crossings-by-the-half-open-rule, inside-by-winding-number, counts-are-tallies, ray-trace-replays]
+    - id: count-both-sides
+      prompt: Count every edge at the height of the point, left or right of it. Why is every point outside now?
+      input: { polygon: [[0, 0], [4, 0], [4, 4], [0, 4]], points: [[1, 2], [9, 2]] }
+      mutations:
+        - { find: 'if (up && o > 0) || (down && o < 0) {', replace: 'if up || down {' }
+      violates: [crossings-by-the-half-open-rule, inside-by-winding-number, ray-trace-replays]
+    - id: check-lies
+      prompt: The edge counted at both ends again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { polygon: [[2, 0], [4, 2], [2, 4], [0, 2]], points: [[2, 2]] }
+      mutations:
+        - { find: 'let up = a[1] <= p[1] && b[1] > p[1];', replace: 'let up = a[1] <= p[1] && b[1] >= p[1];' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [crossings-by-the-half-open-rule, inside-by-winding-number, counts-are-tallies, ray-trace-replays]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: polygon-and-points-on-the-grid, statement: 'polygon holds 3 to 400 vertices and points 1 to 1,000 points, each [x, y] with integers of at most 100,000,000 in size.' }
+  oracle: polygon-reference
+  properties:
+  - crossings-by-the-half-open-rule
+  - inside-by-winding-number
+  - counts-are-tallies
+  - ray-trace-replays
+  trace:
+    path: steps
+    adapter: ray-casts
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves, for its own crossing count, that the direction of the polygon does not matter, that an even number of edges spans any height and that a point left of every vertex is outside, and states the crossings of each reference case to Lean; that odd parity means inside in the sense of the Jordan curve theorem is not proved, and nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: PointInPolygon
+      title: Point in polygon, the crossings of the reference cases stated to Lean
+      statement: 'List.map (crossings (List.map pointOf {polygon})) (List.map pointOf {points}) = {crossings}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'let up = a[1] <= p[1] && b[1] > p[1];', replace: 'let up = a[1] <= p[1] && b[1] >= p[1];' }
+    editViolates: counts-are-tallies
+    editLabel: the half-open rule
+    stepWord: Point
+    lieViolates: [counts-are-tallies]
 bounds:
   model: edges examined
   worst: "O(m) per query for a polygon of m edges: every query examines all m"
@@ -54,6 +110,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `edges_examined` | 56 |
 | `inside` | [true, false, true, true, … 7 items] |
 | `orientation_tests` | 26 |
+| `steps` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 7 items] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
 

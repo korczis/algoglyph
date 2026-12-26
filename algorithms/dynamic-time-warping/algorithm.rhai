@@ -144,8 +144,10 @@ fn run(input) {
 }
 
 // Independent of `run`'s matrix: the path is a warping path (it starts at the first pair, ends at
-// the last, and every step moves one frame forward in a, in b, or in both) and its costs add up
-// to the distance.
+// the last, and every step moves one frame forward in a, in b, or in both) that stays inside the
+// band, each pair has its own cost and the running total, and the costs add up to the distance.
+// The cells are counted from the band's edges, over integers. That no other path is cheaper is not
+// judged here: only the whole matrix again would tell, and the contract's oracle has it.
 fn check(input, output) {
     let p = output.path;
     let m = input.a.len();
@@ -153,6 +155,8 @@ fn check(input, output) {
     if p.len() == 0 || p[0].i != 0 || p[0].j != 0 || p[p.len() - 1].i != m - 1 || p[p.len() - 1].j != n - 1 {
         return false;
     }
+    // |i − j·(M − 1)/(N − 1)| ≤ band, times N − 1
+    let reach = input.band * (n - 1);
     let total = 0.0;
     for k in 0..p.len() {
         if k > 0 {
@@ -162,7 +166,19 @@ fn check(input, output) {
                 return false;
             }
         }
-        total += (input.a[p[k].i] - input.b[p[k].j]).abs();
+        let cost = (input.a[p[k].i] - input.b[p[k].j]).abs();
+        total += cost;
+        if p[k].cost != cost || p[k].total != total || (p[k].i * (n - 1) - p[k].j * (m - 1)).abs() > reach {
+            return false;
+        }
     }
-    total == output.distance && output.steps == p.len()
+    let cells = 0;
+    for j in 0..n {
+        let centre = j * (m - 1);
+        let first = if centre > reach { (centre - reach + n - 2) / (n - 1) } else { 0 };
+        let last = min((centre + reach) / (n - 1), m - 1);
+        cells += max(last - first + 1, 0);
+    }
+    total == output.distance && output.steps == p.len() && output.cells == cells
+        && (output.per_step * p.len() - total).abs() <= 1e-12 * total
 }

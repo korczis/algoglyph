@@ -159,9 +159,132 @@ fn run(input) {
     }
 }
 
+// The levels and the steps, from tallies over the distances alone. What a level cost follows from
+// them: top-down, the links out of the level before; bottom-up, for each vertex found the links into
+// it up to the first from that level, which is its parent, and for each not found all of them.
+fn replays(input, output) {
+    let links = input.links;
+    let n = links.len();
+    let d = output.distance;
+    let p = output.parent;
+    let levels = output.farthest + 1;
+    if levels < 1 || levels > n {
+        return false;
+    }
+    // of each level: its vertices, the links out of them and into them, and the links into them that
+    // come no later than the first from the level before
+    let size = [];
+    size.pad(levels + 1, 0);
+    let leave = size;
+    let enter = size;
+    let search = size;
+    let total = 0;
+    let plain = 0;
+    for v in 0..n {
+        total += links[v].len();
+        if d[v] >= levels {
+            return false;
+        }
+        if d[v] != -1 {
+            size[d[v]] += 1;
+            leave[d[v]] += links[v].len();
+            plain += links[v].len();
+        }
+    }
+    let turn = []; // the step that reached each vertex
+    turn.pad(n, -1);
+    for i in 0..output.events.len() {
+        let e = output.events[i];
+        if e.event == "reach" && e.vertex >= 0 && e.vertex < n {
+            turn[e.vertex] = i;
+        }
+    }
+    // of the vertices one level nearer that link to v, the least and the turn of the first reached
+    let nearest = [];
+    nearest.pad(n, -1);
+    let soonest = nearest;
+    for u in 0..n {
+        let near = d[u] + 1;
+        let now = turn[u];
+        for v in links[u] {
+            let k = d[v];
+            if k > 0 {
+                enter[k] += 1;
+                if nearest[v] == -1 {
+                    search[k] += 1;
+                    if near == k {
+                        nearest[v] = u;
+                        soonest[v] = now;
+                    }
+                } else if near == k && now < soonest[v] {
+                    soonest[v] = now;
+                }
+            } else if k == 0 {
+                enter[0] += 1;
+            }
+        }
+    }
+    if output.vertices != n || output.source != input.source || output.edges != total
+        || output.top_down_edges != plain || output.events.len() != output.reachable + levels {
+        return false;
+    }
+    let e = output.events[0];
+    if e.event != "reach" || e.vertex != input.source || e.distance != 0 || e.parent != -1 {
+        return false;
+    }
+    let at = 1;
+    let down = true;
+    let ups = 0;
+    let examined = 0;
+    let unseen = total;
+    for level in 0..levels {
+        unseen -= enter[level];
+        if level > 0 {
+            if down {
+                down = size[level] <= size[level - 1] || leave[level] * input.alpha <= unseen;
+            } else {
+                down = size[level] < size[level - 1] && size[level] * input.beta < n;
+            }
+        }
+        let cost = leave[level];
+        if !down {
+            ups += 1;
+            cost = search[level + 1] + unseen - enter[level + 1];
+        }
+        examined += cost;
+        let last = -1;
+        for i in 0..size[level + 1] {
+            let e = output.events[at];
+            let v = e.vertex;
+            if e.event != "reach" || v < 0 || v >= n || turn[v] != at {
+                return false;
+            }
+            if d[v] != level + 1 || e.distance != level + 1 || e.parent != p[v] {
+                return false;
+            }
+            // down, in the order of the parents, each the first reached that links to the vertex; up, in
+            // increasing order, the parent the least that does
+            let key = if down { turn[p[v]] } else { v };
+            if key < last || (if down { key != soonest[v] } else { p[v] != nearest[v] }) {
+                return false;
+            }
+            last = key;
+            at += 1;
+        }
+        let e = output.events[at];
+        at += 1;
+        if e.event != "level" || e.level != level || e.direction != (if down { "down" } else { "up" })
+            || e.frontier != size[level] || e.examined != cost || e.found != size[level + 1] {
+            return false;
+        }
+    }
+    output.bottom_up_levels == ups && output.edges_examined == examined
+}
+
 // Independent of `run`: no search, only what each vertex and each link must satisfy. The source is
 // at 0; a link leads at most one farther; and every other reached vertex names a parent one nearer
 // that links to it. algorithm.lean proves that only the shortest distances satisfy all of it.
+// `replays` then holds the sides, the counts and the steps to those distances.
 fn check(input, output) {
     let links = input.links;
     let n = links.len();
@@ -194,5 +317,5 @@ fn check(input, output) {
             return false;
         }
     }
-    output.reachable == count
+    output.reachable == count && replays(input, output)
 }

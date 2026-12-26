@@ -1,0 +1,103 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "goertzel-algorithm"
+title = "Goertzel algorithm"
+status = "live"
+engine = "signal"
+taxonomy = "signals/transforms"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["amplitude", "coefficient", "power", "share"]
+
+[[flow.params]]
+key = "frequency"
+label = "Frequency"
+kind = "range"
+min = 0.000001
+max = 500000000
+step = 499999.999999999
+value = 1000
+
+[[flow.params]]
+key = "sample_rate"
+label = "Sample rate"
+kind = "range"
+min = 1
+max = 1000000000
+step = 999999.999
+value = 8000
+
+[capability]
+id = "algoglyph.goertzel-algorithm"
+tool = "algoglyph_goertzel-algorithm"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/goertzel-algorithm/algorithm.rhai"
+digest = "sha256:37f931ef9cfa2552126f783aa64869b89eb6256ca64fbf22f5999ef7de1809ee"
+contract_digest = "sha256:8bfd1264b53d35f869d478e4f1b000178cb6222564ac72e4a3d69721d442bf51"
+check = true
+
+[[capability.params]]
+default = 1000
+help = "the frequency asked about, in Hz, above 0 and below half the sample rate"
+label = "Frequency"
+max = 500000000
+min = 0.000001
+path = "frequency"
+type = "number"
+
+[[capability.params]]
+default = 8000
+help = "samples a second"
+label = "Sample rate"
+max = 1000000000
+min = 1
+path = "sample_rate"
+type = "number"
+
+[[capability.params]]
+default = [0, 7, 10, 7, 0, -7, -10, -7, 0, 7, 10, 7, 0, -7, -10, -7]
+help = "the block, 2 to 512 values within ±1e6"
+label = "Samples"
+max_items = 512
+path = "samples"
+type = "json"
+
+[[capability.views]]
+keys = ["amplitude", "coefficient", "power", "share"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["n", "s", "x"]
+key = "steps"
+kind = "table"

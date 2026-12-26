@@ -1,0 +1,221 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "kosaraju-scc",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "edges-among-the-vertices",
+          "statement": "vertices is an integer from 1 to 300, and edges is a list of at most 3,000 integer pairs [from, to] with both ends from 0 to vertices − 1."
+        }
+      ],
+      "oracle": "kosaraju-scc-reference",
+      "properties": [
+        "two-share-a-component-when-mutual",
+        "found-in-sink-order",
+        "two-searches-replay"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "finish-then-collect"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that when the first search finishes a vertex before another that reaches it only if it reaches that one too, each tree of the second search is exactly one strong component, and states the components of each reference case; nothing proves that a depth-first search finishes in such an order, or that algorithm.rhai computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.KosarajuScc",
+          "title": "Kosaraju, the components of the reference cases stated to Lean",
+          "statement": "onLists {vertices} {edges} {finished} = {components}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "for w in along[u] {",
+          "replace": "for w in against[u] {"
+        },
+        "editViolates": "two-share-a-component-when-mutual",
+        "editLabel": "which way the second search goes",
+        "stepWord": "Vertex",
+        "lieViolates": [
+          "two-share-a-component-when-mutual"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Run a DFS on the reverse graph, then one on the graph in reverse postorder, each tree of the second being a strong component.",
+        "Watch the second pass take its roots in reverse finishing order and paint each tree it grows a colour of its own, so that vertices that can reach each other share a colour.",
+        "See every component of the layered DAG be a single vertex, since no vertex of a DAG reaches back to itself."
+      ],
+      "misconceptions": [
+        "One search along the edges would be enough; from a vertex that leads out of its component it runs on into the next one and mixes the two.",
+        "The two searches may both follow the edges; one of them has to go against, or the order of finishing says nothing about where to begin.",
+        "The second search has to be depth first as well; any search will do there, since only the set of vertices it reaches counts."
+      ],
+      "exercises": [
+        {
+          "id": "never-turn-round",
+          "prompt": "Let the second search go against the edges as well, then run it and read which properties the independent oracle names. Which vertex joins a component that it does not belong to?",
+          "input": {
+            "vertices": 3,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "for w in along[u] {",
+              "replace": "for w in against[u] {"
+            }
+          ],
+          "violates": [
+            "two-share-a-component-when-mutual",
+            "found-in-sink-order",
+            "two-searches-replay"
+          ]
+        },
+        {
+          "id": "first-finished-first",
+          "prompt": "Begin the second search at the vertex finished first instead of last. Why does it now run out of its component?",
+          "input": {
+            "vertices": 2,
+            "edges": [
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let root = finished[n - 1 - i];",
+              "replace": "let root = finished[i];"
+            }
+          ],
+          "violates": [
+            "two-share-a-component-when-mutual",
+            "found-in-sink-order",
+            "two-searches-replay"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "vertices": 3,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "for w in along[u] {",
+              "replace": "for w in against[u] {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "two-share-a-component-when-mutual",
+            "found-in-sink-order",
+            "two-searches-replay"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E)"
+  },
+  "declarations_digest": "sha256:53d5c3288e05a384adce6c1d7f83e7333bb1901b015bb9c85ac950548527815f",
+  "sources": {
+    "entry": "sha256:ea052322f16d94324186aaef90f18890c7d0646ea63acaa15a6fbb4f8951635c",
+    "rhai": "sha256:c43f5a42d7f02d983e979bf335ecd7406f6285b4253065f702d1309519071395",
+    "cases": "sha256:5789656f4850eec7f5a62099c7e04b6fc8e6bbb543177d39e346357270420fb7",
+    "readme": "sha256:ea052322f16d94324186aaef90f18890c7d0646ea63acaa15a6fbb4f8951635c",
+    "lean": "sha256:0722a013b9d2d9852406f9d29c28b6ce10b98f7c018496af91b8b9f32156a8c2"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:01dfbe73e53f8127c7824008c83f042d9b864d6ce622c0e77bb40649dba1a509"
+    }
+  },
+  "registry": {
+    "validators": [
+      "edges-among-the-vertices"
+    ],
+    "oracle": "kosaraju-scc-reference",
+    "properties": [
+      "two-share-a-component-when-mutual",
+      "found-in-sink-order",
+      "two-searches-replay"
+    ],
+    "adapter": "finish-then-collect"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/kosaraju-scc/algorithm.lean",
+      "digest": "sha256:0722a013b9d2d9852406f9d29c28b6ce10b98f7c018496af91b8b9f32156a8c2",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 11 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:53d5c3288e05a384adce6c1d7f83e7333bb1901b015bb9c85ac950548527815f"
+    }
+  ],
+  "digest": "sha256:221adc9d9834f5db786b929a372aadde44b3d41c9a8a373038c9b57f0092a0bd"
+}

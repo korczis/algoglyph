@@ -1,0 +1,6 @@
+# The sections a paper still lacks, by algorithm package (ADR 0041, rule project.pages-are-papers).
+# A shrink-only list: `node scripts/papers.mjs --write-baseline` removes what is there now and adds
+# nothing; the gate refuses an entry that is no longer true and any gap that is not listed.
+missing:
+  one-euro-filter:
+    - theorems

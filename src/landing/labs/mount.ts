@@ -4,6 +4,7 @@
 // else the in-page worker), shows the JSON-RPC wire in the terminal shell (ADR 0024), judges the
 // answer by its certificate (CERTIFIED, ADR 0026) and lets a Lie toggle forge an answer the
 // certificate visibly refuses. State lives in the link (#/?cert=…). Text is only ever set as text.
+import { request } from '../../../scripts/lib/mcp.mjs';
 import { disposeChart, renderChart, renderGraph } from '../../core/charts';
 import { h } from '../../core/dom';
 import { entry } from '../../core/catalogue';
@@ -48,7 +49,7 @@ async function makeCall(base: string, record: (x: { request: string; response: s
   const host = sw ? null : workerHost();
   let id = 1;
   return async (tool, args) => {
-    const message = { jsonrpc: '2.0', id: id++, method: 'tools/call', params: { name: tool, arguments: args } };
+    const message = request(id++, 'tools/call', { name: tool, arguments: args });
     if (sw) {
       const x = await post(base, message);
       const r = JSON.parse(x.response).result;
@@ -56,10 +57,12 @@ async function makeCall(base: string, record: (x: { request: string; response: s
       return { text: r.content[0].text, isError: r.isError };
     }
     const t0 = performance.now();
-    const r = await host!.call(tool, args);
-    const response = JSON.stringify({ jsonrpc: '2.0', id: message.id, result: { content: [{ type: 'text', text: r.text }], structuredContent: r.structuredContent, isError: r.isError } });
-    record({ request: JSON.stringify(message), response, via: 'in-page worker', ms: performance.now() - t0 });
-    return { text: r.text, isError: r.isError };
+    const line = JSON.stringify(message);
+    const response = await host!.reply(line);
+    if (!response) throw new Error('Missing MCP reply');
+    record({ request: line, response, via: 'in-page worker', ms: performance.now() - t0 });
+    const r = JSON.parse(response).result;
+    return { text: r.content[0].text, isError: r.isError };
   };
 }
 

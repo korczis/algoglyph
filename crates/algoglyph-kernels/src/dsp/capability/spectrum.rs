@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use super::round;
 pub use crate::contract::{ErrorCode, MAX_REQUEST_BYTES};
 use crate::contract::{self, Refusal};
+use crate::dsp::floor::{stretch, FloorRules, LocalFloor};
 use crate::dsp::spectrum::{PeakRules, SpectrumAnalyzer, MAX_SAMPLE};
 use crate::dsp::synth::add_noise;
 use crate::dsp::C32;
@@ -43,7 +44,7 @@ pub const RULES: [(&str, &str); 8] = [
     ("window", "the symmetric 4-term Blackman-Harris window (0.35875, 0.48829, 0.14128, 0.01168) divided by its sum, so a full-scale complex tone on a bin reads 0 dBFS"),
     ("average", "10 log10(P + 1e-20), P the mean over the blocks of |X|² of each bin, 0 Hz in the middle: silence reads -200 dBFS"),
     ("bins", "an fft_size above bins is reduced to them by the maximum of each group; one at or below bins is given as it is, fft_size bins"),
-    ("floor", "the median of the bins given"),
+    ("floor", "floor_db is the median of the bins given, and peaks stand above it; with local_floor they stand above local_floor_db instead: at each of `points` places, the `rank` of the transform's bins within `reach` of the band, raised by the distance of that rank from the mean of noise averaged over as many blocks (gamma distributed), drawn straight between the places in dB; with given_floor_db they stand above the caller's own curve"),
     ("peaks", "bins no lower than their neighbours and at least margin_db above the floor, strongest first (of equal ones the lowest frequency), each at least min_separation bins from every stronger one kept; the middle bin (0 Hz) and its two neighbours are skipped"),
     ("precision", "hz is the middle of the bin; refined_hz is the top of the parabola through the strongest transform bin of the group and its two neighbours in dB, to 1/1000 of fft_bin_hz, null at the band's edge; levels to 0.01 dB. The transform is 32-bit; the platform's sine and logarithm may differ in the last bit between machines, the rounded values do not"),
 ];
@@ -85,6 +86,33 @@ pub struct Tone {
     pub offset_hz: f64,
     /// Its level, in dBFS, from -140 to 0.
     pub level_dbfs: f64,
+}
+
+/// How the noise floor is measured along the band; what is absent takes the usual value.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields, default)]
+pub struct LocalFloorRequest {
+    /// The places it is measured at, 2 to fft_size; 33 when absent.
+    pub points: u32,
+    /// The part of the band each looks at, above 0 and at most 1, at least 16 transform bins; 0.25
+    /// when absent. A signal wider than about half of it is taken for noise.
+    pub reach: f64,
+    /// The rank taken of the levels there, 0.1 to 0.5 (the median); 0.2 when absent.
+    pub rank: f64,
+}
+
+impl Default for LocalFloorRequest {
+    fn default() -> Self {
+        let r = FloorRules::default();
+        Self { points: r.points as u32, reach: r.reach, rank: r.rank }
+    }
+}
+
+impl LocalFloorRequest {
+    fn measure(self, fft_size: u32) -> Option<LocalFloor> {
+        LocalFloor::new(fft_size as usize, FloorRules { points: self.points as usize, reach: self.reach, rank: self.rank })
+    }
 }
 
 /// The input of `algoglyph.dsp.spectrum`.
@@ -131,6 +159,15 @@ pub struct SpectrumRequest {
     /// How far above the floor a peak must stand, in dB, from 0 to 200; 6 when absent.
     #[serde(default = "default_margin_db")]
     pub margin_db: f64,
+    /// Measure the floor along the band and hold the peaks against that curve; `{}` for the usual
+    /// rules. One median for the whole band when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_floor: Option<LocalFloorRequest>,
+    /// A floor of the caller's own, in dBFS: 1 to 4096 levels evenly spaced from one end of the
+    /// band to the other, drawn straight between; the peaks are held against it. Not with
+    /// `local_floor`: a caller changes that one by sending back the curve it was answered.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub given_floor_db: Option<Vec<f64>>,
 }
 
 /// A peak of the spectrum.
@@ -170,6 +207,9 @@ pub struct SpectrumResult {
     pub peaks: Vec<SpectrumPeak>,
     /// The level at each bin, in dBFS, lowest frequency first.
     pub db: Vec<f64>,
+    /// With `local_floor` or `given_floor_db`, the floor at each bin, in dBFS.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_floor_db: Option<Vec<f64>>,
 }
 
 /// Why a request is refused: stable, like its class.
@@ -261,6 +301,15 @@ pub fn validate(req: &SpectrumRequest) -> Result<(), ContractError> {
             return refuse(Reason::InvalidParameter, name, format!("{v}; at most {most}"));
         }
     }
+    if req.local_floor.is_some_and(|f| f.measure(req.fft_size).is_none()) {
+        return refuse(Reason::InvalidParameter, "local_floor", "points are 2 to fft_size, reach is above 0, at most 1 and at least 16 bins of the transform, rank is 0.1 to 0.5".into());
+    }
+    if let Some(given) = &req.given_floor_db {
+        let ok = req.local_floor.is_none() && (1..=BINS.1 as usize).contains(&given.len()) && given.iter().all(|v| v.abs() <= LIMIT_DB);
+        if !ok {
+            return refuse(Reason::InvalidParameter, "given_floor_db", format!("1 to {} levels within {LIMIT_DB} dB of 0, and no local_floor beside them", BINS.1));
+        }
+    }
     match &req.iq {
         Some(iq) => validate_iq(req, iq),
         None => validate_described(req),
@@ -348,6 +397,12 @@ pub fn analyse(req: &SpectrumRequest) -> Result<SpectrumResult, ContractError> {
     let spectrum = analyser.take().expect("a validated signal holds a block of numbers");
     let db = |v: f32| round(f64::from(v), DB_PER, LIMIT_DB);
     let rules = PeakRules { count: req.max_peaks as usize, min_separation: req.min_separation as usize, margin_db: req.margin_db as f32 };
+    if let Some(mut floor) = req.local_floor.and_then(|f| f.measure(req.fft_size)) {
+        spectrum.refloor(&mut floor);
+    }
+    if let Some(given) = &req.given_floor_db {
+        stretch(&given.iter().map(|&v| v as f32).collect::<Vec<_>>(), spectrum.floor_mut());
+    }
     let mut peaks = Vec::new();
     spectrum.peaks(rules, |p| {
         peaks.push(SpectrumPeak {
@@ -369,6 +424,7 @@ pub fn analyse(req: &SpectrumRequest) -> Result<SpectrumResult, ContractError> {
         floor_db: db(spectrum.floor_db()),
         peaks,
         db: spectrum.db().iter().map(|&v| db(v)).collect(),
+        local_floor_db: (req.local_floor.is_some() || req.given_floor_db.is_some()).then(|| spectrum.floor().iter().map(|&v| db(v)).collect()),
     })
 }
 
@@ -421,6 +477,30 @@ mod tests {
         assert_eq!(named(|r| r.center_hz = 1e6)[0].refined_hz, Some(1_016_000.0));
     }
 
+    /// Asked for, the floor is measured along the band; not asked for, the answer has no trace of it.
+    #[test]
+    fn a_local_floor_is_answered_only_when_asked_for() {
+        let text = r#"{"rate_hz":1024000,"fft_size":1024,"bins":1024,"noise_dbfs":-50,"max_peaks":64,"margin_db":15,
+            "tones":[{"offset_hz":300000,"level_dbfs":-55}]}"#;
+        let mut r: SpectrumRequest = serde_json::from_str(text).unwrap();
+        let plain = analyse(&r).unwrap();
+        assert_eq!(plain.local_floor_db, None);
+        assert!(!serde_json::to_string(&plain).unwrap().contains("local_floor"));
+        r.local_floor = serde_json::from_str("{}").unwrap();
+        assert_eq!(r.local_floor, Some(LocalFloorRequest::default()));
+        let local = analyse(&r).unwrap();
+        let curve = local.local_floor_db.as_ref().unwrap();
+        // -50 dBFS over 1024 bins, and the window's noise bandwidth of 2.0 bins
+        assert!(curve.iter().all(|v| (v + 77.1).abs() < 1.5), "{curve:?}");
+        assert!(local.peaks.iter().any(|p| (p.hz - 300_000.0).abs() < 1000.0));
+        assert_eq!((local.floor_db, &local.db), (plain.floor_db, &plain.db), "the rest is as before");
+        // sent back as it came, the curve gives the same answer; raised, it hides everything
+        let mut again = SpectrumRequest { local_floor: None, given_floor_db: Some(vec![-77.0, -77.0]), ..r };
+        assert_eq!(analyse(&again).unwrap().local_floor_db, Some(vec![-77.0; 1024]));
+        again.given_floor_db = Some(vec![0.0]);
+        assert!(analyse(&again).unwrap().peaks.is_empty());
+    }
+
     #[test]
     fn given_samples_read_as_the_signal_they_are() {
         let iq = signal(&req());
@@ -471,6 +551,14 @@ mod tests {
         is(refused(|r| r.center_hz = -1.0), Reason::InvalidParameter, "center_hz");
         is(refused(|r| r.noise_dbfs = Some(1.0)), Reason::InvalidParameter, "noise_dbfs");
         is(refused(|r| r.margin_db = -1.0), Reason::InvalidParameter, "margin_db");
+        for (points, reach, rank) in [(1, 0.5, 0.2), (65, 0.5, 0.2), (33, 0.1, 0.2), (33, 0.5, 0.7)] {
+            is(refused(|r| r.local_floor = Some(LocalFloorRequest { points, reach, rank })), Reason::InvalidParameter, "local_floor");
+        }
+        for given in [vec![], vec![0.0; 4097], vec![f64::NAN], vec![-701.0]] {
+            is(refused(|r| r.given_floor_db = Some(given)), Reason::InvalidParameter, "given_floor_db");
+        }
+        let both = |r: &mut SpectrumRequest| (r.local_floor, r.given_floor_db) = (Some(LocalFloorRequest { reach: 1.0, ..Default::default() }), Some(vec![0.0]));
+        is(refused(both), Reason::InvalidParameter, "given_floor_db");
         is(refused(|r| r.fft_size = 1000), Reason::InvalidSize, "fft_size");
         is(refused(|r| r.fft_size = 32_768), Reason::InvalidSize, "fft_size");
         is(refused(|r| r.bins = 8), Reason::InvalidSize, "bins");

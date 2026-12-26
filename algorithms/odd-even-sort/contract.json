@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "odd-even-sort",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,8 +31,16 @@
         "adapter": "odd-even-rounds"
       },
       "formal": {
-        "relation_to_rhai": "none",
-        "scope": "algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (OddEvenSort.oddEvenSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only."
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that its own list model of odd-even transposition sort, n pairs of rounds, returns an ascending permutation of any input with the same count of every key; nothing proves that algorithm.rhai computes that model, that its earlier stop is sound, nor its round, comparison, exchange and write counts.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "OddEvenSort",
+          "title": "Odd-even transposition sort, the reference cases stated to Lean",
+          "statement": "oddEvenSort {keys} = {sorted}",
+          "proof": "by decide +kernel"
+        }
       },
       "cases": "cases.json",
       "walk": {
@@ -169,13 +177,13 @@
     },
     "complexity": "n best, n² average and worst; extra space 1"
   },
-  "declarations_digest": "sha256:615d36d88e08b12bca21f062c363f0ca60a37eefecebb8679c2e778505a7ce27",
+  "declarations_digest": "sha256:deeb2aecf0208aaa9f98e801ac6a744ffe93506e2e33c96874def67116eaa9d1",
   "sources": {
-    "entry": "sha256:ffffda051c2adbb5e9c52c67d8e45eb3ab787c14ec33f392b80c9e5d86a704f9",
-    "rhai": "sha256:197ee318de748e2d227749092051dbe721f07577461387f5076ef5b8e7d2f9d5",
+    "entry": "sha256:9541377f3385eede62ead81ed6b65619a2fb7ce2b8cf1be5c8883b8b5316014b",
+    "rhai": "sha256:a7f9c651ec4d93d54fb932476f78054f380df700e6915171b2432880d29e986f",
     "cases": "sha256:5c11d4eba7bbad56f5c3b6b0f2d7a7b2fab858171b2f585021c3f21e8a188038",
-    "readme": "sha256:ffffda051c2adbb5e9c52c67d8e45eb3ab787c14ec33f392b80c9e5d86a704f9",
-    "lean": null
+    "readme": "sha256:9541377f3385eede62ead81ed6b65619a2fb7ce2b8cf1be5c8883b8b5316014b",
+    "lean": "sha256:4676915d351468ea2c3008299558261de5dbcf3fe584a4425cdd5a302218f10f"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -205,7 +213,12 @@
     "adapter": "odd-even-rounds"
   },
   "evidence": {
-    "lean": null,
+    "lean": {
+      "file": "algorithms/odd-even-sort/algorithm.lean",
+      "digest": "sha256:4676915d351468ea2c3008299558261de5dbcf3fe584a4425cdd5a302218f10f",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
     "tests": [
       "test/contract.test.ts",
       "test/contract-gate.test.ts"
@@ -215,18 +228,23 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 1,
-      "name": "none",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
-    "relation_to_rhai": "none",
+    "relation_to_rhai": "model-only",
     "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
   },
   "history": [
     {
       "version": 1,
       "digest": "sha256:615d36d88e08b12bca21f062c363f0ca60a37eefecebb8679c2e778505a7ce27"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:deeb2aecf0208aaa9f98e801ac6a744ffe93506e2e33c96874def67116eaa9d1"
     }
   ],
-  "digest": "sha256:5b48b921577a7bcb3789951bb93daa97c4bc4a93165bc4943621c1dda26e9423"
+  "digest": "sha256:af90e75999dd02f7690eab1ec5c3ec8268e9851ac5afa5e6dd08f8fd0a520455"
 }

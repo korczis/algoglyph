@@ -110,9 +110,9 @@ sweep turn them round.
 
 ## Formal verification
 
-No formal model.
+Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-algorithm.lean models the sort in Lean and proves that it only rearranges the keys, but its ascending half (CircleSort.circleSort_sorted) is an open goal listed in config/lean-open-goals.yaml, and an open goal is no backing: this contract cites no Lean proof. The Rhai is conformance-tested by the independent oracle and the reference cases only.
+Lean proves, for its own model on natural numbers, that a sweep exchanging nothing finds the keys sorted, that every exchange adds to a bounded weighted sum so that the sweeps end, and hence that the result is the one ascending arrangement of the keys. Nothing proves that algorithm.rhai computes that model, nor the counts it reports, nor how few sweeps suffice; the Rhai is conformance-tested by the independent oracle and the reference cases.
 
 ## Teaching notes
 
@@ -120,8 +120,8 @@ Ask learners to compute the comparisons of one sweep by hand, ⌈len/2⌉ for th
 for each half, before running anything; every row of the trace must show that number. Then ask
 what changes from input to input: only the number of rows. The broken exercise that always runs a
 second sweep still sorts the list, and the independent oracle refuses its sweep count. Say aloud
-that the Lean file proves only that a sweep rearranges the keys: that the sweeps sort them is an
-open goal, so this contract cites no Lean proof.
+why the sweeps end, as the Lean file proves it: every exchange moves a larger key to the right, so the
+sum of the keys weighted by their positions grows, and it cannot grow for ever.
 
 ## Accessibility
 
@@ -151,10 +151,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:0102bde1b566ef1968fcb84b93380d3b32d4ebac53f7c576e9442b9632293067` |
+| Contract | version 2, `sha256:3aedbec31b9191d9d655d02a97557544da67e0cc16445bd92ea99b7c3335e56c` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
+| Lean model | `algorithms/circle-sort/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:5b0045f79e0b89bff8b1988fd9c38bc68daaaca7c703bc4038ec52a9c9bc8b5a` |
+| Package | `sha256:7fa3ff767a99f401cd85b636495c9fd9cb402dffd8b6e1e822499690a5ba03e5` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

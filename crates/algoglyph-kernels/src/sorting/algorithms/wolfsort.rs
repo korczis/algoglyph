@@ -8,8 +8,8 @@
 //!
 //! Simplifications: the bucket is chosen from the key's offset within [min, max] (the
 //! repository uses the top bits of the unsigned key and a fixed bucket count) with up to
-//! 256 buckets; fluxsort is the same simplified engine as this atlas's `fluxsort` (stable
-//! binary insertion for small partitions instead of quadsort).
+//! 256 buckets, from 256 elements up (option `k`); fluxsort is the same simplified engine as
+//! this atlas's `fluxsort` (stable binary insertion for small partitions instead of quadsort).
 use crate::sorting::prelude::*;
 
 pub const META: Meta = Meta {
@@ -20,12 +20,17 @@ pub const META: Meta = Meta {
 };
 
 const SMALL: usize = 24;
+/// The default of option `k`: the smallest input that is distributed into buckets.
 const MIN_BUCKETED: usize = 256;
 
-pub fn sort(t: &mut Tracer, v: &mut Vec<Item>, _opt: &Options) -> Outcome {
+pub fn sort(t: &mut Tracer, v: &mut Vec<Item>, opt: &Options) -> Outcome {
     let n = v.len();
+    let min_bucketed = match opt.k {
+        0 => MIN_BUCKETED,
+        k => k as usize,
+    };
     let mut swap: Vec<Item> = Vec::with_capacity(n);
-    if n < MIN_BUCKETED {
+    if n < min_bucketed {
         t.phase("small input: fluxsort");
         return if flux(t, v, 0, n, &mut swap, None) {
             Outcome::Sorted

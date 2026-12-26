@@ -10,7 +10,8 @@
 //! `hull` lists the corners counter-clockwise from the anchor, `indices` their input positions.
 //! Each point is pushed once and popped at most once: `pops` is n − h for h corners, and
 //! `scan_tests`, the scan's orientation tests without the sort's, at most 2(n − 2). The points
-//! are distinct integers `[x, y]`.
+//! are distinct integers `[x, y]`. `steps` has one row per point in angular order: how many points
+//! it popped and how many the stack then holds.
 
 fn example() {
     #{
@@ -124,7 +125,9 @@ fn run(input) {
     let st = [o];
     let pops = 0;
     let tests = 0;
+    let steps = [];
     for p in angular_order(pts, o) {
+        let earlier = pops;
         while st.len() >= 2 {
             tests += 1;
             if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) > 0 {
@@ -134,20 +137,21 @@ fn run(input) {
             pops += 1;
         }
         st.push(p);
+        steps.push(#{ point: p, x: pts[p][0], y: pts[p][1], popped: pops - earlier, depth: st.len() });
     }
     let hull = [];
     for i in st {
         hull.push(pts[i]);
     }
-    #{ hull: hull, indices: st, vertices: st.len(), pops: pops, scan_tests: tests }
+    #{ hull: hull, indices: st, vertices: st.len(), pops: pops, scan_tests: tests, steps: steps }
 }
 
-// Independent of `run`, with no sort and no stack: the corners are distinct input points,
+// Judged first with no sort and no stack: the corners are distinct input points,
 // starting at the lowest; every input point lies on or left of every hull edge, so the hull holds
 // them all; and every corner is a strict left turn, so each is a true corner and the polygon is
 // convex and counter-clockwise. A hull of two corners is allowed only when every point lies on
 // the segment between them. Each point was pushed once, so the pops are n − h, and the scan's
-// tests stay within 2(n − 2).
+// tests stay within 2(n − 2). Only then is the scan replayed against its steps.
 fn check(input, output) {
     let pts = input.points;
     let n = pts.len();
@@ -201,5 +205,28 @@ fn check(input, output) {
             }
         }
     }
-    true
+    // the scan, told again: the points in angular order, each popping exactly what makes no left turn
+    if output.steps.len() != n - 1 {
+        return false;
+    }
+    let st = [low];
+    let tests = 0;
+    for k in 0..n - 1 {
+        let s = output.steps[k];
+        let p = s.point;
+        if p < 0 || p >= n || p == low || (k > 0 && !before(pts, low, output.steps[k - 1].point, p)) {
+            return false;
+        }
+        let popped = 0;
+        while st.len() >= 2 && orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) <= 0 {
+            st.pop();
+            popped += 1;
+        }
+        tests += popped + if st.len() >= 2 { 1 } else { 0 };
+        st.push(p);
+        if s != #{ point: p, x: pts[p][0], y: pts[p][1], popped: popped, depth: st.len() } {
+            return false;
+        }
+    }
+    st == idx && tests == output.scan_tests
 }

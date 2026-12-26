@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {"id":"edge-outside-the-graph","input":{"edges":[[0,1],[1,0]],"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"},
+    {"id":"loop-behind-a-finished-vertex","input":{"edges":[[0,1],[0,1],[2,1],[2,2]],"vertices":3}}
+  ],
+  "lies": [
+    {"id":"cycle-claimed-but-not-shown","input":{"edges":[],"vertices":1},"set":{"/acyclic":false}},
+    {"id":"no-order","input":{"edges":[],"vertices":1},"set":{"/order":[]}},
+    {"id":"order-names-a-vertex-outside-the-graph","input":{"edges":[],"vertices":1},"set":{"/order/0":1}},
+    {"id":"vertex-ordered-twice","input":{"edges":[[1,0]],"vertices":2},"set":{"/order/0":0}},
+    {"id":"edge-points-backward","input":{"edges":[[0,1]],"vertices":2},"set":{"/order":[1,0],"/place":[1,0]}},
+    {"id":"places-disagree-with-the-order","input":{"edges":[[0,1]],"vertices":2},"set":{"/place":[1,0]}},
+    {"id":"cycle-along-a-missing-edge","input":{"edges":[[0,1],[1,0]],"vertices":2},"set":{"/cycle":[1]}},
+    {"id":"another-order-than-the-steps-give","input":{"edges":[],"vertices":2},"set":{"/order":[0,1],"/place":[0,1]}},
+    {"id":"finished-with-an-edge-not-followed","input":{"edges":[[0,1],[2,2]],"vertices":3},"set":{"/events":[{"vertex":0,"event":"enter","depth":0,"place":-1},{"vertex":0,"event":"finish","depth":0,"place":2},{"vertex":1,"event":"enter","depth":0,"place":-1},{"vertex":1,"event":"finish","depth":0,"place":1},{"vertex":2,"event":"enter","depth":0,"place":-1}],"/searches":3}},
+    {"id":"later-edge-followed-first","input":{"edges":[[0,1],[0,2],[2,0]],"vertices":3},"set":{"/events":[{"vertex":0,"event":"enter","depth":0,"place":-1},{"vertex":2,"event":"enter","depth":1,"place":-1}]}}
+  ],
+  "unreachable": [
+    {"line":"backward += 1;","why":"In an acyclic graph a vertex finishes only after everything it points to, so every edge points to a later place. The count reports that theorem on each run and is 0 on every acyclic graph."}
+  ]
+}

@@ -10,15 +10,15 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: back
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/backoff-jitter
-  - catalogue/entries/backoff-jitter.md
+  - algorithms/backoff-jitter/README.md
   - algorithms/circuit-breaker
-  - catalogue/entries/circuit-breaker.md
+  - algorithms/circuit-breaker/README.md
   - algorithms/crawl-frontier
-  - catalogue/entries/crawl-frontier.md
+  - algorithms/crawl-frontier/README.md
   - algorithms/ticket-lock-semaphore
-  - catalogue/entries/ticket-lock-semaphore.md
+  - algorithms/ticket-lock-semaphore/README.md
   - algorithms/token-bucket
-  - catalogue/entries/token-bucket.md
+  - algorithms/token-bucket/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

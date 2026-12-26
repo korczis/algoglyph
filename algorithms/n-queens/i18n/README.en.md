@@ -84,7 +84,7 @@ tries for 352 solutions. Three sets of flags make each square's test constant wo
 
 - **predict-the-four-board** · Before you run it, find the solutions of the 4 x 4 board by hand, the first one a row-by-row, left-to-right search meets, and how many queens the last row takes; then run it and read the counts.
 - **forget-a-diagonal** · Break the safety test so it forgets one of the two diagonals, then run it on eight queens and read which properties the independent oracle names.
-- **double-the-backtracks** · Count every backtrack twice. The solutions and the first board are still right and the package's own check passes; run it and read which identity the oracle refuses.
+- **double-the-backtracks** · Count every backtrack twice. The solutions and the first board are still right, and only the count of the search is wrong; run it and read which identity the oracle refuses.
 - **check-lies** · The same forgotten diagonal with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
 
 ## Experiment
@@ -118,8 +118,8 @@ Ask learners to solve the 4 × 4 board by hand before running it, keeping a tall
 try and the queens they take back, and then compare their tallies with `tries` and `backtracks`. The
 broken exercises contrast a loud and a quiet failure: forgetting a diagonal admits attacking boards and
 the count, the first solution and the placements are refused, while counting every backtrack twice
-leaves the solutions right, so the package's own check passes, and only the identity of the search
-refuses it. Say aloud what the Lean file proves: that every placement its own model lists is a
+leaves the solutions right, and only the identities of the search, in the package's own check and in
+the independent oracle, refuse it. Say aloud what the Lean file proves: that every placement its own model lists is a
 peaceful one, not that the model finds them all, and not that this Rhai computes it.
 
 ## Accessibility
@@ -149,11 +149,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:1088a35a16191cc7d0cd51305955148992ac63c8433c58377af0c861f45e2d97` |
+| Contract | version 2, `sha256:cf42242f74bcb85e421e3b40ef0e1c7a8345ade9c40023a9ead725c6ec4f562a` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/n-queens/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:a10f4dd27faa4321410f0c1dcb340cefa4522849e67d8f5d6dd0fe5d8e11f82a` |
+| Package | `sha256:d8d052630c2c522c372551eac683c9c80026c63c461a269502a88076ff265432` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

@@ -24,6 +24,63 @@ pedagogy:
   - Join the two lightest trees under a new parent until one tree is left.
   - Read a symbol's code as its path, and see why no code is a prefix of another.
   - Compare the encoded length, the sum of weight times depth, with the entropy bound.
+  misconceptions:
+    - A code without separators cannot be read back; it can when no code is the beginning of another, because then the first code that fits is the only one.
+    - There is one Huffman code; swapping the two children of a node or breaking a tie another way gives other codes with the same encoded length.
+    - Huffman coding is the best possible compression; it is the best that gives each symbol its own whole number of bits, and a method that codes many symbols together can do better.
+  exercises:
+    - id: rise-past-lighter-parents
+      prompt: Turn the comparison around by which a new tree rises in the heap, then run it and read which properties the independent oracle names. The code still decodes; what has it lost?
+      input: { symbols: abcde, weights: [1, 2, 4, 8, 16], message: decade }
+      mutations:
+        - { find: 'while k > 1 && this.lighter(weight, k, k / 2) {', replace: 'while k > 1 && this.lighter(weight, k / 2, k) {' }
+      violates: [encoded-length-is-least, lightest-trees-merged, comparisons-replayed]
+    - id: one-bit-for-both-children
+      prompt: Give both children of a node the bit 0. Which promise breaks first, and why can the text not be read back?
+      input: { symbols: abc, weights: [1, 1, 2], message: cab }
+      mutations:
+        - { find: 'path[right[z]] = path[z] + "1";', replace: 'path[right[z]] = path[z] + "0";' }
+      violates: [codes-are-prefix-free, message-reads-back]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { symbols: abcde, weights: [1, 2, 4, 8, 16], message: decade }
+      mutations:
+        - { find: 'while k > 1 && this.lighter(weight, k, k / 2) {', replace: 'while k > 1 && this.lighter(weight, k / 2, k) {' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [encoded-length-is-least, lightest-trees-merged, comparisons-replayed]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: weighted-alphabet-and-its-text, statement: 'symbols holds 1 to 64 different characters, weights one integer from 1 to 10,000,000,000,000 for each, and message at most 1,000 of these characters, none when there is one symbol.' }
+  oracle: huffman-coding-reference
+  properties:
+  - codes-are-prefix-free
+  - encoded-length-is-least
+  - lightest-trees-merged
+  - message-reads-back
+  - comparisons-replayed
+  trace:
+    path: merges
+    adapter: forest-merges
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that the code of a tree is prefix-free and reads back, that its Kraft sum is 1 and that its encoded length is the sum of the merge weights, and states that sum for each reference case; that no prefix code is shorter is not proved, and nothing proves that algorithm.rhai computes that model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.Huffman
+      title: Huffman coding, the encoded lengths of the reference cases stated to Lean
+      statement: 'mergeSum (List.foldr (insertBy id) [] {weights}) = {encoded_length}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'while k > 1 && this.lighter(weight, k, k / 2) {', replace: 'while k > 1 && this.lighter(weight, k / 2, k) {' }
+    editViolates: encoded-length-is-least
+    editLabel: the order of the queue
+    stepWord: Merge
+    lieViolates: [encoded-length-is-least]
 algorithm:
   paradigm: greedy
 bounds:

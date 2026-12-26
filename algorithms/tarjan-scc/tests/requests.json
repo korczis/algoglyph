@@ -1,0 +1,19 @@
+{
+  "requests": [
+    {"id":"edge-without-ends","input":{"edges":[[]],"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"},
+    {"id":"one-vertex-with-a-loop-twice","input":{"edges":[[0,0],[0,0]],"vertices":1}}
+  ],
+  "lies": [
+    {"id":"no-component-numbers","input":{"edges":[],"vertices":1},"set":{"/component":[]}},
+    {"id":"member-of-another-component","input":{"edges":[],"vertices":1},"set":{"/component/0":1}},
+    {"id":"empty-component","input":{"edges":[],"vertices":1},"set":{"/components/0":[]}},
+    {"id":"member-left-out","input":{"edges":[[0,1],[1,0]],"vertices":2},"set":{"/components/0":[1]}},
+    {"id":"components-in-the-wrong-order","input":{"edges":[[0,1]],"vertices":2},"set":{"/component":[0,1],"/components":[[0],[1]]}},
+    {"id":"one-way-edge-called-strong","input":{"edges":[[0,1]],"vertices":2},"set":{"/component":[0,0],"/components":[[0,1]],"/count":1,"/cyclic":[0]}},
+    {"id":"edge-passed-over-by-the-search","input":{"edges":[[0,1],[1,0],[1,2],[0,2]],"vertices":3},"set":{"/events":[{"vertex":0,"event":"enter","depth":0,"value":0},{"vertex":1,"event":"enter","depth":1,"value":1},{"vertex":1,"event":"lower","depth":1,"value":0},{"vertex":2,"event":"enter","depth":1,"value":2},{"vertex":2,"event":"take","depth":1,"value":0},{"vertex":1,"event":"take","depth":0,"value":1},{"vertex":0,"event":"take","depth":0,"value":1}]}},
+    {"id":"low-link-not-low-enough","input":{"edges":[[0,1],[1,2],[2,0]],"vertices":3},"set":{"/events/3/value":1}}
+  ],
+  "unreachable": [
+    {"line":"later += 1;","why":"Tarjan's theorem: a component is taken off only after every component it leads into, so no edge leads into a greater number. The count reports the theorem on each run and is 0 on every graph."}
+  ]
+}

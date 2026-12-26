@@ -87,7 +87,8 @@ fn atan_pos(t) {
     4.0 * sum
 }
 
-// atan2(y, x) in [−π, π], by the symmetry atan2(−y, x) = −atan2(y, x) from the upper half.
+// atan2(y, x) in [−π, π], by the symmetry atan2(−y, x) = −atan2(y, x) from the upper half. Never
+// asked at (0, 0): y and x are a sine and a cosine of one angle, each times a positive factor.
 fn atan2(y, x) {
     if y < 0.0 {
         return 0.0 - atan2(0.0 - y, x);
@@ -96,10 +97,8 @@ fn atan2(y, x) {
         atan_pos(y / x)
     } else if x < 0.0 {
         pi() - atan_pos(y / (0.0 - x))
-    } else if y > 0.0 {
-        half_pi_hi()
     } else {
-        0.0
+        half_pi_hi()
     }
 }
 
@@ -144,11 +143,15 @@ fn run(input) {
 // Independent of the Newton loop: the answer satisfies Kepler's equation within the tolerance,
 // the radius is 1 − e·cos E, and ν agrees with E through tan(ν/2) = √((1 + e)/(1 − e))·tan(E/2),
 // checked without a division as sin(ν/2)·√(1 − e)·cos(E/2) = cos(ν/2)·√(1 + e)·sin(E/2).
+// The residual reported is the one found again here, and the iterations are the steps after the first.
 fn check(input, output) {
     let e = input.eccentricity.to_float();
     let big_e = output.eccentric_anomaly;
     let sc = sin_cos(big_e);
     let kepler = (big_e - e * sc[0] - input.mean_anomaly.to_float()).abs();
+    if (output.residual.abs() - kepler).abs() > 1e-12 || output.iterations != output.steps.len() - 1 {
+        return false;
+    }
     let half_e = sin_cos(big_e / 2.0);
     let half_nu = sin_cos(output.true_anomaly / 2.0);
     let cross = half_nu[0] * (1.0 - e).sqrt() * half_e[1] - half_nu[1] * (1.0 + e).sqrt() * half_e[0];

@@ -1,0 +1,209 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "quick-find",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "sites-and-connections",
+          "statement": "sites is an integer from 1 to 300, and pairs is a list of at most 3,000 connections [site, site] with both sites from 0 to sites − 1."
+        }
+      ],
+      "oracle": "quick-find-reference",
+      "properties": [
+        "one-id-exactly-when-connected",
+        "quick-find-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "ids-rewritten"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves for any list of connections that two sites carry one id exactly when a chain of connections joins them, and that every id names a site of its own set, and states the ids of each reference case; nothing proves the number of array accesses, or that algorithm.rhai computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.QuickFind",
+          "title": "Quick-find, the ids of the reference cases stated to Lean",
+          "statement": "onLists {sites} {pairs} = {id}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if id[v] == gone {",
+          "replace": "if v == c[0] {"
+        },
+        "editViolates": "one-id-exactly-when-connected",
+        "editLabel": "which sites take the new id",
+        "stepWord": "Connection",
+        "lieViolates": [
+          "one-id-exactly-when-connected"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Answer connectivity queries with one array look-up, and see what unions cost for it."
+      ],
+      "misconceptions": [
+        "A find has to follow links; here the id is the answer, and one look is all it takes.",
+        "Rewriting the id of the one site named is enough; every site that carries it has to move, or the set falls apart.",
+        "A cheap find makes the whole cheap; each union reads every site, however small the two sets are."
+      ],
+      "exercises": [
+        {
+          "id": "move-one-site",
+          "prompt": "Give the new id only to the site that was named, then run it and read which properties the independent oracle names. Which site is left behind?",
+          "input": {
+            "sites": 3,
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if id[v] == gone {",
+              "replace": "if v == c[0] {"
+            }
+          ],
+          "violates": [
+            "one-id-exactly-when-connected",
+            "quick-find-replays"
+          ]
+        },
+        {
+          "id": "forget-the-reading",
+          "prompt": "Count only the sites that move and not the ones looked at. The sets stay right; what does the bill leave out?",
+          "input": {
+            "sites": 3,
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "cost += n + moved;",
+              "replace": "cost += moved;"
+            }
+          ],
+          "violates": [
+            "quick-find-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "sites": 3,
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if id[v] == gone {",
+              "replace": "if v == c[0] {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "one-id-exactly-when-connected",
+            "quick-find-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "one array access per find, n per union: quadratic for n unions"
+  },
+  "declarations_digest": "sha256:107675ab82c61228f44d7a94ac0db55fced840d2da4018d352efb12869aad6f8",
+  "sources": {
+    "entry": "sha256:e1868991c6bedae7abe8318eddb33d1dc2aabe656db0308960172113296d2628",
+    "rhai": "sha256:c99310359e3df169eddf5b8d4d3e1d3735e49cb0e8683644213b29c760abe372",
+    "cases": "sha256:1fa79b7739d2950b1b6770aff6d89be34e63b1329a7adce3951ca019029abeb3",
+    "readme": "sha256:e1868991c6bedae7abe8318eddb33d1dc2aabe656db0308960172113296d2628",
+    "lean": "sha256:af93946f2dbbf7a7650fcb908e6ee648f7d66b2b59fce621d3b73ae6bab543e7"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:075416dc10f34ce1aeda25b1a3aa5c12e0ace2191b4d43f9b7d8ac02de8e4020"
+    }
+  },
+  "registry": {
+    "validators": [
+      "sites-and-connections"
+    ],
+    "oracle": "quick-find-reference",
+    "properties": [
+      "one-id-exactly-when-connected",
+      "quick-find-replays"
+    ],
+    "adapter": "ids-rewritten"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/quick-find/algorithm.lean",
+      "digest": "sha256:af93946f2dbbf7a7650fcb908e6ee648f7d66b2b59fce621d3b73ae6bab543e7",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:107675ab82c61228f44d7a94ac0db55fced840d2da4018d352efb12869aad6f8"
+    }
+  ],
+  "digest": "sha256:18a03ab223898e699b4c0b53570d0e68786df88f639fedfe33f19175f85e66dd"
+}

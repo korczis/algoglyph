@@ -10,21 +10,21 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: inte
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/interior-elimination
-  - catalogue/entries/interior-elimination.md
+  - algorithms/interior-elimination/README.md
   - algorithms/quickhull
-  - catalogue/entries/quickhull.md
+  - algorithms/quickhull/README.md
   - algorithms/grid-method
-  - catalogue/entries/grid-method.md
+  - algorithms/grid-method/README.md
   - algorithms/h3-hex-binning
-  - catalogue/entries/h3-hex-binning.md
+  - algorithms/h3-hex-binning/README.md
   - algorithms/kd-tree
-  - catalogue/entries/kd-tree.md
+  - algorithms/kd-tree/README.md
   - algorithms/r-tree
-  - catalogue/entries/r-tree.md
+  - algorithms/r-tree/README.md
   - algorithms/general-sweep
-  - catalogue/entries/general-sweep.md
+  - algorithms/general-sweep/README.md
   - algorithms/orthogonal-sweep
-  - catalogue/entries/orthogonal-sweep.md
+  - algorithms/orthogonal-sweep/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

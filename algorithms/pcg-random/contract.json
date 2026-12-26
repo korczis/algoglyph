@@ -1,0 +1,222 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "pcg-random",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "pcg-request-in-range",
+          "statement": "seed, stream and skip are integers from 0 to 2^53 - 1, bound one from 0 to 2^32 - 1, where 0 asks for whole 32-bit words, and count one from 1 to 1024."
+        }
+      ],
+      "oracle": "pcg-closed-form",
+      "properties": [
+        "words-by-closed-form",
+        "fair-threshold",
+        "end-state-by-closed-form",
+        "word-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "pcg-words"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for a model over 64-bit words that wrap, that a step can be undone, that the jump by doubling lands where that many single steps do, that every stream with an odd increment passes 2^64 different states before one comes again, and that the words kept are a whole number of times the bound; it states each reference case to Lean. Nothing proves that algorithm.rhai, which keeps the state in two halves, computes this model, nor anything about how random the words look.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.PcgRandom",
+          "title": "PCG random number generator, the reference cases stated to Lean",
+          "statement": "draw {seed} {stream} {skip} {bound} {count} = {values}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let word = rotate(folded, by);",
+          "replace": "let word = folded;"
+        },
+        "editViolates": "words-by-closed-form",
+        "editLabel": "the turn by the top five bits",
+        "stepWord": "Word",
+        "lieViolates": [
+          "words-by-closed-form"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Step a 64-bit state by one multiplication and one addition, and read a word from it that hides the weakness of its low bits.",
+        "Say why the plain remainder favours small numbers, and how throwing some words away makes every number equally likely.",
+        "Jump over any number of words by doubling the step, instead of taking them one by one."
+      ],
+      "misconceptions": [
+        "A generator that passes statistical tests is fit for keys and passwords; this one can be predicted from its output, and nothing secret may come from it.",
+        "Two streams of one seed are independent; without the output permutation, one sequence of states is the other shifted by a constant, or negated and shifted, so nothing may rest on their independence.",
+        "Taking the remainder by the bound is fair; unless the bound divides 2^32, the smallest numbers get one word more than the others."
+      ],
+      "exercises": [
+        {
+          "id": "forget-the-turn",
+          "prompt": "Give the folded bits without turning them. Read which word of the trace shows it first, and which two properties the independent oracle names.",
+          "input": {
+            "seed": 42,
+            "stream": 54,
+            "skip": 0,
+            "bound": 0,
+            "count": 6
+          },
+          "mutations": [
+            {
+              "find": "let word = rotate(folded, by);",
+              "replace": "let word = folded;"
+            }
+          ],
+          "violates": [
+            "words-by-closed-form",
+            "word-trace-replays"
+          ]
+        },
+        {
+          "id": "plain-remainder",
+          "prompt": "Keep every word and take the remainder at once. With a bound of two thirds of the range the first half of the numbers comes twice as often; find the first number that differs.",
+          "input": {
+            "seed": 7,
+            "stream": 1,
+            "skip": 0,
+            "bound": 2863311531,
+            "count": 6
+          },
+          "mutations": [
+            {
+              "find": "let kept = word >= below;",
+              "replace": "let kept = true;"
+            }
+          ],
+          "violates": [
+            "words-by-closed-form",
+            "fair-threshold",
+            "end-state-by-closed-form",
+            "word-trace-replays"
+          ]
+        },
+        {
+          "id": "even-increment",
+          "prompt": "Leave the last bit of the increment out, so it is even. The state still moves, but the promise that it passes every value before it repeats is gone, and the words are others.",
+          "input": {
+            "seed": 42,
+            "stream": 54,
+            "skip": 0,
+            "bound": 0,
+            "count": 6
+          },
+          "mutations": [
+            {
+              "find": "((stream << 1) & 0xffffffff) | 1]",
+              "replace": "((stream << 1) & 0xffffffff)]"
+            }
+          ],
+          "violates": [
+            "words-by-closed-form",
+            "end-state-by-closed-form",
+            "word-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The turn left out again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "seed": 42,
+            "stream": 54,
+            "skip": 0,
+            "bound": 0,
+            "count": 6
+          },
+          "mutations": [
+            {
+              "find": "let word = rotate(folded, by);",
+              "replace": "let word = folded;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "words-by-closed-form",
+            "word-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "one 64-bit multiplication and addition, a few shifts and one rotation per word; jumping over n words takes about log2 n doublings"
+  },
+  "declarations_digest": "sha256:d15825b564d097e2e29e318fa744c47a184450a019b42fb67d8b8a54251b238e",
+  "sources": {
+    "entry": "sha256:863e96ec14da3c97808f4c62f3c912afc3fc01b68eea741b8afaf69005b62e01",
+    "rhai": "sha256:6546ff6bb4b273308e13084f37b547a7dd0160345f72c3990cc9bbb3f3614b1e",
+    "cases": "sha256:f3fd69a2e0f6cae5774dea202e64a46bf8e78d216f37d10f190bd6eeef67a66c",
+    "readme": "sha256:863e96ec14da3c97808f4c62f3c912afc3fc01b68eea741b8afaf69005b62e01",
+    "lean": "sha256:00f36c900fc8ffbc9ad935fb03ac7abb0a5068bc2013ff9ef037e6aad17efe87"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:6087ad4e11410d56ca00b615cffe095323238c21a8c4a3c740be3c85a48ade8e"
+    }
+  },
+  "registry": {
+    "validators": [
+      "pcg-request-in-range"
+    ],
+    "oracle": "pcg-closed-form",
+    "properties": [
+      "words-by-closed-form",
+      "fair-threshold",
+      "end-state-by-closed-form",
+      "word-trace-replays"
+    ],
+    "adapter": "pcg-words"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/pcg-random/algorithm.lean",
+      "digest": "sha256:00f36c900fc8ffbc9ad935fb03ac7abb0a5068bc2013ff9ef037e6aad17efe87",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 13 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:d15825b564d097e2e29e318fa744c47a184450a019b42fb67d8b8a54251b238e"
+    }
+  ],
+  "digest": "sha256:3d8fa19f54d3213474efa3ef277d69c954726dfd6ad9c81ca6318ebf9af79552"
+}

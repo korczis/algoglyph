@@ -103,9 +103,9 @@ bins against a lower bound of three, and ask whether three are possible at all.
 
 ## Formal verification
 
-No formal model.
+Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-There is no Lean file for bin-packing (Lean level 1); nothing here is formally proved. The Rhai is conformance-tested against first fit decreasing re-run with the host's stable sort, and every MCP answer is certified by its re-added loads, the any-fit property and the volume bound.
+Lean proves, for its own list model of first fit decreasing, that no bin exceeds the capacity, that the loads add up to the items, that any two bins overflow one capacity together, that every packing needs at least the volume bound, and that first fit opens one bin at most or fewer than twice as many as any packing. Nothing proves that algorithm.rhai computes that model, nor the sharper 11/9 guarantee; the Rhai is conformance-tested against first fit decreasing re-run with the host's stable sort.
 
 ## Teaching notes
 
@@ -113,7 +113,9 @@ Ask learners to pack the items by hand before they run the request, then compare
 exercise lets the fit test accept one unit too many: every item still has exactly one bin, so only
 the independent re-addition of the loads against the capacity exposes it. Point out the any-fit
 property the certificate checks: no two bins of a first-fit packing would fit together, which is why
-it never uses more than twice the optimum. Say aloud that there is no Lean proof for this package.
+it never uses more than twice the optimum. Say aloud that the
+Lean file proves both for its own model of first fit, and that nothing proves the script to be that
+model.
 
 ## Accessibility
 
@@ -141,10 +143,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:56ae727b0f3cdaf47eec530752f7e9ce31be3507626df566e23fb8b8128963fe` |
+| Contract | version 2, `sha256:571ed231182b34eaf69858b8a48c2023427512bb3d20a1a86cc6f40847b3e354` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
+| Lean model | `algorithms/bin-packing/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:78979d7533e5c47c26a59c14f67252f9146627bc343c10ea713b51eb7504519e` |
+| Package | `sha256:26598e6c95c319a4280447504bdbaaf692547d0e982881787d6406542a5cd614` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.5) |

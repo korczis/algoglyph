@@ -10,15 +10,15 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: lzw-
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/lzw-compression
-  - catalogue/entries/lzw-compression.md
+  - algorithms/lzw-compression/README.md
   - algorithms/run-length-encoding
-  - catalogue/entries/run-length-encoding.md
+  - algorithms/run-length-encoding/README.md
   - algorithms/crc-division
-  - catalogue/entries/crc-division.md
+  - algorithms/crc-division/README.md
   - algorithms/entropy-map
-  - catalogue/entries/entropy-map.md
+  - algorithms/entropy-map/README.md
   - algorithms/ico-check-digit
-  - catalogue/entries/ico-check-digit.md
+  - algorithms/ico-check-digit/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

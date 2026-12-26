@@ -1,0 +1,26 @@
+{
+  "requests": [
+    {"id":"edge-outside-the-left-side","input":{"left":1,"right":2,"edges":[[1,0]]},"refused":"an edge is [left vertex, right vertex], both on their side"},
+    {"id":"edge-outside-the-right-side","input":{"left":2,"right":1,"edges":[[0,1]]},"refused":"an edge is [left vertex, right vertex], both on their side"}
+  ],
+  "lies": [
+    {"id":"wrong-size","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/size":1}},
+    {"id":"cover-larger-than-the-matching","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/cover_right":[0]}},
+    {"id":"cover-out-of-order","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/cover_left":[1,0]}},
+    {"id":"cover-outside-the-right-side","input":{"left":3,"right":1,"edges":[[0,0],[1,0],[2,0]]},"set":{"/cover_right":[1]}},
+    {"id":"cover-misses-an-edge","input":{"left":3,"right":1,"edges":[[0,0],[1,0],[2,0]]},"set":{"/cover_left":[0],"/cover_right":[]}},
+    {"id":"pairs-out-of-order","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/pairs":[[1,0],[0,1]]}},
+    {"id":"right-vertex-twice","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/pairs":[[0,0],[1,0]]}},
+    {"id":"pair-without-an-edge","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/pairs":[[0,0],[1,1]]}},
+    {"id":"a-search-missing","input":{"left":3,"right":1,"edges":[[0,0],[1,0],[2,0]]},"set":{"/searches":[]}},
+    {"id":"another-left-vertex","input":{"left":3,"right":1,"edges":[[0,0],[1,0],[2,0]]},"set":{"/searches/1/left":2}},
+    {"id":"size-grows-without-a-path","input":{"left":3,"right":1,"edges":[[0,0],[1,0],[2,0]]},"set":{"/searches/1/size":2}},
+    {"id":"path-of-even-length","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/searches/1/path":2}},
+    {"id":"path-of-negative-length","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/searches/1/path":-1}},
+    {"id":"path-longer-than-the-matching","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/searches/0/path":3}},
+    {"id":"fewer-edges-than-the-path","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/searches/1/examined":1}},
+    {"id":"more-edges-than-there-are","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/searches/1/examined":4}},
+    {"id":"a-pair-less-in-the-searches","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/searches/1/path":0,"/searches/1/size":1}},
+    {"id":"wrong-edge-checks","input":{"left":2,"right":2,"edges":[[0,0],[0,1],[1,0]]},"set":{"/edge_checks":5}}
+  ]
+}

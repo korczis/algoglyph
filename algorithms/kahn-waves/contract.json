@@ -1,0 +1,383 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "kahn-waves",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "digraph-in-range",
+          "statement": "vertices is an integer from 1 to 300 and edges is a list of at most 3000 pairs [from, to], both ends in 0 to vertices − 1; self-loops, repeated edges and cycles are allowed."
+        }
+      ],
+      "oracle": "longest-dependency-chain",
+      "properties": [
+        "wave-is-the-longest-chain",
+        "nothing-waits-in-its-wave",
+        "cycle-matches-documented-walk",
+        "wave-trace-replays"
+      ],
+      "trace": {
+        "path": "events",
+        "adapter": "wave-events"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean maturity: compiled property proofs, for a model of the three facts about the edges that certify an answer. It proves that when whatever leads into a removed vertex was removed in an earlier wave, something leads into a vertex past the first wave from the wave just before, and something never removed leads into every vertex never removed, then the wave of a vertex is the number of edges on the longest chain that ends at it; that no schedule does a vertex earlier than its wave; that no chain joins two vertices of one wave; that no removed vertex lies on a directed cycle; that a vertex is left exactly when chains of every length end at it; and that two certified answers are the same. It also certifies the waves of every reference case, which makes each the only certified answer for its graph. Nothing proves that algorithm.rhai counts its incoming edges rightly, that the vertices left of a finite graph hold a cycle, nor that the JavaScript oracle or the Rust waves computes this model; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.KahnWaves",
+          "title": "Kahn's waves, the reference cases stated to Lean",
+          "statement": "Certified (edgesOf {vertices} {edges}) (waveOf {vertices} {waves})",
+          "proof": "certified_of_checks (by decide)"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "wave[v] = w + 1;",
+          "replace": "wave[v] = w + 2;"
+        },
+        "editViolates": "nothing-waits-in-its-wave",
+        "editLabel": "every vertex right after what it waits for",
+        "stepWord": "Event",
+        "lieViolates": [
+          "wave-is-the-longest-chain",
+          "nothing-waits-in-its-wave"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Remove every vertex without incoming edges at once, so each round is a wave whose tasks can run in parallel.",
+        "Read the width of each wave as the most tasks that could run at once if every task took one step.",
+        "Relate the number of waves to the dependencies, one more than the number of edges on the longest dependency chain."
+      ],
+      "misconceptions": [
+        "A vertex can start when the first of its dependencies is done; it waits for the last, so the longest way to it decides, not the shortest.",
+        "Every plan of this kind needs as many workers as its widest wave; that many finish it soonest, and fewer finish it later but just as rightly.",
+        "Only the vertices on a cycle can never be done; everything behind the cycle waits for it too.",
+        "A dependency listed twice holds its vertex back twice as long; both copies go at once, when what they come from is taken."
+      ],
+      "exercises": [
+        {
+          "id": "free-by-the-first",
+          "prompt": "Free a vertex as soon as the first of its incoming edges is gone. Find the vertex that now runs beside something it depends on, and say which edge the oracle names.",
+          "input": {
+            "vertices": 10,
+            "edges": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                4,
+                7
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                8,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if waits[v] == 0 {\n                    wave",
+              "replace": "if wave[v] == -1 {\n                    wave"
+            }
+          ],
+          "violates": [
+            "wave-is-the-longest-chain",
+            "nothing-waits-in-its-wave",
+            "wave-trace-replays"
+          ]
+        },
+        {
+          "id": "skip-a-wave",
+          "prompt": "Put every freed vertex in a wave two later instead of the next. The order still respects every dependency; read which property says that something waits for nothing.",
+          "input": {
+            "vertices": 10,
+            "edges": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                4,
+                7
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                8,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "wave[v] = w + 1;",
+              "replace": "wave[v] = w + 2;"
+            }
+          ],
+          "violates": [
+            "wave-is-the-longest-chain",
+            "nothing-waits-in-its-wave"
+          ]
+        },
+        {
+          "id": "any-cycle",
+          "prompt": "On a graph with a cycle, name the cycle from the other end, each vertex followed by what it waits for. Read why the oracle refuses it although the vertices are the right ones.",
+          "input": {
+            "vertices": 6,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                0,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "while i > at[v] {\n            cycle.push(walked[i]);\n            i -= 1;",
+              "replace": "i = at[v] + 1;\n        while i < walked.len() {\n            cycle.push(walked[i]);\n            i += 1;"
+            }
+          ],
+          "violates": [
+            "wave-is-the-longest-chain",
+            "cycle-matches-documented-walk"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first incoming edge frees again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "vertices": 10,
+            "edges": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                4,
+                7
+              ],
+              [
+                5,
+                7
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                8,
+                5
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if waits[v] == 0 {\n                    wave",
+              "replace": "if wave[v] == -1 {\n                    wave"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "wave-is-the-longest-chain",
+            "nothing-waits-in-its-wave",
+            "wave-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E)"
+  },
+  "declarations_digest": "sha256:e1926ea8ef6bbb98ca258789f8369481e63e02e588ee07820dcd67411eb57435",
+  "sources": {
+    "entry": "sha256:0d0ff8374eef5ad9c70c69a9a86e36be8ba9fd8f4bd5bea1ed1bb44221e436ef",
+    "rhai": "sha256:f89e95ba76db835c0126b91645ffc7476c1fc1659f778cb3fdc8e2e925c7359c",
+    "cases": "sha256:b2ce2dc58ecfea7f384567d306eec0cb2fc29740f0f737f78704d86f44bf8a6b",
+    "readme": "sha256:0d0ff8374eef5ad9c70c69a9a86e36be8ba9fd8f4bd5bea1ed1bb44221e436ef",
+    "lean": "sha256:0c2badf2941994e781ee4eb69c8face57837ad3e8e29e241b26603e3daf4a0f9"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:c9661170a12004392f65b91a6e1a0cca2b13bcfd02b73ae1ed1374ba591d7c2e"
+    }
+  },
+  "registry": {
+    "validators": [
+      "digraph-in-range"
+    ],
+    "oracle": "longest-dependency-chain",
+    "properties": [
+      "wave-is-the-longest-chain",
+      "nothing-waits-in-its-wave",
+      "cycle-matches-documented-walk",
+      "wave-trace-replays"
+    ],
+    "adapter": "wave-events"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/kahn-waves/algorithm.lean",
+      "digest": "sha256:0c2badf2941994e781ee4eb69c8face57837ad3e8e29e241b26603e3daf4a0f9",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 12 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:e1926ea8ef6bbb98ca258789f8369481e63e02e588ee07820dcd67411eb57435"
+    }
+  ],
+  "digest": "sha256:094aec6e6faa7499c5d1701bd6bfbdc09b648fa6f63726d92afaa05f827da348"
+}

@@ -12,14 +12,12 @@ import { describe, expect, it } from 'vitest';
 import { makeGraph } from '../src/engines/graph/graph';
 import { defaultParams, E, OP as GOP, trace as graphTrace } from '../src/engines/graph/trace';
 import { input, KINDS, type InputKind } from '../src/engines/string/inputs';
-import { OP, trace, type StringKernel, type Trace } from '../src/engines/string/trace';
+import { OP, trace, type Trace } from '../src/engines/string/trace';
 import { kernel as mergeKernel } from '../src/kernels/graph/union-find-entity-merge';
 import { normalise } from '../src/kernels/string/_normalise';
 import { TAPS } from '../src/kernels/string/lfsr-keystream';
+import { kernelOf } from './support/string-kernels';
 
-type K = StringKernel<InputKind, unknown>;
-const modules = import.meta.glob<K>('../src/kernels/string/[!_]*.ts', { import: 'kernel', eager: true });
-const kernelOf = (id: string) => modules[`../src/kernels/string/${id}.ts`];
 const SEEDS = [1, 2, 3, 5, 8];
 
 function run<R>(id: string, x: unknown, params: Record<string, string | number> = {}): Trace<R> {

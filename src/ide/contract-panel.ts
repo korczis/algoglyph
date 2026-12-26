@@ -16,13 +16,15 @@ import { viewFor } from '../contract/views';
 import { epistemicStatus } from '../contract/registry.mjs';
 import { evaluate, mutate, stamp, type Contract, type Evaluation } from '../contract/run';
 import type { LabClient } from '../livebook/client';
+import { paperHref } from './links';
+import { mountHooks } from './hooks-panel';
 import { BADGE } from '../ui/shell-model';
 import { BTN, BTN_PRIMARY, h, MUTED, PANEL_H } from './ui';
 import { fieldText, fieldValue, typedAsNumbers } from './input-field';
 
 export type Mode = 'run' | 'live' | 'step';
 
-export interface ContractState { mode: Mode; step: number; max: boolean }
+export interface ContractState { mode: Mode; step: number; max: boolean; hooks: string }
 
 export interface PanelHost {
   contract: Contract;
@@ -33,6 +35,10 @@ export interface PanelHost {
   setSource(text: string): void;
   lab(): LabClient;
   state: ContractState;
+  /** The exercise the page's link asks for; '' is none. */
+  exercise: string;
+  /** The reader opened an exercise: the page writes it into the URL. */
+  onExercise(id: string): void;
   /** The panel changed its state (mode, step, maximised): the page writes the URL. */
   onState(s: ContractState): void;
   /** The edited source changed: the page calls the listener the panel registered. */
@@ -42,6 +48,8 @@ export interface PanelHost {
 export interface ContractPanel {
   el: HTMLElement;
   setState(s: ContractState): void;
+  /** Set up an exercise a link names; a reader's own draft is never replaced by it. */
+  openExercise(id: string): void;
   run(): Promise<void>;
   maximised(): boolean;
   restore(): void;
@@ -57,7 +65,9 @@ const WARN = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-
 const NEUTRAL = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
 const INPUT = 'block w-full p-1.5 text-xs font-mono text-gray-900 bg-gray-50 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white';
 
-const badge = (cls: string, text: string, attrs: Record<string, string> = {}) => h('span', { class: `${BADGE} ${cls}`, ...attrs }, text);
+/** A badge here can hold a sentence, so it wraps on a phone instead of running past the panel. */
+const WRAPPING = BADGE.replace('whitespace-nowrap', 'max-w-full');
+const badge = (cls: string, text: string, attrs: Record<string, string> = {}) => h('span', { class: `${WRAPPING} ${cls}`, ...attrs }, text);
 
 /** Draft storage: this browser only; a failure (private mode, quota) is silent and the draft is lost, not sent. */
 const store = {
@@ -99,6 +109,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   const verdict = h('div', { class: 'space-y-1 text-xs', 'data-contract-verdict': 'none', 'aria-live': 'polite' });
   const own = h('p', { class: MUTED, 'data-contract-own-check': 'none' });
   const exercises = h('div', { class: 'flex flex-wrap gap-1.5', 'data-contract-exercises': '' });
+  const task = h('p', { class: 'p-2 text-sm text-gray-900 rounded-lg bg-primary-50 dark:bg-gray-700 dark:text-white', role: 'status', 'data-contract-exercise-task': 'none', hidden: true });
   const cases$ = h('div', { class: 'space-y-0.5 text-xs', 'data-contract-cases-result': '' });
   const svgHost = h('div', { class: 'p-2 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700', 'data-contract-preview': '', 'data-contract-svg': '', 'data-fresh': 'false' });
   const slider = h('input', { type: 'range', min: '0', max: '0', value: '0', class: 'w-full', 'data-contract-step': '', 'aria-label': 'Probe to show' }) as HTMLInputElement;
@@ -132,22 +143,26 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     h('p', { class: 'mt-1 font-medium' }, 'Common misconceptions'),
     h('ul', { class: 'list-disc ps-4' }, ...decl.pedagogy.misconceptions.map((o) => h('li', {}, o))));
 
+  const hooks = mountHooks({
+    contract, source: () => host.source(), input: () => input, lab: () => host.lab(), chosen: state.hooks,
+    onChosen: (name) => { if (name !== state.hooks) { state.hooks = name; emit(); render(); } },
+  });
   const left = h('div', { class: 'min-w-0 space-y-2' },
     h('div', { class: 'flex flex-wrap items-center gap-2' },
       h('h2', { class: PANEL_H.replace('px-3 py-2', 'py-0') }, `Contract v${contract.version}`),
       h('div', { class: 'inline-flex rounded-lg shadow-sm', role: 'group', 'aria-label': 'Mode' }, ...modeBtns),
-      runBtn, resetBtn, maxBtn, freshBadge, epistemic),
-    controls, pre, verdict, own,
-    h('div', { class: 'space-y-1' }, h('span', { class: MUTED }, 'Broken variants to try: '), exercises),
+      runBtn, resetBtn, maxBtn, h('a', { href: paperHref(contract.id), class: BTN, 'data-contract-paper': '', title: 'Definitions, theorems, evaluation and references' }, 'Paper'), freshBadge, epistemic),
+    task, controls, pre, verdict, own,
+    h('div', { class: 'space-y-1' }, h('span', { class: MUTED }, 'Exercises: '), exercises),
     h('div', { class: 'flex flex-wrap items-center gap-2' },
       h('button', { type: 'button', class: BTN, 'data-contract-cases': '', onclick: () => void runCases() }, 'Run reference cases'), cases$),
     h('div', { class: 'flex flex-wrap items-center gap-2' }, draftNote, discardBtn),
     pedagogy, evidence);
   const right = h('div', { class: 'min-w-0 space-y-2' }, svgHost, stepRow, cap);
   const el = h('section', {
-    class: 'ag-ide-contract shrink-0 max-h-72 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700',
+    class: 'ag-ide-contract min-h-0 max-h-72 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700',
     'aria-label': 'Algorithm contract', 'data-ide-contract': contract.id, 'data-contract-version': String(contract.version), 'data-contract-mode': state.mode,
-  }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right));
+  }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right), h('div', { class: 'p-3 border-t border-gray-200 dark:border-gray-700' }, hooks.el));
 
   // ---------- input controls, derived from the package's own reference request ----------
   const fields: { name: string; read(): unknown; set(v: unknown): void }[] = [];
@@ -314,7 +329,10 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     el.classList.toggle('!fixed', state.max);
     el.classList.toggle('inset-0', state.max);
     el.classList.toggle('z-[70]', state.max);
-    el.classList.toggle('max-h-72', !state.max);
+    // open hooks need room for the editor and its report side by side; the section gives way before
+    // the algorithm's own source does, which keeps its least height
+    el.classList.toggle('max-h-72', !state.max && !state.hooks);
+    el.classList.toggle('max-h-[60vh]', !state.max && Boolean(state.hooks));
     el.classList.toggle('max-h-none', state.max);
     maxBtn.setAttribute('aria-pressed', String(state.max));
     maxBtn.textContent = state.max ? 'Restore (Esc)' : 'Maximise';
@@ -387,12 +405,29 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   for (const ex of decl.pedagogy.exercises) {
     exercises.append(h('button', {
       type: 'button', class: BTN, 'data-contract-exercise': ex.id, title: ex.prompt,
-      onclick: () => {
-        host.setSource(mutate(host.original(), ex.mutations ?? []));
-        if (ex.input && typeof ex.input === 'object') setInput(ex.input as Record<string, unknown>);
-        render();
-      },
+      onclick: () => { setUp(ex); host.onExercise(ex.id); },
     }, ex.id));
+  }
+  /** The exercise as its author describes it: the changed script, the input and what to do. */
+  function setUp(ex: (typeof decl.pedagogy.exercises)[number]) {
+    host.setSource(mutate(host.original(), ex.mutations ?? []));
+    if (ex.input && typeof ex.input === 'object') setInput(ex.input as Record<string, unknown>);
+    say(ex.id, `${ex.prompt}${ex.mutations?.length ? ' The script is already changed; press Run.' : ''}`);
+    render();
+  }
+  function say(state: string, text: string) {
+    task.hidden = false;
+    task.dataset.contractExerciseTask = state;
+    task.textContent = text;
+  }
+  /** The editor holds the repository's script or an exercise's, so nothing of the reader's is lost. */
+  const untouched = () => host.source() === host.original()
+    || decl.pedagogy.exercises.some((x) => mutate(host.original(), x.mutations ?? []) === host.source());
+  function openExercise(id: string) {
+    const ex = decl.pedagogy.exercises.find((x) => x.id === id);
+    if (!ex) say('unknown', `This algorithm has no exercise '${id}'. The ones it has are listed below.`);
+    else if (!untouched()) say('kept-draft', `Your own changes are open, so the exercise '${id}' was not set up over them. Press it below to replace them.`);
+    else setUp(ex);
   }
 
   // ---------- start: derive the controls, restore a draft, draw ----------
@@ -416,7 +451,10 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     host.onSource(afterEdit);
     el.dataset.contractReady = 'true';
     render();
+    if (host.exercise) openExercise(host.exercise);
     if (state.mode !== 'run') void run();
+    // a link to a hook file opens it and runs it on the reference request
+    if (state.hooks) { await hooks.choose(state.hooks); hooks.el.scrollIntoView({ block: 'start' }); await hooks.run(); }
   }
   started = start();
 
@@ -428,10 +466,11 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
       render();
       if (modeChanged && s.mode === 'live') void run();
     },
+    openExercise(id) { void started.then(() => openExercise(id)); },
     run,
     maximised: () => state.max,
     restore: () => setMax(false),
     // an edit made just before the reader leaves is kept too
-    destroy() { window.clearTimeout(liveTimer); if (cancelDraft()) saveDraft(); stopPlay(); seq++; el.remove(); },
+    destroy() { window.clearTimeout(liveTimer); if (cancelDraft()) saveDraft(); stopPlay(); seq++; hooks.destroy(); el.remove(); },
   };
 }

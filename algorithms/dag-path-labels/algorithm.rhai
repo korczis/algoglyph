@@ -198,6 +198,10 @@ fn run(input) {
 fn check(input, output) {
     let n = input.vertices;
     let s = input.source;
+    if output.vertices != n || output.source != s || output.edges != input.edges.len()
+        || output.paths.len() != n || output.total.len() != n {
+        return false;
+    }
     if !output.acyclic {
         let c = output.cycle;
         if c.len() == 0 || output.order.len() != 0 {
@@ -214,20 +218,46 @@ fn check(input, output) {
                 return false;
             }
         }
-        let seen = [];
-        seen.pad(n, false);
-        seen[s] = true;
-        let todo = [s];
-        while todo.len() > 0 {
-            let u = todo.pop();
+        // far[v]: the fewest edges from the source to v
+        let far = [];
+        far.pad(n, -1);
+        far[s] = 0;
+        let queue = [s];
+        let head = 0;
+        let most = 0;
+        while head < queue.len() {
+            let u = queue[head];
+            head += 1;
             for e in input.edges {
-                if e[0] == u && !seen[e[1]] {
-                    seen[e[1]] = true;
-                    todo.push(e[1]);
+                if e[0] == u {
+                    most += 1;
+                    if far[e[1]] == -1 {
+                        far[e[1]] = far[u] + 1;
+                        queue.push(e[1]);
+                    }
                 }
             }
         }
-        return seen[c[0]];
+        // how soon the search met the cycle only the search can tell: it examined at least the edges
+        // of the cycle and of a way to it, and at most every edge out of a vertex the source reaches
+        if far[c[0]] == -1 || output.edges_examined < far[c[0]] + c.len() || output.edges_examined > most {
+            return false;
+        }
+        let met = [];
+        met.pad(n, false);
+        for v in c {
+            if met[v] {
+                return false;
+            }
+            met[v] = true;
+        }
+        // and nothing is counted
+        for v in 0..n {
+            if output.paths[v].len() != 0 || output.total[v] != 0 {
+                return false;
+            }
+        }
+        return output.reachable == 0 && output.carried == 0 && !output.saturated && output.events.len() == 0;
     }
     let o = output.order;
     if o.len() == 0 || o[0] != s || output.cycle.len() != 0 {
@@ -269,11 +299,18 @@ fn check(input, output) {
     for v in 0..n {
         let got = [];
         got.pad(256, 0);
+        let last = -1;
+        let sum = 0;
         for p in output.paths[v] {
-            if p[0] < 0 || p[0] > 255 || p[1] <= 0 || got[p[0]] != 0 {
+            if p[0] <= last || p[0] > 255 || p[1] <= 0 {
                 return false;
             }
+            last = p[0];
             got[p[0]] = p[1];
+            sum = min(sum + p[1], cap());
+        }
+        if output.total[v] != sum {
+            return false;
         }
         if pos[v] == -1 {
             if output.paths[v].len() != 0 {
@@ -289,5 +326,43 @@ fn check(input, output) {
             return false;
         }
     }
-    output.saturated == sat
+    if output.saturated != sat {
+        return false;
+    }
+    // the steps are the order, then each vertex of it carrying its list along its edges as listed
+    let out = [];
+    for v in 0..n {
+        out.push([]);
+    }
+    let examined = 0;
+    for e in input.edges {
+        out[e[0]].push(e);
+        if pos[e[0]] != -1 {
+            examined += 1;
+        }
+    }
+    let ev = output.events;
+    if output.edges_examined != examined || output.reachable != o.len() || ev.len() != o.len() + examined {
+        return false;
+    }
+    let k = 0;
+    for v in o {
+        if ev[k].event != "place" || ev[k].vertex != v || ev[k].place != k {
+            return false;
+        }
+        k += 1;
+    }
+    let carried = 0;
+    for u in o {
+        let masks = output.paths[u].len();
+        for e in out[u] {
+            let s = ev[k];
+            if s.event != "carry" || s.from != u || s.to != e[1] || s.label != e[2] || s.masks != masks {
+                return false;
+            }
+            carried += masks;
+            k += 1;
+        }
+    }
+    carried == output.carried
 }

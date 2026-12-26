@@ -48,7 +48,7 @@ pedagogy:
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [pairs-by-separation]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -65,6 +65,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: "Lean maturity: compiled property proofs for a model on integer points: the test of four orientations and a box says yes exactly when two segments with distinct ends share a point, in both directions (nothing reported that does not meet, nothing missed), and the six pairs of the reference request are the meeting ones. Not proved: that algorithm.rhai, the JavaScript oracle or the Rust kernel compute this test, or the counts; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: CcwIntersection
+      title: Segment intersection, the reference cases stated to Lean
+      statement: 'hits {segments} = {pairs}'
+      proof: by decide +kernel
   cases: cases.json
   walk:
     edit: { find: '(o1 == 0 && within(t[0], t[1], s))', replace: '(o1 == 0)' }

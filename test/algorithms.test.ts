@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { binary, neighbourhoods, next } from '../src/plates/rule-weaver/rule';
+import { binary, neighbourhoods, next } from '../algorithms/rule-weaver/plate/rule';
 import { fnv1aWords, hex, popcount, sha256Words } from '../algorithms/hash-avalanche/plate/hash';
-import { collatz } from '../src/plates/collatz-coral/plate';
+import { collatz } from '../algorithms/collatz-coral/plate/plate';
 import { backtracker, flood, floodStep, grid, passages, path, prim } from '../algorithms/maze-flood/plate/maze';
-import { ALGORITHMS, isSorted, type Counter } from '../src/plates/sort-tapestry/algorithms';
+import { ALGORITHMS, isSorted, type Counter } from '../algorithms/sort-tapestry/plate/algorithms';
 import { label } from '../algorithms/voronoi-relax/plate/plate';
 import { mulberry32, shuffle } from '../src/core/random';
 

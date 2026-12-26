@@ -423,8 +423,29 @@ pub struct ScriptCapability {
 
 impl ScriptCapability {
     /// Load the package `name` with this source; `prefix` is `algoglyph.` for the packages of this
-    /// build and [`INSTALLED_PREFIX`] for one installed at run time.
+    /// build and [`INSTALLED_PREFIX`] for one installed at run time. Every example runs and is
+    /// checked, and their results give the output schema.
     pub fn new(prefix: &str, name: &str, source: &str) -> Result<Self, String> {
+        let mut cap = Self::read(prefix, name, source)?;
+        let mut outputs = Vec::new();
+        for ex in cap.descriptor.examples.clone() {
+            let out = cap.invoke(&ex.input.to_string()).map_err(|e| format!("example '{}': {e}", ex.name))?;
+            if cap.check(&ex.input, &out)? == Some(false) {
+                return Err(format!("example '{}' fails the package's own check(input, output)", ex.name));
+            }
+            outputs.push(out);
+        }
+        let mut o = describe(&outputs);
+        cap.reference_output = outputs.swap_remove(0);
+        o["$schema"] = json!("https://json-schema.org/draft/2020-12/schema");
+        o["title"] = json!(format!("{} result", cap.docs.title));
+        cap.descriptor.output_schema = o;
+        Ok(cap)
+    }
+
+    /// Everything the source says without running an example: the output schema and the reference
+    /// output are left empty.
+    fn read(prefix: &str, name: &str, source: &str) -> Result<Self, String> {
         if !valid_name(name) {
             return Err(format!("'{name}' is not a package name: lowercase words joined by hyphens"));
         }
@@ -460,12 +481,14 @@ impl ScriptCapability {
         if !example.is_object() {
             return Err("example() returns a map: the request".into());
         }
-        let input_schema = infer_schema(&example, "", &hints);
+        let mut input_schema = infer_schema(&example, "", &hints);
         for path in hints.keys() {
             if cell::schema_at(&input_schema, path).is_none() {
                 return Err(format!("meta().params names '{path}', which the example does not have"));
             }
         }
+        input_schema["$schema"] = json!("https://json-schema.org/draft/2020-12/schema");
+        input_schema["title"] = json!(format!("{} request", docs.title));
         let mut examples = vec![Example { name: "reference".into(), input: example.clone() }];
         if let Some(more) = meta.get("examples").and_then(Value::as_object) {
             if more.len() > MAX_EXAMPLES {
@@ -478,7 +501,7 @@ impl ScriptCapability {
         let id = format!("{prefix}{name}");
         let reasons: Vec<Value> = REASONS.iter().map(|(c, r)| json!({ "code": c, "reason": r })).collect();
         let has_check = has_fn(&ast, "check", 2);
-        let mut cap = ScriptCapability {
+        Ok(ScriptCapability {
             name: name.into(),
             source: source.into(),
             descriptor: Descriptor {
@@ -503,25 +526,7 @@ impl ScriptCapability {
             docs,
             has_check,
             reference_output: Value::Null,
-        };
-        let mut outputs = Vec::new();
-        for ex in cap.descriptor.examples.clone() {
-            let out = cap.invoke(&ex.input.to_string()).map_err(|e| format!("example '{}': {e}", ex.name))?;
-            if cap.check(&ex.input, &out)? == Some(false) {
-                return Err(format!("example '{}' fails the package's own check(input, output)", ex.name));
-            }
-            outputs.push(out);
-        }
-        let mut o = describe(&outputs);
-        cap.reference_output = outputs.swap_remove(0);
-        o["$schema"] = json!("https://json-schema.org/draft/2020-12/schema");
-        o["title"] = json!(format!("{} result", cap.docs.title));
-        cap.descriptor.output_schema = o;
-        let mut i = cap.descriptor.input_schema.clone();
-        i["$schema"] = json!("https://json-schema.org/draft/2020-12/schema");
-        i["title"] = json!(format!("{} request", cap.docs.title));
-        cap.descriptor.input_schema = i;
-        Ok(cap)
+        })
     }
 
     /// The script, compiled again: an AST is not `Sync`, and compiling takes microseconds against
@@ -647,24 +652,42 @@ impl Capability for ScriptCapability {
     }
 }
 
-/// A package of this build, loaded when it is first asked for anything but its id. Loading runs its
-/// examples, which the registry of a process that calls one capability, or none, need not do.
+/// A package of this build, loaded when it is first asked for anything but its id.
+///
+/// Loading runs its examples only when the build recorded no output schema for this source
+/// ([`recorded_output`]). An MCP client lists every tool as soon as it connects and gives up after
+/// a few seconds; running the examples of every package took longer than that on a busy machine.
 pub struct Packaged {
     name: &'static str,
     source: &'static str,
+    output_schema: Option<&'static str>,
     loaded: OnceLock<ScriptCapability>,
 }
 
 impl Packaged {
+    /// The package, its output schema computed from its examples when it loads.
     pub fn new(name: &'static str, source: &'static str) -> Self {
-        Packaged { name, source, loaded: OnceLock::new() }
+        Packaged { name, source, output_schema: None, loaded: OnceLock::new() }
+    }
+
+    /// The package with the output schema the build recorded for it, computed when there is none.
+    pub fn recorded(name: &'static str, source: &'static str) -> Self {
+        Packaged { output_schema: recorded_output(name), ..Self::new(name, source) }
+    }
+
+    fn try_load(&self) -> Result<ScriptCapability, String> {
+        let Some(schema) = self.output_schema else {
+            return ScriptCapability::new(BUILTIN_PREFIX, self.name, self.source);
+        };
+        let mut cap = ScriptCapability::read(BUILTIN_PREFIX, self.name, self.source)?;
+        cap.descriptor.output_schema = serde_json::from_str(schema).map_err(|e| format!("the recorded output schema: {e}"))?;
+        Ok(cap)
     }
 
     /// The package itself. A package that does not load is a defect of this build, and is named.
     fn load(&self) -> &ScriptCapability {
         self.loaded.get_or_init(|| {
-            ScriptCapability::new(BUILTIN_PREFIX, self.name, self.source)
-                .unwrap_or_else(|e| panic!("algorithms/{}/{SOURCE_FILE}: {e}", self.name))
+            self.try_load().unwrap_or_else(|e| panic!("algorithms/{}/{SOURCE_FILE}: {e}", self.name))
         })
     }
 }
@@ -696,6 +719,13 @@ pub fn packages() -> &'static [(&'static str, &'static str)] {
     include!(concat!(env!("OUT_DIR"), "/algorithm_packages.rs"))
 }
 
+/// The output schema `public/capabilities.json` records for a package of this build, when it was
+/// recorded for the source this build embeds (the build script compares the digests).
+pub fn recorded_output(name: &str) -> Option<&'static str> {
+    let all: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/recorded_outputs.rs"));
+    all.iter().find(|(n, _)| *n == name).map(|(_, schema)| *schema)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -714,6 +744,48 @@ mod tests {
         assert_eq!((lazy.origin(), lazy.hints()), (eager.origin(), eager.hints()));
         assert_eq!(lazy.verify(&input, &output), eager.verify(&input, &output));
         assert_eq!(cell::card(&lazy), cell::card(&eager));
+    }
+
+    /// What keeps `tools/list` inside an MCP client's limit, as a count instead of a time: no
+    /// package of the build runs an example to be described, and none is described differently.
+    #[test]
+    fn every_package_of_the_build_is_described_without_running_and_as_its_examples_describe_it() {
+        let unrecorded: Vec<&str> = packages().iter().map(|(n, _)| *n).filter(|n| recorded_output(n).is_none()).collect();
+        assert!(unrecorded.is_empty(), "public/capabilities.json records no result for the source of these; run `just capabilities`: {unrecorded:?}");
+        for (name, source) in packages() {
+            let (recorded, computed) = (Packaged::recorded(name, source), Packaged::new(name, source));
+            assert_eq!(recorded.descriptor(), computed.descriptor(), "{name}: run `just capabilities`");
+            assert_eq!(recorded.load().reference_output(), &Value::Null, "{name} ran its examples");
+            assert_ne!(computed.load().reference_output(), &Value::Null, "{name}");
+        }
+        assert_eq!(recorded_output("no-such-package"), None);
+    }
+
+    /// `just describe-bench`. It measures and compares nothing: the test above counts instead.
+    #[test]
+    #[ignore = "a benchmark: just describe-bench"]
+    fn describing_every_package() {
+        let ways: [(&str, fn(&'static str, &'static str) -> Packaged); 2] = [("recorded", Packaged::recorded), ("computed", Packaged::new)];
+        for (what, package) in ways {
+            let mut ms: Vec<f64> = (0..11)
+                .map(|_| {
+                    let start = std::time::Instant::now();
+                    for (name, source) in packages() {
+                        std::hint::black_box(package(name, source).descriptor());
+                    }
+                    start.elapsed().as_secs_f64() * 1e3
+                })
+                .collect();
+            ms.sort_by(f64::total_cmp);
+            println!("bench describe {} packages, {what}: median {:.1} ms, min {:.1} ms over {} runs", packages().len(), ms[ms.len() / 2], ms[0], ms.len());
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "algorithms/euclid-gcd/algorithm.rhai: the recorded output schema: ")]
+    fn a_recorded_schema_that_is_not_json_is_named() {
+        let (name, source) = *packages().iter().find(|(n, _)| *n == "euclid-gcd").expect("euclid-gcd ships");
+        Packaged { output_schema: Some("{"), ..Packaged::new(name, source) }.descriptor();
     }
 
     #[test]
@@ -830,15 +902,16 @@ mod tests {
 
     #[test]
     fn the_examples_of_every_package_show_all_that_its_reference_cases_show() {
-        let mut read = 0;
+        let (mut read, mut hidden) = (0, Vec::new());
         for (name, _) in packages() {
             let path = format!("{}/../../algorithms/{name}/cases.json", env!("CARGO_MANIFEST_DIR"));
             // cases.json is an optional part: a package without one is described by its examples
             let Ok(text) = std::fs::read_to_string(path) else { continue };
             read += 1;
             let more = beyond_examples(&package(name), &serde_json::from_str(&text).unwrap());
-            assert_eq!(more, None, "{name}: this case's output has a null, a type or a field no example shows, so the outputSchema would refuse or miss it; add its request to meta().examples");
+            hidden.extend(more.map(|case| format!("{name}: {case}")));
         }
+        assert!(hidden.is_empty(), "the output of these cases has a null, a type or a field no example shows, so the outputSchema would refuse or miss it; add their requests to meta().examples: {hidden:#?}");
         assert!(read > 0, "no cases.json was found under algorithms/");
         // the check refuses a case that shows a null its examples do not
         let src = "//! # H\n//!\n//! s.\nfn example() { #{ x: 2 } }\nfn run(input) { #{ y: if input.x > 0 { input.x } else { () } } }\n";

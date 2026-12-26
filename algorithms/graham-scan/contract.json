@@ -1,0 +1,249 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "graham-scan",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "distinct-points-on-the-grid",
+          "statement": "points holds 3 to 1,000 different points [x, y] with integers of at most 100,000,000 in size."
+        }
+      ],
+      "oracle": "graham-scan-reference",
+      "properties": [
+        "hull-by-monotone-chain",
+        "scan-cost-counted",
+        "scan-trace-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "stack-pushes"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that the stack turns strictly left at every step, whatever the order of the points, and that it holds only points it was given, and states the hull of each reference case to Lean for its own sort and scan; that no point is left outside is not proved in general, and nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "GrahamScan",
+          "title": "Graham scan, the hulls of the reference cases stated to Lean",
+          "statement": "graham (List.map pointOf {points}) = List.map pointOf {hull}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) > 0 {",
+          "replace": "if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) >= 0 {"
+        },
+        "editViolates": "hull-by-monotone-chain",
+        "editLabel": "the strict left turn",
+        "stepWord": "Point",
+        "lieViolates": [
+          "hull-by-monotone-chain"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Sort the points by angle around the lowest point with orientation tests, one cross product ordering two points exactly on integer coordinates, nearer first along a common ray.",
+        "Keep a stack and pop the top while the last three points make a right turn or no turn at all, so the stack is a convex chain at every step.",
+        "Explain why the scan is linear, each point pushed once and popped at most once, so the angular sort sets the cost."
+      ],
+      "misconceptions": [
+        "Sorting by angle needs the angles; one orientation test orders two points around the lowest one, exactly on integers.",
+        "A popped point may be needed later; it lies inside a triangle of points that stay, so no later point can make it a corner.",
+        "The scan is quadratic because it pops in a loop; a point is pushed once and popped at most once, so all the pops together are fewer than the points."
+      ],
+      "exercises": [
+        {
+          "id": "keep-straight-points",
+          "prompt": "Stop popping when the last three points lie on one line, then run it and read which properties the independent oracle names.",
+          "input": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) > 0 {",
+              "replace": "if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) >= 0 {"
+            }
+          ],
+          "violates": [
+            "hull-by-monotone-chain",
+            "scan-cost-counted",
+            "scan-trace-replays"
+          ]
+        },
+        {
+          "id": "farthest-first",
+          "prompt": "Order the points on one ray from the farthest to the nearest. Which corner does the scan throw away?",
+          "input": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "dist2(pts[o], pts[x]) < dist2(pts[o], pts[y])",
+              "replace": "dist2(pts[o], pts[x]) > dist2(pts[o], pts[y])"
+            }
+          ],
+          "violates": [
+            "hull-by-monotone-chain",
+            "scan-trace-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) > 0 {",
+              "replace": "if orient(pts[st[st.len() - 2]], pts[st[st.len() - 1]], pts[p]) >= 0 {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "hull-by-monotone-chain",
+            "scan-cost-counted",
+            "scan-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n log n), dominated by the angular sort"
+  },
+  "declarations_digest": "sha256:309e4a7ec0a50ecf2c5328cd677837ef0ff218f37359a2a99f2e3982e1007ec1",
+  "sources": {
+    "entry": "sha256:e2360eef75e676579ad0368bfd9506a1040ced2aae6f4175565e520c04ddba31",
+    "rhai": "sha256:0b428a1ce3c4f9705e267c86b8d352332081eca9d32b490e5240a695aa755194",
+    "cases": "sha256:499235b884bdd82ff3e177c45f53d03ba6b920282f068448a2c53cae5505b796",
+    "readme": "sha256:e2360eef75e676579ad0368bfd9506a1040ced2aae6f4175565e520c04ddba31",
+    "lean": "sha256:4f4a99c1fc8a23aab04e938d22671bacedf1e9d084959d50917fc9a6d9ce0993"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:426b760bb9da9ea08f71baf66f495bb1927db25383373279ea24df7befbe9ddb"
+    }
+  },
+  "registry": {
+    "validators": [
+      "distinct-points-on-the-grid"
+    ],
+    "oracle": "graham-scan-reference",
+    "properties": [
+      "hull-by-monotone-chain",
+      "scan-cost-counted",
+      "scan-trace-replays"
+    ],
+    "adapter": "stack-pushes"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/graham-scan/algorithm.lean",
+      "digest": "sha256:4f4a99c1fc8a23aab04e938d22671bacedf1e9d084959d50917fc9a6d9ce0993",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:309e4a7ec0a50ecf2c5328cd677837ef0ff218f37359a2a99f2e3982e1007ec1"
+    }
+  ],
+  "digest": "sha256:1e2714f639acea25950ca64248aab1f547f6de0a64985ba4f750716e9ce625f4"
+}

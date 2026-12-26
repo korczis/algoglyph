@@ -10,23 +10,23 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: lfsr
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/lfsr-keystream
-  - catalogue/entries/lfsr-keystream.md
+  - algorithms/lfsr-keystream/README.md
   - algorithms/vigenere-cipher
-  - catalogue/entries/vigenere-cipher.md
+  - algorithms/vigenere-cipher/README.md
   - algorithms/blocking-sorted-neighbourhood
-  - catalogue/entries/blocking-sorted-neighbourhood.md
+  - algorithms/blocking-sorted-neighbourhood/README.md
   - algorithms/double-metaphone
-  - catalogue/entries/double-metaphone.md
+  - algorithms/double-metaphone/README.md
   - algorithms/fellegi-sunter
-  - catalogue/entries/fellegi-sunter.md
+  - algorithms/fellegi-sunter/README.md
   - algorithms/jaro-winkler
-  - catalogue/entries/jaro-winkler.md
+  - algorithms/jaro-winkler/README.md
   - algorithms/levenshtein-matrix
-  - catalogue/entries/levenshtein-matrix.md
+  - algorithms/levenshtein-matrix/README.md
   - algorithms/minhash-lsh
-  - catalogue/entries/minhash-lsh.md
+  - algorithms/minhash-lsh/README.md
   - algorithms/name-normalisation
-  - catalogue/entries/name-normalisation.md
+  - algorithms/name-normalisation/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

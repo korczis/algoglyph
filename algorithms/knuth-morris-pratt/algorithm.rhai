@@ -92,7 +92,9 @@ fn run(input) {
 
 // Independent of `run`: every reported position matches character by character and a naive scan
 // of every position finds no other; each pi[q] is confirmed by trying every border length; and
-// the comparisons stay within 2m and 2n.
+// the comparisons stay within 2m and 2n. The slides are replayed over the text: each stands where
+// the characters matched so far cannot be extended, and none is left out. Every character ends one
+// round of comparisons and every slide or fallback costs one more, which counts them exactly.
 fn check(input, output) {
     let t = input.text.to_chars();
     let p = input.pattern.to_chars();
@@ -116,6 +118,9 @@ fn check(input, output) {
     if found != output.matches || output.count != found.len() || output.pi.len() != m {
         return false;
     }
+    // borders[len]: how many borders the first len characters have, each nested in the last
+    let borders = [0];
+    let fallbacks = 0;
     for q in 0..m {
         let best = 0;
         for len in 1..(q + 1) {
@@ -133,6 +138,34 @@ fn check(input, output) {
         if output.pi[q] != best {
             return false;
         }
+        borders.push(borders[best] + 1);
+        if q > 0 {
+            // from the longest border of the characters before, down to the one that was extended
+            fallbacks += borders[output.pi[q - 1]] - (if best > 0 { borders[best - 1] } else { 0 });
+        }
     }
-    output.prefix_comparisons <= 2 * m && output.search_comparisons <= 2 * n
+    let slid = 0;
+    let matched = 0;
+    for i in 0..n {
+        while slid < output.slides.len() && output.slides[slid].at == i {
+            let s = output.slides[slid];
+            if matched == 0 || s.matched != matched || t[i] == p[matched] || s.kept != output.pi[matched - 1] {
+                return false;
+            }
+            matched = s.kept;
+            slid += 1;
+        }
+        if t[i] == p[matched] {
+            matched += 1;
+        } else if matched > 0 {
+            return false;
+        }
+        if matched == m {
+            matched = output.pi[m - 1];
+        }
+    }
+    output.n == n && output.m == m && slid == output.slides.len()
+        && output.prefix_comparisons == m - 1 + fallbacks && output.prefix_comparisons <= 2 * m
+        && output.search_comparisons == n + slid && output.search_comparisons <= 2 * n
+        && output.comparisons == output.prefix_comparisons + output.search_comparisons
 }

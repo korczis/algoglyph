@@ -4,6 +4,9 @@
 // part: the part with the fewest seconds placed so far, heaviest first. Part 1 used to run every
 // such section, and with them it outran the job's 90 min (run 49513347253, part 1/4).
 
+/** The items part `k` of `n` judges: every n-th of the list, so the parts together judge each once. */
+export const deal = (list, k, n) => list.filter((_, i) => i % n === k - 1);
+
 /**
  * Places every (section, pass) unit in one of `n` parts.
  * `seconds[section][i]` is the section's measured time in pass i.

@@ -307,6 +307,16 @@ export function syncManifest(ctx, id) {
   return true;
 }
 
+/** Write the bench file of a live algorithm that has none: `bench(id)` derives what there is to time. */
+export function syncBench(ctx, id) {
+  const dir = join(ctx.root, ALGORITHMS, id, 'benches');
+  const live = ctx.model.entries.some((e) => e.id === id && e.status === 'live');
+  if (!live || (existsSync(dir) && readdirSync(dir).some((f) => f.endsWith('.bench.ts')))) return false;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${id}.bench.ts`), `import { bench } from '../../../test/support/bench';\n\nbench('${id}');\n`);
+  return true;
+}
+
 /**
  * Scaffold algorithms/<id>/: a README holding a planned entry (the same fields as
  * `npm run catalogue -- new`) and its manifest. Code, tests and benches are added by hand; the
@@ -334,6 +344,9 @@ const TEXT = /\.(ts|mts|mjs|js|md|yaml|yml|json|rs|sh|toml|txt)$|^justfile$/;
 // a relative module specifier in an import, a dynamic import, vi.mock or import.meta.glob
 const SPECIFIER = /((?:from|import)\s*\(?\s*|vi\.mock\(\s*|import\.meta\.glob(?:<[^>]*>)?\(\s*)(['"])(\.{1,2}\/[^'"]*)\2/g;
 
+// any other quoted relative path of a moved file: a module a test mocks by a name it keeps in a constant
+const QUOTED = /(['"`])(\.{1,2}\/[\w./-]+)\1/g;
+
 /** The moves of one id: [{ from, to }] (files), and the directory prefixes they move. */
 export function migrationPlan(ctx, id) {
   const entry = ctx.model.entries.find((e) => e.id === id);
@@ -355,7 +368,9 @@ export function migrationPlan(ctx, id) {
 
 /** Map a repository path through a plan: a moved file, or a path under a moved directory. */
 function mapPath(plan, p) {
-  for (const m of plan.moves) if (m.from === p) return m.to;
+  plan.index ??= new Map(plan.moves.map((m) => [m.from, m.to]));
+  const to = plan.index.get(p);
+  if (to) return to;
   for (const d of plan.prefixes) if (p.startsWith(d.from)) return d.to + p.slice(d.from.length);
   return null;
 }
@@ -374,14 +389,26 @@ const relSpec = (fromFile, target) => {
   return r.startsWith('.') ? r : `./${r}`;
 };
 
-/** A file's text with its relative specifiers rewritten for its new place and the moved files. */
-export function rewriteSpecifiers(plan, oldFile, newFile, text) {
-  return text.replace(SPECIFIER, (all, lead, q, raw) => {
+/**
+ * A file's text with its relative specifiers rewritten for its new place and the moved files. In a
+ * moved file every other quoted relative path that names a file of `tracked` follows it too.
+ */
+export function rewriteSpecifiers(plan, oldFile, newFile, text, tracked = new Set()) {
+  const names = (target) => ['', '.ts', '.mjs', '.js', '/index.ts'].some((ext) => tracked.has(target + ext));
+  const taken = new Set();
+  const out = text.replace(SPECIFIER, (all, lead, q, raw) => {
     const [spec, query] = [raw.replace(/\?.*$/, ''), raw.includes('?') ? raw.slice(raw.indexOf('?')) : ''];
     const target = posix.normalize(posix.join(posix.dirname(oldFile), spec));
     const moved = mapTarget(plan, target) ?? target;
     if (oldFile === newFile && moved === target) return all;
-    return `${lead}${q}${relSpec(newFile, moved)}${spec.endsWith('/') ? '/' : ''}${query}${q}`;
+    const next = `${relSpec(newFile, moved)}${spec.endsWith('/') ? '/' : ''}${query}`;
+    taken.add(next);
+    return `${lead}${q}${next}${q}`;
+  });
+  if (oldFile === newFile) return out;
+  return out.replace(QUOTED, (all, q, spec) => {
+    const target = posix.normalize(posix.join(posix.dirname(oldFile), spec));
+    return taken.has(spec) || !names(target) ? all : `${q}${relSpec(newFile, mapTarget(plan, target) ?? target)}${q}`;
   });
 }
 
@@ -394,11 +421,12 @@ const PATH_START = '(?<=^|[^\\w./-]|(?:^|[^\\w.-])(?:\\.\\.?/)+|/(?:blob|tree)/[
 export function rewritePaths(plan, text) {
   let out = text;
   for (const m of plan.moves) {
-    if (m.from.startsWith('src/plates/')) continue;
+    if (m.from.startsWith('src/plates/') || !out.includes(m.from)) continue;
     out = out.replace(new RegExp(`${PATH_START}${escape(m.from)}`, 'g'), m.to);
   }
   for (const d of plan.prefixes) {
     const bare = d.from.replace(/\/$/, '');
+    if (!out.includes(bare)) continue;
     out = out.replace(new RegExp(`${PATH_START}${escape(bare)}(?![\\w-])/?`, 'g'),
       (s) => (s.endsWith('/') ? d.to : d.to.replace(/\/$/, '')));
   }
@@ -441,18 +469,28 @@ export function mergesCleanly(root, ref, file, text) {
   }
 }
 
+/** The migration of one id: `migrateAll` of it. */
+export const migrate = (root, id, options) => migrateAll(root, [id], options);
+
 /**
- * Plan and, unless `dryRun`, run the migration of one id: git mv every scattered file into the
+ * Plan and, unless `dryRun`, run the migration of these ids as one: the catalogue and the tracked
+ * files are read once however many ids there are. It git mvs every scattered file into its
  * folder, rewrite the moved files' imports, every import of them and every written path to
  * them, merge an old derived package README into the entry as its derived region, and write the
  * manifest. `guard` lists open branches: a file one of them changes may not be moved, and may be
  * edited only when the two edits merge cleanly; it refuses before it moves anything. Returns what it did (or would do).
  */
-export function migrate(root, id, { dryRun = false, guard = [] } = {}) {
+export function migrateAll(root, ids, { dryRun = false, guard = [] } = {}) {
   const ctx = loadContext(root);
-  const plan = migrationPlan(ctx, id);
-  if (!plan.moves.length && existsSync(join(root, ALGORITHMS, id, MANIFEST))) return { ...plan, edits: [], wrote: [] };
+  const plans = ids.map((id) => migrationPlan(ctx, id))
+    .filter((p) => p.moves.length || !existsSync(join(root, ALGORITHMS, p.id, MANIFEST)));
+  const id = ids.length === 1 ? ids[0] : `${ids.length} algorithms`;
+  const plan = { id, moves: plans.flatMap((p) => p.moves), prefixes: plans.flatMap((p) => p.prefixes) };
+  const shared = plan.moves.find((m, i) => plan.moves.findIndex((o) => o.from === m.from) !== i);
+  if (shared) throw new Error(`migrate ${id}: ${shared.from} belongs to two of them`);
+  if (!plans.length) return { ...plan, edits: [], wrote: [] };
   const tracked = git(root, ['ls-files']).split('\n').filter(Boolean);
+  const known = new Set(tracked);
   const edits = [];
   for (const f of tracked) {
     if (!existsSync(join(root, f)) || f.startsWith('.ai/local/') || f === BASELINE) continue;
@@ -460,7 +498,7 @@ export function migrate(root, id, { dryRun = false, guard = [] } = {}) {
     if (!TEXT.test(name)) continue;
     const to = mapPath(plan, f) ?? f;
     const text = readFileSync(join(root, f), 'utf8');
-    let next = CODE.test(name) ? rewriteSpecifiers(plan, f, to, text) : text;
+    let next = CODE.test(name) ? rewriteSpecifiers(plan, f, to, text, known) : text;
     if (!f.startsWith('public/')) next = rewritePaths(plan, next);
     if (next !== text) edits.push({ file: to, from: f, text: next });
   }
@@ -482,12 +520,13 @@ export function migrate(root, id, { dryRun = false, guard = [] } = {}) {
   const result = { ...plan, edits: edits.map((e) => e.file), wrote: [] };
   if (dryRun) return result;
   // an old derived package README gives way to the entry; its derived part becomes the region
-  const readme = join(root, ALGORITHMS, id, 'README.md');
-  let region = null;
-  if (existsSync(readme) && !isEntryReadme(readFileSync(readme, 'utf8'))) {
+  const regions = [];
+  for (const p of plans) {
+    const readme = join(root, ALGORITHMS, p.id, 'README.md');
+    if (!existsSync(readme) || isEntryReadme(readFileSync(readme, 'utf8'))) continue;
     const old = readFileSync(readme, 'utf8');
     const at = old.indexOf('## Parameters');
-    region = at >= 0 ? old.slice(at) : null;
+    if (at >= 0) regions.push([readme, old.slice(at)]);
     git(root, ['rm', '-q', relative(root, readme)]);
   }
   for (const m of plan.moves) {
@@ -495,10 +534,11 @@ export function migrate(root, id, { dryRun = false, guard = [] } = {}) {
     git(root, ['mv', m.from, m.to]);
   }
   for (const e of edits) writeFileSync(join(root, e.file), e.text);
-  if (region !== null) writeFileSync(readme, withRegion(readFileSync(readme, 'utf8'), region));
+  for (const [readme, region] of regions) writeFileSync(readme, withRegion(readFileSync(readme, 'utf8'), region));
   for (const d of plan.prefixes) if (existsSync(join(root, d.from)) && !readdirSync(join(root, d.from)).length) rmSync(join(root, d.from), { recursive: true });
-  if (syncManifest(loadContext(root), id)) result.wrote.push(`${ALGORITHMS}/${id}/${MANIFEST}`);
-  git(root, ['add', '--', `${ALGORITHMS}/${id}`, ...edits.map((e) => e.file)]);
+  const after = loadContext(root);
+  for (const p of plans) if (syncManifest(after, p.id)) result.wrote.push(`${ALGORITHMS}/${p.id}/${MANIFEST}`);
+  git(root, ['add', '--', ...plans.map((p) => `${ALGORITHMS}/${p.id}`), ...edits.map((e) => e.file)]);
   return result;
 }
 

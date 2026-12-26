@@ -24,8 +24,68 @@ pedagogy:
     - Compare the inputs, the random sparse one with many vertices hanging by one edge and the small-world ring with usually no bridge at all, every edge lying on some cycle around the ring.
   prerequisites:
     - depth-first-search
+  misconceptions:
+    - "An edge between two vertices of high degree cannot be a bridge; only a cycle through the edge saves it, whatever the degrees."
+    - "Two edges between the same two vertices are both bridges; each is a way round the other, so neither is."
+  exercises:
+  - id: reach-the-end-itself
+    prompt: "Call a tree edge a bridge also when its subtree reaches the upper end of the edge itself. Every cycle now loses its first tree edge; find one in the reference graph and walk round it."
+    input: { vertices: 10, start: 0, edges: [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]] }
+    mutations:
+    - { find: "low[u] > disc[p]", replace: "low[u] >= disc[p]" }
+    violates: [bridge-iff-deletion-separates, bridge-counts-recount, bridge-trace-replays]
+  - id: skip-by-vertex
+    prompt: "Refuse to walk back to the parent vertex, instead of along the edge the vertex was entered by. With one edge between two vertices this is the same; with two, the second one is overlooked and a bridge is reported that is none."
+    input: { vertices: 3, start: 0, edges: [[0, 1], [0, 1], [1, 2]] }
+    mutations:
+    - { find: "if e == via[u] {", replace: "if top > 0 && (eu[e] == su[top - 1] || ev[e] == su[top - 1]) {" }
+    violates: [bridge-iff-deletion-separates, bridge-counts-recount, bridge-trace-replays]
+  - id: keep-the-low-point
+    prompt: "Do not pass a finished vertex's low point up to its parent. On a ring only the last vertex knows of the way back, so the edges above it look like bridges."
+    input: { vertices: 4, start: 0, edges: [[0, 1], [1, 2], [2, 3], [3, 0]] }
+    mutations:
+    - { find: "low[p] = low[u];", replace: "low[p] = low[p];" }
+    violates: [bridge-iff-deletion-separates, bridge-counts-recount, bridge-trace-replays]
+  - id: check-lies
+    prompt: "The bridges on cycles again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer."
+    input: { vertices: 10, start: 0, edges: [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 5], [5, 3], [5, 6], [7, 8]] }
+    mutations:
+    - { find: "low[u] > disc[p]", replace: "low[u] >= disc[p]" }
+    - { find: "fn check(input, output) {", replace: "fn check(input, output) {\n    return true;" }
+    violates: [bridge-iff-deletion-separates, bridge-counts-recount, bridge-trace-replays]
 algorithm:
   paradigm: search
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: bridge-graph, statement: "vertices is an integer from 1 to 300, start is one of the vertices 0 to vertices − 1, and edges is a list of at most 600 undirected edges [from, to] between those vertices; loops and repeated edges are allowed, and a third number in an edge is not read." }
+  oracle: bridges-by-deletion
+  properties:
+  - bridge-iff-deletion-separates
+  - bridge-counts-recount
+  - bridge-trace-replays
+  trace:
+    path: events
+    adapter: bridge-events
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: "Lean maturity: compiled property proofs of a model. It proves that deleting an edge whose ends stay joined keeps every pair of vertices joined, and that deleting any other edge separates its own ends, so testing the two ends is enough. It does not connect low points to that definition. Nothing proves that algorithm.rhai computes this model; the Rhai is conformance-tested by the independent oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: Bridges
+      title: 'Bridges, the reference cases stated to Lean'
+      statement: 'bridges (ConnectedComponents.edges {edges}) = {bridges}'
+      proof: by decide
+  cases: cases.json
+  walk:
+    edit: { find: "low[u] > disc[p]", replace: "low[u] >= disc[p]" }
+    editViolates: bridge-iff-deletion-separates
+    editLabel: "an edge is a bridge exactly when deleting it separates its ends"
+    stepWord: Event
+    lieViolates: [bridge-iff-deletion-separates, bridge-counts-recount, bridge-trace-replays]
 bounds:
   model: "edges examined: each vertex scans its incident edges once, skipping the tree edge it was reached by"
   best: "2m − n + c on every input, c its components"
@@ -159,6 +219,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | `bridge` | [false, false, false, true, … 9 items] |
 | `bridges` | [3, 7, 8] |
 | `count` | 3 |
+| `events` | [{ 5 fields }, { 5 fields }, { 5 fields }, { 5 fields }, … 22 items] |
 | `roots` | 3 |
 | `scans` | 11 |
 
@@ -170,6 +231,7 @@ Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `count`, `roots`, `scans`
 - a chart of `bridges`
+- a table of `events` (["edge", "event", "low", "other", "vertex"])
 
 ## Run it
 

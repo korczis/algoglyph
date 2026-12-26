@@ -10,13 +10,13 @@ objective: "Back each live entry with its Rhai package and its Lean 4 file: poly
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/polynomial-interpolation
-  - catalogue/entries/polynomial-interpolation.md
+  - algorithms/polynomial-interpolation/README.md
   - algorithms/finite-differences
-  - catalogue/entries/finite-differences.md
+  - algorithms/finite-differences/README.md
   - algorithms/adaptive-quadrature
-  - catalogue/entries/adaptive-quadrature.md
+  - algorithms/adaptive-quadrature/README.md
   - algorithms/simpson-quadrature
-  - catalogue/entries/simpson-quadrature.md
+  - algorithms/simpson-quadrature/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."

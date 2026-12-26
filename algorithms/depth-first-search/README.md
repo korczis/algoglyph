@@ -27,8 +27,70 @@ pedagogy:
     - Compare the depth of the stack on the grid with the breadth-first frontier on the same input.
   prerequisites:
     - breadth-first-search
+  misconceptions:
+    - "The entry times alone say which edges are back edges; an edge to a vertex entered earlier may lead to one already finished, and only an edge to a vertex still open closes a cycle."
+    - "A graph has one depth-first forest; the times and the parents depend on the start and on the order in which each vertex's edges are listed."
+  exercises:
+  - id: another-valid-search
+    prompt: "Start the later trees from the last vertex down instead of from 0 up. The result is still a depth-first forest, so the times nest and no edge is skipped, but it is not the documented search; read which properties say so."
+    input: { vertices: 6, directed: true, start: 0, edges: [[0, 1], [2, 3], [4, 5]] }
+    mutations:
+    - { find: "        if v != s {\n            order.push(v);", replace: "        if n - 1 - v != s {\n            order.push(n - 1 - v);" }
+    violates: [times-match-documented-search, dfs-counts-recount, dfs-trace-replays]
+  - id: every-old-vertex-is-back
+    prompt: "Call every edge to a vertex entered before a back edge, whether that vertex is still open or already finished. Find an edge of the reference graph that is now counted and closes no cycle."
+    input: { vertices: 8, directed: true, start: 0, edges: [[0, 1], [0, 2], [1, 3], [3, 0], [2, 3], [3, 4], [4, 5], [5, 6], [6, 4], [7, 5]] }
+    mutations:
+    - { find: "} else if post[v] < 0 {", replace: "} else {" }
+    violates: [dfs-counts-recount, dfs-trace-replays]
+  - id: skip-the-first-edge
+    prompt: "Let every root forget its first edge. A vertex that the root points to is then entered only after the root finished, which no depth-first search allows; the oracle names the edge."
+    input: { vertices: 8, directed: true, start: 0, edges: [[0, 1], [0, 2], [1, 3], [3, 0], [2, 3], [3, 4], [4, 5], [5, 6], [6, 4], [7, 5]] }
+    mutations:
+    - { find: "let si = [0];", replace: "let si = [1];" }
+    violates: [no-edge-was-skipped, times-match-documented-search, dfs-counts-recount, dfs-trace-replays]
+  - id: check-lies
+    prompt: "The forgotten first edge again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer."
+    input: { vertices: 8, directed: true, start: 0, edges: [[0, 1], [0, 2], [1, 3], [3, 0], [2, 3], [3, 4], [4, 5], [5, 6], [6, 4], [7, 5]] }
+    mutations:
+    - { find: "let si = [0];", replace: "let si = [1];" }
+    - { find: "fn check(input, output) {", replace: "fn check(input, output) {\n    return true;" }
+    violates: [no-edge-was-skipped, times-match-documented-search, dfs-counts-recount, dfs-trace-replays]
 algorithm:
   paradigm: search
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: graph-with-start, statement: "vertices is an integer from 1 to 300, start is one of the vertices 0 to vertices − 1, directed is true or false, and edges is a list of at most 3000 edges [from, to] between those vertices; loops and repeated edges are allowed, and a third number in an edge is not read." }
+  oracle: depth-first-times
+  properties:
+  - forest-of-real-edges
+  - no-edge-was-skipped
+  - times-match-documented-search
+  - dfs-counts-recount
+  - dfs-trace-replays
+  trace:
+    path: events
+    adapter: dfs-events
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: "Lean maturity: compiled property proofs of a model. It proves that when every edge leads to a vertex finished earlier no directed walk returns to its start, so a search that meets no back edge has shown the graph acyclic, and that nesting of the intervals is a partial order. It does not prove the converse, nor anything about undirected graphs or the counts. Nothing proves that algorithm.rhai computes this model; the Rhai is conformance-tested by the independent oracle, the reference cases and the broken variants."
+    case_theorems:
+      file: cases.lean
+      namespace: DepthFirstSearch
+      title: 'Depth-first search, the reference cases stated to Lean'
+      statement: 'answer {vertices} {start} {directed} (edges {edges}) = ({pre}, {post}, {back})'
+      proof: by decide
+  cases: cases.json
+  walk:
+    edit: { find: "} else if post[v] < 0 {", replace: "} else {" }
+    editViolates: dfs-counts-recount
+    editLabel: "the number of back edges"
+    stepWord: Event
+    lieViolates: [no-edge-was-skipped, times-match-documented-search, dfs-counts-recount, dfs-trace-replays]
 data:
   - id: edges
     title: Your edges (from, to, weight)
@@ -142,6 +204,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | Field | Value |
 |---|---|
 | `back` | 2 |
+| `events` | [{"depth":0,"event":"enter","other":-1,"vertex":0}, {"depth":1,"event":"enter","other":0,"vertex":1}, {"depth":2,"event":"enter","other":1,"vertex":3}, {"depth":2,"event":"back","other":0,"vertex":3}, … 18 items] |
 | `parent` | [-1, 0, 0, 1, … 8 items] |
 | `post` | [6, 4, 5, 3, … 8 items] |
 | `pre` | [0, 1, 6, 2, … 8 items] |
@@ -155,6 +218,7 @@ The package's own `fn check(input, output)`, computed apart from `run`, holds on
 Inferred from the shape of the result; a Smart Cell draws them.
 
 - readouts of `back`, `scans`, `trees`
+- a table of `events` (["depth", "event", "other", "vertex"])
 - a chart of `parent`
 - a chart of `post`
 - a chart of `pre`

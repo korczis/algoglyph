@@ -1,0 +1,160 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "direct-digital-synthesis"
+title = "Direct digital synthesis"
+status = "live"
+engine = "signal"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["frequency", "period", "resolution"]
+
+[[flow.params]]
+key = "accumulator_bits"
+label = "Accumulator bits"
+kind = "range"
+min = 2
+max = 32
+step = 1
+value = 16
+
+[[flow.params]]
+key = "output_bits"
+label = "Output bits"
+kind = "range"
+min = 2
+max = 16
+step = 1
+value = 8
+
+[[flow.params]]
+key = "sample_rate"
+label = "Sample rate"
+kind = "range"
+min = 1
+max = 1000000000
+step = 999999.999
+value = 48000
+
+[[flow.params]]
+key = "samples"
+label = "Samples"
+kind = "range"
+min = 1
+max = 512
+step = 1
+value = 32
+
+[[flow.params]]
+key = "table_bits"
+label = "Table bits"
+kind = "range"
+min = 1
+max = 12
+step = 1
+value = 6
+
+[[flow.params]]
+key = "tuning_word"
+label = "Tuning word"
+kind = "range"
+min = 1
+max = 2147483647
+step = 1
+value = 3000
+
+[capability]
+id = "algoglyph.direct-digital-synthesis"
+tool = "algoglyph_direct-digital-synthesis"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/direct-digital-synthesis/algorithm.rhai"
+digest = "sha256:b07f8e1b8ce416403784d34b608a3d015c94acc5ce6b606c8febd0b7fbe66202"
+contract_digest = "sha256:a0e8db1366bddbae00339416d05ec6dcb923283bc1d707052f3ca72503e82f99"
+check = true
+
+[[capability.params]]
+default = 16
+help = "the width of the phase register"
+label = "Accumulator bits"
+max = 32
+min = 2
+path = "accumulator_bits"
+type = "integer"
+
+[[capability.params]]
+default = 8
+help = "the width of a table entry, its sign included"
+label = "Output bits"
+max = 16
+min = 2
+path = "output_bits"
+type = "integer"
+
+[[capability.params]]
+default = 48000
+help = "samples a second"
+label = "Sample rate"
+max = 1000000000
+min = 1
+path = "sample_rate"
+type = "number"
+
+[[capability.params]]
+default = 32
+help = "how many samples to make"
+label = "Samples"
+max = 512
+min = 1
+path = "samples"
+type = "integer"
+
+[[capability.params]]
+default = 6
+help = "how many of the register's top bits address the sine table, at most all of them"
+label = "Table bits"
+max = 12
+min = 1
+path = "table_bits"
+type = "integer"
+
+[[capability.params]]
+default = 3000
+help = "what the register grows by at every sample, below half of its range"
+label = "Tuning word"
+max = 2147483647
+min = 1
+path = "tuning_word"
+type = "integer"
+
+[[capability.views]]
+keys = ["frequency", "period", "resolution"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["address", "n", "phase", "value"]
+key = "steps"
+kind = "table"
