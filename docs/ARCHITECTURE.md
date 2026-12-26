@@ -287,8 +287,11 @@ each, by what its receiver answers: `algoglyph.dsp.modem-symbols` (symbols read,
 theory, lock), `algoglyph.dsp.modem-audio` (a tone heard and its SINAD) or
 `algoglyph.dsp.modem-echo` (a target's distance and speed). All are `contract_version: 1`. A row says
 whether the C ABI receives it from a stream (`live`) and what that receiver may be told
-(`settings`), both from `live.rs`; no row is live yet. `just dsp-bench` times each direction and
-every row.
+(`settings`), both from `live.rs`. `stream.rs` is that receiver, `ag_dsp_modem_*` in the C ABI:
+wideband IQ in, sound (AM, SSB, narrow and wide FM) or symbols (PSK, differential PSK, QAM to 64,
+APSK to 32) out. A setting is told by its id and a number, a refusal has a code and changes nothing,
+and a test holds every setting to changing what comes out. A new live row is a line in `live.rs`.
+`just dsp-bench` times each direction, every row and the live receivers.
 
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
   `crates/algoglyph-kernels/src/filter/capability.rs`: the types, the limits, the rules as data (`RULES`), `validate`, the
