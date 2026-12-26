@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "additive-congruential",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -28,8 +28,15 @@
       },
       "formal": {
         "lean": "algorithm.lean",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.AdditiveCongruential",
+          "title": "Additive congruential generator, the reference cases stated to Lean",
+          "statement": "outputs {seed} {count} = {values}",
+          "proof": "by decide +kernel"
+        },
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own sequence, that every number lies below 2^30, that the lowest bit is the exclusive or of the two lagged ones, and that the circular table computes the sequence; the table's seeding, the statistics and the reference cases are not stated to Lean, and nothing proves that algorithm.rhai computes that model."
+        "scope": "Lean proves, for its own sequence, that every number lies below 2^30, that the lowest bit is the exclusive or of the two lagged ones, and that the circular table computes the sequence, and it states every reference case, seeding included; the statistics are not stated to Lean, and nothing proves that algorithm.rhai computes that model."
       },
       "cases": "cases.json",
       "walk": {
@@ -122,13 +129,13 @@
     },
     "complexity": "one addition per number, a table of 55 words"
   },
-  "declarations_digest": "sha256:166a8c0f48a9e940080a1239d10114bf43bbf6de8bcab0ce58bca0d74fd95f6d",
+  "declarations_digest": "sha256:43a18e847b6efd6471a18adff353fa7c2504f6402339690c8fcdb9c0e56f746b",
   "sources": {
-    "entry": "sha256:51415e6d3ab8db9a3f4371c5dd6f0a7d0e8acb453876827d13b075008c765035",
+    "entry": "sha256:f1189ec06ae190af17ed8779d32f5fa2722d004178a4c1d38d07e90c87078273",
     "rhai": "sha256:7f32e73563c3e4a9293f8eb5ba294870d9ae02b7dfd2dfc006838173fe0be258",
     "cases": "sha256:e5954a8e1a92164872a3d02ae2f5b0298228ba1cc6df93d10208071fd9e85905",
-    "readme": "sha256:51415e6d3ab8db9a3f4371c5dd6f0a7d0e8acb453876827d13b075008c765035",
-    "lean": "sha256:616834f3ffb039012a1a4da5d17305335b551c788754c04b1c5988166b15d25e"
+    "readme": "sha256:f1189ec06ae190af17ed8779d32f5fa2722d004178a4c1d38d07e90c87078273",
+    "lean": "sha256:f0204fb026fc2c09b796be34865d532b653d2750ae32c00aedd8effd93f193d4"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v1",
@@ -156,7 +163,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/additive-congruential/algorithm.lean",
-      "digest": "sha256:616834f3ffb039012a1a4da5d17305335b551c788754c04b1c5988166b15d25e",
+      "digest": "sha256:f0204fb026fc2c09b796be34865d532b653d2750ae32c00aedd8effd93f193d4",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -169,8 +176,9 @@
   },
   "epistemics": {
     "lean_level": {
-      "level": 3,
-      "name": "compiled-properties",
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 5 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -180,7 +188,11 @@
     {
       "version": 1,
       "digest": "sha256:166a8c0f48a9e940080a1239d10114bf43bbf6de8bcab0ce58bca0d74fd95f6d"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:43a18e847b6efd6471a18adff353fa7c2504f6402339690c8fcdb9c0e56f746b"
     }
   ],
-  "digest": "sha256:7a857bae5103a1bb0f6a8b41bfbe1b2ad23e48a3deef1c38b7e2da47f97d172a"
+  "digest": "sha256:27c04d2626441ce84e4a247218bfe54a716d60e6ceaf587327cb146e4456b98d"
 }
