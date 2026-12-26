@@ -1253,6 +1253,7 @@ session.ts  cell states, evaluation, cache vs           runbook.ts  steps: pre, 
 lab.ts      the lab module's JSON ABI (ag_lab_*)        worker.ts   one lab per worker
 client.ts   a worker per lane; cancel ends it           store.ts    IndexedDB: results by fingerprint,
 gist.ts     gist import pinned by revision and digest               drafts
+flow.ts     a flow cell's reference (ADR 0043)          flow-run.ts the workflow it names, run by src/flow
 books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
 views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
@@ -1301,6 +1302,17 @@ written against (`lock.lab`). When that is not this build's lab, the document ru
 gives both digests; a lock with no `lab`, or with this build's, shows none. "Update lock", in the
 notice or the toolbar, accepts this build's contracts and lab and is kept in the draft like any
 other edit. A cell pinned to a contract this build does not have stays blocked until then.
+
+**A flow cell and a package's preview** (ADR 0043). A cell of kind `flow` holds
+`{"flow": id, "digest": sha256}`; `bind` sets a parameter of a node (`keys.n`) from another cell.
+`src/livebook/flow-run.ts`, loaded on first use, finds the workflow by its digest among those the
+document carries (the `algoglyph:flows` comment, a FlowLink each), then by its id among the studio's
+starting graphs, refuses any other digest, and runs it in `src/flow/runtime.ts`. The cell's
+fingerprint includes the build, because the nodes are the page's own code and not the lab's. **Add a
+flow** takes a starting graph or a studio link, and every export attaches what the cells name.
+**Preview** beside a package's **Install** shows what the lab's `describe` read: nothing is installed.
+`test/livebook-flow.test.ts` and `auditFlowCells` of the browser gate hold both, on
+`livebooks/count-a-sort.livemd` and a new document.
 
 **What the browser keeps** (ADR 0036, `src/livebook/store.ts`). Stored results take at most 50 MB
 (`RESULTS_LIMIT`, measured as the bytes of their JSON). A write that passes it removes the least

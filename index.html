@@ -631,9 +631,9 @@
                   <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white"><span x-text="facts.live"></span> live algorithms</h3>
                   <p class="text-sm text-gray-600 dark:text-gray-400">Plates and labs with every knob exposed and every readout measured. A link redraws the same picture.</p>
                 </a>
-                <a :href="'#/book/' + (books.find((b) => b.kind === 'livebook')?.id ?? '')" data-journey="experiment" class="card-link block">
+                <a :href="'#/book/' + (experiment?.id ?? '')" data-journey="experiment" class="card-link block">
                   <p class="mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400">Experiment</p>
-                  <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white" x-text="books.find((b) => b.kind === 'livebook')?.title ?? 'Livebooks'"></h3>
+                  <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white" x-text="experiment?.title ?? 'Livebooks'"></h3>
                   <p class="text-sm text-gray-600 dark:text-gray-400">A livebook computes in your browser: change the map, watch exactly the dependent cells go stale, re-evaluate, check every answer against an independent algorithm.</p>
                 </a>
                 <a href="#/book" data-journey="extend" class="card-link block">

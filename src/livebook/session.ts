@@ -17,6 +17,8 @@
 // again unless forced (Re-evaluate). Each lane (the main line, each branch) has its own worker, so
 // a branch runs beside the main line and a failed or cancelled branch touches nothing outside it.
 import { sha256Hex } from '../core/data';
+import { BUILD } from '../flow/build';
+import { flowRef, type FlowRef } from './flow';
 import { cells, type Cell, type Doc, type Lock, serialize } from './format';
 import { closure, downstream, FORBIDDEN_KEYS, fingerprints, graph, safePath, type Graph } from './graph';
 import type { LabClient } from './client';
@@ -173,6 +175,8 @@ export class Session {
   private lanes = new Map<string, { client: LabClient; chain: Promise<unknown>; installed: Set<string> }>();
   /** The sessions notebook cells are running now. */
   private subs = new Set<Session>();
+  /** The workflows flow cells are running now (src/flow/runtime.ts). */
+  private flows = new Set<{ cancel(): void }>();
   private gen = 0;
   private listeners = new Set<Listener>();
   trusted: boolean;
@@ -217,8 +221,9 @@ export class Session {
     this.doc = doc;
     this.g = graph(doc);
     // a notebook cell's result is the run of a livebook: that livebook's text is part of it
+    // a flow cell runs the page's own nodes, which the lab's digest does not cover: the build does
     this.fps = fingerprints(this.g, this.pin, this.opts.labDigest, (c) => (c.kind === 'notebook'
-      ? `sha256:${sha256Hex(this.opts.books?.(c.source.trim()) ?? '')}` : ''));
+      ? `sha256:${sha256Hex(this.opts.books?.(c.source.trim()) ?? '')}` : c.kind === 'flow' ? BUILD : ''));
     for (const id of [...this.states.keys()]) if (!this.g.nodes.has(id)) this.states.delete(id);
     this.refresh();
     this.emit(null);
@@ -491,6 +496,25 @@ export class Session {
           const v = await ask({ op: 'views', value: out.value });
           if (v.ok) out.views = v.result as View[];
         }
+      } else if (c.kind === 'flow') {
+        const bound: Record<string, unknown> = {};
+        for (const [path, ref] of Object.entries(c.bind ?? {})) {
+          const [cell, ...rest] = ref.split('.');
+          bound[path] = at(this.value(cell), rest.join('.'));
+        }
+        ran.input_digest = digestOf(bound);
+        const { flowRuntime, runFlow } = await import('./flow-run');
+        const runtime = flowRuntime();
+        this.flows.add(runtime);
+        // a source that is no reference is a diagnostic of the graph: this cell never got here with one
+        const r = await runFlow(flowRef(c.source) as FlowRef, this.doc.flows, bound, runtime).finally(() => this.flows.delete(runtime));
+        if (!r) fail({ code: 'cancelled', reason: 'cancelled', field: null, message: 'cancelled while running' });
+        else if (!r.ok) fail({ code: 'invalid_input', reason: r.reason, field: null, message: r.message });
+        else {
+          ran.origin_digest = r.value.digest;
+          const v = await ask({ op: 'views', value: r.value });
+          out = { value: r.value, input: r.input, views: v.ok ? v.result as View[] : [], prints: [], check: null };
+        }
       } else {
         fail({ code: 'invalid_input', reason: 'not_executable', field: null, message: 'this cell does not run here' });
       }
@@ -570,6 +594,8 @@ export class Session {
   cancel(laneId?: string): void {
     if (laneId === undefined) this.gen++;
     for (const sub of this.subs) sub.cancel();
+    // a workflow runs on the page's thread, in no lane: every cancel stops it between two nodes
+    for (const f of this.flows) f.cancel();
     for (const [id, l] of this.lanes) {
       if (laneId !== undefined && id !== laneId) continue;
       l.client.cancel();
@@ -596,6 +622,7 @@ export class Session {
 
   close(): void {
     this.gen++;
+    for (const f of this.flows) f.cancel();
     for (const sub of this.subs) sub.close();
     this.subs.clear();
     for (const l of this.lanes.values()) l.client.close();

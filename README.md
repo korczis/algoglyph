@@ -5496,7 +5496,10 @@ contract; a change makes exactly the cells that read it stale; results say wheth
 computed or cached; branches run in their own workers; a document shared as a GitHub Gist opens
 pinned to its revision and digest and runs nothing until its reader trusts it; one written
 against another lab build says so and still runs. Stored results stay within 50 MB, least recently
-used out first, and a draft is never removed (ADR 0036). Start with the
+used out first, and a draft is never removed (ADR 0036). A package cell shows what it declares before
+it is installed, and a flow cell runs a workflow of the flow studio, named by id and digest; an
+exported document carries it (ADR 0043,
+[Count a sort](https://korczis.github.io/algoglyph/#/book/count-a-sort)). Start with the
 [Pathfinding Laboratory](https://korczis.github.io/algoglyph/#/book/pathfinding-laboratory) and
 its verification runbook. An algorithm that needs no Rust is one Rhai file,
 `algorithms/<name>/algorithm.rhai`; its card and every interface are derived from it

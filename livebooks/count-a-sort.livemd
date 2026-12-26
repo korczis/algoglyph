@@ -1,0 +1,61 @@
+<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"count-a-sort","kind":"livebook"} -->
+
+# Count a sort
+
+A workflow of the [flow studio](#/flow) inside a livebook: seeded keys, a sorting kernel of the
+collection, its compares and writes counted. The cell names the workflow and pins the digest of what
+it computes, so another workflow is never run in its place.
+
+## The keys and the workflow
+
+Change `n` and evaluate again. It is bound to the parameter `n` of the workflow's node `keys`.
+
+<!-- algoglyph:{"cell":"size","kind":"input"} -->
+
+```json
+{ "n": 32 }
+```
+
+<!-- algoglyph:{"cell":"sorting","kind":"flow","bind":{"keys.n":"size.n"}} -->
+
+```json
+{
+  "flow": "sorting",
+  "digest": "sha256:cafab5e5ae66a33a2316bb78b48c6af0a43493b4a75b2c00febda4b468eca7fc"
+}
+```
+
+## Against the limits
+
+A sort by comparisons has to tell n! orders apart, so on its worst input it makes at least
+⌈log₂ n!⌉ compares. It can make fewer on a lucky one, never fewer than n − 1. Comparing every pair
+once takes n(n − 1)/2.
+
+<!-- algoglyph:{"cell":"limits","kind":"rhai"} -->
+
+```rhai
+let bits = 0;
+let rest = 1.0;
+for k in 2..=size.n {
+    rest *= k;
+    while rest >= 2.0 {
+        rest /= 2.0;
+        bits += 1;
+    }
+}
+#{
+    compares: sorting.nodes.sort.counts.Compares,
+    least_on_the_worst_input: if rest > 1.0 { bits + 1 } else { bits },
+    every_pair_once: size.n * (size.n - 1) / 2,
+}
+```
+
+<!-- algoglyph:{"cell":"within","kind":"assert"} -->
+
+```rhai
+#{
+    every_key_came_back: sorting.nodes.sort.sorted.values == size.n,
+    no_key_left_unseen: limits.compares >= size.n - 1,
+    fewer_than_every_pair: limits.compares < limits.every_pair_once,
+}
+```

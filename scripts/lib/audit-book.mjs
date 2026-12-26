@@ -95,6 +95,58 @@ export function shippedBooks(dir = 'livebooks') {
     .filter((d) => d.kind !== 'runbook').map((d) => d.id);
 }
 
+/**
+ * Flow cells and the package preview (ADR 0043), as a reader uses them on a new livebook: a starting
+ * graph and a workflow by its link are added and run, a name or a link that is none is refused, the
+ * export carries both workflows, and a package is read before it is installed, or refused with the
+ * reason an install would give.
+ */
+export async function auditFlowCells(p, { base, where, fail, until, axe, overflow }) {
+  const at = `${where} flow cells`;
+  const said = () => p.locator('[data-flow-add] [role="status"]').textContent();
+  await p.goto(`${base}#/book/count-a-sort`, { waitUntil: 'load' });
+  if (!(await until(() => document.querySelector('[data-flow-open="sorting"]'), null, LAB_START_MS))) { fail(at, 'the flow cell links no workflow'); return; }
+  const link = `${base}${await p.getAttribute('[data-flow-open="sorting"]', 'href')}`;
+  await p.goto(`${base}#/book/new`, { waitUntil: 'load' });
+  await until(() => document.querySelector('#book-title')?.textContent === 'A new livebook' && document.querySelector('[data-flow-toggle]'), null, LAB_START_MS);
+  await p.click('[data-flow-toggle]');
+  if (!(await until(() => document.querySelectorAll('#flow-start option').length > 0, null, LAB_START_MS))) { fail(at, 'the form lists no starting graph'); return; }
+  await p.selectOption('#flow-start', 'spectrum');
+  await p.click('[data-flow-start] button[type="submit"]');
+  for (const [text, name, want] of [['https://example.org/', 'mine', /not a link/], [link, 'No Name', /names no workflow/], [link, 'mine', /Added the cell mine/]]) {
+    await p.fill('#flow-link', text);
+    await p.fill('#flow-name', name);
+    await p.click('[data-flow-linked] button[type="submit"]');
+    if (!want.test(await said() ?? '')) fail(at, `the link ${text.slice(0, 40)} named ${name} answers "${await said()}"`);
+  }
+  await axe(p, at);
+  await overflow(p, at);
+  await p.click('[data-evaluate="spectrum"]');
+  await p.click('[data-evaluate="mine"]');
+  if (!(await until(() => ['spectrum', 'mine'].every((id) => document.querySelector(`[data-cell="${id}"]`)?.dataset.status === 'evaluated'), null, LAB_START_MS))) fail(at, 'the added workflows did not run');
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: LAB_START_MS }), p.click('[data-export]')]);
+  const text = readFileSync(await dl.path(), 'utf8');
+  const carried = JSON.parse(/<!-- algoglyph:flows\n([\s\S]*?)\n-->/.exec(text)?.[1] ?? '{}');
+  if (Object.keys(carried).length !== 2) fail(at, `the export carries ${Object.keys(carried).length} workflow(s), not 2`);
+  // the package preview: read, not installed; then a broken one
+  const source = (body) => ['<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Packaged', '', '## Square', '',
+    '<!-- algoglyph:{"cell":"square","kind":"package"} -->', '', '```rhai', '//! # Square', '//!', '//! A number squared.', ...body, '```', ''].join('\n');
+  await p.click('[data-source-toggle]');
+  for (const [body, want] of [[['fn example() { #{ x: 3 } }', 'fn run(i) { #{ y: i.x * i.x } }', 'fn check(i, o) { o.y == i.x * i.x }'], /user\.square, version 1[\s\S]*x = 3[\s\S]*sha256:/], [['fn run(i) { i }'], /invalid_package/]]) {
+    await p.fill('[data-source] textarea', source(body));
+    await p.click('[data-source] button:has-text("Apply")');
+    await p.click('[data-preview="square"]');
+    if (!(await until((re) => new RegExp(re).test(document.querySelector('[data-package-preview="square"]')?.textContent ?? ''), want.source, LAB_START_MS))) {
+      fail(at, `the preview says "${await p.textContent('[data-package-preview="square"]')}"`);
+    }
+    if (await p.getAttribute('[data-cell="square"]', 'data-status') === 'evaluated') fail(at, 'the preview installed the package');
+    await axe(p, `${at} preview`);
+    await p.click('[data-preview="square"]');
+    if (await p.isVisible('[data-package-preview="square"]')) fail(at, 'the preview does not close');
+  }
+  await p.click('[data-revert]');
+}
+
 export async function auditShipped(p, { base, where, fail, until, axe, overflow }) {
   for (const id of shippedBooks()) {
     const at = `${where} ${id}`;
