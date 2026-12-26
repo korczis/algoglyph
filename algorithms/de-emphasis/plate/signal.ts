@@ -3,6 +3,7 @@
 // the analogue network every station and receiver was first built with.
 import { fmtHz, MUL, type Meter, type SignalKernel, type View } from '../../../src/engines/signal/trace';
 import { mulberry32, noise } from '../../../src/engines/signal/input';
+import { fft } from '../../../src/kernels/signal/_fft';
 
 /** The top of the audio band an FM station sends. */
 const TOP = 15000;
@@ -40,13 +41,10 @@ export function spectrum(x: Float64Array, count: number): Float64Array {
   const cos = Float64Array.from({ length: BLOCK }, (_, n) => Math.cos((2 * Math.PI * n) / BLOCK));
   const blocks = Math.floor(x.length / BLOCK);
   for (let b = 0; b < blocks; b++) {
-    const s = x.subarray(b * BLOCK, (b + 1) * BLOCK).map((v, n) => v * (1 - cos[n]));
-    for (let k = 1; k < count; k++) {
-      let re = 0;
-      let im = 0;
-      for (let n = 0, a = 0; n < BLOCK; n++, a = (a + k) % BLOCK) { re += s[n] * cos[a]; im += s[n] * cos[(a + BLOCK / 4) % BLOCK]; }
-      p[k] += (re * re + im * im) / blocks;
-    }
+    const re = Float64Array.from(cos, (c, n) => x[b * BLOCK + n] * (1 - c));
+    const im = new Float64Array(BLOCK);
+    fft(re, im);
+    for (let k = 1; k < count; k++) p[k] += (re[k] * re[k] + im[k] * im[k]) / blocks;
   }
   return p;
 }
