@@ -135,10 +135,10 @@
   },
   "declarations_digest": "sha256:9588faaf25a24dc92833ef5e19a4b5822c8ff07aa1f585ffb9fe343e3568d030",
   "sources": {
-    "entry": "sha256:ffbbf960579c8ef845612f15bb998bfbb7c6ca0ec687f5af383d1dbdafbbd3cc",
+    "entry": "sha256:b8ada927c15e5d3e23874e0abd323e552bf8b533ff6c9059b7925e6af1f7a83d",
     "rhai": "sha256:b95328a2b96d70ef7b3eb12faecf9d590da0dedee2ab52c17f7e4a05bacb0691",
     "cases": "sha256:db773769df8c2705fe3d1ffd0791a82d8b81f3be9a114dcfbc1ce0878d255748",
-    "readme": "sha256:ffbbf960579c8ef845612f15bb998bfbb7c6ca0ec687f5af383d1dbdafbbd3cc",
+    "readme": "sha256:b8ada927c15e5d3e23874e0abd323e552bf8b533ff6c9059b7925e6af1f7a83d",
     "lean": "sha256:b1606b8d78427b3398e54603aaa4951a253584c0d43a466f335d00b337da1b8c"
   },
   "versions": {
@@ -192,5 +192,5 @@
       "digest": "sha256:9588faaf25a24dc92833ef5e19a4b5822c8ff07aa1f585ffb9fe343e3568d030"
     }
   ],
-  "digest": "sha256:d9cf5df88eb8e06a10166e107dd29ef11bc8ec18e0e1804d034cbef30093a7d3"
+  "digest": "sha256:b4820786d9b6ac7e744f158bc8142d7fe292b12661f892829ab48933c9442965"
 }

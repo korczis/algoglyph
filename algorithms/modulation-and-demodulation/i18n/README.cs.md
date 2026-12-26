@@ -140,7 +140,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:f074d6f44adfac40b5d828914dfd7db1513d4ffb94ae7c6421158f7e6000a920` |
+| Kontrakt | verze 1, `sha256:451fdce21d9fe0c85e6bffee9427e1df74faa1156f9a92e932ce12d954d8ed92` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/modulation-and-demodulation/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

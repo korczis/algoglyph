@@ -157,7 +157,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:bf01497315313ca8ce784543bbd3b294e357798355f83891308e3bcb6c752317` |
+| Kontrakt | verze 1, `sha256:42577f548a0704bcf9658e975653b946777be2286dbfc62a541dd18a8e4eb18f` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/ach-matrix/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
