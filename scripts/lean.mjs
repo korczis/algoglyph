@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  ALLOWED_AXIOMS, auditFindings, checkOpenGoals, discover, moduleOf, OPEN_GOALS_FILE, pinnedVersion,
+  ALLOWED_AXIOMS, auditFailure, auditFindings, checkOpenGoals, discover, moduleOf, OPEN_GOALS_FILE, pinnedVersion,
   proofs, readOpenGoals, runningVersion, scan, TOOLCHAIN_FILE,
 } from './lib/lean.mjs';
 
@@ -77,7 +77,8 @@ function printOpenGoals(goals) {
 }
 
 function lake(root, lakeArgs, quiet = false) {
-  return spawnSync('lake', lakeArgs, { cwd: root, encoding: 'utf8', stdio: quiet ? 'pipe' : 'inherit' });
+  // the audit prints a line a declaration: past Node's default of 1 MiB the run was killed with no word why
+  return spawnSync('lake', lakeArgs, { cwd: root, encoding: 'utf8', stdio: quiet ? 'pipe' : 'inherit', maxBuffer: 1 << 28 });
 }
 
 /**
@@ -103,7 +104,7 @@ function axiomAudit(root, files, goals) {
     '',
   ].join('\n'));
   const r = lake(root, ['env', 'lean', file], true);
-  if (r.status !== 0) return { error: `${r.stdout}${r.stderr}`.trim() };
+  if (r.status !== 0) return { error: auditFailure(r) };
   const decls = r.stdout.split('\n').filter((l) => l.startsWith('AXIOMS\t')).map((l) => {
     const [, module, name, axs] = l.split('\t');
     return { module, name, axioms: axs ? axs.split(',') : [] };

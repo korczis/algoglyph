@@ -81,7 +81,7 @@ fn check(input, output) {
         let short = 1.0 - (2.0 * b * t) ** 2;
         // where the two sines and what they stand over are zero together the value is that of the limit
         let gap = if i == half { h - 1.0 } else if short.abs() < 0.001 { (h - PI() / 4.0 * sin(PI() * t) / (PI() * t)) / 1000.0 }
-            else { h - (sin(PI() * (1.0 - b) * t) + sin(PI() * (1.0 + b) * t)) / (2.0 * PI() * t * short) };
+        else { h - (sin(PI() * (1.0 - b) * t) + sin(PI() * (1.0 + b) * t)) / (2.0 * PI() * t * short) };
         if gap.abs() > 0.000001 {
             return false;
         }

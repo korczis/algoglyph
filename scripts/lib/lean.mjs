@@ -213,6 +213,12 @@ export function checkOpenGoals(goals, texts) {
   return findings;
 }
 
+/** Why the audit's run ended badly: what stopped it, and what it said beside the axioms. */
+export function auditFailure(r) {
+  const said = `${r.stdout ?? ''}\n${r.stderr ?? ''}`.split('\n').filter((l) => l && !l.startsWith('AXIOMS\t'));
+  return [r.error?.message ?? (r.signal ? `stopped by ${r.signal}` : `exit ${r.status}`), ...said].join('\n');
+}
+
 /**
  * The declarations the axiom audit refuses, given the open goals: any axiom beyond Lean's three,
  * except `sorryAx` behind a listed theorem (or a declaration Lean generated inside it); and every
