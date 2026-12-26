@@ -1,0 +1,341 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "articulation-points",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "cut-vertex-graph",
+          "statement": "vertices is an integer from 1 to 300, start is one of the vertices 0 to vertices − 1, and edges is a list of at most 600 undirected edges [from, to] between those vertices; loops and repeated edges are allowed, and a third number in an edge is not read."
+        }
+      ],
+      "oracle": "cuts-by-deletion",
+      "properties": [
+        "cut-iff-deletion-separates",
+        "blocks-stay-joined",
+        "blocks-in-order-closed",
+        "cut-counts-recount",
+        "cut-trace-replays"
+      ],
+      "trace": {
+        "path": "events",
+        "adapter": "cut-events"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean maturity: compiled property proofs of a model. It proves that a vertex with at most one neighbour, loops aside, is never a cut vertex: every walk between two other vertices has a walk that avoids it. It does not connect low points to the definition, and says nothing about the blocks. Nothing proves that algorithm.rhai computes this model; the Rhai is conformance-tested by the independent oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "ArticulationPoints",
+          "title": "Articulation points, the reference cases stated to Lean",
+          "statement": "cuts {vertices} (ConnectedComponents.edges {edges}) = {points}",
+          "proof": "by decide"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "children[v] >= 2",
+          "replace": "children[v] >= 1"
+        },
+        "editViolates": "cut-iff-deletion-separates",
+        "editLabel": "a vertex is flagged exactly when deleting it separates its piece",
+        "stepWord": "Event",
+        "lieViolates": [
+          "cut-iff-deletion-separates",
+          "blocks-stay-joined",
+          "blocks-in-order-closed",
+          "cut-counts-recount",
+          "cut-trace-replays"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Find the articulation points with one depth-first search and low points, a vertex being one exactly when some child's subtree has no back edge climbing above it.",
+        "Read the low points off the DFS tree (the thick edges) and the back edges (the frontier colour) they are computed from.",
+        "Count the biconnected blocks, the pieces that stay connected when any single vertex is removed, which share at most one vertex with each other, always an articulation point."
+      ],
+      "misconceptions": [
+        "Lying on a cycle does not spare a vertex; one where a cycle meets a branch or another cycle is still the only way between them, and the plate counts those apart as articulation points on a cycle.",
+        "Every end of a bridge is a cut vertex; an end with no other edge is not, since deleting it leaves the rest in one piece."
+      ],
+      "exercises": [
+        {
+          "id": "any-root-separates",
+          "prompt": "Flag a root as soon as it has one tree child instead of two. The start of the reference graph lies on a triangle and deleting it separates nothing; the oracle names it.",
+          "input": {
+            "vertices": 10,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "children[v] >= 2",
+              "replace": "children[v] >= 1"
+            }
+          ],
+          "violates": [
+            "cut-iff-deletion-separates",
+            "cut-counts-recount"
+          ]
+        },
+        {
+          "id": "climb-above-only",
+          "prompt": "Close a block only when the subtree does not even reach the vertex itself, the rule for bridges. Vertices where cycles meet are then missed and the edges of a cycle stay without a block.",
+          "input": {
+            "vertices": 10,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "low[u] >= disc[p]",
+              "replace": "low[u] > disc[p]"
+            }
+          ],
+          "violates": [
+            "cut-iff-deletion-separates",
+            "blocks-stay-joined",
+            "blocks-in-order-closed",
+            "cut-counts-recount",
+            "cut-trace-replays"
+          ]
+        },
+        {
+          "id": "bridge-counted-as-cycle",
+          "prompt": "Count a block of a single edge as one that holds a cycle. On a path the middle vertex is a cut vertex and lies on no cycle, yet `on_cycle` now says 1.",
+          "input": {
+            "vertices": 3,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "size[block[i]] >= 2",
+              "replace": "size[block[i]] >= 1"
+            }
+          ],
+          "violates": [
+            "cut-counts-recount"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The missed cut vertices again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "vertices": 10,
+            "start": 0,
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "low[u] >= disc[p]",
+              "replace": "low[u] > disc[p]"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "cut-iff-deletion-separates",
+            "blocks-stay-joined",
+            "blocks-in-order-closed",
+            "cut-counts-recount",
+            "cut-trace-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(V + E)"
+  },
+  "declarations_digest": "sha256:64f59bbdaed2324adf76cec7f14765e94684858c025e4f20d551f375ba24969c",
+  "sources": {
+    "entry": "sha256:ca0b26c3d0b11e3f711b81349e8a1a08da603f1bc63b6cfa0ed9155f3d971bed",
+    "rhai": "sha256:29693f730b6430a7bf2762e474ad82d85be6f4e33d4274ac82bd837a1496ed6a",
+    "cases": "sha256:ab1b69a891a7f87c8d7570508041db7668b09c481204f80281a866d36b1e49ba",
+    "readme": "sha256:ca0b26c3d0b11e3f711b81349e8a1a08da603f1bc63b6cfa0ed9155f3d971bed",
+    "lean": "sha256:3589b3e3b81e345c1c478dc26b907ae3439099ba7e2708a09fea62d059ddcbda"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:9bffc6197290b22ece1fda34edc532616aff37b720f9d7477d7b6b5b182c2d43"
+    }
+  },
+  "registry": {
+    "validators": [
+      "cut-vertex-graph"
+    ],
+    "oracle": "cuts-by-deletion",
+    "properties": [
+      "cut-iff-deletion-separates",
+      "blocks-stay-joined",
+      "blocks-in-order-closed",
+      "cut-counts-recount",
+      "cut-trace-replays"
+    ],
+    "adapter": "cut-events"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/articulation-points/algorithm.lean",
+      "digest": "sha256:3589b3e3b81e345c1c478dc26b907ae3439099ba7e2708a09fea62d059ddcbda",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:64f59bbdaed2324adf76cec7f14765e94684858c025e4f20d551f375ba24969c"
+    }
+  ],
+  "digest": "sha256:d0f7f10319f87e5b0298ec8958fa0f4df64f59c05198153521f9d9e22e401a5a"
+}
