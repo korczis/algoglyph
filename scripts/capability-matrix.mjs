@@ -402,15 +402,17 @@ function callableGate() {
   }
 }
 
+// The exit code is set and node ends by itself: process.exit() drops what a pipe has not taken yet, and
+// on a loaded runner the list of reasons ended in its middle.
 function main() {
-  if (process.argv.includes('--callable')) process.exit(callableGate());
+  if (process.argv.includes('--callable')) { process.exitCode = callableGate(); return; }
   const m = build();
   const outs = {
     'public/capability-coverage.json': `${JSON.stringify({ states: cfg.states, columns: Object.fromEntries(COLUMNS.map((c) => [c, { state: cfg.columns[c].state, holds: cfg.columns[c].holds }])), not_applicable: cfg.not_applicable ?? [], rows: m.rows, gaps: Object.fromEntries(COLUMNS.map((c) => [c, m.gaps[c].length])), applicable: m.applicable, ceilings: cfg.ceilings, plates: { live: m.plates.live, without_interaction: m.plates.silent.length, ceiling: cfg.plates.interaction.max } }, null, 1)}\n`,
     'docs/CAPABILITY-COVERAGE.md': markdown(m),
     'docs/capability-coverage.svg': svg(m),
   };
-  if (process.argv.includes('--negative-control')) process.exit(negativeControl(m) ? 1 : 0);
+  if (process.argv.includes('--negative-control')) { process.exitCode = negativeControl(m) ? 1 : 0; return; }
   let bad = 0;
   for (const c of COLUMNS) {
     const n = m.gaps[c].length;
@@ -429,7 +431,7 @@ function main() {
     const p = join(ROOT, f);
     if (CHECK) { if (!existsSync(p) || read(p) !== t) { console.error(`FAIL ${f} is stale; run node scripts/capability-matrix.mjs`); bad++; } } else writeFileSync(p, t);
   }
-  process.exit(bad ? 1 : 0);
+  process.exitCode = bad ? 1 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
