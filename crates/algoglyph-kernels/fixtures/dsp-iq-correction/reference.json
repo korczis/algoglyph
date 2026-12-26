@@ -1,0 +1,14 @@
+{
+  "contract_version": 1,
+  "rate_hz": 2400000,
+  "stations": [
+    { "offset_hz": 400000, "level_dbfs": -10 },
+    { "offset_hz": -700000, "level_dbfs": -45 }
+  ],
+  "noise_dbfs": -50,
+  "gain_db": 0.6,
+  "phase_deg": 2.5,
+  "dc_i": 0.02,
+  "dc_q": -0.01,
+  "seed": 7
+}

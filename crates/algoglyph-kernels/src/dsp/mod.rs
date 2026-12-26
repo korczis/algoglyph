@@ -18,6 +18,8 @@
 //! - [`narrow`]: narrowband FM and AM receivers, from wideband IQ to 48 kHz audio.
 //! - [`mode_s`]: a receiver of the squitters aircraft send on 1090 MHz, and [`squitter`]: what they
 //!   say (address, callsign, altitude, position, velocity) and the parity that guards it.
+//! - [`iq`]: a radio's own DC and the mirror image of its I and Q mismatch, measured from the
+//!   samples and taken out of them.
 //! - [`fft`]: the planned in-place FFT, in `f32` or `f64`.
 //! - [`spectrum`]: [`spectrum::SpectrumAnalyzer`], a stream's averaged power spectrum in dBFS at a
 //!   display's bins, its noise floor and its peaks.
@@ -26,7 +28,8 @@
 //!   [`synth::Transmitter`], a station streamed block by block (pilot, L-R, RDS, noise).
 //! - [`abi`] (feature `dsp-abi`): the streaming C ABI, for wasm32 and for native hosts.
 //! - [`capability`] (feature `dsp-capability`): the capabilities `algoglyph.dsp.fm-receive`,
-//!   `algoglyph.dsp.fir-design` and `algoglyph.dsp.spectrum`, JSON in and out, served by the
+//!   `algoglyph.dsp.fir-design`, `algoglyph.dsp.iq-correction` and `algoglyph.dsp.spectrum`, JSON in
+//!   and out, served by the
 //!   runtime's registry.
 //!
 //! Taken alone with `default-features = false, features = ["dsp"]`: no dependency, no export.
@@ -36,6 +39,7 @@ pub mod decim;
 pub mod fft;
 pub mod fir;
 pub mod fm;
+pub mod iq;
 pub mod measure;
 pub mod mode_s;
 pub mod narrow;

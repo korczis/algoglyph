@@ -5,6 +5,8 @@
 //!   [`super::synth::Transmitter`], received by [`super::fm::WfmReceiver`] and measured.
 //! - [`fir_design`]: `algoglyph.dsp.fir-design`, a Kaiser-window low-pass by [`super::fir`] and
 //!   its measured response.
+//! - [`iq_correction`]: `algoglyph.dsp.iq-correction`, a radio's own DC and mirror images, found and
+//!   taken out by [`super::iq::IqBalance`].
 //! - [`mode_s`]: `algoglyph.dsp.mode-s`, aircraft on 1090 MHz put on the air by
 //!   [`super::synth::Squitters`] and received by [`super::mode_s::ModeSReceiver`], or their frames
 //!   read as they stand.
@@ -17,6 +19,7 @@
 //! so the same request reads the same on every machine; the rules of each contract name its steps.
 pub mod fir_design;
 pub mod fm_receive;
+pub mod iq_correction;
 pub mod mode_s;
 pub mod spectrum;
 

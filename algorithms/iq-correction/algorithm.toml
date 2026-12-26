@@ -1,0 +1,131 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "iq-correction"
+title = "Blind IQ correction"
+status = "live"
+engine = "custom"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = false
+lean = true
+cases = false
+contract = false
+case_theorems = false
+i18n = false
+plate = true
+rust = false
+tests = true
+benches = false
+
+[flow]
+block = false
+reason = "the request field rate_hz (number) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.dsp.iq-correction"
+tool = "algoglyph_dsp_iq-correction"
+contract_version = 1
+kind = "rust"
+contract_digest = "sha256:7d54c10f53b495f23f1e2d5c6a9ee10af7e304689b917bf6fed63ec4cca2ebd0"
+
+[[capability.params]]
+default = 0.5
+help = "How much of the weaker side must follow the stronger, from 0 to 1; 0.5 when absent."
+label = "Coherence"
+path = "coherence"
+type = "number"
+
+[[capability.params]]
+default = 20
+help = "How far one side of a pair must stand above the other to be believed, in dB, from 3 to 60;\n20 when absent."
+label = "Contrast db"
+path = "contrast_db"
+type = "number"
+
+[[capability.params]]
+default = 0.02
+help = "The constant the radio adds to I and to Q, full scale 1, from -0.5 to 0.5; 0 when absent."
+label = "Dc i"
+path = "dc_i"
+type = "number"
+
+[[capability.params]]
+default = -0.01
+label = "Dc q"
+path = "dc_q"
+type = "number"
+
+[[capability.params]]
+default = 0.6
+help = "How much stronger the radio's Q path is than its I path, in dB, from -6 to 6; 0 when\nabsent."
+label = "Gain db"
+path = "gain_db"
+type = "number"
+
+[[capability.params]]
+default = -50
+help = "The noise's total power, in dBFS, from -140 to 0; none when absent."
+label = "Noise dbfs"
+path = "noise_dbfs"
+type = "integer"
+
+[[capability.params]]
+default = 2.5
+help = "How far the radio's Q is off the right angle, in degrees, from -45 to 45; 0 when absent."
+label = "Phase deg"
+path = "phase_deg"
+type = "number"
+
+[[capability.params]]
+default = 2400000
+help = "The sample rate, in Hz, from 48000 to 20000000."
+label = "Rate hz"
+path = "rate_hz"
+type = "number"
+
+[[capability.params]]
+default = 131072
+help = "How many samples, from 65536 to 524288; 131072 when absent."
+label = "Samples"
+min = 0
+path = "samples"
+type = "integer"
+
+[[capability.params]]
+default = 7
+help = "The seed of the stations' audio and of the noise, 1 to 4294967295; 1 when absent."
+label = "Seed"
+min = 0
+path = "seed"
+type = "integer"
+
+[[capability.params]]
+help = "The stations of the band, at most 8."
+label = "Stations"
+path = "stations"
+type = "json"
+
+[[capability.params.default]]
+level_dbfs = -10
+offset_hz = 400000
+
+[[capability.params.default]]
+level_dbfs = -45
+offset_hz = -700000
+
+[[capability.views]]
+keys = ["bin_hz", "capability", "contract_version", "correction.dc_i", "correction.dc_q", "correction.gain_db", "correction.phase_deg", "dc_after_dbfs", "dc_before_dbfs", "first_hz", "frames", "image_after_db", "image_before_db", "pairs", "spread_db"]
+kind = "readouts"
+
+[[capability.views]]
+key = "after_db"
+kind = "chart"
+
+[[capability.views]]
+key = "before_db"
+kind = "chart"

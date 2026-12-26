@@ -139,6 +139,33 @@ fn add_noise_from(x: &mut [C32], level_db: f64, seed: u64) -> u64 {
     s
 }
 
+/// Audio like a voice's: seeded noise below about `cut` Hz, an rms of 0.4.
+pub fn murmur(n: usize, rate: f64, cut: f64, seed: u64) -> Vec<f64> {
+    let mut x = vec![C32::default(); n];
+    add_noise(&mut x, 0.0, seed);
+    let a = 1.0 - (-TAU * cut / rate).exp();
+    // the noise's real half has a power of 1/2, and the smoothing leaves a / (2 - a) of it
+    let gain = 0.4 * (2.0 * (2.0 - a) / a).sqrt();
+    let mut y = 0.0;
+    x.iter()
+        .map(|v| {
+            y += a * (f64::from(v.re) - y);
+            gain * y
+        })
+        .collect()
+}
+
+/// Put `x` through a radio whose Q path is `gain_db` stronger than I and `phase_deg` off the right
+/// angle, and that adds the constant (`dc_i`, `dc_q`): the faults [`super::iq`] takes out again.
+pub fn unbalance(x: &mut [C32], gain_db: f64, phase_deg: f64, dc_i: f64, dc_q: f64) {
+    let g = 10f64.powf(gain_db / 20.0);
+    let (s, c) = phase_deg.to_radians().sin_cos();
+    for v in x.iter_mut() {
+        let (i, q) = (f64::from(v.re), f64::from(v.im));
+        *v = C32::new((i + dc_i) as f32, (g * (q * c + i * s) + dc_q) as f32);
+    }
+}
+
 /// Round to the 8-bit grid of an SDR's ADC (full scale 1), as the device would deliver it.
 pub fn quantise_int8(x: &mut [C32]) {
     let q = |v: f32| (v * 127.0).round().clamp(-128.0, 127.0) / 127.0;

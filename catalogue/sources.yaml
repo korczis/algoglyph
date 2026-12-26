@@ -2073,3 +2073,15 @@ sources:
     year: 1977
     kind: paper
     url: https://doi.org/10.2307/2318871
+  - id: valkama-2001-iq
+    title: 'Advanced Methods for I/Q Imbalance Compensation in Communication Receivers (IEEE Transactions on Signal Processing 49(10), 2335–2344)'
+    author: Mikko Valkama, Markku Renfors, Visa Koivunen
+    year: 2001
+    kind: paper
+    url: https://doi.org/10.1109/78.950789
+  - id: anttila-2008-iq
+    title: 'Circularity-Based I/Q Imbalance Compensation in Wideband Direct-Conversion Receivers (IEEE Transactions on Vehicular Technology 57(4), 2099–2113)'
+    author: Lauri Anttila, Mikko Valkama, Markku Renfors
+    year: 2008
+    kind: paper
+    url: https://doi.org/10.1109/TVT.2007.909269

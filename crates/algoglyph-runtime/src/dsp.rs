@@ -1,10 +1,11 @@
 //! The radio's signal processing as capabilities: `algoglyph.dsp.fm-receive`, a broadcast FM
 //! station received and measured, `algoglyph.dsp.fir-design`, a Kaiser-window low-pass and its
-//! response, `algoglyph.dsp.spectrum`, a signal's averaged spectrum and its peaks, and
+//! response, `algoglyph.dsp.iq-correction`, a radio's own faults found in its samples and taken out,
+//! `algoglyph.dsp.spectrum`, a signal's averaged spectrum and its peaks, and
 //! `algoglyph.dsp.mode-s`, aircraft received on 1090 MHz. The computation, validation, limits and refusals are the kernel's
 //! (`algoglyph_kernels::dsp::capability`); this file only describes them to the registry.
 use algoglyph_kernels::contract::Refusal;
-use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm, mode_s as ms, spectrum as sp};
+use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm, iq_correction as iq, mode_s as ms, spectrum as sp};
 use serde_json::{json, Value};
 
 use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError, Registry};
@@ -21,12 +22,16 @@ pub const MODE_S_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixture
 /// Published frames to read, one of them damaged.
 pub const MODE_S_FRAMES: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-mode-s/frames.json");
 
-/// Register the four capabilities.
+/// The reference radio: 0.6 dB and 2.5 degrees out, with DC, a strong station and a weak one.
+pub const IQ_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-iq-correction/reference.json");
+
+/// Register the five capabilities.
 pub fn register(r: &mut Registry) {
     r.register(Box::new(FmReceive));
     r.register(Box::new(FirDesign));
     r.register(Box::new(Spectrum));
     r.register(Box::new(ModeS));
+    r.register(Box::new(IqCorrection));
 }
 
 fn rules(rules: &[(&str, &str)]) -> Value {
@@ -221,9 +226,76 @@ impl Capability for ModeS {
     }
 }
 
+pub struct IqCorrection;
+
+impl Capability for IqCorrection {
+    fn descriptor(&self) -> Descriptor {
+        let reference: Value = serde_json::from_str(IQ_REFERENCE).expect("the fixture is JSON");
+        Descriptor {
+            id: iq::CAPABILITY_ID.into(),
+            contract_version: iq::CONTRACT_VERSION,
+            title: "A radio's mirror images and DC, found in its samples and taken out".into(),
+            summary: format!(
+                "Put a band of up to {} stations through a radio whose I and Q paths differ in gain and phase and \
+                 which adds a constant, find those faults from the samples alone and take them out (or use a \
+                 correction given): the answer names the mismatch, each station's mirror image in dB before and \
+                 after, and both spectra.",
+                iq::MAX_STATIONS
+            ),
+            catalogue: vec!["iq-correction".into()],
+            input_schema: schema_of::<iq::IqCorrectionRequest>(),
+            output_schema: schema_of::<iq::IqCorrectionResult>(),
+            error_schema: schema_of::<iq::ContractError>(),
+            limits: json!({
+                "rate_hz": [iq::RATE_HZ.0, iq::RATE_HZ.1],
+                "max_stations": iq::MAX_STATIONS,
+                "level_dbfs": [iq::LEVEL_DBFS.0, iq::LEVEL_DBFS.1],
+                "deviation_hz": [iq::DEVIATION_HZ.0, iq::DEVIATION_HZ.1],
+                "gain_db": [iq::GAIN_DB.0, iq::GAIN_DB.1],
+                "phase_deg": [iq::PHASE_DEG.0, iq::PHASE_DEG.1],
+                "dc": [iq::DC.0, iq::DC.1],
+                "contrast_db": [iq::CONTRAST_DB.0, iq::CONTRAST_DB.1],
+                "coherence": [iq::COHERENCE.0, iq::COHERENCE.1],
+                "samples": [iq::SAMPLES.0, iq::SAMPLES.1],
+                "bins": iq::BINS,
+                "max_request_bytes": iq::MAX_REQUEST_BYTES,
+            }),
+            rules: rules(&iq::RULES),
+            errors: iq::Reason::ALL.iter().map(|r| json!({ "code": word(r.code()), "reason": word(*r) })).collect(),
+            examples: vec![
+                Example { name: "reference".into(), input: reference },
+                Example {
+                    name: "nothing-to-learn-from".into(),
+                    input: json!({ "rate_hz": 1000000, "stations": [], "noise_dbfs": -40, "gain_db": 1, "samples": 65536 }),
+                },
+            ],
+        }
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        let result = iq::handle(input)?;
+        Ok(serde_json::to_value(result).expect("the result types always serialise"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_iq_example_runs_and_the_descriptor_is_read_from_the_kernel() {
+        let d = IqCorrection.descriptor();
+        let run = |ex: &Example| IqCorrection.invoke(&ex.input.to_string()).unwrap_or_else(|e| panic!("{}: {e}", ex.name));
+        let (radio, noise) = (run(&d.examples[0]), run(&d.examples[1]));
+        assert!(radio["image_after_db"].as_f64() < radio["image_before_db"].as_f64());
+        assert_eq!((&noise["pairs"], &noise["image_after_db"]), (&json!(0), &noise["image_before_db"]));
+        assert_eq!(d.limits["max_stations"], iq::MAX_STATIONS);
+        assert_eq!(d.errors.as_array().unwrap().len(), iq::Reason::ALL.len());
+        assert_eq!(d.rules.as_object().unwrap().len(), iq::RULES.len());
+        assert!(d.summary.contains(&iq::MAX_STATIONS.to_string()), "the summary names the kernel's own limit");
+        let e = IqCorrection.invoke(r#"{"rate_hz":1000000,"stations":[],"gain_db":9}"#).unwrap_err();
+        assert_eq!((e.code.as_str(), e.reason.as_str(), e.field.as_deref()), ("invalid_input", "invalid_parameter", Some("gain_db")));
+    }
 
     #[test]
     fn every_mode_s_example_runs_and_the_descriptor_is_read_from_the_kernel() {

@@ -69,6 +69,29 @@
 //!                                               Frequencies are fractions of the sample rate from
 //!                                               the centre: Hz = centre + rate * fraction
 //!
+//!   ag_dsp_iq_new(size, every, memory)          an IqBalance: the radio's DC and mirror images
+//!                                               taken out of its IQ. Frames of size samples (a
+//!                                               power of two, 64..=16384), on average one in
+//!                                               every (2..=1024) looked at, memory of them
+//!                                               (8..=65536) remembered; usual: 1024, 8, 64; 0
+//!                                               when refused. run, run_i16 and run_i8 give as many
+//!                                               complex samples as they took, at ag_dsp_output
+//!   ag_dsp_iq_state(h) -> *f64                  9 f64, valid until the next call on h:
+//!                                                0 the constant taken away, I   1 and Q
+//!                                                2 the image, real part         3 and imaginary
+//!                                                4 as Q against I, dB           5 and degrees off
+//!                                                6 frames in the averages       7 pairs trusted
+//!                                                8 how far those disagree, dB; NaN without any
+//!   ag_dsp_iq_pairs(h) -> *f32                  size/2 - 1 pairs of bins, from the centre
+//!                                               outwards, 4 f32 each: the power above it, the
+//!                                               power below, their product's two parts; for a
+//!                                               rule of the host's own, with set
+//!   ag_dsp_iq_set(h, dc_i, dc_q, re, im)        use this correction and hold it; 0, and nothing
+//!                                               changes, when it is none
+//!   ag_dsp_iq_hold(h, on)                       keep the correction as it is, or follow again
+//!   ag_dsp_iq_forget(h)                         forget the frames, not the correction: the radio
+//!                                               was tuned elsewhere; each 0 if not an IqBalance
+//!
 //!   ag_dsp_mode_s_new(rate, offset)             a ModeSReceiver of aircraft's squitters, for a
 //!                                               stream whose 1090 MHz lies offset Hz from its
 //!                                               centre; 0 when refused (2 to 24 MS/s). run,
@@ -109,6 +132,7 @@
 //! Handles belong to the thread that made them (a worklet or a radio worker): another thread
 //! sees none of them.
 use super::fm::{Channelizer, WfmReceiver};
+use super::iq::{Correction, IqBalance, IqRules, IqSettings};
 use super::mode_s::{self, ModeSReceiver};
 use super::narrow::{AmReceiver, NfmReceiver};
 use super::spectrum::{PeakRules, SpectrumAnalyzer};
@@ -127,6 +151,7 @@ enum Block {
     Am(Box<AmReceiver>),
     Tx(Box<Transmitter>),
     Spectrum(Box<SpectrumAnalyzer>),
+    Iq(Box<IqBalance>),
     ModeS(Box<ModeSReceiver>),
     Sky(Box<Squitters>),
 }
@@ -228,6 +253,12 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
             out_f.len() as u32
         }
         Block::Spectrum(a) => a.process(&input[..n]) as u32,
+        Block::Iq(b) => {
+            out_c.clear();
+            out_c.extend_from_slice(&input[..n]);
+            b.process(out_c);
+            n as u32
+        }
         Block::ModeS(r) => {
             rows.clear();
             text.clear();
@@ -417,7 +448,7 @@ pub extern "C" fn ag_dsp_run_i8(h: u32, n: usize) -> u32 {
 pub extern "C" fn ag_dsp_output(h: u32) -> *const f32 {
     with(h, |s| match &mut s.block {
         Block::Spectrum(a) => a.last().map_or(core::ptr::null(), |l| l.db().as_ptr()),
-        Block::Chan(_) | Block::Tx(_) | Block::Sky(_) => s.out_c.as_ptr() as *const f32,
+        Block::Chan(_) | Block::Iq(_) | Block::Tx(_) | Block::Sky(_) => s.out_c.as_ptr() as *const f32,
         Block::Wfm(_) | Block::Nfm(_) | Block::Am(_) => s.out_f.as_ptr(),
         Block::ModeS(_) => core::ptr::null(),
     })
@@ -592,6 +623,55 @@ pub extern "C" fn ag_dsp_spectrum_peaks(
 #[no_mangle]
 pub extern "C" fn ag_dsp_spectrum_peaks_data(h: u32) -> *const f64 {
     spectrum(h, |_, out| out.as_ptr()).unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_iq_new(size: u32, every: u32, memory: u32) -> u32 {
+    let settings = IqSettings { size: size as usize, every: every as usize, memory };
+    IqBalance::new(settings, IqRules::default()).map_or(0, |b| add(Block::Iq(Box::new(b))))
+}
+
+fn iq<R>(h: u32, f: impl FnOnce(&mut IqBalance, &mut Vec<f64>) -> R) -> Option<R> {
+    with(h, |s| match &mut s.block {
+        Block::Iq(b) => Some(f(b, &mut s.rows)),
+        _ => None,
+    })
+    .flatten()
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_iq_state(h: u32) -> *const f64 {
+    iq(h, |b, rows| {
+        let (c, fit) = (b.correction(), b.fit());
+        rows.clear();
+        rows.extend([c.dc.re, c.dc.im, c.mirror.re, c.mirror.im].map(f64::from));
+        rows.extend([c.gain_db(), c.phase_deg(), b.seen().frames.into()]);
+        rows.push(fit.map_or(0.0, |f| f.pairs.into()));
+        rows.push(fit.map_or(f64::NAN, |f| f.spread_db.into()));
+        rows.as_ptr()
+    })
+    .unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_iq_pairs(h: u32) -> *const f32 {
+    iq(h, |b, _| b.seen().pairs.as_ptr() as *const f32).unwrap_or(core::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_iq_set(h: u32, dc_i: f32, dc_q: f32, re: f32, im: f32) -> u32 {
+    let to = Correction { dc: C32::new(dc_i, dc_q), mirror: C32::new(re, im) };
+    iq(h, |b, _| b.set(to)).unwrap_or(false) as u32
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_iq_hold(h: u32, on: u32) -> u32 {
+    iq(h, |b, _| b.hold(on != 0)).is_some() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_iq_forget(h: u32) -> u32 {
+    iq(h, |b, _| b.forget()).is_some() as u32
 }
 
 #[no_mangle]
@@ -881,6 +961,51 @@ mod tests {
             ),
             0
         );
+    }
+
+    #[test]
+    fn an_iq_correction_through_the_abi() {
+        use crate::dsp::synth::{am, unbalance};
+        let mut iq = am(&vec![0.0; 1 << 17], 1e6, 100_000.0, 0.0, -10.0);
+        unbalance(&mut iq, 1.0, 3.0, 0.02, 0.0);
+        let settings = IqSettings { size: 256, every: 4, memory: 32 };
+        let mut b = IqBalance::new(settings, IqRules::default()).unwrap();
+        let mut want = iq.clone();
+        b.process(&mut want);
+        let h = ag_dsp_iq_new(256, 4, 32);
+        let mut got: Vec<C32> = Vec::new();
+        for part in iq.chunks(5000) {
+            write_f32(h, part);
+            let n = ag_dsp_run(h, part.len()) as usize;
+            assert_eq!(n, part.len());
+            // SAFETY: the output holds n complex samples until the next run on h.
+            got.extend(unsafe { core::slice::from_raw_parts(ag_dsp_output(h) as *const C32, n) });
+        }
+        assert!(got == want);
+        // SAFETY: nine numbers until the next call on h.
+        let state = || unsafe { core::slice::from_raw_parts(ag_dsp_iq_state(h), 9) }.to_vec();
+        let (s, c) = (state(), b.correction());
+        assert_eq!(s[..4], [c.dc.re, c.dc.im, c.mirror.re, c.mirror.im].map(f64::from));
+        assert!((s[4] - 1.0).abs() < 0.01 && (s[5] - 3.0).abs() < 0.05, "{s:?}");
+        assert!(s[6] == 32.0 && s[7] > 0.0 && s[8] < -40.0, "{s:?}");
+        // the pairs as the kernel holds them: a host's own rule reads the station's
+        // SAFETY: 127 pairs of 4 f32 until the next run on h.
+        let pairs = unsafe { core::slice::from_raw_parts(ag_dsp_iq_pairs(h), 127 * 4) };
+        let p = b.seen().pairs[25];
+        assert_eq!(pairs[100..104], [p.upper, p.lower, p.cross.re, p.cross.im]);
+        assert_eq!(ag_dsp_iq_set(h, 0.0, 0.0, 0.1, 0.0), 1);
+        assert_eq!(ag_dsp_iq_set(h, 0.0, 0.0, 1.0, 0.0), 0);
+        assert_eq!((ag_dsp_iq_hold(h, 1), ag_dsp_iq_forget(h)), (1, 1));
+        let s = state();
+        assert!(s[2] == f64::from(0.1f32) && s[6..8] == [0.0, 0.0] && s[8].is_nan(), "{s:?}");
+        ag_dsp_free(h);
+        // refused sizes, and blocks of another kind
+        assert_eq!((ag_dsp_iq_new(1000, 8, 64), ag_dsp_iq_new(1024, 1, 64)), (0, 0));
+        let other = ag_dsp_spectrum_new(1024, 1024);
+        assert!(ag_dsp_iq_state(other).is_null() && ag_dsp_iq_pairs(other).is_null());
+        assert_eq!(ag_dsp_iq_set(other, 0.0, 0.0, 0.0, 0.0), 0);
+        assert_eq!((ag_dsp_iq_hold(other, 0), ag_dsp_iq_forget(other)), (0, 0));
+        ag_dsp_free(other);
     }
 
     #[test]

@@ -147,7 +147,7 @@ fn dsp(dir: &str) -> (Value, Value) {
 
 #[test]
 fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
-    let cases = [("algoglyph.dsp.fm-receive", "dsp-fm-receive"), ("algoglyph.dsp.fir-design", "dsp-fir-design"), ("algoglyph.dsp.spectrum", "dsp-spectrum"), ("algoglyph.dsp.mode-s", "dsp-mode-s")];
+    let cases = [("algoglyph.dsp.fm-receive", "dsp-fm-receive"), ("algoglyph.dsp.fir-design", "dsp-fir-design"), ("algoglyph.dsp.spectrum", "dsp-spectrum"), ("algoglyph.dsp.mode-s", "dsp-mode-s"), ("algoglyph.dsp.iq-correction", "dsp-iq-correction")];
     let mut lines = String::new();
     for (k, (id, dir)) in cases.iter().enumerate() {
         let (request, want) = dsp(dir);
@@ -176,6 +176,14 @@ fn the_radio_kernels_answer_their_fixtures_from_invoke_mcp_and_rhai() {
     assert_eq!(v["sinad_db"]["clean"], station["left"]["sinad_db"]);
     assert_eq!((&v["noise_costs_sinad"], &v["station"]), (&json!(true), &station["rds"]["ps"]));
     assert_eq!(v["audio_filter_taps"], dsp("dsp-fir-design").1["taps"]);
+    // a script learns the radio where it can be learnt and corrects by hand where a look is fooled
+    let (code, out) = algoglyph(
+        &["capabilities", "rhai", "examples/dsp/learn-the-radio-once.rhai", "--input", "crates/algoglyph-kernels/fixtures/dsp-iq-correction/reference.json"],
+        "",
+    );
+    assert_eq!(code, 0, "{out}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    assert_eq!((&v["worth_it"], &v["image_db"]["learnt"]), (&json!(true), &dsp("dsp-iq-correction").1["image_after_db"]));
 }
 
 #[test]

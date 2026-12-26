@@ -244,7 +244,7 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
 (304 to 398 KB gzipped).
 
 The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
-wasm) is served as four capabilities behind the `dsp-capability` feature
+wasm) is served as five capabilities behind the `dsp-capability` feature
 (`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
 broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
 RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
@@ -265,14 +265,22 @@ a confidence, CRC-24 with a repair of one doubtful bit in formats 17 and 18, and
 `squitter::Tracker`, which pairs even and odd position reports at most 10 s apart by the stream's
 own sample clock. A radio streams the same receiver through the C ABI (`ag_dsp_mode_s_*`), and a
 simulator the same transmitter (`ag_dsp_sky_*`). Replies whose parity hides the address (formats
-0, 4, 5, 16, 20, 21), surface positions and Gillham altitudes are not read. The kernels call the platform's
+0, 4, 5, 16, 20, 21), surface positions and Gillham altitudes are not read.
+`algoglyph.dsp.iq-correction` (`contract_version: 1`) puts described stations through a radio whose
+I and Q paths differ and which adds a constant, and takes both faults out with `iq::IqBalance`: for
+each pair of opposite bins the mean of Y(k) Y(-k) over the mean of the stronger power is the
+image's share w, believed only where one side stands 20 dB above the other and the two move
+together, and y - w y* holds no image (`algorithms/iq-correction/algorithm.lean`). What is believed
+is a place to plug in: anything that implements `iq::Judge`, a closure included, decides the
+correction, and a host reads the pairs and sets its own through the C ABI (`ag_dsp_iq_*`), where a
+radio streams its IQ through the same block. The kernels call the platform's
 sine, cosine, arctangent and logarithm, which may differ in the last bit between a native build
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
 fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `fixtures/dsp-spectrum/`,
-`fixtures/dsp-mode-s/`, `just dsp-fixtures`) are
-compared as JSON values. The first two each drive a live plate (`#/p/fm-quadrature-demodulation`,
-`#/p/window-method-fir`, in `algorithms/<id>/plate/`). Neither plate has a wasm ABI of its own: a
+`fixtures/dsp-mode-s/`, `fixtures/dsp-iq-correction/`, `just dsp-fixtures`) are
+compared as JSON values. Three of them drive a live plate (`#/p/fm-quadrature-demodulation`,
+`#/p/window-method-fir`, `#/p/iq-correction`, in `algorithms/<id>/plate/`). None of these plates has a wasm ABI of its own: a
 run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
 the page's capability worker (`workerHost` of `src/webmcp/index.ts`, the worker WebMCP uses), one
 request at a time with only the latest waiting, and draws the last answer meanwhile; a gallery
