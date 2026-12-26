@@ -1,0 +1,225 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "weighted-quick-union",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "sites-and-connections",
+          "statement": "sites is an integer from 1 to 300, and pairs is a list of at most 3,000 connections [site, site] with both sites from 0 to sites − 1."
+        }
+      ],
+      "oracle": "weighted-quick-union-reference",
+      "properties": [
+        "one-root-exactly-when-connected",
+        "sizes-counted-and-ways-within-lg",
+        "weighted-quick-union-replays"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "roots-joined"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that a tree built by hanging the tree with fewer sites under the other holds at least 2^h sites when it is h links deep, so no site is deeper than ⌊lg n⌋, and that joining equal trees reaches this, and states the parents of each reference case; nothing proves that algorithm.rhai computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.WeightedQuickUnion",
+          "title": "Weighted quick-union, the parents of the reference cases stated to Lean",
+          "statement": "onLists {sites} {pairs} = {parent}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if size[root] < size[under] {",
+          "replace": "if size[root] > size[under] {"
+        },
+        "editViolates": "sizes-counted-and-ways-within-lg",
+        "editLabel": "which of the two trees goes under",
+        "stepWord": "Connection",
+        "lieViolates": [
+          "sizes-counted-and-ways-within-lg"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Bound every tree's height by linking the smaller tree under the larger.",
+        "Follow the argument: a site goes one level deeper only when its tree at least doubles."
+      ],
+      "misconceptions": [
+        "The deeper tree has to stay on top; comparing the sites is enough to keep every way within lg n.",
+        "Weighing makes every tree flat; equal trees joined again and again still grow one level each time.",
+        "The sizes have to be kept at every site; only a root is ever asked for its size."
+      ],
+      "exercises": [
+        {
+          "id": "large-under-small",
+          "prompt": "Turn the comparison round, so that the larger tree goes under the smaller, then run it and read which properties the independent oracle names. How deep is the deepest of four sites now?",
+          "input": {
+            "sites": 4,
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if size[root] < size[under] {",
+              "replace": "if size[root] > size[under] {"
+            }
+          ],
+          "violates": [
+            "sizes-counted-and-ways-within-lg",
+            "weighted-quick-union-replays"
+          ]
+        },
+        {
+          "id": "count-one-site",
+          "prompt": "Add one to the size of the root that stays, however many sites came under it. Which later union would now choose wrongly?",
+          "input": {
+            "sites": 4,
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "size[root] += size[under];",
+              "replace": "size[root] += 1;"
+            }
+          ],
+          "violates": [
+            "sizes-counted-and-ways-within-lg",
+            "weighted-quick-union-replays"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "sites": 4,
+            "pairs": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if size[root] < size[under] {",
+              "replace": "if size[root] > size[under] {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "sizes-counted-and-ways-within-lg",
+            "weighted-quick-union-replays"
+          ]
+        }
+      ]
+    },
+    "complexity": "at most lg n links per find"
+  },
+  "declarations_digest": "sha256:183a04f27e073b4e44f6eb0745c97b41c1d47833194acd0bbb16287d6fc45837",
+  "sources": {
+    "entry": "sha256:92d71a63042532ee8612b57dd369158e152c13d52e94b8e768a036864d926d95",
+    "rhai": "sha256:ac40dfa75a4b65a9b4b257c1daf0e0b2274066e1cb2e00f41b07759524349e06",
+    "cases": "sha256:9bbe413af6703765fe3ff8d0857acf3c0d136707445763e2ba1e2e33fed41a8a",
+    "readme": "sha256:92d71a63042532ee8612b57dd369158e152c13d52e94b8e768a036864d926d95",
+    "lean": "sha256:201e878372964e231f7cfbc46290e7a6037c28659a39a7f6fdcc9bc3a79758a0"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:360e8efda6b1ca8690edfb56ecf1bc6acf25e3fab754b025d56199792786d672"
+    }
+  },
+  "registry": {
+    "validators": [
+      "sites-and-connections"
+    ],
+    "oracle": "weighted-quick-union-reference",
+    "properties": [
+      "one-root-exactly-when-connected",
+      "sizes-counted-and-ways-within-lg",
+      "weighted-quick-union-replays"
+    ],
+    "adapter": "roots-joined"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/weighted-quick-union/algorithm.lean",
+      "digest": "sha256:201e878372964e231f7cfbc46290e7a6037c28659a39a7f6fdcc9bc3a79758a0",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:183a04f27e073b4e44f6eb0745c97b41c1d47833194acd0bbb16287d6fc45837"
+    }
+  ],
+  "digest": "sha256:7583302264e91dc505ff386f2bfc343456590f468c35a08b3cd8720150c61321"
+}

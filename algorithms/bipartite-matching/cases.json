@@ -1,0 +1,481 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "bipartite-matching",
+  "note": "Reference cases written apart from algorithm.rhai: the pairs come from the searches written again by recursion, their number from a breadth-first matching from the other side. The contract gate checks them against the oracle; the tests run the package on them; cases.lean lets Lean check the certificate of each, a matching and a cover of the same size.",
+  "cases": [
+    {
+      "id": "no-edges",
+      "why": "nobody can be paired, and nothing needs a cover",
+      "input": {
+        "left": 2,
+        "right": 2,
+        "edges": []
+      },
+      "expect": {
+        "pairs": [],
+        "cover_left": [],
+        "cover_right": [],
+        "paths": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "one-edge",
+      "why": "one pair",
+      "input": {
+        "left": 1,
+        "right": 1,
+        "edges": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "pairs": [
+          [
+            0,
+            0
+          ]
+        ],
+        "cover_left": [
+          0
+        ],
+        "cover_right": [],
+        "paths": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "star",
+      "why": "three left vertices want the same right one",
+      "input": {
+        "left": 3,
+        "right": 1,
+        "edges": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "pairs": [
+          [
+            0,
+            0
+          ]
+        ],
+        "cover_left": [],
+        "cover_right": [
+          0
+        ],
+        "paths": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "star-the-other-way",
+      "why": "one left vertex can have one partner",
+      "input": {
+        "left": 1,
+        "right": 3,
+        "edges": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "pairs": [
+          [
+            0,
+            2
+          ]
+        ],
+        "cover_left": [
+          0
+        ],
+        "cover_right": [],
+        "paths": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "change-of-partner",
+      "why": "the second left vertex gets the first one's partner",
+      "input": {
+        "left": 2,
+        "right": 2,
+        "edges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "cover_left": [
+          0,
+          1
+        ],
+        "cover_right": [],
+        "paths": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "chain-of-changes",
+      "why": "the last search asks every earlier one to move",
+      "input": {
+        "left": 4,
+        "right": 4,
+        "edges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "cover_left": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cover_right": [],
+        "paths": [
+          1,
+          1,
+          1,
+          7
+        ]
+      }
+    },
+    {
+      "id": "repeated-edge",
+      "why": "the same edge twice is examined twice and used once",
+      "input": {
+        "left": 1,
+        "right": 1,
+        "edges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "pairs": [
+          [
+            0,
+            0
+          ]
+        ],
+        "cover_left": [
+          0
+        ],
+        "cover_right": [],
+        "paths": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "too-few-on-the-right",
+      "why": "three left vertices share two right ones",
+      "input": {
+        "left": 3,
+        "right": 2,
+        "edges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "cover_left": [],
+        "cover_right": [
+          0,
+          1
+        ],
+        "paths": [
+          1,
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "id": "two-components",
+      "why": "each part is matched for itself",
+      "input": {
+        "left": 3,
+        "right": 3,
+        "edges": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "pairs": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "cover_left": [
+          0,
+          1,
+          2
+        ],
+        "cover_right": [],
+        "paths": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "six-by-six",
+      "why": "the reference request",
+      "input": {
+        "left": 6,
+        "right": 6,
+        "edges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "cover_left": [
+          2,
+          3,
+          4
+        ],
+        "cover_right": [
+          0,
+          1
+        ],
+        "paths": [
+          1,
+          3,
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    }
+  ]
+}

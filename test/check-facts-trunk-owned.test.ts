@@ -23,4 +23,4 @@ it('leaves the links of a trunk-owned output alone in the hook, and judges them 
   expect(hook.files).toEqual(['docs/ARCHITECTURE.md']);
   expect(hook.status).toBe(1);
   expect(hook.out).toContain("1 link(s) of main's copy of a trunk-owned output left to CI");
-}, 60_000);
+});

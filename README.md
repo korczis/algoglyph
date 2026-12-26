@@ -5468,8 +5468,17 @@ original's flags and `algoglyph maze -r` serving its REST host. The radio's kern
 the noise of the band), receives it and answers its SINAD, stereo separation, pilot and what RDS
 decoded, `algoglyph.dsp.fir-design` designs a Kaiser-window low-pass and measures its
 response, `algoglyph.dsp.spectrum` averages the spectrum of IQ samples and names its noise
-floor and its peaks, `algoglyph.dsp.mode-s` receives aircraft on 1090 MHz (Mode S, ADS-B) or reads their frames, and
-`algoglyph.dsp.ook-bursts` gives the pulses and gaps of remotes and thermometers; all five are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
+floor and its peaks (the floor one median, a curve along the band, or your own: a Rust closure, a
+[Rhai script](examples/dsp/a-floor-of-your-own.rhai) or a host's numbers may take its place; see
+`cargo run -p algoglyph-kernels --example noise_floor`), `algoglyph.dsp.mode-s` receives aircraft on 1090 MHz (Mode S, ADS-B) or
+reads their frames, and `algoglyph.dsp.ook-bursts` gives the pulses and gaps of remotes and thermometers.
+`algoglyph.dsp.modulations` lists every modulation and waveform the modem
+knows (AM to 4096-QAM, OFDM, spread spectrum, radar), each sent, disturbed and received by
+`algoglyph.dsp.modem-symbols`, `algoglyph.dsp.modem-audio` or `algoglyph.dsp.modem-echo`.
+The narrowband receivers carry a squelch that reads the noise above the voice, so
+the radio's gain does not move it; what decides is a `Gate` a closure can replace (`cargo run -p
+algoglyph-kernels --example squelch`). They also read how far a carrier lies from where they were tuned, follow it if asked, and
+name the CTCSS tone under a voice (`--example who_calls`); a `Tuner` of your own may take the AFC's place. All of these capabilities are MCP tools of the page's WebMCP server like every other. The registry's manifest is published with the site as `capabilities.json` (ADR 0013,
 rule `project.capability-contract`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#runtime-capabilities)).
 
 **An MCP server in the page.** In a browser that offers WebMCP, the site registers every tool

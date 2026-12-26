@@ -761,6 +761,26 @@ mod tests {
         assert_eq!(recorded_output("no-such-package"), None);
     }
 
+    /// `just describe-bench`. It measures and compares nothing: the test above counts instead.
+    #[test]
+    #[ignore = "a benchmark: just describe-bench"]
+    fn describing_every_package() {
+        let ways: [(&str, fn(&'static str, &'static str) -> Packaged); 2] = [("recorded", Packaged::recorded), ("computed", Packaged::new)];
+        for (what, package) in ways {
+            let mut ms: Vec<f64> = (0..11)
+                .map(|_| {
+                    let start = std::time::Instant::now();
+                    for (name, source) in packages() {
+                        std::hint::black_box(package(name, source).descriptor());
+                    }
+                    start.elapsed().as_secs_f64() * 1e3
+                })
+                .collect();
+            ms.sort_by(f64::total_cmp);
+            println!("bench describe {} packages, {what}: median {:.1} ms, min {:.1} ms over {} runs", packages().len(), ms[ms.len() / 2], ms[0], ms.len());
+        }
+    }
+
     #[test]
     #[should_panic(expected = "algorithms/euclid-gcd/algorithm.rhai: the recorded output schema: ")]
     fn a_recorded_schema_that_is_not_json_is_named() {

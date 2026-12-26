@@ -83,8 +83,8 @@ dsp = []
 # The receiver's streaming C ABI (src/dsp/abi.rs): a page demodulating in wasm32, or a native host
 # (a cdylib through ctypes).
 dsp-abi = ["dsp"]
-# The radio's kernels as the capabilities algoglyph.dsp.fm-receive and algoglyph.dsp.fir-design
-# (src/dsp/capability/): a station received and measured, a Kaiser low-pass designed and measured.
+# The radio's kernels as the capabilities algoglyph.dsp.* (src/dsp/capability/): a station received
+# and measured, a filter designed, a spectrum, aircraft, and every modulation of src/dsp/modem/.
 dsp-capability = ["dsp", "contract", "serde_json?/float_roundtrip"]
 # What the capabilities share (src/contract.rs): the request cap, refusals and the envelope.
 # JSON in and out, so the browser and every native client share one entry point.

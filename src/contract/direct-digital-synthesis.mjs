@@ -67,7 +67,7 @@ export const PROPERTIES = {
       return at < 0 ? null : `step ${at}: value ${out.steps[at].value}, the rounded sine is ${entryAt(input, out.steps[at].address)}`;
     },
   },
-  'period-is-the-first-return': {
+  'register-period-is-the-first-return': {
     title: 'the period is the range over its greatest common divisor with the word, the first sample the register returns to its start at',
     check(input, out) { return out.period === periodOf(input) ? null : `period ${out.period}, the register first returns after ${periodOf(input)}`; },
   },

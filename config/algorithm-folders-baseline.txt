@@ -312,7 +312,6 @@ slowsort
 smoothsort
 sobol-indices
 soft-body-3d
-sort-tapestry
 source-family
 spaghetti-sort
 spin-precession

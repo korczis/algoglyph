@@ -1830,6 +1830,18 @@ sources:
     author: Joseph Tierney, Charles M. Rader, Bernard Gold
     year: 1971
     kind: paper
+  - id: proakis-salehi-2008
+    title: Digital Communications (fifth edition)
+    author: John G. Proakis, Masoud Salehi
+    publisher: McGraw-Hill
+    year: 2008
+    kind: book
+  - id: etsi-en-302-307-2
+    title: "Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 2: DVB-S2 Extensions (DVB-S2X), EN 302 307-2 V1.4.1"
+    author: ETSI
+    publisher: ETSI
+    year: 2024
+    kind: standard
   - id: lyons-udsp-2010
     title: Understanding Digital Signal Processing (third edition)
     author: Richard G. Lyons

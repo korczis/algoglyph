@@ -222,6 +222,7 @@ describe('the published data', () => {
       'algoglyph_direct-digital-synthesis', 'algoglyph_direction-optimizing-bfs', 'algoglyph_dominator-tree',
       'algoglyph_dynamic-time-warping', 'algoglyph_floyd-rivest-selection',
       'algoglyph_goertzel-algorithm', 'algoglyph_introselect', 'algoglyph_kahn-waves', 'algoglyph_kepler-orbits', 'algoglyph_median-of-medians',
+      'algoglyph_modulation-and-demodulation',
       'algoglyph_partial-quicksort', 'algoglyph_pcg-random', 'algoglyph_poisson-grid', 'algoglyph_tarjan-scc',
     ]);
     expect(certified.filter((t: { lab: string | null; plate: string | null }) => t.lab === null).every((t: { plate: string | null }) => t.plate === null)).toBe(true);

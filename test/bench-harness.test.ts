@@ -46,7 +46,11 @@ describe('the sampling', () => {
   });
   it('is not misled by a stall in the warm-up: a short call still shares its sample', async () => {
     let calls = 0;
-    const stallsOnce = () => { if (calls++ === 0) { const from = performance.now(); while (performance.now() - from < 8); } };
+    const stallsOnce = () => {
+      if (calls++ > 0) return;
+      const from = performance.now();
+      while (performance.now() - from < 8);
+    };
     expect((await measure(stallsOnce, { warmupMs: 5, timeMs: 5 })).batch).toBeGreaterThan(1);
   });
   it('reads its effort from the environment and refuses what is no time', () => {

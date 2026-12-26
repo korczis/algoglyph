@@ -11,17 +11,61 @@ taxonomy = "foundations/connectivity"
 [parts]
 readme = true
 manifest = true
-rhai = false
-lean = false
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
-tests = false
+tests = true
 benches = true
 
 [flow]
 block = false
-reason = "no capability computes it"
+reason = "the request field pairs (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.path-compression"
+tool = "algoglyph_path-compression"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/path-compression/algorithm.rhai"
+digest = "sha256:de67f9ce033c41718849456751662ef38e05a52423a6904d1046b03cbf83587d"
+contract_digest = "sha256:0702f6645841a0b5f72883d5ee04218dc73bb3d63ff9c69233c308f312303f39"
+check = true
+
+[[capability.params]]
+default = [[4, 3], [3, 8], [6, 5], [9, 4], [2, 1], [8, 9], [5, 0], [7, 2], [6, 1], [1, 0], [6, 7]]
+help = "connections [site, site], made in this order"
+label = "Pairs"
+max_items = 3000
+path = "pairs"
+type = "json"
+
+[[capability.params]]
+default = 10
+help = "the sites are 0 to n − 1"
+label = "Sites"
+max = 300
+min = 1
+path = "sites"
+type = "integer"
+
+[[capability.views]]
+keys = ["accesses", "components", "deepest", "sites"]
+kind = "readouts"
+
+[[capability.views]]
+key = "parent"
+kind = "chart"
+
+[[capability.views]]
+key = "size"
+kind = "chart"
+
+[[capability.views]]
+columns = ["accesses", "first", "left", "links", "root", "second", "under"]
+key = "steps"
+kind = "table"

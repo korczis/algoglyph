@@ -20,6 +20,61 @@ pedagogy:
     - Fill in who can reach whom, one intermediate vertex at a time, a filled cell (i, j) of the matrix saying that i reaches j.
     - Watch round k use vertex k as the stepping stone, every row that reaches k gaining k's row.
     - See the vertices of one strong component end with identical rows, since each reaches whatever the others reach.
+  misconceptions:
+    - The three loops may stand in any order; the intermediate vertex has to be the outer one, or a way through two stops can be missed.
+    - Round k finds the ways of k edges; it finds the ways whose stops are among the first k + 1 vertices, however many edges they have.
+    - A vertex reaches itself only when it lies on a cycle; here every vertex reaches itself, by the way that takes no edge.
+  exercises:
+    - id: ask-the-wrong-way-round
+      prompt: Ask whether k reaches i instead of whether i reaches k, then run it and read which properties the independent oracle names. Which pair of this path is lost, and which false one appears?
+      input: { vertices: 3, edges: [[0, 1], [1, 2]] }
+      mutations:
+        - { find: 'if !cells[i][k] {', replace: 'if !cells[k][i] {' }
+      violates: [closure-lists-what-a-search-meets, closure-holds-edges-and-is-transitive, warshall-rounds-recounted]
+    - id: skip-the-first-stop
+      prompt: Let the rounds begin with vertex 1, so that no way may stop at vertex 0. Which pair needs that stop?
+      input: { vertices: 3, edges: [[1, 0], [0, 2]] }
+      mutations:
+        - { find: "for k in 0..n {\n        let onward", replace: "for k in 1..n {\n        let onward" }
+      violates: [closure-lists-what-a-search-meets, closure-holds-edges-and-is-transitive, warshall-rounds-recounted]
+    - id: check-lies
+      prompt: The first broken line again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { vertices: 3, edges: [[0, 1], [1, 2]] }
+      mutations:
+        - { find: 'if !cells[i][k] {', replace: 'if !cells[k][i] {' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [closure-lists-what-a-search-meets, closure-holds-edges-and-is-transitive, warshall-rounds-recounted]
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: edges-among-at-most-64, statement: 'vertices is an integer from 1 to 64, and edges is a list of at most 2,000 integer pairs [from, to] with both ends from 0 to vertices − 1.' }
+  oracle: transitive-closure-reference
+  properties:
+  - closure-lists-what-a-search-meets
+  - closure-holds-edges-and-is-transitive
+  - warshall-rounds-recounted
+  trace:
+    path: by_round
+    adapter: closure-rounds
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves that after k rounds a cell is filled exactly when a walk whose inner vertices all lie below k joins its pair, so that n rounds give reachability, and states the lists of each reference case; nothing proves that algorithm.rhai computes this model.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.TransitiveClosure
+      title: Transitive closure, the lists of the reference cases stated to Lean
+      statement: 'onLists {vertices} {edges} = {reaches}'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'if !cells[i][k] {', replace: 'if !cells[k][i] {' }
+    editViolates: closure-lists-what-a-search-meets
+    editLabel: who gains the row
+    stepWord: Round
+    lieViolates: [closure-lists-what-a-search-meets]
 bounds:
   model: "matrix writes: one per cell filled, and a filled cell is never written again"
   best: "n + m, the diagonal and the distinct edges, when every pair joined by a path is already joined by an edge"
@@ -131,3 +186,48 @@ Who can reach whom, filled into a matrix one intermediate vertex at a time.
 The matrix on the right has a row and a column per vertex; a filled cell (i, j) says that i reaches j. It starts from the diagonal and the edges. In round k the ringed vertex k is the stepping stone: every row that reaches k gains k’s row, and the outlined cell is the one just written.
 
 Vertices of one strong component end with identical rows, since each reaches whatever the others reach. The chart counts the filled cells round by round.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `edges` | json | [[0, 3], [3, 5], [5, 1], [1, 3], [2, 0], [4, 4]] | at most 2000 items |
+| `vertices` | integer | 6 | 1 to 64 |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `by_round` | [{"filled":11,"round":0,"via":-1}, {"filled":1,"round":1,"via":0}, {"filled":1,"round":2,"via":1}, {"filled":0,"round":3,"via":2}, … 7 items] |
+| `pairs` | 19 |
+| `reaches` | [[0, 1, 3, 5], [1, 3, 5], [0, 1, 2, 3, 5], [1, 3, 5], [4], [1, 3, 5]] |
+| `rounds` | 7 |
+| `vertices` | 6 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `pairs`, `rounds`, `vertices`
+- a table of `by_round` (["filled", "round", "via"])
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.transitive-closure) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/transitive-closure) |
+| CLI | `echo '{"edges":[[0,3],[3,5],[5,1],[1,3],[2,0],[4,4]],"vertices":6}' \| just capabilities invoke algoglyph.transitive-closure -` |
+| Rhai | `transitive_closure(#{ … })` or `invoke("algoglyph.transitive-closure", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.transitive-closure/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_transitive-closure` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

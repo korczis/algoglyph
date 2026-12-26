@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "direct-digital-synthesis",
-  "version": 2,
+  "version": 3,
   "declarations": {
     "contract": {
-      "version": 2,
+      "version": 3,
       "runtime": {
         "mode": "live"
       },
@@ -23,7 +23,7 @@
         "phases-are-multiples-of-the-word",
         "addresses-are-the-top-bits",
         "values-are-the-rounded-sine",
-        "period-is-the-first-return",
+        "register-period-is-the-first-return",
         "frequency-follows-from-the-word"
       ],
       "trace": {
@@ -118,12 +118,12 @@
     },
     "complexity": "O(1) a sample, one addition and one table look-up, and a table of 2^P entries for P address bits"
   },
-  "declarations_digest": "sha256:281317a6b3dd290eaab69599e873ef5b4434938e47276e4cd2818fd514772dea",
+  "declarations_digest": "sha256:7e5b6411b193034309be8f0aafdf92e4b4346c92795fe683b342806785228f26",
   "sources": {
-    "entry": "sha256:4fc0e5d0d9b7cf6f02b2ba674ba9d7d54ca1350ec0f86fa2bc31dee84e6e7cb3",
+    "entry": "sha256:4eab7dc23369c503e9ab3b0591d0557dc5b3316b23e315961ad809ddb4a5bc91",
     "rhai": "sha256:b07f8e1b8ce416403784d34b608a3d015c94acc5ce6b606c8febd0b7fbe66202",
     "cases": "sha256:4fc88cf853bfa77338a88176842583afdcd76759965146bdb1fbf4146c1b21e2",
-    "readme": "sha256:4fc0e5d0d9b7cf6f02b2ba674ba9d7d54ca1350ec0f86fa2bc31dee84e6e7cb3",
+    "readme": "sha256:4eab7dc23369c503e9ab3b0591d0557dc5b3316b23e315961ad809ddb4a5bc91",
     "lean": "sha256:e2a7ec982a888737a1af9989e781275c55b954b518bc0fbcce67695a50ae585b"
   },
   "versions": {
@@ -145,7 +145,7 @@
       "phases-are-multiples-of-the-word",
       "addresses-are-the-top-bits",
       "values-are-the-rounded-sine",
-      "period-is-the-first-return",
+      "register-period-is-the-first-return",
       "frequency-follows-from-the-word"
     ],
     "adapter": "accumulator-samples"
@@ -178,7 +178,11 @@
     {
       "version": 2,
       "digest": "sha256:281317a6b3dd290eaab69599e873ef5b4434938e47276e4cd2818fd514772dea"
+    },
+    {
+      "version": 3,
+      "digest": "sha256:7e5b6411b193034309be8f0aafdf92e4b4346c92795fe683b342806785228f26"
     }
   ],
-  "digest": "sha256:e5708b4f214b6dec649296351341c008ad0c4892cd43cd2329ec9244dca31a7a"
+  "digest": "sha256:961b0846c953790cffb6b76187333c1b649170cccadfc7efb7b756929dfd2ceb"
 }

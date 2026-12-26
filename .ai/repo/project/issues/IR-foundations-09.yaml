@@ -6,19 +6,9 @@ title: "Foundations: Rhai and Lean, batch 9"
 slug: foundations-rhai-packages-batch-9
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: path-compression, quick-find, quick-union, union-by-rank, weighted-quick-union, tree-traversal."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: tree-traversal."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/path-compression
-  - algorithms/path-compression/README.md
-  - algorithms/quick-find
-  - algorithms/quick-find/README.md
-  - algorithms/quick-union
-  - algorithms/quick-union/README.md
-  - algorithms/union-by-rank
-  - algorithms/union-by-rank/README.md
-  - algorithms/weighted-quick-union
-  - algorithms/weighted-quick-union/README.md
   - algorithms/tree-traversal
   - algorithms/tree-traversal/README.md
 depends_on: []

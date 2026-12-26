@@ -102,7 +102,7 @@ address grow by exactly 3 at every sample.
 - `phases-are-multiples-of-the-word`: there is one step a sample, in order, and the phase of sample n is n times the tuning word, modulo the register's range
 - `addresses-are-the-top-bits`: each address is the top table_bits bits of its phase
 - `values-are-the-rounded-sine`: each value is the host's sine at the address, rounded to a whole step of the output
-- `period-is-the-first-return`: the period is the range over its greatest common divisor with the word, the first sample the register returns to its start at
+- `register-period-is-the-first-return`: the period is the range over its greatest common divisor with the word, the first sample the register returns to its start at
 - `frequency-follows-from-the-word`: the resolution is the sample rate over the range, and the frequency the word times it
 
 ## Formal verification
@@ -145,7 +145,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:e5708b4f214b6dec649296351341c008ad0c4892cd43cd2329ec9244dca31a7a` |
+| Contract | version 3, `sha256:961b0846c953790cffb6b76187333c1b649170cccadfc7efb7b756929dfd2ceb` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/direct-digital-synthesis/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

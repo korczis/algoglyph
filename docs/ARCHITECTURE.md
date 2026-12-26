@@ -192,8 +192,11 @@ when they finish, and measures each one's work for n = 16 … 512, one size per 
 growth exponent by least squares on a log–log scale.
 
 Some labs can also be called (ADR 0038), as `algoglyph.lab.sorting` (the Sorting lab: up to 512 keys,
-any of its entries) and `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
-cells, a start and a goal). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
+any of its entries), `algoglyph.lab.graph-search` (the Graph search lab: a grid of up to 300
+cells, a start and a goal), `algoglyph.lab.shortest-paths` (the Shortest paths lab: a directed
+graph without a cycle, up to 40 vertices, and a source), `algoglyph.lab.strong-components` (the
+Strong components lab: a directed graph of up to 300 vertices) and `algoglyph.lab.union-find` (the
+Union-find lab: connections between up to 300 sites). `crates/algoglyph-runtime/src/labs/` runs the kernels the registry
 already compiles, or the entries' own Rhai packages, and answers one envelope: a run per entry with
 its status, work and measures, and the ranking by work. A run whose kernel counts otherwise than the
 plate's says so (`counts_as_plate`, `differs`). `scripts/labs.mjs` derives which kernel stands for
@@ -254,7 +257,7 @@ on 127.0.0.1 unless `--rest-host` says otherwise; `just maze-bench` times the ge
 (304 to 398 KB gzipped).
 
 The radio's signal processing (`crates/algoglyph-kernels/src/dsp/`, the DSP waveglass links as
-wasm) is served as five capabilities behind the `dsp-capability` feature
+wasm) is served as nine capabilities behind the `dsp-capability` feature
 (`crates/algoglyph-kernels/src/dsp/capability/`). `algoglyph.dsp.fm-receive` (`contract_version: 1`) synthesises a
 broadcast FM station with `synth::Transmitter` (a tone per channel, pilot, L-R, RDS name and
 RadioText, seeded noise), streams it through `fm::WfmReceiver` in blocks and answers what came
@@ -293,13 +296,28 @@ sine, cosine, arctangent and logarithm, which may differ in the last bit between
 and wasm32 or between machines; every number they report is rounded to a step its contract's
 `precision` rule names, so the page's WebMCP tools answer as the native server does, and their
 fixtures (`fixtures/dsp-fm-receive/`, `fixtures/dsp-fir-design/`, `fixtures/dsp-spectrum/`,
-`fixtures/dsp-mode-s/`, `fixtures/dsp-ook-bursts/`, `just dsp-fixtures`) are
-compared as JSON values. Three of them drive a live plate (`#/p/fm-quadrature-demodulation`,
-`#/p/window-method-fir` and `#/p/on-off-keyed-bursts`, in `algorithms/<id>/plate/`). No such plate has a wasm ABI of its own: a
+`fixtures/dsp-mode-s/`, `fixtures/dsp-ook-bursts/`, `fixtures/dsp-mod*/`, `just dsp-fixtures`) are
+compared as JSON values. Some drive a live plate (`#/p/fm-quadrature-demodulation`,
+`#/p/window-method-fir`, `#/p/on-off-keyed-bursts` and `#/p/modulation-and-demodulation`, in `algorithms/<id>/plate/`). None has a wasm ABI of its own: a
 run takes from milliseconds to seconds in wasm32, so each calls its tool through the lab module in
 the page's capability worker (`workerHost` of `src/webmcp/index.ts`, the worker WebMCP uses), one
 request at a time with only the latest waiting, and draws the last answer meanwhile; a gallery
 thumbnail asks for none.
+
+Modulation is one modem (`crates/algoglyph-kernels/src/dsp/modem/`, ADR 0044). `variants.rs` holds a
+row for each modulation and waveform: its names, family, source and recipe. The mechanisms are
+layers under it, each using only those before it, which a test reads from the sources. `trial.rs`
+sends, disturbs and receives any row and sets the measured symbol error rate beside the one
+`theory.rs` expects. `algoglyph.dsp.modulations` lists the rows and names the capability that runs
+each, by what its receiver answers: `algoglyph.dsp.modem-symbols` (symbols read, their errors,
+theory, lock), `algoglyph.dsp.modem-audio` (a tone heard and its SINAD) or
+`algoglyph.dsp.modem-echo` (a target's distance and speed). All are `contract_version: 1`. A row says
+whether the C ABI receives it from a stream (`live`) and what that receiver may be told
+(`settings`), both from `live.rs`. `stream.rs` is that receiver, `ag_dsp_modem_*` in the C ABI:
+wideband IQ in, sound (AM, SSB, narrow and wide FM) or symbols (PSK, differential PSK, QAM to 64,
+APSK to 32) out. A setting is told by its id and a number, a refusal has a code and changes nothing,
+and a test holds every setting to changing what comes out. A new live row is a line in `live.rs`.
+`just dsp-bench` times each direction, every row and the live receivers.
 
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
   `crates/algoglyph-kernels/src/filter/capability.rs`: the types, the limits, the rules as data (`RULES`), `validate`, the
@@ -420,7 +438,8 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
   script embeds the one `public/capabilities.json` records for the same source digest
   (`script::recorded_output`), and listing runs none. A package whose source changed since runs its
   examples as before; `capabilities export` and its `--check` always run them all
-  (`Registry::computed`), so a stale record is refused and never confirms itself.
+  (`Registry::computed`), so a stale record is refused and never confirms itself. Proved over a model in
+  `proofs/recorded-output/proof.lean`; timed, recorded against computed, by `just describe-bench`.
 - **Checked**: `test/capability-host.test.ts` (the published tools; the fixtures; the native
   binary line for line on one session that calls every capability), `test/install-channel.test.ts`
   (the build's functions, the host's self-test, and the line end to end against a local server:
@@ -840,6 +859,9 @@ the algorithm and theorems about it, under a header that lists what is proved an
   `set_option warn.sorry false in` in its file and named in its "Not proved" list. The gate prints
   them on every run, lets `sorryAx` stand behind them alone, and refuses an entry once its theorem
   is proved, so the list only shrinks.
+- **The runtime's proofs** are `proofs/<subject>/proof.lean`, under the same gate.
+  `proofs/recorded-output/proof.lean`: a package described from its record is described as its
+  examples would describe it, and a changed source is always computed anew.
 - **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.

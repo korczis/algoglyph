@@ -127,6 +127,7 @@ and `just algo sync` writes the derived manifest.
 | `interaction` | string |  | What a reader sees each input change, in this plate's own words. The inputs themselves are derived by running the plate (catalogue/inputs.json, `npm run inputs`), and a sentence that disagrees with them is refused. |
 | `motivation` | string |  | Why it is in the collection |
 | `capability` | string |  | The id of the runtime capability the plate computes with (public/capabilities.json, crates/algoglyph-runtime); the manifest must list this entry back. |
+| `also_calls` | list |  | Other runtime capabilities the plate calls beside `capability`; the manifest must list this entry under each. |
 | `order` | integer |  | Position within its shelf. |
 | `related` | list |  | v1 form of relations: each id reads as related_to. |
 | `relations` | list |  | Typed links to other entries; inverses are derived (catalogue/relations.yaml). |

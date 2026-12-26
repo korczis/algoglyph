@@ -1,0 +1,371 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "quick-find",
+  "note": "Reference cases written apart from algorithm.rhai: the connections are replayed by the oracle and the components are counted by a search along them. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states them to Lean.",
+  "cases": [
+    {
+      "id": "one-site",
+      "why": "a site alone, nothing to connect",
+      "input": {
+        "sites": 1,
+        "pairs": []
+      },
+      "expect": {
+        "id": [
+          0
+        ],
+        "components": 1,
+        "accesses": 1
+      }
+    },
+    {
+      "id": "with-itself",
+      "why": "a connection from a site to itself joins nothing",
+      "input": {
+        "sites": 2,
+        "pairs": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "id": [
+          0,
+          1
+        ],
+        "components": 2,
+        "accesses": 4
+      }
+    },
+    {
+      "id": "one-connection",
+      "why": "two sites become one set",
+      "input": {
+        "sites": 2,
+        "pairs": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "id": [
+          1,
+          1
+        ],
+        "components": 1,
+        "accesses": 7
+      }
+    },
+    {
+      "id": "twice-the-same",
+      "why": "the second time the two are connected already",
+      "input": {
+        "sites": 2,
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expect": {
+        "id": [
+          1,
+          1
+        ],
+        "components": 1,
+        "accesses": 9
+      }
+    },
+    {
+      "id": "chain",
+      "why": "each site joined to the next",
+      "input": {
+        "sites": 6,
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "expect": {
+        "id": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "components": 1,
+        "accesses": 63
+      }
+    },
+    {
+      "id": "star",
+      "why": "every site joined to site 0",
+      "input": {
+        "sites": 5,
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "id": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "components": 1,
+        "accesses": 43
+      }
+    },
+    {
+      "id": "balanced-pairs",
+      "why": "equal sets joined again and again",
+      "input": {
+        "sites": 8,
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            7,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "id": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "components": 1,
+        "accesses": 92
+      }
+    },
+    {
+      "id": "small-under-large",
+      "why": "a single site meets a larger set from either side",
+      "input": {
+        "sites": 5,
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      "expect": {
+        "id": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "components": 1,
+        "accesses": 39
+      }
+    },
+    {
+      "id": "two-sets-left",
+      "why": "no connection leads between them",
+      "input": {
+        "sites": 6,
+        "pairs": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expect": {
+        "id": [
+          4,
+          5,
+          4,
+          5,
+          4,
+          5
+        ],
+        "components": 2,
+        "accesses": 46
+      }
+    },
+    {
+      "id": "ten-sites",
+      "why": "the reference request",
+      "input": {
+        "sites": 10,
+        "pairs": [
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      },
+      "expect": {
+        "id": [
+          1,
+          1,
+          1,
+          8,
+          8,
+          1,
+          1,
+          1,
+          8,
+          8
+        ],
+        "components": 2,
+        "accesses": 124
+      }
+    }
+  ]
+}

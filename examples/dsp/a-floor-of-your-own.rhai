@@ -17,7 +17,7 @@ ask.given_floor_db = floor;
 let mine = dsp_spectrum(ask);
 
 #{
-  measured: measured.peaks.map(|p| p.hz),
-  mine: mine.peaks.map(|p| p.hz),
-  overruled: measured.peaks.len() - mine.peaks.len(),
+    measured: measured.peaks.map(|p| p.hz),
+    mine: mine.peaks.map(|p| p.hz),
+    overruled: measured.peaks.len() - mine.peaks.len(),
 }

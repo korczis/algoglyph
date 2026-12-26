@@ -1,11 +1,13 @@
 //! The radio's signal processing as capabilities: `algoglyph.dsp.fm-receive`, a broadcast FM
 //! station received and measured, `algoglyph.dsp.fir-design`, a Kaiser-window low-pass and its
 //! response, `algoglyph.dsp.spectrum`, a signal's averaged spectrum and its peaks,
-//! `algoglyph.dsp.mode-s`, aircraft received on 1090 MHz, and `algoglyph.dsp.ook-bursts`, the pulses
-//! and gaps of remotes and thermometers. The computation, validation, limits and refusals are the kernel's
+//! `algoglyph.dsp.mode-s`, aircraft received on 1090 MHz, `algoglyph.dsp.ook-bursts`, the pulses
+//! and gaps of remotes and thermometers, and `algoglyph.dsp.modulations` with `algoglyph.dsp.modem-symbols`,
+//! `-audio` and `-echo`, every modulation listed, sent, disturbed and received. The computation, validation, limits and refusals are the kernel's
 //! (`algoglyph_kernels::dsp::capability`); this file only describes them to the registry.
 use algoglyph_kernels::contract::Refusal;
-use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm, mode_s as ms, ook_bursts as ob, spectrum as sp};
+use algoglyph_kernels::dsp::capability::{fir_design as fd, fm_receive as fm, mode_s as ms, modulation as md, ook_bursts as ob, spectrum as sp};
+use algoglyph_kernels::dsp::modem::{trial, variants::VARIANTS};
 use serde_json::{json, Value};
 
 use crate::{schema_of, word, Capability, Descriptor, Example, InvokeError, Registry};
@@ -24,14 +26,23 @@ pub const MODE_S_FRAMES: &str = include_str!("../../algoglyph-kernels/fixtures/d
 
 /// A door contact and a thermometer in one band.
 pub const OOK_BURSTS_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-ook-bursts/reference.json");
+/// One reference request for each of the modulations' capabilities.
+pub const MODULATIONS_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-modulations/reference.json");
+pub const MODEM_SYMBOLS_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-modem-symbols/reference.json");
+pub const MODEM_AUDIO_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-modem-audio/reference.json");
+pub const MODEM_ECHO_REFERENCE: &str = include_str!("../../algoglyph-kernels/fixtures/dsp-modem-echo/reference.json");
 
-/// Register the five capabilities.
+/// Register the capabilities.
 pub fn register(r: &mut Registry) {
     r.register(Box::new(FmReceive));
     r.register(Box::new(FirDesign));
     r.register(Box::new(Spectrum));
     r.register(Box::new(ModeS));
     r.register(Box::new(OokBursts));
+    r.register(Box::new(Modulations));
+    r.register(Box::new(ModemSymbols));
+    r.register(Box::new(ModemAudio));
+    r.register(Box::new(ModemEcho));
 }
 
 fn rules(rules: &[(&str, &str)]) -> Value {
@@ -278,6 +289,147 @@ impl Capability for OokBursts {
     }
 }
 
+/// A descriptor of one of the modulations' capabilities: what differs between the four.
+fn modem(id: &str, title: &str, summary: String, schemas: (Value, Value), limits: Value, examples: Vec<(&str, Value)>) -> Descriptor {
+    Descriptor {
+        id: id.into(),
+        contract_version: md::CONTRACT_VERSION,
+        title: title.into(),
+        summary,
+        catalogue: vec!["modulation-and-demodulation".into()],
+        input_schema: schemas.0,
+        output_schema: schemas.1,
+        error_schema: schema_of::<md::ContractError>(),
+        limits,
+        rules: rules(&md::RULES),
+        errors: md::Reason::ALL.iter().map(|r| json!({ "code": word(r.code()), "reason": word(*r) })).collect(),
+        examples: examples.into_iter().map(|(name, input)| Example { name: name.into(), input }).collect(),
+    }
+}
+
+fn json_of(text: &str) -> Value {
+    serde_json::from_str(text).expect("the fixture is JSON")
+}
+
+pub struct Modulations;
+
+impl Capability for Modulations {
+    fn descriptor(&self) -> Descriptor {
+        modem(
+            md::LIST_ID,
+            "Every modulation and waveform that can be sent and received",
+            format!(
+                "List the {} modulations and waveforms this build sends and receives, or find one by any of its names: \
+                 family, number of symbols, source, and the capability that runs it.",
+                VARIANTS.len()
+            ),
+            (schema_of::<md::ListRequest>(), schema_of::<md::ListResult>()),
+            json!({ "max_request_bytes": md::MAX_REQUEST_BYTES }),
+            vec![("reference", json_of(MODULATIONS_REFERENCE)), ("by-emission", json!({ "modulation": "J3E" }))],
+        )
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        Ok(serde_json::to_value(md::handle_list(input)?).expect("the result types always serialise"))
+    }
+}
+
+pub struct ModemSymbols;
+
+impl Capability for ModemSymbols {
+    fn descriptor(&self) -> Descriptor {
+        modem(
+            md::SYMBOLS_ID,
+            "A digital modulation sent, disturbed, received and held against theory",
+            format!(
+                "Send up to {} seeded symbols by any digital modulation or waveform of {}, add noise, a carrier offset \
+                 and a clock error, receive them, and answer the symbol and bit error rates with their confidence \
+                 interval, the rate theory expects, whether the receiver holds the carrier, and the points it decided on.",
+                md::MAX_SYMBOLS,
+                md::LIST_ID
+            ),
+            (schema_of::<md::SymbolsRequest>(), schema_of::<md::SymbolsResult>()),
+            json!({
+                "symbols": [1, md::MAX_SYMBOLS],
+                "max_samples": md::MAX_SAMPLES,
+                "noise_db": [trial::NOISE_DB.0, trial::NOISE_DB.1],
+                "offset_turns": [-trial::MAX_OFFSET, trial::MAX_OFFSET],
+                "clock_ppm": [-trial::MAX_PPM, trial::MAX_PPM],
+                "max_seed": md::MAX_SEED,
+                "max_show": md::MAX_SHOWN,
+                "max_request_bytes": md::MAX_REQUEST_BYTES,
+            }),
+            vec![
+                ("reference", json_of(MODEM_SYMBOLS_REFERENCE)),
+                ("minimum-shift", json!({ "modulation": "msk", "symbols": 5000, "noise_db": 6, "show": 32 })),
+            ],
+        )
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        Ok(serde_json::to_value(md::handle_symbols(input)?).expect("the result types always serialise"))
+    }
+}
+
+pub struct ModemAudio;
+
+impl Capability for ModemAudio {
+    fn descriptor(&self) -> Descriptor {
+        modem(
+            md::AUDIO_ID,
+            "An analogue modulation sent, received and heard",
+            format!(
+                "Send a tone by any analogue modulation of {} (AM, SSB, ISB, VSB, FM, PM), add noise, receive it, and \
+                 answer what was heard and how far the tone stands over everything else.",
+                md::LIST_ID
+            ),
+            (schema_of::<md::AudioRequest>(), schema_of::<md::AudioResult>()),
+            json!({
+                "tone_hz": [trial::TONE.0, trial::TONE.1],
+                "noise_db": [trial::NOISE_DB.0, trial::NOISE_DB.1],
+                "max_seed": md::MAX_SEED,
+                "max_show": md::MAX_SHOWN,
+                "max_request_bytes": md::MAX_REQUEST_BYTES,
+            }),
+            vec![("reference", json_of(MODEM_AUDIO_REFERENCE)), ("single-sideband", json!({ "modulation": "usb", "noise_db": 12, "show": 64 }))],
+        )
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        Ok(serde_json::to_value(md::handle_audio(input)?).expect("the result types always serialise"))
+    }
+}
+
+pub struct ModemEcho;
+
+impl Capability for ModemEcho {
+    fn descriptor(&self) -> Descriptor {
+        modem(
+            md::ECHO_ID,
+            "A target seen by a radar waveform",
+            format!(
+                "Put a target at a distance and a speed before a radar of {} (FMCW, a chirp, a pulse train), add noise, \
+                 and answer where it was seen, how finely the waveform tells targets apart and from where on it is wrong.",
+                md::LIST_ID
+            ),
+            (schema_of::<md::EchoRequest>(), schema_of::<md::EchoResult>()),
+            json!({
+                "metres": [0, trial::MOST_METRES],
+                "speed": [-trial::MOST_SPEED, trial::MOST_SPEED],
+                "noise_db": [trial::NOISE_DB.0, trial::NOISE_DB.1],
+                "max_seed": md::MAX_SEED,
+                "max_show": md::MAX_SHOWN,
+                "max_request_bytes": md::MAX_REQUEST_BYTES,
+            }),
+            vec![("reference", json_of(MODEM_ECHO_REFERENCE)), ("beyond-its-reach", json!({ "modulation": "pulse-train", "metres": 7000, "show": 64 }))],
+        )
+    }
+
+    fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
+        Ok(serde_json::to_value(md::handle_echo(input)?).expect("the result types always serialise"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -363,5 +515,24 @@ mod tests {
         assert!(d.summary.contains(&fd::MAX_TAPS.to_string()), "the summary names the kernel's own limit");
         let e = FirDesign.invoke(r#"{"rate_hz":48000,"pass_hz":5000,"stop_hz":4000,"atten_db":60}"#).unwrap_err();
         assert_eq!((e.code.as_str(), e.reason.as_str(), e.field.as_deref()), ("invalid_input", "invalid_band", Some("stop_hz")));
+    }
+
+    #[test]
+    fn every_modulation_example_runs_and_the_descriptors_are_read_from_the_kernel() {
+        let all: [&dyn Capability; 4] = [&Modulations, &ModemSymbols, &ModemAudio, &ModemEcho];
+        for c in all {
+            let d = c.descriptor();
+            assert_eq!(d.errors.as_array().unwrap().len(), md::Reason::ALL.len());
+            for ex in &d.examples {
+                let r = c.invoke(&ex.input.to_string()).unwrap_or_else(|e| panic!("{} {}: {e}", d.id, ex.name));
+                assert_eq!(r["capability"], d.id);
+            }
+            let e = c.invoke(r#"{"modulation":"afsk","metres":1}"#);
+            assert!(e.is_err(), "{}: AFSK without what carries it, or a field it does not have", d.id);
+        }
+        assert!(Modulations.descriptor().summary.contains(&VARIANTS.len().to_string()));
+        assert_eq!(ModemSymbols.descriptor().limits["symbols"][1], md::MAX_SYMBOLS);
+        let e = ModemSymbols.invoke(r#"{"modulation":"am"}"#).unwrap_err();
+        assert_eq!((e.code.as_str(), e.reason.as_str(), e.field.as_deref()), ("invalid_input", "other_capability", Some("modulation")));
     }
 }

@@ -23,6 +23,15 @@
 //!   ag_dsp_squelch_open(h) -> u32               whether it is open now
 //!   ag_dsp_squelch_noise(h) -> f32              the noise it last read, dB from an empty
 //!                                               channel's; NaN without a squelch
+//!   ag_dsp_offset(h) -> f32                     how far the carrier lies from where an NFM or AM
+//!                                               receiver was tuned, Hz; NaN for another block
+//!   ag_dsp_afc(h, reach_hz, time_s) -> u32      follow it that far (2500, 0.2 are usual; needs a
+//!                                               squelch; 0, 0 stays where it is); 0 if refused
+//!   ag_dsp_correct(h, hz) -> u32                move the channel there, for a host that decides
+//!                                               by itself
+//!   ag_dsp_correction(h) -> f32                 where it is moved to; NaN for another block
+//!   ag_dsp_ctcss(h, on) -> u32                  look for the usual CTCSS tones in an NFM receiver
+//!   ag_dsp_ctcss_hz(h) -> f32                   the tone that is there; 0 without one
 //!   ag_dsp_wfm_blend(h, on)                     a WFM receiver's high blend on or off; 0 if not WFM
 //!   ag_dsp_snr(h)                               a WFM receiver's audio SNR, dB; NaN if not WFM
 //!   ag_dsp_cutoff(h)                            its high blend's cutoff, Hz; NaN if not WFM
@@ -114,6 +123,29 @@
 //!                                               2 frames with a repaired bit; NaN otherwise
 //!   ag_dsp_mode_s_latency(h) -> u32             the samples after a frame's last until it is out
 //!
+//!   ag_dsp_modem_new(rate, offset)              a live receiver of any modulation, offset Hz from
+//!                                               the centre; it receives nothing until it is told
+//!                                               which. Every call below that takes text reads its
+//!                                               first len bytes from ag_dsp_text, and answers 0, or
+//!                                               why it refused, and then nothing changed: 1 no such
+//!                                               modulation, 2 not received live, 3 no such setting,
+//!                                               4 not a value it takes, 5 the rate or the offset,
+//!                                               6 not such a handle, or told no modulation yet
+//!   ag_dsp_modem_open(h, len) -> u32            receive the modulation named, its settings as they
+//!                                               start (the list: algoglyph.dsp.modulations)
+//!   ag_dsp_modem_set(h, len, value) -> u32      tell the setting named a value
+//!   ag_dsp_modem_status(h) -> *f64              6 f64, valid until the next call on h, or null:
+//!                                                0 the channel's level, dBFS
+//!                                                1 values a moment of ag_dsp_output holds: 1 sound,
+//!                                                  2 left and right, or a point's two axes
+//!                                                2 moments a second: sound samples, or symbols
+//!                                                3 1 when a pilot or the points are held, else 0;
+//!                                                  NaN where there is nothing to hold
+//!                                                4 the error vector's magnitude, or NaN
+//!                                                5 the carrier's distance from offset, Hz, or NaN
+//!                                               run, run_i16 and run_i8 answer how many moments
+//!                                               came out
+//!
 //!   ag_dsp_sky_new(rate, offset)                a Squitters: aircraft on the air as IQ; run(h, n)
 //!                                               makes n complex samples, ag_dsp_tx_noise adds the
 //!                                               band's noise; 0 when refused (rates as above)
@@ -156,6 +188,9 @@
 use super::burst::{self, BurstReceiver};
 use super::fm::{Channelizer, WfmReceiver};
 use super::mode_s::{self, ModeSReceiver};
+use super::afc::{Afc, AfcRules};
+use super::ctcss::{Ctcss, TONES};
+use super::modem::stream::{Status, Stream, StreamError};
 use super::narrow::{AmReceiver, NfmReceiver};
 use super::floor::{FloorRules, LocalFloor};
 use super::spectrum::{PeakRules, SpectrumAnalyzer};
@@ -179,6 +214,7 @@ enum Block {
     Sky(Box<Squitters>),
     Bursts(Box<BurstReceiver>),
     Keyers(Box<Keyers>),
+    Modem { rate: u32, offset: f64, stream: Option<Box<Stream>> },
 }
 
 struct Slot {
@@ -296,6 +332,12 @@ fn run_block(slot: &mut Slot, n: usize) -> u32 {
             }
             frames.len() as u32
         }
+        Block::Modem { stream, .. } => {
+            out_f.clear();
+            let Some(s) = stream else { return 0 };
+            s.process(&input[..n], out_f);
+            out_f.len() as u32 / s.status().width as u32
+        }
         Block::Bursts(r) => {
             rows.clear();
             out_f.clear();
@@ -391,6 +433,59 @@ pub extern "C" fn ag_dsp_squelch_open(h: u32) -> u32 {
 #[no_mangle]
 pub extern "C" fn ag_dsp_squelch_noise(h: u32) -> f32 {
     squelch(h, |s| s.heard().noise_db).unwrap_or(f32::NAN)
+}
+
+fn afc<R>(h: u32, f: impl FnOnce(&mut Afc) -> R) -> Option<R> {
+    with(h, |s| match &mut s.block {
+        Block::Nfm(r) => Some(f(r.afc_mut())),
+        Block::Am(r) => Some(f(r.afc_mut())),
+        _ => None,
+    })
+    .flatten()
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_offset(h: u32) -> f32 {
+    afc(h, |a| a.offset_hz() as f32).unwrap_or(f32::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_afc(h: u32, reach_hz: f64, time_s: f64) -> u32 {
+    let off = (reach_hz, time_s) == (0.0, 0.0);
+    let rules = (!off).then_some(AfcRules { reach_hz, time_s });
+    afc(h, |a| a.set_rules(rules)).map_or(0, u32::from)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_correct(h: u32, hz: f64) -> u32 {
+    afc(h, |a| a.correct(hz)).map_or(0, |()| 1)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_correction(h: u32) -> f32 {
+    afc(h, |a| a.correction_hz() as f32).unwrap_or(f32::NAN)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_ctcss(h: u32, on: u32) -> u32 {
+    with(h, |s| match &mut s.block {
+        Block::Nfm(r) => {
+            r.set_ctcss((on != 0).then(|| Ctcss::new(&TONES)).flatten());
+            true
+        }
+        _ => false,
+    })
+    .map_or(0, u32::from)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_ctcss_hz(h: u32) -> f32 {
+    with(h, |s| match &s.block {
+        Block::Nfm(r) => r.tone_hz(),
+        _ => None,
+    })
+    .flatten()
+    .unwrap_or(0.0)
 }
 
 fn wfm<R>(h: u32, f: impl FnOnce(&mut WfmReceiver) -> R) -> Option<R> {
@@ -522,7 +617,7 @@ pub extern "C" fn ag_dsp_output(h: u32) -> *const f32 {
     with(h, |s| match &mut s.block {
         Block::Spectrum(a) => a.last().map_or(core::ptr::null(), |l| l.db().as_ptr()),
         Block::Chan(_) | Block::Tx(_) | Block::Sky(_) | Block::Keyers(_) => s.out_c.as_ptr() as *const f32,
-        Block::Wfm(_) | Block::Nfm(_) | Block::Am(_) => s.out_f.as_ptr(),
+        Block::Wfm(_) | Block::Nfm(_) | Block::Am(_) | Block::Modem { .. } => s.out_f.as_ptr(),
         Block::ModeS(_) | Block::Bursts(_) => core::ptr::null(),
     })
     .unwrap_or(core::ptr::null())
@@ -534,6 +629,7 @@ pub extern "C" fn ag_dsp_level(h: u32) -> f32 {
         Block::Wfm(w) => w.level_db,
         Block::Nfm(r) => r.level_db,
         Block::Am(r) => r.level_db,
+        Block::Modem { stream: Some(s), .. } => s.status().level_db as f32,
         _ => f32::NAN,
     })
     .unwrap_or(f32::NAN)
@@ -546,6 +642,55 @@ pub extern "C" fn ag_dsp_free(h: u32) {
             *slot = None;
         }
     });
+}
+
+/// Refused for the handle itself: the rest are [`StreamError::code`].
+const NO_MODEM: u32 = 6;
+
+fn named(text: &[u8], len: u32) -> &str {
+    core::str::from_utf8(&text[..(len as usize).min(text.len())]).unwrap_or("")
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_modem_new(rate: u32, offset: f64) -> u32 {
+    add(Block::Modem { rate, offset, stream: None })
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_modem_open(h: u32, len: u32) -> u32 {
+    with(h, |s| match &mut s.block {
+        Block::Modem { rate, offset, stream } => match Stream::new(named(&s.text, len), *rate, *offset) {
+            Ok(made) => {
+                *stream = Some(Box::new(made));
+                0
+            }
+            Err(e) => e.code(),
+        },
+        _ => NO_MODEM,
+    })
+    .unwrap_or(NO_MODEM)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_modem_set(h: u32, len: u32, value: f64) -> u32 {
+    with(h, |s| match &mut s.block {
+        Block::Modem { stream: Some(m), .. } => m.set(named(&s.text, len), value).map_or_else(StreamError::code, |()| 0),
+        _ => NO_MODEM,
+    })
+    .unwrap_or(NO_MODEM)
+}
+
+#[no_mangle]
+pub extern "C" fn ag_dsp_modem_status(h: u32) -> *const f64 {
+    with(h, |s| match &s.block {
+        Block::Modem { stream: Some(m), .. } => {
+            s.rows.clear();
+            s.rows.extend_from_slice(&Status::row(&m.status()));
+            s.rows.as_ptr()
+        }
+        _ => core::ptr::null(),
+    })
+    .unwrap_or(core::ptr::null())
 }
 
 #[no_mangle]
@@ -1081,6 +1226,26 @@ mod tests {
     }
 
     #[test]
+    fn an_offset_and_a_tone_through_the_abi() {
+        use crate::dsp::synth;
+        let sound = synth::tones(&[88.5], 0.3, 4e5, 480_000);
+        let iq = synth::fm(&sound, 4e5, 800.0, 2_500.0, -30.0);
+        let h = ag_dsp_nfm_new(400_000, 0.0, 6_000.0, 2_500.0, 3_500.0);
+        assert_eq!((ag_dsp_squelch(h, 6.0, 4.0, 0.25), ag_dsp_afc(h, 2_500.0, 0.2), ag_dsp_ctcss(h, 1)), (1, 1, 1));
+        write_f32(h, &iq);
+        ag_dsp_run(h, iq.len());
+        assert!((ag_dsp_offset(h) - 800.0).abs() < 30.0 && (ag_dsp_correction(h) - 800.0).abs() < 30.0);
+        assert_eq!(ag_dsp_ctcss_hz(h), 88.5);
+        assert_eq!((ag_dsp_afc(h, 9_999.0, 0.2), ag_dsp_afc(h, 0.0, 0.0), ag_dsp_ctcss(h, 0)), (0, 1, 1));
+        assert_eq!((ag_dsp_correct(h, -200.0), ag_dsp_correction(h), ag_dsp_ctcss_hz(h)), (1, -200.0, 0.0));
+        ag_dsp_free(h);
+        let w = ag_dsp_wfm_new(2_000_000, 0.0, 50.0, 110_000.0, 170_000.0);
+        assert!(ag_dsp_offset(w).is_nan() && ag_dsp_correction(w).is_nan());
+        assert_eq!((ag_dsp_afc(w, 1.0, 1.0), ag_dsp_correct(w, 1.0), ag_dsp_ctcss(w, 1)), (0, 0, 0));
+        ag_dsp_free(w);
+    }
+
+    #[test]
     fn a_squelch_through_the_abi() {
         let mut hiss = vec![C32::default(); 200_000];
         crate::dsp::synth::add_noise(&mut hiss, -50.0, 1);
@@ -1410,5 +1575,43 @@ mod tests {
         ag_dsp_free(rx);
         ag_dsp_free(air);
         assert_eq!((ag_dsp_burst_new(1_000), ag_dsp_keyers_new(1_000)), (0, 0));
+    }
+
+
+    /// A modulation is named, told and read through the same calls as every other block.
+    #[test]
+    fn a_modem_receives_what_it_is_told() {
+        let write = |h: u32, text: &str| {
+            let p = ag_dsp_text(h, text.len());
+            unsafe { core::ptr::copy_nonoverlapping(text.as_ptr(), p, text.len()) };
+            text.len() as u32
+        };
+        let open = |h, text| ag_dsp_modem_open(h, write(h, text));
+        let set = |h, text, v| ag_dsp_modem_set(h, write(h, text), v);
+        let (h, tx) = (ag_dsp_modem_new(2_000_000, 0.0), ag_dsp_tx_new(2_000_000, 0, 0.0, -20.0, 1_000.0, 75_000.0));
+        // told nothing yet: nothing comes out and nothing can be set
+        ag_dsp_input(h, 1_000);
+        assert_eq!((ag_dsp_run(h, 1_000), set(h, "width", 1.0)), (0, NO_MODEM));
+        assert!(ag_dsp_modem_status(h).is_null() && ag_dsp_level(h).is_nan());
+        assert_eq!([open(h, "no-such-row"), open(h, "ofdm"), open(h, "wfm")], [1, 2, 0]);
+        assert_eq!([set(h, "colour", 1.0), set(h, "width", 1.0), set(h, "stereo", 1.0)], [3, 4, 0]);
+        let n = 200_000;
+        ag_dsp_run(tx, n);
+        unsafe { core::ptr::copy_nonoverlapping(ag_dsp_output(tx), ag_dsp_input(h, n), 2 * n) };
+        let came = ag_dsp_run(h, n);
+        assert!((came as i64 - 4_800).abs() < 10, "{came}");
+        let st = unsafe { core::slice::from_raw_parts(ag_dsp_modem_status(h), 6) }.to_vec();
+        assert_eq!((st[1], st[2]), (2.0, 48_000.0));
+        assert!((st[0] + 20.0).abs() < 1.0 && ag_dsp_level(h) == st[0] as f32, "{st:?}");
+        let out = unsafe { core::slice::from_raw_parts(ag_dsp_output(h), 2 * came as usize) };
+        assert!(out[4_000..].iter().any(|v| v.abs() > 0.1));
+        let slow = ag_dsp_modem_new(1_000, 0.0);
+        assert_eq!(open(slow, "am"), 5);
+        // another block, and none
+        assert_eq!([open(tx, "am"), ag_dsp_modem_open(9_999, 0), ag_dsp_modem_set(9_999, 0, 0.0)], [NO_MODEM; 3]);
+        assert!(ag_dsp_modem_status(9_999).is_null());
+        for h in [h, tx, slow] {
+            ag_dsp_free(h);
+        }
     }
 }
