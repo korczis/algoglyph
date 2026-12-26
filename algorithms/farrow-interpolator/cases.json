@@ -1,0 +1,364 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "farrow-interpolator",
+  "note": "Reference cases written apart from algorithm.rhai, in whole numbers: every value is the four samples times products of distances, over six times the cube of what the delays are over. expect holds the delays as delays_of over over, and the values as values over value_dens. cases.lean proves them for the four fixed filters. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "half",
+      "why": "half a sample late, a click is spread over four samples",
+      "input": {
+        "samples": [
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        "delays": [
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5
+        ]
+      },
+      "expect": {
+        "delays_of": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "over": 2,
+        "values": [
+          -1,
+          9,
+          9,
+          -1,
+          0
+        ],
+        "value_dens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "whole",
+      "why": "whole delays move the samples and change nothing in them",
+      "input": {
+        "samples": [
+          3,
+          1,
+          4,
+          1,
+          5
+        ],
+        "delays": [
+          1,
+          2,
+          2,
+          3,
+          1
+        ]
+      },
+      "expect": {
+        "delays_of": [
+          1,
+          2,
+          2,
+          3,
+          1
+        ],
+        "over": 1,
+        "values": [
+          0,
+          0,
+          3,
+          3,
+          1
+        ],
+        "value_dens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "retuned",
+      "why": "another delay at every sample",
+      "input": {
+        "samples": [
+          0,
+          6,
+          12,
+          6,
+          0,
+          -6
+        ],
+        "delays": [
+          1,
+          1,
+          1.25,
+          1.5,
+          1.75,
+          2
+        ]
+      },
+      "expect": {
+        "delays_of": [
+          4,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "over": 4,
+        "values": [
+          0,
+          0,
+          273,
+          39,
+          357,
+          6
+        ],
+        "value_dens": [
+          1,
+          1,
+          64,
+          4,
+          32,
+          1
+        ]
+      }
+    },
+    {
+      "id": "catching-up",
+      "why": "a shrinking delay reads a ramp faster than it was written, once the silence before it is past",
+      "input": {
+        "samples": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "delays": [
+          4,
+          3.5,
+          3,
+          2.5,
+          2,
+          1.5,
+          1
+        ]
+      },
+      "expect": {
+        "delays_of": [
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2
+        ],
+        "over": 2,
+        "values": [
+          0,
+          0,
+          0,
+          7,
+          2,
+          7,
+          5
+        ],
+        "value_dens": [
+          1,
+          1,
+          1,
+          16,
+          1,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "cubic",
+      "why": "a cubic is read exactly between its samples",
+      "input": {
+        "samples": [
+          0,
+          1,
+          8,
+          27,
+          64,
+          125
+        ],
+        "delays": [
+          1,
+          1,
+          1.5,
+          1.5,
+          2,
+          1.5
+        ]
+      },
+      "expect": {
+        "delays_of": [
+          2,
+          2,
+          3,
+          3,
+          4,
+          3
+        ],
+        "over": 2,
+        "values": [
+          0,
+          0,
+          1,
+          27,
+          8,
+          343
+        ],
+        "value_dens": [
+          1,
+          1,
+          16,
+          8,
+          1,
+          8
+        ]
+      }
+    },
+    {
+      "id": "fourth-power",
+      "why": "a fourth power is missed by nine sixteenths half-way",
+      "input": {
+        "samples": [
+          0,
+          1,
+          16,
+          81,
+          256
+        ],
+        "delays": [
+          1,
+          1,
+          1,
+          1,
+          1.5
+        ]
+      },
+      "expect": {
+        "delays_of": [
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "over": 2,
+        "values": [
+          0,
+          0,
+          1,
+          16,
+          77
+        ],
+        "value_dens": [
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "turning",
+      "why": "the shortest and the longest pull on one signal",
+      "input": {
+        "samples": [
+          8,
+          -8,
+          8,
+          -8,
+          8,
+          -8
+        ],
+        "delays": [
+          1,
+          1.25,
+          1,
+          1.75,
+          2.25,
+          1.5
+        ]
+      },
+      "expect": {
+        "delays_of": [
+          4,
+          5,
+          4,
+          7,
+          9,
+          6
+        ],
+        "over": 4,
+        "values": [
+          0,
+          7,
+          -8,
+          -9,
+          9,
+          0
+        ],
+        "value_dens": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "one-sample",
+      "why": "one sample and nothing before it",
+      "input": {
+        "samples": [
+          6
+        ],
+        "delays": [
+          1.3333333333333333
+        ]
+      },
+      "expect": {
+        "delays_of": [
+          4
+        ],
+        "over": 3,
+        "values": [
+          -10
+        ],
+        "value_dens": [
+          27
+        ]
+      }
+    }
+  ]
+}

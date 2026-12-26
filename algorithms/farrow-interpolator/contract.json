@@ -1,0 +1,200 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "farrow-interpolator",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "signal-to-delay",
+          "statement": "samples holds 1 to 4096 numbers within ±1e6."
+        },
+        {
+          "id": "delay-for-every-sample",
+          "statement": "delays holds one number from 1 to 2048 for every sample."
+        }
+      ],
+      "oracle": "weights-for-every-delay",
+      "properties": [
+        "delay-cut-in-two",
+        "cubic-through-four-samples",
+        "read-with-the-weights-of-the-delay"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "moving-delay-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that four fixed filters and Horner's rule give what the weights of Lagrange give at every place, that the cubic goes through its four samples, that a signal that is a cubic is read exactly and by how much a fourth power is missed, that the value does not jump where the whole part of the delay grows by one, that reading from the other side gives the same, that a whole delay gives back the samples, that no output depends on the delay at another sample, and that every reference case has the values stated. Nothing proves how far a tone is missed, that the slope is smooth, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.FarrowInterpolator",
+          "title": "Farrow variable fractional delay, the reference cases stated to Lean",
+          "statement": "Answers {samples} {delays_of} {over} {values} {value_dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let value = ((c3 * part + c2) * part + c1) * part + c0;",
+          "replace": "let value = c1 * part + c0;"
+        },
+        "editViolates": "read-with-the-weights-of-the-delay",
+        "editLabel": "the line that reads the cubic",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "read-with-the-weights-of-the-delay"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain how a delay is cut into whole samples and a part, and what each of the two decides.",
+        "Say why the four filters do not have to know the delay.",
+        "Say which tones are read well between two samples, and which are not."
+      ],
+      "misconceptions": [
+        "The cubic is not laid through the signal once; every output has a cubic of its own through the four samples around its place.",
+        "A moving delay does more than shift the sound; while it changes, it also bends the pitch.",
+        "More exact arithmetic does not remove the miss for high tones; four samples do not hold enough of them."
+      ],
+      "exercises": [
+        {
+          "id": "straight-line",
+          "prompt": "Leave out the two upper coefficients in the last line, run it and read which property the independent oracle names. The filters still give the right cubic, but nobody reads it.",
+          "input": {
+            "samples": [
+              0,
+              6,
+              12,
+              6,
+              0,
+              -6
+            ],
+            "delays": [
+              1,
+              1,
+              1.25,
+              1.5,
+              1.75,
+              2
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let value = ((c3 * part + c2) * part + c1) * part + c0;",
+              "replace": "let value = c1 * part + c0;"
+            }
+          ],
+          "violates": [
+            "read-with-the-weights-of-the-delay"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Halve one of the fixed filters, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              0,
+              6,
+              12,
+              6,
+              0,
+              -6
+            ],
+            "delays": [
+              1,
+              1,
+              1.25,
+              1.5,
+              1.75,
+              2
+            ]
+          },
+          "mutations": [
+            {
+              "find": "let c2 = (after + far) / 2.0 - near;",
+              "replace": "let c2 = (after + far) / 4.0 - near;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "cubic-through-four-samples"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) for n samples, with the same work for every delay"
+  },
+  "declarations_digest": "sha256:79cb6489d4ef69b8238462d016f162681b5d28e76c5ed1229fb2e226ea694944",
+  "sources": {
+    "entry": "sha256:f8e3a012e3c7ccc3716ee58df8b0635ec57b3091d76205be27b368d23c7a5997",
+    "rhai": "sha256:2fc54488815444c4b35429e0d32ea13f4b5141a460aee2147e95c693f237b833",
+    "cases": "sha256:825c70b8550392320657c4a7e96075e32e0fbfa3753ff6592a95257d1c10d411",
+    "readme": "sha256:f8e3a012e3c7ccc3716ee58df8b0635ec57b3091d76205be27b368d23c7a5997",
+    "lean": "sha256:e6cf759ccc4c32539e7e5acbb9f363936a5e54f4bcfe17e3f2a82a3b829b3aee"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:ae011a0f8c2821f35d65725908a270bf079abb03dc11acbf976fed22c94988b8"
+    }
+  },
+  "registry": {
+    "validators": [
+      "signal-to-delay",
+      "delay-for-every-sample"
+    ],
+    "oracle": "weights-for-every-delay",
+    "properties": [
+      "delay-cut-in-two",
+      "cubic-through-four-samples",
+      "read-with-the-weights-of-the-delay"
+    ],
+    "adapter": "moving-delay-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/farrow-interpolator/algorithm.lean",
+      "digest": "sha256:e6cf759ccc4c32539e7e5acbb9f363936a5e54f4bcfe17e3f2a82a3b829b3aee",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:79cb6489d4ef69b8238462d016f162681b5d28e76c5ed1229fb2e226ea694944"
+    }
+  ],
+  "digest": "sha256:2a5a015b5c5aa8534cc7ce3ef8d2b466dca5c57f76fcc81426b1ced1b89337c0"
+}

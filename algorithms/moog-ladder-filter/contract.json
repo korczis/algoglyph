@@ -1,0 +1,208 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "moog-ladder-filter",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "sound-into-the-ladder",
+          "statement": "samples holds 1 to 4096 numbers within ±1e6."
+        },
+        {
+          "id": "cutoffs-below-half-the-rate",
+          "statement": "sample_rate is from 1 to 1e7, and cutoffs holds one number from 0.001 to 0.499 of it or one for each sample."
+        },
+        {
+          "id": "resonance-up-to-four",
+          "statement": "resonance is a number from 0 to 4."
+        }
+      ],
+      "oracle": "five-equations-at-once",
+      "properties": [
+        "pull-is-the-tangent",
+        "loop-without-a-delay",
+        "stages-one-after-another"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "ladder-stages"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions and for every pull and resonance not below zero, that what enters the ladder is the sample less the resonance times what leaves it in the same instant, that each stage moves by the pull times how far its input is ahead of it, half of it before and half now, that nothing else satisfies these five equations, that a weighed sum of sounds gives that sum of answers, that a constant once settled leaves every stage as itself over one and the resonance, that the squared size of (1 + iw)⁴ + r is (4 - r)² at the cut-off and is zero only there and only for a resonance of four, and that every reference case has the outputs stated. Nothing proves that the gain is one over that size, that a click dies away below four, what happens when the cut-off moves, that the pull is the tangent of the cut-off, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.MoogLadderFilter",
+          "title": "Moog ladder filter, the reference cases stated to Lean",
+          "statement": "Answers {resonance_of} {pull_nums} {pull_dens} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "held[i] = into + half;",
+          "replace": "held[i] = into;"
+        },
+        "editViolates": "stages-one-after-another",
+        "editLabel": "the second half of a stage's step",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "loop-without-a-delay"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why taking the output off the input makes a peak at the cut-off and nowhere else.",
+        "Say why the whole loop has to be solved at once, and what a delay in it would do.",
+        "Read from the resonance how strong the peak is and how much of the bass is lost."
+      ],
+      "misconceptions": [
+        "The cut-off is not where the power is halved; without resonance the four stages together have lost twelve decibels there.",
+        "Resonance does not only add a peak; it takes the bass down as well, to a fifth when the filter sings.",
+        "Four stages in a row do not ring by themselves, however steep they are; only the way back makes them."
+      ],
+      "exercises": [
+        {
+          "id": "delay-in-the-loop",
+          "prompt": "Feed back what left the ladder a sample ago, as the first digital copies did, run it and read which properties the independent oracle names. The filter is out of tune, the more so the higher the cut-off.",
+          "input": {
+            "samples": [
+              4,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 48000,
+            "cutoffs": [
+              6000
+            ],
+            "resonance": 3
+          },
+          "mutations": [
+            {
+              "find": "let steps = [];",
+              "replace": "let steps = [];\n    let last = 0.0;"
+            },
+            {
+              "find": "let fed = (x - input.resonance * brings) / (1.0 + input.resonance * share ** 4);",
+              "replace": "let fed = x - input.resonance * last;"
+            },
+            {
+              "find": "steps.push(",
+              "replace": "last = left[3];\n        steps.push("
+            }
+          ],
+          "violates": [
+            "loop-without-a-delay",
+            "stages-one-after-another"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Give out what left the third stage as if it were the fourth, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              4,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 48000,
+            "cutoffs": [
+              6000
+            ],
+            "resonance": 3
+          },
+          "mutations": [
+            {
+              "find": "value: left[3]",
+              "replace": "value: left[2]"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "loop-without-a-delay"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) for n samples, with four numbers of memory"
+  },
+  "declarations_digest": "sha256:ec5f296b8da55cdd6f7df71fd293361610832ba6ce60bb56796f2409ae35cda4",
+  "sources": {
+    "entry": "sha256:3894d33430404174788a01b325a2c8e71dffbe7dba4da3fef037de264729e886",
+    "rhai": "sha256:67fdddb1468ba2048432fa2a324ba4f40a36bcb33a1f7550e47ab3720d2d9033",
+    "cases": "sha256:9d63db39218d39a7c36640978081223cebcb4772d1f501fa3348296dc4ee50ef",
+    "readme": "sha256:3894d33430404174788a01b325a2c8e71dffbe7dba4da3fef037de264729e886",
+    "lean": "sha256:947e8e5c0e6d5433fb1d553f35ef71983316528c6b0796d87c206769603d00c0"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:90d48e7ab5879b8e41505282158d02a1076d9a0f48283a06d5a3cb7e1aade6c4"
+    }
+  },
+  "registry": {
+    "validators": [
+      "sound-into-the-ladder",
+      "cutoffs-below-half-the-rate",
+      "resonance-up-to-four"
+    ],
+    "oracle": "five-equations-at-once",
+    "properties": [
+      "pull-is-the-tangent",
+      "loop-without-a-delay",
+      "stages-one-after-another"
+    ],
+    "adapter": "ladder-stages"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/moog-ladder-filter/algorithm.lean",
+      "digest": "sha256:947e8e5c0e6d5433fb1d553f35ef71983316528c6b0796d87c206769603d00c0",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:ec5f296b8da55cdd6f7df71fd293361610832ba6ce60bb56796f2409ae35cda4"
+    }
+  ],
+  "digest": "sha256:f2a191b33582364e5c9da6442ff470b691885be44e8c5aad31f8819321889f52"
+}

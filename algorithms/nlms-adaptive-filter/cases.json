@@ -1,0 +1,481 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "nlms-adaptive-filter",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions and without keeping weights: every guess is told from the moves before it and how alike the samples held then and now are. expect holds every error and the last weights as numerators and denominators; cases.lean proves them. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "soft",
+      "why": "the wanted signal is twice the sample and the one before it",
+      "input": {
+        "samples": [
+          1,
+          0,
+          -1,
+          2
+        ],
+        "wanted": [
+          2,
+          1,
+          -2,
+          3
+        ],
+        "taps": 2,
+        "rate": 0.5,
+        "small": 0
+      },
+      "expect": {
+        "taps": 2,
+        "rate_of": [
+          1,
+          2
+        ],
+        "small_of": [
+          0,
+          1
+        ],
+        "samples": [
+          1,
+          0,
+          -1,
+          2
+        ],
+        "wanted": [
+          2,
+          1,
+          -2,
+          3
+        ],
+        "errNums": [
+          2,
+          1,
+          -1,
+          1
+        ],
+        "errDens": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "wNums": [
+          8,
+          9
+        ],
+        "wDens": [
+          5,
+          20
+        ]
+      }
+    },
+    {
+      "id": "ten-times-as-loud",
+      "why": "the same signals ten times as loud: every error ten times as large, the same weights",
+      "input": {
+        "samples": [
+          10,
+          0,
+          -10,
+          20
+        ],
+        "wanted": [
+          20,
+          10,
+          -20,
+          30
+        ],
+        "taps": 2,
+        "rate": 0.5,
+        "small": 0
+      },
+      "expect": {
+        "taps": 2,
+        "rate_of": [
+          1,
+          2
+        ],
+        "small_of": [
+          0,
+          1
+        ],
+        "samples": [
+          10,
+          0,
+          -10,
+          20
+        ],
+        "wanted": [
+          20,
+          10,
+          -20,
+          30
+        ],
+        "errNums": [
+          20,
+          10,
+          -10,
+          5
+        ],
+        "errDens": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "wNums": [
+          8,
+          9
+        ],
+        "wDens": [
+          5,
+          20
+        ]
+      }
+    },
+    {
+      "id": "right-at-once",
+      "why": "a rate of 1: one weight is right after one sample, whatever its size",
+      "input": {
+        "samples": [
+          7,
+          -3,
+          500
+        ],
+        "wanted": [
+          14,
+          -6,
+          1000
+        ],
+        "taps": 1,
+        "rate": 1,
+        "small": 0
+      },
+      "expect": {
+        "taps": 1,
+        "rate_of": [
+          1,
+          1
+        ],
+        "small_of": [
+          0,
+          1
+        ],
+        "samples": [
+          7,
+          -3,
+          500
+        ],
+        "wanted": [
+          14,
+          -6,
+          1000
+        ],
+        "errNums": [
+          14,
+          0,
+          0
+        ],
+        "errDens": [
+          1,
+          1,
+          1
+        ],
+        "wNums": [
+          2
+        ],
+        "wDens": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "mirrored",
+      "why": "a rate of 2 turns the error round and keeps its size",
+      "input": {
+        "samples": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "wanted": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "taps": 1,
+        "rate": 2,
+        "small": 0
+      },
+      "expect": {
+        "taps": 1,
+        "rate_of": [
+          2,
+          1
+        ],
+        "small_of": [
+          0,
+          1
+        ],
+        "samples": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "wanted": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "errNums": [
+          6,
+          -6,
+          6,
+          -6
+        ],
+        "errDens": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "wNums": [
+          0
+        ],
+        "wDens": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "something-small",
+      "why": "a small number of 1 beside a power of 1: half of the rate is left",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1
+        ],
+        "wanted": [
+          4,
+          4,
+          4
+        ],
+        "taps": 1,
+        "rate": 1,
+        "small": 1
+      },
+      "expect": {
+        "taps": 1,
+        "rate_of": [
+          1,
+          1
+        ],
+        "small_of": [
+          1,
+          1
+        ],
+        "samples": [
+          1,
+          1,
+          1
+        ],
+        "wanted": [
+          4,
+          4,
+          4
+        ],
+        "errNums": [
+          4,
+          2,
+          1
+        ],
+        "errDens": [
+          1,
+          1,
+          1
+        ],
+        "wNums": [
+          7
+        ],
+        "wDens": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "silence",
+      "why": "no sample, no move, and nothing is divided by 0",
+      "input": {
+        "samples": [
+          0,
+          0,
+          2
+        ],
+        "wanted": [
+          5,
+          5,
+          4
+        ],
+        "taps": 2,
+        "rate": 0.5,
+        "small": 0
+      },
+      "expect": {
+        "taps": 2,
+        "rate_of": [
+          1,
+          2
+        ],
+        "small_of": [
+          0,
+          1
+        ],
+        "samples": [
+          0,
+          0,
+          2
+        ],
+        "wanted": [
+          5,
+          5,
+          4
+        ],
+        "errNums": [
+          5,
+          5,
+          4
+        ],
+        "errDens": [
+          1,
+          1,
+          1
+        ],
+        "wNums": [
+          1,
+          0
+        ],
+        "wDens": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "no-share",
+      "why": "a rate of 0 learns nothing",
+      "input": {
+        "samples": [
+          1,
+          2,
+          3
+        ],
+        "wanted": [
+          1,
+          1,
+          1
+        ],
+        "taps": 2,
+        "rate": 0,
+        "small": 0
+      },
+      "expect": {
+        "taps": 2,
+        "rate_of": [
+          0,
+          1
+        ],
+        "small_of": [
+          0,
+          1
+        ],
+        "samples": [
+          1,
+          2,
+          3
+        ],
+        "wanted": [
+          1,
+          1,
+          1
+        ],
+        "errNums": [
+          1,
+          1,
+          1
+        ],
+        "errDens": [
+          1,
+          1,
+          1
+        ],
+        "wNums": [
+          0,
+          0
+        ],
+        "wDens": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "more-taps-than-samples",
+      "why": "weights that never met a sample stay 0",
+      "input": {
+        "samples": [
+          2,
+          1
+        ],
+        "wanted": [
+          1,
+          0
+        ],
+        "taps": 4,
+        "rate": 0.3333333333333333,
+        "small": 0
+      },
+      "expect": {
+        "taps": 4,
+        "rate_of": [
+          1,
+          3
+        ],
+        "small_of": [
+          0,
+          1
+        ],
+        "samples": [
+          2,
+          1
+        ],
+        "wanted": [
+          1,
+          0
+        ],
+        "errNums": [
+          1,
+          -1
+        ],
+        "errDens": [
+          1,
+          6
+        ],
+        "wNums": [
+          7,
+          -1,
+          0,
+          0
+        ],
+        "wDens": [
+          45,
+          45,
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

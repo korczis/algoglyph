@@ -1,0 +1,441 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "elliptic-filter",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions, as one filter of the whole order: order one and three, at edges whose tangent is p/q, with the pole on the axis at r/t and the elliptic sine of a third of the way at u/v. The ripple and the loss are those for which this is so. expect holds the case for Lean and every output as nums/dens, proved in cases.lean. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "a-step-in-and-out",
+      "why": "third order at a quarter of the rate",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "sample_rate": 48000,
+        "cutoff": 12000,
+        "order": 3,
+        "ripple": 1.2271727661434189,
+        "loss": 22.732071860269393,
+        "highpass": false
+      },
+      "expect": {
+        "order_of": 3,
+        "high": 0,
+        "p": 1,
+        "q": 1,
+        "r": 4,
+        "t": 7,
+        "u": 4,
+        "v": 7,
+        "samples": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "nums": [
+          161,
+          5411,
+          5920313,
+          53323928,
+          10442440344
+        ],
+        "dens": [
+          715,
+          7865,
+          5623475,
+          61858225,
+          44228630875
+        ]
+      }
+    },
+    {
+      "id": "one-pole",
+      "why": "one pole on the axis, and no zero to spare",
+      "input": {
+        "samples": [
+          3,
+          0,
+          0,
+          0,
+          3
+        ],
+        "sample_rate": 48000,
+        "cutoff": 12000,
+        "order": 1,
+        "ripple": 0.9691001300805642,
+        "loss": 40,
+        "highpass": false
+      },
+      "expect": {
+        "order_of": 1,
+        "high": 0,
+        "p": 1,
+        "q": 1,
+        "r": 2,
+        "t": 1,
+        "u": 1,
+        "v": 1,
+        "samples": [
+          3,
+          0,
+          0,
+          0,
+          3
+        ],
+        "nums": [
+          2,
+          4,
+          -4,
+          4,
+          158
+        ],
+        "dens": [
+          1,
+          3,
+          9,
+          27,
+          81
+        ]
+      }
+    },
+    {
+      "id": "one-pole-lower",
+      "why": "the edge where the tangent is a half",
+      "input": {
+        "samples": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 48000,
+        "cutoff": 7084.013647220797,
+        "order": 1,
+        "ripple": 0.9691001300805642,
+        "loss": 40,
+        "highpass": false
+      },
+      "expect": {
+        "order_of": 1,
+        "high": 0,
+        "p": 1,
+        "q": 2,
+        "r": 2,
+        "t": 1,
+        "u": 1,
+        "v": 1,
+        "samples": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          5,
+          5,
+          0,
+          0,
+          0,
+          0
+        ],
+        "dens": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "highpass-one-pole",
+      "why": "a constant leaks away",
+      "input": {
+        "samples": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "sample_rate": 8000,
+        "cutoff": 1999.9999999999998,
+        "order": 1,
+        "ripple": 0.9691001300805642,
+        "loss": 40,
+        "highpass": true
+      },
+      "expect": {
+        "order_of": 1,
+        "high": 1,
+        "p": 1,
+        "q": 1,
+        "r": 2,
+        "t": 1,
+        "u": 1,
+        "v": 1,
+        "samples": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "nums": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "dens": [
+          1,
+          3,
+          9,
+          27,
+          81,
+          243
+        ]
+      }
+    },
+    {
+      "id": "highpass-of-order-three",
+      "why": "only the edges are left",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "sample_rate": 48000,
+        "cutoff": 12000,
+        "order": 3,
+        "ripple": 1.2271727661434189,
+        "loss": 22.732071860269393,
+        "highpass": true
+      },
+      "expect": {
+        "order_of": 3,
+        "high": 1,
+        "p": 1,
+        "q": 1,
+        "r": 4,
+        "t": 7,
+        "u": 4,
+        "v": 7,
+        "samples": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "nums": [
+          161,
+          -1869,
+          715113,
+          -8192072,
+          7397398344
+        ],
+        "dens": [
+          715,
+          7865,
+          5623475,
+          61858225,
+          44228630875
+        ]
+      }
+    },
+    {
+      "id": "deep-ripple",
+      "why": "a pole near the axis, and the edge at the tangent three: the click rings on",
+      "input": {
+        "samples": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 44100,
+        "cutoff": 17533.437538384107,
+        "order": 3,
+        "ripple": 3.24494394622558,
+        "loss": 31.32603458453289,
+        "highpass": false
+      },
+      "expect": {
+        "order_of": 3,
+        "high": 0,
+        "p": 3,
+        "q": 1,
+        "r": 1,
+        "t": 3,
+        "u": 5,
+        "v": 9,
+        "samples": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          481,
+          379361,
+          -2732080,
+          -6513740480,
+          6000329507120
+        ],
+        "dens": [
+          1122,
+          629442,
+          176558481,
+          99049307841,
+          55566661698801
+        ]
+      }
+    },
+    {
+      "id": "highpass-lower",
+      "why": "the tangent a half",
+      "input": {
+        "samples": [
+          2,
+          -1,
+          0,
+          3
+        ],
+        "sample_rate": 44100,
+        "cutoff": 6508.437538384108,
+        "order": 3,
+        "ripple": 1.2271727661434189,
+        "loss": 22.732071860269393,
+        "highpass": true
+      },
+      "expect": {
+        "order_of": 3,
+        "high": 1,
+        "p": 1,
+        "q": 2,
+        "r": 4,
+        "t": 7,
+        "u": 4,
+        "v": 7,
+        "samples": [
+          2,
+          -1,
+          0,
+          3
+        ],
+        "nums": [
+          994,
+          -2327129,
+          1162676284,
+          3068980253311
+        ],
+        "dens": [
+          1185,
+          1404225,
+          1664006625,
+          1971847850625
+        ]
+      }
+    },
+    {
+      "id": "lower-edge",
+      "why": "the tangent a half, and more loss",
+      "input": {
+        "samples": [
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "sample_rate": 48000,
+        "cutoff": 7084.013647220797,
+        "order": 3,
+        "ripple": 1.1311428209278362,
+        "loss": 28.232885068527228,
+        "highpass": false
+      },
+      "expect": {
+        "order_of": 3,
+        "high": 0,
+        "p": 1,
+        "q": 2,
+        "r": 6,
+        "t": 11,
+        "u": 6,
+        "v": 11,
+        "samples": [
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "nums": [
+          11,
+          2068,
+          1895641,
+          1087988473
+        ],
+        "dens": [
+          133,
+          17689,
+          11763185,
+          7822518025
+        ]
+      }
+    },
+    {
+      "id": "one-sample",
+      "why": "a single value",
+      "input": {
+        "samples": [
+          5
+        ],
+        "sample_rate": 1000,
+        "cutoff": 102.41638234956673,
+        "order": 3,
+        "ripple": 4.526431189441159,
+        "loss": 25.783686895704715,
+        "highpass": false
+      },
+      "expect": {
+        "order_of": 3,
+        "high": 0,
+        "p": 1,
+        "q": 3,
+        "r": 3,
+        "t": 10,
+        "u": 3,
+        "v": 5,
+        "samples": [
+          5
+        ],
+        "nums": [
+          465
+        ],
+        "dens": [
+          1991
+        ]
+      }
+    }
+  ]
+}

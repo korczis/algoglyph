@@ -1,0 +1,133 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "raised-cosine-pulse-shaping"
+title = "Raised-cosine pulse shaping"
+status = "live"
+engine = "signal"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "symbols"
+label = "Symbols"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "taps"
+label = "Taps"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "values"
+label = "Values"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "per_symbol"
+label = "Per symbol"
+kind = "range"
+min = 1
+max = 16
+step = 1
+value = 4
+
+[[flow.params]]
+key = "reach"
+label = "Reach"
+kind = "range"
+min = 1
+max = 8
+step = 1
+value = 3
+
+[[flow.params]]
+key = "rolloff"
+label = "Rolloff"
+kind = "range"
+min = 0
+max = 1
+step = 0.001
+value = 0.35
+
+[capability]
+id = "algoglyph.raised-cosine-pulse-shaping"
+tool = "algoglyph_raised-cosine-pulse-shaping"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/raised-cosine-pulse-shaping/algorithm.rhai"
+digest = "sha256:c944d3ba6240e3886a2ab5664ceae020a01bc442ccfe65ed4ab29f09eeb0432f"
+contract_digest = "sha256:d87c75daddeddcf7862e7931ff2c509ee96b7456f41f4a2b976b865d3fe1d68d"
+check = true
+
+[[capability.params]]
+default = 4
+help = "samples from one symbol to the next, 1 to 16"
+label = "Per symbol"
+max = 16
+min = 1
+path = "per_symbol"
+type = "integer"
+
+[[capability.params]]
+default = 3
+help = "symbols the pulse lasts to either side, 1 to 8"
+label = "Reach"
+max = 8
+min = 1
+path = "reach"
+type = "integer"
+
+[[capability.params]]
+default = 0.35
+help = "how much more band than the narrowest is taken, 0 to 1"
+label = "Rolloff"
+max = 1
+min = 0
+path = "rolloff"
+type = "number"
+
+[[capability.params]]
+default = [1, -1, -1, 1]
+help = "the symbols, 1 to 64 numbers within ±1e6"
+label = "Symbols"
+max_items = 64
+path = "symbols"
+type = "json"
+
+[[capability.views]]
+columns = ["at", "before", "symbol", "value"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "taps"
+kind = "chart"
+
+[[capability.views]]
+key = "values"
+kind = "chart"

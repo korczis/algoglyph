@@ -1,0 +1,521 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "tpdf-dither",
+  "note": "Reference cases written apart from algorithm.rhai, in whole numbers and without rounding: every level is found by asking which cell, closed below, holds the sample with its noise. expect holds the kind as 0, 1 or 2, the step, the samples and the numbers in parts of one over over, the levels, and the mean and the power as fractions. cases.lean proves them. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "lost",
+      "why": "a tone lower than half a step leaves nothing without dither",
+      "input": {
+        "samples": [
+          0,
+          0.25,
+          0.375,
+          0.25,
+          0,
+          -0.25,
+          -0.375,
+          -0.25
+        ],
+        "step": 1,
+        "kind": "none",
+        "uniforms": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expect": {
+        "kind_of": 0,
+        "over": 8,
+        "step_of": 8,
+        "samples_of": [
+          0,
+          2,
+          3,
+          2,
+          0,
+          -2,
+          -3,
+          -2
+        ],
+        "uniforms_of": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mean_of": [
+          0,
+          1
+        ],
+        "power_of": [
+          17,
+          256
+        ]
+      }
+    },
+    {
+      "id": "one-in-four",
+      "why": "a quarter above a level and evenly spread numbers: one in four goes up and the mean is right",
+      "input": {
+        "samples": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "step": 1,
+        "kind": "even",
+        "uniforms": [
+          0.125,
+          0,
+          0.375,
+          0,
+          0.625,
+          0,
+          0.875,
+          0
+        ]
+      },
+      "expect": {
+        "kind_of": 1,
+        "over": 8,
+        "step_of": 8,
+        "samples_of": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "uniforms_of": [
+          1,
+          0,
+          3,
+          0,
+          5,
+          0,
+          7,
+          0
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "mean_of": [
+          0,
+          1
+        ],
+        "power_of": [
+          3,
+          16
+        ]
+      }
+    },
+    {
+      "id": "on-a-level",
+      "why": "on a level the even dither changes nothing",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "step": 1,
+        "kind": "even",
+        "uniforms": [
+          0.125,
+          0,
+          0.375,
+          0,
+          0.625,
+          0,
+          0.875,
+          0
+        ]
+      },
+      "expect": {
+        "kind_of": 1,
+        "over": 8,
+        "step_of": 8,
+        "samples_of": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "uniforms_of": [
+          1,
+          0,
+          3,
+          0,
+          5,
+          0,
+          7,
+          0
+        ],
+        "levels": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "mean_of": [
+          0,
+          1
+        ],
+        "power_of": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "half-way",
+      "why": "half-way between two levels the even dither has its largest power",
+      "input": {
+        "samples": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "step": 1,
+        "kind": "even",
+        "uniforms": [
+          0.125,
+          0,
+          0.375,
+          0,
+          0.625,
+          0,
+          0.875,
+          0
+        ]
+      },
+      "expect": {
+        "kind_of": 1,
+        "over": 8,
+        "step_of": 8,
+        "samples_of": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "uniforms_of": [
+          1,
+          0,
+          3,
+          0,
+          5,
+          0,
+          7,
+          0
+        ],
+        "levels": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "mean_of": [
+          0,
+          1
+        ],
+        "power_of": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "triangle-on-a-level",
+      "why": "the triangular dither moves a sample even off its level",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "step": 1,
+        "kind": "triangle",
+        "uniforms": [
+          0.125,
+          0.125,
+          0.875,
+          0.875,
+          0.125,
+          0.875,
+          0.375,
+          0.625
+        ]
+      },
+      "expect": {
+        "kind_of": 2,
+        "over": 8,
+        "step_of": 8,
+        "samples_of": [
+          8,
+          8,
+          8,
+          8
+        ],
+        "uniforms_of": [
+          1,
+          1,
+          7,
+          7,
+          1,
+          7,
+          3,
+          5
+        ],
+        "levels": [
+          0,
+          2,
+          1,
+          1
+        ],
+        "mean_of": [
+          0,
+          1
+        ],
+        "power_of": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "triangle-between",
+      "why": "both numbers from all three middles, a third above a level: the mean is right",
+      "input": {
+        "samples": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "step": 1,
+        "kind": "triangle",
+        "uniforms": [
+          0.16666666666666666,
+          0.16666666666666666,
+          0.16666666666666666,
+          0.5,
+          0.16666666666666666,
+          0.8333333333333334,
+          0.5,
+          0.16666666666666666,
+          0.5,
+          0.5,
+          0.5,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.16666666666666666,
+          0.8333333333333334,
+          0.5,
+          0.8333333333333334,
+          0.8333333333333334
+        ]
+      },
+      "expect": {
+        "kind_of": 2,
+        "over": 6,
+        "step_of": 6,
+        "samples_of": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "uniforms_of": [
+          1,
+          1,
+          1,
+          3,
+          1,
+          5,
+          3,
+          1,
+          3,
+          3,
+          3,
+          5,
+          5,
+          1,
+          5,
+          3,
+          5,
+          5
+        ],
+        "levels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "mean_of": [
+          0,
+          1
+        ],
+        "power_of": [
+          2,
+          9
+        ]
+      }
+    },
+    {
+      "id": "below-nought",
+      "why": "a sample below nought, in steps of three halves",
+      "input": {
+        "samples": [
+          -1.75,
+          -1.25
+        ],
+        "step": 1.5,
+        "kind": "triangle",
+        "uniforms": [
+          0.25,
+          0.5,
+          0.75,
+          0
+        ]
+      },
+      "expect": {
+        "kind_of": 2,
+        "over": 4,
+        "step_of": 6,
+        "samples_of": [
+          -7,
+          -5
+        ],
+        "uniforms_of": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "levels": [
+          -1,
+          -1
+        ],
+        "mean_of": [
+          0,
+          1
+        ],
+        "power_of": [
+          1,
+          16
+        ]
+      }
+    },
+    {
+      "id": "a-half-goes-up",
+      "why": "a half goes up on both sides of nought",
+      "input": {
+        "samples": [
+          0.5,
+          -0.5,
+          1.5
+        ],
+        "step": 1,
+        "kind": "none",
+        "uniforms": [
+          0,
+          0,
+          0.5,
+          0.5,
+          0,
+          0.5
+        ]
+      },
+      "expect": {
+        "kind_of": 0,
+        "over": 2,
+        "step_of": 2,
+        "samples_of": [
+          1,
+          -1,
+          3
+        ],
+        "uniforms_of": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "levels": [
+          1,
+          0,
+          2
+        ],
+        "mean_of": [
+          1,
+          2
+        ],
+        "power_of": [
+          1,
+          4
+        ]
+      }
+    }
+  ]
+}

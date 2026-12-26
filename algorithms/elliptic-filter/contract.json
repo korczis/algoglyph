@@ -1,0 +1,207 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "elliptic-filter",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-between-two-bounds",
+          "statement": "samples holds 1 to 1024 numbers within ±1e6, and highpass is true or false."
+        },
+        {
+          "id": "passband-edge-in-range",
+          "statement": "sample_rate is from 1 to 1e7 and cutoff from 0.001 to 0.499 of it."
+        },
+        {
+          "id": "ripple-and-loss",
+          "statement": "ripple is a number from 0.01 to 6 and loss one from 20 to 120."
+        },
+        {
+          "id": "one-to-eight-elliptic-poles",
+          "statement": "order is a whole number from 1 to 8."
+        }
+      ],
+      "oracle": "theta-series-poles",
+      "properties": [
+        "narrowest-gap",
+        "zeros-and-poles-of-cd",
+        "signal-obeys-the-elliptic-filter"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "elliptic-sections"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over any commutative ring, that the fraction of the third order has the same square above and below at the band's edge, that the square of its lower part exceeds that of its upper part by (1 - w²)(w² - s²)² so that within the band no wave passes one, that its values at a frequency and at that frequency's image beyond the gap multiply to one number so that the stop band is the band turned over, that the squared sizes of the two denominators of the third order multiply to the weighed sum of the squares of its parts, that a tone at a zero on the unit circle leaves the upper part of its section as nothing, that the transposed form gives what the equation gives and only the output satisfies it, that outputs of weighted sums are weighted sums of outputs, and that the filters of order one and three in the reference cases give exactly the fractions stated. Nothing proves the fraction of any other order, that no filter has a narrower gap, that a section is stable, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.EllipticFilter",
+          "title": "Elliptic filter, the reference cases stated to Lean",
+          "statement": "Answers {order} {high} {p} {q} {r} {t} {u} {v} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "- s.a1 * y + kept[i][1];",
+          "replace": "- s.a1 * y;"
+        },
+        "editViolates": "signal-obeys-the-elliptic-filter",
+        "editLabel": "a section",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "signal-obeys-the-elliptic-filter"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain what a zero on the unit circle does to a tone, and why the gain comes up again beyond it.",
+        "Relate the order, the ripple, the loss and the width of the gap, any three of which fix the fourth.",
+        "Choose between this filter and a gentler one when the shape of the wave matters."
+      ],
+      "misconceptions": [
+        "Beyond the edge the gain does not keep falling; it comes back to the same loss again and again.",
+        "The stop band does not begin at the edge; between the two lies a gap in which nothing is promised.",
+        "More loss is not free; at the same order it is paid for with a wider gap."
+      ],
+      "exercises": [
+        {
+          "id": "zeros-moved",
+          "prompt": "Take the zeros off their places by adding where the section subtracts, run it and read which properties the independent oracle names.",
+          "input": {
+            "samples": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 48000,
+            "cutoff": 6000,
+            "order": 4,
+            "ripple": 1,
+            "loss": 50,
+            "highpass": false
+          },
+          "mutations": [
+            {
+              "find": "* (flat - notch),",
+              "replace": "* (flat + notch),"
+            }
+          ],
+          "violates": [
+            "zeros-and-poles-of-cd",
+            "signal-obeys-the-elliptic-filter"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first number kept left out of the second one's sum, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 48000,
+            "cutoff": 6000,
+            "order": 4,
+            "ripple": 1,
+            "loss": 50,
+            "highpass": false
+          },
+          "mutations": [
+            {
+              "find": "- s.a1 * y + kept[i][1];",
+              "replace": "- s.a1 * y;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "signal-obeys-the-elliptic-filter"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · order) for n samples, five multiplications for each section of two poles"
+  },
+  "declarations_digest": "sha256:d6a7d2dcd78392371212e17b57e1b274901adc34dcc558b62bac42ed52babc0c",
+  "sources": {
+    "entry": "sha256:da172d53a5170833458e4fc124d42967eaf9a8f6c7044243a52775309cfa3f75",
+    "rhai": "sha256:3f7c68ae03a132800da7bcadc0a65d166be15d7029fe6d6527cf982b1c3bb5e0",
+    "cases": "sha256:7c38ffa9db81211ab927cb913a9e34a95e3ab7916f7b9b9ce0307b9996f1052a",
+    "readme": "sha256:da172d53a5170833458e4fc124d42967eaf9a8f6c7044243a52775309cfa3f75",
+    "lean": "sha256:ccdf9b322a3952e5f8f0dcb4c3fda51a9c5ad0bc4da9cdee63ca71612be8bf20"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:e30bcda2fc8ffe51566d473f878b1c8e0d45adfce14283ad2c1f605660fe2a0c"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-between-two-bounds",
+      "passband-edge-in-range",
+      "ripple-and-loss",
+      "one-to-eight-elliptic-poles"
+    ],
+    "oracle": "theta-series-poles",
+    "properties": [
+      "narrowest-gap",
+      "zeros-and-poles-of-cd",
+      "signal-obeys-the-elliptic-filter"
+    ],
+    "adapter": "elliptic-sections"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/elliptic-filter/algorithm.lean",
+      "digest": "sha256:ccdf9b322a3952e5f8f0dcb4c3fda51a9c5ad0bc4da9cdee63ca71612be8bf20",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:d6a7d2dcd78392371212e17b57e1b274901adc34dcc558b62bac42ed52babc0c"
+    }
+  ],
+  "digest": "sha256:39877edcf296e8268312f1c456072cc5e1a2c191dcb9ddcd158d0f5677113411"
+}

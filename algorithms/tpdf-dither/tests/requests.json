@@ -1,0 +1,25 @@
+{
+  "requests": [
+    {"id":"no-samples","input":{"samples":[],"step":1,"kind":"none","uniforms":[]},"refused":"there are no samples"},
+    {"id":"no-step","input":{"samples":[1],"step":0,"kind":"none","uniforms":[0,0]},"refused":"a step must be higher than nought"},
+    {"id":"one-number","input":{"samples":[1],"step":1,"kind":"none","uniforms":[0]},"refused":"every sample needs two numbers"},
+    {"id":"another-noise","input":{"samples":[1],"step":1,"kind":"bell","uniforms":[0,0]},"refused":"the dither is none, even or triangle"},
+    {"id":"silence","input":{"samples":[0,0,0],"step":0.5,"kind":"triangle","uniforms":[0,0,0.5,0.5,0.999,0.999]}},
+    {"id":"small-steps","input":{"samples":[0.0000000014,-0.0000000026],"step":0.000000001,"kind":"even","uniforms":[0.9,0,0.2,0]}},
+    {"id":"far-out","input":{"samples":[999999.3,-1000000],"step":1,"kind":"triangle","uniforms":[0.3,0.4,0.9,0.8]}},
+    {"id":"large-steps","input":{"samples":[1500000,-3],"step":1000000,"kind":"none","uniforms":[0,0,0,0]}},
+    {"id":"sixteen-bits","input":{"samples":[0.1,-0.2,0.3],"step":0.000030517578125,"kind":"triangle","uniforms":[0.1,0.7,0.6,0.6,0.2,0.3]}}
+  ],
+  "lies": [
+    {"id":"a-sample-left-out","input":{"samples":[1.5,2.25],"step":2,"kind":"triangle","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/steps":[]}},
+    {"id":"another-count","input":{"samples":[1.5,2.25],"step":2,"kind":"triangle","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/steps/1/n":0}},
+    {"id":"another-noise","input":{"samples":[1.5,2.25],"step":2,"kind":"triangle","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/steps/1/dither":0}},
+    {"id":"another-noise-when-even","input":{"samples":[1.5,2.25],"step":2,"kind":"even","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/steps/1/dither":0}},
+    {"id":"noise-where-none-was-asked","input":{"samples":[1.5,2.25],"step":2,"kind":"none","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/steps/1/dither":0.25}},
+    {"id":"the-next-level","input":{"samples":[1.5,2.25],"step":2,"kind":"triangle","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/steps/1/level":2,"/steps/1/value":4,"/steps/1/error":1.75}},
+    {"id":"another-value","input":{"samples":[1.5,2.25],"step":2,"kind":"triangle","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/steps/1/value":3}},
+    {"id":"another-error","input":{"samples":[1.5,2.25],"step":2,"kind":"triangle","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/steps/1/error":0}},
+    {"id":"another-mean","input":{"samples":[1.5,2.25],"step":2,"kind":"triangle","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/mean":1}},
+    {"id":"another-power","input":{"samples":[1.5,2.25],"step":2,"kind":"triangle","uniforms":[0.5,0.25,0.75,0.5]},"set":{"/power":1}}
+  ]
+}

@@ -1,0 +1,76 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "tpdf-dither"
+title = "TPDF dither"
+status = "live"
+engine = "stochastic"
+taxonomy = "signals/sampling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field kind (string) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.tpdf-dither"
+tool = "algoglyph_tpdf-dither"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/tpdf-dither/algorithm.rhai"
+digest = "sha256:d73d7f4d03a8391240aa260a2f45ee4f7bdc4889056b3deda30748307dc614cb"
+contract_digest = "sha256:c2c0f2ab091dbdd7ea9f963a2b605e9b7ebb0bd535af80bc93444089e389b38b"
+check = true
+
+[[capability.params]]
+default = "triangle"
+help = "what is added before rounding: none, even or triangle"
+label = "Kind"
+path = "kind"
+type = "string"
+
+[[capability.params]]
+default = [0.25, 0.25, 0.25, 0.25]
+help = "the signal, 1 to 4096 values, none beyond a million steps"
+label = "Samples"
+max_items = 4096
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = 1
+help = "the height of one step, from 1e-9 to 1e6"
+label = "Step"
+path = "step"
+type = "number"
+
+[[capability.params]]
+default = [0.875, 0.625, 0.25, 0.5, 0.5, 0.625, 0.125, 0]
+help = "two numbers from 0 to just under 1 for every sample"
+label = "Uniforms"
+max_items = 8192
+path = "uniforms"
+type = "json"
+
+[[capability.views]]
+keys = ["mean", "power"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["dither", "error", "level", "n", "value"]
+key = "steps"
+kind = "table"

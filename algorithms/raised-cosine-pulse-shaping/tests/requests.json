@@ -1,0 +1,20 @@
+{
+  "requests": [
+    {"id":"no-symbols","input":{"symbols":[],"per_symbol":2,"reach":1,"rolloff":0.5},"refused":"there are no symbols"},
+    {"id":"one-symbol","input":{"symbols":[-2.5],"per_symbol":3,"reach":1,"rolloff":0.5}},
+    {"id":"all-silent","input":{"symbols":[0,0],"per_symbol":2,"reach":2,"rolloff":0.25}},
+    {"id":"narrowest-band","input":{"symbols":[1,-1,1],"per_symbol":4,"reach":8,"rolloff":0}},
+    {"id":"where-both-are-zero","input":{"symbols":[1,2],"per_symbol":4,"reach":3,"rolloff":0.5}},
+    {"id":"nearly-there","input":{"symbols":[1,2],"per_symbol":4,"reach":3,"rolloff":0.50001}},
+    {"id":"loudest","input":{"symbols":[1000000,-1000000,1000000],"per_symbol":16,"reach":8,"rolloff":1}}
+  ],
+  "lies": [
+    {"id":"a-value-left-out","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/values":[0]}},
+    {"id":"another-tap","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/taps/0":1}},
+    {"id":"another-value","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/values/1":0}},
+    {"id":"another-symbol","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/steps/1/symbol":0}},
+    {"id":"another-instant","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/steps/1/at":3}},
+    {"id":"something-before","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/steps/1/before":0.5}},
+    {"id":"not-the-symbol","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/steps/1/value":1}}
+  ]
+}

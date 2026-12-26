@@ -1,0 +1,577 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "moog-ladder-filter",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions: the loop and the four stages are five equations in five unknowns, solved by elimination from what went out before, with nothing held. The cut-offs are those whose tangent is the pull stated. expect holds what entered and what left each stage, for every sample in turn, as nums over dens; cases.lean proves them for the loop itself. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "quarter-rate",
+      "why": "a click at a quarter of the rate",
+      "input": {
+        "samples": [
+          16,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 48000,
+        "cutoffs": [
+          12000
+        ],
+        "resonance": 0
+      },
+      "expect": {
+        "resonance_of": [
+          0,
+          1
+        ],
+        "pull_nums": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "pull_dens": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "samples": [
+          16,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          16,
+          8,
+          4,
+          2,
+          1,
+          0,
+          8,
+          8,
+          6,
+          4,
+          0,
+          0,
+          4,
+          6,
+          6,
+          0,
+          0,
+          0,
+          2,
+          4
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "singing",
+      "why": "a resonance of four: the click never dies",
+      "input": {
+        "samples": [
+          20,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 48000,
+        "cutoffs": [
+          12000
+        ],
+        "resonance": 4
+      },
+      "expect": {
+        "resonance_of": [
+          4,
+          1
+        ],
+        "pull_nums": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "pull_dens": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "samples": [
+          20,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          16,
+          8,
+          4,
+          2,
+          1,
+          -64,
+          8,
+          24,
+          22,
+          16,
+          -224,
+          -272,
+          -116,
+          2,
+          56,
+          1216,
+          48,
+          -656,
+          -618,
+          -304
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          5,
+          5,
+          5,
+          5,
+          5,
+          25,
+          25,
+          25,
+          25,
+          25,
+          125,
+          125,
+          125,
+          125,
+          125
+        ]
+      }
+    },
+    {
+      "id": "constant",
+      "why": "a constant is let through the smaller, the more is fed back",
+      "input": {
+        "samples": [
+          17,
+          17,
+          17
+        ],
+        "sample_rate": 48000,
+        "cutoffs": [
+          12000
+        ],
+        "resonance": 1
+      },
+      "expect": {
+        "resonance_of": [
+          1,
+          1
+        ],
+        "pull_nums": [
+          1,
+          1,
+          1
+        ],
+        "pull_dens": [
+          1,
+          1,
+          1
+        ],
+        "samples": [
+          17,
+          17,
+          17
+        ],
+        "nums": [
+          16,
+          8,
+          4,
+          2,
+          1,
+          208,
+          240,
+          188,
+          128,
+          81,
+          2160,
+          2848,
+          3464,
+          3330,
+          2753
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          17,
+          17,
+          17,
+          17,
+          17,
+          289,
+          289,
+          289,
+          289,
+          289
+        ]
+      }
+    },
+    {
+      "id": "slow",
+      "why": "a tangent of a half",
+      "input": {
+        "samples": [
+          5,
+          0,
+          -5
+        ],
+        "sample_rate": 44100,
+        "cutoffs": [
+          6508.437538384108
+        ],
+        "resonance": 2
+      },
+      "expect": {
+        "resonance_of": [
+          2,
+          1
+        ],
+        "pull_nums": [
+          1,
+          1,
+          1
+        ],
+        "pull_dens": [
+          2,
+          2,
+          2
+        ],
+        "samples": [
+          5,
+          0,
+          -5
+        ],
+        "nums": [
+          405,
+          135,
+          45,
+          15,
+          5,
+          -4320,
+          13500,
+          9480,
+          4820,
+          2160,
+          -3580605,
+          -939555,
+          322595,
+          503165,
+          360835
+        ],
+        "dens": [
+          83,
+          83,
+          83,
+          83,
+          83,
+          6889,
+          6889,
+          6889,
+          6889,
+          6889,
+          571787,
+          571787,
+          571787,
+          571787,
+          571787
+        ]
+      }
+    },
+    {
+      "id": "fast",
+      "why": "a tangent of two",
+      "input": {
+        "samples": [
+          3,
+          -3,
+          3
+        ],
+        "sample_rate": 8000,
+        "cutoffs": [
+          2819.3310587965334
+        ],
+        "resonance": 1
+      },
+      "expect": {
+        "resonance_of": [
+          1,
+          1
+        ],
+        "pull_nums": [
+          2,
+          2,
+          2
+        ],
+        "pull_dens": [
+          1,
+          1,
+          1
+        ],
+        "samples": [
+          3,
+          -3,
+          3
+        ],
+        "nums": [
+          243,
+          162,
+          108,
+          72,
+          48,
+          -33939,
+          -12150,
+          -1116,
+          3912,
+          5712,
+          3063987,
+          240786,
+          -589092,
+          -591384,
+          -325968
+        ],
+        "dens": [
+          97,
+          97,
+          97,
+          97,
+          97,
+          9409,
+          9409,
+          9409,
+          9409,
+          9409,
+          912673,
+          912673,
+          912673,
+          912673,
+          912673
+        ]
+      }
+    },
+    {
+      "id": "jumping",
+      "why": "the cut-off jumps in every sample",
+      "input": {
+        "samples": [
+          1,
+          0,
+          2
+        ],
+        "sample_rate": 48000,
+        "cutoffs": [
+          12000,
+          7084.013647220797,
+          16915.986352779204
+        ],
+        "resonance": 2
+      },
+      "expect": {
+        "resonance_of": [
+          2,
+          1
+        ],
+        "pull_nums": [
+          1,
+          1,
+          2
+        ],
+        "pull_dens": [
+          1,
+          2,
+          1
+        ],
+        "samples": [
+          1,
+          0,
+          2
+        ],
+        "nums": [
+          8,
+          4,
+          2,
+          1,
+          1,
+          -260,
+          356,
+          340,
+          224,
+          130,
+          30728,
+          21088,
+          18428,
+          15826,
+          12773
+        ],
+        "dens": [
+          9,
+          9,
+          9,
+          9,
+          18,
+          747,
+          747,
+          747,
+          747,
+          747,
+          28137,
+          28137,
+          28137,
+          28137,
+          28137
+        ]
+      }
+    },
+    {
+      "id": "half-a-resonance",
+      "why": "a resonance that is no whole number",
+      "input": {
+        "samples": [
+          33,
+          0,
+          0
+        ],
+        "sample_rate": 1000,
+        "cutoffs": [
+          249.99999999999997
+        ],
+        "resonance": 0.5
+      },
+      "expect": {
+        "resonance_of": [
+          1,
+          2
+        ],
+        "pull_nums": [
+          1,
+          1,
+          1
+        ],
+        "pull_dens": [
+          1,
+          1,
+          1
+        ],
+        "samples": [
+          33,
+          0,
+          0
+        ],
+        "nums": [
+          32,
+          16,
+          8,
+          4,
+          2,
+          -128,
+          464,
+          496,
+          380,
+          256,
+          -5824,
+          -5024,
+          5144,
+          10756,
+          11648
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          33,
+          33,
+          33,
+          33,
+          33,
+          1089,
+          1089,
+          1089,
+          1089,
+          1089
+        ]
+      }
+    },
+    {
+      "id": "one-sample",
+      "why": "a single value",
+      "input": {
+        "samples": [
+          -7
+        ],
+        "sample_rate": 48000,
+        "cutoffs": [
+          19084.0136472208
+        ],
+        "resonance": 3
+      },
+      "expect": {
+        "resonance_of": [
+          3,
+          1
+        ],
+        "pull_nums": [
+          3
+        ],
+        "pull_dens": [
+          1
+        ],
+        "samples": [
+          -7
+        ],
+        "nums": [
+          -1792,
+          -1344,
+          -1008,
+          -756,
+          -567
+        ],
+        "dens": [
+          499,
+          499,
+          499,
+          499,
+          499
+        ]
+      }
+    }
+  ]
+}

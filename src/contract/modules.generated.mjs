@@ -45,9 +45,11 @@ import * as m_dominator_tree from './dominator-tree.mjs';
 import * as m_double_selection_sort from './double-selection-sort.mjs';
 import * as m_dynamic_range_compressor from './dynamic-range-compressor.mjs';
 import * as m_dynamic_time_warping from './dynamic-time-warping.mjs';
+import * as m_elliptic_filter from './elliptic-filter.mjs';
 import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_euler_tour from './euler-tour.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
+import * as m_farrow_interpolator from './farrow-interpolator.mjs';
 import * as m_flanger_chorus from './flanger-chorus.mjs';
 import * as m_floyd_warshall from './floyd-warshall.mjs';
 import * as m_geofence_margin from './geofence-margin.mjs';
@@ -74,10 +76,13 @@ import * as m_library_sort from './library-sort.mjs';
 import * as m_linear_congruential from './linear-congruential.mjs';
 import * as m_lms_adaptive_filter from './lms-adaptive-filter.mjs';
 import * as m_longest_common_subsequence from './longest-common-subsequence.mjs';
+import * as m_matched_filter from './matched-filter.mjs';
 import * as m_merkle_tree from './merkle-tree.mjs';
 import * as m_metropolis_hastings from './metropolis-hastings.mjs';
 import * as m_modulation_and_demodulation from './modulation-and-demodulation.mjs';
+import * as m_moog_ladder_filter from './moog-ladder-filter.mjs';
 import * as m_n_queens from './n-queens.mjs';
+import * as m_nlms_adaptive_filter from './nlms-adaptive-filter.mjs';
 import * as m_odd_even_sort from './odd-even-sort.mjs';
 import * as m_one_euro_filter from './one-euro-filter.mjs';
 import * as m_overlap_add_convolution from './overlap-add-convolution.mjs';
@@ -92,6 +97,7 @@ import * as m_quick_find from './quick-find.mjs';
 import * as m_quick_union from './quick-union.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
+import * as m_raised_cosine_pulse_shaping from './raised-cosine-pulse-shaping.mjs';
 import * as m_rds_block_sync from './rds-block-sync.mjs';
 import * as m_rejection_sampling from './rejection-sampling.mjs';
 import * as m_roots_and_logarithms from './roots-and-logarithms.mjs';
@@ -112,12 +118,14 @@ import * as m_stooge_sort from './stooge-sort.mjs';
 import * as m_strassen from './strassen.mjs';
 import * as m_tarjan_scc from './tarjan-scc.mjs';
 import * as m_topological_sort from './topological-sort.mjs';
+import * as m_tpdf_dither from './tpdf-dither.mjs';
 import * as m_transitive_closure from './transitive-closure.mjs';
 import * as m_two_way_insertion_sort from './two-way-insertion-sort.mjs';
 import * as m_union_by_rank from './union-by-rank.mjs';
 import * as m_union_find_entity_merge from './union-find-entity-merge.mjs';
 import * as m_weighted_quick_union from './weighted-quick-union.mjs';
 import * as m_welch_psd from './welch-psd.mjs';
+import * as m_wiener_filter from './wiener-filter.mjs';
 import * as m_zero_phase_filtfilt from './zero-phase-filtfilt.mjs';
 import * as m_ziggurat from './ziggurat.mjs';
 
@@ -167,9 +175,11 @@ export const MODULES = {
   'double-selection-sort.mjs': m_double_selection_sort,
   'dynamic-range-compressor.mjs': m_dynamic_range_compressor,
   'dynamic-time-warping.mjs': m_dynamic_time_warping,
+  'elliptic-filter.mjs': m_elliptic_filter,
   'euclid-gcd.mjs': m_euclid_gcd,
   'euler-tour.mjs': m_euler_tour,
   'exchange-sort.mjs': m_exchange_sort,
+  'farrow-interpolator.mjs': m_farrow_interpolator,
   'flanger-chorus.mjs': m_flanger_chorus,
   'floyd-warshall.mjs': m_floyd_warshall,
   'geofence-margin.mjs': m_geofence_margin,
@@ -196,10 +206,13 @@ export const MODULES = {
   'linear-congruential.mjs': m_linear_congruential,
   'lms-adaptive-filter.mjs': m_lms_adaptive_filter,
   'longest-common-subsequence.mjs': m_longest_common_subsequence,
+  'matched-filter.mjs': m_matched_filter,
   'merkle-tree.mjs': m_merkle_tree,
   'metropolis-hastings.mjs': m_metropolis_hastings,
   'modulation-and-demodulation.mjs': m_modulation_and_demodulation,
+  'moog-ladder-filter.mjs': m_moog_ladder_filter,
   'n-queens.mjs': m_n_queens,
+  'nlms-adaptive-filter.mjs': m_nlms_adaptive_filter,
   'odd-even-sort.mjs': m_odd_even_sort,
   'one-euro-filter.mjs': m_one_euro_filter,
   'overlap-add-convolution.mjs': m_overlap_add_convolution,
@@ -214,6 +227,7 @@ export const MODULES = {
   'quick-union.mjs': m_quick_union,
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,
+  'raised-cosine-pulse-shaping.mjs': m_raised_cosine_pulse_shaping,
   'rds-block-sync.mjs': m_rds_block_sync,
   'rejection-sampling.mjs': m_rejection_sampling,
   'roots-and-logarithms.mjs': m_roots_and_logarithms,
@@ -234,12 +248,14 @@ export const MODULES = {
   'strassen.mjs': m_strassen,
   'tarjan-scc.mjs': m_tarjan_scc,
   'topological-sort.mjs': m_topological_sort,
+  'tpdf-dither.mjs': m_tpdf_dither,
   'transitive-closure.mjs': m_transitive_closure,
   'two-way-insertion-sort.mjs': m_two_way_insertion_sort,
   'union-by-rank.mjs': m_union_by_rank,
   'union-find-entity-merge.mjs': m_union_find_entity_merge,
   'weighted-quick-union.mjs': m_weighted_quick_union,
   'welch-psd.mjs': m_welch_psd,
+  'wiener-filter.mjs': m_wiener_filter,
   'zero-phase-filtfilt.mjs': m_zero_phase_filtfilt,
   'ziggurat.mjs': m_ziggurat,
 };
