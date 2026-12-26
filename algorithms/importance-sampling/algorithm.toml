@@ -1,0 +1,116 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "importance-sampling"
+title = "Importance sampling"
+status = "live"
+engine = "stochastic"
+taxonomy = "inference/sampling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "proposal"
+label = "Proposal"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "target"
+label = "Target"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "uniforms"
+label = "Uniforms"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "values"
+label = "Values"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["effective", "error", "estimate", "normalised"]
+
+[capability]
+id = "algoglyph.importance-sampling"
+tool = "algoglyph_importance-sampling"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/importance-sampling/algorithm.rhai"
+digest = "sha256:b1ba00bf3b4355d462b769118c674f5631d589245ed0a847b837a7beb3c3e968"
+contract_digest = "sha256:f27bb3453fa94632e5508811eb7376a5d083cd302e7514aed44be3705f9a7bec"
+check = true
+
+[[capability.params]]
+default = [1, 1, 1, 1]
+help = "its weight in the distribution drawn from; above 0 wherever the target is"
+label = "Proposal"
+max_items = 1024
+path = "proposal"
+type = "json"
+
+[[capability.params]]
+default = [50, 30, 18, 2]
+help = "the weight of every entry in the distribution asked about, 0 to 1e9, not all 0; they need not add up to 1"
+label = "Target"
+max_items = 1024
+path = "target"
+type = "json"
+
+[[capability.params]]
+default = [0.1, 0.4, 0.6, 0.8, 0.9, 0.2, 0.7, 0.3]
+help = "one number from 0 to just under 1 for each draw, 1 to 4096"
+label = "Uniforms"
+max_items = 4096
+path = "uniforms"
+type = "json"
+
+[[capability.params]]
+default = [0, 0, 0, 1]
+help = "the value of every entry, 1 to 1024 numbers within ±1e6"
+label = "Values"
+max_items = 1024
+path = "values"
+type = "json"
+
+[[capability.views]]
+keys = ["effective", "error", "estimate", "normalised"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["entry", "estimate", "value", "weight"]
+key = "steps"
+kind = "table"

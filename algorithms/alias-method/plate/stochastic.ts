@@ -90,8 +90,8 @@ export const kernel: StochasticKernel<AliasResult> = {
       if (gap > 0) ops.point('largest gap', done, gap);
       ops.point('one standard error of the heaviest side', done, Math.sqrt(Math.max(...share) * (1 - Math.max(...share)) / done));
       ops.frame([
-        { kind: 'plot', title: 'the table: a column for every side, its own part below and the alias above', x: [0, n], y: [0, 1], field, marks: Array.from({ length: n - 1 }, (_, i) => ({ x: i + 1, tone: -1 })) },
-        { kind: 'bars', title: 'how often every side came up, and its weight as a tick', x: [0, Math.max(...share) * 1.25], rows: share.map((p, i) => ({ label: String(i + 1), lo: 0, hi: counts[i] / done, tone: i / Math.max(1, n - 1), mark: p })) },
+        { kind: 'plot', title: 'own part, alias above', x: [0, n], y: [0, 1], field, marks: Array.from({ length: n - 1 }, (_, i) => ({ x: i + 1, tone: -1 })) },
+        { kind: 'bars', title: 'counts, weight as tick', x: [0, Math.max(...share) * 1.25], rows: share.map((p, i) => ({ label: String(i + 1), lo: 0, hi: counts[i] / done, tone: i / Math.max(1, n - 1), mark: p })) },
       ], [
         { label: 'Throws', value: fmt(done) },
         { label: 'Largest error of the table itself', value: worst.toExponential(1) },

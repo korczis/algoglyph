@@ -1,0 +1,20 @@
+{
+  "requests": [
+    {"id":"shorter-than-a-segment","input":{"samples":[1],"rate":1,"segment":2,"hop":1,"window":"rect"},"refused":"the signal is shorter than one segment"},
+    {"id":"one-segment","input":{"samples":[3,1],"rate":1,"segment":2,"hop":2,"window":"rect"}},
+    {"id":"silence","input":{"samples":[0,0,0,0,0,0,0,0,0],"rate":48000,"segment":8,"hop":2,"window":"hann"}},
+    {"id":"loudest","input":{"samples":[1e6,-1e6,1e6,-1e6,1e6,-1e6,1e6,-1e6],"rate":1e10,"segment":8,"hop":8,"window":"hann"}},
+    {"id":"slowest-rate","input":{"samples":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"rate":0.001,"segment":16,"hop":4,"window":"hann"}},
+    {"id":"decimals","input":{"samples":[0.5,-0.25,0.125,1.5,-0.5],"rate":2.5,"segment":4,"hop":1,"window":"rect"}}
+  ],
+  "lies": [
+    {"id":"no-segments","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/steps":[]}},
+    {"id":"out-of-order","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/steps/1/n":0}},
+    {"id":"another-start","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/steps/1/start":1}},
+    {"id":"another-segment-power","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/steps/1/power":4}},
+    {"id":"another-strongest","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/steps/1/strongest":1}},
+    {"id":"another-density","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/density/0":4}},
+    {"id":"no-density","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/density":[]}},
+    {"id":"another-power","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/power":2}}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "requests": [
+    {"id":"start-without-weight","input":{"weights":[0,1],"right":0.5,"start":0,"uniforms":[0.5,0.5]},"refused":"the walk must start on a state with a weight above 0"},
+    {"id":"start-outside","input":{"weights":[1,1],"right":0.5,"start":2,"uniforms":[]},"refused":"the walk must start on a state with a weight above 0"},
+    {"id":"zeros","input":{"weights":[1,0,1],"right":0.5,"start":0,"uniforms":[0,0,0,0]}},
+    {"id":"far-apart","input":{"weights":[1e6,1e-6,1e6],"right":0.99,"start":1,"uniforms":[0.5,0,0.995,0.9999999999999999,0.25,0.000001]}},
+    {"id":"thirds","input":{"weights":[0.1,0.3,0.7],"right":0.3333333333333333,"start":2,"uniforms":[0.3333333333333333,0.21,0.1,0.9,0.9,0.5]}}
+  ],
+  "lies": [
+    {"id":"a-step-left-out","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/steps":[]}},
+    {"id":"another-neighbour","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/steps/0/to":2}},
+    {"id":"from-elsewhere","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/steps/0/from":2}},
+    {"id":"another-chance","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/steps/0/chance":1}},
+    {"id":"not-taken","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/steps/0/taken":false}},
+    {"id":"another-visit","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/visits/0":1}},
+    {"id":"another-move","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/moves":0}}
+  ]
+}

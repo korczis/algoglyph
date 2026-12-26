@@ -1,0 +1,432 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "inverse-transform-sampling",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions: the bar is looked for from the right, as the last one with weight that begins at or before the number. picks over grid are the numbers, nums over dens the values; cases.lean proves them for bars of area. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "three-bars",
+      "why": "a high bar, a low and a wide one",
+      "input": {
+        "edges": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "weights": [
+          1,
+          5,
+          2
+        ],
+        "uniforms": [
+          0.0625,
+          0.25,
+          0.5,
+          0.75,
+          0.875
+        ]
+      },
+      "expect": {
+        "edges": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "weights": [
+          1,
+          5,
+          2
+        ],
+        "grid": 16,
+        "picks": [
+          1,
+          4,
+          8,
+          12,
+          14
+        ],
+        "nums": [
+          1,
+          6,
+          8,
+          2,
+          3
+        ],
+        "dens": [
+          2,
+          5,
+          5,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "one-bar",
+      "why": "one bar stretches the numbers",
+      "input": {
+        "edges": [
+          -1,
+          1
+        ],
+        "weights": [
+          1
+        ],
+        "uniforms": [
+          0,
+          0.25,
+          0.5,
+          0.75
+        ]
+      },
+      "expect": {
+        "edges": [
+          -1,
+          1
+        ],
+        "weights": [
+          1
+        ],
+        "grid": 4,
+        "picks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "nums": [
+          -1,
+          -1,
+          0,
+          1
+        ],
+        "dens": [
+          1,
+          2,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "a-gap",
+      "why": "the bar in the middle has no weight: its edge is stepped over",
+      "input": {
+        "edges": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "weights": [
+          1,
+          0,
+          1
+        ],
+        "uniforms": [
+          0,
+          0.375,
+          0.5,
+          0.625,
+          0.875
+        ]
+      },
+      "expect": {
+        "edges": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "weights": [
+          1,
+          0,
+          1
+        ],
+        "grid": 8,
+        "picks": [
+          0,
+          3,
+          4,
+          5,
+          7
+        ],
+        "nums": [
+          0,
+          3,
+          2,
+          9,
+          11
+        ],
+        "dens": [
+          1,
+          4,
+          1,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "uneven",
+      "why": "weights of a die that is not fair",
+      "input": {
+        "edges": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "weights": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          3
+        ],
+        "uniforms": [
+          0,
+          0.125,
+          0.25,
+          0.375,
+          0.5,
+          0.625,
+          0.75,
+          0.875
+        ]
+      },
+      "expect": {
+        "edges": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "weights": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          3
+        ],
+        "grid": 8,
+        "picks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          19,
+          20
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "empty-ends",
+      "why": "no weight at either end",
+      "input": {
+        "edges": [
+          -3,
+          -2,
+          0,
+          5
+        ],
+        "weights": [
+          0,
+          4,
+          0
+        ],
+        "uniforms": [
+          0,
+          0.0625,
+          0.5,
+          0.9375
+        ]
+      },
+      "expect": {
+        "edges": [
+          -3,
+          -2,
+          0,
+          5
+        ],
+        "weights": [
+          0,
+          4,
+          0
+        ],
+        "grid": 16,
+        "picks": [
+          0,
+          1,
+          8,
+          15
+        ],
+        "nums": [
+          -2,
+          -15,
+          -1,
+          -1
+        ],
+        "dens": [
+          1,
+          8,
+          1,
+          8
+        ]
+      }
+    },
+    {
+      "id": "steep",
+      "why": "nearly all the mass in one narrow bar",
+      "input": {
+        "edges": [
+          0,
+          10,
+          11,
+          20
+        ],
+        "weights": [
+          1,
+          30,
+          1
+        ],
+        "uniforms": [
+          0,
+          0.03125,
+          0.0625,
+          0.5,
+          0.9375,
+          0.96875
+        ]
+      },
+      "expect": {
+        "edges": [
+          0,
+          10,
+          11,
+          20
+        ],
+        "weights": [
+          1,
+          30,
+          1
+        ],
+        "grid": 32,
+        "picks": [
+          0,
+          1,
+          2,
+          16,
+          30,
+          31
+        ],
+        "nums": [
+          0,
+          10,
+          301,
+          21,
+          329,
+          11
+        ],
+        "dens": [
+          1,
+          1,
+          30,
+          2,
+          30,
+          1
+        ]
+      }
+    },
+    {
+      "id": "thirds",
+      "why": "values that no float holds",
+      "input": {
+        "edges": [
+          0,
+          1,
+          3
+        ],
+        "weights": [
+          3,
+          5
+        ],
+        "uniforms": [
+          0,
+          0.125,
+          0.25,
+          0.375,
+          0.5,
+          0.875
+        ]
+      },
+      "expect": {
+        "edges": [
+          0,
+          1,
+          3
+        ],
+        "weights": [
+          3,
+          5
+        ],
+        "grid": 8,
+        "picks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "nums": [
+          0,
+          1,
+          2,
+          1,
+          7,
+          13
+        ],
+        "dens": [
+          1,
+          3,
+          3,
+          1,
+          5,
+          5
+        ]
+      }
+    }
+  ]
+}

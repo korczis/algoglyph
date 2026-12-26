@@ -1,0 +1,380 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "allpass-phaser",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions: the sound passes one whole stage after another, and what a stage holds is a sum over all that came in. expect holds every value as nums over dens; cases.lean proves them for the chain walked sample by sample. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "one-stage",
+      "why": "one stage with the gain at a half",
+      "input": {
+        "samples": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "stages": 1,
+        "low": 0.5,
+        "high": 0.5,
+        "period": 2,
+        "mix": 1
+      },
+      "expect": {
+        "stages": 1,
+        "period": 2,
+        "low_of": [
+          1,
+          2
+        ],
+        "high_of": [
+          1,
+          2
+        ],
+        "mix_of": [
+          1,
+          1
+        ],
+        "samples": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          2,
+          3,
+          3,
+          3
+        ],
+        "dens": [
+          1,
+          1,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "sweeping-click",
+      "why": "two stages, the gain between nothing and a half",
+      "input": {
+        "samples": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "stages": 2,
+        "low": 0,
+        "high": 0.5,
+        "period": 4,
+        "mix": 1
+      },
+      "expect": {
+        "stages": 2,
+        "period": 4,
+        "low_of": [
+          0,
+          1
+        ],
+        "high_of": [
+          1,
+          2
+        ],
+        "mix_of": [
+          1,
+          1
+        ],
+        "samples": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          8,
+          -15,
+          39,
+          75,
+          9,
+          15
+        ],
+        "dens": [
+          1,
+          8,
+          8,
+          16,
+          4,
+          64
+        ]
+      }
+    },
+    {
+      "id": "plain-delays",
+      "why": "no gain: every stage is a delay of one",
+      "input": {
+        "samples": [
+          3,
+          1,
+          -2,
+          0,
+          5
+        ],
+        "stages": 3,
+        "low": 0,
+        "high": 0,
+        "period": 2,
+        "mix": 1
+      },
+      "expect": {
+        "stages": 3,
+        "period": 2,
+        "low_of": [
+          0,
+          1
+        ],
+        "high_of": [
+          0,
+          1
+        ],
+        "mix_of": [
+          1,
+          1
+        ],
+        "samples": [
+          3,
+          1,
+          -2,
+          0,
+          5
+        ],
+        "nums": [
+          3,
+          1,
+          -2,
+          3,
+          6
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "chain-taken-off",
+      "why": "a constant cancels once the chain has filled",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "stages": 2,
+        "low": 0,
+        "high": 0,
+        "period": 3,
+        "mix": -1
+      },
+      "expect": {
+        "stages": 2,
+        "period": 3,
+        "low_of": [
+          0,
+          1
+        ],
+        "high_of": [
+          0,
+          1
+        ],
+        "mix_of": [
+          -1,
+          1
+        ],
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "nums": [
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "no-mix",
+      "why": "nothing of the chain is added",
+      "input": {
+        "samples": [
+          2,
+          -3,
+          4
+        ],
+        "stages": 4,
+        "low": -0.5,
+        "high": 0.5,
+        "period": 2,
+        "mix": 0
+      },
+      "expect": {
+        "stages": 4,
+        "period": 2,
+        "low_of": [
+          -1,
+          2
+        ],
+        "high_of": [
+          1,
+          2
+        ],
+        "mix_of": [
+          0,
+          1
+        ],
+        "samples": [
+          2,
+          -3,
+          4
+        ],
+        "nums": [
+          2,
+          -3,
+          4
+        ],
+        "dens": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "through-zero",
+      "why": "the gain moves from below zero to above",
+      "input": {
+        "samples": [
+          16,
+          0,
+          0,
+          16,
+          0
+        ],
+        "stages": 2,
+        "low": -0.5,
+        "high": 0.5,
+        "period": 4,
+        "mix": 0.5
+      },
+      "expect": {
+        "stages": 2,
+        "period": 4,
+        "low_of": [
+          -1,
+          2
+        ],
+        "high_of": [
+          1,
+          2
+        ],
+        "mix_of": [
+          1,
+          2
+        ],
+        "samples": [
+          16,
+          0,
+          0,
+          16,
+          0
+        ],
+        "nums": [
+          18,
+          4,
+          6,
+          20,
+          3
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "four-stages",
+      "why": "four stages and an odd period",
+      "input": {
+        "samples": [
+          9,
+          0,
+          -9,
+          0
+        ],
+        "stages": 4,
+        "low": 0,
+        "high": 0.3333333333333333,
+        "period": 3,
+        "mix": 1
+      },
+      "expect": {
+        "stages": 4,
+        "period": 3,
+        "low_of": [
+          0,
+          1
+        ],
+        "high_of": [
+          1,
+          3
+        ],
+        "mix_of": [
+          1,
+          1
+        ],
+        "samples": [
+          9,
+          0,
+          -9,
+          0
+        ],
+        "nums": [
+          9,
+          -616,
+          -462821,
+          -21836
+        ],
+        "dens": [
+          1,
+          6561,
+          59049,
+          6561
+        ]
+      }
+    }
+  ]
+}

@@ -17,7 +17,7 @@ cases = true
 contract = true
 case_theorems = true
 i18n = true
-plate = false
+plate = true
 rust = false
 tests = true
 benches = true
@@ -69,7 +69,7 @@ tool = "algoglyph_alias-method"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/alias-method/algorithm.rhai"
-digest = "sha256:f2e3f285d6e6a0f46d9c90b6e656848d9d327ca5fbeef6de0f4240937ad1d3d6"
+digest = "sha256:4a682020962dc536e3c5fee77cb14460da19d5181315f7adc1f7988673fd339d"
 contract_digest = "sha256:1e6f39de354673a64359f7b20560874915feccd9ea149b2f84c8d01b58aa0fea"
 check = true
 

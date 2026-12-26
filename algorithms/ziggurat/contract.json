@@ -1,0 +1,186 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "ziggurat",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "curve-and-layers",
+          "statement": "shape is normal or exponential and layers a whole number from 4 to 256."
+        },
+        {
+          "id": "numbers-for-the-tries",
+          "statement": "uniforms holds at most 4096 numbers from 0 to just under 1."
+        }
+      ],
+      "oracle": "points-under-the-curve",
+      "properties": [
+        "layers-of-one-area",
+        "tries-under-the-curve",
+        "taken-in-order"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "ziggurat-tries"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model, that among layers of one area every point is met with the same chance, that on whole numbers a stack that covers the curve holds above every place exactly as many points under the curve as the curve is high there, that under a falling curve a point left of the next layer's end needs no look at it, and that the tables of the reference cases have layers of the stated area to one part in ten million, with the exponential taken as the first forty terms of its series and the normal tail as sixty steps of its continued fraction. Nothing proves how close those are, that the draws beyond the last edge follow the tail, anything about rounding or the source of the random numbers, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.Ziggurat",
+          "title": "Ziggurat algorithm, the reference cases stated to Lean",
+          "statement": "Answers {normal} {layers} {area} {edges}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "if y < height(normal, x) { \"edge\" } else { \"missed\" }",
+          "replace": "\"edge\""
+        },
+        "editViolates": "tries-under-the-curve",
+        "editLabel": "the look at the curve",
+        "stepWord": "Try",
+        "lieViolates": [
+          "taken-in-order"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why layers of one area make every point equally likely.",
+        "Tell the three ways a try can end, and what each costs.",
+        "Say what more layers buy and what they cost."
+      ],
+      "misconceptions": [
+        "The stairs do not make the result coarse; for any number of layers the draws follow the curve itself.",
+        "The tail is not cut off; the lowest layer stands for all of it.",
+        "The layers are not of one height; they have one area, so the wide ones are flat."
+      ],
+      "exercises": [
+        {
+          "id": "no-look-at-the-curve",
+          "prompt": "Take every point of a layer without asking the curve, run it and read which property the independent oracle names. The stairs then show in the draws.",
+          "input": {
+            "shape": "normal",
+            "layers": 8,
+            "uniforms": [
+              0.95,
+              0.6,
+              0.9,
+              0.65,
+              0.1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if y < height(normal, x) { \"edge\" } else { \"missed\" }",
+              "replace": "\"edge\""
+            }
+          ],
+          "violates": [
+            "tries-under-the-curve"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Keep the missed tries too, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "shape": "normal",
+            "layers": 8,
+            "uniforms": [
+              0.95,
+              0.6,
+              0.9,
+              0.65,
+              0.1
+            ]
+          },
+          "mutations": [
+            {
+              "find": "if how != \"missed\" { drawn.push(x); }",
+              "replace": "drawn.push(x);"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "taken-in-order"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) to build the table for n layers, O(1) on average for every number"
+  },
+  "declarations_digest": "sha256:5517e618eaaa4d858a88217b5b2497f2ee08acd99a9778c037079f83ff1c672a",
+  "sources": {
+    "entry": "sha256:a200aa11d5c02d31e5cb5de99650cd346e1be3ab90f5c38dde7be332f2b53abf",
+    "rhai": "sha256:4883d35c1512bc4e2bf8dc0bc5d83f9d5733d872f7a6cb7c8c82b82889cc1631",
+    "cases": "sha256:e85381253873ee1e0b067d460d67f8901d8dce71790c3bfa712f921269fba27e",
+    "readme": "sha256:a200aa11d5c02d31e5cb5de99650cd346e1be3ab90f5c38dde7be332f2b53abf",
+    "lean": "sha256:a1bdea4e90f665d1e5bd076f95e7eff7ae8f9184c97267cfe4491fda588df519"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:46d51659f9fc6308ad0df210c93ef729ae6f955fb290bc7734d0f24f8f0155d8"
+    }
+  },
+  "registry": {
+    "validators": [
+      "curve-and-layers",
+      "numbers-for-the-tries"
+    ],
+    "oracle": "points-under-the-curve",
+    "properties": [
+      "layers-of-one-area",
+      "tries-under-the-curve",
+      "taken-in-order"
+    ],
+    "adapter": "ziggurat-tries"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/ziggurat/algorithm.lean",
+      "digest": "sha256:a1bdea4e90f665d1e5bd076f95e7eff7ae8f9184c97267cfe4491fda588df519",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:5517e618eaaa4d858a88217b5b2497f2ee08acd99a9778c037079f83ff1c672a"
+    }
+  ],
+  "digest": "sha256:efa5834fa7f849274fb26a6e38525a1c6aa389b51c27ada0f79b511e82723093"
+}

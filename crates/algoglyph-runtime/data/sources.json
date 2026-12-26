@@ -11,8 +11,8 @@
    "url": null,
    "inventoried": true,
    "cited": 185,
-   "live": 10,
-   "planned": 175,
+   "live": 15,
+   "planned": 170,
    "chapters": [
     {
      "n": 1,
@@ -1294,15 +1294,15 @@
      "n": 23,
      "title": "Monte Carlo inference",
      "total": 9,
-     "live": 1,
-     "planned": 8,
+     "live": 4,
+     "planned": 5,
      "algorithms": [
       {
        "section": "23.2.1",
        "name": "Sampling using the cdf (inverse transform)",
        "entry": "inverse-transform-sampling",
        "title": "Inverse transform sampling",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "23.2.2",
@@ -1316,7 +1316,7 @@
        "name": "Rejection sampling",
        "entry": "rejection-sampling",
        "title": "Rejection sampling",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "23.3.4",
@@ -1330,7 +1330,7 @@
        "name": "Importance sampling",
        "entry": "importance-sampling",
        "title": "Importance sampling",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "23.4",
@@ -1366,15 +1366,15 @@
      "n": 24,
      "title": "Markov chain Monte Carlo (MCMC) inference",
      "total": 13,
-     "live": 1,
-     "planned": 12,
+     "live": 3,
+     "planned": 10,
      "algorithms": [
       {
        "section": "24.2",
        "name": "Gibbs sampling",
        "entry": "gibbs-sampling",
        "title": "Gibbs sampling",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "24.2.4",
@@ -1388,7 +1388,7 @@
        "name": "Metropolis-Hastings algorithm",
        "entry": "metropolis-hastings",
        "title": "Metropolis–Hastings algorithm",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "24.3",
@@ -2334,6 +2334,20 @@
    "chapters": []
   },
   {
+   "id": "schroeder-reverb-1962",
+   "title": "Natural Sounding Artificial Reverberation (Journal of the Audio Engineering Society 10(3), 219–223)",
+   "author": "Manfred R. Schroeder",
+   "publisher": null,
+   "year": 1962,
+   "kind": "paper",
+   "url": "https://aes2.org/publications/elibrary-page/?id=849",
+   "inventoried": false,
+   "cited": 3,
+   "live": 3,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "edelkamp-2000",
    "title": "On the Performance of WEAK-HEAPSORT",
    "author": "S. Edelkamp and I. Wegener",
@@ -2782,6 +2796,20 @@
    "chapters": []
   },
   {
+   "id": "devroye-variates-1986",
+   "title": "Non-Uniform Random Variate Generation",
+   "author": "Luc Devroye",
+   "publisher": "Springer",
+   "year": 1986,
+   "kind": "book",
+   "url": "https://doi.org/10.1007/978-1-4613-8643-8",
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "harris-1978-windows",
    "title": "On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform (Proceedings of the IEEE 66(1), 51–83)",
    "author": "Fredric J. Harris",
@@ -3188,6 +3216,20 @@
    "chapters": []
   },
   {
+   "id": "tustin-time-series-1947",
+   "title": "A method of analysing the behaviour of linear systems in terms of time series (Journal of the Institution of Electrical Engineers, Part IIA 94(1), 130–142)",
+   "author": "Arnold Tustin",
+   "publisher": null,
+   "year": 1947,
+   "kind": "paper",
+   "url": "https://doi.org/10.1049/ji-2a.1947.0020",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "kalman-1960",
    "title": "A New Approach to Linear Filtering and Prediction Problems (Journal of Basic Engineering 82(1), 35–45)",
    "author": "R. E. Kalman",
@@ -3342,6 +3384,20 @@
    "chapters": []
   },
   {
+   "id": "finn-johnson-1968",
+   "title": "Adaptive Detection Mode with Threshold Control as a Function of Spatially Sampled Clutter-Level Estimates (RCA Review 29(3), 414–464)",
+   "author": "H. M. Finn, R. S. Johnson",
+   "publisher": null,
+   "year": 1968,
+   "kind": "paper",
+   "url": "https://worldradiohistory.com/ARCHIVE-RCA/RCA-Review/RCA-Review-1968-09.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "widrow-hoff-1960",
    "title": "Adaptive Switching Circuits (1960 IRE WESCON Convention Record, Part 4, 96–104)",
    "author": "Bernard Widrow, Marcian E. Hoff",
@@ -3405,6 +3461,20 @@
    "year": 1958,
    "kind": "paper",
    "url": null,
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "smith-phasing-1984",
+   "title": "An Allpass Approach to Digital Phasing and Flanging (Proceedings of the International Computer Music Conference, Paris)",
+   "author": "Julius O. Smith",
+   "publisher": null,
+   "year": 1984,
+   "kind": "paper",
+   "url": "https://ccrma.stanford.edu/files/papers/stanm21.pdf",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -3986,6 +4056,20 @@
    "chapters": []
   },
   {
+   "id": "gustafsson-initial-states-1996",
+   "title": "Determining the initial states in forward-backward filtering (IEEE Transactions on Signal Processing 44(4), 988–992)",
+   "author": "Fredrik Gustafsson",
+   "publisher": null,
+   "year": 1996,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/78.492552",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "lorenz-1963",
    "title": "Deterministic Nonperiodic Flow (Journal of the Atmospheric Sciences)",
    "author": "Edward N. Lorenz",
@@ -4112,6 +4196,20 @@
    "chapters": []
   },
   {
+   "id": "dattorro-effects-1997",
+   "title": "Effect Design, Part 2: Delay-Line Modulation and Chorus (Journal of the Audio Engineering Society 45(10), 764–788)",
+   "author": "Jon Dattorro",
+   "publisher": null,
+   "year": 1997,
+   "kind": "paper",
+   "url": "https://ccrma.stanford.edu/~dattorro/EffectDesignPart2.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "ziegler-1979",
    "title": "Effect of Cosmic Rays on Computer Memories",
    "author": "J. F. Ziegler and W. A. Lanford",
@@ -4189,6 +4287,20 @@
    "year": 1967,
    "kind": "paper",
    "url": "https://doi.org/10.1109/PROC.1967.5573",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "metropolis-equation-1953",
+   "title": "Equation of State Calculations by Fast Computing Machines (The Journal of Chemical Physics 21(6), 1087–1092)",
+   "author": "Nicholas Metropolis, Arianna W. Rosenbluth, Marshall N. Rosenbluth, Augusta H. Teller, Edward Teller",
+   "publisher": null,
+   "year": 1953,
+   "kind": "paper",
+   "url": "https://doi.org/10.1063/1.1699114",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -4574,6 +4686,20 @@
    "chapters": []
   },
   {
+   "id": "stockham-1966",
+   "title": "High-speed convolution and correlation (AFIPS Spring Joint Computer Conference, 229–233)",
+   "author": "Thomas G. Stockham",
+   "publisher": null,
+   "year": 1966,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/1464182.1464209",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "black-2019-histogram",
    "title": "histogram sort (also known as interpolation sort)",
    "author": "P. E. Black",
@@ -4938,6 +5064,20 @@
    "chapters": []
   },
   {
+   "id": "kahn-marshall-1953",
+   "title": "Methods of Reducing Sample Size in Monte Carlo Computations (Journal of the Operations Research Society of America 1(5), 263–278)",
+   "author": "Herman Kahn, Andrew W. Marshall",
+   "publisher": null,
+   "year": 1953,
+   "kind": "paper",
+   "url": "https://doi.org/10.1287/opre.1.5.263",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "euler-1744",
    "title": "Methodus inveniendi lineas curvas maximi minimive proprietate gaudentes (Additamentum I, De curvis elasticis)",
    "author": "Leonhard Euler",
@@ -4959,6 +5099,34 @@
    "year": 1999,
    "kind": "book",
    "url": null,
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "hastings-markov-1970",
+   "title": "Monte Carlo Sampling Methods Using Markov Chains and Their Applications (Biometrika 57(1), 97–109)",
+   "author": "W. K. Hastings",
+   "publisher": null,
+   "year": 1970,
+   "kind": "paper",
+   "url": "https://doi.org/10.1093/biomet/57.1.97",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "owen-importance-2013",
+   "title": "Monte Carlo Theory, Methods and Examples, chapter 9: Importance Sampling",
+   "author": "Art B. Owen",
+   "publisher": null,
+   "year": 2013,
+   "kind": "book",
+   "url": "https://artowen.su.domains/mc/Ch-var-is.pdf",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -5596,6 +5764,20 @@
    "chapters": []
   },
   {
+   "id": "gelfand-smith-marginals-1990",
+   "title": "Sampling-Based Approaches to Calculating Marginal Densities (Journal of the American Statistical Association 85(410), 398–409)",
+   "author": "Alan E. Gelfand, Adrian F. M. Smith",
+   "publisher": null,
+   "year": 1990,
+   "kind": "paper",
+   "url": "https://doi.org/10.1080/01621459.1990.10476213",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "sleator-1985",
    "title": "Self-adjusting binary search trees",
    "author": "D. D. Sleator and R. E. Tarjan",
@@ -5834,6 +6016,20 @@
    "chapters": []
   },
   {
+   "id": "geman-relaxation-1984",
+   "title": "Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images (IEEE Transactions on Pattern Analysis and Machine Intelligence 6(6), 721–741)",
+   "author": "Stuart Geman, Donald Geman",
+   "publisher": null,
+   "year": 1984,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/TPAMI.1984.4767596",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "black-2020",
    "title": "strand sort",
    "author": "P. E. Black",
@@ -5876,6 +6072,20 @@
    "chapters": []
   },
   {
+   "id": "boll-1979",
+   "title": "Suppression of acoustic noise in speech using spectral subtraction (IEEE Transactions on Acoustics, Speech, and Signal Processing 27(2), 113–120)",
+   "author": "Steven F. Boll",
+   "publisher": null,
+   "year": 1979,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/TASSP.1979.1163209",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "brin-page-1998",
    "title": "The anatomy of a large-scale hypertextual Web search engine (Computer Networks and ISDN Systems 30(1–7), 107–117)",
    "author": "S. Brin, L. Page",
@@ -5897,6 +6107,20 @@
    "year": 1964,
    "kind": "paper",
    "url": "https://doi.org/10.1086/109234",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "zavalishin-va-filters-2020",
+   "title": "The Art of VA Filter Design (revision 2.1.2)",
+   "author": "Vadim Zavalishin",
+   "publisher": null,
+   "year": 2020,
+   "kind": "book",
+   "url": "https://www.discodsp.net/VAFilterDesign_2.1.2.pdf",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -6282,6 +6506,34 @@
    "chapters": []
   },
   {
+   "id": "welch-1967",
+   "title": "The Use of Fast Fourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging Over Short, Modified Periodograms (IEEE Transactions on Audio and Electroacoustics 15(2), 70–73)",
+   "author": "Peter D. Welch",
+   "publisher": null,
+   "year": 1967,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/TAU.1967.1161901",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "marsaglia-tsang-ziggurat-2000",
+   "title": "The Ziggurat Method for Generating Random Variables (Journal of Statistical Software 5(8), 1–7)",
+   "author": "George Marsaglia, Wai Wan Tsang",
+   "publisher": null,
+   "year": 2000,
+   "kind": "paper",
+   "url": "https://doi.org/10.18637/jss.v005.i08",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "racah-1942",
    "title": "Theory of Complex Spectra. II (Physical Review 62, 438)",
    "author": "Giulio Racah",
@@ -6429,6 +6681,20 @@
    "year": 2005,
    "kind": "paper",
    "url": "https://doi.org/10.1145/1113847.1113874",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "von-neumann-digits-1951",
+   "title": "Various Techniques Used in Connection with Random Digits (Monte Carlo Method, National Bureau of Standards Applied Mathematics Series 12, 36–38)",
+   "author": "John von Neumann",
+   "publisher": null,
+   "year": 1951,
+   "kind": "paper",
+   "url": "https://mcnpx.lanl.gov/pdf_files/InBook_Computing_1961_Neumann_JohnVonNeumannCollectedWorks_VariousTechniquesUsedinConnectionwithRandomDigits.pdf",
    "inventoried": false,
    "cited": 1,
    "live": 1,

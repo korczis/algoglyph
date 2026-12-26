@@ -1,0 +1,18 @@
+{
+  "requests": [
+    {"id":"one-sample","input":{"samples":[2],"pulls":[0.5],"damping":1}},
+    {"id":"silence","input":{"samples":[0,0,0],"pulls":[0.1,1,10],"damping":0}},
+    {"id":"hardest-pull","input":{"samples":[1e6,-1e6,1e6],"pulls":[1000],"damping":10}},
+    {"id":"no-pull","input":{"samples":[1,2,3],"pulls":[0],"damping":0}},
+    {"id":"thrown-about","input":{"samples":[1,0,0,0,0],"pulls":[1000,0,0.001,1000,1],"damping":0.01}}
+  ],
+  "lies": [
+    {"id":"a-sample-left-out","input":{"samples":[4,0,0],"pulls":[1],"damping":1},"set":{"/steps":[]}},
+    {"id":"out-of-order","input":{"samples":[4,0,0],"pulls":[1],"damping":1},"set":{"/steps/1/n":0}},
+    {"id":"another-low","input":{"samples":[4,0,0],"pulls":[1],"damping":1},"set":{"/steps/1/low":0}},
+    {"id":"another-band","input":{"samples":[4,0,0],"pulls":[1],"damping":1},"set":{"/steps/0/band":0}},
+    {"id":"another-high","input":{"samples":[4,0,0],"pulls":[1],"damping":1},"set":{"/steps/1/high":0}},
+    {"id":"another-share","input":{"samples":[4,0,0],"pulls":[1],"damping":1},"set":{"/steps/1/share":0.2}},
+    {"id":"another-energy","input":{"samples":[4,0,0],"pulls":[1],"damping":1},"set":{"/steps/2/energy":0}}
+  ]
+}

@@ -1,0 +1,118 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "ca-cfar"
+title = "Cell-averaging CFAR detection"
+status = "live"
+engine = "signal"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "powers"
+label = "Powers"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "hits"
+label = "Hits"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "false_alarm"
+label = "False alarm"
+kind = "range"
+min = 1e-9
+max = 0.5
+step = 0.000499999999
+value = 0.05
+
+[[flow.params]]
+key = "guard"
+label = "Guard"
+kind = "range"
+min = 0
+max = 64
+step = 1
+value = 1
+
+[[flow.params]]
+key = "train"
+label = "Train"
+kind = "range"
+min = 1
+max = 32
+step = 1
+value = 2
+
+[capability]
+id = "algoglyph.ca-cfar"
+tool = "algoglyph_ca-cfar"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/ca-cfar/algorithm.rhai"
+digest = "sha256:caf9a4aea68f3ae459b957dbd1dc051ef702dc0b8de94182b09b59a5e8a7d02c"
+contract_digest = "sha256:aa04ec4623a50979eb101857d1ef948f8ddf235aa582c65540fdeae34278751e"
+check = true
+
+[[capability.params]]
+default = 0.05
+help = "the share of quiet cells that may pass, 1e-9 to 0.5"
+label = "False alarm"
+max = 0.5
+min = 1e-9
+path = "false_alarm"
+type = "number"
+
+[[capability.params]]
+default = 1
+help = "cells left out to either side, 0 to 64; there must be at least twice as many powers and two more"
+label = "Guard"
+max = 64
+min = 0
+path = "guard"
+type = "integer"
+
+[[capability.params]]
+default = [1, 2, 1, 1, 40, 3, 1, 2, 1, 1]
+help = "the power in every cell, 2 to 4096 values from 0 to 1e12, not in decibels"
+label = "Powers"
+max_items = 4096
+path = "powers"
+type = "json"
+
+[[capability.params]]
+default = 2
+help = "cells averaged to either side beyond the guard, 1 to 32"
+label = "Train"
+max = 32
+min = 1
+path = "train"
+type = "integer"
+
+[[capability.views]]
+columns = ["cells", "hit", "n", "noise", "threshold"]
+key = "steps"
+kind = "table"

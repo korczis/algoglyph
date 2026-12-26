@@ -1,0 +1,122 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "ziggurat"
+title = "Ziggurat algorithm"
+status = "live"
+engine = "stochastic"
+taxonomy = "numerics/random"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "uniforms"
+label = "Uniforms"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["area"]
+
+[[flow.outputs]]
+id = "drawn"
+label = "Drawn"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "edges"
+label = "Edges"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "layers"
+label = "Layers"
+kind = "range"
+min = 4
+max = 256
+step = 1
+value = 8
+
+[[flow.params]]
+key = "shape"
+label = "Shape"
+kind = "select"
+options = ["normal", "exponential"]
+value = "normal"
+
+[capability]
+id = "algoglyph.ziggurat"
+tool = "algoglyph_ziggurat"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/ziggurat/algorithm.rhai"
+digest = "sha256:4883d35c1512bc4e2bf8dc0bc5d83f9d5733d872f7a6cb7c8c82b82889cc1631"
+contract_digest = "sha256:46d51659f9fc6308ad0df210c93ef729ae6f955fb290bc7734d0f24f8f0155d8"
+check = true
+
+[[capability.params]]
+default = 8
+help = "how many layers of one area, 4 to 256"
+label = "Layers"
+max = 256
+min = 4
+path = "layers"
+type = "integer"
+
+[[capability.params]]
+default = "normal"
+help = "the curve: normal, e^(-x²/2) on both sides, or exponential, e^(-x) from 0 on"
+label = "Shape"
+options = ["normal", "exponential"]
+path = "shape"
+type = "string"
+
+[[capability.params]]
+default = [0.3, 0.5, 0.95, 0.2, 0.3, 0.95, 0.6, 0.9, 0.03, 0.99, 0.4, 0.3, 0.65, 0.1]
+help = "the even numbers the draws are made of, from 0 to just under 1, at most 4096; most draws take two"
+label = "Uniforms"
+max_items = 4096
+path = "uniforms"
+type = "json"
+
+[[capability.views]]
+keys = ["area"]
+kind = "readouts"
+
+[[capability.views]]
+key = "drawn"
+kind = "chart"
+
+[[capability.views]]
+key = "edges"
+kind = "chart"
+
+[[capability.views]]
+columns = ["how", "layer", "used", "x"]
+key = "steps"
+kind = "table"

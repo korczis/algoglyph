@@ -1,0 +1,146 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "schroeder-reverb"
+title = "Schroeder reverberator"
+status = "live"
+engine = "signal"
+taxonomy = "signals/effects"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "allpasses"
+label = "Allpasses"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "combs"
+label = "Combs"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["tail"]
+
+[[flow.outputs]]
+id = "gains"
+label = "Gains"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "decay"
+label = "Decay"
+kind = "range"
+min = 0
+max = 0.99999
+step = 0.00099999
+value = 0.8
+
+[[flow.params]]
+key = "gain"
+label = "Gain"
+kind = "range"
+min = -0.99
+max = 0.99
+step = 0.00198
+value = 0.5
+
+[capability]
+id = "algoglyph.schroeder-reverb"
+tool = "algoglyph_schroeder-reverb"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/schroeder-reverb/algorithm.rhai"
+digest = "sha256:274c5efdc7928b669c8b94a9ebae7ff4f6d9b494235f11dc41bdff45daa4f0e6"
+contract_digest = "sha256:da0f9030f9f1bb37a8c8ae99a06fbfa34ae64da0c988bc755accc04efb449640"
+check = true
+
+[[capability.params]]
+default = [1]
+help = "the delays of the allpass filters, none to 4 whole numbers from 1 to 2048"
+label = "Allpasses"
+max_items = 4
+path = "allpasses"
+type = "json"
+
+[[capability.params]]
+default = [3, 4]
+help = "the delays of the combs in samples, 1 to 8 whole numbers from 1 to 2048"
+label = "Combs"
+max_items = 8
+path = "combs"
+type = "point"
+
+[[capability.params]]
+default = 0.8
+help = "what is left of an echo after one sample, 0 to 0.99999"
+label = "Decay"
+max = 0.99999
+min = 0
+path = "decay"
+type = "number"
+
+[[capability.params]]
+default = 0.5
+help = "the gain of the allpass filters, -0.99 to 0.99"
+label = "Gain"
+max = 0.99
+min = -0.99
+path = "gain"
+type = "number"
+
+[[capability.params]]
+default = [16, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+help = "the dry sound, 1 to 4096 values within ±1e6"
+label = "Samples"
+max_items = 4096
+path = "samples"
+type = "json"
+
+[[capability.views]]
+keys = ["tail"]
+kind = "readouts"
+
+[[capability.views]]
+key = "gains"
+kind = "chart"
+
+[[capability.views]]
+columns = ["n", "ring", "value"]
+key = "steps"
+kind = "table"

@@ -49,10 +49,10 @@ parts:
   plate:
     path: plate
     kind: dir
-    match: [plate.ts, array.ts, string.ts, signal.ts]
+    match: [plate.ts, array.ts, string.ts, signal.ts, stochastic.ts]
     implementation: true
     legacy: ['src/plates/{id}/', 'src/kernels/{engine}/{id}.ts']
-    doc: The TypeScript plate (plate.ts) or instrumented kernel of the array, the string or the signal engine (array.ts, string.ts, signal.ts) and its private modules. The registry loads each lazily. Legacy kernels under src/kernels remain scattered until migrated.
+    doc: The TypeScript plate (plate.ts) or instrumented kernel of the array, the string, the signal or the stochastic engine (array.ts, string.ts, signal.ts, stochastic.ts) and its private modules. The registry loads each lazily. Legacy kernels under src/kernels remain scattered until migrated.
   rust:
     path: rust
     kind: dir

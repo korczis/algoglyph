@@ -2984,6 +2984,624 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:e2a5ce5aadacbfc422611a476212d780905e8e395b49c6ca06b47e1726b31601",
+        "origin": {
+          "check": true,
+          "digest": "sha256:b45afda1e82920502ef0978081f21a57c6eec031f6ddb88ced442835a67d3ee9",
+          "entry": "allpass-filter",
+          "kind": "rhai",
+          "package": "allpass-filter",
+          "path": "algorithms/allpass-filter/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 2,
+            "help": "the length of the line in samples, 1 to 1024",
+            "label": "Delay",
+            "max": 1024,
+            "min": 1,
+            "path": "delay",
+            "type": "integer"
+          },
+          {
+            "default": 0.5,
+            "help": "how much of the line's end is fed back, -0.999 to 0.999; 0 is a plain delay",
+            "label": "Gain",
+            "max": 0.999,
+            "min": -0.999,
+            "path": "gain",
+            "type": "number"
+          },
+          {
+            "default": [
+              16.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the signal, 1 to 4096 values within ±1e6",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "held"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "end",
+              "fed",
+              "n",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "delay": 2,
+            "gain": 0.5,
+            "samples": [
+              16.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "delay": 2,
+            "gain": 0.0,
+            "samples": [
+              1.0,
+              2.0,
+              3.0,
+              4.0
+            ]
+          },
+          "name": "delay_only"
+        },
+        {
+          "input": {
+            "delay": 1,
+            "gain": -0.5,
+            "samples": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "name": "first_order"
+        }
+      ],
+      "id": "algoglyph.allpass-filter",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "delay": {
+            "description": "the length of the line in samples, 1 to 1024",
+            "maximum": 1024,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "gain": {
+            "description": "how much of the line's end is fed back, -0.999 to 0.999; 0 is a plain delay",
+            "maximum": 0.999,
+            "minimum": -0.999,
+            "type": "number"
+          },
+          "samples": {
+            "description": "the signal, 1 to 4096 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          }
+        },
+        "required": [
+          "delay",
+          "gain",
+          "samples"
+        ],
+        "title": "Allpass filter request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "held": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "end": {
+                  "type": "number"
+                },
+                "fed": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "end",
+                "fed",
+                "n",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "held",
+          "steps"
+        ],
+        "title": "Allpass filter result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Every frequency passes as loud as it came, but not at the same time.",
+      "title": "Allpass filter"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:bd0379a98984bf47a950ece9c3b220c5f2a90150009f3d142b4f6678eb5ddf97",
+        "origin": {
+          "check": true,
+          "digest": "sha256:0c5ee91ec8ead0666a0669b6c8d1ae88a0d5ef11b852f5a5b01dbd26e20eadca",
+          "entry": "allpass-phaser",
+          "kind": "rhai",
+          "package": "allpass-phaser",
+          "path": "algorithms/allpass-phaser/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.5,
+            "help": "the gain in the middle of a period, from low to 0.95",
+            "label": "High",
+            "max": 0.95,
+            "min": -0.95,
+            "path": "high",
+            "type": "number"
+          },
+          {
+            "default": 0.0,
+            "help": "the gain at the start of a period, -0.95 to 0.95",
+            "label": "Low",
+            "max": 0.95,
+            "min": -0.95,
+            "path": "low",
+            "type": "number"
+          },
+          {
+            "default": 1.0,
+            "help": "how much of the chain is added to the sound, -1 to 1",
+            "label": "Mix",
+            "max": 1.0,
+            "min": -1.0,
+            "path": "mix",
+            "type": "number"
+          },
+          {
+            "default": 4,
+            "help": "the samples of one way up and down, 2 to 1000000",
+            "label": "Period",
+            "max": 1000000,
+            "min": 2,
+            "path": "period",
+            "type": "integer"
+          },
+          {
+            "default": [
+              8.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the sound, 1 to 4096 values within ±1e6",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 2,
+            "help": "allpass stages in a row, 1 to 12; two make one notch",
+            "label": "Stages",
+            "max": 12,
+            "min": 1,
+            "path": "stages",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "key": "kept",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "chain",
+              "gain",
+              "n",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "high": 0.5,
+            "low": 0.0,
+            "mix": 1.0,
+            "period": 4,
+            "samples": [
+              8.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "stages": 2
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "high": 0.5,
+            "low": 0.5,
+            "mix": 1.0,
+            "period": 2,
+            "samples": [
+              4.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "stages": 1
+          },
+          "name": "still"
+        },
+        {
+          "input": {
+            "high": 0.5,
+            "low": -0.5,
+            "mix": -1.0,
+            "period": 4,
+            "samples": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "stages": 4
+          },
+          "name": "turned"
+        }
+      ],
+      "id": "algoglyph.allpass-phaser",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "description": "the gain in the middle of a period, from low to 0.95",
+            "maximum": 0.95,
+            "minimum": -0.95,
+            "type": "number"
+          },
+          "low": {
+            "description": "the gain at the start of a period, -0.95 to 0.95",
+            "maximum": 0.95,
+            "minimum": -0.95,
+            "type": "number"
+          },
+          "mix": {
+            "description": "how much of the chain is added to the sound, -1 to 1",
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "type": "number"
+          },
+          "period": {
+            "description": "the samples of one way up and down, 2 to 1000000",
+            "maximum": 1000000,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "samples": {
+            "description": "the sound, 1 to 4096 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "stages": {
+            "description": "allpass stages in a row, 1 to 12; two make one notch",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "high",
+          "low",
+          "mix",
+          "period",
+          "samples",
+          "stages"
+        ],
+        "title": "Allpass phaser request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "kept": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "chain": {
+                  "type": "number"
+                },
+                "gain": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "chain",
+                "gain",
+                "n",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kept",
+          "steps"
+        ],
+        "title": "Allpass phaser result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A sound beside a copy of itself that is bent in phase and never weakened.",
+      "title": "Allpass phaser"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:8aaa97a67f19478d9ec003d40f9190c47cd2564c8ae540f954551db8d858b820",
         "origin": {
           "check": true,
@@ -4798,6 +5416,296 @@
       },
       "summary": "Shortest distances from one source in a directed graph whose edge weights may be negative: in rounds, relax every edge out of a reached vertex, lowering the distance at its head wherever the edge offers a shorter way, until a round changes nothing.",
       "title": "Bellman–Ford"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:3b9ea78796b01a2efded192a74f3b9cab84c8825fb9269a871d9bde4fd386e85",
+        "origin": {
+          "check": true,
+          "digest": "sha256:8986f6b24c2fb4c8ee71cb190caacfbf918d12d14fa5e7bc34ef6d5c47b36c21",
+          "entry": "bilinear-transform",
+          "kind": "rhai",
+          "package": "bilinear-transform",
+          "path": "algorithms/bilinear-transform/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              1.0
+            ],
+            "help": "the polynomial above the line, 1 to 9 coefficients within ±1e6, the constant first; no more than below",
+            "label": "Above",
+            "max_items": 9,
+            "path": "above",
+            "type": "json"
+          },
+          {
+            "default": [
+              1.0,
+              1.4,
+              1.0
+            ],
+            "help": "the polynomial below the line, 2 to 9 coefficients from 0 to 1e6, the constant first, the last above 0",
+            "label": "Below",
+            "max_items": 9,
+            "path": "below",
+            "type": "json"
+          },
+          {
+            "default": 0.5,
+            "help": "tan(pi · frequency / rate) for the frequency that s of size 1 goes to, 0.001 to 1000",
+            "label": "Pull",
+            "max": 1000.0,
+            "min": 0.001,
+            "path": "pull",
+            "type": "number"
+          }
+        ],
+        "views": [
+          {
+            "key": "low",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "low",
+              "place",
+              "power",
+              "top"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "top",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "above": [
+              1.0
+            ],
+            "below": [
+              1.0,
+              1.4,
+              1.0
+            ],
+            "pull": 0.5
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "above": [
+              1.0
+            ],
+            "below": [
+              1.0,
+              1.0
+            ],
+            "pull": 1.0
+          },
+          "name": "one_pole"
+        },
+        {
+          "input": {
+            "above": [
+              0.0,
+              0.1
+            ],
+            "below": [
+              1.0,
+              0.1,
+              1.0
+            ],
+            "pull": 0.25
+          },
+          "name": "resonance"
+        }
+      ],
+      "id": "algoglyph.bilinear-transform",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "above": {
+            "description": "the polynomial above the line, 1 to 9 coefficients within ±1e6, the constant first; no more than below",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 9,
+            "type": "array"
+          },
+          "below": {
+            "description": "the polynomial below the line, 2 to 9 coefficients from 0 to 1e6, the constant first, the last above 0",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 9,
+            "type": "array"
+          },
+          "pull": {
+            "description": "tan(pi · frequency / rate) for the frequency that s of size 1 goes to, 0.001 to 1000",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "type": "number"
+          }
+        },
+        "required": [
+          "above",
+          "below",
+          "pull"
+        ],
+        "title": "Bilinear transform request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "low": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "low": {
+                  "type": "number"
+                },
+                "place": {
+                  "type": "integer"
+                },
+                "power": {
+                  "type": "integer"
+                },
+                "top": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "low",
+                "place",
+                "power",
+                "top"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "top": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "low",
+          "steps",
+          "top"
+        ],
+        "title": "Bilinear transform result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A filter made of coils and capacitors turned into one made of numbers, exact at one chosen frequency.",
+      "title": "Bilinear transform"
     },
     {
       "catalogue": [],
@@ -7454,6 +8362,323 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:aa04ec4623a50979eb101857d1ef948f8ddf235aa582c65540fdeae34278751e",
+        "origin": {
+          "check": true,
+          "digest": "sha256:caf9a4aea68f3ae459b957dbd1dc051ef702dc0b8de94182b09b59a5e8a7d02c",
+          "entry": "ca-cfar",
+          "kind": "rhai",
+          "package": "ca-cfar",
+          "path": "algorithms/ca-cfar/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.05,
+            "help": "the share of quiet cells that may pass, 1e-9 to 0.5",
+            "label": "False alarm",
+            "max": 0.5,
+            "min": 1e-9,
+            "path": "false_alarm",
+            "type": "number"
+          },
+          {
+            "default": 1,
+            "help": "cells left out to either side, 0 to 64; there must be at least twice as many powers and two more",
+            "label": "Guard",
+            "max": 64,
+            "min": 0,
+            "path": "guard",
+            "type": "integer"
+          },
+          {
+            "default": [
+              1.0,
+              2.0,
+              1.0,
+              1.0,
+              40.0,
+              3.0,
+              1.0,
+              2.0,
+              1.0,
+              1.0
+            ],
+            "help": "the power in every cell, 2 to 4096 values from 0 to 1e12, not in decibels",
+            "label": "Powers",
+            "max_items": 4096,
+            "path": "powers",
+            "type": "json"
+          },
+          {
+            "default": 2,
+            "help": "cells averaged to either side beyond the guard, 1 to 32",
+            "label": "Train",
+            "max": 32,
+            "min": 1,
+            "path": "train",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "cells",
+              "hit",
+              "n",
+              "noise",
+              "threshold"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "false_alarm": 0.05,
+            "guard": 1,
+            "powers": [
+              1.0,
+              2.0,
+              1.0,
+              1.0,
+              40.0,
+              3.0,
+              1.0,
+              2.0,
+              1.0,
+              1.0
+            ],
+            "train": 2
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "false_alarm": 0.05,
+            "guard": 1,
+            "powers": [
+              100.0,
+              200.0,
+              100.0,
+              100.0,
+              4000.0,
+              300.0,
+              100.0,
+              200.0,
+              100.0,
+              100.0
+            ],
+            "train": 2
+          },
+          "name": "loud"
+        },
+        {
+          "input": {
+            "false_alarm": 0.05,
+            "guard": 0,
+            "powers": [
+              1.0,
+              1.0,
+              1.0,
+              12.0,
+              40.0,
+              12.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "train": 2
+          },
+          "name": "no_guard"
+        }
+      ],
+      "id": "algoglyph.ca-cfar",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "false_alarm": {
+            "description": "the share of quiet cells that may pass, 1e-9 to 0.5",
+            "maximum": 0.5,
+            "minimum": 1e-9,
+            "type": "number"
+          },
+          "guard": {
+            "description": "cells left out to either side, 0 to 64; there must be at least twice as many powers and two more",
+            "maximum": 64,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "powers": {
+            "description": "the power in every cell, 2 to 4096 values from 0 to 1e12, not in decibels",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "train": {
+            "description": "cells averaged to either side beyond the guard, 1 to 32",
+            "maximum": 32,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "false_alarm",
+          "guard",
+          "powers",
+          "train"
+        ],
+        "title": "Cell-averaging CFAR detection request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "hits": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "cells": {
+                  "type": "integer"
+                },
+                "hit": {
+                  "type": "boolean"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "noise": {
+                  "type": "number"
+                },
+                "threshold": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cells",
+                "hit",
+                "n",
+                "noise",
+                "threshold"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "hits",
+          "steps"
+        ],
+        "title": "Cell-averaging CFAR detection result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Finds what stands out of noise of unknown and changing strength, with the rate of false alarms chosen beforehand.",
+      "title": "Cell-averaging CFAR detection"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:b1bb2f121bdd3a5335b65ff3ffca2264fd92af7592710f2a071fd5e957f3f5e9",
         "origin": {
           "check": true,
@@ -9272,6 +10497,307 @@
       },
       "summary": "The days between 1970-01-01 and a date of the proleptic Gregorian calendar, with integer arithmetic alone, and the date back from that day number (Hinnant, days_from_civil and civil_from_days). The year is shifted to start on 1 March, so the leap day is the last day of its year; time splits into eras of 400 years, each exactly 146 097 days long. Every step stays within one era: the year of the era, the day of that year counted from March, the day of the era.",
       "title": "Days from a civil date and back"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:730580011e5d7b876125f0b9bd52c1ae27635e4f55d991dacc2f3c3fee4e6097",
+        "origin": {
+          "check": true,
+          "digest": "sha256:c71cb46750df210199e88864d1e2b8d1f9c83e05071f02091b918ea23536609f",
+          "entry": "comb-filter",
+          "kind": "rhai",
+          "package": "comb-filter",
+          "path": "algorithms/comb-filter/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.5,
+            "help": "how much of the line's end is fed in again, -0.999 to 0.999",
+            "label": "Back",
+            "max": 0.999,
+            "min": -0.999,
+            "path": "back",
+            "type": "number"
+          },
+          {
+            "default": 2,
+            "help": "the length of the line in samples, 1 to 1024",
+            "label": "Delay",
+            "max": 1024,
+            "min": 1,
+            "path": "delay",
+            "type": "integer"
+          },
+          {
+            "default": 0.0,
+            "help": "how much of the line's end is added to what goes out, -1 to 1",
+            "label": "Forward",
+            "max": 1.0,
+            "min": -1.0,
+            "path": "forward",
+            "type": "number"
+          },
+          {
+            "default": [
+              16.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the signal, 1 to 4096 values within ±1e6",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "peak"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "end",
+              "fed",
+              "n",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "back": 0.5,
+            "delay": 2,
+            "forward": 0.0,
+            "samples": [
+              16.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "back": 0.0,
+            "delay": 2,
+            "forward": -1.0,
+            "samples": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "name": "notch"
+        },
+        {
+          "input": {
+            "back": 0.5,
+            "delay": 1,
+            "forward": -0.5,
+            "samples": [
+              1.0,
+              2.0,
+              3.0,
+              4.0
+            ]
+          },
+          "name": "undone"
+        }
+      ],
+      "id": "algoglyph.comb-filter",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "back": {
+            "description": "how much of the line's end is fed in again, -0.999 to 0.999",
+            "maximum": 0.999,
+            "minimum": -0.999,
+            "type": "number"
+          },
+          "delay": {
+            "description": "the length of the line in samples, 1 to 1024",
+            "maximum": 1024,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "forward": {
+            "description": "how much of the line's end is added to what goes out, -1 to 1",
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "type": "number"
+          },
+          "samples": {
+            "description": "the signal, 1 to 4096 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          }
+        },
+        "required": [
+          "back",
+          "delay",
+          "forward",
+          "samples"
+        ],
+        "title": "Comb filter request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "peak": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "end": {
+                  "type": "number"
+                },
+                "fed": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "end",
+                "fed",
+                "n",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "peak",
+          "steps"
+        ],
+        "title": "Comb filter result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A sound and its own echo: evenly spaced pitches grow and the ones between them vanish.",
+      "title": "Comb filter"
     },
     {
       "catalogue": [],
@@ -16690,6 +18216,350 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:9c65f2ec23d03444379d73624fd5257c50873c25666b67b569f439ed0b25cb6a",
+        "origin": {
+          "check": true,
+          "digest": "sha256:2b59a1dd3271c50bf9563903b7f91d029a3d43e16c796e875167233e580a81a5",
+          "entry": "flanger-chorus",
+          "kind": "rhai",
+          "package": "flanger-chorus",
+          "path": "algorithms/flanger-chorus/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 1.0,
+            "help": "the shortest delay in samples, 1 to 1024",
+            "label": "Delay",
+            "max": 1024.0,
+            "min": 1.0,
+            "path": "delay",
+            "type": "number"
+          },
+          {
+            "default": 0.0,
+            "help": "how much of the copy is fed in again, -0.95 to 0.95",
+            "label": "Feedback",
+            "max": 0.95,
+            "min": -0.95,
+            "path": "feedback",
+            "type": "number"
+          },
+          {
+            "default": 1.0,
+            "help": "how much of the copy is added to the sound, -1 to 1",
+            "label": "Mix",
+            "max": 1.0,
+            "min": -1.0,
+            "path": "mix",
+            "type": "number"
+          },
+          {
+            "default": 8,
+            "help": "the samples of one way up and down, 2 to 1000000",
+            "label": "Period",
+            "max": 1000000,
+            "min": 2,
+            "path": "period",
+            "type": "integer"
+          },
+          {
+            "default": [
+              8.0,
+              0.0,
+              0.0,
+              0.0,
+              8.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the sound, 1 to 4096 values within ±1e6",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 2.0,
+            "help": "how many samples longer the delay grows, 0 to 1024",
+            "label": "Sweep",
+            "max": 1024.0,
+            "min": 0.0,
+            "path": "sweep",
+            "type": "number"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "longest"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "copy",
+              "fed",
+              "late",
+              "n",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "delay": 1.0,
+            "feedback": 0.0,
+            "mix": 1.0,
+            "period": 8,
+            "samples": [
+              8.0,
+              0.0,
+              0.0,
+              0.0,
+              8.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sweep": 2.0
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "delay": 1.0,
+            "feedback": 0.5,
+            "mix": -1.0,
+            "period": 4,
+            "samples": [
+              4.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sweep": 1.0
+          },
+          "name": "deep"
+        },
+        {
+          "input": {
+            "delay": 2.0,
+            "feedback": 0.0,
+            "mix": 0.5,
+            "period": 4,
+            "samples": [
+              1.0,
+              2.0,
+              3.0,
+              4.0
+            ],
+            "sweep": 0.0
+          },
+          "name": "still"
+        }
+      ],
+      "id": "algoglyph.flanger-chorus",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "delay": {
+            "description": "the shortest delay in samples, 1 to 1024",
+            "maximum": 1024.0,
+            "minimum": 1.0,
+            "type": "number"
+          },
+          "feedback": {
+            "description": "how much of the copy is fed in again, -0.95 to 0.95",
+            "maximum": 0.95,
+            "minimum": -0.95,
+            "type": "number"
+          },
+          "mix": {
+            "description": "how much of the copy is added to the sound, -1 to 1",
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "type": "number"
+          },
+          "period": {
+            "description": "the samples of one way up and down, 2 to 1000000",
+            "maximum": 1000000,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "samples": {
+            "description": "the sound, 1 to 4096 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "sweep": {
+            "description": "how many samples longer the delay grows, 0 to 1024",
+            "maximum": 1024.0,
+            "minimum": 0.0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "delay",
+          "feedback",
+          "mix",
+          "period",
+          "samples",
+          "sweep"
+        ],
+        "title": "Flanger and chorus request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "longest": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "copy": {
+                  "type": "number"
+                },
+                "fed": {
+                  "type": "number"
+                },
+                "late": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "copy",
+                "fed",
+                "late",
+                "n",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "longest",
+          "steps"
+        ],
+        "title": "Flanger and chorus result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A sound beside a copy of itself whose delay is never still.",
+      "title": "Flanger and chorus"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:aebbdc8546971ef7cd17341a0048e70a59188d37d896800e3a85cd945b50799e",
         "origin": {
           "check": true,
@@ -17796,6 +19666,361 @@
       },
       "summary": "How far a position is inside a geofence, in metres, or how far outside (negative), and what that says about the side it is on once the accuracy of the position is counted: inside, outside or unknown.",
       "title": "Signed margin to a geofence"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:ea18638479ab0f70f69180d306309d2ba5e753110d82a7397421410f33d62b6e",
+        "origin": {
+          "check": true,
+          "digest": "sha256:062e699afaf725d356647a347207f482c4a746bd359e2d44951cda480c422ada",
+          "entry": "gibbs-sampling",
+          "kind": "rhai",
+          "package": "gibbs-sampling",
+          "path": "algorithms/gibbs-sampling/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0,
+            "help": "the column it begins in, counted from 0; the cell has a weight above 0",
+            "label": "Col",
+            "max": 63,
+            "min": 0,
+            "path": "col",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "help": "the row the walk begins in, counted from 0",
+            "label": "Row",
+            "max": 63,
+            "min": 0,
+            "path": "row",
+            "type": "integer"
+          },
+          {
+            "default": [
+              [
+                4.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                2.0,
+                2.0
+              ],
+              [
+                0.0,
+                1.0,
+                5.0
+              ]
+            ],
+            "help": "rows of weights, 1 to 64 rows of 1 to 64 numbers each, every one 0 or from 1e-6 to 1e6",
+            "label": "Table",
+            "max_items": 64,
+            "path": "table",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.875,
+              0.5,
+              0.75,
+              0.625,
+              0.25,
+              0.125
+            ],
+            "help": "one number from 0 to just under 1 for each draw, the first for a column; at most 1024",
+            "label": "Uniforms",
+            "max_items": 1024,
+            "path": "uniforms",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "col",
+              "row",
+              "share",
+              "turn"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "visits",
+            "kind": "grid"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "col": 0,
+            "row": 0,
+            "table": [
+              [
+                4.0,
+                1.0,
+                0.0
+              ],
+              [
+                1.0,
+                2.0,
+                2.0
+              ],
+              [
+                0.0,
+                1.0,
+                5.0
+              ]
+            ],
+            "uniforms": [
+              0.875,
+              0.5,
+              0.75,
+              0.625,
+              0.25,
+              0.125
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "col": 0,
+            "row": 0,
+            "table": [
+              [
+                1.0,
+                3.0
+              ],
+              [
+                2.0,
+                6.0
+              ]
+            ],
+            "uniforms": [
+              0.5,
+              0.5,
+              0.125,
+              0.25
+            ]
+          },
+          "name": "apart"
+        },
+        {
+          "input": {
+            "col": 0,
+            "row": 0,
+            "table": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "uniforms": [
+              0.0,
+              0.5,
+              0.875,
+              0.75
+            ]
+          },
+          "name": "stuck"
+        }
+      ],
+      "id": "algoglyph.gibbs-sampling",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "col": {
+            "description": "the column it begins in, counted from 0; the cell has a weight above 0",
+            "maximum": 63,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "row": {
+            "description": "the row the walk begins in, counted from 0",
+            "maximum": 63,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "table": {
+            "description": "rows of weights, 1 to 64 rows of 1 to 64 numbers each, every one 0 or from 1e-6 to 1e6",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 64,
+            "type": "array"
+          },
+          "uniforms": {
+            "description": "one number from 0 to just under 1 for each draw, the first for a column; at most 1024",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          }
+        },
+        "required": [
+          "col",
+          "row",
+          "table",
+          "uniforms"
+        ],
+        "title": "Gibbs sampling request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "col": {
+                  "type": "integer"
+                },
+                "row": {
+                  "type": "integer"
+                },
+                "share": {
+                  "type": "number"
+                },
+                "turn": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "col",
+                "row",
+                "share",
+                "turn"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "visits": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps",
+          "visits"
+        ],
+        "title": "Gibbs sampling result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Draw one coordinate at a time from what the others leave open, and the walk visits the whole table by weight.",
+      "title": "Gibbs sampling"
     },
     {
       "catalogue": [],
@@ -20924,6 +23149,376 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:f27bb3453fa94632e5508811eb7376a5d083cd302e7514aed44be3705f9a7bec",
+        "origin": {
+          "check": true,
+          "digest": "sha256:b1ba00bf3b4355d462b769118c674f5631d589245ed0a847b837a7beb3c3e968",
+          "entry": "importance-sampling",
+          "kind": "rhai",
+          "package": "importance-sampling",
+          "path": "algorithms/importance-sampling/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "help": "its weight in the distribution drawn from; above 0 wherever the target is",
+            "label": "Proposal",
+            "max_items": 1024,
+            "path": "proposal",
+            "type": "json"
+          },
+          {
+            "default": [
+              50.0,
+              30.0,
+              18.0,
+              2.0
+            ],
+            "help": "the weight of every entry in the distribution asked about, 0 to 1e9, not all 0; they need not add up to 1",
+            "label": "Target",
+            "max_items": 1024,
+            "path": "target",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.1,
+              0.4,
+              0.6,
+              0.8,
+              0.9,
+              0.2,
+              0.7,
+              0.3
+            ],
+            "help": "one number from 0 to just under 1 for each draw, 1 to 4096",
+            "label": "Uniforms",
+            "max_items": 4096,
+            "path": "uniforms",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "help": "the value of every entry, 1 to 1024 numbers within ±1e6",
+            "label": "Values",
+            "max_items": 1024,
+            "path": "values",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "effective",
+              "error",
+              "estimate",
+              "normalised"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "entry",
+              "estimate",
+              "value",
+              "weight"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "proposal": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "target": [
+              50.0,
+              30.0,
+              18.0,
+              2.0
+            ],
+            "uniforms": [
+              0.1,
+              0.4,
+              0.6,
+              0.8,
+              0.9,
+              0.2,
+              0.7,
+              0.3
+            ],
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "proposal": [
+              5.0,
+              6.0,
+              10.0
+            ],
+            "target": [
+              5.0,
+              3.0,
+              2.0
+            ],
+            "uniforms": [
+              0.1,
+              0.5,
+              0.9
+            ],
+            "values": [
+              1.0,
+              2.0,
+              5.0
+            ]
+          },
+          "name": "perfect"
+        },
+        {
+          "input": {
+            "proposal": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "target": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "uniforms": [
+              0.1,
+              0.5,
+              0.9
+            ],
+            "values": [
+              1.0,
+              2.0,
+              6.0
+            ]
+          },
+          "name": "plain"
+        }
+      ],
+      "id": "algoglyph.importance-sampling",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "proposal": {
+            "description": "its weight in the distribution drawn from; above 0 wherever the target is",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          },
+          "target": {
+            "description": "the weight of every entry in the distribution asked about, 0 to 1e9, not all 0; they need not add up to 1",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          },
+          "uniforms": {
+            "description": "one number from 0 to just under 1 for each draw, 1 to 4096",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "values": {
+            "description": "the value of every entry, 1 to 1024 numbers within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          }
+        },
+        "required": [
+          "proposal",
+          "target",
+          "uniforms",
+          "values"
+        ],
+        "title": "Importance sampling request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "effective": {
+            "type": "number"
+          },
+          "error": {
+            "type": "number"
+          },
+          "estimate": {
+            "type": "number"
+          },
+          "normalised": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "entry": {
+                  "type": "integer"
+                },
+                "estimate": {
+                  "type": "number"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "weight": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "entry",
+                "estimate",
+                "value",
+                "weight"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "effective",
+          "error",
+          "estimate",
+          "normalised",
+          "steps"
+        ],
+        "title": "Importance sampling result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "An average over one distribution, found by drawing from another and weighing what comes.",
+      "title": "Importance sampling"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:9b9048543e172dff81f6cc7376d3066f656a3fc06fe2bd1436dfcb47354bf487",
         "origin": {
           "check": true,
@@ -21894,6 +24489,315 @@
       },
       "summary": "Start with quickselect and switch pivots when scans get expensive.",
       "title": "Introselect"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:adfcf0786f11b0e4e07ea804cfcb6056e2d5e8316cf414417e913fae9b32dc0c",
+        "origin": {
+          "check": true,
+          "digest": "sha256:c08610774598c36518e318c5d6755f0d2ec7e700f365ec4923bcb60ea5bfbcab",
+          "entry": "inverse-transform-sampling",
+          "kind": "rhai",
+          "package": "inverse-transform-sampling",
+          "path": "algorithms/inverse-transform-sampling/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              0.0,
+              1.0,
+              2.0,
+              4.0
+            ],
+            "help": "the edges of the bars from left to right, 2 to 1025 numbers within ±1e6, each at least 0.001 above the one before",
+            "label": "Edges",
+            "max_items": 1025,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": [
+              0.0625,
+              0.25,
+              0.5,
+              0.75,
+              0.875
+            ],
+            "help": "one number from 0 to just under 1 for each value to draw, at most 4096",
+            "label": "Uniforms",
+            "max_items": 4096,
+            "path": "uniforms",
+            "type": "json"
+          },
+          {
+            "default": [
+              1.0,
+              5.0,
+              2.0
+            ],
+            "help": "the weight of every bar, one fewer than the edges, from 0 to 1e9, not all 0; they need not add up to 1",
+            "label": "Weights",
+            "max_items": 1024,
+            "path": "weights",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "bar",
+              "u",
+              "value",
+              "within"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "sums",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              0.0,
+              1.0,
+              2.0,
+              4.0
+            ],
+            "uniforms": [
+              0.0625,
+              0.25,
+              0.5,
+              0.75,
+              0.875
+            ],
+            "weights": [
+              1.0,
+              5.0,
+              2.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "edges": [
+              -1.0,
+              1.0
+            ],
+            "uniforms": [
+              0.0,
+              0.25,
+              0.5,
+              0.75
+            ],
+            "weights": [
+              1.0
+            ]
+          },
+          "name": "even"
+        },
+        {
+          "input": {
+            "edges": [
+              0.0,
+              1.0,
+              2.0,
+              3.0
+            ],
+            "uniforms": [
+              0.25,
+              0.5,
+              0.75
+            ],
+            "weights": [
+              1.0,
+              0.0,
+              1.0
+            ]
+          },
+          "name": "gap"
+        }
+      ],
+      "id": "algoglyph.inverse-transform-sampling",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "the edges of the bars from left to right, 2 to 1025 numbers within ±1e6, each at least 0.001 above the one before",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1025,
+            "type": "array"
+          },
+          "uniforms": {
+            "description": "one number from 0 to just under 1 for each value to draw, at most 4096",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "weights": {
+            "description": "the weight of every bar, one fewer than the edges, from 0 to 1e9, not all 0; they need not add up to 1",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          }
+        },
+        "required": [
+          "edges",
+          "uniforms",
+          "weights"
+        ],
+        "title": "Inverse transform sampling request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "bar": {
+                  "type": "integer"
+                },
+                "u": {
+                  "type": "number"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "within": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "bar",
+                "u",
+                "value",
+                "within"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "sums": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps",
+          "sums"
+        ],
+        "title": "Inverse transform sampling result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Even numbers turned into any distribution, by asking where so much of its mass lies to the left.",
+      "title": "Inverse transform sampling"
     },
     {
       "catalogue": [],
@@ -25842,6 +28746,346 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:4ae322f31f087737caa98121aa269961eeceaa579535ee56edab672546e24bbe",
+        "origin": {
+          "check": true,
+          "digest": "sha256:eea14cf55fec0841c48ee97a0015e2a494678aec43d83797996c3b39dbb44346",
+          "entry": "metropolis-hastings",
+          "kind": "rhai",
+          "package": "metropolis-hastings",
+          "path": "algorithms/metropolis-hastings/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.5,
+            "help": "the chance to propose the right neighbour, 0.01 to 0.99; else it is the left one",
+            "label": "Right",
+            "max": 0.99,
+            "min": 0.01,
+            "path": "right",
+            "type": "number"
+          },
+          {
+            "default": 0,
+            "help": "the state the walk begins on, counted from 0; its weight is above 0",
+            "label": "Start",
+            "max": 1023,
+            "min": 0,
+            "path": "start",
+            "type": "integer"
+          },
+          {
+            "default": [
+              0.25,
+              0.5,
+              0.25,
+              0.75,
+              0.25,
+              0.5,
+              0.75,
+              0.25,
+              0.75,
+              0.75,
+              0.25,
+              0.125
+            ],
+            "help": "two numbers from 0 to just under 1 for each step, an even count of at most 8192",
+            "label": "Uniforms",
+            "max_items": 8192,
+            "path": "uniforms",
+            "type": "json"
+          },
+          {
+            "default": [
+              1.0,
+              2.0,
+              4.0,
+              1.0
+            ],
+            "help": "the weight of every state around the ring, 2 to 1024 numbers, each 0 or from 1e-6 to 1e6",
+            "label": "Weights",
+            "max_items": 1024,
+            "path": "weights",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "moves"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "chance",
+              "from",
+              "taken",
+              "to"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "visits",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "right": 0.5,
+            "start": 0,
+            "uniforms": [
+              0.25,
+              0.5,
+              0.25,
+              0.75,
+              0.25,
+              0.5,
+              0.75,
+              0.25,
+              0.75,
+              0.75,
+              0.25,
+              0.125
+            ],
+            "weights": [
+              1.0,
+              2.0,
+              4.0,
+              1.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "right": 0.5,
+            "start": 1,
+            "uniforms": [
+              0.25,
+              0.875,
+              0.75,
+              0.875
+            ],
+            "weights": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "name": "level"
+        },
+        {
+          "input": {
+            "right": 0.75,
+            "start": 0,
+            "uniforms": [
+              0.5,
+              0.25,
+              0.5,
+              0.5,
+              0.875,
+              0.875
+            ],
+            "weights": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "name": "pushed"
+        }
+      ],
+      "id": "algoglyph.metropolis-hastings",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "right": {
+            "description": "the chance to propose the right neighbour, 0.01 to 0.99; else it is the left one",
+            "maximum": 0.99,
+            "minimum": 0.01,
+            "type": "number"
+          },
+          "start": {
+            "description": "the state the walk begins on, counted from 0; its weight is above 0",
+            "maximum": 1023,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "uniforms": {
+            "description": "two numbers from 0 to just under 1 for each step, an even count of at most 8192",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 8192,
+            "type": "array"
+          },
+          "weights": {
+            "description": "the weight of every state around the ring, 2 to 1024 numbers, each 0 or from 1e-6 to 1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          }
+        },
+        "required": [
+          "right",
+          "start",
+          "uniforms",
+          "weights"
+        ],
+        "title": "Metropolis–Hastings algorithm request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "moves": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "chance": {
+                  "type": "number"
+                },
+                "from": {
+                  "type": "integer"
+                },
+                "taken": {
+                  "type": "boolean"
+                },
+                "to": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "chance",
+                "from",
+                "taken",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "visits": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "moves",
+          "steps",
+          "visits"
+        ],
+        "title": "Metropolis–Hastings algorithm result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A walk that asks at every step whether to go or to stay, and so visits each place as often as it weighs.",
+      "title": "Metropolis–Hastings algorithm"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:5ed93336d78cd6a17d7e564de89892f424bc8500bbf009f0877b112d8d1e87a8",
         "origin": {
           "check": true,
@@ -27188,6 +30432,310 @@
       },
       "summary": "Smooth a recording of up to 8 channels with a low-pass whose cutoff rises with speed, and show for every sample the speed, the cutoff and the weight that made the output.",
       "title": "The One Euro filter, step by step"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:ee899c27dc0c70b72e0fa4b85630d1d4f94391e4bcb6cac7fd192975bb81c2ad",
+        "origin": {
+          "check": true,
+          "digest": "sha256:5604786794506d961e0e7aee40668ac7149cf5258b360beb1e73da9bbf39b603",
+          "entry": "overlap-add-convolution",
+          "kind": "rhai",
+          "package": "overlap-add-convolution",
+          "path": "algorithms/overlap-add-convolution/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              1.0,
+              2.0,
+              3.0,
+              4.0,
+              5.0,
+              6.0,
+              7.0
+            ],
+            "help": "the signal, 1 to 2048 values within ±1e6",
+            "label": "Samples",
+            "max_items": 2048,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 8,
+            "help": "the length of the transform, a power of two from 2 to 1024, at least twice the taps",
+            "label": "Size",
+            "max": 1024,
+            "min": 2,
+            "path": "size",
+            "type": "integer"
+          },
+          {
+            "default": [
+              1.0,
+              0.0,
+              2.0
+            ],
+            "help": "the filter, 1 to 512 values within ±1e6, at most half of `size`",
+            "label": "Taps",
+            "max_items": 512,
+            "path": "taps",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "added",
+              "block",
+              "from",
+              "tail",
+              "taken"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "values",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "samples": [
+              1.0,
+              2.0,
+              3.0,
+              4.0,
+              5.0,
+              6.0,
+              7.0
+            ],
+            "size": 8,
+            "taps": [
+              1.0,
+              0.0,
+              2.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "samples": [
+              1.0,
+              -2.0,
+              3.0
+            ],
+            "size": 2,
+            "taps": [
+              2.0
+            ]
+          },
+          "name": "louder"
+        },
+        {
+          "input": {
+            "samples": [
+              3.0,
+              0.0,
+              6.0,
+              3.0,
+              9.0,
+              0.0,
+              0.0,
+              3.0,
+              6.0
+            ],
+            "size": 8,
+            "taps": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "name": "smooth"
+        }
+      ],
+      "id": "algoglyph.overlap-add-convolution",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "samples": {
+            "description": "the signal, 1 to 2048 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2048,
+            "type": "array"
+          },
+          "size": {
+            "description": "the length of the transform, a power of two from 2 to 1024, at least twice the taps",
+            "maximum": 1024,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "taps": {
+            "description": "the filter, 1 to 512 values within ±1e6, at most half of `size`",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 512,
+            "type": "array"
+          }
+        },
+        "required": [
+          "samples",
+          "size",
+          "taps"
+        ],
+        "title": "Overlap-add convolution request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "added": {
+                  "type": "number"
+                },
+                "block": {
+                  "type": "integer"
+                },
+                "from": {
+                  "type": "integer"
+                },
+                "tail": {
+                  "type": "number"
+                },
+                "taken": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "added",
+                "block",
+                "from",
+                "tail",
+                "taken"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps",
+          "values"
+        ],
+        "title": "Overlap-add convolution result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A long sound through a long filter, block by block, with a fraction of the products.",
+      "title": "Overlap-add convolution"
     },
     {
       "catalogue": [],
@@ -31587,6 +35135,345 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:8b48bf19cdb3bc9905291c2492618a40972a86853f921dc85c9f57fd87099034",
+        "origin": {
+          "check": true,
+          "digest": "sha256:fce0452d1ff15469c8cb4cebe8826d3772df9e459867a9867c6b0229fc1023fc",
+          "entry": "rejection-sampling",
+          "kind": "rhai",
+          "package": "rejection-sampling",
+          "path": "algorithms/rejection-sampling/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 2.0,
+            "help": "the height of the box, no less than any of the heights, at most 1e7",
+            "label": "Bound",
+            "path": "bound",
+            "type": "number"
+          },
+          {
+            "default": [
+              0.0,
+              2.0,
+              1.0
+            ],
+            "help": "the heights of the curve, evenly apart from low to high, 2 to 1024 numbers from 0 to 1e6, not all 0",
+            "label": "Heights",
+            "max_items": 1024,
+            "path": "heights",
+            "type": "json"
+          },
+          {
+            "default": 4.0,
+            "help": "where it ends, above low and within ±1e6",
+            "label": "High",
+            "path": "high",
+            "type": "number"
+          },
+          {
+            "default": 0.0,
+            "help": "where the curve begins, within ±1e6",
+            "label": "Low",
+            "path": "low",
+            "type": "number"
+          },
+          {
+            "default": [
+              0.25,
+              0.25,
+              0.125,
+              0.75,
+              0.5,
+              0.875,
+              0.75,
+              0.5,
+              0.875,
+              0.875
+            ],
+            "help": "two numbers from 0 to just under 1 for each try, an even count of at most 8192",
+            "label": "Uniforms",
+            "max_items": 8192,
+            "path": "uniforms",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "chance"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "drawn",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "kept",
+              "top",
+              "x",
+              "y"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "bound": 2.0,
+            "heights": [
+              0.0,
+              2.0,
+              1.0
+            ],
+            "high": 4.0,
+            "low": 0.0,
+            "uniforms": [
+              0.25,
+              0.25,
+              0.125,
+              0.75,
+              0.5,
+              0.875,
+              0.75,
+              0.5,
+              0.875,
+              0.875
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "bound": 1.0,
+            "heights": [
+              1.0,
+              1.0
+            ],
+            "high": 1.0,
+            "low": 0.0,
+            "uniforms": [
+              0.25,
+              0.5,
+              0.75,
+              0.875
+            ]
+          },
+          "name": "all_kept"
+        },
+        {
+          "input": {
+            "bound": 4.0,
+            "heights": [
+              1.0,
+              1.0
+            ],
+            "high": 1.0,
+            "low": 0.0,
+            "uniforms": [
+              0.25,
+              0.125,
+              0.5,
+              0.5,
+              0.75,
+              0.875
+            ]
+          },
+          "name": "loose"
+        }
+      ],
+      "id": "algoglyph.rejection-sampling",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "bound": {
+            "description": "the height of the box, no less than any of the heights, at most 1e7",
+            "type": "number"
+          },
+          "heights": {
+            "description": "the heights of the curve, evenly apart from low to high, 2 to 1024 numbers from 0 to 1e6, not all 0",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          },
+          "high": {
+            "description": "where it ends, above low and within ±1e6",
+            "type": "number"
+          },
+          "low": {
+            "description": "where the curve begins, within ±1e6",
+            "type": "number"
+          },
+          "uniforms": {
+            "description": "two numbers from 0 to just under 1 for each try, an even count of at most 8192",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 8192,
+            "type": "array"
+          }
+        },
+        "required": [
+          "bound",
+          "heights",
+          "high",
+          "low",
+          "uniforms"
+        ],
+        "title": "Rejection sampling request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "chance": {
+            "type": "number"
+          },
+          "drawn": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "kept": {
+                  "type": "boolean"
+                },
+                "top": {
+                  "type": "number"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "kept",
+                "top",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "chance",
+          "drawn",
+          "steps"
+        ],
+        "title": "Rejection sampling result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Darts thrown evenly at a box, and only those under the curve are kept: their places follow the curve.",
+      "title": "Rejection sampling"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:1df6484eaff01210d4117b3cc668936660274eb474fc1881944c285e699fa926",
         "origin": {
           "check": true,
@@ -32673,6 +36560,373 @@
       },
       "summary": "Noise smoothed by a parabola, or another polynomial, laid through the neighbours of every sample.",
       "title": "Savitzky-Golay filter"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:da0f9030f9f1bb37a8c8ae99a06fbfa34ae64da0c988bc755accc04efb449640",
+        "origin": {
+          "check": true,
+          "digest": "sha256:274c5efdc7928b669c8b94a9ebae7ff4f6d9b494235f11dc41bdff45daa4f0e6",
+          "entry": "schroeder-reverb",
+          "kind": "rhai",
+          "package": "schroeder-reverb",
+          "path": "algorithms/schroeder-reverb/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              1
+            ],
+            "help": "the delays of the allpass filters, none to 4 whole numbers from 1 to 2048",
+            "label": "Allpasses",
+            "max_items": 4,
+            "path": "allpasses",
+            "type": "json"
+          },
+          {
+            "default": [
+              3,
+              4
+            ],
+            "help": "the delays of the combs in samples, 1 to 8 whole numbers from 1 to 2048",
+            "label": "Combs",
+            "max_items": 8,
+            "path": "combs",
+            "type": "point"
+          },
+          {
+            "default": 0.8,
+            "help": "what is left of an echo after one sample, 0 to 0.99999",
+            "label": "Decay",
+            "max": 0.99999,
+            "min": 0.0,
+            "path": "decay",
+            "type": "number"
+          },
+          {
+            "default": 0.5,
+            "help": "the gain of the allpass filters, -0.99 to 0.99",
+            "label": "Gain",
+            "max": 0.99,
+            "min": -0.99,
+            "path": "gain",
+            "type": "number"
+          },
+          {
+            "default": [
+              16.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the dry sound, 1 to 4096 values within ±1e6",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "tail"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "gains",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "n",
+              "ring",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "allpasses": [
+              1
+            ],
+            "combs": [
+              3,
+              4
+            ],
+            "decay": 0.8,
+            "gain": 0.5,
+            "samples": [
+              16.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "allpasses": [
+              3,
+              1
+            ],
+            "combs": [
+              5,
+              6,
+              7,
+              9
+            ],
+            "decay": 0.95,
+            "gain": 0.7,
+            "samples": [
+              1.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "classic"
+        },
+        {
+          "input": {
+            "allpasses": [],
+            "combs": [
+              2,
+              3
+            ],
+            "decay": 0.9,
+            "gain": 0.0,
+            "samples": [
+              6.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "combs_alone"
+        }
+      ],
+      "id": "algoglyph.schroeder-reverb",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "allpasses": {
+            "description": "the delays of the allpass filters, none to 4 whole numbers from 1 to 2048",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 4,
+            "type": "array"
+          },
+          "combs": {
+            "description": "the delays of the combs in samples, 1 to 8 whole numbers from 1 to 2048",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "decay": {
+            "description": "what is left of an echo after one sample, 0 to 0.99999",
+            "maximum": 0.99999,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "gain": {
+            "description": "the gain of the allpass filters, -0.99 to 0.99",
+            "maximum": 0.99,
+            "minimum": -0.99,
+            "type": "number"
+          },
+          "samples": {
+            "description": "the dry sound, 1 to 4096 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          }
+        },
+        "required": [
+          "allpasses",
+          "combs",
+          "decay",
+          "gain",
+          "samples"
+        ],
+        "title": "Schroeder reverberator request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "gains": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "n": {
+                  "type": "integer"
+                },
+                "ring": {
+                  "type": "number"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "n",
+                "ring",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "tail": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "gains",
+          "steps",
+          "tail"
+        ],
+        "title": "Schroeder reverberator result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A hall made of delay lines: combs side by side make the tail, allpass filters in a row fill it in.",
+      "title": "Schroeder reverberator"
     },
     {
       "catalogue": [],
@@ -34513,6 +38767,658 @@
       },
       "summary": "Sort one row of non-negative integer keys with each of the tapestry's algorithms (bubble, cocktail shaker, insertion, selection, Shell with Ciura's gaps, comb, Lomuto quicksort, heapsort, bottom-up merge and LSD radix in base 4) and set their costs side by side, counted as the tapestry counts them.",
       "title": "Sort Tapestry"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:fe443879ebbe54fa1a807c6b0921106b0d4db57c7806d702213f11b077ccc53a",
+        "origin": {
+          "check": true,
+          "digest": "sha256:026e0fc2d7c15ea51898fe3fd80e7604b47e383915337b1fdae87ac5336a99a9",
+          "entry": "spectral-subtraction",
+          "kind": "rhai",
+          "package": "spectral-subtraction",
+          "path": "algorithms/spectral-subtraction/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.1,
+            "help": "the share of a frequency that is always left, 0 to 1",
+            "label": "Floor",
+            "max": 1.0,
+            "min": 0.0,
+            "path": "floor",
+            "type": "number"
+          },
+          {
+            "default": 4,
+            "help": "the length of a frame, a power of two from 4 to 256",
+            "label": "Frame",
+            "max": 256,
+            "min": 4,
+            "path": "frame",
+            "type": "integer"
+          },
+          {
+            "default": 1.0,
+            "help": "how many times the noise is taken away, 0 to 10",
+            "label": "Over",
+            "max": 10.0,
+            "min": 0.0,
+            "path": "over",
+            "type": "number"
+          },
+          {
+            "default": 8,
+            "help": "how many samples at the start are noise alone, at least one frame",
+            "label": "Quiet",
+            "max": 2048,
+            "min": 4,
+            "path": "quiet",
+            "type": "integer"
+          },
+          {
+            "default": [
+              2.0,
+              0.0,
+              -2.0,
+              0.0,
+              2.0,
+              0.0,
+              -2.0,
+              0.0,
+              12.0,
+              10.0,
+              -3.0,
+              18.0
+            ],
+            "help": "the signal, 4 to 2048 values within ±1e6; it starts with noise alone",
+            "label": "Samples",
+            "max_items": 2048,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "key": "noise",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "after",
+              "before",
+              "frame",
+              "from"
+            ],
+            "key": "steps",
+            "kind": "table"
+          },
+          {
+            "key": "values",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "floor": 0.1,
+            "frame": 4,
+            "over": 1.0,
+            "quiet": 8,
+            "samples": [
+              2.0,
+              0.0,
+              -2.0,
+              0.0,
+              2.0,
+              0.0,
+              -2.0,
+              0.0,
+              12.0,
+              10.0,
+              -3.0,
+              18.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "floor": 0.05,
+            "frame": 8,
+            "over": 2.0,
+            "quiet": 8,
+            "samples": [
+              1.0,
+              -1.0,
+              1.0,
+              -1.0,
+              1.0,
+              -1.0,
+              1.0,
+              -1.0,
+              9.0,
+              5.0,
+              -4.0,
+              -9.0,
+              -4.0,
+              5.0,
+              9.0,
+              5.0
+            ]
+          },
+          "name": "harder"
+        },
+        {
+          "input": {
+            "floor": 0.0,
+            "frame": 4,
+            "over": 0.0,
+            "quiet": 4,
+            "samples": [
+              3.0,
+              8.0,
+              0.0,
+              0.0,
+              5.0,
+              0.0,
+              4.0,
+              -6.0
+            ]
+          },
+          "name": "untouched"
+        }
+      ],
+      "id": "algoglyph.spectral-subtraction",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "floor": {
+            "description": "the share of a frequency that is always left, 0 to 1",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "frame": {
+            "description": "the length of a frame, a power of two from 4 to 256",
+            "maximum": 256,
+            "minimum": 4,
+            "type": "integer"
+          },
+          "over": {
+            "description": "how many times the noise is taken away, 0 to 10",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "quiet": {
+            "description": "how many samples at the start are noise alone, at least one frame",
+            "maximum": 2048,
+            "minimum": 4,
+            "type": "integer"
+          },
+          "samples": {
+            "description": "the signal, 4 to 2048 values within ±1e6; it starts with noise alone",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2048,
+            "type": "array"
+          }
+        },
+        "required": [
+          "floor",
+          "frame",
+          "over",
+          "quiet",
+          "samples"
+        ],
+        "title": "Spectral subtraction request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "noise": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "after": {
+                  "type": "number"
+                },
+                "before": {
+                  "type": "number"
+                },
+                "frame": {
+                  "type": "integer"
+                },
+                "from": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "after",
+                "before",
+                "frame",
+                "from"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "noise",
+          "steps",
+          "values"
+        ],
+        "title": "Spectral subtraction result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Listen to the noise alone for a moment, then take its strength away from every frequency.",
+      "title": "Spectral subtraction"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:70b16da22a18c2c0733914564a9daa7c7e615226fb20f49500a157d645c19fa6",
+        "origin": {
+          "check": true,
+          "digest": "sha256:423e9e11574debadf1195f23c758d41710c996d0b6609f193933771b28daccaa",
+          "entry": "state-variable-filter",
+          "kind": "rhai",
+          "package": "state-variable-filter",
+          "path": "algorithms/state-variable-filter/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.5,
+            "help": "one over the resonance, 0 to 10; 1.414 has no peak, 0 rings for ever",
+            "label": "Damping",
+            "max": 10.0,
+            "min": 0.0,
+            "path": "damping",
+            "type": "number"
+          },
+          {
+            "default": [
+              0.5
+            ],
+            "help": "tan(pi · frequency / rate), 0 to 1000: one value, or one for each sample",
+            "label": "Pulls",
+            "max_items": 4096,
+            "path": "pulls",
+            "type": "json"
+          },
+          {
+            "default": [
+              4.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the sound, 1 to 4096 values within ±1e6",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "columns": [
+              "band",
+              "energy",
+              "high",
+              "low",
+              "n",
+              "share"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "damping": 0.5,
+            "pulls": [
+              0.5
+            ],
+            "samples": [
+              4.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "damping": 1.5,
+            "pulls": [
+              1.0
+            ],
+            "samples": [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "name": "constant"
+        },
+        {
+          "input": {
+            "damping": 0.25,
+            "pulls": [
+              0.1,
+              2.0,
+              0.5,
+              8.0
+            ],
+            "samples": [
+              4.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "name": "moving"
+        }
+      ],
+      "id": "algoglyph.state-variable-filter",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "damping": {
+            "description": "one over the resonance, 0 to 10; 1.414 has no peak, 0 rings for ever",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "pulls": {
+            "description": "tan(pi · frequency / rate), 0 to 1000: one value, or one for each sample",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "samples": {
+            "description": "the sound, 1 to 4096 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          }
+        },
+        "required": [
+          "damping",
+          "pulls",
+          "samples"
+        ],
+        "title": "State-variable filter request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "band": {
+                  "type": "number"
+                },
+                "energy": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
+                },
+                "low": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "share": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "band",
+                "energy",
+                "high",
+                "low",
+                "n",
+                "share"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "title": "State-variable filter result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Low, middle and high pitches of a sound at once, from two integrators in a loop.",
+      "title": "State-variable filter"
     },
     {
       "catalogue": [],
@@ -38190,6 +43096,961 @@
       },
       "summary": "Keep track of which sites are connected as connections arrive, in a forest of parents, and always hang the smaller tree under the root of the larger.",
       "title": "Weighted quick-union"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:90891d622ee8715cd177f31ee1def17d8671fe712a3e1a1ae76108fb38e0daef",
+        "origin": {
+          "check": true,
+          "digest": "sha256:045be99964ecf5dbd62a8a335838bde537fb5de1ded48ee7b1a311824f0fb36b",
+          "entry": "welch-psd",
+          "kind": "rhai",
+          "package": "welch-psd",
+          "path": "algorithms/welch-psd/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 2,
+            "help": "from one segment's start to the next, from a quarter of a segment to a whole one",
+            "label": "Hop",
+            "max": 256,
+            "min": 1,
+            "path": "hop",
+            "type": "integer"
+          },
+          {
+            "default": 8.0,
+            "help": "samples in a second, 0.001 to 1e10",
+            "label": "Rate",
+            "max": 10000000000.0,
+            "min": 0.001,
+            "path": "rate",
+            "type": "number"
+          },
+          {
+            "default": [
+              1.0,
+              1.0,
+              3.0,
+              1.0,
+              0.0,
+              -2.0,
+              1.0,
+              1.0
+            ],
+            "help": "the signal, 2 to 4096 values within ±1e6, at least one segment",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": 4,
+            "help": "samples in a segment, a power of two from 2 to 256",
+            "label": "Segment",
+            "max": 256,
+            "min": 2,
+            "path": "segment",
+            "type": "integer"
+          },
+          {
+            "default": "hann",
+            "help": "hann, which fades the ends, or rect, which does not",
+            "label": "Window",
+            "path": "window",
+            "type": "string"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "power"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "density",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "n",
+              "power",
+              "start",
+              "strongest"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "hop": 2,
+            "rate": 8.0,
+            "samples": [
+              1.0,
+              1.0,
+              3.0,
+              1.0,
+              0.0,
+              -2.0,
+              1.0,
+              1.0
+            ],
+            "segment": 4,
+            "window": "hann"
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "hop": 1,
+            "rate": 1.0,
+            "samples": [
+              2.0,
+              2.0,
+              2.0,
+              2.0
+            ],
+            "segment": 2,
+            "window": "rect"
+          },
+          "name": "constant"
+        },
+        {
+          "input": {
+            "hop": 4,
+            "rate": 1.0,
+            "samples": [
+              1.0,
+              -1.0,
+              1.0,
+              -1.0,
+              1.0,
+              -1.0,
+              1.0,
+              -1.0
+            ],
+            "segment": 4,
+            "window": "rect"
+          },
+          "name": "swing"
+        }
+      ],
+      "id": "algoglyph.welch-psd",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "hop": {
+            "description": "from one segment's start to the next, from a quarter of a segment to a whole one",
+            "maximum": 256,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rate": {
+            "description": "samples in a second, 0.001 to 1e10",
+            "maximum": 10000000000.0,
+            "minimum": 0.001,
+            "type": "number"
+          },
+          "samples": {
+            "description": "the signal, 2 to 4096 values within ±1e6, at least one segment",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "segment": {
+            "description": "samples in a segment, a power of two from 2 to 256",
+            "maximum": 256,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "window": {
+            "description": "hann, which fades the ends, or rect, which does not",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hop",
+          "rate",
+          "samples",
+          "segment",
+          "window"
+        ],
+        "title": "Welch's method request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "density": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "power": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "n": {
+                  "type": "integer"
+                },
+                "power": {
+                  "type": "number"
+                },
+                "start": {
+                  "type": "integer"
+                },
+                "strongest": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "n",
+                "power",
+                "start",
+                "strongest"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "density",
+          "power",
+          "steps"
+        ],
+        "title": "Welch's method result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "How the power of a noisy signal is spread over the frequencies, read calmly: many short spectra, averaged.",
+      "title": "Welch's method"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:35f42f16484745f1cbb91f3d52ab5607a7d80faf26947bac0d8edb01adca80d4",
+        "origin": {
+          "check": true,
+          "digest": "sha256:b022bb81c3584ee6f61e00bd68ee0684b179462700f0971ee3a2a979c0126654",
+          "entry": "zero-phase-filtfilt",
+          "kind": "rhai",
+          "package": "zero-phase-filtfilt",
+          "path": "algorithms/zero-phase-filtfilt/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              0.0,
+              0.0,
+              0.0,
+              8.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the recording, 1 to 4096 values within ±1e6",
+            "label": "Samples",
+            "max_items": 4096,
+            "path": "samples",
+            "type": "json"
+          },
+          {
+            "default": [
+              [
+                0.5,
+                0.0,
+                0.0,
+                -0.5,
+                0.0
+              ]
+            ],
+            "help": "1 to 8 sections of five numbers, b0, b1, b2, a1, a2; each must settle",
+            "label": "Sections",
+            "max_items": 8,
+            "path": "sections",
+            "type": "json"
+          },
+          {
+            "default": true,
+            "help": "whether the first and the last value count as having been there for ever",
+            "label": "Settled",
+            "path": "settled",
+            "type": "boolean"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "energy"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "forward",
+              "n",
+              "value"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "samples": [
+              0.0,
+              0.0,
+              0.0,
+              8.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "sections": [
+              [
+                0.5,
+                0.0,
+                0.0,
+                -0.5,
+                0.0
+              ]
+            ],
+            "settled": true
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "samples": [
+              3.0,
+              3.0,
+              3.0,
+              3.0
+            ],
+            "sections": [
+              [
+                0.5,
+                0.0,
+                0.0,
+                -0.5,
+                0.0
+              ]
+            ],
+            "settled": true
+          },
+          "name": "constant"
+        },
+        {
+          "input": {
+            "samples": [
+              3.0,
+              3.0,
+              3.0,
+              3.0
+            ],
+            "sections": [
+              [
+                0.5,
+                0.0,
+                0.0,
+                -0.5,
+                0.0
+              ]
+            ],
+            "settled": false
+          },
+          "name": "from_silence"
+        }
+      ],
+      "id": "algoglyph.zero-phase-filtfilt",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "samples": {
+            "description": "the recording, 1 to 4096 values within ±1e6",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "sections": {
+            "description": "1 to 8 sections of five numbers, b0, b1, b2, a1, a2; each must settle",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "settled": {
+            "description": "whether the first and the last value count as having been there for ever",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "samples",
+          "sections",
+          "settled"
+        ],
+        "title": "Forward-backward zero-phase filtering request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "energy": {
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "forward": {
+                  "type": "number"
+                },
+                "n": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "forward",
+                "n",
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "energy",
+          "steps"
+        ],
+        "title": "Forward-backward zero-phase filtering result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A recording filtered once from its start and once from its end, so that nothing in it comes late.",
+      "title": "Forward-backward zero-phase filtering"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:46d51659f9fc6308ad0df210c93ef729ae6f955fb290bc7734d0f24f8f0155d8",
+        "origin": {
+          "check": true,
+          "digest": "sha256:4883d35c1512bc4e2bf8dc0bc5d83f9d5733d872f7a6cb7c8c82b82889cc1631",
+          "entry": "ziggurat",
+          "kind": "rhai",
+          "package": "ziggurat",
+          "path": "algorithms/ziggurat/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 8,
+            "help": "how many layers of one area, 4 to 256",
+            "label": "Layers",
+            "max": 256,
+            "min": 4,
+            "path": "layers",
+            "type": "integer"
+          },
+          {
+            "default": "normal",
+            "help": "the curve: normal, e^(-x²/2) on both sides, or exponential, e^(-x) from 0 on",
+            "label": "Shape",
+            "options": [
+              "normal",
+              "exponential"
+            ],
+            "path": "shape",
+            "type": "string"
+          },
+          {
+            "default": [
+              0.3,
+              0.5,
+              0.95,
+              0.2,
+              0.3,
+              0.95,
+              0.6,
+              0.9,
+              0.03,
+              0.99,
+              0.4,
+              0.3,
+              0.65,
+              0.1
+            ],
+            "help": "the even numbers the draws are made of, from 0 to just under 1, at most 4096; most draws take two",
+            "label": "Uniforms",
+            "max_items": 4096,
+            "path": "uniforms",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "area"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "drawn",
+            "kind": "chart"
+          },
+          {
+            "key": "edges",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "how",
+              "layer",
+              "used",
+              "x"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "layers": 8,
+            "shape": "normal",
+            "uniforms": [
+              0.3,
+              0.5,
+              0.95,
+              0.2,
+              0.3,
+              0.95,
+              0.6,
+              0.9,
+              0.03,
+              0.99,
+              0.4,
+              0.3,
+              0.65,
+              0.1
+            ]
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "layers": 8,
+            "shape": "exponential",
+            "uniforms": [
+              0.0,
+              0.99,
+              0.5,
+              0.4,
+              0.3,
+              0.9,
+              0.98,
+              0.5
+            ]
+          },
+          "name": "exponential"
+        },
+        {
+          "input": {
+            "layers": 128,
+            "shape": "normal",
+            "uniforms": []
+          },
+          "name": "table"
+        }
+      ],
+      "id": "algoglyph.ziggurat",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "layers": {
+            "description": "how many layers of one area, 4 to 256",
+            "maximum": 256,
+            "minimum": 4,
+            "type": "integer"
+          },
+          "shape": {
+            "description": "the curve: normal, e^(-x²/2) on both sides, or exponential, e^(-x) from 0 on",
+            "enum": [
+              "normal",
+              "exponential"
+            ],
+            "type": "string"
+          },
+          "uniforms": {
+            "description": "the even numbers the draws are made of, from 0 to just under 1, at most 4096; most draws take two",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          }
+        },
+        "required": [
+          "layers",
+          "shape",
+          "uniforms"
+        ],
+        "title": "Ziggurat algorithm request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "area": {
+            "type": "number"
+          },
+          "drawn": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "how": {
+                  "type": "string"
+                },
+                "layer": {
+                  "type": "integer"
+                },
+                "used": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "how",
+                "layer",
+                "used",
+                "x"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "area",
+          "drawn",
+          "edges",
+          "steps"
+        ],
+        "title": "Ziggurat algorithm result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Normal or exponential numbers for the price of one product: the curve is covered by layers of one area.",
+      "title": "Ziggurat algorithm"
     },
     {
       "catalogue": [],

@@ -28,6 +28,18 @@ import { median, outvoted } from '../algorithms/running-median-filter/plate/sign
 import { design as designFit, smooth } from '../algorithms/savitzky-golay/plate/signal';
 import { compress } from '../algorithms/dynamic-range-compressor/plate/signal';
 import { adapt } from '../algorithms/lms-adaptive-filter/plate/signal';
+import { allpass } from '../algorithms/allpass-filter/plate/signal';
+import { comb } from '../algorithms/comb-filter/plate/signal';
+import { reverb } from '../algorithms/schroeder-reverb/plate/signal';
+import { flange } from '../algorithms/flanger-chorus/plate/signal';
+import { chain, gainAt as stageGain, notch } from '../algorithms/allpass-phaser/plate/signal';
+import { split } from '../algorithms/state-variable-filter/plate/signal';
+import { thresholds } from '../algorithms/ca-cfar/plate/signal';
+import { density as densityOf, strays } from '../algorithms/welch-psd/plate/signal';
+import { digital, maximallyFlat } from '../algorithms/bilinear-transform/plate/signal';
+import { bothWays, flatRow } from '../algorithms/zero-phase-filtfilt/plate/signal';
+import { overlapAdd } from '../algorithms/overlap-add-convolution/plate/signal';
+import { cleaned, leftOf } from '../algorithms/spectral-subtraction/plate/signal';
 import { boost, undo } from '../algorithms/de-emphasis/plate/signal';
 import { gainAt, halve } from '../algorithms/halfband-decimation/plate/signal';
 import { synthesise } from '../algorithms/direct-digital-synthesis/plate/signal';
@@ -157,6 +169,108 @@ const REFERENCES: Record<string, () => void> = {
     const x = Array.from({ length: 4000 }, (_, n) => Math.sin(n * n)), h = [1, -0.5, 0.25];
     const found = adapt(x, x.map((_, n) => h.reduce((s, c, i) => s + c * (x[n - i] ?? 0), 0)), 3, 0.3, h).weights;
     h.forEach((c, i) => expect(found[i]).toBeCloseTo(c, 9));
+  },
+  'allpass-filter': () => {
+    // a click of 16 with a gain of a half: -8, then 12, 6, 3 every second sample
+    expect([...allpass([16, 0, 0, 0, 0, 0, 0], 0.5, 2)]).toEqual([-8, 0, 12, 0, 6, 0, 3]);
+    // a constant comes out whole in the end, and so does the fastest swing
+    expect(allpass(new Array(300).fill(1), 0.7, 3)[299]).toBeCloseTo(1, 12);
+    expect(Math.abs(allpass(Array.from({ length: 300 }, (_, n) => 1 - 2 * (n % 2)), 0.7, 3)[299])).toBeCloseTo(1, 12);
+  },
+  'comb-filter': () => {
+    // a click fed back by a half, every second sample; then one echo of three quarters after three
+    expect([...comb([16, 0, 0, 0, 0, 0, 0], 0, 0.5, 2)]).toEqual([16, 0, 8, 0, 4, 0, 2]);
+    expect([...comb([4, 0, 0, 0, 0], 0.75, 0, 3)]).toEqual([4, 0, 0, 3, 0]);
+    // opposite gains undo each other
+    expect([...comb([1, 2, 3, 4], -0.5, 0.5, 1)]).toEqual([1, 2, 3, 4]);
+  },
+  'schroeder-reverb': () => {
+    // a click in combs of 2 and 3 with a half left after every sample: where a delay divides the moment, 2^-n
+    const { ring, value } = reverb([8, 0, 0, 0, 0, 0, 0], [2, 3], [], 0.5, 0);
+    expect([...ring]).toEqual([8, 0, 1, 0.5, 0.25, 0, 0.125]);
+    expect([...value]).toEqual([...ring]);
+    // one allpass filter makes a row of every echo
+    expect([...reverb([16, 0, 0, 0], [2], [1], 0.5, 0.5).value]).toEqual([-8, 12, 4, 6]);
+  },
+  'flanger-chorus': () => {
+    // two clicks and a delay that grows from one to three and back: halves where it falls between samples
+    const { copy, y } = flange([8, 0, 0, 0, 8, 0, 0, 0], { delay: 1, sweep: 2, period: 8, mix: 1, back: 0 });
+    expect([...copy]).toEqual([0, 4, 8, 4, 0, 0, 8, 0]);
+    expect([...y]).toEqual([8, 4, 8, 4, 8, 0, 8, 0]);
+    // a delay that stands still and is fed back is a comb
+    expect([...flange([16, 0, 0, 0, 0], { delay: 2, sweep: 0, period: 4, mix: 1, back: 0.5 }).y]).toEqual([16, 0, 16, 0, 8]);
+  },
+  'allpass-phaser': () => {
+    // a click of 8 through two stages while the gain goes from nothing to a half and back
+    const y = chain([8, 0, 0, 0, 0, 0], 2, (n) => stageGain(n, 0, 0.5, 4));
+    expect([...y]).toEqual([0, -1.875, 4.875, 4.6875, 2.25, 0.234375]);
+    // without gain four stages are a delay of four, and the notches lie at an eighth and three eighths
+    expect([...chain([1, 2, 3, 4, 5, 6], 4, () => 0)]).toEqual([0, 0, 0, 0, 1, 2]);
+    expect([0, 1].map((k) => notch(k, 4, 0, 1))).toEqual([expect.closeTo(1 / 8, 12), expect.closeTo(3 / 8, 12)]);
+  },
+  'state-variable-filter': () => {
+    // at a quarter of the rate with a damping of one, a click falls into three equal parts
+    const { low, band, high, energy } = split([3, 0], () => 1, 1);
+    expect([low[0], band[0], high[0], energy[0]]).toEqual([1, 1, 1, 8]);
+    expect([low[1], band[1], high[1]]).toEqual([2, 0, -2]);
+    // a constant ends up in low, the fastest swing in high
+    const end = (x: number[]) => { const s = split(x, () => 0.5, 1.4); return [s.low, s.band, s.high].map((v) => Math.abs(v[299])); };
+    [1, 0, 0].forEach((v, k) => expect(end(new Array(300).fill(1))[k]).toBeCloseTo(v, 9));
+    [0, 0, 1].forEach((v, k) => expect(end(Array.from({ length: 300 }, (_, n) => 1 - 2 * (n % 2)))[k]).toBeCloseTo(v, 9));
+  },
+  'ca-cfar': () => {
+    // one neighbour to a side, one alarm in four: the factor is 3 for one neighbour and 1 for two
+    const line = thresholds(Float64Array.of(1, 9, 1, 1, 2), 0, 1, 0.25);
+    [27, 2, 10, 3, 3].forEach((v, n) => expect(line[n]).toBeCloseTo(v, 12));
+    // in level noise with many neighbours the factor nears the logarithm of the rate
+    const level = thresholds(new Float64Array(4001).fill(1), 2, 1000, 0.001)[2000];
+    expect(level).toBeCloseTo(2000 * (0.001 ** (-1 / 2000) - 1), 9);
+    expect(level).toBeCloseTo(Math.log(1000), 1);
+  },
+  'welch-psd': () => {
+    // pairs without a window: the mean and the difference of (1, 1) and of (3, 1)
+    expect([...densityOf([1, 1, 3, 1], 2, 2, 'rect').values]).toEqual([5, 1]);
+    // a tone in its own place holds its power, half the square of its height, in one step of the spectrum
+    const tone = densityOf(Array.from({ length: 640 }, (_, n) => 3 * Math.cos((2 * Math.PI * 5 * n) / 64)), 64, 32, 'rect').values;
+    expect(tone[5] / 64).toBeCloseTo(4.5, 10);
+    // one segment strays by all of its height; half-overlapped Hann segments share a sixth of their energy
+    expect(strays(64, 64, 'hann', 1)).toBe(1);
+    expect(strays(64, 32, 'hann', 1000) ** 2 * 1000).toBeCloseTo(1 + 2 * 0.999 / 36, 10);
+  },
+  'bilinear-transform': () => {
+    // a resistor and a capacitor at a quarter of the rate: half of now and half of before, nothing fed back
+    expect(digital([1], [1, 1], 1)).toEqual({ top: [0.5, 0.5], low: [1, 0] });
+    // one over s is the rule of the trapezium
+    expect(digital([1], [0, 1], 0.5)).toEqual({ top: [0.5, 0.5], low: [1, -1] });
+    // the third-order Butterworth filter at a quarter of the rate: 1, 3, 3, 1 over 6, and a third fed back
+    const { top, low } = digital([1], maximallyFlat(3), 1);
+    [1 / 6, 1 / 2, 1 / 2, 1 / 6].forEach((v, k) => expect(top[k]).toBeCloseTo(v, 14));
+    [1, 0, 1 / 3, 0].forEach((v, k) => expect(low[k]).toBeCloseTo(v, 14));
+  },
+  'zero-phase-filtfilt': () => {
+    // half of each sample and half of what came out before: a click of 8 leaves 4, 2, 1; then back over that
+    expect(bothWays([8, 0, 0], [[0.5, 0, 0, -0.5, 0]], false)).toEqual({ once: [4, 2, 1], both: [2.625, 1.25, 0.5] });
+    // a constant passes whole when both ends are settled
+    bothWays([3, 3, 3, 3], flatRow(0.1, 2), true).both.forEach((v) => expect(v).toBeCloseTo(3, 12));
+    // the Butterworth section at a quarter of the rate: 1, 2, 1 over 2 + sqrt 2
+    flatRow(0.25, 1)[0].forEach((v, k) => expect(v).toBeCloseTo([1, 2, 1, 0, 2 - Math.SQRT2][k] / (2 + Math.SQRT2), 14));
+  },
+  'overlap-add-convolution': () => {
+    // a click over the edge of its block gives the filter back, and a mean over three is what one adds by hand
+    const near = (x: number[], h: number[], size: number, want: number[]) => overlapAdd(x, h, size).forEach((v, n) => expect(v).toBeCloseTo(want[n], 12));
+    near([0, 0, 0, 0, 0, 1, 0, 0], [3, -1, 4, 2], 8, [0, 0, 0, 0, 0, 3, -1, 4, 2, 0, 0]);
+    near([3, 0, 6, 3, 9, 0, 0], [1, 1, 1], 8, [3, 3, 9, 9, 18, 12, 9, 0, 0]);
+    // the sum of the values is the product of the sums
+    expect(overlapAdd([1, 2, 3, 4], [5, 6], 4).reduce((s, v) => s + v, 0)).toBeCloseTo(110, 12);
+  },
+  'spectral-subtraction': () => {
+    // with nothing taken the signal comes back; a steady hum that was learnt goes wholly, or down to the floor
+    const x = Float64Array.from([3, 8, 0, 0, 5, 0, 4, -6]), hum = Float64Array.from([2, 0, -2, 0, 2, 0, -2, 0]);
+    cleaned(x, 4, 4, 0, 0).y.forEach((v, n) => expect(v).toBeCloseTo(x[n], 12));
+    cleaned(hum, 4, 8, 1, 0).y.forEach((v) => expect(v).toBeCloseTo(0, 12));
+    cleaned(hum, 4, 8, 1, 0.5).y.slice(0, 6).forEach((v, n) => expect(v).toBeCloseTo(hum[n] / 2, 12));
+    // the share of white noise left by one mean: exp(-π/4) - (π/2) erfc(√π/2)
+    expect(leftOf(1, 0)).toBeCloseTo(0.1259, 3);
   },
   'de-emphasis': () => {
     // of a step the share d/(1 + d) to the power of the samples so far is missing; the station's side undoes it

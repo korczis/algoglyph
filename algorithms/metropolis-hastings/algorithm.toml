@@ -1,0 +1,130 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "metropolis-hastings"
+title = "Metropolis–Hastings algorithm"
+status = "live"
+engine = "stochastic"
+taxonomy = "inference/sampling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "uniforms"
+label = "Uniforms"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "weights"
+label = "Weights"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["moves"]
+
+[[flow.outputs]]
+id = "visits"
+label = "Visits"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "right"
+label = "Right"
+kind = "range"
+min = 0.01
+max = 0.99
+step = 0.00098
+value = 0.5
+
+[[flow.params]]
+key = "start"
+label = "Start"
+kind = "range"
+min = 0
+max = 1023
+step = 1
+value = 0
+
+[capability]
+id = "algoglyph.metropolis-hastings"
+tool = "algoglyph_metropolis-hastings"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/metropolis-hastings/algorithm.rhai"
+digest = "sha256:eea14cf55fec0841c48ee97a0015e2a494678aec43d83797996c3b39dbb44346"
+contract_digest = "sha256:4ae322f31f087737caa98121aa269961eeceaa579535ee56edab672546e24bbe"
+check = true
+
+[[capability.params]]
+default = 0.5
+help = "the chance to propose the right neighbour, 0.01 to 0.99; else it is the left one"
+label = "Right"
+max = 0.99
+min = 0.01
+path = "right"
+type = "number"
+
+[[capability.params]]
+default = 0
+help = "the state the walk begins on, counted from 0; its weight is above 0"
+label = "Start"
+max = 1023
+min = 0
+path = "start"
+type = "integer"
+
+[[capability.params]]
+default = [0.25, 0.5, 0.25, 0.75, 0.25, 0.5, 0.75, 0.25, 0.75, 0.75, 0.25, 0.125]
+help = "two numbers from 0 to just under 1 for each step, an even count of at most 8192"
+label = "Uniforms"
+max_items = 8192
+path = "uniforms"
+type = "json"
+
+[[capability.params]]
+default = [1, 2, 4, 1]
+help = "the weight of every state around the ring, 2 to 1024 numbers, each 0 or from 1e-6 to 1e6"
+label = "Weights"
+max_items = 1024
+path = "weights"
+type = "json"
+
+[[capability.views]]
+keys = ["moves"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["chance", "from", "taken", "to"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "visits"
+kind = "chart"

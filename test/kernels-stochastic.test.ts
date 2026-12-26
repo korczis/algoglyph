@@ -31,6 +31,12 @@ import { model as tornadoModel, triangular, type TornadoResult } from '../src/ke
 import type { RiskResult } from '../src/kernels/stochastic/var-cvar';
 import { betaCdf, Sampler } from '../src/engines/stochastic/sample';
 import { build, draw as drawAlias } from '../algorithms/alias-method/plate/stochastic';
+import { SHAPES, widestGap } from '../algorithms/inverse-transform-sampling/plate/stochastic';
+import { CURVES, areaOf, attempt } from '../algorithms/rejection-sampling/plate/stochastic';
+import { build as buildZiggurat, draw as drawZiggurat } from '../algorithms/ziggurat/plate/stochastic';
+import { weightAt, worth, type ImportanceResult } from '../algorithms/importance-sampling/plate/stochastic';
+import { chanceToGo, hills, propose } from '../algorithms/metropolis-hastings/plate/stochastic';
+import { given as givenTheOther, Pairs as GibbsPairs } from '../algorithms/gibbs-sampling/plate/stochastic';
 import { mulberry32 } from '../src/core/random';
 
 const modules = {
@@ -84,6 +90,82 @@ const CHECKS: Record<string, () => void> = {
     const seen = new Array(11).fill(0), dice = build([1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]);
     for (let k = 0; k < 36000; k++) seen[drawAlias(dice, (k + 0.5) / 36000)]++;
     seen.forEach((c, i) => expect(Math.abs(c - 1000 * Math.min(i + 1, 11 - i))).toBeLessThanOrEqual(11));
+  },
+  'inverse-transform-sampling'() {
+    // the median wait for a click is the logarithm of 2; three quarters through its swing a pendulum is at the root of a half
+    expect(SHAPES.waiting.place(0.5)).toBeCloseTo(Math.LN2, 12);
+    expect(SHAPES.swing.place(0.75)).toBeCloseTo(Math.SQRT1_2, 12);
+    expect(SHAPES.tails.place(0.75)).toBeCloseTo(1, 12);
+    expect(SHAPES.ramp.place(0.25)).toBe(0.5);
+    // the middles of a thousand even strips are half a strip from the function, for every shape
+    for (const s of Object.values(SHAPES)) expect(widestGap(Float64Array.from({ length: 1000 }, (_, i) => s.place((i + 0.5) / 1000)), s.mass)).toBeCloseTo(0.0005, 9);
+  },
+  'rejection-sampling'() {
+    // half a circle in its box: a grid of darts keeps a quarter of pi, and each half as many as the other
+    const n = 400;
+    let left = 0;
+    let right = 0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const x = attempt(CURVES.circle, 1, (i + 0.5) / n, (j + 0.5) / n);
+      if (x !== null) { if (x < 0) left++; else right++; }
+    }
+    expect((left + right) / (n * n)).toBeCloseTo(Math.PI / 4, 3);
+    expect(left).toBe(right);
+    // the whole light behind a slit has the area pi; the picture holds nine tenths of it and more
+    expect(areaOf(CURVES.slit, -1000, 1000, 200000)).toBeCloseTo(Math.PI, 2);
+    expect(areaOf(CURVES.slit, -10, 10) / Math.PI).toBeGreaterThan(0.9);
+  },
+  ziggurat() {
+    // the outer ends that Marsaglia and Tsang print for 128 layers of the normal and 256 of the exponential
+    expect(buildZiggurat('normal', 128).edges[1]).toBeCloseTo(3.442619855899, 9);
+    expect(buildZiggurat('exponential', 256).edges[1]).toBeCloseTo(7.69711747013104972, 9);
+    // the draws against the distribution function by Simpson's rule: the largest gap of 20000 stays below 1.95 roots
+    const t = buildZiggurat('normal', 8), rnd = mulberry32(11), tries = { inside: 0, edge: 0, missed: 0, tail: 0 };
+    const xs = Array.from({ length: 20000 }, () => drawZiggurat(t, rnd, tries)).sort((a, b) => a - b);
+    let gap = 0;
+    for (let k = 0; k < xs.length; k += 100) gap = Math.max(gap, Math.abs(phi(xs[k]) - k / xs.length));
+    expect(gap).toBeLessThan(1.95 / Math.sqrt(xs.length));
+  },
+  'importance-sampling'() {
+    // the chance beyond four by Simpson's rule, and the formula for the spread by the same rule on the weights
+    const simpson = (g: (z: number) => number) => { let s = g(4) + g(16); for (let i = 1; i < 4000; i++) s += (i % 2 ? 4 : 2) * g(4 + (12 * i) / 4000); return s / 1000; };
+    const bell = (z: number) => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+    const p = simpson(bell), second = simpson((z) => weightAt(z, 4) * bell(z));
+    expect(worth(4, 4) / ((p * (1 - p)) / (second - p * p))).toBeCloseTo(1, 8);
+    const r = run<ImportanceResult>('importance-sampling');
+    expect(r.exact / p).toBeCloseTo(1, 8);
+    expect(Math.abs(r.estimate - p)).toBeLessThan(5 * Math.sqrt((second - p * p) / 20000));
+  },
+  'metropolis-hastings'() {
+    // the hills cut into places a tenth apart and one step for all walkers on them: nothing moves on the whole
+    const [n, r, reach] = [90, 0.7, 20];
+    const w = Array.from({ length: n }, (_, i) => hills(-4 + i / 10));
+    const after = [...w];
+    for (let i = 0; i < n; i++) for (let k = -reach; k <= reach; k++) {
+      if (!k || i + k < 0 || i + k >= n) continue;
+      const flow = w[i] * ((k > 0 ? r : 1 - r) / reach) * chanceToGo(-4 + i / 10, k / 10, r, true);
+      after[i] -= flow;
+      after[i + k] += flow;
+    }
+    after.forEach((v, i) => expect(v).toBeCloseTo(w[i], 12));
+    expect(propose(0.35, 0.7, 2)).toBe(1);
+    expect(propose(0.85, 0.7, 2)).toBeCloseTo(-1, 14);
+  },
+  'gibbs-sampling'() {
+    // every value of the one with every value of the bell curve laid out as a grid: the bond comes out without chance
+    const z = Array.from({ length: 401 }, (_, i) => (i - 200) / 40);
+    const height = (v: number) => Math.exp((-v * v) / 2);
+    const s = { xx: 0, yy: 0, xy: 0, all: 0 };
+    for (const y of z) for (const e of z) {
+      const x = givenTheOther(y, 0.6, e);
+      const w = height(y) * height(e);
+      s.all += w; s.xx += w * x * x; s.yy += w * y * y; s.xy += w * x * y;
+    }
+    expect(s.xx / s.all).toBeCloseTo(1, 4);
+    expect(s.xy / Math.sqrt(s.xx * s.yy)).toBeCloseTo(0.6, 4);
+    const p = new GibbsPairs();
+    for (const y of z) p.add(2 * y, y);
+    expect(p.correlation).toBeCloseTo(1, 12);
   },
   'box-muller'() {
     const r = run<BoxMullerResult>('box-muller', { n: 40000 });

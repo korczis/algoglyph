@@ -1,0 +1,195 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "welch-psd",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "signal-of-a-segment",
+          "statement": "samples holds 2 to 4096 numbers within ±1e6, at least one segment, and rate is from 0.001 to 1e10."
+        },
+        {
+          "id": "segment-hop-and-window",
+          "statement": "segment is a power of two from 2 to 256, hop a whole number from a quarter of it to all of it, window hann or rect."
+        }
+      ],
+      "oracle": "autocorrelation-of-the-segments",
+      "properties": [
+        "density-of-the-autocorrelation",
+        "power-of-the-segments"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "averaged-segments"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that a transform by butterflies whose turning factors have length one gives as many numbers as went in and exactly their count times the energy, for every depth and all values, and that every reference case, with segments of two or four samples, has the density stated. Nothing proves that the script's turning factors are the right ones for longer segments, that a tone ends up in its place, how much averaging calms the estimate, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.WelchPsd",
+          "title": "Welch's method, the reference cases stated to Lean",
+          "statement": "Answers {depth} {hop} {count} {rate} {halves} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "v *= 2.0;",
+          "replace": "v *= 1.0;"
+        },
+        "editViolates": "density-of-the-autocorrelation",
+        "editLabel": "the share of the mirror image",
+        "stepWord": "Segment",
+        "lieViolates": [
+          "power-of-the-segments"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a longer transform does not make a spectrum calmer.",
+        "Weigh the length of the segments between a calm line and sharp peaks.",
+        "Say what the overlap wins back that the window took away."
+      ],
+      "misconceptions": [
+        "One transform of the whole signal is not the best spectrum of noise; its values stray by as much as they are high.",
+        "Overlapping segments are not independent; twice as many do not calm twice as well.",
+        "A density is not a power; a tone's height in it grows with the length of the segment, that of noise does not."
+      ],
+      "exercises": [
+        {
+          "id": "one-side-only",
+          "prompt": "Count every frequency once, without its mirror image, run it and read which properties the independent oracle names. Part of the power is lost.",
+          "input": {
+            "samples": [
+              1,
+              1,
+              3,
+              1,
+              0,
+              -2,
+              1,
+              1
+            ],
+            "rate": 8,
+            "segment": 4,
+            "hop": 2,
+            "window": "hann"
+          },
+          "mutations": [
+            {
+              "find": "v *= 2.0;",
+              "replace": "v *= 1.0;"
+            }
+          ],
+          "violates": [
+            "density-of-the-autocorrelation",
+            "power-of-the-segments"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that there is no power, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              1,
+              3,
+              1,
+              0,
+              -2,
+              1,
+              1
+            ],
+            "rate": 8,
+            "segment": 4,
+            "hop": 2,
+            "window": "hann"
+          },
+          "mutations": [
+            {
+              "find": "power: power, steps: steps }",
+              "replace": "power: 0.0, steps: steps }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "power-of-the-segments"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n log s) for n samples in segments of s, for a fixed overlap"
+  },
+  "declarations_digest": "sha256:b694d20f95b91a97ffe2c0f180232259df251d21f2b9e7e9f271edc77b7d4a6b",
+  "sources": {
+    "entry": "sha256:865d4ef3800388e66d47ab5cb06bacc7342059ef76333278e64b58e784a6202d",
+    "rhai": "sha256:045be99964ecf5dbd62a8a335838bde537fb5de1ded48ee7b1a311824f0fb36b",
+    "cases": "sha256:97d50ddb51da3845cc35f93b74f11f292e102dcca1f6fe8eb98c4df101e8980e",
+    "readme": "sha256:865d4ef3800388e66d47ab5cb06bacc7342059ef76333278e64b58e784a6202d",
+    "lean": "sha256:2172231fbf767b2c63450567743924c1099aa7f4ec06a9f741675381adddfdba"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:90891d622ee8715cd177f31ee1def17d8671fe712a3e1a1ae76108fb38e0daef"
+    }
+  },
+  "registry": {
+    "validators": [
+      "signal-of-a-segment",
+      "segment-hop-and-window"
+    ],
+    "oracle": "autocorrelation-of-the-segments",
+    "properties": [
+      "density-of-the-autocorrelation",
+      "power-of-the-segments"
+    ],
+    "adapter": "averaged-segments"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/welch-psd/algorithm.lean",
+      "digest": "sha256:2172231fbf767b2c63450567743924c1099aa7f4ec06a9f741675381adddfdba",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:b694d20f95b91a97ffe2c0f180232259df251d21f2b9e7e9f271edc77b7d4a6b"
+    }
+  ],
+  "digest": "sha256:0d677fdf2d93ef6e85e6347fd7db52f3d5bba32568aec9ad10c91d2cb752ffc1"
+}

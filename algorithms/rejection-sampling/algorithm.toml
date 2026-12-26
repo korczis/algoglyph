@@ -1,0 +1,87 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "rejection-sampling"
+title = "Rejection sampling"
+status = "live"
+engine = "stochastic"
+taxonomy = "inference/sampling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field bound (number) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.rejection-sampling"
+tool = "algoglyph_rejection-sampling"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/rejection-sampling/algorithm.rhai"
+digest = "sha256:fce0452d1ff15469c8cb4cebe8826d3772df9e459867a9867c6b0229fc1023fc"
+contract_digest = "sha256:8b48bf19cdb3bc9905291c2492618a40972a86853f921dc85c9f57fd87099034"
+check = true
+
+[[capability.params]]
+default = 2
+help = "the height of the box, no less than any of the heights, at most 1e7"
+label = "Bound"
+path = "bound"
+type = "number"
+
+[[capability.params]]
+default = [0, 2, 1]
+help = "the heights of the curve, evenly apart from low to high, 2 to 1024 numbers from 0 to 1e6, not all 0"
+label = "Heights"
+max_items = 1024
+path = "heights"
+type = "json"
+
+[[capability.params]]
+default = 4
+help = "where it ends, above low and within ±1e6"
+label = "High"
+path = "high"
+type = "number"
+
+[[capability.params]]
+default = 0
+help = "where the curve begins, within ±1e6"
+label = "Low"
+path = "low"
+type = "number"
+
+[[capability.params]]
+default = [0.25, 0.25, 0.125, 0.75, 0.5, 0.875, 0.75, 0.5, 0.875, 0.875]
+help = "two numbers from 0 to just under 1 for each try, an even count of at most 8192"
+label = "Uniforms"
+max_items = 8192
+path = "uniforms"
+type = "json"
+
+[[capability.views]]
+keys = ["chance"]
+kind = "readouts"
+
+[[capability.views]]
+key = "drawn"
+kind = "chart"
+
+[[capability.views]]
+columns = ["kept", "top", "x", "y"]
+key = "steps"
+kind = "table"

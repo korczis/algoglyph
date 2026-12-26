@@ -1,0 +1,16 @@
+{
+  "requests": [
+    {"id":"one-sample","input":{"samples":[2],"stages":1,"low":0.5,"high":0.5,"period":2,"mix":1}},
+    {"id":"silence","input":{"samples":[0,0,0],"stages":12,"low":-0.95,"high":0.95,"period":3,"mix":-1}},
+    {"id":"near-the-edge","input":{"samples":[1e6,-1e6,1e6,-1e6],"stages":3,"low":0.95,"high":0.95,"period":2,"mix":1}},
+    {"id":"slowest-sweep","input":{"samples":[1,2,3],"stages":4,"low":-0.5,"high":0.5,"period":1000000,"mix":0.5}}
+  ],
+  "lies": [
+    {"id":"a-sample-left-out","input":{"samples":[4,0,0],"stages":2,"low":0,"high":0.5,"period":4,"mix":1},"set":{"/steps":[]}},
+    {"id":"out-of-order","input":{"samples":[4,0,0],"stages":2,"low":0,"high":0.5,"period":4,"mix":1},"set":{"/steps/1/n":0}},
+    {"id":"another-value","input":{"samples":[4,0,0],"stages":2,"low":0,"high":0.5,"period":4,"mix":1},"set":{"/steps/1/value":0}},
+    {"id":"another-gain","input":{"samples":[4,0,0],"stages":2,"low":0,"high":0.5,"period":4,"mix":1},"set":{"/steps/1/gain":0}},
+    {"id":"another-chain","input":{"samples":[4,0,0],"stages":2,"low":0,"high":0.5,"period":4,"mix":1},"set":{"/steps/1/chain":0}},
+    {"id":"nothing-kept","input":{"samples":[4,0,0],"stages":2,"low":0,"high":0.5,"period":4,"mix":1},"set":{"/kept":[0,0]}}
+  ]
+}
