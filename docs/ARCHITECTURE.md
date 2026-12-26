@@ -769,7 +769,8 @@ A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named s
 points); the page renders it with Apache ECharts, loaded with the first chart, or as a table
 of the same data. Categorical hues come in a fixed order validated against the shell's
 surfaces in both themes; series past eight fold to a muted grey instead of a generated hue; a
-legend appears from two series, direct labels up to four, and a crosshair tooltip always.
+legend appears from two series, direct labels up to four, moved apart where
+their lines end together (`src/core/end-labels.ts`), and a crosshair tooltip always.
 
 ### Three.js
 

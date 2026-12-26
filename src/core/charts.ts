@@ -6,11 +6,13 @@
 import { GraphChart, LineChart, ScatterChart } from 'echarts/charts';
 import { AriaComponent, GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
+import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
+import { spread } from './end-labels';
 import { INK, SERIES } from './ink';
 import type { Chart, Theme } from './plate';
 
-echarts.use([GraphChart, LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, AriaComponent, CanvasRenderer]);
+echarts.use([GraphChart, LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, AriaComponent, LabelLayout, CanvasRenderer]);
 
 const fmt = (v: number) => (Math.abs(v) >= 1e5 || (Math.abs(v) > 0 && Math.abs(v) < 1e-2)
   ? v.toExponential(2) : v.toLocaleString('en-US', { maximumFractionDigits: 3 }));
@@ -70,13 +72,34 @@ export function chartOption(c: Chart, theme: Theme) {
   };
 }
 
+/** The height of a series' name at the end of its line, with the air between two of them. */
+const END_LABEL = 14;
+
+/** Draw a chart on an instance; the names at the ends of its lines keep clear of one another at any size. */
+export function drawChart(chart: echarts.ECharts, c: Chart, theme: Theme): void {
+  const option = chartOption(c, theme);
+  const named = option.series.flatMap((s, i) => (s.endLabel && s.data.length ? [i] : []));
+  // asked at every layout, a resize included: only then is it known where the lines end
+  const labelLayout = ({ seriesIndex }: { seriesIndex: number }) => {
+    const ends = named.map((i) => {
+      const [x, y] = chart.convertToPixel({ seriesIndex: i }, option.series[i].data.at(-1)!);
+      return { x, y, width: echarts.format.getTextRect(option.series[i].name).width };
+    });
+    const moved = spread(ends, END_LABEL, option.grid.top, chart.getHeight() - option.grid.bottom);
+    const at = named.indexOf(seriesIndex);
+    // a height, not a shift: ECharts keeps a line's last shift and would count it again at the next draw
+    return at < 0 ? {} : { y: ends[at].y + moved[at] };
+  };
+  chart.setOption({ ...option, series: option.series.map((s) => (s.endLabel ? { ...s, labelLayout } : s)) }, { notMerge: true });
+}
+
 export function renderChart(el: HTMLElement, c: Chart, theme: Theme): void {
   let chart = echarts.getInstanceByDom(el);
   if (!chart) {
     chart = echarts.init(el, undefined, { renderer: 'canvas' });
     new ResizeObserver(() => chart?.resize()).observe(el);
   }
-  chart.setOption(chartOption(c, theme), { notMerge: true });
+  drawChart(chart, c, theme);
 }
 
 /** One graph the certificate talks about: vertices at fixed places, edges with their costs. */
