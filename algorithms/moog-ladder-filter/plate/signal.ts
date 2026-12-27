@@ -59,7 +59,10 @@ export function settled(c: number, resonance: number): number {
   // the poles lie on a circle about -1; the slowest to die is the one nearest to singing
   const far = (g * resonance ** 0.25) / Math.SQRT2;
   const kept = Math.max(...[1, -1].map((side) => Math.sqrt(((1 - g + side * far) ** 2 + far ** 2) / ((1 + g - side * far) ** 2 + far ** 2))));
-  return Math.ceil(14 / -Math.log(kept)) + 60;
+  // four stages alike forget one after another, so the start dies away slower than one stage alone would let it
+  let n = Math.ceil(14 / -Math.log(kept));
+  while (kept ** n * (1 + (n * (1 - kept)) / kept) ** 3 > 1e-7) n += 1 + (n >> 5);
+  return n;
 }
 
 /** The same, measured: the tone and its quarter turn go through, and the pair's size is read once settled. */

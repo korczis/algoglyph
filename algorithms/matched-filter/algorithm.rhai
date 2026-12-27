@@ -1,6 +1,6 @@
 //! # Matched filter
 //!
-//! Lays a known pulse over the signal at every place and finds the one where it fits best, whatever the noise.
+//! Lays a known pulse over the signal at every place and finds the one where it fits best, in noise too.
 //!
 //! The pulse is known, its place and its strength are not. At every place `at` where it fits in, its samples are
 //! multiplied with those of the signal and added up: the score. Noise adds up at random and mostly cancels; the
@@ -113,5 +113,5 @@ fn check(input, output) {
         common += rest * input.pulse[i];
         whole += v * v;
     }
-    output.at == best && common.abs() <= 1e-9 * sqrt(whole * energy) && (output.left - left).abs() <= 1e-9 * whole
+    output.at == best && common.abs() <= 1e-9 * sqrt(whole * energy) && (output.left - left).abs() <= 1e-12 * sqrt(whole * left) + 1e-24 * whole
 }

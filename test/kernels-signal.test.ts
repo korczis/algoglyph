@@ -45,7 +45,6 @@ import { beyond, raisedCosine, send } from '../algorithms/raised-cosine-pulse-sh
 import { follow, normalised } from '../algorithms/nlms-adaptive-filter/plate/signal';
 import { bestWeights } from '../algorithms/wiener-filter/plate/signal';
 import { lostHalfWay, readCubic } from '../algorithms/farrow-interpolator/plate/signal';
-import { design as designElliptic, filter as filterElliptic, shape as ellipticShape } from '../algorithms/elliptic-filter/plate/signal';
 import { gain as ladderGain, ladder } from '../algorithms/moog-ladder-filter/plate/signal';
 import { boost, undo } from '../algorithms/de-emphasis/plate/signal';
 import { gainAt, halve } from '../algorithms/halfband-decimation/plate/signal';
@@ -328,17 +327,6 @@ const REFERENCES: Record<string, () => void> = {
     for (const part of [0.1, 0.37, 0.9]) expect(readCubic([0, 1, 8, 27, 64], 3, part)).toBeCloseTo((3 - part) ** 3, 12);
     // a tone at a quarter of the rate keeps (9 cos 45 - cos 135) / 8 = 5 / (4 sqrt 2) of itself half-way
     expect(1 - lostHalfWay(0.25, true)).toBeCloseTo(5 / (4 * Math.SQRT2), 12);
-  },
-  'elliptic-filter': () => {
-    // at a quarter of the rate, with the lone pole and the sine of a third of the way at 4/7: every coefficient is a fraction
-    const three = designElliptic(0.25, 3, ellipticShape(3, 1.2271727661434189, 22.732071860269393), false);
-    [[4 / 11, 4 / 11, 0, -3 / 11, 0], [161 / 260, 63 / 130, 161 / 260, 0, 47 / 65]].forEach(([b0, b1, b2, a1, a2], i) => {
-      for (const [k, v] of Object.entries({ b0, b1, b2, a1, a2 })) expect(three[i][k as keyof typeof three[0]]).toBeCloseTo(v, 13);
-    });
-    // an even order lets a constant through at the bottom of a wave, and the fastest swing at the top of one beyond the gap
-    const four = designElliptic(0.1, 4, ellipticShape(4, 2, 50), false);
-    expect(20 * Math.log10(filterElliptic(new Float64Array(4000).fill(1), four)[3999])).toBeCloseTo(-2, 9);
-    expect(20 * Math.log10(Math.abs(filterElliptic(Float64Array.from({ length: 4000 }, (_, n) => 1 - 2 * (n % 2)), four)[3999]))).toBeCloseTo(-50, 6);
   },
   'moog-ladder-filter': () => {
     // at a quarter of the rate every stage passes on half of what enters and of what it holds

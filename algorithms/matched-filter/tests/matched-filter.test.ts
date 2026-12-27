@@ -113,7 +113,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
     expect(judge({ steps: [{ ...right.steps[0], score: 1 }, right.steps[1]] })).toMatch(/quarter squares give 2/);
     expect(judge({ steps: [right.steps[0], { ...right.steps[1], best: 1 }] })).toMatch(/up to place 1 the best is not 1/);
     const twice = { at: 1, amplitude: 1, energy: 2, left: 0, steps: [{ at: 0, score: 2, best: 0 }, { at: 1, score: 2, best: 0 }] };
-    expect(judge(twice, { samples: [1, 1, 1], pulse: [1, 1] })).toMatch(/place 0 comes before 1 with the same score/);
+    expect(judge(twice, { samples: [1, 1, 1], pulse: [1, 1] })).toMatch(/place 1 is given, the scores say 0/);
   });
 });
 
@@ -179,5 +179,23 @@ describe(`${ID}: the plate`, () => {
 
   it('finds the pulses in noise nearly as strong as they are', () => {
     for (let seed = 1; seed <= 5; seed++) expect(read(last({}, seed), 'Pulses found')).toBe(3);
+  });
+
+  it('refuses a small fault that a wide tolerance would let through', async () => {
+    const input = { samples: [0, 1, 1, 0, 1, 1], pulse: [1, 1] };
+    const plant = 'out.steps[4].best = 4;';
+    const source = text('algorithm.rhai').replace('fn run(input) {', `fn run(input) { let out = honest(input); ${plant} out }\n\nfn honest(input) {`);
+    const got = await judged(source, input);
+    expect(got.verdict?.violations.map((v) => v.property)).toEqual(['largest-score-first-place']);
+    expect(got.ownCheck).toBe(false);
+  });
+
+  it('refuses a score and a rest that are off by one beside a loud signal', async () => {
+    const input = { samples: [1e6, 1e6], pulse: [1e6] };
+    const { output } = await onDisk(input);
+    const right = output as unknown as { at: number; left: number; steps: MatchedStep[] };
+    const named = (out: unknown) => oracle.judge(input, out, PROPS).violations.map((v: { property: string }) => v.property);
+    expect(named({ ...right, left: -1 })).toEqual(['least-is-left']);
+    expect(named({ ...right, at: 1, steps: [right.steps[0], { at: 1, score: 1e12 + 1, best: 1 }] })).toEqual(['scores-by-quarter-squares']);
   });
 });

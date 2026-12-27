@@ -48,13 +48,13 @@ export const PROPERTIES = {
         const bad = eventError(EVENTS, 'place', S[n], `step ${n}`);
         if (bad) return bad;
         if (S[n].at !== n) return `step ${n} is place ${S[n].at}`;
-        if (!(Math.abs(S[n].score - want[n].score) <= 1e-11 * want[n].size)) return `place ${n} has the score ${S[n].score}, quarter squares give ${want[n].score}`;
+        if (!(Math.abs(S[n].score - want[n].score) <= 1e-13 * want[n].size)) return `place ${n} has the score ${S[n].score}, quarter squares give ${want[n].score}`;
       }
       return null;
     },
   },
   'largest-score-first-place': {
-    title: 'the place found is the first whose score is largest in size, and so is the best so far at every step',
+    title: 'the place found is the first whose score is largest in size, and so is the best so far at every step, in the scores the trace holds',
     check(input, out) {
       const want = byQuarterSquares(input), far = (n) => Math.abs(want[n].score);
       // two places alike may differ in the last digits, so a tie is as wide as the rounding
@@ -65,7 +65,13 @@ export const PROPERTIES = {
       };
       if (refused(out.at, want.length - 1)) return `place ${out.at} does not have the largest score`;
       for (let n = 0; n < (out.steps?.length ?? 0) && n < want.length; n++) if (refused(out.steps[n]?.best, n)) return `up to place ${n} the best is not ${out.steps[n]?.best}`;
-      for (let n = 0; n < out.at; n++) if (out.steps?.[n]?.score !== undefined && Math.abs(out.steps[n].score) === Math.abs(out.steps[out.at]?.score)) return `place ${n} comes before ${out.at} with the same score`;
+      // among the scores the trace itself holds there is no rounding left, so the first of the largest is one place
+      let first = 0;
+      for (const [n, s] of (out.steps ?? []).entries()) {
+        if (Math.abs(s.score) > Math.abs(out.steps[first].score)) first = n;
+        if (s.best !== first) return `up to place ${n} the best is said to be ${s.best}, the scores say ${first}`;
+      }
+      if (out.steps?.length && out.at !== first) return `place ${out.at} is given, the scores say ${first}`;
       return null;
     },
   },
@@ -75,7 +81,8 @@ export const PROPERTIES = {
       const { at, amplitude, energy, left } = out, E = energyOf(input.pulse);
       if (!(Math.abs(energy - E) <= 1e-12 * E)) return `the energy of the pulse is ${E}, not ${energy}`;
       const own = energyOf(input.samples.slice(at, at + input.pulse.length)), got = leftAt(input, at, amplitude);
-      if (!(Math.abs(left - got) <= 1e-11 * own)) return `${got} is left, not ${left}`;
+      // the rest is a sum of squares of small differences, so its rounding goes with its own size
+      if (!(Math.abs(left - got) <= 1e-12 * Math.sqrt(own * got) + 1e-24 * own)) return `${got} is left, not ${left}`;
       const nudge = (Math.sqrt(own / E) || 1) * 1e-3;
       const [more, less] = [leftAt(input, at, amplitude + nudge), leftAt(input, at, amplitude - nudge)];
       // both sides rise alike only at the lowest point
@@ -97,6 +104,8 @@ export const ORACLES = {
       if (e.scores?.length !== want.length || want.some((w, n) => !(Math.abs(e.scores[n] - w.score) <= 1e-9))) return `expects the scores ${e.scores}, quarter squares give ${want.map((w) => w.score)}`;
       const top = Math.max(...e.scores.map(Math.abs)), at = e.scores.findIndex((s) => Math.abs(s) === top);
       if (e.at !== at) return `expects place ${e.at}, the largest score is at ${at}`;
+      const bests = e.scores.map((_, n) => e.scores.findIndex((s) => Math.abs(s) === Math.max(...e.scores.slice(0, n + 1).map(Math.abs))));
+      if (`${e.bests}` !== `${bests}`) return `expects the best places ${e.bests}, the scores say ${bests}`;
       const strength = e.amplitude_of?.[0] / e.amplitude_of?.[1];
       if (!(Math.abs(strength * E - e.scores[at]) <= 1e-9)) return `expects a strength of ${strength}, not the score over the energy`;
       return Math.abs(e.left_of?.[0] / e.left_of?.[1] - leftAt(c.input, at, strength)) <= 1e-9 ? null : `expects ${e.left_of} to be left, not ${leftAt(c.input, at, strength)}`;
@@ -105,6 +114,7 @@ export const ORACLES = {
       const e = c.expect, near = (a, b) => Math.abs(a - b) <= 1e-9;
       if (out.at !== e.at) return `found at ${out.at}, expected ${e.at}`;
       if (!near(out.amplitude, e.amplitude_of[0] / e.amplitude_of[1]) || !near(out.left, e.left_of[0] / e.left_of[1]) || !near(out.energy, e.energy)) return `strength ${out.amplitude} with ${out.left} left, expected ${e.amplitude_of} and ${e.left_of}`;
+      if (`${out.steps.map((s) => s.best)}` !== `${e.bests}`) return `best places ${out.steps.map((s) => s.best)}, expected ${e.bests}`;
       return out.steps.length === e.scores.length && out.steps.every((s, n) => near(s.score, e.scores[n])) ? null : `scores ${out.steps.map((s) => s.score)}, expected ${e.scores}`;
     },
     contradict(c) { return { ...c, expect: { ...c.expect, scores: c.expect.scores.map((v, i) => (i ? v : v + 1)) } }; },

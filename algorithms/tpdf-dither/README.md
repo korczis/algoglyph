@@ -112,7 +112,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for a step cut into equal parts and random numbers spread evenly over the middles of all parts, that without dither a sample below the middle has itself as its error, that with the even dither the errors add up to nought at every place while their squares follow the place, that with the triangular dither over an odd count of parts the errors add up to nought and their squares to the same sum at every place, a quarter of a step squared but for a share that goes as the parts get finer, and that every reference case has the levels and the two means stated. Nothing proves the passage from evenly spread numbers to random ones, that higher powers of the error still follow the signal, anything about rounding of floats, or that the Rhai script computes this model.
+      Lean proves, for its own model of the whole run over fractions, that every sample gets the level within half a step of it with its noise, half-way the upper one; that without dither a sample within half a step of nought has itself, turned over, as its error; and, for random numbers spread evenly over the middles of equal parts of a step and a sample anywhere, that with the even dither the mean error is less than a part while the power follows the sample; that with the triangular dither over an odd count m of parts the mean error is at most half a part and the power lies between a quarter of a step squared and a quarter less 1/(4 m²); and that every reference case has the levels and the two means stated. Nothing proves the passage from evenly spread numbers to random ones, that higher powers of the error still follow the signal, anything about rounding of floats, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.TpdfDither
@@ -132,9 +132,9 @@ A note fades away. In the recording it must be rounded to whole steps like every
 
 **The error is the signal.** Where a sample lies between two levels decides where it goes and how much is missing. The same place always gives the same error. So the error repeats with the signal, and the ear takes it for part of the sound.
 
-**Add noise first.** Put a random number of one step's width on every sample before rounding. A sample a quarter above a level now goes up one time in four and down three times in four. On average it is exactly right. The quiet note is in the rounded signal again, lower than the last step.
+**Add noise first.** Put a random number of one step's width on every sample before rounding. A sample a quarter above a level now goes up one time in four and down three times in four. On average it is right. The quiet note is in the rounded signal again, lower than the last step.
 
-**Two numbers instead of one.** With one number the mean is right, but the strength of the hiss still tells where the signal is: on a level there is none, between two levels there is most. The hiss breathes. The sum of two such numbers has a density like a triangle, and with it the power of the error is a quarter of a step squared everywhere. Stanley Lipshitz, Robert Wannamaker and John Vanderkooy showed in their survey of 1992 that every further number lets go of one more power of the error. Two are enough for the ear.
+**Two numbers instead of one.** With one number the mean is right, but the strength of the hiss still tells where the signal is: on a level there is none, between two levels there is most. The hiss breathes. The sum of two such numbers has a density like a triangle, and with it the power of the error is a quarter of a step squared everywhere. Lean proves it for numbers spread evenly over ever finer parts, wherever the sample lies. Stanley Lipshitz, Robert Wannamaker and John Vanderkooy showed in their survey of 1992 that every further number lets go of one more power of the error. Two are enough for the ear.
 
 **The price.** Plain rounding is said to leave a twelfth of a step squared, and here it is a quarter, three times as much or nearly five decibels. That is what a steady hiss costs.
 

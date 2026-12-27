@@ -1,0 +1,20 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: d3d994057c2317a7f32fb2f2b262819f3433cfd0c3e9a34abba7c1c8f37bf5ba
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The loop body of the script gives the one answer of the five equations at every sample, also when the cut-off
+  moves, and a tone keeps itself alive only at the cut-off and only at a resonance of four.
+open:
+  - point: That a tone goes on is proved from one sample to the next two and not for every later sample.
+    why: True. It holds for whatever state is held, but the step to all later samples is not stated.
+  - point: The header says that the gain is highest a little below the cut-off for every resonance below four.
+    why: True, that is wrong for small ones; up to a third it is highest for a constant. The page says it right; the header stands under what is not proved.
+  - point: How strong a tone comes out and that a click dies away below four are not proved.
+    why: True. Header and scope say so; the plate measures both ends of the range.
+  - point: The outputs of the model leave out the number of the sample and the pull.
+    why: True. The contract judges both.
+  - point: After a very loud start the independent judge takes nought for an output a hundred million millionth as loud.
+    why: True. That is the rounding the loud sound leaves in what the stages hold.

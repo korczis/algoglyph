@@ -79,10 +79,13 @@ fn check(input, output) {
     for (h, i) in output.taps {
         let t = (i - half).to_float() / per;
         let short = 1.0 - (2.0 * b * t) ** 2;
-        // where the two sines and what they stand over are zero together the value is that of the limit
-        let gap = if i == half { h - 1.0 } else if short.abs() < 0.001 { (h - PI() / 4.0 * sin(PI() * t) / (PI() * t)) / 1000.0 }
+        // where the two sines and what they stand over are zero together, and next to it, the first two terms of the
+        // cosine about its zero stand for them
+        let near = PI() / 2.0 * (1.0 - 2.0 * b * t.abs());
+        let gap = if i == half { h - 1.0 }
+        else if short.abs() < 0.001 { h - PI() / 2.0 * (1.0 - near * near / 6.0) / (1.0 + 2.0 * b * t.abs()) * sin(PI() * t) / (PI() * t) }
         else { h - (sin(PI() * (1.0 - b) * t) + sin(PI() * (1.0 + b) * t)) / (2.0 * PI() * t * short) };
-        if gap.abs() > 0.000001 {
+        if gap.abs() > 1e-9 {
             return false;
         }
     }

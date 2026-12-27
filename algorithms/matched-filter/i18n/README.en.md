@@ -13,7 +13,7 @@ authored_by: "agent (Claude Opus 5.6)"
 
 > **Draft.** Written by agent (Claude Opus 5.6); not yet reviewed by a person.
 
-Lays a known pulse over the signal at every place and finds the one where it fits best, whatever the noise.
+Lays a known pulse over the signal at every place and finds the one where it fits best, in noise too.
 
 ## Motivation
 
@@ -90,14 +90,14 @@ signs of the pulse and only the sign of the answer changes.
 ## What the independent oracle checks
 
 - `scores-by-quarter-squares`: the trace holds every place in turn with the score that quarter squares give
-- `largest-score-first-place`: the place found is the first whose score is largest in size, and so is the best so far at every step
+- `largest-score-first-place`: the place found is the first whose score is largest in size, and so is the best so far at every step, in the scores the trace holds
 - `least-is-left`: the strength leaves less of the signal than a little more or less would, and left is what it leaves
 
 ## Formal verification
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions, that the score over the energy of the pulse is the strength that leaves least of the signal, that the squared answer of any filter to the pulse is at most the energy of the filter times the energy of the pulse, that the pulse itself reaches that bound at any loudness, that the score of a pulse in noise is the sum of both scores, and that every reference case has the scores, the place, the strength and the rest stated. Nothing proves that the power of the noise goes with the energy of the filter, anything about a pulse changed on its way or about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model of the whole run over fractions, that after every place the loop holds the first of the places so far whose score is largest in size; that the pulse taken off the signal at the place found, at the strength given, leaves no more than at any other place and any other strength; that the squared answer of any filter to the pulse is at most the energy of the filter times the energy of the pulse, and reaches it only for the pulse itself, louder, softer or turned over; that the score of a pulse in noise is the sum of both scores; and that every reference case has the scores, the best places, the place, the strength and the rest stated. Nothing proves that the power of the noise goes with the energy of the filter, that a pulse is found in noise, anything about a pulse changed on its way or about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 

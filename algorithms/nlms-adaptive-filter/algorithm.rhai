@@ -109,5 +109,6 @@ fn check(input, output) {
     for w in weights {
         start = max(start, w.abs());
     }
-    off <= 1e-9 * (highest + input.taps * widest * loudest) && start <= 1e-9 * widest
+    // taking the moves back only adds numbers up, so what is left is the rounding of the largest
+    off <= 1e-12 * (highest + input.taps * widest * loudest) && start <= 1e-12 * widest
 }

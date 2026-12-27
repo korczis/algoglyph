@@ -191,4 +191,13 @@ describe(`${ID}: the plate`, () => {
     expect(read(last({ wait: 0 }), NEW)).toBeGreaterThan(read(last({}), NEW) + 1);
     expect(read(last({ taps: 2 }), NEW)).toBeGreaterThan(read(last({}), NEW) + 5);
   });
+
+  it('refuses weights that are large against one another and leave more than none would', () => {
+    const over = (n: number, k: number) => { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return Math.round(r); };
+    const samples = Array.from({ length: 32 }, (_, i) => (i < 15 ? over(14, i) / 4 : 0)), wanted = samples.map(() => 0), input = { samples, wanted, taps: 32 };
+    const weights = Array.from({ length: 32 }, (_, j) => (-1) ** j * over(31, j));
+    const steps = weights.map((_, n) => ({ n, own: inCommon(samples, samples, n), cross: 0, left: 0, weights: n < 31 ? Array(n + 1).fill(0) : weights }));
+    const verdict = ORACLES['judged-by-the-error'].judge(input, { steps, weights }, PROPS);
+    expect(verdict.violations.map((v: { property: string }) => v.property)).toEqual(['left-is-the-squared-error']);
+  });
 });

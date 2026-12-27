@@ -2502,20 +2502,6 @@
    "chapters": []
   },
   {
-   "id": "zavalishin-va-filters-2020",
-   "title": "The Art of VA Filter Design (revision 2.1.2)",
-   "author": "Vadim Zavalishin",
-   "publisher": null,
-   "year": 2020,
-   "kind": "book",
-   "url": "https://www.discodsp.net/VAFilterDesign_2.1.2.pdf",
-   "inventoried": false,
-   "cited": 3,
-   "live": 3,
-   "planned": 0,
-   "chapters": []
-  },
-  {
    "id": "lyons-udsp-2010",
    "title": "Understanding Digital Signal Processing (third edition)",
    "author": "Richard G. Lyons",
@@ -3083,6 +3069,20 @@
    "year": 1997,
    "kind": "book",
    "url": "https://www.informit.com/store/art-of-computer-programming-volume-1-fundamental-algorithms-9780201896831",
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "zavalishin-va-filters-2020",
+   "title": "The Art of VA Filter Design (revision 2.1.2)",
+   "author": "Vadim Zavalishin",
+   "publisher": null,
+   "year": 2020,
+   "kind": "book",
+   "url": "https://www.discodsp.net/VAFilterDesign_2.1.2.pdf",
    "inventoried": false,
    "cited": 2,
    "live": 2,

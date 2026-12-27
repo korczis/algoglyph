@@ -19,7 +19,7 @@ translates:
   property.pull-is-the-tangent: "sha256:b45c05c963200e8a"
   property.loop-without-a-delay: "sha256:fe59737db198b5a3"
   property.stages-one-after-another: "sha256:aadc06cea419d3ee"
-  formal.scope: "sha256:f6c2b89862e15da0"
+  formal.scope: "sha256:989c2d7855a1e31a"
   param.cutoffs: "sha256:8d41845b95322a83"
   param.resonance: "sha256:4a450ea248714008"
   param.sample_rate: "sha256:ef63bdf555e43d96"
@@ -30,7 +30,7 @@ translates:
   experiment: "sha256:9c3b9e35b317d8b4"
   teaching: "sha256:e61d2e58b1c2734f"
   accessibility: "sha256:463ddac0237e6192"
-  objective.why-a-peak: "sha256:ffeaad91168687d1"
+  objective.why-a-peak: "sha256:e394427562343399"
   objective.solved-at-once: "sha256:dbdfb7a805c87943"
   objective.peak-and-bass: "sha256:18b65f89d51dd482"
   misconception.half-power-at-cutoff: "sha256:3dd23f2619981c7d"
@@ -88,7 +88,7 @@ co opouští první tři stupně, je to, co dá řešení pěti rovnic najednou
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky a pro každý pull a rezonanci, které nejsou pod nulou, že do žebříku vstupuje vzorek bez rezonance krát to, co ho v témže okamžiku opouští, že se každý stupeň pohne o pull krát to, oč je jeho vstup napřed, půl podle minula a půl podle teď, že těchto pět rovnic nesplňuje nic jiného, že vážený součet zvuků dá týž součet odpovědí, že ustálená konstanta opouští každý stupeň vydělená jedničkou a rezonancí, že čtverec velikosti (1 + iw)⁴ + r je na mezní frekvenci (4 - r)² a nulový je jen tam a jen při rezonanci čtyři a že každý referenční případ má uvedené výstupy. Nic nedokazuje, že zesílení je jedna lomeno tou velikostí, že lupnutí pod čtyřkou dozní, co se děje, když se mezní frekvence hýbe, že pull je její tangens, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého běhu nad zlomky, který jde tělem smyčky příkaz za příkazem, a pro každý pull a rezonanci, které nejsou pod nulou, že do žebříku vstupuje vzorek bez rezonance krát to, co ho v témže okamžiku opouští; že se každý stupeň pohne o pull krát to, oč je jeho vstup napřed, půl podle minula a půl podle teď, i když se pull mezi vzorky mění; že výstupy běhu jsou jediné, které těmto rovnicím vyhoví; že vážený součet zvuků dá týž součet odpovědí; že ustálená konstanta opouští každý stupeň vydělená jedničkou a rezonancí; že když nic nevstupuje, trvá stálý tón bez zesílení i zeslabení právě tehdy, když je čtverec velikosti (1 + iw)⁴ + r nulový, a to je jen na mezní frekvenci a jen při rezonanci čtyři; a že každý referenční případ má uvedené výstupy. Nic nedokazuje, že zesílení je jedna lomeno odmocninou té velikosti, že lupnutí pod čtyřkou dozní, že pull je tangens mezní frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 
@@ -147,7 +147,7 @@ pro každé z nich pojmenovaný pruh, takže nic nezávisí na barvě. Posuvník
 
 ## objective.why-a-peak
 
-Vysvětlit, proč odečtení výstupu od vstupu udělá vrchol na mezní frekvenci a nikde jinde.
+Vysvětlit, proč odečtení výstupu od vstupu udělá vrchol u mezní frekvence a nikde jinde.
 
 ## objective.solved-at-once
 

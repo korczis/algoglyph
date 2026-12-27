@@ -96,7 +96,9 @@ fn check(input, output) {
         }
         for i in 1..5 {
             let moved = s.pull * (now[i - 1] - now[i]) + before * (was[i - 1] - was[i]);
-            if (now[i] - was[i] - moved).abs() > 1e-9 * size * (1.0 + s.pull + before) {
+            // measured by the numbers of this stage, since the last ones may be far softer than the sound
+            let terms = now[i].abs() + was[i].abs() + s.pull * (now[i - 1].abs() + now[i].abs()) + before * (was[i - 1].abs() + was[i].abs());
+            if (now[i] - was[i] - moved).abs() > 1e-11 * terms {
                 return false;
             }
         }

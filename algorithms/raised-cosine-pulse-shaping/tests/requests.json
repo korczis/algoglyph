@@ -15,6 +15,7 @@
     {"id":"another-symbol","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/steps/1/symbol":0}},
     {"id":"another-instant","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/steps/1/at":3}},
     {"id":"something-before","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/steps/1/before":0.5}},
-    {"id":"not-the-symbol","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/steps/1/value":1}}
+    {"id":"not-the-symbol","input":{"symbols":[1,-1],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/steps/1/value":1}},
+    {"id":"a-tap-next-to-the-hole","input":{"symbols":[2],"per_symbol":2,"reach":1,"rolloff":1},"set":{"/taps":[0,0.5005,1,0.5,0],"/values":[0,1.001,2,1,0]}}
   ]
 }

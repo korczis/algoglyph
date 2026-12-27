@@ -13,7 +13,7 @@ authored_by: "agent (Claude Opus 5.6)"
 
 > **Koncept.** Napsal agent (Claude Opus 5.6); zatím jej nezkontroloval žádný člověk.
 
-Přikládá známý pulz k signálu na každé místo a najde to, kde sedí nejlépe, ať je šum jakýkoli.
+Přikládá známý pulz k signálu na každé místo a najde to, kde sedí nejlépe, i v šumu.
 
 ## Proč na tom záleží
 
@@ -89,14 +89,14 @@ znaménko odpovědi.
 ## Co kontroluje nezávislé orákulum
 
 - `scores-by-quarter-squares`: průběh drží postupně každé místo se skóre, které dávají čtvrtiny čtverců
-- `largest-score-first-place`: nalezené místo je první se skóre největším co do velikosti a totéž platí v každém kroku pro dosud nejlepší místo
+- `largest-score-first-place`: nalezené místo je první se skóre největším co do velikosti a totéž platí v každém kroku pro dosud nejlepší místo, podle skóre, která průběh sám drží, podle skóre, která průběh sám drží
 - `least-is-left`: síla nechává ze signálu méně než o trochu větší či menší a left je to, co nechává
 
 ## Formální ověření
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že skóre dělené energií pulzu je síla, která ze signálu nechá nejméně, že čtverec odpovědi jakéhokoli filtru na pulz je nejvýš energie filtru krát energie pulzu, že pulz sám té meze dosahuje při jakékoli hlasitosti, že skóre pulzu v šumu je součet obou skóre a že každý referenční případ má uvedená skóre, místo, sílu i zbytek. Nic nedokazuje, že výkon šumu jde s energií filtru, cokoli o pulzu cestou změněném nebo o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého běhu nad zlomky, že smyčka po každém místě drží první z dosavadních míst se skóre největším co do velikosti; že pulz odečtený od signálu na nalezeném místě s uvedenou silou nenechá víc než na kterémkoli jiném místě s jakoukoli jinou silou; že čtverec odpovědi jakéhokoli filtru na pulz je nejvýš energie filtru krát energie pulzu a té meze dosahuje jen sám pulz, hlasitější, tišší nebo obrácený; že skóre pulzu v šumu je součet obou skóre; a že každý referenční případ má uvedená skóre, nejlepší místa, místo, sílu i zbytek. Nic nedokazuje, že výkon šumu jde s energií filtru, že se pulz v šumu najde, cokoli o pulzu cestou změněném nebo o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 

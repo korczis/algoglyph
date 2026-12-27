@@ -131,7 +131,7 @@ A telephone cancels its own echo, and it cannot know in advance whether its owne
 
 **What the loudness does.** The plain rule moves each weight by a fixed step times the error times the sample. Twice the volume makes both the error and the sample twice as large, so the move is four times as large. The weights to be found have not changed at all. A step that is right at one volume is slow at a tenth of it and runs away at three times.
 
-**One division.** The move is divided by the sum of the squared samples held, which is four times as large too. Both cancel. Lean proves it for the whole run: any recording at any volume ends at the same weights.
+**One division.** The move is divided by the sum of the squared samples held, which is four times as large too. Both cancel. Lean proves it for the whole run: with nothing added to the power, a recording ends at the same weights at any volume. The script makes one exception, for a power so small that it counts as silence.
 
 **What the rate means now.** Asked about the same sample again, the filter is wrong by one less `rate` of what it was. At 1 it is right. It then has made the shortest move that makes it right, straight along the samples held. Past 1 it overshoots, and at 2 the error is as large as before with the other sign. Noise is learnt too, so a rate of a half or less rests closer to the path.
 

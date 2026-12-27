@@ -173,4 +173,13 @@ describe(`${ID}: the plate`, () => {
       expect(read(v, 'Largest miss of a tone')).toBeLessThan(1e-3);
     }
   });
+
+  it('refuses a small fault that a wide tolerance would let through', async () => {
+    const input = { samples: [1], sample_rate: 1000, cutoffs: [1], resonance: 0 };
+    const plant = 'out.steps[0].value = 0.0;';
+    const source = text('algorithm.rhai').replace('fn run(input) {', `fn run(input) { let out = honest(input); ${plant} out }\n\nfn honest(input) {`);
+    const got = await judged(source, input);
+    expect(got.verdict?.violations.map((v) => v.property)).toEqual(['loop-without-a-delay']);
+    expect(got.ownCheck).toBe(false);
+  });
 });

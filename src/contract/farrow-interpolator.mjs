@@ -48,7 +48,7 @@ export const PROPERTIES = {
         if (bad) return bad;
         const want = around(input, n);
         if (S[n].n !== n) return `step ${n} says it is sample ${S[n].n}`;
-        if (S[n].from !== want.from || !(Math.abs(S[n].part - want.part) <= 1e-9)) return `sample ${n} reads ${S[n].part} past sample ${S[n].from}, a delay of ${input.delays[n]} leads ${want.part} past ${want.from}`;
+        if (S[n].from !== want.from || !(S[n].part >= 0 && S[n].part < 1 && Math.abs(S[n].part - want.part) <= 1e-12)) return `sample ${n} reads ${S[n].part} past sample ${S[n].from}, a delay of ${input.delays[n]} leads ${want.part} past ${want.from}`;
       }
       return null;
     },

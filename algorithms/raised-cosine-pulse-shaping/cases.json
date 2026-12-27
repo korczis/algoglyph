@@ -1,7 +1,7 @@
 {
   "schema": "algoglyph.cases/v1",
   "id": "raised-cosine-pulse-shaping",
-  "note": "Reference cases written apart from algorithm.rhai, in fractions. They are the ones whose pulse has no root and no pi in it: the widest band at two samples a symbol, where the pulse is a half, one and a half, and one sample a symbol, where it is one alone. expect holds the pulse as taps over tap_dens and the line as values over value_dens; cases.lean proves the line for the pulse listed. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions. They are the ones whose pulse has no root and no pi in it: the widest band at two samples a symbol, where the pulse is a half, one and a half, and one sample a symbol, where it is one alone. expect holds the roll-off as a fraction, the pulse as taps over tap_dens and the line as values over value_dens; cases.lean proves the pulse, the line and every step of them. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
   "cases": [
     {
       "id": "linked",
@@ -18,6 +18,10 @@
         "rolloff": 1
       },
       "expect": {
+        "rolloff_of": [
+          1,
+          1
+        ],
         "taps": [
           0,
           0,
@@ -88,6 +92,10 @@
         "rolloff": 1
       },
       "expect": {
+        "rolloff_of": [
+          1,
+          1
+        ],
         "taps": [
           0,
           1,
@@ -133,6 +141,10 @@
         "rolloff": 1
       },
       "expect": {
+        "rolloff_of": [
+          1,
+          1
+        ],
         "taps": [
           0,
           0,
@@ -207,6 +219,10 @@
         "rolloff": 1
       },
       "expect": {
+        "rolloff_of": [
+          1,
+          1
+        ],
         "taps": [
           0,
           1,
@@ -267,6 +283,10 @@
         "rolloff": 0.35
       },
       "expect": {
+        "rolloff_of": [
+          35,
+          100
+        ],
         "taps": [
           0,
           0,
@@ -315,6 +335,10 @@
         "rolloff": 1
       },
       "expect": {
+        "rolloff_of": [
+          1,
+          1
+        ],
         "taps": [
           0,
           0,

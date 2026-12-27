@@ -85,7 +85,7 @@ claims:
     readout: Furthest a reading is off
     expect: { below: 0.0001 }
   - id: stays-in-the-band
-    statement: Less than a thousandth of a hundredth of the energy of the pulse, cut off after five symbols, lies beyond its band.
+    statement: At the roll-off chosen first, 0.35, less than a thousandth of a hundredth of the energy of the pulse, cut off after five symbols, lies beyond its band; with no roll-off it is nearly a hundredth.
     readout: Energy beyond the band
     expect: { below: 0.001 }
 contract:
@@ -107,12 +107,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that with any pulse that is one in its middle and nothing at the instants of the other symbols the line has exactly the symbol at the instant of every symbol, whatever and however many the others are, that such a pulse stays one when it is multiplied by anything that is one in the middle, that a slope odd about the edge of the band adds up to one with its mirror image, and that every reference case has the line stated for the pulse stated. Nothing proves that the raised cosine is such a pulse, that its spectrum has that slope, anything between the instants or about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over any ordered field, so for the real numbers too, that builds the pulse by the script's formula from the roll-off and the reach and adds it once for every symbol: that the pulse is one in its middle and nothing at the instants of all other symbols, whatever the roll-off; that every symbol finds its instant empty, stands there after, and still stands there at the end; that every value of the line is the sum over the symbols of each times the pulse in its own place; that the pulse is the same to both sides, and which it is with one sample to a symbol, and with two at the widest roll-off; that the spectrum usually stated for it adds up to one with its mirror image about the edge of the narrowest band; and that every reference case has the pulse, the line and the steps stated. The model is given pi and a sine by the properties it needs. Nothing proves that this spectrum is the one of the pulse, how much of a cut-off pulse lies outside the band, anything between the instants or about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.RaisedCosinePulseShaping
       title: Raised-cosine pulse shaping, the reference cases stated to Lean
-      statement: 'Answers {symbols} {per_symbol} {taps} {tap_dens} {values} {value_dens}'
+      statement: 'Answers {symbols} {per_symbol} {reach} {rolloff_of} {taps} {tap_dens} {values} {value_dens}'
       proof: 'by unfold Answers; decide +kernel'
   cases: cases.json
   walk:

@@ -91,14 +91,14 @@ quarter of a step, four times, with four evenly spread numbers. One of the four 
 ## What the independent oracle checks
 
 - `noise-from-its-numbers`: every sample has the noise its two numbers and the kind give
-- `nearest-level`: no level lies nearer to the sample with its noise than the one taken, and value and error belong to it
+- `nearest-level`: no level lies nearer to the sample with its noise than the one taken, half-way it is the upper one, and value and error belong to it
 - `errors-averaged`: mean is the mean of the errors and power that of their squares
 
 ## Formal verification
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for a step cut into equal parts and random numbers spread evenly over the middles of all parts, that without dither a sample below the middle has itself as its error, that with the even dither the errors add up to nought at every place while their squares follow the place, that with the triangular dither over an odd count of parts the errors add up to nought and their squares to the same sum at every place, a quarter of a step squared but for a share that goes as the parts get finer, and that every reference case has the levels and the two means stated. Nothing proves the passage from evenly spread numbers to random ones, that higher powers of the error still follow the signal, anything about rounding of floats, or that the Rhai script computes this model.
+Lean proves, for its own model of the whole run over fractions, that every sample gets the level within half a step of it with its noise, half-way the upper one; that without dither a sample within half a step of nought has itself, turned over, as its error; and, for random numbers spread evenly over the middles of equal parts of a step and a sample anywhere, that with the even dither the mean error is less than a part while the power follows the sample; that with the triangular dither over an odd count m of parts the mean error is at most half a part and the power lies between a quarter of a step squared and a quarter less 1/(4 m²); and that every reference case has the levels and the two means stated. Nothing proves the passage from evenly spread numbers to random ones, that higher powers of the error still follow the signal, anything about rounding of floats, or that the Rhai script computes this model.
 
 ## Teaching notes
 

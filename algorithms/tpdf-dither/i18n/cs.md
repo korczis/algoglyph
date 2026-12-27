@@ -17,9 +17,9 @@ translates:
   precondition.samples-within-a-million-steps: "sha256:6b0adefd12695120"
   precondition.two-numbers-a-sample: "sha256:0fa3027572929ba8"
   property.noise-from-its-numbers: "sha256:d4f4ef539f9b0fc5"
-  property.nearest-level: "sha256:c0528b1b18687a53"
+  property.nearest-level: "sha256:b7523471c86a7be2"
   property.errors-averaged: "sha256:27c7131462ea1104"
-  formal.scope: "sha256:3103a83bf601e21d"
+  formal.scope: "sha256:3e4abf1c2d1fcfac"
   param.kind: "sha256:4fab44d971e62ef3"
   param.samples: "sha256:bd666871c8fee97d"
   param.step: "sha256:e84a944c9e2bff2f"
@@ -80,7 +80,7 @@ každý vzorek má šum, který dávají jeho dvě čísla a druh ditheru
 
 ## property.nearest-level
 
-žádná úroveň neleží vzorku se šumem blíž než ta zvolená a hodnota i chyba k ní patří
+žádná úroveň neleží vzorku se šumem blíž než ta zvolená, uprostřed mezi dvěma je to ta horní a hodnota i chyba k ní patří
 
 ## property.errors-averaged
 
@@ -88,7 +88,7 @@ mean je průměr chyb a power průměr jejich čtverců
 
 ## formal.scope
 
-Lean dokazuje pro krok rozdělený na stejné díly a náhodná čísla rozložená rovnoměrně do středů všech dílů, že bez ditheru je chybou vzorku pod polovinou on sám, že s rovnoměrným ditherem se chyby na každém místě sečtou na nulu, kdežto jejich čtverce se místem řídí, že s trojúhelníkovým ditherem nad lichým počtem dílů se chyby sečtou na nulu a jejich čtverce na každém místě na týž součet, čtvrtinu čtverce kroku až na podíl, který s jemnějšími díly mizí, a že každý referenční případ má uvedené úrovně a oba průměry. Nic nedokazuje přechod od rovnoměrně rozložených čísel k náhodným, že se vyšší mocniny chyby signálem řídí dál, cokoli o zaokrouhlování desetinných čísel ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého běhu nad zlomky, že každý vzorek dostane úroveň, která je od něj i s jeho šumem nejvýš půl kroku, uprostřed tu horní; že bez ditheru má vzorek do půl kroku od nuly za chybu sám sebe s opačným znaménkem; a pro náhodná čísla rozložená rovnoměrně do středů stejných dílů kroku a vzorek kdekoli, že s rovnoměrným ditherem je průměrná chyba menší než jeden díl, kdežto výkon se řídí vzorkem; že s trojúhelníkovým ditherem nad lichým počtem m dílů je průměrná chyba nejvýš půl dílu a výkon leží mezi čtvrtinou čtverce kroku a čtvrtinou bez 1/(4 m²); a že každý referenční případ má uvedené úrovně a oba průměry. Nic nedokazuje přechod od rovnoměrně rozložených čísel k náhodným, že se vyšší mocniny chyby signálem řídí dál, cokoli o zaokrouhlování desetinných čísel ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

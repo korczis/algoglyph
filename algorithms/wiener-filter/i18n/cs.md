@@ -17,8 +17,8 @@ translates:
   precondition.taps-to-weigh: "sha256:c1d6c218d6e27ebd"
   property.measured-in-common: "sha256:0acdc496ba417f01"
   property.error-has-nothing-in-common: "sha256:44d827262b819173"
-  property.left-is-the-squared-error: "sha256:0987a6a6ccfcd222"
-  formal.scope: "sha256:bfb3e0f6f6a84c5a"
+  property.left-is-the-squared-error: "sha256:d3befdabedf210ab"
+  formal.scope: "sha256:554eb84ce2300a1f"
   param.samples: "sha256:7be339dc9929c298"
   param.taps: "sha256:5c07a3a23b63429e"
   param.wanted: "sha256:c26f6b1390c4cd15"
@@ -78,11 +78,11 @@ v žádném kroku nemá chyba nic společného s žádným vzorkem, u kterého v
 
 ## property.left-is-the-squared-error
 
-left je kvadratická chyba vah, když projdou vzorky
+left je kvadratická chyba vah, když projdou vzorky, a žádná váha navíc ji nezvětší
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že chyby jedněch vah krát odpovědi jakýchkoli jiných jsou ty jiné váhy krát to, co mají chyby na každém místě společného se vzorky, že když to na žádném místě nic není, je kvadratická chyba jakýchkoli jiných vah větší o čtverce rozdílů odpovědí, takže žádné jiné váhy nejsou lepší, že kvadratická chyba je pak součet chyb krát žádané hodnoty a že u vah každého referenčního případu nemají chyby se vzorky nic společného a zbude uvedená kvadratická chyba. Nic nedokazuje, že rekurze skriptu takové váhy najde, že jsou jediné, jak si vedou na jiném signálu, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého výpočtu nad zlomky, včetně Levinsonovy rekurze, že dokud žádný výkon není 0, splňují váhy po každém kole všechny dosavadní rovnice; že váhy, které je splňují, nechají chyby, které nemají nic společného s žádným drženým vzorkem; že žádné jiné váhy pak nemají menší čtverec chyby a žádné ani stejně malý; že vrácený čtverec chyby je přesně ten jejich; a že váhy uvedené referenčním případem jsou proto váhy modelu. Nic nedokazuje, kdy se výkon přiblíží k 0, jak si filtr povede na signálu, ze kterého nebyl spočítán, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

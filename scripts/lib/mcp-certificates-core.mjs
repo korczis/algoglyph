@@ -2069,47 +2069,6 @@ export function certifyTpdf({ samples, step, kind, uniforms }, ans) {
   return { ok: reasons.length === 0, reasons };
 }
 
-/** 1 to 60 samples through 1 to 8 poles, the edge from 0.02 to 0.47 of the rate, a ripple up to 6 dB and a loss from 20 to 100. */
-export function randomElliptic(seed) {
-  const r = rng(seed), sample_rate = [8000, 48000, 192000][Math.floor(r() * 3)], loud = 10 ** Math.floor(r() * 4);
-  return { samples: Array.from({ length: 1 + Math.floor(r() * 60) }, () => Math.round(1000 * loud * (2 * r() - 1)) / 1000), sample_rate, cutoff: Math.round(sample_rate * (0.02 + 0.45 * r())),
-    order: 1 + Math.floor(r() * 8), ripple: Math.round(100 * (0.05 + 5.9 * r())) / 100, loss: Math.round(20 + 80 * r()), highpass: r() < 0.5 };
-}
-
-/**
- * Nothing is designed: the gain of the sections is read closely over the band and beyond the gap, where it must
- * keep both bounds and reach them at both edges. Of all filters with so many poles only one does.
- * Then the signal goes through a chain that remembers inputs and outputs. Certifies algoglyph.elliptic-filter.
- */
-export function certifyElliptic(req, ans) {
-  const { samples, order, highpass } = req, k = Math.tan((Math.PI * req.cutoff) / req.sample_rate), reasons = [], S = ans.sections, most = 1 / 10 ** (req.loss / 10), least = 1 / 10 ** (req.ripple / 10);
-  if (S?.length !== Math.ceil(order / 2) || ans.steps?.length !== samples.length) return { ok: false, reasons: [`${S?.length} sections and ${ans.steps?.length} steps for ${order} poles and ${samples.length} samples`] };
-  const gain = (w) => { const t = highpass ? k / w : k * w; return S.reduce((p, s) => p * (((s.b0 + s.b1 + s.b2 - (s.b0 - s.b1 + s.b2) * t * t) ** 2 + (2 * (s.b0 - s.b2) * t) ** 2) / ((1 + s.a1 + s.a2 - (1 - s.a1 + s.a2) * t * t) ** 2 + (2 * (1 - s.a2) * t) ** 2)), 1); };
-  const begins = Math.tan((Math.PI * ans.stop) / req.sample_rate) / k, far = highpass ? 1 / begins : begins;
-  if (!(Math.abs(ans.selectivity * far - 1) <= 1e-6) || !(far > 1)) reasons.push(`the stop band is said to begin at ${ans.stop}, ${far} times the edge, with a selectivity of ${ans.selectivity}`);
-  const is = (g, want, what) => { if (!(Math.abs(g / want - 1) <= 1e-5)) reasons.push(`${what}: a squared gain of ${g}, not ${want}`); };
-  is(gain(1), least, 'at the edge');
-  is(gain(1 / ans.selectivity), most, 'at the end of the gap');
-  // the places crowd towards the edge, where the waves are the closest
-  for (let i = 0; i <= 2000; i++) {
-    const w = Math.tanh((8 * i) / 2000) / Math.tanh(8), g = gain(w || 1e-9), h = gain(1 / (ans.selectivity * (w || 1e-9)));
-    if (!(g <= 1 + 1e-5) || !(g >= least * (1 - 1e-5))) { reasons.push(`at ${w} of the edge the squared gain is ${g}`); break; }
-    if (!(h <= most * (1 + 1e-4))) { reasons.push(`beyond the gap the squared gain is ${h}`); break; }
-  }
-  for (const [i, s] of S.entries()) if (!(Math.abs(s.a2) < 1) || !(Math.abs(s.a1) < 1 + s.a2)) reasons.push(`section ${i} never settles`);
-  const loud = samples.reduce((m, v) => Math.max(m, Math.abs(v)), 0), lines = [];
-  let line = samples;
-  for (const s of S) {
-    const y = [];
-    line.forEach((v, n) => y.push(s.b0 * v + s.b1 * (line[n - 1] ?? 0) + s.b2 * (line[n - 2] ?? 0) - s.a1 * (y[n - 1] ?? 0) - s.a2 * (y[n - 2] ?? 0)));
-    lines.push(line = y);
-  }
-  ans.steps.forEach((s, n) => {
-    if (s.n !== n || !(Math.abs(s.first - lines[0][n]) <= 1e-8 * loud) || !(Math.abs(s.value - line[n]) <= 1e-8 * loud)) reasons.push(`sample ${n}: ${s.first} and ${s.value}, not ${lines[0][n]} and ${line[n]}`);
-  });
-  return { ok: reasons.length === 0, reasons };
-}
-
 /** Up to 200 samples, a cut-off that stands still or jumps in every sample, and a resonance up to 4. */
 export function randomLadder(seed) {
   const r = rng(seed), loud = 10 ** Math.floor(4 * r()), n = 1 + Math.floor(r() * 200), sample_rate = [8000, 44100, 192000][Math.floor(3 * r())], cutoff = () => Math.round(sample_rate * (0.002 + 0.49 * r() ** 2));
@@ -2734,20 +2693,6 @@ export const CERTIFIED = {
       'another second stage': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, second: s.second + 1e6 })) },
       'another value': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1e6 })) },
       'the samples counted from one': { ...a, steps: a.steps.map((s) => ({ ...s, n: s.n + 1 })) },
-    }),
-  },
-  'algoglyph_elliptic-filter': {
-    gen: randomElliptic,
-    certify: certifyElliptic,
-    predict: (req, a) => (a.stop > req.cutoff) !== req.highpass,
-    mutants: (a) => ({
-      'a section left out': { ...a, sections: a.sections.slice(1) },
-      'another damping': { ...a, sections: a.sections.map((s, i) => (i ? s : { ...s, a1: s.a1 + 0.01 })) },
-      'a narrower gap': { ...a, selectivity: 0.5 + a.selectivity / 2 },
-      'another start of the stop band': { ...a, stop: a.stop * 1.01 },
-      'half the gain': { ...a, sections: a.sections.map((s, i) => (i ? s : { ...s, b0: s.b0 / 2, b1: s.b1 / 2, b2: s.b2 / 2 })) },
-      'the last value left out': { ...a, steps: a.steps.slice(0, -1) },
-      'the first value a thousand more': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1000 })) },
     }),
   },
   'algoglyph_tpdf-dither': {

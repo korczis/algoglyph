@@ -90,14 +90,14 @@ kroku, čtyřikrát, se čtyřmi rovnoměrně rozloženými čísly. Jeden ze č
 ## Co kontroluje nezávislé orákulum
 
 - `noise-from-its-numbers`: každý vzorek má šum, který dávají jeho dvě čísla a druh ditheru
-- `nearest-level`: žádná úroveň neleží vzorku se šumem blíž než ta zvolená a hodnota i chyba k ní patří
+- `nearest-level`: žádná úroveň neleží vzorku se šumem blíž než ta zvolená, uprostřed mezi dvěma je to ta horní a hodnota i chyba k ní patří
 - `errors-averaged`: mean je průměr chyb a power průměr jejich čtverců
 
 ## Formální ověření
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro krok rozdělený na stejné díly a náhodná čísla rozložená rovnoměrně do středů všech dílů, že bez ditheru je chybou vzorku pod polovinou on sám, že s rovnoměrným ditherem se chyby na každém místě sečtou na nulu, kdežto jejich čtverce se místem řídí, že s trojúhelníkovým ditherem nad lichým počtem dílů se chyby sečtou na nulu a jejich čtverce na každém místě na týž součet, čtvrtinu čtverce kroku až na podíl, který s jemnějšími díly mizí, a že každý referenční případ má uvedené úrovně a oba průměry. Nic nedokazuje přechod od rovnoměrně rozložených čísel k náhodným, že se vyšší mocniny chyby signálem řídí dál, cokoli o zaokrouhlování desetinných čísel ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého běhu nad zlomky, že každý vzorek dostane úroveň, která je od něj i s jeho šumem nejvýš půl kroku, uprostřed tu horní; že bez ditheru má vzorek do půl kroku od nuly za chybu sám sebe s opačným znaménkem; a pro náhodná čísla rozložená rovnoměrně do středů stejných dílů kroku a vzorek kdekoli, že s rovnoměrným ditherem je průměrná chyba menší než jeden díl, kdežto výkon se řídí vzorkem; že s trojúhelníkovým ditherem nad lichým počtem m dílů je průměrná chyba nejvýš půl dílu a výkon leží mezi čtvrtinou čtverce kroku a čtvrtinou bez 1/(4 m²); a že každý referenční případ má uvedené úrovně a oba průměry. Nic nedokazuje přechod od rovnoměrně rozložených čísel k náhodným, že se vyšší mocniny chyby signálem řídí dál, cokoli o zaokrouhlování desetinných čísel ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 

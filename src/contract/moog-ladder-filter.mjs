@@ -86,7 +86,8 @@ export const PROPERTIES = {
 function compare(input, out, names) {
   const want = ladder(input);
   for (const [n, s] of (out.steps ?? []).slice(0, want.length).entries()) for (const k of names) {
-    if (!(Math.abs(s?.[k] - want[n][k]) <= 1e-8 * want[n].size)) return `sample ${n}: ${k} is ${s?.[k]}, the equations give ${want[n][k]}`;
+    // in proportion to the output itself, and beside it the rounding of the loudest there was
+    if (!(Math.abs(s?.[k] - want[n][k]) <= 1e-8 * Math.abs(want[n][k]) + 1e-15 * (n + 8) * want[n].size)) return `sample ${n}: ${k} is ${s?.[k]}, the equations give ${want[n][k]}`;
   }
   return null;
 }
@@ -101,7 +102,7 @@ export const ORACLES = {
     caseError(c) {
       for (const v of Object.values(VALIDATORS)) if (v.check(c?.input)) return 'the case input breaks a precondition';
       const e = c.expect ?? {}, i = c.input;
-      if (`${e.samples}` !== `${i.samples}` || !(Math.abs(e.resonance_of?.[0] / e.resonance_of?.[1] - i.resonance) <= 1e-12) || !i.samples.every((_, n) => Math.abs(e.pull_nums?.[n] / e.pull_dens?.[n] / pullAt(i, n) - 1) <= 1e-12)) return 'expect states another ladder or other samples';
+      if (`${e.samples}` !== `${i.samples}` || !(Math.abs(e.resonance_of?.[0] / e.resonance_of?.[1] - i.resonance) <= 1e-12) || e.pull_nums?.length !== i.cutoffs.length || !i.cutoffs.every((_, n) => Math.abs(e.pull_nums[n] / e.pull_dens?.[n] / pullAt(i, n) - 1) <= 1e-12)) return 'expect states another ladder or other samples';
       const want = flat(ladder(i));
       return e.nums?.length === want.length && want.every((v, n) => Math.abs(e.nums[n] / e.dens[n] - v) <= 1e-9 * (1 + Math.abs(v))) ? null : `expects ${e.nums} over ${e.dens}, the equations give ${want}`;
     },

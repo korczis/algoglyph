@@ -24,6 +24,12 @@ export function expected(kind, place) {
   return { mean: e, power: e * e };
 }
 
+/**
+ * How far a sample with its noise may lie outside its level: not at all where the sum of the three numbers is exact,
+ * and otherwise the rounding of that sum.
+ */
+const slack = (parts, place) => (parts.every((v) => Number.isInteger(v * 2 ** 20)) ? 0 : 1e-15 * (Math.abs(place) + 2));
+
 /** The declared type of one step (the informative schema of the trace). */
 export const EVENTS = { sample: { n: 'integer', dither: 'number', level: 'integer', value: 'number', error: 'number' } };
 
@@ -60,11 +66,12 @@ export const PROPERTIES = {
     },
   },
   'nearest-level': {
-    title: 'no level lies nearer to the sample with its noise than the one taken, and value and error belong to it',
+    title: 'no level lies nearer to the sample with its noise than the one taken, half-way it is the upper one, and value and error belong to it',
     check({ samples, step, ...rest }, out) {
       for (const [n, s] of (out.steps ?? []).entries()) {
-        const place = samples[n] / step + noiseOf(rest, n), far = (l) => Math.abs(l - place);
-        for (const other of [s.level - 1, s.level + 1]) if (far(other) < far(s.level) - 1e-8) return `sample ${n}: level ${other} is ${far(other)} from the sample with its noise, level ${s.level} is ${far(s.level)}`;
+        const place = samples[n] / step + noiseOf(rest, n), far = (l) => Math.abs(l - place), room = slack([samples[n] / step, ...rest.uniforms.slice(2 * n, 2 * n + KINDS.indexOf(rest.kind))], place);
+        if (place - s.level === 0.5 && room === 0) return `sample ${n}: half-way between two levels the upper one is taken, not ${s.level}`;
+        for (const other of [s.level - 1, s.level + 1]) if (far(other) < far(s.level) - 2 * room) return `sample ${n}: level ${other} is ${far(other)} from the sample with its noise, level ${s.level} is ${far(s.level)}`;
         if (!(Math.abs(s.value - s.level * step) <= 1e-9 * step)) return `sample ${n}: level ${s.level} is worth ${s.level * step}, not ${s.value}`;
         if (!(Math.abs(samples[n] + s.error - s.value) <= 1e-8 * step)) return `sample ${n}: ${samples[n]} and an error of ${s.error} do not make ${s.value}`;
       }
@@ -100,7 +107,8 @@ export const ORACLES = {
       return agrees(e, i, levels) ? null : `expects the levels ${e.levels}, the nearest are ${levels}`;
     },
     matchesCase(c, out) {
-      const levels = out.steps.map((s) => s.level);
+      const levels = out.steps.map((s) => s.level), near = (v, [n, d]) => Math.abs(v - n / d) <= 1e-9;
+      if (!near(out.mean, c.expect.mean_of) || !near(out.power, c.expect.power_of)) return `a mean of ${out.mean} and a power of ${out.power}, expected ${c.expect.mean_of} and ${c.expect.power_of}`;
       return agrees(c.expect, c.input, levels) ? null : `levels ${levels}, expected ${c.expect.levels} with a mean of ${c.expect.mean_of} and a power of ${c.expect.power_of}`;
     },
     contradict(c) { return { ...c, expect: { ...c.expect, levels: c.expect.levels.map((l, n) => (n ? l : l + 1)) } }; },

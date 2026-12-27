@@ -62,7 +62,7 @@ why instruments often move it only every few samples.
 
 ## Learning objectives
 
-- Explain why taking the output off the input makes a peak at the cut-off and nowhere else.
+- Explain why taking the output off the input makes a peak near the cut-off and nowhere else.
 - Say why the whole loop has to be solved at once, and what a delay in it would do.
 - Read from the resonance how strong the peak is and how much of the bass is lost.
 
@@ -97,7 +97,7 @@ four samples, and never gets smaller. Set `resonance` to 3 and it dies away.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions and for every pull and resonance not below zero, that what enters the ladder is the sample less the resonance times what leaves it in the same instant, that each stage moves by the pull times how far its input is ahead of it, half of it before and half now, that nothing else satisfies these five equations, that a weighed sum of sounds gives that sum of answers, that a constant once settled leaves every stage as itself over one and the resonance, that the squared size of (1 + iw)⁴ + r is (4 - r)² at the cut-off and is zero only there and only for a resonance of four, and that every reference case has the outputs stated. Nothing proves that the gain is one over that size, that a click dies away below four, what happens when the cut-off moves, that the pull is the tangent of the cut-off, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model of the whole run over fractions, which goes through the loop body statement by statement, and for every pull and resonance not below zero, that what enters the ladder is the sample less the resonance times what leaves it in the same instant; that each stage moves by the pull times how far its input is ahead of it, half of it before and half now, also when the pull changes from one sample to the next; that the outputs of the run are the only ones that satisfy these equations; that a weighed sum of sounds gives that sum of answers; that a constant once settled leaves every stage as itself over one and the resonance; that with nothing coming in a steady tone goes on neither louder nor softer just when the squared size of (1 + iw)⁴ + r is zero, which is only at the cut-off and only for a resonance of four; and that every reference case has the outputs stated. Nothing proves that the gain is one over the root of that size, that a click dies away below four, that the pull is the tangent of the cut-off, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 

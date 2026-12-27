@@ -177,4 +177,19 @@ describe(`${ID}: the plate`, () => {
       else expect(Math.abs(left - 1)).toBeLessThan(0.08);
     }
   });
+
+  it('refuses a small fault that a wide tolerance would let through', async () => {
+    const input = { samples: [0.500000001], step: 1, kind: 'triangle', uniforms: [0.5, 0.5] };
+    const plant = 'let s = out.steps[0]; s.level = 0; s.value = 0.0; s.error = -0.500000001; out.steps[0] = s; out.mean = s.error; out.power = s.error * s.error;';
+    const source = text('algorithm.rhai').replace('fn run(input) {', `fn run(input) { let out = honest(input); ${plant} out }\n\nfn honest(input) {`);
+    const got = await judged(source, input);
+    expect(got.verdict?.violations.map((v) => v.property)).toEqual(['nearest-level']);
+    expect(got.ownCheck).toBe(false);
+  });
+
+  it('takes the upper level half-way also when a number it does not use is no round one', () => {
+    const input = { samples: [0.5], step: 1, kind: 'none', uniforms: [2 ** -21, 0] };
+    const out = { steps: [{ n: 0, dither: 0, level: 0, value: 0, error: -0.5 }], mean: -0.5, power: 0.25 };
+    expect(oracle.judge(input, out, PROPS).violations.map((v: { property: string }) => v.property)).toEqual(['nearest-level']);
+  });
 });

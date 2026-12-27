@@ -8,7 +8,7 @@ provenance:
   review: draft
 translates:
   title: "sha256:471e4fedc6075225"
-  summary: "sha256:dffd3d74669a6be2"
+  summary: "sha256:44e7f88e47ca27fd"
   explanation: "sha256:b85ac34b5e111fd0"
   complexity: "sha256:2dc7a7de5526651f"
   exercise.pulse-turned-round: "sha256:fd0f953e94e05216"
@@ -16,9 +16,9 @@ translates:
   precondition.pulse-inside-signal: "sha256:c037de0c64820e78"
   precondition.pulse-with-energy: "sha256:3898cfa4c3f97f83"
   property.scores-by-quarter-squares: "sha256:5d155be2053d3093"
-  property.largest-score-first-place: "sha256:5b27d4b729f88def"
+  property.largest-score-first-place: "sha256:0c54f1692aa3f67a"
   property.least-is-left: "sha256:ed2802eca73be12c"
-  formal.scope: "sha256:9bcfc7b501ddad7d"
+  formal.scope: "sha256:b3da897f1b227f9c"
   param.pulse: "sha256:86cb18ace48b0621"
   param.samples: "sha256:0f8cce4e5a6af56a"
   motivation: "sha256:bcbbfcf71e7906c3"
@@ -41,7 +41,7 @@ Přizpůsobený filtr
 
 ## summary
 
-Přikládá známý pulz k signálu na každé místo a najde to, kde sedí nejlépe, ať je šum jakýkoli.
+Přikládá známý pulz k signálu na každé místo a najde to, kde sedí nejlépe, i v šumu.
 
 ## explanation
 
@@ -73,7 +73,7 @@ průběh drží postupně každé místo se skóre, které dávají čtvrtiny č
 
 ## property.largest-score-first-place
 
-nalezené místo je první se skóre největším co do velikosti a totéž platí v každém kroku pro dosud nejlepší místo
+nalezené místo je první se skóre největším co do velikosti a totéž platí v každém kroku pro dosud nejlepší místo, podle skóre, která průběh sám drží, podle skóre, která průběh sám drží
 
 ## property.least-is-left
 
@@ -81,7 +81,7 @@ síla nechává ze signálu méně než o trochu větší či menší a left je 
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že skóre dělené energií pulzu je síla, která ze signálu nechá nejméně, že čtverec odpovědi jakéhokoli filtru na pulz je nejvýš energie filtru krát energie pulzu, že pulz sám té meze dosahuje při jakékoli hlasitosti, že skóre pulzu v šumu je součet obou skóre a že každý referenční případ má uvedená skóre, místo, sílu i zbytek. Nic nedokazuje, že výkon šumu jde s energií filtru, cokoli o pulzu cestou změněném nebo o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého běhu nad zlomky, že smyčka po každém místě drží první z dosavadních míst se skóre největším co do velikosti; že pulz odečtený od signálu na nalezeném místě s uvedenou silou nenechá víc než na kterémkoli jiném místě s jakoukoli jinou silou; že čtverec odpovědi jakéhokoli filtru na pulz je nejvýš energie filtru krát energie pulzu a té meze dosahuje jen sám pulz, hlasitější, tišší nebo obrácený; že skóre pulzu v šumu je součet obou skóre; a že každý referenční případ má uvedená skóre, nejlepší místa, místo, sílu i zbytek. Nic nedokazuje, že výkon šumu jde s energií filtru, že se pulz v šumu najde, cokoli o pulzu cestou změněném nebo o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

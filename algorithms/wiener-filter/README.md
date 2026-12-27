@@ -80,11 +80,11 @@ experiments:
     observe: The best response passes less even at the pitch of the hum, since what comes through there is in part noise.
 claims:
   - id: near-the-least
-    statement: With 24 weights and a wait of eight samples the error on a new recording is within a quarter of a decibel of the least for any linear filter.
+    statement: With 24 weights and a wait of eight samples the error on the new recording shown first is within a quarter of a decibel of the least for any linear filter; other recordings stray a little further.
     readout: Error on a new recording
     expect: { against: Least for any linear filter, tolerance: 0.25 }
   - id: holds-on-a-new-one
-    statement: The error on a recording it has not seen is that of the one it was computed from, within a quarter of a decibel.
+    statement: On the recordings shown first, the error on the one it has not seen is that of the one it was computed from, within a quarter of a decibel; others stray a little further.
     readout: Error on a new recording
     expect: { against: Error where it was computed, tolerance: 0.25 }
 contract:
@@ -106,7 +106,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that the errors of some weights times the answers of any others are those others times what the errors have in common with the samples at each place, that when this is nothing at every place the squared error of any other weights is larger by the squared differences of the answers, so that no other weights do better, that the squared error is then the errors times the wanted values, and that for the weights of every reference case the errors have nothing in common with the samples and leave the squared error stated. Nothing proves that the recursion of the script finds such weights, that they are the only ones, how they do on another signal, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model of the whole computation over fractions, Levinson's recursion included, that as long as no power is 0 the weights after every turn satisfy all equations so far; that weights which satisfy them leave errors that have nothing in common with any sample held; that no other weights then have a smaller squared error, and none as small a one; that the squared error returned is exactly theirs; and that the weights stated by a reference case are therefore those of the model. Nothing proves when a power comes near 0, how the filter does on a signal it was not computed from, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.WienerFilter

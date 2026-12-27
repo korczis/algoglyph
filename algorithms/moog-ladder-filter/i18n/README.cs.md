@@ -62,7 +62,7 @@ s ní nástroje často hýbou jen jednou za několik vzorků.
 
 ## Cíle učení
 
-- Vysvětlit, proč odečtení výstupu od vstupu udělá vrchol na mezní frekvenci a nikde jinde.
+- Vysvětlit, proč odečtení výstupu od vstupu udělá vrchol u mezní frekvence a nikde jinde.
 - Říct, proč se celá smyčka musí řešit najednou a co by v ní udělalo zpoždění.
 - Vyčíst z rezonance, jak silný je vrchol a kolik se ztratí z basů.
 
@@ -97,7 +97,7 @@ se nezmenší. Nastav `resonance` na 3 a dozní.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky a pro každý pull a rezonanci, které nejsou pod nulou, že do žebříku vstupuje vzorek bez rezonance krát to, co ho v témže okamžiku opouští, že se každý stupeň pohne o pull krát to, oč je jeho vstup napřed, půl podle minula a půl podle teď, že těchto pět rovnic nesplňuje nic jiného, že vážený součet zvuků dá týž součet odpovědí, že ustálená konstanta opouští každý stupeň vydělená jedničkou a rezonancí, že čtverec velikosti (1 + iw)⁴ + r je na mezní frekvenci (4 - r)² a nulový je jen tam a jen při rezonanci čtyři a že každý referenční případ má uvedené výstupy. Nic nedokazuje, že zesílení je jedna lomeno tou velikostí, že lupnutí pod čtyřkou dozní, co se děje, když se mezní frekvence hýbe, že pull je její tangens, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého běhu nad zlomky, který jde tělem smyčky příkaz za příkazem, a pro každý pull a rezonanci, které nejsou pod nulou, že do žebříku vstupuje vzorek bez rezonance krát to, co ho v témže okamžiku opouští; že se každý stupeň pohne o pull krát to, oč je jeho vstup napřed, půl podle minula a půl podle teď, i když se pull mezi vzorky mění; že výstupy běhu jsou jediné, které těmto rovnicím vyhoví; že vážený součet zvuků dá týž součet odpovědí; že ustálená konstanta opouští každý stupeň vydělená jedničkou a rezonancí; že když nic nevstupuje, trvá stálý tón bez zesílení i zeslabení právě tehdy, když je čtverec velikosti (1 + iw)⁴ + r nulový, a to je jen na mezní frekvenci a jen při rezonanci čtyři; a že každý referenční případ má uvedené výstupy. Nic nedokazuje, že zesílení je jedna lomeno odmocninou té velikosti, že lupnutí pod čtyřkou dozní, že pull je tangens mezní frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 

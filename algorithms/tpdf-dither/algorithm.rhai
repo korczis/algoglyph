@@ -86,7 +86,9 @@ fn check(input, output) {
             _ => (input.uniforms[2 * n] - 0.5) + (input.uniforms[2 * n + 1] - 0.5),
         };
         let place = input.samples[n].to_float() / step;
-        if s.n != n || (s.dither - noise).abs() > 1e-8 || (s.level - place - noise).abs() > 0.5 + 1e-8 {
+        // the sum of the three numbers is rounded, and nothing else is
+        let room = 1e-15 * (place.abs() + 2.0);
+        if s.n != n || type_of(s.level) != "i64" || (s.dither - noise).abs() > 1e-8 || (s.level - place - noise).abs() > 0.5 + room {
             return false;
         }
         if (s.value / step - s.level).abs() > 1e-8 || (s.error / step - s.level + place).abs() > 1e-8 {

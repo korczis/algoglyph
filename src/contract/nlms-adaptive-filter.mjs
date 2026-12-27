@@ -92,7 +92,7 @@ export const PROPERTIES = {
       for (let i = 0; i < W.length; i++) {
         let sum = 0, size = 0;
         for (let k = i; k < M.length; k++) { const part = M[k].by * input.samples[k - i]; sum += part; size += Math.abs(part); }
-        if (!(Math.abs(W[i] - sum) <= 1e-9 * size)) return `weight ${i}: ${W[i]}, the moves add up to ${sum}`;
+        if (!(Math.abs(W[i] - sum) <= 1e-12 * size)) return `weight ${i}: ${W[i]}, the moves add up to ${sum}`;
       }
       return null;
     },

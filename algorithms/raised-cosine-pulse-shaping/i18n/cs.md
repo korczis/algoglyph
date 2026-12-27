@@ -18,7 +18,7 @@ translates:
   property.pulse-has-its-spectrum: "sha256:7b07634f368fe81e"
   property.nothing-left-of-line: "sha256:c056ecc91c5aac77"
   property.symbols-read-back: "sha256:b29e53a6f473aa9f"
-  formal.scope: "sha256:f0e261fc3b41b15d"
+  formal.scope: "sha256:87de16725d22b9e5"
   param.per_symbol: "sha256:eb6aee7351a4a684"
   param.reach: "sha256:93d6073dc6245b1a"
   param.rolloff: "sha256:a7097909237df0cb"
@@ -83,7 +83,7 @@ v okamžiku každého symbolu nestálo nic, než byl přidán, a pak symbol sám
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že s každým pulzem, který je uprostřed jedna a v okamžicích ostatních symbolů nic, má průběh v okamžiku každého symbolu přesně ten symbol, ať jsou ostatní jakékoli a je jich kolik chce, že takový pulz jím zůstane, když se vynásobí čímkoli, co je uprostřed jedna, že sklon lichý kolem hrany pásma dá se svým zrcadlovým obrazem jedničku a že každý referenční případ má pro uvedený pulz uvedený průběh. Nic nedokazuje, že zdvižený kosinus takový pulz je, že jeho spektrum má ten sklon, cokoli mezi okamžiky nebo o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad libovolným uspořádaným tělesem, tedy i pro reálná čísla, který pulz sestaví z rolloff a reach podle vzorce skriptu a za každý symbol ho jednou přičte: že pulz je uprostřed jedna a v okamžicích všech ostatních symbolů nic, ať je rolloff jakýkoli; že každý symbol najde svůj okamžik prázdný, potom v něm stojí a na konci tam stojí pořád; že každá hodnota průběhu je součet přes symboly, každý krát pulz na svém místě; že pulz je na obě strany stejný a jaký je při jednom vzorku na symbol a při dvou s nejširším rolloff; že spektrum, které se pro něj obvykle uvádí, dá se svým zrcadlovým obrazem kolem hrany nejužšího pásma jedničku; a že každý referenční případ má uvedený pulz, průběh i kroky. Číslo pí a sinus dostane model zvenčí s vlastnostmi, které potřebuje. Nic nedokazuje, že toto spektrum patří tomuto pulzu, kolik uříznutého pulzu leží mimo pásmo, cokoli mezi okamžiky nebo o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.symbols
 

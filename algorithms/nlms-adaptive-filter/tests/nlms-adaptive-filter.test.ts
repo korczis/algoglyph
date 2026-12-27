@@ -216,4 +216,13 @@ describe(`${ID}: the plate`, () => {
       expect(Math.abs((end / first) ** (1 / (long - taps)) - shrinks(rate, taps))).toBeLessThan(0.04);
     }
   });
+
+  it('refuses a small fault that a wide tolerance would let through', async () => {
+    const input = { samples: [0.000002, 1], wanted: [1000, 0], taps: 1, rate: 1, small: 0 };
+    const plant = 'out.weights[0] = 0.25;';
+    const source = text('algorithm.rhai').replace('fn run(input) {', `fn run(input) { let out = honest(input); ${plant} out }\n\nfn honest(input) {`);
+    const got = await judged(source, input);
+    expect(got.verdict?.violations.map((v) => v.property)).toEqual(['weights-of-all-moves']);
+    expect(got.ownCheck).toBe(false);
+  });
 });

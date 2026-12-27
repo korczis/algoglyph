@@ -17,7 +17,7 @@ import { testClient } from '../../../test/support/lab';
 const ID = 'raised-cosine-pulse-shaping';
 const text = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const contract = JSON.parse(text('contract.json')) as Contract;
-type Case = { id: string; input: ShapingInput; expect: { taps: number[]; tap_dens: number[]; values: number[]; value_dens: number[] } };
+type Case = { id: string; input: ShapingInput; expect: { rolloff_of: number[]; taps: number[]; tap_dens: number[]; values: number[]; value_dens: number[] } };
 type Out = { taps: number[]; values: number[]; steps: ShapingStep[] };
 const cases = JSON.parse(text('cases.json')).cases as Case[];
 const oracle = ORACLES['line-taken-apart'];

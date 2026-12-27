@@ -84,7 +84,7 @@ experiments:
     observe: The pitch is bent by more than the pitch itself, so at times the tone is read backwards. The miss is no larger.
 claims:
   - id: loses-what-half-way-loses
-    statement: The largest miss of the cubic is the one reckoned for a place half-way between two samples, within a hundredth of a percent of the tone.
+    statement: For the tone shown first, the largest miss of the cubic is the one reckoned for a place half-way between two samples, within a hundredth of a percent of the tone.
     readout: Largest miss of the cubic
     expect: { against: 'Largest it can be, half-way', tolerance: 0.01 }
   - id: small-for-a-tenth
@@ -110,7 +110,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that four fixed filters and Horner's rule give what the weights of Lagrange give at every place, that the cubic goes through its four samples, that a signal that is a cubic is read exactly and by how much a fourth power is missed, that the value does not jump where the whole part of the delay grows by one, that reading from the other side gives the same, that a whole delay gives back the samples, that no output depends on the delay at another sample, and that every reference case has the values stated. Nothing proves how far a tone is missed, that the slope is smooth, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions, that four fixed filters and Horner's rule give what the weights of Lagrange give at every place, that the cubic goes through its four samples, that a signal is read exactly wherever the four samples are of one cubic and by how much a fourth power is missed, that the value does not jump where the whole part of the delay grows by one, that reading from the other side gives the same, that a whole delay gives back the samples, that no output depends on the delay at another sample, and that every reference case has the values stated. Nothing proves how far a tone is missed, that the slope is smooth, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.FarrowInterpolator

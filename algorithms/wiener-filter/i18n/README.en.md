@@ -92,13 +92,13 @@ how both weights move, although only one value has changed.
 
 - `measured-in-common`: own and cross are what the samples have in common with themselves and with the wanted signal
 - `error-has-nothing-in-common`: at every step the error has nothing in common with any sample the weights stand at
-- `left-is-the-squared-error`: left is the squared error of the weights, run over the samples
+- `left-is-the-squared-error`: left is the squared error of the weights, run over the samples, and no weight more makes it larger
 
 ## Formal verification
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions, that the errors of some weights times the answers of any others are those others times what the errors have in common with the samples at each place, that when this is nothing at every place the squared error of any other weights is larger by the squared differences of the answers, so that no other weights do better, that the squared error is then the errors times the wanted values, and that for the weights of every reference case the errors have nothing in common with the samples and leave the squared error stated. Nothing proves that the recursion of the script finds such weights, that they are the only ones, how they do on another signal, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model of the whole computation over fractions, Levinson's recursion included, that as long as no power is 0 the weights after every turn satisfy all equations so far; that weights which satisfy them leave errors that have nothing in common with any sample held; that no other weights then have a smaller squared error, and none as small a one; that the squared error returned is exactly theirs; and that the weights stated by a reference case are therefore those of the model. Nothing proves when a power comes near 0, how the filter does on a signal it was not computed from, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 

@@ -87,13 +87,18 @@ export const PROPERTIES = {
     },
   },
   'left-is-the-squared-error': {
-    title: 'left is the squared error of the weights, run over the samples',
+    title: 'left is the squared error of the weights, run over the samples, and no weight more makes it larger',
     check(input, out) {
       const bad = listed(input, out.steps);
       if (bad) return bad;
+      // weights that are large against one another widen the room; what fewer weights left, or none, does not
+      const energy = squares(input.wanted);
+      let before = energy;
       for (const s of out.steps) {
         const { error, room } = closest(input, s.weights);
         if (!(Math.abs(s.left - error) <= room)) return `step ${s.n}: ${s.left} is said to be left, the weights leave ${error}`;
+        if (!(error <= before + 1e-6 * energy)) return `step ${s.n}: the weights leave ${error}, more than the ${before} before`;
+        before = Math.min(before, error);
       }
       return null;
     },

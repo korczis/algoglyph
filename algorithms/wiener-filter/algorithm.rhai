@@ -149,15 +149,18 @@ fn check(input, output) {
     }
     let common = [];
     common.pad(input.taps, 0.0);
+    let missed = 0.0;
     for n in 0..(count + input.taps - 1) {
         let from = max(0, n - count + 1);
         let error = if n < count { input.wanted[n].to_float() } else { 0.0 };
         for i in from..min(input.taps, n + 1) {
             error -= output.weights[i] * input.samples[n - i];
         }
+        missed += error * error;
         for i in from..min(input.taps, n + 1) {
             common[i] += error * input.samples[n - i];
         }
     }
-    common.all(|c| c.abs() <= 1e-9 * (both + size * strength))
+    // weights of nothing at all would leave the whole of what is wanted
+    missed <= energy * (1.0 + 1e-6) && common.all(|c| c.abs() <= 1e-9 * (both + size * strength))
 }

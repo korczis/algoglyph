@@ -113,12 +113,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that the score over the energy of the pulse is the strength that leaves least of the signal, that the squared answer of any filter to the pulse is at most the energy of the filter times the energy of the pulse, that the pulse itself reaches that bound at any loudness, that the score of a pulse in noise is the sum of both scores, and that every reference case has the scores, the place, the strength and the rest stated. Nothing proves that the power of the noise goes with the energy of the filter, anything about a pulse changed on its way or about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model of the whole run over fractions, that after every place the loop holds the first of the places so far whose score is largest in size; that the pulse taken off the signal at the place found, at the strength given, leaves no more than at any other place and any other strength; that the squared answer of any filter to the pulse is at most the energy of the filter times the energy of the pulse, and reaches it only for the pulse itself, louder, softer or turned over; that the score of a pulse in noise is the sum of both scores; and that every reference case has the scores, the best places, the place, the strength and the rest stated. Nothing proves that the power of the noise goes with the energy of the filter, that a pulse is found in noise, anything about a pulse changed on its way or about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.MatchedFilter
       title: Matched filter, the reference cases stated to Lean
-      statement: 'Answers {samples} {pulse} {energy} {scores} {at} {amplitude_of} {left_of}'
+      statement: 'Answers {samples} {pulse} {energy} {scores} {bests} {at} {amplitude_of} {left_of}'
       proof: 'by unfold Answers; decide +kernel'
   cases: cases.json
   walk:
@@ -133,7 +133,7 @@ A receiver often knows exactly what it is waiting for. The shape of the pulse is
 
 **Lay it over.** Take the pulse and hold it against the signal at one place. Multiply sample by sample and add up. Where the signal goes the way of the pulse every product is above zero and the sum grows. Where there is only noise the products are as often below zero as above, and they mostly cancel. Move on by one sample and do it again.
 
-**Why it is the best.** Any filter is a row of weights. Noise comes out of it with a power that goes with the energy of the weights. The answer to the pulse, squared, is at most that energy times the energy of the pulse, and only weights in the shape of the pulse reach it. So the ratio of pulse to noise behind the filter is the energy of the pulse over the power of the noise in one sample. The shape does not matter, and nothing does better.
+**Why it is the best.** Any filter is a row of weights. Noise comes out of it with a power that goes with the energy of the weights. The answer to the pulse, squared, is at most that energy times the energy of the pulse, and only weights in the shape of the pulse reach it. Lean proves both. So the ratio of pulse to noise behind the filter is the energy of the pulse over the power of the noise in one sample. The shape does not matter, and nothing does better. Better is not certain: in loud noise another place may win by chance.
 
 **Two pulses.** A bit of RDS on 57 kHz is biphase: first up and then down for a one, the other way for a nought. The two are the same pulse with opposite signs, and the sign of the score is the bit. A key fob on 433 MHz switches its carrier on and off. Its pulse is flat, so the matched filter is a plain sum over the length of the pulse.
 

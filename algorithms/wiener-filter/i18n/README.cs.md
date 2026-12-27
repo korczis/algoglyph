@@ -92,13 +92,13 @@ obě váhy, i když se změnila jediná hodnota.
 
 - `measured-in-common`: own a cross jsou to, co mají vzorky společného samy se sebou a s žádaným signálem
 - `error-has-nothing-in-common`: v žádném kroku nemá chyba nic společného s žádným vzorkem, u kterého váhy stojí
-- `left-is-the-squared-error`: left je kvadratická chyba vah, když projdou vzorky
+- `left-is-the-squared-error`: left je kvadratická chyba vah, když projdou vzorky, a žádná váha navíc ji nezvětší
 
 ## Formální ověření
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že chyby jedněch vah krát odpovědi jakýchkoli jiných jsou ty jiné váhy krát to, co mají chyby na každém místě společného se vzorky, že když to na žádném místě nic není, je kvadratická chyba jakýchkoli jiných vah větší o čtverce rozdílů odpovědí, takže žádné jiné váhy nejsou lepší, že kvadratická chyba je pak součet chyb krát žádané hodnoty a že u vah každého referenčního případu nemají chyby se vzorky nic společného a zbude uvedená kvadratická chyba. Nic nedokazuje, že rekurze skriptu takové váhy najde, že jsou jediné, jak si vedou na jiném signálu, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého výpočtu nad zlomky, včetně Levinsonovy rekurze, že dokud žádný výkon není 0, splňují váhy po každém kole všechny dosavadní rovnice; že váhy, které je splňují, nechají chyby, které nemají nic společného s žádným drženým vzorkem; že žádné jiné váhy pak nemají menší čtverec chyby a žádné ani stejně malý; že vrácený čtverec chyby je přesně ten jejich; a že váhy uvedené referenčním případem jsou proto váhy modelu. Nic nedokazuje, kdy se výkon přiblíží k 0, jak si filtr povede na signálu, ze kterého nebyl spočítán, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 

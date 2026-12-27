@@ -49,7 +49,7 @@ has a named lane for each, so nothing depends on colour. The Step slider moves w
 
 ## objective.why-a-peak
 
-Explain why taking the output off the input makes a peak at the cut-off and nowhere else.
+Explain why taking the output off the input makes a peak near the cut-off and nowhere else.
 
 ## objective.solved-at-once
 

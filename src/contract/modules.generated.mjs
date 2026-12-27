@@ -45,7 +45,6 @@ import * as m_dominator_tree from './dominator-tree.mjs';
 import * as m_double_selection_sort from './double-selection-sort.mjs';
 import * as m_dynamic_range_compressor from './dynamic-range-compressor.mjs';
 import * as m_dynamic_time_warping from './dynamic-time-warping.mjs';
-import * as m_elliptic_filter from './elliptic-filter.mjs';
 import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_euler_tour from './euler-tour.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
@@ -175,7 +174,6 @@ export const MODULES = {
   'double-selection-sort.mjs': m_double_selection_sort,
   'dynamic-range-compressor.mjs': m_dynamic_range_compressor,
   'dynamic-time-warping.mjs': m_dynamic_time_warping,
-  'elliptic-filter.mjs': m_elliptic_filter,
   'euclid-gcd.mjs': m_euclid_gcd,
   'euler-tour.mjs': m_euler_tour,
   'exchange-sort.mjs': m_exchange_sort,

@@ -171,4 +171,13 @@ describe(`${ID}: the plate`, () => {
     expect(Math.max(...delay)).toBeCloseTo(9, 9);
     expect(read(last({}), 'Pitch bent by up to')).toBeCloseTo((100 * 8 * 2 * Math.PI) / 480, 1);
   });
+
+  it('refuses a small fault that a wide tolerance would let through', async () => {
+    const input = { samples: [1, 2, 3, 4], delays: [1, 1, 1, 1] };
+    const plant = 'out.steps[2].part = -1e-10;';
+    const source = text('algorithm.rhai').replace('fn run(input) {', `fn run(input) { let out = honest(input); ${plant} out }\n\nfn honest(input) {`);
+    const got = await judged(source, input);
+    expect(got.verdict?.violations.map((v) => v.property)).toEqual(['delay-cut-in-two']);
+    expect(got.ownCheck).toBe(false);
+  });
 });

@@ -18,7 +18,7 @@ translates:
   property.delay-cut-in-two: "sha256:ae32066f2a080480"
   property.cubic-through-four-samples: "sha256:0a358e38d9939836"
   property.read-with-the-weights-of-the-delay: "sha256:7866820208fb8cce"
-  formal.scope: "sha256:cb6f5921605be9f3"
+  formal.scope: "sha256:5456c435eab42900"
   param.delays: "sha256:c10f417f557df3d9"
   param.samples: "sha256:1766ac95c34aad1a"
   motivation: "sha256:9f917d59fbffe25c"
@@ -81,7 +81,7 @@ každá hodnota jsou čtyři vzorky s vahami, které patří k jejímu zpožděn
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že čtyři pevné filtry a Hornerovo schéma dají v každém místě totéž co Lagrangeovy váhy, že kubika prochází svými čtyřmi vzorky, že signál, který je sám kubikou, se čte přesně, a o kolik se mine čtvrtá mocnina, že hodnota neskočí tam, kde celá část zpoždění vzroste o jedna, že čtení z druhé strany dá totéž, že celé zpoždění vrátí vzorky, že žádný výstup nezávisí na zpoždění u jiného vzorku a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, o kolik se mine tón, že je sklon hladký, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že čtyři pevné filtry a Hornerovo schéma dají v každém místě totéž co Lagrangeovy váhy, že kubika prochází svými čtyřmi vzorky, že signál se čte přesně všude, kde čtyři vzorky leží na jedné kubice, a o kolik se mine čtvrtá mocnina, že hodnota neskočí tam, kde celá část zpoždění vzroste o jedna, že čtení z druhé strany dá totéž, že celé zpoždění vrátí vzorky, že žádný výstup nezávisí na zpoždění u jiného vzorku a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, o kolik se mine tón, že je sklon hladký, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

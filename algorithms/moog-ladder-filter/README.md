@@ -30,7 +30,7 @@ relations:
 pedagogy:
   difficulty: intermediate
   objectives:
-    - Explain why taking the output off the input makes a peak at the cut-off and nowhere else.
+    - Explain why taking the output off the input makes a peak near the cut-off and nowhere else.
     - Say why the whole loop has to be solved at once, and what a delay in it would do.
     - Read from the resonance how strong the peak is and how much of the bass is lost.
   misconceptions:
@@ -65,7 +65,7 @@ algorithm:
   limitations:
     - The transistors of the real ladder bend loud sounds, which tames the resonance and warms the sound; this model is linear and does neither.
     - Near half the rate the fall is squeezed together, as with every filter made by the trapezium rule.
-    - Nothing here is proved about a cut-off that moves; with the resonance near four a wild sweep can swell for a while.
+    - With a cut-off that moves every sample is still computed exactly, but nothing is proved about its loudness; with the resonance near four a wild sweep can swell for a while.
 experiments:
   - id: no-way-back
     title: No resonance
@@ -78,7 +78,7 @@ experiments:
   - id: high-up
     title: A high cut-off
     params: { cutoff: 8000 }
-    observe: The peak is still at the cut-off exactly, but the fall beyond it is steeper than the ladder's own.
+    observe: A tone at the cut-off still comes out as strong as the resonance says, but the fall beyond it is steeper than the ladder's own.
 claims:
   - id: peak-by-the-resonance
     statement: A tone at the cut-off comes out as strong as one over four less the resonance, to a thousandth.
@@ -108,7 +108,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions and for every pull and resonance not below zero, that what enters the ladder is the sample less the resonance times what leaves it in the same instant, that each stage moves by the pull times how far its input is ahead of it, half of it before and half now, that nothing else satisfies these five equations, that a weighed sum of sounds gives that sum of answers, that a constant once settled leaves every stage as itself over one and the resonance, that the squared size of (1 + iw)⁴ + r is (4 - r)² at the cut-off and is zero only there and only for a resonance of four, and that every reference case has the outputs stated. Nothing proves that the gain is one over that size, that a click dies away below four, what happens when the cut-off moves, that the pull is the tangent of the cut-off, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model of the whole run over fractions, which goes through the loop body statement by statement, and for every pull and resonance not below zero, that what enters the ladder is the sample less the resonance times what leaves it in the same instant; that each stage moves by the pull times how far its input is ahead of it, half of it before and half now, also when the pull changes from one sample to the next; that the outputs of the run are the only ones that satisfy these equations; that a weighed sum of sounds gives that sum of answers; that a constant once settled leaves every stage as itself over one and the resonance; that with nothing coming in a steady tone goes on neither louder nor softer just when the squared size of (1 + iw)⁴ + r is zero, which is only at the cut-off and only for a resonance of four; and that every reference case has the outputs stated. Nothing proves that the gain is one over the root of that size, that a click dies away below four, that the pull is the tangent of the cut-off, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.MoogLadderFilter
@@ -128,9 +128,9 @@ Four small filters stand in a row like the rungs of a ladder, and a wire runs fr
 
 **Four rungs.** One stage alone is the gentlest filter there is: its output runs after its input and never quite catches fast changes. Above the cut-off each stage takes six decibels an octave off, and four of them take twenty-four.
 
-**The way back.** Each stage is also late. At the cut-off it is late by an eighth of a turn, so four are late by half a turn, and the tone comes out upside down. The wire takes the output off the input, and taking off something upside down adds it. At the cut-off alone the tone meets itself and grows. Everywhere else the parts do not meet, and in the bass the wire only takes away.
+**The way back.** Each stage is also late. At the cut-off it is late by an eighth of a turn, so four are late by half a turn, and the tone comes out upside down. The wire takes the output off the input, and taking off something upside down adds it. At the cut-off the tone meets itself exactly and grows. Further off the parts meet less and less, and in the bass the wire only takes away. The four stages let lower tones through more easily, so the top of the peak lies below the cut-off and moves up to it as the resonance nears four; up to a resonance of a third there is no peak at all.
 
-**At four it sings.** Four stages without the wire let a quarter of the tone at the cut-off through. When the wire brings back four times as much, the tone feeds itself and needs no input any more. Players tune the filter then and use it as a voice. Lean proves that only this tone can, and only at four.
+**At four it sings.** Four stages without the wire let a quarter of the tone at the cut-off through. When the wire brings back four times as much, the tone feeds itself and needs no input any more. Players tune the filter then and use it as a voice. Lean proves it of the four stages as the script computes them: with nothing coming in, a tone keeps its strength only at the cut-off and only at four.
 
 **No delay in the wire.** A program computes one thing after another, so the first copies fed back the sample before. That sample is late too, and the peak moves off its place. Here the four stages and the wire are solved as one equation in every sample, as in the circuit, where everything happens at once.
 

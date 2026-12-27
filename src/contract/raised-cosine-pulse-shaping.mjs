@@ -97,7 +97,8 @@ export const ORACLES = {
       for (const v of Object.values(VALIDATORS)) if (v.check(c?.input)) return 'the case input breaks a precondition';
       const e = c.expect ?? {}, over = (nums, dens) => (nums ?? []).map((v, i) => v / dens?.[i]);
       const [taps, values] = [over(e.taps, e.tap_dens), over(e.values, e.value_dens)];
-      return PROPERTIES['pulse-has-its-spectrum'].check(c.input, { taps }) ?? PROPERTIES['nothing-left-of-line'].check(c.input, { values });
+      return PROPERTIES['pulse-has-its-spectrum'].check(c.input, { taps }) ?? PROPERTIES['nothing-left-of-line'].check(c.input, { values })
+        ?? (Math.abs(e.rolloff_of?.[0] / e.rolloff_of?.[1] - c.input.rolloff) <= 1e-12 ? null : 'expect states another roll-off');
     },
     matchesCase(c, out) {
       const e = c.expect, same = (got, nums, dens) => got.length === nums.length && got.every((v, i) => Math.abs(v - nums[i] / dens[i]) <= 1e-9);

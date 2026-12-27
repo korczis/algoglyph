@@ -92,7 +92,7 @@ třetí zpoždění na 2 a změní se jen třetí hodnota.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že čtyři pevné filtry a Hornerovo schéma dají v každém místě totéž co Lagrangeovy váhy, že kubika prochází svými čtyřmi vzorky, že signál, který je sám kubikou, se čte přesně, a o kolik se mine čtvrtá mocnina, že hodnota neskočí tam, kde celá část zpoždění vzroste o jedna, že čtení z druhé strany dá totéž, že celé zpoždění vrátí vzorky, že žádný výstup nezávisí na zpoždění u jiného vzorku a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, o kolik se mine tón, že je sklon hladký, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že čtyři pevné filtry a Hornerovo schéma dají v každém místě totéž co Lagrangeovy váhy, že kubika prochází svými čtyřmi vzorky, že signál se čte přesně všude, kde čtyři vzorky leží na jedné kubice, a o kolik se mine čtvrtá mocnina, že hodnota neskočí tam, kde celá část zpoždění vzroste o jedna, že čtení z druhé strany dá totéž, že celé zpoždění vrátí vzorky, že žádný výstup nezávisí na zpoždění u jiného vzorku a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, o kolik se mine tón, že je sklon hladký, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
