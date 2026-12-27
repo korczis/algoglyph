@@ -1,16 +1,16 @@
 # An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
-proof: 84e6f00275432131a4409e3ee6b8145990cb096101ff7386c0cdde536cae1e3c
+proof: 030f7991420b3326d071643fd89e52867e07d8a112c6182bda3a97ddba660f22
 author: anthropic/claude-opus-5-6
 reviewer: openai/gpt-6.3-astra
 reviewed: '2026-12-27'
 verdict: STRONG
 says: >-
-  A found result is the length of a walk and no walk is shorter; no-path excludes walks of every length;
-  both hold for every grid and every consistent estimate.
+  With enough fuel each search returns a shortest path, read off its parents, or says that no walk exists;
+  A* processes no cell that Dijkstra does not; and the default map's counts are computed by the kernel.
 open:
-  - point: A search may answer out of fuel, so termination is not proved.
-    why: True. The header lists it under "Not proved"; the proof is being extended.
-  - point: The returned path, the page's default map and the equality of A* with a zero estimate and Dijkstra have no theorem.
-    why: True. They come with the same extension.
-  - point: Dijkstra can never process fewer cells than A* here, so the plate's text for that case is unreachable.
-    why: Not settled. The reviewer replayed 208 maps; a proof or a counterexample is due before the text changes.
+  - point: The heap is modelled as a sorted list, and that the two pop in the same order is not proved.
+    why: True. The header lists it under "Not proved"; the engine's tests compare the runs.
+  - point: How the engine encodes a failed search, an empty path and no cost, is not modelled.
+    why: True. The model reads a path only from a found result.
+  - point: The size of the event trace, and the number of stale entries skipped, have no theorem.
+    why: True. The trace is for the page's replay; the header lists it.
