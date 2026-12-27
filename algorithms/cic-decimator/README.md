@@ -96,7 +96,7 @@ claims:
     setup:
       params: { spare: -1 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

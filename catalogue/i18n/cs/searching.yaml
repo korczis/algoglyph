@@ -1,0 +1,609 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  aa-tree:
+    title: AA strom
+    summary: "Varianta červeno-černého stromu, v níž smí být červený vrchol jen pravým potomkem, takže zbývají dvě vyvažovací operace: skew a split."
+    of: sha256:475b8ea417aebccc
+  adaptive-radix-tree:
+    title: Adaptivní radixový strom
+    summary: Radixový strom s 256 větvemi, jehož vrcholy přecházejí mezi čtyřmi velikostmi podle toho, jak potomci přibývají a ubývají.
+    of: sha256:42e7f0ef9d1a38a1
+  avl-tree:
+    title: AVL strom
+    summary: Udržuje výšky podstromů každého vrcholu v rozdílu nejvýše jedna pomocí jednoduchých a dvojitých rotací.
+    of: sha256:76bf3dcad6e6cbf0
+  b-link-tree:
+    title: B-link strom
+    summary: B-strom s odkazy na pravé sourozence, takže vyhledávání běží souběžně s dělením vrcholů při minimálním zamykání.
+    of: sha256:4e22a4f3ced1e2ad
+  b-tree:
+    title: B-strom
+    summary: Vrcholy o velikosti diskové stránky se při zaplnění dělí, takže vyhledávání navštíví log_M n stránek.
+    of: sha256:0768f6fad3774cdf
+  balanced-parentheses-tree:
+    title: Strom ve vyvážených závorkách
+    summary: Strom uložený jako posloupnost závorek z průchodu do hloubky, v němž se naviguje dotazy na převis závorek.
+    of: sha256:550aa4fdf6ba227d
+  binary-search:
+    title: Binární vyhledávání
+    summary: Půlí seřazený interval, v němž může klíč ležet, nejvýše lg n krát.
+    of: sha256:6044adcb77ec9e64
+  binary-trie:
+    title: Binární trie
+    summary: "Klíče jsou jen v listech a vnitřní vrcholy se větví podle bitů: tvar nezávisí na pořadí vkládání."
+    of: sha256:af98853a4ce8a841
+  bitmap-index:
+    title: Bitmapový index
+    summary: Jeden bitový vektor pro každou různou hodnotu sloupce; na výběry odpovídá bitovými operacemi AND a OR.
+    of: sha256:e5cc1dfc182921ac
+  bloom-filter:
+    title: Bloomův filtr
+    summary: Příslušnost k množině v bitovém poli nastavovaném k hašovacími funkcemi, s falešně pozitivními, ale bez falešně negativních odpovědí.
+    of: sha256:b10d4ee6aa6f5505
+  brent-hashing:
+    title: Brentova varianta otevřeného adresování
+    summary: Přesune již uložený klíč dál po jeho vlastní posloupnosti dotazů, kdykoli to zkrátí hledání právě vkládaného klíče.
+    of: sha256:6f7059f364cf550d
+  brodal-okasaki-priority-queue:
+    title: Brodalova–Okasakiho prioritní fronta
+    summary: Čistě funkcionální prioritní fronta s operacemi insert, find-min a meld v O(1) a delete-min v O(log n), získaná bootstrappingem zešikmených binomiálních hald.
+    of: sha256:9252994b2c63c819
+  bronson-concurrent-avl:
+    title: Bronsonův optimistický AVL strom
+    summary: Souběžný AVL strom s uvolněným vyvážením, optimistickým ověřováním verzí při čtení předáváním od vrcholu k vrcholu a částečně externím mazáním.
+    of: sha256:3885907c9f5f38b4
+  bst-delete-join:
+    title: Mazání a spojení v binárním vyhledávacím stromu
+    summary: Smaže klíč spojením jeho dvou podstromů a ukáže, co opakované mazání udělá s tvarem stromu.
+    of: sha256:f03a54ecd18ea089
+  bst-range-search:
+    title: Intervalové vyhledávání v binárním vyhledávacím stromu
+    summary: Všechny klíče mezi dvěma mezemi, nalezené návštěvou jen těch podstromů, které je mohou obsahovat.
+    of: sha256:923ece2688709e75
+  bst-root-insertion:
+    title: Vkládání do kořene
+    summary: Vloží nový klíč dole a rotacemi ho vynese až do kořene.
+    of: sha256:51a6eb53e72d9d95
+  bst-rotations:
+    title: Rotace v binárním vyhledávacím stromu
+    summary: Rotace vymění rodiče s potomkem a zachová uspořádání; z tohoto kroku je postaven každý vyvážený strom.
+    of: sha256:e8cf67c91102e6ad
+  bst-search-insert:
+    title: Binární vyhledávací strom
+    summary: Vyhledává a vkládá porovnáváním od kořene dolů; tvar určuje pořadí vkládání.
+    of: sha256:1c74d475d5dce128
+  burst-trie:
+    title: Burst trie
+    summary: Trie, jejíž listy jsou malé kontejnery řetězců, které se po přílišném zvětšení rozpadnou na vrcholy trie.
+    of: sha256:83c299c31a14a8f6
+  bw-tree:
+    title: Bw-strom
+    summary: B-strom bez latchů, který aktualizace připojuje jako delta záznamy operací compare-and-swap přes mapovací tabulku stránek.
+    of: sha256:8c7cf21ae1f75262
+  cache-oblivious-b-tree:
+    title: B-strom nezávislý na parametrech cache
+    summary: Vyhledávací strom ve van Emde Boasově uspořádání nad řídce zaplněným polem, efektivní pro každou velikost bloku, aniž by ji znal.
+    of: sha256:ae2c5618297e86e0
+  cartesian-tree:
+    title: Kartézský strom
+    summary: Binární strom uspořádaný symetricky podle pozice a haldově podle hodnoty, postavený z posloupnosti v lineárním čase pomocí zásobníku.
+    of: sha256:e3f0be33a7e8abd8
+  chd-minimal-perfect-hashing:
+    title: Hash, displace and compress (CHD)
+    summary: "Minimální perfektní hašovací funkce: klíče se rozdělí do přihrádek a pro každou přihrádku se hledá hodnota posunutí."
+    of: sha256:2f6a4af692ef2a6e
+  chuang-goldberg-deque:
+    title: Chuangova–Goldbergova obousměrná fronta v reálném čase
+    summary: Čistě funkcionální obousměrná fronta s vkládáním a odebíráním na obou koncích v O(1) v nejhorším případě díky postupné přestavbě předního a zadního seznamu.
+    of: sha256:6b0020a9922a3c45
+  coalesced-hashing:
+    title: Srůstající hašování
+    summary: "Řetězení uvnitř samotné tabulky: kolidující klíče se propojují přes volná místa ze sklepa nebo z konce tabulky."
+    of: sha256:3c38368ab67c5082
+  concurrent-cuckoo-hashing:
+    title: Souběžné kukaččí hašování
+    summary: Kukaččí hašování pro mnoho vláken s krátkými vytěsňovacími cestami hledanými do šířky a jemnozrnnými zámky.
+    of: sha256:7f165f082aa3d333
+  confluently-persistent-tries:
+    title: Konfluentně perzistentní trie
+    summary: Trie, jejichž verze lze nejen větvit, ale i slučovat, což dává správu verzí souborových stromů s efektivním slučováním.
+    of: sha256:126bc8dcfaccba7f
+  count-heuristic-list:
+    title: Seznam podle četnosti přístupů
+    summary: Samoorganizující se seznam udržovaný v klesajícím pořadí počtu přístupů.
+    of: sha256:c6733aee023701ca
+  count-min-sketch:
+    title: Count-min sketch
+    summary: Odhady četností z mřížky čítačů, jeden řádek na hašovací funkci; čte se minimum přes řádky.
+    of: sha256:116a0fc56fd45b78
+  count-sketch:
+    title: Count sketch
+    summary: Odhady četností z čítačů se znaménkem; bere se medián přes řádky, takže se kolize vyruší.
+    of: sha256:5bed3bcabae3e387
+  counting-bloom-filter:
+    title: Čítací Bloomův filtr
+    summary: Bloomův filtr s malými čítači místo bitů, takže prvky lze i mazat.
+    of: sha256:7fe7a3e737d01436
+  cow-b-tree:
+    title: B-strom s kopírováním při zápisu
+    summary: Aktualizace kopírují cestu od listu ke kořeni místo přepisování stránek, takže snímky a klony jsou levné.
+    of: sha256:ed2599e41e7c46ea
+  ctrie:
+    title: Ctrie
+    summary: Bezzámkový souběžný HAMT (hash array mapped trie) s atomickými snímky v konstantním čase díky nepřímým vrcholům označeným generací.
+    of: sha256:b42653a154e5ac37
+  cuckoo-filter:
+    title: Kukaččí filtr
+    summary: Přibližný test příslušnosti, který ukládá krátké otisky do kukaččí hašovací tabulky a podporuje mazání.
+    of: sha256:4f724bee918b54b2
+  cuckoo-hashing:
+    title: Kukaččí hašování
+    summary: Dvě tabulky a dvě hašovací funkce; vkládaný klíč vytlačí obyvatele na jeho druhé místo a tak dál, dokud se všechny klíče neusadí.
+    of: sha256:4d5dcda618c5653f
+  de-la-briandais-trie:
+    title: De la Briandaisova trie
+    summary: Trie, jejíž potomci jsou ve spojových seznamech; na řídkých abecedách šetří paměť za cenu rychlosti.
+    of: sha256:8964ae07c1f7b656
+  deterministic-skip-list:
+    title: Deterministický skip list
+    summary: Skip list, jehož úrovně se místo hodů mincí řídí pravidlem mezer 1-2-3, takže vyhledávání je logaritmické i v nejhorším případě.
+    of: sha256:d785fabf3fc5c7af
+  dfuds:
+    title: Posloupnost unárních stupňů do hloubky (DFUDS)
+    summary: Stupně vrcholů zapsané unárně závorkami v pořadí průchodu do hloubky; spojují rychlý přístup k potomkům s operacemi nad podstromy.
+    of: sha256:8ad340a4a9a90e7c
+  dietz-fully-persistent-array:
+    title: Plně perzistentní pole (Dietz)
+    summary: Každá verze pole zůstává čitelná i měnitelná, s přístupem v čase O(log log n) díky udržování pořadí nad stromem verzí.
+    of: sha256:9c88f9ea69a5951b
+  digital-search-tree:
+    title: Digitální vyhledávací strom
+    summary: Větví se podle bitů klíče, jeden na úroveň, a klíče ukládá ve vnitřních vrcholech.
+    of: sha256:c2810295ba70d156
+  double-array-trie:
+    title: Trie ve dvojici polí
+    summary: Trie uložená ve dvou celočíselných polích, base a check, s přechody v konstantním čase a v malém prostoru.
+    of: sha256:ff52b50a9740ef5e
+  double-hashing:
+    title: Dvojité hašování
+    summary: Délku kroku dotazů určuje druhá hašovací funkce, což rozbíjí shluky lineárního zkoušení.
+    of: sha256:7edc90f585031fa9
+  dsw-rebalance:
+    title: Dayovo–Stoutovo–Warrenovo vyvážení
+    summary: "Vyváží binární vyhledávací strom v lineárním čase a konstantní paměti: narovná ho do „liány“ a rotacemi ho složí zpět."
+    of: sha256:26b3455755ca77e1
+  dynamic-hash-table:
+    title: Dynamická hašovací tabulka
+    summary: Jakmile je tabulka zaplněna z více než poloviny, zdvojnásobí se a přehašuje, takže každá operace zůstává v průměru konstantní.
+    of: sha256:4a0ea02a1921c767
+  dynamic-perfect-hashing:
+    title: Dynamické perfektní hašování
+    summary: Perfektní hašování FKS zdynamizované přestavbou jednotlivých přihrádek nebo celé tabulky podle toho, jak se plní.
+    of: sha256:16d07a0694000161
+  elias-fano:
+    title: Eliasovo–Fanovo kódování
+    summary: Seřazená posloupnost celých čísel s doslovně uloženými dolními bity a unárně zapsanými horními, blízko informačně-teoretickému minimu.
+    of: sha256:69a68e8565a44504
+  ellen-lock-free-bst:
+    title: Neblokující binární vyhledávací strom
+    summary: Bezzámkový binární vyhledávací strom s klíči v listech, jehož aktualizace koordinují příznaky na vnitřních vrcholech.
+    of: sha256:f492396cc915c3ed
+  exponential-search:
+    title: Exponenciální vyhledávání
+    summary: Zdvojnásobuje index dotazu, dokud nepřekročí klíč, a pak binárně hledá v posledním intervalu; cena roste s pozicí klíče.
+    of: sha256:4571930261d8675f
+  exponential-search-tree:
+    title: Exponenciální vyhledávací strom
+    summary: Vyhledávací strom, jehož stupně vrcholů klesají směrem k listům dvojitě exponenciálně, takže statické celočíselné vyhledávání převádí na dynamické.
+    of: sha256:65a51d07567f21d0
+  extendible-hashing:
+    title: Rozšiřitelné hašování
+    summary: Adresář indexovaný vedoucími bity haše, který se při dělení stránky zdvojnásobí.
+    of: sha256:a32a0fb3985eb67e
+  eytzinger-search:
+    title: Binární vyhledávání v Eytzingerově uspořádání
+    summary: Binární vyhledávání v poli uloženém po vrstvách jako halda, takže dotazy procházejí pamětí předvídatelně.
+    of: sha256:cb0370a4fe9e619d
+  fibonacci-hashing:
+    title: Fibonacciho hašování
+    summary: Multiplikativní hašování zlatým řezem přeškálovaným na velikost slova; indexem jsou horní bity.
+    of: sha256:88c350ed82bd080f
+  fibonacci-search:
+    title: Fibonacciho vyhledávání
+    summary: Prohledává seřazené pole dělením ve Fibonacciho číslech, takže dotazy vystačí se sčítáním a odčítáním.
+    of: sha256:90c03966f410dd1d
+  fks-perfect-hashing:
+    title: Perfektní hašování FKS
+    summary: Statická dvouúrovňová tabulka, jejíž přihrádky se znovu hašují do tabulek kvadratické velikosti bez kolizí.
+    of: sha256:dee9ec77b87d4aa2
+  flajolet-martin:
+    title: Flajoletovo–Martinovo počítání
+    summary: Počet různých prvků odhadnutý z pozic nejnižších jedničkových bitů v hašovaných hodnotách.
+    of: sha256:f56e728ac5f7d19e
+  fractional-cascading:
+    title: Zlomkové kaskádování
+    summary: Hledá jeden klíč v mnoha seřazených seznamech; vzorky každého seznamu jsou vpleteny do dalšího, takže jedno binární vyhledávání poslouží všem.
+    of: sha256:0e02b6f8199cc48c
+  fusion-tree:
+    title: Fúzní strom (fusion tree)
+    summary: B-strom se stupněm větvení polynomiálním ve velikosti slova, jehož vrcholy porovnají klíč se všemi oddělovači v konstantním čase operacemi nad slovy.
+    of: sha256:3b94515537c55793
+  garsia-wachs:
+    title: Garsiův–Wachsův algoritmus
+    summary: Optimální abecední strom postavený opakovaným slučováním nejlevější lokálně minimální dvojice vah.
+    of: sha256:d703ae51f5b34a04
+  graveyard-hashing:
+    title: Graveyard hashing
+    summary: Lineární zkoušení, které při přestavbě rozmístí v pravidelných rozestupech náhrobky, a brání tak primárnímu shlukování i při častém vkládání a mazání.
+    of: sha256:9a1d9e50f74feb79
+  harris-linked-list:
+    title: Harrisův bezzámkový spojový seznam
+    summary: Bezzámkový seřazený spojový seznam, který před odpojením vrcholu operací compare-and-swap nejprve označí jeho ukazatel na následníka.
+    of: sha256:1af1690716a28537
+  hat-trie:
+    title: HAT-trie
+    summary: Burst trie, jejímiž kontejnery jsou polní hašovací tabulky šetrné k cache.
+    of: sha256:7d83d7c2278a3a0a
+  hopscotch-hashing:
+    title: Hopscotch hašování
+    summary: Otevřené adresování, které drží každý klíč v pevném okolí jeho domovské přihrádky a sleduje je bitmapou.
+    of: sha256:8a07c53e46d221ba
+  hu-tucker:
+    title: Huův–Tuckerův algoritmus
+    summary: Optimální abecední binární strom pro vážené listy v čase O(n log n).
+    of: sha256:267b1f6f5122a8f8
+  hyperloglog:
+    title: HyperLogLog
+    summary: Počet různých prvků z registrů, které drží nejdelší úvodní běh nul v hašovaných hodnotách, spojených harmonickým průměrem.
+    of: sha256:4b1cc793dad33cc9
+  indexed-sequential-access:
+    title: Indexsekvenční přístup
+    summary: Klíče v seřazených stránkách s indexem jejich prvních klíčů, předchůdce každého databázového indexu.
+    of: sha256:96c553f15244d2bf
+  interpolation-search:
+    title: Interpolační vyhledávání
+    summary: "Polohu klíče odhaduje z jeho hodnoty, nikoli ze středu: lg lg n na rovnoměrně rozdělených klíčích."
+    of: sha256:332b7b84f51542f1
+  interpolation-search-tree:
+    title: Interpolační vyhledávací strom
+    summary: Strom, jehož vrcholy drží přibližnou tabulku pořadí, s očekávaným časem hledání O(log log n) na hladkých rozděleních klíčů.
+    of: sha256:545def11722eb9d3
+  interval-tree:
+    title: Intervalový strom
+    summary: Vyhledávací strom intervalů s klíčem v levém konci, rozšířený o největší pravý konec v každém podstromu, pro hledání překryvů.
+    of: sha256:5f28cd89f9fb3792
+  join-based-set-operations:
+    title: Stromové algoritmy založené na operaci join
+    summary: Sjednocení, průnik a rozdíl vyvážených stromů postavené na jediné operaci join pro každé schéma vyvažování.
+    of: sha256:99dadf2217e51730
+  judy-array:
+    title: Judy pole
+    summary: Radixový strom s 256 větvemi a mnoha komprimovanými typy vrcholů o velikosti řádků cache.
+    of: sha256:1c4933ab2113fab8
+  jump-search:
+    title: Skokové vyhledávání
+    summary: Prochází seřazené pole po blocích délky zhruba odmocnina z n a pak lineárně hledá v bloku, který musí klíč obsahovat.
+    of: sha256:e9af85b04ceca49d
+  k-ary-search:
+    title: k-ární vyhledávání
+    summary: V každém kroku dělí seřazené pole na k částí a oddělovače porovnává paralelně instrukcemi SIMD.
+    of: sha256:1c22039eb8ac5c35
+  lazy-segment-tree:
+    title: Segmentový strom s línou propagací
+    summary: Segmentový strom, který intervalové aktualizace odkládá jako značky ve vrcholech a posouvá je dolů, až když tudy prochází dotaz.
+    of: sha256:3f6e065d9f9b3df8
+  lc-trie:
+    title: Trie s kompresí úrovní
+    summary: Patricia trie, jejíž úplné horní úrovně jsou sbaleny do jednotlivých širokých vrcholů; používá se pro vyhledávání IP tras.
+    of: sha256:1c3aa0d97f184722
+  lcfs-hashing:
+    title: Hašování LCFS (last-come-first-served)
+    summary: Otevřené adresování, v němž nový klíč obsadí své domovské místo a obyvatele odsune dál, čímž klesá rozptyl délky hledání.
+    of: sha256:b0766a2457d01da4
+  learned-index:
+    title: Naučený index
+    summary: Model rozdělení klíčů předpoví pozici klíče v seřazeném poli a omezené lokální hledání ji zpřesní.
+    of: sha256:d413926e00e3a375
+  left-leaning-red-black-tree:
+    title: Levicový červeno-černý strom
+    summary: Červeno-černý strom, jehož červené hrany se kloní doleva; odpovídá jedna ku jedné 2-3 stromům a má málo případů k ošetření.
+    of: sha256:34b28fc56e1c7e09
+  linear-counting:
+    title: Lineární počítání
+    summary: Počet různých prvků odhadnutý z podílu prázdných buněk v hašované bitmapě.
+    of: sha256:f655bc1234fb11ce
+  linear-hashing:
+    title: Lineární hašování
+    summary: Hašovaný soubor, který roste po jedné přihrádce v pevném pořadí dělení, bez adresáře.
+    of: sha256:2da45ae1f87cf682
+  linear-probing:
+    title: Hašování s lineárním zkoušením
+    summary: Při kolizi zkusí další místo; je vidět, jak vznikají shluky a vše zpomalují.
+    of: sha256:482ca9070265ab74
+  lock-free-skip-list:
+    title: Bezzámkový skip list
+    summary: Skip list, jehož úrovně se propojují operací compare-and-swap, takže se vyhledávání nikdy neblokuje.
+    of: sha256:93be8c9d7762a21f
+  louds:
+    title: Posloupnost unárních stupňů po vrstvách (LOUDS)
+    summary: Strom o n vrcholech v přibližně 2n bitech; stupeň každého vrcholu je zapsán unárně v pořadí průchodu do šířky.
+    of: sha256:b510d1034af782ef
+  lsm-tree:
+    title: LSM strom (log-structured merge tree)
+    summary: Zápisy se hromadí v paměti a úroveň po úrovni slévají do seřazených běhů na disku; dražší čtení je cenou za propustnost zápisu.
+    of: sha256:b7d996b04f77e3aa
+  masstree:
+    title: Masstree
+    summary: Trie z B+ stromů s klíči po 8bajtových úsecích, s optimistickým čtením bez zámků a jemnozrnným zamykáním zápisů na vícejádrových strojích.
+    of: sha256:1192ebc44c8cd308
+  michael-lock-free-hash:
+    title: Michaelova bezzámková hašovací tabulka
+    summary: Bezzámková hašovací tabulka složená z jednoho bezzámkového uspořádaného seznamu na každou přihrádku.
+    of: sha256:ee9b3fe26438139b
+  misra-gries:
+    title: Misrův–Griesův souhrn
+    summary: Časté položky proudu udržované s k-1 čítači, které se všechny sníží, když nová položka nenajde volný čítač.
+    of: sha256:93841b39ebe0d4c2
+  morris-traversal:
+    title: Morrisův průchod
+    summary: Průchod inorder bez zásobníku a rekurze, který používá dočasné odkazy u předchůdce každého vrcholu.
+    of: sha256:a428fb363958cee0
+  move-to-front-list:
+    title: Seznam s přesunem na začátek
+    summary: Samoorganizující se seznam, který každý nalezený klíč přesune na začátek, takže často žádané klíče se najdou brzy.
+    of: sha256:98eed7d9f5443688
+  multi-splay-tree:
+    title: Multi-splay strom
+    summary: Strom splay stromů nad preferovanými cestami, O(log log n)-kompetitivní a s amortizovanou cenou O(log n) na přístup.
+    of: sha256:8697e83acd8d67a7
+  multiversion-b-tree:
+    title: Víceverzový B-strom
+    summary: Částečně perzistentní B-strom, v němž dotaz na libovolnou verzi stojí tolik I/O operací jako v efemérním B-stromu, díky dělení bloků podle verzí a klíčů.
+    of: sha256:90714671b4b3b549
+  multiway-trie:
+    title: Vícecestná trie
+    summary: "R odkazů na vrchol, jeden pro každý znak: rychlá, ale velkorysá k paměti."
+    of: sha256:d0ffd908a63052af
+  natarajan-mittal-bst:
+    title: Natarajanův–Mittalův bezzámkový strom
+    summary: Bezzámkový externí binární vyhledávací strom, který označuje hrany místo vrcholů.
+    of: sha256:168148f3c5d3ab86
+  nearly-optimal-bst:
+    title: Mehlhornův téměř optimální vyhledávací strom
+    summary: Volí každý kořen tak, aby váhy přístupů na obou stranách byly co nejvyrovnanější, a od optima se liší nejvýše o konstantu.
+    of: sha256:d9a997c9e51ffce2
+  node-copying-persistence:
+    title: Perzistence kopírováním vrcholů
+    summary: Perzistence s volnými místy pro úpravy v každém vrcholu, který se kopíruje až po jejich zaplnění; amortizovaný prostor na aktualizaci je O(1).
+    of: sha256:c02799c478602716
+  okasaki-red-black-tree:
+    title: Funkcionální červeno-černý strom
+    summary: Čistě funkcionální vkládání do červeno-černého stromu s jedinou vyvažovací funkcí, která pokrývá čtyři případy rotace.
+    of: sha256:394cc4ee1bec9b52
+  order-statistic-tree:
+    title: Strom pořadových statistik
+    summary: Vyhledávací strom, jehož vrcholy ukládají velikosti podstromů a který odpovídá na dotazy rank a select v logaritmickém čase.
+    of: sha256:2978a8bcba27a391
+  ordered-hashing:
+    title: Uspořádaná hašovací tabulka
+    summary: Otevřené adresování, které udržuje každou posloupnost dotazů seřazenou, takže neúspěšné hledání skončí dříve.
+    of: sha256:eaf3f468ef512303
+  patricia-trie:
+    title: Patricia trie
+    summary: Trie, která přeskakuje bity, kde se nic nevětví, a má přesně jeden vrchol na klíč.
+    of: sha256:cd476b4ed27220b9
+  plus-minus-one-rmq:
+    title: ±1 dotaz na minimum v intervalu
+    summary: Dotazy na minimum v konstantním čase v polích, jejichž sousední prvky se liší o jedna, díky tabulce všech možných tvarů bloku.
+    of: sha256:fbb774d61d49f936
+  prefix-b-tree:
+    title: Prefixový B-strom
+    summary: B+ strom, jehož vnitřní oddělovače jsou nejkratší prefixy, které od sebe odliší sousední klíče.
+    of: sha256:e34f7581335758d7
+  quadratic-probing:
+    title: Kvadratické zkoušení
+    summary: Otevřené adresování, jehož i-tý dotaz po kolizi se posouvá o kvadratickou funkci i, čímž rozbíjí primární shluky.
+    of: sha256:4e91dc368e037fb4
+  quotient-filter:
+    title: Kvocientový filtr
+    summary: Přibližný test příslušnosti, který ukládá zbytky hašů do tabulky s lineárním zkoušením indexované podílem, se třemi bity metadat na místo.
+    of: sha256:dac7d0db37711c26
+  randomized-bst:
+    title: Randomizovaný binární vyhledávací strom
+    summary: Každý vložený klíč se stane kořenem se správnou pravděpodobností, takže strom je náhodný bez ohledu na pořadí vkládání.
+    of: sha256:e7d0e9a3ec98facf
+  range-majority-query:
+    title: Dotaz na většinový prvek intervalu
+    summary: Vrátí prvek, který tvoří více než polovinu podpole, pokud existuje, v konstantním čase a lineárním prostoru.
+    of: sha256:f20ed5fac19c6836
+  range-median-query:
+    title: Dotaz na medián intervalu
+    summary: K-tá nejmenší hodnota libovolného podpole, včetně mediánu, v čase O(log n / log log n) se strukturou lineární velikosti.
+    of: sha256:d0e1b3555c1620bc
+  range-mode-query:
+    title: Dotaz na modus intervalu
+    summary: Nejčastější hodnota libovolného podpole v sublineárním čase z předem spočítaných modů bloků a seznamů výskytů jednotlivých hodnot.
+    of: sha256:ef71f9a16a26be53
+  rank-select-bitvector:
+    title: Rank a select na bitovém vektoru
+    summary: Bitový vektor s malými adresáři, který v konstantním čase spočítá jedničky po libovolnou pozici a najde i-tou z nich.
+    of: sha256:a0fa0cfe2543f8b6
+  red-black-tree:
+    title: Červeno-černý strom
+    summary: Binární strom, který červenými hranami kóduje vrcholy 2-3-4 stromu a jehož hloubka nepřesáhne 2 lg n.
+    of: sha256:6b1f52873ea1b34f
+  retroactive-data-structures:
+    title: Retroaktivní datové struktury
+    summary: Operace lze vkládat a mazat v minulosti a současný stav se podle toho změní, zatímco perzistence se starých verzí jen dotazuje.
+    of: sha256:d00fa99dea576a0a
+  ribbon-filter:
+    title: Ribbon filtr
+    summary: Statický filtr, který řeší pásovou lineární soustavu nad GF(2), a ukládá tak otisky blízko prostorové meze.
+    of: sha256:127674103ec7f97b
+  roaring-bitmap:
+    title: Roaring bitmapa
+    summary: Komprimovaná množina celých čísel rozdělená na úseky po 65536 klíčích, každý uložený jako seřazené pole, bitmapa nebo běhy.
+    of: sha256:6242fab23d76cb95
+  robin-hood-hashing:
+    title: Hašování Robin Hood
+    summary: Lineární zkoušení, při němž vkládaný klíč vytlačí každý klíč, který je blíže svému domovskému místu, a délky hledání se tak vyrovnávají.
+    of: sha256:3dfb5210e6ffa10d
+  rrr-bitvector:
+    title: Komprimovaný bitový vektor RRR
+    summary: Komprimovaný bitový vektor, který každý blok kóduje jeho třídou a pořadím v ní a přitom zachovává rank v konstantním čase.
+    of: sha256:bb47f9f4704621f2
+  saddleback-search:
+    title: Sedlové vyhledávání (saddleback search)
+    summary: Najde hodnotu v matici seřazené po řádcích i sloupcích postupem z jednoho rohu.
+    of: sha256:5edb136dd4ae53b0
+  scapegoat-tree:
+    title: Scapegoat strom
+    summary: Strom bez údajů o vyvážení ve vrcholech, který po příliš hlubokém vložení přestaví podstrom nevyváženého předka.
+    of: sha256:779edd92cdeca29f
+  sentinel-search:
+    title: Sekvenční vyhledávání se zarážkou
+    summary: Umístí klíč za konec pole, takže smyčka průchodu může vynechat test mezí.
+    of: sha256:0b60ce6780d30838
+  separate-chaining:
+    title: Hašování s odděleným řetězením
+    summary: Každé místo tabulky drží seznam klíčů, které se do něj hašují.
+    of: sha256:a3d7cb4b92215828
+  sequential-search:
+    title: Sekvenční vyhledávání
+    summary: Prohlíží klíče jeden po druhém, dokud nenarazí na hledaný nebo seznam neskončí.
+    of: sha256:b1538065920a2752
+  shar-binary-search:
+    title: Sharovo binární vyhledávání
+    summary: Binární vyhledávání s dotazy na posunech o mocniny dvou, které nepotřebuje dělení a drží se pevného vzoru dotazů.
+    of: sha256:a7c04f65384d53aa
+  skip-list:
+    title: Skip list
+    summary: "Spojové seznamy naskládané do úrovní, kam každý vrchol povyšuje hod mincí: vyhledávání přeskakuje vpřed."
+    of: sha256:79e82911a4cf2b08
+  space-saving:
+    title: Space-Saving
+    summary: Nejčastějších k položek proudu s k čítači; při příchodu nové položky se nahradí položka nejmenšího čítače.
+    of: sha256:5c99c83214352077
+  sparse-table:
+    title: Řídká tabulka (sparse table)
+    summary: Předem spočítaná minima všech úseků délky mocniny dvou; na idempotentní intervalový dotaz odpoví ze dvou překrývajících se bloků v O(1).
+    of: sha256:cbca5fb0ec2f83af
+  splay-tree:
+    title: Splay strom
+    summary: Každý přístup vyrotuje klíč po dvojicích do kořene, což zároveň zkrátí hloubku cesty na polovinu.
+    of: sha256:22c0f103cbe754ed
+  split-ordered-list:
+    title: Split-ordered list
+    summary: Bezzámková rozšiřitelná hašovací tabulka, jejíž přihrádky jsou zarážky v jediném seznamu seřazeném podle bitově obrácených klíčů.
+    of: sha256:b8c2c6aa56053ebb
+  swiss-table:
+    title: Swiss table
+    summary: Otevřené adresování se souběžným polem 7bitových hašových značek, které se pomocí SIMD zkoumají po šestnácti.
+    of: sha256:ee96c2d2b8725672
+  tabulation-hashing:
+    title: Tabulační hašování
+    summary: Hašování operací XOR nad náhodnými položkami tabulek, které indexují znaky klíče.
+    of: sha256:115929bdd4674d11
+  tango-tree:
+    title: Tango strom
+    summary: Strom pomocných červeno-černých stromů nad preferovanými cestami, O(log log n)-kompetitivní vůči libovolnému binárnímu vyhledávacímu stromu.
+    of: sha256:82403c002f77bd19
+  ternary-search:
+    title: Ternární vyhledávání
+    summary: Extrém unimodální posloupnosti nalezený tak, že se v každém kroku zahodí třetina rozsahu.
+    of: sha256:335a68f0307af44d
+  ternary-search-trie:
+    title: Ternární vyhledávací trie
+    summary: "Jeden znak na vrchol s odkazy menší, rovno a větší: trie stejně úsporná jako vyhledávací strom."
+    of: sha256:d9b24755125eb348
+  threaded-binary-tree:
+    title: Nitěný binární strom
+    summary: Prázdné odkazy na potomky nahrazují ukazatele na sousedy v pořadí inorder, takže průchod nepotřebuje zásobník.
+    of: sha256:59d4b49041a0f456
+  transpose-list:
+    title: Seznam s transpozicí
+    summary: Samoorganizující se seznam, který každý nalezený klíč prohodí s předchůdcem, takže se časté klíče postupně posouvají dopředu.
+    of: sha256:cf3009354541eca2
+  treap:
+    title: Treap
+    summary: Binární vyhledávací strom s náhodnými prioritami v haldovém uspořádání, takže má tvar jako při náhodném pořadí vkládání.
+    of: sha256:de14a0333c48b8a7
+  tree-bitmap:
+    title: Tree bitmap
+    summary: Vícebitová trie pro hledání nejdelšího shodného prefixu, která prefixy a potomky každého vrcholu kóduje dvěma bitmapami.
+    of: sha256:ec783b7f5bc1d765
+  two-choice-hashing:
+    title: Hašování se dvěma volbami
+    summary: Každý klíč jde do méně zaplněné ze dvou náhodných přihrádek, což sníží maximální zaplnění na O(log log n).
+    of: sha256:24c4628a0ab7275d
+  two-dimensional-rmq:
+    title: Dvourozměrný dotaz na minimum
+    summary: Minimum libovolné osově zarovnané podmatice v konstantním čase po lineárním předzpracování; rozšiřuje dotazy na minimum z polí na mřížky.
+    of: sha256:ec5405679a7c45b6
+  two-three-four-tree:
+    title: 2-3-4 strom vyvažovaný shora dolů
+    summary: Cestou dolů rozdělí každý 4-vrchol, takže se vkládání nikdy nemusí vracet nahoru.
+    of: sha256:49f9930bb51e6e49
+  two-three-tree:
+    title: 2-3 strom
+    summary: Vyhledávací strom z 2-vrcholů a 3-vrcholů se všemi listy v téže hloubce; při vkládání se plné vrcholy dělí směrem nahoru.
+    of: sha256:ad7741d06e2b4fdb
+  uniform-binary-search:
+    title: Uniformní binární vyhledávání
+    summary: Binární vyhledávání řízené předem spočítanou tabulkou délek kroků místo dvou pohyblivých mezí.
+    of: sha256:e465da70e71df3a3
+  universal-hashing:
+    title: Univerzální hašování
+    summary: Hašovací funkce náhodně vybraná z rodiny, v níž libovolné dva klíče kolidují s pravděpodobností nejvýše 1/m.
+    of: sha256:33d0020a6472c978
+  van-emde-boas-tree:
+    title: Van Emde Boasův strom
+    summary: Hledání předchůdce v univerzu u celých čísel v čase O(log log u) rekurzí na horní a dolní polovině bitů.
+    of: sha256:3865fd5582484374
+  veb-layout:
+    title: Van Emde Boasovo uspořádání
+    summary: Úplný binární strom uložený rekurzivním dělením v polovině výšky, takže cesta od kořene k listu navštíví O(log_B n) bloků.
+    of: sha256:cdcfa5e0471431b1
+  wavelet-matrix:
+    title: Waveletová matice
+    summary: Bitové vektory waveletového stromu přeskupené do jednoho na úroveň, rychlejší na velkých abecedách.
+    of: sha256:aea1a7fbf078e962
+  wavelet-tree:
+    title: Waveletový strom
+    summary: Strom bitových vektorů, který na každé úrovni dělí abecedu a odpovídá na dotazy rank, select a access nad posloupností.
+    of: sha256:a3ae29d552b670e0
+  wavl-tree:
+    title: Slabý AVL strom
+    summary: Strom vyvážený podle ranků, který je při samotném vkládání totožný s AVL stromem a potřebuje O(1) rotací na aktualizaci.
+    of: sha256:b3839ec2b33a162f
+  weight-balanced-tree:
+    title: Váhově vyvážený strom
+    summary: Binární vyhledávací strom udržovaný ve vyvážení omezením poměru velikostí podstromů v každém vrcholu.
+    of: sha256:df1f40de541ea546
+  x-fast-trie:
+    title: X-fast trie
+    summary: Binární trie nad bity celých čísel s hašovací tabulkou na každé úrovni; nejdelší shodný prefix hledá binárním vyhledáváním přes úrovně.
+    of: sha256:53c8987123f02d3d
+  xor-filter:
+    title: Xor filtr
+    summary: Statický filtr příslušnosti, v němž je otisk klíče XORem tří buněk tabulky; staví se odlupováním hypergrafu.
+    of: sha256:012180086a7d7afc
+  y-fast-trie:
+    title: Y-fast trie
+    summary: X-fast trie nad zástupci malých vyvážených stromů, s hledáním v čase O(log log u) v lineárním prostoru.
+    of: sha256:78f212cafdfac85d
+  z-fast-trie:
+    title: Z-fast trie
+    summary: Komprimovaná trie, jejíž vrcholy se hledají tučným binárním vyhledáváním (fat binary search) přes hašované délky prefixů.
+    of: sha256:b5327b1d052c50ee
+  zip-tree:
+    title: Zip strom
+    summary: Randomizovaný vyhledávací strom s geometricky rozdělenými ranky, který vkládá rozepínáním a maže spínáním cest.
+    of: sha256:4ad8d312d8189642

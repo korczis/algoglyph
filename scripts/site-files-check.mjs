@@ -68,6 +68,12 @@ async function serve() {
   const server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://host').pathname);
     let file = join(DIST, path.startsWith(root) ? path.slice(root.length) : NOT_FOUND);
+    // Pages sends a folder asked for without its slash to the address with it, the query kept
+    if (!path.endsWith('/') && path.startsWith(root) && existsSync(join(file, 'index.html'))) {
+      res.writeHead(301, { location: `${path}/${new URL(req.url, 'http://host').search}` });
+      res.end();
+      return;
+    }
     if (path.endsWith('/')) file = join(file, 'index.html');
     const ok = path.startsWith(root) && file.startsWith(DIST) && existsSync(file) && statSync(file).isFile();
     if (!ok) file = join(DIST, NOT_FOUND);
@@ -119,7 +125,7 @@ async function inBrowser() {
       await context.close();
     }
     // the forwards, each in a context of its own: the documents loaded are the 404 page and the root
-    for (const [typed, to] of [[`p/${live}?seed=7`, `#/p/${live}?seed=7`], ['nowhere/#/collection', '#/collection'], ['collection/', '#/collection'], [`p/${live}.html`, null], [NOT_FOUND, null]]) {
+    for (const [typed, to] of [[`p/${live}/?seed=7`, `#/p/${live}?seed=7`], [`cs/p/${live}/?seed=7`, `cs/#/p/${live}?seed=7`], [`cs/collection/`, 'cs/#/collection'], [`p/${live}/`, null], ['nowhere/#/collection', '#/collection'], ['collection/', '#/collection'], [`p/${live}.html`, null], [NOT_FOUND, null]]) {
       const context = await browser.newContext();
       const page = await context.newPage();
       const documents = [];

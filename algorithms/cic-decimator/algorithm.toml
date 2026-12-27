@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -81,7 +82,7 @@ tool = "algoglyph_cic-decimator"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/cic-decimator/algorithm.rhai"
-digest = "sha256:6fc4c76912c846319a13db2e284a9f81163dc1cab8df1e753844006f703c3df8"
+digest = "sha256:facee0d05a29da6c70ca8638cd63c16253f30904799767c66e475a5a3aed53dc"
 contract_digest = "sha256:c82eef779cfd141e63c1d17ed87feae283f0c8f6823d2450e33cc12d45d67584"
 check = true
 

@@ -26,6 +26,7 @@
 //! builds for `wasm32-unknown-unknown`, where `crates/algoglyph-lab` serves it to the browser; the
 //! MCP protocol ([`mcp`]) needs no socket and is in every build.
 
+pub mod block;
 pub mod cell;
 pub mod contract;
 pub mod dsp;

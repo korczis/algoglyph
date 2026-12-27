@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "cic-decimator",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -15,13 +15,14 @@
         },
         {
           "id": "sizes-and-gain",
-          "statement": "down is 1 to 64, stages 1 to 6 and delay 1 or 2, all whole, and (down·delay)^stages is at most 2^40."
+          "statement": "down is 1 to 64, stages 1 to 6 and delay 1 or 2, all whole, and (down·delay)^stages is at most 2^40 and, times the largest sample, below 2^62."
         }
       ],
       "oracle": "weights-of-the-moving-sums",
       "properties": [
         "one-output-a-block",
         "values-are-the-weighted-sums",
+        "sums-are-the-samples-added-up",
         "gain-and-width",
         "wraps-of-the-running-sums"
       ],
@@ -149,12 +150,12 @@
     },
     "complexity": "N additions a sample coming in and N more an output, no multiplication, and N(1 + M) registers whatever the decimation"
   },
-  "declarations_digest": "sha256:fe5bee362ff5caf8007cc7249efcb49e1f41fde5daff1ab90c69e0d3e2220f7f",
+  "declarations_digest": "sha256:c6601e48f74288c6b02ee2632cefb011f988f3417fbc628f3ae9b9eb07c22555",
   "sources": {
-    "entry": "sha256:a00064aa6732340ec25625f615507376d9a61a1f4aef67573640905396d9fa31",
-    "rhai": "sha256:6fc4c76912c846319a13db2e284a9f81163dc1cab8df1e753844006f703c3df8",
+    "entry": "sha256:f6d2e19a83c01c7b0865902374745f309384c32f6b34ae124549a0604e416a92",
+    "rhai": "sha256:facee0d05a29da6c70ca8638cd63c16253f30904799767c66e475a5a3aed53dc",
     "cases": "sha256:2413e617ededd8597ab8d9165d339e97fc68c5229e6fb9dc4601cc72b81d0b13",
-    "readme": "sha256:a00064aa6732340ec25625f615507376d9a61a1f4aef67573640905396d9fa31",
+    "readme": "sha256:f6d2e19a83c01c7b0865902374745f309384c32f6b34ae124549a0604e416a92",
     "lean": "sha256:d79bec7042520cc5d071b262eebe54c4c93b4ea224f4f1b86231144c8134d9ca"
   },
   "versions": {
@@ -175,6 +176,7 @@
     "properties": [
       "one-output-a-block",
       "values-are-the-weighted-sums",
+      "sums-are-the-samples-added-up",
       "gain-and-width",
       "wraps-of-the-running-sums"
     ],
@@ -208,7 +210,11 @@
     {
       "version": 1,
       "digest": "sha256:fe5bee362ff5caf8007cc7249efcb49e1f41fde5daff1ab90c69e0d3e2220f7f"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:c6601e48f74288c6b02ee2632cefb011f988f3417fbc628f3ae9b9eb07c22555"
     }
   ],
-  "digest": "sha256:1e26969bfbe1e6f11938a646cd608176c3fbd646a7ae0942a82bf9f5bfb09e9d"
+  "digest": "sha256:328093234e708849caa430bab1932edab9bf1b7e5b7813b571f8ffe7700cf300"
 }

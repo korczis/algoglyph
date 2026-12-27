@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "digital-pll",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -36,7 +36,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model in exact fractions and while no error wraps, the recursion the phase error obeys whatever the tone's frequency, that a locked loop stays locked, that a loop at rest has no phase error and the tone's own frequency, that the frequency is where it began plus the second gain times the errors added up, that both gains at 1 remove any error in two samples, and that each reference case has the exact last error and frequency stated. Nothing proves that the loop catches a tone from far away, or anything about noise or rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model in exact fractions, where a sample is known by the angle it stands at: that whatever the samples, the phase stays within half a turn, every error too, and the frequency is the start plus the second gain times the errors added up; that samples of no length leave the frequency alone; that the count of settled samples is the length of the last run of errors within a hundredth of a turn; that with every pair of gains the script accepts, the recursion without wraps brings the error of a steady tone to zero and the frequency to the tone's, from any beginning, the squared error falling at least by a fixed share a sample; that the loop with its wraps does the same from any beginning whose first two errors are small enough, with the bound stated; that the only state at rest is no error at the tone's own frequency; that both gains at 1 remove any error in two samples; and that each reference case has the last error stated, exactly, and the frequency held at that sample before its correction. Nothing proves that the loop catches a tone from farther away, that the script's sine, cosine and arctangent give the angle, or anything about noise or rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.DigitalPll",
@@ -157,13 +157,13 @@
     },
     "complexity": "O(1) a sample, one sine and cosine, one arctangent and a few multiplications, and two numbers kept between samples"
   },
-  "declarations_digest": "sha256:cb00dd1820f841175c8d127d32d17c0a1c881bc14264d7545ba6dc2410f584e4",
+  "declarations_digest": "sha256:7c13d43217bac42506534c40ea8407045e12f8d4eee3afaa6ea9d5b865311be4",
   "sources": {
-    "entry": "sha256:d1b9d2bbafc1f43e4d2e3c43095ca0efaf35194c5c2d3d52a6645e4c9fac9b61",
-    "rhai": "sha256:d0dadc42ffaff3e46f2f24b94422528296f0a8f1a9b203e8c9b3e53f27b8acc0",
+    "entry": "sha256:b63fbe4fbb84969d5e1fc2062e6bbe3695a7905b93875bf14b8e972ae2770035",
+    "rhai": "sha256:20a0a04fd971ba72c1e33065d5a802d589bdb87cfcd6a32f186abb2466954899",
     "cases": "sha256:2e1748e961c0a62c297a1b0d5e2dab63a366763a0853001abc5effd1f41af7b1",
-    "readme": "sha256:d1b9d2bbafc1f43e4d2e3c43095ca0efaf35194c5c2d3d52a6645e4c9fac9b61",
-    "lean": "sha256:74821f2c56c13713fe5e30f1e44f647adcdddd924d129dc9c07c88577664bf59"
+    "readme": "sha256:b63fbe4fbb84969d5e1fc2062e6bbe3695a7905b93875bf14b8e972ae2770035",
+    "lean": "sha256:1e276b79f7205d1e65024c6cc108465ca31b17fb277ede6202d536a11f91fca3"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -192,7 +192,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/digital-pll/algorithm.lean",
-      "digest": "sha256:74821f2c56c13713fe5e30f1e44f647adcdddd924d129dc9c07c88577664bf59",
+      "digest": "sha256:1e276b79f7205d1e65024c6cc108465ca31b17fb277ede6202d536a11f91fca3",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -217,7 +217,11 @@
     {
       "version": 1,
       "digest": "sha256:cb00dd1820f841175c8d127d32d17c0a1c881bc14264d7545ba6dc2410f584e4"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:7c13d43217bac42506534c40ea8407045e12f8d4eee3afaa6ea9d5b865311be4"
     }
   ],
-  "digest": "sha256:a9a07ac3231891bdbdc0090e87ca49b7b8d139686e07155e69ba20f938043608"
+  "digest": "sha256:92da86aa45b5fc47ee52daa50b743e15f5e2d7b9ec495ba374bddcdbad80e623"
 }

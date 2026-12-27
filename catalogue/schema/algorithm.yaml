@@ -1,7 +1,8 @@
 # The contract of an algorithm folder (ADR 0021), validated by scripts/lib/schema.mjs and read by
 # scripts/lib/algo.mjs. `parts` is the layout of algorithms/<id>/: what may live there, which
 # status needs it, and where the same part lived before the folder existed (`legacy`, a file
-# there is reported as scattered). `fields` is the shape of algorithm.toml, the folder's derived
+# there is reported as scattered). A part with `manifest: when_present` is named in a manifest only
+# where the folder has it, so declaring one leaves every other manifest as it is. `fields` is the shape of algorithm.toml, the folder's derived
 # manifest: what `just algo sync` writes from the README's front matter (the catalogue entry),
 # public/capabilities.json and the folder's tree. Its block mirrors the capability contract
 # (rule project.capability-contract): one shape for a registry, an inspector, a flow block and
@@ -29,6 +30,11 @@ parts:
     path: algorithm.lean
     kind: file
     doc: A Lean 4 statement or proof of the algorithm. Reported missing when absent, never faked.
+  proof_review:
+    path: proof-review.yaml
+    kind: file
+    manifest: when_present
+    doc: The record of an independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed) - who wrote the proof, which model of another vendor read it and when, the verdict, what the proof says and which points stay open, bound to the text by its SHA-256. Required by `scripts/lean-review.mjs` for every proof a change adds or edits.
   cases:
     path: cases.json
     kind: file
@@ -172,4 +178,4 @@ fields:
   parts:
     type: map
     required: true
-    doc: Every part named under parts above, true when the folder has it; derived from the tree (its fields are the part names, never listed twice).
+    doc: Every part named under parts above, true when the folder has it (a part whose `manifest` is `when_present` is left out when it does not); derived from the tree (its fields are the part names, never listed twice).

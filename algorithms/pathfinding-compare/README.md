@@ -31,7 +31,7 @@ pedagogy:
     - Read a processed cell as an accepted pop from the priority queue, and count both searches by that one rule.
     - Change the passage, the goal or the estimate and find a map where the first guess no longer holds.
   misconceptions:
-    - A* does not always process fewer cells; with no path, or with h = 0, it processes exactly as many as Dijkstra.
+    - A* never processes more cells than Dijkstra here, but not always fewer; with no path, or with h = 0, it processes exactly as many.
     - The same path cost does not mean the same path; several paths can be equally short.
     - The replay's speed is a pace for watching, not a measurement of running time.
 algorithm:
@@ -40,7 +40,7 @@ algorithm:
     deterministic: true
   preconditions:
     - Every move costs 1, between the four edge neighbours of a cell.
-    - A*'s estimate never exceeds the true distance (Manhattan distance on this grid, or 0).
+    - One move lowers A*'s estimate by at most 1, and the estimate is 0 at the goal (Manhattan distance on this grid, or 0), so it never exceeds the true distance.
   postconditions:
     - Both searches return a shortest path when one exists, and report no path otherwise.
   invariants:
@@ -82,7 +82,7 @@ claims:
     readout: 'A*: processed cells'
     expect: { value: 125 }
   - id: dijkstra-processes-more-here
-    statement: Dijkstra processes 219 cells on the default map before it processes the goal.
+    statement: Dijkstra processes 219 cells on the default map, the goal included.
     readout: 'Dijkstra: processed cells'
     expect: { value: 219 }
   - id: h-zero-is-dijkstra
@@ -121,8 +121,8 @@ Guess first: will Dijkstra and A* find paths of the same length, and which of th
 
 Both searches run in the Rust kernel of the capability algoglyph.pathfinding.compare, the same code the command line, scripts, the local HTTP host and the MCP server call, and the page replays the trace it returns. Each search keeps a priority queue of cells. Dijkstra takes next the cell with the smallest cost so far, g. A* takes the cell with the smallest g + h, where h estimates the distance left: here the Manhattan distance to the goal, which can never be more than the true distance on a grid where every move costs 1, or h = 0.
 
-A processed cell is one taken from the queue and accepted: the start and the goal count. When a cell's cost improves after it was queued, it is queued again, and the older entry, popped later, is skipped and counted apart. Neighbours are tried north, east, south, west, and cells of equal priority leave the queue in the order they entered it; both searches follow the same rules, so with h = 0 A* is Dijkstra cell for cell.
+A processed cell is one taken from the queue and accepted: the start and the goal count. When a cell's cost improves after it was queued, it is queued again, and the older entry is skipped and counted apart if it is popped before the search ends. Neighbours are tried north, east, south, west, and cells of equal priority leave the queue in the order they entered it; both searches follow the same rules, so with h = 0 A* is Dijkstra cell for cell.
 
 Every move costs 1, so a path's cost is its number of moves, counted from the path itself. A map with no path shows no path, never a path of length 0. Two searches can return different paths of the same cost: several paths can be equally short.
 
-The map, the passage, the goal and the estimate travel in the link; a guess does not. One map is one measurement: how many cells A* saves depends on the walls and the goal, and on some maps it saves none.
+The map, the passage, the goal and the estimate travel in the link; a guess does not. One map is one measurement: how many cells A* saves depends on the walls and the goal, and on some maps it saves none. It never costs any: every cell A* processes, Dijkstra processes too, which is proved in Lean for a model of the search, on every map.

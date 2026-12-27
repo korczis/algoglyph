@@ -115,15 +115,17 @@ import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
 import { auditLessons } from './lib/audit-lessons.mjs';
 import { loadLessons } from './lib/lessons.mjs';
-import { auditFlowCells, auditLeave, auditLock, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditFlowCells, auditLeave, auditLock, auditProse, auditReach, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
+import { auditCharts } from './lib/audit-charts.mjs';
 import { auditContract, contractSample } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
 import { toolName } from './lib/algorithm-tools.mjs';
+import { docNames } from './lib/audit-docs.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { labTools } from './lib/lab-tools.mjs';
 import { saidInputs } from '../src/core/inputs.ts';
@@ -289,6 +291,16 @@ const TYPES = {
 if (!URL_ARG && !existsSync(join(DIST, 'index.html'))) {
   console.error(`audit-ui: ${DIST}/index.html missing; run npm run build first`);
   process.exit(2);
+}
+// the command line the flow checks run (scripts/flow.mjs) computes with the audited site's own lab
+// module: this job downloads dist and has no src/wasm
+if (!URL_ARG) {
+  const found = readdirSync(join(DIST, 'assets')).filter((f) => /^algoglyph_lab-[\w-]+\.wasm$/.test(f));
+  if (found.length !== 1) {
+    console.error(`audit-ui: ${DIST}/assets holds ${found.length} lab modules, not one`);
+    process.exit(2);
+  }
+  process.env.ALGOGLYPH_LAB = join(DIST, 'assets', found[0]);
 }
 
 const serveDist = (req, res) => {
@@ -1357,6 +1369,8 @@ try {
         }
         await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         await guarded(`${where} shipped`, () => auditShipped(bp, { base, where, fail, until, axe, overflow }));
+        await guarded(`${where} prose`, async () => auditProse(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w), names: docNames({ entries: model.entries, ...(await fetch(`${base}sources/names.json`).then((r) => r.json())) }) }));
+        if (desktop && theme === 'dark') await guarded(`${where} reach`, () => auditReach(browser, { base, where, fail, cover }));
         await guarded(`${where} leave`, () => auditLeave(bp, { base, where, fail, until }));
         await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));
@@ -1508,7 +1522,7 @@ try {
         await auditFlowLink({ p, browser, base, where: `${where} link`, fail, viewport: { width: w, height: h }, colorScheme: theme, newPage: page });
         const titles = new Map(model.entries.map((e) => [e.id, e.title]));
         try {
-          await auditFlowStudio({ p, base, where: `${where} studio`, fail, desktop, theme, w, h, shots: SHOTS, axe, titleOf: (id) => titles.get(id) });
+          await auditFlowStudio({ p, base, where: `${where} studio`, fail, desktop, theme, w, h, shots: SHOTS, axe, titleOf: (id) => titles.get(id), newPage: page });
         } catch (e) {
           fail(`${where} studio`, `stopped: ${e.message.split('\n')[0]}`);
         }
@@ -1688,6 +1702,8 @@ try {
           await lp.keyboard.press('c');
           if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
         }
+        // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
+        await guarded(`${label} charts`, () => auditCharts({ context: lc, base, label, page, fail, log }));
         await lc.close();
       }
 
@@ -1732,7 +1748,18 @@ try {
           const assets = readdirSync(join(DIST, 'assets'), { withFileTypes: true })
             .filter((f) => f.isFile() && !f.name.endsWith('.map')).map((f) => `assets/${f.name}`);
           const missing = [...assets, 'index.html', 'revision.txt', 'capabilities.json'].filter((f) => !cached.includes(f));
-          if (missing.length) fail(where, `${missing.length} file(s) not precached: ${missing.slice(0, 5).join(', ')}`);
+          // the install holds the shell only; the active worker fetches the rest by itself, and the
+          // reader may lose the network once it has: every listed file must arrive with no further visit
+          const late = missing.length ? await op.evaluate(async ({ name, want, ms }) => {
+            const end = Date.now() + ms;
+            for (;;) {
+              const held = new Set((await (await caches.open(name)).keys()).map((q) => new URL(q.url).pathname.slice(1)));
+              const left = want.filter((f) => !held.has(f));
+              if (!left.length || Date.now() > end) return left;
+              await new Promise((r) => setTimeout(r, 250));
+            }
+          }, { name: own, want: missing, ms: 120000 }) : [];
+          if (late.length) fail(where, `${late.length} file(s) not cached: ${late.slice(0, 5).join(', ')}`);
           if (cached.includes('sw.js')) fail(where, 'the worker precached itself');
           await new Promise((r) => { srv.close(r); srv.closeAllConnections(); });
           await oc.setOffline(true);
@@ -1747,6 +1774,15 @@ try {
           await op.goto(plateUrl);
           await op.reload({ waitUntil: 'load' });
           await readout(op, `${where} ${plate.id}`, plateUrl);
+          // a page of a route is the app's route offline, in the page's own language, and it draws there
+          for (const [dir, lang] of [['', 'en'], ['cs/', 'cs']]) {
+            await op.goto(`${ob}${dir}p/${plate.id}/`, { waitUntil: 'load' });
+            const want = `${ob}${dir}#/p/${plate.id}`;
+            if (!(await until((u) => location.href === u, want))) fail(where, `${dir}p/${plate.id}/ led to ${op.url()}, not ${want}`);
+            const said = await op.evaluate(() => document.documentElement.lang);
+            if (said !== lang) fail(where, `${dir}p/${plate.id}/ opened a page in ${said}`);
+            await readout(op, `${where} ${dir}p/${plate.id}/`, want);
+          }
           // the livebooks: the index reads capabilities.json, the laboratory computes on the lab
           await op.goto(`${ob}#/book`);
           await op.reload({ waitUntil: 'load' });

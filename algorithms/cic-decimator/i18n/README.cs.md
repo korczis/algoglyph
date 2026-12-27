@@ -37,7 +37,7 @@ Průběžný součet bez sebe sama před několika vzorky je součet vzorků mez
 ## Předpoklady
 
 - bits je celé číslo od 2 do 48 a samples drží 1 až 1024 celých čísel, která se vejdou do registru o tolika bitech.
-- down je 1 až 64, stages 1 až 6 a delay 1 nebo 2, vše celá čísla, a (down·delay)^stages je nejvýš 2^40.
+- down je 1 až 64, stages 1 až 6 a delay 1 nebo 2, vše celá čísla, a (down·delay)^stages je nejvýš 2^40 a krát největší vzorek méně než 2^62.
 
 ## Vstup
 
@@ -98,6 +98,7 @@ konstantu jedna. Poslední hodnoty jsou 16, tedy `gain`, přestože průběžný
 
 - `one-output-a-block`: na každý plný blok vzorků připadá jeden krok, v pořadí, a jeho čísla se vejdou do registru
 - `values-are-the-weighted-sums`: každá hodnota je součet vzorků pod vahami filtru, přesně tam, kde je registr dost široký, a jinak až na násobek jeho velikosti
+- `sums-are-the-samples-added-up`: každý ponechaný průběžný součet jsou dosavadní vzorky, každý započtený tolikrát, kolikrát ho stupně sečtou, až na násobek velikosti registru
 - `gain-and-width`: gain je součet vah, needed nejmenší počet bitů, do kterých se vejde gain krát největší vzorek, a fits je porovnává
 - `wraps-of-the-running-sums`: wraps jsou sčítání, jejichž přesný výsledek se nevejde do registru, jedno po druhém
 
@@ -139,11 +140,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:1e26969bfbe1e6f11938a646cd608176c3fbd646a7ae0942a82bf9f5bfb09e9d` |
+| Kontrakt | verze 2, `sha256:328093234e708849caa430bab1932edab9bf1b7e5b7813b571f8ffe7700cf300` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/cic-decimator/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:6fc4c76912c846319a13db2e284a9f81163dc1cab8df1e753844006f703c3df8` |
+| Balíček | `sha256:facee0d05a29da6c70ca8638cd63c16253f30904799767c66e475a5a3aed53dc` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

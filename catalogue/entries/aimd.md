@@ -1,6 +1,6 @@
 ---
 id: aimd
-title: Additive increase
+title: "Additive increase, multiplicative decrease (AIMD)"
 taxonomy: systems/flow-control
 status: planned
 engine: systems

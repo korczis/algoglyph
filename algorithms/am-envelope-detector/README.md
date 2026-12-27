@@ -108,7 +108,7 @@ claims:
     readout: Message above the rest (measured)
     expect: { against: Message if only noise spoiled it, tolerance: 0.5 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

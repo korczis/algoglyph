@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -62,7 +63,7 @@ tool = "algoglyph_am-envelope-detector"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/am-envelope-detector/algorithm.rhai"
-digest = "sha256:d911fb2ca3a0e48b6eb4189974810b6023b5b89ed7619f797739a5e1fff3c108"
+digest = "sha256:b2f35c31904b4aebef0f711de33d76b095788f0f78d6c27e5e1bc04de34694e2"
 contract_digest = "sha256:8aaa97a67f19478d9ec003d40f9190c47cd2564c8ae540f954551db8d858b820"
 check = true
 

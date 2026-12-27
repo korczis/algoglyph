@@ -12,9 +12,11 @@ import {
   defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
 } from './core/plate';
 import { saidInputs, type Said } from './core/inputs';
+import { dropPanels, panelOf, putPanel } from './core/chart-panels';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
+import { BASE, LANG, localeHref, shareHref } from './core/base';
 import { citationHref, sourcesHref, sourceViews } from './core/sources';
 import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
@@ -98,6 +100,12 @@ let studioToken = 0;
 
 /** The flow studio's starred blocks: this browser's own list, never part of a link. */
 const FLOW_FAVORITES_KEY = 'algoglyph.flow.favorites';
+/** Digests of the code of function blocks this reader wrote or allowed (ADR 0045); the newest last. */
+const FLOW_ALLOWED_KEY = 'algoglyph.flow.allowed';
+const FLOW_ALLOWED_CAP = 200;
+const flowAllowed = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(FLOW_ALLOWED_KEY) ?? '[]').filter((t: unknown) => typeof t === 'string'); } catch { return []; }
+};
 
 async function openStudio(query: string, toggleTheme: () => void): Promise<void> {
   const token = ++studioToken;
@@ -115,6 +123,13 @@ async function openStudio(query: string, toggleTheme: () => void): Promise<void>
       history.replaceState(null, '', `#/flow?${q}`);
     },
     toggleTheme,
+    allowed: {
+      read: flowAllowed,
+      add: (key, instead) => {
+        const keys = [...flowAllowed().filter((k) => k !== key && k !== instead), key].slice(-FLOW_ALLOWED_CAP);
+        try { localStorage.setItem(FLOW_ALLOWED_KEY, JSON.stringify(keys)); } catch { /* this page only */ }
+      },
+    },
     favorites: {
       read: () => {
         try { return JSON.parse(localStorage.getItem(FLOW_FAVORITES_KEY) ?? '[]').filter((t: unknown) => typeof t === 'string'); } catch { return []; }
@@ -138,7 +153,7 @@ async function openBook(key: string, query: string): Promise<void> {
   if (token !== bookToken || !host) return;
   bookPage?.unmount();
   bookRoute = `${key}?${query}`;
-  bookPage = mountBook(host, { key, query, theme: currentTheme, go: (hash) => { location.hash = hash; } });
+  bookPage = mountBook(host, { key, query, theme: currentTheme, go: (hash) => { location.hash = hash; }, flowAllowed });
 }
 
 function closeBook(): void {
@@ -502,6 +517,9 @@ function closeDrawer(): void {
 const posterSeed = (id: string) => 1009 + 7919 * ENTRIES.findIndex((e) => e.id === id);
 
 Alpine.data('app', () => ({
+  /** The page's language, and the same route in the other one (the navbar's EN | CS switch). */
+  lang: LANG,
+  langHref(to: 'en' | 'cs') { return localeHref(to, location.hash); },
   facts: FACTS,
   factCards: factCards(FACTS, CATALOGUE.labs.find((l) => labRunnable(l.id))?.id),
   wings: roots(),
@@ -540,11 +558,11 @@ Alpine.data('app', () => ({
   certForPlate(id: string) { return labsOfPlate(CERT_LABS, id); },
   certForLab(id: string) { const l = findLab(id); return l ? labsOfComparison(CERT_LABS, l.entries) : []; },
   proof: proofCards({ capabilities: CATALOGUE.capabilities.length, live: FACTS.live, labs: FACTS.labs,
-    ...built(), certLabs: CERT_LABS.length ? { count: CERT_LABS.length, href: labHref(CERT_LABS[0].id) } : null, toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
+    ...built(), certLabs: CERT_LABS.length ? { count: CERT_LABS.length, href: labHref(CERT_LABS[0].id) } : null, toolsHref: `${BASE}capabilities.json` }),
   // the delivery chain (src/landing/chain.ts, ADR 0025): Rust → WebAssembly → derived Pages (MCP)
   // → GitHub Pages, with the facts the build read; empty outside a build
   chain: ((f) => (f ? chainStages(f, { manifest: 'capabilities.json', card: CARD_FILE, tools: TOOLS_FILE,
-    toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, import.meta.env.BASE_URL, REPO) : []))(builtChain()),
+    toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, BASE, REPO) : []))(builtChain()),
   webmcpDocs: WEBMCP_DOCS,
   demoPlate: CATALOGUE.capabilities.find((c) => c.id === 'algoglyph.pathfinding.compare')?.catalogue[0] ?? '',
   // the install channel's line (src/mcp/card.ts): Claude Code gets the MCP server from this site
@@ -618,8 +636,8 @@ Alpine.data('app', () => ({
   /** The arm the reader wants read; it stays in this tab. */
   armChoice: 'auto' as ArmChoice,
   armSize: downloadText(),
-  armLicence: `${import.meta.env.BASE_URL}${POSE_DIR}LICENSE.txt`,
-  armCredits: `${import.meta.env.BASE_URL}${POSE_DIR}NOTICE.txt`,
+  armLicence: `${BASE}${POSE_DIR}LICENSE.txt`,
+  armCredits: `${BASE}${POSE_DIR}NOTICE.txt`,
   cameraOn, isTrouble,
   keys: [
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
@@ -1093,6 +1111,8 @@ Alpine.data('app', () => ({
       this.scenarioKey = '';
       this.stats = [];
       this.resetChart();
+      // panels are named alike on every plate: a table chosen here is not the next plate's choice
+      this.chartViews = {};
       this.defs = [];
       this.error = '';
       plateCode = null;
@@ -1228,6 +1248,7 @@ Alpine.data('app', () => ({
       onStats: (rows) => { this.stats = rows; },
       // a sim whose work outlives its unmount (a lab's measurements) never charts onto the next page
       onChart: (c) => { if (this.currentId === mountedId && this.view === mountedView) this.putChart(c); },
+      onPanels: (panels) => { if (this.currentId === mountedId && this.view === mountedView) this.keepCharts(panels); },
       onLoopChange: (running) => { this.running = running; },
       onOutcome: (o) => {
         this.outcome = o;
@@ -1351,7 +1372,7 @@ Alpine.data('app', () => ({
     this.armPart = 0;
     armCamera = new ArmCamera({
       video,
-      base: new URL(`${import.meta.env.BASE_URL}${POSE_DIR}`, location.href.split('#')[0]).href,
+      base: new URL(`${BASE}${POSE_DIR}`, location.href.split('#')[0]).href,
       choice: () => this.armChoice,
       onProgress: (part) => { this.armPart = Math.round(100 * part); },
       onState: (state, detail) => {
@@ -1480,13 +1501,13 @@ Alpine.data('app', () => ({
   capabilityOf(e: Entry | undefined): { id: string; contract_version: number } | undefined {
     return e?.capability ? CATALOGUE.capabilities.find((c) => c.id === e.capability) : undefined;
   },
-  capabilitiesUrl: `${import.meta.env.BASE_URL}capabilities.json`,
+  capabilitiesUrl: `${BASE}capabilities.json`,
   // WebMCP (ADR 0016): the tools are the manifest's capabilities; the count is what registered
   capabilities: CATALOGUE.capabilities,
   webmcp: 'modelContext' in document,
   webmcpTools: 0,
   // the MCP routes the build derives (ADR 0018), linked from the WebMCP section
-  mcpRoutes: { card: `${import.meta.env.BASE_URL}${CARD_FILE}`, tools: `${import.meta.env.BASE_URL}${TOOLS_FILE}` },
+  mcpRoutes: { card: `${BASE}${CARD_FILE}`, tools: `${BASE}${TOOLS_FILE}` },
   reseed() { this.seed = freshSeed(); this.writeHash(); void this.mount(); },
   resetParams() {
     if (!plateCode) return;
@@ -1509,7 +1530,7 @@ Alpine.data('app', () => ({
     hashWriter.cancel();
     if (plateCode && this.view !== 'browse') this.writeHash();
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(shareHref(location.href, (head, key) => !!(head === 'p' ? entry(key) : head === 'c' ? node(key) : findLab(key))));
       this.copied = true;
       window.setTimeout(() => { this.copied = false; }, 1500);
     } catch {
@@ -1556,22 +1577,26 @@ Alpine.data('app', () => ({
     view.style.setProperty('--stage-top', `${Math.round(top)}px`);
     view.style.setProperty('--stage-h', `${host.clientHeight}px`);
   },
-  /** A chart replaces the panel of its title, or opens the next one. */
+  /** A chart replaces the one in its panel, or opens the next panel. */
   putChart(c: Chart) {
-    const i = this.charts.findIndex((x) => x.title === c.title);
-    if (i < 0) this.charts.push(c); else this.charts[i] = c;
-    const at = i < 0 ? this.charts.length - 1 : i;
+    const { added } = putPanel(this.charts, c);
     // a new panel exists only after Alpine renders it
-    if (i < 0) this.$nextTick(() => void this.drawChart(at)); else void this.drawChart(at);
+    if (added) this.$nextTick(() => void this.drawChart(panelOf(c))); else void this.drawChart(panelOf(c));
   },
-  chartView(title: string): 'chart' | 'table' { return this.chartViews[title] ?? 'chart'; },
+  /** Only the panels the present run has charts for stay, each where it stands. */
+  keepCharts(panels: ReadonlySet<string>) {
+    const gone = dropPanels(this.charts, panels).map((name) => document.getElementById(`chart-${name}`));
+    if (gone.length) void chartModule().then(({ disposeChart }) => gone.forEach((el) => el && disposeChart(el)));
+  },
+  panelOf,
+  chartView(c: Chart): 'chart' | 'table' { return this.chartViews[panelOf(c)] ?? 'chart'; },
   /** Render one panel's chart, or every panel's when `only` is left out (a theme change). */
-  async drawChart(only?: number) {
+  async drawChart(only?: string) {
     const { renderChart } = await chartModule();
-    this.charts.forEach((c, i) => {
-      if (only !== undefined && i !== only) return;
-      const el = document.getElementById(`chart-${i}`);
-      if (!el || this.chartView(c.title) !== 'chart') return;
+    this.charts.forEach((c) => {
+      if (only !== undefined && panelOf(c) !== only) return;
+      const el = document.getElementById(`chart-${panelOf(c)}`);
+      if (!el || this.chartView(c) !== 'chart') return;
       renderChart(el, JSON.parse(JSON.stringify(c)) as Chart, this.theme);
     });
   },
@@ -1584,8 +1609,8 @@ Alpine.data('app', () => ({
   showChart(i: number, view: 'chart' | 'table') {
     const c = this.charts[i];
     if (!c) return;
-    this.chartViews[c.title] = view;
-    if (view === 'chart') this.$nextTick(() => void this.drawChart(i));
+    this.chartViews[panelOf(c)] = view;
+    if (view === 'chart') this.$nextTick(() => void this.drawChart(panelOf(c)));
   },
   /** At most twelve rows per series, evenly spaced, for the table view. */
   chartRows(i: number): { series: string; x: string; y: string }[] {
@@ -1719,7 +1744,7 @@ Alpine.data('wingGallery', () => {
 window.Alpine = Alpine;
 Alpine.start();
 // the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only
-if (import.meta.env.PROD) void registerOffline();
+if (import.meta.env.PROD) void registerOffline(undefined, BASE);
 // WebMCP (ADR 0016): where the browser offers document.modelContext, every capability is an
 // in-page MCP tool; the module and the lab load only then, so no other visitor pays for them
 if ('modelContext' in document) void import('./webmcp').then((m) => m.register());

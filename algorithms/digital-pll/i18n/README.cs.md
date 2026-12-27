@@ -24,7 +24,7 @@ drží v kroku vlastní oscilátor, šum zprůměruje a krátkou mezeru překlen
 
 ## Jak to funguje
 
-Vzorek (`i`, `q`) se otočí zpět o fázi oscilátoru a úhel, který zbude, je chyba v otáčkách od −1/2 do 1/2. Oscilátor se pak posune o svou frekvenci a o `kp` krát chybu a sama frekvence vzroste o `ki` krát chybu. První oprava odstraní chybu fáze, druhá chybu frekvence: tón stálé frekvence skončí bez jakékoli chyby. Smyčka je stabilní pro `ki` nad 0, `kp` pod 2 a 2·`kp` + `ki` pod 4; `damping` = `kp`/(2·√`ki`) říká, jestli se cestou rozkývá. `frequency` je, co našla, v Hz, a `settled`, kolik posledních vzorků mělo chybu do setiny otáčky. `steps` drží fázi, chybu a frekvenci při každém vzorku před jeho opravou. Vzorek nulové délky nemá úhel a nic neopravuje.
+Vzorek (`i`, `q`) se otočí zpět o fázi oscilátoru a úhel, který zbude, je chyba v otáčkách od −1/2 do 1/2. Oscilátor se pak posune o svou frekvenci a o `kp` krát chybu a sama frekvence vzroste o `ki` krát chybu. První oprava odstraní chybu fáze, druhá chybu frekvence: tón stálé frekvence skončí bez jakékoli chyby. Smyčka je stabilní pro `ki` nad 0, `kp` pod 2 a 2·`kp` + `ki` pod 4; `damping` = `kp`/(2·√`ki`) říká, jestli se cestou rozkývá: stane se to pod 1 − √`ki`/2. `frequency` je, co našla, v Hz, a `settled`, kolik posledních vzorků mělo chybu do setiny otáčky. `steps` drží fázi, chybu a frekvenci při každém vzorku před jeho opravou. Vzorek nulové délky nemá úhel a nic neopravuje.
 
 ### Krok za krokem
 
@@ -106,7 +106,7 @@ nastav `ki` na 0.1 a sleduj, o kolik déle chyba mizí.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model v přesných zlomcích, a dokud žádná chyba nepřeteče, rekurzi, kterou se chyba fáze řídí při jakékoli frekvenci tónu, že zamčená smyčka zůstane zamčená, že smyčka v klidu nemá chybu fáze a má frekvenci tónu, že frekvence je tam, kde začala, plus druhý zisk krát součet chyb, že oba zisky rovné 1 odstraní každou chybu za dva vzorky a že každý referenční případ má uvedenou přesnou poslední chybu a frekvenci. Nic nedokazuje, že smyčka chytí tón zdaleka, cokoli o šumu nebo zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model v přesných zlomcích, kde vzorek zastupuje úhel, pod kterým stojí: že ať přijdou jakékoli vzorky, fáze zůstane v mezích půl otáčky, každá chyba také, a frekvence je počáteční frekvence plus druhý zisk krát součet chyb; že vzorky nulové délky nechají frekvenci být; že počet ustálených vzorků je délka poslední řady chyb do setiny otáčky; že s každou dvojicí zisků, kterou skript přijme, dovede rekurze bez přetékání chybu ustáleného tónu k nule a frekvenci k frekvenci tónu z jakéhokoli začátku, přičemž druhá mocnina chyby klesá s každým vzorkem aspoň o pevný podíl; že smyčka s přetékáním dělá totéž z každého začátku, jehož první dvě chyby jsou dost malé, a mez je uvedena; že jediný stav v klidu je nulová chyba při frekvenci tónu; že oba zisky rovné 1 odstraní každou chybu za dva vzorky; a že každý referenční případ má přesně uvedenou poslední chybu a frekvenci, kterou smyčka v tom vzorku drží před opravou. Nic nedokazuje, že smyčka chytí tón z větší dálky, že sinus, kosinus a arkus tangens skriptu dají ten úhel, cokoli o šumu nebo zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -140,11 +140,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:a9a07ac3231891bdbdc0090e87ca49b7b8d139686e07155e69ba20f938043608` |
+| Kontrakt | verze 2, `sha256:92da86aa45b5fc47ee52daa50b743e15f5e2d7b9ec495ba374bddcdbad80e623` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/digital-pll/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:d0dadc42ffaff3e46f2f24b94422528296f0a8f1a9b203e8c9b3e53f27b8acc0` |
+| Balíček | `sha256:20a0a04fd971ba72c1e33065d5a802d589bdb87cfcd6a32f186abb2466954899` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

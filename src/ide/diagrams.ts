@@ -2,29 +2,50 @@
 // (src/ide/markdown.ts diagramHtml) left waiting is drawn by Mermaid, loaded only when a document
 // has one, in the page's theme, with `securityLevel: 'strict'` (a label is text, a click runs
 // nothing); a node the figure links (a derived figure's related plate) becomes a link to its page.
-// A diagram that does not parse stays its source, in the shell's block, and says so. The browser
-// gate's ide section (scripts/lib/audit-docs.mjs) refuses a figure left undrawn.
+// A diagram that does not parse, or that Mermaid cannot draw, stays its source, in the shell's block,
+// and says so. No diagram loads a file of another host: the page's Content-Security-Policy
+// (index.html) refuses it, however the source spells it (scripts/lib/audit-book.mjs auditReach). The
+// browser gate's ide section (scripts/lib/audit-docs.mjs) refuses a figure left undrawn.
 type Mermaid = typeof import('mermaid').default;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 let lib: Promise<Mermaid> | null = null;
 let seq = 0;
+/** One pass at a time: the theme is Mermaid's one setting, and a pass asked for meanwhile sees its own. */
+let queue: Promise<void> = Promise.resolve();
 
 /**
  * Draw every waiting Mermaid figure under `root`, and draw again each one drawn in the other theme
  * (the page's `dark` class decides).
  */
-export async function renderDiagrams(root: ParentNode): Promise<void> {
+export function renderDiagrams(root: ParentNode): Promise<void> {
+  queue = queue.then(() => draw(root));
+  return queue;
+}
+
+async function draw(root: ParentNode): Promise<void> {
   const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'default';
   const figs = [...root.querySelectorAll<HTMLElement>(`[data-mermaid="pending"], [data-mermaid="drawn"]:not([data-mermaid-theme="${theme}"])`)];
   if (!figs.length) return;
   for (const f of figs) f.dataset.mermaid = 'drawing';
-  const mermaid = await (lib ??= import('mermaid').then((m) => m.default));
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme });
+  const mermaid = await (lib ??= import('mermaid').then((m) => m.default)).catch(() => null);
+  if (!mermaid) {
+    // not loaded (offline, or an older build's page): the sources stay, and the next pass asks again
+    lib = null;
+    for (const f of figs) f.dataset.mermaid = 'pending';
+    return;
+  }
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme });
   for (const fig of figs) {
     const src = fig.dataset.mermaidSource ?? '';
-    if (!(await mermaid.parse(src, { suppressErrors: true }))) { unparsed(fig); continue; }
-    const { svg } = await mermaid.render(`ag-mermaid-${++seq}`, src);
+    let svg: string;
+    try {
+      if (!(await mermaid.parse(src, { suppressErrors: true }))) { undrawn(fig, 'unparsed', 'does not parse'); continue; }
+      ({ svg } = await mermaid.render(`ag-mermaid-${++seq}`, src));
+    } catch {
+      undrawn(fig, 'failed', 'cannot be drawn');
+      continue;
+    }
     const caption = fig.querySelector('figcaption.ag-mermaid-caption');
     fig.innerHTML = svg;
     if (caption) fig.append(caption);
@@ -34,13 +55,13 @@ export async function renderDiagrams(root: ParentNode): Promise<void> {
   }
 }
 
-/** A diagram that does not parse: its source stays, and the figure says why it is not drawn. */
-function unparsed(fig: HTMLElement): void {
-  fig.dataset.mermaid = 'unparsed';
+/** A diagram that is not drawn: its source stays, and the figure says why. */
+function undrawn(fig: HTMLElement, state: 'unparsed' | 'failed', why: string): void {
+  fig.dataset.mermaid = state;
   const note = document.createElement('p');
   note.className = 'text-xs text-red-700 dark:text-red-400';
   note.setAttribute('role', 'note');
-  note.textContent = 'This Mermaid diagram does not parse, so it is shown as its source.';
+  note.textContent = `This Mermaid diagram ${why}, so it is shown as its source.`;
   fig.append(note);
 }
 

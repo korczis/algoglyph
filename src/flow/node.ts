@@ -47,6 +47,15 @@ export class Wait extends Error {}
 /** How the editor presents a sink: each is a renderer adapter over a declared value. */
 export type View = 'chart' | 'scatter' | 'readout' | 'export';
 
+/** What a node shows the graph when its own state decides it (NodeDef.surface). */
+export interface Surface {
+  title: string;
+  summary: string;
+  params: ParamDef[];
+  inputs: PortDecl[];
+  outputs: PortDecl[];
+}
+
 export interface NodeDef<S = unknown> {
   type: string;
   title: string;
@@ -69,6 +78,11 @@ export interface NodeDef<S = unknown> {
     parse(raw: unknown): S | string;
   };
   intents?: Record<string, IntentDecl<S>>;
+  /**
+   * The node's title, parameters and ports when its state decides them (a function block's
+   * contract). Read only through `defOf`, which gives it a state `state.parse` accepted.
+   */
+  surface?(state: S): Surface;
   /** Reads attached text (`RunContext.side`): its digest joins the node's fingerprint. */
   side?: { label: string; bytes: number };
   view?: View;
@@ -86,6 +100,27 @@ export interface NodeDef<S = unknown> {
 export type AnyNodeDef = NodeDef<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export type Registry = ReadonlyMap<string, AnyNodeDef>;
+
+/** A node's definition with its surface, by its state: a state is immutable, so it is read once. */
+const surfaces = new WeakMap<object, AnyNodeDef>();
+
+/**
+ * The definition of one node of a graph: its type's, with the ports and parameters its own state
+ * gives it where the type leaves them to the state. A state the type refuses gives the bare type,
+ * whose missing ports the validator then names; every reader of a node's ports asks here.
+ */
+export function defOf(reg: Registry, n: { type: string; state?: unknown }): AnyNodeDef | undefined {
+  const d = reg.get(n.type);
+  if (!d?.surface || !d.state) return d;
+  const state = n.state ?? d.state.initial({});
+  const known = typeof state === 'object' && state !== null ? surfaces.get(state) : undefined;
+  if (known?.type === n.type) return known;
+  const parsed = d.state.parse(state);
+  if (typeof parsed === 'string') return d;
+  const whole = { ...d, ...d.surface(parsed) };
+  surfaces.set(state as object, whole);
+  return whole;
+}
 
 export function registry(defs: AnyNodeDef[]): Registry {
   const m = new Map<string, AnyNodeDef>();

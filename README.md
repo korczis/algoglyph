@@ -45,6 +45,12 @@ The pictures are what the code actually does, so they can be read as well as loo
 It is a static site (Vite, TypeScript, p5.js 2 in instance mode, Alpine.js, a Flowbite Pro
 shell on Tailwind 4). There is no server and nothing is loaded from a CDN.
 
+The site is in English and in Czech ([/cs/](https://korczis.github.io/algoglyph/cs/)); `EN | CS` in the
+header keeps the open plate, its seed and its parameters. Every plate, section and lab also has a page
+of its own in both languages, with its own preview card for a shared link
+([ADR 0051](.ai/repo/adrs/0051-the-site-is-bilingual-and-every-route-has-a-page.md)). A new text is
+written in both: `node scripts/site-i18n.mjs --todo` prints what is owed.
+
 Open a plate, change a parameter, press `R` to reseed; the address bar now names that exact
 picture and anyone opening it sees the same one.
 
@@ -5532,10 +5538,19 @@ answer, a Lean proof, a contract, docs in both languages and benchmarks (ADR 004
 something; it only shrinks, and a new algorithm that lacks a part is refused. `just algo bench --all`
 times every algorithm: calls per second, average, deviation, median and 99th percentile.
 
+**Write a block.** In the flow studio a function you write is a block:
+[`#/flow?preset=function`](https://korczis.github.io/algoglyph/#/flow?preset=function) opens one with its
+Rhai source beside the graph, highlighted and completed. Its typed inputs, outputs and controls are
+derived from the source as you type, and every run is held to that contract, by the same Rust compiled
+to WebAssembly that serves the capabilities. The block travels in the link, and code that came with a
+link runs only once you allow it (ADR 0045,
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#flow)).
+
 **Offline.** After the first visit the site works with the network off, a cold reload
 included: a service worker (`src/sw.ts`) keeps every file of the build, the wasm kernels and
 the lab module among them, in a cache named by the build's revision, derived from the build
-output and replaced by the next deploy. Production builds only; `npm run dev` never registers it
+output and replaced by the next deploy. The page's own files come first, so the worker is ready
+within seconds; the rest follows in the background. Production builds only; `npm run dev` never registers it
 ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#offline)).
 
 **From intent to result.** `#/workflow` reads a sentence ("Najdi nejlevnější cestu z A do B",
