@@ -1402,17 +1402,17 @@
             </header>
             <div id="charts-body" x-show="layout !== 'over' || chartsOpen">
               <!-- What the plate measures, over time or over n: one panel per chart it publishes, as ECharts or as the same data in a table -->
-              <template x-for="(c, ci) in charts" :key="c.title">
+              <template x-for="(c, ci) in charts" :key="panelOf(c)">
               <div class="card mt-4 chart-panel">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <h2 class="text-xl font-bold leading-none text-gray-900 dark:text-white" x-text="c.title"></h2>
                   <div class="btn-group" role="group" aria-label="Chart or table">
-                    <button type="button" @click="showChart(ci, 'chart')" :aria-pressed="chartView(c.title) === 'chart'" class="btn-segment">Chart</button>
-                    <button type="button" @click="showChart(ci, 'table')" :aria-pressed="chartView(c.title) === 'table'" class="btn-segment">Table</button>
+                    <button type="button" @click="showChart(ci, 'chart')" :aria-pressed="chartView(c) === 'chart'" class="btn-segment">Chart</button>
+                    <button type="button" @click="showChart(ci, 'table')" :aria-pressed="chartView(c) === 'table'" class="btn-segment">Table</button>
                   </div>
                 </div>
-                <div x-show="chartView(c.title) === 'chart'" :id="'chart-' + ci" data-chart class="w-full h-72 sm:h-80" role="img" :aria-label="c.title + ': ' + c.y.label + ' against ' + c.x.label"></div>
-                <div x-show="chartView(c.title) === 'table'" class="overflow-x-auto max-h-80">
+                <div x-show="chartView(c) === 'chart'" :id="'chart-' + panelOf(c)" data-chart class="w-full h-72 sm:h-80" role="img" :aria-label="c.title + ': ' + c.y.label + ' against ' + c.x.label"></div>
+                <div x-show="chartView(c) === 'table'" class="overflow-x-auto max-h-80">
                   <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                     <caption class="sr-only" x-text="c.title"></caption>
                     <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300">

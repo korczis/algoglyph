@@ -118,6 +118,7 @@ import { loadLessons } from './lib/lessons.mjs';
 import { auditFlowCells, auditLeave, auditLock, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
+import { auditCharts } from './lib/audit-charts.mjs';
 import { auditContract, contractSample } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
@@ -1688,6 +1689,8 @@ try {
           await lp.keyboard.press('c');
           if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
         }
+        // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
+        await guarded(`${label} charts`, () => auditCharts({ context: lc, base, label, page, fail, log }));
         await lc.close();
       }
 

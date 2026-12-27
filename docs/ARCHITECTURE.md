@@ -124,7 +124,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | an input from the live camera | an `ArmInput` in the plate (`arm`), a select option it names, `ctx.arm()` read in `draw`; thumbnails and wall cards replay the seeded input | the plate's code; the browser gate's `arm` section finds the plates there |
 | a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
-| a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
+| a chart | `ctx.chart({ title, x, y, series })` from any plate or engine; the title is free to change, and only a plate's second chart names its panel by an `id`; a panel that no chart of a frame is drawn in goes, and `ctx.noChart()` says that a run has none (`src/core/chart-panels.ts`) | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
 | a heavy kernel | Rust in `crates/algoglyph-kernels`, a C ABI in `crates/algoglyph-kernels/src/wasm.rs`, a plate that imports `src/wasm/algoglyph_kernels.wasm?init` | built by `scripts/wasm.sh` |
 | a classification level | a node in `taxonomy.yaml` (any depth) | the tree |
 | a hook file | `hooks/<name>.rhai` (every contracted algorithm) or `algorithms/<id>/hooks/<name>.rhai` (one), defining any of `before`, `start`, `on_event`, `on_<kind>`, `after` | file name; `src/paper/hooks.ts`, the IDE's hooks panel |
@@ -769,7 +769,8 @@ A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named s
 points); the page renders it with Apache ECharts, loaded with the first chart, or as a table
 of the same data. Categorical hues come in a fixed order validated against the shell's
 surfaces in both themes; series past eight fold to a muted grey instead of a generated hue; a
-legend appears from two series, direct labels up to four, and a crosshair tooltip always.
+legend appears from two series, direct labels up to four, moved apart where
+their lines end together (`src/core/end-labels.ts`), and a crosshair tooltip always.
 
 ### Three.js
 
