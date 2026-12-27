@@ -74,6 +74,9 @@ if (!base) {
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     createReadStream(file).pipe(res);
   });
+  // the lab answers synchronously below, for longer than the 5 s after which an idle connection is
+  // closed on a busy machine; the next read then met a reset
+  server.keepAliveTimeout = 600_000;
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}/`;
 }
@@ -146,12 +149,24 @@ const tag = /<meta http-equiv="origin-trial" content="([^"]*)"/.exec(html)?.[1] 
 check(tag === token, `the page's origin-trial tag is '${tag}', config/webmcp.yaml says '${token}'`);
 
 /**
+ * What the network refused while a case ran, the worker's own requests included (Playwright reports
+ * them on the context): without it a stopped case names a timeout and not its cause.
+ */
+function refusals(ctx) {
+  const seen = [];
+  ctx.on('response', (r) => { if (r.status() >= 400) seen.push(`${r.status()} ${r.url()}`); });
+  ctx.on('requestfailed', (r) => seen.push(`${r.failure()?.errorText ?? 'failed'} ${r.url()}`));
+  return () => (seen.length ? `; ${seen.length} request(s) refused: ${seen.slice(0, 5).join(', ')}` : '; no request was refused');
+}
+
+/**
  * The #/mcp connection screen in `b`, each option against its source (issue #57). `webmcp` says
  * whether the browser offers document.modelContext; with it, `listed` is page.webmcp.tools().
  */
 async function connectionScreen(b, webmcp) {
   const where = `#/mcp ${webmcp ? 'with' : 'without'} WebMCP`;
   const ctx = await b.newContext();
+  const refused = refusals(ctx);
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
   const page = await ctx.newPage();
   await cover(page);
@@ -197,7 +212,7 @@ async function connectionScreen(b, webmcp) {
     check(connect === 0, `${where}: ${connect} Connect control(s) drawn`);
     log(`${where}: ${Object.keys(shown).join(', ')} checked against the card, tools/list, the manifest and the browser`);
   } catch (e) {
-    fail(`${where}: stopped: ${e.message.split('\n')[0]}`);
+    fail(`${where}: stopped: ${e.message.split('\n')[0]}${refused()}`);
   } finally {
     await ctx.close();
   }
@@ -207,6 +222,7 @@ async function connectionScreen(b, webmcp) {
 async function connectionNoWorker(b) {
   const where = '#/mcp without a service worker';
   const ctx = await b.newContext();
+  const refused = refusals(ctx);
   await ctx.addInitScript(() => { delete Navigator.prototype.serviceWorker; });
   const page = await ctx.newPage();
   await cover(page);
@@ -220,7 +236,7 @@ async function connectionNoWorker(b) {
     check((await http.locator('[data-conn-badge]').textContent()) === 'No service worker', `${where}: the badge does not say so`);
     log(`${where}: POST /mcp says no service worker answers it`);
   } catch (e) {
-    fail(`${where}: stopped: ${e.message.split('\n')[0]}`);
+    fail(`${where}: stopped: ${e.message.split('\n')[0]}${refused()}`);
   } finally {
     await ctx.close();
   }

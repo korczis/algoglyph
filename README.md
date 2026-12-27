@@ -5535,7 +5535,8 @@ times every algorithm: calls per second, average, deviation, median and 99th per
 **Offline.** After the first visit the site works with the network off, a cold reload
 included: a service worker (`src/sw.ts`) keeps every file of the build, the wasm kernels and
 the lab module among them, in a cache named by the build's revision, derived from the build
-output and replaced by the next deploy. Production builds only; `npm run dev` never registers it
+output and replaced by the next deploy. The page's own files come first, so the worker is ready
+within seconds; the rest follows in the background. Production builds only; `npm run dev` never registers it
 ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#offline)).
 
 **From intent to result.** `#/workflow` reads a sentence ("Najdi nejlevnější cestu z A do B",
