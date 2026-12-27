@@ -713,7 +713,8 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: ArrayKernel }[]): 
             series: curves.map((cv) => ({ name: cv.info.title, points: cv.pts.slice() })),
           });
           // rounds are another quantity than work: on a chart of their own, never a second axis
-          const counted = curves.filter((cv) => cv.rounds.length);
+          // from the panes on, so that the chart keeps its place until its first point is measured
+          const counted = curves.filter((cv, i) => cv.rounds.length || panes[i]?.r.t.marks.rounds);
           if (counted.length) {
             ctx.chart({
               id: 'rounds',

@@ -104,8 +104,16 @@ export interface PlateContext {
   palette(): Palette;
   /** Publish readouts; the stage throttles them, so calling every frame is fine. */
   stats(rows: Stat[]): void;
-  /** Publish a chart of measured values; throttled like stats, ignored in thumbnails. */
+  /**
+   * Publish a chart of measured values; throttled like stats, ignored in thumbnails. The charts of
+   * one frame belong together: a panel none of them is drawn in goes (src/core/chart-panels.ts).
+   */
   chart(c: Chart): void;
+  /**
+   * Say that this run has no chart, where another run of the plate has one: its panel goes. Absent
+   * where no chart is kept (thumbnails, claims, pacing).
+   */
+  noChart?(): void;
   /** True while the stage renders a gallery thumbnail rather than the live plate. */
   readonly thumbnail: boolean;
   /**

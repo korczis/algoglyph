@@ -190,6 +190,8 @@ function plate(info: KernelInfo, kernel: GeometryKernel): PlateCode {
             };
           }
           if (chart) ctx.chart(chart);
+          // a reader's own points have no size to grow: the chart of the generated ones goes
+          else if (mine) ctx.noChart?.();
         },
         pace: () => pacer.report(t !== null && !pending && at >= t.length - 1, ctx.params),
       };

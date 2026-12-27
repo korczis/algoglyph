@@ -5,7 +5,7 @@ import p5 from './p5';
 import { GROUNDS, palette as lookupPalette } from './palette';
 import type { DataTable } from './data';
 import type { ArmView } from './pose/arm';
-import { panelOf } from './chart-panels';
+import { chartFrames } from './chart-panels';
 import type { Chart, Outcome, Params, Plate, PlateContext, Sim, Stat, Theme } from './plate';
 import { RESET_BURST_FRAMES, shouldRun } from './loop';
 import { mulberry32 } from './random';
@@ -18,6 +18,8 @@ export interface MountOptions {
   paused: boolean;
   onStats: (rows: Stat[]) => void;
   onChart?: (c: Chart) => void;
+  /** The panels the present run has charts for; any other is a run's before. */
+  onPanels?: (panels: ReadonlySet<string>) => void;
   onLoopChange: (running: boolean) => void;
   /** What a finished run answers to the plate's `predict` questions (null: withdrawn). */
   onOutcome?: (o: Outcome | null) => void;
@@ -42,14 +44,12 @@ const CHART_EVERY_MS = 600;
 
 function context(plate: Plate, width: number, height: number, params: Params, seed: number,
   theme: Theme, thumbnail: boolean, onStats: (rows: Stat[]) => void,
-  onChart: (c: Chart) => void = () => {}, data?: (id: string) => DataTable | null,
+  charts?: ReturnType<typeof chartFrames>, data?: (id: string) => DataTable | null,
   onOutcome?: (o: Outcome | null) => void,
   onOffer?: (id: string, text: string | null) => void): PlateContext {
   const ground = GROUNDS[theme];
   const fallback = String(plate.params.find((d) => d.key === 'palette')?.value ?? 'ember');
   let last = 0;
-  // each chart is throttled on its own panel, so a plate's second chart is never dropped
-  const chartReady = keyedThrottle(CHART_EVERY_MS);
   return {
     width,
     height,
@@ -63,6 +63,7 @@ function context(plate: Plate, width: number, height: number, params: Params, se
     ...(data && !thumbnail ? { data } : {}),
     ...(onOutcome && !thumbnail ? { outcome: onOutcome } : {}),
     ...(onOffer && !thumbnail ? { offer: onOffer } : {}),
+    ...(charts ? { noChart: charts.none } : {}),
     palette: () => lookupPalette(String(params.palette ?? fallback)),
     stats(rows: Stat[]) {
       if (thumbnail) return;
@@ -71,11 +72,7 @@ function context(plate: Plate, width: number, height: number, params: Params, se
       last = now;
       onStats(rows);
     },
-    chart(c: Chart) {
-      if (thumbnail) return;
-      if (!chartReady(panelOf(c))) return;
-      onChart(c);
-    },
+    chart(c: Chart) { charts?.chart(c); },
   };
 }
 
@@ -153,10 +150,16 @@ export class Stage {
     this.mountedPlate = opts.fit ? null : plate;
     if (!opts.fit) this.host.style.height = `${height}px`;
     this.onLoopChange = opts.onLoopChange;
+    // each chart is throttled on its own panel, so a plate's second chart is never dropped
+    const charts = chartFrames({
+      ready: keyedThrottle(CHART_EVERY_MS),
+      draw: (c) => opts.onChart?.(c),
+      keep: (panels) => opts.onPanels?.(panels),
+    });
     this.instance = new p5((p: p5) => {
       const ctx: PlateContext = {
         ...context(plate, width, height, opts.params, opts.seed, opts.theme, false,
-          opts.onStats, opts.onChart, opts.data, opts.onOutcome,
+          opts.onStats, charts, opts.data, opts.onOutcome,
           opts.interactive === false ? undefined : opts.onOffer),
         ...(opts.interactive === false ? { interactive: false } : {}),
         ...(opts.arm ? { arm: opts.arm } : {}),
@@ -175,6 +178,7 @@ export class Stage {
       };
       p.draw = () => {
         sim.draw();
+        charts.end();
         if (this.burst > 0 && --this.burst === 0) this.sync();
       };
       if (opts.interactive === false) return;

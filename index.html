@@ -1411,7 +1411,7 @@
                     <button type="button" @click="showChart(ci, 'table')" :aria-pressed="chartView(c) === 'table'" class="btn-segment">Table</button>
                   </div>
                 </div>
-                <div x-show="chartView(c) === 'chart'" :id="'chart-' + ci" data-chart class="w-full h-72 sm:h-80" role="img" :aria-label="c.title + ': ' + c.y.label + ' against ' + c.x.label"></div>
+                <div x-show="chartView(c) === 'chart'" :id="'chart-' + panelOf(c)" data-chart class="w-full h-72 sm:h-80" role="img" :aria-label="c.title + ': ' + c.y.label + ' against ' + c.x.label"></div>
                 <div x-show="chartView(c) === 'table'" class="overflow-x-auto max-h-80">
                   <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                     <caption class="sr-only" x-text="c.title"></caption>
