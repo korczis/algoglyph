@@ -42,8 +42,8 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   Collection opening `#/collection` (every catalogued entry, no hero, then current), Home bringing
   the hero back and `G` opening the collection.
 - The site works offline after one visit: its `offline` section loads the built site once, finds
-  the service worker in control with every hashed asset in the cache of the build's revision,
-  then stops the server and sets the context offline, and a cold reload of the landing page, a
+  the service worker in control and, once its background fill is done, every hashed asset in the
+  cache of the build's revision, then stops the server and sets the context offline, and a cold reload of the landing page, a
   plate and `#/book` (the Pathfinding Laboratory evaluating on the lab module) renders with
   readouts and no console error.
 - A returning reader gets the new build (issue #108): the `update` section

@@ -52,6 +52,32 @@ export function precacheList(files: readonly string[]): string[] {
   return [...new Set(keep)].sort();
 }
 
+/**
+ * What the worker must hold before it takes over: the page, the scripts and styles its document
+ * loads by itself (`document`, from the bundle's entry), the files that say what is served, and
+ * `named` (what POST /mcp answers from). The rest of the precache follows once the worker is
+ * active (fill): installing all of it kept a first visit without a worker for as long as the
+ * whole build took to download, longer with every algorithm added. A file the build lacks is
+ * refused.
+ */
+export function shellList(all: readonly string[], document: readonly string[], named: readonly string[] = []): string[] {
+  const shell = [...new Set([FALLBACK, ...NETWORK_FIRST, ...document, ...named])].sort();
+  const lost = shell.filter((f) => !all.includes(f));
+  if (lost.length) throw new Error(`offline: the build has no ${lost.join(', ')}`);
+  return shell;
+}
+
+/** What the install may weigh (config/offline.yaml). */
+export interface InstallLimit { files: number; bytes: number }
+/** Why an install is too heavy, or null: the build refuses it (scripts/lib/vite-offline.mjs). */
+export function installTooHeavy(files: number, bytes: number, limit: InstallLimit): string | null {
+  const over = [
+    ...(files > limit.files ? [`${files} files, at most ${limit.files}`] : []),
+    ...(bytes > limit.bytes ? [`${bytes} bytes, at most ${limit.bytes}`] : []),
+  ];
+  return over.length ? `offline: a first visit would install ${over.join(' and ')} (config/offline.yaml)` : null;
+}
+
 /** How the worker answers a request, given the worker's scope. */
 export function strategy(req: { url: string; method: string; mode: string }, scope: string): Strategy {
   if (req.method !== 'GET') return 'passthrough';
@@ -67,7 +93,7 @@ export function strategy(req: { url: string; method: string; mode: string }, sco
 export interface CacheLike {
   match(req: Request | string, opts?: { ignoreSearch?: boolean }): Promise<Response | undefined>;
   put(req: Request | string, res: Response): Promise<void>;
-  addAll(reqs: Request[]): Promise<void>;
+  keys(): Promise<readonly Pick<Request, 'url'>[]>;
 }
 export interface StorageLike {
   open(name: string): Promise<CacheLike>;
@@ -83,6 +109,8 @@ export interface Offline {
   scope: string;
   /** how long the network may take before a cached copy answers; NETWORK_TIMEOUT_MS by default */
   timeout?: number;
+  /** the wait before the first repeat of a failed download; RETRY_PAUSE_MS by default */
+  pause?: number;
 }
 
 /**
@@ -93,10 +121,80 @@ export interface Offline {
  */
 export const NETWORK_TIMEOUT_MS = 4000;
 
-/** Install: every file of the build into this build's cache, past the HTTP cache. */
+/** How often a download is tried in all, and the wait before the second try; it triples after. */
+export const TRIES = 3;
+export const RETRY_PAUSE_MS = 1000;
+/** How long a try may wait for the answer to begin; the body then takes what it takes. */
+export const ANSWER_MS = 15_000;
+
+/**
+ * The answer of `ask`, tried again when the network fails, says nothing for ANSWER_MS, or answers
+ * that it is busy or broken (408, 429, 5xx). One such answer among the files of an install left the
+ * site without a worker until its next load. Any other status is an answer and is returned; after
+ * TRIES the last answer is returned or the last failure thrown.
+ */
+export async function steady(ask: (signal: AbortSignal) => Promise<Response>, pause = RETRY_PAUSE_MS, answer = ANSWER_MS): Promise<Response> {
+  for (let n = 1; ; n += 1) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(new Error(`no answer in ${answer} ms`)), answer);
+    try {
+      const res = await ask(stop.signal);
+      if (n === TRIES || !(res.status === 408 || res.status === 429 || res.status >= 500)) return res;
+    } catch (e) {
+      if (n === TRIES) throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+    await new Promise((r) => { setTimeout(r, pause * 3 ** (n - 1)); });
+  }
+}
+
+/** The server answered, and not with the file: the network itself is there. */
+class Refused extends Error {}
+
+/** `file` of this build from the network, past the HTTP cache, into `cache`. */
+async function keep(o: Offline, cache: CacheLike, file: string, init: RequestInit = {}): Promise<void> {
+  const url = new URL(file, o.scope).href;
+  const res = await steady((signal) => o.fetch(new Request(url, { ...init, cache: 'reload', signal })), o.pause);
+  if (!res.ok) throw new Refused(`offline: ${file} answered HTTP ${res.status}`);
+  await cache.put(url, res);
+}
+
+/** Install: `files` (shellList) into this build's cache; a file that stays away fails it, by name. */
 export async function precache(o: Offline, files: readonly string[]): Promise<void> {
   const cache = await o.caches.open(o.cache);
-  await cache.addAll(files.map((f) => new Request(new URL(f, o.scope).href, { cache: 'reload' })));
+  await Promise.all(files.map((f) => keep(o, cache, f)));
+}
+
+/** The message a page posts to its active worker: fetch what the install left out (src/sw.ts). */
+export const FILL = 'fill';
+/** How many files fill fetches at once, so that what the reader opens is not queued behind them. */
+export const FILL_WIDTH = 4;
+
+/**
+ * After the install: every file of `files` this build's cache does not hold yet, a few at a time
+ * and at low priority. A file the server refuses is left for the next visit's fill, or for the
+ * reader who opens it, and stops no other; without a network the run ends, and the next visit goes
+ * on where it was. Every page asks for this at its start, so what is held is read once, as one
+ * list. Returns the files still missing.
+ */
+export async function fill(o: Offline, files: readonly string[]): Promise<string[]> {
+  const cache = await o.caches.open(o.cache);
+  const held = new Set((await cache.keys()).map((r) => r.url));
+  const queue = files.filter((f) => !held.has(new URL(f, o.scope).href));
+  const lost: string[] = [];
+  const work = async () => {
+    for (let f = queue.shift(); f !== undefined; f = queue.shift()) {
+      try {
+        await keep(o, cache, f, { priority: 'low' });
+      } catch (e) {
+        lost.push(f);
+        if (!(e instanceof Refused)) lost.push(...queue.splice(0));
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: FILL_WIDTH }, work));
+  return lost.sort();
 }
 
 /** Activate: delete the caches of every other build; returns their names. */
@@ -238,7 +336,11 @@ export function registerOffline(
   return nav.serviceWorker.register(new URL(SW_FILE, scope).href, { scope: scope.href }).then(
     async (reg: ServiceWorkerRegistration | undefined) => {
       // a browser that blocks workers (an automation context) resolves with no registration
-      if (reg) await adoptUpdate(reg, nav.serviceWorker).catch(() => undefined);
+      if (reg) {
+        await adoptUpdate(reg, nav.serviceWorker).catch(() => undefined);
+        // not awaited: the worker may still be installing, and the page needs nothing of this
+        void nav.serviceWorker.ready.then((r) => r.active?.postMessage(FILL)).catch(() => undefined);
+      }
       return true;
     },
     (err: unknown) => {
