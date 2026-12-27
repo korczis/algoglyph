@@ -304,12 +304,29 @@ export function runningVersion(line) {
   return /Lean \(version ([^,\s]+)/.exec(line)?.[1] ?? null;
 }
 
+/**
+ * What a proof stands beside. An algorithm's proof models its Rhai package; an algorithm that still
+ * owes the package may be proved first, and its header then names the engine it models by a
+ * repository path in backticks, each of which must be there.
+ */
+export function modelErrors(root, path, text) {
+  if (!path.startsWith('algorithms/') || existsSync(join(root, 'algorithms', algorithmOf(path), 'algorithm.rhai'))) return [];
+  const engines = [...(moduleDoc(text) ?? '').matchAll(/`((?:crates|src|algorithms)\/[\w./-]+\.(?:rs|ts))`/g)].map((m) => m[1]);
+  if (!engines.length) return ['no algorithm.rhai beside it, and the header names no engine file it models (`src/…`, `crates/…`)'];
+  return engines.filter((f) => !existsSync(join(root, f))).map((f) => `the header names the engine ${f}, which is not there`);
+}
+
 /** Every proof under `root`, read and described, with the open goals the list names in it. */
 export function proofs(root, goals = readOpenGoals(root).goals) {
-  return discover(root).map((p) => ({
-    ...describe(p, readFileSync(join(root, p), 'utf8')),
-    id: algorithmOf(p),
-    module: moduleOf(p),
-    open: goals.filter((g) => g.file === p).map((g) => shortName(g.theorem)),
-  }));
+  return discover(root).map((p) => {
+    const text = readFileSync(join(root, p), 'utf8');
+    const said = describe(p, text);
+    return {
+      ...said,
+      errors: [...said.errors, ...modelErrors(root, p, text)],
+      id: algorithmOf(p),
+      module: moduleOf(p),
+      open: goals.filter((g) => g.file === p).map((g) => shortName(g.theorem)),
+    };
+  });
 }

@@ -126,6 +126,8 @@ jobs:
       ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -154,6 +156,15 @@ jobs:
         run: node scripts/lean.mjs
       - name: Negative control (a planted sorry is refused by the scan, the build and the audit)
         run: node scripts/lean.mjs --negative-control
+      # HEAD is the merge of the pull request; its first parent is the trunk it is judged against
+      - name: Lean debt (rule project.lean-debt-is-paid; planted debtors refused)
+        run: |
+          node scripts/lean-debt.mjs --base HEAD^1
+          node scripts/lean-debt.mjs --negative-control
+      - name: Lean reviews (rule project.lean-proofs-are-reviewed; planted bad records refused)
+        run: |
+          node scripts/lean-review.mjs --base HEAD^1
+          node scripts/lean-review.mjs --negative-control
 
   validate:
     name: Validate and build

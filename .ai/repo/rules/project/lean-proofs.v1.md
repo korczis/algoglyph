@@ -26,7 +26,9 @@ defect, and each is refused by a check, not by a reviewer's attention.
 - **One place, found.** A proof is `algorithms/<id>/algorithm.lean`, in the folder of the
   package whose `meta().entry` is `<id>`. `lakefile.lean` builds every `.lean` file under
   `algorithms/` by its one glob (`Glob.submodules `algorithms`); no file lists the proofs, and
-  the README's list of them is a derived region (`npm run readme`).
+  the README's list of them is a derived region (`npm run readme`). An algorithm that still owes its
+  Rhai package may be proved first: the header then names, in backticks, the engine file it models
+  (`src/…` or `crates/…`), and the gate refuses a header that names none or one that is not there.
 - **A proof about the runtime** is `proofs/<subject>/proof.lean`: a property no algorithm owns. The
   same glob, scan, header and axiom audit hold it; its "Not proved" list names the Rust file it
   models instead of `algorithm.rhai`.
