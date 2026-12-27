@@ -73,9 +73,10 @@ export class Wall {
     this.token++;
   }
 
+  /** The first cards near the viewport run; any other stops, one whose plate is still loading too. */
   private sync(): void {
     const want = new Set(this.near.slice(0, MAX_RUNNING));
-    for (const [id, c] of this.cards) if (c.stage && !want.has(id)) this.stop(id, true);
+    for (const [id, c] of this.cards) if ((c.stage || c.token) && !want.has(id)) this.stop(id, true);
     for (const id of want) void this.start(id);
   }
 
