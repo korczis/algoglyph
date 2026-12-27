@@ -1,7 +1,7 @@
 /-!
 # The middle of the band in the burst receiver
 
-The model is `swing` and `find` of crates/algoglyph-kernels/src/dsp/burst.rs over whole numbers: a bin's
+The model is `swing` and `find` of `crates/algoglyph-kernels/src/dsp/burst.rs` over whole numbers: a bin's
 magnitude from frame to frame, and what of it may explain splatter.
 
 Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
