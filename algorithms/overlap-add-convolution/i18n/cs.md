@@ -17,7 +17,7 @@ translates:
   precondition.taps-with-room-in-the-transform: "sha256:b6a2c6136f053257"
   property.values-of-the-whole-convolution: "sha256:d77935eab97b9133"
   property.blocks-with-their-tails: "sha256:4ccce75ac67e6e9e"
-  formal.scope: "sha256:7af5708f6a982572"
+  formal.scope: "sha256:aa1373732eb8186c"
   param.samples: "sha256:04679207068031f6"
   param.size: "sha256:b8f5ee458481efa1"
   param.taps: "sha256:cdecf638fe431f25"
@@ -77,7 +77,7 @@ bloky jdou za sebou tak dlouhé, jak transformace dovolí, a každý najde ocas 
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad celými čísly, že konvoluce složených kusů je součet jejich konvolucí posunutých na své místo, že proto pro každý filtr a každé rozřezání signálu dají sečtené bloky konvoluci celku a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že FFT počítá konvoluci bloku, že na ni transformace stačí, kolik součinů se ušetří, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad celými čísly, že každá hodnota konvoluce je součet vzorků krát filtr ve vzdálenosti obou míst, že konvoluce složených kusů je součet jejich konvolucí posunutých na své místo, že proto pro každý filtr a každé rozřezání signálu dají sečtené bloky konvoluci celku, že řezání nic nevynechá a žádný blok nepřeroste transformaci a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že FFT počítá konvoluci bloku, kolik součinů se ušetří, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

@@ -46,7 +46,8 @@ export const PROPERTIES = {
         const w = want[n];
         if (S[n].n !== n || S[n].cells !== w.cells) return `step ${n} is cell ${S[n].n} with ${S[n].cells} neighbours, it has ${w.cells}`;
         if (!(Math.abs(S[n].noise - w.noise) <= 1e-9 * w.noise)) return `cell ${n}: a noise of ${S[n].noise}, the neighbours have ${w.noise}`;
-        if (!(Math.abs(S[n].threshold - w.threshold) <= 1e-9 * w.threshold)) return `cell ${n}: a threshold of ${S[n].threshold}, the rate asks for ${w.threshold}`;
+        // the factor is a root less one, so it may be off by the last digits of one more than itself
+        if (!(Math.abs(S[n].threshold - w.threshold) <= 1e-14 * (w.threshold + w.noise * w.cells))) return `cell ${n}: a threshold of ${S[n].threshold}, the rate asks for ${w.threshold}`;
       }
       return null;
     },

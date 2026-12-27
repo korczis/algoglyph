@@ -100,7 +100,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions and the plain rule, that asked again at once the filter is wrong by the old error times one less the step times the power, that when the wanted signal is itself such a weighted sum the squared distance to its weights falls by the step times two less the step times the power, times the squared error, that no sample therefore takes the weights further away while step times power is at most two, and that every reference case has the errors and the last weights stated. Nothing proves how fast the weights arrive, what noise does to them, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions and the plain rule, that asked again at once the filter is wrong by the old error times one less the step times the power, that when the wanted signal is itself such a weighted sum the squared distance to its weights falls by the step times two less the step times the power, times the squared error, that over a whole signal the loop itself brings the distance down by exactly the sum of these amounts, that it therefore never ends further away while step times power is at most two, and that every reference case has the errors and the last weights stated. Nothing proves how fast the weights arrive, what noise does to them, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.LmsAdaptiveFilter

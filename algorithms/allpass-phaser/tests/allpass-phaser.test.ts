@@ -99,6 +99,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
     expect(judge({ steps: [{ ...right.steps[0], chain: 5 }] })).toMatch(/said to leave the chain/);
     expect(judge({ steps: [{ ...right.steps[0], gain: 0 }] })).toMatch(/the triangle has 0.5/);
     expect(judge({ kept: [3] })).toMatch(/kept is 3/);
+    expect(judge({ kept: ['4'] })).toMatch(/kept is 4/); // a text is no number
   });
 });
 

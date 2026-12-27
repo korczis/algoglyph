@@ -17,7 +17,7 @@ translates:
   precondition.gain-below-one-and-a-line: "sha256:bb9b8839b6285540"
   property.sum-of-the-clicks: "sha256:4d8c8544a97f6e01"
   property.no-energy-lost: "sha256:efffeb2d97163f38"
-  formal.scope: "sha256:973285cccb630ce1"
+  formal.scope: "sha256:35a0937a2582b410"
   param.delay: "sha256:1ee6d330fcf1808a"
   param.gain: "sha256:797c8f442b5ec851"
   param.samples: "sha256:1766ac95c34aad1a"
@@ -77,7 +77,7 @@ energie, která přišla, je energie, která odešla, a energie držená
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že pro každý signál, gain a délku linky je energie, která přišla, a energie linky na začátku totéž co energie, která odešla, a energie linky na konci, přičemž energie linky se počítá krát jedna minus čtverec gain, že výstup splňuje rekurenci mezi vstupem a výstupem a že každý referenční případ má uvedené hodnoty. Nic nedokazuje sílu ani zpoždění jedné frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že pro každý signál, gain a délku linky je energie, která přišla, a energie linky na začátku totéž co energie, která odešla, a energie linky na konci, přičemž energie linky se počítá krát jedna minus čtverec gain, že sama smyčka od prázdné linky splňuje v každém vzorku rekurenci mezi vstupem a výstupem, že cvaknutí vyjde hned a pak jednou za každou délku linky v uvedené velikosti, že ticho zeslabí linku za každou její délku o gain a že každý referenční případ má uvedené hodnoty. Nic nedokazuje sílu ani zpoždění jedné frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

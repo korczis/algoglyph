@@ -106,7 +106,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that for every row of bars and every number below the whole area the mass to the left of the place drawn is that number, that this mass never falls from left to right, that therefore a place at or before x comes from a number of at most the mass up to x and one after x from at least that, and that every reference case has the values stated. Nothing proves anything about the source of the numbers, about rounding or the search, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions, that for every row of bars and every number below the whole area the mass to the left of the place drawn is that number, that this mass never falls from left to right, that therefore a place at or before x comes from a number of at most the mass up to x and one after x from at least that, that the bars between rising edges hold exactly the weights given, and that every reference case has the values stated. Nothing proves anything about the source of the numbers, about rounding or the search, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.InverseTransformSampling

@@ -18,7 +18,7 @@ translates:
   precondition.rate-of-false-alarms: "sha256:6815994087e776ba"
   property.threshold-from-the-neighbours: "sha256:29312ef3ee29a0e8"
   property.hits-above-the-threshold: "sha256:130f011db88e5f5c"
-  formal.scope: "sha256:941f2ca0d4c73385"
+  formal.scope: "sha256:4b4de41f6d72f1cc"
   param.false_alarm: "sha256:d13073fece79b6f4"
   param.guard: "sha256:706109edbe343fd1"
   param.powers: "sha256:c870072ca71cac2e"
@@ -83,7 +83,7 @@ zásahy jsou právě buňky, jejichž výkon je nad prahem, popořadě
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že vynásobení všech výkonů jedním číslem vynásobí jím i každý práh, že pro kladné číslo jsou pak zásahy tytéž buňky, že práh buňky nezávisí na jejím vlastním výkonu a že každý referenční případ má činitele splňující zákon o podílu a uvedené prahy a zásahy. Nic nedokazuje samotný zákon o podílu, který je tvrzením o pravděpodobnosti šumu, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že vynásobení všech výkonů jedním číslem vynásobí jím i každý práh, že pro kladné číslo jsou pak zásahy tytéž buňky, že práh buňky nezávisí na jejím vlastním výkonu, že její sousedé jsou právě buňky v uvedených vzdálenostech, že tam, kde činitel splňuje zákon o podílu, je buňka zásahem právě tehdy, když to řekne zkouška ze samotného podílu, že případ má jediný seznam prahů a jediný seznam zásahů a že každý referenční případ má činitele splňující zákon o podílu a uvedené prahy a zásahy. Nic nedokazuje samotný zákon o podílu, který je tvrzením o pravděpodobnosti šumu, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.powers
 

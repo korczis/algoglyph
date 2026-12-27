@@ -17,7 +17,7 @@ translates:
   precondition.taps-and-rate: "sha256:45f11f17c5cd509a"
   property.errors-from-the-errors-before: "sha256:f7d0f3b12db2e0d7"
   property.weights-from-the-errors: "sha256:b8881632b75beb28"
-  formal.scope: "sha256:8370ee86a030fb48"
+  formal.scope: "sha256:43e1de1fb709aec7"
   param.normalised: "sha256:8de81397b65e411e"
   param.rate: "sha256:7abcd27657750b36"
   param.samples: "sha256:f08168610da8c108"
@@ -79,7 +79,7 @@ poslední váhy jsou součet všech posunů
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky a pro prosté pravidlo, že hned znovu dotázaný filtr se mýlí o starou chybu krát jedna minus krok krát výkon, že když je žádaný signál sám takovým váženým součtem, klesne čtverec vzdálenosti k jeho vahám o krok krát dva minus krok krát výkon, krát čtverec chyby, že proto žádný vzorek váhy nevzdálí, dokud je krok krát výkon nejvýš dva, a že každý referenční případ má uvedené chyby a poslední váhy. Nic nedokazuje, jak rychle váhy dorazí, co s nimi dělá šum, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky a pro prosté pravidlo, že hned znovu dotázaný filtr se mýlí o starou chybu krát jedna minus krok krát výkon, že když je žádaný signál sám takovým váženým součtem, klesne čtverec vzdálenosti k jeho vahám o krok krát dva minus krok krát výkon, krát čtverec chyby, že přes celý signál sama smyčka zmenší vzdálenost přesně o součet těchto hodnot, že proto nikdy neskončí dál, dokud je krok krát výkon nejvýš dva, a že každý referenční případ má uvedené chyby a poslední váhy. Nic nedokazuje, jak rychle váhy dorazí, co s nimi dělá šum, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

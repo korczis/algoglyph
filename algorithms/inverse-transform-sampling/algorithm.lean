@@ -12,6 +12,8 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `at_most` and `beyond`: so a place drawn at or before `x` comes from a number of at most the mass up to `x`,
   and one drawn after `x` from a number of at least that. The numbers that draw at or before `x` are therefore
   those up to the mass at `x`, but for that one number itself: evenly spread numbers give the distribution.
+- `bars_area` and `bars_fair`: the bars drawn between rising edges with weights not below zero hold exactly the
+  weights, and the theorems above apply to them.
 - The reference cases (`cases.lean`): every place, exactly.
 
 Not proved:
@@ -125,9 +127,56 @@ def bars : List Int → List Int → List Bar
   | a :: b :: es, w :: ws => ⟨(b - a : Int), (w : Rat) / ((b - a : Int) : Rat)⟩ :: bars (b :: es) ws
   | _, _ => []
 
-/-- What a case states: whole edges and weights, the numbers as `picks` over `grid`, and every value as a
-fraction. -/
+/-- Edges that rise. -/
+def Rising : List Int → Prop
+  | a :: b :: es => a < b ∧ Rising (b :: es)
+  | _ => True
+
+instance : (es : List Int) → Decidable (Rising es)
+  | [] => .isTrue trivial
+  | [_] => .isTrue trivial
+  | _ :: b :: es => @instDecidableAnd _ _ _ (instDecidableRising (b :: es))
+
+theorem bars_fair (es ws : List Int) (up : Rising es) (pos : ∀ w ∈ ws, 0 ≤ w) : ∀ b ∈ bars es ws, b.fair := by
+  induction ws generalizing es with
+  | nil => cases es with
+    | nil => simp [bars]
+    | cons a es => cases es <;> simp [bars]
+  | cons w ws ih => cases es with
+    | nil => simp [bars]
+    | cons a es => cases es with
+      | nil => simp [bars]
+      | cons b es =>
+        intro c m
+        rcases List.mem_cons.1 m with rfl | m
+        · have wide : (0 : Rat) < ((b - a : Int) : Rat) := by exact_mod_cast (by have := up.1; omega : (0 : Int) < b - a)
+          have weight : (0 : Rat) ≤ (w : Rat) := by exact_mod_cast pos w List.mem_cons_self
+          exact ⟨wide, by rw [Rat.div_def]; exact Rat.mul_nonneg weight (Rat.le_of_lt (Rat.inv_pos.2 wide))⟩
+        · exact ih (b :: es) up.2 (fun w h => pos w (List.mem_cons_of_mem _ h)) c m
+
+theorem bars_area (es ws : List Int) (up : Rising es) (n : es.length = ws.length + 1) :
+    area (bars es ws) = (ws.map fun (w : Int) => (w : Rat)).sum := by
+  induction ws generalizing es with
+  | nil => cases es with
+    | nil => simp at n
+    | cons a es => cases es with
+      | nil => rfl
+      | cons => simp at n
+  | cons w ws ih => cases es with
+    | nil => simp at n
+    | cons a es => cases es with
+      | nil => simp at n
+      | cons b es =>
+        have wide : ((b - a : Int) : Rat) ≠ 0 := by
+          have : (0 : Rat) < ((b - a : Int) : Rat) := by exact_mod_cast (by have := up.1; omega : (0 : Int) < b - a)
+          grind
+        rw [bars, area, ih (b :: es) up.2 (by simpa using n), List.map_cons, List.sum_cons, Rat.mul_comm, Rat.div_mul_cancel wide]
+
+/-- What a case states: whole edges that rise, weights not below zero and not all zero, the numbers as `picks` over
+`grid`, from 0 to just under 1, and every value as a fraction. -/
 def Answers (edges weights : List Int) (grid : Int) (picks nums dens : List Int) : Prop :=
+  (Rising edges ∧ edges.length = weights.length + 1 ∧ (∀ w ∈ weights, 0 ≤ w) ∧ ∃ w ∈ weights, 0 < w) ∧
+  (0 < grid ∧ (∀ k ∈ picks, 0 ≤ k ∧ k < grid) ∧ nums.length = dens.length ∧ ∀ d ∈ dens, 0 < d) ∧
   picks.map (fun (k : Int) => ((edges.getD 0 0 : Int) : Rat)
     + place (bars edges weights) ((k : Rat) / (grid : Rat) * area (bars edges weights)))
   = List.zipWith (fun (n d : Int) => (n : Rat) / (d : Rat)) nums dens

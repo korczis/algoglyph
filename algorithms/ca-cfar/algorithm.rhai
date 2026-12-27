@@ -91,9 +91,12 @@ fn check(input, output) {
         if s.n != n || s.cells != cells || (s.noise * cells - sum).abs() > 1e-9 * all {
             return false;
         }
+        if s.threshold < 0.0 {
+            return false;
+        }
         if s.noise > 0.0 {
             let law = (1.0 + s.threshold / (s.noise * cells)) ** cells * input.false_alarm;
-            if (law - 1.0).abs() > 1e-9 {
+            if (law - 1.0).abs() > 1e-13 * (1 + cells) {
                 return false;
             }
         } else if s.threshold != 0.0 {

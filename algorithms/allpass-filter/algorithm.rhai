@@ -57,18 +57,24 @@ fn check(input, output) {
     }
     let came = 0.0;
     let went = 0.0;
-    let loudest = 0.0;
     for (s, n) in output.steps {
         let x = input.samples[n].to_float();
         came += x * x;
         went += s.value * s.value;
-        loudest = max(loudest, max(x.abs(), s.fed.abs()));
         let past = if n < input.delay { 0.0 } else { input.samples[n - input.delay] + input.gain * output.steps[n - input.delay].value };
         let end = if n < input.delay { 0.0 } else { output.steps[n - input.delay].fed };
-        if s.n != n || (s.value + input.gain * x - past).abs() > 1e-9 * loudest
-            || (s.end - end).abs() > 1e-9 * loudest || (s.fed - x - input.gain * end).abs() > 1e-9 * loudest {
+        // what a number may be off by is a part of the numbers it is made of
+        let size = 1e-12 * (x.abs() + end.abs());
+        if s.n != n || (s.value + input.gain * x - past).abs() > size
+            || s.end != end || (s.fed - x - input.gain * end).abs() > size {
             return false;
         }
     }
-    (came - went - output.held).abs() <= 1e-9 * (came + output.held)
+    // what the line holds is what was fed in last, one value for every place of it
+    let kept = 0.0;
+    for n in max(0, count - input.delay)..count {
+        kept += output.steps[n].fed * output.steps[n].fed;
+    }
+    kept *= 1.0 - input.gain * input.gain;
+    (output.held - kept).abs() <= 1e-12 * kept && (came - went - output.held).abs() <= 1e-9 * (came + output.held)
 }

@@ -80,8 +80,11 @@ fn check(input, output) {
     let loudest = 0.0;
     for (delay, i) in input.combs {
         let gain = output.gains[i];
-        // the gain taken apart again: `delay` samples of `decay`
-        if input.decay > 0.0 && gain > 1e-300 && (gain.ln() - delay * input.decay.to_float().ln()).abs() > 1e-9 * (1.0 + gain.ln().abs()) {
+        // the gain taken apart again: `delay` samples of `decay`. Its logarithm is compared, for `<` on two tiny
+        // fractions allows a tolerance larger than they are; past the smallest fraction there is the gain is nothing
+        let fall = if input.decay > 0.0 { delay * input.decay.to_float().ln() } else { -1000.0 };
+        let found = gain.to_float().ln();
+        if !((found - fall).abs() <= 1e-9 * (1.0 + fall.abs()) || (fall < -690.0 && gain.abs() < 1e-10)) {
             return false;
         }
         let y = [];
@@ -112,5 +115,8 @@ fn check(input, output) {
             return false;
         }
     }
-    input.decay == 0.0 || (output.tail * input.decay.to_float().ln() - 0.001.ln()).abs() < 1e-9
+    if input.decay == 0.0 {
+        return output.tail == 0.0;
+    }
+    (output.tail * input.decay.to_float().ln() - 0.001.ln()).abs() < 1e-9
 }

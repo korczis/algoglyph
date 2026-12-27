@@ -50,7 +50,7 @@ export const VALIDATORS = {
 };
 
 /** How much larger than the sound anything in the chain may get, for the tolerance. */
-const room = (input) => (1e-8 * loudest(input.samples)) / (1 - Math.max(Math.abs(input.low), Math.abs(input.high)));
+const room = (input) => (1e-11 * loudest(input.samples)) / (1 - Math.max(Math.abs(input.low), Math.abs(input.high)));
 
 export const PROPERTIES = {
   'sound-plus-turned-copy': {
@@ -80,7 +80,7 @@ export const PROPERTIES = {
     title: 'kept is what every stage holds after the last sample',
     check(input, out) {
       const { kept } = chained(input);
-      return out.kept?.length === kept.length && kept.every((v, s) => Math.abs(out.kept[s] - v) <= room(input)) ? null : `kept is ${out.kept}, the stages hold ${kept}`;
+      return out.kept?.length === kept.length && kept.every((v, s) => Number.isFinite(out.kept[s]) && Math.abs(out.kept[s] - v) <= room(input)) ? null : `kept is ${out.kept}, the stages hold ${kept}`;
     },
   },
 };

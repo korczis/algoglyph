@@ -10,10 +10,17 @@ const within = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
 export function folded({ samples, gain, delay }) {
   return samples.map((x, n) => {
     let sum = -gain * x;
-    for (let k = 1, w = 1 - gain * gain; k * delay <= n && Math.abs(w) > 1e-18; k++, w *= gain) sum += w * samples[n - k * delay];
+    for (let k = 1, w = 1 - gain * gain; k * delay <= n && w !== 0; k++, w *= gain) sum += w * samples[n - k * delay];
     return sum;
   });
 }
+
+/** What is fed into the line: every sample a whole number of delays ago, weaker by the gain each time. */
+const fedIn = ({ samples, gain, delay }) => samples.map((_, n) => {
+  let sum = 0;
+  for (let k = 0, w = 1; k * delay <= n && w !== 0; k++, w *= gain) sum += w * samples[n - k * delay];
+  return sum;
+});
 
 /** The declared type of one step (the informative schema of the trace). */
 export const EVENTS = { sample: { n: 'integer', end: 'number', fed: 'number', value: 'number' } };
@@ -29,21 +36,22 @@ export const VALIDATORS = {
   },
 };
 
-const loudest = (v) => v.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 
 export const PROPERTIES = {
   'sum-of-the-clicks': {
     title: 'every value is the sum of the known answers to the samples before it',
     check(input, out) {
-      const S = out.steps, tol = (1e-8 * loudest(input.samples)) / (1 - Math.abs(input.gain));
+      const S = out.steps;
       if (!Array.isArray(S) || S.length !== input.samples.length) return `${S?.length} steps for ${input.samples.length} samples`;
-      const want = folded(input);
+      const want = folded(input), fed = fedIn(input);
+      // what a number may be off by is a part of the samples that reach it, each with its weight
+      const reach = fedIn({ ...input, samples: input.samples.map(Math.abs), gain: Math.abs(input.gain) });
       for (let n = 0; n < S.length; n++) {
         const bad = eventError(EVENTS, 'sample', S[n], `step ${n}`);
         if (bad) return bad;
+        const tol = 1e-12 * (reach[n] + (reach[n - input.delay] ?? 0)), end = fed[n - input.delay] ?? 0;
         if (S[n].n !== n || !(Math.abs(S[n].value - want[n]) <= tol)) return `sample ${n}: ${S[n].value}, the clicks add up to ${want[n]}`;
-        const fed = (S[n].end - S[n].value) / (input.gain || 1);
-        if (input.gain ? !(Math.abs(input.gain * (fed - S[n].fed)) <= tol) : S[n].fed !== input.samples[n]) return `sample ${n}: ${S[n].fed} is said to be fed in, the value tells of ${fed}`;
+        if (!(Math.abs(S[n].fed - fed[n]) <= tol) || !(Math.abs(S[n].end - end) <= tol)) return `sample ${n}: ${S[n].end} leaves the line and ${S[n].fed} is fed in, not ${end} and ${fed[n]}`;
       }
       return null;
     },
@@ -52,7 +60,10 @@ export const PROPERTIES = {
     title: 'the energy that came in is the energy that went out and the energy held',
     check(input, out) {
       const came = input.samples.reduce((s, v) => s + v * v, 0), went = (out.steps ?? []).reduce((s, u) => s + u.value * u.value, 0);
-      return out.held >= 0 && Math.abs(came - went - out.held) <= 1e-8 * came ? null : `${came} came in, ${went} went out and ${out.held} is said to be held`;
+      if (!(out.held >= 0 && Math.abs(came - went - out.held) <= 1e-8 * came)) return `${came} came in, ${went} went out and ${out.held} is said to be held`;
+      // what the line holds is what was fed in last, once for every place of it
+      const held = (1 - input.gain ** 2) * fedIn(input).slice(-input.delay).reduce((s, v) => s + v * v, 0);
+      return Math.abs(out.held - held) <= 1e-11 * held ? null : `${out.held} is said to be held, the line holds ${held}`;
     },
   },
 };

@@ -18,7 +18,7 @@ translates:
   property.mass-is-the-number: "sha256:ceefbc0a2165c224"
   property.value-in-a-weighted-bar: "sha256:9aa3f04be2a3f2cf"
   property.sums-before-each-edge: "sha256:a297abefa0444de1"
-  formal.scope: "sha256:5fc0fa91767373bf"
+  formal.scope: "sha256:837ca3c35f91e54f"
   param.edges: "sha256:a8f69b9e5c16f3a5"
   param.uniforms: "sha256:c853754693da3fa9"
   param.weights: "sha256:d57216103dd2d242"
@@ -82,7 +82,7 @@ sums drží váhu nalevo od každé hrany
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že pro každou řadu sloupců a každé číslo pod celou plochou je hmota nalevo od vylosovaného místa právě to číslo, že tato hmota zleva doprava nikdy neklesá, že proto místo nejvýš v x pochází z čísla nejvýš rovného hmotě po x a místo za x z čísla aspoň takového a že každý referenční případ má uvedené hodnoty. Nic nedokazuje cokoli o zdroji čísel, o zaokrouhlování a hledání ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že pro každou řadu sloupců a každé číslo pod celou plochou je hmota nalevo od vylosovaného místa právě to číslo, že tato hmota zleva doprava nikdy neklesá, že proto místo nejvýš v x pochází z čísla nejvýš rovného hmotě po x a místo za x z čísla aspoň takového že sloupce mezi rostoucími hranami drží přesně zadané váhy a že každý referenční případ má uvedené hodnoty. Nic nedokazuje cokoli o zdroji čísel, o zaokrouhlování a hledání ani to, že skript v Rhai počítá tento model.
 
 ## param.edges
 

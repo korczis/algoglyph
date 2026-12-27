@@ -14,7 +14,7 @@ tags:
   - chorus
   - delay
   - modulation
-complexity: O(n) for n samples, in memory for the longest delay
+complexity: O(n) for n samples; the script keeps all it has fed in, and the longest delay would do
 interaction: Let the delay sweep and watch one tone fade out and return. Make the sweep steeper and the copy goes out of tune; feed it in again and the dips turn into sharp peaks.
 motivation: Two tape machines play the same song, and a thumb on the flange of one reel slows it down a little. The sound seems to fly past. The same moving delay, longer and slower, makes one voice sound like several.
 bounds:

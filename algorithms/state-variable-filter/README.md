@@ -103,7 +103,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions and for every pull and damping not below zero, that high, the damping times band and low add up to the sample, that the energy in the two integrators changes in a sample by four times the pull times what the input brings less what the damping takes, that it therefore never grows in silence however the pull jumps from sample to sample, that with an input and a damping above zero it grows by at most the pull times the squared sample over the damping, and that every reference case has the outputs stated. Nothing proves which frequencies pass and how strongly, that the pull is the tangent of the frequency, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions and for every pull and damping not below zero, that high, the damping times band and low add up to the sample, that the three relations have no other solution, that the loop gives these outputs at every sample of a signal, that the energy in the two integrators changes in a sample by four times the pull times what the input brings less what the damping takes, that it therefore never grows in silence however the pull jumps from sample to sample, that with an input and a damping above zero it grows by at most the pull times the squared sample over the damping, and that every reference case has the outputs stated. Nothing proves which frequencies pass and how strongly, that the pull is the tangent of the frequency, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.StateVariableFilter

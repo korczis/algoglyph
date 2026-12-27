@@ -83,6 +83,12 @@ describe(`${ID} (algorithm.rhai)`, () => {
     }
   });
 
+  it('hears every round of a delay between two samples, to the last sample', () => {
+    // the nearer neighbour lies one sample back though the delay is one and a half: six rounds reach sample 6
+    const v = copied({ samples: [1, 0, 0, 0, 0, 0, 0], delay: 1.5, sweep: 0, period: 4, mix: 1, feedback: 0.5 } as FlangerInput);
+    expect(v.map((x: number) => x * 2048)).toEqual([0, 1024, 1280, 576, 464, 260, 181]);
+  });
+
   it('refuses a case or an answer that is not what it says', () => {
     const c = cases[0];
     expect(oracle.caseError({ ...c, input: { ...c.input, feedback: 2 } })).toMatch(/precondition/);

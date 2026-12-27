@@ -93,9 +93,9 @@ describe(`${ID} (algorithm.rhai)`, () => {
     expect(judge({ steps: [] })).toMatch(/0 steps/);
     expect(judge({ steps: [{ ...right.steps[0], end: 'x' }] })).toMatch(/step 0/);
     expect(judge({ steps: [{ ...right.steps[0], value: 1 }] })).toMatch(/the clicks add up to -2/);
-    expect(judge({ steps: [{ ...right.steps[0], fed: 5 }] })).toMatch(/said to be fed in/);
+    expect(judge({ steps: [{ ...right.steps[0], fed: 5 }] })).toMatch(/is fed in, not/);
     expect(judge({ held: -1 })).toMatch(/said to be held/);
-    expect(judge({ steps: [{ n: 0, end: 0, fed: 3, value: 0 }], held: 16 }, { ...input, gain: 0 })).toMatch(/said to be fed in/);
+    expect(judge({ steps: [{ n: 0, end: 0, fed: 3, value: 0 }], held: 16 }, { ...input, gain: 0 })).toMatch(/is fed in, not/);
   });
 });
 

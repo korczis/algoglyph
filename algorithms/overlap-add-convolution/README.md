@@ -105,7 +105,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over whole numbers, that the convolution of pieces put together is the sum of their convolutions, each moved to its place, so that for every filter and every way to cut a signal the added blocks are the convolution of the whole, and that every reference case has the values stated. Nothing proves that the FFT convolves a block, that the transform has room for it, how many products are saved, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over whole numbers, that every value of the convolution is the sum of the samples times the filter at the distance between the places, that the convolution of pieces put together is the sum of their convolutions, each moved to its place, so that for every filter and every way to cut a signal the added blocks are the convolution of the whole, that the cutting leaves nothing out and no block is longer than the transform has room for, and that every reference case has the values stated. Nothing proves that the FFT convolves a block, how many products are saved, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.OverlapAddConvolution
