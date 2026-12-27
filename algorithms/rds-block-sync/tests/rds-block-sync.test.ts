@@ -18,7 +18,7 @@ const ID = 'rds-block-sync';
 const text = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 const contract = JSON.parse(text('contract.json')) as Contract;
 type Req = { bits: string; repair: number };
-type Case = { id: string; input: Req; expect: { start: number; ones: number[]; at: number[]; syndromes: number[]; words: number[] } };
+type Case = { id: string; input: Req; expect: { start: number; ones: number[]; at: number[]; syndromes: number[]; words: number[]; repair_of: number; kinds: number[]; datas: number[]; told: number[]; name: number[] } };
 type Out = { start: number; station: number; name: string; lost: number; steps: { state: string; data: number }[] };
 const cases = JSON.parse(text('cases.json')).cases as Case[];
 const oracle = ORACLES['rows-of-the-check-matrix'];
@@ -71,6 +71,17 @@ describe(`${ID} (algorithm.rhai)`, () => {
     }
   });
 
+  it('a third block damaged into the look of the other kind is not taken for it', async () => {
+    // five bits in a row, whose remainder is the sum of the words C and C2
+    const bits = turn(EX.bits, ...[0, 1, 4].map((k) => 52 + 1 + k)), third = async (repair: number, b = bits) => ((await onDisk({ bits: b, repair })).output as Out).steps[2];
+    expect(syndromeOf(bits.slice(52, 78))).toBe(WORDS.C2);
+    expect(await third(5)).toMatchObject({ block: 'C', state: 'repaired', data: 0xe0cd });
+    expect(await third(2)).toMatchObject({ block: 'C', state: 'lost', data: -1 });
+    // with the second block lost only the syndrome is left to go by, and it misleads
+    const start = EX.bits + bits;
+    expect(((await onDisk({ bits: turn(start, 104 + 30, 104 + 40, 104 + 45), repair: 2 })).output as Out).steps[6]).toMatchObject({ block: 'C2', state: 'good', data: 0x84cd });
+  });
+
   it('refuses what its preconditions exclude', () => {
     const ids = contract.declarations.contract.preconditions.map((p) => p.id);
     const failing = (over: Partial<Record<keyof Req, unknown>>) => preconditionFailures(ids, { ...EX, ...over }).map((f) => f.validator);
@@ -81,13 +92,13 @@ describe(`${ID} (algorithm.rhai)`, () => {
 
   it('the independent oracle names each planted defect, with the package’s own check silenced', async () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
-    // the last: whether the package's own check sees it; it judges no letter and no choice of the start
+    // the last: what the package’s own check says
     const planted: [string, string, string, Req, boolean][] = [
       ['word ^= burst << after;', 'word ^= burst << (after + 1);', 'only-short-bursts-repaired', { ...EX, bits: turn(EX.bits, 60) }, false],
       ['place += 26;', 'place += 25;', 'a-block-every-26-bits', EX, false],
       ['lost += 1;\n        }\n        switch', 'lost += 2;\n        }\n        switch', 'station-name-and-losses', { ...EX, bits: turn(EX.bits, 60, 64, 71) }, false],
-      ['letter(data >> 8)', 'letter(data & 0x7F)', 'station-name-and-losses', EX, true],
-      ['for i in 0..max(0, at.len() - 26) {', 'for i in 30..max(0, at.len() - 26) {', 'starts-at-the-first-pair', { ...EX, bits: EX.bits + EX.bits }, true],
+      ['letter(data >> 8)', 'letter(data & 0x7F)', 'station-name-and-losses', EX, false],
+      ['for i in 0..max(0, at.len() - 26) {', 'for i in 30..max(0, at.len() - 26) {', 'starts-at-the-first-pair', { ...EX, bits: EX.bits + EX.bits }, false],
     ];
     for (const [find, replace, property, input, own] of planted) {
       const loud = await judged(mutate(text('algorithm.rhai'), [{ find, replace }]), input);

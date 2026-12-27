@@ -47,7 +47,8 @@ export function readStream({ bits, repair }) {
   for (let p = start; p + BLOCK <= bits.length; p += BLOCK, turn = (turn + 1) % 4) {
     const syndrome = at(p);
     let block = TURN[turn];
-    if (block === 'C' && (syndrome === WORDS.C2 || (syndrome !== WORDS.C && group.B >= 0 && (group.B >> 11) % 2 === 1))) block = 'C2';
+    // the group's second block says which of the two the third is, or where it was lost the syndrome
+    if (block === 'C' && (group.B >= 0 ? (group.B >> 11) % 2 === 1 : syndrome === WORDS.C2)) block = 'C2';
     const wrong = syndrome ^ WORDS[block], word = [...bits.slice(p, p + BLOCK)], places = wrong ? table.get(wrong) : [];
     places?.forEach((k) => { word[k] = word[k] === '1' ? '0' : '1'; });
     const data = places ? parseInt(word.slice(0, 16).join(''), 2) : -1;
@@ -112,6 +113,11 @@ export const PROPERTIES = {
   },
 };
 
+const KINDS = ['A', 'B', 'C', 'C2', 'D'];
+
+/** Whether an answer names, mends and spells as a case says. */
+const sameRun = (o, e) => `${o.steps.map((s) => KINDS.indexOf(s.block))}` === `${e.kinds}` && `${o.steps.map((s) => s.data)}` === `${e.datas}` && `${[o.station, o.lost]}` === `${e.told}` && o.name === String.fromCharCode(...e.name ?? []);
+
 export const ORACLES = {
   'rows-of-the-check-matrix': {
     title: 'every syndrome added up from the check matrix and every burst looked up in a table, apart from the package',
@@ -122,11 +128,11 @@ export const ORACLES = {
       const e = c.expect ?? {}, w = readStream(c.input);
       if (e.ones?.join('') !== c.input.bits) return 'ones are not the bits of the input';
       const data = w.steps.map((s) => parseInt(c.input.bits.slice(s.at, s.at + 16), 2));
-      return e.start === w.start && `${e.at}` === `${w.steps.map((s) => s.at)}` && `${e.syndromes}` === `${w.steps.map((s) => s.syndrome)}` && `${e.words}` === `${data}`
+      return e.start === w.start && `${e.at}` === `${w.steps.map((s) => s.at)}` && `${e.syndromes}` === `${w.steps.map((s) => s.syndrome)}` && `${e.words}` === `${data}` && e.repair_of === c.input.repair && sameRun(w, e)
         ? null : `expects blocks at ${e.at} with the syndromes ${e.syndromes}, the check matrix gives ${w.steps.map((s) => s.syndrome)}`;
     },
     matchesCase(c, out) {
-      const good = out.steps.every((s, k) => s.at === c.expect.at[k] && s.syndrome === c.expect.syndromes[k] && (s.state !== 'good' || s.data === c.expect.words[k]));
+      const good = out.steps.every((s, k) => s.at === c.expect.at[k] && s.syndrome === c.expect.syndromes[k] && s.state === (c.expect.datas[k] < 0 ? 'lost' : s.syndrome === WORDS[KINDS[c.expect.kinds[k]]] ? 'good' : 'repaired')) && sameRun(out, c.expect);
       return out.start === c.expect.start && out.steps.length === c.expect.at.length && good ? null : `start ${out.start} and the syndromes ${out.steps.map((s) => s.syndrome)}, expected ${c.expect.start} and ${c.expect.syndromes}`;
     },
     contradict(c) { return { ...c, expect: { ...c.expect, start: c.expect.start + 1 } }; },

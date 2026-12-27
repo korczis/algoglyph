@@ -1,7 +1,7 @@
 {
   "schema": "algoglyph.cases/v1",
   "id": "rds-block-sync",
-  "note": "Reference cases written apart from algorithm.rhai: streams built the station's way, some with bits turned. expect holds the start, the stream as numbers, and for every block its place, its syndrome and its 16 bits of data as they came in, before any repair; the syndromes and the data are proved in Lean (cases.lean). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "note": "Reference cases written apart from algorithm.rhai: streams built the station's way, some with bits turned. expect holds the start, the stream as numbers, and for every block its place, its syndrome, its 16 bits of data as they came in, its kind (0 to 4 for A, B, C, C2, D) and its data after repair, -1 where it is lost; then the station and the count of the lost, and the codes of the eight letters. All of it is proved in Lean (cases.lean). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
   "cases": [
     {
       "id": "two-groups",
@@ -254,7 +254,12 @@
           1033,
           57549,
           17481
-        ]
+        ],
+        "repair_of": 2,
+        "kinds": [0,1,2,4,0,1,2,4],
+        "datas": [9002,1032,57549,21057,9002,1033,57549,17481],
+        "told": [9002,0],
+        "name": [82,65,68,73,95,95,95,95]
       }
     },
     {
@@ -451,7 +456,12 @@
           8,
           1,
           20299
-        ]
+        ],
+        "repair_of": 0,
+        "kinds": [2,4,0,1,2,4],
+        "datas": [57549,20299,8705,8,1,20299],
+        "told": [8705,0],
+        "name": [79,75,95,95,95,95,95,95]
       }
     },
     {
@@ -586,7 +596,12 @@
           1032,
           57421,
           21057
-        ]
+        ],
+        "repair_of": 1,
+        "kinds": [0,1,2,4],
+        "datas": [9002,1032,57549,21057],
+        "told": [9002,0],
+        "name": [82,65,95,95,95,95,95,95]
       }
     },
     {
@@ -721,7 +736,12 @@
           1032,
           57405,
           21057
-        ]
+        ],
+        "repair_of": 2,
+        "kinds": [0,1,2,4],
+        "datas": [9002,1032,-1,21057],
+        "told": [9002,1],
+        "name": [82,65,95,95,95,95,95,95]
       }
     },
     {
@@ -856,7 +876,12 @@
           2048,
           4660,
           16929
-        ]
+        ],
+        "repair_of": 0,
+        "kinds": [0,1,3,4],
+        "datas": [4660,2048,4660,16929],
+        "told": [4660,0],
+        "name": [66,33,95,95,95,95,95,95]
       }
     },
     {
@@ -932,7 +957,12 @@
         ],
         "at": [],
         "syndromes": [],
-        "words": []
+        "words": [],
+        "repair_of": 5,
+        "kinds": [],
+        "datas": [],
+        "told": [-1,0],
+        "name": [95,95,95,95,95,95,95,95]
       }
     },
     {
@@ -1067,7 +1097,12 @@
           9216,
           18533,
           31008
-        ]
+        ],
+        "repair_of": 0,
+        "kinds": [0,1,2,4],
+        "datas": [9002,9216,18533,31008],
+        "told": [9002,0],
+        "name": [95,95,95,95,95,95,95,95]
       }
     },
     {
@@ -1228,7 +1263,12 @@
           57549,
           21057,
           9002
-        ]
+        ],
+        "repair_of": 2,
+        "kinds": [1,2,4,0],
+        "datas": [1032,57549,21057,9002],
+        "told": [9002,0],
+        "name": [82,65,95,95,95,95,95,95]
       }
     }
   ]
