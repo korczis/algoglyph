@@ -2,7 +2,7 @@
 // validator and runtime as the editor, so a graph an agent proposes is accepted or refused for
 // the same reason it would be in the page, and the process exits non-zero when it is refused.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -227,6 +227,20 @@ describe('flow cli: a grid kernel on caller data', () => {
     expect(await runKernel('knapsack-dp', '{"weights":[1],"values":[1,2],"capacity":3}')).toMatchObject({ ok: false, errors: [expect.stringContaining('values')] });
     expect(await runKernel('knapsack-dp', '{"weights":[1],"values":[1],"capacity":1e9}')).toMatchObject({ ok: false, errors: [expect.stringContaining('capacity')] });
     expect(await runKernel('n-queens', '{}')).toMatchObject({ ok: false, errors: [expect.stringContaining('no data form')] });
+  });
+});
+
+describe('flow cli: the lab module of a built site', () => {
+  it('is the one ALGOGLYPH_LAB names, and a block says why when there is none', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'flow-lab-'));
+    const built = join(dir, 'algoglyph_lab-x.wasm');
+    copyFileSync('src/wasm/algoglyph_lab.wasm', built);
+    const block = (lab: string) => {
+      const p = spawnSync('node', ['scripts/flow.mjs', 'run', '-', '--trust'], { input: foreign(), encoding: 'utf8', env: { ...process.env, ALGOGLYPH_LAB: lab } });
+      return JSON.parse(p.stdout).nodes[0];
+    };
+    expect(block(built)).toMatchObject({ status: 'done', outputs: { y: { value: 4 } } });
+    expect(block(join(dir, 'none.wasm'))).toMatchObject({ status: 'error', reason: expect.stringContaining('ENOENT') });
   });
 });
 

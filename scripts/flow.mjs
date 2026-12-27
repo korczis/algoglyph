@@ -84,7 +84,8 @@ const vite = await createServer({ root: ROOT, logLevel: 'error', appType: 'custo
 let code = 0;
 try {
   const cli = await vite.ssrLoadModule('/src/flow/cli.ts');
-  cli.labFrom(() => new WebAssembly.Module(readFileSync(resolve(ROOT, 'src/wasm/algoglyph_lab.wasm'))));
+  // ALGOGLYPH_LAB: the lab module of a built site, where src/wasm was never built (the browser gate)
+  cli.labFrom(() => new WebAssembly.Module(readFileSync(resolve(ROOT, process.env.ALGOGLYPH_LAB || 'src/wasm/algoglyph_lab.wasm'))));
   switch (cmd) {
     case 'nodes': print(cli.nodes()); break;
     case 'coverage': print(cli.entries(opt('--level'))); break;

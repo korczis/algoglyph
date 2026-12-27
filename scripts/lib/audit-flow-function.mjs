@@ -90,7 +90,7 @@ export async function auditFlowFunction({ p, base, where, fail, desktop, axe, cl
   const wants = cli(['run', '-', '--trust'], JSON.stringify(doc))?.nodes?.find((n) => n.id === 'function');
   const peak = wants?.outputs?.peak?.value;
   const same = await p.waitForFunction((v) => document.querySelector('[data-flow-readout] td')?.dataset.value === String(v), peak, { timeout: 10000 }).then(() => true, () => false);
-  if (wants?.status !== 'done' || !same) fail(where, `the command line's peak is ${peak} (${wants?.status}), the page shows ${await p.getAttribute('[data-flow-readout] td', 'data-value')}`);
+  if (wants?.status !== 'done' || !same) fail(where, `the command line's peak is ${peak} (${wants?.status}${wants?.reason ? `: ${wants.reason}` : ''}), the page shows ${await p.getAttribute('[data-flow-readout] td', 'data-value')}`);
   const waits = cli(['run', '-'], JSON.stringify(doc))?.nodes?.find((n) => n.id === 'function');
   if (waits?.status !== 'waiting') fail(where, `without --trust the command line's block is ${waits?.status}`);
   const shared = await p.evaluate(() => location.href);
@@ -154,10 +154,18 @@ export async function auditFlowFunction({ p, base, where, fail, desktop, axe, cl
       const e = document.querySelector('[data-cell="gain"]');
       return e && ['evaluated', 'failed', 'blocked', 'cancelled'].includes(e.dataset.status) ? { status: e.dataset.status, text: e.textContent } : null;
     }, null, { timeout: 60000 }).then((x) => x.jsonValue(), () => null);
-    // a cell shows one hash over every output, bit for bit; the command line records its first 16 digits
+    // a cell shows one hash over every output, bit for bit. Node's sines and Chromium's differ in
+    // their last bits (src/flow/repro.ts), so the command line's own hash is not the page's: its run
+    // link is given the cell's outputs, and the studio, in this same browser, must reproduce them
+    const outputs = /outputssha256:([0-9a-f]{16})/.exec(cell?.text ?? '')?.[1];
+    if (cell?.status !== 'evaluated' || !outputs) { fail(where, `a notebook answers the allowed block with ${cell?.status}: ${cell?.text.slice(-900)}`); return; }
     const recorded = cli(['link', 'encode', '-', '--run', '--trust'], JSON.stringify(doc));
-    const outputs = cli(['link', 'inspect', recorded?.url])?.reference?.outputs;
-    if (cell?.status !== 'evaluated' || !outputs || !cell.text.includes(`outputssha256:${outputs}`)) fail(where, `a notebook answers the allowed block with ${cell?.status}, not the outputs ${outputs}: ${cell?.text.slice(-900)}`);
+    if (!/ref=[0-9a-f]{16}\.[0-9a-f]{16}\.[0-9a-f]{16}/.test(recorded?.query ?? '')) { fail(where, `the command line recorded no run of the allowed block: ${recorded?.errors?.join('; ')}`); return; }
+    await c.goto('about:blank');
+    await c.goto(`${base}#/flow?${recorded.query.replace(/(ref=[0-9a-f]{16}\.[0-9a-f]{16}\.)[0-9a-f]{16}/, `$1${outputs}`)}`, { waitUntil: 'load' });
+    await c.waitForFunction(() => ['verified', 'differs'].includes(document.querySelector('[data-flow-status]')?.dataset.flowReplay), null, { timeout: 30000 }).catch(() => {});
+    const [replay, saidReplay] = await c.evaluate(() => { const e = document.querySelector('[data-flow-status]'); return [e?.dataset.flowReplay ?? '', e?.textContent ?? '']; });
+    if (replay !== 'verified') fail(where, `the studio does not reproduce the notebook's outputs ${outputs}: ${replay} ${saidReplay}`);
   } finally {
     await clean.close();
   }

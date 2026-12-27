@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { localeHref, rootBase, shareHref } from '../src/core/base';
-import { localeFallback } from '../src/core/offline';
 import { applyOverlay } from '../src/core/overlay';
 // @ts-expect-error a plain module of the scripts
 import { mapHtml, prose, texts } from '../scripts/lib/html-i18n.mjs';
@@ -50,10 +49,9 @@ describe('the page in a second language', () => {
     expect(shareHref(`https://h/s/#/${'c/w/s'}`, has)).toBe('https://h/s/c/w/s/');
     for (const same of [`https://h/s/#/${'p/figure'}`, 'https://h/s/#/collection', 'https://h/s/']) expect(shareHref(same, has)).toBe(same);
   });
-  it('finds files from either page, keeps the route in the switch, and falls back to its own page offline', () => {
+  it('finds files from either page, and keeps the route in the switch', () => {
     expect([rootBase('./', '../'), rootBase('./', undefined), rootBase('/x/', '../')]).toEqual(['./../', './', '/x/']);
     expect([localeHref('cs', `#/${'p/a'}?seed=1`, 'en'), localeHref('en', `#/${'p/a'}`, 'cs'), localeHref('en', '', 'en')]).toEqual([`cs/#/${'p/a'}?seed=1`, `../#/${'p/a'}`, './']);
-    expect([localeFallback('https://h/s/cs/', 'https://h/s/'), localeFallback('https://h/s/', 'https://h/s/')]).toEqual(['cs/index.html', 'index.html']);
   });
 });
 

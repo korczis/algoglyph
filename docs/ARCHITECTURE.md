@@ -704,6 +704,8 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   shows whether `document.modelContext` exists and how many tools `src/webmcp` registered on it.
   The site holds no MCP session, so no Connect control is drawn. `scripts/webmcp-check.mjs` checks
   every option against its source in Chromium with WebMCP and without it, locally and on production.
+  A case that GitHub Pages stopped with 429 (too many requests) is run again after a minute, three
+  times at most (`scripts/lib/rate-limit.mjs`); every other failure is a finding at once.
 - **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
   control the tab, sends `server/discover` and `tools/list` to the route, lists the tools, loads a
   tool's examples from its file, and sends `tools/call` with the reader's JSON arguments, completed
@@ -807,7 +809,8 @@ and its sources, and every link and badge on the way is derived when the site is
   for it. It emits `sources/manifest.json`, `sources/plates/<id>.json` (what the IDE reads),
   `sources/names.json` (the ADRs, rules and MCP tools a document may link) and the repository's bytes under
   `sources/files/`, and fails the build when a plate names a tool it did not emit. The
-  `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`).
+  `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`), but for
+  `sources/names.json`, which every livebook reads (`KEPT`).
 - **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
   file whose header names its generator is derived, a tool file is derived by
   `scripts/lib/vite-mcp-routes.mjs`, a listing is WASM, the plate as the tab runs it is dynamic,

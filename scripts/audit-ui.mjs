@@ -292,6 +292,16 @@ if (!URL_ARG && !existsSync(join(DIST, 'index.html'))) {
   console.error(`audit-ui: ${DIST}/index.html missing; run npm run build first`);
   process.exit(2);
 }
+// the command line the flow checks run (scripts/flow.mjs) computes with the audited site's own lab
+// module: this job downloads dist and has no src/wasm
+if (!URL_ARG) {
+  const found = readdirSync(join(DIST, 'assets')).filter((f) => /^algoglyph_lab-[\w-]+\.wasm$/.test(f));
+  if (found.length !== 1) {
+    console.error(`audit-ui: ${DIST}/assets holds ${found.length} lab modules, not one`);
+    process.exit(2);
+  }
+  process.env.ALGOGLYPH_LAB = join(DIST, 'assets', found[0]);
+}
 
 const serveDist = (req, res) => {
   const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
@@ -1764,6 +1774,15 @@ try {
           await op.goto(plateUrl);
           await op.reload({ waitUntil: 'load' });
           await readout(op, `${where} ${plate.id}`, plateUrl);
+          // a page of a route is the app's route offline, in the page's own language, and it draws there
+          for (const [dir, lang] of [['', 'en'], ['cs/', 'cs']]) {
+            await op.goto(`${ob}${dir}p/${plate.id}/`, { waitUntil: 'load' });
+            const want = `${ob}${dir}#/p/${plate.id}`;
+            if (!(await until((u) => location.href === u, want))) fail(where, `${dir}p/${plate.id}/ led to ${op.url()}, not ${want}`);
+            const said = await op.evaluate(() => document.documentElement.lang);
+            if (said !== lang) fail(where, `${dir}p/${plate.id}/ opened a page in ${said}`);
+            await readout(op, `${where} ${dir}p/${plate.id}/`, want);
+          }
           // the livebooks: the index reads capabilities.json, the laboratory computes on the lab
           await op.goto(`${ob}#/book`);
           await op.reload({ waitUntil: 'load' });
