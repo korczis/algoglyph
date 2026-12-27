@@ -284,7 +284,7 @@ describe('flow studio model: types and components (ref-06)', () => {
 
   it('names each kind by the title show() writes for its ports', () => {
     const sample: Record<PortType['kind'], PortType> = {
-      series: { kind: 'series', unit: 'm', index: 's' }, points: { kind: 'points', x: 'm', y: 'm' }, table: { kind: 'table' }, record: { kind: 'record' },
+      series: { kind: 'series', unit: 'm', index: 's' }, points: { kind: 'points', x: 'm', y: 'm' }, table: { kind: 'table' }, record: { kind: 'record' }, scalar: { kind: 'scalar', unit: 'V' },
     };
     for (const [kind, t] of Object.entries(sample)) expect(show(t).startsWith(KINDS[kind as PortType['kind']].title)).toBe(true);
   });

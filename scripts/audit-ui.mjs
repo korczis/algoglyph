@@ -1512,7 +1512,7 @@ try {
         await auditFlowLink({ p, browser, base, where: `${where} link`, fail, viewport: { width: w, height: h }, colorScheme: theme, newPage: page });
         const titles = new Map(model.entries.map((e) => [e.id, e.title]));
         try {
-          await auditFlowStudio({ p, base, where: `${where} studio`, fail, desktop, theme, w, h, shots: SHOTS, axe, titleOf: (id) => titles.get(id) });
+          await auditFlowStudio({ p, base, where: `${where} studio`, fail, desktop, theme, w, h, shots: SHOTS, axe, titleOf: (id) => titles.get(id), newPage: page });
         } catch (e) {
           fail(`${where} studio`, `stopped: ${e.message.split('\n')[0]}`);
         }

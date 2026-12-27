@@ -160,7 +160,7 @@ describe('documents: canonical, round-tripped, bounded', () => {
       for (const a of g.nodes) {
         for (const b of g.nodes) {
           if (a === b || a.at[0] !== b.at[0] || a.at[1] > b.at[1]) continue;
-          expect(b.at[1] - a.at[1], `${p.id}: ${a.id} over ${b.id}`).toBeGreaterThanOrEqual(cardHeight(REGISTRY, a.type));
+          expect(b.at[1] - a.at[1], `${p.id}: ${a.id} over ${b.id}`).toBeGreaterThanOrEqual(cardHeight(REGISTRY, a));
         }
       }
     }

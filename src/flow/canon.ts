@@ -9,7 +9,7 @@
 // ends in parseGraph(), so a canonical workflow is validated by the one validator and no other.
 import type { Params, ParamValue } from '../core/plate';
 import { paramValue, parseGraph, SCHEMA, type GraphDoc } from './graph';
-import type { Registry } from './node';
+import { defOf, type Registry } from './node';
 import { layout } from './presets';
 
 /** What is connected to what: node ids with their types, edges between ports. */
@@ -84,7 +84,7 @@ export function canonicalTopology(doc: GraphDoc): Topology {
 export function canonicalConfiguration(doc: GraphDoc, reg: Registry): Configuration {
   const nodes: Record<string, NodeConfig> = Object.create(null);
   for (const n of [...doc.nodes].sort((a, b) => cmp(a.id, b.id))) {
-    const d = reg.get(n.type);
+    const d = defOf(reg, n);
     if (!d) throw new Error(`canonical: ${n.id}: no node type ${n.type}`);
     const params: Params = {};
     for (const p of [...d.params].sort((a, b) => cmp(a.key, b.key))) {
@@ -179,10 +179,11 @@ export function reconstructWorkflow(w: WorkflowParts, reg: Registry): Reconstruc
     for (const k of Object.keys(w.presentation.at)) if (!ids.has(k)) errors.push(`the presentation places ${k}, which is not a node of the graph`);
     for (const id of ids) if (!own(w.presentation.at, id)) errors.push(`the presentation does not place ${id}`);
   }
+  const stateOf = (id: string) => (own(w.configuration.nodes, id) ? w.configuration.nodes[id].state : undefined);
   const over = new Map<string, Map<string, unknown>>();
   for (const o of w.overrides ?? []) {
     const n = w.topology.nodes.find((x) => x.id === o.node);
-    const p = n && reg.get(n.type)?.params.find((x) => x.key === o.key);
+    const p = n && defOf(reg, { type: n.type, state: stateOf(n.id) })?.params.find((x) => x.key === o.key);
     if (!n) { errors.push(`an override names ${o.node}, which is not a node of the graph`); continue; }
     if (!p) { errors.push(`an override names ${o.node}.${o.key}, which is not a parameter of that node`); continue; }
     const m = over.get(o.node) ?? new Map<string, unknown>();
@@ -199,7 +200,7 @@ export function reconstructWorkflow(w: WorkflowParts, reg: Registry): Reconstruc
   if (errors.length) return { ok: false, errors };
   const defaulted: string[] = [];
   const nodes = w.topology.nodes.map((n) => {
-    const d = reg.get(n.type);
+    const d = defOf(reg, { type: n.type, state: stateOf(n.id) });
     const c = own(w.configuration.nodes, n.id) ? w.configuration.nodes[n.id] : { params: {} };
     const params: Record<string, unknown> = { ...c.params };
     for (const [k, v] of over.get(n.id) ?? []) params[k] = v;

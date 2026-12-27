@@ -7,10 +7,11 @@
 //   npm run flow -- coverage [--level L]   every live catalogue entry at its level (declared|derived|inferred)
 //   npm run flow -- preset [id]            the example ids, or one example as a graph document
 //   npm run flow -- check <file|->         parse and check a graph document (exit 1 when refused)
-//   npm run flow -- run <file|-> [--side <node>=<csv file>]...   run it; each node's status and summarised outputs (exit 1 on a failed node); --side attaches a csv node's table
+//   npm run flow -- run <file|-> [--side <node>=<csv file>]... [--trust]   run it; each node's status and summarised outputs (exit 1 on a failed node); --side attaches a csv node's table, --trust runs the code of its function blocks, which you read
+//   npm run flow -- function <file|->     a Rhai source as a function block: the graph document's node, its typed ports and controls derived (exit 1 when it is no block)
 //   npm run flow -- kernel <id> <file|-> [--trace]   one catalogue kernel on your data (graph: {n, edges, s, t, side?, params?}; any other: its data form, e.g. knapsack {weights, values, capacity}, simplex {A, b, c})
 //   npm run flow -- kernels                the kernels `kernel` reads caller data for, with the shape each reads
-//   npm run flow -- link <encode|decode|inspect|hash|verify> <file|-|url> [--no-ui] [--pinned] [--codec j|d] [--run] [--base <url>]   a workflow link (docs/rfc/0002-flowlink-v2.md): encode a document, decode a link, inspect or hash either, verify a link by running it (exit 1 when refused or not reproduced)
+//   npm run flow -- link <encode|decode|inspect|hash|verify> <file|-|url> [--no-ui] [--pinned] [--codec j|d] [--run] [--trust] [--base <url>]   a workflow link (docs/rfc/0002-flowlink-v2.md): encode a document, decode a link, inspect or hash either, verify a link by running it (exit 1 when refused or not reproduced)
 //   npm run flow -- sizes [--markdown|--timings]   every example's size as a version 1 and a version 2 link, measured by the encoders (--timings adds this machine's encode, decode and hash times)
 //   npm run flow -- serve                  one long-lived process: a JSON request per stdin line, a JSON answer per stdout line
 //   npm run flow -- help
@@ -38,7 +39,7 @@ async function input(arg) {
 /**
  * One process for many requests (a planner that replans): each stdin line is a JSON request
  * {id?, cmd, ...}, answered by one stdout line {id, ...answer}. cmd is one of: kernel (kernel,
- * input, trace?), kernels, check (graph), run (graph, side? {node: csv text}), nodes, coverage (level?), preset (preset?),
+ * input, trace?), kernels, check (graph), run (graph, side? {node: csv text}, trust?), function (source), nodes, coverage (level?), preset (preset?),
  * link (sub, input, options?), sizes (base?).
  * A request that fails is answered {id, ok: false, errors}; the process keeps serving until stdin closes.
  */
@@ -49,13 +50,14 @@ async function serve(cli) {
       case 'kernel': return cli.runKernel(String(q.kernel), text(q.input ?? {}), { trace: Boolean(q.trace) });
       case 'kernels': return { ok: true, kernels: await cli.runnable() };
       case 'check': return cli.validate(text(q.graph));
-      case 'run': return cli.run(text(q.graph), cli.sideTables(q.side ?? {}));
+      case 'run': if (q.trust === true) cli.allow(text(q.graph)); return cli.run(text(q.graph), cli.sideTables(q.side ?? {}));
+      case 'function': return cli.functionBlock(String(q.source ?? ''));
       case 'nodes': return { ok: true, nodes: cli.nodes() };
       case 'coverage': return { ok: true, ...cli.entries(q.level) };
       case 'preset': return { ok: true, preset: cli.preset(q.preset) };
       case 'link': return cli.link(String(q.sub), text(q.input ?? ''), q.options ?? {});
       case 'sizes': return { ok: true, sizes: cli.linkSizes(q.base) };
-      default: return { ok: false, errors: [`unknown cmd ${q.cmd}; one of kernel, kernels, check, run, nodes, coverage, preset, link, sizes`] };
+      default: return { ok: false, errors: [`unknown cmd ${q.cmd}; one of kernel, kernels, check, run, function, nodes, coverage, preset, link, sizes`] };
     }
   };
   const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
@@ -76,12 +78,13 @@ const print = (v) => process.stdout.write(`${typeof v === 'string' ? v : JSON.st
 // not read yet, cutting any answer past the pipe's buffer (64 KiB) mid-JSON, so the exit status is
 // set with process.exitCode and the event loop is left to drain.
 if (cmd === 'help' || cmd === '--help') {
-  print(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 18).map((l) => l.slice(3)).join('\n'));
+  print(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 19).map((l) => l.slice(3)).join('\n'));
 } else {
 const vite = await createServer({ root: ROOT, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
 let code = 0;
 try {
   const cli = await vite.ssrLoadModule('/src/flow/cli.ts');
+  cli.labFrom(() => new WebAssembly.Module(readFileSync(resolve(ROOT, 'src/wasm/algoglyph_lab.wasm'))));
   switch (cmd) {
     case 'nodes': print(cli.nodes()); break;
     case 'coverage': print(cli.entries(opt('--level'))); break;
@@ -92,7 +95,7 @@ try {
     case 'serve': code = await serve(cli); break;
     case 'link': {
       const r = await cli.link(rest[0] ?? '', await input(rest[1]), {
-        ui: !rest.includes('--no-ui'), pinned: rest.includes('--pinned'), run: rest.includes('--run'), codec: opt('--codec'), base: opt('--base'),
+        ui: !rest.includes('--no-ui'), pinned: rest.includes('--pinned'), run: rest.includes('--run'), trust: rest.includes('--trust'), codec: opt('--codec'), base: opt('--base'),
       });
       print(r); code = r.ok ? 0 : 1; break;
     }
@@ -104,8 +107,11 @@ try {
         if (at < 1) throw new Error(`--side takes <node>=<csv file>, not ${pair || 'nothing'}`);
         return [pair.slice(0, at), readFileSync(resolve(process.cwd(), pair.slice(at + 1)), 'utf8')];
       }));
-      const r = await cli.run(await input(rest[0]), cli.sideTables(side)); print(r); code = r.ok ? 0 : 1; break;
+      const graph = await input(rest[0]);
+      if (rest.includes('--trust')) cli.allow(graph);
+      const r = await cli.run(graph, cli.sideTables(side)); print(r); code = r.ok ? 0 : 1; break;
     }
+    case 'function': { const r = await cli.functionBlock(await input(rest[0])); print(r); code = r.ok ? 0 : 1; break; }
     default: throw new Error(`unknown command ${cmd}; try: npm run flow -- help`);
   }
 } catch (e) {

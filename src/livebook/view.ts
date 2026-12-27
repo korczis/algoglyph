@@ -35,7 +35,14 @@ const HASH = import.meta.glob<string>('../wasm/algoglyph_lab.wasm.sha256', { que
 export const LAB_DIGEST = `sha256:${(Object.values(HASH)[0] ?? 'unbuilt').trim()}`;
 const REPO = 'https://github.com/korczis/algoglyph';
 
-export interface BookOptions { key: string; query: string; theme: () => Theme; go: (hash: string) => void }
+export interface BookOptions {
+  key: string;
+  query: string;
+  theme: () => Theme;
+  go: (hash: string) => void;
+  /** Digests of the function blocks' code this reader wrote or allowed in the flow studio. */
+  flowAllowed: () => string[];
+}
 export interface BookPage { unmount(): void }
 
 const BADGE: Record<Status, string> = {
@@ -387,7 +394,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     session = new Session(o.doc, {
       lab: () => { const c = spare ?? client(); spare = null; return c; },
       manifest, labDigest: LAB_DIGEST, cache: idbCache, trusted: o.trusted,
-      books: (id) => book(id)?.text,
+      books: (id) => book(id)?.text, flowAllowed: opts.flowAllowed,
     });
     render(o, session);
     await session.restore();
