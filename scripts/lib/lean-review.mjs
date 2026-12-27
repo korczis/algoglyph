@@ -1,25 +1,25 @@
 // Every proof a change adds or edits was read by another vendor's model (rule project.lean-proofs-are-reviewed).
 // The compiler says that a theorem is proved. It cannot say that the theorem is about the algorithm,
-// or that the header claims no more than the theorems do; the review answers that. Its record,
-// algorithms/<id>/proof-review.yaml, names the exact text it read by SHA-256, so an edited proof
-// needs a new reading.
+// or that the header claims no more than the theorems do; the review answers that. Its record lies
+// beside the proof and names the exact text it read by SHA-256, so an edited proof needs a new reading.
 import { createHash } from 'node:crypto';
 import { parse } from 'yaml';
+import { PROOF_ROOTS } from './lean.mjs';
 
 export const VERDICTS = ['STRONG', 'WEAK', 'HOLLOW'];
-export const recordOf = (id) => `algorithms/${id}/proof-review.yaml`;
+/** Where a proof's record lies: `proof-review.yaml` in the proof's own folder, `<name>.proof-review.yaml` beside a file that shares its folder. */
+export const recordOf = (path) => path.replace(/(?:(\/)(?:algorithm|proof)|(\/[^/]+))\.lean$/, (_, own, shared) => (own ? '/proof-review.yaml' : `${shared}.proof-review.yaml`));
 export const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
-/** The algorithm whose proof a path is, else null. */
-export function proofOf(path) {
-  return /^algorithms\/([^/]+)\/algorithm\.lean$/.exec(path)?.[1] ?? null;
-}
+/** Whether a path is a proof: every Lean file Lake builds, but for an algorithm's `cases.lean`, which scripts/contract.mjs derives from the reference cases. */
+export const isProof = (path) =>
+  path.endsWith('.lean') && PROOF_ROOTS.some((root) => path.startsWith(`${root}/`)) && !/^algorithms\/[^/]+\/cases\.lean$/.test(path);
 
 const vendor = (model) => /^([a-z0-9-]+)\/\S+$/.exec(model ?? '')?.[1] ?? null;
 
-/** Why one record does not cover one proof, as lines; `record` is the file's text or null. */
-export function reviewErrors(id, proof, record) {
-  const at = recordOf(id);
+/** Why one record does not cover the proof at `path`, as lines; `record` is the file's text or null. */
+export function reviewErrors(path, proof, record) {
+  const at = recordOf(path);
   if (record === null) return [`${at} is missing: the proof was changed and no other model has read it`];
   let r;
   try {
@@ -42,7 +42,6 @@ export function reviewErrors(id, proof, record) {
 
 /** What a change is refused for. `read(path)` gives a file's text after the change, or null. */
 export function judgeReviews(paths, read) {
-  const ids = [...new Set(paths.map(proofOf).filter(Boolean))].sort();
-  const present = ids.filter((id) => read(`algorithms/${id}/algorithm.lean`) !== null);
-  return { judged: present, errors: present.flatMap((id) => reviewErrors(id, read(`algorithms/${id}/algorithm.lean`), read(recordOf(id)))) };
+  const present = [...new Set(paths.filter(isProof))].sort().filter((path) => read(path) !== null);
+  return { judged: present, errors: present.flatMap((path) => reviewErrors(path, read(path), read(recordOf(path)))) };
 }
