@@ -525,6 +525,16 @@ mod tests {
         let loudest = |x: &[f32]| x.iter().fold(0.0f32, |m, v| m.max(v.abs()));
         assert!(loudest(&start) <= SOUND * 1.001 && loudest(&after) <= SOUND * 1.001, "{} {}", loudest(&start), loudest(&after));
         assert!(loudest(&after[after.len() - 4_800..]) > SOUND * 0.9 && s.get("width") == Some(2_000.0));
+        // a block too short to give any sound says nothing new of the level
+        let mut silent = 0;
+        for sample in iq[..200].chunks(1) {
+            let level = s.status().level_db;
+            if hear(&mut s, sample).is_empty() {
+                silent += 1;
+                assert_eq!(s.status().level_db, level);
+            }
+        }
+        assert!(silent > 100, "{silent} of 200 samples gave no sound");
         let weak = hear(&mut new("usb"), &faint);
         let rms = |x: &[f32]| (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
         assert!((rms(&weak[weak.len() - 4_800..]) / rms(end) - 1.0).abs() < 0.05, "ten times fainter sounds as loud");
