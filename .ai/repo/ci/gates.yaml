@@ -34,6 +34,22 @@ gates:
     job: validate
     runs: node scripts/algo.mjs complete --negative-control
     summary: a line no request runs, a field check never judges, a package that does not run and an incomplete algorithm the list does not name are refused
+  - id: lean-debt
+    job: lean
+    runs: node scripts/lean-debt.mjs --base HEAD^1
+    summary: no algorithm starts to owe a Lean proof, and one whose method or plate changes brings its proof in the same change
+  - id: lean-debt-negative-control
+    job: lean
+    runs: node scripts/lean-debt.mjs --negative-control
+    summary: a changed debtor and a new debtor are refused, and a change that pays passes
+  - id: lean-review
+    job: lean
+    runs: node scripts/lean-review.mjs --base HEAD^1
+    summary: every proof a change adds or edits carries a STRONG review of exactly that text by another vendor's model
+  - id: lean-review-negative-control
+    job: lean
+    runs: node scripts/lean-review.mjs --negative-control
+    summary: a missing, outdated, same-vendor or WEAK review is refused, and a STRONG one of this text passes
   - id: callable-labs
     job: validate
     runs: node scripts/labs.mjs --check

@@ -11,7 +11,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { stringifyToml } from '../../src/core/toml.ts';
 import { loadCatalogue, splitFrontMatter } from './catalogue.mjs';
 import {
-  ALGORITHMS, DERIVED_README, filesUnder, folderIds, isEntryReadme, loadFolderSchema, partsOf,
+  ALGORITHMS, DERIVED_README, filesUnder, folderIds, isEntryReadme, loadFolderSchema, manifestParts, partsOf,
   REGION_BEGIN, REGION_END,
 } from './folders.mjs';
 import { check, fieldPaths } from './schema.mjs';
@@ -151,7 +151,7 @@ export function deriveManifest(ctx, id) {
     engine: fm.engine,
     taxonomy: fm.taxonomy,
     // the manifest is a part the moment it is written: it describes the folder that holds it
-    parts: { ...partsOf(ctx.root, id, ctx.schema), manifest: true },
+    parts: { ...manifestParts(ctx.root, id, ctx.schema), manifest: true },
     flow: inferFlow(cap),
     ...(cap ? { capability: capabilityBlock(cap) } : {}),
   };
