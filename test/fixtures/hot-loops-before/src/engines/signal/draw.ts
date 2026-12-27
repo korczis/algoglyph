@@ -76,6 +76,11 @@ export class Painter {
     return { ...a, y: a.y + down, h: a.h - down };
   }
 
+  /** The plot shortened by the line that names its series under the axis, so that line stands inside the panel. */
+  private overLegend(a: Box, series: Series[]): Box {
+    return this.ctx.thumbnail || series.length < 2 ? a : { ...a, h: a.h - Math.max(8, this.fs - 2) / 2 - 4 };
+  }
+
   private small(text: string, x: number, y: number, ax: 'left' | 'center' | 'right', ay: 'top' | 'bottom' | 'center'): void {
     if (this.ctx.thumbnail) return;
     const { p } = this;
@@ -226,7 +231,7 @@ export class Painter {
   }
 
   private spectrum(s: SpectrumPanel, b: Box): void {
-    const a = this.underTitle(this.frame(b, s.title), (s.ceil - Math.floor(s.ceil / 20) * 20) / (s.ceil - s.floor));
+    const a = this.underTitle(this.overLegend(this.frame(b, s.title), s.series), (s.ceil - Math.floor(s.ceil / 20) * 20) / (s.ceil - s.floor));
     const { p } = this;
     const f = this.ctx.fg;
     const fmin = s.logx ? Math.max(1e-6, s.fmin ?? s.fmax / 1000) : 0;

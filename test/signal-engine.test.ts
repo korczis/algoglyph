@@ -167,6 +167,15 @@ describe('signal engine: the names of a spectrum\'s grid lines', () => {
         for (const w of names) expect(w.y - w.size, `"${w.text}"`).toBeGreaterThanOrEqual(title.y + title.size);
         for (let k = 1; k < names.length; k++) expect(names[k].y).toBeLessThan(names[k - 1].y);
         expect(names[0].y).toBeLessThan(boxes[i].y + boxes[i].h);
+        // the series are named on a line of their own under the axis: it stood on the panel's frame
+        if (panel.series.length < 2) return;
+        const legend = written.slice(-panel.series.length);
+        expect(legend.map((w) => w.text)).toEqual(panel.series.map((q) => q.name).reverse());
+        const axis = Math.max(...written.slice(first, -panel.series.length).filter((w) => /^[\d.]+k?$/.test(w.text) && w.left !== written[first].left).map((w) => w.y + w.size));
+        for (const w of legend) {
+          expect(w.y + w.size / 2, `"${w.text}"`).toBeLessThan(boxes[i].y + boxes[i].h);
+          expect(w.y - w.size / 2, `"${w.text}"`).toBeGreaterThanOrEqual(axis - 1);
+        }
       });
     });
   }
