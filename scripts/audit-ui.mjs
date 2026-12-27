@@ -115,7 +115,7 @@ import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
 import { auditLessons } from './lib/audit-lessons.mjs';
 import { loadLessons } from './lib/lessons.mjs';
-import { auditFlowCells, auditLeave, auditLock, auditProse, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditFlowCells, auditLeave, auditLock, auditProse, auditReach, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditContract, contractSample } from './lib/audit-contract.mjs';
@@ -1359,6 +1359,7 @@ try {
         await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         await guarded(`${where} shipped`, () => auditShipped(bp, { base, where, fail, until, axe, overflow }));
         await guarded(`${where} prose`, async () => auditProse(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w), names: docNames({ entries: model.entries, ...(await fetch(`${base}sources/names.json`).then((r) => r.json())) }) }));
+        if (desktop && theme === 'dark') await guarded(`${where} reach`, () => auditReach(browser, { base, where, fail, cover }));
         await guarded(`${where} leave`, () => auditLeave(bp, { base, where, fail, until }));
         await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));

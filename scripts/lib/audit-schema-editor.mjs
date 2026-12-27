@@ -231,6 +231,27 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
   const rds = await p.locator(`${root} [data-schema-problem]`).allTextContents();
   if (JSON.stringify(rds) !== JSON.stringify(['$.rds needs "ps"'])) fail(where, `a station without its name is refused as ${rds}`);
 
+  // the views remembered as Tree, and the editor comes to a text that does not parse, the focus
+  // elsewhere: it comes as a text, as typed, and the reader can finish it and then see its tree
+  await p.selectOption('#json-mode', 'tree');
+  await go(p);
+  const broken = '{"text": ';
+  await p.locator(content).evaluate((e, s) => { e.value = s; e.dispatchEvent(new Event('input', { bubbles: true })); }, broken);
+  await p.locator(root).scrollIntoViewIfNeeded();
+  await p.locator(`${root} [data-schema-editor]`).waitFor({ timeout: 30000 });
+  const view = `${root} [data-json-view]`;
+  const came = await p.getAttribute(view, 'data-json-mode');
+  if (came !== 'pretty') fail(where, `with Tree remembered, a text that does not parse opens as ${came}`);
+  else {
+    if ((await text(p, content)) !== broken) fail(where, `the text typed before the editor came became ${await text(p, content)}`);
+    await p.focus(content);
+    await p.keyboard.press('ControlOrMeta+End');
+    await p.keyboard.type('1}');
+    await p.click(`${root} [data-json-mode-btn="tree"]`);
+    if ((await p.getAttribute(view, 'data-json-mode')) !== 'tree') fail(where, 'the text finished, its tree does not open');
+  }
+  await p.selectOption('#json-mode', 'pretty');
+
   if (!whole) return;
   // the control: with no schema the editor is plain and says so, still calls by its button, and
   // every check above fails there
@@ -332,6 +353,18 @@ export async function auditRequest({ page, base, where, fail, axe, overflow, tou
   };
   const doc = await saved();
   if (doc.request.plan.intent.heuristic !== 'zero' || doc.request.plan.intent.target !== 'F') fail(where, `ran ${JSON.stringify(doc.request.plan.intent)}, not the request written`);
+
+  // laid out anew in another mode, the request is the same: its result stays; a new value clears it
+  const layouts = new Set();
+  for (const m of ['compact', 'pretty']) {
+    await p[touch ? 'tap' : 'click'](`${root} [data-json-mode-btn="${m}"]`);
+    layouts.add(await text(p, content));
+    if (!(await p.locator('[data-wf-path]').count()) || (await p.getAttribute('[data-workflow]', 'data-wf-phase')) !== 'done') fail(where, `showing the request as ${m} cleared its result`);
+  }
+  if (layouts.size !== 2) fail(where, 'Compact and Pretty lay the request out alike, so they prove nothing');
+  await type(p, content, JSON.stringify({ ...native, intent: { ...native.intent, target: 'E' } }));
+  await phase(p, 'planned').catch(() => fail(where, 'a changed request was not planned again'));
+  if (await p.locator('[data-wf-path]').count()) fail(where, 'a changed request kept the result of the one before');
 
   // what is offered follows what is written: a name chosen brings its colon, its start and the next
   // choices; a union's constant leaves its own fields; a list's object, the fields still missing

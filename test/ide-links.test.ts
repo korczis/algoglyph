@@ -140,6 +140,31 @@ describe('Markdown, rendered', () => {
     expect(r.html).toContain(`<a href="${REPO}algorithms/quicksort/algorithm.rhai" title="the script" target="_blank" rel="noopener" data-doc-link>rhai</a>`);
   });
 
+  it('leaves the text of a link the author\'s own: no name in it is linked again', () => {
+    const md = '[Heapsort on Wikipedia](https://en.wikipedia.org/wiki/Heapsort) and [`binary-heap`](x.md), then Heapsort and `binary-heap`.';
+    const { html } = renderMarkdown(md, { path: 'a.md', linker: linker(names, { ids: ['binary-heap'] }) });
+    expect(html).toContain('<a href="https://en.wikipedia.org/wiki/Heapsort" target="_blank" rel="noopener" data-doc-link>Heapsort on Wikipedia</a>');
+    expect(html).toContain(`<a href="${REPO}x.md" target="_blank" rel="noopener" data-doc-link><code>binary-heap</code></a>`);
+    // the first mention outside a link still leads to the page
+    expect(html).toContain('then <a href="#/p/heapsort"');
+    expect(html).toContain('<a href="#/p/binary-heap" title="The plate binary-heap" data-name-link="plate"><code>binary-heap</code></a>.');
+  });
+
+  it('shows a code span as it was written, an entity included, and never as markup', () => {
+    const code = (md: string) => renderMarkdown(md, { path: 'a.md', linker: linker(names) }).html;
+    expect(code('`&lt;b&gt;`')).toBe('<p><code>&amp;lt;b&amp;gt;</code></p>\n');
+    expect(code('`<b>`')).toBe('<p><code>&lt;b&gt;</code></p>\n');
+    expect(code('`&amp;lt;img src=x onerror=y&amp;gt; "q"`')).toBe('<p><code>&amp;amp;lt;img src=x onerror=y&amp;amp;gt; &quot;q&quot;</code></p>\n');
+  });
+
+  it('reads no front matter in a part of a document', () => {
+    const md = '---\n\nIntro text\n\n---\n\nmore';
+    const part = renderMarkdown(md, { path: '', fragment: true });
+    expect(part.front).toBeNull();
+    expect(part.html).toBe('<hr>\n<p>Intro text</p>\n<hr>\n<p>more</p>\n');
+    expect(renderMarkdown(md, { path: '' }).front).toBe('\nIntro text\n');
+  });
+
   it('wraps a table so it scrolls on its own, with its alignment, and keeps escapes literal', () => {
     expect(r.html).toContain('<div class="ag-table" tabindex="0"><table><thead><tr><th style="text-align:left">a</th><th style="text-align:right">b</th>');
     expect(r.html).toContain('<td style="text-align:left"><code>x</code></td><td style="text-align:right"><strong>y</strong></td>');

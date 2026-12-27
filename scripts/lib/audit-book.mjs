@@ -2,7 +2,11 @@
 //   auditProse   (issue #55) the prose of every shipped livebook is rendered by the one Markdown
 //                renderer and judged as the IDE's documents are (./audit-docs.mjs); a document from
 //                anyone draws its table and its diagram, links its names, and runs, fetches and
-//                links nothing it should not; the judge refuses the same prose left raw
+//                links nothing it should not; an author's link stays whole; its diagram follows
+//                the theme; the judge refuses the same prose left raw
+//   auditReach   (dark desktop) a document from anyone whose diagrams name a picture on another host,
+//                each in another of Mermaid's syntaxes, asks that host for nothing, and a sound
+//                diagram after them is drawn; without the page's policy every one of them asks
 //   auditLeave   Revert and leave at once: the next page is not replaced by the one left
 //   auditLock    a document whose lock names another lab build runs and says so, with both digests,
 //                in axe and without overflow; a document with no lock, or with this build's, says
@@ -71,6 +75,7 @@ const PROSE = '[data-book-prose]';
 // in a section: Apply redraws the sections, not the text above them
 const ANYONES = [
   '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Anyone\'s', '', '## Drawn', '',
+  '[Heapsort on Wikipedia](https://en.wikipedia.org/wiki/Heapsort)', '',
   'Heapsort beside **others**, called as `algoglyph_heapsort`; ADR 0024. <img src=x onerror="window.__ran=1"> [run](javascript:alert(1))', '',
   '### A table', '', '| a | b |', '| - | - |', '| 1 | 2 |', '', '```mermaid', 'flowchart LR', '  a --> b', '```', '',
   '![pixel](https://example.invalid/pixel.png)', '',
@@ -105,6 +110,16 @@ export async function auditProse(p, { base, where, fail, until, axe, overflow, n
   }), PROSE);
   if (seen.cells !== 2) fail(at, `the planted table has ${seen.cells} cells, not 2`);
   if (seen.imgs || seen.ran || seen.hrefs.length || away.length) fail(at, `a document from anyone reached further than its text: ${JSON.stringify({ ...seen, away })}`);
+  const wiki = await p.locator(`${PROSE} a[href="https://en.wikipedia.org/wiki/Heapsort"]`).allTextContents();
+  if (wiki.join() !== 'Heapsort on Wikipedia') fail(at, `the author's link reads ${JSON.stringify(wiki)}`);
+  // the page's theme changed: the prose's diagram is drawn in it, and back
+  for (let i = 0; i < 2; i++) {
+    await p.click('#theme-toggle');
+    if (!(await until((s) => {
+      const figs = [...document.querySelectorAll(`${s} [data-mermaid]`)];
+      return figs.length && figs.every((f) => f.dataset.mermaid === 'drawn' && f.dataset.mermaidTheme === (document.documentElement.classList.contains('dark') ? 'dark' : 'default'));
+    }, PROSE, 15000))) fail(at, `after ${i + 1} theme change(s) the diagram keeps the other theme`);
+  }
   await axe(p, at);
   await overflow(p, at);
   if (seen.names < 3) fail(at, `the planted document shows ${seen.names} linked names, not its plate, tool and ADR`);
@@ -116,6 +131,57 @@ export async function auditProse(p, { base, where, fail, until, axe, overflow, n
   for (const c of ['raw-markdown', 'unlinked-name']) if (!found.has(c)) fail(at, `the control: prose left raw is not refused by ${c}`);
   p.off('request', watch);
   await p.click('[data-revert]');
+}
+
+const AWAY = 'https://reader.invalid';
+/** A picture of another host in a diagram, by the syntax that names it; each asks for a path of its own. */
+const REACHES = {
+  shape: ['flowchart LR', `  A@{ img: "${AWAY}/shape", w: 60, h: 60 }`],
+  escaped: ['flowchart LR', '  A@{', '    "img": "https:\\x2f\\x2freader.invalid\\x2fescaped"', '    w: 60', '    h: 60', '  }'],
+  label: ['flowchart LR', `  A["<img src='${AWAY}/label'>"]`],
+  init: [`%%{init: {"themeCSS": "foreignObject div { background-image: url(${AWAY}/init) }"}}%%`, 'flowchart LR', '  A --> B'],
+  front: ['---', 'config:', '  themeCSS: |', `    foreignObject div { background-image: image-set("${AWAY}/front" 1x) }`, '---', 'flowchart LR', '  A --> B'],
+  entity: ['flowchart LR', '  A["<img src=\'https:#47;#47;reader.invalid/entity\'>"]'],
+};
+const REACHING = [
+  '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Reaching', '', '## Drawn', '',
+  ...[...Object.values(REACHES), ['flowchart LR', '  last --> drawn']].flatMap((d) => ['```mermaid', ...d, '```', '']),
+].join('\n');
+
+/** Diagrams that name another host, with the page's policy and, as the control, without it. */
+export async function auditReach(browser, { base, where, fail, cover }) {
+  const at = `${where} reach`;
+  for (const bypassCSP of [false, true]) {
+    // no worker: every request of the page passes this route, unless the page's own policy refused it
+    const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', bypassCSP });
+    try {
+      const asked = new Set();
+      await c.route(`${AWAY}/**`, (r) => {
+        asked.add(new URL(r.request().url()).pathname.slice(1));
+        return r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' });
+      });
+      const p = await c.newPage();
+      await cover(p);
+      const thrown = [];
+      p.on('pageerror', (e) => thrown.push(e.message));
+      await openNew(p, base);
+      await apply(p, REACHING);
+      await p.waitForFunction((s) => document.querySelector(`${s} [data-mermaid]`), PROSE, { timeout: 30000 });
+      await settled(p, PROSE);
+      await p.waitForLoadState('networkidle');
+      const states = await p.evaluate((s) => [...document.querySelectorAll(`${s} [data-mermaid]`)].map((f) => f.dataset.mermaid), PROSE);
+      if (bypassCSP) {
+        const kept = Object.keys(REACHES).filter((k) => !asked.has(k));
+        if (kept.length) fail(at, `the control: without the page's policy ${kept} ask no other host, so they prove nothing`);
+        continue;
+      }
+      if (asked.size) fail(at, `a diagram in a document from anyone asked another host: ${[...asked]}`);
+      if (states.at(-1) !== 'drawn' || states.some((s) => !['drawn', 'failed'].includes(s))) fail(at, `the diagrams are ${states}, the last one sound`);
+      if (thrown.length) fail(at, `uncaught: ${thrown}`);
+    } finally {
+      await c.close();
+    }
+  }
 }
 
 /** Revert, then leave before the draft is gone: the page the reader went to stays. The delete's

@@ -831,6 +831,8 @@ and its sources, and every link and badge on the way is derived when the site is
   whose nodes link to the related plates. A livebook's prose goes through the same renderer
   (`src/livebook/prose.ts`) as `untrusted`, since anyone may have written it: a link leads only to
   http(s) or a route of the site, and an image is its alternative text, never fetched.
+  A diagram can name a picture too, in several of Mermaid's syntaxes, so the page's
+  Content-Security-Policy (`index.html`) lets no picture, style, font or frame of another host load.
 - **The gate.** The browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) walks every Rhai
   plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
   and runs against production with `--url`. Each document it opens is judged by

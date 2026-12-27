@@ -13,6 +13,7 @@ import { BTN, BTN_PRIMARY, CARD, h, INPUT, LABEL } from '../core/dom';
 import type { Theme } from '../core/plate';
 import { BOOKS, book } from './books';
 import { workerClient, type LabClient, type LabState } from './client';
+import { renderDiagrams } from '../ide/diagrams';
 import { rhaiAssist } from '../ide/rhai-assist';
 import { cells, FormatError, parse, pretty, serialize, slug, type Cell, type Doc, type Section } from './format';
 import { addFlow, flowRef } from './flow';
@@ -800,7 +801,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     onLab = () => { showLab(); redrawAll(false); };
     const target = new URLSearchParams(opts.query).get('section');
     if (target) requestAnimationFrame(() => document.getElementById(`sec-${target}`)?.scrollIntoView());
-    const onTheme = () => { theme = opts.theme(); redrawAll(true); };
+    const onTheme = () => { theme = opts.theme(); redrawAll(true); void renderDiagrams(body); };
     document.addEventListener('dark-mode', onTheme);
     offTheme = () => document.removeEventListener('dark-mode', onTheme);
   }

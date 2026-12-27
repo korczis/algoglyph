@@ -10,7 +10,7 @@ import { autocompletion, completionStatus, startCompletion, type Completion, typ
 import { RangeSetBuilder, StateEffect, StateField, type EditorState } from '@codemirror/state';
 import { Decoration, EditorView } from '@codemirror/view';
 import { BTN, h } from '../core/dom';
-import { parseJson } from './json-model';
+import { parseJson, sameValue } from './json-model';
 import { JsonView, type JsonViewOptions } from './json-view';
 import { caretAt, choices, edit, MAX_PROBLEMS, problems, rangeOf, readDoc, usable, type Choice, type Problem, type Schema } from './schema-model';
 
@@ -69,7 +69,7 @@ const REACH = {
 };
 
 export interface SchemaEditorOptions extends Pick<JsonViewOptions, 'title' | 'text' | 'contentAttrs' | 'maxHeight' | 'mode' | 'onRun'> {
-  /** The reader changed the document (never the page's own set). */
+  /** The reader changed the document's value (never the page's own set, nor the same value laid out in another mode). */
   onEdit?(): void;
 }
 
@@ -99,7 +99,7 @@ export class SchemaEditor {
           if (completionStatus(u.state) === 'active') u.view.requestMeasure(REACH);
         }),
       ],
-      onChange: (text) => { const was = this.shown; this.shown = text; if (!this.writing && text !== was) o.onEdit?.(); },
+      onChange: (text) => { const was = this.shown; this.shown = text; if (!this.writing && !sameValue(was, text)) o.onEdit?.(); },
     });
     this.shown = this.text();
     this.root = h('div', { class: 'min-w-0', 'data-schema-editor': '' }, this.json.root,

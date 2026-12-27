@@ -1,7 +1,8 @@
 // A livebook's prose, through the one Markdown renderer (src/ide/markdown.ts by src/ui/shell.ts
 // renderDoc, ADR 0024): tables, highlighted fences, Mermaid, and every name that has a page linked,
 // as in the IDE. A livebook may come from anyone, so it is rendered `untrusted`: raw HTML is text, a
-// link leads only to http(s) or to a route of this site, and no image is fetched.
+// link leads only to http(s) or to a route of this site, and no image is fetched. It is a part of a
+// document, so it has no front matter.
 import codeDocs from 'virtual:code-docs';
 import { CATALOGUE } from '../core/catalogue';
 import { h } from '../core/dom';
@@ -24,7 +25,7 @@ export function prose(md: string): HTMLElement {
   const box = h('div', { class: 'ag-markdown', 'data-book-prose': 'first' });
   const idPrefix = `prose-${++blocks}-`;
   const render = () => {
-    box.innerHTML = renderDoc(md, { path: '', untrusted: true, idPrefix, linker: linker(names, { ids }) }).html;
+    box.innerHTML = renderDoc(md, { path: '', untrusted: true, fragment: true, idPrefix, linker: linker(names, { ids }) }).html;
     enhanceBlocks(box);
     if (whole) box.dataset.bookProse = 'linked';
   };

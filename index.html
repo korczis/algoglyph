@@ -2,6 +2,10 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="utf-8">
+  <!-- What the page shows comes from the site: no picture, style, font, medium or frame of another
+       host loads, so a diagram in a livebook from anyone (Mermaid takes an image in several
+       syntaxes) cannot tell a host who reads. Scripts and fetches are the code's own. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src * data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src * data: blob:">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Algorithms, mathematics and physics drawn as glyphs: a catalogue of seeded, interactive simulations with measured readouts and labs that compare algorithms side by side.">

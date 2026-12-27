@@ -4,7 +4,7 @@
 // typed, the focus and the caret carry over. If the code cannot load the textarea stays and says
 // so: it is edited, read and run the same, without suggestions or marks.
 import { h, INPUT } from '../core/dom';
-import { EMPTY, parseJson, prettyJson, storedMode } from './json-model';
+import { EMPTY, openingMode, parseJson, prettyJson } from './json-model';
 import type { SchemaEditor, SchemaEditorOptions } from './schema-editor';
 
 /** How far below or above the viewport the field starts to load its editor. */
@@ -87,9 +87,7 @@ export class SchemaField {
     const { area } = this;
     const focused = document.activeElement === area;
     const [from, to] = [area.selectionStart, area.selectionEnd];
-    // the tree has no caret: a reader already typing keeps a text
-    const mode = focused && storedMode() === 'tree' ? 'pretty' as const : undefined;
-    this.editor = code.mountSchemaEditor(this.host, { ...this.o, text: area.value, mode });
+    this.editor = code.mountSchemaEditor(this.host, { ...this.o, text: area.value, mode: openingMode(area.value, focused) });
     if (this.given && !focused) this.editor.set(this.given.value);
     if (this.schema) this.editor.setSchema(this.schema.schema, this.schema.name);
     if (focused) this.editor.focusAt(from, to);
