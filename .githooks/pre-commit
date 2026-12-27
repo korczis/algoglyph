@@ -13,6 +13,7 @@ MAJORDOMUS_DOCTOR_CONTEXT=commit majordomus doctor || exit $?
 if [ -f scripts/check-facts.mjs ] && [ -d node_modules/yaml ]; then
   # main's copy of a trunk-owned output may link to a file this branch moved; CI judges the derived one
   node scripts/check-facts.mjs --leave-trunk-owned >/dev/null || { node scripts/check-facts.mjs --leave-trunk-owned; exit 1; }
+  node scripts/site-i18n.mjs >/dev/null || { node scripts/site-i18n.mjs; exit 1; }
   node scripts/catalogue.mjs --check >/dev/null || { node scripts/catalogue.mjs --check; exit 1; }
 fi
 # rule project.lean-proofs: a staged proof, lakefile or pin passes the pinned compiler's check,

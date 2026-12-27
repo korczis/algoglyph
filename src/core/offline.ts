@@ -18,9 +18,10 @@ export const FALLBACK = 'index.html';
  * own that this document never opens; a visit pays for the files it opens and a file once opened
  * works offline (cache-first).
  */
-export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/'];
+export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/', 'og/',
+  'p/', 'c/', 'lab/', 's/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
 /** The LAZY folders that are pages for a reader (ADR 0041), so the sitemap lists them. */
-export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/'];
+export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/', 'p/', 'c/', 'lab/', 's/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
 /** Files that say what production serves now: the network first, the cache only offline. */
 export const NETWORK_FIRST: readonly string[] = ['revision.txt', 'capabilities.json'];
 
@@ -50,6 +51,11 @@ export function precacheList(files: readonly string[]): string[] {
       && !f.split('/').some((s) => s.startsWith('.')) && !LAZY.some((d) => f.startsWith(d)));
   if (!keep.includes(FALLBACK)) throw new Error(`offline: the build has no ${FALLBACK}`);
   return [...new Set(keep)].sort();
+}
+
+/** The app's page a navigation falls back to: the Czech one under cs/, else the root's. */
+export function localeFallback(url: string, scope: string): string {
+  return new URL(url).pathname.slice(new URL(scope).pathname.length).startsWith('cs/') ? `cs/${FALLBACK}` : FALLBACK;
 }
 
 /** How the worker answers a request, given the worker's scope. */
@@ -118,7 +124,7 @@ async function serve(o: Offline, s: Strategy, req: Request): Promise<Response> {
     // a navigation is the one document whatever its path; the network-first files are
     // answered from the copy this build installed, so the cache never mixes two builds
     const cached = () => (s === 'navigate'
-      ? cache.match(new URL(FALLBACK, o.scope).href)
+      ? cache.match(new URL(localeFallback(req.url, o.scope), o.scope).href)
       : cache.match(req, { ignoreSearch: true }));
     const net = o.fetch(req);
     // a late network answer that the cache has already replaced must not surface as an

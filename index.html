@@ -4,16 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Algorithms, mathematics and physics drawn as glyphs: a catalogue of seeded, interactive simulations with measured readouts and labs that compare algorithms side by side.">
-  <title>algoglyph</title>
+  <meta name="description" content="Watch algorithms and physics run in your browser, compare what each one costs, and give Claude the same tested code to compute with. Free and open source.">
+  <title>algoglyph: see how algorithms work</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://korczis.github.io/algoglyph/">
+  <link rel="alternate" hreflang="en" href="https://korczis.github.io/algoglyph/">
+  <link rel="alternate" hreflang="cs" href="https://korczis.github.io/algoglyph/cs/">
+  <link rel="alternate" hreflang="x-default" href="https://korczis.github.io/algoglyph/">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1e2939" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="algoglyph">
-  <meta property="og:title" content="algoglyph: algorithms and physics, drawn as glyphs">
-  <meta property="og:description" content="A catalogue of seeded, interactive plates of algorithms, mathematics and physics, with labs that compare algorithms side by side. Every readout is measured, and a link reproduces the picture.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="cs_CZ">
+  <meta property="og:title" content="algoglyph: see how algorithms work">
+  <meta property="og:description" content="Watch algorithms and physics run in your browser, compare what each one costs, and give Claude the same tested code to compute with. Free and open source.">
   <meta property="og:url" content="https://korczis.github.io/algoglyph/">
   <meta property="og:image" content="https://korczis.github.io/algoglyph/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -21,8 +26,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A mosaic of algoglyph plates: sorting tapestries, mazes, fractals, pendulums and attractors on a dark ground.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="algoglyph: algorithms and physics, drawn as glyphs">
-  <meta name="twitter:description" content="Seeded, interactive plates of algorithms, mathematics and physics, with measured readouts and comparison labs.">
+  <meta name="twitter:title" content="algoglyph: see how algorithms work">
+  <meta name="twitter:description" content="Watch algorithms and physics run in your browser, compare what each one costs, and give Claude the same tested code to compute with. Free and open source.">
   <meta name="twitter:image" content="https://korczis.github.io/algoglyph/og.jpg">
   <meta name="twitter:image:alt" content="A mosaic of algoglyph plates: sorting tapestries, mazes, fractals, pendulums and attractors on a dark ground.">
   <script>
@@ -49,7 +54,7 @@
             <span class="sr-only">Open the catalogue</span>
             <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"></path></svg>
           </button>
-          <a href="#/" class="flex items-center mr-2 sm:mr-4 lg:mr-14">
+          <a href="#/" class="flex items-center mr-2 sm:mr-4 lg:mr-14" aria-label="algoglyph">
             <svg class="h-8 w-8 mr-3" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="7" class="fill-gray-900 dark:fill-gray-950"></rect>
               <rect x="6" y="18" width="3" height="8" rx="1" fill="#fe9f6d"></rect>
@@ -58,7 +63,7 @@
               <rect x="21" y="7" width="3" height="19" rx="1" fill="#fcfdbf"></rect>
               <circle cx="22.5" cy="5" r="1.4" fill="#f97316"></circle>
             </svg>
-            <span class="self-center text-xl font-semibold tracking-tight whitespace-nowrap text-gray-900 dark:text-white">algo<span class="text-primary-700 dark:text-primary-500">glyph</span></span>
+            <span class="hidden self-center text-xl font-semibold tracking-tight whitespace-nowrap text-gray-900 sm:inline dark:text-white">algo<span class="text-primary-700 dark:text-primary-500">glyph</span></span>
           </a>
           <form class="hidden md:block md:pl-2" role="search" @submit.prevent="onSearch()">
             <label for="topbar-search" class="sr-only">Search the catalogue</label>
@@ -71,6 +76,11 @@
           </form>
         </div>
         <div class="flex items-center gap-1">
+          <!-- EN | CS: links, so the other language has an address; the open route stays (src/core/base.ts) -->
+          <div class="btn-group" role="group" aria-label="Language" data-lang-switch>
+            <a :href="langHref('en')" @click="$el.href = langHref('en')" hreflang="en" lang="en" :aria-current="lang === 'en' ? 'true' : null" data-lang="en" class="btn-segment">EN</a>
+            <a :href="langHref('cs')" @click="$el.href = langHref('cs')" hreflang="cs" lang="cs" :aria-current="lang === 'cs' ? 'true' : null" data-lang="cs" class="btn-segment">CS</a>
+          </div>
           <button type="button" id="keys-button" data-modal-target="keys-modal" data-modal-toggle="keys-modal" class="btn-icon hidden sm:inline-flex">
             <span class="sr-only">Keyboard shortcuts</span>
             <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><path stroke-linecap="round" d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>
@@ -292,20 +302,26 @@
                   <span class="hidden font-medium sm:inline">From intent to result</span>
                   <svg class="w-4 h-4" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
                 </a>
-                <h1 id="browse-title" class="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 sm:text-5xl xl:text-6xl dark:text-white">Algorithms and physics as <span class="text-primary-700 dark:text-primary-400">live, verified glyphs</span></h1>
+                <h1 id="browse-title" class="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 sm:text-5xl dark:text-white">See how an algorithm works. <span class="text-primary-700 dark:text-primary-400">Trust the answer it gives.</span></h1>
                 <p class="max-w-2xl mb-6 text-base text-gray-600 sm:text-xl dark:text-gray-300">
-                  Watch <span x-text="facts.live"></span> algorithms run in your browser, race them side by side, and give Claude Code the same tested kernels with one line. Every readout is measured, every result is checked, and a link reproduces the picture.
+                  Code does not show you why an algorithm is fast, and a language model asked to compute one may guess. Here you watch it run on your own input, and Claude calls the same tested code instead of guessing.
                 </p>
+                <!-- what the reader gets, one line per reason to stay: adapted from the Pro list with icons -->
+                <ul class="max-w-2xl mb-6 space-y-3 text-gray-600 dark:text-gray-300" data-landing-benefits>
+                  <li class="flex items-start gap-3"><svg class="w-5 h-5 mt-0.5 shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg><span><strong class="font-semibold text-gray-900 dark:text-white">Understand it by watching.</strong> Change the input, go step by step and see what each step does.</span></li>
+                  <li class="flex items-start gap-3"><svg class="w-5 h-5 mt-0.5 shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg><span><strong class="font-semibold text-gray-900 dark:text-white">Choose by numbers, not by habit.</strong> Race algorithms side by side and read what each one really cost.</span></li>
+                  <li class="flex items-start gap-3"><svg class="w-5 h-5 mt-0.5 shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg><span><strong class="font-semibold text-gray-900 dark:text-white">Get computed answers from Claude.</strong> One line installs the tools. They are free and run on your machine.</span></li>
+                </ul>
                 <div class="flex flex-col gap-3 mb-5 sm:flex-row">
-                  <button type="button" @click="copyInstall('hero')" data-landing-cta="install" class="btn-primary btn-lg">
+                  <a :href="'#/p/' + demoPlate" x-show="demoPlate" data-landing-cta="demo" class="btn-primary btn-lg">
+                    <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg>
+                    Watch an algorithm run
+                  </a>
+                  <button type="button" @click="copyInstall('hero')" data-landing-cta="install" class="btn-secondary btn-lg">
                     <svg x-show="install.copied !== 'hero'" class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l6-5-6-5M12 19h8"></path></svg>
                     <svg x-show="install.copied === 'hero'" x-cloak class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
-                    <span x-text="install.copied === 'hero' ? 'Copied: paste it in a terminal' : 'Copy the install line'"></span>
+                    <span x-text="install.copied === 'hero' ? 'Copied: paste it in a terminal' : 'Add the tools to Claude Code'"></span>
                   </button>
-                  <a :href="'#/p/' + demoPlate" x-show="demoPlate" data-landing-cta="demo" class="btn-secondary btn-lg">
-                    <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg>
-                    Try the live demo
-                  </a>
                 </div>
                 <label for="install-hero" class="sr-only">The install line</label>
                 <input id="install-hero" type="text" readonly :value="install.line" data-landing-install class="sr-only">
@@ -606,7 +622,7 @@
                 <p class="mb-3 text-base text-gray-600 sm:text-lg dark:text-gray-300">In a browser with WebMCP, the page registers every runtime capability as a tool an agent can call: the names, schemas and result text of <code class="font-mono text-sm">algoglyph capabilities mcp</code>, byte for byte. Nothing leaves the page.</p>
                 <p data-webmcp-status class="text-sm font-medium" :class="webmcp ? 'text-green-700 dark:text-green-400' : 'text-gray-700 dark:text-gray-300'">
                   <span x-show="webmcp" x-text="webmcpTools ? 'Your browser offers WebMCP: ' + webmcpTools + ' tools are registered on this page.' : 'Your browser offers WebMCP: the tools are being registered.'"></span>
-                  <span x-show="!webmcp">Your browser does not offer WebMCP. It is an origin trial in @WEBMCP_TRIAL@; on your own machine, turn on chrome://flags/#enable-webmcp-testing.</span>
+                  <span x-show="!webmcp">Your browser does not offer WebMCP. It is an origin trial in <span translate="no">@WEBMCP_TRIAL@</span>; on your own machine, turn on chrome://flags/#enable-webmcp-testing.</span>
                 </p>
               </div>
               <h3 class="mb-2 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white"><span x-text="capabilities.length"></span> tools, one per capability of <a :href="capabilitiesUrl" class="font-medium underline normal-case text-primary-700 hover:no-underline dark:text-primary-400">capabilities.json</a></h3>
@@ -753,6 +769,10 @@
               <h2 id="faq-title" class="mb-6 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Frequently asked questions</h2>
               <div class="grid pt-6 text-left border-t border-gray-200 gap-x-10 gap-y-8 md:grid-cols-2 dark:border-gray-700">
                 <div>
+                  <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">Why not just ask an AI?</h3>
+                  <p class="text-gray-600 dark:text-gray-300">A language model writes a likely answer; on its own it does not run the algorithm. With these tools it sends your input to a tested kernel and reports what was computed. The same call gives the same answer again, so you can check it.</p>
+                </div>
+                <div>
                   <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">What exactly does the install line do?</h3>
                   <p class="text-gray-600 dark:text-gray-300">It downloads <code class="font-mono text-sm">install.sh</code> from this site, which fetches the MCP host and the WebAssembly runtime named in the build's manifest, refuses any file whose SHA-256 differs, runs a self-test against a committed reference answer, and only then registers the server with <code class="font-mono text-sm">claude mcp add -s user</code>. <a :href="install.script" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read install.sh</a></p>
                 </div>
@@ -781,8 +801,8 @@
 
             <!-- Closing call to action: adapted from the Pro CTA section (default) -->
             <section class="card mb-6 text-center" aria-labelledby="cta-title" data-landing-cta-footer>
-              <h2 id="cta-title" class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl dark:text-white">Put <span x-text="capabilities.length"></span> verified tools in Claude Code today</h2>
-              <p class="max-w-2xl mx-auto mb-6 text-gray-600 sm:text-lg dark:text-gray-300">One line, one restart. Free, open source, and nothing leaves your machine.</p>
+              <h2 id="cta-title" class="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl dark:text-white">Stop guessing what an algorithm will do</h2>
+              <p class="max-w-2xl mx-auto mb-6 text-gray-600 sm:text-lg dark:text-gray-300">Pick a plate and watch it now, or give Claude Code <span x-text="capabilities.length"></span> tested tools with one line. Free, open source, and nothing leaves your machine.</p>
               <div class="flex flex-col justify-center gap-3 sm:flex-row">
                 <button type="button" @click="copyInstall('hero'); scrollToId('install-hero')" data-landing-cta="install-footer" class="btn-primary btn-lg">
                   <svg class="w-5 h-5 mr-2 -ml-1" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17l6-5-6-5M12 19h8"></path></svg>

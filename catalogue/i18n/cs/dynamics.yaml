@@ -1,0 +1,633 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  abelian-sandpile-identity:
+    title: Grupa abelovského pískoviště a její neutrální prvek
+    summary: Rekurentní konfigurace pískoviště tvoří grupu vzhledem ke sčítání s následnou relaxací a jejím neutrálním prvkem je fraktál.
+    of: sha256:7ce4e074becdc608
+  active-brownian-particles:
+    title: Aktivní brownovské částice
+    summary: Samohybné disky s rotační difuzí a odpuzováním, které se fázově oddělují bez jakéhokoli přitahování.
+    of: sha256:d107cc8b12b56d7e
+  adaptive-sis-rewiring:
+    title: Adaptivní model SIS s přepojováním
+    summary: Vnímaví jedinci ruší vazby na nakažené a přepojují je jinam, čímž se topologie propojí se stavem epidemie a vzniká bistabilita.
+    of: sha256:356e3b62ed2d7362
+  adwin:
+    title: Adaptivní okno ADWIN
+    summary: Udržuje okno proměnné délky a zahodí jeho nejstarší část, kdykoli se průměry dvou podoken významně liší.
+    of: sha256:40226aa838e1dc0f
+  arnold-cat-map:
+    title: Arnoldovo kočičí zobrazení
+    summary: Lineární hyperbolický automorfismus toru, který obrázek rozmíchá a na mřížce pixelů jej po konečné periodě obnoví.
+    of: sha256:08555af68a050c10
+  axelrod-culture:
+    title: Axelrodův model šíření kultury
+    summary: Sousedé spolu interagují s pravděpodobností rovnou jejich kulturní podobnosti a přebírají od sebe rysy, až zůstanou stabilní kulturní oblasti.
+    of: sha256:feb13d8a8ddaeb63
+  axelrod-tournament:
+    title: Turnaj v opakovaném vězňově dilematu
+    summary: Strategie, například půjčka za oplátku (Tit for Tat), hrají každá s každou opakované vězňovo dilema a hodnotí se celkovou výplatou.
+    of: sha256:2d4b891eb328b7f2
+  bak-sneppen:
+    title: Bakův–Sneppenův model evoluce
+    summary: Nejméně zdatný druh a jeho sousedé dostanou nové náhodné zdatnosti, což vyvolává přerušované laviny změn.
+    of: sha256:461c9c17880d7ba1
+  ballistic-deposition:
+    title: Balistická depozice
+    summary: Částice padají na přímku a přilepí se při prvním dotyku; vzniká drsné rozhraní s Familyho–Vicsekovým škálováním.
+    of: sha256:7a3f503c1e9898b3
+  barkley-model:
+    title: Barkleyho model excitabilního prostředí
+    summary: Rychlé a stabilní schéma se dvěma proměnnými pro excitabilní prostředí, užívané ke studiu rotujících spirálních vln.
+    of: sha256:dc71c5a07b0a0c93
+  bifurcation-normal-forms:
+    title: Normální formy jednorozměrných bifurkací
+    summary: Normální formy bifurkace typu sedlo-uzel, transkritické a vidličkové s pevnými body a jejich stabilitou v závislosti na r.
+    of: sha256:2b6d9c95d04cb696
+  biham-middleton-levine:
+    title: Bihamův–Middletonův–Levineův model dopravy
+    summary: Auta jedoucí na východ a na sever se na toru pohybují ve střídavých krocích a nad kritickou hustotou se náhle zablokují.
+    of: sha256:f7bca0fcc692f42c
+  binary-segmentation:
+    title: Binární segmentace
+    summary: Rekurzivně dělí řadu tam, kde rozdělení nejvíce sníží cenu, dokud ještě nějaké dělení překročí práh.
+    of: sha256:617a7eb81f8eb35f
+  bocpd:
+    title: Bayesovská online detekce bodů změny
+    summary: Udržuje aposteriorní rozdělení délky běhu od poslední změny a s každým novým pozorováním je rekurzivně aktualizuje.
+    of: sha256:6ca9b5cf1c92c8c7
+  boids-3d:
+    title: Hejno špačků
+    summary: "Reynoldsovi boidi v krabici: rozestup, zarovnání a soudržnost mezi blízkými sousedy, hledanými pravidelnou mřížkou, promění náhodný roj v plynoucí hejna. Tažením se scéna otáčí."
+    of: sha256:9f7f5fb3cc939708
+  brusselator:
+    title: Bruselátor
+    summary: Model autokatalytické reakce dvou látek s Hopfovou bifurkací a při difuzi i s Turingovými vzory.
+    of: sha256:deb81737dfae8105
+  btw-sandpile:
+    title: Bakovo–Tangovo–Wiesenfeldovo pískoviště
+    summary: Zrnka se přidávají po jednom a místa se čtyřmi zrnky se sesypou na sousedy; vznikají laviny s mocninným rozdělením.
+    of: sha256:ff83f043bd72779e
+  cahn-hilliard:
+    title: Cahnova–Hilliardova fázová separace
+    summary: Gradientní tok volné energie s dvojitou jámou, který zachovává množství látky a ukazuje spinodální rozpad a hrubnutí.
+    of: sha256:9ed0430ee0ea7343
+  cellular-potts-model:
+    title: Buněčný Pottsův model
+    summary: Buňky jsou oblasti míst mřížky aktualizované metropolisovským kopírováním podle adhezní a plošné energie, což vede k rozdělování tkání.
+    of: sha256:d240113fbb1f196d
+  chimera-states:
+    title: Chimérické stavy
+    summary: Nelokálně vázané totožné oscilátory se rozdělí na souběžně existující synchronní a nekoherentní oblasti.
+    of: sha256:cecc885d20eb88da
+  chirikov-standard-map:
+    title: Čirikovovo standardní zobrazení
+    summary: Zobrazení kopaného rotátoru zachovávající plochu, jehož KAM ostrovy se s rostoucí silou kopu K rozpadají do globálního chaosu.
+    of: sha256:e05cc0cf24b70f1b
+  chua-circuit:
+    title: Chuův obvod
+    summary: Po částech lineární model elektronického obvodu, jehož integrací vzniká atraktor typu dvojitý závit.
+    of: sha256:f1a2b4e949216ca0
+  circle-map:
+    title: Zobrazení kružnice a Arnoldovy jazyky
+    summary: Iteruje sinové zobrazení kružnice a vykresluje jazyky zachycení fáze v rovině (Ω, K) a ďáblovo schodiště.
+    of: sha256:f3f160b2e4902f4e
+  clauset-power-law-fit:
+    title: Odhad mocninného rozdělení maximální věrohodností
+    summary: Maximální věrohodností proloží mocninný chvost, x_min zvolí podle KS vzdálenosti a přijatelnost otestuje bootstrapem.
+    of: sha256:e174ea67bd6a5ef1
+  complex-ginzburg-landau:
+    title: Komplexní Ginzburgova–Landauova rovnice
+    summary: Amplitudová rovnice v blízkosti Hopfovy nestability se spirálními vlnami, defekty a fázovou turbulencí.
+    of: sha256:3dc30ae82c24ca79
+  contact-process:
+    title: Kontaktní proces
+    summary: Místa mřížky nakazí sousedy s intenzitou λ a uzdravují se s intenzitou 1; nastává fázový přechod do absorbujícího stavu.
+    of: sha256:9b02721d68e702de
+  convergent-cross-mapping:
+    title: Konvergentní křížové mapování
+    summary: Testuje kauzalitu mezi svázanými řadami tak, že jednu předpovídá ze stínové variety zpožděného vnoření druhé při rostoucím množství dat.
+    of: sha256:756d5f0c282dbe39
+  cori-time-varying-r:
+    title: Časově proměnné reprodukční číslo (Cori)
+    summary: Bayesovský odhad okamžitého reprodukčního čísla z incidence a sériového intervalu pomocí rovnice obnovy v klouzavých oknech.
+    of: sha256:d4706babffa199b1
+  couzin-zones:
+    title: Couzinův zónový model
+    summary: Agenti se ve vnořených zónách odpuzují, zarovnávají a přitahují; skupina přechází mezi rojem, kroužícím torem a rovnoběžným pohybem.
+    of: sha256:c05ef10019b43c8b
+  critical-slowing-down:
+    title: Včasné varování podle kritického zpomalení
+    summary: Sleduje, jak s blížícím se bodem zlomu roste klouzavý rozptyl a autokorelace se zpožděním 1.
+    of: sha256:98ed6bb1150873c1
+  cucker-smale:
+    title: Cuckerův–Smaleův model hejna
+    summary: Zarovnávání rychlostí s vahami klesajícími se vzdáleností, s dokázaným prahem pro bezpodmínečný vznik hejna.
+    of: sha256:2c78bff1a624df89
+  cyclic-cellular-automaton:
+    title: Cyklický buněčný automat
+    summary: Každá buňka přejde na následující z n barev, má-li ji už některý soused; ze šumu tak vznikají spirály.
+    of: sha256:673940284c6a667a
+  daisyworld:
+    title: Daisyworld (svět sedmikrásek)
+    summary: Černé a bílé sedmikrásky regulují prostřednictvím albeda teplotu planety, zatímco její slunce jasní.
+    of: sha256:d0178cfb52979f3a
+  deneubourg-foraging:
+    title: Deneubourgův model feromonových stezek
+    summary: Mravenci volí větev s pravděpodobností rostoucí s množstvím feromonu, takže se kolonie ustálí na kratší cestě.
+    of: sha256:f63f2066b4984285
+  diffusion-limited-aggregation:
+    title: Difuzí omezená agregace
+    summary: Náhodní chodci se při prvním dotyku přilepí k zárodku a roste větvený fraktál, ve 2D s dimenzí asi 1,71.
+    of: sha256:8f3ec96771a6caf2
+  domany-kinzel:
+    title: Domanyho–Kinzelův automat
+    summary: Pravděpodobnostní jednorozměrný automat s přechodem do absorbujícího stavu ve třídě univerzality orientované perkolace.
+    of: sha256:52c9d005f55c2528
+  double-pendulum:
+    title: Vějíř chaosu
+    summary: "Vějíř dvojitých kyvadel vypuštěných s odstupem miliontiny radiánu: několik kyvů se pohybují jako jedno, pak je chaos roztrhá do všech stran."
+    of: sha256:08066716008d66eb
+  dragulescu-yakovenko-exchange:
+    title: Drăgulescuův–Jakovenkův model směny peněz
+    summary: Náhodné převody mezi agenty, které zachovávají celkové množství peněz, vedou k exponenciálnímu Boltzmannovu–Gibbsovu rozdělení bohatství.
+    of: sha256:42d70c098cfecae8
+  drift-divergence:
+    title: "Posun rozdělení: PSI, KL a Jensen–Shannon"
+    summary: Dva histogramy, které se od sebe vzdalují, měřené třemi způsoby.
+    of: sha256:3737a44d06cd7ca8
+  drossel-schwabl-forest-fire:
+    title: Drosselové–Schwablův model lesního požáru
+    summary: Stromy rostou s intenzitou p a blesky udeří s intenzitou f; shoří vždy celé shluky, jejichž velikosti mají mocninné rozdělení.
+    of: sha256:fecc4f67ad4e30ed
+  duffing-oscillator:
+    title: Buzený Duffingův oscilátor
+    summary: Tlumený, periodicky buzený oscilátor s kubickou tuhostí, jehož stroboskopické zobrazení odhaluje podivný atraktor.
+    of: sha256:06f334e2aa809935
+  dynamic-bayesian-network-filtering:
+    title: Filtrace v dynamických bayesovských sítích
+    summary: Sleduje stav domněnek o proměnných orientovaného modelu rozvinutého v čase, s aproximacemi, jako je faktorizovaná nebo částicová filtrace.
+    of: sha256:ecde1ad559a071a4
+  dynamic-mode-decomposition:
+    title: Dynamický modální rozklad
+    summary: Pomocí SVD proloží dvojice snímků nejlepším lineárním operátorem a vrátí jeho módy, kmitočty a rychlosti růstu.
+    of: sha256:f69c8cade6fea4d7
+  eden-growth:
+    title: Edenův model růstu
+    summary: Shluk roste tak, že v každém kroku obsadí náhodné místo na obvodu; vzniká kompaktní útvar s drsnou hranicí.
+    of: sha256:3c2b4ef569c56f48
+  edge-based-compartmental-model:
+    title: Hranový kompartmentový model
+    summary: Dynamika SIR na sítích konfiguračního modelu z jediné ODR pro pravděpodobnost, že hrana dosud nepřenesla nákazu.
+    of: sha256:ddc64c075a400158
+  el-farol-bar:
+    title: Problém baru El Farol
+    summary: Agenti předpovídají návštěvnost vlastními heuristikami a do baru jdou, jen když očekávají, že nebude přeplněný.
+    of: sha256:189be62bcb194b1d
+  epstein-civil-violence:
+    title: Epsteinův model občanských nepokojů
+    summary: Občané se bouří, když nespokojenost převáží nad vnímaným rizikem zatčení, zatímco policisté aktivní vzbouřence zavírají; vznikají tak vlny nepokojů.
+    of: sha256:26f8f71c80424296
+  ewma-chart:
+    title: Regulační diagram EWMA
+    summary: Porovnává exponenciálně vážený klouzavý průměr s regulačními mezemi, a odhaluje tak malé trvalé posuny střední hodnoty.
+    of: sha256:279175b9de04d566
+  factorial-hmm:
+    title: Faktoriální skrytý Markovův model
+    summary: Několik nezávislých skrytých řetězců společně generuje každé pozorování; stav je distribuovaný, ale přesná inference je výpočetně nezvládnutelná.
+    of: sha256:c13bc831060b3d9c
+  false-nearest-neighbours:
+    title: Falešní nejbližší sousedé
+    summary: Volí nejmenší dimenzi vnoření, při níž se sousedé v prostoru zpoždění po přidání souřadnice přestanou vzdalovat.
+    of: sha256:4b793c6df2a6f111
+  feigenbaum-constants:
+    title: Feigenbaumovy konstanty ze superstabilních cyklů
+    summary: Newtonovou metodou najde superstabilní 2ⁿ-cykly logistického zobrazení a extrapoluje δ ≈ 4.669 a α ≈ 2.503.
+    of: sha256:fa5dba154cc30fa1
+  fisher-kpp:
+    title: Fisherova–KPP postupující fronta
+    summary: Logistický růst s difuzí, který obsazuje prázdný prostor jako fronta s minimální rychlostí 2√(Dr).
+    of: sha256:fa2bb927bf5cbf21
+  fitzhugh-nagumo:
+    title: FitzHughův–Nagumův model
+    summary: Redukce nervové dráždivosti na dvě proměnné, jejíž difuzní verze přenáší postupující pulzy a spirální vlny.
+    of: sha256:8b73b481ff83b3f9
+  fixed-point-classification:
+    title: Lineární stabilita a rovina stopy a determinantu
+    summary: Podle stopy a determinantu Jacobiho matice klasifikuje pevné body rovinných systémů jako uzly, sedla, ohniska nebo středy.
+    of: sha256:d9628c20214d6814
+  floquet-multipliers:
+    title: Floquetovy multiplikátory limitního cyklu
+    summary: Integrací variačních rovnic přes jednu periodu získá matici monodromie, jejíž vlastní čísla rozhodují o stabilitě.
+    of: sha256:2d8eeb1fdcef67e5
+  gierer-meinhardt:
+    title: Giererův–Meinhardtův model aktivátoru a inhibitoru
+    summary: Aktivace krátkého dosahu s inhibicí dlouhého dosahu, z níž difuzí vyvolanou nestabilitou vznikají skvrny a pruhy.
+    of: sha256:2ffb14b50b835904
+  grassberger-procaccia:
+    title: Korelační dimenze (Grassberger–Procaccia)
+    summary: Odhaduje dimenzi atraktoru ze škálování korelačního součtu C(r) s poloměrem r.
+    of: sha256:b44503e20ef232dc
+  gray-scott:
+    title: Turingova zahrada
+    summary: "Dvě chemické látky, jedna živí a druhá požírá, difundují různou rychlostí: v Grayově–Scottově modelu rostou korály, dělí se buňky a kreslí se bludiště. Malováním se zasévá."
+    of: sha256:673f3ebba9c8db6a
+  greenberg-hastings:
+    title: Greenbergův–Hastingsův excitabilní automat
+    summary: Buňky procházejí klidovým, vybuzeným a refrakterním stavem a udržují soustředné i spirální vlny.
+    of: sha256:e750211b6bea2c21
+  hawk-dove-ess:
+    title: Hra jestřáb a holubice a evolučně stabilní strategie
+    summary: Souboj o zdroj, v jehož evolučně stabilní směsi se jestřáb hraje s pravděpodobností V/C, je-li cena C větší než hodnota V.
+    of: sha256:93bea813caab5005
+  henon-heiles:
+    title: Hénonův–Heilesův systém
+    summary: Hamiltonián hvězdy v galaktickém potenciálu; Poincarého řezy ukazují, jak s rostoucí energií pravidelné tory ustupují chaosu.
+    of: sha256:a49d0cdcab2d7567
+  henon-map:
+    title: Hénonovo zobrazení
+    summary: Dvourozměrné kvadratické zobrazení (x, y) -> (1 - a x² + y, b x), jehož iterace se skládají na podivný atraktor.
+    of: sha256:17b6141d65bc40ec
+  hidden-semi-markov-model:
+    title: Skrytý semimarkovský model
+    summary: Skrytý Markovův model, jehož stavy trvají explicitně modelovaný počet kroků namísto geometricky rozděleného.
+    of: sha256:8372f9892742a5e6
+  hierarchical-hmm:
+    title: Hierarchický skrytý Markovův model
+    summary: Skrytý Markovův model, jehož stavy jsou samy skrytými Markovovými modely, takže zachycuje strukturu v několika časových měřítkách.
+    of: sha256:9afe4daa58f0fd2e
+  hodgkin-huxley:
+    title: Hodgkinův–Huxleyho model neuronu
+    summary: Vodivostní model obřího axonu olihně, jehož vrátkové proměnné reprodukují akční potenciál.
+    of: sha256:b575691d280eae2a
+  hopf-normal-form:
+    title: Normální forma Hopfovy bifurkace
+    summary: Stuartova–Landauova rovnice, která ukazuje superkritický a subkritický vznik limitního cyklu z ohniska.
+    of: sha256:f2e075d3bec78a1f
+  hurst-dfa:
+    title: Hurstův exponent a detrendovaná fluktuační analýza
+    summary: Zda trendy řady přetrvávají, nebo se obracejí, podle toho, jak se škálují její fluktuace.
+    of: sha256:8c13ab4f4b832b40
+  iaaft-surrogates:
+    title: Test se surogátními daty IAAFT
+    summary: Generuje surogáty se stejným spektrem a rozdělením hodnot jako data a testuje nelinearitu proti lineární nulové hypotéze.
+    of: sha256:01beae5b3b93a82e
+  ikeda-map:
+    title: Ikedovo zobrazení
+    summary: Zobrazení popisující světlo obíhající v nelineárním optickém prstencovém rezonátoru, jehož iterace vedou ke spirálovitému podivnému atraktoru.
+    of: sha256:191459187168bdc7
+  intelligent-driver-model:
+    title: Model inteligentního řidiče
+    summary: Rovnice jízdy za vozidlem, která spojuje zrychlení na volné silnici s požadovaným odstupem a reprodukuje vlny popojíždění.
+    of: sha256:deba658e23a80f93
+  invasion-percolation:
+    title: Invazní perkolace
+    summary: Tekutina v každém kroku pronikne do nejslabšího místa na hranici, takže roste fraktální shluk bez nutnosti ladit parametr.
+    of: sha256:d124a7dd3153f788
+  izhikevich-neuron:
+    title: Ižikevičův model impulzního neuronu
+    summary: Kvadratický model se dvěma proměnnými a resetem, který nastavením parametrů a, b, c a d reprodukuje pravidelné pálení, dávky impulzů i režim chattering.
+    of: sha256:49798ae32036da6e
+  kaplan-yorke-dimension:
+    title: Kaplanova–Yorkeova dimenze
+    summary: Odhaduje fraktální dimenzi atraktoru interpolací místa, kde se kumulativní součet seřazených Ljapunovových exponentů stane záporným.
+    of: sha256:13411576ff6c92b9
+  kirman-ants:
+    title: Kirmanův mravenčí model stádního chování
+    summary: Agenti přecházejí mezi dvěma zdroji potravy náborem od ostatních i samovolnou změnou, což vytváří dlouhé stádní výkyvy.
+    of: sha256:76906643d2733b6a
+  kobayashi-dendrite:
+    title: Kobajašiho model dendritu s fázovým polem
+    summary: Anizotropní model fázového pole spojený s vedením tepla, v němž z podchlazené taveniny rostou dendritické krystaly.
+    of: sha256:5b9872c924a8e8e2
+  kuramoto:
+    title: Kuramotova synchronizace
+    summary: Vázané oscilátory se fázově zachytí, jakmile vazba překročí kritickou sílu.
+    of: sha256:e4646194effc8721
+  kuramoto-sivashinsky:
+    title: Kuramotova–Sivašinského rovnice
+    summary: PDR čtvrtého řádu pro čela plamene a tenké vrstvy s časoprostorovým chaosem, řešená spektrálně.
+    of: sha256:65322b7d972cd6c0
+  langton-turmites:
+    title: Langtonův mravenec a turmiti
+    summary: "Mravenec na mřížce se na bílé otáčí vpravo, na černé vlevo a buňku, kterou opouští, překlopí: deset tisíc kroků chaosu, pak přímá dálnice, kterou staví, dokud mu mřížka dovolí."
+    of: sha256:725b1f63f9af6585
+  langtons-loop:
+    title: Langtonovy smyčky
+    summary: "Osmistavový automat, v němž smyčka nesoucí vlastní instrukce kopíruje sama sebe: minimální sebereplikující se struktura."
+    of: sha256:3d27d78ffc19326b
+  lenia:
+    title: Lenia
+    summary: Automat se spojitými stavy i prostorem, s prstencovým jádrem a růstovou funkcí, v němž se udrží kluzáky připomínající živé organismy.
+    of: sha256:7d1297926df5ff2a
+  life-like-automata:
+    title: Automaty podobné hře Život
+    summary: "Conwayova hra Život a její příbuzní na mřížce se spojenými okraji: jediný řádek pravidla a vznikají kluzáky, děla, oscilátory i popel, obarvené podle toho, jak dlouho která buňka žije."
+    of: sha256:ba3dfd6df4016462
+  lindenmayer-system:
+    title: Lindenmayerův systém (D0L)
+    summary: Paralelní přepisování řetězců deterministickými bezkontextovými pravidly, formální základ modelů růstu rostlin.
+    of: sha256:95f9f91dd7f1ea3b
+  lissajous:
+    title: Lissajousovy obrazce a fáze
+    summary: "Dvě sinusoidy na dvou osách: z obrazce lze vyčíst poměr jejich kmitočtů a fázi."
+    of: sha256:1a858fc739049eca
+  logistic-map:
+    title: Logistické zobrazení
+    summary: Iteruje x -> r x (1 - x), mění r přes zdvojování periody až do chaosu a kreslí bifurkační diagram.
+    of: sha256:937ee1873a49dfc2
+  lorenz-96:
+    title: Model Lorenz-96
+    summary: Kruh N proměnných s advekcí, tlumením a buzením, standardní testovací úloha pro časoprostorový chaos a asimilaci dat.
+    of: sha256:02cc7a838272ae0c
+  lorenz-attractor:
+    title: Lorenzův motýl
+    summary: Roj značek v Lorenzově systému, vypuštěných jen o vlásek od sebe, se rozprostře po obou křídlech podivného atraktoru. Tažením se otáčí, kolečkem přibližuje.
+    of: sha256:7c4cddc10dbf658c
+  lotka-volterra:
+    title: Lotkův–Volterrův model predátora a kořisti
+    summary: Rovnice predátora a kořisti s neutrálně stabilními uzavřenými orbitami kolem bodu koexistence.
+    of: sha256:ae62b0e1bb93e981
+  lyapunov-direct-method:
+    title: Ljapunovova přímá metoda
+    summary: Prokazuje stabilitu funkcí podobnou energii, která klesá podél každé trajektorie; vykresluje také její hladiny.
+    of: sha256:ae7f53cf622f2918
+  lyapunov-exponent:
+    title: Největší Ljapunovův exponent
+    summary: Dvě blízké trajektorie, jejichž vzdálenost se opakovaně renormalizuje a zprůměruje na rychlost růstu.
+    of: sha256:3791a4bd3224ef62
+  lyapunov-spectrum-qr:
+    title: Ljapunovovo spektrum pomocí QR reortonormalizace
+    summary: Vyvíjí sadu tečných vektorů spolu s tokem a opakovaně je ortonormalizuje, čímž získá všechny Ljapunovovy exponenty.
+    of: sha256:6e85aaf7c20835ff
+  manna-model:
+    title: Mannovo stochastické pískoviště
+    summary: Místa se dvěma či více zrnky se sesypou na náhodně zvolené sousedy; model určuje vlastní třídu univerzality.
+    of: sha256:c1f1ff0109f547e0
+  margolus-billiard-ball:
+    title: Blokový automat kulečníkových koulí
+    summary: Reverzibilní pravidlo na střídavém Margolusově dělení do bloků 2×2, které simuluje pružné srážky kulečníkových koulí a logické obvody.
+    of: sha256:e8063704050ad094
+  markov-chain-mle:
+    title: Maximální věrohodnost pro Markovovy řetězce
+    summary: Odhaduje pravděpodobnosti přechodu řetězce jako normalizované počty pozorovaných přechodů, s vyhlazením pro nepozorované.
+    of: sha256:ecc22cf67d855328
+  markov-chain-stationary-distribution:
+    title: Stacionární rozdělení Markovova řetězce
+    summary: Najde rozdělení, které řetězec nemění, jako levý vlastní vektor matice přechodu příslušný vlastnímu číslu jedna.
+    of: sha256:287321fc0ce3dd2b
+  master-stability-function:
+    title: Hlavní funkce stability
+    summary: Synchronizace na síti je stabilní, když každé vlastní číslo laplaciánu padne tam, kde je hlavní funkce stability záporná.
+    of: sha256:27ea6eb208a1aa20
+  mathieu-stability-chart:
+    title: Mathieuova rovnice a Inceův–Struttův diagram
+    summary: Mapuje stabilní a nestabilní oblasti parametricky buzeného oscilátoru v rovině (a, q).
+    of: sha256:4fd3330a24102242
+  may-leonard-rps:
+    title: Soutěž kámen–nůžky–papír (May–Leonard)
+    summary: Cyklická konkurence tří druhů, která na mřížce s pohyblivými jedinci vytváří rotující spirály.
+    of: sha256:474027366285f264
+  melnikov-method:
+    title: Melnikovova metoda
+    summary: Integruje poruchu podél homoklinické orbity; jednoduché nuly výsledku ukazují na transverzální protínání variet a chaos.
+    of: sha256:e77751ef9793dca1
+  message-passing-epidemics:
+    title: Model epidemie s předáváním zpráv
+    summary: Pravděpodobnosti nákazy SIR na dané kontaktní síti předáváním zpráv mezi sousedy, přesné na stromových sítích.
+    of: sha256:0084d6f974a4ad34
+  minority-game:
+    title: Menšinová hra
+    summary: Agenti s několika strategiemi založenými na nedávné historii volí jednu ze stran a vyhrávají ti, kdo zůstanou v menšině.
+    of: sha256:dfcd256738ef4dae
+  mirollo-strogatz:
+    title: Impulzně vázané oscilátory (Mirollo–Strogatz)
+    summary: Oscilátory typu integruj a pal, které do sebe při výboji navzájem šťouchnou a sladí se jako světlušky.
+    of: sha256:d463acca55eafbcb
+  moran-process:
+    title: Moranův proces
+    summary: Proces zrodu a zániku v populaci stálé velikosti, který udává pravděpodobnost fixace mutanta při selekci.
+    of: sha256:58c7b8b68f72f10b
+  mutual-information-delay:
+    title: Zpoždění vnoření ze vzájemné informace
+    summary: Volí zpoždění vnoření jako první minimum průměrné vzájemné informace mezi signálem a jeho zpožděnou kopií.
+    of: sha256:39f323c6f9da9fb9
+  nagel-schreckenberg:
+    title: Nagelův–Schreckenbergův model dopravy
+    summary: Buněčný automat, v němž auta na okruhu zrychlují, brzdí a náhodně zpomalují, takže samovolně vznikají zácpy.
+    of: sha256:c116722ae35a652b
+  next-generation-r0:
+    title: Matice příští generace pro R0
+    summary: Spočítá základní reprodukční číslo jako spektrální poloměr matice příští generace kompartmentového modelu.
+    of: sha256:4a6cb426b8bbca17
+  nicholson-bailey:
+    title: Nicholsonův–Baileyho model hostitele a parazitoida
+    summary: Zobrazení hostitel–parazitoid v diskrétním čase s poissonovskými setkáními, jehož oscilace rostou nade všechny meze.
+    of: sha256:989561be388d708a
+  nk-landscape:
+    title: Krajina zdatnosti NK
+    summary: Krajina s laditelnou členitostí pro N genů, z nichž každý je epistaticky vázán na K dalších, prozkoumávaná adaptivními procházkami.
+    of: sha256:e24eea8966a9297c
+  nowak-may-spatial-games:
+    title: Nowakovo–Mayovo prostorové vězňovo dilema
+    summary: Hráči na mřížce napodobují nejúspěšnějšího souseda a spolupráce se udržuje v proměnlivých shlucích.
+    of: sha256:d7704a94b1669a9c
+  ofc-earthquakes:
+    title: Olamiho–Federův–Christensenův model zemětřesení
+    summary: Nekonzervativní mřížka zatížených bloků, jejichž skluzy se řídí Gutenbergovým–Richterovým zákonem velikostí.
+    of: sha256:96d07a6f9beda7a2
+  ogy-control:
+    title: Řízení chaosu metodou OGY
+    summary: Stabilizuje nestabilní periodickou orbitu uvnitř chaotického atraktoru malými, dobře načasovanými změnami parametru.
+    of: sha256:6e623de40f835f76
+  orca-crowds:
+    title: Optimální vzájemné vyhýbání srážkám (ORCA)
+    summary: Každý agent volí rychlost nejbližší své preferované uvnitř polorovin, které zaručují pohyb bez srážek.
+    of: sha256:e0f4d70aa82d0197
+  oregonator:
+    title: Oregonátor (Bělousov–Žabotinskij)
+    summary: Redukovaná kinetika Bělousovovy–Žabotinského reakce, která dává oscilace a v prostředí soustředné a spirální vlny.
+    of: sha256:74225d2afbdd802c
+  oslo-ricepile:
+    title: Oselský model hromádky rýže
+    summary: Jednorozměrná hromádka s náhodně obnovovanými kritickými sklony, která reprodukuje laviny z pokusů s rýží.
+    of: sha256:52032acd5840e2d3
+  ott-antonsen:
+    title: Ottova–Antonsenova redukce
+    summary: Na invariantní varietě redukuje nekonečnou Kuramotovu populaci na nízkorozměrné rovnice pro její parametr uspořádání.
+    of: sha256:6934fe0722140d9e
+  page-hinkley:
+    title: Pageova–Hinkleyho detekce změny
+    summary: Kumulativní odchylka, která vyvolá poplach, když se střední hodnota proudu dat posune.
+    of: sha256:8e89dc9e07f68103
+  pair-approximation:
+    title: Párová aproximace pro epidemie na sítích
+    summary: Uzavírá momentové rovnice na úrovni spojených dvojic, aby zachovala lokální korelace, které aproximace středního pole pomíjí.
+    of: sha256:d9dce5b67e7dd7de
+  parametric-l-system:
+    title: Parametrické L-systémy
+    summary: Moduly nesou číselné parametry a pravidla jsou podmíněná, takže lze modelovat rychlost růstu i tloušťku větví.
+    of: sha256:96538db173a881e7
+  pelt:
+    title: Hledání bodů změny metodou PELT
+    summary: Přesná penalizovaná segmentace dynamickým programováním, která vyřazuje kandidáty na body změny, jež už nikdy nemohou být optimální.
+    of: sha256:e379dfa2f8d9d3a0
+  permutation-entropy:
+    title: Permutační entropie
+    summary: Shannonova entropie pořadových vzorů po sobě jdoucích hodnot, robustní míra složitosti zašuměných řad.
+    of: sha256:259bcfd8a01f9465
+  poincare-section:
+    title: Poincarého řez
+    summary: Místa, kde trajektorie protíná rovinu; z toku se tak stává zobrazení.
+    of: sha256:729ad3e62ab35ccc
+  pseudo-arclength-continuation:
+    title: Kontinuace podle pseudodélky oblouku
+    summary: Sleduje větev řešení i kolem bodů obratu tak, že ji parametrizuje délkou oblouku a koriguje Newtonovými kroky.
+    of: sha256:5858d1552c223340
+  quasispecies:
+    title: Eigenův model kvazidruhů
+    summary: Replikačně-mutační dynamika sekvencí s chybovým prahem, za nímž se hlavní sekvence ztrácí.
+    of: sha256:1906cbf7f39b2560
+  random-boolean-networks:
+    title: Náhodné booleovské sítě
+    summary: "N vrcholů s K náhodnými vstupy a booleovskými pravidly: uspořádané pro K < 2, chaotické pro K > 2, kritické při K = 2."
+    of: sha256:290b87ba675b5c7c
+  recurrence-plot:
+    title: Rekurentní graf a jeho kvantifikace
+    summary: Okamžiky, kdy se trajektorie vrací blízko míst, kde už byla, zakreslené jako matice, jejíž textura se mění s režimem.
+    of: sha256:ffb88b3d4fdf164a
+  reed-frost:
+    title: Reedův–Frostův řetězově binomický model
+    summary: Epidemie v diskrétních generacích, v níž každý vnímavý jedinec unikne každému nakaženému nezávisle s pevnou pravděpodobností.
+    of: sha256:e13b582d63b35c3d
+  reiter-snowflake:
+    title: Reiterův automat sněhové vločky
+    summary: Šestiúhelníkový automat difuze páry a mrznutí, v němž rostou destičky, dendrity a hvězdicové krystaly.
+    of: sha256:fe771613a349d967
+  replicator-dynamics:
+    title: Replikátorová dynamika
+    summary: Podíly strategií rostou úměrně tomu, o kolik jejich výplata převyšuje průměr populace.
+    of: sha256:a963f18170024549
+  rosenzweig-macarthur:
+    title: Rosenzweigův–MacArthurův model a paradox obohacení
+    summary: Model predátora a kořisti s logistickým růstem kořisti a saturující predací, který s rostoucí kapacitou prostředí ztrácí stabilitu a přechází v limitní cyklus.
+    of: sha256:538bc04044f60981
+  ross-macdonald:
+    title: Rossův–Macdonaldův model malárie
+    summary: Provázaná dynamika nákazy lidí a komárů, jejíž prahová podmínka se stala vodítkem pro hubení přenašečů.
+    of: sha256:1dca4e93498b09b2
+  rossler-attractor:
+    title: Rösslerův atraktor
+    summary: Tok ve třech proměnných s jediným kvadratickým členem, jehož pásový atraktor ukazuje natahování a skládání.
+    of: sha256:83aa13133fdb4602
+  rule-weaver:
+    title: Tkadlec pravidel
+    summary: Elementární buněčný automat tkaný řádek po řádku; každá živá buňka má barvu podle toho, který z osmi bitů pravidla jí dal vzniknout.
+    of: sha256:a9aca106b3e59150
+  rvachev-longini:
+    title: Rvačevův–Longiniho metapopulační model
+    summary: Epidemie v jednotlivých městech propojené toky letecké dopravy; model slouží k předpovědi celosvětového šíření chřipky.
+    of: sha256:207fabbda38abd81
+  sample-entropy:
+    title: Výběrová entropie
+    summary: Záporný logaritmus pravděpodobnosti, že sekvence shodné v m bodech se shodují i v m + 1 bodech, bez shod se sebou samými.
+    of: sha256:c64b1bf05dc779c5
+  schelling-segregation:
+    title: Schellingův model segregace
+    summary: Agenti se stěhují, když je mezi jejich sousedy příliš málo agentů téhož typu; i mírné preference tak vedou k silné segregaci.
+    of: sha256:cc2679857a0841c4
+  seir-model:
+    title: Kompartmentový model SEIR
+    summary: Kompartmenty vnímavých, exponovaných, infekčních a uzdravených s latentní dobou, integrované jako ODR.
+    of: sha256:6ae16692651e6372
+  shewhart-chart:
+    title: Shewhartův regulační diagram
+    summary: Vynáší vzorky vůči střední přímce a mezím tří sigma a označuje body a série, které svědčí o zvláštní příčině.
+    of: sha256:9ae9d62fcea4357c
+  shiryaev-roberts:
+    title: Širjajevova–Robertsova procedura
+    summary: Statistika pro nejrychlejší detekci, která sčítá věrohodnostní poměry přes všechny možné okamžiky změny a nad prahem vyvolá poplach.
+    of: sha256:bb2acd75b58541f5
+  sindy:
+    title: Řídká identifikace nelineární dynamiky (SINDy)
+    summary: Získává řídicí rovnice z dat řídkou regresí derivací na knihovnu kandidátních funkcí.
+    of: sha256:e7f086923eee0fd8
+  sis-network:
+    title: Epidemie SIS na bezškálových sítích
+    summary: Šíření typu vnímavý–nakažený–vnímavý na síti, které ukazuje mizející epidemický práh grafů s těžkým chvostem rozdělení stupňů.
+    of: sha256:bce71523f544dbb2
+  smoothlife:
+    title: SmoothLife
+    summary: Zobecňuje hru Život na kontinuum pomocí integrálů přes vnitřní a vnější kruh a hladké přechodové funkce.
+    of: sha256:5dba20ae71d10bc3
+  social-force:
+    title: Model sociálních sil
+    summary: Chodci se pohybují pod vlivem hnací síly směrem k cíli a odpudivých sil od ostatních lidí a stěn.
+    of: sha256:ae598b714d9bbb0d
+  space-colonization:
+    title: Kolonizace prostoru
+    summary: Větve rostou k přitahujícím bodům v koruně a dosažené body odstraňují; vznikají tak stromy a žilnatina listů.
+    of: sha256:0e595616a1dc3737
+  sugarscape:
+    title: Sugarscape
+    summary: Agenti s daným dohledem a metabolismem sklízejí cukr z krajiny, v níž znovu dorůstá; vzniká nerovné rozdělení bohatství a migrace.
+    of: sha256:82593a64794676d6
+  swarmalators:
+    title: Swarmalátory
+    summary: Částice, které se rojí v prostoru a synchronizují ve fázi, přičemž jedno ovlivňuje druhé; vznikají statické i aktivní stavy.
+    of: sha256:269a358b68165781
+  swift-hohenberg:
+    title: Swiftova–Hohenbergova rovnice
+    summary: Model konvekčních válců čtvrtého řádu, který vybírá preferovanou vlnovou délku a vytváří pruhy a šestiúhelníky.
+    of: sha256:2d763b987ccee8e7
+  takens-embedding:
+    title: Vnoření pomocí zpoždění (Takens)
+    summary: Atraktor rekonstruovaný z jediného pozorovaného signálu a jeho zpožděných hodnot.
+    of: sha256:955ba8d3ba10a78f
+  tent-map:
+    title: Stanové zobrazení
+    summary: Po částech lineární zobrazení, které je při sklonu 2 plně chaotické a jehož symbolickou dynamiku lze číst z binárního rozvoje.
+    of: sha256:0cbf007d925468b9
+  turtle-l-system:
+    title: Závorkové L-systémy s želví grafikou
+    summary: Čte přepsané řetězce jako příkazy pro želvu se zásobníkem pro větve a kreslí rostliny a křivky vyplňující prostor.
+    of: sha256:ff1eb1ca1f1d8e8f
+  van-der-pol:
+    title: Van der Polův oscilátor
+    summary: Oscilátor s vlastním buzením a nelineárním tlumením, od téměř sinusových cyklů po relaxační kmity a strhávání kmitočtu.
+    of: sha256:e95e36caedf7b33f
+  vicsek-model:
+    title: Vicsekův model
+    summary: Samohybné částice přebírají průměrný směr svých sousedů s přidaným šumem a vykazují přechod k uspořádanému pohybu.
+    of: sha256:00b1ad7af9d46609
+  vogel-phyllotaxis:
+    title: Vogelův model fylotaxe
+    summary: Umístí semeno n do vzdálenosti √n pod úhlem n × 137.5° a reprodukuje tak spirály slunečnicového úboru.
+    of: sha256:292f5da3914f0667
+  winfree-model:
+    title: Winfreeův model
+    summary: Fázové oscilátory vázané pulzním působením a funkcí fázové citlivosti, předchůdce Kuramotova modelu.
+    of: sha256:dcbac9d2c5874eed
+  wireworld:
+    title: Wireworld
+    summary: Čtyřstavový automat, v němž hlavy a ohony elektronů putují po vodičích, což stačí k sestavení logických hradel.
+    of: sha256:1b2a8e17a395f0c1
+  wolf-sheep-predation:
+    title: Model vlků a ovcí
+    summary: "Vlci, ovce a dorůstající tráva s energetickou bilancí: agentová obdoba cyklů predátora a kořisti."
+    of: sha256:3c3a99bca74e0b74
+  wright-fisher:
+    title: Wrightův–Fisherův model
+    summary: Každá generace vzniká binomickým výběrem z předchozí, což ukazuje genetický drift a fixaci alel.
+    of: sha256:af42f31c7cdfad21
+  yard-sale-model:
+    title: Model směny bohatství yard-sale
+    summary: Dvojice sázejí na hod spravedlivou mincí zlomek majetku chudšího agenta a bohatství se nakonec soustředí u jediného agenta.
+    of: sha256:af675ae2db9b6929
