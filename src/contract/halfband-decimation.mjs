@@ -22,7 +22,6 @@ export function halved({ samples, side }) {
 }
 
 const magnitude = (v) => v.reduce((s, x) => s + Math.abs(x), 0);
-const slackOf = (input) => 1e-12 * magnitude(wholeFilter(input.side)) * input.samples.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 
 /** The declared type of one step (the informative schema of the trace). */
 export const EVENTS = { output: { m: 'integer', centre: 'number', pairs: 'number', value: 'number' } };
@@ -56,9 +55,11 @@ export const PROPERTIES = {
   'values-are-the-whole-filter': {
     title: 'every value is that of the whole filter with its zeros, and is half of the middle sample and the pairs',
     check(input, out) {
-      const want = halved(input), slack = slackOf(input);
+      const want = halved(input);
+      // what a value may be off by is a part of its own terms
+      const sizes = halved({ samples: input.samples.map(Math.abs), side: input.side.map(Math.abs) });
       const at = want.findIndex((w, m) => {
-        const s = out.steps?.[m];
+        const s = out.steps?.[m], slack = 1e-12 * sizes[m];
         return !(Math.abs(s?.value - w) <= slack && Math.abs(s.centre / 2 + s.pairs - w) <= slack);
       });
       return at < 0 ? null : `step ${at}: value ${out.steps?.[at]?.value}, the whole filter gives ${want[at]}`;

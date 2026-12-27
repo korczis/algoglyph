@@ -15,7 +15,7 @@ translates:
   exercise.check-lies: "sha256:181a5b6917cbc683"
   precondition.iq-in-pairs: "sha256:e6d0c438c16cc041"
   precondition.average-in-samples: "sha256:4fc6b72e9d83739a"
-  formal.scope: "sha256:124ceb0aace6bb33"
+  formal.scope: "sha256:d091dddc61b80688"
   motivation: "sha256:10b10bb5d4e436ab"
   steps: "sha256:2a0443ff73ff04f3"
   complexity-interpretation: "sha256:b58d6b7ca6d21093"
@@ -51,7 +51,7 @@ Obálka je √(i² + q²). Otočením vzorku se nezmění, takže přijímač sm
 
 ## complexity
 
-O(1) na vzorek, dvě násobení, jedna odmocnina a dvě dělení, a jedno číslo uchované mezi vzorky
+O(1) na vzorek, čtyři násobení, jedna odmocnina a nejvýš jedno dělení, a jedno číslo uchované mezi vzorky
 
 ## exercise.in-phase-only
 
@@ -87,7 +87,7 @@ peak a valley jsou největší a nejmenší obálka a hloubka je jejich rozdíl 
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model v přesných zlomcích, že otočení vzorku nechá druhou mocninu jeho obálky, jak byla, že obálky bez svých nosných dají v součtu průměr bez jedné krát cestu, kterou nosná urazila, že silnější stanice má o totéž silnější nosnou a stejný zvuk, že celočíselné vzorky mají nejvýše jeden seznam celočíselných obálek a že každý referenční případ má uvedené obálky a přesnou poslední nosnou. Nic nedokazuje cokoli o zaokrouhlování, že obálka je zpráva, ani že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model smyčky nad obálkami v přesných zlomcích, v němž se nulová nosná nejdřív nastaví na obálku jako ve skriptu: že obálky bez svých nosných dají v součtu průměr bez jedné krát cestu, kterou nosná urazila od první nenulové obálky; že nosná nikdy neopustí rozmezí obálek; že zvuk leží mezi minus jednou a průměrem bez jedné; že každá nosná smyčky je jeden vážený součet dosavadních obálek a každý zvuk to, co má jeho obálka nad touto nosnou, měřeno v nosných, nebo nic, když nosná není; že silnější stanice má o totéž silnější nosné a v každém vzorku stejný zvuk, i když je ticho; a že se dvě nosné větší než nula pod stejnými obálkami s každým vzorkem sblíží o pevný činitel. Dokazuje, že otočení vzorku nechá druhou mocninu jeho obálky, jak byla, že obálka modulované nosné je zpráva na své nosné, dokud ta není záporná, a její zrcadlový obraz, když záporná je, že se skutečnou nosnou je pak zvuk zprávou a s jinou se od ní liší o uvedenou hodnotu a že zpráva, která dosáhne obou svých krajů, má hloubku, s jakou byla odeslána, pokud ta nepřesáhne jedničku. Celočíselné vzorky mají nejvýše jeden seznam celočíselných obálek a každý referenční případ má uvedené obálky a přesnou poslední nosnou. Odmocnina se nepočítá: obálkou je každé nezáporné číslo se správnou druhou mocninou. Nic nedokazuje cokoli o zaokrouhlování, jak daleko se nosná se zprávou rozkývá, ani že skript v Rhai počítá tento model.
 
 ## param.i
 
@@ -117,7 +117,7 @@ posun letadla. Vezme délku každého vzorku a hlas je tam.
 
 ## complexity-interpretation
 
-Dvě násobení, odmocnina a dvě dělení na vzorek nestojí nic vedle filtru, který kanál z pásma vyřízl.
+Čtyři násobení, odmocnina a jedno dělení na vzorek nestojí nic vedle filtru, který kanál z pásma vyřízl.
 Od vzorku ke vzorku se drží jediné číslo, nosná, takže přijímač může sledovat mnoho kanálů najednou.
 
 ## experiment

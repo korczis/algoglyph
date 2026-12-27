@@ -56,11 +56,12 @@ export const PROPERTIES = {
     check(input, out) {
       const S = out.steps;
       if (!Array.isArray(S) || S.length !== input.i.length) return `${S?.length} steps for ${input.i.length} samples`;
+      // half a turn either way is one angle and two errors; from a phase of zero the sample alone says which
       for (let n = 0; n < S.length; n++) {
         const bad = eventError(EVENTS, 'sample', S[n], `step ${n}`);
         if (bad) return bad;
         const none = input.i[n] === 0 && input.q[n] === 0, want = none ? 0 : Math.atan2(input.q[n], input.i[n]) / (2 * Math.PI) - S[n].phase;
-        if (S[n].n !== n || Math.abs(S[n].error) > 0.5 || (none ? S[n].error !== 0 : apart(S[n].error, want) > 1e-12)) return `step ${n}: error ${S[n].error}, the angle left is ${wrap(want)}`;
+        if (S[n].n !== n || Math.abs(S[n].error) > 0.5 || (none ? S[n].error !== 0 : (S[n].phase === 0 ? Math.abs(S[n].error - want) : apart(S[n].error, want)) > 1e-12)) return `step ${n}: error ${S[n].error}, the angle left is ${wrap(want)}`;
       }
       return null;
     },

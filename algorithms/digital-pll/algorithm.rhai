@@ -8,7 +8,7 @@
 //! error, and the frequency itself grows by `ki` times the error. The first correction removes a
 //! phase error, the second a frequency error: a tone of steady frequency ends with no error at all.
 //! The loop is stable for `ki` above 0, `kp` below 2 and 2·`kp` + `ki` below 4; `damping` =
-//! `kp`/(2·√`ki`) says whether it swings on its way there. `frequency` is what it has found, in
+//! `kp`/(2·√`ki`) says whether it swings on its way there: it does below 1 − √`ki`/2. `frequency` is what it has found, in
 //! Hz, and `settled` how many of the last samples had an error within a hundredth of a turn.
 //! `steps` holds phase, error and frequency at every sample, before its correction. A sample of
 //! no length has no angle and corrects nothing.
@@ -76,7 +76,7 @@ fn sin_cos(turns) {
 // The angle of (x, y) in turns, above −1/2 and up to 1/2: the smaller part over the larger, its
 // angle halved twice by tan(a/2) = t/(1 + √(1 + t²)), then the series of the arctangent.
 fn angle(x, y) {
-    let wide = x.abs() >= y.abs();
+    let wide = (x.abs() - y.abs()).sign() >= 0;
     let t = if wide { y.abs() / x.abs() } else { x.abs() / y.abs() };
     t = t / (1.0 + (1.0 + t * t).sqrt());
     t = t / (1.0 + (1.0 + t * t).sqrt());
@@ -91,10 +91,10 @@ fn angle(x, y) {
     if !wide {
         a = 0.25 - a;
     }
-    if x < 0.0 {
+    if x.sign() < 0 {
         a = 0.5 - a;
     }
-    if y < 0.0 { -a } else { a }
+    if y.sign() < 0 { -a } else { a }
 }
 
 fn run(input) {
@@ -118,7 +118,8 @@ fn run(input) {
         let re = input.i[n].to_float();
         let im = input.q[n].to_float();
         let error = 0.0;
-        if re != 0.0 || im != 0.0 {
+        // the sign is exact, where `!=` takes a sample weaker than about 2e-16 for none
+        if re.sign() != 0 || im.sign() != 0 {
             let o = sin_cos(phase);
             error = angle(re * o[1] + im * o[0], im * o[1] - re * o[0]);
         }
@@ -161,12 +162,18 @@ fn check(input, output) {
         let re = input.i[n].to_float();
         let im = input.q[n].to_float();
         let length = (re * re + im * im).sqrt();
+        // half a turn either way is the same angle and not the same error: the sample says which side
+        let at = sin_cos(step.phase);
+        let straight = angle(re * at[1] + im * at[0], im * at[1] - re * at[0]);
+        if length.sign() != 0 && step.error.abs() > 0.25 && (straight < 0.0) != (step.error < 0.0) {
+            return false;
+        }
         let o = sin_cos(step.phase + step.error);
-        if length == 0.0 {
+        if length.sign() == 0 {
             if step.error != 0.0 {
                 return false;
             }
-        } else if (im * o[1] - re * o[0]).abs() > 1e-12 * length || re * o[1] + im * o[0] < 0.0 {
+        } else if ((im * o[1] - re * o[0]).abs() - 1e-12 * length).sign() > 0 || (re * o[1] + im * o[0]).sign() < 0 {
             return false;
         }
         calm = if step.error.abs() <= 0.01 { calm + 1 } else { 0 };

@@ -58,13 +58,9 @@ fn run(input) {
 }
 
 // Apart from the recursion: every value put back into the equation of the two sides, in the direction
-// it was not computed in.
+// it was not computed in. What it may be off by is a part of the numbers in that one equation.
 fn check(input, output) {
     let d = input.tau * input.sample_rate / 1000000.0;
-    let loudest = 0.0;
-    for x in input.samples {
-        loudest = max(loudest, x.to_float().abs());
-    }
     if output.steps.len() != input.samples.len()
         || (output.keep * (1.0 + d) - d).abs() > 1e-12 * d
         || (output.corner * output.keep - input.sample_rate * (1.0 - output.keep) / (2.0 * PI())).abs() > 1e-9 * output.corner {
@@ -74,7 +70,7 @@ fn check(input, output) {
     let last = 0.0;
     for (step, n) in output.steps {
         let x = input.samples[n].to_float();
-        if step.n != n || (step.change - (step.value - before)).abs() > 1e-12 * (1.0 + d) * loudest {
+        if step.n != n || (step.change - (step.value - before)).abs() > 1e-12 * (step.value.abs() + before.abs()) {
             return false;
         }
         let gap = if input.boost {
@@ -82,7 +78,12 @@ fn check(input, output) {
         } else {
             (1.0 + d) * step.value - d * before - x
         };
-        if gap.abs() > 1e-12 * (1.0 + d) * loudest {
+        let terms = if input.boost {
+            step.value.abs() + (1.0 + d) * x.abs() + d * last.abs()
+        } else {
+            (1.0 + d) * step.value.abs() + d * before.abs() + x.abs()
+        };
+        if gap.abs() > 1e-12 * terms {
             return false;
         }
         before = step.value;

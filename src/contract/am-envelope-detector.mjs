@@ -51,10 +51,12 @@ export const PROPERTIES = {
     },
   },
   'carriers-are-the-running-average': {
-    title: 'each carrier is the average of the envelopes so far, every later one weighing more, and the last one is the carrier answered',
+    title: 'each carrier is the average of the envelopes so far, every later one weighing more, to a part of itself, and the last one is the carrier answered',
     check(input, out) {
-      const want = envelopeOf(input), slack = 1e-11 * Math.max(...want), S = out.steps ?? [];
-      const at = S.findIndex((s, n) => !near(s.carrier, carrierAt(want, input.average, n), slack));
+      const want = envelopeOf(input), S = out.steps ?? [];
+      // a mean of nothing negative takes nothing away: what it may be off by is a part of itself
+      const slack = (n) => 1e-11 * carrierAt(want, input.average, n);
+      const at = S.findIndex((s, n) => !near(s.carrier, carrierAt(want, input.average, n), slack(n)));
       if (at >= 0) return `step ${at}: carrier ${S[at].carrier}, the average is ${carrierAt(want, input.average, at)}`;
       return out.carrier === S.at(-1)?.carrier ? null : `the carrier answered is ${out.carrier}, the last step has ${S.at(-1)?.carrier}`;
     },

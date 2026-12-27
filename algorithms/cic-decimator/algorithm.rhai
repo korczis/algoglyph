@@ -57,6 +57,10 @@ fn run(input) {
     if gain > 1 << 40 {
         throw "the gain is above 2^40";
     }
+    // past this the product below would run over a whole number of 64 bits
+    if largest > ((1 << 62) - 1) / gain {
+        throw "the gain times the largest sample is not below 2^62";
+    }
     let needed = 1;
     while (1 << (needed - 1)) <= largest * gain {
         needed += 1;
@@ -113,6 +117,7 @@ fn run(input) {
 
 // Apart from the running sums: the moving sums really taken, stage after stage at the full rate, and
 // each output held against them, exactly where the register is wide enough and else to a multiple of it.
+// The last running sum is held, to a multiple of the register, against the samples added up `stages` times.
 fn check(input, output) {
     let length = input.down * input.delay;
     let size = 1 << input.bits;
@@ -134,6 +139,16 @@ fn check(input, output) {
         }
         row = next;
     }
+    let total = input.samples;
+    for s in 0..input.stages {
+        let sum = 0;
+        let next = [];
+        for v in total {
+            sum = (sum + v) % size;
+            next.push(sum);
+        }
+        total = next;
+    }
     if output.gain != gain || output.steps.len() != row.len() / input.down
         || output.fits != (input.bits >= output.needed) || output.wraps < 0
         || (1 << (output.needed - 1)) <= largest * gain
@@ -141,9 +156,11 @@ fn check(input, output) {
         return false;
     }
     for (step, m) in output.steps {
-        let apart = step.value - row[(m + 1) * input.down - 1];
+        let at = (m + 1) * input.down - 1;
+        let apart = step.value - row[at];
         if step.m != m || step.value >= size / 2 || step.value < -size / 2 || apart % size != 0
-            || (output.fits && apart != 0) || step.sum >= size / 2 || step.sum < -size / 2 {
+            || (output.fits && apart != 0) || step.sum >= size / 2 || step.sum < -size / 2
+            || (step.sum - total[at]) % size != 0 {
             return false;
         }
     }

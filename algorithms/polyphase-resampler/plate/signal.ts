@@ -116,9 +116,9 @@ export const kernel: SignalKernel = {
     yield null;
     const spectrum = lines(y);
     yield null;
-    let worst = 0;
-    spectrum.forEach((v, k) => { if (k !== line && v > (worst ? spectrum[worst] : 0)) worst = k; });
-    const measured = up > 1 ? dbOf(spectrum[worst] / spectrum[line]) : FLOOR;
+    let worst = -1; // the zero line is one of them, so it cannot stand for none
+    spectrum.forEach((v, k) => { if (k !== line && v > (worst < 0 ? 0 : spectrum[worst])) worst = k; });
+    const measured = up > 1 ? dbOf((spectrum[worst] ?? 0) / spectrum[line]) : FLOOR;
     // the zeros copy the tone to either side of every multiple of the old rate; each copy passes as the filter lets it
     const at = (f: number): number => response(h, f / (FS * up));
     const copies: { from: number; gain: number }[] = [];

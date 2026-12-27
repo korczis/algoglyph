@@ -11,6 +11,7 @@
     {"id":"out-of-order","input":{"samples":[1,2],"sample_rate":60000,"tau":50,"boost":false},"set":{"/steps/1/n":0}},
     {"id":"another-change","input":{"samples":[1,2],"sample_rate":60000,"tau":50,"boost":false},"set":{"/steps/1/change":0}},
     {"id":"the-receiver-off","input":{"samples":[1],"sample_rate":60000,"tau":50,"boost":false},"set":{"/steps/0/value":1,"/steps/0/change":1}},
-    {"id":"the-station-off","input":{"samples":[1],"sample_rate":60000,"tau":50,"boost":true},"set":{"/steps/0/value":1,"/steps/0/change":1}}
+    {"id":"the-station-off","input":{"samples":[1],"sample_rate":60000,"tau":50,"boost":true},"set":{"/steps/0/value":1,"/steps/0/change":1}},
+    {"id":"a-sound-before-the-first","input":{"samples":[0,1000000],"sample_rate":10000000,"tau":1000,"boost":false},"set":{"/steps/0/value":5e-7,"/steps/0/change":5e-7}}
   ]
 }
