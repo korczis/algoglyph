@@ -11,15 +11,20 @@ Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's 
 - `connectable_sublist`: the result holds no connection the document did not, in the same order
   and no more often.
 - `connectable_id`: a document whose every beginning is valid loses nothing.
-- `connectable_maximal`: where taking a connection away never makes a valid graph invalid, no
-  connection that was left out could be added back.
+- `connectable_maximal`: where taking a connection away never makes a valid graph invalid, a
+  connection of which no equal copy was kept is refused again after the ones that were kept.
 
 Not proved:
 - That `store.ts` and `graph.ts` compute these definitions: they are TypeScript, and no proof
-  connects them; `test/flow-function.test.ts` checks all four on random graphs.
+  connects them; `test/flow-function.test.ts` checks them on random graphs of three block types
+  without type inference, the third one on the graphs that were already filtered.
+- That `canConnect` is `valid` of the longer list: it refuses a connection for the new messages it
+  adds and a block connected to itself, which agrees while the graph so far has no message.
 - That the kept set is the largest one: it is maximal, and depends on the document's order.
-- That `check` is monotone, the hypothesis of the last theorem: it is one of the validator's rules
-  (a type error, a taken input and a cycle all survive an added connection), tested, not derived.
+- That `check` is monotone, the hypothesis of the last theorem. A type error, a taken input and a
+  cycle all survive an added connection; a block's own type inference (`infer`) could refuse a graph
+  that one more connection makes valid, and nothing forbids or tests that. For such a block the last
+  theorem says nothing.
 -/
 
 namespace Algoglyph.FlowFunction

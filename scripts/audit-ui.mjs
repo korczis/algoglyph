@@ -118,7 +118,7 @@ import { loadLessons } from './lib/lessons.mjs';
 import { auditFlowCells, auditLeave, auditLock, auditProse, auditReach, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
-import { auditCharts } from './lib/audit-charts.mjs';
+import { auditCharts, rest } from './lib/audit-charts.mjs';
 import { auditContract, contractSample } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
@@ -143,6 +143,8 @@ import { auditInputs } from './lib/audit-inputs.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
+import { distFiles } from './lib/vite-offline.mjs';
+import { precacheList } from '../src/core/offline.ts';
 import { deal, placeSolo, unmeasured } from './lib/shard-plan.mjs';
 
 const args = process.argv.slice(2);
@@ -1721,6 +1723,8 @@ try {
         await oc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
         const op = await page(oc, where);
         const until = (fn, arg, timeout = READOUT_MS) => op.waitForFunction(fn, arg, { timeout, polling: 200 }).then(() => true, () => false);
+        // the route pages are left again and again: a plate in 2D
+        const page2d = live.find((e) => e.id === 'binary-search') ?? live[0];
         const plate = live.find((e) => e.id === 'maze-runner') ?? live.find((e) => e.id === 'pathfinding-compare') ?? live[0];
         try {
           await op.goto(ob, { waitUntil: 'load' });
@@ -1742,12 +1746,9 @@ try {
           const own = `algoglyph-offline-${revision}`;
           const cached = installed.urls[own] ?? [];
           if (!installed.names.includes(own)) fail(where, `no cache ${own}: ${installed.names.join(', ')}`);
-          // every hashed asset of this build, and the files the page asks for by name
-          // the files of assets/ itself: Mermaid's chunks sit in assets/diagrams/, read on demand and
-          // kept out of the precache on purpose (vite.config.ts, ab900f6a); the folder's name is no file
-          const assets = readdirSync(join(DIST, 'assets'), { withFileTypes: true })
-            .filter((f) => f.isFile() && !f.name.endsWith('.map')).map((f) => `assets/${f.name}`);
-          const missing = [...assets, 'index.html', 'revision.txt', 'capabilities.json'].filter((f) => !cached.includes(f));
+          // every file the worker lists: the landing page alone reads contracts, and the Czech pages
+          // open from cs/index.html, so the assets by themselves are not an installed site
+          const missing = precacheList(distFiles(DIST)).filter((f) => !cached.includes(f));
           // the install holds the shell only; the active worker fetches the rest by itself, and the
           // reader may lose the network once it has: every listed file must arrive with no further visit
           const late = missing.length ? await op.evaluate(async ({ name, want, ms }) => {
@@ -1761,27 +1762,40 @@ try {
           }, { name: own, want: missing, ms: 120000 }) : [];
           if (late.length) fail(where, `${late.length} file(s) not cached: ${late.slice(0, 5).join(', ')}`);
           if (cached.includes('sw.js')) fail(where, 'the worker precached itself');
+          // a plate with a package, its code never read here: the page says so, asks for nothing (a failed
+          // request is a console error, which fails the section) and opens the code by itself once the
+          // network is back; read then, it opens without a network on the route pages below (issue #215)
+          await oc.setOffline(true);
+          await op.goto(`${ob}#/p/${page2d.id}`);
+          const told = await until(() => /You are offline/.test(document.querySelector('[data-try-away]')?.textContent ?? ''));
+          if (!told) fail(where, `#/p/${page2d.id} does not say that its code waits for the network`);
+          await oc.setOffline(false);
+          const shell = () => !!document.querySelector('[data-try-shell] [data-shell]') && !document.querySelector('[data-try-away]');
+          if (!(await until(shell))) fail(where, `#/p/${page2d.id} does not open its code once the network is back`);
+          await rest(op);
+          await op.goto(ob, { waitUntil: 'load' });
           await new Promise((r) => { srv.close(r); srv.closeAllConnections(); });
           await oc.setOffline(true);
           // the landing page, reloaded cold
           await op.reload({ waitUntil: 'load' });
+          // a thumbnail draws when it comes into view, and on a phone the first one lies below the fold
+          await until(() => document.querySelector('main [data-thumb]'));
+          await op.evaluate(() => document.querySelector('main [data-thumb]')?.scrollIntoView());
           if (!(await until(() => document.querySelectorAll('[data-journey]').length > 0
             && [...document.querySelectorAll('main [data-thumb] img')].some((i) => i.getAttribute('src')?.startsWith('data:image'))))) {
             fail(where, 'the landing page rendered no journey or thumbnail offline');
           }
-          // a plate, reloaded cold on its own route
-          const plateUrl = `${ob}#/p/${plate.id}`;
-          await op.goto(plateUrl);
-          await op.reload({ waitUntil: 'load' });
-          await readout(op, `${where} ${plate.id}`, plateUrl);
           // a page of a route is the app's route offline, in the page's own language, and it draws there
           for (const [dir, lang] of [['', 'en'], ['cs/', 'cs']]) {
-            await op.goto(`${ob}${dir}p/${plate.id}/`, { waitUntil: 'load' });
-            const want = `${ob}${dir}#/p/${plate.id}`;
-            if (!(await until((u) => location.href === u, want))) fail(where, `${dir}p/${plate.id}/ led to ${op.url()}, not ${want}`);
+            await op.goto(`${ob}${dir}p/${page2d.id}/`, { waitUntil: 'load' });
+            const want = `${ob}${dir}#/p/${page2d.id}`;
+            // the plate adds its seed to the address by itself
+            if (!(await until((u) => location.href.replace(/\?seed=\d+$/, '') === u, want))) fail(where, `${dir}p/${page2d.id}/ led to ${op.url()}, not ${want}`);
             const said = await op.evaluate(() => document.documentElement.lang);
-            if (said !== lang) fail(where, `${dir}p/${plate.id}/ opened a page in ${said}`);
-            await readout(op, `${where} ${dir}p/${plate.id}/`, want);
+            if (said !== lang) fail(where, `${dir}p/${page2d.id}/ opened a page in ${said}`);
+            await readout(op, `${where} ${dir}p/${page2d.id}/`, want);
+            if (!(await until(shell))) fail(where, `${dir}p/${page2d.id}/ does not open the code read before`);
+            await rest(op);
           }
           // the livebooks: the index reads capabilities.json, the laboratory computes on the lab
           await op.goto(`${ob}#/book`);
@@ -1801,8 +1815,15 @@ try {
           }, null, 120000))) fail(where, 'the laboratory did not evaluate offline');
           if (!(await op.evaluate(() => document.querySelectorAll('[data-assertion]').length))) fail(where, 'the laboratory published no assertion offline');
           await overflow(op, where);
+          // last, for nothing leaves it: the 3D plate, reloaded cold on its own route. The software
+          // renderer owes its frames for longer than a navigation waits, paused or not
+          const plateUrl = `${ob}#/p/${plate.id}`;
+          await op.goto(plateUrl);
+          await op.reload({ waitUntil: 'load' });
+          await readout(op, `${where} ${plate.id}`, plateUrl);
         } catch (e) {
-          fail(where, `stopped: ${e.message.split('\n')[0]}`);
+          // with the address it was on its way to, and the one it stood at
+          fail(where, `stopped: ${e.message.split('\n')[0]} ${/navigating to "[^"]*"/.exec(e.message)?.[0] ?? ''} at ${op.url()}`);
         }
         await oc.close();
         if (srv.listening) srv.close();
