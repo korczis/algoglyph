@@ -300,7 +300,7 @@ owed:
   simd-sorting-network: [tests, rhai, lines, judged, lean, contract, docs]
   simhash: [tests, rhai, lines, judged, lean, contract, docs]
   simplex-method: [tests, rhai, lines, judged, lean, contract, docs]
-  simpson-quadrature: [tests, rhai, lines, judged, lean, contract, docs]
+  simpson-quadrature: [tests, rhai, lines, judged, contract, docs]
   simulated-annealing: [tests, rhai, lines, judged, lean, contract, docs]
   sine-sweep-ir: [tests, rhai, lines, judged, lean, contract, docs]
   sir-cascade: [tests, rhai, lines, judged, lean, contract, docs]

@@ -14,7 +14,7 @@
 // `just lean` and `just lean check` run the first two; `npm run verify` and CI run the first and
 // the third.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,7 @@ import {
   ALLOWED_AXIOMS, auditFindings, checkOpenGoals, discover, moduleOf, OPEN_GOALS_FILE, pinnedVersion,
   proofs, readOpenGoals, runningVersion, scan, TOOLCHAIN_FILE,
 } from './lib/lean.mjs';
+import { linkPackages, MANIFEST, mathlibFindings, mathlibImports, pinnedPackages, prepareMathlib } from './lib/mathlib.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -114,11 +115,18 @@ function axiomAudit(root, files, goals) {
 function full(root) {
   const version = checkPin(root);
   const { all, goals, findings } = checkText(root);
+  const texts = all.map((p) => readFileSync(join(root, p.path), 'utf8'));
+  findings.push(...mathlibFindings(pinnedPackages(readFileSync(join(root, MANIFEST), 'utf8')), mathlibImports(texts), version));
   printOpenGoals(goals);
   if (findings.length) fail(`refused:\n  ${findings.join('\n  ')}`);
   say(`Lean ${version} (pinned); ${all.length} proof file(s) scanned: no admit or axiom, no sorry `
     + 'outside the listed open goals; headers state what is and is not proved');
   if (mode === 'check') return;
+  try {
+    prepareMathlib(root, texts, say);
+  } catch (e) {
+    fail(`Mathlib is not ready: ${e.message}`);
+  }
   const b = lake(root, ['build']);
   if (b.status !== 0) fail('lake build failed (a warning is an error here: see lakefile.lean)');
   const audit = axiomAudit(root, all.map((p) => p.path), goals);
@@ -140,10 +148,11 @@ function full(root) {
 /** Copies what the build reads into a fresh directory; returns it. */
 function copyTree(files) {
   const tmp = mkdtempSync(join(tmpdir(), 'algoglyph-lean-control-'));
-  for (const f of ['lakefile.lean', TOOLCHAIN_FILE, OPEN_GOALS_FILE, ...files]) {
+  for (const f of ['lakefile.lean', MANIFEST, TOOLCHAIN_FILE, OPEN_GOALS_FILE, ...files]) {
     mkdirSync(dirname(join(tmp, f)), { recursive: true });
     cpSync(join(ROOT, f), join(tmp, f));
   }
+  linkPackages(tmp, realpathSync(join(ROOT, '.lake', 'packages')));
   return tmp;
 }
 
@@ -161,6 +170,7 @@ function negativeControl() {
   const files = discover(ROOT);
   if (!files.length) fail('no proof to plant a sorry in');
   const { goals } = readOpenGoals(ROOT);
+  prepareMathlib(ROOT, files.map((f) => readFileSync(join(ROOT, f), 'utf8')), say);
   const results = [];
 
   // 1. a planted, unlisted sorry

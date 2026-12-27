@@ -149,9 +149,10 @@ jobs:
         with:
           path: |
             ~/.elan/toolchains
-            .lake
-          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lakefile.lean', 'lake-manifest.json', 'algorithms/**/*.lean', 'proofs/**/*.lean') }}
-          restore-keys: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
+            .lake/build
+            ~/.cache/mathlib
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ hashFiles('lakefile.lean', 'algorithms/**/*.lean', 'proofs/**/*.lean') }}
+          restore-keys: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-
       - name: The pinned compiler, the scan, the headers, lake build and the axiom audit
         run: node scripts/lean.mjs
       - name: Negative control (a planted sorry is refused by the scan, the build and the audit)

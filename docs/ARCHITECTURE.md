@@ -843,7 +843,8 @@ the algorithm and theorems about it, under a header that lists what is proved an
   `Glob.submodules `algorithms`, takes every `.lean` file under `algorithms/` (the module
   `algorithms.«euclid-gcd».algorithm` is `algorithms/euclid-gcd/algorithm.lean`), with
   warnings as errors. `lean-toolchain` pins the compiler, which elan fetches; Lake's output is
-  the ignored `.lake/`. No dependency: the proofs use Lean's core library only.
+  the ignored `.lake/`. Most proofs use Lean's core library only; one about real numbers may import
+  Mathlib, pinned to the same release (ADR 0049).
 - **The gate.** `scripts/lean.mjs` refuses a running compiler other than the pin, scans each
   file (comments and strings blanked by `scripts/lib/lean.mjs`) for `sorry`, `admit`, `axiom`,
   `native_decide` and options that weaken the build, checks each header (a `# Title`, a
@@ -1517,5 +1518,6 @@ just verify                        # everything CI runs, in CI's order
 | `project.delivery-chain` | `build-readme.mjs --check` (the derived `chain` region, refused when incomplete), `test/delivery-chain.test.ts` (the facts on a fixture tree and the repository, the stages, the check with its negative controls, the README, this document and the home page), the browser gate's `landing` section (the four stages with the repository's values, the WebMCP link) | verify, CI before every deploy |
 | `project.mcp-answers-certified` | `test/mcp-certificates.test.ts` (300 seeded answers per certified tool through `tools/call`: certificate, exact prediction, every mutant refused; every served tool classified, with negative controls; no `sort(() => …)` anywhere), `scripts/mcp-proof.mjs` (30 seeded answers per certified tool over stdio and the service worker, certified and byte-equal), `test/landing.test.ts` and the browser gate's `landing` section (the "Certified MCP tools" card) | verify, CI before every deploy |
 | `project.lean-proofs` | `scripts/lean.mjs` (the pin, the scan, the headers, `lake build` with warnings as errors, the `collectAxioms` audit) and its `--negative-control`; `test/lean-gate.test.ts`; the Lean grammar and outline tests; the browser gate's `ide` section opening each proof | pre-commit (`--check`), verify, CI's `Lean 4 proofs` job before every deploy |
+| `project.lean-uses-mathlib` | `scripts/lean.mjs` through `scripts/lib/mathlib.mjs` (Mathlib at the release of the compiler, every package pinned to a commit, no import of the whole library), `test/lean-mathlib.test.ts` | pre-commit, CI |
 | `fleet.done-means-deployed-and-verified` (ADR 0033) | `scripts/deployed.mjs`, the at-finish gate of `.ai/repo/ci/gates.yaml`. It checks that HEAD is on `origin/main`, that production's `revision.txt` contains it, that a Verify production job passed on that build, and that the required checks of its pull request passed. `test/deployed.test.ts` covers the decision table, four mutants it must refuse, and the script end to end offline. | `majordomus finish --outcome completed` (policy `publication_current`); `npm run deployed` on demand |
 | the plan | `majordomus plan validate`, `majordomus doctor` | the commit hook, CI |
