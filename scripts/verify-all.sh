@@ -36,6 +36,10 @@ step "bilingual docs (CS/EN complete, fingerprints fresh, links and examples rea
 node scripts/i18n.mjs
 node scripts/i18n.mjs --self-test
 
+step "bilingual site (every text of the page and the catalogue in Czech, fresh; every page head its own; planted defects refused)"
+node scripts/site-i18n.mjs --negative-control
+node scripts/site-i18n.mjs
+
 step "derived facts (no hand-typed counts, plate numbers or dangling links)"
 node scripts/check-facts.mjs
 
@@ -58,7 +62,7 @@ scripts/wasm.sh
 
 step "Rust runtime and CLI (every capability on every interface; the manifest current)"
 scripts/kernel-alone.sh
-cargo test -p algoglyph-cli -p algoglyph-runtime -p algoglyph-lab --locked
+cargo test -p algoglyph-cli -p algoglyph-runtime -p algoglyph-lab -p algoglyph-cards --locked
 cargo run --quiet --locked -p algoglyph-cli -- capabilities export --check
 cargo run --quiet --locked -p algoglyph-cli -- algorithms readme --check
 node examples/pathfinding/mcp-client.mjs target/debug/algoglyph
@@ -85,6 +89,10 @@ node scripts/build-readme.mjs --check
 
 step "build"
 npx vite build
+
+step "bilingual build (each route's page in both languages, with its preview card)"
+node scripts/site-i18n.mjs --dist dist
+node scripts/site-i18n-browser.mjs --dist dist
 
 step "robots.txt, sitemap.xml, llms.txt and 404.html (derived, every address resolves; planted defects refused)"
 node scripts/site-files-check.mjs --negative-control

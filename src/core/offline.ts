@@ -18,9 +18,10 @@ export const FALLBACK = 'index.html';
  * own that this document never opens; a visit pays for the files it opens and a file once opened
  * works offline (cache-first).
  */
-export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/'];
+export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/', 'og/',
+  'p/', 'c/', 'lab/', 's/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
 /** The LAZY folders that are pages for a reader (ADR 0041), so the sitemap lists them. */
-export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/'];
+export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/', 'p/', 'c/', 'lab/', 's/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
 /** Files that say what production serves now: the network first, the cache only offline. */
 export const NETWORK_FIRST: readonly string[] = ['revision.txt', 'capabilities.json'];
 
@@ -216,7 +217,7 @@ async function serve(o: Offline, s: Strategy, req: Request): Promise<Response> {
     // a navigation is the one document whatever its path; the network-first files are
     // answered from the copy this build installed, so the cache never mixes two builds
     const cached = () => (s === 'navigate'
-      ? cache.match(new URL(FALLBACK, o.scope).href)
+      ? cache.match(new URL(localeFallback(req.url, o.scope), o.scope).href)
       : cache.match(req, { ignoreSearch: true }));
     const net = o.fetch(req);
     // a late network answer that the cache has already replaced must not surface as an

@@ -9,48 +9,48 @@ nodes:
     title: Foundations
     summary: The building blocks every other plate stands on — connectivity, recursion, lists, stacks and the arithmetic of cost.
     children:
-      - { id: connectivity, title: Union-find, summary: Dynamic connectivity, from quick-find to path compression. }
-      - { id: structures, title: Elementary structures, summary: Arrays, linked lists, stacks and queues doing their one job. }
-      - { id: recursion, title: Recursion and divide and conquer, summary: Problems that shrink into copies of themselves. }
-      - { id: dynamic-programming, title: Dynamic programming, summary: Overlapping subproblems solved once and remembered. }
-      - { id: exhaustive, title: Exhaustive search, summary: Enumeration, backtracking and pruning of a search tree. }
-      - { id: greedy, title: "Greedy algorithms", summary: "Locally best choices that are provably good enough" }
-      - { id: amortised, title: "Amortised analysis", summary: "Costs averaged over a sequence of operations by aggregate" }
+      - { id: connectivity, title: "Union-find", summary: "Dynamic connectivity, from quick-find to path compression." }
+      - { id: structures, title: "Elementary structures", summary: "Arrays, linked lists, stacks and queues doing their one job." }
+      - { id: recursion, title: "Recursion and divide and conquer", summary: "Problems that shrink into copies of themselves." }
+      - { id: dynamic-programming, title: "Dynamic programming", summary: "Overlapping subproblems solved once and remembered." }
+      - { id: exhaustive, title: "Exhaustive search", summary: "Enumeration, backtracking and pruning of a search tree." }
+      - { id: greedy, title: "Greedy algorithms", summary: "Locally best choices that are provably good enough." }
+      - { id: amortised, title: "Amortised analysis", summary: "Costs averaged over a sequence of operations, by aggregate, accounting or potential." }
       - { id: persistent, title: "Persistent and functional structures", summary: "Structures that keep their old versions and share what did not change." }
-      - { id: prefix-sums, title: "Prefix sums and range queries", summary: "Running totals" }
-      - { id: combinatorial, title: "Combinatorial generation and sampling", summary: "Every subset" }
+      - { id: prefix-sums, title: "Prefix sums and range queries", summary: "Running totals that answer a range query with one subtraction." }
+      - { id: combinatorial, title: "Combinatorial generation and sampling", summary: "Every subset, permutation or partition, listed in order or drawn at random." }
       - { id: constraints, title: "Satisfiability and constraints", summary: "SAT solvers and constraint propagation that prune a search space before and while searching it." }
 
   - id: sorting
     title: Sorting and selection
     summary: Putting things in order, and what each method costs in comparisons, moves and memory.
     children:
-      - { id: overview, title: Overviews, summary: Many sorts on one canvas. }
-      - { id: elementary, title: Elementary sorts, summary: Selection, insertion, bubble and Shell's diminishing increments. }
-      - { id: trees, title: Tree and pile sorts, summary: Inserting into a search tree or onto piles, then reading the order back out. }
-      - { id: quicksort, title: Quicksort, summary: Partitioning, and the variants that tame its worst case and its duplicates. }
-      - { id: mergesort, title: Mergesort, summary: Merging sorted runs, top-down, bottom-up and natural. }
-      - { id: priority-queues, title: Priority queues and heapsort, summary: Heaps, their invariants and the sort they give for free. }
-      - { id: radix, title: Radix sorts, summary: Sorting by digits instead of by comparisons. }
-      - { id: distribution, title: Bucket and distribution sorts, summary: Scattering keys by their value into buckets, then tidying each bucket. }
-      - { id: hybrid, title: Hybrid sorts, summary: Several methods in one, each taking over where it is strongest. }
-      - { id: networks, title: Sorting networks, summary: Fixed comparator schedules that sort any input in the same steps. }
-      - { id: parallel, title: Parallel and distributed sorts, summary: Many workers sorting one input, from shared-memory threads to GPUs and clusters. }
-      - { id: external, title: External-memory sorts, summary: Sorting data larger than memory with as few block transfers as possible. }
-      - { id: selection, title: Selection, summary: The k-th smallest without sorting everything. }
-      - { id: special, title: Special-purpose sorts, summary: Sorting under unusual rules, from prefix reversals to analogue machines. }
-      - { id: esoteric, title: Esoteric and joke sorts, summary: Deliberately slow or absurd sorts that make the cost of good ones visible. }
+      - { id: overview, title: "Overviews", summary: "Many sorts on one canvas." }
+      - { id: elementary, title: "Elementary sorts", summary: "Selection, insertion, bubble and Shell's diminishing increments." }
+      - { id: trees, title: "Tree and pile sorts", summary: "Inserting into a search tree or onto piles, then reading the order back out." }
+      - { id: quicksort, title: "Quicksort", summary: "Partitioning, and the variants that tame its worst case and its duplicates." }
+      - { id: mergesort, title: "Mergesort", summary: "Merging sorted runs, top-down, bottom-up and natural." }
+      - { id: priority-queues, title: "Priority queues and heapsort", summary: "Heaps, their invariants and the sort they give for free." }
+      - { id: radix, title: "Radix sorts", summary: "Sorting by digits instead of by comparisons." }
+      - { id: distribution, title: "Bucket and distribution sorts", summary: "Scattering keys by their value into buckets, then tidying each bucket." }
+      - { id: hybrid, title: "Hybrid sorts", summary: "Several methods in one, each taking over where it is strongest." }
+      - { id: networks, title: "Sorting networks", summary: "Fixed comparator schedules that sort any input in the same steps." }
+      - { id: parallel, title: "Parallel and distributed sorts", summary: "Many workers sorting one input, from shared-memory threads to GPUs and clusters." }
+      - { id: external, title: "External-memory sorts", summary: "Sorting data larger than memory with as few block transfers as possible." }
+      - { id: selection, title: "Selection", summary: "The k-th smallest without sorting everything." }
+      - { id: special, title: "Special-purpose sorts", summary: "Sorting under unusual rules, from prefix reversals to analogue machines." }
+      - { id: esoteric, title: "Esoteric and joke sorts", summary: "Deliberately slow or absurd sorts that make the cost of good ones visible." }
 
   - id: searching
     title: Searching and symbol tables
     summary: Finding a key among many, and the structures that make it fast.
     children:
-      - { id: elementary, title: Elementary search, summary: Sequential, binary and interpolation search. }
-      - { id: binary-trees, title: Binary search trees, summary: Ordered trees, their traversals, rotations and joins. }
-      - { id: balanced-trees, title: Balanced trees, summary: Trees that stay shallow by randomness, splaying or colour. }
-      - { id: hashing, title: Hashing, summary: Keys turned into addresses, and what happens when two collide. }
-      - { id: radix-search, title: Radix search, summary: Searching by the bits and characters of the key. }
-      - { id: external, title: External search, summary: Structures shaped for pages on a disk. }
+      - { id: elementary, title: "Elementary search", summary: "Sequential, binary and interpolation search." }
+      - { id: binary-trees, title: "Binary search trees", summary: "Ordered trees, their traversals, rotations and joins." }
+      - { id: balanced-trees, title: "Balanced trees", summary: "Trees that stay shallow by randomness, splaying or colour." }
+      - { id: hashing, title: "Hashing", summary: "Keys turned into addresses, and what happens when two collide." }
+      - { id: radix-search, title: "Radix search", summary: "Searching by the bits and characters of the key." }
+      - { id: external, title: "External search", summary: "Structures shaped for pages on a disk." }
       - { id: probabilistic, title: "Filters and sketches", summary: "Approximate membership, frequency and cardinality in far less space than the set itself." }
       - { id: integer, title: "Integer and predecessor search", summary: "Searching integer keys faster than comparisons allow, by using their bits." }
       - { id: succinct, title: "Succinct structures", summary: "Bit vectors, sequences and trees stored near their information-theoretic minimum and still queried fast." }
@@ -62,12 +62,12 @@ nodes:
     title: Strings and text
     summary: Searching, matching, comparing, compressing and enciphering text.
     children:
-      - { id: search, title: String search, summary: Finding a pattern in a text. }
-      - { id: patterns, title: Patterns and parsing, summary: Regular expressions, automata and grammars. }
-      - { id: compression, title: Compression, summary: Saying the same thing in fewer bits. }
-      - { id: cryptology, title: Cryptology, summary: Ciphers, keystreams and check digits. }
-      - { id: similarity, title: Similarity and matching, summary: How alike two names or documents are, and which records are one entity. }
-      - { id: diff, title: Diff and merge, summary: The edits between versions, and combining two of them. }
+      - { id: search, title: "String search", summary: "Finding a pattern in a text." }
+      - { id: patterns, title: "Patterns and parsing", summary: "Regular expressions, automata and grammars." }
+      - { id: compression, title: "Compression", summary: "Saying the same thing in fewer bits." }
+      - { id: cryptology, title: "Cryptology", summary: "Ciphers, keystreams and check digits." }
+      - { id: similarity, title: "Similarity and matching", summary: "How alike two names or documents are, and which records are one entity." }
+      - { id: diff, title: "Diff and merge", summary: "The edits between versions, and combining two of them." }
       - { id: indexing, title: "Suffix structures and text indexes", summary: "Preprocessing a text once so any pattern is found without reading the text again." }
       - { id: alignment, title: "Sequence alignment", summary: "Scoring and lining up two or more sequences with matches, mismatches and gaps." }
       - { id: approximate, title: "Approximate matching", summary: "Finding a pattern in a text while allowing a bounded number of errors." }
@@ -78,13 +78,13 @@ nodes:
     title: Geometry and space
     summary: Points, lines and regions on the plane and on the globe.
     children:
-      - { id: primitives, title: Geometric primitives, summary: Orientation, intersection and inclusion. }
-      - { id: hulls, title: Convex hulls, summary: The tightest convex fence around a point set. }
-      - { id: range, title: Range search and spatial indexes, summary: Every point in a region, without looking at all of them. }
-      - { id: intersection, title: Intersection, summary: Every crossing among many segments by sweeping a line. }
-      - { id: proximity, title: Proximity, summary: Closest pairs, nearest neighbours and the regions they own. }
-      - { id: clustering, title: Clustering, summary: Groups found in where the points fall. }
-      - { id: geodesy, title: Maps and the globe, summary: Distances on a sphere and projections onto a sheet. }
+      - { id: primitives, title: "Geometric primitives", summary: "Orientation, intersection and inclusion." }
+      - { id: hulls, title: "Convex hulls", summary: "The tightest convex fence around a point set." }
+      - { id: range, title: "Range search and spatial indexes", summary: "Every point in a region, without looking at all of them." }
+      - { id: intersection, title: "Intersection", summary: "Every crossing among many segments by sweeping a line." }
+      - { id: proximity, title: "Proximity", summary: "Closest pairs, nearest neighbours and the regions they own." }
+      - { id: clustering, title: "Clustering", summary: "Groups found in where the points fall." }
+      - { id: geodesy, title: "Maps and the globe", summary: "Distances on a sphere and projections onto a sheet." }
       - { id: triangulation, title: "Triangulation", summary: "Cutting a polygon or a point set into triangles, from ear clipping to quality Delaunay meshes." }
       - { id: polygons, title: "Polygons", summary: "Area, simplification, decomposition and visibility inside a polygon." }
       - { id: point-location, title: "Subdivisions and point location", summary: "Planar subdivisions, their edge structures, and finding the face that holds a query point." }
@@ -96,34 +96,34 @@ nodes:
     title: Graphs and networks
     summary: Vertices and edges — searched, connected, spanned, routed, measured and laid out.
     children:
-      - { id: search, title: Graph search, summary: Depth-first and breadth-first exploration. }
-      - { id: connectivity, title: Connectivity, summary: Components, bridges, articulation points and tours. }
-      - { id: digraphs, title: Digraphs and DAGs, summary: Direction, reachability, order and strong components. }
-      - { id: spanning-trees, title: Minimum spanning trees, summary: The cheapest way to connect everything. }
-      - { id: shortest-paths, title: Shortest paths, summary: The cheapest way from here to there. }
-      - { id: flows, title: Flows and matching, summary: Capacity, cuts and pairings. }
-      - { id: analysis, title: Network analysis, summary: Who is central, who bridges, which groups exist. }
-      - { id: layout, title: Graph layout, summary: Turning a graph into a picture that can be read. }
+      - { id: search, title: "Graph search", summary: "Depth-first and breadth-first exploration." }
+      - { id: connectivity, title: "Connectivity", summary: "Components, bridges, articulation points and tours." }
+      - { id: digraphs, title: "Digraphs and DAGs", summary: "Direction, reachability, order and strong components." }
+      - { id: spanning-trees, title: "Minimum spanning trees", summary: "The cheapest way to connect everything." }
+      - { id: shortest-paths, title: "Shortest paths", summary: "The cheapest way from here to there." }
+      - { id: flows, title: "Flows and matching", summary: "Capacity, cuts and pairings." }
+      - { id: analysis, title: "Network analysis", summary: "Who is central, who bridges, which groups exist." }
+      - { id: layout, title: "Graph layout", summary: "Turning a graph into a picture that can be read." }
       - { id: colouring, title: "Graph colouring", summary: "Giving adjacent vertices or edges different colours with as few colours as possible." }
-      - { id: cliques, title: "Cliques and covers", summary: "Cliques" }
-      - { id: isomorphism, title: "Isomorphism", summary: "Deciding whether two graphs are the same graph" }
-      - { id: random-models, title: "Random graph models", summary: "Generators that grow graphs with a chosen degree distribution" }
-      - { id: planarity, title: "Planarity", summary: "Testing whether a graph draws without crossings" }
-      - { id: trees, title: "Tree algorithms", summary: "Ancestors" }
+      - { id: cliques, title: "Cliques and covers", summary: "Cliques, independent sets and vertex covers, exact and approximate." }
+      - { id: isomorphism, title: "Isomorphism", summary: "Deciding whether two graphs are the same graph under another numbering." }
+      - { id: random-models, title: "Random graph models", summary: "Generators that grow graphs with a chosen degree distribution, clustering or community structure." }
+      - { id: planarity, title: "Planarity", summary: "Testing whether a graph draws without crossings, and drawing it so." }
+      - { id: trees, title: "Tree algorithms", summary: "Ancestors, paths, centroids and decompositions of a tree." }
 
   - id: numerics
     title: Numbers and computation
     summary: Random numbers, arithmetic, linear algebra, curve fitting, differentiation, integration and number theory.
     children:
-      - { id: random, title: Random numbers, summary: Deterministic sequences that pass for chance. }
-      - { id: arithmetic, title: Arithmetic, summary: Polynomials, big products and fast matrix multiplication. }
-      - { id: linear-algebra, title: Linear algebra, summary: Elimination, decomposition and principal axes. }
-      - { id: fitting, title: Curve fitting, summary: Interpolation, splines and least squares. }
-      - { id: differentiation, title: Differentiation, summary: Derivatives from function values, and how small a step can be. }
-      - { id: integration, title: Integration, summary: Areas under curves, adaptively. }
-      - { id: optimisation, title: Optimisation, summary: Linear programs and heuristics that climb. }
-      - { id: number-theory, title: Number theory, summary: Integers, primes and their sequences. }
-      - { id: fractals, title: Fractals, summary: Sets whose detail never runs out. }
+      - { id: random, title: "Random numbers", summary: "Deterministic sequences that pass for chance." }
+      - { id: arithmetic, title: "Arithmetic", summary: "Polynomials, big products and fast matrix multiplication." }
+      - { id: linear-algebra, title: "Linear algebra", summary: "Elimination, decomposition and principal axes." }
+      - { id: fitting, title: "Curve fitting", summary: "Interpolation, splines and least squares." }
+      - { id: differentiation, title: "Differentiation", summary: "Derivatives from function values, and how small a step can be." }
+      - { id: integration, title: "Integration", summary: "Areas under curves, adaptively." }
+      - { id: optimisation, title: "Optimisation", summary: "Linear programs and heuristics that climb." }
+      - { id: number-theory, title: "Number theory", summary: "Integers, primes and their sequences." }
+      - { id: fractals, title: "Fractals", summary: "Sets whose detail never runs out." }
       - { id: roots, title: "Root finding", summary: "Locating where a function crosses zero by bracketing, tangents and polynomial deflation." }
       - { id: ode, title: "Differential equations", summary: "Stepping ordinary differential equations forward in time with controlled error." }
       - { id: iterative, title: "Sparse and iterative methods", summary: "Solving large sparse linear systems by repeated refinement instead of elimination." }
@@ -135,11 +135,11 @@ nodes:
     title: Signals and sound
     summary: Transforms, synthesis and measurement of waves in time and frequency.
     children:
-      - { id: transforms, title: Transforms, summary: From time to frequency and back, at one scale or many. }
-      - { id: synthesis, title: Synthesis, summary: Building sound from oscillators, operators and noise. }
-      - { id: filters, title: Filters, summary: Shaping a spectrum with poles and zeros. }
-      - { id: measurement, title: Measurement, summary: Responses, alignment and pitch, measured from captures. }
-      - { id: radio, title: Radio, summary: Decoding what travels through the air. }
+      - { id: transforms, title: "Transforms", summary: "From time to frequency and back, at one scale or many." }
+      - { id: synthesis, title: "Synthesis", summary: "Building sound from oscillators, operators and noise." }
+      - { id: filters, title: "Filters", summary: "Shaping a spectrum with poles and zeros." }
+      - { id: measurement, title: "Measurement", summary: "Responses, alignment and pitch, measured from captures." }
+      - { id: radio, title: "Radio", summary: "Decoding what travels through the air." }
       - { id: sampling, title: "Sampling and resampling", summary: "Turning a continuous signal into numbers and changing its rate, its delay and its word length." }
       - { id: spectral-estimation, title: "Spectral estimation", summary: "Estimating a power spectrum or the frequencies of sinusoids from a finite, noisy record." }
       - { id: effects, title: "Audio effects", summary: "Reverberation, delay-line modulation, dynamics, time stretching and spatial placement of sound." }
@@ -151,13 +151,13 @@ nodes:
     title: Dynamics and complexity
     summary: Chaos, synchrony, emergence and the analysis of trajectories.
     children:
-      - { id: chaos, title: Chaos, summary: Deterministic systems that forget where they started. }
-      - { id: time-series, title: Time-series analysis, summary: Reconstructing and measuring a system from one observed signal. }
-      - { id: change, title: Change and drift, summary: Noticing that a process is no longer what it was. }
-      - { id: synchrony, title: Synchrony, summary: Oscillators that pull each other into step. }
-      - { id: collective, title: Collective motion, summary: Simple local rules, flocks and crowds. }
-      - { id: automata, title: Cellular automata, summary: Grids that rewrite themselves by a local rule. }
-      - { id: patterns, title: Pattern formation, summary: Structure out of reaction and diffusion. }
+      - { id: chaos, title: "Chaos", summary: "Deterministic systems that forget where they started." }
+      - { id: time-series, title: "Time-series analysis", summary: "Reconstructing and measuring a system from one observed signal." }
+      - { id: change, title: "Change and drift", summary: "Noticing that a process is no longer what it was." }
+      - { id: synchrony, title: "Synchrony", summary: "Oscillators that pull each other into step." }
+      - { id: collective, title: "Collective motion", summary: "Simple local rules, flocks and crowds." }
+      - { id: automata, title: "Cellular automata", summary: "Grids that rewrite themselves by a local rule." }
+      - { id: patterns, title: "Pattern formation", summary: "Structure out of reaction and diffusion." }
       - { id: bifurcation, title: "Bifurcation and stability", summary: "Fixed points and limit cycles, and how they appear, vanish or trade stability as a parameter moves." }
       - { id: epidemics, title: "Epidemics and networks", summary: "Contagion through populations and contact networks, and the networks themselves as they grow." }
       - { id: evolution, title: "Evolution and populations", summary: "Selection, drift, games and the populations that play them." }
@@ -169,18 +169,18 @@ nodes:
     title: Physics
     summary: Mechanics, gravitation, waves, fluids and statistical physics, integrated honestly.
     children:
-      - { id: mechanics, title: Mechanics, summary: Pendulums, constraints and cloth. }
-      - { id: gravitation, title: Gravitation, summary: Many bodies and the trees that make them fast. }
-      - { id: waves, title: Waves, summary: The wave equation on a grid. }
-      - { id: optics, title: Optics, summary: Light in matter, its index, its dispersion and its absorption. }
-      - { id: electrostatics, title: Electrostatics, summary: Charges, their fields and potentials, and Gauss's law. }
-      - { id: circuits, title: Circuits, summary: Resistors, coils and capacitors, in time and at one frequency. }
-      - { id: quantum, title: Quantum behaviour, summary: Two slits, amplitudes and the price of knowing which way. }
-      - { id: relativity, title: Relativity, summary: Events, boosts and the quantities every observer agrees on. }
-      - { id: magnetism, title: Magnetism, summary: Currents, their magnetic fields, and induction. }
-      - { id: radiation, title: Radiation, summary: Moving charges, their retarded fields and the light they send out. }
-      - { id: fluids, title: Fluids, summary: Advection, diffusion and incompressibility. }
-      - { id: statistical, title: Statistical physics, summary: Spins, temperature and phase transitions. }
+      - { id: mechanics, title: "Mechanics", summary: "Pendulums, constraints and cloth." }
+      - { id: gravitation, title: "Gravitation", summary: "Many bodies and the trees that make them fast." }
+      - { id: waves, title: "Waves", summary: "The wave equation on a grid." }
+      - { id: optics, title: "Optics", summary: "Light in matter, its index, its dispersion and its absorption." }
+      - { id: electrostatics, title: "Electrostatics", summary: "Charges, their fields and potentials, and Gauss's law." }
+      - { id: circuits, title: "Circuits", summary: "Resistors, coils and capacitors, in time and at one frequency." }
+      - { id: quantum, title: "Quantum behaviour", summary: "Two slits, amplitudes and the price of knowing which way." }
+      - { id: relativity, title: "Relativity", summary: "Events, boosts and the quantities every observer agrees on." }
+      - { id: magnetism, title: "Magnetism", summary: "Currents, their magnetic fields, and induction." }
+      - { id: radiation, title: "Radiation", summary: "Moving charges, their retarded fields and the light they send out." }
+      - { id: fluids, title: "Fluids", summary: "Advection, diffusion and incompressibility." }
+      - { id: statistical, title: "Statistical physics", summary: "Spins, temperature and phase transitions." }
       - { id: integrators, title: "Integrators", summary: "Time-stepping schemes for equations of motion, and which of them keep energy and phase-space volume." }
       - { id: molecular, title: "Molecular dynamics", summary: "Atoms under force fields, with thermostats, constraints and the bookkeeping that makes large systems fast." }
       - { id: rigid-bodies, title: "Rigid bodies and collision", summary: "Detecting contact between solid shapes and resolving it with impulses and constraints." }
@@ -191,12 +191,12 @@ nodes:
     title: Evidence and decisions
     summary: Belief, calibration, attribution, uncertainty and judgement under evidence.
     children:
-      - { id: belief, title: Belief and evidence, summary: Combining evidence into belief, and competing hypotheses. }
-      - { id: calibration, title: Calibration, summary: Whether a stated confidence is the confidence earned. }
-      - { id: attribution, title: Attribution and sensitivity, summary: Which input drove the output, and how much. }
-      - { id: multi-criteria, title: Multi-criteria decisions, summary: Choosing when no option is best on every axis. }
-      - { id: uncertainty, title: Uncertainty and simulation, summary: Monte Carlo, bootstrap and the tails of distributions. }
-      - { id: opinion, title: Opinion and spread, summary: How beliefs and stories move through a population. }
+      - { id: belief, title: "Belief and evidence", summary: "Combining evidence into belief, and competing hypotheses." }
+      - { id: calibration, title: "Calibration", summary: "Whether a stated confidence is the confidence earned." }
+      - { id: attribution, title: "Attribution and sensitivity", summary: "Which input drove the output, and how much." }
+      - { id: multi-criteria, title: "Multi-criteria decisions", summary: "Choosing when no option is best on every axis." }
+      - { id: uncertainty, title: "Uncertainty and simulation", summary: "Monte Carlo, bootstrap and the tails of distributions." }
+      - { id: opinion, title: "Opinion and spread", summary: "How beliefs and stories move through a population." }
       - { id: estimation, title: "Estimation and filtering", summary: "Recovering hidden parameters and states from noisy observations, in batch or as they arrive." }
       - { id: testing, title: "Hypothesis testing", summary: "Deciding whether data are surprising under a null hypothesis, and controlling errors across many tests." }
       - { id: regression, title: "Regression and classification", summary: "Learning a map from features to a number or a label from labelled examples." }
@@ -212,26 +212,26 @@ nodes:
     title: Distributed systems
     summary: Scheduling, time, replication, flow control and integrity across many workers.
     children:
-      - { id: scheduling, title: Scheduling, summary: Order, waves, critical paths and packing work into capacity. }
-      - { id: time, title: Logical time, summary: Ordering events without a shared clock. }
-      - { id: replication, title: Replication and consensus, summary: Many copies that agree, eventually or by vote. }
-      - { id: flow-control, title: Flow control, summary: Rates, retries, breakers and locks that keep a system polite. }
-      - { id: integrity, title: Integrity, summary: Hashes, trees and chains that make tampering visible. }
+      - { id: scheduling, title: "Scheduling", summary: "Order, waves, critical paths and packing work into capacity." }
+      - { id: time, title: "Logical time", summary: "Ordering events without a shared clock." }
+      - { id: replication, title: "Replication and consensus", summary: "Many copies that agree, eventually or by vote." }
+      - { id: flow-control, title: "Flow control", summary: "Rates, retries, breakers and locks that keep a system polite." }
+      - { id: integrity, title: "Integrity", summary: "Hashes, trees and chains that make tampering visible." }
       - { id: caching, title: "Caching and eviction", summary: "What to keep close and what to throw out when space runs short." }
-      - { id: placement, title: "Load balancing and placement", summary: "Which server" }
-      - { id: membership, title: "Gossip and failure detection", summary: "Who is alive and who is in the group" }
-      - { id: transactions, title: "Transactions and concurrency control", summary: "Many operations that commit together or not at all" }
-      - { id: storage, title: "Storage engines and logs", summary: "Logs" }
-      - { id: coordination, title: "Mutual exclusion and coordination", summary: "Locks" }
+      - { id: placement, title: "Load balancing and placement", summary: "Which server takes a request and which node keeps a key." }
+      - { id: membership, title: "Gossip and failure detection", summary: "Who is alive and who is in the group, learned from rumours and missed heartbeats." }
+      - { id: transactions, title: "Transactions and concurrency control", summary: "Many operations that commit together or not at all." }
+      - { id: storage, title: "Storage engines and logs", summary: "Logs, trees and compaction that make writes durable and reads fast." }
+      - { id: coordination, title: "Mutual exclusion and coordination", summary: "Locks, leases and barriers that let one worker in at a time." }
 
   - id: rendering
     title: Rendering and 3D
     summary: Light carried from a 3D scene to the pixels of a picture, every pixel computed on the page by rays cast, traced, sampled or marched.
     children:
-      - { id: ray-casting, title: Ray casting and acceleration, summary: The nearest surface along a ray, and the hierarchies that find it without testing everything. }
-      - { id: ray-tracing, title: Recursive ray tracing, summary: Mirrors, glass and shadows followed ray by ray, to a depth. }
-      - { id: global-illumination, title: Path tracing, summary: The rendering equation estimated by Monte Carlo, light bouncing until it is absorbed. }
-      - { id: ray-marching, title: Ray marching, summary: Stepping along a ray by the distance to the nearest surface, through implicit shapes and fractals. }
+      - { id: ray-casting, title: "Ray casting and acceleration", summary: "The nearest surface along a ray, and the hierarchies that find it without testing everything." }
+      - { id: ray-tracing, title: "Recursive ray tracing", summary: "Mirrors, glass and shadows followed ray by ray, to a depth." }
+      - { id: global-illumination, title: "Path tracing", summary: "The rendering equation estimated by Monte Carlo, light bouncing until it is absorbed." }
+      - { id: ray-marching, title: "Ray marching", summary: "Stepping along a ray by the distance to the nearest surface, through implicit shapes and fractals." }
       - { id: rasterization, title: "Rasterization and clipping", summary: "Turning lines and triangles into pixels, and cutting them to the view first." }
       - { id: visibility, title: "Visibility and culling", summary: "Which surface is in front at each pixel, and what can be skipped before drawing." }
       - { id: shading, title: "Shading and reflectance", summary: "How a surface turns incoming light into the colour seen, from Lambert to microfacets." }
@@ -245,10 +245,10 @@ nodes:
     title: Human motion
     summary: The body as a camera sees it — landmarks and the angles between them, the noise they carry, a movement filtered, counted, timed and graded, and the mechanics of sequencing and impact behind it.
     children:
-      - { id: kinematics, title: Joints and landmarks, summary: Angles measured from tracked points, and what landmark noise and a body turned from the camera do to them. }
-      - { id: tracking, title: Tracking and counting, summary: Smoothing a landmark's path without losing the movement, and turning a noisy joint angle into counted repetitions. }
-      - { id: striking, title: Sequencing and impact, summary: The kinetic chain that builds a punch's speed from hips to fist, and the collision that ends it. }
-      - { id: grading, title: Timing and grading, summary: Reaction times read from a camera, and a movement compared with a template whatever its tempo. }
+      - { id: kinematics, title: "Joints and landmarks", summary: "Angles measured from tracked points, and what landmark noise and a body turned from the camera do to them." }
+      - { id: tracking, title: "Tracking and counting", summary: "Smoothing a landmark's path without losing the movement, and turning a noisy joint angle into counted repetitions." }
+      - { id: striking, title: "Sequencing and impact", summary: "The kinetic chain that builds a punch's speed from hips to fist, and the collision that ends it." }
+      - { id: grading, title: "Timing and grading", summary: "Reaction times read from a camera, and a movement compared with a template whatever its tempo." }
       - { id: pose-estimation, title: "Pose estimation and landmarks", summary: "Finding the joints of a body in images, assembling them into skeletons and scoring how close they are." }
       - { id: inverse-kinematics, title: "Inverse and forward kinematics", summary: "Joint angles that put a hand or foot where it must be, and the chain maths that maps angles to positions." }
       - { id: imu-fusion, title: "IMU and sensor fusion", summary: "Orientation and position from gyroscopes, accelerometers and magnetometers, with their drift and calibration." }

@@ -16,6 +16,7 @@ import { dropPanels, panelOf, putPanel } from './core/chart-panels';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
+import { BASE, LANG, localeHref, shareHref } from './core/base';
 import { citationHref, sourcesHref, sourceViews } from './core/sources';
 import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
@@ -503,6 +504,9 @@ function closeDrawer(): void {
 const posterSeed = (id: string) => 1009 + 7919 * ENTRIES.findIndex((e) => e.id === id);
 
 Alpine.data('app', () => ({
+  /** The page's language, and the same route in the other one (the navbar's EN | CS switch). */
+  lang: LANG,
+  langHref(to: 'en' | 'cs') { return localeHref(to, location.hash); },
   facts: FACTS,
   factCards: factCards(FACTS, CATALOGUE.labs.find((l) => labRunnable(l.id))?.id),
   wings: roots(),
@@ -541,11 +545,11 @@ Alpine.data('app', () => ({
   certForPlate(id: string) { return labsOfPlate(CERT_LABS, id); },
   certForLab(id: string) { const l = findLab(id); return l ? labsOfComparison(CERT_LABS, l.entries) : []; },
   proof: proofCards({ capabilities: CATALOGUE.capabilities.length, live: FACTS.live, labs: FACTS.labs,
-    ...built(), certLabs: CERT_LABS.length ? { count: CERT_LABS.length, href: labHref(CERT_LABS[0].id) } : null, toolsHref: `${import.meta.env.BASE_URL}capabilities.json` }),
+    ...built(), certLabs: CERT_LABS.length ? { count: CERT_LABS.length, href: labHref(CERT_LABS[0].id) } : null, toolsHref: `${BASE}capabilities.json` }),
   // the delivery chain (src/landing/chain.ts, ADR 0025): Rust → WebAssembly → derived Pages (MCP)
   // → GitHub Pages, with the facts the build read; empty outside a build
   chain: ((f) => (f ? chainStages(f, { manifest: 'capabilities.json', card: CARD_FILE, tools: TOOLS_FILE,
-    toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, import.meta.env.BASE_URL, REPO) : []))(builtChain()),
+    toolsDir: TOOLS_DIR, endpoint: MCP_ENDPOINT }, BASE, REPO) : []))(builtChain()),
   webmcpDocs: WEBMCP_DOCS,
   demoPlate: CATALOGUE.capabilities.find((c) => c.id === 'algoglyph.pathfinding.compare')?.catalogue[0] ?? '',
   // the install channel's line (src/mcp/card.ts): Claude Code gets the MCP server from this site
@@ -619,8 +623,8 @@ Alpine.data('app', () => ({
   /** The arm the reader wants read; it stays in this tab. */
   armChoice: 'auto' as ArmChoice,
   armSize: downloadText(),
-  armLicence: `${import.meta.env.BASE_URL}${POSE_DIR}LICENSE.txt`,
-  armCredits: `${import.meta.env.BASE_URL}${POSE_DIR}NOTICE.txt`,
+  armLicence: `${BASE}${POSE_DIR}LICENSE.txt`,
+  armCredits: `${BASE}${POSE_DIR}NOTICE.txt`,
   cameraOn, isTrouble,
   keys: [
     ['Space', 'Play / pause'], ['.', 'Step one frame'], ['R', 'Reseed'], ['D', 'Default parameters'],
@@ -1355,7 +1359,7 @@ Alpine.data('app', () => ({
     this.armPart = 0;
     armCamera = new ArmCamera({
       video,
-      base: new URL(`${import.meta.env.BASE_URL}${POSE_DIR}`, location.href.split('#')[0]).href,
+      base: new URL(`${BASE}${POSE_DIR}`, location.href.split('#')[0]).href,
       choice: () => this.armChoice,
       onProgress: (part) => { this.armPart = Math.round(100 * part); },
       onState: (state, detail) => {
@@ -1484,13 +1488,13 @@ Alpine.data('app', () => ({
   capabilityOf(e: Entry | undefined): { id: string; contract_version: number } | undefined {
     return e?.capability ? CATALOGUE.capabilities.find((c) => c.id === e.capability) : undefined;
   },
-  capabilitiesUrl: `${import.meta.env.BASE_URL}capabilities.json`,
+  capabilitiesUrl: `${BASE}capabilities.json`,
   // WebMCP (ADR 0016): the tools are the manifest's capabilities; the count is what registered
   capabilities: CATALOGUE.capabilities,
   webmcp: 'modelContext' in document,
   webmcpTools: 0,
   // the MCP routes the build derives (ADR 0018), linked from the WebMCP section
-  mcpRoutes: { card: `${import.meta.env.BASE_URL}${CARD_FILE}`, tools: `${import.meta.env.BASE_URL}${TOOLS_FILE}` },
+  mcpRoutes: { card: `${BASE}${CARD_FILE}`, tools: `${BASE}${TOOLS_FILE}` },
   reseed() { this.seed = freshSeed(); this.writeHash(); void this.mount(); },
   resetParams() {
     if (!plateCode) return;
@@ -1513,7 +1517,7 @@ Alpine.data('app', () => ({
     hashWriter.cancel();
     if (plateCode && this.view !== 'browse') this.writeHash();
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(shareHref(location.href, (head, key) => !!(head === 'p' ? entry(key) : head === 'c' ? node(key) : findLab(key))));
       this.copied = true;
       window.setTimeout(() => { this.copied = false; }, 1500);
     } catch {
@@ -1727,7 +1731,7 @@ Alpine.data('wingGallery', () => {
 window.Alpine = Alpine;
 Alpine.start();
 // the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only
-if (import.meta.env.PROD) void registerOffline();
+if (import.meta.env.PROD) void registerOffline(undefined, BASE);
 // WebMCP (ADR 0016): where the browser offers document.modelContext, every capability is an
 // in-page MCP tool; the module and the lab load only then, so no other visitor pays for them
 if ('modelContext' in document) void import('./webmcp').then((m) => m.register());

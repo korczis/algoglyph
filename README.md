@@ -45,6 +45,12 @@ The pictures are what the code actually does, so they can be read as well as loo
 It is a static site (Vite, TypeScript, p5.js 2 in instance mode, Alpine.js, a Flowbite Pro
 shell on Tailwind 4). There is no server and nothing is loaded from a CDN.
 
+The site is in English and in Czech ([/cs/](https://korczis.github.io/algoglyph/cs/)); `EN | CS` in the
+header keeps the open plate, its seed and its parameters. Every plate, section and lab also has a page
+of its own in both languages, with its own preview card for a shared link
+([ADR 0051](.ai/repo/adrs/0051-the-site-is-bilingual-and-every-route-has-a-page.md)). A new text is
+written in both: `node scripts/site-i18n.mjs --todo` prints what is owed.
+
 Open a plate, change a parameter, press `R` to reseed; the address bar now names that exact
 picture and anyone opening it sees the same one.
 

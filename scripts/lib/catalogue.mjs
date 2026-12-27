@@ -107,6 +107,7 @@ function privateTerms() {
     .filter((s) => s && !s.startsWith('#'));
 }
 
+const NODE_KEYS = ['id', 'title', 'summary', 'children'];
 /** Walk the taxonomy: every node with its full path, plus the ordered list of leaves. */
 function walkTaxonomy(nodes, errors, prefix = [], out = { byPath: new Map(), leaves: [] }) {
   const seen = new Set();
@@ -118,6 +119,10 @@ function walkTaxonomy(nodes, errors, prefix = [], out = { byPath: new Map(), lea
     seen.add(n.id);
     if (!n.title) errors.push(`${where}: title is required`);
     if (!n.summary) errors.push(`${where}: summary is required`);
+    // an unquoted comma ends a value inside { … }: 85 summaries were cut there, and the site showed the stumps
+    const stray = Object.keys(n).filter((k) => !NODE_KEYS.includes(k));
+    if (stray.length) errors.push(`${where}: unknown key ${JSON.stringify(stray[0])}: quote a summary that holds a comma`);
+    if (n.summary && !/[.!?]$/.test(String(n.summary))) errors.push(`${where}: the summary is a sentence and ends with a full stop`);
     const path = [...prefix, n.id];
     const key = path.join('/');
     out.byPath.set(key, { id: n.id, title: n.title, summary: n.summary, path,
