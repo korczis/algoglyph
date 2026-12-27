@@ -79,9 +79,9 @@ claims:
     readout: Error power, settled (measured)
     expect: { against: Noise and what the steps stir up, tolerance: 0.1 }
   - id: found-soon
-    statement: At a rate of 0.02 the weights are within a tenth of the first distance after about 134 samples.
+    statement: 'The square of the distance shrinks by 1 − 2 · rate + rate² · weights a sample on average, so at a rate of 0.02 and eight weights they are within a tenth of the first distance after about 123 samples; nine runs in ten need between 103 and 153.'
     readout: Within a tenth of the way after
-    expect: { value: 134, tolerance: 1 }
+    expect: { value: 123, tolerance: 30 }
 contract:
   version: 1
   runtime:

@@ -134,10 +134,12 @@
             "row": 0,
             "col": 0,
             "uniforms": [
-              0.5,
+              0.875,
               0.5,
               0.75,
-              0.625
+              0.625,
+              0.25,
+              0.125
             ]
           },
           "mutations": [
@@ -158,12 +160,12 @@
     },
     "complexity": "O(k) for a draw from a line of k cells; how many draws are enough depends on the table and is not known beforehand"
   },
-  "declarations_digest": "sha256:6034beaacaf5116e77c1ba67c51aeb9febb6a1570ba56a49188f8bb12d32ae03",
+  "declarations_digest": "sha256:9d8f838145b5599fe80cdb6a6d5740abe64bc1824bdcfa5c985add2662150fc2",
   "sources": {
-    "entry": "sha256:7a0bbf187d7f40c5fc77d99fd6332c26ac56a47e29d68e959a7bc5af38d840c1",
+    "entry": "sha256:56e58b0d0ebbe0993911c305ee32c7cc923ac372953af08afff8501d0262e292",
     "rhai": "sha256:062e699afaf725d356647a347207f482c4a746bd359e2d44951cda480c422ada",
     "cases": "sha256:6b254926d19856256c5d3530ae20cf5af20d375798de647b387559a7a8920269",
-    "readme": "sha256:7a0bbf187d7f40c5fc77d99fd6332c26ac56a47e29d68e959a7bc5af38d840c1",
+    "readme": "sha256:56e58b0d0ebbe0993911c305ee32c7cc923ac372953af08afff8501d0262e292",
     "lean": "sha256:87933efe79fb7ddb18af1d6146bbe8868a0ea8584a751fb09bd0e9d5ce1f758d"
   },
   "versions": {
@@ -216,8 +218,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:6034beaacaf5116e77c1ba67c51aeb9febb6a1570ba56a49188f8bb12d32ae03"
+      "digest": "sha256:9d8f838145b5599fe80cdb6a6d5740abe64bc1824bdcfa5c985add2662150fc2"
     }
   ],
-  "digest": "sha256:896932f93c5c305bbf82343fa5c2b49577efe04e69ead5f838a06b40d1219946"
+  "digest": "sha256:0461681de917306a40c8c01da42632935071a6d1bd71bf4c9a7e17077fe43bac"
 }

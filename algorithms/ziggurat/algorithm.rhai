@@ -69,6 +69,10 @@ fn stack(normal, layers, r) {
     #{ over: top + area / x > 1.0, area: area, edges: edges }
 }
 
+fn to_places(v) {
+    (v * 1e12).round() / 1e12
+}
+
 fn run(input) {
     let normal = input.shape == "normal";
     let low = 1.0;
@@ -78,7 +82,8 @@ fn run(input) {
         if stack(normal, input.layers, middle).over { low = middle; } else { high = middle; }
     }
     let table = stack(normal, input.layers, high);
-    let edges = table.edges;
+    // to twelve places: beyond them exp and ln differ from one machine to the next, and the answer must not
+    let edges = table.edges.map(|e| to_places(e));
     let sides = if normal { 2 } else { 1 };
     let u = input.uniforms;
     let count = u.len();
@@ -110,7 +115,7 @@ fn run(input) {
                         found = true;
                     }
                     used += sides;
-                    x = edges[1] + a;
+                    x = to_places(edges[1] + a);
                 }
                 if !found { break; }
             }
@@ -120,7 +125,7 @@ fn run(input) {
         if how != "missed" { drawn.push(x); }
         at += used;
     }
-    #{ area: table.area, edges: edges, steps: steps, drawn: drawn }
+    #{ area: to_places(table.area), edges: edges, steps: steps, drawn: drawn }
 }
 
 // Apart from the search: every layer is measured, and every try is looked at again from what it says of

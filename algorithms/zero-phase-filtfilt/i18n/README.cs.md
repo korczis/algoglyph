@@ -125,7 +125,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:bb0ee88632e42e3fa253282580fa289f389e5dcc1580073eb36008c897573880` |
+| Kontrakt | verze 1, `sha256:8d7f27d44b5d569a373c2ce7171903e33aedc684ab6e914faceeae8f09f8cbe5` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/zero-phase-filtfilt/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

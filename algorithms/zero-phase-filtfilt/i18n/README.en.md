@@ -125,7 +125,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:bb0ee88632e42e3fa253282580fa289f389e5dcc1580073eb36008c897573880` |
+| Contract | version 1, `sha256:8d7f27d44b5d569a373c2ce7171903e33aedc684ab6e914faceeae8f09f8cbe5` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/zero-phase-filtfilt/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

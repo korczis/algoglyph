@@ -146,10 +146,10 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 
 | Field | Value |
 |---|---|
-| `area` | 0.1761736401187771 |
-| `drawn` | [0.9909524682002563, -0.14767378359529112, 2.5568252589659735, 0.12629701985308361] |
-| `edges` | [2.712053022239344, 2.3383716982472547, 1.9819049364005126, 1.7165081257767818, … 9 items] |
-| `steps` | [{"how":"inside","layer":2,"used":2,"x":0.9909524682002563}, {"how":"edge","layer":7,"used":3,"x":-0.14767378359529112}, {"how":"missed","layer":7,"used":3,"x":-0.4430213507858734}, {"how":"tail","layer":0,"used":4,"x":2.5568252589659735}, {"how":"inside","layer":5,"used":2,"x":0.12629701985308361}] |
+| `area` | 0.176173640119 |
+| `drawn` | [0.9909524682005, -0.1476737835952, 2.556825258966, 0.12629701985310002] |
+| `edges` | [2.712053022239, 2.338371698247, 1.981904936401, 1.716508125777, … 9 items] |
+| `steps` | [{"how":"inside","layer":2,"used":2,"x":0.9909524682005}, {"how":"edge","layer":7,"used":3,"x":-0.1476737835952}, {"how":"missed","layer":7,"used":3,"x":-0.4430213507856}, {"how":"tail","layer":0,"used":4,"x":2.556825258966}, {"how":"inside","layer":5,"used":2,"x":0.12629701985310002}] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
 
