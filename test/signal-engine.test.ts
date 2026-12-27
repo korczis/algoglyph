@@ -139,3 +139,35 @@ describe('signal engine: a panel\'s title on a phone', () => {
     });
   }
 });
+
+describe('signal engine: the names of a spectrum\'s grid lines', () => {
+  // the name of the highest line stands on it, at the top of the plot: at 0 dB of a spectrum that ends
+  // at 5 dB or at 0 dB it ran into the title
+  const spectra = live.map((e) => ({ e, view: [...kernelOf(e.id).run(Object.fromEntries((kernelOf(e.id).params ?? []).map((d) => [d.key, d.value])), 4242, new Meter())].find((v) => v)! }))
+    .filter(({ view }) => view.panels.some((q) => q.kind === 'spectrum'));
+
+  it('there are spectra to check', () => { expect(spectra.length).toBeGreaterThan(5); });
+
+  for (const { e, view } of spectra) {
+    it.each([358, 700, 1100])(`${e.id}: stay clear of the title at %i px, and in their order inside the panel`, (W) => {
+      const H = Math.round(W / (kernelOf(e.id).aspect ?? 16 / 9));
+      const { p, written } = textRecorder();
+      const painter = new Painter(p, { width: W, height: H, thumbnail: false, bg: GROUNDS.dark.bg, fg: GROUNDS.dark.fg,
+        palette: () => lookupPalette('spectral') } as unknown as PlateContext);
+      const boxes = layout(view.panels.length, W, H, view.layout);
+      view.panels.forEach((panel, i) => {
+        if (panel.kind !== 'spectrum') return;
+        written.length = 0;
+        painter.draw(panel, boxes[i]);
+        const first = written.findIndex((w) => /^-?\d+$/.test(w.text));
+        const title = written[first - 1];
+        expect(panel.title.endsWith(title.text)).toBe(true);
+        const names = written.slice(first).filter((w) => /^-?\d+$/.test(w.text) && w.left === written[first].left);
+        // a name is written from its foot up, the title from its head down
+        for (const w of names) expect(w.y - w.size, `"${w.text}"`).toBeGreaterThanOrEqual(title.y + title.size);
+        for (let k = 1; k < names.length; k++) expect(names[k].y).toBeLessThan(names[k - 1].y);
+        expect(names[0].y).toBeLessThan(boxes[i].y + boxes[i].h);
+      });
+    });
+  }
+});

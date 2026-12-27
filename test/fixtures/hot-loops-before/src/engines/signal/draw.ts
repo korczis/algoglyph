@@ -1,5 +1,6 @@
 // Frozen for test/hot-loops: src/engines/signal/draw.ts as it was before fix/hot-loop-imports, verbatim except that
-// imports outside the frozen files point at today's modules under src/.
+// imports outside the frozen files point at today's modules under src/, and that a panel's title takes the lines
+// it needs and a spectrum's plot starts below it, as today's do: that is the layout, not the loop these tests hold.
 // Drawing the signal engine's panels, only through the plate context's colours and the p5
 // instance the stage made. Panels are declarative (trace.ts); this module is the only place
 // they become pixels.
@@ -7,6 +8,7 @@ import type p5 from 'p5';
 import { ramp, type RGB } from '../../../../../../src/core/palette';
 import type { PlateContext } from '../../../../../../src/core/plate';
 import { Raster } from '../../../../../../src/core/raster';
+import { LEADING, wrapLines } from '../../../../../../src/core/wrap';
 import type { ButterflyPanel, LanesPanel, Mark, Panel, PlanePanel, Series, SpectrumPanel, TextPanel,
   WaterfallPanel, WavePanel, XYPanel } from '../../../../../../src/engines/signal/trace';
 
@@ -61,9 +63,17 @@ export class Painter {
     this.ink(190);
     p.textSize(fs);
     p.textAlign(p.LEFT, p.TOP);
-    p.text(title, b.x + 6, b.y + 4);
-    const top = fs + 8;
+    const step = Math.round(fs * LEADING);
+    const lines = wrapLines(title, b.w - 12, (s) => p.textWidth(s));
+    lines.forEach((line, i) => p.text(line, b.x + 6, b.y + 4 + i * step));
+    const top = fs + 8 + (lines.length - 1) * step;
     return { x: b.x + 6, y: b.y + top, w: b.w - 12, h: b.h - top - fs - 6 };
+  }
+
+  private underTitle(a: Box, below: number): Box {
+    if (this.ctx.thumbnail) return a;
+    const down = Math.max(0, (Math.max(8, this.fs - 2) + 1 - below * a.h) / (1 - below));
+    return { ...a, y: a.y + down, h: a.h - down };
   }
 
   private small(text: string, x: number, y: number, ax: 'left' | 'center' | 'right', ay: 'top' | 'bottom' | 'center'): void {
@@ -216,7 +226,7 @@ export class Painter {
   }
 
   private spectrum(s: SpectrumPanel, b: Box): void {
-    const a = this.frame(b, s.title);
+    const a = this.underTitle(this.frame(b, s.title), (s.ceil - Math.floor(s.ceil / 20) * 20) / (s.ceil - s.floor));
     const { p } = this;
     const f = this.ctx.fg;
     const fmin = s.logx ? Math.max(1e-6, s.fmin ?? s.fmax / 1000) : 0;

@@ -71,12 +71,21 @@ export class Painter {
     return { x: b.x + 6, y: b.y + top, w: b.w - 12, h: b.h - top - fs - 6 };
   }
 
+  private get smallSize(): number { return Math.max(8, this.fs - 2); }
+
+  /** The plot lowered until the name above its highest grid line, a share `below` of its height down, clears the title. */
+  private underTitle(a: Box, below: number): Box {
+    if (this.ctx.thumbnail) return a;
+    const down = Math.max(0, (this.smallSize + 1 - below * a.h) / (1 - below));
+    return { ...a, y: a.y + down, h: a.h - down };
+  }
+
   private small(text: string, x: number, y: number, ax: 'left' | 'center' | 'right', ay: 'top' | 'bottom' | 'center'): void {
     if (this.ctx.thumbnail) return;
     const { p } = this;
     p.noStroke();
     this.ink(150);
-    p.textSize(Math.max(8, this.fs - 2));
+    p.textSize(this.smallSize);
     p.textAlign(ax === 'left' ? p.LEFT : ax === 'center' ? p.CENTER : p.RIGHT,
       ay === 'top' ? p.TOP : ay === 'bottom' ? p.BOTTOM : p.CENTER);
     p.text(text, x, y);
@@ -221,7 +230,7 @@ export class Painter {
   }
 
   private spectrum(s: SpectrumPanel, b: Box): void {
-    const a = this.frame(b, s.title);
+    const a = this.underTitle(this.frame(b, s.title), (s.ceil - Math.floor(s.ceil / 20) * 20) / (s.ceil - s.floor));
     const { p } = this;
     const f = this.ctx.fg;
     const fmin = s.logx ? Math.max(1e-6, s.fmin ?? s.fmax / 1000) : 0;
