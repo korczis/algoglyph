@@ -3,10 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
-  adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, LAZY, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline,
+  adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, KEPT, LAZY, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline,
   reloadOnStaleChunk, respond, SKIP_WAITING, STALE_CHUNK_GUARD_MS, STALE_CHUNK_KEY, staleCaches, strategy, SW_FILE,
   type CacheLike, type Container, type Offline, type Registration, type StorageLike,
 } from '../src/core/offline';
+import { NAMES_FILE_PATH } from '../src/ide/model';
 import { DIAGRAMS_DIR } from '../scripts/lib/vite-diagrams.mjs';
 import { distFiles } from '../scripts/lib/vite-offline.mjs';
 
@@ -79,6 +80,11 @@ describe('the precache list is derived from the build output', () => {
     expect(LAZY).toContain('sources/');
     expect(precacheList([FALLBACK, 'sources/manifest.json', 'sources/files/src/core/plate.ts', 'mcp/tools/x.json']))
       .toEqual([FALLBACK, 'mcp/tools/x.json']);
+  });
+
+  it('keeps the names every livebook links, though they lie in a lazy folder', () => {
+    expect(KEPT).toEqual([NAMES_FILE_PATH]);
+    expect(precacheList([FALLBACK, 'sources/manifest.json', NAMES_FILE_PATH])).toEqual([FALLBACK, NAMES_FILE_PATH]);
   });
 
   it('leaves Mermaid\'s chunks (scripts/lib/vite-diagrams.mjs) to be cached when first read', () => {

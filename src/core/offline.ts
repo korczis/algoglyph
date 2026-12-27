@@ -19,6 +19,12 @@ export const FALLBACK = 'index.html';
  * works offline (cache-first).
  */
 export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/'];
+/**
+ * The one small file of a LAZY folder that is precached all the same: the names a rendered document
+ * links (src/ide/model.ts NAMES_FILE_PATH). Every livebook reads it (src/livebook/prose.ts), and a
+ * livebook opens without a network on a visit that never opened one with it.
+ */
+export const KEPT: readonly string[] = ['sources/names.json'];
 /** The LAZY folders that are pages for a reader (ADR 0041), so the sitemap lists them. */
 export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/'];
 /** Files that say what production serves now: the network first, the cache only offline. */
@@ -40,14 +46,14 @@ export function staleCaches(names: readonly string[], current: string): string[]
 
 /**
  * The precache list from the files of a build (paths relative to its root): every file but the
- * worker itself, source maps, dot files and the LAZY folders, sorted. A build without the
+ * worker itself, source maps, dot files and the LAZY folders without their KEPT files, sorted. A build without the
  * fallback page is refused.
  */
 export function precacheList(files: readonly string[]): string[] {
   const keep = files
     .map((f) => f.replaceAll('\\', '/').replace(/^\.?\//, ''))
     .filter((f) => f && f !== SW_FILE && !f.endsWith('.map')
-      && !f.split('/').some((s) => s.startsWith('.')) && !LAZY.some((d) => f.startsWith(d)));
+      && !f.split('/').some((s) => s.startsWith('.')) && (KEPT.includes(f) || !LAZY.some((d) => f.startsWith(d))));
   if (!keep.includes(FALLBACK)) throw new Error(`offline: the build has no ${FALLBACK}`);
   return [...new Set(keep)].sort();
 }
