@@ -128,7 +128,7 @@ path: the validator refuses home paths and source locators, and an untracked den
 | a heavy kernel | Rust in `crates/algoglyph-kernels`, a C ABI in `crates/algoglyph-kernels/src/wasm.rs`, a plate that imports `src/wasm/algoglyph_kernels.wasm?init` | built by `scripts/wasm.sh` |
 | a classification level | a node in `taxonomy.yaml` (any depth) | the tree |
 | a hook file | `hooks/<name>.rhai` (every contracted algorithm) or `algorithms/<id>/hooks/<name>.rhai` (one), defining any of `before`, `start`, `on_event`, `on_<kind>`, `after` | file name; `src/paper/hooks.ts`, the IDE's hooks panel |
-| a proof about a tool | `proofs/<tool>.lean`, its header naming the Rust source it models | file name; `scripts/lean.mjs` |
+| a proof about a tool | `proofs/<tool>.lean`, its header naming the Rust or TypeScript source it models | file name; `scripts/lean.mjs` |
 | a blog post | `content/blog/<date>-<slug>.md` with front matter, an abstract, limitations and cited references | file name; `scripts/papers.mjs` |
 | a check of the facts gate | `tools/checks/<name>.rhai` defining `fn check(file)` + a refused fixture | file name; `algoglyph facts` |
 | a tunable constant of a compiled sorting kernel | the plugin reads `opt.<field>` of `Options::TUNABLE`; the sidecar record's `options` | the manifest (`build.rs`); a range control of the array engine; its law in `test/sorting-options.test.ts` |
@@ -862,6 +862,8 @@ the algorithm and theorems about it, under a header that lists what is proved an
 - **The runtime's proofs** are `proofs/<subject>/proof.lean`, under the same gate.
   `proofs/recorded-output/proof.lean`: a package described from its record is described as its
   examples would describe it, and a changed source is always computed anew.
+  `proofs/flow-function/proof.lean`: a flow whose function block took another contract is a valid
+  graph, holds no connection it did not have, and lost none that could stay.
 - **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.
@@ -1187,7 +1189,22 @@ canon.ts    the canonical parts of a workflow          link.ts     FlowLink: bot
             and its reconstruction                                 bounded decoding
 identity.ts content hashes, node capabilities          repro.ts    what a link may promise: levels
 build.ts    the commit this build was made from                    derived from a run
+function.ts a block that is a function: its contract,  lab.ts      the flow's lanes to the lab's
+            backends, trust                                        WebAssembly module
+function-panel.ts  the Code tab: the Rhai editor of a function block (DOM)
 ```
+
+A **function block** (ADR 0045) is written in the page: its Rhai source is the block, and its typed
+ports, its controls and its run follow as the reader types. The contract is derived, and every run is
+held to it, in Rust (`crates/algoglyph-runtime/src/block.rs`, compiled into the lab's WebAssembly
+module): a list of numbers in `example()` is a series input, a number with `min` and `max` a slider,
+a number without them a scalar input, a switch and a choice themselves; each number and each list of
+the result is an output. `meta()` names units (`params: #{ x: #{ unit: "V", index: "s" } }` and
+`outputs: #{ y: #{ unit: "V", index: "s" } }`), and `check(input, output)` states what must hold of
+every result. The source and the contract travel in the document and in its link. Code that came with
+one does not run until the reader allows it, by digest; the lab derives a foreign contract again and
+refuses a run when it differs. What computes a block is a backend (`BACKENDS` in `function.ts`): two
+functions, `describe` and `run`, and nothing else in the flow names one.
 
 A workflow travels as a link (ADR 0014, `docs/rfc/0002-flowlink-v2.md`): `canon.ts` splits a
 document into topology, configuration, seed and presentation, each with one canonical text that
@@ -1216,9 +1233,12 @@ reporting the engine's own measurement. Every live entry is declared (a node nam
 (an adapter runs it) or inferred (the reason, and a proposed node where the engine has a
 headless runner); the editor's *Catalogue coverage* panel computes the levels on each open.
 
-`npm run flow -- <nodes|coverage|preset|check|run|kernel|kernels|link|sizes|serve>` answers from the same registry, validator
+`npm run flow -- <nodes|coverage|preset|check|run|function|kernel|kernels|link|sizes|serve>` answers from the same registry, validator
 and runtime without a browser: `check -` reads a proposed document from standard input and
 exits 1 when it is refused, so an agent's graph is decided exactly as an import in the page.
+`function <file|->` turns a Rhai source into the node of a graph document, its contract derived by
+the same module the page loads; `run --trust` and `link verify --trust` run the code of a document's function blocks, which
+without it wait, as they do in the page.
 `kernel <id> <file|-> [--trace]` runs one catalogue kernel on a caller's own graph (`{n, edges:
 [{u, v, w, cap, cost}], s, t, side?, params?}`), with the plate's code and engine, and returns its
 result, counts, report and optionally its operation trace; a grid kernel that declares a data form
@@ -1238,8 +1258,8 @@ shape it reads, found from the kernels themselves; each form owes a reference te
 uses it as a backend; `serve` keeps one process for many requests, a JSON request per stdin line
 answered by a JSON line on stdout, so a planner that replans pays the start-up once.
 
-A port carries a series (values in a unit along an axis in a unit), points, a table or
-readouts; units compare exactly, `$` variables bind per node, and a conversion is a node. A
+A port carries a series (values in a unit along an axis in a unit), points, a table, readouts or
+one number in a unit; units compare exactly, `$` variables bind per node, and a conversion is a node. A
 view never writes back along an edge: dragging a point sends a `move` intent to the node that
 owns the points, the store validates and commits it, and the runtime re-runs exactly the nodes
 whose fingerprints changed. A reader's table stays in the tab: the document and its link carry

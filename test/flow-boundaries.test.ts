@@ -8,11 +8,11 @@ import { describe, expect, it } from 'vitest';
 const DIR = 'src/flow';
 const files = readdirSync(DIR).filter((f) => f.endsWith('.ts'));
 const src = (f: string) => readFileSync(`${DIR}/${f}`, 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
-const HEADLESS = ['types.ts', 'node.ts', 'graph.ts', 'store.ts', 'runtime.ts', 'nodes.ts', 'presets.ts', 'derive.ts', 'adapters.ts', 'cli.ts', 'canon.ts', 'link.ts', 'identity.ts', 'repro.ts', 'build.ts', 'studio-model.ts', 'packages.ts'];
+const HEADLESS = ['types.ts', 'node.ts', 'lab.ts', 'function.ts', 'graph.ts', 'store.ts', 'runtime.ts', 'nodes.ts', 'presets.ts', 'derive.ts', 'adapters.ts', 'cli.ts', 'canon.ts', 'link.ts', 'identity.ts', 'repro.ts', 'build.ts', 'studio-model.ts', 'packages.ts'];
 
 describe('flow boundaries', () => {
   it('knows every file of the flow as headless or as the editor', () => {
-    expect(files.sort()).toEqual([...HEADLESS, 'studio.ts'].sort());
+    expect(files.sort()).toEqual([...HEADLESS, 'studio.ts', 'function-panel.ts'].sort());
   });
 
   it.each(HEADLESS)('%s runs without a DOM', (f) => {

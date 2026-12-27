@@ -76,17 +76,27 @@ promise: GitHub Pages serves one build, so an old link runs on today's code (the
 both builds when they differ); and values from transcendental functions may differ in their
 last bits between JavaScript engines, in which case the comparison says so.
 
+## Links that carry code
+
+A function block travels whole: its Rhai source and its contract are in the link. Opening one shows
+the graph and runs nothing of that code. The block waits, its Code tab shows the source, and **Allow
+this code to run** starts it. The code has no network and no files, and is bounded in time and memory.
+What was allowed is remembered in this browser by the digest of the source, so a changed source is
+asked about again. The contract in a link is not believed: it is derived from the source again before
+the first run, and a link whose contract differs is refused (ADR 0045).
+
 ## Command line
 
 The page's codec and validator, headless (`scripts/flow.mjs`, `src/flow/cli.ts`):
 
 ```sh
-npm run flow -- link encode <file|->  [--no-ui] [--pinned] [--codec j|d] [--run] [--base <url>]
+npm run flow -- link encode <file|->  [--no-ui] [--pinned] [--codec j|d] [--run] [--trust] [--base <url>]
 npm run flow -- link decode <url>     # the document the link carries
 npm run flow -- link inspect <url|file>   # parts, sizes, hashes, each node's capability, the level
 npm run flow -- link hash <url|file>
-npm run flow -- link verify <url>
-npm run flow -- run <file|-> [--side <node>=<csv file>]   # run a document; --side attaches a csv node's table, which no link carries
+npm run flow -- link verify <url> [--trust]
+npm run flow -- run <file|-> [--side <node>=<csv file>] [--trust]   # run a document; --side attaches a csv node's table, which no link carries; --trust runs the code of its function blocks
+npm run flow -- function <file|->     # a Rhai source as a function block, its ports derived
 npm run flow -- sizes [--markdown|--timings]
 ```
 

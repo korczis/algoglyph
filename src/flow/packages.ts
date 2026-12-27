@@ -3,7 +3,7 @@
 // manifest's (inferred by `just algo sync` from the capability's contract, never typed here), its
 // run one invocation of the capability. Nothing lists the blocks: adding a folder adds one.
 import { parseToml, type TomlTable } from '../core/toml';
-import { workerClient, type LabClient } from '../livebook/client';
+import { ask } from './lab';
 import type { ParamDef, Params } from '../core/plate';
 import type { NodeDef, PortDecl } from './node';
 import type { PortType, RecordValue, SeriesValue, Value } from './types';
@@ -98,15 +98,8 @@ export function packageNode(m: Manifest, invoke: Invoke): NodeDef | null {
   };
 }
 
-/** The lab in a worker, started on the first run of a block: the page's own runtime. */
-let lab: LabClient | null = null;
-export const labInvoke: Invoke = async (id, input) => {
-  if (typeof Worker === 'undefined') throw new Error(`${id} runs in the page's lab worker; this environment has none`);
-  lab ??= workerClient();
-  const env = await lab.ask({ op: 'invoke', id, input });
-  if (!env.ok) throw new Error(env.error.message);
-  return (env.result as { output: Record<string, unknown> }).output;
-};
+/** The page's own runtime (src/flow/lab.ts), started on the first run of a block. */
+export const labInvoke: Invoke = async (id, input) => (await ask<{ output: Record<string, unknown> }>('packages', { op: 'invoke', id, input })).output;
 
 /** Every block the folders declare, in id order. */
 export function packageNodes(ms: readonly Manifest[] = manifests(), invoke: Invoke = labInvoke): NodeDef[] {

@@ -176,11 +176,11 @@ group('the header', () => {
     expect(describe('x.lean', `${silent}theorem demo_holds : True := trivial\n`).errors.join()).toMatch(/algorithm\.rhai/);
   });
 
-  it('holds a proof about the runtime to naming the Rust it models', () => {
+  it('holds a proof about the runtime to naming the source it models', () => {
     const at = 'proofs/demo/proof.lean';
     const theorem = 'theorem demo_holds : True := trivial\n';
-    expect(describe(at, `${HEADER}${theorem}`).errors.join()).toMatch(/how the Rust source relates/);
-    expect(describe(at, `${HEADER.replace('algorithm.rhai', 'build.rs')}${theorem}`).errors).toEqual([]);
+    expect(describe(at, `${HEADER}${theorem}`).errors.join()).toMatch(/how the source it models \(a \.rs or \.ts file\) relates/);
+    for (const source of ['build.rs', 'src/flow/store.ts']) expect(describe(at, `${HEADER.replace('algorithm.rhai', source)}${theorem}`).errors).toEqual([]);
   });
 
   it('refuses a "Proved" list that cites a theorem the file does not declare', () => {
@@ -228,7 +228,7 @@ group('the repository', () => {
     expect(lakefile).not.toMatch(/roots :=/);
   });
 
-  it('has proofs, each beside its Rhai package or naming the Rust it models, clean and with a header', () => {
+  it('has proofs, each beside its Rhai package or naming the source it models, clean and with a header', () => {
     const { goals, errors } = readOpenGoals(ROOT);
     expect(errors).toEqual([]);
     const all = proofs(ROOT, goals);
@@ -243,7 +243,7 @@ group('the repository', () => {
       if (p.path.startsWith('proofs/')) {
         expect([`proofs/${p.id}/proof.lean`, `proofs/${p.id}.lean`]).toContain(p.path);
         // every source the header names is there
-        const named = [...(moduleDoc(texts.get(p.path)) ?? '').matchAll(/`(crates\/[\w./-]+\.rs)`/g)].map((m) => m[1]);
+        const named = [...(moduleDoc(texts.get(p.path)) ?? '').matchAll(/`((?:crates|src)\/[\w./-]+\.(?:rs|ts))`/g)].map((m) => m[1]);
         expect(named.length).toBeGreaterThan(0);
         for (const file of named) expect(existsSync(join(ROOT, file)), file).toBe(true);
         continue;

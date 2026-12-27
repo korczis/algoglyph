@@ -98,6 +98,12 @@ let studioToken = 0;
 
 /** The flow studio's starred blocks: this browser's own list, never part of a link. */
 const FLOW_FAVORITES_KEY = 'algoglyph.flow.favorites';
+/** Digests of the code of function blocks this reader wrote or allowed (ADR 0045); the newest last. */
+const FLOW_ALLOWED_KEY = 'algoglyph.flow.allowed';
+const FLOW_ALLOWED_CAP = 200;
+const flowAllowed = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(FLOW_ALLOWED_KEY) ?? '[]').filter((t: unknown) => typeof t === 'string'); } catch { return []; }
+};
 
 async function openStudio(query: string, toggleTheme: () => void): Promise<void> {
   const token = ++studioToken;
@@ -115,6 +121,13 @@ async function openStudio(query: string, toggleTheme: () => void): Promise<void>
       history.replaceState(null, '', `#/flow?${q}`);
     },
     toggleTheme,
+    allowed: {
+      read: flowAllowed,
+      add: (key, instead) => {
+        const keys = [...flowAllowed().filter((k) => k !== key && k !== instead), key].slice(-FLOW_ALLOWED_CAP);
+        try { localStorage.setItem(FLOW_ALLOWED_KEY, JSON.stringify(keys)); } catch { /* this page only */ }
+      },
+    },
     favorites: {
       read: () => {
         try { return JSON.parse(localStorage.getItem(FLOW_FAVORITES_KEY) ?? '[]').filter((t: unknown) => typeof t === 'string'); } catch { return []; }
@@ -138,7 +151,7 @@ async function openBook(key: string, query: string): Promise<void> {
   if (token !== bookToken || !host) return;
   bookPage?.unmount();
   bookRoute = `${key}?${query}`;
-  bookPage = mountBook(host, { key, query, theme: currentTheme, go: (hash) => { location.hash = hash; } });
+  bookPage = mountBook(host, { key, query, theme: currentTheme, go: (hash) => { location.hash = hash; }, flowAllowed });
 }
 
 function closeBook(): void {

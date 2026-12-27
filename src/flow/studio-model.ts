@@ -5,7 +5,7 @@
 // exactly what the page draws (test/flow-studio-model.test.ts).
 import type { ParamDef, Params, ParamValue } from '../core/plate';
 import type { Edge, GraphDoc } from './graph';
-import type { AnyNodeDef, Category, Registry, View } from './node';
+import { defOf, type AnyNodeDef, type Category, type Registry, type View } from './node';
 import type { Execution, NodeTrace } from './runtime';
 import { KINDS, show, type PortType } from './types';
 
@@ -231,7 +231,7 @@ export interface DocSummary { nodes: number; edges: number; ports: number; param
 
 /** What a restored graph holds, counted from its document and the registry, before it is opened. */
 export function docSummary(doc: GraphDoc, reg: Registry): DocSummary {
-  const defs = doc.nodes.map((n) => reg.get(n.type));
+  const defs = doc.nodes.map((n) => defOf(reg, n));
   return {
     nodes: doc.nodes.length,
     edges: doc.edges.length,
@@ -271,7 +271,8 @@ export interface KindRow { kind: PortType['kind']; title: string; holds: string;
 
 export function typeSystem(reg: Registry, term = ''): KindRow[] {
   const q = term.trim().toLowerCase();
-  const defs = [...reg.values()].filter((d) => !q || d.title.toLowerCase().includes(q) || d.type.includes(q));
+  // a block whose state decides its ports is listed with the ones it starts with
+  const defs = [...reg.values()].filter((d) => !q || d.title.toLowerCase().includes(q) || d.type.includes(q)).map((d) => defOf(reg, d)!);
   return (Object.keys(KINDS) as PortType['kind'][]).map((kind) => ({
     kind, ...KINDS[kind],
     makes: defs.filter((d) => d.outputs.some((p) => p.type.kind === kind)).map((d) => d.type),
