@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 030f7991420b3326d071643fd89e52867e07d8a112c6182bda3a97ddba660f22
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  With enough fuel each search returns a shortest path, read off its parents, or says that no walk exists;
+  A* processes no cell that Dijkstra does not; and the default map's counts are computed by the kernel.
+open:
+  - point: The heap is modelled as a sorted list, and that the two pop in the same order is not proved.
+    why: True. The header lists it under "Not proved"; the engine's tests compare the runs.
+  - point: How the engine encodes a failed search, an empty path and no cost, is not modelled.
+    why: True. The model reads a path only from a found result.
+  - point: The size of the event trace, and the number of stale entries skipped, have no theorem.
+    why: True. The trace is for the page's replay; the header lists it.

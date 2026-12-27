@@ -52,6 +52,10 @@ node scripts/capability-matrix.mjs --callable
 step "Lean 4 proofs (the pinned toolchain; no sorry, admit or axiom; a planted sorry refused)"
 node scripts/lean.mjs
 node scripts/lean.mjs --negative-control
+node scripts/lean-debt.mjs --base "$(git merge-base origin/main HEAD)"
+node scripts/lean-debt.mjs --negative-control
+node scripts/lean-review.mjs --base "$(git merge-base origin/main HEAD)"
+node scripts/lean-review.mjs --negative-control
 
 step "Rust kernels (native tests, wasm32 build)"
 scripts/wasm.sh
