@@ -1,0 +1,184 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "crc-division",
+  "note": "Reference cases written apart from algorithm.rhai: the published check values of five models on the bytes of 123456789, and three values worked by hand. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each check value to Lean.",
+  "cases": [
+    {
+      "id": "crc8-check",
+      "why": "the published check value of CRC-8, 0xF4",
+      "input": {
+        "message": [
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "width": 8,
+        "poly": 7,
+        "init": 0,
+        "reflect": false,
+        "final_xor": 0
+      },
+      "expect": {
+        "check": 244
+      }
+    },
+    {
+      "id": "crc16-ccitt-false-check",
+      "why": "the published check value 0x29B1, a register that starts at all ones",
+      "input": {
+        "message": [
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "width": 16,
+        "poly": 4129,
+        "init": 65535,
+        "reflect": false,
+        "final_xor": 0
+      },
+      "expect": {
+        "check": 10673
+      }
+    },
+    {
+      "id": "crc24-openpgp-check",
+      "why": "the published check value 0x21CF02",
+      "input": {
+        "message": [
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "width": 24,
+        "poly": 8801531,
+        "init": 11994318,
+        "reflect": false,
+        "final_xor": 0
+      },
+      "expect": {
+        "check": 2215682
+      }
+    },
+    {
+      "id": "crc32-check",
+      "why": "the published check value 0xCBF43926: reflected, and XORed at the end",
+      "input": {
+        "message": [
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "width": 32,
+        "poly": 79764919,
+        "init": 4294967295,
+        "reflect": true,
+        "final_xor": 4294967295
+      },
+      "expect": {
+        "check": 3421780262
+      }
+    },
+    {
+      "id": "crc5-usb-check",
+      "why": "a register narrower than a byte: the published check value 0x19 of CRC-5/USB",
+      "input": {
+        "message": [
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "width": 5,
+        "poly": 5,
+        "init": 31,
+        "reflect": true,
+        "final_xor": 31
+      },
+      "expect": {
+        "check": 25
+      }
+    },
+    {
+      "id": "empty-message",
+      "why": "nothing to divide: the start of the register is the remainder",
+      "input": {
+        "message": [],
+        "width": 8,
+        "poly": 7,
+        "init": 165,
+        "reflect": false,
+        "final_xor": 0
+      },
+      "expect": {
+        "check": 165
+      }
+    },
+    {
+      "id": "one-bit-set",
+      "why": "the byte 1 is x^0, so the remainder is the generator without its leading term",
+      "input": {
+        "message": [
+          1
+        ],
+        "width": 8,
+        "poly": 7,
+        "init": 0,
+        "reflect": false,
+        "final_xor": 0
+      },
+      "expect": {
+        "check": 7
+      }
+    },
+    {
+      "id": "zero-message",
+      "why": "a zero dividend leaves zero, however long it is",
+      "input": {
+        "message": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "width": 16,
+        "poly": 4129,
+        "init": 0,
+        "reflect": false,
+        "final_xor": 0
+      },
+      "expect": {
+        "check": 0
+      }
+    }
+  ]
+}

@@ -6,15 +6,13 @@ title: "Strings and text: Rhai and Lean, batch 3"
 slug: strings-and-text-rhai-packages-batch-3
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: lzw-compression, run-length-encoding, crc-division, entropy-map, ico-check-digit."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: lzw-compression, run-length-encoding, entropy-map, ico-check-digit."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/lzw-compression
   - algorithms/lzw-compression/README.md
   - algorithms/run-length-encoding
   - algorithms/run-length-encoding/README.md
-  - algorithms/crc-division
-  - algorithms/crc-division/README.md
   - algorithms/entropy-map
   - algorithms/entropy-map/README.md
   - algorithms/ico-check-digit

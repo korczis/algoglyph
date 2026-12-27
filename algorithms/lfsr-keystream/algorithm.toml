@@ -11,17 +11,125 @@ taxonomy = "strings/cryptology"
 [parts]
 readme = true
 manifest = true
-rhai = false
-lean = false
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
-tests = false
+tests = true
 benches = true
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+
+[[flow.inputs]]
+id = "message"
+label = "Message"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "taps"
+label = "Taps"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["period"]
+
+[[flow.outputs]]
+id = "cipher"
+label = "Cipher"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "keystream"
+label = "Keystream"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "state"
+label = "State"
+kind = "range"
+min = 1
+max = 65535
+step = 1
+value = 103
+
+[[flow.params]]
+key = "width"
+label = "Register bits"
+kind = "range"
+min = 3
+max = 16
+step = 1
+value = 8
+
+[capability]
+id = "algoglyph.lfsr-keystream"
+tool = "algoglyph_lfsr-keystream"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/lfsr-keystream/algorithm.rhai"
+digest = "sha256:60df9e70aeaf31a8dc734edc0cd89235d50faaa8a4686c8754e999a3699d09df"
+contract_digest = "sha256:d9ab9b0910b7c6592e9ab6c676e6d5872d737ae922d6c9499edd98c5b3f52624"
+check = true
+
+[[capability.params]]
+default = [107, 101, 121]
+help = "the message's bytes, each 0 to 255"
+label = "Message"
+max_items = 256
+path = "message"
+type = "json"
+
+[[capability.params]]
+default = 103
+help = "the starting state, below 2^width; zero would never change"
+label = "State"
+max = 65535
+min = 1
+path = "state"
+type = "integer"
+
+[[capability.params]]
+default = [8, 6, 5, 4]
+help = "exponents of the feedback polynomial: distinct, 1 to the width, the width among them"
+label = "Taps"
+max_items = 16
+path = "taps"
+type = "json"
+
+[[capability.params]]
+default = 8
+label = "Register bits"
+max = 16
+min = 3
+path = "width"
+type = "integer"
+
+[[capability.views]]
+keys = ["period"]
+kind = "readouts"
+
+[[capability.views]]
+key = "cipher"
+kind = "chart"
+
+[[capability.views]]
+key = "keystream"
+kind = "chart"

@@ -20,6 +20,7 @@ import * as m_civil_days from './civil-days.mjs';
 import * as m_comb_sort from './comb-sort.mjs';
 import * as m_connected_components from './connected-components.mjs';
 import * as m_counting_sort from './counting-sort.mjs';
+import * as m_crc_division from './crc-division.mjs';
 import * as m_critical_path from './critical-path.mjs';
 import * as m_cycle_sort from './cycle-sort.mjs';
 import * as m_dag_path_labels from './dag-path-labels.mjs';
@@ -47,11 +48,13 @@ import * as m_horner_evaluation from './horner-evaluation.mjs';
 import * as m_huffman_coding from './huffman-coding.mjs';
 import * as m_insertion_sort from './insertion-sort.mjs';
 import * as m_interval_cover from './interval-cover.mjs';
+import * as m_josephus_circle from './josephus-circle.mjs';
 import * as m_kahn_waves from './kahn-waves.mjs';
 import * as m_karatsuba from './karatsuba.mjs';
 import * as m_kepler_orbits from './kepler-orbits.mjs';
 import * as m_knuth_morris_pratt from './knuth-morris-pratt.mjs';
 import * as m_kosaraju_scc from './kosaraju-scc.mjs';
+import * as m_lfsr_keystream from './lfsr-keystream.mjs';
 import * as m_library_sort from './library-sort.mjs';
 import * as m_linear_congruential from './linear-congruential.mjs';
 import * as m_longest_common_subsequence from './longest-common-subsequence.mjs';
@@ -110,6 +113,7 @@ export const MODULES = {
   'comb-sort.mjs': m_comb_sort,
   'connected-components.mjs': m_connected_components,
   'counting-sort.mjs': m_counting_sort,
+  'crc-division.mjs': m_crc_division,
   'critical-path.mjs': m_critical_path,
   'cycle-sort.mjs': m_cycle_sort,
   'dag-path-labels.mjs': m_dag_path_labels,
@@ -137,11 +141,13 @@ export const MODULES = {
   'huffman-coding.mjs': m_huffman_coding,
   'insertion-sort.mjs': m_insertion_sort,
   'interval-cover.mjs': m_interval_cover,
+  'josephus-circle.mjs': m_josephus_circle,
   'kahn-waves.mjs': m_kahn_waves,
   'karatsuba.mjs': m_karatsuba,
   'kepler-orbits.mjs': m_kepler_orbits,
   'knuth-morris-pratt.mjs': m_knuth_morris_pratt,
   'kosaraju-scc.mjs': m_kosaraju_scc,
+  'lfsr-keystream.mjs': m_lfsr_keystream,
   'library-sort.mjs': m_library_sort,
   'linear-congruential.mjs': m_linear_congruential,
   'longest-common-subsequence.mjs': m_longest_common_subsequence,

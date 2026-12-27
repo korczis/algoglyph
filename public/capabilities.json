@@ -8425,6 +8425,360 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:cfb459644786548f85b21e68ea04e0dcd512d222aee0874ea700f4408de02a4f",
+        "origin": {
+          "check": true,
+          "digest": "sha256:47c3a88f18232370a258956f6ed80c5b29eeeb773da5b8498a2cf1271c42b6ec",
+          "entry": "crc-division",
+          "kind": "rhai",
+          "package": "crc-division",
+          "path": "algorithms/crc-division/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0,
+            "help": "XORed into the result, below 2^w",
+            "label": "Final xor",
+            "max": 4294967295,
+            "min": 0,
+            "path": "final_xor",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "help": "the register's start, below 2^w",
+            "label": "Init",
+            "max": 4294967295,
+            "min": 0,
+            "path": "init",
+            "type": "integer"
+          },
+          {
+            "default": [
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ],
+            "help": "the message's bytes, each 0 to 255",
+            "label": "Message",
+            "max_items": 256,
+            "path": "message",
+            "type": "json"
+          },
+          {
+            "default": 7,
+            "help": "the generator without its leading x^w, below 2^w",
+            "label": "Poly",
+            "max": 4294967295,
+            "min": 1,
+            "path": "poly",
+            "type": "integer"
+          },
+          {
+            "default": false,
+            "help": "take each byte least significant bit first, and reverse the remainder",
+            "label": "Reflect",
+            "path": "reflect",
+            "type": "boolean"
+          },
+          {
+            "default": 8,
+            "label": "Width w",
+            "max": 32,
+            "min": 3,
+            "path": "width",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "check",
+              "remainder",
+              "steps",
+              "xors"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "quotient",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "final_xor": 0,
+            "init": 0,
+            "message": [
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ],
+            "poly": 7,
+            "reflect": false,
+            "width": 8
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "final_xor": 0,
+            "init": 65535,
+            "message": [
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ],
+            "poly": 4129,
+            "reflect": false,
+            "width": 16
+          },
+          "name": "ccitt_false"
+        },
+        {
+          "input": {
+            "final_xor": 0,
+            "init": 11994318,
+            "message": [
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ],
+            "poly": 8801531,
+            "reflect": false,
+            "width": 24
+          },
+          "name": "openpgp"
+        },
+        {
+          "input": {
+            "final_xor": 4294967295,
+            "init": 4294967295,
+            "message": [
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57
+            ],
+            "poly": 79764919,
+            "reflect": true,
+            "width": 32
+          },
+          "name": "zlib"
+        }
+      ],
+      "id": "algoglyph.crc-division",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "final_xor": {
+            "description": "XORed into the result, below 2^w",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "init": {
+            "description": "the register's start, below 2^w",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "message": {
+            "description": "the message's bytes, each 0 to 255",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          },
+          "poly": {
+            "description": "the generator without its leading x^w, below 2^w",
+            "maximum": 4294967295,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reflect": {
+            "description": "take each byte least significant bit first, and reverse the remainder",
+            "type": "boolean"
+          },
+          "width": {
+            "maximum": 32,
+            "minimum": 3,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "final_xor",
+          "init",
+          "message",
+          "poly",
+          "reflect",
+          "width"
+        ],
+        "title": "CRC as polynomial division request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "check": {
+            "type": "integer"
+          },
+          "quotient": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "remainder": {
+            "type": "integer"
+          },
+          "steps": {
+            "type": "integer"
+          },
+          "xors": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "check",
+          "quotient",
+          "remainder",
+          "steps",
+          "xors"
+        ],
+        "title": "CRC as polynomial division result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Read the message as a polynomial over GF(2), append w zero bits, and divide by the generator x^w + `poly`: wherever the leading bit is 1 the generator is XORed in, and where it is 0 the division moves on. The w bits left over are the remainder, and the check value is made of them.",
+      "title": "CRC as polynomial division"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:2beb67e4a48f9f3515668c0275eacf52181274879ca790927061521c6d6de539",
         "origin": {
           "check": true,
@@ -18829,6 +19183,219 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:59a36a29d2ed66c57be06739250171233ad8ca23185020679ac9e1582be65f02",
+        "origin": {
+          "check": true,
+          "digest": "sha256:273d74e0e93ab6635d183337eacaa4e148fc76e9c4fee2e61649bf52de21a84b",
+          "entry": "josephus-circle",
+          "kind": "rhai",
+          "package": "josephus-circle",
+          "path": "algorithms/josephus-circle/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 5,
+            "label": "Every",
+            "max": 200,
+            "min": 1,
+            "path": "every",
+            "type": "integer"
+          },
+          {
+            "default": 9,
+            "label": "People",
+            "max": 200,
+            "min": 1,
+            "path": "people",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "links",
+              "removals",
+              "survivor"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "order",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "every": 5,
+            "people": 9
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "every": 3,
+            "people": 41
+          },
+          "name": "legend"
+        },
+        {
+          "input": {
+            "every": 2,
+            "people": 64
+          },
+          "name": "power_of_two"
+        }
+      ],
+      "id": "algoglyph.josephus-circle",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "every": {
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "people": {
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "every",
+          "people"
+        ],
+        "title": "Josephus problem request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "links": {
+            "type": "integer"
+          },
+          "order": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "removals": {
+            "type": "integer"
+          },
+          "survivor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "links",
+          "order",
+          "removals",
+          "survivor"
+        ],
+        "title": "Josephus problem result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "People stand in a circle and every M-th one leaves until one is left. The people are nodes of a circular linked list kept as an array of next indices: counting follows M − 1 links, and the M-th person leaves by one relink of the person before.",
+      "title": "Josephus problem"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:c9661170a12004392f65b91a6e1a0cca2b13bcfd02b73ae1ed1374ba591d7c2e",
         "origin": {
           "check": true,
@@ -20532,6 +21099,294 @@
       },
       "summary": "Split the vertices of a directed graph into its strong components, the largest sets in which every vertex reaches every other, by two plain searches: one against the edges to find an order, one along them to collect the components.",
       "title": "Strong components (Kosaraju)"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:d9ab9b0910b7c6592e9ab6c676e6d5872d737ae922d6c9499edd98c5b3f52624",
+        "origin": {
+          "check": true,
+          "digest": "sha256:60df9e70aeaf31a8dc734edc0cd89235d50faaa8a4686c8754e999a3699d09df",
+          "entry": "lfsr-keystream",
+          "kind": "rhai",
+          "package": "lfsr-keystream",
+          "path": "algorithms/lfsr-keystream/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              107,
+              101,
+              121
+            ],
+            "help": "the message's bytes, each 0 to 255",
+            "label": "Message",
+            "max_items": 256,
+            "path": "message",
+            "type": "json"
+          },
+          {
+            "default": 103,
+            "help": "the starting state, below 2^width; zero would never change",
+            "label": "State",
+            "max": 65535,
+            "min": 1,
+            "path": "state",
+            "type": "integer"
+          },
+          {
+            "default": [
+              8,
+              6,
+              5,
+              4
+            ],
+            "help": "exponents of the feedback polynomial: distinct, 1 to the width, the width among them",
+            "label": "Taps",
+            "max_items": 16,
+            "path": "taps",
+            "type": "json"
+          },
+          {
+            "default": 8,
+            "label": "Register bits",
+            "max": 16,
+            "min": 3,
+            "path": "width",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "period"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "cipher",
+            "kind": "chart"
+          },
+          {
+            "key": "keystream",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "message": [
+              107,
+              101,
+              121
+            ],
+            "state": 103,
+            "taps": [
+              8,
+              6,
+              5,
+              4
+            ],
+            "width": 8
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "message": [
+              0,
+              0
+            ],
+            "state": 1,
+            "taps": [
+              4,
+              2
+            ],
+            "width": 4
+          },
+          "name": "short_period"
+        },
+        {
+          "input": {
+            "message": [
+              104,
+              105
+            ],
+            "state": 44257,
+            "taps": [
+              16,
+              15,
+              13,
+              4
+            ],
+            "width": 16
+          },
+          "name": "sixteen_bits"
+        }
+      ],
+      "id": "algoglyph.lfsr-keystream",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "description": "the message's bytes, each 0 to 255",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 256,
+            "type": "array"
+          },
+          "state": {
+            "description": "the starting state, below 2^width; zero would never change",
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "taps": {
+            "description": "exponents of the feedback polynomial: distinct, 1 to the width, the width among them",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "width": {
+            "maximum": 16,
+            "minimum": 3,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "message",
+          "state",
+          "taps",
+          "width"
+        ],
+        "title": "Linear-feedback shift register request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "cipher": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "keystream": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "period": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cipher",
+          "keystream",
+          "period"
+        ],
+        "title": "Linear-feedback shift register result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A register of w bits shifts right once per step. The bit that leaves on the right is the keystream bit, and the bit that enters on the left is the XOR of the tapped cells, whose numbers are the exponents of the feedback polynomial. XORing the keystream with the message encrypts it, and XORing again decrypts it.",
+      "title": "Linear-feedback shift register"
     },
     {
       "catalogue": [],

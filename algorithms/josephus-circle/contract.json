@@ -1,0 +1,173 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "josephus-circle",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "circle-in-range",
+          "statement": "people and every are integers from 1 to 200, the package's declared bounds."
+        }
+      ],
+      "oracle": "josephus-circle-reference",
+      "properties": [
+        "josephus-survivor-by-recurrence",
+        "josephus-order-replays",
+        "josephus-everyone-once",
+        "josephus-work-counted"
+      ],
+      "trace": {
+        "path": "order",
+        "adapter": "josephus-order"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that the elimination on a list ends, that the person it leaves is the one the recurrence of the check names, for every circle and every count, and the closed form for M = 2, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.JosephusCircle",
+          "title": "Josephus problem, the reference cases stated to Lean",
+          "statement": "survivor {people} {every} = {survivor}",
+          "proof": "by rw [survivor_eq (by decide)]; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "for k in 1..input.every {",
+          "replace": "for k in 1..=input.every {"
+        },
+        "editViolates": "josephus-order-replays",
+        "editLabel": "the order they leave",
+        "stepWord": "Person",
+        "lieViolates": [
+          "josephus-survivor-by-recurrence",
+          "josephus-order-replays",
+          "josephus-work-counted"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Remove every M-th person from a circular linked list with one relink each.",
+        "Check the simulation against the closed form for M = 2."
+      ],
+      "misconceptions": [
+        "The survivor is always near the end of the circle; for M = 2 and a power of two it is the first person.",
+        "Finding the survivor needs the whole elimination; a recurrence on the number of people gives it in N - 1 steps."
+      ],
+      "exercises": [
+        {
+          "id": "count-one-more",
+          "prompt": "Follow one link more before each removal, so that every (M + 1)-th person leaves, then run it and read which properties the independent oracle names.",
+          "input": {
+            "people": 9,
+            "every": 5
+          },
+          "mutations": [
+            {
+              "find": "for k in 1..input.every {",
+              "replace": "for k in 1..=input.every {"
+            }
+          ],
+          "violates": [
+            "josephus-survivor-by-recurrence",
+            "josephus-order-replays",
+            "josephus-work-counted"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same miscount with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "people": 9,
+            "every": 5
+          },
+          "mutations": [
+            {
+              "find": "for k in 1..input.every {",
+              "replace": "for k in 1..=input.every {"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "josephus-survivor-by-recurrence",
+            "josephus-order-replays",
+            "josephus-work-counted"
+          ]
+        }
+      ]
+    },
+    "complexity": "(N − 1)(M − 1) link steps and N − 1 removals"
+  },
+  "declarations_digest": "sha256:d39d2cb1e394b3668e6dccf4674813295ae8a530999173b0f7929cbc5306a046",
+  "sources": {
+    "entry": "sha256:260152a46de3715d194c1bbb494caa5fa1e8ee8f5161cac3a9806016ada8debe",
+    "rhai": "sha256:273d74e0e93ab6635d183337eacaa4e148fc76e9c4fee2e61649bf52de21a84b",
+    "cases": "sha256:632cb4902d44595af0f8b31e9d9d336fbeb509b207d7e94856b60bb0db7b2122",
+    "readme": "sha256:260152a46de3715d194c1bbb494caa5fa1e8ee8f5161cac3a9806016ada8debe",
+    "lean": "sha256:4107487bdf2a1496f3f88fb6074beac2687b77bebe80a6a0171a782764bfda32"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:59a36a29d2ed66c57be06739250171233ad8ca23185020679ac9e1582be65f02"
+    }
+  },
+  "registry": {
+    "validators": [
+      "circle-in-range"
+    ],
+    "oracle": "josephus-circle-reference",
+    "properties": [
+      "josephus-survivor-by-recurrence",
+      "josephus-order-replays",
+      "josephus-everyone-once",
+      "josephus-work-counted"
+    ],
+    "adapter": "josephus-order"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/josephus-circle/algorithm.lean",
+      "digest": "sha256:4107487bdf2a1496f3f88fb6074beac2687b77bebe80a6a0171a782764bfda32",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:d39d2cb1e394b3668e6dccf4674813295ae8a530999173b0f7929cbc5306a046"
+    }
+  ],
+  "digest": "sha256:f5d335415aa30b1a43615b409570401d409a02caaa6ca2d16d13421e43dbb229"
+}

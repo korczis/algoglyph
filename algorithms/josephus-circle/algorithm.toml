@@ -11,17 +11,82 @@ taxonomy = "foundations/structures"
 [parts]
 readme = true
 manifest = true
-rhai = false
-lean = false
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = true
 rust = false
-tests = false
+tests = true
 benches = true
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+inputs = []
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["links", "removals", "survivor"]
+
+[[flow.outputs]]
+id = "order"
+label = "Order"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "every"
+label = "Every"
+kind = "range"
+min = 1
+max = 200
+step = 1
+value = 5
+
+[[flow.params]]
+key = "people"
+label = "People"
+kind = "range"
+min = 1
+max = 200
+step = 1
+value = 9
+
+[capability]
+id = "algoglyph.josephus-circle"
+tool = "algoglyph_josephus-circle"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/josephus-circle/algorithm.rhai"
+digest = "sha256:273d74e0e93ab6635d183337eacaa4e148fc76e9c4fee2e61649bf52de21a84b"
+contract_digest = "sha256:59a36a29d2ed66c57be06739250171233ad8ca23185020679ac9e1582be65f02"
+check = true
+
+[[capability.params]]
+default = 5
+label = "Every"
+max = 200
+min = 1
+path = "every"
+type = "integer"
+
+[[capability.params]]
+default = 9
+label = "People"
+max = 200
+min = 1
+path = "people"
+type = "integer"
+
+[[capability.views]]
+keys = ["links", "removals", "survivor"]
+kind = "readouts"
+
+[[capability.views]]
+key = "order"
+kind = "chart"

@@ -1,0 +1,14 @@
+{
+  "requests": [
+    {"id":"one-person","input":{"people":1,"every":7}},
+    {"id":"two-people","input":{"people":2,"every":3}},
+    {"id":"everyone-in-turn","input":{"people":6,"every":1}},
+    {"id":"largest","input":{"people":200,"every":200}}
+  ],
+  "lies": [
+    {"id":"wrong-survivor","input":{"people":9,"every":5},"set":{"/survivor":9}},
+    {"id":"wrong-links","input":{"people":9,"every":5},"set":{"/links":31}},
+    {"id":"wrong-removals","input":{"people":9,"every":5},"set":{"/removals":9}},
+    {"id":"wrong-order","input":{"people":3,"every":1},"set":{"/order/0":2}}
+  ]
+}

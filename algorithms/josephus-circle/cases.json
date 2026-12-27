@@ -1,0 +1,106 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "josephus-circle",
+  "note": "Reference cases written apart from algorithm.rhai: each survivor comes from the recurrence on the number of people. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each survivor to Lean.",
+  "cases": [
+    {
+      "id": "one-person",
+      "why": "nobody leaves",
+      "input": {
+        "people": 1,
+        "every": 7
+      },
+      "expect": {
+        "survivor": 1
+      }
+    },
+    {
+      "id": "two-people",
+      "why": "the count wraps round a circle of two",
+      "input": {
+        "people": 2,
+        "every": 3
+      },
+      "expect": {
+        "survivor": 2
+      }
+    },
+    {
+      "id": "everyone-in-turn",
+      "why": "M = 1: they leave in order and the last one stays",
+      "input": {
+        "people": 6,
+        "every": 1
+      },
+      "expect": {
+        "survivor": 6
+      }
+    },
+    {
+      "id": "textbook",
+      "why": "nine people, every fifth leaves",
+      "input": {
+        "people": 9,
+        "every": 5
+      },
+      "expect": {
+        "survivor": 8
+      }
+    },
+    {
+      "id": "legend",
+      "why": "41 people, every third leaves",
+      "input": {
+        "people": 41,
+        "every": 3
+      },
+      "expect": {
+        "survivor": 31
+      }
+    },
+    {
+      "id": "power-of-two",
+      "why": "M = 2 and a power of two: the first person stays",
+      "input": {
+        "people": 64,
+        "every": 2
+      },
+      "expect": {
+        "survivor": 1
+      }
+    },
+    {
+      "id": "past-a-power-of-two",
+      "why": "M = 2 and 64 + 7 people: number 2 * 7 + 1",
+      "input": {
+        "people": 71,
+        "every": 2
+      },
+      "expect": {
+        "survivor": 15
+      }
+    },
+    {
+      "id": "count-longer-than-the-circle",
+      "why": "M is far larger than N, so the count goes round many times",
+      "input": {
+        "people": 5,
+        "every": 200
+      },
+      "expect": {
+        "survivor": 3
+      }
+    },
+    {
+      "id": "largest",
+      "why": "both numbers at their bound",
+      "input": {
+        "people": 200,
+        "every": 200
+      },
+      "expect": {
+        "survivor": 149
+      }
+    }
+  ]
+}
