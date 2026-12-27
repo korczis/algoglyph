@@ -54,16 +54,16 @@ fn check(input, output) {
         return false;
     }
     let peak = 0.0;
-    let loudest = 0.0;
     for (s, n) in output.steps {
         let x = input.samples[n].to_float();
-        loudest = max(loudest, max(x.abs(), s.fed.abs()));
         peak = max(peak, s.value.abs());
         let early = n < input.delay;
         let past = if early { 0.0 } else { input.forward * input.samples[n - input.delay] + input.back * output.steps[n - input.delay].value };
         let end = if early { 0.0 } else { output.steps[n - input.delay].fed };
-        if s.n != n || (s.value - x - past).abs() > 1e-9 * loudest
-            || (s.end - end).abs() > 1e-9 * loudest || (s.fed - x - input.back * end).abs() > 1e-9 * loudest {
+        // what a number may be off by is a part of the numbers it is made of
+        let size = 1e-12 * (x.abs() + (input.forward.to_float().abs() + input.back.to_float().abs()) * end.abs());
+        if s.n != n || (s.value - x - past).abs() > size
+            || s.end != end || (s.fed - x - input.back * end).abs() > size {
             return false;
         }
     }

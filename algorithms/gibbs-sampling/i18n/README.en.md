@@ -132,7 +132,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:896932f93c5c305bbf82343fa5c2b49577efe04e69ead5f838a06b40d1219946` |
+| Contract | version 1, `sha256:0461681de917306a40c8c01da42632935071a6d1bd71bf4c9a7e17077fe43bac` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/gibbs-sampling/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

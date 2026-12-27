@@ -105,7 +105,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that for every signal, both gains and every line a second comb with the gains exchanged and turned round gives the signal back exactly, that one value goes out for each that comes in, that the output obeys the recursion between input and output, and that every reference case has the values stated. Nothing proves where the teeth lie or how high they are, that the output stays bounded, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions, that for every signal, both gains and every line a second comb with the gains exchanged and turned round gives the signal back exactly when both start with the same line, that one value goes out for each that comes in, that the loop itself, from an empty line, obeys the recursion between input and output at every sample, that the output is therefore the input and its echoes with the weights stated, and that every reference case has the values stated. Nothing proves where the teeth lie or how high they are, that the output stays bounded, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.CombFilter
@@ -129,7 +129,7 @@ Speak into a long pipe and the voice comes back hollow. The far end sends it bac
 
 **Turned round.** With a gain below zero every echo comes back upside down. The teeth and the gaps change places, and a constant is weakened instead of raised.
 
-**Undone.** A comb can be taken out again. Send the result through a comb whose two gains are exchanged and have the other sign, and the first signal is there, exactly. Lean proves that for every signal. This is how a known echo is removed.
+**Undone.** A comb can be taken out again. Send the result through a comb whose two gains are exchanged and have the other sign, and the first signal is there, exactly, when both lines start with the same values, empty ones for instance. The script takes gains up to 0.999 in size for what goes back, so it can take out a comb whose forward gain is no larger than that. Lean proves that for every signal. This is how a known echo is removed.
 
 <!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 

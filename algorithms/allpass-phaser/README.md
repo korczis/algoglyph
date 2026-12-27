@@ -102,7 +102,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that for every sample and any number of stages the energy that came into the chain less the energy that went out is one less the squared gain times what the stages gained, that a chain whose gain stands still therefore loses nothing and makes nothing over any signal, that the moving gain stays between low and high, and that every reference case has the values stated. Nothing proves that energy is kept while the gain moves, which is not so, where the notches stand, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions, that for every sample and any number of stages the energy that came into the chain less the energy that went out is one less the squared gain times what the stages gained, that a chain whose gain stands still therefore loses nothing and makes nothing over any signal, that the whole phaser, its gain moving, is the sample and the mix of what the stages make of the signal one after the other, that the moving gain stays between low and high, and that every reference case has the values stated. Nothing proves that energy is kept while the gain moves, which is not so, where the notches stand, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.AllpassPhaser

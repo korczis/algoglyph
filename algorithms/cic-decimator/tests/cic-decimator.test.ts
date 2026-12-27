@@ -73,7 +73,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
     const failing = (over: Partial<Record<keyof Req, unknown>>) => preconditionFailures(ids, { ...EX, ...over }).map((f) => f.validator);
     expect(failing({})).toEqual([]);
     for (const over of [{ samples: [] }, { samples: [0.5] }, { samples: [32] }, { bits: 1 }]) expect(failing(over)).toEqual(['whole-samples-that-fit']);
-    for (const over of [{ down: 0 }, { stages: 7 }, { delay: 3 }, { down: 64, stages: 6, delay: 2 }]) expect(failing(over)).toEqual(['sizes-and-gain']);
+    for (const over of [{ down: 0 }, { stages: 7 }, { delay: 3 }, { down: 64, stages: 6, delay: 2 }, { samples: [-(2 ** 47)], bits: 48, down: 16, stages: 4 }]) expect(failing(over)).toEqual(['sizes-and-gain']);
   });
 
   it('the independent oracle names each planted defect, with the package’s own check silenced', async () => {
@@ -82,6 +82,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
       ['value -= before;', 'value -= 0;', 'values-are-the-weighted-sums', false],
       ['(n + 1) % down != 0', 'n % down != 0', 'values-are-the-weighted-sums', false],
       ['line.pad(delay, 0);', 'line.pad(delay + 1, 0);', 'values-are-the-weighted-sums', false],
+      ['sum: sum,', 'sum: 0,', 'sums-are-the-samples-added-up', false],
       ['let needed = 1;', 'let needed = 12;', 'gain-and-width', false],
       ['m: steps.len(), sum', 'm: n, sum', 'one-output-a-block', false],
       // the package's own check cannot know how often its registers wrapped: the oracle counts them

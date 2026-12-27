@@ -20,7 +20,7 @@ translates:
   property.phases-follow-the-gains: "sha256:da9943c9358463f4"
   property.frequency-is-the-sum-of-errors: "sha256:d104192a323f08de"
   property.damping-and-settling: "sha256:946c266cc175a5b3"
-  formal.scope: "sha256:e57d6df6f5a35985"
+  formal.scope: "sha256:3d783c42f8b8d28c"
   param.i: "sha256:2159ef2553891bed"
   param.ki: "sha256:0244c7561e038027"
   param.kp: "sha256:d9193ea4142d2aea"
@@ -95,7 +95,7 @@ tlumení je kp děleno dvojnásobkem odmocniny z ki a settled počítá posledn�
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model v přesných zlomcích, a dokud žádná chyba nepřeteče, rekurzi, kterou se chyba fáze řídí při jakékoli frekvenci tónu, že zamčená smyčka zůstane zamčená, že smyčka v klidu nemá chybu fáze a má frekvenci tónu, že frekvence je tam, kde začala, plus druhý zisk krát součet chyb, že oba zisky rovné 1 odstraní každou chybu za dva vzorky a že každý referenční případ má uvedenou přesnou poslední chybu a frekvenci. Nic nedokazuje, že smyčka chytí tón zdaleka, cokoli o šumu nebo zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model v přesných zlomcích, kde vzorek zastupuje úhel, pod kterým stojí: že ať přijdou jakékoli vzorky, fáze zůstane v mezích půl otáčky, každá chyba také, a frekvence je počáteční frekvence plus druhý zisk krát součet chyb; že vzorky nulové délky nechají frekvenci být; že počet ustálených vzorků je délka poslední řady chyb do setiny otáčky; že s každou dvojicí zisků, kterou skript přijme, dovede rekurze bez přetékání chybu ustáleného tónu k nule a frekvenci k frekvenci tónu z jakéhokoli začátku, přičemž druhá mocnina chyby klesá s každým vzorkem aspoň o pevný podíl; že smyčka s přetékáním dělá totéž z každého začátku, jehož první dvě chyby jsou dost malé, a mez je uvedena; že jediný stav v klidu je nulová chyba při frekvenci tónu; že oba zisky rovné 1 odstraní každou chybu za dva vzorky; a že každý referenční případ má přesně uvedenou poslední chybu a frekvenci, kterou smyčka v tom vzorku drží před opravou. Nic nedokazuje, že smyčka chytí tón z větší dálky, že sinus, kosinus a arkus tangens skriptu dají ten úhel, cokoli o šumu nebo zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.i
 

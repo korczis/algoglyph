@@ -46398,7 +46398,7 @@
         "contract_digest": "sha256:46d51659f9fc6308ad0df210c93ef729ae6f955fb290bc7734d0f24f8f0155d8",
         "origin": {
           "check": true,
-          "digest": "sha256:4883d35c1512bc4e2bf8dc0bc5d83f9d5733d872f7a6cb7c8c82b82889cc1631",
+          "digest": "sha256:1e62ccee0d2d28fd6c99a501c391a8184bb98503b5f2e631c5eb56abc32ce372",
           "entry": "ziggurat",
           "kind": "rhai",
           "package": "ziggurat",

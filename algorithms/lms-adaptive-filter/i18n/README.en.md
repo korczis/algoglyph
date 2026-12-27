@@ -130,7 +130,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:48a251d8bfe963b7d00acae7a80c699a6973b4ec36dbbb20961dd44c9ca3b2d2` |
+| Contract | version 1, `sha256:4745e508e3f8f7039e1b6b90abd80a330430a08a98e7893e41faf17791b8bd1c` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/lms-adaptive-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

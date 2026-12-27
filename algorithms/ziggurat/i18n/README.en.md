@@ -133,11 +133,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:efa5834fa7f849274fb26a6e38525a1c6aa389b51c27ada0f79b511e82723093` |
+| Contract | version 1, `sha256:ea05c46d808ca2afc69522aceae4bcc1cda6a236fdba80341d7f1ff741e0a65b` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/ziggurat/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:4883d35c1512bc4e2bf8dc0bc5d83f9d5733d872f7a6cb7c8c82b82889cc1631` |
+| Package | `sha256:1e62ccee0d2d28fd6c99a501c391a8184bb98503b5f2e631c5eb56abc32ce372` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

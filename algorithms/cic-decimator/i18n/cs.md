@@ -69,7 +69,7 @@ bits je celé číslo od 2 do 48 a samples drží 1 až 1024 celých čísel, kt
 
 ## precondition.sizes-and-gain
 
-down je 1 až 64, stages 1 až 6 a delay 1 nebo 2, vše celá čísla, a (down·delay)^stages je nejvýš 2^40.
+down je 1 až 64, stages 1 až 6 a delay 1 nebo 2, vše celá čísla, a (down·delay)^stages je nejvýš 2^40 a krát největší vzorek méně než 2^62.
 
 ## property.one-output-a-block
 
@@ -78,6 +78,10 @@ na každý plný blok vzorků připadá jeden krok, v pořadí, a jeho čísla s
 ## property.values-are-the-weighted-sums
 
 každá hodnota je součet vzorků pod vahami filtru, přesně tam, kde je registr dost široký, a jinak až na násobek jeho velikosti
+
+## property.sums-are-the-samples-added-up
+
+každý ponechaný průběžný součet jsou dosavadní vzorky, každý započtený tolikrát, kolikrát ho stupně sečtou, až na násobek velikosti registru
 
 ## property.gain-and-width
 

@@ -147,6 +147,15 @@ describe(`${ID}: the plate`, () => {
     expect(analogueWin(15, 3)).toBeCloseTo(before / after, 5);
   });
 
+  it('stands 2.35 dB above the network at half the sample rate, and below it over most of the band', () => {
+    const d = constantOf({ sample_rate: 48000, tau: 50 });
+    const over = (f: number) => 10 * Math.log10(powerAt(f, d) * (1 + (2 * Math.PI * f * d) ** 2));
+    expect(over(0.5)).toBeCloseTo(2.35, 2);
+    const below = Array.from({ length: 499 }, (_, k) => over((k + 1) / 1000)).filter((v) => v < 0).length;
+    expect(below).toBeGreaterThan(250);
+    expect(readFileSync(resolve(__dirname, '../README.md'), 'utf8')).toContain('2.35 dB above the network');
+  });
+
   it('finds the line of a tone in the spectrum', () => {
     const p = spectrum(Float64Array.from({ length: 2048 }, (_, k) => Math.sin((2 * Math.PI * 20 * k) / 1024)), 40);
     expect(p.indexOf(Math.max(...p))).toBe(20);

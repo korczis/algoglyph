@@ -19,7 +19,7 @@ translates:
   property.sound-plus-turned-copy: "sha256:02520bb32a9da199"
   property.gain-on-the-triangle: "sha256:b315379dbfc5240d"
   property.kept-in-every-stage: "sha256:240660df0e43ab24"
-  formal.scope: "sha256:2a655c0259b63589"
+  formal.scope: "sha256:a579d9f1953b0166"
   param.high: "sha256:64debdd464d8d8e0"
   param.low: "sha256:2d65c462d4e49667"
   param.mix: "sha256:7a5a03cbc10f0b8a"
@@ -90,7 +90,7 @@ kept je to, co každý článek drží po posledním vzorku
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že u každého vzorku a pro jakýkoli počet článků je energie, která do řetězu přišla, minus energie, která odešla, rovna jedné minus čtverec gain, krát to, co články získaly, že řetěz se stálým gain proto žádnému signálu nic neubere ani nepřidá, že pohyblivý gain zůstane mezi low a high a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že se energie zachová i za pohybu gain, což neplatí, kde stojí zářezy, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že u každého vzorku a pro jakýkoli počet článků je energie, která do řetězu přišla, minus energie, která odešla, rovna jedné minus čtverec gain, krát to, co články získaly, že řetěz se stálým gain proto žádnému signálu nic neubere ani nepřidá, že celý phaser i s pohyblivým gain je vzorek a mix krát to, co ze signálu udělají články jeden po druhém, že pohyblivý gain zůstane mezi low a high a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že se energie zachová i za pohybu gain, což neplatí, kde stojí zářezy, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

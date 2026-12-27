@@ -23,7 +23,7 @@ that is what makes them sound full. One moving delay is enough to make the secon
 ## complexity-interpretation
 
 Four products for each sample, whatever the delay: two to read between the samples and one for each gain.
-Finding the place on the triangle is not counted. The memory grows with the longest delay.
+Finding the place on the triangle is not counted. The memory needed grows with the longest delay; the script keeps every sample.
 
 ## experiment
 

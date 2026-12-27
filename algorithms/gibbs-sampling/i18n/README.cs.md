@@ -131,7 +131,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:896932f93c5c305bbf82343fa5c2b49577efe04e69ead5f838a06b40d1219946` |
+| Kontrakt | verze 1, `sha256:0461681de917306a40c8c01da42632935071a6d1bd71bf4c9a7e17077fe43bac` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/gibbs-sampling/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

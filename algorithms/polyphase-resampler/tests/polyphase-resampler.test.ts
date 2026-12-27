@@ -166,6 +166,13 @@ describe(`${ID}: the plate`, () => {
     expect(both.get(740)).toBeCloseTo(1, 12);
   });
 
+  it('counts a constant among the false tones, though its line is number zero', () => {
+    // at 6/5 a copy folds onto line 0 first and a stronger one onto a later line
+    const v = last({ up: 6, down: 5, tone: 0.4, reach: 4, stop: 60 });
+    expect(parseFloat(read(v, 'Strongest false tone (measured)'))).toBeCloseTo(-74.17, 1);
+    expect(parseFloat(read(v, 'What the filter passes of it'))).toBeCloseTo(-74.17, 1);
+  });
+
   it('finds the false tone where the filter’s response puts it, for every ratio', () => {
     for (let up = 1; up <= 8; up++) for (let down = 1; down <= 8; down++) {
       const v = last({ up, down, reach: 3, tone: 0.7 });

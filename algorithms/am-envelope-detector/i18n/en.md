@@ -25,7 +25,7 @@ voice is there.
 
 ## complexity-interpretation
 
-Two multiplications, a square root and two divisions a sample cost nothing beside the filter that cut
+Four multiplications, a square root and one division a sample cost nothing beside the filter that cut
 the channel out of the band. Only one number, the carrier, is kept from sample to sample, so a
 receiver can follow many channels at once.
 

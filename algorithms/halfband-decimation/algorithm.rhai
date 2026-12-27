@@ -92,10 +92,6 @@ fn check(input, output) {
         passes += c;
         stops += if j % 2 == 1 { c } else { -c };
     }
-    let loudest = 0.0;
-    for v in x {
-        loudest = max(loudest, v.to_float().abs());
-    }
     if output.steps.len() != x.len() / 2 || output.whole != length
         || output.multiplications != (length + 1) / 4 + 1
         || (output.passes - passes).abs() > 1e-12 * size || (output.stops - stops).abs() > 1e-12 * size {
@@ -104,13 +100,17 @@ fn check(input, output) {
     for (step, m) in output.steps {
         let newest = 2 * m + 1;
         let sum = 0.0;
+        // what the value may be off by is a part of its own terms
+        let terms = 0.0;
         for i in max(0, newest - length + 1)..(newest + 1) {
-            sum += filter[newest - i] * x[i];
+            let term = filter[newest - i] * x[i];
+            sum += term;
+            terms += term.abs();
         }
         let middle = newest - length / 2;
         if step.m != m || step.centre != (if middle < 0 { 0.0 } else { x[middle].to_float() })
             || step.value != 0.5 * step.centre + step.pairs
-            || (step.value - sum).abs() > 1e-12 * size * loudest {
+            || (step.value - sum).abs() > 1e-12 * terms {
             return false;
         }
     }

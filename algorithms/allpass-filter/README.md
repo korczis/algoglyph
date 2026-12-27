@@ -77,7 +77,7 @@ experiments:
     observe: Every frequency is five samples late, and the click stays one click.
 claims:
   - id: late-by-the-formula
-    statement: A long burst comes late by the formula's number of samples, within a tenth of a sample.
+    statement: At these settings a long burst comes late by the formula's number of samples, within a tenth of a sample. Where the delay changes steeply with the pitch, it is off by more.
     readout: The burst is late by (measured)
     expect: { against: By the formula, tolerance: 0.1 }
   - id: energy-kept
@@ -102,7 +102,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that for every signal, gain and length of the line the energy that came in and that of the line at the start are the energy that went out and that of the line at the end, the line's counted one less the squared gain times, that the output obeys the recursion between input and output, and that every reference case has the values stated. Nothing proves the strength or the delay of a single frequency, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions, that for every signal, gain and length of the line the energy that came in and that of the line at the start are the energy that went out and that of the line at the end, the line's counted one less the squared gain times, that the loop itself, from an empty line, obeys the recursion between input and output at every sample, that a click comes out at once and then once in every length of the line with the sizes stated, that silence weakens the line by the gain in every length, and that every reference case has the values stated. Nothing proves the strength or the delay of a single frequency, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.AllpassFilter

@@ -52,7 +52,7 @@ pedagogy:
     violates: [coordinates-in-turn]
   - id: check-lies
     prompt: Draw all cells of a line alike, whatever they weigh, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
-    input: { table: [[4, 1, 0], [1, 2, 2], [0, 1, 5]], row: 0, col: 0, uniforms: [0.5, 0.5, 0.75, 0.625] }
+    input: { table: [[4, 1, 0], [1, 2, 2], [0, 1, 5]], row: 0, col: 0, uniforms: [0.875, 0.5, 0.75, 0.625, 0.25, 0.125] }
     mutations:
     - { find: 'below += w;', replace: 'below += sum / line.len();' }
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }

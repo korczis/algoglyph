@@ -1,0 +1,15 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: f2865ae0451000903e89cf2858dc0eed5fa3a73c5c3f0342673e1c93c2cf1b62
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  Pairing the taps and skipping the zeros gives exactly the full convolution.
+open:
+  - point: two_halves needs an even centre and unity a middle weight of one half.
+    why: True. The script has no other middle weight.
+  - point: Answers takes empty, cut and extended outputs and ignores the scale.
+    why: True. The tests compare every output.
+  - point: The case called not normalised sums to a quarter like the others.
+    why: True. Its name says more than it does; the values are right.

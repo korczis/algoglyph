@@ -331,6 +331,9 @@ async function walk(p, ctx, id) {
   await p.reload({ waitUntil: 'load' });
   const settled = () => p.waitForFunction(() => !['none', 'running'].includes(document.querySelector('[data-hooks-result]')?.dataset.hooksResult ?? 'none'), null, { timeout: 90000 });
   await settled();
+  // a run that failed draws its message and no report: say the message, not a 90 s wait for the report
+  const failed = p.locator('[data-hooks-result="error"]');
+  if (await failed.count()) throw new Error(`the linked hook did not run: ${(await failed.textContent())?.trim()}`);
   const report = () => p.getAttribute('[data-hooks-report]', 'data-json');
   obs.hooks = { linked: await p.getAttribute('[data-hooks-result]', 'data-hooks-result'), total: JSON.parse(await report()).total };
   obs.hooks.events = Number(/^(\d+) events/.exec(await p.locator('[data-hooks-result] p').nth(1).textContent())?.[1]);

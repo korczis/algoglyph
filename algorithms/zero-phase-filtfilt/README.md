@@ -118,7 +118,7 @@ contract:
     editViolates: same-pass-from-both-ends
     editLabel: the direction of the second pass
     stepWord: Sample
-    lieViolates: [same-pass-from-both-ends]
+    lieViolates: [first-pass-energy]
 ---
 
 A filter that works in time can only look back. To smooth a sample it leans on those before it, and so whatever it lets through comes out late, some pitches later than others. In a recording of a heart or an earthquake the time is the very thing one wants to know.

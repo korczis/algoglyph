@@ -17,7 +17,7 @@ translates:
   precondition.pulls-and-damping: "sha256:157ecb9cf1b1c9f1"
   property.three-parts-of-the-loop: "sha256:45841fd4cff75722"
   property.integrator-energy-accounted: "sha256:ea88bc30818cad7c"
-  formal.scope: "sha256:c8f3052dea622376"
+  formal.scope: "sha256:a069c21ca4dbcc8a"
   param.damping: "sha256:2f7162d263cd6c84"
   param.pulls: "sha256:7d5f4f5aa2df7aa4"
   param.samples: "sha256:28b578b9150312f6"
@@ -77,7 +77,7 @@ držená energie je energie obou integrátorů a při tichém vstupu neroste
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky a pro každý pull a damping, které nejsou pod nulou, že high, damping krát band a low dají dohromady vzorek, že se energie obou integrátorů za vzorek změní o čtyřikrát pull krát to, co přinese vstup, bez toho, co vezme tlumení, že proto v tichu nikdy neroste, ať pull mezi vzorky skáče jakkoli, že se vstupem a damping nad nulou vzroste nejvýš o pull krát čtverec vzorku děleno damping a že každý referenční případ má uvedené výstupy. Nic nedokazuje, které frekvence projdou a jak silně, že pull je tangens frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky a pro každý pull a damping, které nejsou pod nulou, že high, damping krát band a low dají dohromady vzorek, že tyto tři vztahy nemají jiné řešení, že smyčka dává v každém vzorku signálu právě tyto výstupy, že se energie obou integrátorů za vzorek změní o čtyřikrát pull krát to, co přinese vstup, bez toho, co vezme tlumení, že proto v tichu nikdy neroste, ať pull mezi vzorky skáče jakkoli, že se vstupem a damping nad nulou vzroste nejvýš o pull krát čtverec vzorku děleno damping a že každý referenční případ má uvedené výstupy. Nic nedokazuje, které frekvence projdou a jak silně, že pull je tangens frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

@@ -3,7 +3,8 @@
     {"id":"one-sample","input":{"samples":[2],"forward":0.5,"back":0.5,"delay":1}},
     {"id":"silence","input":{"samples":[0,0,0],"forward":1,"back":-0.9,"delay":2}},
     {"id":"near-the-edge","input":{"samples":[1e6,1e6,1e6,1e6],"forward":1,"back":0.999,"delay":1}},
-    {"id":"longest-line","input":{"samples":[1,2,3],"forward":-1,"back":0.25,"delay":1024}}
+    {"id":"longest-line","input":{"samples":[1,2,3],"forward":-1,"back":0.25,"delay":1024}},
+    {"id":"a-click-sixty-samples-on","input":{"samples":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"forward":0,"back":0.5,"delay":1}}
   ],
   "lies": [
     {"id":"a-sample-left-out","input":{"samples":[4,0,0],"forward":0,"back":0.5,"delay":1},"set":{"/steps":[]}},
@@ -11,6 +12,8 @@
     {"id":"another-value","input":{"samples":[4,0,0],"forward":0,"back":0.5,"delay":1},"set":{"/steps/1/value":0}},
     {"id":"another-end","input":{"samples":[4,0,0],"forward":0,"back":0.5,"delay":1},"set":{"/steps/1/end":0}},
     {"id":"another-feed","input":{"samples":[4,0,0],"forward":0,"back":0.5,"delay":1},"set":{"/steps/1/fed":0}},
-    {"id":"another-peak","input":{"samples":[4,0,0],"forward":0,"back":0.5,"delay":1},"set":{"/peak":5}}
+    {"id":"another-peak","input":{"samples":[4,0,0],"forward":0,"back":0.5,"delay":1},"set":{"/peak":5}},
+    {"id":"an-echo-without-a-gain","input":{"samples":[1000000,0],"forward":0,"back":0,"delay":1},"set":{"/steps/1/value":0.0009}},
+    {"id":"an-echo-that-cancels","input":{"samples":[1000000,0],"forward":-0.5,"back":0.5,"delay":1},"set":{"/steps/1/value":0.0009}}
   ]
 }

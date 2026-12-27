@@ -20,8 +20,10 @@ export function copied(input) {
     return (1 - part) * (u[n - whole] ?? 0) + part * (u[n - whole - 1] ?? 0);
   });
   const sum = samples.map(() => 0);
+  // a round moves nothing by less than the whole part of the shortest delay: the nearer neighbour counts too
+  const least = Math.floor(input.delay);
   let round = samples;
-  for (let r = 0, w = 1; r * input.delay <= samples.length && Math.abs(w) > 1e-17; r++, w *= feedback) {
+  for (let r = 0, w = 1; r * least <= samples.length && Math.abs(w) > 1e-17; r++, w *= feedback) {
     round = moved(round);
     round.forEach((v, n) => { sum[n] += w * v; });
   }

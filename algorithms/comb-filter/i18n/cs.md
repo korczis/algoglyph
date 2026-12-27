@@ -17,7 +17,7 @@ translates:
   precondition.two-gains-and-a-line: "sha256:948322031a2bb5ed"
   property.sum-of-the-echoes: "sha256:4d8c8544a97f6e01"
   property.peak-is-the-loudest: "sha256:7c23604aa6db4ef1"
-  formal.scope: "sha256:879e08cef71dbd17"
+  formal.scope: "sha256:a7f6907d0ba3b87f"
   param.back: "sha256:b193fff8b79dfb12"
   param.delay: "sha256:1ee6d330fcf1808a"
   param.forward: "sha256:50151ee63d5cba75"
@@ -78,7 +78,7 @@ peak je velikost největší hodnoty
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že pro každý signál, oba zisky a každou linku druhý hřeben s prohozenými zisky opačného znaménka vrátí signál přesně, že za každou hodnotu dovnitř jde jedna ven, že výstup splňuje rekurenci mezi vstupem a výstupem a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, kde zuby leží a jak jsou vysoké, že výstup zůstane omezený, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že pro každý signál, oba zisky a každou linku druhý hřeben s prohozenými zisky opačného znaménka vrátí signál přesně, když obě začnou se stejnou linkou, že za každou hodnotu dovnitř jde jedna ven, že sama smyčka od prázdné linky splňuje v každém vzorku rekurenci mezi vstupem a výstupem, že výstup je tedy vstup a jeho ozvěny s uvedenými vahami a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, kde zuby leží a jak jsou vysoké, že výstup zůstane omezený, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

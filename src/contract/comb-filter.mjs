@@ -10,10 +10,16 @@ const within = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
 export function echoed({ samples, forward, back, delay }) {
   return samples.map((x, n) => {
     let sum = x;
-    for (let k = 1, w = forward + back; k * delay <= n && Math.abs(w) > 1e-18; k++, w *= back) sum += w * samples[n - k * delay];
+    for (let k = 1, w = forward + back; k * delay <= n && w !== 0; k++, w *= back) sum += w * samples[n - k * delay];
     return sum;
   });
 }
+
+/** The same sum of sizes: what a value may be off by is a part of it. */
+const reached = ({ samples, forward, back, delay }) => {
+  const line = echoed({ samples: samples.map(Math.abs), forward: 0, back: Math.abs(back), delay });
+  return line.map((v, n) => v + (Math.abs(forward) + Math.abs(back)) * (line[n - delay] ?? 0));
+};
 
 /** The declared type of one step (the informative schema of the trace). */
 export const EVENTS = { sample: { n: 'integer', end: 'number', fed: 'number', value: 'number' } };
@@ -35,15 +41,15 @@ export const PROPERTIES = {
   'sum-of-the-echoes': {
     title: 'every value is the sum of the known answers to the samples before it',
     check(input, out) {
-      const S = out.steps, tol = (1e-8 * loudest(input.samples)) / (1 - Math.abs(input.back));
+      const S = out.steps, reach = reached(input);
       if (!Array.isArray(S) || S.length !== input.samples.length) return `${S?.length} steps for ${input.samples.length} samples`;
       const want = echoed(input), inside = echoed({ ...input, forward: 0 });
       for (let n = 0; n < S.length; n++) {
         const bad = eventError(EVENTS, 'sample', S[n], `step ${n}`);
         if (bad) return bad;
-        const end = inside[n - input.delay] ?? 0;
+        const end = inside[n - input.delay] ?? 0, tol = 1e-12 * reach[n];
         if (S[n].n !== n || !(Math.abs(S[n].value - want[n]) <= tol)) return `sample ${n}: ${S[n].value}, the echoes add up to ${want[n]}`;
-        if (!(Math.abs(S[n].fed - inside[n]) <= tol) || !(Math.abs(S[n].end - end) <= tol)) return `sample ${n}: ${S[n].end} leaves the line and ${S[n].fed} is fed in, not ${end} and ${inside[n]}`;
+        if (!(Math.abs(S[n].fed - inside[n]) <= tol) || !(Math.abs(S[n].end - end) <= 1e-12 * (reach[n - input.delay] ?? 0))) return `sample ${n}: ${S[n].end} leaves the line and ${S[n].fed} is fed in, not ${end} and ${inside[n]}`;
       }
       return null;
     },

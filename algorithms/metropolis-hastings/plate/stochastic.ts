@@ -42,14 +42,14 @@ export const kernel: StochasticKernel<WalkResult> = {
     { kind: 'range', key: 'stride', label: 'Longest step', min: 0.25, max: 12, step: 0.25, value: 4, rebuild: true },
     { kind: 'range', key: 'right', label: 'Chance to propose to the right', min: 0.1, max: 0.9, step: 0.05, value: 0.5, rebuild: true },
     { kind: 'toggle', key: 'corrected', label: 'Correct for the push', value: true, rebuild: true },
-    { kind: 'range', key: 'steps', label: 'Steps', min: 5000, max: 100000, step: 5000, value: 50000, rebuild: true },
+    { kind: 'range', key: 'walk', label: 'Length of the walk', min: 5000, max: 100000, step: 5000, value: 50000, rebuild: true },
   ],
   chart: { title: 'Share of the walk on the left hill', x: { label: 'steps', log: true }, y: { label: 'share' } },
   *run(ops, cfg) {
     const stride = num(cfg, 'stride');
     const right = num(cfg, 'right');
     const corrected = bool(cfg, 'corrected');
-    const steps = num(cfg, 'steps');
+    const steps = num(cfg, 'walk');
     const exact = shareOfHills(LO - 4, 0);
     const wide = (HI - LO) / BINS;
     const curve = Array.from({ length: 301 }, (_, i): [number, number] => { const x = LO + ((HI - LO) * i) / 300; return [x, hills(x)]; });

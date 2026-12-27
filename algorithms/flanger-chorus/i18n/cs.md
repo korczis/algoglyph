@@ -53,7 +53,7 @@ Co se vložilo, zůstává v lince. U každého vzorku se linka čte `late` vzor
 
 ## complexity
 
-O(n) pro n vzorků, v paměti na nejdelší zpoždění
+O(n) pro n vzorků; skript drží vše, co vložil do linky, a stačilo by nejdelší zpoždění
 
 ## exercise.whole-samples-only
 
@@ -126,7 +126,7 @@ znějí plně. Na druhého zpěváka stačí jedno pohyblivé zpoždění.
 ## complexity-interpretation
 
 Čtyři součiny na vzorek, ať je zpoždění jakékoli: dva na čtení mezi vzorky a jeden na každý zisk. Hledání
-místa na trojúhelníku se nepočítá. Paměť roste s nejdelším zpožděním.
+místa na trojúhelníku se nepočítá. Potřebná paměť roste s nejdelším zpožděním; skript drží všechny vzorky.
 
 ## experiment
 

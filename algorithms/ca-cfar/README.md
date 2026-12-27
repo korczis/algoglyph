@@ -102,7 +102,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that multiplying every power by one number multiplies every threshold by it, that for a positive number the very same cells are then hits, that a cell's threshold does not depend on its own power, and that every reference case has factors that obey the law of the rate and the thresholds and hits stated. Nothing proves the law of the rate itself, which is a statement of probability about the noise, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions, that multiplying every power by one number multiplies every threshold by it, that for a positive number the very same cells are then hits, that a cell's threshold does not depend on its own power, that its neighbours are exactly the cells at the distances stated, that where the factor obeys the law of the rate a cell is a hit exactly when a test by the rate alone says so, that a case has one list of thresholds and one of hits, and that every reference case has factors that obey the law of the rate and the thresholds and hits stated. Nothing proves the law of the rate itself, which is a statement of probability about the noise, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.CaCfar

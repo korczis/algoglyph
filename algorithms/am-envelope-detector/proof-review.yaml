@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: ec403108aaceb8ef824ee4af47b96276857310ac828e92d2418d2f8ec980be52
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  Every carrier is one weighted sum of the envelopes so far and every sound follows from it; the balance of
+  the two holds; and a stronger station changes no sound.
+open:
+  - point: Tuning is proved for the squared length of one sample, not for a whole trace.
+    why: True. The header lists it under "Not proved".
+  - point: message_heard is given the true carrier.
+    why: True. message_error says what another carrier costs, but not how far the carrier swings.
+  - point: The checker, distortion and noise are not covered, and Answers states neither audio nor depth.
+    why: True. weighted_trace fixes the audio of the model; the contract judges that of the script.

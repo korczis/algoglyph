@@ -49,7 +49,7 @@
         "editLabel": "the direction of the second pass",
         "stepWord": "Sample",
         "lieViolates": [
-          "same-pass-from-both-ends"
+          "first-pass-energy"
         ]
       }
     },
@@ -141,12 +141,12 @@
     },
     "complexity": "O(n · s) for n samples and s sections"
   },
-  "declarations_digest": "sha256:c71ded18ca7af6e606bc9627703d7abd1a9c805b22a48d27ba953f0844c36b4d",
+  "declarations_digest": "sha256:4794145ab95f6ccaadc47903d0eb74e7ca73aee30537086a3dbc79903b57359a",
   "sources": {
-    "entry": "sha256:fdf8efdc1c13aa217f08bcc267d6c86cbb32983b9691dcd0005c9444b2460842",
+    "entry": "sha256:7eee3bc1f784edf3677851c12216b40afdda1a3ac69960eec6adc1629a378366",
     "rhai": "sha256:b022bb81c3584ee6f61e00bd68ee0684b179462700f0971ee3a2a979c0126654",
     "cases": "sha256:b25b5aeb80ec2191651091b1b68b8cc8074bc53dc72250174225f1100008a40a",
-    "readme": "sha256:fdf8efdc1c13aa217f08bcc267d6c86cbb32983b9691dcd0005c9444b2460842",
+    "readme": "sha256:7eee3bc1f784edf3677851c12216b40afdda1a3ac69960eec6adc1629a378366",
     "lean": "sha256:1190b6149bc461747551bb3335b1411bed2a21a038d509da288c001f71ebfdfb"
   },
   "versions": {
@@ -197,8 +197,8 @@
   "history": [
     {
       "version": 1,
-      "digest": "sha256:c71ded18ca7af6e606bc9627703d7abd1a9c805b22a48d27ba953f0844c36b4d"
+      "digest": "sha256:4794145ab95f6ccaadc47903d0eb74e7ca73aee30537086a3dbc79903b57359a"
     }
   ],
-  "digest": "sha256:bb0ee88632e42e3fa253282580fa289f389e5dcc1580073eb36008c897573880"
+  "digest": "sha256:8d7f27d44b5d569a373c2ce7171903e33aedc684ab6e914faceeae8f09f8cbe5"
 }
