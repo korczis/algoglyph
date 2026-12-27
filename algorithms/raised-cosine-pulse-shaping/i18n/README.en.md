@@ -128,11 +128,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:b7e86143778b09c2bab3711a041d4361b9fb9f66c198be4d61ba2fdd01d0c3d8` |
+| Contract | version 1, `sha256:83d78b739aeec176584110044d4df78c1aa2149a67d883d1f49e317e6aa6fcde` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/raised-cosine-pulse-shaping/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:c944d3ba6240e3886a2ab5664ceae020a01bc442ccfe65ed4ab29f09eeb0432f` |
+| Package | `sha256:f64c972168beb7011bcbf6b8e6d175868ae5aefda12269b07998380be812d226` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

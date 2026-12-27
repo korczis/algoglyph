@@ -70,7 +70,7 @@ experiments:
   - id: whisper
     title: A whisper
     params: { volume: -20 }
-    observe: The strong line is where it was, there after 29 samples. The plain rule needs 3652.
+    observe: The strong line is where it was, there after a few dozen samples. The plain rule needs thousands.
   - id: too-loud
     title: Turned up
     params: { volume: 8 }
@@ -85,9 +85,9 @@ claims:
     readout: Rests at a distance of (measured)
     expect: { against: Rests at a distance of (expected), tolerance: 0.34 }
   - id: learnt-soon
-    statement: At a rate of a half the normalised filter is within a tenth of the first distance after 29 samples.
+    statement: 'At a rate of a half the normalised filter is within a tenth of the first distance after some 40 samples; over 2,000 seeds half the runs need no more than 34, and nine in ten between 24 and 56.'
     readout: Normalised, within a tenth after
-    expect: { value: 29, tolerance: 1 }
+    expect: { value: 40, tolerance: 16 }
   - id: plain-crawls
     statement: On the same recording at -10 dB the plain rule needs 397 samples.
     readout: Plain rule, within a tenth after
