@@ -79,9 +79,9 @@ describe(`${ID} (algorithm.rhai)`, () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
     const planted: [string, string, string][] = [
       ['let weight = (input.target[entry] / asked) / (input.proposal[entry] / whole);', 'let weight = (input.proposal[entry] / whole) / (input.target[entry] / asked);', 'weighed-by-the-ratio'],
-      ['while entry < last && u * whole >= passed {', 'while entry < last && u * whole < passed {', 'drawn-by-the-proposal'],
-      ['effective: if squares > 0.0 { weights * weights / squares } else { 0.0 }', 'effective: draws.to_float()', 'figures-of-the-draws'],
-      ['if weights > 0.0 { sum / weights } else { 0.0 }', 'estimate', 'figures-of-the-draws'],
+      ['while entry < last && (u * whole - passed).sign() >= 0 {', 'while entry < last && (u * whole - passed).sign() < 0 {', 'drawn-by-the-proposal'],
+      ['effective: if squares.sign() > 0 { weights * weights / squares } else { 0.0 }', 'effective: draws.to_float()', 'figures-of-the-draws'],
+      ['if weights.sign() > 0 { sum / weights } else { 0.0 }', 'estimate', 'figures-of-the-draws'],
       ['(spread / (draws - 1) / draws).sqrt()', '(spread / (draws - 1)).sqrt()', 'figures-of-the-draws'],
       ['estimate: sum / (n + 1) });', 'estimate: sum });', 'figures-of-the-draws'],
     ];

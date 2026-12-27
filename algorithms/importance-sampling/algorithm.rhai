@@ -47,12 +47,12 @@ fn run(input) {
     }
     let asked = total(input.target);
     let whole = total(input.proposal);
-    if asked <= 0.0 || whole <= 0.0 {
+    if asked.sign() <= 0 || whole.sign() <= 0 {
         throw "the weights add up to nothing";
     }
     let last = 0;
     for (q, i) in input.proposal {
-        if q > 0.0 { last = i; } else if input.target[i] > 0.0 { throw "an entry of the target can never be drawn"; }
+        if q.sign() > 0 { last = i; } else if input.target[i].sign() > 0 { throw "an entry of the target can never be drawn"; }
     }
     let steps = [];
     let sum = 0.0;
@@ -62,7 +62,7 @@ fn run(input) {
         // walk along the running sums to the entry the number falls on
         let entry = 0;
         let passed = input.proposal[0];
-        while entry < last && u * whole >= passed {
+        while entry < last && (u * whole - passed).sign() >= 0 {
             entry += 1;
             passed += input.proposal[entry];
         }
@@ -84,8 +84,8 @@ fn run(input) {
     }
     #{
         estimate: estimate,
-        normalised: if weights > 0.0 { sum / weights } else { 0.0 },
-        effective: if squares > 0.0 { weights * weights / squares } else { 0.0 },
+        normalised: if weights.sign() > 0 { sum / weights } else { 0.0 },
+        effective: if squares.sign() > 0 { weights * weights / squares } else { 0.0 },
         error: if draws > 1 { (spread / (draws - 1) / draws).sqrt() } else { 0.0 },
         steps: steps,
     }
@@ -104,15 +104,20 @@ fn check(input, output) {
     times.pad(count, 0);
     let before = 0.0;
     let size = 0.0;
+    let last = 0;
+    for (q, i) in input.proposal {
+        if q.sign() > 0 { last = i; }
+    }
     for (s, n) in output.steps {
         let j = s.entry;
-        if j < 0 || j >= count || input.proposal[j] <= 0.0 || s.value != input.values[j] {
+        if j < 0 || j >= count || input.proposal[j].sign() <= 0 || s.value != input.values[j] {
             return false;
         }
         let below = 0.0;
         for k in 0..j { below += input.proposal[k]; }
         let spot = input.uniforms[n] * whole;
-        if spot < below - 1e-9 * whole || spot > below + input.proposal[j] + 1e-9 * whole {
+        // a number on the border belongs to the entry that begins there
+        if (spot - below).sign() < 0 || (j != last && (spot - below - input.proposal[j]).sign() >= 0) {
             return false;
         }
         if (s.weight * input.proposal[j] * asked - input.target[j] * whole).abs() > 1e-9 * asked * whole {
@@ -149,5 +154,5 @@ fn check(input, output) {
         && (output.normalised * weights - sum).abs() <= 1e-9 * size * draws
         && (output.effective * squares - weights * weights).abs() <= 1e-9 * draws * squares
         && (output.error - error).abs() <= 1e-9 * size
-        && (weights > 0.0 || (output.normalised == 0.0 && output.effective == 0.0))
+        && (weights.sign() > 0 || (output.normalised == 0.0 && output.effective == 0.0))
 }

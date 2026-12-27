@@ -20,7 +20,7 @@ translates:
   property.waves-within-the-ripple: "sha256:dbcb029822b618c9"
   property.poles-from-the-ellipse: "sha256:e89913496ef0e79d"
   property.signal-obeys-the-rippled-filter: "sha256:37f1da93d132b700"
-  formal.scope: "sha256:cbf8465177c06cbf"
+  formal.scope: "sha256:6e77c05ed231ace6"
   param.cutoff: "sha256:7af2a900cb94c502"
   param.highpass: "sha256:859ed7653256f8ee"
   param.order: "sha256:9d6cbaab53c318cc"
@@ -95,7 +95,7 @@ hodnoty splňují jedinou rovnici celého filtru a first rovnici první sekce
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad libovolným komutativním okruhem, že čtverce velikostí jmenovatelů sekcí se pro řády dva a tři vynásobí na konstantu krát 1 + e²T(w)², že T je na okraji pro každý řád 1, že T(w)² a (1 - w²)U(w)² dají pro každý řád v součtu 1, takže žádná vlna v pásmu není vyšší než jiná, že transponovaný tvar dává totéž co rovnice a splňuje ji jen výstup, že výstup váženého součtu je vážený součet výstupů a že filtry prvního a třetího řádu v referenčních případech dají přesně uvedené zlomky. Nic nedokazuje velikosti nad třetím řádem, stabilitu sekce, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model návrhu a smyčky skriptu nad libovolným uspořádaným tělesem, že pro každý řád n, u dolní i horní propusti, navržený řetězec vydělí druhou mocninu síly tónu číslem 1 + e²T(w)², a to i se snížením u sudého řádu, kde T je Čebyševův polynom daného řádu a w tangens polovičního úhlu tónu děleno okrajem pásma, u horní propusti obráceně; že tento zákon zůstává v pásmu mezi 1 / (1 + e²) a jedničkou; že T je střídavě jedna a minus jedna v n + 1 bodech, které klesají od jedné k minus jedné, a na okraji je jedna, takže všechny vlny dosáhnou stejné výšky; že každý pól každé sekce návrhu leží uvnitř jednotkové kružnice; že tón vynásobený číslem, které pro něj dávají oba polynomy sekce, splňuje její rovnici; že smyčka, která vede vzorek po vzorku všemi sekcemi v transponovaném tvaru, dává totéž co rovnice jednotlivých sekcí použité po řadě na celý signál; že rovnici splňuje jen výstup a že výstupy vážených součtů jsou vážené součty výstupů; a že filtry řádu jedna a tři v referenčních případech dávají přesně uvedené zlomky. Siny, odmocniny a mocniny se zlomkem v exponentu jsou čísla s uvedenými vlastnostmi: otočení o velikosti jedna, jehož mocniny se kloní doprava, dokud n-tá nestojí svisle, číslo větší než jedna, jehož n-tá mocnina je 1/e plus odmocnina z 1/e² + 1, a snížení, jehož druhá mocnina krát 1 + e² je jedna. Nic nedokazuje, že skutečné funkce tyto vlastnosti mají, že číslo okraje je tangens, že se výstup tónu, který začíná prvním vzorkem, blíží ustálenému, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

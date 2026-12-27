@@ -13,6 +13,8 @@
     {"id":"another-chance","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/steps/0/chance":1}},
     {"id":"not-taken","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/steps/0/taken":false}},
     {"id":"another-visit","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/visits/0":1}},
-    {"id":"another-move","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/moves":0}}
+    {"id":"another-move","input":{"weights":[1,1,1],"right":0.75,"start":0,"uniforms":[0.5,0.25]},"set":{"/moves":0}},
+    {"id":"into-a-state-without-weight","input":{"weights":[2,0,3],"right":0.5,"start":0,"uniforms":[0,0]},"set":{"/steps/0/taken":true,"/visits":[0,1,0],"/moves":1}},
+    {"id":"taken-at-a-tie","input":{"weights":[2,1,1],"right":0.5,"start":0,"uniforms":[0.25,0.5]},"set":{"/steps/0/taken":true,"/visits":[0,1,0],"/moves":1}}
   ]
 }

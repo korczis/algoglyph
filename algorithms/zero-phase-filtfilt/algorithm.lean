@@ -1,26 +1,35 @@
 /-!
 # Filtering forwards and backwards, in Lean 4
 
-What `algorithm.rhai` rests on, over fractions, in Lean 4 core (no Mathlib). A filter is a row of sections with
-two numbers of memory each. The signal goes through it from its first sample to its last, and what comes out
-goes through it once more from the last to the first, every section wired the other way round. What is proved
-holds for every signal and every row of sections.
+A model of `algorithm.rhai` over fractions, in Lean 4 core (no Mathlib). A filter is a row of sections with two numbers
+of memory each. The signal goes through it from its first sample to its last, and what comes out goes through it once
+more from the last to the first, every section wired the other way round and the last section first.
 
-Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
+Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own), for every signal and every row:
+- `there_at`: one section forwards gives at every sample the value its five factors ask for, from the numbers it
+  remembers (`kept`); `difference`: so from silence its output is the recursion it is known by,
+  `y[n] + a1 · y[n-1] + a2 · y[n-2] = b0 · x[n] + b1 · x[n-1] + b2 · x[n-2]`, at every sample.
+- `backward_same_row`: from silence the way back of the whole row is the way there of the signal read from its end, read
+  from its end again, although the sections are wired differently and come in the other order (`any_order`).
+- `settled_forward` and `settled_backward`: taking the first value off and giving its share back afterwards is the same as a
+  row in which every section starts as if its own first value had been there for ever; the way back likewise from the
+  last value. This needs `1 + a1 + a2` other than 0 in every section, which a section that settles has.
 - `turned`: from silence the way back is the way there turned over: what the forward pass of `u` has in common
   with `v` is what `u` has in common with the backward pass of `v`.
-- `even_handed`: so the two passes together treat the past and the future alike: `u` against the filtered `v`
-  is `v` against the filtered `u`. No sample is moved to a later or an earlier place.
-- `energy_paid`: and a signal against its filtered self is the energy of the forward pass, which is
-  never below zero (`never_against`): no part of the signal comes out upside down.
-- `as_ever`: taking a value off the signal and adding the gain's share of it afterwards is the same as a section
-  that has stood at that value for ever.
-- `constant_whole`: with that start a constant comes out as itself times the squared gain, at both ends too.
+- `even_handed`: so from silence the two passes together are symmetric: `u` against the filtered `v` is `v` against the
+  filtered `u`. What a click at one sample leaves at another is what one there would leave here.
+- `energy_paid`: from silence a signal against its filtered self is the energy of the forward pass, which is never below
+  zero (`never_against`).
+- `as_ever` and `constant_whole`: with a settled start a constant comes out as itself times the squared gain, at both
+  ends too.
 - The reference cases (`cases.lean`): both passes of every sample, exactly.
 
-Not proved:
-- Which frequencies pass and how strongly, that nothing is left of an edge when the signal is no constant,
-  anything about rounding, or that `algorithm.rhai` computes this model.
+Not proved, and in part not so:
+- That an event keeps its place or its sign. In a short recording a click near an end does not even keep its middle, and
+  single samples can change their sign; that delays cancel is a statement about tones in a signal without ends.
+- Which frequencies pass and how strongly, that a section settles, or what is left at the ends of a signal that is no
+  constant.
+- The energy the script reports, anything about rounding, or that `algorithm.rhai` computes this model.
 -/
 
 namespace Algoglyph.ZeroPhaseFiltfilt
@@ -210,7 +219,177 @@ theorem constant_whole (cs : List Section) (n : Nat) (x : Rat) :
   rw [f]
   simp only [settledBackward, l, List.map_replicate, z, backward_silent, o]
 
+/-! ## The way back is the way there, from the other end -/
+
+/-- What a section holds once a signal has gone through. -/
+def ends (c : Section) : Rat → Rat → List Rat → Rat × Rat
+  | w1, w2, [] => (w1, w2)
+  | w1, w2, x :: xs => ends c (x - c.a1 * w1 - c.a2 * w2) w1 xs
+
+theorem ends_snoc (c : Section) (w1 w2 x : Rat) (xs : List Rat) :
+    ends c w1 w2 (xs ++ [x]) =
+      (x - c.a1 * (ends c w1 w2 xs).1 - c.a2 * (ends c w1 w2 xs).2, (ends c w1 w2 xs).1) := by
+  induction xs generalizing w1 w2 with
+  | nil => rfl
+  | cons y ys ih => rw [List.cons_append, ends, ih, ends]
+
+theorem there_snoc (c : Section) (w1 w2 x : Rat) (xs : List Rat) :
+    there c w1 w2 (xs ++ [x]) = there c w1 w2 xs ++
+      [c.b0 * (ends c w1 w2 (xs ++ [x])).1 + c.b1 * (ends c w1 w2 xs).1 + c.b2 * (ends c w1 w2 xs).2] := by
+  induction xs generalizing w1 w2 with
+  | nil => rfl
+  | cons y ys ih => simp only [List.cons_append, there, ends, ih]
+
+theorem back_holds (c : Section) (ys : List Rat) :
+    let e := ends c 0 0 ys.reverse
+    (back c ys).1.reverse = there c 0 0 ys.reverse ∧
+      (back c ys).2.1 = (c.b1 - c.a1 * c.b0) * e.1 + (c.b2 - c.a2 * c.b0) * e.2 ∧
+      (back c ys).2.2 = (c.b2 - c.a2 * c.b0) * e.1 + (c.a1 * c.b2 - c.a2 * c.b1) * e.2 := by
+  induction ys with
+  | nil => refine ⟨rfl, ?_, ?_⟩ <;> simp only [back, ends, List.reverse_nil] <;> grind
+  | cons y ys ih =>
+    obtain ⟨h, h1, h2⟩ := ih
+    simp only [back, List.reverse_cons, there_snoc, ends_snoc, h, h1, h2]
+    generalize (ends c 0 0 ys.reverse).1 = w1
+    generalize (ends c 0 0 ys.reverse).2 = w2
+    refine ⟨?_, ?_, ?_⟩
+    · congr 2; grind
+    · grind
+    · grind
+
+theorem back_is_there (c : Section) (ys : List Rat) : (back c ys).1 = (there c 0 0 ys.reverse).reverse := by
+  rw [← (back_holds c ys).1, List.reverse_reverse]
+
+/-- Two sections one after the other give the same in either order; `t1` to `t4` are what one line for both would hold. -/
+theorem swapped (c d : Section) (xs : List Rat) (t1 t2 t3 t4 : Rat) :
+    there c (d.b0 * t1 + d.b1 * t2 + d.b2 * t3) (d.b0 * t2 + d.b1 * t3 + d.b2 * t4)
+        (there d (t1 + c.a1 * t2 + c.a2 * t3) (t2 + c.a1 * t3 + c.a2 * t4) xs)
+      = there d (c.b0 * t1 + c.b1 * t2 + c.b2 * t3) (c.b0 * t2 + c.b1 * t3 + c.b2 * t4)
+        (there c (t1 + d.a1 * t2 + d.a2 * t3) (t2 + d.a1 * t3 + d.a2 * t4) xs) := by
+  induction xs generalizing t1 t2 t3 t4 with
+  | nil => rfl
+  | cons x xs ih =>
+    obtain ⟨t0, h⟩ : ∃ t0, t0 = x - d.a1 * (t1 + c.a1 * t2 + c.a2 * t3) - d.a2 * (t2 + c.a1 * t3 + c.a2 * t4)
+      - c.a1 * t1 - c.a2 * t2 := ⟨_, rfl⟩
+    have p : x - d.a1 * (t1 + c.a1 * t2 + c.a2 * t3) - d.a2 * (t2 + c.a1 * t3 + c.a2 * t4) = t0 + c.a1 * t1 + c.a2 * t2 := by grind
+    have q : x - c.a1 * (t1 + d.a1 * t2 + d.a2 * t3) - c.a2 * (t2 + d.a1 * t3 + d.a2 * t4) = t0 + d.a1 * t1 + d.a2 * t2 := by grind
+    have next := ih t0 t1 t2 t3
+    simp only [there, p, q]
+    have a : d.b0 * (t0 + c.a1 * t1 + c.a2 * t2) + d.b1 * (t1 + c.a1 * t2 + c.a2 * t3) + d.b2 * (t2 + c.a1 * t3 + c.a2 * t4)
+        - c.a1 * (d.b0 * t1 + d.b1 * t2 + d.b2 * t3) - c.a2 * (d.b0 * t2 + d.b1 * t3 + d.b2 * t4)
+        = d.b0 * t0 + d.b1 * t1 + d.b2 * t2 := by grind
+    have b : c.b0 * (t0 + d.a1 * t1 + d.a2 * t2) + c.b1 * (t1 + d.a1 * t2 + d.a2 * t3) + c.b2 * (t2 + d.a1 * t3 + d.a2 * t4)
+        - d.a1 * (c.b0 * t1 + c.b1 * t2 + c.b2 * t3) - d.a2 * (c.b0 * t2 + c.b1 * t3 + c.b2 * t4)
+        = c.b0 * t0 + c.b1 * t1 + c.b2 * t2 := by grind
+    rw [a, b, next]
+    congr 1; grind
+
+theorem any_order (c : Section) (cs : List Section) (xs : List Rat) :
+    forward cs (there c 0 0 xs) = there c 0 0 (forward cs xs) := by
+  induction cs generalizing xs with
+  | nil => rfl
+  | cons d cs ih =>
+    have s := swapped d c xs 0 0 0 0
+    simp only [Rat.mul_zero, Rat.add_zero] at s
+    rw [forward, s, ih, forward]
+
+/-- So the whole row backwards is the whole row forwards over the signal read from its end, read from its end again. -/
+theorem backward_same_row (cs : List Section) (ys : List Rat) : backward cs ys = (forward cs ys.reverse).reverse := by
+  induction cs with
+  | nil => simp only [backward, forward, List.reverse_reverse]
+  | cons c cs ih => rw [backward, back_is_there, ih, List.reverse_reverse, forward, any_order]
+
+/-- A pass in which every section starts as if its first value had been there for ever. -/
+def pass (cs : List Section) (xs : List Rat) : List Rat :=
+  cs.foldl (fun ys c => there c (ys.headD 0 / (1 + c.a1 + c.a2)) (ys.headD 0 / (1 + c.a1 + c.a2)) ys) xs
+
+theorem settled_forward (cs : List Section) (xs : List Rat) (h : ∀ c ∈ cs, 1 + c.a1 + c.a2 ≠ 0) :
+    settledForward cs xs = pass cs xs := by
+  induction cs generalizing xs with
+  | nil =>
+    have : ∀ g : Rat, (fun v : Rat => v - g + 1 * g) = id := by intro g; funext v; simp only [id]; grind
+    simp only [settledForward, forward, gain, List.foldr_nil, pass, List.foldl_nil, List.map_map]
+    show xs.map (fun v => v - xs.headD 0 + 1 * xs.headD 0) = xs
+    rw [this, List.map_id]
+  | cons c cs ih =>
+    have nz := h c (by simp)
+    have e := as_ever c (xs.headD 0) (xs.headD 0 / (1 + c.a1 + c.a2)) (Rat.div_mul_cancel nz) nz xs 0 0
+    simp only [Rat.zero_add] at e
+    have p : pass (c :: cs) xs = pass cs (there c (xs.headD 0 / (1 + c.a1 + c.a2)) (xs.headD 0 / (1 + c.a1 + c.a2)) xs) := rfl
+    rw [p, ← ih _ fun d m => h d (by simp [m]), e]
+    cases xs with
+    | nil => simp [settledForward, there, List.length_eq_zero_iff.1 (forward_length (c :: cs) []),
+        List.length_eq_zero_iff.1 (forward_length cs [])]
+    | cons x xs =>
+      have first : ((there c 0 0 ((x :: xs).map (· - (x :: xs).headD 0))).map (· + c.gain * (x :: xs).headD 0)).headD 0 = c.gain * x := by
+        simp only [List.map_cons, there, List.headD_cons]; grind
+      simp only [settledForward, first, List.map_map]
+      have back : (fun v : Rat => v - c.gain * x) ∘ (fun v => v + c.gain * (x :: xs).headD 0) = id := by
+        funext v; simp only [Function.comp, List.headD_cons, id]; grind
+      rw [back, List.map_id]
+      have g : gain (c :: cs) = c.gain * gain cs := rfl
+      rw [g]; show List.map _ (forward cs (there c 0 0 _)) = _
+      congr 1; funext v; simp only [List.headD_cons]; grind
+
+/-- With a settled start too the way back is the way there from the other end, each section started by itself. -/
+theorem settled_backward (cs : List Section) (ys : List Rat) (h : ∀ c ∈ cs, 1 + c.a1 + c.a2 ≠ 0) :
+    settledBackward cs ys = (pass cs ys.reverse).reverse := by
+  have l : ys.reverse.headD 0 = ys.getLastD 0 := by
+    rw [List.headD_eq_head?_getD, List.head?_reverse, List.getLastD_eq_getLast?]
+  rw [← settled_forward cs _ h, settledForward, settledBackward, backward_same_row, l, List.map_reverse, List.map_reverse]
+
+/-! ## The recursion of a section -/
+
+/-- What a section remembers before sample `n`, the newer number first. -/
+def kept (c : Section) (w1 w2 : Rat) (xs : List Rat) : Nat → Rat × Rat
+  | 0 => (w1, w2)
+  | n + 1 =>
+    let k := kept c w1 w2 xs n
+    (xs.getD n 0 - c.a1 * k.1 - c.a2 * k.2, k.1)
+
+theorem kept_later (c : Section) (w1 w2 x : Rat) (xs : List Rat) (n : Nat) :
+    kept c w1 w2 (x :: xs) (n + 1) = kept c (x - c.a1 * w1 - c.a2 * w2) w1 xs n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [kept, ih, kept, List.getD_cons_succ]
+
+theorem there_at (c : Section) (xs : List Rat) (w1 w2 : Rat) (n : Nat) (h : n < xs.length) :
+    (there c w1 w2 xs).getD n 0 = c.b0 * (kept c w1 w2 xs (n + 1)).1 + c.b1 * (kept c w1 w2 xs n).1
+      + c.b2 * (kept c w1 w2 xs n).2 := by
+  induction xs generalizing w1 w2 n with
+  | nil => simp at h
+  | cons x xs ih =>
+    cases n with
+    | zero => rfl
+    | succ n => rw [there, List.getD_cons_succ, ih _ _ n (by simpa using h), kept_later, kept_later]
+
+/-- The value `k` samples before sample `n`, silence before the first. -/
+def ago (xs : List Rat) (n k : Nat) : Rat := if k ≤ n then xs.getD (n - k) 0 else 0
+
+theorem difference (c : Section) (xs : List Rat) (n : Nat) (h : n < xs.length) :
+    let y := there c 0 0 xs
+    ago y n 0 + c.a1 * ago y n 1 + c.a2 * ago y n 2 = c.b0 * ago xs n 0 + c.b1 * ago xs n 1 + c.b2 * ago xs n 2 := by
+  intro y
+  have at' : ∀ k, k < xs.length → y.getD k 0 = c.b0 * (kept c 0 0 xs (k + 1)).1 + c.b1 * (kept c 0 0 xs k).1
+      + c.b2 * (kept c 0 0 xs k).2 := there_at c xs 0 0
+  match n with
+  | 0 => simp only [ago, at' 0 h, kept]; simp; grind
+  | 1 =>
+    simp only [ago, Nat.sub_zero, Nat.sub_self, at' 1 h, at' 0 (by omega), kept]; simp; grind
+  | n + 2 =>
+    have e0 := at' (n + 2) h
+    have e1 := at' (n + 1) (by omega)
+    have e2 := at' n (by omega)
+    simp only [ago, Nat.le_add_left, ite_true, Nat.sub_zero, Nat.add_sub_cancel,
+      show 1 ≤ n + 2 by omega, show n + 2 - 1 = n + 1 by omega, e0, e1, e2, kept]
+    grind
+
 /-! ## The reference cases -/
+
+/-- Numerators and as many denominators, all above zero. -/
+def Proper (nums dens : List Int) : Prop := nums.length = dens.length ∧ ∀ d ∈ dens, 0 < d
+
+instance (nums dens : List Int) : Decidable (Proper nums dens) := inferInstanceAs (Decidable (_ ∧ _))
 
 /-- Six whole numbers for each section: five factors and what they are all over. -/
 def sections : List Int → List Section
@@ -224,6 +403,9 @@ def Answers (rows : List Int) (settled : Nat) (samples forwards forwardDens valu
   let xs := samples.map fun (v : Int) => (v : Rat)
   let ys := if settled = 1 then settledForward cs xs else forward cs xs
   let zs := if settled = 1 then settledBackward cs ys else backward cs ys
+  (0 < samples.length ∧ 0 < cs.length ∧ ∀ c ∈ cs, c.a2 < 1 ∧ -c.a2 < 1 ∧ c.a1 < 1 + c.a2 ∧ -c.a1 < 1 + c.a2) ∧
+  (rows.length = 6 * cs.length ∧ settled ≤ 1 ∧ forwards.length = samples.length ∧ values.length = samples.length) ∧
+  (Proper forwards forwardDens ∧ Proper values valueDens) ∧
   ys = List.zipWith (fun (n d : Int) => (n : Rat) / (d : Rat)) forwards forwardDens
     ∧ zs = List.zipWith (fun (n d : Int) => (n : Rat) / (d : Rat)) values valueDens
 

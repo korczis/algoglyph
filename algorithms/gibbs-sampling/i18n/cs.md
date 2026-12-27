@@ -19,7 +19,7 @@ translates:
   property.coordinates-in-turn: "sha256:7b55453b0989a726"
   property.drawn-from-its-line: "sha256:2405a9f767b6dccb"
   property.visits-count-the-draws: "sha256:2587a14619f11498"
-  formal.scope: "sha256:75b172833558a4f1"
+  formal.scope: "sha256:206156eec3790b89"
   param.col: "sha256:ed5f603f53cc0b7b"
   param.row: "sha256:b7ac77d04359fef5"
   param.table: "sha256:5c615cf5a364be32"
@@ -88,7 +88,7 @@ visits počítá pro každou buňku losy, které v ní skončily
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model, že z celých čísel do součtu řady vybere buňku přesně tolik, kolik buňka váží, že nad zlomky řada, na které chodci stojí podle vah, stojí stejně jako předtím, když si všichni vylosují buňku znovu, že proto tah pro sloupce i tah pro řádky nechá celou tabulku, jak byla, a že každý referenční případ projde uvedenými buňkami s uvedenými podíly. Nic nedokazuje, že procházka z jednoho začátku k tabulce dojde nebo jak dlouho jí to potrvá, cokoli o zdroji čísel a o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, který losuje, střídá tahy a prochází tabulku stejně jako skript, a pro každou tabulku bez záporných vah: že tah vybere buňku právě pro čísla z jednoho úseku, který je tak dlouhý, jaký má buňka podíl na své řadě; že tah pro sloupce, tah pro řádky i libovolný počet střídavých tahů nechají váhy celé tabulky, jak byly, včetně řad bez váhy; že z buňky s váhou udělá procházka za každé číslo jeden krok a stojí jen na buňkách tabulky, které váhu mají; že visits počítá kroky; a že každý referenční případ projde uvedenými buňkami s uvedenými podíly. Nic nedokazuje, že procházka z jednoho pevného začátku k tabulce dojde nebo jak dlouho jí to potrvá, že jsou čísla rovnoměrná a nezávislá, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.table
 

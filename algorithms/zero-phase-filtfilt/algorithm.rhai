@@ -105,7 +105,9 @@ fn run(input) {
 
 // Apart from the run: each pass once more in the plain form, with the last two inputs and outputs remembered
 // and no value taken off; a settled start writes its constant into that memory. From silence the recording
-// against its filtered self must moreover be the energy of the first pass.
+// against its filtered self must moreover be the energy of the first pass. How far rounding may put a value off is
+// worked out: what each section adds up, times the most that a slip there can come to at the end of the row within
+// 256 samples.
 fn check(input, output) {
     let count = input.samples.len();
     if output.steps.len() != count {
@@ -113,43 +115,71 @@ fn check(input, output) {
     }
     let energy = 0.0;
     let against = 0.0;
-    let size = 0.0;
+    let heard = 0.0;
     for (s, n) in output.steps {
         if s.n != n {
             return false;
         }
         energy += s.forward * s.forward;
         against += input.samples[n] * s.value;
-        size = max(size, max(input.samples[n].to_float().abs(), max(s.forward.abs(), s.value.abs())));
+        heard += input.samples[n].to_float().abs();
     }
+    let reach = min(count, 256);
+    let rest = [1.0];
+    rest.pad(reach, 0.0);
+    let each = [];
+    for i in 0..input.sections.len() {
+        let s = input.sections[input.sections.len() - 1 - i];
+        let one = 0.0;
+        let two = 0.0;
+        let sum = 0.0;
+        for n in 0..reach {
+            let slip = rest[n] - s[3] * one - s[4] * two;
+            rest[n] = s[0] * slip + s[1] * one + s[2] * two;
+            two = one;
+            one = slip;
+            sum += slip.abs();
+        }
+        each.insert(0, sum);
+    }
+    let slack = 0.0;
     for pass in 0..2 {
         let line = if pass == 0 { input.samples.map(|v| v.to_float()) } else { output.steps.map(|s| s.forward) };
         if pass == 1 {
             line.reverse();
         }
-        for s in input.sections {
+        slack = 0.0;
+        let into = 0.0;
+        for v in line {
+            into = max(into, v.abs());
+        }
+        for (s, k) in input.sections {
             let was = if input.settled { line[0] } else { 0.0 };
             let gave = was * (s[0].to_float() + s[1] + s[2]) / (1.0 + s[3] + s[4]);
             let x = [was, was];
             let y = [gave, gave];
+            let from = gave.abs();
             for n in 0..count {
                 let v = s[0] * line[n] + s[1] * x[0] + s[2] * x[1] - s[3] * y[0] - s[4] * y[1];
+                from = max(from, v.abs());
                 x = [line[n], x[0]];
                 y = [v, y[0]];
                 line[n] = v;
-                size = max(size, v.abs());
             }
+            let taken = s[0].to_float().abs() + s[1].to_float().abs() + s[2].to_float().abs();
+            slack += 1e-12 * each[k] * (taken * into + (1.0 + s[3].to_float().abs() + s[4].to_float().abs()) * from);
+            into = from;
         }
         if pass == 1 {
             line.reverse();
         }
         for (s, n) in output.steps {
             let said = if pass == 0 { s.forward } else { s.value };
-            if (said - line[n]).abs() > 1e-6 * size {
+            if (said - line[n]).abs() > slack {
                 return false;
             }
         }
     }
     (output.energy - energy).abs() <= 1e-9 * energy
-        && (input.settled || (against - energy).abs() <= 1e-6 * size * size * count)
+        && (input.settled || (against - energy).abs() <= 1e-9 * energy + 2.0 * slack * heard)
 }

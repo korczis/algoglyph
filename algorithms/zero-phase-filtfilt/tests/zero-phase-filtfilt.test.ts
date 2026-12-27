@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { evaluate, mutate, type Contract } from '../../../src/contract/run';
 import { ADAPTERS, ORACLES, preconditionFailures } from '../../../src/contract/registry.mjs';
-import { onePass, thereAndBack, type FiltfiltInput, type FiltfiltStep } from '../../../src/contract/zero-phase-filtfilt.mjs';
+import { carried, onePass, thereAndBack, type FiltfiltInput, type FiltfiltStep } from '../../../src/contract/zero-phase-filtfilt.mjs';
 import { view } from '../../../src/contract/views/both-passes-samples';
 import { mulberry32 } from '../../../src/engines/signal/input';
 import { Meter, MUL, recordAll } from '../../../src/engines/signal/trace';
@@ -95,8 +95,10 @@ describe(`${ID} (algorithm.rhai)`, () => {
     expect(oracle.caseError({ ...c, expect: { ...c.expect, settled_of: 1 } })).toMatch(/another filter/);
     expect(oracle.caseError(oracle.contradict(c))).toMatch(/the plain filter gives/);
     const input = { samples: [8, 0], sections: [[0.5, 0, 0, -0.5, 0]], settled: false };
-    expect(onePass(input.samples, input.sections, false)).toEqual({ y: [4, 2], size: 8 });
-    expect(thereAndBack(input)).toEqual({ forward: [4, 2], value: [2.5, 1], size: 8 });
+    expect(onePass(input.samples, input.sections, false)).toEqual({ y: [4, 2], slack: expect.closeTo(1.5e-11, 18) });
+    // a slip of one in the sum of the section is halved once in two samples; the section itself gives 0.5 and 0.25
+    expect(carried(input.sections, 2)).toEqual({ each: [1.5], whole: 0.75 });
+    expect(thereAndBack(input)).toEqual({ forward: [4, 2], value: [2.5, 1], slack: { forward: expect.closeTo(1.5e-11, 18), value: expect.closeTo(1.9875e-11, 18) } });
     const right = { steps: [{ n: 0, forward: 4, value: 2.5 }, { n: 1, forward: 2, value: 1 }], energy: 20 };
     const judge = (over: object) => oracle.judge(input, { ...right, ...over }, PROPS).violations.map((v) => v.message).join('; ');
     expect(judge({})).toBe('');

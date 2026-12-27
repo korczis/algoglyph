@@ -64,10 +64,10 @@ describe(`${ID} (algorithm.rhai)`, () => {
     // the last: whether the package's own check sees it; it does not judge what the payer has left
     const planted: [string, string, string, boolean][] = [
       ['left[l] -= 1.0 - left[s];', '', 'shares-of-the-weights', false],
-      ['if place - column < keep[column] { column }', 'if place - column >= keep[column] { column }', 'draws-by-the-table', false],
+      ['if (place - column - keep[column]).sign() < 0 { column }', 'if (place - column - keep[column]).sign() >= 0 { column }', 'draws-by-the-table', false],
       ['keep[s] = left[s];', 'keep[s] = 1.0 - left[s];', 'shares-of-the-weights', false],
       ['steps.push(#{ column: i, keep: 1.0, alias: i, left: 0.0 });', '', 'every-column-once', false],
-      ['alias: l, left: left[l] });', 'alias: l, left: -left[l] });', 'every-column-once', true],
+      ['alias: l, left: left[l] });', 'alias: l, left: -left[l] });', 'every-column-once', false],
     ];
     for (const [find, replace, property, own] of planted) {
       const loud = await judged(mutate(text('algorithm.rhai'), [{ find, replace }]), EX);
@@ -91,7 +91,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
     expect(judge({ steps: [] })).toMatch(/0 steps/);
     expect(judge({ steps: [{ ...right.steps[0], left: 'x' }, right.steps[1]] })).toMatch(/step 0/);
     expect(judge({ steps: [right.steps[0], right.steps[0]] })).toMatch(/fills column 0 again/);
-    expect(judge({ steps: [{ ...right.steps[0], left: -1 }, right.steps[1]] })).toMatch(/overdrawn/);
+    expect(judge({ steps: [{ ...right.steps[0], left: -1 }, right.steps[1]] })).toMatch(/is said to have -1 left/);
     expect(judge({ drawn: [1] })).toMatch(/falls on 0, 1 was drawn/);
     expect(judge({ drawn: [] })).toMatch(/0 draws/);
     expect(drawOf(right, -1)).toBe(-1);

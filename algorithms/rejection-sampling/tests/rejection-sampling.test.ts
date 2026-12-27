@@ -66,7 +66,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
   it('the independent oracle names each planted defect, with the package’s own check silenced', async () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
     const planted: [string, string, string][] = [
-      ['let kept = y < top;', 'let kept = true;', 'kept-only-under-the-curve'],
+      ['let kept = (y - top).sign() < 0;', 'let kept = true;', 'kept-only-under-the-curve'],
       ['heights[i] + (z - i) * (heights[i + 1] - heights[i])', 'heights[i]', 'kept-only-under-the-curve'],
       ['let y = input.uniforms[2 * k + 1] * input.bound;', 'let y = input.uniforms[2 * k] * input.bound;', 'tries-spread-over-the-box'],
       ['if kept { drawn.push(x); }', 'drawn.push(x);', 'drawn-are-the-kept'],

@@ -102,12 +102,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that a frequency is never weakened below the floor nor made stronger, that no frequency of a frame gains energy, that above the floor exactly the noise is taken from its magnitude, that in frames of four samples with nothing taken the window, the transform there and back and the adding of the halves give every signal back, and that every reference case has the values stated. Nothing proves the same for longer frames, how much noise goes, that the voice survives, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model of the whole run over any ordered field, so for the real numbers too, that it returns as many values as there are samples; that with over at 0 it gives every signal back exactly, for every frame length that is a power of two and every length of signal; that whatever noise it finds no frequency is weakened below the floor and none made stronger, and where the floor is not reached what is left of a size is the size less the noise taken over times; that a signal which nowhere stands out of the noise found comes out as the floor's share of itself, every sample of it, as a single click does that is its own noise; that the noise is the mean size of the plain sums over the frames of the quiet start; that a frequency and its mirror image are multiplied by one number, so that their phase stays; that what a frame gives back has no more energy than the frame had under its window; that the transform by butterflies is the plain sum and the backward one undoes it; that before is the energy of the frame; and that every reference case, with frames of four, has the noise and the values stated. The turning factors, the window and the size of a complex number are given to the model with the properties they need. Nothing proves that the script's sines, cosines and roots are such numbers but for rounding, what is left of a signal that stands out of the noise at some frequencies only, that a voice survives, how much is left of random noise, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.SpectralSubtraction
       title: Spectral subtraction, the reference cases stated to Lean
-      statement: 'Answers {quiet} {over_of} {floor_of} {samples} {roots} {nums} {dens}'
+      statement: 'Answers {quiet} {over_of} {floor_of} {samples} {hums} {hum_dens} {nums} {dens}'
       proof: 'by unfold Answers; decide +kernel'
   cases: cases.json
   walk:
@@ -126,7 +126,7 @@ In 1979 Steven Boll described a simple way to clean speech recorded in steady no
 
 **Why the frames overlap.** Each frame is faded in and out. The next one starts half a frame later, and where one fades out the other fades in, so that both together always weigh one. Lean proves for frames of four samples that with nothing taken the signal comes back exactly.
 
-**What stays behind.** The magnitude of noise is never just its mean. Half the time it stands above, and that part survives as a short, lonely tone: here one, there one, like drops. It is called musical noise. The law of white noise says how much energy that is, and the plate measures it in the pauses.
+**What stays behind.** The magnitude of noise is never just its mean. A little less than half the time it stands above, and that part survives as a short, lonely tone: here one, there one, like drops. It is called musical noise. The law of white noise says how much energy that is, and the plate measures it in the pauses.
 
 **More, or a floor.** Taking the noise twice removes most of the drops, and with them the softest parts of the voice. The other remedy is a floor: a little of every frequency is always left, and in a thin, even hiss the drops are heard less.
 

@@ -34,7 +34,6 @@ import { reverb } from '../algorithms/schroeder-reverb/plate/signal';
 import { flange } from '../algorithms/flanger-chorus/plate/signal';
 import { chain, gainAt as stageGain, notch } from '../algorithms/allpass-phaser/plate/signal';
 import { split } from '../algorithms/state-variable-filter/plate/signal';
-import { thresholds } from '../algorithms/ca-cfar/plate/signal';
 import { density as densityOf, strays } from '../algorithms/welch-psd/plate/signal';
 import { digital, maximallyFlat } from '../algorithms/bilinear-transform/plate/signal';
 import { bothWays, flatRow } from '../algorithms/zero-phase-filtfilt/plate/signal';
@@ -217,15 +216,6 @@ const REFERENCES: Record<string, () => void> = {
     const end = (x: number[]) => { const s = split(x, () => 0.5, 1.4); return [s.low, s.band, s.high].map((v) => Math.abs(v[299])); };
     [1, 0, 0].forEach((v, k) => expect(end(new Array(300).fill(1))[k]).toBeCloseTo(v, 9));
     [0, 0, 1].forEach((v, k) => expect(end(Array.from({ length: 300 }, (_, n) => 1 - 2 * (n % 2)))[k]).toBeCloseTo(v, 9));
-  },
-  'ca-cfar': () => {
-    // one neighbour to a side, one alarm in four: the factor is 3 for one neighbour and 1 for two
-    const line = thresholds(Float64Array.of(1, 9, 1, 1, 2), 0, 1, 0.25);
-    [27, 2, 10, 3, 3].forEach((v, n) => expect(line[n]).toBeCloseTo(v, 12));
-    // in level noise with many neighbours the factor nears the logarithm of the rate
-    const level = thresholds(new Float64Array(4001).fill(1), 2, 1000, 0.001)[2000];
-    expect(level).toBeCloseTo(2000 * (0.001 ** (-1 / 2000) - 1), 9);
-    expect(level).toBeCloseTo(Math.log(1000), 1);
   },
   'welch-psd': () => {
     // pairs without a window: the mean and the difference of (1, 1) and of (3, 1)

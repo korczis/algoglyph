@@ -85,6 +85,8 @@ export const PROPERTIES = {
       const bad = low.findIndex((v, i) => !near(l[i], v, 1e-10 * size));
       if (bad >= 0) return `coefficient ${bad} of the poles is ${l[bad]}, not ${low[bad]}`;
       if (top.some((b, i) => !near(t[i], b, 1e-7 * head))) return `the zeros give ${t}, not ${top}`;
+      const turn = input.highpass ? -1 : 1, lost = out.sections.findIndex((s, i) => { const want = (1 + turn * s.a1 + s.a2) * (i === 0 && input.order % 2 === 0 ? 10 ** (-input.ripple / 20) : 1); return !near((s.b0 + turn * s.b1 + s.b2) / want, 1, 1e-9); });
+      if (lost >= 0) return `section ${lost} does not pass the steady end of its band as it should`;
       const wide = out.sections.filter((s) => s.a2 !== 0).map((s) => s.a2);
       return wide.every((a, i) => i === 0 || a >= wide[i - 1]) ? null : 'a section that rings more stands before one that rings less';
     },

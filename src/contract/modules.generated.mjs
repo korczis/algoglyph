@@ -19,7 +19,6 @@ import * as m_breadth_first_search from './breadth-first-search.mjs';
 import * as m_bridges from './bridges.mjs';
 import * as m_bubble_sort from './bubble-sort.mjs';
 import * as m_butterworth_filter from './butterworth-filter.mjs';
-import * as m_ca_cfar from './ca-cfar.mjs';
 import * as m_cartesian_tree_sort from './cartesian-tree-sort.mjs';
 import * as m_ccw_intersection from './ccw-intersection.mjs';
 import * as m_chebyshev_filter from './chebyshev-filter.mjs';
@@ -119,7 +118,6 @@ import * as m_union_find_entity_merge from './union-find-entity-merge.mjs';
 import * as m_weighted_quick_union from './weighted-quick-union.mjs';
 import * as m_welch_psd from './welch-psd.mjs';
 import * as m_zero_phase_filtfilt from './zero-phase-filtfilt.mjs';
-import * as m_ziggurat from './ziggurat.mjs';
 
 export const MODULES = {
   'ach-matrix.mjs': m_ach_matrix,
@@ -141,7 +139,6 @@ export const MODULES = {
   'bridges.mjs': m_bridges,
   'bubble-sort.mjs': m_bubble_sort,
   'butterworth-filter.mjs': m_butterworth_filter,
-  'ca-cfar.mjs': m_ca_cfar,
   'cartesian-tree-sort.mjs': m_cartesian_tree_sort,
   'ccw-intersection.mjs': m_ccw_intersection,
   'chebyshev-filter.mjs': m_chebyshev_filter,
@@ -241,5 +238,4 @@ export const MODULES = {
   'weighted-quick-union.mjs': m_weighted_quick_union,
   'welch-psd.mjs': m_welch_psd,
   'zero-phase-filtfilt.mjs': m_zero_phase_filtfilt,
-  'ziggurat.mjs': m_ziggurat,
 };

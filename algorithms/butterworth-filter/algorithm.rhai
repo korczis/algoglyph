@@ -123,8 +123,15 @@ fn check(input, output) {
             return false;
         }
     }
-    for s in output.sections {
-        if s.a2.abs() >= 1.0 || s.a1.abs() >= 1.0 + s.a2 {
+    // every section by itself: the zeros where they belong, and no loss and no turned sign at the steady end of its band
+    let turn = if input.highpass { -1.0 } else { 1.0 };
+    for (s, i) in output.sections {
+        let pair = input.order % 2 == 0 || i > 0;
+        let want = (1.0 + turn * s.a1 + s.a2);
+        if s.a2.abs() >= 1.0 || s.a1.abs() >= 1.0 + s.a2
+            || (s.b1 - turn * s.b0 * if pair { 2.0 } else { 1.0 }).abs() > 1e-12 * s.b0.abs()
+            || (s.b2 - if pair { s.b0 } else { 0.0 }).abs() > 1e-12 * s.b0.abs()
+            || (s.b0 + turn * s.b1 + s.b2 - want).abs() > 1e-9 * want {
             return false;
         }
     }

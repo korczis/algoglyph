@@ -1917,12 +1917,6 @@ sources:
     year: 1951
     kind: paper
     url: https://mcnpx.lanl.gov/pdf_files/InBook_Computing_1961_Neumann_JohnVonNeumannCollectedWorks_VariousTechniquesUsedinConnectionwithRandomDigits.pdf
-  - id: marsaglia-tsang-ziggurat-2000
-    title: 'The Ziggurat Method for Generating Random Variables (Journal of Statistical Software 5(8), 1–7)'
-    author: George Marsaglia, Wai Wan Tsang
-    year: 2000
-    kind: paper
-    url: https://doi.org/10.18637/jss.v005.i08
   - id: kahn-marshall-1953
     title: 'Methods of Reducing Sample Size in Monte Carlo Computations (Journal of the Operations Research Society of America 1(5), 263–278)'
     author: Herman Kahn, Andrew W. Marshall

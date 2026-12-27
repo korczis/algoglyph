@@ -110,7 +110,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
     expect(judge({ ...out, sections: [] }, 'waves-within-the-ripple')).toMatch(/0 sections/);
     expect(judge({ ...out, width: 1 }, 'waves-within-the-ripple')).toMatch(/the ellipse is/);
     expect(judge({ ...out, sections: out.sections.map((s) => ({ ...s, b1: 0 })) }, 'poles-from-the-ellipse')).toMatch(/zeros/);
-    expect(judge({ ...out, sections: [...out.sections].reverse() }, 'poles-from-the-ellipse')).toMatch(/rings more/);
+    expect(judge({ ...out, sections: out.sections.map((s) => ({ ...s, b0: -s.b0, b1: -s.b1, b2: -s.b2 })) }, 'poles-from-the-ellipse')).toMatch(/steady end|zeros/);
     expect(judge({ ...out, steps: [] }, 'signal-obeys-the-rippled-filter')).toMatch(/0 steps/);
     expect(judge({ ...out, steps: out.steps.map((s) => ({ ...s, value: 'x' })) }, 'signal-obeys-the-rippled-filter')).toMatch(/step 0/);
     expect(judge({ ...out, steps: out.steps.map((s) => ({ ...s, n: 0 })) }, 'signal-obeys-the-rippled-filter')).toMatch(/step 1 says it is 0/);

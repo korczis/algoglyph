@@ -6,23 +6,44 @@ import { eventError, judgeWith } from './_judge.mjs';
 
 const within = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
 
-/** One pass of the whole row over `x`, and the largest value met in any section. */
+const reach = (x) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0), total = (x) => x.reduce((s, v) => s + Math.abs(v), 0);
+
+/** A row of values through one section from silence. */
+function through(x, [b0, b1, b2, a1, a2]) {
+  const y = [];
+  for (let n = 0; n < x.length; n++) y.push(b0 * x[n] + b1 * (x[n - 1] ?? 0) + b2 * (x[n - 2] ?? 0) - a1 * (y[n - 1] ?? 0) - a2 * (y[n - 2] ?? 0));
+  return y;
+}
+
+/** What a slip of one in the sum of each section can come to at the end of the row, at most; and of one in the input. */
+export function carried(sections, count) {
+  const each = [];
+  let rest = Array.from({ length: count }, (_, n) => (n ? 0 : 1));
+  for (const s of [...sections].reverse()) {
+    each.unshift(total(through(rest, [1, 0, 0, s[3], s[4]])));
+    rest = through(rest, s);
+  }
+  return { each, whole: total(rest) };
+}
+
+/** One pass of the whole row over `x`, and how far rounding may put it off. */
 export function onePass(x, sections, settled) {
-  let size = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
-  for (const [b0, b1, b2, a1, a2] of sections) {
+  const { each } = carried(sections, x.length);
+  let slack = 0;
+  for (const [k, [b0, b1, b2, a1, a2]] of sections.entries()) {
     const row = x, y = [], was = settled ? row[0] : 0, gave = (was * (b0 + b1 + b2)) / (1 + a1 + a2);
     const X = (n) => (n < 0 ? was : row[n]), Y = (n) => (n < 0 ? gave : y[n]);
     for (let n = 0; n < row.length; n++) y.push(b0 * row[n] + b1 * X(n - 1) + b2 * X(n - 2) - a1 * Y(n - 1) - a2 * Y(n - 2));
-    size = y.reduce((m, v) => Math.max(m, Math.abs(v)), size);
+    slack += 1e-12 * each[k] * (total([b0, b1, b2]) * reach(row) + (1 + Math.abs(a1) + Math.abs(a2)) * Math.max(reach(y), Math.abs(gave)));
     x = y;
   }
-  return { y: x, size };
+  return { y: x, slack };
 }
 
 /** There and back: the row of values is turned round, filtered once more, and turned round again. */
 export function thereAndBack({ samples, sections, settled }) {
   const there = onePass(samples, sections, settled), back = onePass([...there.y].reverse(), sections, settled);
-  return { forward: there.y, value: [...back.y].reverse(), size: Math.max(there.size, back.size) };
+  return { forward: there.y, value: [...back.y].reverse(), slack: { forward: there.slack, value: back.slack + carried(sections, samples.length).whole * there.slack } };
 }
 
 /** The declared type of one step (the informative schema of the trace). */
@@ -52,7 +73,7 @@ export const PROPERTIES = {
         const bad = eventError(EVENTS, 'sample', S[n], `step ${n}`);
         if (bad) return bad;
         if (S[n].n !== n) return `step ${n} says it is sample ${S[n].n}`;
-        for (const k of ['forward', 'value']) if (!(Math.abs(S[n][k] - want[k][n]) <= 1e-6 * want.size)) return `sample ${n}: ${k} is ${S[n][k]}, the plain filter gives ${want[k][n]}`;
+        for (const k of ['forward', 'value']) if (!(Math.abs(S[n][k] - want[k][n]) <= want.slack[k])) return `sample ${n}: ${k} is ${S[n][k]}, the plain filter gives ${want[k][n]}`;
       }
       return null;
     },
@@ -60,10 +81,11 @@ export const PROPERTIES = {
   'first-pass-energy': {
     title: 'energy is that of the forward pass, and from silence it is what the samples have in common with the values',
     check(input, out) {
-      const { forward, size } = thereAndBack(input), S = out.steps ?? [], tol = 1e-6 * size * size * input.samples.length;
+      const { forward, slack } = thereAndBack(input), S = out.steps ?? [];
       const energy = forward.reduce((s, v) => s + v * v, 0), shared = S.reduce((s, u, n) => s + u.value * input.samples[n], 0);
-      if (!(Math.abs(out.energy - energy) <= 1e-6 * energy + 1e-12 * size * size)) return `an energy of ${out.energy}, the forward pass has ${energy}`;
-      return input.settled || Math.abs(shared - energy) <= tol ? null : `the samples share ${shared} with the values, the forward pass has an energy of ${energy}`;
+      const tol = 1e-9 * energy + slack.forward * (2 * total(forward) + forward.length * slack.forward);
+      if (!(Math.abs(out.energy - energy) <= tol)) return `an energy of ${out.energy}, the forward pass has ${energy}`;
+      return input.settled || Math.abs(shared - energy) <= tol + 2 * slack.value * total(input.samples) ? null : `the samples share ${shared} with the values, the forward pass has an energy of ${energy}`;
     },
   },
 };

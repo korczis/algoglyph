@@ -6,23 +6,27 @@ import { eventError, judgeWith } from './_judge.mjs';
 
 const within = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
 
-/** Every power, guess and error, and the weights that the errors add up to. */
-export function learnt({ samples, wanted, taps, rate, normalised }) {
+/** Every power, guess and error, and the weights that the errors add up to; `said` are the errors to go by, or its own.
+ *  `reach` is the size of what was added up: a sum can be no surer than that. */
+export function learnt({ samples, wanted, taps, rate, normalised }, said) {
   const at = (n) => (n < 0 ? 0 : samples[n]), moves = [], steps = [];
   for (let n = 0; n < samples.length; n++) {
-    let guess = 0, power = 0;
+    let guess = 0, power = 0, reach = Math.abs(wanted[n]);
     for (let i = 0; i < taps; i++) power += at(n - i) ** 2;
     for (let k = 0; k < n; k++) {
       if (moves[k] === 0) continue;
       let alike = 0;
       for (let i = 0; i < taps; i++) alike += at(k - i) * at(n - i);
       guess += moves[k] * alike;
+      for (let i = 0; i < taps; i++) reach += Math.abs(moves[k] * at(k - i) * at(n - i));
     }
     const error = wanted[n] - guess;
-    moves.push(!normalised ? rate * error : power > 1e-12 ? (rate * error) / power : 0);
-    steps.push({ n, guess, error, power });
+    const by = said ? said[n] : error;
+    moves.push(!normalised ? rate * by : power > 1e-12 ? (rate * by) / power : 0);
+    steps.push({ n, guess, error, power, reach });
   }
-  return { steps, weights: Array.from({ length: taps }, (_, i) => moves.reduce((s, m, k) => s + m * at(k - i), 0)) };
+  const each = (f) => Array.from({ length: taps }, (_, i) => moves.reduce((s, m, k) => s + f(m * at(k - i)), 0));
+  return { steps, weights: each((v) => v), reaches: each(Math.abs) };
 }
 
 /** The declared type of one step (the informative schema of the trace). */
@@ -47,13 +51,11 @@ export const PROPERTIES = {
     check(input, out) {
       const S = out.steps;
       if (!Array.isArray(S) || S.length !== input.samples.length) return `${S?.length} steps for ${input.samples.length} samples`;
-      const want = learnt(input).steps;
-      let size = 1;
+      const want = learnt(input, S.map((s) => s?.error)).steps;
       for (let n = 0; n < S.length; n++) {
         const bad = eventError(EVENTS, 'sample', S[n], `step ${n}`);
         if (bad) return bad;
-        size = Math.max(size, Math.abs(want[n].guess), Math.abs(want[n].error));
-        const off = ['guess', 'error', 'power'].find((k) => !(Math.abs(S[n][k] - want[n][k]) <= 1e-7 * (k === 'power' ? 1 + want[n].power : size)));
+        const off = ['guess', 'error', 'power'].find((k) => !(Math.abs(S[n][k] - want[n][k]) <= 1e-11 * (k === 'power' ? want[n].power : want[n].reach)));
         if (S[n].n !== n || off) return `sample ${n}: ${JSON.stringify(S[n])}; the errors before add up to ${JSON.stringify(want[n])}`;
       }
       return null;
@@ -62,8 +64,8 @@ export const PROPERTIES = {
   'weights-from-the-errors': {
     title: 'the last weights are all the moves added up',
     check(input, out) {
-      const { steps, weights } = learnt(input), size = steps.reduce((m, s) => Math.max(m, Math.abs(s.error)), 1) * (1 + input.rate * input.samples.length);
-      const i = weights.findIndex((w, k) => !(Math.abs(w - out.weights?.[k]) <= 1e-7 * size));
+      const { weights, reaches } = learnt(input, out.steps.map((s) => s.error));
+      const i = weights.findIndex((w, k) => !(Math.abs(w - out.weights?.[k]) <= 1e-11 * reaches[k]));
       return i < 0 && out.weights.length === weights.length ? null : `weight ${i}: ${out.weights?.[i]}, the moves add up to ${weights[i]}`;
     },
   },

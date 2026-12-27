@@ -15,6 +15,7 @@
     {"id":"another-first","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/steps/1/first":0}},
     {"id":"another-value","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/steps/1/value":0}},
     {"id":"two-values-of-one-section","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":2,"highpass":false,"ripple":1},"set":{"/steps/1/value":0}},
-    {"id":"another-width","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/width":0.1}}
+    {"id":"another-width","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/width":0.1}},
+    {"id":"both-signs-turned","input":{"samples":[1,2],"sample_rate":48000,"cutoff":6000,"order":3,"highpass":false,"ripple":1},"set":{"/sections/0/b0":-0.1699124243956102,"/sections/0/b1":-0.1699124243956102,"/sections/1/b0":-0.12403270045095262,"/sections/1/b1":-0.24806540090190524,"/sections/1/b2":-0.12403270045095262,"/steps/0/first":-0.1699124243956102,"/steps/1/first":-0.6219092336544529}}
   ]
 }

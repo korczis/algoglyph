@@ -48,7 +48,7 @@ export const PROPERTIES = {
         const bad = eventError(EVENTS, 'attempt', S[k], `step ${k}`);
         if (bad) return bad;
         const x = low * (1 - u[2 * k]) + high * u[2 * k], y = bound * u[2 * k + 1];
-        if (!(Math.abs(S[k].x - x) <= 1e-9 * (1 + Math.abs(low) + Math.abs(high))) || !(Math.abs(S[k].y - y) <= 1e-9 * bound)) return `try ${k} is at ${S[k].x}, ${S[k].y}, its numbers put it at ${x}, ${y}`;
+        if (!(Math.abs(S[k].x - x) <= 1e-14 * (Math.abs(low) + Math.abs(high))) || !(Math.abs(S[k].y - y) <= 1e-14 * bound)) return `try ${k} is at ${S[k].x}, ${S[k].y}, its numbers put it at ${x}, ${y}`;
       }
       return null;
     },
@@ -56,10 +56,10 @@ export const PROPERTIES = {
   'kept-only-under-the-curve': {
     title: 'a try is kept when it lies under the curve and only then',
     check(input, out) {
-      const tol = 1e-9 * input.bound;
+      const tol = 1e-14 * input.bound;
       for (const [k, s] of (out.steps ?? []).entries()) {
         const turn = turnUnder(input, input.uniforms[2 * k], input.uniforms[2 * k + 1]);
-        if (s.kept !== turn > 0 && Math.abs(turn) > tol) return `try ${k} is ${turn > 0 ? 'under' : 'not under'} the curve by ${Math.abs(turn)} and was ${s.kept ? 'kept' : 'thrown away'}`;
+        if (s.kept !== s.top > s.y && Math.abs(s.top - s.y - turn) <= 2 * tol) return `try ${k} is ${turn > 0 ? 'under' : 'not under'} the curve by ${Math.abs(turn)} and was ${s.kept ? 'kept' : 'thrown away'}`;
         if (!(Math.abs(s.top - s.y - turn) <= 2 * tol)) return `try ${k}: the curve is said to be ${s.top} high, it is ${s.y + turn}`;
       }
       return null;
@@ -69,7 +69,7 @@ export const PROPERTIES = {
     title: 'the values drawn are the places of the tries kept, in order',
     check(_input, out) {
       const want = (out.steps ?? []).filter((s) => s.kept).map((s) => s.x);
-      return `${want}` === `${out.drawn}` && out.drawn.length === want.length ? null : `${out.drawn} were drawn, ${want} were kept`;
+      return Array.isArray(out.drawn) && out.drawn.length === want.length && want.every((x, n) => out.drawn[n] === x) ? null : `${out.drawn} were drawn, ${want} were kept`;
     },
   },
   'chance-is-the-area': {
@@ -90,13 +90,17 @@ export const ORACLES = {
       for (const v of Object.values(VALIDATORS)) if (v.check(c?.input)) return 'the case input breaks a precondition';
       const e = c.expect ?? {}, i = c.input, u = i.uniforms;
       if (`${e.heights}` !== `${i.heights}` || e.bound !== i.bound || e.low !== i.low || e.high !== i.high || `${e.picks?.map((k) => k / e.grid)}` !== `${u}`) return 'expect states another box or other numbers';
-      const want = [];
-      for (let k = 0; k < u.length; k += 2) if (turnUnder(i, u[k], u[k + 1]) > 0) want.push(i.low + u[k] * (i.high - i.low));
+      const want = [], kept = [];
+      for (let k = 0; k < u.length; k += 2) {
+        kept.push(Number(turnUnder(i, u[k], u[k + 1]) > 0));
+        if (kept.at(-1)) want.push(i.low + u[k] * (i.high - i.low));
+      }
+      if (`${e.kept}` !== `${kept}` || !(Math.abs(e.chance_of?.[0] / e.chance_of?.[1] - shareUnder(i)) <= 1e-12)) return `expects ${e.kept} kept and the chance ${e.chance_of}, the curve gives ${kept} and ${shareUnder(i)}`;
       return e.nums?.length === want.length && want.every((v, n) => Math.abs(e.nums[n] / e.dens[n] - v) <= 1e-9) ? null : `expects ${e.nums} over ${e.dens}, under the curve lie ${want}`;
     },
     matchesCase(c, out) {
       const e = c.expect;
-      return out.drawn.length === e.nums.length && out.drawn.every((v, n) => Math.abs(v - e.nums[n] / e.dens[n]) <= 1e-9) ? null : `drawn ${out.drawn}, expected ${e.nums} over ${e.dens}`;
+      return out.drawn.length === e.nums.length && out.drawn.every((v, n) => Math.abs(v - e.nums[n] / e.dens[n]) <= 1e-9) && `${out.steps.map((s) => Number(s.kept))}` === `${e.kept}` && Math.abs(out.chance - e.chance_of[0] / e.chance_of[1]) <= 1e-12 ? null : `drawn ${out.drawn}, expected ${e.nums} over ${e.dens}`;
     },
     contradict(c) { return { ...c, expect: { ...c.expect, nums: [...c.expect.nums, 0], dens: [...c.expect.dens, 1] } }; },
   },

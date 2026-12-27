@@ -51,7 +51,7 @@ pedagogy:
     prompt: Count every draw as worth a whole one in the effective number, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
     input: { values: [0, 0, 0, 1], target: [50, 30, 18, 2], proposal: [1, 1, 1, 1], uniforms: [0.1, 0.4, 0.8, 0.9] }
     mutations:
-    - { find: 'effective: if squares > 0.0 { weights * weights / squares } else { 0.0 }', replace: 'effective: draws.to_float()' }
+    - { find: 'effective: if squares.sign() > 0 { weights * weights / squares } else { 0.0 }', replace: 'effective: draws.to_float()' }
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [figures-of-the-draws]
 algorithm:
@@ -109,7 +109,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions and finitely many entries, that if every entry the target can give can be drawn, the average of weight times value over the proposal is the average of the value over the target, that the weights average to the sum of the target's chances, that a proposal in proportion to chance times value gives the same number at every draw, that the effective number of draws is at most their number, and that every reference case has the entries and the figures stated. Nothing proves how far an estimate is from the truth, that the normalised one comes near it, anything about rounding or the source of the random numbers, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions that walks to the entry, adds up the draws and ends in the figures as the script does, for any input the script accepts: that a number from 0 to 1 leads to an entry exactly on one span, as long as the entry's chance in the proposal; that the figures of a run are those of the entries so picked and the effective number is at most that of the draws; that over any number of draws with these chances, each independent of the others, the estimate is on average the average of the values over the target, whatever the proposal, and its squared error on average that of a single draw over the number of draws; that where every draw adds the same, that is the truth, and that a proposal which does so exists exactly when the values the target can give are all 0, all above 0 or all below 0; and that every reference case has the entries and the figures stated. Nothing proves that the numbers given are even and independent, that the normalised estimate comes near the truth, that the standard error is right on average, anything about the running estimates or about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.ImportanceSampling
@@ -129,7 +129,7 @@ After the war Herman Kahn at the RAND Corporation reckoned how many particles ge
 
 **Draw elsewhere.** Take the distribution asked about and call it the target. Draw from another, the proposal, under which the interesting things are common. An entry that the proposal gives four times as often as the target gets the weight of a quarter. On average the two cancel, entry by entry, and what is left is the average over the target. Lean proves this for every proposal that leaves nothing out.
 
-**What to draw from.** Any proposal is right on average, but they differ in spread. The best would draw in proportion to chance times value. Then every draw gives the same number, and one is enough. To know that proposal one would need the answer already, but coming near it helps. For the chance beyond a far threshold, a bell moved to the threshold does.
+**What to draw from.** Any proposal is right on average, but they differ in spread. The best would draw in proportion to chance times value. Then, if no value is below zero, every draw gives the same number, and one is enough. To know that proposal one would need the answer already, but coming near it helps. For the chance beyond a far threshold, a bell moved to the threshold does.
 
 **What the weights say.** If all are alike, every draw counts in full. If one is a hundred times the rest, only that one has spoken. The square of their sum over the sum of their squares puts this into a number: how many draws of equal weight these are worth.
 

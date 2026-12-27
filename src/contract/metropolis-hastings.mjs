@@ -53,8 +53,9 @@ export const PROPERTIES = {
     check(input, out) {
       for (const [k, s] of (out.steps ?? []).entries()) {
         const log = logChance(input, s.from, s.to, input.uniforms[2 * k] < input.right), want = Math.exp(log), v = input.uniforms[2 * k + 1];
-        if (!(Math.abs(s.chance - want) <= 1e-9)) return `step ${k} has the chance ${s.chance}, the weights give ${want}`;
-        if (s.taken !== v < want && Math.abs(v - want) > 1e-9) return `step ${k} was ${s.taken ? '' : 'not '}taken at ${v} with the chance ${want}`;
+        if (!(Math.abs(s.chance - want) <= 1e-13)) return `step ${k} has the chance ${s.chance}, the weights give ${want}`;
+        if (s.taken && want === 0) return `step ${k} goes to a state without weight`;
+        if (s.taken !== v < s.chance) return `step ${k} was ${s.taken ? '' : 'not '}taken at ${v} with the chance ${want}`;
       }
       return null;
     },

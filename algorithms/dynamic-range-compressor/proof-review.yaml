@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 24167a7c0eed8b261aa81060619f5324a39523c3a866355be96cf56eb5d24aaf
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The loop takes the reduction towards the curve and never past it, and on a steady level comes as near to it
+  as one likes.
+open:
+  - point: The header says that the share chosen first is kept, which fails with an attack of zero once the goal is reached.
+    why: True. From there the distance is zero whatever the share, so the theorem holds; the scope is worded by the distance.
+  - point: Of two signals the louder one can go out softer, as its reduction lasts.
+    why: True. The order that is proved is that of the curve and of the reductions, and the scope says so.
+  - point: The check of the script took any level below -199 dB for silence.
+    why: True. It now asks for the one value that stands for silence, and another is refused.

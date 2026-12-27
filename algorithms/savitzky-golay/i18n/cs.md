@@ -17,7 +17,7 @@ translates:
   precondition.degree-below-the-width: "sha256:57e132904cc72cf6"
   property.values-of-the-best-fit: "sha256:5e6d1b05d80be6f4"
   property.weights-of-one-click: "sha256:84c55892bc71f9f8"
-  formal.scope: "sha256:197d2f8fc460cc2d"
+  formal.scope: "sha256:9ead04988cda8b84"
   param.degree: "sha256:89fb77694bbc099c"
   param.half: "sha256:e59629925a600b84"
   param.samples: "sha256:5dcc5a7b1c7d3884"
@@ -77,7 +77,7 @@ váhy jsou to, co proložení udělá z jednoho lupnutí na každém místě, a 
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad celými čísly, že pro každé okno dají váhy paraboly v uzavřeném tvaru v součtu svůj dělitel a krát čtverec místa nulu, že filtr s nimi vrátí beze změny každý mnohočlen do třetího stupně, že součet dvou signálů dá součet jejich výstupů a že v každém referenčním případě nechá mnohočlen každého okna zbytek kolmý na všechny mocniny do svého stupně a má uvedené hodnoty. Nic nedokazuje, kolik šumu ubude, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, který tvoří váhy jako skript, pro každé okno a každý stupeň menší než jeho šířka: že mnohočleny, které smyčka tvoří, jsou nad oknem navzájem kolmé, že to, co hodnoty z okna nechají, je kolmé na každý mnohočlen do daného stupně, takže žádný takový mnohočlen nemine okno o méně a o stejně málo ho mine jen ten se stejnými hodnotami, a to na každém místě okna včetně míst u krajů; že okno, které samo je takovým mnohočlenem, vyjde tak, jak vešlo; že uprostřed jsou váhy stupně 2 ty v uzavřeném tvaru, které nad celými čísly zachovají každý mnohočlen do třetího stupně a sčítají se přes dva signály; a že běh dává hodnoty každého referenčního případu. Nic nedokazuje, kolik šumu ubude, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

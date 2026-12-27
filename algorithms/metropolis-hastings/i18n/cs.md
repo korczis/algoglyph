@@ -19,7 +19,7 @@ translates:
   property.proposals-to-a-neighbour: "sha256:a399be3708f6d1c9"
   property.chance-from-the-weights: "sha256:1111a82eaef68ee9"
   property.visits-count-every-step: "sha256:d9955e5376dc16eb"
-  formal.scope: "sha256:3db01684ba167e8b"
+  formal.scope: "sha256:fa5cbc942cbaf1db"
   param.right: "sha256:87e3927d1b17a03c"
   param.start: "sha256:990860c24c7ee222"
   param.uniforms: "sha256:f0fa448e132ff5b3"
@@ -88,7 +88,7 @@ visits počítá stav po každém kroku, udělaném i neudělaném, a moves udě
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že ze dvou toků propuštěných šancí jde přesně tolik jedním směrem jako druhým, totiž menší z obou, že chodci rozestavení na kruhu podle vah na něm po kroku všech stojí stejně, a to pro každý kruh, všechny váhy ne menší než 0 a každou šanci navrhnout pravého souseda, a že každý referenční případ projde uvedenými stavy s uvedenými šancemi. Nic nedokazuje, že procházka z jednoho začátku k vahám dojde nebo jak dlouho jí to potrvá, cokoli o zdroji čísel a o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, každý kruh, všechny váhy ne menší než 0 a každou šanci navrhnout pravého souseda, že ze dvou toků propuštěných šancí jde přesně tolik jedním směrem jako druhým, totiž menší z obou, že jeden krok samotné procházky, sečtený přes všechny dvojice rovnoměrně rozložených čísel mřížky, kterou každá šance dělí, nechá chodce rozestavené na kruhu podle vah, že takové mřížky má každý kruh, že procházka, která může navrhnout oba směry, nikdy nepřijde do stavu s vahou 0, a že každý referenční případ projde uvedenými stavy s uvedenými šancemi. Nic nedokazuje, že procházka z jednoho začátku k vahám dojde nebo jak dlouho jí to potrvá, že váhy zachovají čísla losovaná jinak, cokoli o počtech návštěv, o zaokrouhlování a o procházce na obrázku ani to, že skript v Rhai počítá tento model.
 
 ## param.weights
 

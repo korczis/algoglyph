@@ -18,7 +18,7 @@ translates:
   property.coefficients-counted-out: "sha256:e347d5a37db3616d"
   property.sounds-like-the-analog-one: "sha256:e821193256c26164"
   property.powers-taken-in-turn: "sha256:b55a27e761b5ab99"
-  formal.scope: "sha256:fdf2f13a1e9a284f"
+  formal.scope: "sha256:f4dc2db5450f4007"
   param.above: "sha256:81fa92aa05775701"
   param.below: "sha256:7b99f748f0404027"
   param.pull: "sha256:602b5265b30ee7d0"
@@ -82,7 +82,7 @@ průběh drží oba polynomy po každé mocnině, nejvyšší první, vždy po j
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že pro každý polynom, každé pull kromě nuly a každé q kromě -1 je převedený polynom v q původní polynom v s, které k němu patří, krát činitel, který je nad čarou i pod ní stejný, že počet koeficientů zůstává, že každý bod roviny s nalevo od osy padne dovnitř jednotkové kružnice a osa na ni a že každý referenční případ má uvedené koeficienty. Nic nedokazuje, že pull je tangens úhlu frekvence, jak se ostatní frekvence stlačí, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model smyčky skriptu nad libovolným uspořádaným tělesem, že po každé vzaté mocnině jsou oba polynomy dosud vzatou částí s dosazeným s, zbavenou zlomků jedním společným činitelem, přičemž příliš krátký polynom nad čarou doplní nulami sama smyčka; že pro kladné pull a koeficienty pod čarou, které nejsou záporné ani všechny nulové, je číslo, kterým se dělí, kladné; že v každém q komplexní roviny kromě -1 mají oba vrácené polynomy hodnoty analogových polynomů v s, které k q patří, krát jedno společné nenulové číslo, takže pro reálné q je jejich podíl stejný; že tón, jehož poloviční úhel má tangens t, leží na jednotkové kružnici a patří k analogovému tónu t děleno pull; že když každý pól analogového filtru leží nalevo od osy a poslední koeficient pod čarou je kladný, leží každý pól digitálního filtru uvnitř jednotkové kružnice; že oba vrácené seznamy jsou stejně dlouhé jako polynom pod čarou; a že každý referenční případ má uvedené koeficienty. Nic nedokazuje, že pull je tangens úhlu žádané frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.above
 

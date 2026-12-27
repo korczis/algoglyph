@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 023ba34f191b6e57d7e5fd04ba6d37544f76f85debbce318dab11e05119f7977
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The two polynomials returned are the analog ones with s replaced, times one number that is not zero, and
+  stable poles stay stable.
+open:
+  - point: The fraction of the two may be taken where what is below the line is zero.
+    why: True. There both sides are zero in Lean; same_value, which has no fraction, says what holds.
+  - point: A statement of a case would allow a longer polynomial above the line.
+    why: True. The oracle holds every case against the input, and the script refuses such an input.
+  - point: Both judges let a pole pass that lies a hair outside the circle.
+    why: True. Both now allow only what the rounding of the sums can make, and such an answer is refused.

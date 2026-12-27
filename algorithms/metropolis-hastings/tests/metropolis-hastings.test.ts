@@ -66,8 +66,8 @@ describe(`${ID} (algorithm.rhai)`, () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
     const planted: [string, string, string][] = [
       ['input.uniforms[2 * k] < input.right;\n        let there', 'input.uniforms[2 * k] >= input.right;\n        let there', 'proposals-to-a-neighbour'],
-      ['(1.0 - forth);', 'forth;', 'chance-from-the-weights'],
-      ['input.uniforms[2 * k + 1] < chance', 'true', 'chance-from-the-weights'],
+      ['if rightward { 1.0 - input.right } else { input.right };', 'forth;', 'chance-from-the-weights'],
+      ['(input.uniforms[2 * k + 1] - chance).sign() < 0', 'true', 'chance-from-the-weights'],
       ['visits[here] += 1;', 'if taken { visits[here] += 1; }', 'visits-count-every-step'],
       ['moves: moves }', 'moves: steps.len() }', 'visits-count-every-step'],
     ];

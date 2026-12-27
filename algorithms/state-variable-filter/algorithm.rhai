@@ -69,7 +69,7 @@ fn check(input, output) {
             || (s.band - pull * s.high - was.band - before * was.high).abs() > near
             || (s.low - pull * s.band - was.low - before * was.band).abs() > near
             || (s.energy - was.energy - gained).abs() > near * size * (1.0 + pull)
-            || (tan(s.share * PI()) - pull).abs() > 1e-9 * (1.0 + pull * pull) {
+            || s.share < 0.0 || s.share >= 0.5 || (tan(s.share * PI()) - pull).abs() > 1e-9 * (1.0 + pull * pull) {
             return false;
         }
         was = s;

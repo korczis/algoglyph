@@ -17,7 +17,7 @@ translates:
   precondition.sections-that-settle: "sha256:c677e49b29fe2a7b"
   property.same-pass-from-both-ends: "sha256:e455ddd7cfb2bd3c"
   property.first-pass-energy: "sha256:4e7446fdda0fc589"
-  formal.scope: "sha256:4b1a028b50c8630f"
+  formal.scope: "sha256:d38a685ba9d8eb21"
   param.samples: "sha256:9cd14b0bd0c375e5"
   param.sections: "sha256:a55415224ecb3715"
   param.settled: "sha256:a3f82b00e28d5f88"
@@ -77,7 +77,7 @@ energy je energie prvního průchodu a z ticha je to to, co mají vzorky společ
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, každý signál a každou řadu sekcí, že z ticha je průchod zpět obrácený průchod tam, že jeden signál má s druhým filtrovaným tam a zpět společného tolik co druhý s prvním, že signál má se svou filtrovanou podobou společné to, co má první průchod energie, nikdy pod nulou, že odečíst hodnotu a vrátit její díl podle zesílení je totéž jako sekce, která ji drží odjakživa, že s tímto začátkem vyjde konstanta v každém vzorku jako ona sama krát čtverec zesílení a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, které frekvence projdou a jak silně, že se sekce ustálí, že jsou správně konce nahrávky, která není konstantní, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, každý signál a každou řadu sekcí, že z ticha dává každá sekce rekurzi, podle které je známa, že z ticha je cesta zpět celou řadou totéž co cesta tam signálem čteným od konce, že jeden signál má s druhým filtrovaným tam a zpět společného tolik co druhý s prvním, že signál má se svou filtrovanou podobou společné to, co má první průchod energie, nikdy pod nulou, že odečíst hodnotu a vrátit její díl podle zesílení je totéž jako sekce, z nichž každá drží svou první hodnotu odjakživa, že s tímto začátkem vyjde konstanta v každém vzorku jako ona sama krát čtverec zesílení a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že událost zůstane na svém místě nebo si nechá znaménko, které frekvence projdou a jak silně, že se sekce ustálí, že jsou správně konce nahrávky, která není konstantní, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

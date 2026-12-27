@@ -71,7 +71,7 @@ fn run(input) {
     for u in input.uniforms {
         let place = u.to_float() * count;
         let column = min(place.floor().to_int(), count - 1);
-        drawn.push(if place - column < keep[column] { column } else { alias[column] });
+        drawn.push(if (place - column - keep[column]).sign() < 0 { column } else { alias[column] });
     }
     #{ keep: keep, alias: alias, steps: steps, drawn: drawn }
 }
@@ -90,6 +90,8 @@ fn check(input, output) {
     }
     let mass = [];
     mass.pad(count, 0.0);
+    // what every entry still has to give, as the steps go on
+    let owns = input.weights.map(|w| w * count / sum);
     let seen = [];
     seen.pad(count, false);
     for step in output.steps {
@@ -99,18 +101,25 @@ fn check(input, output) {
             return false;
         }
         seen[i] = true;
+        if step.alias != i {
+            owns[step.alias] -= 1.0 - step.keep;
+        }
+        if (step.left - if step.alias != i { owns[step.alias] } else { 0.0 }).abs() > 1e-9 * count || step.left < -1e-9 * count {
+            return false;
+        }
         mass[i] += step.keep;
         mass[step.alias] += 1.0 - step.keep;
     }
     for (w, i) in input.weights {
-        if (mass[i] - w * count / sum).abs() > 1e-9 * count {
+        // an entry without weight is never drawn, not even once in a very long while
+        if (mass[i] - w * count / sum).abs() > 1e-9 * count || (w.sign() == 0 && mass[i].sign() != 0) {
             return false;
         }
     }
     for (u, k) in input.uniforms {
         let place = u.to_float() * count;
         let i = min(place.floor().to_int(), count - 1);
-        let want = if place - i < output.keep[i] { i } else { output.alias[i] };
+        let want = if (place - i - output.keep[i]).sign() < 0 { i } else { output.alias[i] };
         if output.drawn[k] != want {
             return false;
         }

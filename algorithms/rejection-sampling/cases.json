@@ -1,7 +1,7 @@
 {
   "schema": "algoglyph.cases/v1",
   "id": "rejection-sampling",
-  "note": "Reference cases written apart from algorithm.rhai, in whole numbers: try and curve are both taken times the grid and compared. picks over grid are the numbers, two a try, and nums over dens the values kept; cases.lean proves them for a curve of straight pieces. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "note": "Reference cases written apart from algorithm.rhai, in whole numbers: try and curve are both taken times the grid and compared. picks over grid are the numbers, two a try, kept says which tries stay, nums over dens are the values drawn and chance_of the chance; cases.lean proves them for a curve of straight pieces. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
   "cases": [
     {
       "id": "a-tent",
@@ -50,6 +50,13 @@
           7,
           7
         ],
+        "kept": [
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
         "nums": [
           1,
           2,
@@ -59,6 +66,10 @@
           1,
           1,
           1
+        ],
+        "chance_of": [
+          5,
+          8
         ]
       }
     },
@@ -99,6 +110,11 @@
           0,
           0
         ],
+        "kept": [
+          1,
+          1,
+          1
+        ],
         "nums": [
           1,
           3,
@@ -107,6 +123,10 @@
         "dens": [
           4,
           4,
+          1
+        ],
+        "chance_of": [
+          1,
           1
         ]
       }
@@ -152,6 +172,12 @@
           3,
           2
         ],
+        "kept": [
+          0,
+          1,
+          0,
+          1
+        ],
         "nums": [
           1,
           3
@@ -159,6 +185,10 @@
         "dens": [
           2,
           4
+        ],
+        "chance_of": [
+          1,
+          2
         ]
       }
     },
@@ -203,6 +233,12 @@
           7,
           1
         ],
+        "kept": [
+          1,
+          0,
+          0,
+          1
+        ],
         "nums": [
           -1,
           3
@@ -210,6 +246,10 @@
         "dens": [
           1,
           2
+        ],
+        "chance_of": [
+          1,
+          4
         ]
       }
     },
@@ -252,8 +292,17 @@
           6,
           7
         ],
+        "kept": [
+          0,
+          0,
+          0
+        ],
         "nums": [],
-        "dens": []
+        "dens": [],
+        "chance_of": [
+          1,
+          6
+        ]
       }
     },
     {
@@ -311,6 +360,14 @@
           14,
           7
         ],
+        "kept": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
         "nums": [
           -3,
           -2,
@@ -322,6 +379,10 @@
           1,
           1,
           1
+        ],
+        "chance_of": [
+          1,
+          2
         ]
       }
     },
@@ -348,8 +409,13 @@
         ],
         "grid": 8,
         "picks": [],
+        "kept": [],
         "nums": [],
-        "dens": []
+        "dens": [],
+        "chance_of": [
+          7,
+          12
+        ]
       }
     }
   ]

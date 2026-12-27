@@ -50,9 +50,9 @@ fn run(input) {
         let there = if rightward { (here + 1) % count } else { (here + count - 1) % count };
         let forth = if rightward { input.right } else { 1.0 - input.right };
         let flow = input.weights[here] * forth;
-        let back = input.weights[there] * (1.0 - forth);
+        let back = input.weights[there] * if rightward { 1.0 - input.right } else { input.right };
         let chance = if back < flow { back / flow } else { 1.0 };
-        let taken = input.uniforms[2 * k + 1] < chance;
+        let taken = (input.uniforms[2 * k + 1] - chance).sign() < 0;
         steps.push(#{ from: here, to: there, chance: chance, taken: taken });
         if taken {
             here = there;
@@ -63,8 +63,8 @@ fn run(input) {
     #{ steps: steps, visits: visits, moves: moves }
 }
 
-// Apart from the run: nothing is divided. What a proposal lets through must be the smaller of the two flows, the
-// second number is held against the flows themselves, and the visits are taken off again until none is left.
+// Apart from the run: nothing is divided. What a proposal lets through must be the smaller of the two flows, a
+// step is taken where the second number is below the chance and never at a tie, and the visits are taken off again until none is left.
 fn check(input, output) {
     let count = input.weights.len();
     if output.steps.len() * 2 != input.uniforms.len() || output.visits.len() != count {
@@ -81,8 +81,7 @@ fn check(input, output) {
         }
         let flow = input.weights[s.from] * if ahead { input.right } else { 1.0 - input.right };
         let back = input.weights[s.to] * if ahead { 1.0 - input.right } else { input.right };
-        let gap = back - input.uniforms[2 * k + 1] * flow;
-        if (s.chance * flow - min(flow, back)).abs() > 1e-9 * flow || (gap > 0.0) != s.taken && gap.abs() > 1e-9 * flow {
+        if (s.taken && back <= 0.0) || (s.chance * flow - min(flow, back)).abs() > 1e-15 * flow || s.taken != ((input.uniforms[2 * k + 1] - s.chance).sign() < 0) {
             return false;
         }
         if s.taken {
