@@ -1839,7 +1839,7 @@ try {
       }
       // ways no other section takes (scripts/lib/audit-ways.mjs), once per run
       if (section('ways') && first && theme === 'dark' && desktop) {
-        await auditWays({ browser, base, label, fail, cover, log, plate: 'binary-search', rounds: 'bitonic-sort' });
+        await auditWays({ browser, base, label, fail, cover, log, plate: 'binary-search', rounds: 'bitonic-sort', lab: labs.find((l) => l.entries.includes('bitonic-sort'))?.id });
       }
       // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
       if (section('live') && theme === 'dark') {

@@ -30,7 +30,7 @@ export async function auditShare({ p, base, id, where, fail }) {
   if (!(await until(p, (want) => location.hash.startsWith(want) && /[?&]seed=7(&|$)/.test(location.hash), `#/p/${id}`))) fail(where, `the copied address opened ${p.url()}`);
 }
 
-export async function auditCharts({ p, base, id, where, fail }) {
+export async function auditCharts({ p, base, id, lab, where, fail }) {
   await p.goto(`${base}#/p/${id}`, { waitUntil: 'load' });
   if (!(await until(p, () => document.querySelector('#chart-rounds canvas, #chart-rounds svg')))) { fail(where, `${id} draws no chart of its rounds`); return; }
   const panel = p.locator('.chart-panel', { has: p.locator('#chart-rounds') });
@@ -43,16 +43,32 @@ export async function auditCharts({ p, base, id, where, fail }) {
   await p.locator('#chart-rounds').waitFor({ state: 'visible', timeout: WAIT });
   if (await table.isVisible()) fail(where, 'the table stays beside its chart');
   if (!(await until(p, () => { const c = document.querySelector('#chart-rounds canvas, #chart-rounds svg'); return c && c.getBoundingClientRect().width > 100; }))) fail(where, 'the chart is not drawn again');
+  // the lab that compares the kernel with others measures their rounds on a chart of its own too
+  await p.goto(`${base}#/lab/${lab}?seed=4242`, { waitUntil: 'load' });
+  await p.reload({ waitUntil: 'load' });
+  // it opens on its first group of kernels, which may count none: the reader picks the networks
+  const groups = p.locator('select', { has: p.locator('option', { hasText: 'All kernels' }) }).first();
+  await groups.waitFor({ state: 'visible', timeout: WAIT });
+  const networks = (await groups.locator('option').allTextContents()).find((o) => /network/i.test(o));
+  if (!networks) { fail(where, `the lab ${lab} offers no group of sorting networks`); return; }
+  await groups.selectOption({ label: networks });
+  if (!(await until(p, () => document.querySelector('#chart-rounds canvas, #chart-rounds svg')))) fail(where, `the lab ${lab} draws no chart of its kernels' rounds`);
 }
 
 export async function auditDiagrams({ p, base, id, where, fail }) {
   const LIBRARY = /\/assets\/mermaid[^/]*\.js/;
   let refused = 0;
   await p.route(LIBRARY, (r) => { refused++; return r.abort(); });
+  // a figure is pending before it is first drawn as well: what it was in between tells the two apart
+  await p.addInitScript(() => {
+    window.__tried = false;
+    new MutationObserver((ms) => { for (const m of ms) if (m.target.dataset.mermaid === 'drawing') window.__tried = true; })
+      .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-mermaid'] });
+  });
   await p.goto(`${base}#/ide/${id}?file=algorithms/${id}/README.md`, { waitUntil: 'load' });
   const drawing = '[data-ide-preview] [data-mermaid]';
   if (!(await until(p, (s) => document.querySelector(s), drawing))) { fail(where, 'the document shows no diagram'); return; }
-  if (!(await until(p, (s) => [...document.querySelectorAll(s)].every((f) => f.dataset.mermaid === 'pending' && f.textContent.trim()), drawing)) || !refused) {
+  if (!(await until(p, (s) => window.__tried && [...document.querySelectorAll(s)].every((f) => f.dataset.mermaid === 'pending' && f.textContent.trim()), drawing)) || !refused) {
     fail(where, `without its library (${refused} request(s) refused) a diagram does not keep its source`);
   }
   await p.unroute(LIBRARY);
@@ -153,9 +169,9 @@ export async function auditBlocks({ p, base, where, fail }) {
 }
 
 /** Every way, each in a page of its own: one that stops is a finding, and the next one runs. */
-export async function auditWays({ browser, base, label, fail, cover, log, plate, rounds }) {
+export async function auditWays({ browser, base, label, fail, cover, log, plate, rounds, lab }) {
   const ways = [
-    ['share', auditShare, { id: plate }], ['charts', auditCharts, { id: rounds }], ['diagrams', auditDiagrams, { id: plate }],
+    ['share', auditShare, { id: plate }], ['charts', auditCharts, { id: rounds, lab }], ['diagrams', auditDiagrams, { id: plate }],
     ['retry', auditRetry, { id: plate }], ['blocks', auditBlocks, {}],
   ];
   for (const [name, way, more] of ways) {
