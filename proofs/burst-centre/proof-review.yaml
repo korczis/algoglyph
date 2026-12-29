@@ -1,0 +1,27 @@
+# An independent reading of proof.lean (rule project.lean-proofs-are-reviewed). WEAK: a change to the
+# proof has to strengthen it and have it read again.
+proof: 23cb9e735fd272f6d2f15796449df6fa0d3f74ad30b36cac039fed5b01c609f6
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-29'
+verdict: WEAK
+says: >-
+  In whole numbers, one bin that keeps its magnitude explains no power, one keyed on from nothing
+  explains its whole power, and no bin explains more than stands there.
+open:
+  - point: >-
+      The receiver takes the greatest movement of five centre bins, which need not be the bin with the most power; the model has one bin.
+    why: >-
+      True, and the header does not say it.
+  - point: >-
+      The receiver lets a swing go after a quiet time; the model keeps the greatest one for ever.
+    why: >-
+      True. The header names the holding time as not proved, not that the value changes.
+  - point: >-
+      What find does with the explained power, the threshold, the choice of the strongest bin and the capacity, is not modelled, so that a steady centre hides no burst is shown of one inequality alone.
+    why: >-
+      True. The receiver's tests hold it on whole signals; a proof of the choice of bins is owed with the next change.
+  - point: >-
+      keyed_in_full takes the power as given: after 0, 5, 0 it explains 25 where nothing is left.
+    why: >-
+      True of the statement; no_more_than_there bounds it by the power that is there.

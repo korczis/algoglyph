@@ -55,19 +55,19 @@ const fn width(min: f64, max: f64, step: f64, default: f64) -> Setting {
 }
 
 const WFM: &[Setting] = &[
-    width(120_000.0, 260_000.0, 10_000.0, 220_000.0),
+    width(100_000.0, 260_000.0, 10_000.0, 220_000.0),
     setting("deemphasis", "De-emphasis", "Takes back the treble the station raised: 50 us in Europe, 75 us in America and Korea.", "us",
         Choice::Of(&[(50.0, "50 us"), (75.0, "75 us")]), 50.0),
     setting("stereo", "Stereo", "Left and right apart while the station sends its pilot.", "", Choice::Switch, 0.0),
     setting("blend", "Quieter treble", "Takes treble away from a weak station, and its hiss with it.", "", Choice::Switch, 1.0),
 ];
 const NFM: &[Setting] = &[
-    width(5_000.0, 16_000.0, 500.0, 12_000.0),
+    width(4_000.0, 16_000.0, 500.0, 12_000.0),
     setting("deviation", "Deviation", "How far the loudest sound moves the carrier; the wrong one sounds too quiet or too loud.", "Hz",
         Choice::Of(&[(2_500.0, "2.5 kHz"), (5_000.0, "5 kHz")]), 2_500.0),
     setting("audio", "Highest tone", "Sound above it is cut, and the hiss there with it.", "Hz", range(2_000.0, 5_000.0, 100.0), 3_000.0),
 ];
-const AM: &[Setting] = &[width(4_000.0, 16_000.0, 500.0, 8_000.0)];
+const AM: &[Setting] = &[width(2_000.0, 16_000.0, 500.0, 10_000.0)];
 const SSB: &[Setting] = &[width(1_200.0, 4_000.0, 100.0, 2_800.0)];
 const POINTS: &[Setting] = &[
     setting("symbol-rate", "Symbol rate", "Symbols a second, as the sender has it; the receiver follows one per cent either way.", "Bd",
@@ -172,7 +172,7 @@ mod tests {
     #[test]
     fn the_makers_of_settings_make_what_they_say() {
         let am = find("am").unwrap().settings[0];
-        assert_eq!(width(4_000.0, 16_000.0, 500.0, 8_000.0), am);
-        assert_eq!(setting(am.id, am.label, am.about, am.unit, range(4_000.0, 16_000.0, 500.0), am.default), am);
+        assert_eq!(width(2_000.0, 16_000.0, 500.0, 10_000.0), am);
+        assert_eq!(setting(am.id, am.label, am.about, am.unit, range(2_000.0, 16_000.0, 500.0), am.default), am);
     }
 }
