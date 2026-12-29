@@ -96,39 +96,38 @@ fn check(input, output) {
     }
     let gains = [];
     gains.pad(up, 0.0);
+    // what a sum may be off by is a part of its own terms, not of the largest there are
+    let sizes = [];
+    sizes.pad(up, 0.0);
     for (c, j) in h {
         gains[j % up] += c;
+        sizes[j % up] += c.to_float().abs();
     }
     if output.steps.len() != (wide.len() + input.down - 1) / input.down
         || output.stuffed != wide.len() * h.len()
         || output.gains.len() != up {
         return false;
     }
-    let size = 0.0;
-    for c in h {
-        size += c.to_float().abs();
-    }
     for r in 0..up {
-        if (output.gains[r] - gains[r]).abs() > 1e-12 * size {
+        if (output.gains[r] - gains[r]).abs() > 1e-12 * sizes[r] {
             return false;
         }
-    }
-    let loudest = 0.0;
-    for x in wide {
-        loudest = max(loudest, x.abs());
     }
     let met = 0;
     for (step, m) in output.steps {
         let place = m * input.down;
         let sum = 0.0;
+        let size = 0.0;
         for i in max(0, place - h.len() + 1)..(place + 1) {
-            sum += h[place - i] * wide[i];
+            let term = h[place - i] * wide[i];
+            sum += term;
+            size += term.abs();
             if i % up == 0 {
                 met += 1;
             }
         }
-        if step.m != m || step.newest * up + step.phase != place || step.phase < 0 || step.phase >= up
-            || (step.value - sum).abs() > 1e-12 * size * loudest {
+        if step.m != m || step.newest != place / up || step.phase != place % up
+            || (step.value - sum).abs() > 1e-12 * size {
             return false;
         }
     }

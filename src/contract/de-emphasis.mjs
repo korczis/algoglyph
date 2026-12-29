@@ -44,13 +44,13 @@ export const PROPERTIES = {
   'one-value-a-sample': {
     title: 'there is one step a sample, in order, and its change is its value less the one before',
     check(input, out) {
-      const S = out.steps, slack = 1e-12 * (1 + constantOf(input)) * loudest(input);
+      const S = out.steps;
       if (!Array.isArray(S) || S.length !== input.samples.length) return `${S?.length} steps for ${input.samples.length} samples`;
       for (let n = 0; n < S.length; n++) {
         const bad = eventError(EVENTS, 'sample', S[n], `step ${n}`);
         if (bad) return bad;
-        const change = S[n].value - (S[n - 1]?.value ?? 0);
-        if (S[n].n !== n || Math.abs(S[n].change - change) > slack) return `step ${n}: change ${S[n].change}, the values changed by ${change}`;
+        const before = S[n - 1]?.value ?? 0, change = S[n].value - before;
+        if (S[n].n !== n || Math.abs(S[n].change - change) > 1e-12 * (Math.abs(S[n].value) + Math.abs(before))) return `step ${n}: change ${S[n].change}, the values changed by ${change}`;
       }
       return null;
     },
@@ -60,7 +60,9 @@ export const PROPERTIES = {
     check(input, out) {
       const d = constantOf(input), values = (out.steps ?? []).map((s) => s.value);
       const [got, want] = input.boost ? [received(values, d), input.samples] : [values, received(input.samples, d)];
-      const at = want.findIndex((w, n) => !(Math.abs(got[n] - w) <= 1e-11 * (1 + d) * loudest(input)));
+      // every weight is above zero, so the sum of the sizes is what a sum may be off by a part of
+      const sizes = received((input.boost ? values : input.samples).map(Math.abs), d);
+      const at = want.findIndex((w, n) => !(Math.abs(got[n] - w) <= 1e-11 * sizes[n]));
       return at < 0 ? null : `step ${at}: ${got[at]}, not ${want[at]}`;
     },
   },

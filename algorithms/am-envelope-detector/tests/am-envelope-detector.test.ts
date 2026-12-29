@@ -78,7 +78,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
     const planted: [string, string, string][] = [
       ['(re * re + im * im).sqrt()', 're.abs()', 'envelopes-are-lengths'],
-      ['(envelope - carrier) / input.average;', '(envelope - carrier) / (input.average + 1);', 'carriers-are-the-running-average'],
+      ['part * envelope;', '2 * part * envelope;', 'carriers-are-the-running-average'],
       ['(envelope - carrier) / carrier }', '(envelope - carrier) }', 'audio-is-in-carriers'],
       ['(peak - valley) / (peak + valley)', '(peak - valley) / peak', 'depth-from-peak-and-valley'],
       ['valley = min(valley, envelope);', 'valley = envelope;', 'depth-from-peak-and-valley'],
@@ -167,7 +167,7 @@ describe(`${ID}: the plate`, () => {
     expect([...env]).toEqual([0, 5, 10]);
     expect([...carrier]).toEqual([0, 5, 7.5]);
     expect([...audio]).toEqual([0, 0, 1 / 3]);
-    expect(m.snapshot()).toEqual({ [MUL]: 6, 'Square roots': 3, Divisions: 6 });
+    expect(m.snapshot()).toEqual({ [MUL]: 12, 'Square roots': 3, Divisions: 3 });
   });
 
   it('runs at every end of its controls with numbers in every readout', () => {

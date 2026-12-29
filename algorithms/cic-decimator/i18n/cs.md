@@ -14,9 +14,10 @@ translates:
   exercise.difference-too-short: "sha256:aaab5863b333c3c0"
   exercise.check-lies: "sha256:293a2d47d205617d"
   precondition.whole-samples-that-fit: "sha256:65645489161ab21e"
-  precondition.sizes-and-gain: "sha256:e593f747c1c1df83"
+  precondition.sizes-and-gain: "sha256:db0dc87892214643"
   property.one-output-a-block: "sha256:e43e4819bcb0f59a"
   property.values-are-the-weighted-sums: "sha256:e8bffeff888d6887"
+  property.sums-are-the-samples-added-up: "sha256:28115981fd371311"
   property.gain-and-width: "sha256:d5c3224acf7a5c86"
   property.wraps-of-the-running-sums: "sha256:d06b72e8f3561f15"
   formal.scope: "sha256:b564147d4f6add8f"
@@ -69,7 +70,7 @@ bits je celé číslo od 2 do 48 a samples drží 1 až 1024 celých čísel, kt
 
 ## precondition.sizes-and-gain
 
-down je 1 až 64, stages 1 až 6 a delay 1 nebo 2, vše celá čísla, a (down·delay)^stages je nejvýš 2^40.
+down je 1 až 64, stages 1 až 6 a delay 1 nebo 2, vše celá čísla, a (down·delay)^stages je nejvýš 2^40 a krát největší vzorek méně než 2^62.
 
 ## property.one-output-a-block
 
@@ -78,6 +79,10 @@ na každý plný blok vzorků připadá jeden krok, v pořadí, a jeho čísla s
 ## property.values-are-the-weighted-sums
 
 každá hodnota je součet vzorků pod vahami filtru, přesně tam, kde je registr dost široký, a jinak až na násobek jeho velikosti
+
+## property.sums-are-the-samples-added-up
+
+každý ponechaný průběžný součet jsou dosavadní vzorky, každý započtený tolikrát, kolikrát ho stupně sečtou, až na násobek velikosti registru
 
 ## property.gain-and-width
 

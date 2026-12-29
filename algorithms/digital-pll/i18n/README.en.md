@@ -24,7 +24,7 @@ it. A loop that keeps its own oscillator in step averages the noise away and goe
 
 ## How it works
 
-The sample (`i`, `q`) is turned back by the oscillator's phase, and the angle left is the error, in turns from −1/2 to 1/2. The oscillator then moves on by its frequency plus `kp` times the error, and the frequency itself grows by `ki` times the error. The first correction removes a phase error, the second a frequency error: a tone of steady frequency ends with no error at all. The loop is stable for `ki` above 0, `kp` below 2 and 2·`kp` + `ki` below 4; `damping` = `kp`/(2·√`ki`) says whether it swings on its way there. `frequency` is what it has found, in Hz, and `settled` how many of the last samples had an error within a hundredth of a turn. `steps` holds phase, error and frequency at every sample, before its correction. A sample of no length has no angle and corrects nothing.
+The sample (`i`, `q`) is turned back by the oscillator's phase, and the angle left is the error, in turns from −1/2 to 1/2. The oscillator then moves on by its frequency plus `kp` times the error, and the frequency itself grows by `ki` times the error. The first correction removes a phase error, the second a frequency error: a tone of steady frequency ends with no error at all. The loop is stable for `ki` above 0, `kp` below 2 and 2·`kp` + `ki` below 4; `damping` = `kp`/(2·√`ki`) says whether it swings on its way there: it does below 1 − √`ki`/2. `frequency` is what it has found, in Hz, and `settled` how many of the last samples had an error within a hundredth of a turn. `steps` holds phase, error and frequency at every sample, before its correction. A sample of no length has no angle and corrects nothing.
 
 ### Step by step
 
@@ -106,7 +106,7 @@ last ones are zero. Then set `ki` to 0.1 and watch how much longer the error tak
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model in exact fractions and while no error wraps, the recursion the phase error obeys whatever the tone's frequency, that a locked loop stays locked, that a loop at rest has no phase error and the tone's own frequency, that the frequency is where it began plus the second gain times the errors added up, that both gains at 1 remove any error in two samples, and that each reference case has the exact last error and frequency stated. Nothing proves that the loop catches a tone from far away, or anything about noise or rounding, or that the Rhai script computes this model.
+Lean proves, for its own model in exact fractions, where a sample is known by the angle it stands at: that whatever the samples, the phase stays within half a turn, every error too, and the frequency is the start plus the second gain times the errors added up; that samples of no length leave the frequency alone; that the count of settled samples is the length of the last run of errors within a hundredth of a turn; that with every pair of gains the script accepts, the recursion without wraps brings the error of a steady tone to zero and the frequency to the tone's, from any beginning, the squared error falling at least by a fixed share a sample; that the loop with its wraps does the same from any beginning whose first two errors are small enough, with the bound stated; that the only state at rest is no error at the tone's own frequency; that both gains at 1 remove any error in two samples; and that each reference case has the last error stated, exactly, and the frequency held at that sample before its correction. Nothing proves that the loop catches a tone from farther away, that the script's sine, cosine and arctangent give the angle, or anything about noise or rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -140,11 +140,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:a9a07ac3231891bdbdc0090e87ca49b7b8d139686e07155e69ba20f938043608` |
+| Contract | version 2, `sha256:92da86aa45b5fc47ee52daa50b743e15f5e2d7b9ec495ba374bddcdbad80e623` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/digital-pll/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:d0dadc42ffaff3e46f2f24b94422528296f0a8f1a9b203e8c9b3e53f27b8acc0` |
+| Package | `sha256:20a0a04fd971ba72c1e33065d5a802d589bdb87cfcd6a32f186abb2466954899` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

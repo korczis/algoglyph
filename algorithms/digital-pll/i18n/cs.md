@@ -9,7 +9,7 @@ provenance:
 translates:
   title: "sha256:5b339940d6c819d9"
   summary: "sha256:1e437099dd1e6514"
-  explanation: "sha256:56190c9b86ca1a11"
+  explanation: "sha256:33803d56dc124e6f"
   complexity: "sha256:7739015afcf677e7"
   exercise.one-gain-only: "sha256:67e55fd2ac585bd6"
   exercise.check-lies: "sha256:5c0bcc0bd880197f"
@@ -20,7 +20,7 @@ translates:
   property.phases-follow-the-gains: "sha256:da9943c9358463f4"
   property.frequency-is-the-sum-of-errors: "sha256:d104192a323f08de"
   property.damping-and-settling: "sha256:946c266cc175a5b3"
-  formal.scope: "sha256:e57d6df6f5a35985"
+  formal.scope: "sha256:3d783c42f8b8d28c"
   param.i: "sha256:2159ef2553891bed"
   param.ki: "sha256:0244c7561e038027"
   param.kp: "sha256:d9193ea4142d2aea"
@@ -51,7 +51,7 @@ Oscilátor, který se sám zamkne na tón: porovná svou fázi s fází každéh
 
 ## explanation
 
-Vzorek (`i`, `q`) se otočí zpět o fázi oscilátoru a úhel, který zbude, je chyba v otáčkách od −1/2 do 1/2. Oscilátor se pak posune o svou frekvenci a o `kp` krát chybu a sama frekvence vzroste o `ki` krát chybu. První oprava odstraní chybu fáze, druhá chybu frekvence: tón stálé frekvence skončí bez jakékoli chyby. Smyčka je stabilní pro `ki` nad 0, `kp` pod 2 a 2·`kp` + `ki` pod 4; `damping` = `kp`/(2·√`ki`) říká, jestli se cestou rozkývá. `frequency` je, co našla, v Hz, a `settled`, kolik posledních vzorků mělo chybu do setiny otáčky. `steps` drží fázi, chybu a frekvenci při každém vzorku před jeho opravou. Vzorek nulové délky nemá úhel a nic neopravuje.
+Vzorek (`i`, `q`) se otočí zpět o fázi oscilátoru a úhel, který zbude, je chyba v otáčkách od −1/2 do 1/2. Oscilátor se pak posune o svou frekvenci a o `kp` krát chybu a sama frekvence vzroste o `ki` krát chybu. První oprava odstraní chybu fáze, druhá chybu frekvence: tón stálé frekvence skončí bez jakékoli chyby. Smyčka je stabilní pro `ki` nad 0, `kp` pod 2 a 2·`kp` + `ki` pod 4; `damping` = `kp`/(2·√`ki`) říká, jestli se cestou rozkývá: stane se to pod 1 − √`ki`/2. `frequency` je, co našla, v Hz, a `settled`, kolik posledních vzorků mělo chybu do setiny otáčky. `steps` drží fázi, chybu a frekvenci při každém vzorku před jeho opravou. Vzorek nulové délky nemá úhel a nic neopravuje.
 
 ## complexity
 
@@ -95,7 +95,7 @@ tlumení je kp děleno dvojnásobkem odmocniny z ki a settled počítá posledn�
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model v přesných zlomcích, a dokud žádná chyba nepřeteče, rekurzi, kterou se chyba fáze řídí při jakékoli frekvenci tónu, že zamčená smyčka zůstane zamčená, že smyčka v klidu nemá chybu fáze a má frekvenci tónu, že frekvence je tam, kde začala, plus druhý zisk krát součet chyb, že oba zisky rovné 1 odstraní každou chybu za dva vzorky a že každý referenční případ má uvedenou přesnou poslední chybu a frekvenci. Nic nedokazuje, že smyčka chytí tón zdaleka, cokoli o šumu nebo zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model v přesných zlomcích, kde vzorek zastupuje úhel, pod kterým stojí: že ať přijdou jakékoli vzorky, fáze zůstane v mezích půl otáčky, každá chyba také, a frekvence je počáteční frekvence plus druhý zisk krát součet chyb; že vzorky nulové délky nechají frekvenci být; že počet ustálených vzorků je délka poslední řady chyb do setiny otáčky; že s každou dvojicí zisků, kterou skript přijme, dovede rekurze bez přetékání chybu ustáleného tónu k nule a frekvenci k frekvenci tónu z jakéhokoli začátku, přičemž druhá mocnina chyby klesá s každým vzorkem aspoň o pevný podíl; že smyčka s přetékáním dělá totéž z každého začátku, jehož první dvě chyby jsou dost malé, a mez je uvedena; že jediný stav v klidu je nulová chyba při frekvenci tónu; že oba zisky rovné 1 odstraní každou chybu za dva vzorky; a že každý referenční případ má přesně uvedenou poslední chybu a frekvenci, kterou smyčka v tom vzorku drží před opravou. Nic nedokazuje, že smyčka chytí tón z větší dálky, že sinus, kosinus a arkus tangens skriptu dají ten úhel, cokoli o šumu nebo zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.i
 

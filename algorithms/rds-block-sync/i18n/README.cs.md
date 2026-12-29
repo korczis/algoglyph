@@ -23,7 +23,7 @@ nese, řeší obojí najednou: týchž deset bitů, které najdou chyby, řekne 
 
 ## Jak to funguje
 
-Stanice posílá své jméno v blocích po 26 bitech: 16 datových a 10, které je kontrolují, s přičteným jedním ze slov A, B, C, C2 nebo D, které říká, kolikátý blok ze skupiny čtyř to je. Blok bez chyb po dělení generátorem nechá právě to slovo, svůj syndrom (`syndrome`). Hledání se tedy posouvá bit po bitu, dokud jedno místo a místo o 26 bitů dál neukážou dvě slova, která jdou po sobě; to je `start`, nebo −1. Odtud je každých 26 bitů blok, jehož slovo je známé předem. Blok s jiným syndromem má chyby: shluk do `repair` bitů, který by takový syndrom nechal, se vrátí zpátky a každý jiný znamená, že je blok ztracený a jeho data −1. `station` je kód v prvním bloku A, který prošel, nebo −1; `name` osm písmen, která skupiny typu 0 nesou po dvou, s _ za ta, která ještě chybí; `lost` počet bloků, které se vzdaly. `steps` drží pro každý blok jeho místo, očekávané slovo, nalezený syndrom, data a co se s ním stalo.
+Stanice posílá své jméno v blocích po 26 bitech: 16 datových a 10, které je kontrolují, s přičteným jedním ze slov A, B, C, C2 nebo D, které říká, kolikátý blok ze skupiny čtyř to je. Blok bez chyb po dělení generátorem nechá právě to slovo, svůj syndrom (`syndrome`). Hledání se tedy posouvá bit po bitu, dokud jedno místo a místo o 26 bitů dál neukážou dvě slova, která jdou po sobě; to je `start`, nebo −1. Odtud je každých 26 bitů blok, jehož slovo je známé předem: C nebo C2 určí bit bloku B před ním, nebo syndrom, je-li tento B ztracený. Blok s jiným syndromem má chyby: shluk do `repair` bitů, který by takový syndrom nechal, se vrátí zpátky a každý jiný znamená, že je blok ztracený a jeho data −1. `station` je kód v prvním bloku A, který prošel, nebo −1; `name` osm písmen, která skupiny typu 0 nesou po dvou, s _ za ta, která ještě chybí; `lost` počet bloků, které se vzdaly. `steps` drží pro každý blok jeho místo, očekávané slovo, nalezený syndrom, data a co se s ním stalo.
 
 ### Krok za krokem
 
@@ -100,7 +100,7 @@ poslední bit textu a spusť znovu: `start` je -1, protože teď za sebou nejdou
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad jednotlivými bity, že blok přijde se syndromem svých chyb přičteným ke svému slovu, ať nese jakákoli data, že se pět slov liší, že žádný shluk do 10 bitů nenechá syndrom nulový, že žádné dva shluky do 5 bitů v bloku nenechají tentýž a že bloky každého referenčního případu mají uvedené syndromy a data. Nic nedokazuje, že hledání najde v šumu správný začátek, ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model přijímače nad bloky po 26 bitech s šestnácti kroky dělení jako ve skriptu, že žádný shluk do 10 bitů nenechá syndrom nulový, že zkoušené shluky jsou právě chyby, které leží v tolika místech, a žádné dva do 5 bitů nenechají tentýž syndrom, že při známém slově vyjdou data tak, jak byla vyslána, právě když není chyba žádná nebo se všechny vejdou do opravy, že začátek je první dvojice, že běh přes celé skupiny za bity bez dvojice začne u první skupiny a dá každý blok, všechna data i stanici, když první dva bloky přišly bez chyb a chyby každého dalšího se vejdou do opravy, která jediná chyba změní třetí blok jednoho druhu v druhý a že každý referenční případ má uvedená místa, syndromy, druhy, data, stanici, ztráty a jméno. Nic nedokazuje, že první dvojice je v šumu správný začátek, jak se jméno skládá mimo tyto případy, ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -134,11 +134,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:cb76e1fdde4ceb70db9ed82bf35457ca6214a4306be77d849320b9e0ea0aa04c` |
+| Kontrakt | verze 2, `sha256:7ce9d3713b43820d615ff85cbc54dcd764917eb4fcccacca84e39dc4b7895a9f` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/rds-block-sync/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:9109ac479de77bd3c698db89a60d2e221d613475188739b06ef69f889cd4115c` |
+| Balíček | `sha256:0d605f163fa46ce8154f1b920463fcacf30c698f19d244b9522677700eb2cb73` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

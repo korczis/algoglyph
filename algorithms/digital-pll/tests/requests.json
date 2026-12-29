@@ -3,7 +3,8 @@
     {"id":"no-samples","input":{"i":[],"q":[],"sample_rate":1,"kp":1,"ki":1,"start":0},"refused":"every sample needs its in-phase and its quadrature part"},
     {"id":"gains-too-large","input":{"i":[1],"q":[0],"sample_rate":1,"kp":1.9,"ki":0.3,"start":0},"refused":"the loop is unstable with these gains"},
     {"id":"start-beyond-half-the-rate","input":{"i":[1],"q":[0],"sample_rate":1,"kp":1,"ki":1,"start":0.6},"refused":"the start must lie within half of the sample rate"},
-    {"id":"every-quarter","input":{"i":[1,0,-1,0,-1,1,0.6],"q":[0,1,0,-1,-1,-1,0.8],"sample_rate":8,"kp":0.9,"ki":0.4,"start":1}}
+    {"id":"every-quarter","input":{"i":[1,0,-1,0,-1,1,0.6],"q":[0,1,0,-1,-1,-1,0.8],"sample_rate":8,"kp":0.9,"ki":0.4,"start":1}},
+    {"id":"a-tone-weaker-than-the-rounding","input":{"i":[0,-3e-18],"q":[3e-18,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0}}
   ],
   "lies": [
     {"id":"no-steps","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/steps":[]}},
@@ -16,6 +17,8 @@
     {"id":"another-frequency-found","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/frequency":1}},
     {"id":"another-damping","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/damping":0.6}},
     {"id":"a-negative-damping","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/damping":-0.5}},
-    {"id":"settled-too-soon","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/settled":1}}
+    {"id":"settled-too-soon","input":{"i":[0,-1],"q":[1,0],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/settled":1}},
+    {"id":"half-a-turn-the-other-way","input":{"i":[-1],"q":[0],"sample_rate":1,"kp":1,"ki":1,"start":0},"set":{"/steps/0/error":-0.5,"/frequency":-0.5}},
+    {"id":"a-weak-tone-taken-for-none","input":{"i":[0],"q":[3e-18],"sample_rate":8,"kp":0.5,"ki":0.25,"start":0},"set":{"/steps/0/error":0,"/frequency":0,"/settled":1}}
   ]
 }

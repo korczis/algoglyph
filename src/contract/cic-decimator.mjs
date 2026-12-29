@@ -45,10 +45,12 @@ export const VALIDATORS = {
     },
   },
   'sizes-and-gain': {
-    title: 'down is 1 to 64, stages 1 to 6, delay 1 or 2, and (down·delay)^stages at most 2^40',
+    title: 'down is 1 to 64, stages 1 to 6, delay 1 or 2, (down·delay)^stages at most 2^40 and, times the largest sample, below 2^62',
     check(input) {
       if (!isInt(input?.down, 1, 64) || !isInt(input.stages, 1, 6) || !isInt(input.delay, 1, 2)) return 'down, stages and delay must be whole numbers in their ranges';
-      return gainOf(input) > 2 ** 40 ? 'the gain is above 2^40' : null;
+      if (gainOf(input) > 2 ** 40) return 'the gain is above 2^40';
+      const whole = Array.isArray(input.samples) && input.samples.every(Number.isInteger);
+      return whole && BigInt(gainOf(input)) * BigInt(largest(input.samples)) >= 2n ** 62n ? 'the gain times the largest sample is not below 2^62' : null;
     },
   },
 };
@@ -77,6 +79,21 @@ export const PROPERTIES = {
         return !Number.isInteger(v) || (wide ? BigInt(v) !== w : BigInt.asIntN(input.bits, w) !== BigInt(v));
       });
       return at < 0 ? null : `step ${at}: value ${out.steps?.[at]?.value}, the weights give ${want[at]}`;
+    },
+  },
+  'sums-are-the-samples-added-up': {
+    title: 'every running sum kept is the samples so far, each as often as the stages count it, but for a multiple of the register’s size',
+    check(input, out) {
+      // the sample j places back is counted C(j + stages - 1, stages - 1) times
+      const { samples, down, stages, bits } = input;
+      const ways = samples.reduce((w, _, j) => [...w, j ? (w[j - 1] * BigInt(j + stages - 1)) / BigInt(j) : 1n], []);
+      const at = (out.steps ?? []).findIndex((s, m) => {
+        const n = (m + 1) * down - 1;
+        let sum = 0n;
+        for (let j = 0; j <= n; j++) sum += ways[j] * BigInt(samples[n - j]);
+        return !Number.isInteger(s.sum) || BigInt.asIntN(bits, sum) !== BigInt(s.sum);
+      });
+      return at < 0 ? null : `step ${at}: the running sum ${out.steps[at].sum} is not the samples added up`;
     },
   },
   'gain-and-width': {

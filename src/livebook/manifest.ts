@@ -2,13 +2,14 @@
 // capabilities.json. It pins what a cell runs, so the page takes it only when it is the file this
 // build was made with; the network may already serve a newer deploy's to a page the offline cache
 // answered.
+import { BASE } from '../core/base';
 import { digestText } from './gist';
 import type { Manifest } from './session';
 
 declare const __ALGOGLYPH_MANIFEST__: string;
 
 async function read(): Promise<string> {
-  const res = await fetch(`${import.meta.env.BASE_URL}capabilities.json`);
+  const res = await fetch(`${BASE}capabilities.json`);
   if (!res.ok) throw new Error(`capabilities.json: ${res.status}`);
   return res.text();
 }

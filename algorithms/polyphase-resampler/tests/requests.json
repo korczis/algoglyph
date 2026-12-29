@@ -15,6 +15,9 @@
     {"id":"another-gain","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/gains/0":1}},
     {"id":"no-gains","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/gains":[]}},
     {"id":"another-count","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/multiplications":12}},
-    {"id":"another-count-of-all","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/stuffed":5}}
+    {"id":"another-count-of-all","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/stuffed":5}},
+    {"id":"a-value-out-of-nothing","input":{"samples":[0,1000000],"up":1,"down":2,"filter":[1000000,-999999]},"set":{"/steps/0/value":1}},
+    {"id":"half-a-sample","input":{"samples":[1,2],"up":2,"down":1,"filter":[1,2,1]},"set":{"/steps/1/newest":0.5,"/steps/1/phase":0}},
+    {"id":"a-small-gain-off","input":{"samples":[1],"up":2,"down":1,"filter":[1000000,0]},"set":{"/gains/1":1e-7}}
   ]
 }

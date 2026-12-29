@@ -96,16 +96,17 @@ claims:
     setup:
       params: { spare: -1 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
   - { id: whole-samples-that-fit, statement: 'bits is a whole number from 2 to 48, and samples holds 1 to 1024 whole numbers that fit a register of so many bits.' }
-  - { id: sizes-and-gain, statement: 'down is 1 to 64, stages 1 to 6 and delay 1 or 2, all whole, and (down·delay)^stages is at most 2^40.' }
+  - { id: sizes-and-gain, statement: 'down is 1 to 64, stages 1 to 6 and delay 1 or 2, all whole, and (down·delay)^stages is at most 2^40 and, times the largest sample, below 2^62.' }
   oracle: weights-of-the-moving-sums
   properties:
   - one-output-a-block
   - values-are-the-weighted-sums
+  - sums-are-the-samples-added-up
   - gain-and-width
   - wraps-of-the-running-sums
   trace:

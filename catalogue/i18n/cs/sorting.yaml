@@ -1,0 +1,609 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  adaptiveshiverssort:
+    title: Adaptive ShiversSort
+    summary: "Kříženec Timsortu a ShiversSortu: z Timsortu si nechává smyčku nad zásobníkem běhů i zvyk slévat druhý a třetí běh shora, místo délek však porovnává úrovně běhů ⌊log₂ r⌋. Dokud jsou na zásobníku tři běhy a úroveň třetího shora nepřevyšuje větší z úrovní obou běhů nad ním, slije třetí s druhým; jinak vloží další běh."
+    of: sha256:4634b2ba0b9b0a6f
+  address-calculation-sort:
+    title: Řazení výpočtem adresy
+    summary: Z každého klíče spočítá jeho očekávanou adresu v tabulce větší než vstup a uloží ho tam; je-li adresa obsazená, posune sousedy k nejbližší prázdné buňce, aby obsazené buňky zůstaly seřazené podle klíče; nakonec tabulku přečte a mezery přeskočí.
+    of: sha256:dbd68965ebf2c867
+  aks-sorting-network:
+    title: Řadicí síť AKS
+    summary: "Síť Ajtaie, Komlóse a Szemerédiho: hloubka řádu log n a počet komparátorů řádu n log n, obojí asymptoticky optimální, sestavená z přibližných půličů použitých nad stromem intervalů."
+    of: sha256:4207e90afc0512a2
+  american-flag-sort:
+    title: American flag sort
+    summary: "MSD radix sort na místě: spočítá, kolik klíčů patří do každé z 256 hromádek podle aktuálního bajtu, určí, kde hromádky začínají, po cyklech permutace přesune klíče na jejich místa a každou hromádku seřadí podle dalšího bajtu."
+    of: sha256:ba5c710afc1aca65
+  avl-tree-sort:
+    title: Řazení AVL stromem
+    summary: "Řazení stromem, které vkládá do AVL stromu: po každém vložení se na cestě zpět ke kořeni upraví vyvážení a jednoduchá nebo dvojitá rotace obnoví pravidlo, že se výšky obou podstromů každého vrcholu liší nejvýše o jedna; průchod inorder pak vydá klíče seřazené."
+    of: sha256:1219f74ca3c63e0f
+  balanced-multiway-merge:
+    title: Vyvážené vícecestné slévání
+    summary: Seřadí běhy, které se vejdou do paměti, rozdělí je na pásky a v průchodech je slévá.
+    of: sha256:f38012e7348f5e9b
+  batcher-merge-exchange:
+    title: Batcherovo řazení sléváním a výměnami
+    summary: "Batcherovo sudo-liché slévání s výměnami: pevný rozvrh operací porovnej a vyměň, který seřadí libovolný vstup."
+    of: sha256:ba43fe579d23e236
+  bead-sort:
+    title: Korálkové řazení
+    summary: "Každé kladné celé číslo znázorní jako řadu korálků na svislých tyčích počitadla, gravitace je stáhne dolů a řady se přečtou zpět: jejich délky jsou teď seřazené."
+    of: sha256:c89fd2a318f4528e
+  binary-heap:
+    title: Prioritní fronta v binární haldě
+    summary: V úplném binárním stromu vkládání probublá klíč nahoru a odebrání maxima nechá náhradní klíč klesnout dolů.
+    of: sha256:8f006aaf6fd7f8af
+  binary-insertion-sort:
+    title: Binární řazení vkládáním
+    summary: Řazení vkládáním, které každé místo vložení najde binárním vyhledáváním.
+    of: sha256:7d44431c23a311e3
+  binary-quicksort:
+    title: Binární quicksort
+    summary: "Číslicové řazení výměnami: rozdělí klíče podle nejvyššího bitu a rekurzivně pokračuje dalším bitem."
+    of: sha256:968f95676865933c
+  binomial-queue:
+    title: Binomiální halda
+    summary: Les stromů o velikostech mocnin dvou, který se slévá stejně, jako se sčítají binární čísla.
+    of: sha256:15f3bcb1d0aeab23
+  bitonic-sort:
+    title: Bitonické řazení
+    summary: "Batcherova bitonická síť: seřadí dvojice střídavě v opačných směrech, aby sousedé tvořili nejprve rostoucí a pak klesající posloupnost, tyto bitonické bloky slije pomocí půličů a velikost bloku zdvojnásobuje, dokud jediné slití neseřadí celé pole."
+    of: sha256:1781357ec77a7473
+  blitsort:
+    title: Blitsort
+    summary: "Fluxsort bez velké vyrovnávací paměti: stabilní quicksort, který vystačí s malou pevnou vyrovnávací pamětí a vše, co se do ní nevejde, řeší rotacemi sousedních bloků."
+    of: sha256:3b4f399a5912772d
+  block-merge-sort:
+    title: Blokový merge sort
+    summary: "Stabilní merge sort s konstantní pamětí navíc: dva sousední seřazené běhy A a B slévá přímo v poli tak, že A rozřeže na bloky, protáhne je během B zhruba na místa, kam patří, a každý blok lokálně slije s klíči z B, které za ním následují."
+    of: sha256:be366010b044a225
+  blockquicksort:
+    title: BlockQuicksort
+    summary: "Hoarovo rozdělování po blocích: na každé straně projde blok klíčů, bez podmíněných skoků si zapíše pozice klíčů ležících na nesprávné straně a zapsané klíče pak po dvojicích vymění."
+    of: sha256:622e777772df26a7
+  bogobogosort:
+    title: Bogobogosort
+    summary: "Bogosort s rekurzivním testem seřazenosti: aby rozhodl, zda je seznam seřazený, zkopíruje ho, na kopii bez posledního prvku použije bogobogosort, kopii míchá, dokud její poslední prvek nepřevýší ostatní, a teprve pak zjistí, zda se kopie shoduje s originálem."
+    of: sha256:bcfe2e5ed6e6c886
+  bogosort:
+    title: Bogosort
+    summary: Zkontroluje, zda je pole seřazené; pokud ne, rovnoměrně náhodně ho zamíchá a zkontroluje znovu, přičemž zapomene vše, co předchozí pokusy ukázaly.
+    of: sha256:462335ca9eaa8339
+  bottom-up-heapsort:
+    title: Heapsort zdola nahoru
+    summary: "Heapsort s levnějším prosíváním dolů: po výměně kořene s posledním klíčem sejde cestou větších synů až do listu, s jedním porovnáním na úroveň, a pak vystoupá zpět, aby našel místo, kam vytlačený klíč patří."
+    of: sha256:7b064639f90ccdaf
+  bozosort:
+    title: Bozosort
+    summary: Dokud pole není seřazené, prohodí klíče na dvou náhodně zvolených pozicích a znovu ho otestuje.
+    of: sha256:7a9bf81447357332
+  bubble-sort:
+    title: Bublinkové řazení
+    summary: Vyměňuje sousedy ve špatném pořadí, průchod za průchodem, dokud některý průchod nic nezmění.
+    of: sha256:9b69653225d1a9b8
+  bucket-sort:
+    title: Přihrádkové řazení (bucket sort)
+    summary: Rozdělí rozsah klíčů na n stejných intervalů, každý klíč vloží do přihrádky jeho intervalu, každou přihrádku seřadí vkládáním a přihrádky po řadě spojí.
+    of: sha256:d295967645711065
+  buffer-tree-sort:
+    title: Řazení pomocí buffer tree
+    summary: "Řazení stromem, které je díky lenosti I/O-optimální: každý klíč vloží do buffer tree, jehož vnitřní vrcholy mají každý vyrovnávací paměť na asi M klíčů, pak všechny vyprázdní a přečte listy zleva doprava."
+    of: sha256:1a1a5db5ef1a0ae6
+  burnt-pancake-sort:
+    title: Řazení připálených palačinek
+    summary: "Palačinkové řazení s připálenou stranou: obrácení převrátí pořadí horních k palačinek a každou z nich otočí a sloupec je seřazený teprve tehdy, když je ve správném pořadí a všechny připálené strany míří dolů."
+    of: sha256:e09619ef87f428fe
+  burstsort:
+    title: Burstsort
+    summary: Vkládá klíče znak po znaku do trie, jejíž listy jsou malé kontejnery klíčů; když kontejner přeroste práh, praskne v nový vrchol trie o znak hlouběji. Nakonec projde trii v pořadí znaků a každý kontejner při výpisu seřadí.
+    of: sha256:130e7b6495268a9f
+  cartesian-tree-sort:
+    title: Řazení kartézským stromem
+    summary: Postaví kartézský strom vstupu, jehož kořenem je nejmenší klíč a pod ním jsou stromy levé a pravé části, a klíče pak vydává pomocí malé binární haldy, která drží jen kořeny dosud nevypsaných podstromů.
+    of: sha256:f5126ba152687cec
+  cascade-merge-sort:
+    title: Kaskádové slévání
+    summary: "Páskové řazení, jehož každý průchod je kaskáda: (T − 1)-cestné slévání na prázdnou pásku, dokud nedojde nejkratší vstup, pak (T − 2)-cestné slévání na právě vyprázdněnou pásku a tak dál až ke dvoucestnému slévání a závěrečné kopii."
+    of: sha256:19a5d169b0dca9bd
+  circle-sort:
+    title: Kruhové řazení
+    summary: Porovná a případně vymění první klíč s posledním, druhý s předposledním a tak dál až do středu; totéž pak provede v každé polovině až po jednotlivé klíče. Celé průchody opakuje, dokud některý neprovede žádnou výměnu.
+    of: sha256:100c58ed9054923e
+  columnsort:
+    title: Columnsort
+    summary: "Leightonův columnsort: uloží klíče po sloupcích do matice r × s a seřadí ji v osmi krocích, z nichž čtyři řadí každý sloupec nezávisle a čtyři přesouvají klíče pevnými permutacemi (transpozice, transpozice inverzní, posun o půl sloupce a posun inverzní)."
+    of: sha256:ed17d1b3652e1b62
+  comb-sort:
+    title: Hřebenové řazení
+    summary: "Bublinkové řazení klíčů vzdálených o mezeru: porovnává a vyměňuje dvojice vzdálené h pozic, po každém průchodu zmenší h konstantním faktorem, a jakmile h dosáhne 1, dokončí řazení běžnými bublinkovými průchody."
+    of: sha256:248c4515bdd249c5
+  counting-sort:
+    title: Řazení počítáním podle klíče
+    summary: Spočítá výskyty každého klíče, z počtů určí počáteční pozice a klíče rozmístí do pomocného pole.
+    of: sha256:9b3fe0e75c4224fa
+  crumsort:
+    title: Crumsort
+    summary: "Nestabilní sourozenec Fluxsortu pracující na místě: stejný výběr pivota i stejné zacházení s klíči rovnými pivotu, ale dělí na místě způsobem, který jeho autor nazývá fulcrum partition."
+    of: sha256:a7c95742b953ebc8
+  cycle-sort:
+    title: Cyklické řazení
+    summary: "Sleduje cykly permutace: vezme klíč, spočítá menší klíče, a určí tak jeho konečnou pozici, zapíše ho tam, vezme vytlačený klíč a pokračuje, dokud se cyklus nevrátí na začátek."
+    of: sha256:aaf8316e63355bc7
+  d-ary-heapsort:
+    title: D-ární heapsort
+    summary: "Heapsort na haldě, v níž má každý vrchol až d synů: synové vrcholu i leží na pozicích d·i + 1 až d·i + d, halda má jen asi log n / log d úrovní a obě fáze jsou stejné jako v heapsortu."
+    of: sha256:5bcf466a6eaa6898
+  double-selection-sort:
+    title: Dvojité řazení výběrem
+    summary: "Řazení výběrem z obou konců: každý průchod najde nejmenší a největší klíč neseřazeného středu, minimum dá na jeho levý okraj, maximum na pravý a střed se zmenší o dva."
+    of: sha256:fcc74fc030ce1e69
+  driftsort:
+    title: Driftsort
+    summary: "Stabilní řazení jazyka Rust od verze 1.81.0: odvozenina glidesortu, která líně hledá seřazené běhy, úseky mezi nimi řadí stabilním quicksortem a vzniklé běhy slévá v pořadí podle powersortu."
+    of: sha256:8c26799e26701e52
+  dual-pivot-quicksort:
+    title: Quicksort se dvěma pivoty
+    summary: Zvolí dva pivoty p ≤ q a jediným průchodem rozdělí klíče na menší než p, ležící mezi p a q a větší než q; oba pivoty skončí na svých konečných místech a tři části se seřadí rekurzivně.
+    of: sha256:3f34106881f81fee
+  enumeration-sort:
+    title: Řazení počítáním porovnání
+    summary: "Konečná pozice klíče je počet klíčů menších než on: porovná tedy každý klíč s každým, výsledky pro každý klíč sečte a každý klíč jednou přesune na místo dané jeho pořadím."
+    of: sha256:b37cf2126429808f
+  exchange-sort:
+    title: Řazení výměnou
+    summary: Pro každou pozici i porovná její klíč s každým klíčem vpravo a vymění je, kdykoli je pravý menší; po vnitřní smyčce drží pozice i minimum zbytku.
+    of: sha256:e667d6d275c6cea1
+  external-bucket-sort:
+    title: Externí přihrádkové řazení
+    summary: "Přihrádkové řazení se soubory místo přihrádek: rozdělí rozsah klíčů na pevné intervaly, v jednom sekvenčním průchodu připojí každý záznam k souboru jeho intervalu, přihrádky, které se vejdou do paměti, seřadí a větší znovu rozdělí podle jejich vlastního rozsahu."
+    of: sha256:bc1de95d6d456446
+  external-merge-sort:
+    title: Externí řazení sléváním
+    summary: "Seřadí soubor větší než paměť ve dvou fázích: rozdělí ho na kusy velikosti paměti, každý seřadí do běhu na disku a pak v průchodech slévá k běhů najednou, dokud nezbude jediný."
+    of: sha256:691b10c9f11e9b86
+  external-quicksort:
+    title: Externí quicksort
+    summary: "Hoarovo dělení přenesené na soubory: jeden sekvenční průchod rozdělí soubor podle pivota na menší a větší část a každá část se dělí dál, dokud se nevejde do paměti, kde se seřadí."
+    of: sha256:fc0536071fe7b8e9
+  external-radix-sort:
+    title: Externí radixové řazení
+    summary: "Radixové řazení LSD na souborech: každý průchod přečte celý soubor a každý záznam připojí k souboru přihrádky podle jeho aktuální číslice, od nejméně významné; soubory přihrádek spojené v pořadí číslic jsou vstupem dalšího průchodu."
+    of: sha256:2385ecd35a072329
+  external-samplesort:
+    title: Externí samplesort
+    summary: "Vícecestné rozdělování pro soubory: v paměti seřadí náhodný vzorek, vybere z něj rovnoměrně rozmístěné oddělovače, v jednom průchodu pošle každý záznam do souboru přihrádky jeho intervalu a každou přihrádku řadí stejně, dokud se nevejde do paměti."
+    of: sha256:a708ba9064b7901d
+  fibonacci-heap:
+    title: Fibonacciho halda
+    summary: Líný les stromů s haldovým uspořádáním, v němž vložení a snížení klíče stojí amortizovaně O(1) a který se uspořádá až při odebrání minima.
+    of: sha256:70840039524adf58
+  flashsort:
+    title: Flashsort
+    summary: Lineární interpolací mezi minimem a maximem zařadí každý klíč do jedné z m tříd, spočítá velikosti tříd, sledováním cyklů přemístí klíče do jejich tříd na místě a téměř seřazený výsledek dokončí řazením vkládáním.
+    of: sha256:e059a6a6714c9c86
+  floyd-rivest-selection:
+    title: Floydův–Rivestův výběr
+    summary: Najde prvek daného pořadí, přičemž volbu pivotu řídí menší vzorek.
+    of: sha256:35e8c6b074d520db
+  fluxsort:
+    title: Fluxsort
+    summary: "Stabilní quicksort: shora dolů dělí podle pivota, klíče menší než pivot kopíruje na začátek pole a ostatní do pomocné paměti, obojí v původním pořadí, a pomocnou paměť pak zkopíruje za ně; malé úseky dokončí binárním vkládáním."
+    of: sha256:a107b507ee2a4570
+  ford-johnson:
+    title: Fordovo–Johnsonovo řazení (merge insertion)
+    summary: Spáruje klíče a porovná je v každé dvojici, větší klíče rekurzivně seřadí do hlavního řetězce a menší partnery pak binárně vkládá v pořadí zvoleném tak, aby každé vyhledávání probíhalo nad 2^k − 1 klíči a neplýtvalo žádným porovnáním.
+    of: sha256:96966b6d8d2714d2
+  funnel-sort:
+    title: Funnelsort
+    summary: "Merge sort pro paměťovou hierarchii, jejíž velikosti nezná: rozdělí vstup na n^(1/3) částí po n^(2/3), každou rekurzivně seřadí a slije je jediným trychtýřem, rekurzivně uloženým stromem binárních slévačů s vyrovnávací pamětí na každé hraně."
+    of: sha256:5a6118659526f979
+  glidesort:
+    title: Glidesort
+    summary: "Stabilní řazení, které spojuje hledání běhů ve stylu Timsortu se silou pattern-defeating quicksortu na opakovaných klíčích: seřazené běhy hledá jako powersort, neseřazené úseky však ponechává jako líné logické běhy a stabilním quicksortem je seřadí, až když se mají slít se seřazeným během."
+    of: sha256:f1333aed65f72d76
+  gnome-sort:
+    title: Trpasličí řazení
+    summary: "Jeden index a jedno pravidlo: není-li předchozí klíč větší, postoupí vpřed; jinak dvojici vymění a ustoupí. Řazení končí, když index přejde za konec."
+    of: sha256:86bb752c596fd4c4
+  gpu-bitonic-sort:
+    title: Bitonické řazení na GPU
+    summary: "Batcherova bitonická síť prováděná po vrstvách, každá jako jeden průchod celým polem: v každém průchodu si vlákno vezme jednu pozici, z pozice a vrstvy spočítá jejího partnera, porovná oba klíče a podle směru svého bloku si ponechá menší, nebo větší."
+    of: sha256:33e941233d023ac0
+  gpu-merge-sort:
+    title: Merge sort na GPU
+    summary: "Dvě fáze: každý blok vláken seřadí svou dlaždici v rychlé paměti na čipu, potom se seřazené běhy kolo za kolem slévají po dvojicích a každé slévání se rozřeže na mnoho stejných nezávislých kusů, aby tisíce vláken měly práci i tehdy, když zbývá jen několik dlouhých běhů."
+    of: sha256:f34edaf87120c72c
+  gpu-radix-sort:
+    title: Radix sort na GPU
+    summary: "Paralelní LSD radix sort přizpůsobený grafickému procesoru: vstup se rozřeže na dlaždice, pro každou jeden blok vláken; v průchodu každou číslicí blok seřadí svou dlaždici podle číslice v rychlé paměti na čipu a zapíše histogram, globální prefixový součet přes všechny histogramy (podle číslice, pak podle bloku) určí každému bloku zápisové pozice a blok na ně své prvky rozmístí."
+    of: sha256:01c491cc664c9a85
+  grailsort:
+    title: GrailSort
+    summary: "Stabilní blokový merge sort na místě s nejhorším případem O(n log n), postavený na Huangově a Langstonově stabilním slévání s konstantní pamětí navíc: ze vstupu vybere různé klíče, které poslouží jako vnitřní vyrovnávací paměť, a zbytek seřadí blokovým sléváním."
+    of: sha256:8009344d3456d8f4
+  heapsort:
+    title: Řazení haldou
+    summary: Zdola nahoru postaví maximovou haldu a pak opakovaně přesouvá maximum výměnou na konec a haldu obnovuje.
+    of: sha256:2ee32b0ddca6dfa4
+  in-place-merge-sort:
+    title: Merge sort na místě
+    summary: "Merge sort bez pomocného pole podle Katajainena, Pasanena a Teuholy: dosud neseřazená část vstupu slouží jako pracovní oblast a slévání do ní zapisuje výstup výměnami, takže klíče z této oblasti přejdou na místa původních běhů a nic se neztratí."
+    of: sha256:5be80d69c056ad75
+  insertion-sort:
+    title: Řazení vkládáním
+    summary: Bere klíče jeden po druhém a každý zasune doleva do seřazeného prefixu.
+    of: sha256:6c70e8f1cde7a705
+  interpolation-sort:
+    title: Interpolační řazení
+    summary: Pořadí každého klíče odhadne lineární interpolací mezi minimem a maximem, pošle ho do přihrádky podle odhadu a každou přihrádku řadí stejně, dokud všechny neobsahují jen shodné klíče.
+    of: sha256:ccacff9acc2a3f89
+  introselect:
+    title: Introspektivní výběr
+    summary: Začne algoritmem quickselect, a když se průchody prodraží, změní způsob volby pivotu.
+    of: sha256:036d471f2ba7928b
+  introsort:
+    title: Introsort
+    summary: "Quicksort, který hlídá sám sebe: počítá hloubku vlastní rekurze, a jakmile překročí mez úměrnou log n, předá aktuální podpole heapsortu; malá podpole nechává na jediný závěrečný průchod řazení vkládáním."
+    of: sha256:b30ed6e9a1cab058
+  ipnsort:
+    title: ipnsort
+    summary: "Nestabilní řazení standardní knihovny jazyka Rust: rozpozná jediný existující běh, jinak použije quicksort s omezením hloubky jako introsort, pivotem ze vzorku a filtrem klíčů rovných pivotu předka, řazení vkládáním pro krátké vstupy a heapsort, když se limit vyčerpá."
+    of: sha256:953d638143007824
+  ips4o:
+    title: Paralelní superskalární samplesort na místě (IPS⁴o)
+    summary: Rekurzivní samplesort, který na každé úrovni rozdělí vstup do k přihrádek, na místě a paralelně. V algoritmu autorů jdou prvky do malých vyrovnávacích pamětí jednotlivých přihrádek, plné se zapisují zpět přes již přečtená místa a celé bloky se pak permutují do svých přihrádek; jádro zdejší tabule místo toho přesouvá jednotlivé klíče permutací po cyklech.
+    of: sha256:ded6933c9d49e30f
+  k-way-merge-sort:
+    title: K-cestný merge sort
+    summary: "Rozdělí vstup na k částí, každou seřadí rekurzivně a pak slije všech k najednou: opakovaně odebírá z prioritní fronty nejmenší z k klíčů na čele jednotlivých částí."
+    of: sha256:cab3e73b26138c75
+  kirkpatrick-reisch-sort:
+    title: Kirkpatrickovo–Reischovo řazení
+    summary: "Řadí b-bitová celá čísla zmenšováním rozsahu: každý klíč rozdělí na horní a dolní polovinu, klíče seskupí podle horní poloviny a v lineárním čase převede úlohu na řazení n klíčů o b/2 bitech; opakuje, dokud nejsou klíče dost krátké pro řazení počítáním."
+    of: sha256:31362c115c470fcb
+  lazyselect:
+    title: LazySelect
+    summary: Randomizovaný výběr, který seřadí malý náhodný vzorek, aby jím k-tý prvek sevřel z obou stran, a pak seřadí jen klíče uvnitř tohoto rozmezí.
+    of: sha256:13799ad16678567b
+  learnedsort:
+    title: LearnedSort
+    summary: Ze vzorku se naučí distribuční funkci klíčů, podle předpovědi modelu umístí každý klíč do přihrádky blízko jeho konečné pozice a zbylé chyby opraví řazením vkládáním.
+    of: sha256:dc69557500707b03
+  leftist-heap:
+    title: Leftist halda
+    summary: Binární strom s haldovým uspořádáním, který se podle délky cesty k nejbližšímu chybějícímu synovi udržuje nakloněný doleva, takže se dvě haldy slévají podél svých krátkých pravých páteří.
+    of: sha256:b29732bdaa37c66c
+  library-sort:
+    title: Knihovnické řazení
+    summary: "Řazení vkládáním s mezerami: seřazené klíče drží v poli délky asi (1 + ε) n s roztroušenými prázdnými místy, místo nového klíče najde binárním vyhledáváním a posouvá jen k nejbližší mezeře."
+    of: sha256:a2fb55883a26ae55
+  lsd-radix-sort:
+    title: LSD radix sort
+    summary: Řadí nejprve podle nejméně významné číslice v soustavě o základu 4, s jedním stabilním počítacím průchodem na číslici.
+    of: sha256:0dbe8635936e2c77
+  mapreduce-sort:
+    title: Řazení v MapReduce
+    summary: "V MapReduce je řazení téměř zadarmo: map vydá každý záznam pod jeho klíčem, reduce svůj vstup beze změny opíše a práci udělá framework, protože v rámci jednoho oddílu předává mezilehlé dvojice funkci reduce v rostoucím pořadí klíčů."
+    of: sha256:7e2d1f353827a434
+  median-of-medians:
+    title: Medián mediánů
+    summary: Najde prvek daného pořadí s pivotem zvoleným ze skupin po pěti.
+    of: sha256:4de847512de80c03
+  mergesort-bottom-up:
+    title: Merge sort zdola nahoru
+    summary: Bez rekurze slévá v celém poli běhy délky 1, potom 2, 4, 8 a tak dále.
+    of: sha256:8fa7174bf177a4c7
+  mergesort-natural:
+    title: Přirozený merge sort
+    summary: Najde rostoucí běhy, které už vstup obsahuje, a slévá sousední běhy, dokud nezbude jediný.
+    of: sha256:26de702cf6f033e2
+  mergesort-top-down:
+    title: Merge sort shora dolů
+    summary: Každou polovinu seřadí rekurzivně a obě seřazené poloviny pak slije.
+    of: sha256:c16661b2f6c0874d
+  miracle-sort:
+    title: Miracle sort
+    summary: Otestuje, zda je pole seřazené; pokud ne, počká na zázrak a testuje znovu, donekonečna, aniž by do pole kdy zapsal.
+    of: sha256:4135b90484706cb1
+  msd-radix-sort:
+    title: MSD radix sort
+    summary: Rozdělí klíče podle první číslice v soustavě o základu 4 a každou přihrádku pak rekurzivně seřadí podle další číslice.
+    of: sha256:2134f9011dfce538
+  multi-pivot-quicksort:
+    title: Quicksort s více pivoty
+    summary: Zvolí k pivotů, seřadí je a rozdělí podpole na k + 1 částí podle toho, mezi kterou dvojici pivotů klíč padne; zdejší tabule používá verzi se třemi pivoty, která jediným průchodem dělí na čtyři části.
+    of: sha256:67d8a12df9428411
+  octosort:
+    title: Octosort
+    summary: "Stabilní merge sort zdola nahoru s konstantní pamětí navíc: binární vkládání seřadí běhy po 32 klíčích a sousední běhy se pak po dvojicích slévají přes vyrovnávací paměť na 32 klíčů, pokud se do ní kratší z nich vejde; jinak se rozdělí binárním vyhledáváním a rotací. Dva běhy, které už na sebe navazují, stojí jediné porovnání."
+    of: sha256:812061d994109061
+  odd-even-sort:
+    title: Lichosudé transpoziční řazení
+    summary: "Střídá dva druhy kol nad sousedními dvojicemi: při číslování pozic od 0 porovnává liché kolo (1, 2), (3, 4), …, sudé kolo (0, 1), (2, 3), … a každou dvojici ve špatném pořadí vymění; běh začíná lichým kolem."
+    of: sha256:d493203cdb504a58
+  oscillating-merge-sort:
+    title: Oscilující slévání
+    summary: "Páskové řazení, které nečeká na všechny běhy: vytvoří jich několik, hned je slije čtením pásek pozpátku, vytvoří další a tak kmitá mezi tvorbou běhů a sléváním, dokud nezbude jediný běh."
+    of: sha256:9c1ada82ceb50bb4
+  pair-insertion-sort:
+    title: Řazení vkládáním po dvojicích
+    summary: "Řazení vkládáním, které bere neseřazené klíče po dvou: dvojici uspořádá, větší klíč vloží posunem běhu o dvě místa najednou a pak pokračuje doleva s menším klíčem, posunem o jedno místo."
+    of: sha256:3dc172f187fac9fb
+  pairing-heap:
+    title: Párovací halda
+    summary: Vícecestný strom s haldovým uspořádáním, v němž odebrání minima spáruje syny kořene a ve dvou průchodech je zase slije.
+    of: sha256:cf96f8ec9fb7d881
+  pairwise-sorting-network:
+    title: Párová řadicí síť
+    summary: "Parberryho síť obrací Batcherovo pořadí: nejprve seřadí sousední dvojice, pak dvojice dvojic a tak dále a teprve potom výsledek opraví komparátory se zmenšujícími se vzdálenostmi."
+    of: sha256:d396fb91d9692cf2
+  pancake-sort:
+    title: Palačinkové řazení
+    summary: "Řadí sloupec, s nímž lze provést jediný tah, obrácení: převrátí pořadí horních k prvků, jako když obracečka otočí horních k palačinek. Největší neseřazenou palačinku dostane jedním obrácením navrch a druhým dolů na dno neseřazené části."
+    of: sha256:0ddfc881c7bf00f0
+  parallel-counting-sort:
+    title: Paralelní řazení počítáním
+    summary: "Řazení počítáním rozdělené mezi p pracovních vláken: každé sestaví histogram svého dílu, jediný prefixový součet přes všechny histogramy (podle hodnoty klíče, pak podle vlákna) určí každému začátek jeho míst pro každý klíč a každé tam zapíše své prvky bez domluvy s ostatními."
+    of: sha256:e1c13c8e2fc95115
+  parallel-merge-sort:
+    title: Paralelní merge sort
+    summary: "Merge sort po kolech: každé pracovní vlákno seřadí svůj díl a dvojice běhů se pak kolo za kolem slévají, dokud nezbude jediný. Paralelní verze v pramenech dělí mezi vlákna i každé slévání, a to na stejně velké kusy výstupu, jejichž začátky najde binární vyhledávání v obou vstupech najednou; zdejší tabule svěřuje každé slití dvojice jedné dráze."
+    of: sha256:8edc8e89a00bd2d4
+  parallel-quicksort:
+    title: Paralelní quicksort
+    summary: Quicksort, v němž se pracovní vlákna dělí o rozdělování. Ve verzích z pramenů se skupina shodne na náhodném pivotu, každé vlákno rozdělí svůj díl, počty na obou stranách určí, kolik vláken si kterou stranu vezme, a obě podskupiny pokračují rekurzivně; jádro zdejší tabule přidělí každému úseku dané úrovně rekurze vlastní dráhu a rozdělí ho v ní na tři části kolem náhodného pivotu, takže drah přibývá, jak se úseky zmenšují.
+    of: sha256:7bf6676bd45ce659
+  parallel-radix-sort:
+    title: Paralelní radix sort
+    summary: "LSD radix sort, v němž se o každý průchod dělí p pracovních vláken: každé spočítá číslice svého dílu do místního histogramu, jediný prefixový součet přes všechny histogramy určí každému vláknu, kam patří jeho prvky s danou číslicí, a prvky se přesunou."
+    of: sha256:c00fd17dbae5851a
+  parallel-samplesort:
+    title: Paralelní samplesort
+    summary: "Samplesort s jednou přihrádkou na procesor: odebere vzorek z rozděleného vstupu, vybere p − 1 dělicích klíčů, každý procesor mezi ně zařadí své klíče, přihrádky se vymění v jediném kroku každý s každým a každý procesor seřadí, co dostal."
+    of: sha256:756e406cc5e46cb0
+  partial-quicksort:
+    title: Částečný quicksort
+    summary: Seřadí nejmenších k + 1 klíčů a na pořadí zbylých větších neklade žádné požadavky.
+    of: sha256:cf07dbdae2ee52d6
+  patience-sorting:
+    title: Patience sorting
+    summary: Rozdává klíče jako karty na hromádky, každý na nejlevější hromádku, jejíž horní karta je větší, nebo na novou hromádku vpravo; každá hromádka je pak seřazeným během a vícecestné slití hromádek dá seřazený výstup.
+    of: sha256:b0f3e3d6fffbb1ca
+  pdqsort:
+    title: Pattern-defeating quicksort
+    summary: "Rozšířený introsort: quicksort s pivotem jako mediánem ze tří a řazením vkládáním pro krátká podpole, k tomu tři pojistky: rozbíjí vzory, které vedou ke špatným pivotům, po příliš mnoha špatných rozděleních přejde na heapsort a odfiltruje klíče rovné pivotu."
+    of: sha256:cace2c27e96c1391
+  peeksort:
+    title: Peeksort
+    summary: "Merge sort shora dolů, který se před dělením rozhlédne: úsek neřeže přesně v polovině, ale na hranici běhů nejbližší středu, obě strany seřadí rekurzivně a slije je, takže úsek, který už je jediným během, zůstane nedotčen."
+    of: sha256:d7a3d57769aedb02
+  perfect-shuffle-merge:
+    title: Slévání dokonalým promícháním
+    summary: Batcherovo slévání vyjádřené dokonalými promícháními a operacemi porovnej a vyměň, tak jak by je prováděl paralelní stroj.
+    of: sha256:0a3b52b8c775ee2a
+  pigeonhole-sort:
+    title: Pigeonhole sort
+    summary: Vytvoří jednu přihrádku pro každou možnou hodnotu klíče, každý záznam přesune do přihrádky jeho klíče a pak přihrádky vyprázdní v pořadí klíčů.
+    of: sha256:83264931a593eac3
+  polyphase-merge-sort:
+    title: Polyfázové slévání
+    summary: "Páskové řazení bez nečinných výstupních pásek: běhy rozdělí nerovnoměrně na všechny pásky kromě jedné, z každé slévá po jednom běhu na prázdnou pásku, dokud některá vstupní nedojde, a ta se stane dalším výstupem."
+    of: sha256:6d85331a71322e12
+  poplar-sort:
+    title: Poplar sort
+    summary: "Zjednodušený smoothsort: postaví les topolů, dokonalých binárních hald o velikosti 2^k − 1, uložených tak, že nejprve jdou oba podtopoly a nakonec kořen, a opakovaně přesouvá největší kořen na konec pole."
+    of: sha256:ae565645db17a11a
+  postman-sort:
+    title: Poštovní řazení
+    summary: "Řadí tak, jak se řadí pošta: záznamy rozdělí do přihrádek podle nejvýznamnější části klíče, každou přihrádku seřadí stejným způsobem podle další části a přihrádky v daném pořadí spojí."
+    of: sha256:dd513e7de1a2b95c
+  powersort:
+    title: Powersort
+    summary: "Přirozený merge sort, který téměř zadarmo najde skoro optimální pořadí slévání: každá hranice mezi sousedními běhy dostane celočíselnou sílu, tedy hloubku, v níž by oba běhy spojil dokonale vyvážený strom slévání, a běhy se slévají tak, aby síly na zásobníku shora dolů ostře klesaly."
+    of: sha256:786ddcabb7b89b31
+  proportion-extend-sort:
+    title: Proportion extend sort
+    summary: "Udržuje seřazený prefix a prodlužuje ho: vezme neseřazený blok dlouhý nejvýše p-násobek prefixu, rozdělí ho podle mediánu prefixu a rekurzivně zpracuje obě strany, z nichž každá je opět seřazená část následovaná neseřazenou."
+    of: sha256:533ae995782383dd
+  proxmap-sort:
+    title: ProxmapSort
+    summary: Monotónní funkcí přiřadí každý klíč podpoli výstupu, spočítá zásahy v každém podpoli, z počtů určí počáteční pozice (mapu blízkosti) a každý klíč pak vloží do jeho podpole mezi klíče, které tam už jsou.
+    of: sha256:6d6fcce70209e799
+  ps4o:
+    title: Paralelní superskalární samplesort (PS⁴o)
+    summary: "Samplesort s klasifikátorem bez podmíněných skoků: dělicí klíče leží v implicitním vyhledávacím stromu uloženém v poli, každý prvek jím projde aritmetikou nad výsledky porovnání a číslo jeho přihrádky se uloží do orákula, než se prvky zkopírují do přihrádek."
+    of: sha256:025ff0ea0705f8d9
+  psrs:
+    title: Paralelní řazení pravidelným vzorkováním
+    summary: "PSRS: každý procesor nejprve seřadí svůj blok a odebere z něj vzorky v pravidelných odstupech; ze shromážděných vzorků vzejde p − 1 pivotů; každý procesor svůj už seřazený blok v pivotech rozřeže, kus i pošle procesoru i a přijaté seřazené kusy slije."
+    of: sha256:f1c5527090d59cc5
+  quadsort:
+    title: Quadsort
+    summary: "Stabilní adaptivní merge sort zdola nahoru, navržený tak, aby se ve vnitřních smyčkách vyhnul podmíněným skokům: výsledek porovnání použije jako číslo pro výpočet indexu, ne jako skok, protože na náhodných datech je chybně předpovězený skok to nejdražší, co moderní procesor dělá."
+    of: sha256:465e5a8bfeb02d7a
+  quickselect:
+    title: Quickselect
+    summary: Rozdělí pole a pokračuje jen na té straně, která obsahuje k-tý prvek v pořadí.
+    of: sha256:6485fa16a7a45426
+  quicksort:
+    title: Quicksort
+    summary: Rozdělí pole podle klíče nejvíce vpravo a pak seřadí obě strany.
+    of: sha256:53207f24896a570d
+  quicksort-median-of-three:
+    title: Quicksort s mediánem ze tří a prahem
+    summary: Pivotem je medián prvního, prostředního a posledního klíče; malé úseky se nechají na jediné závěrečné řazení vkládáním.
+    of: sha256:22a2a75aec83dd8d
+  quicksort-three-way:
+    title: Quicksort s trojcestným rozdělováním
+    summary: Dijkstrovo trojcestné rozdělení na klíče menší než pivot, rovné pivotu a větší než pivot.
+    of: sha256:c58dd7339b7efa47
+  quickxsort:
+    title: QuickXsort
+    summary: Rozdělí pole jako quicksort, jednu stranu seřadí metodou X, která obvykle potřebuje paměť navíc, a jako tato paměť jí poslouží druhá strana; totéž pak opakuje na straně, která sloužila jako pracovní prostor.
+    of: sha256:57b05973dfdc8594
+  randomized-quicksort:
+    title: Quicksort s náhodným pivotem
+    summary: "Quicksort s jedinou změnou: pivot se vybere rovnoměrně náhodně z rozdělovaného podpole, přesune se výměnou na jeho konec a následuje obvyklé rozdělení."
+    of: sha256:73c0c21890aa301e
+  replacement-selection:
+    title: Výběr s nahrazováním
+    summary: Prioritní fronta, která vytváří počáteční běhy zhruba dvakrát delší, než je velikost paměti.
+    of: sha256:c77d8de6df27e81e
+  samplesort:
+    title: Samplesort
+    summary: "Quicksort s mnoha pivoty: odebere náhodný vzorek, seřadí ho, vezme z něj k − 1 rovnoměrně rozložených klíčů jako dělicí, každý klíč zařadí binárním vyhledáváním mezi nimi do jedné z k přihrádek a každou přihrádku seřadí rekurzivně."
+    of: sha256:d7a4f4fba92012b0
+  selection-sort:
+    title: Řazení výběrem
+    summary: Zleva doprava najde vždy nejmenší zbývající klíč a výměnou ho dá na jeho místo.
+    of: sha256:17f0d8914053563c
+  shaker-sort:
+    title: Koktejlové řazení
+    summary: Bublinkové řazení, které střídá směr, takže malé klíče putují doleva stejně rychle jako velké doprava.
+    of: sha256:eb32e15200ece50e
+  shear-sort:
+    title: Shearsort
+    summary: "Seřadí dvourozměrnou síť do hadovitého pořadí střídáním fází: seřadí každý řádek (sudé vzestupně, liché sestupně), pak každý sloupec shora dolů a skončí ještě jednou řádkovou fází."
+    of: sha256:d1abf9d83f0f6636
+  shellsort-knuth:
+    title: Shellovo řazení, přírůstky 3h + 1
+    summary: "Řazení vkládáním na klíčích vzdálených h, pro h = …, 40, 13, 4, 1: Knuthovy přírůstky."
+    of: sha256:18256080dfffbf10
+  shellsort-sedgewick:
+    title: Shellovo řazení, Sedgewickovy přírůstky
+    summary: Shellovo řazení s přírůstky 1, 8, 23, 77, 281, … = 4^k + 3·2^(k−1) + 1.
+    of: sha256:40bfa59e6a923d6c
+  shiverssort:
+    title: ShiversSort
+    summary: "Přirozený merge sort se zásobníkem běhů a pravidlem o jejich logaritmech: běh délky r dostane úroveň ⌊log₂ r⌋, a dokud je úroveň horního běhu alespoň taková jako úroveň běhu pod ním, oba slije; jinak vloží další běh."
+    of: sha256:5156f596c4deee21
+  simd-sorting-network:
+    title: Řadicí síť SIMD
+    summary: "Merge sort, jehož komparátory jsou vektorové instrukce: malé bloky seřadí uvnitř registrů pevnou sítí operací min a max, transponuje je na seřazené běhy a ty slévá bitonickou slévací sítí prováděnou registr proti registru."
+    of: sha256:058c8aa2117b526f
+  skasort:
+    title: Ska sort
+    summary: "MSD radix sort po bajtech na místě: spočítá velikosti 256 přihrádek pro aktuální bajt, každý klíč nedokončené přihrádky přesouvá výměnou přímo na další volné místo jeho vlastní přihrádky, dokud nejsou všechny úplné, a rekurzivně pokračuje dalším bajtem; malé přihrádky dokončí řazením porovnáváním."
+    of: sha256:320cdbac4a440b02
+  skew-heap:
+    title: Skew halda
+    summary: Samoupravující se leftist halda, která slévá pravé páteře a cestou prohodí každou dvojici synů, s operacemi v amortizovaném čase O(log n).
+    of: sha256:db633a956201b7d3
+  sleep-sort:
+    title: Sleep sort
+    summary: Spustí jedno vlákno na klíč; každé spí po dobu úměrnou svému klíči a pak ho připojí k výstupu, takže se klíče objevují v pořadí, v jakém se vlákna probouzejí.
+    of: sha256:0f0b26668bc75902
+  slowsort:
+    title: Slowsort
+    summary: "Množ a vzdej se: aby seřadil úsek, seřadí slowsortem obě poloviny, větší z jejich dvou maxim přesune na konec a pak slowsortem seřadí vše kromě posledního klíče."
+    of: sha256:a92cdf0f0e00e899
+  smoothsort:
+    title: Smoothsort
+    summary: "Dijkstrova odpověď na to, že heapsort nevidí existující uspořádání: udržuje les hald, jejichž velikosti jsou Leonardova čísla, s kořenem vždy na pravém konci úseku a s kořeny ve vzestupném pořadí, takže maximum je vždy úplně vpravo, kde může zůstat."
+    of: sha256:929ed2c361fb438f
+  soft-heap:
+    title: Soft halda
+    summary: Přibližná prioritní fronta, která smí znehodnotit omezený podíl klíčů výměnou za konstantní amortizovaný čas na operaci.
+    of: sha256:804977294fdb1e6d
+  sort-tapestry:
+    title: Tapiserie řazení
+    summary: "Každý řádek je vlastní zamíchané spektrum, které souběžně s ostatními řadí jeden algoritmus: jeho otisk je vetkán do látky."
+    of: sha256:9a1c462bb29f67be
+  spaghetti-sort:
+    title: Špagetové řazení
+    summary: "Pro každý klíč uřízne špagetu příslušné délky, svazek postaví na stůl a shora na něj spouští dlaň: první špageta, které se dotkne, je nejdelší. Vyjme ji a dlaň spouští znovu, dokud svazek nezmizí."
+    of: sha256:6b5bf5ade90edd4f
+  splaysort:
+    title: Splaysort
+    summary: "Řazení stromem, které vkládá do splay stromu: každý vložený klíč se kroky zig, zig-zig a zig-zag vyrotuje do kořene a průchod inorder nakonec vydá klíče seřazené."
+    of: sha256:47fb644b4a02b2ef
+  spreadsort:
+    title: Spreadsort
+    summary: Najde minimum a maximum, rozsah mezi nimi rozdělí na přihrádky podle nejvyšších bitů, v nichž se klíče ještě liší, klíče do nich na místě přesune a každou přihrádku buď znovu rozdělí, nebo ji dokončí řazením porovnáváním.
+    of: sha256:78ec727347434a85
+  stalin-sort:
+    title: Stalin sort
+    summary: Projde pole jednou a odstraní každý klíč menší než poslední ponechaný; přeživší jsou seřazení v lineárním čase, protože vše ostatní je pryč.
+    of: sha256:8953c8d54d497aaf
+  stooge-sort:
+    title: Stooge sort
+    summary: Vymění první a poslední klíč, jsou-li ve špatném pořadí; pak pro tři a více klíčů rekurzivně seřadí první dvě třetiny, poslední dvě třetiny a znovu první dvě třetiny.
+    of: sha256:04c8badeb02a15cd
+  strand-sort:
+    title: Strand sort
+    summary: "Ze vstupu vytáhne rostoucí pramen, slije ho s výsledkem a opakuje, dokud není vstup prázdný: pramen začíná prvním zbývajícím klíčem a přibírá každý pozdější klíč, který je větší než jeho poslední."
+    of: sha256:b23a256624886711
+  symmerge-based-sort:
+    title: SymMerge sort
+    summary: "Merge sort, jehož slévání pracuje rekurzivně na místě: algoritmus SymMerge Kima a Kutznera najde binárním vyhledáváním bod dělení položený symetricky kolem středu obou běhů, dva prostřední kusy navzájem zamění rotací a vzniklé dvě menší dvojice slije stejným způsobem."
+    of: sha256:54443c5dd2b7c575
+  tag-sort:
+    title: Řazení pomocí značek
+    summary: Místo samotných záznamů řadí tabulku značek, malých dvojic klíče a adresy záznamu; záznamy se pak buď čtou přes seřazené značky, nebo se jednou přeskládají podél cyklů permutace.
+    of: sha256:03639ab2e6aa5479
+  tape-merge-sort:
+    title: Páskové řazení sléváním
+    summary: "Nejstarší externí řazení: pásky dovolují jen sekvenční čtení a zápis, proto seřadí náplně paměti do běhů, běhy rozdělí na pásky a slévá je z několika pásek na jiné, průchod za průchodem, dokud nezbude jeden běh."
+    of: sha256:7ee6e7f2a230474f
+  terasort:
+    title: TeraSort
+    summary: "Řazení v Hadoop MapReduce s rozdělováním podle rozsahů: seřazený vzorek N − 1 klíčů vymezí rozsah klíčů každého z N reducerů, takže každý klíč reduceru i je menší než každý klíč reduceru i + 1 a soubory reducerů tvoří v daném pořadí seřazený výstup."
+    of: sha256:7355770581df9b40
+  three-way-radix-quicksort:
+    title: Trojcestný radix quicksort
+    summary: Podle jednoho znaku rozdělí řetězce na menší, rovné a větší a rekurzivně pokračuje dalším znakem.
+    of: sha256:cbd662b8de677c2d
+  timsort:
+    title: Timsort
+    summary: "Adaptivní stabilní přirozený merge sort Tima Peterse: jediným průchodem zleva doprava najde běhy (ostře klesající obrátí), krátké prodlouží binárním vkládáním na minimální délku, ukládá je na zásobník a slévá sousedy, kdykoli délky na zásobníku poruší invariant; dlouhé úseky, v nichž vítězí jeden běh, slévání přeskakuje cvalem."
+    of: sha256:53f3c16db0520d09
+  tournament-sort:
+    title: Turnajové řazení
+    summary: "Vyřazovací turnaj: klíče jsou hráči v listech binárního stromu, každý vnitřní vrchol drží vítěze (menší klíč) svých dvou synů a šampion v kořeni je minimum; to se vypíše, jeho list se nahradí nekonečnem a znovu se odehrají jen zápasy na jeho cestě."
+    of: sha256:bd00fbd513327c22
+  tree-sort:
+    title: Řazení stromem
+    summary: "Vkládá klíče jeden po druhém do binárního vyhledávacího stromu, kde každý sestoupí od kořene na prázdné místo, a pak je přečte průchodem inorder: levý podstrom, vrchol, pravý podstrom."
+    of: sha256:36649fd471c54a23
+  two-phase-multiway-merge-sort:
+    title: Dvoufázové vícecestné řazení sléváním
+    summary: "Externí řazení sléváním s právě jedním slévacím průchodem: fáze 1 seřadí náplně paměti do běhů, fáze 2 slije všechny běhy najednou s jedním vstupním blokem na běh a jedním výstupním blokem v paměti."
+    of: sha256:833ffd7850d93749
+  two-way-insertion-sort:
+    title: Obousměrné řazení vkládáním
+    summary: "Řazení vkládáním do výstupní oblasti asi dvakrát větší než vstup: první klíč přijde doprostřed a seřazený běh roste oběma směry; každý nový klíč si otevře místo posunem té strany běhu, která je kratší."
+    of: sha256:0eab06150705459b
+  weak-heapsort:
+    title: Weak-heapsort
+    summary: "Heapsort na slabé haldě: každý vrchol musí převyšovat jen svůj pravý podstrom a jeden obracecí bit na vrchol určuje, který syn platí za pravého, takže překlopení bitu prohodí dva podstromy bez přesunu dat."
+    of: sha256:ae1cc4b7796c7210
+  weavesort:
+    title: Merge sort s proplétáním
+    summary: "Merge sort s nahrazeným sléváním: obě poloviny seřadí rekurzivně, a pokud na sebe ještě nenavazují, proloží je jako zuby dvou hřebenů, takže se klíče levé a pravé poloviny střídají, a téměř seřazený výsledek dorovná řazením vkládáním."
+    of: sha256:4ed6e0bd53f88ab0
+  wikisort:
+    title: WikiSort
+    summary: Stabilní blokový merge sort zdola nahoru s pamětí navíc O(1), postavený na stabilním slévání na místě podle poměru délek od Kima a Kutznera, s levnými kontrolami, které vynechají slévání, jež data nepotřebují.
+    of: sha256:ddc4341eee291aa3
+  wolfsort:
+    title: Wolfsort
+    summary: Rozdělí klíče podle hodnoty do přihrádek, asi po šestnácti klíčích na přihrádku, a každou přihrádku seřadí Fluxsortem; malé vstupy a vstupy, jejichž klíče padnou všechny do jedné přihrádky, předá Fluxsortu přímo.
+    of: sha256:6eac348a5d829d81
+  worstsort:
+    title: Worstsort
+    summary: Seřadí seznam tak, že vypíše všechny jeho permutace, tento seznam seznamů seřadí lexikograficky toutéž metodou o úroveň níže a vezme jeho první prvek; počet úrovní volí worstsort podle délky vstupu.
+    of: sha256:4c57a585268aca09
+  zig-zag-sort:
+    title: Zig-zag sort
+    summary: "Goodrichova deterministická varianta Shellova řazení, jejíž průběh nezávisí na datech: na každé z log n úrovní se velikost podpolí zmenší na polovinu a průchod zig zleva doprava a průchod zag zprava doleva použijí krok Reduce na každou dvojici sousedních podpolí."
+    of: sha256:0c34954f517f9ca1

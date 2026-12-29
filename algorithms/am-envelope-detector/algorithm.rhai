@@ -34,10 +34,17 @@ fn meta() {
     }
 }
 
+// a < b, exactly: Rhai's own `<` and `==` on fractions take two for equal that lie within about 2e-16, and a
+// carrier may be weaker than that.
+fn less(a, b) { (a - b).sign() < 0 }
+
 fn run(input) {
     if input.i.len() == 0 || input.i.len() != input.q.len() {
         throw "every sample needs its in-phase and its quadrature part";
     }
+    // the step to the envelope, written as a mean: nothing is taken away, so a sudden silence costs no digits
+    let part = 1.0 / input.average;
+    let keep = 1.0 - part;
     let carrier = 0.0;
     let peak = 0.0;
     let valley = 1.0 / 0.0;
@@ -46,11 +53,11 @@ fn run(input) {
         let re = input.i[n].to_float();
         let im = input.q[n].to_float();
         let envelope = (re * re + im * im).sqrt();
-        if carrier == 0.0 {
+        if !less(0.0, carrier) {
             carrier = envelope;
         }
-        carrier += (envelope - carrier) / input.average;
-        let audio = if carrier > 0.0 { (envelope - carrier) / carrier } else { 0.0 };
+        carrier = keep * carrier + part * envelope;
+        let audio = if less(0.0, carrier) { (envelope - carrier) / carrier } else { 0.0 };
         steps.push(#{ n: n, envelope: envelope, carrier: carrier, audio: audio });
         peak = max(peak, envelope);
         valley = min(valley, envelope);
@@ -59,13 +66,14 @@ fn run(input) {
         carrier: carrier,
         peak: peak,
         valley: valley,
-        depth: if peak > 0.0 { (peak - valley) / (peak + valley) } else { 0.0 },
+        depth: if less(0.0, peak) { (peak - valley) / (peak + valley) } else { 0.0 },
         steps: steps,
     }
 }
 
-// Apart from the average's own recursion: every envelope by its square, and every carrier by what
-// has been left over so far, whose sum is average − 1 times the way the carrier has come.
+// Every envelope by its square, every carrier by its own step from the one before, and all of them
+// together by what has been left over so far, whose sum is average − 1 times the way the carrier has come.
+// What a step is off by is held against its own numbers, not against the loudest sample.
 fn check(input, output) {
     let steps = output.steps;
     if steps.len() != input.i.len() {
@@ -80,24 +88,30 @@ fn check(input, output) {
     let slack = 1e-12 * loudest;
     let start = 0.0;
     let left = 0.0;
+    let before = 0.0;
     for (step, n) in steps {
         let square = input.i[n].to_float() * input.i[n] + input.q[n].to_float() * input.q[n];
-        if step.n != n || step.envelope < 0.0 || (step.envelope * step.envelope - square).abs() > 1e-12 * square {
+        if step.n != n || less(step.envelope, 0.0) || less(1e-12 * square, (step.envelope * step.envelope - square).abs()) {
             return false;
         }
-        if start == 0.0 {
+        if !less(0.0, start) {
             start = step.envelope;
         }
-        left += step.envelope - step.carrier;
-        if (left - (input.average - 1) * (step.carrier - start)).abs() > input.average * slack
-            || (step.audio * step.carrier - (step.envelope - step.carrier)).abs() > slack
-            || (step.carrier == 0.0 && step.audio != 0.0) {
+        let from = if !less(0.0, before) { step.envelope } else { before };
+        let wanted = (from * (input.average - 1) + step.envelope) / input.average;
+        let above = step.envelope - step.carrier;
+        left += above;
+        if less(input.average * slack, (left - (input.average - 1) * (step.carrier - start)).abs())
+            || less(1e-12 * wanted, (step.carrier - wanted).abs())
+            || less(1e-12 * max(step.carrier, step.envelope), (step.audio * step.carrier - above).abs())
+            || (!less(0.0, step.carrier) && step.audio != 0.0) {
             return false;
         }
+        before = step.carrier;
     }
     output.carrier == steps[steps.len() - 1].carrier
         && output.peak == loudest
         && output.valley == quietest
-        && (output.depth * (loudest + quietest) - (loudest - quietest)).abs() <= slack
-        && (loudest > 0.0 || output.depth == 0.0)
+        && !less(slack, (output.depth * (loudest + quietest) - (loudest - quietest)).abs())
+        && (less(0.0, loudest) || output.depth == 0.0)
 }

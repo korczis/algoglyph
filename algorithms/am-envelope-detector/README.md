@@ -13,13 +13,13 @@ tags:
   - am
   - envelope
   - demodulation
-complexity: O(1) a sample, two multiplications, a square root and two divisions, and one number kept between samples
+complexity: O(1) a sample, four multiplications, a square root and at most one division, and one number kept between samples
 interaction: Move the tuning error and the samples spin while the sound stays. Push the depth past 1 and the envelope folds at zero; weaken the carrier and the sound sinks into the noise faster than the law says.
 motivation: Airband and broadcast AM are received this way, because the length of a sample needs neither the carrier's phase nor its exact frequency.
 bounds:
   model: multiplications, square roots and divisions for one sample
-  best: 'two multiplications, one square root and two divisions'
-  worst: 'two multiplications, one square root and two divisions'
+  best: 'four multiplications, one square root and one division'
+  worst: 'four multiplications, one square root and one division'
 relations:
   - type: related_to
     target: hilbert-analytic
@@ -108,7 +108,7 @@ claims:
     readout: Message above the rest (measured)
     expect: { against: Message if only noise spoiled it, tolerance: 0.5 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -127,7 +127,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model in exact fractions, that turning a sample leaves the square of its envelope as it was, that the envelopes less their carriers add up to the average less one times the way the carrier has come, that a stronger station has a carrier stronger by as much and the same audio, that whole samples have at most one list of whole envelopes, and that each reference case has the envelopes and the exact last carrier stated. Nothing proves anything about rounding, that the envelope is the message, or that the Rhai script computes this model.
+      Lean proves, for its own model in exact fractions of the loop over the envelopes, a carrier of zero set to the envelope first as in the script: that the envelopes less their carriers add up to the average less one times the way the carrier has come from the first envelope that is not zero; that the carrier never leaves the range of the envelopes; that the audio lies between minus one and the average less one; that every carrier of the loop is one weighted sum of the envelopes so far and every sound what its envelope has above that carrier, in carriers, or nothing without one; that a stronger station has carriers stronger by as much and the same audio at every sample, silence included; and that two carriers above zero under the same envelopes draw together by a fixed factor a sample. It proves that turning a sample leaves the square of its envelope as it was, that the envelope of a modulated carrier is the message on its carrier while that is not negative and its mirror image when it is, that with the true carrier the audio is then the message and with another one off by a stated amount, and that a message reaching both its ends has the depth it was sent with, up to a depth of one. Whole samples have at most one list of whole envelopes, and each reference case has the envelopes and the exact last carrier stated. The square root is not computed: an envelope is any number, not negative, with the right square. Nothing proves anything about rounding, how far the carrier swings with the message, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.AmEnvelopeDetector

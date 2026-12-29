@@ -11,6 +11,6 @@ tags:
   - backtracking
 ---
 
-Enumerates every elementary circuit of a digraph with O((V+E)) time between consecutive cycles, using blocked vertices.
+Enumerates every elementary circuit of a digraph with O(V+E) time between consecutive cycles, using blocked vertices.
 
 Reference to start from: Johnson (1975), Finding all the elementary circuits of a directed graph, SIAM J. Comput. 4(1).

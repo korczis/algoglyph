@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -89,7 +90,7 @@ tool = "algoglyph_digital-pll"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/digital-pll/algorithm.rhai"
-digest = "sha256:d0dadc42ffaff3e46f2f24b94422528296f0a8f1a9b203e8c9b3e53f27b8acc0"
+digest = "sha256:20a0a04fd971ba72c1e33065d5a802d589bdb87cfcd6a32f186abb2466954899"
 contract_digest = "sha256:12736d283b93137a46c4167e1466150506f90d18f4c48f41b761fce5bec0a4e5"
 check = true
 

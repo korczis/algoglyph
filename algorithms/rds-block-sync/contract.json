@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "rds-block-sync",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -32,12 +32,12 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over single bits, that a block comes in with the syndrome of its errors added to its own offset word whatever its data, that the five offset words differ, that no burst of up to 10 bits leaves the syndrome zero, that no two bursts of up to 5 bits in a block leave the same one, and that the blocks of each reference case have the syndromes and the data stated. Nothing proves that the search finds the right start in noise, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model of the receiver over blocks of 26 bits with the script's sixteen steps of division, that no burst of up to 10 bits leaves the syndrome zero, that the bursts tried are exactly the errors that lie within so many places and no two of up to 5 leave the same syndrome, that with a known word the data come out as sent exactly when nothing is wrong or all of it lies within the repair, that the start is the first pair, that a run over whole groups behind bits without a pair starts at the first group and gives every block, all data and the station when the first two blocks came without errors and what is wrong with any other lies within the repair, which one error turns a third block of one kind into the other, and that each reference case has the places, syndromes, kinds, data, station, losses and name stated. Nothing proves that the first pair is the right start in noise, how a name is spelled beyond the cases, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.RdsBlockSync",
           "title": "RDS block synchronisation, the reference cases stated to Lean",
-          "statement": "Answers {ones} {at} {syndromes} {words}",
+          "statement": "Answers {ones} {repair_of} {at} {syndromes} {words} {kinds} {datas} {told} {name}",
           "proof": "by unfold Answers; decide +kernel"
         }
       },
@@ -109,13 +109,13 @@
     },
     "complexity": "O(n) divisions of 26 bits for a stream of n bits, and for a block with errors one more for each of up to 367 bursts"
   },
-  "declarations_digest": "sha256:585fca93ee91e4445fbf7a3d6bd8013cbe1be3b8e74bd29a29e53d27cbfe2ec3",
+  "declarations_digest": "sha256:9b2c674711dc1ddf1ae9e3924e12333e4b7731c96f096a76288c263ec3f449d9",
   "sources": {
-    "entry": "sha256:034d848eadf34753f2b3d1a109aedb97a36c6b65d45e6f6f50dc3f7444f5cdc4",
-    "rhai": "sha256:9109ac479de77bd3c698db89a60d2e221d613475188739b06ef69f889cd4115c",
-    "cases": "sha256:b7d5ec432713cb4e8bea42a22d9dce40cc60fb345bcfc0eacaa06fc70765bd58",
-    "readme": "sha256:034d848eadf34753f2b3d1a109aedb97a36c6b65d45e6f6f50dc3f7444f5cdc4",
-    "lean": "sha256:000e102265cf2fd6e593910aabbd1f41113974a83d7baa8f99ecda8126852be0"
+    "entry": "sha256:12dd169da0c6f243cf3e5b91f7eeba549631492b89b9419c0203b8cec7c2632d",
+    "rhai": "sha256:0d605f163fa46ce8154f1b920463fcacf30c698f19d244b9522677700eb2cb73",
+    "cases": "sha256:2f9c0e06491e3b8cf00b7b6f1be93f9b2144c7b59d6fd898a232aa3db5d0a52f",
+    "readme": "sha256:12dd169da0c6f243cf3e5b91f7eeba549631492b89b9419c0203b8cec7c2632d",
+    "lean": "sha256:12bf49ca792647edd655eaa8233dc0e8d2c79636339015164158e30cf93189bf"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -143,7 +143,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/rds-block-sync/algorithm.lean",
-      "digest": "sha256:000e102265cf2fd6e593910aabbd1f41113974a83d7baa8f99ecda8126852be0",
+      "digest": "sha256:12bf49ca792647edd655eaa8233dc0e8d2c79636339015164158e30cf93189bf",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -168,7 +168,11 @@
     {
       "version": 1,
       "digest": "sha256:585fca93ee91e4445fbf7a3d6bd8013cbe1be3b8e74bd29a29e53d27cbfe2ec3"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:9b2c674711dc1ddf1ae9e3924e12333e4b7731c96f096a76288c263ec3f449d9"
     }
   ],
-  "digest": "sha256:cb76e1fdde4ceb70db9ed82bf35457ca6214a4306be77d849320b9e0ea0aa04c"
+  "digest": "sha256:7ce9d3713b43820d615ff85cbc54dcd764917eb4fcccacca84e39dc4b7895a9f"
 }

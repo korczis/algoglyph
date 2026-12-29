@@ -5,8 +5,8 @@ import { json } from '@codemirror/lang-json';
 import { EditorState } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
 import {
-  children, countNodes, DEFAULT_MODE, embedded, EMBED, EMPTY, formatJson, formatPath, isBranch, MODE_EVENT, MODES, parseJson, parseMode,
-  prettyJson, searchJson, segKey, setGlobalMode, STORE_KEY, storedMode, valueAt,
+  children, countNodes, DEFAULT_MODE, embedded, EMBED, EMPTY, formatJson, formatPath, isBranch, MODE_EVENT, MODES, openingMode, parseJson, parseMode,
+  prettyJson, sameValue, searchJson, segKey, setGlobalMode, STORE_KEY, storedMode, valueAt,
 } from '../src/ui/json-model';
 import { pathAt, rangeOfPath } from '../src/ui/json-paths';
 
@@ -158,6 +158,26 @@ describe('parsing and the global mode', () => {
     setGlobalMode('compact', { setItem: () => { throw new Error('quota'); } }, target);
     setGlobalMode('pretty', null, target);
     expect(told).toBe(2);
+  });
+});
+
+describe('an editable view', () => {
+  it('knows a document laid out anew from a changed one', () => {
+    const v = { a: [1, 2], b: 'x' };
+    expect(sameValue(formatJson(v, 'compact'), JSON.stringify(v, null, 4))).toBe(true);
+    expect(sameValue('{"a":1}', '{"a":2}')).toBe(false);
+    // on the way to JSON and back: each step is a change
+    expect(sameValue('{"a":1}', '{"a":')).toBe(false);
+    expect(sameValue('{"a":', '{"a":1}')).toBe(false);
+    expect(sameValue('{', '{ ')).toBe(false);
+  });
+  it('opens as a text where the tree would hide what is written', () => {
+    expect(openingMode('{"a": ', false, 'tree')).toBe('pretty');
+    expect(openingMode('', false, 'tree')).toBe('pretty');
+    expect(openingMode('{"a": 1}', true, 'tree')).toBe('pretty');
+    expect(openingMode('{"a": 1}', false, 'tree')).toBeUndefined();
+    expect(openingMode('{"a": ', true, 'compact')).toBeUndefined();
+    expect(openingMode('{"a": ', false)).toBeUndefined();
   });
 });
 

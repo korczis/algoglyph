@@ -39,6 +39,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { loadWebmcp, trialText } from './lib/vite-webmcp.mjs';
 import { cover } from './lib/v8-coverage.mjs';
+import { refusals, whileLimited } from './lib/rate-limit.mjs';
 import { installLine } from '../src/mcp/manifest.ts';
 
 const args = process.argv.slice(2);
@@ -74,6 +75,9 @@ if (!base) {
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     createReadStream(file).pipe(res);
   });
+  // the lab answers synchronously below, for longer than the 5 s after which an idle connection is
+  // closed on a busy machine; the next read then met a reset
+  server.keepAliveTimeout = 600_000;
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}/`;
 }
@@ -152,6 +156,7 @@ check(tag === token, `the page's origin-trial tag is '${tag}', config/webmcp.yam
 async function connectionScreen(b, webmcp) {
   const where = `#/mcp ${webmcp ? 'with' : 'without'} WebMCP`;
   const ctx = await b.newContext();
+  const refused = refusals(ctx);
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
   const page = await ctx.newPage();
   await cover(page);
@@ -197,16 +202,18 @@ async function connectionScreen(b, webmcp) {
     check(connect === 0, `${where}: ${connect} Connect control(s) drawn`);
     log(`${where}: ${Object.keys(shown).join(', ')} checked against the card, tools/list, the manifest and the browser`);
   } catch (e) {
-    fail(`${where}: stopped: ${e.message.split('\n')[0]}`);
+    fail(`${where}: stopped: ${e.message.split('\n')[0]}${refused.text()}`);
   } finally {
     await ctx.close();
   }
+  return refused.limited();
 }
 
 /** The screen where the browser offers no service worker: POST /mcp says so, with no tools. */
 async function connectionNoWorker(b) {
   const where = '#/mcp without a service worker';
   const ctx = await b.newContext();
+  const refused = refusals(ctx);
   await ctx.addInitScript(() => { delete Navigator.prototype.serviceWorker; });
   const page = await ctx.newPage();
   await cover(page);
@@ -220,14 +227,25 @@ async function connectionNoWorker(b) {
     check((await http.locator('[data-conn-badge]').textContent()) === 'No service worker', `${where}: the badge does not say so`);
     log(`${where}: POST /mcp says no service worker answers it`);
   } catch (e) {
-    fail(`${where}: stopped: ${e.message.split('\n')[0]}`);
+    fail(`${where}: stopped: ${e.message.split('\n')[0]}${refused.text()}`);
   } finally {
     await ctx.close();
   }
+  return refused.limited();
 }
 
 const channel = process.env.AUDIT_CHANNEL ?? '';
 const launch = (features) => chromium.launch({ ...(channel ? { channel } : {}), headless: true, args: features ? [`--enable-features=${features}`] : [] });
+
+const again = (run) => whileLimited(failures, run, { say: log });
+
+// first, before any page below installs the whole site: this page has no worker that asks again
+const bare = await launch('');
+try {
+  await again(() => connectionNoWorker(bare));
+} finally {
+  await bare.close();
+}
 
 const browser = await launch('WebMCP');
 try {
@@ -316,7 +334,7 @@ try {
     `an invalid request: not refused as invalid_input/malformed_request (${refused.content?.[0]?.text})`);
   check(!('structuredContent' in refused), 'an invalid request: a refusal carries structured content');
   log(`${listed.length} tools listed, ${calls + 1} calls answered as the server answers them`);
-  await connectionScreen(browser, true);
+  await again(() => connectionScreen(browser, true));
 } finally {
   await browser.close();
   native?.close();
@@ -332,8 +350,7 @@ try {
   // the trial's browsers come from config/webmcp.yaml, never typed into the page
   await page.locator('[data-webmcp-status]').getByText(`an origin trial in ${trialText(trial)};`).waitFor();
   check(!(await page.evaluate(() => 'modelContext' in document)), 'without the feature, document.modelContext exists');
-  await connectionScreen(plain, false);
-  await connectionNoWorker(plain);
+  await again(() => connectionScreen(plain, false));
 } finally {
   await plain.close();
 }

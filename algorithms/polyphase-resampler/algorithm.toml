@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -78,7 +79,7 @@ tool = "algoglyph_polyphase-resampler"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/polyphase-resampler/algorithm.rhai"
-digest = "sha256:f4890d4a1b7fadf361317f6a98d3009aca8618bea3fa2995e95871f51233f164"
+digest = "sha256:3c96cc5b5d95e7a8d36ef9b9cce2a0dc9656055aaf9eee0a76684a5823cf7a45"
 contract_digest = "sha256:032082c9aca200f0f3dba470d64a1954d1e55e4ef52bac2a8fda347c36051527"
 check = true
 

@@ -140,7 +140,7 @@ pub fn params(example: &Value, schema: &Value, hints: &Value) -> Vec<Value> {
         if let Some(x) = s.get("description") {
             p["help"] = x.clone();
         }
-        for k in ["step", "unit", "help"] {
+        for k in ["step", "unit", "help", "index", "port"] {
             if let Some(x) = hint.get(k) {
                 p[k] = x.clone();
             }
@@ -284,12 +284,17 @@ pub fn card(c: &dyn Capability) -> Value {
         },
     };
     let contract = serde_json::to_value(&d).expect("a descriptor serialises");
-    json!({
+    let mut card = json!({
         "origin": c.origin(),
         "contract_digest": digest(canonical(&contract).as_bytes()),
         "params": params(&example, &d.input_schema, hints.get("params").unwrap_or(&json!({}))),
         "views": views,
-    })
+    });
+    // what a package says of its results (a unit, a label, an axis); absent when it says nothing
+    if let Some(o) = hints.get("outputs").filter(|o| o.as_object().is_some_and(|m| !m.is_empty())) {
+        card["outputs"] = o.clone();
+    }
+    card
 }
 
 #[cfg(test)]

@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { auditFlowFiles } from './audit-flow-files.mjs';
 import { auditFlowTypes } from './audit-flow-types.mjs';
+import { auditFlowFunction } from './audit-flow-function.mjs';
 import { linkText } from './audit-flowlink.mjs';
 
 /** The flow's command line (scripts/flow.mjs): the registry and the runtime, without a browser. */
@@ -67,7 +68,7 @@ const studioOverflow = (p) => p.evaluate(() => {
   return out;
 });
 
-export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w, h, shots, axe, titleOf }) {
+export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w, h, shots, axe, titleOf, newPage }) {
   const noOverflow = async (state) => { for (const o of await studioOverflow(p)) fail(where, `${state}: ${o}`); };
   const closeAll = async () => { for (let i = 0; i < 3 && (await p.evaluate(() => document.querySelector('[data-flow-backdrop]')?.checkVisibility())); i++) await p.keyboard.press('Escape'); };
   const select = async (id) => { if (!desktop) await closeAll(); await p.click(`[data-node="${id}"]`); };
@@ -505,6 +506,8 @@ export async function auditFlowStudio({ p, base, where, fail, desktop, theme, w,
   await auditFlowFiles({ p, base, where, fail, desktop, axe, cli, settled, says, pageDoc, select, closeAll, shown, rect, nodeCount });
   // ---- Types & Components (ref-06): the kinds, their blocks, port marks, type schemas, refusals ------
   await auditFlowTypes({ p, base, where: `${where} types`, fail, desktop, axe, cli, registry, settled, says, pageDoc, select, closeAll, shown });
+  // ---- a function block (ADR 0045): written, broken, retyped, undone, sent to a reader who has not allowed it ------
+  await auditFlowFunction({ p, base, where: `${where} function`, fail, desktop, axe, cli, settled, pageDoc, select, closeAll, shown, theme, w, h, shots, newPage });
   await p.goto(`${base}#/flow?preset=fit`, { waitUntil: 'load' });
   await p.reload({ waitUntil: 'load' });
   await settled(p);

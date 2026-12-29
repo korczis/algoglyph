@@ -46,14 +46,16 @@ export function envelope({ re, im }: Iq, meter?: Meter): Float64Array {
 export function receive(env: Float64Array, average: number, meter?: Meter): { carrier: Float64Array; audio: Float64Array } {
   const carrier = new Float64Array(env.length);
   const audio = new Float64Array(env.length);
+  const part = 1 / average;
   let c = 0;
   for (let n = 0; n < env.length; n++) {
     if (c === 0) c = env[n];
-    c += (env[n] - c) / average;
+    c = (1 - part) * c + part * env[n];
     carrier[n] = c;
     audio[n] = c > 0 ? (env[n] - c) / c : 0;
   }
-  meter?.add('Divisions', 2 * env.length);
+  meter?.add(MUL, 2 * env.length);
+  meter?.add('Divisions', env.length);
   return { carrier, audio };
 }
 

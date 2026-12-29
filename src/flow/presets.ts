@@ -1,7 +1,7 @@
 // Starting graphs, one per scenario of the RFC (§11), all built from the same node library and
 // laid out by the same function. Each is a plain document; nothing in the editor special-cases one.
 import { SCHEMA, topoOrder, type Edge, type GraphDoc, type NodeInstance } from './graph';
-import type { Registry } from './node';
+import { defOf, type Registry } from './node';
 
 export const NODE_W = 232;
 const GAP_X = 72;
@@ -17,8 +17,8 @@ export const NOTE_H = 28;
  * output is drawn in the studio's results dock, not on the card (docs/design/flow/README.md), so a
  * column of cards stays compact.
  */
-export function cardHeight(reg: Registry, type: string): number {
-  const d = reg.get(type);
+export function cardHeight(reg: Registry, n: { type: string; state?: unknown }): number {
+  const d = defOf(reg, n);
   if (!d) return 120;
   return HEAD_H + Math.max(d.inputs.length, d.outputs.length) * PORT_H + 8 + NOTE_H;
 }
@@ -35,13 +35,13 @@ export function layout(doc: GraphDoc, reg: Registry): GraphDoc {
     const ins = doc.edges.filter((e) => e.to.node === id).map((e) => (col.get(e.from.node) ?? 0) + 1);
     col.set(id, Math.max(0, ...ins));
   }
-  const type = new Map(doc.nodes.map((n) => [n.id, n.type]));
+  const byId = new Map(doc.nodes.map((n) => [n.id, n]));
   const top = new Map<number, number>();
   const at = new Map<string, [number, number]>();
   for (const id of order) {
     const c = col.get(id) ?? 0;
     const y = top.get(c) ?? 24;
-    top.set(c, y + cardHeight(reg, type.get(id) ?? '') + GAP_Y);
+    top.set(c, y + cardHeight(reg, byId.get(id)!) + GAP_Y);
     at.set(id, [24 + c * (NODE_W + GAP_X), y]);
   }
   return { ...doc, nodes: doc.nodes.map((n) => ({ ...n, at: at.get(n.id) ?? n.at })) };
@@ -51,7 +51,7 @@ const e = (from: string, fp: string, to: string, tp: string): Edge => ({ from: {
 
 /** A node of `type` at its defaults, with `params` over them. */
 export function instance(reg: Registry, id: string, type: string, params: Record<string, string | number | boolean> = {}): NodeInstance {
-  const d = reg.get(type);
+  const d = defOf(reg, { type });
   if (!d) throw new Error(`flow: no node type ${type}`);
   const p = { ...Object.fromEntries(d.params.map((x) => [x.key, x.value])), ...params };
   return { id, type, params: p, ...(d.state ? { state: d.state.initial(p) } : {}), at: [0, 0] };
@@ -97,6 +97,14 @@ export const PRESETS: Preset[] = [
     build: (r) => doc(r, [
       instance(r, 'signal', 'signal'), instance(r, 'fft', 'fft'), instance(r, 'wave', 'chart'), instance(r, 'spectrum', 'chart'),
     ], [e('signal', 'signal', 'wave', 'a'), e('signal', 'signal', 'fft', 'in'), e('fft', 'out', 'spectrum', 'a')]),
+  },
+  {
+    id: 'function',
+    title: 'Write a block',
+    summary: 'A function you write in the page is a block: edit its Rhai source, and its typed ports, its controls and the chart follow.',
+    build: (r) => doc(r, [
+      instance(r, 'signal', 'signal'), instance(r, 'function', 'function'), instance(r, 'chart', 'chart'), instance(r, 'readout', 'readout'),
+    ], [e('signal', 'signal', 'function', 'x'), e('function', 'y', 'chart', 'a'), e('signal', 'signal', 'chart', 'b'), e('function', 'readouts', 'readout', 'in')]),
   },
   {
     id: 'kernels',

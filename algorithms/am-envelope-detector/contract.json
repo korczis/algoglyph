@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "am-envelope-detector",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -32,7 +32,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model in exact fractions, that turning a sample leaves the square of its envelope as it was, that the envelopes less their carriers add up to the average less one times the way the carrier has come, that a stronger station has a carrier stronger by as much and the same audio, that whole samples have at most one list of whole envelopes, and that each reference case has the envelopes and the exact last carrier stated. Nothing proves anything about rounding, that the envelope is the message, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model in exact fractions of the loop over the envelopes, a carrier of zero set to the envelope first as in the script: that the envelopes less their carriers add up to the average less one times the way the carrier has come from the first envelope that is not zero; that the carrier never leaves the range of the envelopes; that the audio lies between minus one and the average less one; that every carrier of the loop is one weighted sum of the envelopes so far and every sound what its envelope has above that carrier, in carriers, or nothing without one; that a stronger station has carriers stronger by as much and the same audio at every sample, silence included; and that two carriers above zero under the same envelopes draw together by a fixed factor a sample. It proves that turning a sample leaves the square of its envelope as it was, that the envelope of a modulated carrier is the message on its carrier while that is not negative and its mirror image when it is, that with the true carrier the audio is then the message and with another one off by a stated amount, and that a message reaching both its ends has the depth it was sent with, up to a depth of one. Whole samples have at most one list of whole envelopes, and each reference case has the envelopes and the exact last carrier stated. The square root is not computed: an envelope is any number, not negative, with the right square. Nothing proves anything about rounding, how far the carrier swings with the message, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.AmEnvelopeDetector",
@@ -149,15 +149,15 @@
         }
       ]
     },
-    "complexity": "O(1) a sample, two multiplications, a square root and two divisions, and one number kept between samples"
+    "complexity": "O(1) a sample, four multiplications, a square root and at most one division, and one number kept between samples"
   },
-  "declarations_digest": "sha256:683d736032425ee29f7554b3323ea340570723ab64d8f018d65ba9586381d5ae",
+  "declarations_digest": "sha256:3ccb03e635510984d567a022281ce40f48e6babdebe4e7592c90e0a0c5b373e7",
   "sources": {
-    "entry": "sha256:117df7f35ee672869321985efd0199af1f501d7a0467d8d0d8aa60c16d97be3a",
-    "rhai": "sha256:d911fb2ca3a0e48b6eb4189974810b6023b5b89ed7619f797739a5e1fff3c108",
+    "entry": "sha256:fc562087cf3de23cc720e73da3b8b73866eb3b588957414e1a11b7ca4a296b53",
+    "rhai": "sha256:b2f35c31904b4aebef0f711de33d76b095788f0f78d6c27e5e1bc04de34694e2",
     "cases": "sha256:40c16736bd6f10ef44213bc1776af8713ba4522733d8393a820e779d267edc6e",
-    "readme": "sha256:117df7f35ee672869321985efd0199af1f501d7a0467d8d0d8aa60c16d97be3a",
-    "lean": "sha256:ca745af526f3bdc522eb355b922dc29199d62f207001255111142fd970801087"
+    "readme": "sha256:fc562087cf3de23cc720e73da3b8b73866eb3b588957414e1a11b7ca4a296b53",
+    "lean": "sha256:ec403108aaceb8ef824ee4af47b96276857310ac828e92d2418d2f8ec980be52"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -185,7 +185,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/am-envelope-detector/algorithm.lean",
-      "digest": "sha256:ca745af526f3bdc522eb355b922dc29199d62f207001255111142fd970801087",
+      "digest": "sha256:ec403108aaceb8ef824ee4af47b96276857310ac828e92d2418d2f8ec980be52",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -210,7 +210,11 @@
     {
       "version": 1,
       "digest": "sha256:683d736032425ee29f7554b3323ea340570723ab64d8f018d65ba9586381d5ae"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:3ccb03e635510984d567a022281ce40f48e6babdebe4e7592c90e0a0c5b373e7"
     }
   ],
-  "digest": "sha256:dfcb3254d8f620f6abdf17b532e6e719a51618d03d0851a1c092d163236ae817"
+  "digest": "sha256:5ffaf18a5b13a3131a5cb90ebc5b86d04da83d90d884ae0c703161af2c069cc2"
 }

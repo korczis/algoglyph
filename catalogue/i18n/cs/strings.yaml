@@ -1,0 +1,609 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  adaptive-huffman:
+    title: Adaptivní Huffmanovo kódování
+    summary: Huffmanův strom aktualizovaný po každém symbolu, takže kodér ani dekodér nepotřebují statistiky předem.
+    of: sha256:5946070eb491a545
+  aes:
+    title: AES (Rijndael)
+    summary: 128bitová substitučně-permutační šifra, jejíž rundy používají SubBytes, ShiftRows, MixColumns a AddRoundKey.
+    of: sha256:40c0e34b396d44ee
+  affine-cipher:
+    title: Afinní šifra
+    summary: Písmena zobrazená z x na ax + b modulo 26, kde a je nesoudělné s 26, aby šlo zobrazení invertovat.
+    of: sha256:f207324b3ed04fe0
+  agrep:
+    title: Bitově paralelní hledání s chybami (agrep)
+    summary: Algoritmus Shift-And rozšířený na k chyb, s jedním bitovým vektorem pro každý povolený počet chyb.
+    of: sha256:5beea6f9af538599
+  aho-corasick:
+    title: Algoritmus Aho–Corasicková
+    summary: Mnoho vzorků nalezených jediným průchodem textu pomocí trie vzorků doplněné o zpětné odkazy při neshodě.
+    of: sha256:c5bcac89caf66d07
+  arithmetic-coding:
+    title: Aritmetické kódování
+    summary: Celá zpráva zakódovaná jako jediné číslo uvnitř intervalu, který se zužuje podle pravděpodobnosti každého symbolu.
+    of: sha256:2ddf06feb76ff78b
+  asymmetric-numeral-systems:
+    title: Asymetrické číselné soustavy (ANS)
+    summary: Entropické kódování do jediného celočíselného stavu, které dosahuje kompresního poměru aritmetického kódování při rychlosti blízké Huffmanovu kódování.
+    of: sha256:54632a30d33803c6
+  backward-dawg-matching:
+    title: Zpětné hledání s DAWG (BDM)
+    summary: Každé okno čte pozpátku sufixovým automatem obráceného vzorku a posune se, když už žádný faktor neodpovídá.
+    of: sha256:83a7ff8a85879581
+  banded-alignment:
+    title: Pásové zarovnání
+    summary: Zarovnání omezené na diagonální pás šířky k, které u podobných posloupností trvá O(kn).
+    of: sha256:4e91691faa0e80b6
+  bk-tree:
+    title: BK-strom
+    summary: Metrický strom, který při přibližném hledání podle editační vzdálenosti prořezává syny trojúhelníkovou nerovností.
+    of: sha256:f32dcea534e51585
+  blast:
+    title: BLAST
+    summary: Prohledávání databáze, které vychází z krátkých přesných shod slov a rozšiřuje je na lokální zarovnání s vysokým skóre.
+    of: sha256:01879d0cbc6bc44a
+  blocking-sorted-neighbourhood:
+    title: Blokování a seřazené okolí
+    summary: Porovnává jen záznamy, které sdílejí klíč nebo po seřazení leží blízko sebe, místo všech dvojic.
+    of: sha256:34ccf12969aacf28
+  bm25:
+    title: Okapi BM25
+    summary: Hodnocení dokumentů s nasycující se četností termů a normalizací délky dokumentu.
+    of: sha256:c28988b9344ed5b4
+  bndm:
+    title: Zpětné nedeterministické hledání s DAWG (BNDM)
+    summary: Zpětné hledání s DAWG simulované bitovým paralelismem místo sestaveného automatu.
+    of: sha256:f21be1bed3c0f792
+  booth-least-rotation:
+    title: Boothova nejmenší rotace
+    summary: Lexikograficky nejmenší rotace řetězce v lineárním čase pomocí prefixové funkce.
+    of: sha256:40a3174619f1fce7
+  boyer-moore:
+    title: Boyerův–Mooreův algoritmus
+    summary: "Porovnává od pravého konce vzorku a skáče podle neshodného znaku: v praxi sublineární."
+    of: sha256:c32828ea1876717c
+  boyer-moore-horspool:
+    title: Boyerův–Mooreův–Horspoolův algoritmus
+    summary: Boyerův–Mooreův algoritmus jen s posunem podle špatného znaku, a to znaku textu pod poslední pozicí vzorku.
+    of: sha256:a9187dbcfb821e46
+  bpe-tokenisation:
+    title: Kódování bajtových dvojic (BPE)
+    summary: Znovu a znovu slučuje nejčastější sousední dvojici, dokud nevznikne slovník tokenů.
+    of: sha256:136b98e3415e958e
+  brute-force-search:
+    title: Hledání řetězce hrubou silou
+    summary: Přiloží vzorek na každou pozici textu a porovnává znak po znaku.
+    of: sha256:beecc5c8b90ce2b6
+  brzozowski-derivatives:
+    title: Brzozowského derivace
+    summary: Hledání shody opakovaným derivováním výrazu podle dalšího znaku.
+    of: sha256:60d0ebba9ac294c2
+  bsdiff:
+    title: bsdiff
+    summary: Binární rozdíly spustitelných souborů z přibližných shod nalezených sufixovým řazením; ukládá rozdíly bajtů, které se dobře komprimují.
+    of: sha256:52c9ceb07bbef04f
+  burrows-wheeler-transform:
+    title: Burrowsova–Wheelerova transformace
+    summary: Vratná permutace, která seřadí všechny rotace textu a ponechá poslední sloupec, čímž seskupí podobné kontexty.
+    of: sha256:47dcb33debe0a084
+  caesar-cipher:
+    title: Caesarova šifra
+    summary: Každé písmeno posunuté v abecedě o pevný počet míst; prolomí se vyzkoušením všech 25 posunů.
+    of: sha256:7c3bff9007b21a59
+  canonical-huffman:
+    title: Kanonický Huffmanův kód
+    summary: Délkám Huffmanova kódu se nově přiřadí po sobě jdoucí kódová slova, takže stačí uložit jen délky.
+    of: sha256:917a354953e18b49
+  center-star-alignment:
+    title: Vícenásobné zarovnání metodou středové hvězdy
+    summary: Vícenásobné zarovnání postavené kolem posloupnosti nejbližší všem ostatním, nejvýše dvakrát horší než optimální skóre součtu dvojic.
+    of: sha256:8be52d1d88d61e88
+  chacha20:
+    title: ChaCha20
+    summary: Proudová šifra sestavená ze čtvrtrund se sčítáním, rotací a XOR nad maticí 4x4 z 32bitových slov.
+    of: sha256:c5f30e696d0d323a
+  chang-lawler-matching:
+    title: Changovo–Lawlerovo sublineární hledání
+    summary: Přibližné hledání s k chybami v sublineárním očekávaném čase, které přeskakuje text podle statistik shod vůči sufixovému stromu vzorku.
+    of: sha256:b9b3370c85a75667
+  columnar-transposition:
+    title: Sloupcová transpozice
+    summary: Otevřený text zapsaný po řádcích pod klíčové slovo a čtený po sloupcích v abecedním pořadí jeho písmen.
+    of: sha256:f5632e50db8c5cd0
+  commentz-walter:
+    title: Algoritmus Commentz-Walterové
+    summary: Posuny ve stylu Boyera a Moora pro množinu vzorků nad trií obrácených vzorků.
+    of: sha256:f1d1d27a317e9b87
+  compressed-suffix-array:
+    title: Komprimované sufixové pole
+    summary: Sufixové pole uložené pomocí své funkce následníka v prostoru blízkém velikosti komprimovaného textu.
+    of: sha256:edfef95416ca7f04
+  crc-division:
+    title: CRC jako dělení polynomů
+    summary: Vydělí zprávu generujícím polynomem nad GF(2); zbytek je kontrolní hodnota.
+    of: sha256:8aa0e33ae3128c04
+  crochemore-repetitions:
+    title: Crochemorova opakování
+    summary: Všechna maximální opakování v čase O(n log n) postupným zjemňováním tříd ekvivalence pozic.
+    of: sha256:57d15afdb4ac8f38
+  cyk-parser:
+    title: Algoritmus CYK
+    summary: Bezkontextová syntaktická analýza pro gramatiku v Chomského normální formě dynamickým programováním nad podřetězci, v kubickém čase.
+    of: sha256:81eaf1da58b51c47
+  damerau-levenshtein:
+    title: Damerauova–Levenshteinova vzdálenost
+    summary: Nejmenší počet úprav, které změní jeden řetězec v druhý, přičemž prohození dvou sousedů se počítá jako jedna úprava.
+    of: sha256:ac6b0868d7e487b4
+  damm-check:
+    title: Dammova kontrolní číslice
+    summary: Kontrolní číslice z totálně antisymetrické kvazigrupy řádu 10, která zachytí jednotlivé chyby i záměny sousedních číslic.
+    of: sha256:a5739034e888ccba
+  dc3-skew:
+    title: Algoritmus DC3 (skew)
+    summary: Konstrukce sufixového pole v lineárním čase, která rekurzivně seřadí sufixy na pozicích nedělitelných třemi a pak je slije se zbylými.
+    of: sha256:678edc84aa9b7cad
+  deflate:
+    title: DEFLATE
+    summary: Shody a literály LZ77 zakódované Huffmanovými kódy; formát uvnitř zip, gzip a PNG.
+    of: sha256:b02333163350f3fe
+  des-feistel:
+    title: DES a Feistelova síť
+    summary: 64bitová bloková šifra o 16 Feistelových rundách, z nichž každá smísí jednu polovinu s klíčovanou funkcí druhé.
+    of: sha256:82b1f4343559c860
+  diff3-merge:
+    title: Trojcestné sloučení
+    summary: Spojí dvě úpravy jednoho předka; kde se obě dotkly stejných řádků, zůstane konflikt.
+    of: sha256:b3a8dfcb549d7860
+  diffie-hellman:
+    title: Diffieho–Hellmanova výměna klíčů
+    summary: Dvě strany se přes veřejný kanál dohodnou na sdíleném tajemství výměnou mocnin generátoru modulo prvočíslo.
+    of: sha256:131e708013a4d24a
+  double-metaphone:
+    title: "Fonetické klíče: Soundex a Double Metaphone"
+    summary: Jména převedená na to, jak znějí, takže se různě přepsané podoby setkají.
+    of: sha256:b36fead57b948cf1
+  duval-lyndon:
+    title: Duvalova Lyndonova faktorizace
+    summary: Řetězec rozložený na nerostoucí posloupnost Lyndonových slov v lineárním čase a konstantním prostoru.
+    of: sha256:ca9d80ec40b70c1a
+  earley-parser:
+    title: Earleyho analyzátor
+    summary: Tabulkový syntaktický analyzátor pro libovolnou bezkontextovou gramatiku, obecně kubický a pro jednoznačné gramatiky kvadratický.
+    of: sha256:677edfae843b0f34
+  eertree:
+    title: Palindromový strom (eertree)
+    summary: Strom všech různých palindromických podřetězců se sufixovými odkazy, stavěný průběžně v lineárním čase.
+    of: sha256:143aa0b85750ecfb
+  elias-gamma:
+    title: Eliasův gama kód
+    summary: Univerzální kód kladných celých čísel, který zapíše unárně délku binárního zápisu a za ni binární hodnotu.
+    of: sha256:5260d162962cfefc
+  enigma-machine:
+    title: Šifrovací stroj Enigma
+    summary: Rotorová šifra, jejíž krokující rotory, reflektor a propojovací deska dávají pro každé písmeno jinou substituci.
+    of: sha256:860f8e20e2265d56
+  entropy-map:
+    title: Entropická mapa binárního souboru
+    summary: "Shannonova entropie v klouzavém okně nad bajty souboru: oddělí se kód, text, tabulky a komprimovaná data."
+    of: sha256:f4e3d63c3be92435
+  factor-oracle:
+    title: Faktorové orákulum
+    summary: Automat lineární velikosti, který přijímá přinejmenším všechny faktory slova; slouží k rychlému zpětnému hledání.
+    of: sha256:563805cde0361e25
+  fasta-search:
+    title: FASTA
+    summary: Vyhledávání posloupností, které najde diagonály bohaté na shodné k-tice a nejlepší oblasti pak znovu ohodnotí.
+    of: sha256:691f21421918af60
+  fellegi-sunter:
+    title: Fellegiho–Sunterovy váhy shody
+    summary: Každé pole přičte logaritmus poměru pravděpodobnosti shody u odpovídajících a u neodpovídajících si dvojic.
+    of: sha256:43007e0a1103877a
+  fkm-de-bruijn:
+    title: De Bruijnova posloupnost z Lyndonových slov
+    summary: De Bruijnova posloupnost složená spojením Lyndonových slov, jejichž délka dělí n, v lexikografickém pořadí.
+    of: sha256:28e8b5321b31cbfd
+  fm-index:
+    title: FM-index
+    summary: Počítání a lokalizace výskytů vzorku zpětným hledáním nad Burrowsovou–Wheelerovou transformací s dotazy na rank.
+    of: sha256:6dfef3063a45d68c
+  four-russians-edit-distance:
+    title: Editační vzdálenost metodou čtyř Rusů
+    summary: Editační vzdálenost v čase O(n^2 / log n) díky předem vypočtené tabulce všech malých bloků matice dynamického programování.
+    of: sha256:f048812d081f65bd
+  glushkov-automaton:
+    title: Gluškovův automat
+    summary: NFA bez epsilon přechodů s jedním stavem pro každou pozici symbolu v regulárním výrazu.
+    of: sha256:8fa7aad24488fa05
+  golomb-rice:
+    title: Golombovo–Riceovo kódování
+    summary: Celá čísla zakódovaná podle parametru m jako unární podíl a binární zbytek, optimální pro geometrická rozdělení.
+    of: sha256:9cc62a5c1626fd2b
+  gotoh-affine-gap:
+    title: Gotohovo zarovnání s afinní penalizací mezer
+    summary: Zarovnání s afinní penalizací mezer v kvadratickém čase pomocí tří matic dynamického programování.
+    of: sha256:09d58b935dd0e6d6
+  greedy-superstring:
+    title: Hladový nejkratší společný nadřetězec
+    summary: Krátký společný nadřetězec, který vzniká opakovaným slučováním dvou řetězců s největším překryvem.
+    of: sha256:716048ff23a43555
+  hamming-distance:
+    title: Hammingova vzdálenost
+    summary: Počet pozic, na nichž se liší dva stejně dlouhé řetězce.
+    of: sha256:e0d31167cf58377e
+  heckel-diff:
+    title: Heckelův diff
+    summary: Diff v lineárním čase, který se opírá o řádky vyskytující se v každém souboru právě jednou a shody rozšiřuje do jejich okolí.
+    of: sha256:007e622a174a4bc5
+  hill-cipher:
+    title: Hillova šifra
+    summary: Bloky písmen násobené invertibilní maticí klíče modulo 26.
+    of: sha256:b00b2972fc2e963c
+  hopcroft-minimization:
+    title: Hopcroftova minimalizace DFA
+    summary: Minimalizace DFA v čase O(n log n) zjemňováním rozkladu stavů, které vždy štěpí podle menšího bloku.
+    of: sha256:217bdd725d375c5c
+  huffman-coding:
+    title: Huffmanovo kódování
+    summary: "Slučuje dva nejvzácnější symboly, dokud nezbude jediný strom: optimální prefixový kód."
+    of: sha256:9040d21585617102
+  hunt-mcilroy:
+    title: Huntův–McIlroyův diff
+    summary: "Původní unixový diff: nejdelší společná podposloupnost řádků sestavená z kandidátních shod stejných řádků."
+    of: sha256:d20a4490a6bfdafd
+  hunt-szymanski:
+    title: Huntův–Szymanského algoritmus
+    summary: Nejdelší společná podposloupnost v čase O((r + n) log n) pro r shodných dvojic, rychlá, když se shoduje málo pozic.
+    of: sha256:da39a96969bd9ecb
+  ico-check-digit:
+    title: Kontrolní číslice IČO
+    summary: Vážený součet modulo 11, díky němuž poslední číslice českého identifikačního čísla kontroluje ostatní.
+    of: sha256:71a63c6985314cca
+  inverted-index:
+    title: Invertovaný index
+    summary: Zobrazení z každého termu na seřazený seznam dokumentů a pozic, které ho obsahují; dotazy se zodpovídají průnikem seznamů.
+    of: sha256:8d9f866d7db6813d
+  jaro-winkler:
+    title: Jarova–Winklerova podobnost
+    summary: Shodné znaky v rámci okna, transpozice započtené polovinou a bonus za společný prefix.
+    of: sha256:f539ba013cd34187
+  kasai-lcp:
+    title: Kasaiův algoritmus pro pole LCP
+    summary: Nejdelší společné prefixy sousedních sufixů v sufixovém poli, spočítané v lineárním čase pomocí inverzního pole.
+    of: sha256:8d3327e8b1cff707
+  knuth-morris-pratt:
+    title: Knuth–Morris–Pratt
+    summary: Neshoda prozradí, o kolik se vzorek může posunout, takže se text nikdy nečte zpátky.
+    of: sha256:f5100226096feb02
+  kolpakov-kucherov-runs:
+    title: Kolpakovovy–Kucherovovy běhy
+    summary: Všechny běhy, tedy maximální periodické úseky řetězce, v lineárním čase z jeho Lempelovy–Zivovy faktorizace.
+    of: sha256:abeb16cc0e42db62
+  landau-vishkin:
+    title: Landauův–Vishkinův algoritmus
+    summary: Hledání s k rozdíly v čase O(kn), které prodlužuje diagonály dotazy na nejdelší společné rozšíření v konstantním čase.
+    of: sha256:4628656b9150f31c
+  levenshtein-automaton:
+    title: Levenshteinův automat
+    summary: Deterministický automat přijímající každý řetězec v editační vzdálenosti nejvýše k od slova; slouží k prohledávání slovníku.
+    of: sha256:8f3369cfc0bf2b7c
+  levenshtein-matrix:
+    title: Levenshteinova vzdálenost
+    summary: Tabulka úprav vyplňovaná buňku po buňce a nejlevnější cesta vložení, smazání a náhrad, která jí prochází.
+    of: sha256:4d13ae81ffed7604
+  lfsr-keystream:
+    title: Posuvný registr s lineární zpětnou vazbou
+    summary: Posuvný registr, jehož zpětnovazební odbočky tvoří polynom nad GF(2), s periodou až 2ⁿ − 1.
+    of: sha256:9c2b2a383714189e
+  liang-hyphenation:
+    title: Liangovo dělení slov
+    summary: Místa dělení slov ze soupeřících číslovaných vzorů uložených v zhuštěné trii, jak je používá TeX.
+    of: sha256:17285ba615c5b47f
+  ll1-parser:
+    title: Syntaktická analýza LL(1)
+    summary: Tabulkou řízená analýza shora dolů, která každé pravidlo vybírá podle jednoho dopředu čteného tokenu pomocí množin FIRST a FOLLOW.
+    of: sha256:cc04108fb9d150cc
+  lovins-stemmer:
+    title: Stemmer Lovinsové
+    summary: Jednoprůchodové odtržení nejdelší shodné přípony s kontextovými podmínkami a pravidly přepisu, první publikovaný stemmer angličtiny.
+    of: sha256:8b6964945402597e
+  lr-parser:
+    title: Syntaktická analýza LR
+    summary: Analýza zdola nahoru s operacemi přesun a redukce, řízená tabulkou stavů z množin položek, pro deterministické bezkontextové jazyky.
+    of: sha256:2dbb1a222c586ab9
+  luhn-check:
+    title: Luhnova kontrolní číslice
+    summary: Kontrolní číslice modulo 10, která zdvojuje každou druhou číslici a zachytí každou chybu v jediné číslici.
+    of: sha256:7e805fe55fbdd6a0
+  lz77:
+    title: LZ77
+    summary: Opakovaný text nahrazený odkazy (vzdálenost, délka) do klouzavého okna předchozího výstupu.
+    of: sha256:2cfd1632df54635f
+  lz78:
+    title: LZ78
+    summary: Vstup rozložený na fráze, z nichž každá prodlužuje některou dřívější o jeden znak, zakódované jako (index, znak).
+    of: sha256:62385a1266c589bd
+  lzw-compression:
+    title: Komprese LZW
+    summary: Při čtení rozšiřuje slovník frází a vypisuje index nejdelší známé z nich.
+    of: sha256:ab53226665b00532
+  main-lorentz:
+    title: Mainova–Lorentzova opakování
+    summary: Všechny čtverce v řetězci nalezené v čase O(n log n) metodou rozděl a panuj s dotazy na nejdelší rozšíření.
+    of: sha256:89907adb6c215335
+  manacher:
+    title: Manacherův algoritmus
+    summary: Nejdelší palindrom se středem na každé pozici, v lineárním čase díky zrcadlení uvnitř dosud nejpravějšího nalezeného palindromu.
+    of: sha256:05f542f30362f911
+  mccreight-suffix-tree:
+    title: McCreightův sufixový strom
+    summary: Sufixový strom postavený v lineárním čase vkládáním sufixů od nejdelšího po nejkratší s využitím sufixových odkazů.
+    of: sha256:a832d00c4f3c2e79
+  minhash-lsh:
+    title: MinHash s pásy LSH
+    summary: Signatury, jejichž shoda odhaduje Jaccardovu podobnost, rozdělené do pásů, aby se porovnávaly jen pravděpodobné dvojice.
+    of: sha256:04263238278e01f1
+  morris-pratt:
+    title: Morrisův–Prattův algoritmus
+    summary: Hledání v lineárním čase s okrajovou funkcí vzorku, předchůdce Knuthova–Morrisova–Prattova algoritmu.
+    of: sha256:c6ef1a00a500aee7
+  move-to-front-transform:
+    title: Transformace move-to-front
+    summary: Každý symbol nahradí jeho pozicí v seznamu naposledy použitých, čímž se místní opakování změní na malá čísla.
+    of: sha256:06344271bbe8af69
+  myers-bit-vector:
+    title: Myersův algoritmus s bitovými vektory
+    summary: Sloupce editační vzdálenosti zakódované jako bitové vektory svislých rozdílů, aktualizované po celých strojových slovech.
+    of: sha256:1d07c63a4805d919
+  myers-diff:
+    title: Myersův diff
+    summary: Nejkratší editační skript nalezený jako nejdále sahající cesty po diagonálách editačního grafu.
+    of: sha256:6498e011c69a2122
+  name-normalisation:
+    title: Normalizace jmen
+    summary: "Sjednotí velikost písmen a diakritiku, odstraní tituly a přípony právní formy a seřadí tokeny: kanonické jméno."
+    of: sha256:72e9a5c2557c757a
+  needleman-wunsch:
+    title: Needlemanův–Wunschův algoritmus
+    summary: Optimální globální zarovnání dvou posloupností dynamickým programováním se skóre za shodu, neshodu a mezeru.
+    of: sha256:fde74976355616ba
+  normalized-compression-distance:
+    title: Normalizovaná kompresní vzdálenost
+    summary: Podobnost dvou souborů měřená tím, oč lépe se komprimují společně než každý zvlášť.
+    of: sha256:62014db1f71e452a
+  nysiis:
+    title: Fonetický kód NYSIIS
+    summary: Fonetický klíč pro jména, který přepisuje skupiny písmen na stejně znějící tvary; je selektivnější než Soundex.
+    of: sha256:7ef0c5cbca1a2b80
+  one-time-pad:
+    title: Jednorázová tabulková šifra (one-time pad)
+    summary: Otevřený text zkombinovaný se skutečně náhodným klíčem stejné délky jako zpráva, použitým jen jednou, což je dokonale bezpečné.
+    of: sha256:43b73887ea6f94f6
+  operational-transformation:
+    title: Operační transformace
+    summary: Souběžné úpravy se transformují jedna vůči druhé tak, aby je každá replika mohla použít a všechny došly ke stejnému stavu.
+    of: sha256:55438d8a836ec4fb
+  packrat-parser:
+    title: Packrat parsing
+    summary: Analýza gramatik PEG v lineárním čase díky memoizaci každého pravidla na každé pozici vstupu.
+    of: sha256:ea7c46d25b928e0a
+  partition-filter:
+    title: Filtr dělením vzorku
+    summary: Vzorek se rozdělí na k+1 kusů, z nichž aspoň jeden se musí vyskytnout přesně; přesné výskyty se pak ověří v okolí.
+    of: sha256:90ad1691fd4f728c
+  piece-table:
+    title: Piece table
+    summary: Vyrovnávací paměť editoru jako seznam úseků původního souboru a bufferu přidaného textu, do něhož se jen připisuje.
+    of: sha256:ddaa02a4db667072
+  playfair-cipher:
+    title: Playfairova šifra
+    summary: Substituce dvojic písmen v klíčovém čtverci 5x5 podle pravidel pro dvojice v řádku, ve sloupci nebo v rozích obdélníku.
+    of: sha256:8affc3696c51ea0d
+  porter-stemmer:
+    title: Porterův stemmer
+    summary: Odstraňování anglických přípon v pěti krocích přepisovacích pravidel podmíněných mírou kmene.
+    of: sha256:58bd0662c53bda2f
+  ppm:
+    title: Predikce podle částečné shody (PPM)
+    summary: Aritmetické kódování řízené nejdelším shodným kontextem, které u dosud neviděných symbolů přechází ke kratším kontextům.
+    of: sha256:accbf6a13b09a267
+  pratt-parser:
+    title: Prattova syntaktická analýza
+    summary: Analýza podle priority operátorů, v níž každý token nese své vazebné síly a vlastní analyzační funkce.
+    of: sha256:aebd202ef022bfff
+  progressive-alignment:
+    title: Progresivní vícenásobné zarovnání
+    summary: Vícenásobné zarovnání posloupností sestavené zarovnáváním dvojic a profilů v pořadí podle vodicího stromu.
+    of: sha256:2d265f8817f942ab
+  rabin-karp:
+    title: Rabin–Karp
+    summary: Porovnává klouzavý haš každého okna s hašem vzorku, znaky jen při shodě hašů.
+    of: sha256:3a50f438feb0bd4c
+  ratcliff-obershelp:
+    title: Ratcliffova–Obershelpova podobnost
+    summary: Dvojnásobek počtu shodných znaků dělený celkovou délkou; shody se hledají rekurzivně jako nejdelší společné podřetězce.
+    of: sha256:5b3d6e3a6d2f9ce5
+  rc4:
+    title: RC4
+    summary: Proudová šifra, jejíž proud klíče vzniká prohazováním bajtů v permutaci 256 položek inicializované klíčem.
+    of: sha256:6cfac09c1d51fe76
+  re-pair:
+    title: Re-Pair
+    summary: Gramatická komprese, která opakovaně nahrazuje nejčastější dvojici symbolů novým symbolem.
+    of: sha256:a2d1769dec78a203
+  recursive-descent-parser:
+    title: Rekurzivní sestup
+    summary: Jedna procedura na každé pravidlo gramatiky; zásobník volání má tvar derivačního stromu.
+    of: sha256:ce0f6edfbe4884aa
+  regex-backtracking:
+    title: Vyhodnocení regulárních výrazů s návratem
+    summary: Hledání shody rekurzivním zkoušením možností, které podporuje zpětné odkazy, ale může trvat exponenciálně dlouho.
+    of: sha256:afe44aad02c81725
+  regex-nfa:
+    title: Regulární výrazy simulací NFA
+    summary: Přeloží vzor na nedeterministický automat a prochází celou množinu stavů najednou.
+    of: sha256:7b532a764110ec0d
+  rope:
+    title: Rope
+    summary: Řetězec uložený jako vyvážený strom úseků, takže se spojování a dělení obejde bez kopírování.
+    of: sha256:04f6a45c162487f8
+  rsa:
+    title: RSA
+    summary: Šifrování veřejným klíčem pomocí modulárního umocňování, jehož bezpečnost stojí na obtížnosti rozkladu modulu na prvočísla.
+    of: sha256:abdba38c12122fa3
+  rsync-algorithm:
+    title: Algoritmus rsync
+    summary: "Synchronizace vzdáleného souboru: pošlou se kontrolní součty bloků a shody se hledají slabým klouzavým hašem a silným hašem."
+    of: sha256:0ffd0069132f92f1
+  run-length-encoding:
+    title: Kódování délky běhů (RLE)
+    summary: Každý běh opakovaného symbolu nahradí tímto symbolem a počtem.
+    of: sha256:752559809b88435e
+  sa-is:
+    title: Konstrukce sufixového pole SA-IS
+    summary: Konstrukce sufixového pole v lineárním čase indukovaným řazením od nejlevějších sufixů typu S, s rekurzí na zkráceném řetězci.
+    of: sha256:efa21d43e43ce5c4
+  sellers-algorithm:
+    title: Sellersův algoritmus
+    summary: Všechny pozice textu, na nichž vzorek odpovídá s nejvýše k úpravami, z matice editační vzdálenosti s nulovým prvním řádkem.
+    of: sha256:248b6042dfe630cc
+  sequitur:
+    title: Sequitur
+    summary: Bezkontextová gramatika odvozovaná průběžně tak, aby se žádná dvojice symbolů neopakovala a každé pravidlo bylo použito aspoň dvakrát.
+    of: sha256:a94799de58dd63d1
+  shannon-fano:
+    title: Shannonovo–Fanovo kódování
+    summary: Prefixový kód, který vzniká rekurzivním dělením symbolů seřazených podle pravděpodobnosti na dvě skupiny téměř stejné váhy.
+    of: sha256:e4122bda19ed85b9
+  shift-or:
+    title: Shift-Or
+    summary: Bitově paralelní hledání, které drží stav všech prefixů vzorku v jediném strojovém slově.
+    of: sha256:d26335bd3790f941
+  simhash:
+    title: SimHash
+    summary: Otisk, jehož Hammingova vzdálenost sleduje kosinovou podobnost dokumentů.
+    of: sha256:8f7671114743a4a2
+  smith-waterman:
+    title: Smithův–Watermanův algoritmus
+    summary: Optimální lokální zarovnání, které skóre zdola omezuje nulou, takže vynikne nejlépe odpovídající dvojice podřetězců.
+    of: sha256:a32766052f8cc8dc
+  source-family:
+    title: Sloučení kopií jedné zprávy
+    summary: Několik přetisků jedné agenturní zprávy je jeden zdroj, ne několik; společný původ prozradí uvedení autorství.
+    of: sha256:dccedaa8473c2960
+  state-elimination:
+    title: Eliminace stavů
+    summary: Konečný automat se převede na regulární výraz odebíráním stavů a přepisováním popisků hran na výrazy.
+    of: sha256:91ff92eb86f1ce30
+  string-matching-automaton:
+    title: Vyhledávací automat
+    summary: DFA sestavený ze vzorku, který každý znak textu přečte jednou a s jediným nahlédnutím do tabulky.
+    of: sha256:59c557fd147a6037
+  subset-construction:
+    title: Podmnožinová konstrukce
+    summary: NFA převedený na DFA, jehož stavy jsou množiny stavů NFA.
+    of: sha256:6c316b45fba8d7de
+  suffix-array:
+    title: Sufixové pole
+    summary: Všechny sufixy textu v seřazeném pořadí, takže každý vzorek najde binární vyhledávání; staví se zdvojováním prefixů.
+    of: sha256:6d9128bb55501e46
+  suffix-automaton:
+    title: Sufixový automat
+    summary: Nejmenší DFA, který přijímá každý podřetězec textu, postavený průběžně v lineárním čase.
+    of: sha256:929b0f2bbc0ff41d
+  sunday-quick-search:
+    title: Sundayův algoritmus Quick Search
+    summary: Posouvá podle znaku textu těsně za oknem, což dovoluje o něco delší posuny než Horspoolův algoritmus.
+    of: sha256:395cf6df686bc509
+  tf-idf-cosine:
+    title: Kosinová podobnost TF-IDF
+    summary: Dokumenty porovnávané jako vektory termů vážené četností termu a inverzní dokumentovou četností.
+    of: sha256:d4e0a58b55b29758
+  thompson-construction:
+    title: Thompsonova konstrukce
+    summary: Regulární výraz přeložený na NFA s epsilon přechody, s jedním malým fragmentem na každý operátor.
+    of: sha256:cd01a2fc83728117
+  tichy-block-moves:
+    title: Oprava řetězce přesuny bloků
+    summary: Cíl se hladově pokryje nejdelšími kopiemi ze zdroje, takže každý přesunutý blok stojí jedinou úpravu.
+    of: sha256:49c9af169f6dabc6
+  trigram-similarity:
+    title: Trigramová podobnost
+    summary: Dva řetězce porovnané podle překryvu svých tříznakových úseků.
+    of: sha256:505181b7064ff9a0
+  two-way-matching:
+    title: Obousměrné hledání řetězce (two-way)
+    summary: Přesné hledání v lineárním čase a s konstantní pamětí navíc díky rozdělení vzorku v kritické faktorizaci.
+    of: sha256:271c026d1be02609
+  ukkonen-cutoff:
+    title: Ukkonenovo oříznutí
+    summary: Přibližné hledání, které každý sloupec počítá jen po poslední buňku s hodnotou nejvýše k, v očekávaném čase O(kn).
+    of: sha256:e879291367006253
+  ukkonen-suffix-tree:
+    title: Ukkonenův sufixový strom
+    summary: Sufixový strom stavěný průběžně zleva doprava v lineárním čase, se sufixovými odkazy a implicitním prodlužováním.
+    of: sha256:a1ac8d0cb4647629
+  unicode-collation:
+    title: Algoritmus řazení Unicode
+    summary: Víceúrovňové řadicí klíče (základní písmeno, diakritika, velikost) pro řazení řetězců podle pravidel jazyka.
+    of: sha256:1830b1e706814ed1
+  unicode-normalisation:
+    title: Normalizace Unicode
+    summary: Kanonický a kompatibilní rozklad a skládání, aby se ekvivalentní posloupnosti znaků porovnávaly jako stejné.
+    of: sha256:89b768f0114ff04f
+  unigram-tokenisation:
+    title: Tokenizace unigramovým jazykovým modelem
+    summary: Slovník podslov prořezávaný algoritmem EM v unigramovém modelu; text se segmentuje Viterbiho algoritmem.
+    of: sha256:92c716b6bcdcf954
+  union-find-entity-merge:
+    title: Slučování duplicit pomocí union-find
+    summary: Z párových shod se stanou sjednocení a výsledné komponenty jsou rozpoznané entity.
+    of: sha256:883a8181791c5d6b
+  vcdiff-delta:
+    title: Rozdílové kódování VCDIFF
+    summary: Rozdílový formát z instrukcí ADD, COPY a RUN vztažených ke zdrojovému oknu.
+    of: sha256:bbc5106f566ed345
+  verhoeff-check:
+    title: Verhoeffova kontrolní číslice
+    summary: Kontrolní číslice z dihedrální grupy D5, která zachytí všechny jednotlivé chyby i všechny záměny sousedních číslic.
+    of: sha256:ec5cf12883c942f2
+  vigenere-cipher:
+    title: Vigenèrova šifra a frekvenční útok na ni
+    summary: Opakující se klíčové slovo posouvá každé písmeno; délku klíče prozradí opakované úseky.
+    of: sha256:7c918f9f3e62ac33
+  weiner-suffix-tree:
+    title: Weinerův sufixový strom
+    summary: První konstrukce sufixového stromu v lineárním čase, která vkládá sufixy od nejkratšího po nejdelší.
+    of: sha256:36ffa1f12dad655f
+  winnowing:
+    title: Winnowing
+    summary: Otisky dokumentu vybrané jako nejmenší haš v každém okně hašů k-gramů, k odhalování plagiátů.
+    of: sha256:91b9fe121359dfda
+  wordpiece:
+    title: WordPiece
+    summary: Slovník podslov rostoucí slučováním dvojice, která nejvíce zvýší věrohodnost trénovacích dat; text se dělí hladově od nejdelšího.
+    of: sha256:1679e59c46725bc4
+  wu-manber:
+    title: Wuův–Manberův algoritmus pro více vzorků
+    summary: Hledání více vzorků s tabulkou posunů nad bloky znaků a hašem prefixů vzorků.
+    of: sha256:7ebea611343c0aba
+  wu-onp-diff:
+    title: Porovnání posloupností v O(NP)
+    summary: Nejkratší editační skript v čase O(NP), kde P je počet smazání, pomocí nejdále sahajících diagonál.
+    of: sha256:46f16058f746e758
+  z-algorithm:
+    title: Z-algoritmus
+    summary: Pro každou pozici délka nejdelšího podřetězce, který na ní začíná a shoduje se s prefixem, v lineárním čase.
+    of: sha256:e7c32a854ec0e8f0
+  zhang-shasha-tree-edit:
+    title: Editační vzdálenost stromů podle Zhanga a Shashy
+    summary: Editační vzdálenost uspořádaných stromů s popisky dynamickým programováním nad podlesy klíčových kořenů.
+    of: sha256:6e2988cf0e0250ec

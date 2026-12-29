@@ -5,7 +5,9 @@
     {"id":"a-sample-too-small","input":{"samples":[-9],"down":2,"stages":1,"delay":1,"bits":4},"refused":"a sample does not fit the register"},
     {"id":"too-much-gain","input":{"samples":[1],"down":64,"stages":6,"delay":2,"bits":48},"refused":"the gain is above 2^40"},
     {"id":"wraps-both-ways","input":{"samples":[7,7,7,7,-8,-8,-8,-8,-8,-8,-8,-8,7,7,7,7],"down":2,"stages":3,"delay":2,"bits":4}},
-    {"id":"nothing-but-zeros","input":{"samples":[0,0,0],"down":3,"stages":2,"delay":1,"bits":2}}
+    {"id":"nothing-but-zeros","input":{"samples":[0,0,0],"down":3,"stages":2,"delay":1,"bits":2}},
+    {"id":"a-product-past-64-bits","input":{"samples":[-140737488355328],"down":16,"stages":4,"delay":1,"bits":48},"refused":"the gain times the largest sample is not below 2^62"},
+    {"id":"the-largest-product","input":{"samples":[-140737488355328,140737488355327],"down":2,"stages":6,"delay":2,"bits":48}}
   ],
   "lies": [
     {"id":"another-gain","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/gain":4}},
@@ -20,6 +22,7 @@
     {"id":"another-value","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/0/value":4}},
     {"id":"a-whole-register-off","input":{"samples":[3,3],"down":2,"stages":1,"delay":1,"bits":3},"set":{"/steps/0/value":-1}},
     {"id":"a-sum-past-the-end","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/0/sum":16}},
-    {"id":"a-sum-before-the-start","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/0/sum":-17}}
+    {"id":"a-sum-before-the-start","input":{"samples":[1,2,3,1],"down":2,"stages":1,"delay":1,"bits":5},"set":{"/steps/0/sum":-17}},
+    {"id":"another-sum-that-fits","input":{"samples":[1,2],"down":2,"stages":1,"delay":1,"bits":4},"set":{"/steps/0/sum":0}}
   ]
 }

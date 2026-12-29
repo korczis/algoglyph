@@ -1,0 +1,430 @@
+# The Czech of index.html (rule project.bilingual-site), keyed by the English text itself: a changed
+# text has no translation until it gets one. `same`: texts that are the same in both languages.
+schema: algoglyph.ui-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - algoglyph
+  - algo
+  - glyph
+  - JSON
+  - Blog
+  - Node.js
+  - Connected
+  - WebMCP
+  - capabilities.json
+  - MCP
+  - engine
+  - PNG
+  - Apache-2.0
+  - p5.js · Alpine.js · Flowbite
+  - EN
+  - CS
+texts:
+  "Write a block": "Napište si blok"
+  "A function becomes a block of a flow: its typed inputs, outputs and controls follow as you type.": "Z funkce se stane blok toku: typované vstupy, výstupy a ovládací prvky se mění, jak píšete."
+  Skip to content: Přeskočit na obsah
+  Top: Horní lišta
+  Open the catalogue: Otevřít katalog
+  Search the catalogue: Hledat v katalogu
+  Search, e.g. heap, Dijkstra, chaos: Hledat, např. halda, Dijkstra, chaos
+  Keyboard shortcuts: Klávesové zkratky
+  Show every JSON view as: Zobrazovat každý JSON jako
+  "Every JSON view on the site: Compact, Pretty or Tree (a view's own switch wins); remembered": "Každý JSON na webu: kompaktně, čitelně nebo jako strom (vlastní přepínač náhledu má přednost); volba se pamatuje"
+  Compact: Kompaktně
+  Pretty: Čitelně
+  Tree: Strom
+  Dark theme: Tmavý motiv
+  Toggle dark mode: Přepnout tmavý režim
+  Sidebar: Postranní panel
+  Home: Úvod
+  Collection: Sbírka
+  Flow: Toky
+  Livebooks: Živé sešity
+  Intent → result: Záměr → výsledek
+  MCP routes: Cesty MCP
+  Sources: Prameny
+  Coverage: Pokrytí
+  Papers: Články
+  Wings: Křídla
+  "% live": "% živých"
+  Collapse: Sbalit
+  Expand: Rozbalit
+  Labs: Laboratoře
+  Figures of cited works: Obrázky z citovaných děl
+  "Every plate is seeded: the URL reproduces the picture. Readouts are measured from the running simulation.": "Každá tabule má semínko: adresa URL obnoví týž obrázek. Údaje se měří z běžící simulace."
+  Breadcrumb: Drobečková navigace
+  New ·: Novinka ·
+  tools for Claude Code: nástrojů pro Claude
+  From intent to result: Od záměru k výsledku
+  See how an algorithm works.: Podívejte se, jak algoritmus pracuje.
+  Trust the answer it gives.: A věřte výsledku, který dá.
+  Code does not show you why an algorithm is fast, and a language model asked to compute one may guess. Here you watch it run on your own input, and Claude calls the same tested code instead of guessing.: Z kódu nepoznáte, proč je algoritmus rychlý, a jazykový model, který má něco spočítat, může hádat. Tady sledujete běh na vlastním vstupu a Claude místo hádání volá tentýž otestovaný kód.
+  Understand it by watching.: Pochopíte ho pohledem.
+  Change the input, go step by step and see what each step does.: Změňte vstup, jděte krok po kroku a sledujte, co který krok udělá.
+  Choose by numbers, not by habit.: Vyberete podle čísel, ne ze zvyku.
+  Race algorithms side by side and read what each one really cost.: Nechte algoritmy závodit vedle sebe a přečtěte si, co každý doopravdy stál.
+  Get computed answers from Claude.: Claude vám odpoví výpočtem.
+  One line installs the tools. They are free and run on your machine.: Nástroje nainstalujete jedním řádkem. Jsou zdarma a běží na vašem počítači.
+  Watch an algorithm run: Spustit ukázku
+  "Copied: paste it in a terminal": "Zkopírováno: vložte do terminálu"
+  Add the tools to Claude Code: Přidat do Claude Code
+  The install line: Instalační řádek
+  Copied: Zkopírováno
+  Copy the install line: Zkopírovat instalační řádek
+  Copied to the clipboard. Paste it into a terminal, then restart Claude Code.: Zkopírováno do schránky. Vložte řádek do terminálu a restartujte Claude Code.
+  What the install line promises: Co instalační řádek zaručuje
+  SHA-256 verified: Ověřeno pomocí SHA-256
+  Runs on your machine: Běží na vašem počítači
+  or newer: nebo novější
+  Uninstall in one line: Odinstalace jedním řádkem
+  Open: Otevřít
+  ", the": ","
+  wing. Space runs it here, Enter opens it.: (křídlo). Mezerník ji spustí zde, Enter ji otevře.
+  Run: Spustit
+  The plate the hero shows: Tabule v úvodu stránky
+  The collection, wing by wing: Sbírka po křídlech
+  wings,: křídel,
+  live plates: živých tabulí
+  Each picture is a plate running its own code in your browser. Point at one, focus it or press Run to watch it move; Expand opens it with its controls.: Každý obrázek je tabule, která ve vašem prohlížeči spouští vlastní kód. Najeďte na ni, vyberte ji klávesnicí nebo stiskněte Spustit a uvidíte ji v pohybu; Rozbalit ji otevře i s ovládáním.
+  wing. Space runs it, arrow keys move between wings.: (křídlo). Mezerník ji spustí, šipky přecházejí mezi křídly.
+  "Planned: no plate runs yet": "V plánu: zatím žádná tabule neběží"
+  live: živých
+  "% of the": "% křídla"
+  wing is live: je živých
+  All: Všech
+  Claude Code, in three steps: Claude Code ve třech krocích
+  Give Claude Code: Dejte Claude Code
+  verified algorithm tools: ověřených algoritmických nástrojů
+  "Claude stops guessing and starts measuring: it calls the same Rust kernels this site runs, compiled to WebAssembly, and gets exact, reproducible answers. Nothing is sent anywhere; the tools run on your machine.": "Claude přestane hádat a začne měřit: volá tatáž jádra v Rustu, která běží na tomto webu, přeložená do WebAssembly, a dostává přesné, opakovatelné odpovědi. Nic se nikam neposílá, nástroje běží na vašem počítači."
+  Paste one line into a terminal: Vložte jeden řádek do terminálu
+  Install or update: Instalace nebo aktualizace
+  Copied to the clipboard: Zkopírováno do schránky
+  Needs Node.js: Vyžaduje Node.js
+  or newer. It downloads the MCP host and the capability runtime, checks each file's SHA-256 against the build's manifest, runs a self-test, then registers: nebo novější. Stáhne hostitele MCP a běhové prostředí, zkontroluje SHA-256 každého souboru proti manifestu sestavení, spustí vlastní test a potom zaregistruje
+  for your user with: pro vašeho uživatele příkazem
+  . Running it again updates it.: . Opětovné spuštění provede aktualizaci.
+  Uninstall: Odinstalace
+  Copy the uninstall line: Zkopírovat odinstalační řádek
+  Restart Claude Code: Restartujte Claude Code
+  "Claude Code reads its MCP servers when it starts. Check the server with:": "Claude Code načítá servery MCP při startu. Server zkontrolujete příkazem:"
+  It says: Vypíše
+  . The line refuses to register a server that fails a check, so a broken download never reaches Claude.: . Řádek odmítne zaregistrovat server, který neprojde kontrolou, takže se poškozený soubor ke Claudovi nedostane.
+  Ask Claude to measure: Požádejte Clauda, ať měří
+  You: Vy
+  "The grid of the call:": "Mřížka z volání:"
+  The two searches of the call: Obě hledání z volání
+  Search: Hledání
+  Cost: Cena
+  Cells processed: Zpracovaná pole
+  (dashed): (čárkovaně)
+  (solid): (plně)
+  "The tool call Claude sends:": "Volání nástroje, které Claude pošle:"
+  The answer, byte for byte as the server prints it: Odpověď bajt po bajtu, jak ji server vypíše
+  "Every JSON on the site opens in the same view:": "Každý JSON na webu se otevírá ve stejném náhledu:"
+  (one line; the answer above is then the server's bytes),: (jeden řádek; odpověď výše jsou pak přímo bajty serveru),
+  (folds) or: (sbalování) nebo
+  (arrows move, Enter shows the node in Pretty, search finds keys and values). The status line names the path, JSON inside a string opens as a subtree, and Maximize fills the screen. The: (šipky posouvají, Enter ukáže uzel v čitelné podobě, hledání najde klíče i hodnoty). Stavový řádek uvádí cestu, JSON uvnitř řetězce se otevře jako podstrom a Maximalizovat vyplní obrazovku. Přepínač
+  switch in the top bar sets every view at once and is remembered; a view's own switch wins.: v horní liště nastaví všechny náhledy najednou a pamatuje se; vlastní přepínač náhledu má přednost.
+  The same request, run by the Node host, by this page and by: Tentýž požadavek, spuštěný hostitelem v Node, touto stránkou i příkazem
+  in Rust, gets this same text; a test holds all three to the kernel's committed fixture.: v Rustu, dostane stejný text; test drží všechny tři u uložené referenční odpovědi jádra.
+  Read the architecture: Přečíst architekturu
+  Certified answers: Certifikované odpovědi
+  Loading the certified labs…: Načítají se certifikované laboratoře…
+  Proof, not promises: Důkazy, ne sliby
+  Every claim is checked before it ships: Každé tvrzení se před vydáním ověří
+  Each plate is art and also a claim about what an algorithm or an integrator does. The numbers below are computed by the build, not written by hand.: Každá tabule je obraz a zároveň tvrzení o tom, co algoritmus nebo integrátor dělá. Čísla níže počítá sestavení webu, nikdo je nepíše ručně.
+  Catalogued: V katalogu
+  One Markdown file per algorithm describes it; the navigation, numbering, counts and this page are derived from those files, and a check refuses a catalogue that disagrees with the code.: Každý algoritmus popisuje jeden soubor Markdown; navigace, číslování, počty i tato stránka se z nich odvozují a kontrola odmítne katalog, který nesouhlasí s kódem.
+  Measured: Změřeno
+  An algorithm runs through instrumented operations; every comparison, write and probe is counted from the run itself, and labs fit each one's growth exponent from measured runs.: Algoritmus běží přes měřené operace; každé porovnání, zápis i dotaz se počítá z běhu samotného a laboratoře z naměřených běhů prokládají exponent růstu.
+  Tested: Otestováno
+  Every kernel is checked by one harness against independent references, on many input shapes and sizes; every tool answers its reference request with the committed fixture, byte for byte.: Každé jádro prověřuje jedna sada testů proti nezávislým referencím na mnoha tvarech a velikostech vstupu; každý nástroj odpoví na referenční požadavek bajt po bajtu stejně jako uložený vzor.
+  Read the tests: Přečíst testy
+  Gated and verified: Zkontrolováno před nasazením i po něm
+  Before Pages deploys, a real browser mounts every plate and lab, runs axe-core for WCAG 2.2 AA and allows no console error or overflow, in light and dark, on phone and desktop; after it deploys, production is checked to serve the commit.: Než se web nasadí, skutečný prohlížeč otevře každou tabuli a laboratoř, spustí axe-core pro WCAG 2.2 AA a nepřipustí chybu v konzoli ani přetečení, ve světlém i tmavém motivu, na telefonu i počítači; po nasazení se ověří, že produkce poskytuje daný commit.
+  Read the gate: Přečíst kontrolu
+  Read it, prove it, change it: Čtěte, dokazujte, měňte
+  Every contracted algorithm has a paper, and takes your code: Každý algoritmus s kontraktem má článek a přijme váš kód
+  Read the theorems with their Lean statements and the list of what is not proved. Then write a few lines of Rhai and have them called on the real run, with nothing to compile. The editor underlines errors and formats as you go.: Přečtěte si věty s jejich zněním v Leanu i seznam toho, co dokázáno není. Pak napište pár řádků v Rhai a nechte je volat při skutečném běhu, bez překladu. Editor průběžně podtrhává chyby a formátuje.
+  Papers with proofs: Články s důkazy
+  Definitions, method, theorems, evaluation, limits and references, one page per algorithm.: Definice, metoda, věty, vyhodnocení, meze a literatura, pro každý algoritmus jedna stránka.
+  Hook into a run: Napojte se na běh
+  Functions called before the run, on every event and after it. The oracle still judges the answer.: Funkce volané před během, při každé události a po něm. Odpověď stále posuzuje orákulum.
+  What Lean proves here, how a judge stays independent, how the hooks work, and why the formatter is safe.: Co tu Lean dokazuje, jak zůstává posuzovatel nezávislý, jak fungují háčky a proč je formátovač bezpečný.
+  How it gets here: Jak se to sem dostane
+  From Rust to an MCP server on GitHub Pages: Z Rustu až na server MCP na GitHub Pages
+  Every tool takes one path. The numbers are read from the repository when the site is built.: Každý nástroj jde stejnou cestou. Čísla se čtou z repozitáře při sestavení webu.
+  A browser agent finds the tools through: Agent v prohlížeči najde nástroje přes
+  ", Chrome's proposed web standard for pages that offer tools to agents.": ", webový standard navržený Chromem pro stránky, které nabízejí nástroje agentům."
+  Read how the chain works: Přečíst, jak řetězec funguje
+  This page is an MCP server for browser agents: Tato stránka je server MCP pro agenty v prohlížeči
+  "In a browser with WebMCP, the page registers every runtime capability as a tool an agent can call: the names, schemas and result text of": "V prohlížeči s WebMCP stránka zaregistruje každou schopnost běhového prostředí jako nástroj, který může agent zavolat: názvy, schémata i text výsledku odpovídají"
+  ", byte for byte. Nothing leaves the page.": ", bajt po bajtu. Stránku nic neopouští."
+  "Your browser offers WebMCP:": "Váš prohlížeč nabízí WebMCP:"
+  tools are registered on this page.: nástrojů je na této stránce zaregistrováno.
+  "Your browser offers WebMCP: the tools are being registered.": "Váš prohlížeč nabízí WebMCP: nástroje se registrují."
+  Your browser does not offer WebMCP. It is an origin trial in: Váš prohlížeč WebMCP nenabízí. Jde o zkušební funkci (origin trial) v prohlížečích
+  ; on your own machine, turn on chrome://flags/#enable-webmcp-testing.: ; na vlastním počítači zapněte chrome://flags/#enable-webmcp-testing.
+  tools, one per capability of: nástrojů, jeden pro každou schopnost v
+  A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively.: Název nástroje je id schopnosti s podtržítky místo teček; v terminálu běží tentýž server nativně.
+  Read how it works: Přečíst, jak to funguje
+  ", or see": nebo se podívejte,
+  what each capability is tested, documented and served with: čím je každá schopnost otestovaná, popsaná a dostupná
+  "Any browser, no flag: the site answers MCP at": "V každém prohlížeči a bez příznaků: web odpovídá na MCP na adrese"
+  from its service worker, and publishes its: ze svého service workeru a zveřejňuje svou
+  server card: kartu serveru
+  and: a
+  tools: nástroje
+  as files.: jako soubory.
+  Call a tool live: Zavolat nástroj naživo
+  Where to start: Kde začít
+  Explore: Prozkoumejte
+  live algorithms: živých algoritmů
+  Plates and labs with every knob exposed and every readout measured. A link redraws the same picture.: Tabule a laboratoře, kde lze měnit každý parametr a každý údaj je změřený. Odkaz vykreslí týž obrázek.
+  Experiment: Experimentujte
+  "A livebook computes in your browser: change the map, watch exactly the dependent cells go stale, re-evaluate, check every answer against an independent algorithm.": "Živý sešit počítá ve vašem prohlížeči: změňte mapu, sledujte, jak zastarají právě závislé buňky, přepočítejte je a každou odpověď ověřte nezávislým algoritmem."
+  Extend: Rozšiřujte
+  One Rhai file, one algorithm: Jeden soubor Rhai, jeden algoritmus
+  An algorithm package is one file; its contract, controls, views and README are derived from it. Open any capability as a Smart Cell, or install your own package in a livebook.: Balíček algoritmu je jediný soubor; odvozuje se z něj kontrakt, ovládání, náhledy i README. Otevřete libovolnou schopnost jako chytrou buňku nebo si v živém sešitu nainstalujte vlastní balíček.
+  The collection in numbers: Sbírka v číslech
+  Works behind the plates: Díla v pozadí tabulí
+  An inventory lists a work's algorithms by chapter and section, each one a catalogue entry; its citations, counts and this page are derived from it.: Soupis uvádí algoritmy díla po kapitolách a oddílech, každý jako položku katalogu; citace, počty i tato stránka se z něj odvozují.
+  sources: pramenů
+  of: z
+  entries live,: položek živých,
+  planned: v plánu
+  Chapter: Kapitola
+  plates: tabulí
+  Call the MCP tool: Zavolat nástroj MCP
+  "on #/mcp": "na #/mcp"
+  tool: nástroj
+  Built for people who need to see it, and agents that need to trust it: Pro lidi, kteří to chtějí vidět, a pro agenty, kteří se na to musí spolehnout
+  One catalogue, one set of tested kernels, four ways in.: Jeden katalog, jedna sada otestovaných jader, čtyři cesty dovnitř.
+  Learners and teachers: Studenti a učitelé
+  Guess what an algorithm will do, then watch it. Every knob is exposed and every link reproduces the exact picture for a class.: Odhadněte, co algoritmus udělá, a pak se dívejte. Každý parametr lze měnit a každý odkaz ukáže celé třídě přesně týž obrázek.
+  Engineers: Vývojáři
+  Race algorithms on your own data, read the measured operation counts and growth exponents, and compose them into typed flows.: Nechte algoritmy závodit na vlastních datech, přečtěte si naměřené počty operací i exponenty růstu a skládejte je do typovaných toků.
+  AI agents: Agenti AI
+  Claude Code gets exact answers from tested kernels instead of reasoning them out; browser agents get the same tools from this page through WebMCP.: Claude Code dostane přesné odpovědi z otestovaných jader, místo aby je odvozoval úvahou; agenti v prohlížeči mají tytéž nástroje z této stránky přes WebMCP.
+  Researchers: Výzkumníci
+  Livebooks recompute only what a change touches and check every answer against an independent algorithm; a Gist shares the whole experiment.: Živé sešity přepočítají jen to, čeho se změna týká, a každou odpověď ověří nezávislým algoritmem; celý experiment nasdílíte jako Gist.
+  Frequently asked questions: Časté otázky
+  Why not just ask an AI?: Proč se prostě nezeptat AI?
+  A language model writes a likely answer; on its own it does not run the algorithm. With these tools it sends your input to a tested kernel and reports what was computed. The same call gives the same answer again, so you can check it.: Jazykový model napíše pravděpodobnou odpověď; sám o sobě algoritmus nespustí. S těmito nástroji pošle váš vstup otestovanému jádru a oznámí, co se spočítalo. Stejné volání dá znovu stejnou odpověď, takže ji můžete ověřit.
+  What exactly does the install line do?: Co přesně instalační řádek udělá?
+  It downloads: Stáhne
+  from this site, which fetches the MCP host and the WebAssembly runtime named in the build's manifest, refuses any file whose SHA-256 differs, runs a self-test against a committed reference answer, and only then registers the server with: z tohoto webu; ten načte hostitele MCP a běhové prostředí WebAssembly uvedené v manifestu sestavení, odmítne každý soubor s jiným SHA-256, spustí vlastní test proti uložené referenční odpovědi a teprve potom zaregistruje server příkazem
+  Read install.sh: Přečíst install.sh
+  Does any of my data leave my machine?: Opouštějí moje data počítač?
+  No. The tools run locally in Node.js from WebAssembly, with no network access of their own. In the browser, plates and your uploaded data stay in the tab; WebMCP tools answer inside the page.: Ne. Nástroje běží místně v Node.js z WebAssembly a samy k síti nepřistupují. V prohlížeči zůstávají tabule i nahraná data v dané kartě; nástroje WebMCP odpovídají uvnitř stránky.
+  How do I update or remove it?: Jak nástroje aktualizuji nebo odstraním?
+  Run the same line again to update. The uninstall line in step 1 removes the registration and every file it installed.: Aktualizujete je opětovným spuštěním téhož řádku. Odinstalační řádek v kroku 1 odstraní registraci i všechny nainstalované soubory.
+  How do I know the answers are right?: Jak poznám, že jsou odpovědi správné?
+  Every kernel is tested against independent references, and every tool answers its reference request with the committed fixture, byte for byte, in Rust, in Node and in this page. A plate's claims are checked by every build.: Každé jádro se testuje proti nezávislým referencím a každý nástroj odpoví na referenční požadavek bajt po bajtu stejně jako uložený vzor, v Rustu, v Node i na této stránce. Tvrzení tabulí ověřuje každé sestavení.
+  What does it cost?: Kolik to stojí?
+  Nothing. algoglyph is open source under the MIT licence; the site, the tools and the code are free.: Nic. algoglyph je open source pod licencí MIT; web, nástroje i kód jsou zdarma.
+  Read the licence: Přečíst licenci
+  Does it work offline?: Funguje to offline?
+  Yes. After the first visit a service worker keeps the site, the plates and the livebooks; the installed tools never needed the network.: Ano. Po první návštěvě uchová service worker web, tabule i živé sešity; nainstalované nástroje síť nikdy nepotřebovaly.
+  Stop guessing what an algorithm will do: Přestaňte hádat, co algoritmus udělá
+  Pick a plate and watch it now, or give Claude Code: Vyberte si tabuli a hned se dívejte, nebo dejte Claude Code
+  tested tools with one line. Free, open source, and nothing leaves your machine.: otestovaných nástrojů jediným řádkem. Zdarma, open source a nic neopustí váš počítač.
+  Star it on GitHub: Dát hvězdičku na GitHubu
+  Every catalogued algorithm, wing by wing; a live one opens its plate.: Všechny algoritmy katalogu po křídlech; živý otevře svou tabuli.
+  Every catalogued algorithm whose title, summary, tags or shelf match.: Všechny algoritmy katalogu, jejichž název, popis, štítky nebo police odpovídají hledání.
+  Show pictures: Zobrazit obrázky
+  Run all: Spustit všechny
+  Compare in: "Porovnat:"
+  Live plates: Živé tabule
+  Planned: V plánu
+  Shelves: Police
+  "% of these entries are live": "% těchto položek je živých"
+  Open,: Otevřít,
+  compared: k porovnání
+  Showing: Zobrazeno
+  ", matching “": ", odpovídá „"
+  Search, e.g. heap, Dijkstra: Hledat, např. halda, Dijkstra
+  Show the plates as: Zobrazit tabule jako
+  Pictures: Obrázky
+  All running: Všechny v běhu
+  Filter by status: Filtrovat podle stavu
+  Live: Živé
+  PL.: TAB.
+  bespoke plate: samostatná tabule
+  Complexity: Složitost
+  In the lab: V laboratoři
+  Read the entry: Přečíst položku
+  Nothing here matches: Nic tu neodpovídá
+  Search looks in titles, summaries, tags and shelf names, with accents and case ignored.: Hledá se v názvech, popisech, štítcích a názvech polic, bez ohledu na diakritiku a velikost písmen.
+  Clear the filters: Zrušit filtry
+  "Say what you want computed. The page reads the intent, derives a plan from the declared steps and the facts of your data, draws it, and runs it in your browser: no server, no key, no model. Every step, binding and number below comes from that plan and that run, and the export reproduces them.": "Řekněte, co chcete spočítat. Stránka přečte záměr, z deklarovaných kroků a vlastností vašich dat odvodí plán, nakreslí ho a spustí ve vašem prohlížeči: bez serveru, bez klíče, bez modelu. Každý krok, vazba i číslo níže pochází z tohoto plánu a běhu a export je zopakuje."
+  MCP connection: Připojení MCP
+  The site is an MCP server at: Web je server MCP na adrese
+  ": its server card, its tools and an example call of each are files derived from the capability registry when the site is built, and a JSON-RPC request POSTed there is answered in this browser by the service worker, with the native server's code compiled to wasm. Claude Code and other clients outside the browser install the same server with the line below.": ": jeho karta, nástroje i ukázkové volání každého z nich jsou soubory odvozené z registru schopností při sestavení webu a na požadavek JSON-RPC odeslaný metodou POST odpoví v tomto prohlížeči service worker kódem nativního serveru přeloženým do wasm. Claude Code a další klienti mimo prohlížeč si tentýž server nainstalují řádkem níže."
+  Capability coverage: Pokrytí schopností
+  Algorithm graph: Graf algoritmů
+  A graph of typed algorithm nodes, opened from the code a link carries. Each node is derived from a package's capability and compiled contract; the graph is checked before it runs, and Run executes each package, unedited, in this browser. It is separate from the: Graf typovaných uzlů s algoritmy, otevřený z kódu, který nese odkaz. Každý uzel je odvozen ze schopnosti balíčku a jeho přeloženého kontraktu; graf se před během zkontroluje a Spustit provede každý balíček beze změny v tomto prohlížeči. Je oddělený od nástroje
+  flow editor: editor toků
+  ", whose nodes are catalogue kernels.": ", jehož uzly jsou jádra katalogu."
+  "Code and docs:": "Kód a dokumentace:"
+  Volume: Svazek
+  ", chapter": ", kapitola"
+  Read the chapter in the online edition: Přečíst kapitolu v online vydání
+  Fig.: Obr.
+  Play: Přehrát
+  Pause: Pozastavit
+  Step: Krok
+  Reseed: Nové semínko
+  Reset view: Obnovit pohled
+  Defaults: Výchozí
+  Full screen: Celá obrazovka
+  Previous and next live plate: Předchozí a následující živá tabule
+  "Previous:": "Předchozí:"
+  "Next:": "Další:"
+  Code and docs: Kód a dokumentace
+  "Certified answers:": "Certifikované odpovědi:"
+  This algorithm is catalogued and not yet running. It is planned for the: Tento algoritmus je v katalogu, ale zatím neběží. Je v plánu pro
+  bespoke plates: samostatné tabule
+  "Why it is here:": "Proč je tady:"
+  Tags: Štítky
+  Vol.: Sv.
+  ", ch.": ", kap."
+  ", Fig.": ", obr."
+  Read the figure in the online edition: Přečíst si obrázek v online vydání
+  "The model:": "Model:"
+  "Previous: Fig.": "Předchozí: obr."
+  "Next: Fig.": "Další: obr."
+  On this page: Na této stránce
+  Questions: Otázky
+  What this setup shows: Co toto nastavení ukazuje
+  checked by every build: ověřuje každé sestavení
+  The run above is a short demonstration, a few hundred particles. Each claim is computed at its own size, on its Run line, by every build.: Běh výše je krátká ukázka s několika sty částicemi. Každé tvrzení počítá každé sestavení ve vlastní velikosti, uvedené na řádku Běh.
+  Reads: Čte
+  Expects: Očekává
+  this page’s setup,: nastavení této stránky,
+  Figure numbers and sections compared with the online edition by: Čísla obrázků a oddílů porovnal s online vydáním
+  on: dne
+  The source gives: Pramen uvádí
+  as almost the same chapter.: jako téměř stejnou kapitolu.
+  The text, captions and drawings of the lectures are not reproduced here; the picture is this site's own model.: Text, popisky ani kresby přednášek se tu nepřebírají; obrázek je vlastní model tohoto webu.
+  Steps of the experiment: Kroky experimentu
+  Predict: Odhad
+  Run both: Spustit obojí
+  Compare and change the map: Porovnat a změnit mapu
+  Your guess: Váš odhad
+  Both are searching: Obě hledají
+  What do you expect?: Co očekáváte?
+  Both search the map below from S to G. A guess is optional and stays in this tab.: Obě prohledávají mapu níže z S do G. Odhad je dobrovolný a zůstane v této kartě.
+  Not sure: Nevím
+  Run controls: Ovládání běhu
+  Run again: Spustit znovu
+  Resume: Pokračovat
+  Step once: Jeden krok
+  Skip to the result: Přejít na výsledek
+  Reset run: Vrátit běh na začátek
+  Restore default scenario: Obnovit výchozí scénář
+  A step is at most one cell per search. Reset run starts this map over; Restore default scenario brings back the first map and clears your guess.: Krok je nejvýše jedno pole na každé hledání. Vrátit běh na začátek spustí tuto mapu znovu; Obnovit výchozí scénář vrátí první mapu a smaže váš odhad.
+  Camera on: Kamera zapnutá
+  Stop the camera: Vypnout kameru
+  What the picture takes: Co obrázek přijímá
+  Computed by the runtime capability: Počítá schopnost běhového prostředí
+  ; its contract is in capabilities.json: ; její kontrakt je v capabilities.json
+  Where the charts sit (C): Umístění grafů (C)
+  Beside: Vedle
+  Over: Přes obraz
+  Below: Pod obrazem
+  off screen: mimo obrazovku
+  What happened: Co se stalo
+  Change one condition and guess again: Změňte jednu podmínku a odhadněte znovu
+  "Or move the passage, the goal or the estimate under Parameters. A change starts a new scenario: the old result and your guess are cleared.": "Nebo v Parametrech přesuňte průchod, cíl či odhad. Změna začne nový scénář: starý výsledek i váš odhad se smažou."
+  "This could not start:": "Nepodařilo se spustit:"
+  Your system asks for reduced motion, so plates start paused. Press Play or Step to run it.: Váš systém žádá omezení pohybu, tabule proto začínají pozastavené. Spustíte je tlačítkem Přehrát nebo Krok.
+  Charts: Grafy
+  Hide: Skrýt
+  Show: Zobrazit
+  Chart or table: Graf nebo tabulka
+  Chart: Graf
+  Table: Tabulka
+  against: proti
+  Series: Řada
+  Readout: Údaj
+  seed: semínko
+  Readouts appear once the plate runs.: Údaje se objeví, jakmile tabule běží.
+  This picture, reproducibly: Tento obrázek, opakovatelně
+  Copy link: Kopírovat odkaz
+  A copied link carries your data.: Zkopírovaný odkaz nese vaše data.
+  Your arm, by camera: Vaše paže kamerou
+  "Show one arm from the side, or your head, trunk and arms. A pose model finds the shoulder, elbow and wrist on this device: no picture is stored or sent, and no point enters a link.": "Ukažte jednu paži z boku, nebo hlavu, trup a paže. Model pózy najde rameno, loket a zápěstí v tomto zařízení: žádný snímek se neukládá ani neposílá a žádný bod se nedostane do odkazu."
+  Use your camera (: Použít kameru (
+  Arm to read: Kterou paži číst
+  The one seen better: Tu lépe viditelnou
+  My left arm: Moji levou paži
+  My right arm: Moji pravou paži
+  Pose model loaded: Model pózy načten
+  Your camera, mirrored; the picture stays on this device: Vaše kamera, zrcadlově; obraz zůstává v tomto zařízení
+  "The first press downloads the model: MoveNet SinglePose Thunder by Google, on TensorFlow.js.": "První stisk stáhne model: MoveNet SinglePose Thunder od Googlu, na TensorFlow.js."
+  authors and sources: autoři a prameny
+  Parameters: Parametry
+  "Not used with your data: it shapes the generated input.": "S vašimi daty se nepoužije: tvaruje vygenerovaný vstup."
+  restarts: spustí znovu
+  "Read in this tab only: nothing is uploaded or stored.": "Čte se jen v této kartě: nic se nenahrává ani neukládá."
+  with the columns: se sloupci
+  This link was made with a local file of: Tento odkaz vznikl s místním souborem o
+  rows (digest: řádcích (otisk
+  ). Attach it to restore it; until then the plate runs its default input.: ). Připojte ho a stav se obnoví; do té doby běží tabule na výchozím vstupu.
+  This is the data the link was made with.: Toto jsou data, se kterými odkaz vznikl.
+  "This is not the data the link was made with: its digest differs.": "Toto nejsou data, se kterými odkaz vznikl: jejich otisk se liší."
+  Attach data to run on it; until then the plate runs its default input.: Připojte data a tabule poběží na nich; do té doby běží na výchozím vstupu.
+  "Or point your camera at a surface: the page takes one frame, averages its colour and builds a spectrum of that colour, which then runs like a file. The frame stays in this tab and is dropped at once, and the camera is switched off.": "Nebo namiřte kameru na nějaký povrch: stránka pořídí jeden snímek, zprůměruje jeho barvu a sestaví z ní spektrum, které pak běží jako soubor. Snímek zůstane v této kartě a hned se zahodí a kamera se vypne."
+  Take a camera frame: Pořídit snímek kamerou
+  Choose a file: Vybrat soubor
+  or drag and drop: nebo přetáhněte
+  Or paste it: Nebo vložte data
+  Use pasted data: Použít vložená data
+  Remove your data: Odebrat vaše data
+  "This data was not used:": "Tato data se nepoužila:"
+  ; pick it in the parameters to run on it.: ; vyberte je v parametrech a tabule poběží na nich.
+  A copied link carries your data. Share it only where you would share the data itself.: Zkopírovaný odkaz nese vaše data. Sdílejte ho jen tam, kde byste sdíleli i data samotná.
+  "A copied link does not carry your data, only its row count and digest: whoever opens it sees the default input until they attach the same file.": "Zkopírovaný odkaz vaše data nenese, jen počet řádků a otisk: kdo ho otevře, uvidí výchozí vstup, dokud nepřipojí tentýž soubor."
+  Try it: Vyzkoušejte
+  "The algorithm as its Rhai package: type a request at the prompt and the package runs in this browser, in the lab module (the native runtime compiled to WebAssembly), with its own check. The same package is the MCP tool and the API.": "Algoritmus jako balíček v Rhai: napište požadavek do příkazového řádku a balíček poběží v tomto prohlížeči, v modulu laboratoře (nativní běhové prostředí přeložené do WebAssembly), i s vlastní kontrolou. Tentýž balíček je nástrojem MCP i rozhraním API."
+  How to read it: Jak to číst
+  Compare it in the lab: Porovnat v laboratoři
+  Learning: Učení
+  Read first: Nejdřív si přečtěte
+  "Misconception:": "Častý omyl:"
+  "Question:": "Otázka:"
+  Properties: Vlastnosti
+  Before: Předtím
+  After: Potom
+  Always true: Vždy platí
+  Limits: Meze
+  Bounds: Meze složitosti
+  counting: počítá se
+  Claims: Tvrzení
+  Experiments: Experimenty
+  "Try:": "Zkusit:"
+  Evidence: Doklady
+  Implemented: Implementováno
+  Not implemented: Neimplementováno
+  Tested by its engine harness: Testováno sadou svého enginu
+  Unit-tested: S jednotkovými testy
+  No test names it yet: Zatím ho nejmenuje žádný test
+  claim: tvrzení
+  claims: tvrzení
+  "Next step:": "Další krok:"
+  In this lab: V této laboratoři
+  Each pane runs one algorithm on the same keys with the same operation budget per frame; the number on a pane is the order it finished in. The chart beside or below the panes is measured, one run per size, and the readout's growth exponent is the least-squares slope of that run on a log–log scale.: Každý panel spouští jeden algoritmus na stejných klíčích se stejným rozpočtem operací na snímek; číslo na panelu je pořadí, v jakém skončil. Graf vedle panelů nebo pod nimi je změřený, jeden běh na velikost, a exponent růstu v údajích je směrnice proložená tímto během metodou nejmenších čtverců v logaritmickém měřítku.
+  · algorithms and physics drawn as glyphs: · algoritmy a fyzika kreslené jako glyfy
+  Source: Zdrojový kód
+  Supervised by Majordomus: Pod dohledem Majordomu
+  Keyboard: Klávesnice
+  Close: Zavřít
+  Watch algorithms and physics run in your browser, compare what each one costs, and give Claude the same tested code to compute with. Free and open source.: Sledujte ve svém prohlížeči algoritmy a fyziku v běhu, porovnejte, co který stojí, a dejte Claudovi k počítání tentýž otestovaný kód. Zdarma a open source.
+  "algoglyph: see how algorithms work": "algoglyph: podívejte se, jak algoritmy pracují"
+  "A mosaic of algoglyph plates: sorting tapestries, mazes, fractals, pendulums and attractors on a dark ground.": "Mozaika tabulí algoglyphu: gobelíny řazení, bludiště, fraktály, kyvadla a atraktory na tmavém pozadí."
+  Language: Jazyk

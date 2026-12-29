@@ -1,0 +1,649 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  aaa-rational-approximation:
+    title: Racionální aproximace AAA
+    summary: Hladově přidává opěrné body do barycentrického racionálního tvaru a jeho váhy určuje metodou nejmenších čtverců.
+    of: sha256:27436e9bdf2a758e
+  adams-bashforth:
+    title: Adamsovy–Bashforthovy metody
+    summary: Explicitní vícekrokové vzorce, které pro další krok extrapolují polynom proložený minulými sklony.
+    of: sha256:424d7603519987f3
+  adams-moulton:
+    title: Adamsova–Moultonova metoda prediktor–korektor
+    summary: Předpoví hodnotu Adamsovým–Bashforthovým vzorcem a opraví ji implicitním Adamsovým–Moultonovým vzorcem přes nový bod.
+    of: sha256:d718a07357e041d1
+  adaptive-quadrature:
+    title: Adaptivní kvadratura
+    summary: Dělí interval jen tam, kde odhad ještě není dost dobrý.
+    of: sha256:135c9279ff401012
+  additive-congruential:
+    title: Aditivní kongruenční generátor
+    summary: Každé číslo je součtem dvou dřívějších v posuvném registru, s velmi dlouhou periodou.
+    of: sha256:e03ee2f512efa8f5
+  aitken-delta-squared:
+    title: Aitkenův delta-kvadrát proces
+    summary: Urychlí lineárně konvergentní posloupnost tím, že ze tří po sobě jdoucích hodnot vyloučí geometrický člen chyby.
+    of: sha256:ef418508f21ad8b5
+  alias-method:
+    title: Aliasová metoda
+    summary: Kolo štěstí má pole tak široká, jak jsou výhry pravděpodobné. Kdo chce z úhlu poznat pole, postupuje po hranicích, dokud úhel nepřekročí. Alastair Walker v 70. letech 20. století zjistil, že pole lze rozstříhat a poskládat znovu tak, že se už nemusí nic hledat.
+    of: sha256:86c9132071ff7013
+  arnoldi-iteration:
+    title: Arnoldiho iterace
+    summary: Sestaví ortonormální bázi Krylovova prostoru a Hessenbergovu projekci, jejíž vlastní čísla aproximují vlastní čísla matice.
+    of: sha256:06854278044625bd
+  baby-step-giant-step:
+    title: Baby-step giant-step
+    summary: Vyřeší diskrétní logaritmus v čase O(√n) tak, že velkými skoky hledá shodu s tabulkou malých kroků.
+    of: sha256:08f717276ed5f85b
+  backward-differentiation-formulas:
+    title: Metody zpětných diferencí (BDF)
+    summary: Implicitní vícekrokové metody, které derivují interpolant proložený minulými hodnotami; pro tuhé soustavy jsou stabilní.
+    of: sha256:89890443af5e1eef
+  barnsley-fern:
+    title: Barnsleyho kapradina
+    summary: Vykreslí kapradinu jako atraktor čtyř afinních zobrazení, používaných náhodně s pevnými pravděpodobnostmi.
+    of: sha256:6c25b8b73fe9640a
+  bernstein-approximation:
+    title: Aproximace Bernsteinovými polynomy
+    summary: Aproximuje spojitou funkci na [0,1] binomicky váženým průměrem jejích vzorků, čímž dokazuje Weierstrassovu větu.
+    of: sha256:def7d0a9d2c096f4
+  bfgs:
+    title: Kvazinewtonovská metoda BFGS
+    summary: Z rozdílů gradientů sestavuje aproximaci inverzního Hessiánu a používá ji ke krokům podobným Newtonovým.
+    of: sha256:db5274a989a2fdef
+  bicgstab:
+    title: BiCGSTAB
+    summary: Varianta metody bikonjugovaných gradientů se stabilizujícím krokem minimalizace rezidua a krátkými rekurencemi pro nesymetrické soustavy.
+    of: sha256:fed73da38d4c316e
+  binary-exponentiation:
+    title: Binární umocňování
+    summary: Spočítá x^n pomocí O(log n) násobení průchodem bitů exponentu.
+    of: sha256:ef988ed315ec2d09
+  binary-gcd:
+    title: Binární algoritmus největšího společného dělitele
+    summary: Spočítá největší společný dělitel pouze odčítáním, testy parity a posuny.
+    of: sha256:be8be4b947104571
+  bisection-method:
+    title: Metoda půlení intervalu
+    summary: Půlí interval se změnou znaménka, dokud není užší než tolerance; každým krokem získá jeden bit.
+    of: sha256:d3f1675c008b5401
+  booth-multiplication:
+    title: Boothův algoritmus násobení
+    summary: Násobí celá čísla ve dvojkovém doplňku tak, že souvislé úseky jedniček v násobiteli překóduje na jedno přičtení a jedno odečtení.
+    of: sha256:26848aa4fc81dc27
+  box-counting-dimension:
+    title: Mřížková (box-counting) dimenze
+    summary: Odhadne fraktální dimenzi podle toho, jak roste počet obsazených čtverců při zmenšování jejich velikosti.
+    of: sha256:bc55c8caecc41ad2
+  box-muller:
+    title: Boxova–Mullerova transformace
+    summary: Dvě rovnoměrně rozdělená čísla převedená rotací a logaritmem na dvě nezávislá normálně rozdělená.
+    of: sha256:e11c17671bcdd674
+  brent-method:
+    title: Brentova metoda
+    summary: Kombinuje půlení intervalu, metodu sečen a inverzní kvadratickou interpolaci, aby udržela kořen v intervalu a rychle konvergovala.
+    of: sha256:ad6fe53750e9429f
+  bulirsch-stoer:
+    title: Bulirschova–Stoerova metoda
+    summary: Provede velký krok modifikovaným pravidlem středního bodu s několika počty podkroků a extrapoluje k nulovému kroku.
+    of: sha256:4f9bb136f7ac7842
+  burning-ship-fractal:
+    title: Fraktál Hořící loď
+    summary: Únikový fraktál zobrazení z → (|Re z| + i|Im z|)² + c, jehož absolutní hodnoty narušují symetrii Mandelbrotovy množiny.
+    of: sha256:1d054057fdd8d198
+  canonical-correlation-analysis:
+    title: Kanonická korelační analýza
+    summary: Najde dvojice lineárních projekcí dvou skupin proměnných, které jsou navzájem co nejvíce korelované.
+    of: sha256:2f851c0d0316831e
+  chaos-game:
+    title: Hra chaosu
+    summary: Kreslí Sierpińského trojúhelník opakovanými skoky do poloviny vzdálenosti k náhodně zvolenému vrcholu.
+    of: sha256:c29dfef8cc952500
+  chebyshev-approximation:
+    title: Čebyševova aproximace
+    summary: Rozvine funkci do Čebyševových polynomů a rozvoj usekne, čímž získá polynomiální aproximaci blízkou minimaxové.
+    of: sha256:7c767e1653730df1
+  cholesky-decomposition:
+    title: Choleského rozklad
+    summary: Rozloží symetrickou pozitivně definitní matici na součin L a její transpozice s poloviční prací oproti LU.
+    of: sha256:4ca35221791921fc
+  civil-days:
+    title: Dny z kalendářního data a zpět
+    summary: Počet dnů mezi 1970-01-01 a datem proleptického gregoriánského kalendáře pouze v celočíselné aritmetice a z tohoto počtu zpět datum.
+    of: sha256:6a59a53806017aba
+  clenshaw-curtis-quadrature:
+    title: Clenshawova–Curtisova kvadratura
+    summary: Integruje rozvojem integrandu do Čebyševových polynomů ze vzorků v jejich extrémech, který lze spočítat kosinovou transformací.
+    of: sha256:ea3d9923f0ea67f7
+  clenshaw-recurrence:
+    title: Clenshawova rekurence
+    summary: Vyhodnotí součet ortogonálních polynomů zpětnou tříčlennou rekurencí, aniž by tyto polynomy sestavovala.
+    of: sha256:ef19433d220974c2
+  cma-es:
+    title: CMA-ES
+    summary: Vzorkuje kandidáty z vícerozměrného normálního rozdělení, jehož kovariance se přizpůsobuje dráze úspěšných kroků.
+    of: sha256:1dda07bc76d3feba
+  collatz-coral:
+    title: Collatzův korál
+    summary: "Tisíce Collatzových posloupností kreslených pozpátku od 1, které se v sudých krocích ohýbají na jednu stranu a v lichých na druhou: společné konce srůstají v korál."
+    of: sha256:7f2442aeccbb11aa
+  combinatorial-number-system:
+    title: Kombinatorická číselná soustava
+    summary: Bijekce mezi k-prvkovými podmnožinami a celými čísly zapsanými jako součty kombinačních čísel; přímo převádí kombinaci na pořadí a zpět.
+    of: sha256:f4cd77a5b3eb6d2a
+  complex-limits:
+    title: Limity v komplexní rovině
+    summary: Posloupnost komplexních čísel kráčející ke své limitě, nakreslená v rovině i v logaritmickém měřítku vzdálenosti od limity.
+    of: sha256:ace8c0d415480a95
+  complex-step-derivative:
+    title: Derivace s komplexním krokem
+    summary: Bere imaginární část f(x+ih)/h, a získá tak první derivaci bez ztráty platných číslic při odčítání.
+    of: sha256:a5aa6d770b9f09c7
+  conjugate-gradient:
+    title: Metoda sdružených gradientů
+    summary: Řeší soustavy se symetrickou pozitivně definitní maticí minimalizací podél vzájemně sdružených směrů.
+    of: sha256:83ac50ac04ffd618
+  continued-fractions:
+    title: Rozvoj do řetězového zlomku
+    summary: Rozvine reálné číslo do částečných podílů, jejichž sblížené zlomky jsou jeho nejlepšími racionálními aproximacemi.
+    of: sha256:5f62c933bf9e81e5
+  cordic:
+    title: CORDIC
+    summary: Počítá goniometrické, hyperbolické a logaritmické funkce pomocí posunů, sčítání a tabulky arkustangent.
+    of: sha256:36f6647fc4a4b85f
+  cubic-splines:
+    title: Kubické splajny
+    summary: Po částech kubické polynomy navazující na sebe sklonem i křivostí, bez zvlnění.
+    of: sha256:e9e1a36413f81b53
+  cuthill-mckee:
+    title: Obrácené Cuthillovo–McKeeovo uspořádání
+    summary: Přečísluje řídkou matici podle hladin prohledávání do šířky, aby zmenšilo šířku jejího pásu a zaplnění při rozkladu.
+    of: sha256:c313cbf41d8db5b0
+  de-boor-b-splines:
+    title: B-splajny de Boorovým algoritmem
+    summary: Vyhodnotí B-splajnovou křivku opakovanými konvexními kombinacemi řídicích bodů podle uzlového vektoru.
+    of: sha256:06358c88d02abf54
+  diamond-square:
+    title: Terén algoritmem diamond-square
+    summary: Vytvoří fraktální terén tak, že střídavě průměruje rohy a středy mřížky a přičítá zmenšující se náhodné odchylky.
+    of: sha256:e061c0533296ec8d
+  differential-evolution:
+    title: Diferenciální evoluce
+    summary: Mutuje kandidáty přičtením škálovaných rozdílů jiných členů populace a zkušebního jedince ponechá jen tehdy, když je lepší.
+    of: sha256:1831ee4f33b36466
+  dormand-prince:
+    title: Dormandova–Princeova metoda
+    summary: Vnořená dvojice Rungeových–Kuttových metod řádu 5(4), jejíž poslední stupeň je prvním stupněm dalšího kroku, s adaptivním řízením kroku.
+    of: sha256:cafe2c184b9460e5
+  durand-kerner:
+    title: Durandova–Kernerova metoda
+    summary: Zpřesňuje všechny kořeny polynomu současně Weierstrassovou opravou použitou na každý odhad.
+    of: sha256:048e768a78e5863a
+  elgamal:
+    title: Šifrování ElGamal
+    summary: Randomizované šifrování s veřejným klíčem, které zprávu maskuje čerstvou sdílenou hodnotou podle Diffieho a Hellmana.
+    of: sha256:386541d6e81b2056
+  elliptic-curve-double-and-add:
+    title: Skalární násobení na eliptické křivce
+    summary: Spočítá kP na eliptické křivce zdvojováním a sčítáním podle bitů čísla k; je to jádro kryptografie eliptických křivek.
+    of: sha256:8804f4493da6153f
+  estrin-scheme:
+    title: Estrinovo schéma
+    summary: Vyhodnotí polynom párováním koeficientů do stromu, takže nezávislá násobení mohou běžet paralelně.
+    of: sha256:a0c4e6d6bee1037c
+  euclid-gcd:
+    title: Euklidův algoritmus
+    summary: Největší společný dělitel opakovaným počítáním zbytků, nejstarší používaný algoritmus.
+    of: sha256:c83141f0f493d7b8
+  euler-method:
+    title: Eulerova metoda
+    summary: Postupuje v řešení ODR podle sklonu na začátku každého kroku; chyba je úměrná délce kroku.
+    of: sha256:01790caebc814bb7
+  fermat-factorisation:
+    title: Fermatova faktorizační metoda
+    summary: Rozloží liché číslo tak, že hledá jeho vyjádření jako rozdíl dvou čtverců.
+    of: sha256:3e7336d5d5845369
+  finite-differences:
+    title: Konečné diference
+    summary: Derivace pouze z funkčních hodnot a krok, který je dost malý, ale ne menší, než je třeba.
+    of: sha256:57771bf254d3e8ea
+  forward-mode-autodiff:
+    title: Automatické derivování v přímém režimu
+    summary: Pomocí duálních čísel šíří programem derivace spolu s hodnotami, přesně až na zaokrouhlení.
+    of: sha256:988107ae00547471
+  francis-qr-algorithm:
+    title: Francisův QR algoritmus
+    summary: Spočítá všechna vlastní čísla opakovanými QR kroky s posunem na Hessenbergově matici, dokud se nestane trojúhelníkovou.
+    of: sha256:910ba1097871faff
+  fritsch-carlson-monotone:
+    title: Monotónní kubická interpolace
+    summary: Upraví sklony Hermitových kubik tak, aby interpolant zachoval monotonii dat a nepřekmitl.
+    of: sha256:782a16fa5c7e65cf
+  gauss-kronrod-quadrature:
+    title: Gaussova–Kronrodova kvadratura
+    summary: Rozšíří Gaussovo pravidlo o proložené uzly, takže jedna sada vyhodnocení dá odhad i jeho chybu.
+    of: sha256:e3e68ffb89f4648f
+  gauss-legendre-quadrature:
+    title: Gaussova–Legendrova kvadratura
+    summary: Pomocí n uzlů v kořenech Legendrova polynomu přesně integruje každý polynom stupně 2n-1.
+    of: sha256:7c4fa876cea1775b
+  gauss-newton:
+    title: Gaussova–Newtonova metoda
+    summary: Řeší nelineární nejmenší čtverce tak, že v každé iteraci linearizuje rezidua a vyřeší krok lineárních nejmenších čtverců.
+    of: sha256:a8e08ed12bf9633c
+  gauss-seidel:
+    title: Gaussova–Seidelova metoda
+    summary: Prochází neznámé a každou nově spočtenou hodnotu ihned použije, což obvykle sníží počet Jacobiho iterací na polovinu.
+    of: sha256:9a60f7f3ea8fc242
+  gaussian-elimination:
+    title: Gaussova eliminace
+    summary: Eliminuje neznámé sloupec po sloupci s výběrem největšího prvku jako pivotu a poté zpětně dosadí.
+    of: sha256:b6b387b5af67814a
+  genetic-algorithm:
+    title: Genetický algoritmus
+    summary: Vyvíjí populaci kandidátních řešení selekcí, křížením a mutací.
+    of: sha256:2b6d6deb04973e75
+  givens-rotations:
+    title: Givensovy rotace
+    summary: Nulují jednotlivé prvky matice rovinnými rotacemi; hodí se pro řídké a průběžně aktualizované QR úlohy.
+    of: sha256:e0aaaea3e079a4b5
+  gmres:
+    title: GMRES
+    summary: Minimalizuje reziduum na rostoucím Krylovově podprostoru sestaveném Arnoldiho iterací, pro obecné nesymetrické soustavy.
+    of: sha256:b8147f43cadba84c
+  golden-section-search:
+    title: Metoda zlatého řezu
+    summary: Každým vyhodnocením funkce zúží interval kolem jednorozměrného minima v poměru zlatého řezu.
+    of: sha256:3d32bc2bed15f49f
+  gospers-hack:
+    title: Gosperův trik
+    summary: Přejde od bitové masky k nejbližšímu většímu celému číslu se stejným počtem jedničkových bitů, a vyjmenuje tak k-prvkové podmnožiny.
+    of: sha256:c97f646439fb9ec9
+  gradient-descent:
+    title: Gradientní sestup
+    summary: Minimalizuje diferencovatelnou funkci opakovanými kroky proti směru jejího gradientu.
+    of: sha256:3d740ec48f391eb2
+  halley-method:
+    title: Halleyova metoda
+    summary: Pomocí první a druhé derivace proloží racionální oskulační funkci a konverguje kubicky.
+    of: sha256:3c0472699a56c543
+  halton-sequence:
+    title: Haltonova posloupnost
+    summary: Množina bodů s nízkou diskrepancí sestavená z radikálních inverzí v nesoudělných základech, používaná místo náhodných bodů.
+    of: sha256:0474ef100a4df712
+  heun-method:
+    title: Heunova metoda
+    summary: Průměruje sklony na obou koncích zkušebního Eulerova kroku, čímž vznikne prediktor–korektor druhého řádu.
+    of: sha256:d918c71c044ad10c
+  horner-evaluation:
+    title: Hornerovo schéma
+    summary: Vyhodnotí polynom pomocí n násobení postupným vnořováním od nejvyššího koeficientu.
+    of: sha256:7499e0eec426684b
+  householder-qr:
+    title: Householderův QR rozklad
+    summary: Převede matici na horní trojúhelníkový tvar posloupností zrcadlení, čímž dá stabilní QR rozklad.
+    of: sha256:9728ab928e57884d
+  huber-robust-regression:
+    title: Robustní regrese (Huberova ztráta)
+    summary: Proloží přímku se ztrátou, která je pro malá rezidua kvadratická a pro velká lineární, takže několik odlehlých hodnot proložení nestrhne.
+    of: sha256:1596f5cd25c07ecb
+  hyper-dual-numbers:
+    title: Hyperduální čísla
+    summary: Přesné první a druhé derivace z jediného vyhodnocení v hyperduální aritmetice, bez chyby délky kroku a bez ztráty číslic při odčítání.
+    of: sha256:f924aa940f94899d
+  jacobi-eigenvalue:
+    title: Jacobiho algoritmus pro vlastní čísla
+    summary: Diagonalizuje symetrickou matici průchodem rovinných rotací, z nichž každá vynuluje jednu dvojici mimodiagonálních prvků.
+    of: sha256:bcd2775f78226de9
+  jacobi-iterative-method:
+    title: Jacobiho iterace pro lineární soustavy
+    summary: Každou neznámou přepočítá z hodnot ostatních v předchozí iteraci; konverguje pro diagonálně dominantní soustavy.
+    of: sha256:9cf057a7d4e15896
+  jenkins-traub:
+    title: Jenkinsův–Traubův algoritmus
+    summary: Hledá kořeny polynomu jeden po druhém iteracemi H-polynomů s posunem a deflací.
+    of: sha256:09434975eeb0f315
+  kahan-summation:
+    title: Kahanovo kompenzované sčítání
+    summary: Sčítá čísla s plovoucí řádovou čárkou a ztracené nejnižší bity přenáší v opravném členu.
+    of: sha256:e7f817bbc72369f0
+  karatsuba:
+    title: Násobení polynomů metodou rozděl a panuj
+    summary: "Tři součiny poloviční velikosti místo čtyř: n^1.58 místo n²."
+    of: sha256:cee7684ca914854f
+  karmarkar-interior-point:
+    title: Karmarkarova metoda vnitřního bodu
+    summary: Řeší úlohy lineárního programování v polynomiálním čase projektivními kroky vnitřkem přípustné oblasti.
+    of: sha256:b73f62f52ccd2544
+  kernel-pca:
+    title: Jádrová PCA
+    summary: Najde hlavní komponenty v příznakovém prostoru jádra diagonalizací centrované Gramovy matice.
+    of: sha256:c9c5428cf035c1c9
+  koch-snowflake:
+    title: Kochova vločka
+    summary: Nahradí prostřední třetinu každé úsečky dvěma stranami trojúhelníku, čímž vznikne křivka dimenze log 4 / log 3.
+    of: sha256:9c0e075ceea97b5b
+  l-bfgs:
+    title: BFGS s omezenou pamětí (L-BFGS)
+    summary: Ukládá jen několik posledních dvojic gradientů a kroků, a provede tak aktualizaci BFGS v lineární paměti.
+    of: sha256:c2726663da67ed1b
+  l-system:
+    title: Lindenmayerův systém
+    summary: Paralelně přepisuje všechny symboly řetězce podle přepisovacích pravidel a výsledek kreslí želví grafikou.
+    of: sha256:4af108aba1f9db17
+  lanczos-iteration:
+    title: Lanczosův algoritmus
+    summary: Tříčlennou rekurencí sestaví tridiagonální projekci symetrické matice, která aproximuje krajní vlastní čísla.
+    of: sha256:319b0e663316bf59
+  least-squares:
+    title: Metoda nejmenších čtverců
+    summary: Křivka, která minimalizuje součet čtverců svislých vzdáleností.
+    of: sha256:d9051202edf2ff1d
+  ledoit-wolf-shrinkage:
+    title: Smršťovací odhad kovarianční matice
+    summary: Přitáhne zašuměnou výběrovou kovarianci k jednoduchému cíli vahou zvolenou z dat, takže zůstane dobře podmíněná i při malém počtu vzorků.
+    of: sha256:10ef9606c50d2574
+  lehmer-code:
+    title: Lehmerův kód
+    summary: Převádí permutace na pořadí a zpět ve faktoriálové číselné soustavě podle počtu menších prvků vpravo.
+    of: sha256:27096e26424a96fd
+  lenstra-ecm:
+    title: Lenstrova faktorizace eliptickými křivkami
+    summary: Rozkládá celá čísla skalárním násobením na náhodných eliptických křivkách mod n; uspěje, když má křivka hladký řád modulo některý prvočíselný dělitel.
+    of: sha256:06339780cbc3fead
+  lentz-continued-fractions:
+    title: Modifikovaný Lentzův algoritmus
+    summary: Vyhodnocuje řetězový zlomek odshora dopředu a skončí, když se po sobě jdoucí sblížené zlomky shodují.
+    of: sha256:e3a850642f5b7523
+  levenberg-marquardt:
+    title: Levenbergův–Marquardtův algoritmus
+    summary: Prokládá nelineární modely ve smyslu nejmenších čtverců spojením Gaussových–Newtonových kroků s tlumenými gradientními kroky.
+    of: sha256:e15c41d0938bb03b
+  linear-congruential:
+    title: Lineární kongruenční generátor
+    summary: x ← (ax + c) mod m a mřížka, na kterou padají dvojice po sobě jdoucích hodnot.
+    of: sha256:a828202aa4d6b599
+  linear-sieve:
+    title: Lineární síto
+    summary: Každé složené číslo škrtne právě jednou, a to jeho nejmenším prvočíselným dělitelem; dá tak i tabulku dělitelů.
+    of: sha256:5bdaab069aeb3bde
+  loess:
+    title: Lokální regrese LOESS
+    summary: Vyhladí bodový graf váženým prokládáním polynomů nízkého stupně v klouzavém okolí každého bodu.
+    of: sha256:28a3d6adc7456818
+  lucas-lehmer:
+    title: Lucasův–Lehmerův test
+    summary: Rozhodne, zda je Mersennovo číslo 2^p-1 prvočíslo, tak, že modulo toto číslo p-2krát přejde od s k s^2-2.
+    of: sha256:38ff79508d4e60d9
+  lyapunov-fractal:
+    title: Ljapunovův fraktál
+    summary: Obarví každou dvojici (a, b) podle Ljapunovova exponentu logistického zobrazení, jehož parametr se v pevné posloupnosti střídá mezi a a b.
+    of: sha256:402d4e18a55c237e
+  mandelbrot-julia:
+    title: Úniková rychlost
+    summary: Iteruje z ← z² + c a počítá, za jak dlouho každý bod uletí. Mandelbrotova množina a její Juliovy množiny, obarvené spojitým počtem kroků do úniku; kliknutím se ponoříte dovnitř.
+    of: sha256:7a84a3482a1fe017
+  mersenne-twister:
+    title: Mersenne Twister
+    summary: Generátor se zkrouceným zobecněným zpětnovazebním posuvným registrem s periodou 2^19937-1 a rovnoměrným rozložením v 623 rozměrech.
+    of: sha256:3f9a84002a73656b
+  miller-rabin:
+    title: Millerův–Rabinův test prvočíselnosti
+    summary: Prohlásí n za složené, je-li náhodný základ silným svědkem; každé úspěšné kolo zmenší chybu nejméně čtyřikrát.
+    of: sha256:b39ecbe832af0d43
+  modified-gram-schmidt:
+    title: Modifikovaná Gramova–Schmidtova ortogonalizace
+    summary: Ortonormalizuje sloupce jeden po druhém a projekce odečítá okamžitě, aby omezila ztrátu ortogonality.
+    of: sha256:27b9c0a64b72af5d
+  monte-carlo-integration:
+    title: Integrace metodou Monte Carlo
+    summary: Odhadne integrál jako průměr integrandu v náhodných bodech; chyba klesá jako převrácená hodnota odmocniny z n.
+    of: sha256:0087f1085cf8bf42
+  montgomery-multiplication:
+    title: Montgomeryho násobení
+    summary: Provádí modulární násobení bez zkusmého dělení tím, že pracuje s posunutou reprezentací zbytků.
+    of: sha256:0a03842ebbfe816c
+  muller-method:
+    title: Mullerova metoda
+    summary: Proloží třemi iteracemi parabolu a přejde k jejímu bližšímu kořeni; i z reálného startu dospěje ke komplexním kořenům.
+    of: sha256:a3f69b383b77c82e
+  multigrid-v-cycle:
+    title: Multigridní V-cyklus
+    summary: Vyhladí vysokofrekvenční chybu na jemné mřížce a nízkofrekvenční chybu opraví rekurzivně na hrubších mřížkách.
+    of: sha256:e432dcf2616bed38
+  multiset-permutations-prefix-shifts:
+    title: Permutace multimnožiny posuny prefixu
+    summary: Vygeneruje bez vnitřních cyklů všechny permutace multimnožiny; každý krok je jediný posun prefixu a stačí konstantní počet pomocných proměnných.
+    of: sha256:303bda1f288b2c99
+  nadaraya-watson-regression:
+    title: Nadarayova–Watsonova jádrová regrese
+    summary: Předpovídá hodnotu v bodě jako průměr trénovacích hodnot vážených jádrem podle jejich vzdálenosti od něj.
+    of: sha256:e7d3e1fb353e37f2
+  nelder-mead:
+    title: Nelderova–Meadova simplexová metoda
+    summary: Minimalizuje bez derivací překlápěním, roztahováním a smršťováním simplexu z n+1 bodů.
+    of: sha256:f4dbb8ee5457195a
+  newton-fractal:
+    title: Newtonův fraktál
+    summary: Obarví každý komplexní počáteční bod podle kořene, ke kterému Newtonova metoda konverguje, a odhalí fraktální hranice oblastí přitažlivosti.
+    of: sha256:a03964e198793e58
+  newton-raphson:
+    title: Newtonova–Raphsonova metoda
+    summary: Sleduje tečnu k jejímu nulovému bodu a postup opakuje; blízko jednoduchého kořene konverguje kvadraticky.
+    of: sha256:42c232e6b2194e7c
+  pade-approximant:
+    title: Padého aproximant
+    summary: Sestaví racionální funkci, jejíž Taylorova řada se s řadou dané funkce shoduje do nejvyššího možného řádu.
+    of: sha256:f16152f6d7d2aa31
+  partial-least-squares:
+    title: Částečné nejmenší čtverce
+    summary: Najde ve vstupech latentní směry s největší kovariancí s odezvami a poté na nich provede regresi.
+    of: sha256:29e0c1163a3eff85
+  particle-swarm:
+    title: Optimalizace hejnem částic
+    summary: Částice přitahované ke své vlastní nejlepší poloze a k nejlepší poloze celého hejna.
+    of: sha256:4fbb47e438069901
+  pca-svd:
+    title: Hlavní komponenty
+    summary: Natočí data do os jejich největšího rozptylu.
+    of: sha256:de71d3f6671a3155
+  pcg-random:
+    title: Generátor náhodných čísel PCG
+    summary: "Čísla, která vypadají náhodně, a přitom jsou na každém stroji stejná: 64bitový stav posouvaný jedním násobením a jedním sčítáním a 32bitové slovo z něj čtené přes permutaci."
+    of: sha256:47bb9a03fd2edd54
+  pick-path-routing:
+    title: Trasy vychystávání ve skladu
+    summary: Trasa ve tvaru S, trasa podle největší mezery a optimální trasa pro tentýž vychystávací seznam a jejich pochozí vzdálenosti.
+    of: sha256:d9cd00ae9b52e225
+  pohlig-hellman:
+    title: Pohligův–Hellmanův algoritmus
+    summary: Diskrétní logaritmus v grupě hladkého řádu, převedený na logaritmy v podgrupách řádu mocniny prvočísla a složený čínskou větou o zbytcích.
+    of: sha256:2eee64f9f0ba866e
+  pollard-p-minus-1:
+    title: Pollardova metoda p − 1
+    summary: "Najde prvočíselný dělitel p čísla n, je-li p − 1 hladké: umocní základ na exponent s mnoha děliteli a spočítá největší společný dělitel s n."
+    of: sha256:e0f42ef6603a7ac5
+  pollard-rho-factorisation:
+    title: Pollardova ró faktorizace
+    summary: Najde dělitel iterací pseudonáhodného polynomu modulo n a odhalením cyklu pomocí největšího společného dělitele.
+    of: sha256:d925d27112e5701c
+  polynomial-interpolation:
+    title: Polynomiální interpolace
+    summary: Polynom procházející n body a to, jak mezi rovnoměrně rozmístěnými body osciluje.
+    of: sha256:8cd973c6a3ac9519
+  power-iteration:
+    title: Mocninná metoda
+    summary: Najde dominantní vlastní vektor opakovaným násobením vektoru maticí a normalizací.
+    of: sha256:2cf729f5be763c2b
+  proximal-gradient-ista:
+    title: Proximální gradient (ISTA a FISTA)
+    summary: Minimalizuje hladký člen s nehladkou penalizací gradientním krokem, po němž následuje proximální zobrazení penalizace, volitelně s Nesterovovým zrychlením.
+    of: sha256:40feb872f4728bab
+  prufer-sequence:
+    title: Prüferův kód
+    summary: Zakóduje označený strom na n vrcholech jako posloupnost n-2 značek, čímž dokazuje Cayleyho vzorec.
+    of: sha256:4368f805dab85896
+  quadratic-sieve:
+    title: Kvadratické síto
+    summary: Rozkládá n tak, že prosíváním hledá hladké hodnoty kvadratického polynomu a skládá je do kongruence čtverců.
+    of: sha256:2f810bac575ae4ed
+  quasi-monte-carlo-integration:
+    title: Integrace metodou kvazi-Monte Carlo
+    summary: Nahradí náhodné body posloupností s nízkou diskrepancí a integruje s chybou blízkou jedné n-tině.
+    of: sha256:53cc96c39ad9c79e
+  ransac:
+    title: RANSAC
+    summary: "Robustně prokládá model: opakovaně jej určí z náhodných minimálních podmnožin a ponechá ten, který má nejvíce vyhovujících bodů."
+    of: sha256:fad2e84ba4f427a2
+  rayleigh-quotient-iteration:
+    title: Iterace s Rayleighovým podílem
+    summary: Inverzní iterace, jejíž posun se aktualizuje na současný Rayleighův podíl; pro symetrické matice konverguje kubicky.
+    of: sha256:4fc170e49fd2f503
+  regula-falsi:
+    title: Regula falsi s modifikací Illinois
+    summary: Udržuje interval se změnou znaménka a dělí jej v průsečíku sečny; hodnotu v uvázlém krajním bodě půlí, aby nestagnovala.
+    of: sha256:b5990150486cfe01
+  remez-exchange:
+    title: Remezův výměnný algoritmus
+    summary: Najde nejlepší stejnoměrnou polynomiální aproximaci výměnou referenčních bodů, dokud chyba neosciluje se stejnými výchylkami.
+    of: sha256:12b651bbadbef8a3
+  restricted-growth-set-partitions:
+    title: Rozklady množiny pomocí řetězců s omezeným růstem
+    summary: Vyjmenuje všechny rozklady množiny, jejichž počet udávají Bellova čísla, jako řetězce, v nichž každá hodnota převyšuje dosavadní maximum nejvýše o jednu.
+    of: sha256:151f97270839bccb
+  reverse-mode-autodiff:
+    title: Automatické derivování ve zpětném režimu
+    summary: Zaznamená výpočetní graf a projde jej pozpátku, čímž získá celý gradient za cenu několika vyhodnocení.
+    of: sha256:b003f07e2879b2dc
+  richardson-extrapolation:
+    title: Richardsonova extrapolace
+    summary: Zkombinuje výsledky pro dvě délky kroku, aby se vyrušil hlavní člen chyby a zvýšil řád přesnosti.
+    of: sha256:748f7779df458126
+  ridders-derivative:
+    title: Riddersova metoda pro derivace
+    summary: Extrapoluje centrální diference se zmenšujícím se krokem v Nevillově tabulce a vrátí odhad s nejmenší chybou.
+    of: sha256:03be6b61eee270aa
+  romberg-integration:
+    title: Rombergova integrace
+    summary: Použije Richardsonovu extrapolaci na lichoběžníkové odhady s půleným krokem a sestaví trojúhelník zpřesňujících se hodnot.
+    of: sha256:9abe271d049dd1bd
+  roots-and-logarithms:
+    title: Odmocniny a logaritmy ručně
+    summary: Druhá odmocnina a logaritmus pouze pomocí aritmetiky a to, jak rychle přibývají číslice.
+    of: sha256:b64175f9c36370d4
+  runge-kutta-4:
+    title: Klasická Rungeova–Kuttova metoda
+    summary: Spojí čtyři vyhodnocení sklonu na krok do aktualizace s přesností čtvrtého řádu.
+    of: sha256:3fd97c5f14fbae94
+  runge-kutta-fehlberg:
+    title: Rungeova–Kuttova–Fehlbergova metoda
+    summary: Vnoří do sebe vzorce čtvrtého a pátého řádu se společnými vyhodnoceními, takže jejich rozdíl řídí délku kroku.
+    of: sha256:7f88c8d8ef4cd8ce
+  schonhage-strassen:
+    title: Schönhageovo–Strassenovo násobení
+    summary: Vynásobí n-ciferná celá čísla v čase O(n log n log log n) číselně teoretickou transformací modulo Fermatova čísla.
+    of: sha256:ae6def3a2595f970
+  secant-method:
+    title: Metoda sečen
+    summary: Nahradí derivaci v Newtonově metodě sklonem přímky přes poslední dvě iterace; řád je asi 1,618.
+    of: sha256:915927e6688b29db
+  shamir-secret-sharing:
+    title: Shamirovo sdílení tajemství
+    summary: Rozdělí tajemství na n podílů, bodů na náhodném polynomu, takže libovolných k z nich je obnoví interpolací.
+    of: sha256:95fa56131f4def68
+  shooting-method:
+    title: Metoda střelby
+    summary: Řeší okrajovou úlohu integrací z jednoho konce a úpravou počátečního sklonu pomocí hledání kořene.
+    of: sha256:b06a2af94aabf52b
+  sieve-of-atkin:
+    title: Atkinovo síto
+    summary: Vypíše prvočísla tak, že přepíná kandidáty splňující kvadratické formy modulo 60 a poté odstraní násobky čtverců.
+    of: sha256:4309252155772dcd
+  sieve-of-eratosthenes:
+    title: Eratosthenovo síto
+    summary: Vyškrtá násobky každého prvočísla; co zbude, je prvočíslo.
+    of: sha256:234cccbb46026042
+  simplex-method:
+    title: Simplexová metoda
+    summary: Přechází od vrcholu k vrcholu přípustného polytopu, stále vzhůru.
+    of: sha256:2530dc9e1ef173ec
+  simpson-quadrature:
+    title: Lichoběžníkové a Simpsonovo pravidlo
+    summary: Plochy pod křivkou z lichoběžníků a parabol a to, jak rychle klesá jejich chyba.
+    of: sha256:7bfbf470225049d3
+  simulated-annealing:
+    title: Simulované žíhání
+    summary: Přijímá i horší tahy s pravděpodobností, která s ochlazováním klesá, aby uniklo z lokálních optim.
+    of: sha256:6dc7c1f28e0d57ab
+  sparse-coding-dictionary-learning:
+    title: Řídké kódování a učení slovníku
+    summary: Naučí se množinu bázových vektorů, v níž je každý příklad kombinací jen několika z nich.
+    of: sha256:15e13bfdb27a0209
+  spectral-differentiation:
+    title: Spektrální derivování
+    summary: Derivuje funkci navzorkovanou v Čebyševových nebo Fourierových bodech tím, že derivuje její globální interpolant.
+    of: sha256:273507299f541145
+  steffensen-method:
+    title: Steffensenova metoda
+    summary: Dosahuje kvadratické konvergence bez derivací tím, že sklon odhaduje z f(x+f(x)).
+    of: sha256:17653d59303a72e1
+  stern-brocot-tree:
+    title: Sternův–Brocotův strom
+    summary: Pomocí mediantů vytvoří každé kladné racionální číslo právě jednou, a umožní tak binární vyhledávání mezi zlomky.
+    of: sha256:b1d766e2b0b7b726
+  stochastic-gradient-descent:
+    title: Stochastický gradientní sestup
+    summary: Minimalizuje součet ztrát jednotlivých příkladů kroky proti gradientu vždy jednoho příkladu nebo malé dávky, s klesající délkou kroku.
+    of: sha256:116923b0b83016aa
+  strassen:
+    title: Strassenovo násobení matic
+    summary: "Sedm součinů poloviční velikosti místo osmi: n^2.81."
+    of: sha256:3d3fefe40abfaadc
+  successive-over-relaxation:
+    title: Metoda superrelaxace (SOR)
+    summary: Extrapoluje každou Gaussovu–Seidelovu opravu činitelem mezi 1 a 2, a tím urychlí konvergenci.
+    of: sha256:8152608c34bc0c34
+  tanh-sinh-quadrature:
+    title: Kvadratura tanh-sinh
+    summary: Dvojitě exponenciální substitucí utlumí singularity v krajních bodech, takže lichoběžníkové pravidlo rychle konverguje.
+    of: sha256:2a1b14ebccbba06c
+  thomas-tridiagonal:
+    title: Thomasův algoritmus
+    summary: Vyřeší tridiagonální lineární soustavu v lineárním čase přímou eliminací a zpětným dosazením.
+    of: sha256:3a9de1e77508f9bf
+  tonelli-shanks:
+    title: Tonelliho–Shanksův algoritmus
+    summary: Najde druhou odmocninu modulo liché prvočíslo postupným snižováním mocniny dvou obsažené v p-1.
+    of: sha256:d88d8b06098464db
+  toom-cook:
+    title: Toomovo–Cookovo násobení
+    summary: Násobí velká celá čísla tak, že je rozdělí na k částí, vyhodnotí je jako polynomy v několika bodech a výsledek interpoluje.
+    of: sha256:f3d7c3e31a94ca70
+  total-least-squares:
+    title: Úplné nejmenší čtverce
+    summary: Proloží model, když jsou chybou zatíženy vstupy i výstupy, pomocí nejmenšího singulárního vektoru rozšířené matice.
+    of: sha256:31815a6d92d646c7
+  vegas-integration:
+    title: Algoritmus VEGAS
+    summary: Adaptivní integrace metodou Monte Carlo, která se z předchozích iterací učí separabilní mřížku důležitosti.
+    of: sha256:5b65ffaa3978aa7f
+  wynn-epsilon:
+    title: Wynnův epsilon algoritmus
+    summary: Spočítá Shanksovu transformaci posloupnosti kosočtvercovou rekurencí, a sečte tak pomalu konvergující řady.
+    of: sha256:ca9a1a48f8caca55
+  xorshift:
+    title: Generátor xorshift
+    summary: Vytváří pseudonáhodná slova pouze pomocí posunů a výlučných součtů (XOR) stavu.
+    of: sha256:c27d545303e0d2d8
+  ziggurat:
+    title: Algoritmus zikkurat
+    summary: Vzorkuje normální nebo exponenciální rozdělení tak, že hustotu pokryje vrstvami o stejné ploše a k zamítání se uchýlí jen zřídka.
+    of: sha256:e91301d8832d9cbd

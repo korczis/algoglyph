@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -69,7 +70,7 @@ tool = "algoglyph_de-emphasis"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/de-emphasis/algorithm.rhai"
-digest = "sha256:5d3dbcbf66df70db9a918eddf56815e12c28c72fccf59a7d380c64d116c2e0e8"
+digest = "sha256:b836db6b3f8ced12a7a3aa879808e8cfe93461ee37783ed844bdf474ad9cabd2"
 contract_digest = "sha256:3ad7f9c461edb3eee996db748a1fcf6a9800b8c55854add9d3523d1a816bbe65"
 check = true
 

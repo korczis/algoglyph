@@ -6,7 +6,6 @@ import { eventError, judgeWith } from './_judge.mjs';
 
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const numbers = (v, most) => Array.isArray(v) && v.length >= 1 && v.length <= most && v.every((x) => Number.isFinite(x) && Math.abs(x) <= 1e6);
-const magnitude = (v) => v.reduce((s, x) => s + Math.abs(x), 0);
 
 /** Every down-th value of the filter over the zero-stuffed signal, and how many products met no zero. */
 export function throughZeros({ samples, up, down, filter }) {
@@ -59,18 +58,19 @@ export const PROPERTIES = {
   'values-are-the-whole-convolution': {
     title: 'every value is that of the whole filter over the signal with its zeros written',
     check(input, out) {
-      const { values } = throughZeros(input), slack = 1e-12 * magnitude(input.filter) * Math.max(...input.samples.map(Math.abs));
-      const at = (out.steps ?? []).findIndex((s, m) => !(Math.abs(s.value - values[m]) <= slack));
+      const { values } = throughZeros(input);
+      // what a value may be off by is a part of its own terms
+      const sizes = throughZeros({ ...input, samples: input.samples.map(Math.abs), filter: input.filter.map(Math.abs) }).values;
+      const at = (out.steps ?? []).findIndex((s, m) => !(Math.abs(s.value - values[m]) <= 1e-12 * sizes[m]));
       return at < 0 ? null : `step ${at}: value ${out.steps[at].value}, the convolution gives ${values[at]}`;
     },
   },
   'gains-of-the-phases': {
     title: 'each gain is the sum of its phase of the filter',
     check(input, out) {
-      const want = Array(input.up).fill(0);
-      input.filter.forEach((c, j) => { want[j % input.up] += c; });
-      const slack = 1e-12 * magnitude(input.filter);
-      return out.gains?.length === want.length && want.every((g, r) => Math.abs(out.gains[r] - g) <= slack) ? null : `gains ${out.gains}, the phases add up to ${want}`;
+      const want = Array(input.up).fill(0), sizes = Array(input.up).fill(0);
+      input.filter.forEach((c, j) => { want[j % input.up] += c; sizes[j % input.up] += Math.abs(c); });
+      return out.gains?.length === want.length && want.every((g, r) => Math.abs(out.gains[r] - g) <= 1e-12 * sizes[r]) ? null : `gains ${out.gains}, the phases add up to ${want}`;
     },
   },
   'only-real-samples-multiplied': {

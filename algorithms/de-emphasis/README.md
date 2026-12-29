@@ -133,7 +133,7 @@ The last filter of an FM receiver and the other half of one in the station. The 
 
 **What is won.** The noise passes the second filter only. With r = 15 kHz over the corner, the analogue network cuts it to 3·(r − arctan r) / r³ of its power: 10 dB for 50 µs, 13 dB for 75 µs. The plate measures the noise line by line and adds it up.
 
-**The sample rate.** A difference is a slope only while the signal changes little from one sample to the next. Near half the sample rate this filter falls a little lower than the network. A receiver therefore runs it at the rate of the discriminator, a few hundred kilohertz, and brings the rate down afterwards.
+**The sample rate.** A difference is a slope only while the signal changes little from one sample to the next. Over most of the band this filter falls a little lower than the network, and near half the sample rate it does not fall as far: at 48 kHz and 50 µs it stands 2.35 dB above the network there. A receiver therefore runs it at the rate of the discriminator, a few hundred kilohertz, and brings the rate down afterwards.
 
 <!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 
