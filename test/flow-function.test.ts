@@ -10,6 +10,7 @@ import { canConnect, check, edgeKey, parseGraph, SCHEMA, serialiseGraph, type Ed
 import { ask, envelope, GRACE, useLab } from '../src/flow/lab';
 import { decodeLink, encodeLink } from '../src/flow/link';
 import { defOf, registry, type NodeDef } from '../src/flow/node';
+import type { PortType } from '../src/flow/types';
 import { REGISTRY } from '../src/flow/nodes';
 import { instance } from '../src/flow/presets';
 import { Runtime } from '../src/flow/runtime';
@@ -201,6 +202,29 @@ describe('a changed contract', () => {
       expect(connectable(out, reg).edges).toEqual(out.edges);
       for (const x of doc.edges) if (!out.edges.includes(x)) expect(canConnect(out, x, reg).ok).toBe(false);
     }
+  });
+
+  it('keeps every connection of a graph that is still valid, in any order, and tries again one that a later one lets in', () => {
+    const port = (id: string, unit: string) => ({ id, label: id, type: { kind: 'scalar' as const, unit } });
+    const plain = (type: string, more: Partial<NodeDef>): NodeDef => ({ type, title: type, category: 'processor', summary: '', params: [], inputs: [], outputs: [], run: () => ({}), ...more });
+    // the relay gives volts until something feeds it, and then what feeds it
+    const reg = registry([
+      plain('second', { outputs: [port('r', 's')] }),
+      plain('relay', { inputs: [port('p', 's')], outputs: [port('r', 'V')], infer: ({ inputs }): Record<string, PortType> => (inputs.p ? { r: inputs.p } : {}) }),
+      plain('takes', { inputs: [port('x', 's'), port('y', 'V')] }),
+    ]);
+    const nodes = [['a', 'second'], ['b', 'relay'], ['c', 'takes']].map(([id, type]) => ({ id, type, params: {}, at: [0, 0] as [number, number] }));
+    const [first, later, never] = [e('b', 'r', 'c', 'x'), e('a', 'r', 'b', 'p'), e('a', 'r', 'c', 'y')];
+    expect(canConnect(graph(nodes), first, reg).ok).toBe(false);
+    for (const edges of [[first, later], [later, first]]) expect(connectable(graph(nodes, edges), reg).edges).toEqual(edges);
+    // one that no graph accepts beside them: the others stay, in the document's order
+    expect(connectable(graph(nodes, [never, first, later]), reg).edges).toEqual([first, later]);
+  });
+
+  it('keeps what fits beside a node that is wrong by itself', () => {
+    const nodes = [fn('a'), fn('b'), { ...fn('zz'), type: 'gone' }];
+    const doc = graph(nodes, [e('a', 'y', 'b', 'x'), e('b', 'y', 'b', 'x')]);
+    expect(connectable(doc, REGISTRY).edges.map(edgeKey)).toEqual(['a.y>b.x']);
   });
 });
 

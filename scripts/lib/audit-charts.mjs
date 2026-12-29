@@ -10,6 +10,24 @@
 
 const WAIT_MS = 60_000;
 
+/**
+ * Pause the plate as a reader does. A software renderer (every CI runner has one) presents a few
+ * frames a second and one read of a canvas then waits for all of them, a second and more; behind a
+ * plate that keeps drawing, a read or a navigation can wait past any bound.
+ */
+export async function rest(p) {
+  const paused = await p.waitForFunction(() => {
+    const b = [...document.querySelectorAll('button.btn-primary')].find((x) => x.getAttribute('@click') === 'togglePause()' && x.getClientRects().length);
+    if (!b) return false;
+    // the word of a paused plate, in the page's own language
+    const word = /paused \? '([^']+)'/.exec(b.querySelector('[x-text]')?.getAttribute('x-text') ?? '')?.[1];
+    if (b.textContent.trim() === word) return true;
+    b.click();
+    return false;
+  }, null, { timeout: WAIT_MS, polling: 500 }).then(() => true, () => false);
+  if (!paused) throw new Error('the plate has no Pause that holds');
+}
+
 /** Keep each text the stage's canvas is asked to write past its own edge, in canvas pixels. */
 function watchText() {
   window.__cut = [];
@@ -79,6 +97,7 @@ export async function auditCharts({ context, base, label, page, fail, log }) {
   log(burst);
   await p.goto(`${base}#/p/on-off-keyed-bursts?seed=4242`, { waitUntil: 'load' });
   await single(burst, 'Your runs of this burst');
+  await rest(p);
   const inked = await p.waitForFunction(() => {
     const c = document.querySelector('#charts [data-chart] canvas');
     if (!c?.width) return false;
@@ -88,7 +107,7 @@ export async function auditCharts({ context, base, label, page, fail, log }) {
     let n = 0;
     for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i + 2] - data[i] > 100) n++;
     return n > 20;
-  }, null, { timeout: 10_000, polling: 200 }).then(() => true, () => false);
+  }, null, { timeout: WAIT_MS, polling: 1000 }).then(() => true, () => false);
   if (!inked) fail(burst, 'the first run of the reader is not drawn on its chart');
   await p.close();
 }

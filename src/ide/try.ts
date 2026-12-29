@@ -5,7 +5,9 @@
 // files and their provenance come from the plate's record (sources/plates/<id>.json) and the
 // build's facts (virtual:code-docs).
 import codeDocs from 'virtual:code-docs';
+import { LANG } from '../core/base';
 import { CATALOGUE } from '../core/catalogue';
+import { readInReach } from '../core/reach';
 import { siteBase } from '../mcp/card';
 import { mountShell, rhaiRunner, type Shell, type ShellFile } from '../ui/shell';
 import { fileLinks } from '../ui/shell-model';
@@ -24,19 +26,37 @@ export interface TryOptions {
 /** The package a plate's shell runs, from the build's facts; null when no package computes it. */
 export const tryPackage = (id: string): string | null => codeDocs.rhai?.[id] ?? null;
 
+/** Said in place of the shell while the plate's record cannot be read (issue #215). */
+const AWAY = {
+  en: 'You are offline and this code has not been read here before. It opens by itself once the network is back.',
+  cs: 'Jste bez sítě a tento kód tu ještě nebyl načten. Otevře se sám, jakmile bude síť zpět.',
+};
+
 /** Mount the shell for plate `id` into `host`; null when the plate has no package or the fetch fails. */
 export async function mountTryShell(host: HTMLElement, opts: TryOptions): Promise<Shell | null> {
   const rhai = tryPackage(opts.id);
   if (!rhai) return null;
   const base = siteBase();
-  const get = async (url: string) => {
-    const r = await fetch(new URL(url, base).href, { signal: opts.signal });
+  let note: HTMLElement | null = null;
+  const away = () => {
+    note = document.createElement('p');
+    note.className = 'text-sm text-gray-600 dark:text-gray-400';
+    note.setAttribute('role', 'status');
+    note.dataset.tryAway = '';
+    note.textContent = AWAY[LANG];
+    host.replaceChildren(note);
+    opts.signal.addEventListener('abort', () => note?.remove(), { once: true });
+  };
+  const get = async (url: string, waiting?: () => void) => {
+    const href = new URL(url, base).href;
+    const r = await readInReach(href, opts.signal, waiting);
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     return r;
   };
-  const rec = await (await get(plateFile(opts.id))).json() as PlateSources;
+  const rec = await (await get(plateFile(opts.id), away)).json() as PlateSources;
   const names = await get(NAMES_FILE_PATH).then((r) => r.json()).catch(() => ({ adrs: [], rules: [] }));
   if (opts.signal.aborted) return null;
+  (note as HTMLElement | null)?.remove();
   const tools = rec.plate.tools.map((t) => t.name);
   const pkg = rhai.split('/').at(-2) ?? opts.id;
   const text = (path: string) => () => get(rec.files[path].url).then((r) => r.text());
