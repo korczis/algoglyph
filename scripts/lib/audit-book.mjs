@@ -72,6 +72,21 @@ async function apply(p, text) {
 }
 
 const PROSE = '[data-book-prose]';
+
+/** In the page: the livebook called `title` is on it. Going from one livebook to the next loads no
+ * page, so until the next one is drawn the last one still stands, and between the two there is none;
+ * its title and its prose are drawn at once. */
+export const bookShown = (title) => document.querySelector('#book-title')?.textContent === title
+  && document.querySelector('[data-book-prose]') !== null;
+
+/** In the page: there is prose, and every block of it is linked from the names file. */
+export const proseLinked = () => {
+  const blocks = [...document.querySelectorAll('[data-book-prose]')];
+  return blocks.length > 0 && blocks.every((b) => b.dataset.bookProse === 'linked');
+};
+
+/** The title a shipped livebook shows. */
+export const bookTitle = (id, dir = 'livebooks') => /^# (.+)$/m.exec(readFileSync(join(dir, `${id}.livemd`), 'utf8'))[1].trim();
 // in a section: Apply redraws the sections, not the text above them
 const ANYONES = [
   '<!-- algoglyph:{"schema":"algoglyph.livebook/v1","id":"new","kind":"livebook"} -->', '', '# Anyone\'s', '', '## Drawn', '',
@@ -86,12 +101,12 @@ export async function auditProse(p, { base, where, fail, until, axe, overflow, n
   const judge = () => p.evaluate(judgeDoc, { sel: PROSE, names, self: '' });
   // the names file is read after the first paint: a tool in a code span is linked from it
   const linked = async () => {
-    if (!(await until((s) => [...document.querySelectorAll(s)].every((b) => b.dataset.bookProse === 'linked'), PROSE, 30000))) fail(at, 'the prose is not linked from the names file');
+    if (!(await until(proseLinked, null, 30000))) fail(at, 'the prose is not linked from the names file');
     await settled(p, PROSE);
   };
   for (const id of readdirSync('livebooks').filter((f) => f.endsWith('.livemd')).map((f) => f.slice(0, -7))) {
     await p.goto(`${base}#/book/${id}`, { waitUntil: 'load' });
-    if (!(await until((s) => document.querySelector(s), PROSE, 30000))) { fail(at, `${id} shows no prose`); continue; }
+    if (!(await until(bookShown, bookTitle(id), LAB_START_MS))) { fail(at, `${id} is not shown with its prose`); continue; }
     await linked();
     for (const f of await judge()) fail(at, `livebooks/${id}.livemd: ${f.check}: ${f.what}`);
   }
@@ -273,7 +288,7 @@ export async function auditShipped(p, { base, where, fail, until, axe, overflow 
   for (const id of shippedBooks()) {
     const at = `${where} ${id}`;
     await p.goto(`${base}#/book/${id}`, { waitUntil: 'load' });
-    if (!(await until(() => document.querySelector('[data-evaluate-all]') && document.querySelector('[data-cell]'), null, LAB_START_MS))) { fail(at, 'the document is not shown'); continue; }
+    if (!(await until(bookShown, bookTitle(id), LAB_START_MS)) || !(await until(() => document.querySelector('[data-evaluate-all]') && document.querySelector('[data-cell]'), null, LAB_START_MS))) { fail(at, 'the document is not shown'); continue; }
     await p.click('[data-evaluate-all]');
     if (!(await until(evaluated, null, LAB_START_MS))) {
       const left = await p.$$eval('[data-cell]', (cs) => cs.filter((c) => c.dataset.status !== 'evaluated').map((c) => `${c.dataset.cell} ${c.dataset.status}`));
