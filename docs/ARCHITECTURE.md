@@ -873,7 +873,8 @@ the algorithm and theorems about it, under a header that lists what is proved an
   `proofs/recorded-output/proof.lean`: a package described from its record is described as its
   examples would describe it, and a changed source is always computed anew.
   `proofs/flow-function/proof.lean`: a flow whose function block took another contract is a valid
-  graph, holds no connection it did not have, and lost none that could stay.
+  graph, holds no connection it did not have, keeps all of a graph that is still valid, and refuses
+  each connection it left out, put back alone.
 - **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.

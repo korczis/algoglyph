@@ -5,7 +5,7 @@
 // intent to the node that owns the state, and the runtime recomputes from the new revision.
 import type { ParamValue } from '../core/plate';
 import type { Params } from '../core/plate';
-import { canConnect, check, edgeKey, paramValue, type Edge, type GraphDoc, type NodeInstance } from './graph';
+import { check, edgeKey, paramValue, type Edge, type GraphDoc, type NodeInstance } from './graph';
 import { defOf, type Registry } from './node';
 
 /** Where a change came from, kept with it in the history (provenance). */
@@ -209,13 +209,25 @@ function redefined(reg: Registry, n: NodeInstance, raw: unknown): NodeInstance |
 }
 
 /**
- * The document with every connection its types still accept, taken one by one in the document's
- * order: the result is a valid graph whenever its nodes are, and holds no connection the document
- * did not (proofs/flow-function/proof.lean).
+ * The document with the connections its types still accept. A graph that is valid keeps them all;
+ * else each is taken in, in the document's order, when the graph with it is valid, and those left
+ * out are tried again until none goes in: a block that infers its types can refuse a connection
+ * until a later one is there. Valid means no message that the nodes do not give without any
+ * connection. The result is valid, holds no connection the document did not, and refuses each one
+ * left out (proofs/flow-function/proof.lean).
  */
 export function connectable(doc: GraphDoc, reg: Registry): GraphDoc {
-  return doc.edges.reduce<GraphDoc>(
-    (g, e) => (canConnect(g, e, reg).ok ? { ...g, edges: [...g.edges, e] } : g), { ...doc, edges: [] });
+  const messages = (edges: Edge[]) => check({ ...doc, edges }, reg).errors.map((d) => d.message);
+  const own = new Set(messages([]));
+  const valid = (edges: Edge[]) => messages(edges).every((m) => own.has(m));
+  if (valid(doc.edges)) return doc;
+  const kept = new Set<number>();
+  const picked = (more?: number) => doc.edges.filter((_, i) => kept.has(i) || i === more);
+  for (let before = -1; before !== kept.size;) {
+    before = kept.size;
+    doc.edges.forEach((_, i) => { if (!kept.has(i) && valid(picked(i))) kept.add(i); });
+  }
+  return { ...doc, edges: picked() };
 }
 
 function intentName(it: Intent): string {
