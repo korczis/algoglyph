@@ -1465,7 +1465,9 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   build open, puts the new worker in control of both, the route answering with the new
   revision and card from the new build's cache, the tab reloading itself once and `tools/list`
   answering 200; a planted new worker that ignores the page must stay
-  waiting; and a page whose lazy chunks fail reloads exactly once.
+  waiting; and a page whose lazy chunks fail reloads exactly once. Its `ways` section
+  (`scripts/lib/audit-ways.mjs`) takes the ways no other section does: a copied link, a chart as a
+  table, a diagram and a plate's code whose first request failed, and a graph file that is refused.
 - **The MCP route.** Before the offline policy sees a request, the worker answers `<base>/mcp`
   with the lab module ([MCP routes](#mcp-routes)); the policy itself is unchanged, and a POST
   anywhere else still passes through.

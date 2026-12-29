@@ -139,6 +139,7 @@ import { auditArm } from './lib/audit-arm.mjs';
 import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
 import { auditUpdate } from './lib/audit-update.mjs';
+import { auditWays } from './lib/audit-ways.mjs';
 import { auditInputs } from './lib/audit-inputs.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
@@ -157,10 +158,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live,inputs: run those
+// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,ways,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live,inputs: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live', 'inputs'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'ways', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live', 'inputs'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -308,6 +309,8 @@ if (!URL_ARG) {
 const serveDist = (req, res) => {
   const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
   let file = join(DIST, path);
+  // a folder answers with its own page, as GitHub Pages does: p/<id>/ is not the app
+  if (path.endsWith('/') && existsSync(join(file, 'index.html'))) file = join(file, 'index.html');
   if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) {
     file = join(DIST, 'index.html');
   }
@@ -1833,6 +1836,10 @@ try {
       // build's worker; once per run, its own contexts and server (scripts/lib/audit-update.mjs)
       if (section('update') && first && theme === 'dark' && !desktop) {
         await auditUpdate({ browser, serve: serveDist, dist: DIST, label, page, fail, log, width: w, height: h, theme });
+      }
+      // ways no other section takes (scripts/lib/audit-ways.mjs), once per run
+      if (section('ways') && first && theme === 'dark' && desktop) {
+        await auditWays({ browser, base, label, fail, cover, log, plate: 'binary-search', rounds: 'bitonic-sort' });
       }
       // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
       if (section('live') && theme === 'dark') {

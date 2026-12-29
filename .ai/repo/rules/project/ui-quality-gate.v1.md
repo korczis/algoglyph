@@ -54,6 +54,12 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   worker in control of both, the MCP route answering with the new revision and card from the new
   build's cache, the tab reloading itself once (never in a loop) and `tools/list` answering 200; a planted new worker that ignores the page's message is refused (it must stay
   waiting); a page whose lazy chunks are gone reloads once and never in a loop.
+- What no other section does as a reader does it is in `ways` (`scripts/lib/audit-ways.mjs`): Copy
+  link gives the address of the plate's own page and that address opens the plate with its seed; a
+  chart is read as a table and drawn again; a diagram whose library did not arrive keeps its source
+  and is drawn later; a plate's code opens although the first request after the network came back
+  fails; a function block with a choice and a number as input computes, and a graph with an unknown
+  control, a choice that is not offered or a circle is refused by name.
 
 # Failure behaviour
 
