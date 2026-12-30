@@ -1,0 +1,358 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - "{0} (Dijkstra {1})"
+  - "portfolio: {0}"
+  - Camera
+  - Dijkstra {0} · A* {1}
+  - Louvain
+texts:
+  Flags: Příznaky
+  Every third edge carries one flag, the flags taken in turn; a path's labels are the flags of all its edges.: Každá třetí hrana nese jeden příznak, příznaky se střídají; označení cesty tvoří příznaky všech jejích hran.
+  Search tree edges: Hrany prohledávacího stromu
+  Paths from the source (log scale): Cesty ze zdroje (logaritmicky)
+  Vertices entered and carried: Vrcholy vstoupené a přenesené
+  "{0} → {1}: infinitely many paths": "{0} → {1}: nekonečně mnoho cest"
+  Reached: Dosažené
+  "{0} of {1} vertices": "{0} z {1} vrcholů"
+  Paths from the source: Cesty ze zdroje
+  "{0} or more": "{0} nebo víc"
+  Paths through each flag: Cesty přes každý příznak
+  "flag {0}: {1}": "příznak {0}: {1}"
+  Paths of a DAG, counted by the labels they pass: Cesty v DAG počítané podle příznaků, jimiž projdou
+  "Alpha: how soon it turns up (0: never)": "Alfa: jak brzy se obrátí nahoru (0: nikdy)"
+  "Beta: how late it turns down": "Beta: jak pozdě se obrátí dolů"
+  On the frontier: Ve frontě otevřených
+  Left behind: Za sebou
+  Links reached by: Odkazy dosažené směrem
+  The frontier, level by level: Fronta otevřených úroveň po úrovni
+  Sides, level by level: Směry úroveň po úrovni
+  Links examined: Prozkoumané odkazy
+  "{0}; a plain search {1}, {2} fewer": "{0}; obyčejné prohledávání {1}, o {2} méně"
+  "{0}; a plain search {1}, {2} more": "{0}; obyčejné prohledávání {1}, o {2} víc"
+  Direction-optimizing BFS: BFS s volbou směru
+  Dominator fixed: Dominátor určen
+  Number, then depth in the dominator tree: Číslo, pak hloubka ve stromu dominátorů
+  Vertices numbered and fixed: Očíslované a určené vrcholy
+  Deepest chain: Nejhlubší řetěz
+  Dominator tree (Lengauer–Tarjan): Strom dominátorů (Lengauer–Tarjan)
+  Recursive backtracker: Rekurzivní prohledávání s návratem
+  Randomised Prim: Náhodný Primův algoritmus
+  Regenerate when done: Po skončení nové bludiště
+  passages: chodby
+  flood frontier: čelo záplavy
+  longest shortest path: nejdelší z nejkratších cest
+  arrows, hint /: šipky, nápověda /
+  "{0} s {1} step": "{0} s, {1} krok"
+  "{0} s {1} steps": "{0} s, {1} {1?krok|kroky|kroků}"
+  Player {0} is out: Hráč {0} je venku
+  You are out: Jste venku
+  The rival was there first.: Soupeř tam byl první.
+  The rival is still inside.: Soupeř je ještě uvnitř.
+  "{0} steps; the shortest route has {1}.": "{0} {0?krok|kroky|kroků}; nejkratší cesta má {1}."
+  Enter or tap for the next maze: "Další bludiště: Enter nebo klepnutí"
+  W A S D or the arrows, hint Q; or drag a finger: W A S D nebo šipky, nápověda Q; nebo táhněte prstem
+  Press a movement key or tap to start: Začnete klávesou pohybu nebo klepnutím
+  dead ends: slepé uličky
+  dead-end share: podíl slepých uliček
+  shortest route: nejkratší cesta
+  generator steps: kroky generátoru
+  rival route: cesta soupeře
+  race: závod
+  P{0} steps: kroky hráče {0}
+  "{0}, {1} hints": "{0}, nápověd {1}"
+  P{0} wins: vyhrává hráč {0}
+  "a game: it runs in real time at the pace of its players": "hra: běží ve skutečném čase tempem svých hráčů"
+  Players: Hráči
+  On one screen and one keyboard; a gamepad each works too: Na jedné obrazovce a jedné klávesnici; každý může mít i gamepad
+  1 player: 1 hráč
+  2 players: 2 hráči
+  3 players: 3 hráči
+  Wilson: Wilsonův algoritmus
+  Binary tree: Binární strom
+  Cells across: Buněk na šířku
+  Behind the player: Za hráčem
+  First person: Z pohledu hráče
+  From above: Shora
+  Rival: Soupeř
+  Right hand on the wall: Pravou rukou podél zdi
+  Knows the shortest route: Zná nejkratší cestu
+  Rival cells per second: Buněk soupeře za sekundu
+  Map: Mapa
+  What was explored: Co je prozkoumané
+  Whole maze: Celé bludiště
+  Colour the floor by distance to the exit: Obarvit podlahu podle vzdálenosti k východu
+  Will both find a shortest path of the same length?: Najdou obě hledání stejně dlouhou nejkratší cestu?
+  Yes, the same length: Ano, stejně dlouhou
+  No, different lengths: Ne, různě dlouhé
+  Neither finds a path: Cestu nenajde žádné
+  Which one processes fewer cells while it searches?: Které při hledání zpracuje méně buněk?
+  Dijkstra: Dijkstrův algoritmus
+  Both process the same number: Obě zpracují stejně
+  "Neither search found a path: no route through the free cells joins the start to the goal.": "Cestu nenašlo žádné hledání: volnými buňkami nevede ze startu do cíle žádná trasa."
+  "Both paths cost {0} moves. Every move costs 1, and both searches return a shortest path: Dijkstra always, A* because one move never lowers its estimate by more than the move costs, so a cell it has processed never needs a second look.": "Obě cesty stojí {0} {0?tah|tahy|tahů}. Každý tah stojí 1 a obě hledání vracejí nejkratší cestu: Dijkstrův algoritmus vždy, A* proto, že jeden tah nikdy nesníží jeho odhad o víc, než kolik tah stojí, takže zpracovanou buňku nemusí nikdy otevřít znovu."
+  Here they even took the same cells.: Tady šla dokonce stejnými buňkami.
+  "Their paths are not the same cells: several different paths can share the shortest length.": "Jejich cesty nejdou stejnými buňkami: nejkratší délku může mít několik různých cest."
+  "The path costs differ: Dijkstra {0}, A* {1}.": "Ceny cest se liší: Dijkstra {0}, A* {1}."
+  "With h = 0, A*'s priority g + h is just g, the cost so far: Dijkstra's priority. Both also try the neighbours in the same order and break ties the same way (first in, first out), so here they processed the same cells in the same order: {0} each.": "Při h = 0 je priorita A* g + h jen g, dosavadní cena, tedy priorita Dijkstrova algoritmu. Obě hledání také zkoušejí sousedy ve stejném pořadí a shody rozhodují stejně (kdo dřív přijde), proto tu zpracovala stejné buňky ve stejném pořadí: každé {0}."
+  "Each processed {0}: to be sure there is no path a search must rule out every cell it can reach, and an estimate of the distance left cannot spare any of them.": "Každé zpracovalo {0}: aby si hledání bylo jisté, že cesta neexistuje, musí vyloučit každou dosažitelnou buňku a odhad zbývající vzdálenosti žádnou z nich neušetří."
+  the same {0} cells: stejných {0} buněk
+  "{0} and {1} cells": "{0} a {1} buněk"
+  "Both processed {0} cells: on this map the estimate let A* skip nothing.": "Obě zpracovala {0} {0?buňku|buňky|buněk}: na této mapě odhad algoritmu A* nic neušetřil."
+  This is one map. How many cells an estimate saves depends on the walls, the goal and the estimate itself; change one and run again. The replay speed is a pace for watching, not a measurement of running time.: Toto je jedna mapa. Kolik buněk odhad ušetří, závisí na zdech, cíli i na odhadu samotném; něco změňte a spusťte to znovu. Rychlost přehrávání je tempo pro sledování, ne měření doby běhu.
+  processed {0} · queue 99: zpracováno {0} · fronta 99
+  Manhattan distance: Manhattanská vzdálenost
+  "{0} moves": "{0} {0?tah|tahy|tahů}"
+  Passage row: Řádek průchodu
+  Row {0} is the straight line from the start to the goal.: Řádek {0} je přímka ze startu do cíle.
+  Goal row: Řádek cíle
+  A* estimate (h): Odhad algoritmu A* (h)
+  With h = 0, A* orders its queue by the cost so far alone, exactly as Dijkstra does.: Při h = 0 řadí A* frontu jen podle dosavadní ceny, přesně jako Dijkstrův algoritmus.
+  shared steps: společné kroky
+  processed {0} · queue {1}: zpracováno {0} · fronta {1}
+  "path: {0} moves": "cesta: {0} {0?tah|tahy|tahů}"
+  searching…: hledá se…
+  not started: nezačalo
+  in the queue: ve frontě
+  "Dijkstra: path cost": "Dijkstra: cena cesty"
+  "Dijkstra: processed cells": "Dijkstra: zpracované buňky"
+  "A*: path cost": "A*: cena cesty"
+  "A*: processed cells": "A*: zpracované buňky"
+  A* estimate: Odhad A*
+  Stale queue entries skipped: Přeskočené zastaralé položky fronty
+  Wall with one passage: Zeď s jedním průchodem
+  Open field: Volné pole
+  Closed wall: Uzavřená zeď
+  Pocket around the start: Kapsa kolem startu
+  Greedy best-first: Hladově k nejlepšímu
+  A* heuristic weight: Váha heuristiky A*
+  Cost of climbing: Cena stoupání
+  Wall height: Výška zdi
+  Cells at least this high are walls; lower walls close more of the map.: Zdmi jsou buňky aspoň takto vysoké; nižší práh uzavře větší část mapy.
+  New map when done: Po skončení nová mapa
+  expanded cells: expandované buňky
+  path cost: cena cesty
+  no map found: mapa se nenašla
+  vs optimum: proti optimu
+  A*, weight {0}: A*, váha {0}
+  Bridge cost per tile: Cena mostu za políčko
+  Tunnel cost per tile: Cena tunelu za políčko
+  Cost of a 45° turn: Cena zatáčky o 45°
+  Cost of an incline: Cena stoupání trati
+  Forbid 90° turns: Zakázat zatáčky o 90°
+  Track on steep slopes: Trať na strmých svazích
+  Tile size (px): Velikost políčka (px)
+  plan cost: cena plánu
+  search budget spent: vyčerpaný rozpočet hledání
+  no route: trasa neexistuje
+  vs Dijkstra: proti Dijkstrovi
+  track tiles: políčka trati
+  length: délka
+  45° turns: zatáčky o 45°
+  bridges: mosty
+  tunnels: tunely
+  foundations: základy
+  inclines: stoupání
+  expanded states: expandované stavy
+  bus: autobus
+  train, 4 wagons: vlak, 4 vagony
+  plane: letadlo
+  "demand {0}: {1} is not a place": "poptávka {0}: {1} není místo"
+  Demands: Poptávky
+  Payback (months): Návratnost (měsíce)
+  Budget (thousands, 0 = none): Rozpočet (tisíce, 0 = žádný)
+  not planned: neplánováno
+  demands: poptávky
+  routes considered: zvážené trasy
+  chosen: vybráno
+  best by ROI: nejlepší podle návratnosti
+  bus {0}, rail {1}, air {2}, with a transfer {3}: autobus {0}, vlak {1}, letadlo {2}, s přestupem {3}
+  portfolio score: skóre portfolia
+  On the stack: Na zásobníku
+  Articulation points: Artikulace
+  DFS tree edges: Hrany stromu DFS
+  Low point: Nízký bod
+  Depth of the stack: Hloubka zásobníku
+  Biconnected blocks: Bloky (2-souvislé)
+  Articulation points on a cycle: Artikulace na cyklu
+  Planted cycle’s edge weight: Váha hrany vloženého cyklu
+  Each of the three edges of the planted cycle weighs this; the cycle weighs three times it.: Tolik váží každá ze tří hran vloženého cyklu; cyklus váží trojnásobek.
+  Shortest-path tree: Strom nejkratších cest
+  On the negative cycle: Na záporném cyklu
+  Distance improvements per round: Zlepšení vzdáleností v kole
+  total decrease: celkový pokles
+  Negative cycle: Záporný cyklus
+  no negative cycle; {0} reached: bez záporného cyklu; dosaženo {0}
+  Farthest: Nejvzdálenější
+  "{0} from the source": "{0} od zdroje"
+  On the alternating path: Na střídavé cestě
+  Matched edges: Spárované hrany
+  Size of the matching: Velikost párování
+  Maximum matching: Největší párování
+  "{0} pairs": "{0} {0?dvojice|dvojice|dvojic}"
+  König vertex cover: Vrcholové pokrytí podle Kőniga
+  "{0} vertices ({1} of {2} edges covered)": vrcholů {0} (pokryto {1} z {2} hran)
+  Fragments, round by round: Fragmenty kolo po kole
+  In the search: V prohledávání
+  Sum of betweenness: Součet mezilehlosti
+  Change in betweenness from each source: Změna mezilehlosti z každého zdroje
+  total change: celková změna
+  Top broker: Hlavní prostředník
+  vertex {0}, betweenness {1}: vrchol {0}, mezilehlost {1}
+  On the queue: Ve frontě
+  BFS tree edges: Hrany stromu BFS
+  "{0} hops from the source": "kroků od zdroje: {0}"
+  Tree edges that are not bridges: Hrany stromu, které nejsou mosty
+  Bridges: Mosty
+  Power-iteration rounds at most: Nejvýš kol mocninné iterace
+  "Ends at 850, where a run at n 80 still fits the 300,000 events a trace may hold: 297,884 at 850, 313,234 at 900.": "Končí na 850, kde se běh s n 80 ještě vejde do 300 000 událostí záznamu: 297 884 na 850, 313 234 na 900."
+  Change per round (degree, closeness, then power iteration): Změna v kole (stupeň, blízkost, pak mocninná iterace)
+  Most central: Nejvýznamnější vrchol
+  degree {0}, closeness {1}, eigenvector {2}: stupeň {0}, blízkost {1}, vlastní vektor {2}
+  Power iteration: Mocninná iterace
+  "{0}, eigenvalue {1}": "{0}, vlastní číslo {1}"
+  converged after {0} rounds: zkonvergovalo po {0} {0?kole|kolech|kolech}
+  stopped at the {0}-round cap: zastaveno na stropu {0} kol
+  Rank agreement (Spearman): Shoda pořadí (Spearman)
+  degree–closeness {0}, degree–eigenvector {1}: stupeň–blízkost {0}, stupeň–vlastní vektor {1}
+  Labelling progress: Postup označování
+  Largest: Největší
+  Edge cost: Cena hrany
+  1 − confidence: 1 − jistota
+  −ln confidence (product): −ln jistoty (součin)
+  Lowest link confidence: Nejnižší jistota vazby
+  Each link’s confidence is drawn from this up to 0.99.: Jistota každé vazby se losuje od této hodnoty do 0,99.
+  Best links so far: Zatím nejlepší vazby
+  Settled vertices and the queue: Uzavřené vrcholy a fronta
+  Path: Cesta
+  target not reachable: cíl není dosažitelný
+  Best path: Nejlepší cesta
+  Product of confidences: Součin jistot
+  Ordered, not relaxed: Seřazené, nerelaxované
+  Ordering, then one relaxation pass: Uspořádání a pak jeden relaxační průchod
+  "{0} vertices, distances {1} to {2}": "{0} {0?vrchol|vrcholy|vrcholů}, vzdálenosti {1} až {2}"
+  "none: the source is on a cycle or behind one": "žádné: zdroj leží na cyklu nebo za ním"
+  "{0} of {1} vertices on a cycle or behind one, never ordered: no distance computed for them": "{0} z {1} vrcholů na cyklu nebo za ním nikdy nedostalo pořadí: vzdálenost se pro ně nepočítala"
+  Trees in the forest: Stromy v lese
+  Back edges: Zpětné hrany
+  Farthest settled: Nejvzdálenější uzavřený
+  distance {0}, {1} reached: vzdálenost {0}, dosaženo {1}
+  Flow value per augmentation: Velikost toku po zlepšeních
+  Effective share: Efektivní podíl
+  Change per round: Změna v kole
+  Largest effective owner: Největší efektivní vlastník
+  "vertex {0}: {1} % of vertex {2}": "vrchol {0}: {1} % vrcholu {2}"
+  Not converged: Nezkonvergovalo
+  "still moving after {0} rounds, so the shares shown are not final: holdings that pass on 100 % or more round a cycle have no finite answer": "po {0} kolech se podíly ještě mění, zobrazené tedy nejsou konečné: podíly, které v cyklu předávají 100 % nebo víc za kolo, konečnou odpověď nemají"
+  Hops k: Kroků k
+  Newest ring: Nejnovější prstenec
+  Discovery edges: Objevné hrany
+  Vertices revealed, ring by ring: Vrcholy odhalené prstenec po prstenci
+  Ring sizes: Velikosti prstenců
+  Walked, not yet in the tour: Prošlé, zatím mimo tah
+  In the tour: V tahu
+  Edges walked and edges in the tour: Prošlé hrany a hrany v tahu
+  Tour: Tah
+  "{0} of {1} edges, closed": "{0} z {1} hran, uzavřený"
+  "{0} of {1} edges, open": "{0} z {1} hran, otevřený"
+  Odd degrees: Liché stupně
+  "{0} vertices, so no closed tour of every edge; the walk is one trail, an Euler path through every edge it reached": vrcholů {0}, uzavřený tah všemi hranami tedy neexistuje; průchod je jediný tah, eulerovská cesta každou dosaženou hranou
+  "{0} vertices, so no closed tour of every edge; the walk is not one trail: no Euler path starts at the source": "vrcholů {0}, uzavřený tah všemi hranami tedy neexistuje; průchod není jediný tah: ze zdroje žádná eulerovská cesta nezačíná"
+  the walk is one trail, an Euler path through every edge it reached: průchod je jediný tah, eulerovská cesta každou dosaženou hranou
+  "the walk is not one trail: no Euler path starts at the source": "průchod není jediný tah: ze zdroje žádná eulerovská cesta nezačíná"
+  Vertices placed: Umístěné vrcholy
+  Mean edge chord: Průměrná tětiva hrany
+  Mean chord of a random assignment: Průměrná tětiva náhodného rozmístění
+  Intermediate vertex: Mezilehlý vrchol
+  Used as intermediate: Použit jako mezilehlý
+  On a negative cycle: Na záporném cyklu
+  Finite entries of the distance matrix: Konečné prvky matice vzdáleností
+  Finite distances: Konečné vzdálenosti
+  "{0} of {1} pairs": "{0} z {1} dvojic"
+  Longest finite distance: Největší konečná vzdálenost
+  Sum of finite distances: Součet konečných vzdáleností
+  Gravity kg: Gravitace kg
+  Scaling kr: Škálování kr
+  "Ends at 10, where every run still settles: of 60 runs per kr at 250 iterations, none ends with a vertex at the step cap up to kr 10, 1 does at 20 and 20 at 100.": "Končí na 10, kde se každý běh ještě ustálí: z 60 běhů na kr při 250 iteracích neskončí do kr 10 žádný s vrcholem na stropu kroku, při 20 jeden a při 100 dvacet."
+  Total swing: Celkový kmit
+  Total swing per iteration: Celkový kmit na iteraci
+  Edge length / mean distance: Délka hrany / průměrná vzdálenost
+  Layout energy: Energie rozvržení
+  "{0} at the start, {1} at the end": na začátku {0}, na konci {1}
+  Force balance: Rovnováha sil
+  Pull to the map: Tah k mapě
+  "Ends at 410, where a run at n 150 still fits the 300,000 events a trace may hold: 292,890 at 410, 300,030 at 420.": "Končí na 410, kde se běh s n 150 ještě vejde do 300 000 událostí záznamu: 292 890 na 410, 300 030 na 420."
+  Cooling per iteration: Ochlazení na iteraci
+  Distance from the map: Vzdálenost od mapy
+  Total distance from the map: Celková vzdálenost od mapy
+  Total distance from the map, iteration by iteration: Celková vzdálenost od mapy po iteracích
+  Mean distance from the map: Průměrná vzdálenost od mapy
+  Prune dead branches: Ořezávat mrtvé větve
+  Off, the plain search reaches the 250,000-event cap from n 23 (random input); at n 34-36 it does on every random seed.: Bez ořezávání narazí obyčejné hledání na strop 250 000 událostí od n 23 (náhodný vstup); při n 34–36 u každého semínka.
+  On the path: Na cestě
+  Path edges: Hrany cesty
+  Hamilton path: Hamiltonovská cesta
+  Length of the path being tried: Délka právě zkoušené cesty
+  found, from vertex {0} to {1}: nalezena, z vrcholu {0} do {1}
+  none exists: žádná neexistuje
+  Strong components: Silné komponenty
+  Two passes over the vertices: Dva průchody vrcholy
+  Labels in use: Použité značky
+  Settled: Uzavřené
+  after {0} rounds: po {0} {0?kole|kolech|kolech}
+  not within {0} rounds: ne během {0} kol
+  Leiden (greedy refinement): Leiden (hladové zjemnění)
+  Modularity, sweep by sweep: Modularita průchod po průchodu
+  Flow value (it stays while the cost falls): Velikost toku (zůstává, zatímco cena klesá)
+  Minimum cost: Nejmenší cena
+  "{0} after cancelling {1} {2}": "{0} po zrušení {1} {2}"
+  Grey (on the stack): Šedé (na zásobníku)
+  Black (finished): Černé (dokončené)
+  On a cycle found: Na nalezeném cyklu
+  Grey and black vertices: Šedé a černé vrcholy
+  Cycles closed: Uzavřené cykly
+  Verdict: Verdikt
+  circular ownership present: kruhové vlastnictví nalezeno
+  Damping d: Tlumení d
+  Total change per round (log): Celková změna v kole (logaritmicky)
+  Converged: Zkonvergovalo
+  after {0} rounds; scores sum to {1}: po {0} {0?kole|kolech|kolech}; součet skóre {1}
+  Highest rank: Nejvyšší hodnocení
+  Subject's rank: Pořadí subjektu
+  Closest to the subject: Nejblíž subjektu
+  Active (excess): Aktivní (přebytek)
+  Active vertices: Aktivní vrcholy
+  In the tree: Ve stromu
+  Tree and queue: Strom a fronta
+  Decay d: Útlum d
+  "Ends at 0.85, where a run at threshold 0 still finishes: 368,563 events at 0.85; 0.95 truncates 19 of 20 runs.": "Končí na 0,85, kde běh s prahem 0 ještě doběhne: 368 563 událostí při 0,85; při 0,95 se zkrátí 19 z 20 běhů."
+  Firing threshold (per mille): Práh výstřelu (promile)
+  Total activation: Celková aktivace
+  Vertices firing, round by round: Vystřelující vrcholy kolo po kole
+  Reach and firings: Dosah a výstřely
+  "{0} vertices, {1} firings": vrcholů {0}, výstřelů {1}
+  Most activated: Nejvíc aktivovaný
+  Sweeps (down and up): Průchody (dolů a nahoru)
+  "{0} before the sweeps, {1} after": před průchody {0}, po nich {1}
+  Edges reversed to break cycles: Hrany otočené k přerušení cyklů
+  Edges against the layer order: Hrany proti pořadí vrstev
+  Dummy nodes: Pomocné uzly
+  Low link: Nízký odkaz
+  Vertices waiting on the component stack: Vrcholy čekající na zásobníku komponent
+  Edges into a later-popped component: Hrany do později odebrané komponenty
+  Edges pointing backward: Hrany mířící zpět
+  Pairs known to be reachable: Dvojice se známou dosažitelností
+  Reachable pairs: Dosažitelné dvojice
+  Paths k: Cest k
+  In a spur search queue: Ve frontě odbočného hledání
+  Settled in a spur search: Uzavřeno odbočným hledáním
+  Edges only on later paths: Hrany jen na dalších cestách
+  Paths found: Nalezené cesty
+  0 (target not reachable): 0 (cíl není dosažitelný)
+  Path costs: Ceny cest
+  "A* processed {0} cells, Dijkstra {1}: {2} fewer on this map. Dijkstra spreads out evenly in every direction; A* takes first the cells whose cost so far plus Manhattan distance to the goal is smallest, so cells pointing away from the goal wait, and many are never needed.": "A* zpracoval {0} {0?buňku|buňky|buněk}, Dijkstra {1}: na této mapě o {2} méně. Dijkstrův algoritmus se šíří do všech stran stejně; A* bere nejdřív buňky s nejmenším součtem dosavadní ceny a manhattanské vzdálenosti k cíli, takže buňky mířící pryč od cíle čekají a mnohé nejsou nikdy potřeba."

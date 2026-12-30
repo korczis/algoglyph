@@ -19,7 +19,7 @@ const OWN_LETTERS = 8;
 /** Short keys whose holes hold words all the same: a label with a colon ("Used in: {0}") and a claim ("{0} minus {1}"). */
 const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$/u;
 const CACHE = 4000;
-/** A value of this many letters with English words in it is prose, not a value. */
+/** A value of this many letters with English words in it is prose, not what a label names. */
 const SENTENCE = 60;
 /** Letters no English text has: the page's own Czech is not missing. */
 const CZECH = /[ěščřžýůťďňáéíóú]/i;
@@ -45,7 +45,7 @@ export const english = (s: string): boolean =>
   /\b(the|and|is|are|of|for|with|by|from|each|every|not|its|per|or|as|that|this|when|than|which|your|an|it|in|be|was|were|has|have|at|into|where)\b/i.test(s)
   && !CZECH.test(s);
 
-interface Pattern { match: RegExp; numbers: boolean; to: string; own: number }
+interface Pattern { match: RegExp; numbers: boolean; to: string; own: number; room: number }
 
 export class Say {
   private readonly exact = new Map<string, string>();
@@ -63,11 +63,12 @@ export class Say {
     for (const [key, to] of Object.entries(texts)) {
       if (/\{\d+\}/.test(key)) {
         const own = letters(key);
-        const numbers = own < OWN_LETTERS && !LABELLED.test(key);
+        const labelled = LABELLED.test(key);
+        const numbers = own < OWN_LETTERS && !labelled;
         const holes: string[] = [];
         const source = escape(key).replace(/\\\{(\d+)\\\}/g, (_, i: string) => { holes.push(i); return `(?<v${holes.length - 1}>.+?)`; });
         // the holes of a key are numbered as they come (scripts/lib/say.mjs), so the group's place is its number
-        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own });
+        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own, room: labelled ? SENTENCE : 2 * own });
       } else {
         this.exact.set(key, to);
         this.outputs.add(to);
@@ -105,9 +106,9 @@ export class Say {
     if (p === undefined) {
       p = this.patterns.find((x) => {
         const m = x.match.exec(text);
-        // a sentence twice as long as the key's own words fits no hole: "between {0} and {1}" is not what a
-        // paragraph with both words says
-        return m && m.slice(1).every((v) => (x.numbers ? !worded(v) : v.length < Math.max(SENTENCE, 2 * x.own) || !english(v)));
+        // prose with more letters than the key has room for fits no hole: "between {0} and {1}" is not
+        // what a paragraph with both words says
+        return m && m.slice(1).every((v) => (x.numbers ? !worded(v) : v.length < x.room || !english(v)));
       }) ?? null;
       if (this.shapes.size > CACHE) this.shapes.clear();
       this.shapes.set(shape, p);

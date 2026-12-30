@@ -1,0 +1,291 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  "'{0}' at {1}: look within ±{2} of it": "'{0}' na místě {1}: hledejte v okruhu ±{2}"
+  "'{0}' is only in the first": "'{0}' je jen v prvním"
+  "'{0}' is shared": "'{0}' mají oba"
+  (already seen): (už viděno)
+  13 (collisions): 13 (kolize)
+  2 (insertions and deletions only): 2 (jen vložení a smazání)
+  2 bits, up to 3: 2 bity, nejvýš 3
+  4 bits, up to 15: 4 bity, nejvýš 15
+  8 bits, runs up to 255: 8 bitů, běhy do 255
+  Active states: Aktivní stavy
+  Active states along the text: Aktivní stavy podél textu
+  Alignments skipped: Přeskočená zarovnání
+  Alignments tried: Vyzkoušená zarovnání
+  All four: Všechny čtyři
+  All pairs: Všechny dvojice
+  Alternate: Alternativní
+  Ancestor: Předek
+  Automaton: Automat
+  Bands b: Pásy b
+  Bit XORs: Bitové operace XOR
+  Bit totals: Součty bitů
+  Bit votes: Hlasy bitů
+  Boost above: Zvýhodnit nad
+  Bucket insertions: Vložení do přihrádek
+  Bytes: Bajty
+  Bytes in and out: Bajty dovnitř a ven
+  Call depth: Hloubka volání
+  Call depth while parsing: Hloubka volání při rozboru
+  Call stack: Zásobník volání
+  Candidate pairs: Kandidátní dvojice
+  Canonical: Kanonický
+  Cells written: Zapsaná políčka
+  Changed chunks: Změněné úseky
+  Characters folded: Převedené znaky
+  Check value: Kontrolní hodnota
+  Checked: Zkontrolováno
+  Chunks resolved: Vyřešené úseky
+  Ciphertext: Šifrový text
+  Clusters as matches are merged: Shluky při slučování shod
+  Code width: Šířka kódu
+  Codes emitted: Vydané kódy
+  Codes out: Kódy na výstupu
+  Commonest Kasiski factor: Nejčastější Kasiského dělitel
+  Comparisons spent on spurious hits: Porovnání kvůli falešným shodám
+  Compressed size as the text is read: Komprimovaná velikost během čtení textu
+  Copies of one story caught: Zachycené kopie jedné zprávy
+  Corrupted and caught: Poškozené a zachycené
+  Corrupted but valid: Poškozené, ale platné
+  Count width: Šířka počtu
+  Count × symbol: Počet × symbol
+  Dictionary entries: Položky slovníku
+  Dictionary lookups: Hledání ve slovníku
+  Different people: Různí lidé
+  Digits weighted: Zvážené číslice
+  Distance without swaps: Vzdálenost bez výměn
+  Distinct canonical keys: Různé kanonické klíče
+  Distinct names as written: Různé zápisy jmen
+  Distinct trigrams: Různé trigramy
+  Dividend: Dělenec
+  Division steps: Kroky dělení
+  Documents: Dokumenty
+  "EM iteration {0}: log-likelihood {1}, match share {2}": "Iterace EM {0}: logaritmus věrohodnosti {1}, podíl shod {2}"
+  EM pair updates: Aktualizace dvojic v EM
+  Edit distance D: Editační vzdálenost D
+  Edit graph: Graf úprav
+  Edit script: Postup úprav
+  Edit table: Tabulka úprav
+  Edits between swapped letters: Úpravy mezi prohozenými písmeny
+  Entities in the input: Entity na vstupu
+  Entropy: Entropie
+  Entropy along the file: Entropie podél souboru
+  Epsilon edges followed: Projité epsilonové hrany
+  Estimate against exact Jaccard: Odhad proti přesnému Jaccardovu indexu
+  Field comparisons: Porovnání polí
+  Fields: Pole
+  Fields compared: Porovnaná pole
+  Fingerprint bits: Bity otisku
+  Fingerprint bits compared: Porovnané bity otisků
+  Fingerprint distance against cosine similarity: Vzdálenost otisků proti kosinové podobnosti
+  Fingerprints: Otisky
+  First: První
+  Furthest reach per round: Nejvzdálenější dosah v každém kole
+  Given name and surname: Jméno a příjmení
+  Given name, surname and year: Jméno, příjmení a rok
+  Good-suffix shift: Posun podle dobré přípony
+  Hamming distance: Hammingova vzdálenost
+  Hamming distance (bits): Hammingova vzdálenost (bity)
+  Hash updates: Aktualizace otisku
+  Hashes: Otisky (haše)
+  Histogram updates: Aktualizace histogramu
+  Index of coincidence by key length: Index koincidence podle délky klíče
+  Input bytes: Bajty na vstupu
+  Input, UTF-8 bytes in hex: Vstup, bajty UTF-8 šestnáctkově
+  Intact but invalid: Neporušené, ale neplatné
+  Key: Klíč
+  Key length found: Nalezená délka klíče
+  Keystream: Proud klíče
+  LZW output: Výstup LZW
+  Last occurrence: Poslední výskyt
+  Letter shifts: Posuny písmen
+  Letters coded: Zakódovaná písmena
+  Letters swapped: Prohozená písmena
+  Letters tallied: Spočítaná písmena
+  Line comparisons: Porovnání řádků
+  Lines per edit: Řádků na jednu úpravu
+  Link at Jaccard: Spojit od Jaccardova indexu
+  Longest common subsequence: Nejdelší společná podposloupnost
+  Longest key tried: Nejdelší zkoušený klíč
+  Match ends: Konce shod
+  Match threshold: Práh shody
+  Match weights of all pairs: Váhy shody všech dvojic
+  Matches end at: Shody končí na
+  Mean column IoC: Průměrný index koincidence sloupců
+  Mean distance, copies of one story: Průměrná vzdálenost, kopie jedné zprávy
+  Mean distance, different stories: Průměrná vzdálenost, různé zprávy
+  Mean entropy, {0}: Průměrná entropie, {0}
+  Mean estimate error: Průměrná chyba odhadu
+  Mean run: Průměrný běh
+  Meeting on Double Metaphone: Setkání podle Double Metaphone
+  Meeting on Soundex: Setkání podle Soundexu
+  Merge budget: Povolený počet sloučení
+  Merged: Sloučeno
+  Merges: Sloučení
+  Merging matches: Slučování shod
+  Message bits: Bity zprávy
+  Metaphone rules applied: Použitá pravidla Metaphone
+  MinHash estimate: Odhad MinHash
+  Modulus q: Modul q
+  Name: Jméno
+  New phrases: Nové fráze
+  Numbers checked: Zkontrolovaná čísla
+  Ours: Naše
+  Output bytes: Bajty na výstupu
+  Pairs compared: Porovnané dvojice
+  Pairs counted: Spočítané dvojice
+  Pairs emitted: Vydané dvojice
+  Pairwise precision / recall: Přesnost / úplnost po dvojicích
+  Pairwise precision, recall: Přesnost, úplnost po dvojicích
+  Paths extended: Prodloužené cesty
+  Pattern nesting: Vnoření vzoru
+  Plaintext: Otevřený text
+  Postfix emitted: Vydaný postfixový zápis
+  Prefix function: Prefixová funkce
+  Prefix scale: Váha společného začátku
+  Primary: Primární
+  Procedure calls: Volání procedur
+  Product: Součin
+  Radix: Základ
+  Records by key: Záznamy podle klíče
+  Recovered key: Zjištěný klíč
+  Register: Registr
+  Register bits: Bity registru
+  Remainder: Zbytek
+  Repeat distances: Vzdálenosti opakování
+  Resolved entities: Rozpoznané entity
+  Rows per band r: Řádků v pásu r
+  Same person: Stejný člověk
+  Second: Druhý
+  Set lookups: Hledání v množině
+  Share corrupted: Podíl poškozených
+  Shared trigrams: Společné trigramy
+  Shingle length (words): Délka šindele (slova)
+  Signatures: Podpisy
+  Similarity 1 − d / max length: Podobnost 1 − d / největší délka
+  Sorted neighbourhood: Seřazené okolí
+  Sources found: Nalezené zdroje
+  Spelling pairs of one name: Dvojice zápisů jednoho jména
+  Spurious hash hits: Falešné shody otisku
+  Standard blocking: Běžné blokování
+  States examined: Prozkoumané stavy
+  Stories in the input: Zprávy na vstupu
+  Substitution cost: Cena záměny
+  Surname letters in the key: Písmena příjmení v klíči
+  Swaps considered: Zvažované výměny
+  Swaps in the script: Výměny v postupu
+  Symbol comparisons: Porovnání symbolů
+  Take L within (share of best): Brát L do (podíl nejlepšího)
+  Tap XORs: Operace XOR na odbočkách
+  Theirs: Jejich
+  Token comparisons: Porovnání tokenů
+  Tokens consumed: Zpracované tokeny
+  Tokens examined: Prozkoumané tokeny
+  Tokens left after each merge: Zbylé tokeny po každém sloučení
+  Tokens per edit: Tokenů na jednu úpravu
+  Trigrams 1: Trigramy 1
+  Trigrams 2: Trigramy 2
+  Trigrams sliced: Vyříznuté trigramy
+  True duplicate pairs kept: Zachované skutečné dvojice duplicit
+  Vocabulary learned: Naučený slovník
+  Weight: Váha
+  Window w: Okno w
+  Windows measured: Změřená okna
+  XORed out,: odečteno XOR,
+  "after '{0}': {1} states active": "po '{0}': aktivních stavů {1}"
+  allowed (unrestricted): povolené (bez omezení)
+  ancestor against ours: předek proti našemu
+  ancestor against theirs: předek proti jejich
+  "band {0}: {1} buckets": "pás {0}: přihrádek {1}"
+  "bit {0} is 0: bring down the next bit": "bit {0} je 0: sepíše se další bit"
+  "bit {0} is 1: XOR the generator in below it": "bit {0} je 1: pod něj se přičte generátor operací XOR"
+  bits per byte: bitů na bajt
+  "block {0}: {1} records, {2} pairs": "blok {0}: záznamů {1}, dvojic {2}"
+  "both sides changed these lines differently: conflict": "obě strany změnily tyto řádky různě: konflikt"
+  both sides made the same change: obě strany udělaly stejnou změnu
+  byte offset: pozice v bajtech
+  bytes read: přečtené bajty
+  "bytes {0}..{1}: {2} bits per byte": "bajty {0}..{1}: {2} bitu na bajt"
+  candidate key length: zkoušená délka klíče
+  "column {0}: shift {1} fits English best (χ² {2})": "sloupec {0}: angličtině nejlépe odpovídá posun {1} (χ² {2})"
+  cosine similarity of word counts: kosinová podobnost počtů slov
+  distance {0}, {1} by a swap; without swaps it would be {2}: vzdálenost {0}, z toho {1} výměnou; bez výměn by byla {2}
+  "distance {0}: {1} edits along the path": "vzdálenost {0}: úprav na cestě {1}"
+  "document {0} ({1}): {2} distinct words voted": "dokument {0} ({1}): hlasovalo různých slov {2}"
+  "document {0}: {1} shingles, {2} minima": "dokument {0}: šindelů {1}, minim {2}"
+  drop titles: vynechat tituly
+  emit {0} for '{1}', learn '{2}': vydat {0} za '{1}', naučit se '{2}'
+  exact Jaccard similarity: přesná Jaccardova podobnost
+  fold diacritics and case: sjednotit diakritiku a velikost písmen
+  hash {0} matched but the characters differ: otisk {0} se shodl, ale znaky se liší
+  invalid, the number ends in {0}: neplatné, číslo končí na {0}
+  is only in the first: je jen v prvním
+  is shared: mají oba
+  "key length {0}: mean index of coincidence {1}": "délka klíče {0}: průměrný index koincidence {1}"
+  leaf {0} ({1}): list {0} ({1})
+  legal form {0}: právní forma {0}
+  m = {0}, t = {1}, prefix {2}: m = {0}, t = {1}, společný začátek {2}
+  mean index of coincidence: průměrný index koincidence
+  merge '{0}' + '{1}' ({2} times): sloučit '{0}' + '{1}' (výskytů {2})
+  merge the two lightest trees: sloučit dva nejlehčí stromy
+  merges learned: naučená sloučení
+  "mismatch after {0} matched: keep pi[{1}] = {2}": "neshoda po {0} {0?shodném znaku|shodných znacích|shodných znacích}: zůstává pi[{1}] = {2}"
+  "mismatch at pattern[{0}]: bad character {1}, good suffix {2}, slide {3}": "neshoda na pattern[{0}]: špatný znak {1}, dobrá přípona {2}, posun {3}"
+  no copies: žádné kopie
+  no matches called: neoznačena žádná shoda
+  "no pair occurs twice: done": "žádná dvojice se neopakuje: hotovo"
+  no repeats: žádná opakování
+  no true pairs: žádné skutečné dvojice
+  not allowed (restricted): nepovolené (s omezením)
+  one story: jedna zpráva
+  "only {0} changed these lines: take {1}": "tyto řádky mění jen {0}: vzít {1}"
+  "parsed: the call stack is empty again": "rozbor hotov: zásobník volání je zase prázdný"
+  pattern {0}: vzor {0}
+  percent of the input bits: procent vstupních bitů
+  period {0} of {1} non-zero states: perioda {0} z {1} nenulových stavů
+  "prefix function: the pattern matched against itself": "prefixová funkce: vzor porovnaný sám se sebou"
+  procedure call: volání procedury
+  remainder XORed out, gives {0}: zbytek po odečtení XOR dává {0}
+  remainder gives {0}: zbytek dává {0}
+  remainder reflected, XORed out, gives {0}: zbytek zrcadlený, po odečtení XOR, dává {0}
+  remainder reflected, gives {0}: zbytek zrcadlený dává {0}
+  "round d = {0}: diagonals {1} to {2}": "kolo d = {0}: diagonály {1} až {2}"
+  "row {0}: '{1}' against every prefix of the second string": "řádek {0}: '{1}' proti každému začátku druhého řetězce"
+  run of {0} × '{1}': běh {0} × '{1}'
+  same credit and headline: stejný autor i titulek
+  "shortest edit script: {0} edits, {1} tokens kept": "nejkratší postup úprav: úprav {0}, ponechaných tokenů {1}"
+  states in the set: stavy v množině
+  "step {0}: out {1}, feedback enters on the left": "krok {0}: ven jde {1}, zleva vstupuje zpětná vazba"
+  stepping on until the starting state returns: krokuje se dál, dokud se nevrátí počáteční stav
+  "sum {0}, mod 11 = {1}, check digit {2}: {3}": "součet {0}, mod 11 = {1}, kontrolní číslice {2}: {3}"
+  symbols read: přečtené symboly
+  the attacker sees only the ciphertext: útočník vidí jen šifrový text
+  "threshold {0} bits: posterior one half": "práh {0} bitů: aposteriorní pravděpodobnost jedna polovina"
+  tokens of the old version consumed: zpracované tokeny staré verze
+  total weight (bits): celková váha (bity)
+  "window at {0}: compare with the next {1}": "okno na {0}: porovnat s dalšími {1}"
+  window {0}: okno {0}
+  "{0} / {1} bits": "{0} / {1} bitů"
+  "{0} / {1} bytes ({2}%)": "{0} / {1} bajtů ({2} %)"
+  "{0} and {1}: {2}": "{0} a {1}: {2}"
+  "{0} at token {1}": "{0} u tokenu {1}"
+  "{0} bits per byte": "{0} bitu na bajt"
+  "{0} bits, {1} codes": bitů {0}, kódů {1}
+  "{0} documents collapse to {1} sources": dokumentů {0}, po sloučení zdrojů {1}
+  "{0} pairs compared on {1} fields": porovnaných dvojic {0}, v každé polí {1}
+  "{0} records sorted by key": "záznamů seřazených podle klíče: {0}"
+  "{0} shared of {1} distinct trigrams": společných {0} z {1} různých trigramů
+  "{0} → {1} (already seen)": "{0} → {1} (už viděno)"
+  "{0}% fewer comparisons": o {0} % méně porovnání
+same:
+  - 1 (Levenshtein)
+  - CRC
+  - CRC-32 (zlib, Ethernet)
+  - CRC-8 (x⁸+x²+x+1)
+  - Jaccard {0}
+  - Soundex {0}, Double Metaphone {1} / {2}

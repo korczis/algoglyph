@@ -1,0 +1,33 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same: []
+texts:
+  Algorithm folders: Složky algoritmů
+  "{0} KiB of {1}": "{0} KiB z {1}"
+  "{0}: {1} of {2} hold": "{0}: platí {1} z {2}"
+  Columns: Sloupce
+  "Each column: the state it proves, how many rows it holds for, its gaps and their ceiling": "Každý sloupec: stav, který dokládá, pro kolik řádků platí, jeho mezery a jejich strop"
+  Holds for: Platí pro
+  A cell holds when: Buňka platí, když
+  "{0} {1}: holds, {2}": "{0} {1}: platí, {2}"
+  "{0} {1}: gap, {2}": "{0} {1}: mezera, {2}"
+  gap {0}: mezera {0}
+  "Not applicable here: {0}, because {1}.": "Tady se nepoužije: {0}, protože {1}."
+  "{0}: one row each, one cell per column": "{0}: pro každý jeden řádek, jedna buňka na sloupec"
+  Row: Řádek
+  ", proving": ", dokládá"
+  "Why the column still has gaps: {0}.": "Proč má sloupec ještě mezery: {0}."
+  One row per capability of the registry, per lab and per algorithm folder ({0} rows); one column per thing every capability owes. Each column proves one state ({1}); a cell holds, is a gap, or does not apply to its row's kind for a written reason, and a column's gaps never exceed its ceiling. Every cell is derived from the repository when the site is built; open one to see its evidence.: Jeden řádek na každou schopnost registru, laboratoř a složku algoritmu (řádků {0}); jeden sloupec na každou věc, kterou má mít každá schopnost. Sloupec dokládá jeden stav ({1}); buňka platí, je mezerou, nebo se jejího druhu řádku z napsaného důvodu netýká, a mezer ve sloupci není nikdy víc, než dovoluje strop. Každá buňka se odvozuje z repozitáře při sestavení webu; otevřete ji a uvidíte doklad.
+  The matrix as Markdown: Tabulka jako Markdown
+  as JSON: jako JSON
+  Row kind: Druh řádku
+  All rows: Všechny řádky
+  Gaps: Mezery
+  Every row: Každý řádek
+  Rows with a gap: Řádky s mezerou
+  Gaps in {0}: Mezery ve sloupci {0}

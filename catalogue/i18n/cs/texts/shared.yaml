@@ -1,0 +1,272 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - "{0} minus {1}"
+  - McpError
+  - "{0} (JSON)"
+  - "null"
+  - text
+  - WASM
+  - Lean 4
+  - MCP {0}
+  - API {0}
+  - API
+  - IDE
+texts:
+  "{0} (asked {1}, bounded by the frame budget)": "{0} (požadováno {1}, omezeno časem na snímek)"
+  "Asking for the camera: allow it in the browser's prompt.": "Žádá se o kameru: povolte ji ve výzvě prohlížeče."
+  "Taken: {0}. The camera is off again and the frame is gone; only its colour remains.": "Pořízeno: {0}. Kamera je zase vypnutá a snímek je pryč; zbyla z něj jen barva."
+  The camera was not allowed. The plate keeps its current input; allow the camera in the site settings to try again.: Kamera nebyla povolena. Tabule si nechá současný vstup; povolte kameru v nastavení webu a zkuste to znovu.
+  No camera was found. The plate keeps its current input; attach or paste a spectrum instead.: Žádná kamera se nenašla. Tabule si nechá současný vstup; připojte nebo vložte místo ní spektrum.
+  This browser offers no camera to this page. The plate keeps its current input.: Tento prohlížeč stránce kameru nenabízí. Tabule si nechá současný vstup.
+  "No frame was taken: {0}. The plate keeps its current input.": "Snímek se nepořídil: {0}. Tabule si nechá současný vstup."
+  the camera did not start: kamera se nespustila
+  no camera API on this page: stránka nemá rozhraní pro kameru
+  Same lab: Stejná laboratoř
+  Same shelf: Stejná police
+  "{0}: {1} against {2}.": "{0}: {1} proti {2}."
+  "{0}: {1} vertices, {2} edges.": "{0}: vrcholů {1}, hran {2}."
+  its number {0}: jeho číslo {0}
+  "{0} (number {1})": "{0} (číslo {1})"
+  "{0} within ±{1}": "{0} s odchylkou do ±{1}"
+  "{0} below {1}": "{0} pod {1}"
+  "{0} above {1}": "{0} nad {1}"
+  "{0}between {1} and {2}": "{0}mezi {1} a {2}"
+  "{0}below {1}": "{0}pod {1}"
+  "{0}above {1}": "{0}nad {1}"
+  exactly {0}: přesně {0}
+  every seed of {0}: každé semínko z {0}
+  seed {0}: semínko {0}
+  "not a plain decimal number: {0}": "není to obyčejné desetinné číslo: {0}"
+  "{0} is beyond the range of a number": "{0} je mimo rozsah čísel"
+  "{0} is below the column's minimum {1} {2}": "{0} je pod minimem sloupce {1} {2}"
+  "{0} is above the column's maximum {1} {2}": "{0} je nad maximem sloupce {1} {2}"
+  "{0} rows; at least {1} are needed": "{0} {0?řádek|řádky|řádků}; potřeba je aspoň {1}"
+  "{0} rows; at most {1} are accepted": "{0} {0?řádek|řádky|řádků}; přijme se nejvýš {1}"
+  unknown column {0}; expected {1}: neznámý sloupec {0}; čeká se {1}
+  missing from the header: v hlavičce chybí
+  a column is named twice: sloupec je uveden dvakrát
+  "{0} values; {1} expected": "{0} {0?hodnota|hodnoty|hodnot}; čeká se {1}"
+  an object: objekt
+  expected a number, got {0}: čeká se číslo, přišlo {0}
+  beyond the range of a number: mimo rozsah čísel
+  "not valid JSON: {0}": "neplatný JSON: {0}"
+  unknown key {0}: neznámý klíč {0}
+  missing: chybí
+  expected a list or an object, got {0}: čeká se seznam nebo objekt, přišlo {0}
+  expected a list, got {0}: čeká se seznam, přišlo {0}
+  the columns differ in length: sloupce nejsou stejně dlouhé
+  expected a list of rows or an object of columns, got {0}: čeká se seznam řádků nebo objekt sloupců, přišlo {0}
+  "{0} bytes; at most {1} are read": "{0} B; přečte se nejvýš {1}"
+  "{0} is not accepted here; use {1}": "{0} se tu nepřijímá; použijte {1}"
+  the link's data is longer than this plate accepts: data v odkazu jsou delší, než tato tabule přijme
+  the link's data is not valid base64url: data v odkazu nejsou platné base64url
+  Live plate: Živá tabule
+  "{0}% of {1} catalogued": "{0} % z {1} v katalogu"
+  Callable over MCP: Volatelné přes MCP
+  "of {0} live: a served tool answers the plate's own computation": "z {0} živých: nástroj odpovídá vlastním výpočtem tabule"
+  Complete: Úplné
+  "of {0} live: proved in Lean, every line tested, in two languages": "z {0} živých: dokázáno v Leanu, otestován každý řádek, ve dvou jazycích"
+  Planned: V plánu
+  catalogued, not yet running: v katalogu, zatím neběží
+  "{0} shelves below them": "{0} {0?police|police|polic} pod nimi"
+  algorithms compared side by side: algoritmy porovnané vedle sebe
+  click or tap the picture: klepněte do obrázku
+  drag across the picture: táhněte přes obrázek
+  drag to turn the view, scroll to zoom: tažením otočíte pohled, kolečkem přiblížíte
+  move the pointer over the picture: pohybujte ukazatelem nad obrázkem
+  a connected gamepad: připojený gamepad
+  sound, after the browser asks you: zvuk, až se vás prohlížeč zeptá
+  one frame, after the browser asks you: jeden snímek, až se vás prohlížeč zeptá
+  Live camera: Živá kamera
+  your arm, from your press until you stop it: vaše paže, od stisku tlačítka, dokud ji nezastavíte
+  the arrows: šipky
+  once the run has gone on: až výpočet chvíli poběží
+  Picture: Obrázek
+  "takes no pointer, key, microphone or camera: its controls and the toolbar drive it": "nebere ukazatel, klávesy, mikrofon ani kameru: řídí ho ovládací prvky a lišta nástrojů"
+  Your data: Vaše data
+  no input on the picture: obrázek nemá žádný vstup
+  "{0} control": "{0} {0?ovládací prvek|ovládací prvky|ovládacích prvků}"
+  "{0} controls": "{0} {0?ovládací prvek|ovládací prvky|ovládacích prvků}"
+  "{0} files, at most {1}": souborů {0}, nejvýš {1}
+  "{0} bytes, at most {1}": "{0} B, nejvýš {1}"
+  Pace (× calm): Tempo (× klidné)
+  At 1× a default run lasts about {0} s and shows at most {1} changes a second.: Při 1× trvá výchozí běh asi {0} s a ukáže nejvýš {1} změn za sekundu.
+  Pace: Tempo
+  "{0} · run length still being recorded": "{0} · délka běhu se ještě měří"
+  Palette: Paleta
+  about {0} MB: asi {0} MB
+  The camera is off.: Kamera je vypnutá.
+  The camera is on. Loading the pose model.: Kamera je zapnutá. Načítá se model postoje.
+  The camera is on and the plate reads your arm. Stop it here; leaving the plate or hiding the tab stops it too.: Kamera je zapnutá a tabule čte vaši paži. Zastavíte ji tady; zastaví se i tím, že odejdete z tabule nebo skryjete kartu.
+  The camera was switched off when the tab was hidden. Press the button to start again.: Kamera se vypnula, když byla karta skrytá. Znovu ji spustíte tlačítkem.
+  The camera was not allowed. The plate keeps its own input; allow the camera in the site settings to try again.: Kamera nebyla povolena. Tabule si nechá vlastní vstup; povolte kameru v nastavení webu a zkuste to znovu.
+  No camera was found. The plate keeps its own input.: Žádná kamera se nenašla. Tabule si nechá vlastní vstup.
+  This browser offers no camera to this page. The plate keeps its own input.: Tento prohlížeč stránce kameru nenabízí. Tabule si nechá vlastní vstup.
+  The camera sent no picture, so it was switched off. Close other programs that use it, or uncover it, and try again.: Kamera neposlala žádný obraz, a proto se vypnula. Zavřete ostatní programy, které ji používají, nebo ji odkryjte a zkuste to znovu.
+  The camera was disconnected or taken back. Press the button to start again.: Kamera se odpojila nebo si ji vzal jiný program. Znovu ji spustíte tlačítkem.
+  "The camera was switched off, because the arm could not be read: {0}.": "Kamera se vypnula, protože paži nešlo přečíst: {0}."
+  the worker did not start: pracovní vlákno se nespustilo
+  unknown fields {0}; the form has {1}: neznámá pole {0}; formulář má {1}
+  unknown field {0}; the form has {1}: neznámé pole {0}; formulář má {1}
+  Unspecified part: Neurčená část
+  a key is expected: čeká se klíč
+  an unterminated literal string: neukončený doslovný řetězec
+  an unterminated string: neukončený řetězec
+  the string {0} has an escape TOML does not know: řetězec {0} má escape sekvenci, kterou TOML nezná
+  a , or ] is expected in an array: v poli se čeká , nebo ]
+  an = is expected in an inline table: ve vložené tabulce se čeká =
+  a , or } is expected in an inline table: ve vložené tabulce se čeká , nebo }
+  a value is expected: čeká se hodnota
+  unexpected {0}: nečekané {0}
+  "{0}: {1} is not a table": "{0}: {1} není tabulka"
+  "{0} is defined twice": "{0} je definováno dvakrát"
+  a table header must close: hlavička tabulky musí být uzavřená
+  "{0} is not a table": "{0} není tabulka"
+  "{0} is not an array of tables": "{0} není pole tabulek"
+  an = is expected after a key: za klíčem se čeká =
+  column {0}: sloupec {0}
+  Step one frame: O snímek dál
+  Default parameters: Výchozí parametry
+  Save PNG: Uložit PNG
+  Previous / next live plate: Předchozí / následující živá tabule
+  Charts beside, over or below the plate: Grafy vedle tabule, přes ni nebo pod ní
+  Toggle theme: Přepnout motiv
+  Reset the view (where a plate offers it): Obnovit pohled (kde ho tabule nabízí)
+  "In a JSON tree: move, close, open, show the node in Pretty": "Ve stromu JSON: pohyb, zavření, otevření, uzel v čitelné podobě"
+  Real experiment: Skutečný pokus
+  Thought experiment: Myšlenkový pokus
+  Livebooks · algoglyph: Živé sešity · algoglyph
+  "Code and docs: {0} · algoglyph": "Kód a dokumentace: {0} · algoglyph"
+  Capability coverage · algoglyph: Pokrytí schopností · algoglyph
+  Algorithm graph · algoglyph: Graf algoritmů · algoglyph
+  MCP connection · algoglyph: Připojení MCP · algoglyph
+  From intent to result · algoglyph: Od záměru k výsledku · algoglyph
+  Flow · algoglyph: Tok · algoglyph
+  Collection · algoglyph: Sbírka · algoglyph
+  a pure number: pouhé číslo
+  "{0} to {1} rows": "{0} až {1} řádků"
+  the file {0}: soubor {0}
+  the pasted text: vložený text
+  your drawing: vaše kresba
+  the link: odkaz
+  "No guess. Measured: {0}.": "Bez odhadu. Naměřeno: {0}."
+  "Right: you said {0}; measured: {1}.": "Správně: řekli jste {0}; naměřeno: {1}."
+  "Not this time: you said {0}; measured: {1}.": "Tentokrát ne: řekli jste {0}; naměřeno: {1}."
+  Not this time: Tentokrát ne
+  the server answered {0} of {1} requests: server odpověděl na {0} z {1} požadavků
+  "{0}: the reply differs from the manifest's": "{0}: odpověď se liší od manifestu"
+  "before() made a request the package refuses: {0}": "before() vytvořil požadavek, který balíček odmítá: {0}"
+  "the package refuses the request: {0}": "balíček požadavek odmítá: {0}"
+  before() made a request the package refuses: before() vytvořil požadavek, který balíček odmítá
+  the package refuses the request: balíček požadavek odmítá
+  "{0} was never called: this run has {1}": "{0} se nikdy nezavolal: tento běh má {1}"
+  the events {0}: události {0}
+  no named events, so use on_event: žádné pojmenované události, použijte on_event
+  "{0} Not loaded this time: {1}.": "{0} Tentokrát se nenačetlo: {1}."
+  every case: každý případ
+  "{0}: show as": "{0}: zobrazit jako"
+  Fold all: Sbalit vše
+  Unfold all: Rozbalit vše
+  Search keys, values: Hledat klíče a hodnoty
+  "{0}: search keys and values": "{0}: hledat klíče a hodnoty"
+  Depth: Hloubka
+  Open {0} levels: Otevřít {0} {0?úroveň|úrovně|úrovní}
+  Open {0} level: Otevřít {0} {0?úroveň|úrovně|úrovní}
+  Open all levels: Otevřít všechny úrovně
+  Copy path: Kopírovat cestu
+  Copy JSON: Kopírovat JSON
+  Open full screen (Escape closes): Na celou obrazovku (zavře Escape)
+  "not JSON: {0}": "není to JSON: {0}"
+  "{0} matches": "{0} {0?shoda|shody|shod}"
+  "{0} nodes · {1} bytes": "{0} {0?uzel|uzly|uzlů} · {1} B"
+  "Not JSON: {0}": "Není to JSON: {0}"
+  JSON in a string: JSON v řetězci
+  "Ctrl-Space suggests names and values. Tab indents: press Escape, then Tab, to leave the editor.": "Ctrl-mezerník nabízí názvy a hodnoty. Tab odsazuje: editor opustíte klávesou Escape a pak Tab."
+  Ctrl-Space in the editor: Ctrl-mezerník v editoru
+  Suggest: Nabídnout
+  "No usable input schema for {0}: a plain JSON editor, nothing suggested or checked.": "Pro {0} není použitelné schéma vstupu: obyčejný editor JSON, nic se nenabízí ani nekontroluje."
+  "Not JSON yet: checked against the input schema once it parses.": "Zatím to není JSON: podle schématu vstupu se ověří, až půjde přečíst."
+  "The input schema of {0} refuses {1}:": "Schéma vstupu {0} odmítá {1}:"
+  "{0} or more values": "{0} nebo více hodnot"
+  Fits the input schema of {0}.: Odpovídá schématu vstupu {0}.
+  "The editor did not load, so this is a plain text field: nothing is suggested or checked, and it is sent as written.{0}": "Editor se nenačetl, tohle je tedy obyčejné textové pole: nic se nenabízí ani nekontroluje a odešle se tak, jak je napsáno.{0}"
+  It is empty.: Je prázdné.
+  "Not JSON yet: {0}": "Zatím to není JSON: {0}"
+  an integer: celé číslo
+  true or false: true nebo false
+  one of {0}: jedna z hodnot {0}
+  must be {0}, not {1}: musí být {0}, ne {1}
+  must be at least {0}, not {1}: musí být aspoň {0}, ne {1}
+  must be at most {0}, not {1}: musí být nejvýš {0}, ne {1}
+  must have at least {0} items, not {1}: musí mít aspoň {0} {0?položku|položky|položek}, ne {1}
+  must have at most {0} items, not {1}: musí mít nejvýš {0} {0?položku|položky|položek}, ne {1}
+  needs {0}: potřebuje {0}
+  "{0} is not a field here: expected {1}": pole {0} tu není; čeká se {1}
+  "{0} must be {1}, not {2}": "{0} musí být {1}, ne {2}"
+  "{0} needs {1}: {2}": "{0} potřebuje {1}: {2}"
+  ", at least {0}": ", aspoň {0}"
+  ", at most {0}": ", nejvýš {0}"
+  default: výchozí
+  the arguments: argumenty
+  "{0}, required": "{0}, povinné"
+  dynamic: dynamické
+  generic: obecné
+  "The tool's route file: schema, examples and their responses ({0}.json)": "Soubor cesty nástroje: schéma, příklady a jejich odpovědi ({0}.json)"
+  No MCP tool computes this plate yet: Tuto tabuli zatím nepočítá žádný nástroj MCP
+  Open {0} in the IDE: Otevřít {0} v IDE
+  The package as a livebook cell, algoglyph.{0}: Balíček jako buňka živého sešitu, algoglyph.{0}
+  "{0} on GitHub": "{0} na GitHubu"
+  'run on this input, e.g. {"values": [3, 1, 2]}': 'spustí tento vstup, např. {"values": [3, 1, 2]}'
+  run on the input given, or on the last one: spustí zadaný vstup, nebo naposledy použitý
+  example [name]: example [název]
+  run an example of the package (the first by default): spustí příklad z balíčku (bez názvu první)
+  list the examples: vypíše příklady
+  show a tab (a file, the docs, the terminal): ukáže kartu (soubor, dokumentaci, terminál)
+  switch the shell's theme: přepne motiv okna
+  fill the window (Escape restores): vyplní okno (zpět klávesou Escape)
+  clear the terminal: vymaže terminál
+  this list; ArrowUp and ArrowDown walk the history: tento seznam; šipky nahoru a dolů procházejí historii
+  open which tab? e.g. open docs: kterou kartu otevřít? např. open docs
+  theme dark or theme light: theme dark nebo theme light
+  "{0}: no such command; type help": "{0}: takový příkaz není; napište help"
+  check passed: kontrola prošla
+  check FAILED: kontrola SELHALA
+  no check: bez kontroly
+  Copy the code: Kopírovat kód
+  Front matter (YAML): Úvodní blok (YAML)
+  "{0}: tabs": "{0}: karty"
+  ❯_ terminal: ❯_ terminál
+  loading…: načítá se…
+  "could not read {0}: {1}": "{0} nešlo přečíst: {1}"
+  Terminal output: Výstup terminálu
+  JSON input, example, or help: vstup JSON, example nebo help
+  Command: Příkaz
+  failed: selhalo
+  "tabs: {0}": "karty: {0}"
+  theme {0}: motiv {0}
+  maximised; Escape restores: na celé okno; zpět klávesou Escape
+  "no tab {0}; tabs: {1}": "karta {0} není; karty: {1}"
+  no examples: žádné příklady
+  example {0} {1}: příklad {0} {1}
+  nothing runs here: tady nic neběží
+  no example {0}; type examples: příklad {0} není; napište examples
+  input {0}: vstup {0}
+  Switch the shell to light: Přepnout okno na světlý motiv
+  Switch the shell to dark: Přepnout okno na tmavý motiv
+  Restore (Escape): Obnovit velikost (Escape)
+  Fill the window: Vyplnit okno
+  "{0} wing": křídlo {0}
+  Close (Escape): Zavřít (Escape)
+  Open the plate: Otevřít tabuli
+  Code and docs: Kód a dokumentace
+  Call the MCP tool {0}: Zavolat nástroj MCP {0}
+  Call it as an MCP tool: Zavolat jako nástroj MCP
+  Browse the MCP tools: Procházet nástroje MCP
+  All {0} in {1}: Všechny {0} v {1}
+  the capability worker stopped (out of memory, or a trap); call again: pracovní vlákno schopnosti se zastavilo (došla paměť nebo nastala chyba); zavolejte ji znovu

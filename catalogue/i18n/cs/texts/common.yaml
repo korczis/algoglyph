@@ -1,0 +1,264 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - "{0} ms"
+  - Model
+  - "{0} Hz"
+  - algoglyph
+  - "MCP: {0}"
+  - GitHub
+  - Text
+  - POST /mcp · tools/call
+  - Smart Cell
+  - "{0} · algoglyph"
+texts:
+  Replay when done: Po skončení přehrát znovu
+  "Refused: {0}": "Odmítnuto: {0}"
+  plan: plán
+  steps: kroky
+  Weights: Váhy
+  gap: mezera
+  largest gap: největší mezera
+  samples: vzorky
+  "{0} samples": "{0} {0?vzorek|vzorky|vzorků}"
+  By the formula: Podle vzorce
+  measured: naměřeno
+  Experiment: Pokus
+  "{0} and {1}": "{0} a {1}"
+  levels: úrovně
+  Phase: Fáze
+  Key comparisons: Porovnání klíčů
+  runs: běhy
+  Runs: Běhy
+  Steps per frame: Kroků na snímek
+  "an integrator: its steps per frame set simulated time per frame, not counted events": "integrátor: kroky na snímek určují simulovaný čas na snímek, ne počítané události"
+  simulated time: simulovaný čas
+  Load: Zátěž
+  Input: Vstup
+  Order: Pořadí
+  Items: Položky
+  Colour by: Obarvit podle
+  Auto-rotate camera: Kamera se sama otáčí
+  time steps: časové kroky
+  time: čas
+  Points: Body
+  Distribution: Rozdělení
+  triangles: trojúhelníky
+  Landscape: Krajina
+  NOT sorted: NENÍ seřazeno
+  Sections: Řezy
+  In the queue: Ve frontě
+  Orbits: Oběžné dráhy
+  target: cíl
+  sweep: průchod
+  Cycle: Cyklus
+  or more: nebo víc
+  Character comparisons: Porovnání znaků
+  value: hodnota
+  phase: fáze
+  output: výstup
+  lines: řádky
+  "{0} vertices": "{0} {0?vrchol|vrcholy|vrcholů}"
+  Gravity (m/s²): Tíhové zrychlení (m/s²)
+  integrator: integrátor
+  regime: režim
+  Cells computed: Spočítané buňky
+  "{0} steps": "{0} {0?krok|kroky|kroků}"
+  Frames: Snímky
+  Progress: Průběh
+  sample: vzorek
+  Trace: Stopa
+  Show: Zobrazit
+  Curve: Křivka
+  Vertices: Vrcholy
+  Edges examined: Prozkoumané hrany
+  Rounds: Kola
+  Signal: Signál
+  recursion: rekurze
+  Cell size (px): Velikost buňky (px)
+  steps this frame: kroky v tomto snímku
+  "{0}×{1} (torus), cells {2}": "{0}×{1} (torus), buněk {2}"
+  Start: Začátek
+  Function: Funkce
+  ideal: ideál
+  threshold: práh
+  Keys per page: Klíčů na stránku
+  not found: nenalezeno
+  Keys stored: Uložené klíče
+  Searches: Hledání
+  Numbers: Čísla
+  Press “Use your camera” on this page: Stiskněte na této stránce „Použít kameru“
+  waiting for the camera: čeká se na kameru
+  Integrator: Integrátor
+  step h: krok h
+  Time: Čas
+  "{0} of {1} ms": "{0} z {1} ms"
+  Jitter at rest, raw: Chvění v klidu, bez úprav
+  step: krok
+  cells: buňky
+  Flow: Tok
+  rate: rychlost
+  View: Pohled
+  Pixel size: Velikost pixelu
+  "{0} cells": "{0} {0?buňka|buňky|buněk}"
+  Generator: Generátor
+  None: Žádné
+  Steps: Kroky
+  Scene: Scéna
+  Keys n: Klíčů n
+  count: počet
+  Spectrum: Spektrum
+  Symbols: Symboly
+  "{0} of {1} asked": "{0} z {1} dotázaných"
+  Refused: Odmítnuto
+  Samples: Vzorky
+  Sample rate: Vzorkovací frekvence
+  Blocks: Bloky
+  no path: cesta neexistuje
+  Algorithm: Algoritmus
+  algorithm: algoritmus
+  Stream: Proud
+  Words: Slova
+  Method: Metoda
+  Impulse: Impulz
+  Replay: Přehrát
+  Levels: Úrovně
+  Particles: Částice
+  Window: Okno
+  Noise: Šum
+  Share of searches for a present key: Podíl hledání přítomného klíče
+  A search is one key looked up, found or not.: Hledání je dotaz na jeden klíč, ať se najde, nebo ne.
+  Probes in all: Pokusů celkem
+  searches: hledání
+  probes: pokusy
+  Shape: Tvar
+  Keys: Klíče
+  recorded: zaznamenáno
+  Iterations: Iterace
+  none: žádné
+  params must be an object: params musí být objekt
+  Load factor: Faktor zaplnění
+  Hann: Hannovo
+  Rectangular: Obdélníkové
+  kernel (wasm) on this input: jádro (wasm) na tomto vstupu
+  "{0} of {1}": "{0} z {1}"
+  Close: Zavřít
+  holds: platí
+  "vertex {0}: {1}": "vrchol {0}: {1}"
+  from {0}: z {0}
+  (number {0}): (číslo {0})
+  and {0} more: a {0} dalších
+  Live plates: Živé tabule
+  with {0}: s {0}
+  Array writes: Zápisy do pole
+  Auxiliary writes: Pomocné zápisy
+  Result: Výsledek
+  Step: Krok
+  Measured: Naměřeno
+  Tree edges: Hrany stromu
+  "{0} writes": "{0} {0?zápis|zápisy|zápisů}"
+  Flow updates: Změny toku
+  Groups: Skupiny
+  Graph: Graf
+  Keys inserted: Vložené klíče
+  Directory doublings: Zdvojení adresáře
+  Hash evaluations: Výpočty haše
+  Writes: Zápisy
+  Operation: Operace
+  Signal length: Délka signálu
+  ", the first {0} used": ", použito prvních {0}"
+  Evaluations: Vyhodnocení
+  Run: Spustit
+  Strings: Řetězce
+  Tokens: Tokeny
+  Components: Komponenty
+  none yet: zatím žádné
+  Node splits: Dělení uzlů
+  Node visits: Návštěvy uzlů
+  Series: Řada
+  Format (Shift-Alt-F): Formátovat (Shift-Alt-F)
+  Format: Formátovat
+  node {0}: uzel {0}
+  Table: Tabulka
+  Reads: Čtení
+  Mean: Průměr
+  Sources: Zdroje
+  ", {0} failed": ", selhalo {0}"
+  MCP routes: Cesty MCP
+  Copy link: Kopírovat odkaz
+  Export JSON: Exportovat JSON
+  Workflow: Postup
+  Breadcrumb: Drobečková navigace
+  Zoom: Přiblížení
+  Inspector: Vlastnosti
+  "{0} engine": engine {0}
+  Level: Úroveň
+  not run: neběželo
+  Not run yet.: Zatím neběželo.
+  Full screen: Celá obrazovka
+  Inputs: Vstupy
+  Outputs: Výstupy
+  derived: odvozeno
+  Catalogue entry: Záznam v katalogu
+  Number: Číslo
+  Maximise: Na celé okno
+  Mode: Režim
+  Pause: Pozastavit
+  Printed: Vypsáno
+  MCP tool: Nástroj MCP
+  "Call the MCP tool {0} on #/mcp": "Zavolat nástroj MCP {0} na #/mcp"
+  Docs: Dokumentace
+  Read {0}, rendered: Čtení {0}, zformátováno
+  Light: Světlý
+  Dark: Tmavý
+  Restore: Obnovit
+  "{0} (read only)": "{0} (jen ke čtení)"
+  (read only): (jen ke čtení)
+  Copy: Kopírovat
+  "{0} bytes": "{0} B"
+  Output: Výstup
+  Copied: Zkopírováno
+  Copy refused: Kopírování odmítnuto
+  Orientation tests: Testy orientace
+  Distance computations: Výpočty vzdálenosti
+  Points in the rectangle: Body v obdélníku
+  iteration: iterace
+  latitude (°): zeměpisná šířka (°)
+  Source side of the cut: Strana řezu se zdrojem
+  "{0} vertices: {1}": "vrcholů {0}: {1}"
+  "{0} links": "{0} {0?odkaz|odkazy|odkazů}"
+  none found: nic se nenašlo
+  Not a DAG: Není to DAG
+  A cycle: Existuje cyklus
+  Crossings: Křížení
+  System: Systém
+  after two sizes: po dvou velikostech
+  Measured growth: Naměřený růst
+  comparisons: porovnání
+  Nodes: Uzly
+  not reached: nedosaženo
+  Stage: Stupeň
+  Threshold: Práh
+  run {0}: běh {0}
+  "{0} values": "{0} {0?hodnota|hodnoty|hodnot}"
+  "{0} bits": "{0} {0?bit|bity|bitů}"
+  row {0}: řádek {0}
+  evaluations: vyhodnocení
+  text position: pozice v textu
+  worker {0}: vlákno {0}
+  insert {0}: vložit {0}
+  search {0}: hledat {0}
+  union {0} {1}: spojit {0} {1}
+  Play: Přehrát
+  Running…: Běží…
+  JSON-RPC request: Požadavek JSON-RPC
+  JSON-RPC response: Odpověď JSON-RPC
+  Show {0} more of {1}: Zobrazit dalších {0} z {1}
+  Install line: Instalační řádek
+  Select and copy: Vybrat a kopírovat
+  how it works: jak to funguje

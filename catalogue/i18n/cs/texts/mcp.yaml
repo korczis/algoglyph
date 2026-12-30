@@ -1,0 +1,73 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - "Streamable HTTP: POST /mcp"
+  - POST {0}
+  - HTTP {0}
+  - GET, HEAD, POST
+texts:
+  "stdio: a terminal client": "stdio: klient v terminálu"
+  Claude Code and other MCP clients on your machine: Claude Code a další klienti MCP na vašem počítači
+  Reading the manifest: Čte se manifest
+  Install line served: Instalační řádek je k dispozici
+  Manifest not served: Manifest není k dispozici
+  Paste the line into a terminal. It downloads the MCP host and the lab module, checks each file's SHA-256 against the manifest, runs a self-test and registers the server with claude mcp add. The client starts the server itself; this page connects nothing.: Vložte řádek do terminálu. Stáhne hostitele MCP a modul laboratoře, ověří SHA-256 každého souboru proti manifestu, spustí vlastní test a zaregistruje server příkazem claude mcp add. Server si spouští sám klient; tato stránka nic nepřipojuje.
+  Node.js {0} or newer: Node.js {0} nebo novější
+  "{0}: {1} tools, revision {2}": "{0}: nástrojů {1}, revize {2}"
+  Waiting for the service worker: Čeká se na service worker
+  Answered by the service worker: Odpovídá service worker
+  No service worker: Bez service workeru
+  The route did not answer: Cesta neodpověděla
+  This tab, and pages the service worker controls: Tato karta a stránky, které řídí service worker
+  "Answered by {0}. Reach: {1}.": "Odpovídá {0}. Dosah: {1}."
+  "WebMCP: in this page": "WebMCP: v této stránce"
+  A browser agent in this tab: Agent prohlížeče v této kartě
+  Not offered by this browser: Tento prohlížeč to nenabízí
+  Registering the tools: Nástroje se registrují
+  "{0} tools registered": "Zaregistrováno nástrojů: {0}"
+  The browser offers document.modelContext, and the page registers every tool on it; a call runs the native server's code in a Web Worker of this tab.: Prohlížeč nabízí document.modelContext a stránka na něm registruje každý nástroj; volání spustí kód nativního serveru v pracovním vláknu této karty.
+  This browser offers no document.modelContext, so no tool is registered. WebMCP is a Chrome origin trial; on your own machine, turn on chrome://flags/#enable-webmcp-testing.: Tento prohlížeč nenabízí document.modelContext, žádný nástroj se proto neregistruje. WebMCP je zkušební funkce Chromu; na svém počítači ji zapnete na chrome://flags/#enable-webmcp-testing.
+  Arguments: Argumenty
+  Call through POST /mcp: Zavolat přes POST /mcp
+  The server card ({0}) did not load, so the connection options are unknown.: Karta serveru ({0}) se nenačetla, možnosti připojení proto nejsou známé.
+  Connection options: Možnosti připojení
+  The server, at: Server na adrese
+  This tab sends JSON-RPC to the route; the site's service worker answers it with the lab module, the native server's code compiled to wasm. GitHub Pages runs no server, so nothing leaves the browser. Every file below is derived from the same server when the site is built.: Tato karta posílá na cestu JSON-RPC; service worker webu odpovídá modulem laboratoře, tedy kódem nativního serveru přeloženým do wasm. GitHub Pages žádný server nespouští, takže nic neopouští prohlížeč. Každý soubor níže se při sestavení webu odvozuje z téhož serveru.
+  Server card: Karta serveru
+  Every tool: Všechny nástroje
+  Call a tool: Zavolat nástroj
+  Tool: Nástroj
+  "Examples of its capability:": "Příklady jeho schopnosti:"
+  Arguments (JSON): Argumenty (JSON)
+  Request and response: Požadavek a odpověď
+  no service worker answers the route yet: na této cestě zatím žádný service worker neodpovídá
+  Type the tool's arguments as JSON, example, examples or help; the call goes through POST /mcp.: Napište argumenty nástroje jako JSON, nebo example, examples či help; volání jde přes POST /mcp.
+  "({0}: no body)": "({0}: bez těla)"
+  HTTP {0}, an error: HTTP {0}, chyba
+  ", an error": ", chyba"
+  Ran locally in this browser: Proběhlo místně v tomto prohlížeči
+  Not answered by the service worker: Neodpověděl service worker
+  no x-algoglyph-mcp header: chybí hlavička x-algoglyph-mcp
+  "The arguments are not JSON: {0}": "Argumenty nejsou JSON: {0}"
+  "The request failed: {0}": "Požadavek selhal: {0}"
+  This browser offers no service worker, so nothing answers the route here. The routes' files still describe every tool.: Tento prohlížeč nenabízí service worker, na této cestě tu proto nic neodpovídá. Soubory cest přesto popisují každý nástroj.
+  No service worker controls this page yet (a development server has none, and a forced reload bypasses it). Reload the page to let it answer the route.: Tuto stránku zatím žádný service worker neřídí (vývojový server ho nemá a vynucené načtení ho obejde). Načtěte stránku znovu, aby mohl odpovídat.
+  Answered by: Odpovídá
+  "{0} ms, {1} bytes": "{0} ms, {1} B"
+  "The route did not answer: {0}": "Cesta neodpověděla: {0}"
+  "the site's service worker, running the lab module: the native server's code compiled to wasm": "service worker webu, který spouští modul laboratoře: kód nativního serveru přeložený do wasm"
+  same-origin requests from a page the service worker controls; GitHub Pages runs no server, so a client outside the browser installs the stdio server instead: požadavky ze stejného původu ze stránky, kterou řídí service worker; GitHub Pages žádný server nespouští, klient mimo prohlížeč si proto nainstaluje server stdio
+  "{0} {1}: use POST or GET": "{0} {1}: použijte POST nebo GET"
+  this server opens no event stream; POST a message instead: tento server neotevírá proud událostí; pošlete zprávu metodou POST
+  Invalid origin: Neplatný původ
+  Parse error: Chyba čtení
+  Invalid Request: Neplatný požadavek
+  Missing or inconsistent MCP headers: Chybějící nebo rozporné hlavičky MCP
+  Missing protocol version in _meta: V _meta chybí verze protokolu
+  "the lab module did not load: {0}": "modul laboratoře se nenačetl: {0}"
+  the lab module stopped ({0}); send the request again: modul laboratoře se zastavil ({0}); pošlete požadavek znovu

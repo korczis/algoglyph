@@ -9,7 +9,7 @@ import { areasOf, cut, czechNumber, english, form, holdP5, said, Say, setPage } 
 import { holdCanvas } from '../src/core/say-page';
 import { wrapLines } from '../src/core/wrap';
 // @ts-expect-error a plain module without types
-import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, lessonTexts, judgeDebt, judgeShown, judgeTexts, packageTexts, readDebt, readTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles } from '../scripts/lib/say.mjs';
+import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, judgeDebt, judgeShown, judgeTexts, packageTexts, readDebt, readTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords } from '../scripts/lib/say.mjs';
 
 afterEach(() => setPage(null));
 const hard = '\u00a0';
@@ -81,6 +81,8 @@ describe('the lookup', () => {
     expect(short.say('minus Maze')).toBeUndefined();
     const claim = new Say({ '{0} within ±{1}': '{0} s odchylkou do ±{1}', '{0} minus {1}': '{0} minus {1}', Settled: 'Uzavřené', Graph: 'Graf' });
     const near = new Say({ '{0} above {1}': '{0} nad {1}' });
+    const between = new Say({ '{0} between {1} and {2}': '{0} mezi {1} a {2}' });
+    expect(between.say('A ray trapped between two mirrors is not traced forever: it is cut, and what it adds is missing')).toBeUndefined();
     expect(near.say('Rank-biased sampling above 16 keys with a linear scan')).toBeUndefined();
     expect(claim.say('Settled minus Graph within ±0.5')).toBe('Uzavřené minus Graf s odchylkou do ±0,5');
     const wide = new Say({ 'every answer checked by a proof certificate on every commit{0}; more tools have one named': 'každou odpověď ověřuje certifikát{0}' });
@@ -242,6 +244,13 @@ describe('texts that come from data', () => {
     expect(debt['dijkstra.claims']).toBeGreaterThan(0);
     expect(entryProse({})).toEqual({});
     expect(costs(model, own)).toEqual({ 'O(E log V) with a binary heap': 'O(E log V) s binární haldou' });
+    const [a, b] = ['One limit.', 'Another limit.'];
+    const listed = { entries: [{ id: 'x', status: 'live', taxonomy: 'graphs/y', algorithm: { limitations: [a, b] } }, { id: 'z', status: 'planned', taxonomy: 'graphs/y' }] };
+    expect(joined(listed, { x: { [a]: 'Jedna mez.' } }, new Map([[b, { to: 'Druhá mez.' }]]))).toEqual({ graphs: { 'One limit. Another limit.': 'Jedna mez. Druhá mez.' } });
+    expect(joined(listed, {}, new Map([[b, { to: 'Druhá mez.' }]]))).toEqual({});
+    const words = toolWords(process.cwd(), 'cs', new Map([['dijkstra', { title: 'Dijkstrův algoritmus' }]]), model);
+    expect(words('Union-find lab')).toBe('Laboratoř union-find');
+    expect(words('A title nobody wrote')).toBeUndefined();
     const lessons = lessonTexts(process.cwd(), model, own);
     expect(Object.keys(lessons)).toEqual(expect.arrayContaining([prose.objectives[0]]));
     expect(lessons['O(E log V) with a binary heap']).toBeUndefined();

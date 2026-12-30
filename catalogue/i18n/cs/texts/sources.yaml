@@ -1,0 +1,32 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same: []
+texts:
+  "{0}: {1} of {2} live": "{0}: živých {1} z {2}"
+  "Lab: {0}": "Laboratoř: {0}"
+  chapter: kapitola
+  "Chapter {0}: {1}": "Kapitola {0}: {1}"
+  "{0} algorithm: {1} live, {2} planned": "{0} algoritmus: živých {1}, v plánu {2}"
+  "{0} algorithms: {1} live, {2} planned": "{0} {0?algoritmus|algoritmy|algoritmů}: živých {1}, v plánu {2}"
+  Chapter {0}: Kapitola {0}
+  "Labs that compare these:": "Laboratoře, které je porovnávají:"
+  Algorithms of {0}: Algoritmy z {0}
+  chapter {0}, {1}: kapitola {0}, {1}
+  Named there: Tam uvedeno
+  The {0} works the catalogue cites, from its own citations. A work whose algorithms are inventoried chapter by chapter shows its chapters and how much of each is live; the others list what cites them.: Děl, která katalog cituje, je podle jeho vlastních citací {0}. Dílo, jehož algoritmy jsou sepsané po kapitolách, ukazuje kapitoly a kolik z každé je živé; ostatní vypisují, co je cituje.
+  "{0} entry: {1} live, {2} planned": "{0} záznam: živých {1}, v plánu {2}"
+  "{0} entries: {1} live, {2} planned": "{0} {0?záznam|záznamy|záznamů}: živých {1}, v plánu {2}"
+  "{0} chapters inventoried, {1} with a live algorithm": kapitol v soupisu {0}, s živým algoritmem {1}
+  Publisher page: Stránka vydavatele
+  An inventory lists the work's algorithms by chapter and section, each one a catalogue entry; the citations, counts and links here are derived from it.: Soupis uvádí algoritmy díla po kapitolách a oddílech, každý jako záznam katalogu; citace, počty a odkazy se tu odvozují z něj.
+  "{0} catalogue entry cites it: {1} live, {2} planned.": "Cituje ho {0} záznam katalogu: živých {1}, v plánu {2}."
+  "{0} catalogue entries cite it: {1} live, {2} planned.": "{0?Cituje|Citují|Cituje} ho {0} {0?záznam|záznamy|záznamů} katalogu: živých {1}, v plánu {2}."
+  "{0} chapters are inventoried; {1} have a live algorithm.": "Kapitol v soupisu: {0}; živý algoritmus má {1}."
+  Lifecycle: Životní cyklus
+  Chapters: Kapitoly
+  All parts: Všechny části

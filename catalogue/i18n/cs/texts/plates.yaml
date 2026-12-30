@@ -1,0 +1,439 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - "{0} kHz"
+  - Hradec Králové
+  - Ústí nad Labem
+  - DNA (ACGT)
+  - sin 3x
+  - tanh 8x
+texts:
+  New input when done: Po skončení nový vstup
+  · lane {0} working: · dráha {0} pracuje
+  Lanes: Dráhy
+  "{0} of {1} seen{2}": zobrazeno {0} z {1}{2}
+  before the first phase: před první fází
+  Rank k (percent of n): Pořadí k (procenta z n)
+  Comparisons: Porovnání
+  Inversions left: Zbývající inverze
+  "{0}% of {1} operations": "{0} % z {1} operací"
+  Work so far: Dosavadní práce
+  operations replayed: přehrané operace
+  "{0} so far": zatím {0}
+  a[{0}] is the {1}-th smallest: a[{0}] je {1}. nejmenší
+  ascending, verified: vzestupně, ověřeno
+  Compare: Porovnat
+  All kernels: Všechna jádra
+  operations vs n (log-log, measured): operace podle n (log-log, měřeno)
+  Measured work as n grows: Naměřená práce s rostoucím n
+  keys n: klíčů n
+  comparisons + writes: porovnání + zápisy
+  Measured rounds as n grows: Naměřená kola s rostoucím n
+  rounds, layers or passes (each kernel's own count): kola, vrstvy nebo průchody (podle počítání každého jádra)
+  tracing {0} of {1} kernels on the same input: zaznamenává se {0} z {1} jader na stejném vstupu
+  "{0} cmp · {1} writes · growth n^{2}": "{0} porovnání · {1} zápisů · růst n^{2}"
+  Random permutation: Náhodná permutace
+  Nearly sorted: Téměř seřazeno
+  Few distinct keys: Málo různých klíčů
+  Organ pipe: Varhanní píšťaly
+  Already sorted: Už seřazeno
+  your data, {0} points{1}: vaše data, {0} {0?bod|body|bodů}{1}
+  ({0} merged on the grid): ({0} splynulo na mřížce)
+  Mapped from: Zobrazeno z
+  Building: Sestavování
+  "{0} steps recorded so far": "zatím zaznamenáno kroků: {0}"
+  "{0}% of {1} recorded steps": "{0} % z {1} zaznamenaných kroků"
+  Next input: Další vstup
+  Measured {0} as n grows{1}: "Naměřeno s rostoucím n: {0}{1}"
+  (slope {0}): (sklon {0})
+  "{0} of {1} runs ready": hotovo {0} z {1} běhů
+  "{0} {1} · growth n^{2} · next input building": "{0} {1} · růst n^{2} · připravuje se další vstup"
+  · next input building: · připravuje se další vstup
+  Lattice (collinear): Mřížka (body v přímkách)
+  Long segments: Dlouhé úsečky
+  Short segments: Krátké úsečky
+  Lattice (touching, collinear): Mřížka (dotyky, společné přímky)
+  Horizontal and vertical: Vodorovné a svislé
+  Star-shaped polygon: Hvězdicový mnohoúhelník
+  Comb polygon: Hřebenový mnohoúhelník
+  Single-block warehouse: Sklad o jednom bloku
+  Synthetic competitors: Umělí konkurenti
+  Fixed graticule: Pevná zeměpisná síť
+  Geometric (nearest neighbours): Geometrický (nejbližší sousedé)
+  Grid, random weights: Mřížka, náhodné váhy
+  Random sparse (Erdős–Rényi): Řídký náhodný (Erdős–Rényi)
+  Small world (Watts–Strogatz): Malý svět (Watts–Strogatz)
+  Three communities: Tři komunity
+  Separate islands: Oddělené ostrovy
+  Directed, with cycles: Orientovaný s cykly
+  Layered DAG: Vrstvený DAG
+  Layered DAG, some negative weights: Vrstvený DAG, některé váhy záporné
+  Directed, negative weights, no negative cycle: Orientovaný, záporné váhy, bez záporného cyklu
+  Directed, with a negative cycle: Orientovaný se záporným cyklem
+  Flow network: Síť pro toky
+  Ownership with cross-holdings: Vlastnictví s křížovými podíly
+  Every degree even: Všechny stupně sudé
+  Points in the plane (every pair an edge): Body v rovině (každá dvojice je hrana)
+  Evidence and claims: Důkazy a tvrzení
+  Noisy duplicate records: Zašuměné duplicitní záznamy
+  Links with confidences: Vazby s mírou jistoty
+  Not reached: Nedosažené
+  Tree weight: Váha stromu
+  Change in the round: Změna v kole
+  Flow value: Velikost toku
+  Matrix entries filled: Vyplněné prvky matice
+  Sum of values: Součet hodnot
+  Discoveries: Objevení
+  Settlements: Uzavření
+  Relaxations (improving): Relaxace (zlepšující)
+  Matrix writes: Zápisy do matice
+  Vertex moves: Přesuny vrcholů
+  Frontier: Fronta otevřených
+  Largest {0}: Největší {0}
+  Finished: Dokončeno
+  Marked: Označeno
+  Weight of the {0}: "Váha: {0}"
+  tree edges: hrany stromu
+  Modularity Q: Modularita Q
+  Change in the last round: Změna v posledním kole
+  New graph when done: Po skončení nový graf
+  events, or rounds for a long run: události, u dlouhého běhu kola
+  "{0} vertices, {1} edges": vrcholů {0}, hran {1}
+  "{0}% of {1} events (stopped at the event cap)": "{0} % z {1} událostí (zastaveno na stropu událostí)"
+  "{0}% of {1} events": "{0} % z {1} událostí"
+  (stopped at the event cap): (zastaveno na stropu událostí)
+  "{0} of {1} events so far (still computing)": zatím {0} z {1} událostí (výpočet běží)
+  round: kolo
+  events replayed: přehrané události
+  Measured work as the graph grows: Naměřená práce s rostoucím grafem
+  vertices n: vrcholů n
+  counted operations: počítané operace
+  "{0} counted operations in {1} events replayed · growth n^{2}": počítaných operací {0} v {1} přehraných událostech · růst n^{2}
+  "· finished #{0} (same events per frame)": · dokončeno jako {0}. (stejně událostí na snímek)
+  your data, {0} vertices and {1} directed edges{2}: vaše data, vrcholů {0}, orientovaných hran {1}{2}
+  your data, {0} vertices and {1} edges{2}: vaše data, vrcholů {0}, hran {1}{2}
+  ; the first {0} ids of {1} kept, {2} edges to the rest left out: ; ponechána první id v počtu {0} z {1}, hran ke zbytku vynecháno {2}
+  counted operations (visits, reads, lookups, writes, comparisons, moves): počítané operace (návštěvy, čtení, dotazy, zápisy, porovnání, přesuny)
+  Measured work as the problem grows: Naměřená práce s rostoucí úlohou
+  Tracing: Záznam
+  "{0} operations recorded": "zaznamenaných operací: {0}"
+  stopped at the operation cap: zastaveno na stropu operací
+  Problem size n: Velikost úlohy n
+  Measured work, growth exponent fitted over {0} (not the asymptote): Naměřená práce, exponent růstu proložený přes {0} (ne asymptota)
+  problem size n: velikost úlohy n
+  tracing, {0} operations recorded: zaznamenává se, operací {0}
+  "{0} cells · {1} reads · {2} operations": buněk {0} · čtení {1} · operací {2}
+  "{0} · growth n^{1} over {2}": "{0} · růst n^{1} přes {2}"
+  Fill to load factor (percent): Zaplnit na faktor zaplnění (procenta)
+  Keys deleted at the end (percent): Klíče smazané na konci (procenta)
+  New keys when done: Po skončení nové klíče
+  allocating the table: alokuje se tabulka
+  key comparisons: porovnání klíčů
+  already present: už tam je
+  Hit, measured while inserting: Nalezené, měřeno při vkládání
+  Miss, measured while inserting: Nenalezené, měřeno při vkládání
+  Hit, measured after deletes: Nalezené, měřeno po mazání
+  Miss, measured after deletes: Nenalezené, měřeno po mazání
+  Hit, {0}: Nalezené, {0}
+  Miss, {0}: Nenalezené, {0}
+  Probes per search against the load factor: Pokusy na hledání podle faktoru zaplnění
+  load factor (keys per slot): faktor zaplnění (klíčů na místo)
+  keys compared per search: porovnaných klíčů na hledání
+  slots probed per search: navštívených míst na hledání
+  Pages, measured: Stránky, měřeno
+  Directory entries, measured: Záznamy adresáře, měřeno
+  "Pages, {0}: n / (b ln 2)": "Stránky, {0}: n / (b ln 2)"
+  "Directory, {0}: (e / (b ln 2)) n^(1+1/b)": "Adresář, {0}: (e / (b ln 2)) n^(1+1/b)"
+  Pages and directory as keys arrive: Stránky a adresář s přibývajícími klíči
+  keys stored: uložených klíčů
+  Pages: Stránky
+  "{0} of {1} keys": "{0} z {1} klíčů"
+  Page space in use: Využité místo stránek
+  Global depth: Globální hloubka
+  "{0} bits, {1} directory entries": bitů {0}, záznamů adresáře {1}
+  Page splits: Dělení stránek
+  Keys compared per search: Porovnaných klíčů na hledání
+  "{0} hit · {1} miss": nalezené {0} · nenalezené {1}
+  Chains: Řetězce
+  Slots: Místa
+  Probes per search: Pokusů na hledání
+  "{0} hit · {1} miss (last batch)": nalezené {0} · nenalezené {1} (poslední dávka)
+  "{0}, at this load": "{0}, při tomto zaplnění"
+  Longest chain: Nejdelší řetězec
+  Longest cluster: Nejdelší shluk
+  Tombstones: Náhrobky
+  Rehashes: Přehašování
+  "{0}% of {1} events (trace truncated)": "{0} % z {1} událostí (záznam zkrácen)"
+  (trace truncated): (záznam zkrácen)
+  events, or key operations for a long run: události, u dlouhého běhu operace s klíči
+  hashes + probes + writes + removals + page and directory reads: hašování + pokusy + zápisy + odebrání + čtení stránek a adresáře
+  Uniform random keys: Rovnoměrné náhodné klíče
+  Clustered keys (runs of consecutive ids): Shlukované klíče (úseky po sobě jdoucích id)
+  Adversarial for h1 (one narrow hash band): Nepřátelské pro h1 (jeden úzký pás hašů)
+  Adversarial shared bits: Nepřátelské se společnými bity
+  "Every adversarial key hashes into one band of 2^(32 − b) values: 1/2^b of the table.": "Každý nepřátelský klíč se hašuje do jednoho pásu 2^(32 − b) hodnot: 1/2^b tabulky."
+  Measured side by side: Měřeno vedle sebe
+  New signal when done: Po skončení nový signál
+  Recorded view: Zaznamenaný pohled
+  "{0} recorded so far": zatím zaznamenáno {0}
+  New settings: Nové nastavení
+  recording, {0} views so far: "zaznamenává se, zatím pohledů: {0}"
+  "every kernel is drawn once, on the same input: the lab compares the pictures and their measured work, it replays no run": "každé jádro se nakreslí jednou na stejném vstupu: laboratoř porovnává obrázky a jejich naměřenou práci, žádný běh nepřehrává"
+  Shared input, {0} samples at {1} Hz: Společný vstup, {0} {0?vzorek|vzorky|vzorků} při {1} Hz
+  Measured work as the signal grows: Naměřená práce s rostoucím signálem
+  samples n: vzorků n
+  real multiplies: reálných násobení
+  "{0} multiplies at n = {1} · growth n^{2}": "{0} násobení při n = {1} · růst n^{2}"
+  your data, {0} samples at {1} Hz{2}: vaše data, {0} {0?vzorek|vzorky|vzorků} při {1} Hz{2}
+  live, {0} Hz ({1} Hz averaged {2} to 1): naživo, {0} Hz ({1} Hz průměrováno {2} na 1)
+  asking the browser for the microphone: žádá se prohlížeč o mikrofon
+  "waiting for a press or a key: the browser starts sound only after one": "čeká se na stisk nebo klávesu: prohlížeč spustí zvuk až po nich"
+  "refused ({0}): the seeded signals still run": "odmítnuto ({0}): signály podle semínka běží dál"
+  not available in this browser: v tomto prohlížeči není k dispozici
+  Real multiplies: Reálná násobení
+  New seed when done: Po skončení nové semínko
+  Random draws: Náhodné tahy
+  recorded frames: zaznamenané snímky
+  frame {0} of {1}: snímek {0} z {1}
+  frame {0} of {1} recorded so far: snímek {0} z {1} dosud zaznamenaných
+  recorded so far: dosud zaznamenáno
+  "{0} · {1} draws": "{0} · tahů {1}"
+  your data, {0}: vaše data, {0}
+  Rastrigin (many local minima): Rastrigin (mnoho lokálních minim)
+  Ackley (a funnel with ripples): Ackley (trychtýř s vlnkami)
+  Himmelblau (four equal minima): Himmelblau (čtyři stejná minima)
+  steps, or notes for a long run: kroky, u dlouhého běhu poznámky
+  recording the run: zaznamenává se běh
+  stopped at the event cap: zastaveno na stropu událostí
+  Measured work as the input grows: Naměřená práce s rostoucím vstupem
+  Text length: Délka textu
+  English words: Anglická slova
+  Repetitive (aaa…ab, pattern grows with n): Opakující se (aaa…ab, vzorek roste s n)
+  Operands: Operandy
+  Characters: Znaky
+  English prose: Anglická próza
+  Repeated phrases: Opakované fráze
+  Scanline runs: Úseky řádku obrazu
+  Message bytes: Bajty zprávy
+  Random text: Náhodný text
+  Check input 123456789: Kontrolní vstup 123456789
+  Blocks of 256 bytes: Bloky po 256 bajtech
+  Message characters: Znaky zprávy
+  Plaintext letters: Písmena otevřeného textu
+  People: Lidé
+  Name length at least: Délka jména aspoň
+  Person names: Jména osob
+  Company names: Názvy firem
+  Names: Jména
+  People and companies: Lidé a firmy
+  Companies: Firmy
+  Surnames as spelt abroad: Příjmení v zahraničním zápisu
+  Stories: Články
+  Letters: Písmena
+  Lines: Řádky
+  Messages sent: Odeslané zprávy
+  Messages dropped (loss or partition): Ztracené zprávy (ztráta nebo rozdělení sítě)
+  Simulated time: Simulovaný čas
+  partition: rozdělení sítě
+  New run when done: Po skončení nový běh
+  simulated time (ms): simulovaný čas (ms)
+  Messages sent so far: Dosud odeslané zprávy
+  messages: zprávy
+  "{0} sent · {1} dropped{2}": odesláno {0} · ztraceno {1}{2}
+  Max message delay (ms): Největší zpoždění zprávy (ms)
+  Message loss (%): Ztráta zpráv (%)
+  Partition mid-run: Rozdělit síť uprostřed běhu
+  Partition heals at (% of run): Síť se spojí (v % běhu)
+  array accesses: přístupy do pole
+  key and digit tests: testy klíčů a číslic
+  Runs written: Zapsané běhy
+  Average run length: Průměrná délka běhu
+  "{0} keys (memory M = {1})": klíčů {0} (paměť M = {1})
+  Trees in the queue: Stromy ve frontě
+  Encoded length: Zakódovaná délka
+  "{0} bits ({1} per symbol)": bitů {0} ({1} na symbol)
+  Entropy bound: Mez podle entropie
+  character tests: testy znaků
+  bit tests: testy bitů
+  comparisons and {0}: porovnání a {0}
+  Sites: Prvky
+  Keys held: Držené klíče
+  Height: Výška
+  "{0} levels (lg(n+1) = {1})": "{0} {0?úroveň|úrovně|úrovní} (lg(n+1) = {1})"
+  Average depth of a key: Průměrná hloubka klíče
+  "{0} levels": "{0} {0?úroveň|úrovně|úrovní|úrovně}"
+  Character tests: Testy znaků
+  Bit tests: Testy bitů
+  Nodes touched: Dotčené uzly
+  Links written: Zapsané odkazy
+  Rotations: Rotace
+  Recolourings: Přebarvení
+  Array reads / writes: Čtení / zápisy pole
+  Cost per {0}: "Cena: {0}"
+  "{0} {1} (max {2})": "{0} {1} (nejvýš {2})"
+  Already connected: Už spojené
+  Lookups: Dotazy
+  "{0} yes, {1} no": ano {0}, ne {1}
+  in-order ascending, verified: vzestupně v průchodu inorder, ověřeno
+  NOT in order: NENÍ uspořádáno
+  Shape as the operations run: Tvar během operací
+  operations done: provedených operací
+  Average depth: Průměrná hloubka
+  lg(n+1) (reference): lg(n+1) (pro srovnání)
+  predicted over: předpověď přes
+  measured over: měřeno přes
+  "{0} · height {1}": "{0} · výška {1}"
+  Measured cost per {0} as n grows: "Naměřená cena s rostoucím n: {0}"
+  sites n: prvků n
+  "{0} per {1}": "{0} na {1}"
+  lg n (reference): lg n (pro srovnání)
+  "{0} rotations": "{0} {0?rotace|rotace|rotací}"
+  "{0} splits": "{0} dělení"
+  "{0} array accesses": "{0} {0?přístup|přístupy|přístupů} do pole"
+  "{0} tests{1}": "{0} {0?test|testy|testů}{1}"
+  "· n={0}: {1} per {2}, height {3}": "· n={0}: {1} na {2}, výška {3}"
+  "· curve stops before n={0}: {1} the per-frame budget": "· křivka končí před n={0}: {1} časem na snímek"
+  Random order: Náhodné pořadí
+  Ascending: Vzestupně
+  Descending: Sestupně
+  Zig-zag (low, high, low...): Cik-cak (nízký, vysoký, nízký…)
+  Random keys: Náhodné klíče
+  Clustered (shared prefixes): Shluky (společné předpony)
+  Random words: Náhodná slova
+  Alphabetical: Abecedně
+  Many shared prefixes: Mnoho společných předpon
+  Random connections: Náhodná spojení
+  Chain (worst case for quick-union): Řetěz (nejhorší případ pro quick-union)
+  Local clusters: Místní shluky
+  Balanced (pairs, then pairs of pairs): Vyvážené (dvojice, pak dvojice dvojic)
+  Zipf-like frequencies: Četnosti podobné Zipfovým
+  Random frequencies: Náhodné četnosti
+  Fibonacci frequencies (deepest tree): Fibonacciho četnosti (nejhlubší strom)
+  Collect medians: Sebrat mediány
+  "pop: right turn": "odebrání: zatáčka doprava"
+  Hull vertices: Vrcholy obalu
+  Encloses every point: Obsahuje každý bod
+  yes, checked edge by edge: ano, ověřeno hranu po hraně
+  Query {0}: Dotaz {0}
+  "{0} for {1} points": "{0} pro {1} {1?bod|body|bodů}"
+  Query size (% of the field): Velikost dotazu (% plochy)
+  Edges per vertex: Hran na vrchol
+  Edges the random input draws per vertex; at 0.1 at least 80 % of the vertices have none.: Kolik hran na vrchol vylosuje náhodný vstup; při 0,1 nemá aspoň 80 % vrcholů žádnou.
+  Cross-holdings per 12 companies: Křížové podíly na 12 firem
+  How many companies hold a stake in one of their own owners, per 12; at 0 ownership has no cycle.: Kolik firem z 12 drží podíl v některém ze svých vlastníků; při 0 nemá vlastnictví cyklus.
+  Largest capacity: Největší kapacita
+  Each edge’s capacity is drawn from 1 to this; at 1 every augmenting path carries one unit.: Kapacita každé hrany se losuje od 1 do této hodnoty; při 1 přenese každá zlepšující cesta jednu jednotku.
+  Maximum flow: Maximální tok
+  "{0} ({1} edges carry flow)": "{0} (tok nese {1} {1?hrana|hrany|hran})"
+  Cut capacity: Kapacita řezu
+  "{0} ({1} edge cut)": "{0} (v řezu {1} hrana)"
+  "{0} ({1} edges cut)": "{0} (hran v řezu {1})"
+  Fragments merging: Spojované fragmenty
+  Spanning forest: Kostra (les)
+  "{0} edges, weight {1}": hran {0}, váha {1}
+  Two-way edges (share): Obousměrné hrany (podíl)
+  The share of the directed input’s edges that also run back; at 1 every vertex reaches every other.: Podíl hran orientovaného vstupu, které vedou i zpět; při 1 dosáhne každý vrchol na každý jiný.
+  Largest edge weight: Největší váha hrany
+  Grid and small-world weights are drawn from 1 to this; at 1 every edge weighs the same.: Váhy mřížky a malého světa se losují od 1 do této hodnoty; při 1 váží každá hrana stejně.
+  Subproblems reused (reads): Znovu použité podúlohy (čtení)
+  Traceback cells: Buňky zpětného průchodu
+  Subproblems reused: Znovu použité podúlohy
+  Knuth's formula for linear probing: Knuthův vzorec pro lineární zkoušení
+  sin x on [0, π]: sin x na [0, π]
+  1 / (x² + 0.01) on [-1, 1]: 1 / (x² + 0,01) na [-1, 1]
+  √x on [0, 1]: √x na [0, 1]
+  x sin 7x on [0, π]: x sin 7x na [0, π]
+  x³ − 3x² + 2x + 1 on [0, 3]: x³ − 3x² + 2x + 1 na [0, 3]
+  Integrand: Integrovaná funkce
+  Runge 1 / (1 + 25x²): Rungeho funkce 1 / (1 + 25x²)
+  CRC bit steps: Bitové kroky CRC
+  Samples compared: Porovnané vzorky
+  Hamming: Hammingovo
+  Blackman: Blackmanovo
+  achieved coverage: dosažené pokrytí
+  Nominal level shown: Zobrazená nominální hladina
+  Repeated experiments: Opakované pokusy
+  Coverage achieved against nominal: Dosažené pokrytí proti nominálnímu
+  nominal coverage: nominální pokrytí
+  Evaluation budget: Rozpočet vyhodnocení
+  "{0} best": "{0}: nejlepší"
+  Random search best: Nejlepší z náhodného hledání
+  "{0} (with as many evaluations of its own, {1})": "{0} (se stejným počtem vlastních vyhodnocení, {1})"
+  Gap to the known minimum: Odstup od známého minima
+  Work along the text: Práce podél textu
+  count so far: dosavadní počet
+  Pattern length: Délka vzorku
+  As the input draws it: Jak ho vylosuje vstup
+  "{0} characters": "{0} {0?znak|znaky|znaků}"
+  Pattern: Vzorek
+  Matches at: Shody na
+  match at {0}: shoda na {0}
+  the empty pattern occurs at every position, 0 to {0}: prázdný vzorek se vyskytuje na každé pozici, 0 až {0}
+  Local steps (%): Místní kroky (%)
+  Share deleted: Podíl smazaných
+  "Keys deleted after the searches: ⌊f n⌋ of the n keys.": "Klíče smazané po hledání: ⌊f n⌋ z n klíčů."
+  Extra key bits: Bity klíče navíc
+  Key width w = max(4, ⌈lg 4n⌉) + this; every key is below 2^w.: Šířka klíče w = max(4, ⌈lg 4n⌉) + tato hodnota; každý klíč je menší než 2^w.
+  Alphabet size R: Velikost abecedy R
+  Words are drawn from the first R letters, a to j at most.: Slova se losují z prvních R písmen, nejvýš a až j.
+  Unions per site: Sjednocení na prvek
+  "Connections made: ⌈p n⌉ for n sites.": "Provedená spojení: ⌈p n⌉ pro n prvků."
+  kernel steps: kroky jádra
+  Camera azimuth (°): Azimut kamery (°)
+  Drag the picture sideways to turn the camera round the scene.: Tažením do stran otočíte kameru kolem scény.
+  Camera elevation (°): Výška kamery (°)
+  Drag the picture up or down to raise or lower the camera.: Tažením nahoru nebo dolů kameru zvednete nebo snížíte.
+  Moves the camera towards the target; the field of view stays the same.: Posouvá kameru k cíli; zorné pole zůstává stejné.
+  "{0} kernel (wasm), measured": jádro {0} (wasm), měřeno
+  exact recurrence (theory): přesná rekurence (teorie)
+  "{0} comparisons, {1} swaps, {2}": porovnání {0}, výměn {1}, {2}
+  ascending (checked): vzestupně (ověřeno)
+  NOT sorted ({0}): NENÍ seřazeno ({0})
+  run {0} · {1} of {2} comparisons{3}: běh {0} · {1} z {2} porovnání{3}
+  comparisons, counted live: porovnání, počítaná za běhu
+  swaps, counted live: výměny, počítané za běhu
+  depth {0} (deepest {1}), {2} calls waiting: hloubka {0} (největší {1}), čekajících volání {2}
+  "{0} comparisons, {1} swaps": porovnání {0}, výměn {1}
+  "not run: more comparisons than one frame affords": "nespuštěno: víc porovnání, než dovolí jeden snímek"
+  result: výsledek
+  this run, counted live: tento běh, počítáno za běhu
+  Comparisons as n grows: Porovnání s rostoucím n
+  "calls waiting on the stack, by depth; solid: the call running now": "volání čekající na zásobníku podle hloubky; plně: právě běžící volání"
+  completed runs: dokončené běhy
+  last completed run: poslední dokončený běh
+  Stop after ({0}): Zastavit po ({0})
+  "0: never stop. k: stop after k {0}, so its readouts stay still.{1}": "0: nikdy nezastavit. k: zastavit po k ({0}), aby se údaje neměnily.{1}"
+  Stop after runs: Zastavit po bězích
+  "0: never stop. k: hold the plate on its k-th completed run, so its readouts stay still.": "0: nikdy nezastavit. k: podržet tabuli na k-tém dokončeném běhu, aby se údaje neměnily."
+  Key values: Hodnoty klíčů
+  Uniformly at random: Rovnoměrně náhodné
+  Spread on a log scale: Rozložené logaritmicky
+  Evenly spaced (a[i] = 8i): Stejně od sebe (a[i] = 8i)
+  probe 1 ↓: pokus 1 ↓
+  Found / not found: Nalezeno / nenalezeno
+  Mean probes, {0}: Průměr pokusů, {0}
+  Mean probes when found: Průměr pokusů při nalezení
+  Mean probes when absent: Průměr pokusů při nenalezení
+  Most probes in one search: Nejvíc pokusů v jednom hledání
+  Probe points mapped: Zmapovaná místa pokusů
+  "{0} (map full; {1} probe visits to unmapped points not drawn)": "{0} (mapa je plná; pokusů na nezmapovaných místech nenakresleno {1})"
+  Mean probes, {0} on the same keys: Průměr pokusů, {0} na stejných klíčích
+  Probes in all, {0} on the same keys: Pokusů celkem, {0} na stejných klíčích
+  Mean probes per search: Průměr pokusů na hledání
+  mean {0} per run (measured): průměr {0} na běh (měřeno)
+  "{0} {1}, {2} comparisons, {3} swaps": "{0} {1}, porovnání {2}, výměn {3}"
+  run {0} {1}: běh {0} {1}
+  "{0} · {1} {2} · expected {3}": "{0} · {1} {2} · očekáváno {3}"
+  this run: tento běh
+  expected on this input: očekáváno na tomto vstupu
+  mean {0} per run: průměr {0} na běh
+  all runs: všechny běhy
+  Measured against expected {0}: "Naměřeno proti očekávání: {0}"
+  finished runs: dokončených běhů
+  "{0} per run": "{0} na běh"
+  "Courant number {0} is outside (0, 1/√2]: the 2-D leapfrog scheme would be unstable": "Courantovo číslo {0} leží mimo (0, 1/√2]: dvourozměrné schéma leapfrog by bylo nestabilní"

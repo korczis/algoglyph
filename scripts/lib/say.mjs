@@ -259,8 +259,6 @@ export function packageTexts(root, locale, model) {
       const to = tidy(units.get(unit) ?? '');
       if (en && to && to !== en && (en === summary || !/[`*[\]{}]/.test(en))) own[en] = to;
     }
-    // a list shown as one paragraph is its sentences joined
-    for (const list of Object.values(entryProse(e))) if (list.length > 1 && list.every((t) => own[t])) own[list.join(' ')] = list.map((t) => own[t]).join(' ');
     if (Object.keys(own).length) out[e.id] = own;
   }
   return out;
@@ -273,6 +271,23 @@ export const costs = (model, own) => Object.assign({}, ...model.entries.map((e) 
   const [a, b] = [en.split('; '), (to ?? '').split('; ')]; // a card shows each part on a line of its own
   return to ? { [en]: to, ...(a.length === b.length ? Object.fromEntries(a.map((x, i) => [x, b[i]])) : {}) } : {};
 }));
+
+/** A list the page shows as one paragraph, its sentences joined, where every one of them has its Czech: wing -> { English: translation }. */
+export function joined(model, own, texts) {
+  const out = {};
+  for (const e of model.entries.filter((x) => x.status === 'live')) for (const list of Object.values(entryProse(e))) {
+    const to = list.map((t) => own[e.id]?.[t] ?? texts.get(t)?.to);
+    if (list.length > 1 && to.every(Boolean)) (out[e.taxonomy.split('/')[0]] ??= {})[list.join(' ')] = to.join(' ');
+  }
+  return out;
+}
+
+/** The Czech of a tool's title and description, for the MCP index: a function of the English, undefined where there is none. */
+export function toolWords(root, locale, map, model) {
+  const { texts } = readTexts(root, locale);
+  const say = new Say({ ...Object.fromEntries([...texts].map(([k, { to }]) => [k, to])), ...Object.assign({}, ...Object.values(packageTexts(root, locale, model))), ...toolTitles(root, map) });
+  return (en) => say.say(tidy(en));
+}
 
 /** What the Academy's lessons and the list of capabilities show of the packages. */
 export function lessonTexts(root, model, own) {

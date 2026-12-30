@@ -1,0 +1,487 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - Rhai
+  - Minimum
+  - Maximum
+texts:
+  Instance size: Velikost úlohy
+  Smallest the kernel allows: Nejmenší, jakou jádro dovolí
+  As its plate opens: Jak se otevírá jeho tabule
+  Kernel: Jádro
+  Table and board kernel: Jádro tabulek a šachovnic
+  Readouts: Údaje
+  Computed by row: Spočítáno po řádcích
+  "{0}: cells computed by row": "{0}: buňky spočítané po řádcích"
+  Vertices discovered: Objevené vrcholy
+  Vertices settled: Uzavřené vrcholy
+  Edges scanned: Prošlé hrany
+  Values set: Nastavené hodnoty
+  Matrix cells: Buňky matice
+  Group assignments: Přiřazení do skupin
+  Graph kernel: Grafové jádro
+  "Any kernel of the graph engine on a seeded graph of the shape it opens with: searches, shortest paths, flows, trees, communities, counted by the engine.": "Kterékoli jádro grafového enginu na grafu podle semínka, v podobě, s jakou se otevírá: prohledávání, nejkratší cesty, toky, stromy, komunity; počítá engine."
+  Counts: Počty
+  Digit tests: Testy číslic
+  Links set: Nastavené odkazy
+  Nodes allocated: Alokované uzly
+  Array reads: Čtení pole
+  Tree and heap kernel: Jádro stromů a hald
+  "Any kernel of the tree engine on its own seeded workload: search trees, heaps, tries, forests and codes, every operation counted.": "Kterékoli jádro stromového enginu na vlastní zátěži podle semínka: vyhledávací stromy, haldy, trie, lesy a kódy; počítá se každá operace."
+  String and text kernel: Jádro řetězců a textu
+  "Any kernel of the string engine on its own seeded input: matching, edit distance, compression, record linkage, counted by its own counters.": "Kterékoli jádro řetězcového enginu na vlastním vstupu podle semínka: vyhledávání vzorků, editační vzdálenost, komprese, párování záznamů; počítají jeho vlastní čítače."
+  Keys rehashed: Přehašované klíče
+  Page loads: Načtené stránky
+  Directory reads: Čtení adresáře
+  Hash table kernel: Jádro hašovacích tabulek
+  "Any kernel of the hash engine on the workload every hash plate runs: uniform seeded keys inserted, searched and partly deleted, every probe counted.": "Kterékoli jádro hašovacího enginu na zátěži společné všem hašovacím tabulím: rovnoměrné klíče podle semínka se vkládají, hledají a zčásti mažou; počítá se každý pokus."
+  Signal processing kernel: Jádro zpracování signálu
+  "Any kernel of the signal engine run to its end on its own seeded signal: transforms, filters, codecs and estimators, every multiply and frame metered.": "Kterékoli jádro signálového enginu dovedené do konce na vlastním signálu podle semínka: transformace, filtry, kodeky a odhady; měří se každé násobení a snímek."
+  Views recorded: Zaznamenané pohledy
+  Stochastic kernel: Stochastické jádro
+  "Any kernel of the stochastic engine run to its end on the graph's seed: Monte Carlo, sampling, estimation and optimisation, every draw and evaluation counted.": "Kterékoli jádro stochastického enginu dovedené do konce se semínkem grafu: Monte Carlo, vzorkování, odhady a optimalizace; počítá se každý tah a vyhodnocení."
+  Chart series: Řady v grafu
+  Uniform draws: Rovnoměrné tahy
+  Model evaluations: Vyhodnocení modelu
+  Frames recorded: Zaznamenané snímky
+  takes part in no lab, so its kernel measures no series; its run returns a drawing and formatted readouts only: není v žádné laboratoři, jeho jádro proto neměří žádnou řadu; běh vrací jen kresbu a formátované údaje
+  Numeric kernel probe: Měření numerického jádra
+  "Any numeric kernel that takes part in a lab, measured as its lab measures it: an error, a cost or a convergence curve, point by point.": "Kterékoli numerické jádro, které je v některé laboratoři, změřené jako v ní: křivka chyby, ceny nebo konvergence bod po bodu."
+  First measured series: První měřená řada
+  Distributed systems kernel: Jádro distribuovaných systémů
+  "Any kernel of the systems engine simulated to its horizon on a seeded network: consensus, replication, clocks and queues, measured by its own readouts.": "Kterékoli jádro systémového enginu simulované až do svého horizontu na síti podle semínka: konsenzus, replikace, hodiny a fronty; měří se vlastními údaji."
+  Computational geometry kernel: Jádro výpočetní geometrie
+  "Any kernel of the geometry engine on a seeded input of the shape its plate opens with: hulls, triangulations, sweeps and nearest neighbours, every primitive counted.": "Kterékoli jádro geometrického enginu na vstupu podle semínka, v podobě, s jakou se otevírá jeho tabule: obaly, triangulace, zametání a nejbližší sousedé; počítá se každá základní operace."
+  two nodes are called {0}: dva uzly se jmenují {0}
+  the configuration names {0}, which is not a node of the graph: nastavení uvádí {0}, což není uzel grafu
+  the presentation places {0}, which is not a node of the graph: rozvržení umisťuje {0}, což není uzel grafu
+  the presentation does not place {0}: rozvržení neumisťuje {0}
+  an override names {0}, which is not a node of the graph: přepis uvádí {0}, což není uzel grafu
+  an override names {0}.{1}, which is not a parameter of that node: přepis uvádí {0}.{1}, což není parametr toho uzlu
+  "{0}.{1} is overridden twice": "{0}.{1} je přepsáno dvakrát"
+  set.{0}.{1}={2} is not a value of that control; the nearest is {3}: set.{0}.{1}={2} není hodnota toho ovládacího prvku; nejbližší je {3}
+  "{0}: {1} keeps state and the configuration carries none": "{0}: {1} má stav a nastavení žádný neobsahuje"
+  the workflow is not plain data: postup nejsou prostá data
+  a bespoke plate keeps its computation inside its drawing; it joins once that computation is lifted out (RFC §H step 2): samostatná tabule počítá uvnitř své kresby; připojí se, až se výpočet vyčlení (RFC §H krok 2)
+  src/engines/{0} runs its kernels without drawing, but no adapter declares their ports yet: src/engines/{0} spouští jádra bez kreslení, ale jejich porty zatím žádný adaptér nedeklaruje
+  "seeded provider: the engine's own instance in, its measured counts out (record)": "poskytovatel podle semínka: dovnitř vlastní úloha enginu, ven naměřené počty (záznam)"
+  src/engines/{0} has no headless runner; its kernels run only inside a plate: src/engines/{0} neumí běžet bez kreslení; jeho jádra běží jen v tabuli
+  the {0} node names it: uvádí ho uzel {0}
+  Reading the function…: Funkce se čte…
+  "Disconnected, the types no longer fit: {0}. Undo restores it.": "Odpojeno, typy už nesedí: {0}. Vrátíte to tlačítkem Zpět."
+  Source of {0}: Zdrojový kód {0}
+  Allow this code to run: Povolit spuštění tohoto kódu
+  This code came with the document and has not run. It has no network and no files; read it, then allow it.: Tento kód přišel s dokumentem a ještě neběžel. Nemá přístup k síti ani k souborům; přečtěte si ho a pak ho povolte.
+  a port is not an object: port není objekt
+  a port has no valid id: port nemá platné id
+  port {0} carries {1}: port {0} obsahuje {1}
+  port {0} has no label: port {0} nemá popisek
+  port {0} is of no known kind: port {0} je neznámého druhu
+  port {0} has no valid unit: port {0} nemá platnou jednotku
+  port {0} has no valid axis unit: port {0} nemá platnou jednotku osy
+  port {0} lists no fields: port {0} neuvádí pole
+  a parameter has no key or label: parametr nemá klíč nebo popisek
+  parameter {0} has no valid range: parametr {0} nemá platný rozsah
+  parameter {0} is not a switch: parametr {0} není přepínač
+  parameter {0} is not a choice: parametr {0} není výběr
+  parameter {0} is of no known kind: parametr {0} je neznámého druhu
+  the contract carries {0}: kontrakt obsahuje {0}
+  the title and the summary are at most {0} characters: název a popis mají nejvýš {0} znaků
+  the contract has no list of at most {0} {1}: kontrakt nemá seznam nejvýš {0} {1}
+  the contract names a port or a parameter twice: kontrakt uvádí port nebo parametr dvakrát
+  the block's state carries {0}: stav bloku obsahuje {0}
+  this build has no backend {0}: toto sestavení nemá backend {0}
+  the source is over {0} bytes: zdrojový kód je delší než {0} B
+  Envelope: Obálka
+  "Follows the size of a signal: up at once, down slowly.": "Sleduje velikost signálu: nahoru hned, dolů pomalu."
+  Last: Poslední
+  Decay: Dozvuk
+  "A function you write here: its fields become typed inputs, outputs and controls as you type.": "Funkce, kterou tu napíšete: z jejích polí se při psaní stávají typované vstupy, výstupy a ovládací prvky."
+  "this code came with the document: read it in the Code tab and allow it to run": "tento kód přišel s dokumentem: přečtěte si ho na kartě Kód a povolte jeho spuštění"
+  "{0}: no node type {1}": "{0}: typ uzlu {1} neexistuje"
+  the edge {0} is listed twice: hrana {0} je uvedena dvakrát
+  "{0}: names a node that does not exist": "{0}: uvádí uzel, který neexistuje"
+  "{0} has no output {1}": "{0} nemá výstup {1}"
+  "{0} has no input {1}": "{0} nemá vstup {1}"
+  "{0}: input {1} already has a connection": "{0}: vstup {1} už je připojený"
+  "a cycle {0}: a computation cannot depend on its own result; interaction goes through intents, never back along an edge": "cyklus {0}: výpočet nemůže záviset na vlastním výsledku; interakce jde přes záměry, nikdy zpět po hraně"
+  "{0}, input {1}: {2}": "{0}, vstup {1}: {2}"
+  a node cannot feed itself: uzel nemůže napájet sám sebe
+  "{0} must be a number": "{0} musí být číslo"
+  "{0} = {1} is outside {2} … {3}": "{0} = {1} je mimo rozsah {2} … {3}"
+  "{0} = {1} is not one of its options": "{0} = {1} není mezi jeho možnostmi"
+  "{0} must be true or false": "{0} musí být true nebo false"
+  the document is over {0} bytes: dokument je delší než {0} B
+  the document is not JSON: dokument není JSON
+  the document nests deeper than {0}: dokument je vnořený hlouběji než {0}
+  the document is not an object: dokument není objekt
+  schema {0} is not {1}: schéma {0} není {1}
+  seed must be an integer from 1: semínko musí být celé číslo od 1
+  nodes and edges must be lists: nodes a edges musí být seznamy
+  more than {0} nodes: více než {0} uzlů
+  more than {0} edges: více než {0} hran
+  "{0}: not an object": "{0}: není objekt"
+  "{0}: id must match {1}": "{0}: id musí odpovídat {1}"
+  "{0}: at must be two finite numbers": "{0}: at musí být dvě konečná čísla"
+  "{0}: params must be an object": "{0}: params musí být objekt"
+  "{0}: {1} has no parameter {2}": "{0}: {1} nemá parametr {2}"
+  "{0}: {1} keeps no state": "{0}: {1} nemá stav"
+  "edge {0}: from and to must name a node and a port": "hrana {0}: from a to musí uvést uzel a port"
+  the link does not carry a graph: odkaz neobsahuje graf
+  the part is over {0} bytes: část je delší než {0} B
+  "{0}: the part is not": "{0}: část není"
+  "{0}: this build does not read codec {1} (it reads {2})": "{0}: toto sestavení nečte kodek {1} (čte {2})"
+  "{0}: the part is over {1} characters": "{0}: část je delší než {1} znaků"
+  "{0}: the part is not base64url": "{0}: část není base64url"
+  "{0}: the part is not the canonical base64url of its bytes": "{0}: část není kanonické base64url svých bajtů"
+  "{0}: the part is not UTF-8": "{0}: část není UTF-8"
+  "{0}: the part is not JSON": "{0}: část není JSON"
+  "{0}: the part nests deeper than {1}": "{0}: část je vnořená hlouběji než {1}"
+  "{0}: the part is not an object": "{0}: část není objekt"
+  "g: schema {0} is not {1}": "g: schéma {0} není {1}"
+  "g: a topology is a schema, a list of nodes and a list of edges": "g: topologie je schéma, seznam uzlů a seznam hran"
+  "g: more than {0} nodes": "g: více než {0} uzlů"
+  "g: more than {0} edges": "g: více než {0} hran"
+  "g: node {0} is not an id and a type": "g: uzel {0} není id a typ"
+  "g: edge {0} is not from [node, port] to [node, port]": "g: hrana {0} není z [uzel, port] do [uzel, port]"
+  "p: schema {0} is not {1}": "p: schéma {0} není {1}"
+  "p: a configuration is a schema and its nodes": "p: nastavení je schéma a jeho uzly"
+  "p: base is sixteen hex digits": "p: base je šestnáct šestnáctkových číslic"
+  "p: {0} is not params and state": "p: {0} není params a state"
+  "ui: schema {0} is not {1}": "ui: schéma {0} není {1}"
+  "ui: a presentation is a schema and positions": "ui: rozvržení je schéma a polohy"
+  "ui: {0} is not placed at two numbers": "ui: {0} není umístěno na dvou číslech"
+  the link is {0} characters; a link is at most {1}: odkaz má {0} znaků; může mít nejvýš {1}
+  the link carries no graph: odkaz neobsahuje graf
+  the link's graph is neither a version 1 token nor ag: graf v odkazu není token verze 1 ani ag
+  the link is FlowLink version {0}; this build reads versions 1 and {1}: odkaz je FlowLink verze {0}; toto sestavení čte verze 1 a {1}
+  the link names {0} more than once: odkaz uvádí {0} víc než jednou
+  the link names no seed: odkaz neuvádí semínko
+  the link carries text that is not well-formed Unicode: odkaz obsahuje text, který není správně zapsaný Unicode
+  "the link's check ({0}) does not match what it carries ({1}): it was cut short or changed on the way": "kontrolní součet odkazu ({0}) neodpovídá obsahu ({1}): odkaz se cestou zkrátil nebo změnil"
+  ref is not: ref není
+  the link left out parameters equal to their defaults ({0}); this build's defaults are {1}, so what it would compute is not what was shared. Ask for a link that carries every parameter, or the exported JSON: odkaz vynechal parametry rovné výchozím hodnotám ({0}); výchozí hodnoty tohoto sestavení jsou {1}, spočítalo by se tedy něco jiného, než bylo sdíleno. Vyžádejte si odkaz se všemi parametry nebo vyexportovaný JSON
+  Seeded keys: Klíče podle semínka
+  "The sorting plates' own inputs: n keys of a chosen shape, from the graph's seed.": "Vlastní vstupy řadicích tabulí: n klíčů zvoleného tvaru ze semínka grafu."
+  Sampled signal: Vzorkovaný signál
+  "Two sines and seeded white noise, sampled at a fixed rate: a time series in seconds.": "Dvě sinusovky a bílý šum podle semínka, vzorkované pevnou frekvencí: časová řada v sekundách."
+  First tone: První tón
+  Second tone: Druhý tón
+  Second amplitude: Amplituda druhého tónu
+  standard deviation of the added noise: směrodatná odchylka přidaného šumu
+  a schema has from 1 to 8 columns: schéma má 1 až 8 sloupců
+  column key {0} must match {1}: klíč sloupce {0} musí odpovídat {1}
+  "column {0}: unit {1} is not a unit (use 1 for a pure number)": "sloupec {0}: jednotka {1} neexistuje (pro pouhé číslo použijte 1)"
+  column {0} is named twice: sloupec {0} je uveden dvakrát
+  the first line must be a header of column names: první řádek musí být hlavička s názvy sloupců
+  Table (CSV): Tabulka (CSV)
+  A reader's own table, read in this tab by the shared validator. It never leaves the page and no link carries it.: Vaše vlastní tabulka, přečtená v této kartě společným validátorem. Nikdy neopustí stránku a žádný odkaz ji neobsahuje.
+  CSV text: Text CSV
+  Approve schema: Schválit schéma
+  "approve the schema: its units are yours to declare": "schvalte schéma: jednotky určujete vy"
+  "A point set you edit by dragging it in a scatter view: the canonical state the fit reads.": "Množina bodů, kterou upravujete tažením v bodovém grafu: hlavní stav, který čte proložení."
+  a point set has {0} to {1} points: množina má {0} až {1} bodů
+  every point lies inside the box: každý bod leží uvnitř rámu
+  Move a point: Přesunout bod
+  no such point: takový bod není
+  a point stays inside the box: bod zůstává uvnitř rámu
+  Add a point: Přidat bod
+  at most {0} points: nejvýš {0} bodů
+  Remove a point: Odebrat bod
+  at least {0} points: aspoň {0} bodů
+  points: body
+  Column: Sloupec
+  One column of a table as a series, in the unit its approved schema gives it.: Jeden sloupec tabulky jako řada, v jednotce podle schváleného schématu.
+  its position in the schema: jeho pořadí ve schématu
+  the table has {0} column(s), not {1}: počet sloupců tabulky je {0}, ne {1}
+  Min–max normalize: Normalizace min–max
+  "Maps a series onto [0, 1]: the explicit conversion that turns any unit into a pure number.": "Převede řadu na [0, 1]: výslovný převod, který z jakékoli jednotky udělá pouhé číslo."
+  Normalized: Normalizováno
+  "{0} normalized": "{0} normalizováno"
+  a selection kernel places one key, not a sorted series: výběrové jádro umístí jeden klíč, ne seřazenou řadu
+  a sorting kernel orders every key; the select node runs only kernels that place one: řadicí jádro seřadí každý klíč; uzel výběru spouští jen jádra, která umístí jeden
+  Select the k-th smallest: Vybrat k-tý nejmenší
+  "Any selection kernel of the collection, run by the array engine's instrumented trace: the k-th smallest key, every compare and write counted.": "Kterékoli výběrové jádro sbírky, spuštěné v měřeném záznamu enginu polí: k-tý nejmenší klíč, počítá se každé porovnání a zápis."
+  Selected: Vybráno
+  Rank k: Pořadí k
+  Selected key: Vybraný klíč
+  Compares: Porovnání
+  Swaps: Výměny
+  Sort: Řazení
+  "Any sorting kernel of the collection, run by the array engine's instrumented trace: every compare and write counted.": "Kterékoli řadicí jádro sbírky, spuštěné v měřeném záznamu enginu polí: počítá se každé porovnání a zápis."
+  Sorted: Seřazeno
+  Magnitude spectrum: Amplitudové spektrum
+  "The radix-2 FFT of the signal plates: a time series in seconds becomes a one-sided spectrum in hertz.": "FFT o základu 2 ze signálových tabulí: časová řada v sekundách se změní v jednostranné spektrum v hertzích."
+  Zero-pad to a power of two: Doplnit nulami na mocninu dvou
+  "|FFT| of {0}": "|FFT| řady {0}"
+  Summary statistics: Souhrnné statistiky
+  Count, mean, standard deviation, extremes and median of a series, in its own unit.: Počet, průměr, směrodatná odchylka, krajní hodnoty a medián řady v její vlastní jednotce.
+  Statistics: Statistiky
+  Count: Počet
+  Standard deviation: Směrodatná odchylka
+  Median: Medián
+  Polynomial least squares: Nejmenší čtverce s polynomem
+  "The least-squares plate's Householder QR: the polynomial of a chosen degree nearest the points.": "Householderův rozklad QR z tabule nejmenších čtverců: polynom zvoleného stupně nejbližší bodům."
+  Fitted curve: Proložená křivka
+  Fit: Proložení
+  degree {0} fit: proložení stupně {0}
+  RMS residual: Efektivní hodnota residua
+  Line chart: Čárový graf
+  One or two series on one axis (both in the same units), drawn with the site's ECharts layer.: Jedna nebo dvě řady na jedné ose (obě ve stejných jednotkách), kreslené vrstvou ECharts tohoto webu.
+  Log y: Logaritmická osa y
+  Second series: Druhá řada
+  Interactive scatter: Interaktivní bodový graf
+  Points and an optional curve. Dragging a point sends a move intent to the node that owns it.: Body a případně křivka. Tažení bodu pošle záměr přesunu uzlu, kterému bod patří.
+  A table of measured values with their units.: Tabulka naměřených hodnot s jednotkami.
+  CSV export: Export do CSV
+  Saves a series as a CSV file on this device; nothing is sent anywhere.: Uloží řadu jako soubor CSV do tohoto zařízení; nikam se nic neposílá.
+  "The capability {0} (MCP tool {1}), as algorithms/{2}/algorithm.toml declares it: an unconnected input sends the reference request's value.": "Schopnost {0} (nástroj MCP {1}), jak ji deklaruje algorithms/{2}/algorithm.toml: nepřipojený vstup posílá hodnotu referenčního požadavku."
+  Drag points, refit: Táhněte body, proložte znovu
+  Points you drag are the state a least-squares fit reads; the curve and its residual follow.: Body, které táhnete, jsou stav, jejž čte proložení nejmenšími čtverci; křivka a její residuum je následují.
+  Sort and count: Seřadit a spočítat
+  Seeded keys through any sorting kernel of the collection, its compares and writes counted.: Klíče podle semínka v kterémkoli řadicím jádru sbírky, se spočítanými porovnáními a zápisy.
+  Your table: Vaše tabulka
+  A CSV you attach, read under the schema you approve, one column normalized, sorted, charted and exported.: CSV, které připojíte, přečtené podle schématu, jež schválíte; jeden sloupec se normalizuje, seřadí, vykreslí a exportuje.
+  Signal and spectrum: Signál a spektrum
+  A sampled signal in seconds through the FFT to a spectrum in hertz; the two cannot share a chart.: Vzorkovaný signál v sekundách projde FFT na spektrum v hertzích; do jednoho grafu nemohou.
+  "A function you write in the page is a block: edit its Rhai source, and its typed ports, its controls and the chart follow.": "Funkce, kterou napíšete ve stránce, je blok: upravte její zdroj v Rhai a její typované porty, ovládací prvky i graf se změní s ní."
+  Catalogue kernels: Jádra z katalogu
+  "Nodes derived from the catalogue: a table, graph, tree, text and hash kernel, each on its seeded instance, measured by its own engine.": "Uzly odvozené z katalogu: jádro tabulky, grafu, stromu, textu a hašování, každé na své úloze podle semínka, měřené vlastním enginem."
+  "The graph validates: every node type, port, parameter and unit is accepted, and it has no cycle.": "Graf je platný: každý typ uzlu, port, parametr a jednotka se přijímá a graf nemá cyklus."
+  The link does not name {0}; this build's defaults apply there, so a node's contract changed since the link was written.: Odkaz neuvádí {0}; platí tam výchozí hodnoty tohoto sestavení, kontrakt některého uzlu se tedy od vzniku odkazu změnil.
+  "The contracts of the graph's nodes are {0} in this build and {1} in the link: a port, a parameter or the kernel a node runs changed.": "Kontrakty uzlů grafu jsou v tomto sestavení {0} a v odkazu {1}: změnil se port, parametr nebo jádro, které uzel spouští."
+  The contracts of the graph's nodes are the ones the link names ({0}).: Kontrakty uzlů grafu jsou ty, které uvádí odkaz ({0}).
+  This build has every node type the graph uses; the link names no contract to compare.: Toto sestavení má každý typ uzlu, který graf používá; odkaz neuvádí kontrakt k porovnání.
+  "{0} reads data that is not attached here. A link never carries it; attach it to run.": "{0} čte data, která tu nejsou připojená. Odkaz je nikdy neobsahuje; připojte je a spusťte."
+  "{0} read data that is not attached here. A link never carries it; attach it to run.": "{0} čtou data, která tu nejsou připojená. Odkaz je nikdy neobsahuje; připojte je a spusťte."
+  "{0} failed in this run.": "{0} v tomto běhu selhalo."
+  "Every input is present: the same build with the same inputs computes the same values. Another build may not, and values from transcendental functions can differ in their last bits between JavaScript engines.": "Všechny vstupy tu jsou: stejné sestavení se stejnými vstupy spočítá stejné hodnoty. Jiné sestavení nemusí a hodnoty transcendentních funkcí se mezi enginy JavaScriptu mohou lišit v posledních bitech."
+  the build the reference was made with: sestavení, na kterém reference vznikla
+  build {0}, the reference was made with {1}: sestavení {0}, reference vznikla na {1}
+  The link records no reference run to compare with.: Odkaz nemá referenční běh k porovnání.
+  The reference is of another workflow ({0}); this one is {1}. A parameter, the seed or the graph was changed after the run was recorded.: Reference patří jinému postupu ({0}); tento je {1}. Po zaznamenání běhu se změnil parametr, semínko nebo graf.
+  The data attached to {0} is not the data of the recorded run.: Data připojená k {0} nejsou data zaznamenaného běhu.
+  "Nothing to compare yet: the graph has not finished a run here.": "Zatím není co porovnat: graf tu ještě nedoběhl."
+  This run reproduced the recorded outputs bit for bit ({0}), on {1}.: Tento běh zopakoval zaznamenané výstupy do posledního bitu ({0}) na {1}.
+  "This run produced {0}, the recorded run {1}, on {2}: the same workflow computes other values here.": "Tento běh dal {0}, zaznamenaný běh {1}, na {2}: týž postup tu počítá jiné hodnoty."
+  a series of {0} values is over {1}: řada s počtem hodnot {0} překračuje {1}
+  "{0} points are over {1}": "{0} {0?bod|body|bodů} překračuje {1}"
+  "{0} readouts are over {1}": "{0} {0?údaj|údaje|údajů} překračuje {1}"
+  input {0} is not connected: vstup {0} není připojený
+  "{0} waits on {1}": "{0} čeká na {1}"
+  "{0} unavailable: {1} {2}": "{0} není k dispozici: {1} {2}"
+  did not run: neběžel
+  produced no {0}: nevytvořil {0}
+  nothing to undo: není co vracet
+  nothing to redo: není co opakovat
+  no node {0}: uzel {0} neexistuje
+  a node {0} exists: uzel {0} už existuje
+  no node type {0}: typ uzlu {0} neexistuje
+  a position must be finite: poloha musí být konečná
+  that connection exists: toto spojení už existuje
+  no such connection: takové spojení není
+  "{0} has no parameter {1}": "{0} nemá parametr {1}"
+  "{0} does not accept {1}": "{0} nepřijímá {1}"
+  "{0} has no contract of its own": "{0} nemá vlastní kontrakt"
+  Processors: Zpracování
+  Views: Pohledy
+  "{0} reused: nothing it reads changed": "{0} se použil znovu: nic, co čte, se nezměnilo"
+  "{0} ran in {1}": "{0} běžel {1}"
+  "{0} failed: {1}": "{0} selhal: {1}"
+  Revision {0} refused by the validator: Revizi {0} validátor odmítl
+  "Revision {0}: {1} node(s) in order {2}": "Revize {0}: uzlů {1} v pořadí {2}"
+  "Run of revision {0}: {1} ran, {2} reused{3} in {4}": "Běh revize {0}: proběhlo {1}, znovu použito {2}{3} za {4}"
+  ", {0} waiting": ", čeká {0}"
+  "outputs: {0}": "výstupy: {0}"
+  a node written for it names it: uvádí ho uzel napsaný pro něj
+  an engine adapter runs it from the catalogue: z katalogu ho spouští adaptér enginu
+  "not runnable yet: the reason, read from the code": "zatím nespustitelné: důvod vyčtený z kódu"
+  Collection: Sbírka
+  Flow Manager: Správce toků
+  From intent to result: Od záměru k výsledku
+  Linked graph: Graf z odkazu
+  "The link does not name {0}: this build's defaults apply there.": "Odkaz neuvádí {0}: platí tam výchozí hodnoty tohoto sestavení."
+  "This build does not read {0} of the link: nothing was applied from it. An override is written set.": "Toto sestavení nečte z odkazu {0}: nic z toho se nepoužilo. Přepis se zapisuje jako set."
+  "This build does not read {0} of the link: nothing was applied from them. An override is written set.": "Toto sestavení nečte z odkazu {0}: nic z nich se nepoužilo. Přepis se zapisuje jako set."
+  Undo: Zpět
+  Undo (⌘Z): Zpět (⌘Z)
+  Redo: Znovu
+  Redo (⇧⌘Z): Znovu (⇧⌘Z)
+  Import a graph as JSON: Importovat graf z JSON
+  Run every node again: Spustit znovu všechny uzly
+  Stop the run: Zastavit běh
+  Stop the run in flight: Zastavit probíhající běh
+  Block library: Knihovna bloků
+  The link of this graph: Odkaz na tento graf
+  Share workflow: Sdílet postup
+  The link carries the graph, its parameters and its seed; a table you attached stays in this tab.: Odkaz obsahuje graf, jeho parametry a semínko; připojená tabulka zůstává v této kartě.
+  Import JSON: Importovat JSON
+  Restore a workflow: Obnovit postup
+  Paste a link; it is checked and previewed before it opens.: Vložte odkaz; před otevřením se ověří a ukáže náhled.
+  Share: Sdílet
+  Switch the theme: Přepnout motiv
+  Light or dark (T): Světlý nebo tmavý (T)
+  algoglyph collection: sbírka algoglyph
+  The collection: Celá sbírka
+  Leave the studio: Odejít z editoru
+  Leave the studio (Esc): Odejít z editoru (Esc)
+  Search blocks: Hledat bloky
+  Types: Typy
+  Library: Knihovna
+  Block Library: Knihovna bloků
+  Close the library: Zavřít knihovnu
+  Graph canvas: Plocha grafu
+  Typed DAG: Typovaný DAG
+  Auto layout: Automatické rozvržení
+  Zoom out: Oddálit
+  Zoom in: Přiblížit
+  Fit the graph: Zobrazit celý graf
+  Minimap: Minimapa
+  "Minimap: click to move the view there": "Minimapa: klepnutím tam přesunete pohled"
+  Results: Výsledky
+  Log: Záznam
+  Hide the results dock: Skrýt panel výsledků
+  Dock: Panel
+  Results and log: Výsledky a záznam
+  Studio screens: Obrazovky editoru
+  "This link was refused: {0}. Nothing from it was opened or run, and the address bar still holds it. The first example is on the canvas and has not run.": "Tento odkaz byl odmítnut: {0}. Nic z něj se neotevřelo ani nespustilo a v adresním řádku zůstává. Na ploše je první příklad a ještě neběžel."
+  Run the first example: Spustit první příklad
+  Dismiss: Zavřít zprávu
+  Show the results dock: Zobrazit panel výsledků
+  Entries by level: Záznamy podle úrovně
+  "{0} (node {1})": "{0} (uzel {1})"
+  "Proposed: {0}": "Navrženo: {0}"
+  Catalogue coverage: Pokrytí katalogu
+  Every live entry of the catalogue, at the level the flow can run it. Nodes are derived from the catalogue by one adapter per engine; an entry no adapter runs is inferred, with the reason.: Každý živý záznam katalogu na úrovni, na jaké ho tok umí spustit. Uzly odvozuje z katalogu jeden adaptér na engine; záznam, který žádný adaptér nespouští, je odvozený s uvedením důvodu.
+  "Change #{0}: {1} from the {2}": "Změna č. {0}: {1}, zdroj {2}"
+  "Run requested: every node of revision {0} runs again": "Vyžádán běh: každý uzel revize {0} poběží znovu"
+  "Stopped: the run in flight was cancelled and its results dropped": "Zastaveno: probíhající běh se zrušil a jeho výsledky se zahodily"
+  Replay verified. {0}: Opakování ověřeno. {0}
+  Replay not verified. {0}: Opakování neověřeno. {0}
+  "Revision {0}: {1} node(s), one after another": "Revize {0}: uzlů {1}, jeden po druhém"
+  Select {0}: Vybrat {0}
+  reused: použito znovu
+  "{0} blocks": "{0} {0?blok|bloky|bloků}"
+  Favorites ({0}): Oblíbené ({0})
+  Every port carries one of these kinds, and every quantity in it its unit; units are compared exactly and never converted. Choose a kind to mark its ports on the canvas.: Každý port nese jeden z těchto druhů a každá veličina v něm svou jednotku; jednotky se porovnávají přesně a nikdy se nepřevádějí. Vyberte druh a jeho porty se na ploše označí.
+  Add: Přidat
+  "{0} make it · {1} take it": "vytváří: {0} · přijímá: {1}"
+  Made by: Vytváří
+  Taken by: Přijímá
+  "{0} {1} port(s) marked on the canvas.": "{0}: na ploše označeno portů {1}."
+  Port marks cleared.: Označení portů zrušeno.
+  Unstar {0}: Odebrat {0} z oblíbených
+  Star {0}: Přidat {0} do oblíbených
+  "Derived from the catalogue: {0} kernels": "Odvozeno z katalogu: {0} {0?jádro|jádra|jader}"
+  Runs {0}: Spouští {0}
+  "{0} added as {1}.": "{0} přidán jako {1}."
+  Input {0} of {1} ({2}), {3}: Vstup {0} uzlu {1} ({2}), {3}
+  Output {0} of {1} ({2}), {3}: Výstup {0} uzlu {1} ({2}), {3}
+  "Connecting from {0}.{1}: choose an input, or press Escape.": "Připojuje se z {0}.{1}: vyberte vstup, nebo stiskněte Escape."
+  "{0}.{1} is fed by {2}.{3}; remove it in the inspector.": "{0}.{1} napájí {2}.{3}; odeberte to v panelu vlastností."
+  Choose an output first.: Nejdřív vyberte výstup.
+  Connected {0}.: "Připojeno: {0}."
+  Incompatible connection: Neslučitelné spojení
+  Cannot connect {0}.{1} to {2}.{3}.: "{0}.{1} nejde připojit k {2}.{3}."
+  "Expected: {0}. Got: {1}.": "Čeká se: {0}. Přišlo: {1}."
+  Dismiss the refused connection: Zavřít zprávu o odmítnutém spojení
+  "Nodes: {0} · Edges: {1}": "Uzly: {0} · Hrany: {1}"
+  Minimap of {0} node(s); the outlined frame is the part of the canvas in view: Minimapa, uzlů {0}; orámovaná je část plochy, kterou vidíte
+  Select {0} on the canvas: Vybrat {0} na ploše
+  "This graph has no view yet: add one from Views in the library to see its result here.": "Tento graf zatím nemá žádný pohled: přidejte ho v knihovně ze skupiny Pohledy a výsledek uvidíte tady."
+  Revision {0} · {1} ran, {2} reused · {3} ms: Revize {0} · proběhlo {1}, znovu použito {2} · {3} ms
+  ran {0} ms: běžel {0} ms
+  "{0}, ran {1} time(s) so far{2}": "{0}, dosud běžel {1}×{2}"
+  "Exit full screen: {0}": "Ukončit celou obrazovku: {0}"
+  Exit full screen: Ukončit celou obrazovku
+  "Full screen: {0}": "Celá obrazovka: {0}"
+  axis ({0}): osa ({0})
+  value ({0}): hodnota ({0})
+  Chart of {0}: "Graf: {0}"
+  chart {0}: graf {0}
+  Chart of {0}, {1} values in {2} along {3}: "Graf: {0}, hodnot {1} v {2} podél {3}"
+  Readouts of {0}: "Údaje: {0}"
+  Saved {0} rows as {1}.csv on this device.: "Uloženo řádků: {0}, soubor {1}.csv v tomto zařízení."
+  Save {0} rows as CSV: Uložit {0} {0?řádek|řádky|řádků} jako CSV
+  Drag a point, or focus it and use the arrow keys.: Táhněte bod, nebo na něj přejděte a použijte šipky.
+  These points are a result; only a source's points can be moved.: Tyto body jsou výsledek; přesouvat jde jen body zdroje.
+  scatter {0}: bodový graf {0}
+  Scatter of {0} points{1}: Bodový graf, bodů {0}{1}
+  and {0}: a {0}
+  Point {0} at x {1}, y {2}; arrow keys move it: Bod {0} na x {1}, y {2}; přesunete ho šipkami
+  move: přesunout
+  "{0} slider": posuvník {0}
+  step {0}: krok {0}
+  Disconnected {0}.: "Odpojeno: {0}."
+  Not connected: Nepřipojeno
+  in:{0}: vstup:{0}
+  "{0} · optional": "{0} · nepovinné"
+  out:{0}: výstup:{0}
+  → nothing yet: → zatím nikam
+  "Refused: the table is over 256 KB.": "Odmítnuto: tabulka má přes 256 KB."
+  "Attached, but: {0}": "Připojeno, ale: {0}"
+  Attached {0}. Check the proposed units, then approve the schema.: Připojeno {0}. Zkontrolujte navržené jednotky a schvalte schéma.
+  "Refused: the file is over 256 KB and was not read.": "Odmítnuto: soubor má přes 256 KB a nepřečetl se."
+  Unit of {0}: Jednotka sloupce {0}
+  schema: schéma
+  Schema approved.: Schéma schváleno.
+  Read in this tab only, never sent or stored. A copied link carries the graph and the approved schema, not your data.: Čte se jen v této kartě, nikam se neposílá ani neukládá. Zkopírovaný odkaz obsahuje graf a schválené schéma, ne vaše data.
+  CSV file: Soubor CSV
+  Or paste CSV: Nebo vložte CSV
+  pasted text: vložený text (CSV)
+  Attach pasted text: Připojit vložený text
+  "Attached: {0}, digest {1}": "Připojeno: {0}, otisk {1}"
+  "Proposed from the header (inferred; units are yours to declare):": "Navrženo podle hlavičky (odvozeno; jednotky určujete vy):"
+  "Approved schema:": "Schválené schéma:"
+  add: přidat
+  Point added at the origin.: Bod přidán do počátku.
+  remove: odebrat
+  Last point removed.: Poslední bod odebrán.
+  Remove the last point: Odebrat poslední bod
+  Node type: Typ uzlu
+  by the {0} adapter from {1} catalogue kernels: adaptérem {0} z {1} {1?jádra|jader|jader} katalogu
+  declared: deklarováno
+  in nodes.ts, running its entry's code: v nodes.ts, spouští kód svého záznamu
+  in nodes.ts: v nodes.ts
+  Type schema: Schéma typu
+  type schema: schéma typu
+  Last run: Poslední běh
+  code {0}: kód {0}
+  Close the inspector: Zavřít panel vlastností
+  "Compose the collection's kernels into a typed graph. Every connection is checked, units included: seconds never meet hertz without a conversion. Select a node to set its parameters; choose an output port, then an input port, to connect them; incompatible inputs dim and say why.": "Skládejte jádra sbírky do typovaného grafu. Každé spojení se kontroluje i s jednotkami: sekundy se bez převodu nikdy nesejdou s hertzi. Vyberte uzel a nastavte jeho parametry; spojíte výstupní port se vstupním, když je po sobě vyberete; neslučitelné vstupy ztmavnou a řeknou proč."
+  Order of execution: Pořadí výpočtu
+  Recent changes: Poslední změny
+  None yet.: Zatím žádné.
+  "No parameters: what feeds this node decides what it computes.": "Bez parametrů: co uzel počítá, určuje to, co ho napájí."
+  Opening the editor…: Editor se otevírá…
+  Deselect: Zrušit výběr
+  Runs the code of: Spouští kód záznamu
+  "{0} removed.": "{0} odebrán."
+  Remove node: Odebrat uzel
+  "Not copied: this graph's link is {0} characters, over the {1} this site shares as a link, and a cut link is refused. Export JSON carries it whole.": "Nezkopírováno: odkaz na tento graf má {0} znaků, víc než {1}, které tento web v odkazu sdílí, a zkrácený odkaz se odmítá. Celý graf uloží Export JSON."
+  Link copied. It carries the graph, not the table you attached.: Odkaz zkopírován. Obsahuje graf, ne tabulku, kterou jste připojili.
+  Link copied.: Odkaz zkopírován.
+  The clipboard is not available here; the address bar holds the link.: Schránka tu není dostupná; odkaz je v adresním řádku.
+  Saved the graph as graph.algoglyph-flow.json on this device.: Graf uložen jako graph.algoglyph-flow.json do tohoto zařízení.
+  "Refused: the document is over 64 KB and was not read.": "Odmítnuto: dokument má přes 64 KB a nepřečetl se."
+  Imported {0}.: "Importováno: {0}."
+  "Refused: {0}. Nothing was opened.": "Odmítnuto: {0}. Nic se neotevřelo."
+  this is not a link of the flow (…#/flow?g=…): tohle není odkaz na tok (…#/flow?g=…)
+  Restored link: Obnovený odkaz
+  "Restored a link of version {0}: {1} nodes, {2} edges.": "Obnoven odkaz verze {0}: uzlů {1}, hran {2}."
+  Open workflow: Otevřít postup
+  Connection cancelled.: Připojování zrušeno.
+  "Values in one unit, sampled along an axis in another: a position 1, a time s, a frequency Hz.": "Hodnoty v jedné jednotce, vzorkované podél osy v jiné: pořadí 1, čas s, frekvence Hz."
+  Points in the plane, x and y each in its own unit.: Body v rovině, x a y každé ve své jednotce.
+  Named numeric columns, each with its unit; known once a schema is approved.: Pojmenované číselné sloupce, každý se svou jednotkou; známé po schválení schématu.
+  Measured readouts, each a label, a value and its unit.: Naměřené údaje, každý s popiskem, hodnotou a jednotkou.
+  One number in one unit.: Jedno číslo v jedné jednotce.
+  "{0}<{1}, axis {2}>": "{0}<{1}, osa {2}>"
+  "{0} cannot feed {1}: a {2} is not a {3}": "{0} nemůže napájet {1}: {2} není {3}"
+  "{0} in {1} where {2} is expected: no implicit unit conversion": "{0} v {1}, kde se čeká {2}: jednotky se samy nepřevádějí"
+  Inspect node {0}: Prohlédnout uzel {0}

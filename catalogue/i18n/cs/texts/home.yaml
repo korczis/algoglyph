@@ -1,0 +1,101 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - GitHub Pages
+  - service worker
+texts:
+  Derived Pages (MCP): Odvozené stránky (MCP)
+  "{0} kernels in Rust and {1} Rhai packages its runtime runs, each one typed contract validated in one place ({2})": "Jader v Rustu: {0}, balíčků Rhai spouštěných jejich běhovým prostředím: {1}; každé má jeden typovaný kontrakt ověřovaný na jednom místě ({2})"
+  "{0}, compiled for wasm32-unknown-unknown; the lab module is the native MCP server, answering in the browser byte for byte": "{0}, přeloženo pro wasm32-unknown-unknown; modul laboratoře je nativní server MCP, který v prohlížeči odpovídá bajt po bajtu stejně"
+  "{0}, {1}, {2} and {3}/, WebMCP tools on document.modelContext and POST {4} from the service worker, all written by the build from the registry": "{0}, {1}, {2} a {3}/, nástroje WebMCP na document.modelContext a POST {4} ze service workeru, vše zapsané při sestavení z registru"
+  "{0} deploy to GitHub Pages{1}; production serves revision.txt and is verified in a real browser after every deploy": "{0} nasazuje na GitHub Pages{1}; produkce vydává revision.txt a po každém nasazení se ověřuje ve skutečném prohlížeči"
+  ", gated by {0}": ", hlídá {0}"
+  no link to {0}: na {0} nevede odkaz
+  Both found the goal{0}; {1} processed {2} fewer cells than {3}.: Obě hledání našla cíl{0}; {1} zpracovalo o {2} {2?buňku|buňky|buněk} méně než {3}.
+  Not both found the goal{0}; {1} processed {2} fewer cells than {3}.: Cíl nenašla obě hledání{0}; {1} zpracovalo o {2} {2?buňku|buňky|buněk} méně než {3}.
+  Both found the goal: Obě hledání našla cíl
+  Not both found the goal: Cíl nenašla obě hledání
+  ", at the same cost of {0}": ", při stejné ceně {0}"
+  lower bound d(target): dolní mez d(cíl)
+  claimed cost: udaná cena
+  "Potentials: every edge needs d(u) + w − d(v) ≥ 0; tight edges on the path are 0": "Potenciály: pro každou hranu musí platit d(u) + w − d(v) ≥ 0; těsné hrany na cestě mají 0"
+  Graph and Dijkstra trace: Graf a průběh Dijkstrova algoritmu
+  via {0}: přes {0}
+  Every edge must point forward in the order: Každá hrana musí v pořadí mířit dopředu
+  Every step of the cycle must be a real edge: Každý krok cyklu musí být skutečná hrana
+  edge in the input: hrana ve vstupu
+  verdict of the answer: verdikt nad odpovědí
+  Vertices in topological order: Vrcholy v topologickém pořadí
+  The graph and its cycle: Graf a jeho cyklus
+  "{0} (Lamé's bound {1})": "{0} (Lamého mez {1})"
+  "Every step: a = q·b + r with 0 ≤ r < b, each chained to the last; the last remainder is 0": "Každý krok: a = q·b + r, kde 0 ≤ r < b, navazuje na předchozí; poslední zbytek je 0"
+  every seed 1..{0}: každé semínko 1..{0}
+  this request: tento požadavek
+  in-page worker: pracovní vlákno ve stránce
+  Certified labs: Certifikované laboratoře
+  "{0}/{1} certified · {2}/{3} lies refused": certifikováno {0}/{1} · odmítnuté lži {2}/{3}
+  seeds 1..{0}, one SHA-256 per tool: semínka 1..{0}, jeden SHA-256 na nástroj
+  Next seed: Další semínko
+  Lie: Lež
+  Maximize: Na celou plochu
+  Link copied: Odkaz zkopírován
+  Trace step: Krok průběhu
+  Back: Zpět
+  The graph: Graf
+  Evidence chart: Graf důkazů
+  Run seeds 1..{0} in this browser: Spustit semínka 1..{0} v tomto prohlížeči
+  Seed {0} of {1}…: Semínko {0} z {1}…
+  "EQUAL: this browser's {0} answers have SHA-256 {1}…, the committed evidence has {2}…": "SHODA: odpovědi tohoto prohlížeče ({0}) mají SHA-256 {1}…, uložený důkaz má {2}…"
+  "DIFFERENT: this browser's {0} answers have SHA-256 {1}…, the committed evidence has {2}…": "ROZDÍL: odpovědi tohoto prohlížeče ({0}) mají SHA-256 {1}…, uložený důkaz má {2}…"
+  "{0}/{1} certified, {2}/{3} lies refused, {4} bytes.": Certifikováno {0}/{1}, odmítnuté lži {2}/{3}, {4} B.
+  "Measured here, now: {0} ms (depends on your device and load; never checked).": "Naměřeno tady a teď: {0} ms (závisí na vašem zařízení a zátěži; nikdy se nekontroluje)."
+  Property test: Test vlastností
+  "The same seeded requests as the evidence run, through this page's own wasm: every answer judged by its certificate, every lie refused, and one SHA-256 over the answers compared with the committed evidence.": "Tytéž požadavky se semínky jako při pořizování důkazu, přes vlastní wasm této stránky: každou odpověď posoudí její certifikát, každá lež se odmítne a jeden SHA-256 všech odpovědí se porovná s uloženým důkazem."
+  "{0} tools, each over {1} seeded requests: {2} of {3} answers pass their certificate and {4} of {5} forged answers are refused. The numbers are the committed evidence, regenerated and checked on every commit.": "Nástrojů: {0}, každý s {1} požadavky podle semínka: certifikátem projde {2} z {3} odpovědí a odmítne se {4} z {5} podvržených. Čísla jsou z uloženého důkazu, který se při každém commitu znovu vytvoří a ověří."
+  Certified answers: Certifikované odpovědi
+  Do not trust the answer, check it: Odpovědi nevěřte, ověřte ji
+  Certified means a short checker, sound by a theorem, verifies the answer without trusting the kernel, the transport or this page; a forged answer is refused.: Certifikovaná znamená, že odpověď ověří krátká kontrola, jejíž správnost plyne z věty, a nemusí věřit jádru, přenosu ani této stránce; podvržená odpověď se odmítne.
+  Every figure is published as: Každý údaj je zveřejněn jako
+  ", with the decision for every served tool.": ", i s rozhodnutím pro každý nabízený nástroj."
+  Close (Esc): Zavřít (Esc)
+  "What the certificate proves:": "Co certifikát dokazuje:"
+  "Reuse it: POST {0}mcp with {\"method\":\"tools/call\",\"params\":{\"name\":\"{1}\",\"arguments\":…}} (answered by this page's service worker), or call the WebMCP tool {2} on document.modelContext, or install the same server in Claude Code from the home page.": 'Použijte ho jinde: POST {0}mcp s {"method":"tools/call","params":{"name":"{1}","arguments":…}} (odpoví service worker této stránky), nebo zavolejte nástroj WebMCP {2} na document.modelContext, nebo si týž server nainstalujte do Claude Code z úvodní stránky.'
+  The {0} plate: Tabule {0}
+  Its code and docs: Její kód a dokumentace
+  The {0} comparison lab: Srovnávací laboratoř {0}
+  Its catalogue entry: Její záznam v katalogu
+  Its algorithm folder: Její složka algoritmu
+  The {0} tool: Nástroj {0}
+  "ADR 0026: certified answers": "ADR 0026: certifikované odpovědi"
+  "ADR 0027: these labs": "ADR 0027: tyto laboratoře"
+  "Rule: answers are certified": "Pravidlo: odpovědi jsou certifikované"
+  "Rule: labs on the landing": "Pravidlo: laboratoře na úvodní stránce"
+  INPUT REFUSED: VSTUP ODMÍTNUT
+  CERTIFIED: CERTIFIKOVÁNO
+  REFUSED: ODMÍTNUTO
+  "the kernel refused the request before running: {0}": "jádro odmítlo požadavek ještě před spuštěním: {0}"
+  "{0}'s answer passes its certificate": odpověď {0} prošla svým certifikátem
+  "{0}'s answer passes its certificate, and the kernel's own strategy predicts it": odpověď {0} prošla svým certifikátem a vlastní strategie jádra ji předpovídá
+  ", and the kernel's own strategy predicts it": a vlastní strategie jádra ji předpovídá
+  "the certificate refuses the forged answer ({0}): {1}": "certifikát odmítá podvrženou odpověď ({0}): {1}"
+  an answer that is not the kernel's: odpověď, která není od jádra
+  The refused request: Odmítnutý požadavek
+  … and {0} more: … a {0} dalších
+  "event {0} of {1}: {2}": "událost {0} z {1}: {2}"
+  MCP tools: Nástroje MCP
+  one per capability, the same in Claude Code, the browser and Rust: jeden pro každou schopnost, stejný v Claude Code, v prohlížeči i v Rustu
+  Certified MCP tools: Certifikované nástroje MCP
+  every answer checked by a proof certificate on every commit{0}; {1} more tools have one named: každou odpověď ověřuje při každém commitu důkazový certifikát{0}; dalších {1} nástrojů ho má pojmenovaný
+  ; call {0} of them live here, forge an answer and see it refused: "; {0} z nich zavoláte přímo tady: podvrhněte odpověď a uvidíte, že se odmítne"
+  each runs its own code in your browser: každá spouští vlastní kód ve vašem prohlížeči
+  Labs: Laboratoře
+  algorithms raced side by side: algoritmy závodící vedle sebe
+  Test files: Soubory testů
+  run on every commit before anything deploys: spouštějí se při každém commitu před nasazením
+  Built from commit: Sestaveno z commitu
+  production serves it in revision.txt, verified after each deploy: produkce ho vydává v revision.txt, ověřeno po každém nasazení

@@ -1,0 +1,27 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  O(N log N) per step, leapfrog KDK: O(N log N) na krok, metoda leapfrog KDK
+  "The Opening angle θ slider acts on the running simulation: at 0 every pair is summed, and as it rises more of the stars count as single masses, so the interactions per body fall and the force error grows. The Show tree toggle draws or hides the quadtree. The Initial condition menu and the Bodies slider start again.": "Posuvník úhlu otevření θ působí na běžící simulaci: při 0 se sčítají všechny dvojice, a jak roste, bere se víc hvězd jako jediná hmota, takže interakcí na těleso ubývá a chyba síly roste. Přepínač stromu kreslí nebo skrývá kvadrantový strom. Nabídka počátečních podmínek a posuvník těles začnou znovu."
+  "Every step the plane is split into a quadtree until no leaf holds more than one body, and each cell stores its total mass and centre of mass. To find the pull on a body the tree is walked from the root: a cell of side s at distance d from its centre of mass counts as a single mass when s / d < θ and it does not contain the body; any other cell is opened. Forces are softened Newtonian gravity, integrated with kick-drift-kick leapfrog.": "V každém kroku se rovina dělí na kvadrantový strom, dokud žádný list neobsahuje víc než jedno těleso, a každá buňka si uloží svou celkovou hmotnost a těžiště. Přitažlivost tělesa se hledá průchodem stromu od kořene: buňka o straně s ve vzdálenosti d od svého těžiště se bere jako jediná hmota, když s / d < θ a těleso v ní neleží; každá jiná buňka se otevře. Síly jsou změkčená newtonovská gravitace integrovaná metodou leapfrog, půlkrok rychlosti, krok polohy, půlkrok rychlosti."
+  θ trades accuracy for work. At θ = 0 every cell is opened and the result is the direct sum over all N − 1 other bodies; at θ = 0.7 a body in these scenes needs about 70 to 100 interactions, growing only slowly with N. The readouts count them for the step just taken and measure the mean relative force error against direct summation for 16 random bodies each frame.: θ vyměňuje přesnost za práci. Při θ = 0 se otevře každá buňka a výsledek je přímý součet přes všech N − 1 ostatních těles; při θ = 0,7 potřebuje těleso v těchto scénách asi 70 až 100 interakcí a s N jich přibývá jen pomalu. Údaje je počítají pro právě provedený krok a na každém snímku měří průměrnou relativní chybu síly proti přímému sčítání u 16 náhodných těles.
+  "The lines are the tree itself, fainter the deeper the cell: dense arms and cores split into fine mesh, empty space stays coarse. Colour is the radius each star started at (with two discs, also which disc), so the winding into spiral arms stays visible.": "Čáry jsou sám strom, tím slabší, čím hlubší je buňka: hustá ramena a jádra se dělí na jemnou síť, prázdný prostor zůstává hrubý. Barva je poloměr, na němž hvězda začínala (u dvou disků i to, ve kterém), takže navíjení do spirálních ramen zůstává vidět."
+  "At θ = 0 the tree opens every cell and its force is direct summation's, a second implementation sharing no code with it, to round-off: the mean relative error over every fifteenth body is below 1e−10 %.": "Při θ = 0 strom otevře každou buňku a jeho síla je až na zaokrouhlení silou přímého sčítání, druhé implementace, která s ním nesdílí žádný kód: průměrná relativní chyba u každého patnáctého tělesa je pod 1e−10 %."
+  force error at the last completed run, every 15th body: chyba síly v posledním dokončeném běhu, každé 15. těleso
+  At the default θ = 0.7 the tree's forces stay within 2 % of direct summation on average (about 0.9 % measured), at a small fraction of its interactions.: Při výchozím θ = 0,7 zůstávají síly stromu v průměru do 2 % od přímého sčítání (naměřeno asi 0,9 %), a to za malý zlomek jeho interakcí.
+  Direct summation: Přímé sčítání
+  Every cell is opened; the error is round-off and the interactions per body are n − 1.: Otevře se každá buňka; chyba je zaokrouhlovací a interakcí na těleso je n − 1.
+  A wide opening angle: Velký úhel otevření
+  Far fewer interactions, a force error of a few percent, and the disc still holds together.: Mnohem méně interakcí, chyba síly několik procent, a disk přesto drží pohromadě.
+  Initial condition: Počáteční podmínky
+  Bodies: Tělesa
+  Opening angle θ: Úhel otevření θ
+  Time step: Časový krok
+  Show tree: Ukázat strom
+  Both sum the same softened gravity; here every pair directly at O(n²) a step, there a tree groups far bodies at O(n log n), at a stated error.: Obojí sčítá stejnou změkčenou gravitaci; tady každou dvojici přímo za O(n²) na krok, tam strom slučuje vzdálená tělesa za O(n log n) s uvedenou chybou.
+  The same inverse-square sum over sources, there approximated by a tree to make it fast.: Stejný součet s převrácenou druhou mocninou přes zdroje, tam kvůli rychlosti aproximovaný stromem.
+  ForceAtlas2 cuts its all-pairs repulsion to O(V log V) with a Barnes–Hut tree; this plate computes every pair exactly.: ForceAtlas2 snižuje odpuzování všech dvojic na O(V log V) stromem Barnes–Hut; tato tabule počítá každou dvojici přesně.
+  The same sum of 1/r over every pair of points; there a tree approximates it for gravity, here it is done in full as one of three routes to the energy.: Stejný součet 1/r přes všechny dvojice bodů; tam ho pro gravitaci aproximuje strom, tady se provede celý jako jedna ze tří cest k energii.

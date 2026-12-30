@@ -1,0 +1,121 @@
+# Texts a page shows that no TypeScript declares: they come from data the build or a tool writes.
+# also: translated elsewhere, shown here too. A file named shown-<area>.yaml ships with that area; its keys are not looked for in the code.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+same:
+  - Rust
+  - WebAssembly
+  - Markdown
+  - POST /mcp
+  - "{0} (algoglyph.{1} v{2})"
+  - "{0} (algoglyph_{1})"
+texts:
+  "{0} crates": "{0} {0?crate|cratey|cratů}"
+  "{0} modules": "{0} {0?modul|moduly|modulů}"
+  "{0} workflows": "{0} {0?postup|postupy|postupů}"
+  Play / pause: Spustit / pozastavit
+  Reseed: Nové semínko
+  Wings: Křídla
+  Search: Hledat
+  Related: Související
+  Compact: Kompaktně
+  Pretty: Čitelně
+  Tree: Strom
+  Variants: Varianty
+  Needed for: Potřebné pro
+  Improved by: Vylepšuje ho
+  Requires: Předpokládá
+  Used by: Používá ho
+  Variant of: Varianta
+  Improves on: Vylepšuje
+  Compare with: Porovnat s
+  Uses: Používá
+  Special case of: Zvláštní případ
+  Leads to: Vede k
+  Derived from: Odvozeno z
+  Analogue of: Obdoba
+  Generalizes: Zobecňuje
+  click or tap the picture, once the run has gone on: klikněte nebo klepněte do obrázku, až běh pokročí
+  from (id), to (id), weight (a pure number): from (id), to (id), weight (číslo bez jednotky)
+  CSV or JSON: CSV nebo JSON
+  Your points: Vaše body
+  Your edges (from, to, weight): Vaše hrany (odkud, kam, váha)
+  Your samples: Vaše vzorky
+  Your drawing: Vaše kresba
+  Your series: Vaše řada
+  Your stream: Váš proud
+  Your natural frequencies: Vaše vlastní frekvence
+  Your body: Vaše těleso
+  Your bodies: Vaše tělesa
+  Your Malus curve: Vaše Malusova křivka
+  Your measured spectrum: Vaše naměřené spektrum
+  Your basis: Vaše báze
+  Your aperture profile: Váš profil apertury
+  Your lens prescription: Váš předpis čočky
+  Your particles: Vaše částice
+  Your electrodes: Vaše elektrody
+  Your loop: Vaše smyčka
+  Your charge profile: Váš profil náboje
+  Your circuit: Váš obvod
+  Your potential: Váš potenciál
+  Your wire: Váš vodič
+  Your disks: Vaše disky
+  Your outcomes: Vaše výsledky
+  Your sources: Vaše zdroje
+  Your causes: Vaše příčiny
+  Your predictions and outcomes: Vaše předpovědi a výsledky
+  Your coalition values v(S): Vaše hodnoty koalic v(S)
+  Your ranges of the five inputs: Vaše rozsahy pěti vstupů
+  Your scores and labels: Vaše skóre a značky
+  Your sample: Váš výběr
+  Your rows (x, y): Vaše řádky (x, y)
+  Your evidence items: Vaše důkazy
+  Your tasks (min, mode, max): Vaše úkoly (min, modus, max)
+  Your losses: Vaše ztráty
+  Your opinions: Vaše názory
+  "{0} of {1}: union {2} {3}": "{0} z {1}: spojení {2} {3}"
+  Cost per union: Cena jednoho spojení
+  Largest on the queue: Nejvíc ve frontě
+  see the algorithm: viz algoritmus
+  "{0} tools": "{0} {0?nástroj|nástroje|nástrojů}"
+  running: běží
+  paused: pozastaveno
+  finished: dokončeno
+  loading: načítá se
+  error: chyba
+  off screen: mimo obrazovku
+  vertices: vrcholy
+  best: nejlépe
+  worst: nejhůř
+  space: paměť
+  shortest paths: nejkratší cesty
+  priority queue: prioritní fronta
+  greedy: hladový
+  sorting: řazení
+  stable: stabilní
+  deterministic: deterministický
+  intermediate: středně pokročilé
+  divide and conquer: rozděl a panuj
+  divide-and-conquer: rozděl a panuj
+  comparison based: porovnávací
+  partitioning: dělení
+  in place: na místě
+  in-place: na místě
+  adaptive: adaptivní
+  Shortest path: Nejkratší cesta
+  Shortest path, the Rhai package: Nejkratší cesta, balíček Rhai
+  Topological order: Topologické pořadí
+  Greatest common divisor: Největší společný dělitel
+  Expansions against edges: Expanze podle hran
+  "Divisions against min(a, b): Lamé's bound": "Dělení podle min(a, b): Laméova mez"
+  Inputs by size, acyclic or not: Vstupy podle velikosti, acyklické i ne
+  "{0} minus {1} below {2}": "{0} minus {1} pod {2}"
+  "{0} minus {1} above {2}": "{0} minus {1} nad {2}"
+also:
+  - "{0} of {1}"
+  - Collection
+  - Maximize
+  - between {0} and {1}

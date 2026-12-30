@@ -1,0 +1,292 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  (above the customary 0.25 alarm): (nad obvyklou hranicí poplachu 0,25)
+  "A block is {0} steps of dt {1}: k = 180 stops at time 108.": "Blok má {0} kroků po dt {1}: k = 180 skončí v čase 108."
+  A generation is one new row below the first.: Generace je jeden nový řádek pod prvním.
+  A single live cell: Jediná živá buňka
+  A step moves every ant once.: Krok pohne každým mravencem jednou.
+  A step that would pass the k-th second is cut to the time left, so it stops on it.: Krok, který by přešel k-tou sekundu, se zkrátí na zbývající čas, takže skončí přesně na ní.
+  Acorn: Žalud
+  Alarm: Poplach
+  Alignment: Srovnání směru
+  Anti-persistent noise, H 0.3: Antiperzistentní šum, H 0,3
+  Ants: Mravenci
+  B3/S012345678 · Life without Death: B3/S012345678 · Život bez smrti
+  B3/S12345 · Maze: B3/S12345 · Bludiště
+  B3/S23 · Conway's Life: B3/S23 · Conwayova Hra života
+  B3678/S34678 · Day & Night: B3678/S34678 · Den a noc
+  Bins: Přihrádky
+  Blinker (period 2): Blikač (perioda 2)
+  Block (still life): Blok (stálý útvar)
+  Boids: Boidi
+  Born / survives on these neighbour counts; switch it mid-run.: Buňka se rodí / přežívá při těchto počtech sousedů; lze přepnout za běhu.
+  Born in the last step: Narozené v posledním kroku
+  Box size n: Velikost okna n
+  Cells the ants have reached: Políčka, kam mravenci došli
+  Cohesion: Soudržnost
+  Coral growth: Růst korálu
+  Coupling K: Vazba K
+  Coupling K / critical K_c: Vazba K / kritická K_c
+  Coupling λ: Vazba λ
+  Critical K_c: Kritická K_c
+  Current window: Současné okno
+  DFA exponent α so far: Dosavadní exponent DFA α
+  Delay τ (first minimum of mutual information): Zpoždění τ (první minimum vzájemné informace)
+  Derivative evaluations: Vyhodnocení derivace
+  Detection: Detekce
+  Determinism: Determinismus
+  Diagonal line lengths: Délky diagonálních čar
+  Diagonal lines: Diagonální čáry
+  Died in the last step: Zaniklé v posledním kroku
+  Divergence as the distribution drifts: Divergence, jak se rozdělení posouvá
+  Divergences now: Divergence teď
+  Effective against natural frequency: Efektivní frekvence podle vlastní
+  Effective frequency within 0.02 of the mean (measured): Efektivní frekvence do 0,02 od průměru (měřeno)
+  Ellipse reading |sin δ| at x = 0: Čtení elipsy |sin δ| při x = 0
+  Empty (draw with the pointer): Prázdná (kreslete ukazatelem)
+  Energy: Energie
+  Energy E (escape at 1/(6λ²), 1/6 at λ 1): Energie E (únik při 1/(6λ²), 1/6 při λ 1)
+  Escape energy 1/(6λ²): Úniková energie 1/(6λ²)
+  Expected: Očekáváno
+  F(n) and R/S: F(n) a R/S
+  False nearest neighbours against dimension: Falešní nejbližší sousedé podle dimenze
+  False nearest neighbours, m = 1 … 5: Falešní nejbližší sousedé, m = 1 … 5
+  False neighbours at the largest m: Falešní sousedé při největším m
+  Feed f offset: Posun přísunu f
+  Final extra spread: Konečné rozšíření navíc
+  Final mean shift: Konečný posun průměru
+  First row: První řádek
+  Fluctuation against window size: Kolísání podle velikosti okna
+  Frequency width γ: Šířka frekvencí γ
+  Gaussian white noise: Gaussovský bílý šum
+  Gaussian, σ = γ: Gaussovo, σ = γ
+  Glider: Kluzák
+  Gosper glider gun: Gosperovo kluzákové dělo
+  Heading: Směr
+  Hidden state, never observed: Skrytý stav, nikdy nepozorovaný
+  Holes: Díry
+  Hénon map (a 1.4, b 0.3): Hénonovo zobrazení (a 1,4, b 0,3)
+  Incoherent level 1/√N: Nekoherentní úroveň 1/√N
+  JS (bits): JS (bity)
+  Jensen–Shannon, bits: Jensen–Shannon, bity
+  KL both ways: KL oběma směry
+  KL(current ‖ reference): KL(současné ‖ referenční)
+  KL(current ‖ reference), nats: KL(současné ‖ referenční), naty
+  Kennel test: Kennelův test
+  Kill k offset: Posun úbytku k
+  Laminarity: Laminarita
+  Langton's highway starts near step 10 000.: Langtonova dálnice začíná kolem kroku 10 000.
+  Largest relative energy drift: Největší relativní odchylka energie
+  Length: Délka
+  Live cells: Živé buňky
+  Local density: Místní hustota
+  Logistic map, periodic then chaotic: Logistické zobrazení, periodické a pak chaotické
+  Logistic map, r = 3.5 (period 4): Logistické zobrazení, r = 3,5 (perioda 4)
+  Logistic map, r = 4: Logistické zobrazení, r = 4
+  Longest diagonal line: Nejdelší diagonální čára
+  Lorentzian, half-width γ: Lorentzovo, poloviční šířka γ
+  Lorenz flow (σ 10, ρ 28, β 8/3): Lorenzův tok (σ 10, ρ 28, β 8/3)
+  Max speed: Největší rychlost
+  Mean shift (standard deviations): Posun průměru (směrodatné odchylky)
+  Mitosis: Mitóza
+  N(0, 1) against a normal that moves and widens: N(0, 1) proti normálnímu rozdělení, které se posouvá a rozšiřuje
+  N({0}, {1}²), {2} samples: N({0}, {1}²), vzorků {2}
+  Natural frequencies: Vlastní frekvence
+  Noise has no hidden state: Šum nemá skrytý stav
+  Normal, its mean shifting once: Normální, průměr se jednou posune
+  Not colour 0 now: Teď jiná barva než 0
+  Observed signal: Pozorovaný signál
+  Observed signal (latest samples): Pozorovaný signál (nejnovější vzorky)
+  One flock step a frame.: Jeden krok hejna na snímek.
+  "One turn per colour: R right, L left.": "Jedno otočení na barvu: R vpravo, L vlevo."
+  Order parameter over time: Parametr uspořádání v čase
+  Order parameter r now: Parametr uspořádání r teď
+  Order parameter r(t): Parametr uspořádání r(t)
+  Oscillators: Oscilátory
+  Page–Hinkley statistic: Pageova–Hinkleyho statistika
+  Peak of m_t − min m: Vrchol m_t − min m
+  Pendulums: Kyvadla
+  Perception radius: Poloměr vnímání
+  Persistent noise, H 0.8: Perzistentní šum, H 0,8
+  Phase drift (degrees per view): Posun fáze (stupně na pohled)
+  Phase δ (degrees): Fáze δ (stupně)
+  "Phase δ now: set vs read": "Fáze δ teď: nastavená a přečtená"
+  "Phase: set and read back": "Fáze: nastavená a zpětně přečtená"
+  Population and turnover: Populace a obměna
+  Profile (cumulative sum) and each box’s trend line: Profil (kumulativní součet) a trendová přímka každého okna
+  RL · Langton's ant: RL · Langtonův mravenec
+  RULE {0} {1}: PRAVIDLO {0} {1}
+  Random soup: Náhodná polévka
+  Random walk: Náhodná procházka
+  Random, 50 %: Náhodně, 50 %
+  Random, 8 %: Náhodně, 8 %
+  Ratio read from the spectra: Poměr přečtený ze spekter
+  Ratio set: Nastavený poměr
+  "Rebuilt: (s(t), s(t + {0}))": "Obnoveno: (s(t), s(t + {0}))"
+  Recurrence plot (time runs down and right): Rekurenční graf (čas běží dolů a doprava)
+  Recurrence rate: Míra rekurence
+  Recurrence rate target (%): Cílová míra rekurence (%)
+  Reference: Referenční
+  Reference (bars) and current window (outline), proportions: Referenční (sloupce) a současné okno (obrys), podíly
+  Reference orbit (x, y): Referenční dráha (x, y)
+  Reference orbit (x, z): Referenční dráha (x, z)
+  "Reference orbit: each iterate against the next": "Referenční dráha: každá iterace proti další"
+  Regime: Režim
+  Release angle (°): Počáteční úhel (°)
+  Renormalisations: Renormalizace
+  Rescaled range H so far: Dosavadní H z přeškálovaného rozpětí
+  Rescaled range R/S: Přeškálované rozpětí R/S
+  Rule: Pravidlo
+  Running estimate of the largest exponent: Průběžný odhad největšího exponentu
+  Running estimate λ: Průběžný odhad λ
+  Running mean: Průběžný průměr
+  Running mean of the log growth: Průběžný průměr logaritmu růstu
+  Samples per window: Vzorků v okně
+  Samples seen: Viděné vzorky
+  Section points: Body řezu
+  "Section x = 0, px > 0: (y, py)": "Řez x = 0, px > 0: (y, py)"
+  Seed drops: Zasít kapky
+  Separation: Rozestup
+  Shortest line counted: Nejkratší počítaná čára
+  Show the rule legend: Ukázat legendu pravidla
+  Sine wave: Sinusovka
+  Smallest m under 5% false neighbours: Nejmenší m pod 5 % falešných sousedů
+  Soup density: Hustota polévky
+  States: Stavy
+  Statistic: Statistika
+  Step size (ms): Velikost kroku (ms)
+  Stream length: Délka proudu
+  Stream, and the mean it is drawn from: Proud a průměr, z něhož se losuje
+  The current orbit in (x, y): Současná dráha v (x, y)
+  The series, time downwards: Řada, čas běží dolů
+  The two channels over one period: Oba kanály za jednu periodu
+  Theory for N → ∞, √(1 − K_c/K): Teorie pro N → ∞, √(1 − K_c/K)
+  Threshold λ: Práh λ
+  Time integrated: Integrovaný čas
+  Total offset: Celkové posunutí
+  Tracers: Značkovací částice
+  Trail fade per frame: Blednutí stopy na snímek
+  Trail length: Délka stopy
+  Trails: Stopy
+  Two incommensurate sines: Dvě nesouměřitelné sinusovky
+  Uniform V perturbation: Rovnoměrná porucha V
+  Vectors embedded: Vnořené vektory
+  Visited at least once: Aspoň jednou navštívená
+  White noise: Bílý šum
+  Window drawn from: Okno losované z
+  Windows: Okna
+  Worms and mazes: Červi a bludiště
+  Your reference (bars) and current window (outline), proportions: Vaše referenční (sloupce) a současné okno (obrys), podíly
+  "a flocking simulation: the boids' speed is simulated motion, not counted events": "simulace hejna: rychlost boidů je simulovaný pohyb, ne počítané události"
+  "a reaction-diffusion integrator: its steps per frame set simulated time per frame": "integrátor reakce a difuze: kroky na snímek určují simulovaný čas na snímek"
+  "a turmite's pattern appears only over thousands of steps (Langton's highway near step 10 000): its steps per frame are the time scale of an emergent picture": "vzor turmitu se objeví až po tisících kroků (Langtonova dálnice kolem kroku 10 000): jeho kroky na snímek jsou časovým měřítkem vznikajícího obrázku"
+  alarm: poplach
+  at sample {0}: na vzorku {0}
+  blocks of 0.6 time: bloky po 0,6 času
+  board: deska
+  cells visited: navštívená políčka
+  change: změna
+  change not yet detected: změna zatím nezjištěna
+  coloured cells: obarvená políčka
+  delay {0} samples: zpoždění {0} vzorků
+  effective: efektivní
+  embedding dimension m: dimenze vnoření m
+  energy drift (pendulum 1): odchylka energie (kyvadlo 1)
+  exact value ln 2 ≈ 0.6931: přesná hodnota ln 2 ≈ 0,6931
+  false alarm (before any change): falešný poplach (před jakoukoli změnou)
+  false neighbours (%): falešní sousedé (%)
+  generation: generace
+  generations per frame: generací na snímek
+  highway (first ant): dálnice (první mravenec)
+  iterations: iterace
+  largest distance to the nearer of C±: největší vzdálenost k bližšímu z C±
+  last step: poslední krok
+  leapfrog (velocity Verlet), h 0.01: žabí skok (rychlostní Verlet), h 0,01
+  line length: délka čáry
+  live cells: živé buňky
+  live cells in the first row: živé buňky v prvním řádku
+  log₁₀ F against log₁₀ n: log₁₀ F podle log₁₀ n
+  lower-arm spread: rozpětí dolních ramen
+  m_t − min m against the threshold λ: m_t − min m proti prahu λ
+  mean V: průměr V
+  mean nearest-neighbour distance: průměrná vzdálenost nejbližšího souseda
+  mean shift: posun průměru
+  mean {0}, longest {1}, entropy {2}: průměr {0}, nejdelší {1}, entropie {2}
+  natural ω: vlastní ω
+  "negative: the orbit is periodic and stable": "záporný: dráha je periodická a stabilní"
+  "no reference: your frequencies come from no known distribution": "žádná referenční hodnota: vaše frekvence nepocházejí ze známého rozdělení"
+  none detected: žádná nezjištěna
+  none up to the largest m tried (no low-dimensional attractor): žádné až po největší zkoušené m (atraktor nemá nízkou dimenzi)
+  "none: your stream has no known change point to time a delay or a false alarm by": "žádná: váš proud nemá známý bod změny, podle něhož by šlo měřit zpoždění nebo falešný poplach"
+  not periodic in the last {0} boards: v posledních {0} deskách neperiodické
+  pair checks / step: kontrol dvojic / krok
+  per iteration: na iteraci
+  per unit time: na jednotku času
+  period of the board: perioda desky
+  period {0}, moves ({1}, {2}) per period, since step {3}: perioda {0}, za periodu se posune o ({1}, {2}), od kroku {3}
+  period {0}, moves ({1}, {2}) per period, since step ≤ {3}: perioda {0}, za periodu se posune o ({1}, {2}), od kroku ≤ {3}
+  polarisation |⟨v̂⟩|: polarizace |⟨v̂⟩|
+  population: populace
+  published value ≈ 0.419: publikovaná hodnota ≈ 0,419
+  published value ≈ 0.906: publikovaná hodnota ≈ 0,906
+  r averaged over the second half so far: r průměrované přes dosavadní druhou polovinu
+  read from samples: přečteno ze vzorků
+  rule: pravidlo
+  samples {0}–{1} of {2}; its mean {3} from the reference's: vzorky {0}–{1} z {2}; průměr {3} od referenčního
+  set: nastaveno
+  swarm spread: rozpětí roje
+  tracers: značkovací částice
+  two RK4 orbits, h 0.01, renormalised every 0.1: dvě dráhy RK4, h 0,01, renormalizované každých 0,1
+  two orbits, renormalised every iteration: dvě dráhy, renormalizované při každé iteraci
+  view: pohled
+  width: šířka
+  window n: okno n
+  x frequency a: frekvence x, a
+  x(t) of the Lorenz flow: x(t) Lorenzova toku
+  y frequency b: frekvence y, b
+  your data, {0} natural frequencies: vaše data, vlastních frekvencí {0}
+  "{0} (above the customary 0.25 alarm)": "{0} (nad obvyklou hranicí poplachu 0,25)"
+  "{0} (orbit {1} of {2})": "{0} (dráha {1} z {2})"
+  "{0} (set {1})": "{0} (nastaveno {1})"
+  "{0} ({1} colours), {2} ant": "{0} (barev {1}), {2} mravenec"
+  "{0} ({1} colours), {2} ants": "{0} (barev {1}), mravenců {2}"
+  "{0} + {1} = {2} nats": "{0} + {1} = {2} natu"
+  "{0} born, {1} died": narozených {0}, zaniklých {1}
+  "{0} cells (ring)": buněk {0} (kruh)
+  "{0} nats": "{0} natu"
+  "{0} of {1} asked, capped by the cell budget": "{0} z {1} požadovaných, omezeno rozpočtem políček"
+  "{0} phases on the circle, coloured by natural frequency": "fází na kružnici: {0}, obarvené podle vlastní frekvence"
+  "{0} points": "{0} {0?bod|body|bodů}"
+  "{0} proposed by the hashes, comparing boards": "{0} navržená otisky, porovnávají se desky"
+  "{0} samples, in their order": vzorků {0}, v původním pořadí
+  "{0} samples, {1} boxes": vzorků {0}, oken {1}
+  "{0} samples: the first {1} the reference": "vzorků {0}: prvních {1} je referenčních"
+  "{0}% (diagonal lines ≥ {1})": "{0} % (diagonální čáry ≥ {1})"
+  "{0}% (vertical lines ≥ {1})": "{0} % (svislé čáry ≥ {1})"
+  "{0}, cycle from generation {1}": "{0}, cyklus od generace {1}"
+  "{0}, held at the stop": "{0}, drženo na konci"
+  α ≈ 0.5 (independent samples): α ≈ 0,5 (nezávislé vzorky)
+  "α ≈ 1.5 (a random walk: the profile of a profile)": "α ≈ 1,5 (náhodná procházka: profil profilu)"
+  α ≈ {0} (fractional Gaussian noise, H = {1}): α ≈ {0} (frakcionální Gaussův šum, H = {1})
+  δ (degrees): δ (stupně)
+  ∞ (uncoupled, no escape): ∞ (bez vazby, není kam uniknout)
+same:
+  - B2/S · Seeds
+  - B36/S23 · HighLife
+  - Benettin
+  - DFA F(n)
+  - Jensen–Shannon
+  - KL
+  - PSI
+  - RK4, dt {0}
+  - RK4, dt {0} ms
+  - Tolerance δ
+  - Turbulence
+  - divergence
+  - m_t − min m
+  - x = sin({0}·ωt + δ), y = sin({1}·ωt)
+  - "{0} rad"
