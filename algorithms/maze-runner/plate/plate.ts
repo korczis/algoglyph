@@ -45,7 +45,10 @@ function create(p: p5, ctx: PlateContext): Sim {
   let look = '';
   let last = 0;
   let owed = 0;
-  let single = false;
+  /** Steps asked for one at a time (Step once) and not drawn yet. */
+  let single = 0;
+  /** A frame was due while the last one was unfinished. */
+  let waiting = false;
   let seconds = 0;
   /** When the race was won (performance.now), or null while it is not. */
   let wonAt: number | null = null;
@@ -89,7 +92,7 @@ function create(p: p5, ctx: PlateContext): Sim {
     if (!view || look === pal.id) return;
     const carved = ctx.thumbnail || racing() || (scene?.carved ?? false);
     scene?.dispose();
-    scene = new MazeScene(options.players, pal, ctx.theme, ctx.bg, ctx.fg);
+    scene = new MazeScene(options.players, pal, ctx.theme, ctx.bg, ctx.fg, view.software);
     scene.build(game.maze, carved);
     look = pal.id;
   }
@@ -97,13 +100,15 @@ function create(p: p5, ctx: PlateContext): Sim {
   /** Steps of the game this frame owes: real time in the browser, one a frame elsewhere. */
   function due(): number {
     if (!live || single) {
-      single = false;
-      return 1;
+      const n = Math.max(1, single);
+      single = 0;
+      return n;
     }
     const now = performance.now();
     const ms = now - last;
     last = now;
-    view?.quality.frame(ms);
+    // paused: the picture owed since before is drawn, and the race does not move
+    if (!p.isLooping()) return 0;
     // a slow machine keeps real time up to a quarter of a second a frame (15 steps, each one
     // small enough for the walls); a longer gap is a pause, and the race goes on from where it stood
     owed += Math.min(ms, MAX_FRAME_MS) / 1000;
@@ -215,6 +220,7 @@ function create(p: p5, ctx: PlateContext): Sim {
       } else {
         view.render(scene.scene, scene.orbit(seconds, ctx.width / ctx.height), g, whole, density);
       }
+      if (live) view.sent();
     } else {
       map(g, { x: 12, y: 46, w: ctx.width - 24, h: ctx.height - 92 }, true);
     }
@@ -251,8 +257,8 @@ function create(p: p5, ctx: PlateContext): Sim {
 
   /**
    * The state a browser test reads off the canvas (scripts/audit-ui.mjs plays the game): the
-   * phase, the round, how it is drawn, whether a press opens the next maze yet, and player 1's cell
-   * with the way out from it, which is what a hint shows.
+   * phase, the round, how it is drawn and whether a first frame of it is finished, whether a press
+   * opens the next maze yet, and player 1's cell with the way out from it, which is what a hint shows.
    */
   function tell(): void {
     if (!canvas) return;
@@ -263,7 +269,7 @@ function create(p: p5, ctx: PlateContext): Sim {
       const way = wayOut(m, game.players[0].cell);
       d.way = way.slice(1).map((c, k) => ({ 1: 'R', [-1]: 'L', [m.width]: 'D', [-m.width]: 'U' })[c - way[k]]).join('');
     }
-    Object.assign(d, { phase: game.phase, round: String(game.round), cell, renderer: view ? 'three' : 'map', next: settled() ? 'ready' : 'wait' });
+    Object.assign(d, { phase: game.phase, round: String(game.round), cell, renderer: view ? 'three' : 'map', drawn: view?.drawn ? 'yes' : 'no', next: settled() ? 'ready' : 'wait' });
   }
 
   function readouts(): Stat[] {
@@ -289,7 +295,10 @@ function create(p: p5, ctx: PlateContext): Sim {
   return {
     setup() {
       if (disposed) return;
-      view = ThreeView.open(night ? { strength: 0.55, radius: 0.6, threshold: 1 } : { strength: 0.16, radius: 0.4, threshold: 1 });
+      view = ThreeView.open(night ? { strength: 0.55, radius: 0.6, threshold: 1 } : { strength: 0.16, radius: 0.4, threshold: 1 }, () => {
+        // a paused plate has no next frame to show what changed meanwhile
+        if (waiting && !p.isLooping()) p.redraw();
+      }, ctx.thumbnail);
       if (!live) return;
       last = performance.now();
       canvas = (p.drawingContext as CanvasRenderingContext2D).canvas;
@@ -299,6 +308,11 @@ function create(p: p5, ctx: PlateContext): Sim {
     },
     draw() {
       if (disposed) return;
+      // the last frame is unfinished: the race and the picture wait for it, and the next one catches up
+      // (cleared first: asking may finish it, and a paused plate would be drawn twice)
+      waiting = false;
+      waiting = view?.busy ?? false;
+      if (waiting) return;
       hold();
       const n = due();
       seconds += n * DT;
@@ -313,7 +327,7 @@ function create(p: p5, ctx: PlateContext): Sim {
       tell();
       ctx.stats(readouts());
     },
-    step() { single = true; },
+    step() { single++; },
     reset() {
       game.restart();
       scene?.build(game.maze, true);
