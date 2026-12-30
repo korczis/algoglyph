@@ -10,7 +10,8 @@ use super::pulse::Pulse;
 use super::radar::Target;
 use super::spread::Chirps;
 use super::trial::{self, Channel};
-use super::variants::{Answer, VARIANTS};
+use super::sync::{LinearReceiver, Loops};
+use super::variants::{self, Answer, VARIANTS};
 use std::hint::black_box;
 use std::time::Instant;
 
@@ -65,6 +66,22 @@ fn throughput_of_each_direction() {
             points.iter().for_each(|&z| {
                 black_box(spec.constellation.nearest(z));
             });
+        });
+    }
+    // a receiver that finds the carrier and the clock itself: tables of a search and of a lattice
+    let densest = [("32-APSK", variants::find("apsk-32")), ("64-QAM", variants::find("qam-64")), ("BPSK", variants::find("bpsk"))];
+    for (name, row) in densest {
+        let Some(variants::Recipe::Linear { map, .. }) = row.map(|r| r.recipe) else { panic!("{name} is a linear row") };
+        let spec = Linear::new(map.points().unwrap(), Pulse::RootRaisedCosine { roll: 0.35, span: 8 }, 8);
+        let sent = labels(16_384, spec.constellation.bits());
+        let mut signal = Vec::new();
+        LinearModulator::new(spec.clone()).unwrap().process(&sent, &mut signal);
+        let mut rx = LinearReceiver::new(&spec, Loops::default()).unwrap();
+        let mut points: Vec<C32> = Vec::with_capacity(sent.len() + 1);
+        report(&format!("{name} receive with its loops"), signal.len(), || {
+            points.clear();
+            rx.process(&signal, &mut points);
+            black_box(rx.locked());
         });
     }
     let spec = Cpm::gmsk(0.3, 8);
