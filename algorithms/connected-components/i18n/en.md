@@ -15,6 +15,11 @@ network, an image program about the pixels of one shape, and an investigator abo
 an address. The answer splits the graph into pieces: inside a piece every vertex can be reached from
 every other, and between two pieces there is no way at all.
 
+[weapon](https://github.com/korczis/weapon) asks it which hosts of a network scan answered alike: a
+host and what it shares with others are vertices, and the answer's pieces are the groups.
+[ARCHITECTURE.md](https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#runtime-capabilities) says what weapon relies on, so
+read it before you change the request, the answer or the limits.
+
 ## steps
 
 1. Take the smallest vertex without a label and give it the next label.

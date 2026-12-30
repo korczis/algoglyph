@@ -245,6 +245,9 @@ jobs:
           node examples/output-schema/mcp-client.mjs target/debug/algoglyph
           node scripts/mcp-contract.mjs target/debug/algoglyph
           node scripts/mcp-contract.mjs --negative-control
+      # too long for the kernel's own tests; the same command as `just dsp-noise`
+      - name: Mode S against noise (five minutes with 512 aircraft known, a bound reckoned beforehand)
+        run: cargo test --quiet --release -p algoglyph-kernels --no-default-features --features dsp-capability --locked --lib -- --ignored --nocapture --test-threads=1 long_noise
       # every line of the modem and its capabilities; the tool is built from its locked release
       - name: Rust coverage of the modem (a line no test ran is refused; planted gaps refused)
         run: |

@@ -22,7 +22,8 @@
 //! - [`squelch`]: silence while nobody transmits, by the noise above the voice, with a
 //!   [`squelch::Gate`] anyone may replace.
 //! - [`mode_s`]: a receiver of the squitters aircraft send on 1090 MHz, and [`squitter`]: what they
-//!   say (address, callsign, altitude, position, velocity) and the parity that guards it.
+//!   say (address, callsign, altitude, position in the air and on the ground, velocity, squawk,
+//!   flight status, emergency) and the parity that guards it.
 //! - [`burst`]: on-off keyed bursts anywhere in a band, as remotes and thermometers send them: where
 //!   each lies and the lengths of its pulses and gaps.
 //! - [`modem`]: modulation and demodulation as parametric families over shared layers.
