@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { NL, cprDecode, fields, fromHex, syndrome } from '../src/kernels/signal/_adsb';
 
-// The published frames the Mode S receiver (crates/algoglyph-kernels/src/dsp/squitter.rs) is held
+// The published frames the Mode S receiver (crates/algoglyph-kernels/src/dsp/squitter/) is held
 // to, read here by the plate's own implementation: both answer to one file.
 const FILE = 'crates/algoglyph-kernels/fixtures/dsp-mode-s/vectors.txt';
 const lines = readFileSync(FILE, 'utf8').split('\n').map((l) => l.trim().split(/\s+/));

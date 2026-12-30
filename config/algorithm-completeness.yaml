@@ -8,7 +8,7 @@ owed:
   adaptiveshiverssort: [tests, rhai, lines, judged, lean, contract, docs]
   additive-gibbs: [tests, rhai, lines, judged, lean, contract, docs]
   address-calculation-sort: [tests, rhai, lines, judged, lean, contract, docs]
-  adsb-cpr: [tests, rhai, lines, judged, lean, contract, docs]
+  adsb-cpr: [lines, judged, contract, docs]
   aks-sorting-network: [tests, rhai, lines, judged, lean, contract, docs]
   american-flag-sort: [tests, rhai, lines, judged, lean, contract, docs]
   amplitude-arrows: [rhai, lines, judged, lean, contract, docs]
