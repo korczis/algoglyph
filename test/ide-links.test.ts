@@ -150,6 +150,21 @@ describe('Markdown, rendered', () => {
     expect(html).toContain('<a href="#/p/binary-heap" title="The plate binary-heap" data-name-link="plate"><code>binary-heap</code></a>.');
   });
 
+  it('shows a code span as it was written, an entity included, and never as markup', () => {
+    const code = (md: string) => renderMarkdown(md, { path: 'a.md', linker: linker(names) }).html;
+    expect(code('`&lt;b&gt;`')).toBe('<p><code>&amp;lt;b&amp;gt;</code></p>\n');
+    expect(code('`<b>`')).toBe('<p><code>&lt;b&gt;</code></p>\n');
+    expect(code('`&amp;lt;img src=x onerror=y&amp;gt; "q"`')).toBe('<p><code>&amp;amp;lt;img src=x onerror=y&amp;amp;gt; &quot;q&quot;</code></p>\n');
+  });
+
+  it('reads no front matter in a part of a document', () => {
+    const md = '---\n\nIntro text\n\n---\n\nmore';
+    const part = renderMarkdown(md, { path: '', fragment: true });
+    expect(part.front).toBeNull();
+    expect(part.html).toBe('<hr>\n<p>Intro text</p>\n<hr>\n<p>more</p>\n');
+    expect(renderMarkdown(md, { path: '' }).front).toBe('\nIntro text\n');
+  });
+
   it('wraps a table so it scrolls on its own, with its alignment, and keeps escapes literal', () => {
     expect(r.html).toContain('<div class="ag-table" tabindex="0"><table><thead><tr><th style="text-align:left">a</th><th style="text-align:right">b</th>');
     expect(r.html).toContain('<td style="text-align:left"><code>x</code></td><td style="text-align:right"><strong>y</strong></td>');
@@ -189,6 +204,21 @@ describe('Mermaid diagrams and derived figures (korczis/algoglyph#55)', () => {
     expect(diagramHtml('x')).not.toContain('data-mermaid-links');
   });
 
+  it('renders a document from anyone without its script, its foreign links or its images', () => {
+    const md = '### A [b](javascript:alert(1))\n\n[c](../x.md) [d](#/p/quicksort) [e](https://example.org/) <img src=x onerror=y>\n\n![a "pixel"](https://example.org/p.png)\n';
+    const { html, headings } = renderMarkdown(md, { path: '', untrusted: true, idPrefix: 'prose-1-' });
+    expect(headings[0].id).toBe('prose-1-a-b');
+    expect([...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1])).toEqual(['#/p/quicksort', 'https://example.org/']);
+    expect(html).not.toMatch(/<img|javascript:/);
+    expect(html).toContain('a &quot;pixel&quot;');
+    expect(html).toContain('&lt;img src=x onerror=y&gt;');
+    // the repository's own documents keep theirs
+    const own = renderMarkdown('![a](p.png "t") ![b](q.png) [c](x.md)', { path: 'docs/y.md' }).html;
+    expect(own).toContain('<img src="p.png" alt="a" title="t">');
+    expect(own).toContain('<img src="q.png" alt="b">');
+    expect(own).toContain(`href="${REPO}docs/x.md"`);
+  });
+
   it('derives a plate\'s relations as a flowchart, each related plate a node linked to its page', () => {
     const d = relationsDiagram({ id: 'quicksort', title: 'Quick "sort" #1' }, [
       { to: 'heapsort', relation: 'compared with', title: 'Heapsort' },
@@ -202,16 +232,16 @@ describe('Mermaid diagrams and derived figures (korczis/algoglyph#55)', () => {
     expect(relationsDiagram({ id: 'a', title: 'A' }, [])).toEqual({ src: 'flowchart LR\n  p0["A"]', links: {} });
   });
 
-  it('gives the browser gate\'s document judge the IDE\'s own plates, ADRs and rules', () => {
+  it('gives the browser gate\'s document judge the IDE\'s own names', () => {
     const src = {
       entries: [{ id: 'quicksort', title: 'Quicksort' }, { id: 'x', title: 'X' }],
       tools: ['algoglyph_quicksort'],
       adrs: [{ n: '0019', title: 'Code and docs', path: '.ai/repo/adrs/0019-x.md' }],
       rules: [{ id: 'project.plate-code-and-docs', title: 'Bar', path: '.ai/repo/rules/project/plate-code-and-docs.v1.md' }],
     };
-    const ide = nameIndex(src).filter((n) => n.kind !== 'tool' && n.text.length > 1).map((n) => ({ text: n.text, href: n.href }));
+    const ide = nameIndex(src).filter((n) => n.text.length > 1).map((n) => ({ text: n.text, href: n.href, ...(n.kind === 'tool' || n.kind === 'rule' ? { code: true } : {}) }));
     expect(docNames(src)).toEqual(ide);
     // every check of the judge has its planted page, so none goes unproven
-    expect(PLANTED.map((t) => t.check).sort()).toEqual(['diagram', 'raw-markdown', 'unlinked-name']);
+    expect([...new Set(PLANTED.map((t) => t.check))].sort()).toEqual(['diagram', 'raw-markdown', 'unlinked-name']);
   });
 });

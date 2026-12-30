@@ -42,7 +42,7 @@ collection, and Back returns to the studio. The graph stays in the address bar a
   `src/main.ts`, never by `src/flow/`) and never travels in a link. The catalogue coverage
   panel sits at its foot.
 - **Types & Components** (the library's Types tab, ref-06). `typeSystem()` lists every kind a
-  port carries (`KINDS` in `src/flow/types.ts`: Series, Points, Table, Readouts), what it holds,
+  port carries (`KINDS` in `src/flow/types.ts`: Series, Points, Table, Readouts, Number), what it holds,
   the blocks whose outputs make it and whose inputs take it; choosing a kind marks its ports on
   the canvas until Escape. The inspector's Info tab prints the block's type schema
   (`signature()`: inputs, the outputs the checker resolved, parameters). A connection the type
@@ -54,6 +54,13 @@ collection, and Back returns to the studio. The graph stays in the address bar a
 - **Inspector** (right). Parameters are `fields()` of the selected node's parameter schema;
   I/O lists its ports with the type the graph resolved and the connections `canConnect()` allows;
   Info names the block, its node type, its level (declared or derived) and its catalogue entry.
+- **Code** (the inspector's first tab on a function block, ADR 0045). The site's Rhai editor over the
+  block's source: highlighting, completion of the request's fields, the first error underlined,
+  Format. 300 ms after the last key the contract is derived; one that holds changes the ports, the
+  controls and the run, and the status line counts them and names each connection the new types no
+  longer fit. While the text does not hold, the block runs its last working version. One sitting at
+  the editor is one Undo. Code that came with a document is read-only under **Allow this code to
+  run**. The editor is loaded with the first function block opened, and expands to the full screen.
 - **Dock** (bottom). Results: one card per view node with its chart, scatter, readouts or CSV
   export (`Save N rows as CSV`, the series the runtime holds, axis and value each headed with
   its unit). Full screen puts a chart or a scatter in the Fullscreen API; where a browser has

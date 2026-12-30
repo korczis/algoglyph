@@ -48,6 +48,15 @@ describe('the generic trace view (an adapter with no view of its own)', () => {
     expect(genericView.caption(trace, 9, 'step', 'Iterate')).toMatch(/^Iterate 3 of 3 /);
     expect(genericView.caption(trace, 1, 'step')).toMatch(/^Step 1 of 3 /);
   });
+  it('sets its columns apart: every header and cell padded, in a table that scrolls in its own box', () => {
+    const html = genericView.svg(null, [{ step: 1, diagnosticity: 0.5 }, { step: 2, lead: '<b>' }], 2);
+    const cells = [...html.matchAll(/<t[hd]\b([^>]*)>/g)];
+    expect(cells).toHaveLength(3 + 2 * 3);
+    for (const [, attributes] of cells) expect(attributes).toMatch(/\bpx-3\b/);
+    expect(html).toMatch(/^<div class="overflow-x-auto" tabindex="0"/);
+    expect(html).not.toContain('<b>');
+    expect(genericView.svg(null, [], 0)).toContain('No steps yet');
+  });
   it('gives the trace\'s length outside Step', () => {
     expect(genericView.caption(trace, 2, 'run', 'Placement')).toBe('3 steps in the trace the script emitted.');
     expect(genericView.caption([{ a: 1 }], 0, 'live')).toBe('1 step in the trace the script emitted.');

@@ -14,8 +14,10 @@
 //!   fn check(input, output)        an invariant computed apart from run (optional; the build
 //!                                  refuses a package whose example fails it)
 //!   fn meta()                      what cannot be inferred (optional): entry, version, bounds,
-//!                                  steps, units and labels of parameters, more examples
-//!                                  (at most MAX_EXAMPLES)
+//!                                  steps, units and labels of parameters and of results
+//!                                  (`params`, `outputs`), whether a scalar parameter is an input
+//!                                  port of a flow block (`port`), the unit of a list's axis
+//!                                  (`index`), more examples (at most MAX_EXAMPLES)
 //! ```
 //!
 //! The input schema inferred from the example is the request's contract: every request is checked
@@ -53,9 +55,11 @@ pub const BUILTIN_PREFIX: &str = "algoglyph.";
 pub const INSTALLED_PREFIX: &str = "user.";
 
 /// The keys a parameter hint in `meta().params` may carry; any other is a typo and refused.
-const HINT_KEYS: &[&str] = &["min", "max", "step", "unit", "label", "options", "max_items", "type", "help"];
+const HINT_KEYS: &[&str] = &["min", "max", "step", "unit", "label", "options", "max_items", "type", "help", "index", "port"];
+/// The keys an output hint in `meta().outputs` may carry.
+const OUTPUT_KEYS: &[&str] = &["unit", "label", "index"];
 /// The keys `meta()` may carry.
-const META_KEYS: &[&str] = &["entry", "version", "params", "examples", "views"];
+const META_KEYS: &[&str] = &["entry", "version", "params", "outputs", "examples", "views"];
 
 /// Every refusal a package can answer with, by class.
 pub const REASONS: &[(&str, &str)] = &[
@@ -436,6 +440,11 @@ impl ScriptCapability {
             outputs.push(out);
         }
         let mut o = describe(&outputs);
+        for name in cap.meta.get("outputs").and_then(Value::as_object).into_iter().flat_map(Map::keys) {
+            if o["properties"].get(name).is_none() {
+                return Err(format!("meta().outputs names '{name}', which no example's result has"));
+            }
+        }
         cap.reference_output = outputs.swap_remove(0);
         o["$schema"] = json!("https://json-schema.org/draft/2020-12/schema");
         o["title"] = json!(format!("{} result", cap.docs.title));
@@ -471,6 +480,20 @@ impl ScriptCapability {
             let Some(h) = h.as_object() else { return Err(format!("meta().params.{path} is not a map")) };
             if let Some(k) = h.keys().find(|k| !HINT_KEYS.contains(&k.as_str())) {
                 return Err(format!("meta().params.{path} names '{k}'; a hint may name {}", HINT_KEYS.join(", ")));
+            }
+        }
+        if let Some(outs) = meta.get("outputs") {
+            let outs = outs.as_object().ok_or("meta().outputs is a map")?;
+            for (name, h) in outs {
+                let Some(h) = h.as_object() else { return Err(format!("meta().outputs.{name} is not a map")) };
+                for (k, v) in h {
+                    if !OUTPUT_KEYS.contains(&k.as_str()) {
+                        return Err(format!("meta().outputs.{name} names '{k}'; a hint may name {}", OUTPUT_KEYS.join(", ")));
+                    }
+                    if !v.is_string() {
+                        return Err(format!("meta().outputs.{name}.{k} is not a string"));
+                    }
+                }
             }
         }
         let version = match meta.get("version") {
@@ -584,6 +607,13 @@ fn script_failure(e: &EvalAltResult) -> InvokeError {
         ),
         EvalAltResult::ErrorRuntime(v, _) => refusal("invalid_input", "refused_by_algorithm", "", v.to_string()),
         EvalAltResult::ErrorInFunctionCall(_, _, inner, _) => script_failure(inner),
+        // `input.x.map(|v| v * input.by)`: the closure shares `input` while `map` holds it
+        EvalAltResult::ErrorDataRace(..) => refusal(
+            "invalid_input",
+            "script_error",
+            "",
+            "a closure reads the variable its own call is made on: copy the field first, let k = input.k;, and use k in the closure".to_owned(),
+        ),
         other => refusal("invalid_input", "script_error", "", other.to_string()),
     }
 }
@@ -644,6 +674,7 @@ impl Capability for ScriptCapability {
         json!({
             "params": self.meta.get("params").cloned().unwrap_or(json!({})),
             "views": self.meta.get("views").cloned().unwrap_or(Value::Null),
+            "outputs": self.meta.get("outputs").cloned().unwrap_or(json!({})),
         })
     }
 
@@ -976,6 +1007,35 @@ mod tests {
         let out = c.invoke(r#"{"n":1,"r":2,"xs":[],"mode":"b"}"#).unwrap();
         assert_eq!(out["r"], json!(2.0));
         assert!(out["r"].is_f64());
+    }
+
+    #[test]
+    fn a_closure_that_reads_what_its_call_holds_is_told_what_to_write() {
+        let src = |body: &str| format!("//! # T\n//!\n//! s.\nfn example() {{ #{{ x: [1.0], by: 2.0 }} }}\nfn run(input) {{ {body} }}\n");
+        let e = ScriptCapability::new("user.", "t", &src("#{ y: input.x.map(|v| v * input.by) }")).err().expect("refused");
+        assert!(e.contains("copy the field first"), "{e}");
+        assert!(ScriptCapability::new("user.", "t", &src("let by = input.by; #{ y: input.x.map(|v| v * by) }")).is_ok());
+    }
+
+    #[test]
+    fn an_output_hint_gives_a_result_its_unit_and_names_only_what_the_result_has() {
+        let with = |meta: &str| {
+            let src = format!("//! # O\n//!\n//! s.\nfn example() {{ #{{ xs: [1.0], g: 2.0 }} }}\nfn meta() {{ #{{ {meta} }} }}\nfn run(i) {{ #{{ ys: i.xs }} }}\n");
+            ScriptCapability::new(INSTALLED_PREFIX, "o", &src)
+        };
+        let c = with("params: #{ g: #{ port: true, unit: \"V\" }, xs: #{ index: \"s\" } }, outputs: #{ ys: #{ unit: \"V\", index: \"s\", label: \"Out\" } }").unwrap();
+        let card = cell::card(&c);
+        assert_eq!(card["outputs"]["ys"], json!({ "unit": "V", "index": "s", "label": "Out" }));
+        let by = |p: &str| card["params"].as_array().unwrap().iter().find(|x| x["path"] == p).unwrap().clone();
+        assert_eq!((&by("g")["port"], &by("g")["unit"], &by("xs")["index"]), (&json!(true), &json!("V"), &json!("s")));
+        let refuse = |m: &str| with(m).err().unwrap_or_default();
+        assert!(refuse("outputs: #{ nope: #{ unit: \"V\" } }").contains("which no example's result has"));
+        assert!(refuse("outputs: #{ ys: #{ colour: \"red\" } }").contains("names 'colour'"));
+        assert!(refuse("outputs: #{ ys: #{ unit: 3 } }").contains("is not a string"));
+        assert!(refuse("outputs: #{ ys: 1 }").contains("is not a map"));
+        assert!(refuse("outputs: 1").contains("meta().outputs is a map"));
+        // a package that says nothing of its results has no such key: the manifest is unchanged
+        assert!(cell::card(&with("").unwrap()).get("outputs").is_none());
     }
 
     #[test]

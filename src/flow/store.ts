@@ -4,8 +4,9 @@
 // The computation graph stays acyclic because a view never writes along an edge; it sends an
 // intent to the node that owns the state, and the runtime recomputes from the new revision.
 import type { ParamValue } from '../core/plate';
+import type { Params } from '../core/plate';
 import { check, edgeKey, paramValue, type Edge, type GraphDoc, type NodeInstance } from './graph';
-import type { Registry } from './node';
+import { defOf, type Registry } from './node';
 
 /** Where a change came from, kept with it in the history (provenance). */
 export type Origin = 'editor' | 'control' | 'view' | 'import' | 'link' | 'history';
@@ -19,9 +20,14 @@ export type Intent =
   | { type: 'param.set'; node: string; key: string; value: ParamValue }
   /** A node's own command (IntentDecl): `name` on node `node` with `payload`. */
   | { type: 'node.intent'; node: string; name: string; payload: unknown }
+  /**
+   * A node whose state decides its ports (NodeDef.surface) takes another state. Its parameters keep
+   * every value the new contract accepts; a connection the new types refuse is removed, and named.
+   */
+  | { type: 'node.redefine'; id: string; state: unknown }
   | { type: 'graph.load'; doc: GraphDoc };
 
-export type Result = { ok: true; revision: number; queued?: boolean } | { ok: false; reason: string };
+export type Result = { ok: true; revision: number; queued?: boolean; /** Connections a redefinition removed. */ dropped?: string[] } | { ok: false; reason: string };
 
 export interface Commit {
   revision: number;
@@ -86,7 +92,10 @@ export class FlowStore {
       if (this.past.length > HISTORY_CAP) this.past.shift();
     }
     this.future = [];
-    return this.commit(next, { origin: opt.origin, intent: intentName(intent), txn: opt.txn }, PRESENTATION.has(intent.type));
+    const kept = new Set(next.edges.map(edgeKey));
+    const dropped = intent.type === 'node.redefine' ? this.doc.edges.map(edgeKey).filter((k) => !kept.has(k)) : [];
+    const r = this.commit(next, { origin: opt.origin, intent: intentName(intent), txn: opt.txn }, PRESENTATION.has(intent.type));
+    return r.ok && dropped.length ? { ...r, dropped } : r;
   }
 
   undo(): Result {
@@ -133,7 +142,7 @@ export class FlowStore {
     switch (it.type) {
       case 'node.add': {
         if (find(it.node.id)) return `a node ${it.node.id} exists`;
-        const d = this.reg.get(it.node.type);
+        const d = defOf(this.reg, it.node);
         if (!d) return `no node type ${it.node.type}`;
         const state = d.state ? (it.node.state ?? d.state.initial(it.node.params)) : undefined;
         return { ...doc, nodes: [...doc.nodes, { ...it.node, ...(d.state ? { state } : {}) }] };
@@ -159,7 +168,7 @@ export class FlowStore {
       }
       case 'param.set':
         return withNode(it.node, (n) => {
-          const d = this.reg.get(n.type);
+          const d = defOf(this.reg, n);
           const p = d?.params.find((x) => x.key === it.key);
           if (!d || !p) return `${it.node} has no parameter ${it.key}`;
           const v = paramValue(p, it.value);
@@ -175,10 +184,50 @@ export class FlowStore {
           if (why) return why;
           return { ...n, state: decl.apply(n.state, it.payload, n.params) };
         });
+      case 'node.redefine': {
+        const next = withNode(it.id, (n) => redefined(this.reg, n, it.state));
+        return typeof next === 'string' ? next : connectable(next, this.reg);
+      }
       case 'graph.load':
         return it.doc;
     }
   }
+}
+
+/** A node with another state: each parameter keeps its value where the new contract accepts it. */
+function redefined(reg: Registry, n: NodeInstance, raw: unknown): NodeInstance | string {
+  const type = reg.get(n.type);
+  if (!type?.surface || !type.state) return `${type?.title ?? n.id} has no contract of its own`;
+  const state = type.state.parse(raw);
+  if (typeof state === 'string') return state;
+  const params: Params = {};
+  for (const p of defOf(reg, { type: n.type, state })?.params ?? []) {
+    const v = p.key in n.params ? paramValue(p, n.params[p.key]) : undefined;
+    params[p.key] = v && 'value' in v ? v.value : p.value;
+  }
+  return { ...n, state, params };
+}
+
+/**
+ * The document with the connections its types still accept. A graph that is valid keeps them all;
+ * else each is taken in, in the document's order, when the graph with it is valid, and those left
+ * out are tried again until none goes in: a block that infers its types can refuse a connection
+ * until a later one is there. Valid means no message that the nodes do not give without any
+ * connection. The result is valid, holds no connection the document did not, and refuses each one
+ * left out (proofs/flow-function/proof.lean).
+ */
+export function connectable(doc: GraphDoc, reg: Registry): GraphDoc {
+  const messages = (edges: Edge[]) => check({ ...doc, edges }, reg).errors.map((d) => d.message);
+  const own = new Set(messages([]));
+  const valid = (edges: Edge[]) => messages(edges).every((m) => own.has(m));
+  if (valid(doc.edges)) return doc;
+  const kept = new Set<number>();
+  const picked = (more?: number) => doc.edges.filter((_, i) => kept.has(i) || i === more);
+  for (let before = -1; before !== kept.size;) {
+    before = kept.size;
+    doc.edges.forEach((_, i) => { if (!kept.has(i) && valid(picked(i))) kept.add(i); });
+  }
+  return { ...doc, edges: picked() };
 }
 
 function intentName(it: Intent): string {

@@ -2,6 +2,9 @@
 // the studio's own runtime, refuses any other workflow in its place, and an exported document
 // carries what its cells name.
 import { describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { labFrom } from '../src/flow/cli';
+import { trustKey, type FunctionState } from '../src/flow/function';
 import { REGISTRY } from '../src/flow/nodes';
 import { encodeLink } from '../src/flow/link';
 import { instance, layout, preset } from '../src/flow/presets';
@@ -108,6 +111,24 @@ describe('a document with flow cells', () => {
 });
 
 describe('running a flow cell', () => {
+  it('runs a function block the reader allowed in the studio, and says where to allow another', async () => {
+    labFrom(() => new WebAssembly.Module(readFileSync('src/wasm/algoglyph_lab.wasm')));
+    const d = structuredClone(preset('function')!.build(REGISTRY));
+    const f = d.nodes.find((n) => n.type === 'function')!;
+    const s = f.state as FunctionState;
+    f.state = { ...s, source: `${s.source}\n// another reader's\n` };
+    const ref = { flow: 'theirs', digest: digestOfFlow(d) };
+    const held = doc(JSON.stringify(ref));
+    held.flows = { [ref.digest]: encodeLink(d, REGISTRY).query };
+    const asked = session(held);
+    await asked.evaluateAll();
+    expect(asked.states.get('f')).toMatchObject({ status: 'failed', error: { reason: 'flow_failed', message: expect.stringMatching(/function: this code came with the document/) } });
+    const allowed = session(held, { flowAllowed: () => [trustKey(f.state as FunctionState)] });
+    await allowed.evaluateAll();
+    const v = allowed.states.get('f')!.result!.value as FlowValue;
+    expect(v.nodes.function.last).toEqual(expect.any(Number));
+  });
+
   it('gives the readouts of the studio\'s run, with its parameter bound from another cell', async () => {
     const s = session(BOOK.doc, { cache: memoryCache() });
     await s.evaluateAll();

@@ -107,6 +107,7 @@ function privateTerms() {
     .filter((s) => s && !s.startsWith('#'));
 }
 
+const NODE_KEYS = ['id', 'title', 'summary', 'children'];
 /** Walk the taxonomy: every node with its full path, plus the ordered list of leaves. */
 function walkTaxonomy(nodes, errors, prefix = [], out = { byPath: new Map(), leaves: [] }) {
   const seen = new Set();
@@ -118,6 +119,10 @@ function walkTaxonomy(nodes, errors, prefix = [], out = { byPath: new Map(), lea
     seen.add(n.id);
     if (!n.title) errors.push(`${where}: title is required`);
     if (!n.summary) errors.push(`${where}: summary is required`);
+    // an unquoted comma ends a value inside { … }: 85 summaries were cut there, and the site showed the stumps
+    const stray = Object.keys(n).filter((k) => !NODE_KEYS.includes(k));
+    if (stray.length) errors.push(`${where}: unknown key ${JSON.stringify(stray[0])}: quote a summary that holds a comma`);
+    if (n.summary && !/[.!?]$/.test(String(n.summary))) errors.push(`${where}: the summary is a sentence and ends with a full stop`);
     const path = [...prefix, n.id];
     const key = path.join('/');
     out.byPath.set(key, { id: n.id, title: n.title, summary: n.summary, path,
@@ -478,6 +483,23 @@ export function checkCapabilities(entries, capabilities, errors) {
   }
 }
 
+/**
+ * Whether the tests name an entry: its plate's folder, a kernel path that begins with its id, or a
+ * `describe` of it. The text is read once into sets: asked entry by entry it was several megabytes
+ * read thousands of times, most of what loading the catalogue cost.
+ */
+export function testMentions(text) {
+  const all = (re) => new Set([...text.matchAll(re)].map((m) => m[1]));
+  const plates = new Set([...all(/algorithms\/(?=([a-z0-9-]+)\/plate\/)/g), ...all(/plates\/(?=([a-z0-9-]+)\/)/g)]);
+  const described = all(/describe\(['"`]([a-z0-9-]+)[:'"` ]/g);
+  // kernels/<engine>/<id>: a longer name counts for every id it begins with
+  const kernels = new Set();
+  for (const path of all(/kernels\/(?=([a-z0-9-]+\/[a-z0-9-]+))/g)) {
+    for (let i = path.indexOf('/') + 2; i <= path.length; i++) kernels.add(path.slice(0, i));
+  }
+  return (engine, id) => plates.has(id) || described.has(id) || kernels.has(`${engine}/${id}`);
+}
+
 export function loadCatalogue(root, { code = true } = {}) {
   const errors = [];
   const dir = join(root, 'catalogue');
@@ -786,6 +808,7 @@ export function loadCatalogue(root, { code = true } = {}) {
   const testDir = join(root, 'test');
   const testText = existsSync(testDir) ? list(testDir, (_, f) => f.endsWith('.ts'))
     .map((f) => readFileSync(join(testDir, f), 'utf8')).join('\n') : '';
+  const named = testMentions(testText);
   // a folder's own tests (algorithms/<id>/tests, ADR 0021) test it by where they are
   const folderTested = (id) => {
     const t = join(root, 'algorithms', id, 'tests');
@@ -805,9 +828,7 @@ export function loadCatalogue(root, { code = true } = {}) {
   for (const e of entries) {
     const implemented = Boolean(e.implemented);
     const harness = e.engine !== 'custom' && existsSync(join(testDir, `kernels-${e.engine}.test.ts`));
-    const unit = testText.includes(`algorithms/${e.id}/plate/`) || testText.includes(`plates/${e.id}/`) || testText.includes(`kernels/${e.engine}/${e.id}`)
-      || new RegExp(`describe\\(['"\`]${e.id}[:'"\` ]`).test(testText)
-      || sharedTested(e.id) || folderTested(e.id);
+    const unit = named(e.engine, e.id) || sharedTested(e.id) || folderTested(e.id);
     e.evidence = { implemented, tested: implemented && (harness || unit) ? (harness ? 'harness' : 'unit') : null };
     // a claim is checked by one instrument for every entry (ADR 0007); its verdict is that test's
     e.evidence.claims = e.claims.length ? { declared: e.claims.length, instrument: claimsInstrument ? 'test/claims.test.ts' : null } : null;

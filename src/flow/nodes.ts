@@ -13,6 +13,7 @@ import { fft, nextPow2 } from '../kernels/signal/_fft';
 import { kernelLoader } from '../registry';
 import { deriveNodes, type Adapter, type KernelLoad } from './derive';
 import { geometryAdapter, gridAdapter, graphAdapter, hashAdapter, numericAdapter, signalAdapter, stochasticAdapter, stringAdapter, systemsAdapter, treeAdapter } from './adapters';
+import { functionNode } from './function';
 import { registry, Wait, type AnyNodeDef, type NodeDef, type Registry } from './node';
 import { packageNodes } from './packages';
 import type { PointsValue, PortType, RecordValue, SeriesValue, TableValue, Unit } from './types';
@@ -497,7 +498,7 @@ export function seriesCsv(s: SeriesValue): string {
 
 /** Nodes written here; each that runs a catalogue entry names it (`entry`). */
 /** The nodes written in this file, in palette order. */
-const HAND: AnyNodeDef[] = [keys, signal, csv, points, column, normalize, spectrum, stats, fit, chart, scatter, readout, exporter];
+const HAND: AnyNodeDef[] = [keys, signal, csv, points, column, normalize, functionNode, spectrum, stats, fit, chart, scatter, readout, exporter];
 
 /** The blocks the algorithm folders' manifests declare (src/flow/packages.ts, ADR 0021). */
 export const PACKAGES: AnyNodeDef[] = packageNodes();

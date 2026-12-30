@@ -5,11 +5,11 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
+import { loadCatalogue, testMentions } from '../scripts/lib/catalogue.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { INPUTS_FILE, inputsText } from '../scripts/lib/inputs.mjs';
 
@@ -42,15 +42,27 @@ const documented: string[] = parseYaml(readFileSync(join(root, 'catalogue/maturi
 
 const ORDER = ['id', 'title', 'taxonomy', 'status', 'engine', 'schema', 'tags'];
 
+describe('what the tests name', () => {
+  it('is a plate, a kernel path the id begins, or a describe, each whole', () => {
+    const named = testMentions(`import a from '../algorithms/one/plate/x'; import b from '../src/plates/plates/two/plate';
+      import c from '../src/kernels/sorting/three-way'; describe('four: it', f); describe("five", f); describe('sixth', f);`) as (engine: string, id: string) => boolean;
+    for (const id of ['one', 'two', 'four', 'five']) expect(named('grid', id), id).toBe(true);
+    expect([named('sorting', 'three'), named('sorting', 'three-way'), named('graph', 'three'), named('sorting', 'way')]).toEqual([true, true, false, false]);
+    expect([named('grid', 'six'), named('grid', 'on'), named('grid', '')]).toEqual([false, false, false]);
+  });
+});
+
 describe('catalogue new', () => {
   beforeAll(() => {
     copy = mkdtempSync(join(tmpdir(), 'algoglyph-catalogue-new-'));
     for (const p of TREE) {
       mkdirSync(join(copy, p, '..'), { recursive: true });
-      cpSync(join(root, p), join(copy, p), { recursive: true });
+      // a crate's build folder is no input, and a gigabyte of it took the hook past its time
+      cpSync(join(root, p), join(copy, p), { recursive: true, filter: (from) => basename(from) !== 'target' });
     }
     symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'));
-  });
+    // six thousand small files: seconds of disk on a busy host, so the hook has a test's own limit
+  }, 120_000);
   afterAll(() => { if (copy) rmSync(copy, { recursive: true, force: true }); });
 
   it('scaffolds a planned v2 entry tagged by its shelf id where the shelf tags itself so', () => {

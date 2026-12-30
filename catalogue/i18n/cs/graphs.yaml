@@ -1,0 +1,625 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  a-star-search:
+    title: Algoritmus A*
+    summary: Dijkstrův algoritmus řazený podle dosavadní vzdálenosti plus přípustného odhadu k cíli; s konzistentní heuristikou je optimální.
+    of: sha256:f9308d866fe134f4
+  ahu-tree-isomorphism:
+    title: Izomorfismus stromů AHU
+    summary: Rozhodne o izomorfismu zakořeněných stromů v lineárním čase tak, že každý podstrom zakóduje ze seřazených kódů jeho synů.
+    of: sha256:7fa2d8a1eb449370
+  aldous-broder:
+    title: Aldousův–Broderův algoritmus
+    summary: Vzorkuje rovnoměrně náhodnou kostru náhodnou procházkou, která si pro každý vrchol ponechá hranu prvního vstupu.
+    of: sha256:267cdeba1f7333f1
+  alpha-expansion-graph-cuts:
+    title: Alfa-expanze pomocí řezů v grafu
+    summary: "Přibližně minimalizuje energii Markovova náhodného pole: opakovaně řeší minimální řez, v němž každý uzel může přejít na jednu zvolenou značku."
+    of: sha256:7a4dc7f04267c4c8
+  alt-landmarks:
+    title: ALT (A*, orientační body, trojúhelníková nerovnost)
+    summary: A* s dolními mezemi, které trojúhelníková nerovnost dává z předpočítaných vzdáleností k několika orientačním vrcholům.
+    of: sha256:19b404ed257fa331
+  articulation-points:
+    title: Artikulační body
+    summary: Vrcholy, jejichž odebrání graf rozpojí, a bloky, které oddělují.
+    of: sha256:f804b3ea33e1feb4
+  auction-algorithm:
+    title: Bertsekasův aukční algoritmus
+    summary: Řeší přiřazovací problém tak, že dražitelé zvyšují ceny svých nejlepších předmětů; výsledek je do n·epsilon od optima.
+    of: sha256:2c35127af5544fd9
+  barabasi-albert:
+    title: Preferenční připojování (model Barabási–Albert)
+    summary: Nové vrcholy se připojují k existujícím s pravděpodobností úměrnou stupni, což dává mocninné rozdělení stupňů.
+    of: sha256:43646fd051d49998
+  beam-search:
+    title: Paprskové prohledávání (beam search)
+    summary: Prohledávání podle nejlepšího odhadu, které na každé úrovni ponechá jen k nejslibnějších vrcholů; za omezenou paměť platí úplností.
+    of: sha256:79fc1b5b4524b9f1
+  bellman-ford:
+    title: Bellmanův–Fordův algoritmus
+    summary: Relaxuje každou hranu V − 1krát; pokud další kolo ještě něco zlepší, prozradí záporný cyklus.
+    of: sha256:7d05ddaa50d541f8
+  bidirectional-dijkstra:
+    title: Obousměrný Dijkstrův algoritmus
+    summary: Spustí Dijkstrův algoritmus vpřed ze zdroje a zpět z cíle a skončí, když součet obou poloměrů dosáhne délky nejlepší cesty, na níž se setkaly.
+    of: sha256:f9bb5ec51bdedb73
+  bidirectional-search:
+    title: Obousměrné prohledávání
+    summary: Spustí dvě prohledávání do šířky, ze zdroje a z cíle, a skončí, když se jejich hranice setkají.
+    of: sha256:15f7ca2a5bd1a574
+  binary-lifting-lca:
+    title: Nejbližší společný předek binárním zdvihem
+    summary: Uloží pro každý vrchol jeho 2^k-té předky, takže dotaz na nejbližšího společného předka zabere O(log n) skoků.
+    of: sha256:6e207d99831cc9eb
+  bipartite-matching:
+    title: Párování v bipartitním grafu
+    summary: Spáruje dvě strany podél střídavých cest; ve skutečnosti jde o skrytou úlohu o toku.
+    of: sha256:55bd319d8f9788b2
+  bipartite-test:
+    title: Test bipartitnosti obarvením dvěma barvami
+    summary: Prohledávání do šířky střídavě barví vrcholy; graf je bipartitní, pokud žádná hrana nespojuje dva vrcholy stejné barvy (lichý cyklus).
+    of: sha256:c1e18290abf1b3ff
+  block-cut-tree:
+    title: Strom bloků a artikulací
+    summary: Strom, jehož uzly jsou 2-souvislé bloky a artikulace grafu; spojeny jsou tehdy, když artikulace leží v daném bloku.
+    of: sha256:0a9fe2f8cfa2a26b
+  boruvka-mst:
+    title: Borůvkův algoritmus
+    summary: Každá komponenta si najednou vezme svou nejlevnější odchozí hranu a počet komponent klesne alespoň na polovinu.
+    of: sha256:d92eccf435e83537
+  boyer-myrvold-planarity:
+    title: Test rovinnosti Boyer–Myrvold
+    summary: Test rovinnosti a vnoření v lineárním čase přidáváním hran podél stromu prohledávání do hloubky; při neúspěchu vrátí Kuratowského podgraf.
+    of: sha256:263034e2ac6db57d
+  brandes-betweenness:
+    title: Mezilehlostní centralita (Brandes)
+    summary: Kolik nejkratších cest prochází každým vrcholem, nasčítáno zpětným průchodem z každého zdroje.
+    of: sha256:7c02933e8cf3e333
+  breadth-first-search:
+    title: Prohledávání do šířky na mřížce
+    summary: Navštěvuje vrcholy v pořadí vzdálenosti; hranici drží ve frontě.
+    of: sha256:6f20b1f35915abc2
+  bridges:
+    title: Mosty
+    summary: Hrany, jejichž odebrání graf rozpojí, nalezené z hodnot low při prohledávání do hloubky.
+    of: sha256:744199b716fa8859
+  bron-kerbosch:
+    title: Bronův–Kerboschův algoritmus pro maximální kliky
+    summary: Vypíše všechny maximální kliky prohledáváním s návratem nad množinami kandidátů a vyloučených vrcholů, s pivotem pro prořezávání větví.
+    of: sha256:e3cdc56cf38b4100
+  canonical-labelling-nauty:
+    title: Kanonické značení (nauty)
+    summary: Spočítá kanonický tvar a grupu automorfismů zjemňováním rozkladu a prohledávacím stromem prořezávaným pomocí automorfismů.
+    of: sha256:1dfde65abb983a27
+  centrality-comparison:
+    title: Stupňová, blízkostní a vlastní centralita
+    summary: Tři odpovědi na otázku, kdo je ve středu, vedle sebe na jednom grafu.
+    of: sha256:ba9c1e8e9154bce9
+  centroid-decomposition:
+    title: Centroidový rozklad
+    summary: Rekurzivně odebírá centroid, po němž zbudou části nejvýše poloviční velikosti; vznikne strom hloubky O(log n).
+    of: sha256:2065122009c4d361
+  chain-decomposition:
+    title: Rozklad na řetězy
+    summary: Rozdělí graf na řetězy podél stromu prohledávání do hloubky; řetězy v lineárním čase odhalí mosty, artikulace a 2-souvislost.
+    of: sha256:74422dcd03a41444
+  chinese-postman:
+    title: Úloha čínského pošťáka
+    summary: "Nejkratší uzavřený sled, který projde každou hranu: vrcholy lichého stupně se spárují minimálním párováním a pak se najde eulerovský tah."
+    of: sha256:e7c30b30bd2d6f10
+  chow-liu-tree:
+    title: Chowův–Liuův strom
+    summary: Najde nejlepší stromový model sdruženého rozdělení jako maximální kostru nad vzájemnou informací dvojic.
+    of: sha256:716d2894fcaababc
+  christofides-tsp:
+    title: Christofidesův algoritmus
+    summary: Okružní cesta metrického obchodního cestujícího nejvýše 1,5krát delší než optimum, z minimální kostry a perfektního párování na jejích lichých vrcholech.
+    of: sha256:3e47b62e5cd4c963
+  chu-liu-edmonds:
+    title: Chuova–Liuova/Edmondsova arborescence
+    summary: "Minimální kořenová kostra orientovaného grafu: vybírá nejlevnější vstupní hrany a kontrahuje cykly, které vytvoří."
+    of: sha256:ef74faf994b1c94b
+  circulation-with-demands:
+    title: Cirkulace s poptávkami a dolními mezemi
+    summary: Rozhodne, zda existuje tok s poptávkami ve vrcholech a dolními mezemi na hranách, převodem na jeden maximální tok.
+    of: sha256:067dc8dbf1cd2e97
+  clique-percolation:
+    title: Perkolace klik
+    summary: Překrývající se komunity jako sjednocení k-klik, které sdílejí k − 1 vrcholů.
+    of: sha256:bc24141ec0c999ae
+  clustering-coefficient:
+    title: Shlukovací koeficient
+    summary: Podíl dvojic sousedů vrcholu, které jsou samy spojeny hranou, zprůměrovaný na míru sklonu k tvorbě uzavřených skupin.
+    of: sha256:a5db6e77a520a8f4
+  configuration-model:
+    title: Konfigurační model
+    summary: Náhodný graf s předepsanou posloupností stupňů, sestavený náhodným párováním půlhran.
+    of: sha256:d8862b089131cf5d
+  connected-components:
+    title: Souvislé komponenty
+    summary: Každému vrcholu přiřadí značku komponenty, kterou dosáhne prohledávání z něj.
+    of: sha256:50a7193e1c6022e5
+  contraction-hierarchies:
+    title: Kontrakční hierarchie
+    summary: Kontrahuje vrcholy v pořadí důležitosti a přidává zkratky, takže dotazy hledají z obou konců jen vzhůru; používá se při plánování silničních tras.
+    of: sha256:c82ec5694c6e7821
+  credible-path:
+    title: Nejvěrohodnější cesta
+    summary: "Dijkstrův algoritmus s cenou hrany jedna minus spolehlivost: nejlépe doložené spojení mezi dvěma entitami."
+    of: sha256:757a7f81d566da04
+  d-star-lite:
+    title: D* Lite
+    summary: Přírůstkové přeplánování, které při změnách cen hran opravuje nejkratší cestu z polohy robota a využívá dřívější prohledávání.
+    of: sha256:c495595cc88997cd
+  dag-path-labels:
+    title: Cesty v DAG spočtené podle štítků, kterými projdou
+    summary: Spočítá cesty ze zdroje do každého vrcholu orientovaného grafu, rozdělené podle toho, kterými značkami prošly.
+    of: sha256:0ef756714bd5fdf1
+  dag-shortest-paths:
+    title: Nejkratší cesty v acyklickém grafu
+    summary: "Relaxuje hrany v topologickém pořadí: lineární čas, záporné váhy jsou povoleny."
+    of: sha256:0766d55c2c7d2203
+  degree-assortativity:
+    title: Stupňová asortativita
+    summary: "Korelace mezi stupni na obou koncích hrany: zda se huby spojují s huby, nebo s listy."
+    of: sha256:1a6489ae8ed1ae16
+  delta-stepping:
+    title: Delta-stepping
+    summary: Paralelní nejkratší cesty z jednoho zdroje, které relaxují najednou všechny vrcholy v přihrádce vzdáleností o šířce delta.
+    of: sha256:d0d47d8ef8d8cd0f
+  depth-first-search:
+    title: Prohledávání do hloubky
+    summary: Jde co nejhlouběji a vrací se, až když nemůže dál; zůstanou po něm stromové a zpětné hrany.
+    of: sha256:18e52a55b59509ba
+  dial-buckets:
+    title: Dialův algoritmus
+    summary: Dijkstrův algoritmus s kruhovým polem přihrádek indexovaných vzdáleností, pro malé celočíselné váhy hran.
+    of: sha256:b1287972884c4448
+  dijkstra:
+    title: Dijkstrův algoritmus
+    summary: Uzavírá vrcholy v pořadí vzdálenosti a u každého uzavřeného relaxuje jeho hrany.
+    of: sha256:8a4a031a5ce377c4
+  dinic-max-flow:
+    title: Dinicův algoritmus
+    summary: Maximální tok pomocí blokujících toků ve vrstevnatých grafech z prohledávání do šířky; obecně O(V^2 E), na jednotkových sítích O(E sqrt V).
+    of: sha256:4bf05267e7061067
+  direction-optimizing-bfs:
+    title: Prohledávání do šířky s volbou směru
+    summary: Zjistí, kolik hran dělí každý vrchol od zdroje, a hledá vždy z té strany, která stojí méně.
+    of: sha256:7a386c07f9224802
+  dominator-tree:
+    title: Strom dominátorů (Lengauer–Tarjan)
+    summary: Pro každý vrchol najde poslední vrchol, kterým musí projít každá cesta z kořene, v téměř lineárním čase.
+    of: sha256:cd36655f6bcb7b74
+  dsatur:
+    title: Barvení DSatur
+    summary: Jako další obarví vrchol, jehož sousedé mají nejvíce různých barev (saturaci); na bipartitních grafech je přesný.
+    of: sha256:723fb21b7d3fdc02
+  dynamic-connectivity:
+    title: Plně dynamická souvislost
+    summary: Odpovídá na dotazy na souvislost, zatímco se hrany přidávají a odebírají, v polylogaritmickém amortizovaném čase na změnu.
+    of: sha256:e4e3b65efd8c110f
+  eades-feedback-arc-set:
+    title: Eadesova–Linova–Smythova množina zpětných hran
+    summary: Hladové uspořádání v lineárním čase, které odebírá zdroje a stoky, aby zbylo málo zpětných hran; přibližná nejmenší množina zpětných hran.
+    of: sha256:5059e6196e31b3ea
+  edmonds-blossom:
+    title: Edmondsův květinový algoritmus (blossom)
+    summary: "Největší párování v obecném grafu: stahuje liché cykly (květy) nalezené při hledání zlepšující cesty."
+    of: sha256:7e5ed09b7029361d
+  edmonds-karp:
+    title: Nejkratší zlepšující cesty (Edmonds–Karp)
+    summary: Tok se pokaždé zlepší podél nejkratší cesty, což omezuje počet kol hodnotou VE/2.
+    of: sha256:4adb33420b802c50
+  effective-ownership:
+    title: Efektivní skutečné vlastnictví
+    summary: "Podíly se podél každé vlastnické cesty vynásobí a cesty se sečtou: kdo doopravdy vlastní kolik."
+    of: sha256:4a476b6aef548efc
+  ego-network:
+    title: Rozvíjení egocentrické sítě
+    summary: Okolí jednoho subjektu, odkrývané vždy o jeden krok dál.
+    of: sha256:658c99951bd4c710
+  erdos-renyi:
+    title: Erdősův–Rényiho náhodný graf
+    summary: Každá možná hrana je přítomna nezávisle (G(n, p)), nebo se m hran vybere rovnoměrně (G(n, m)); obří komponenta se objeví při p = 1/n.
+    of: sha256:8c2129ba185e8330
+  euclidean-mst:
+    title: Eukleidovská minimální kostra
+    summary: Minimální kostra bodů v rovině, nalezená mezi hranami jejich Delaunayovy triangulace.
+    of: sha256:2cede157e7a11af4
+  euler-tour:
+    title: Eulerovský tah
+    summary: Tah, který použije každou hranu právě jednou, sestavený spojováním cyklů.
+    of: sha256:0c081c9f01c928b8
+  fibonacci-sphere:
+    title: Rozvržení na Fibonacciho sféře
+    summary: Body rozložené rovnoměrně na sféře pomocí zlatého úhlu, stabilní domov pro 3D graf.
+    of: sha256:173d503b20f9aed1
+  floyd-warshall:
+    title: Floydův–Warshallův algoritmus
+    summary: Vzdálenosti všech dvojic, zlepšované postupně přes jeden mezilehlý vrchol za druhým.
+    of: sha256:4ff9fe3080e257f9
+  force-atlas2:
+    title: Rozvržení ForceAtlas2
+    summary: Odpuzování mezi všemi vrcholy, přitahování podél hran a gravitace ke středu se ustálí v čitelné mapě.
+    of: sha256:eefb7e8db0728179
+  ford-fulkerson:
+    title: Zlepšující cesty (Ford–Fulkerson)
+    summary: Posílá tok po libovolné cestě s volnou kapacitou, dokud nějaká zbývá; nasycené hrany tvoří řez.
+    of: sha256:ad886acb9d27f26d
+  fpp-grid-drawing:
+    title: Mřížkové kreslení de Fraysseix–Pach–Pollack
+    summary: Nakreslí rovinný graf s přímými hranami na mřížku (2n − 4) × (n − 2) pomocí kanonického uspořádání vrcholů.
+    of: sha256:da9818c8a2ccb3ee
+  fruchterman-reingold:
+    title: Fruchtermanovo–Reingoldovo rozvržení
+    summary: Silově řízené rozvržení s přitažlivými pružinovými silami na hranách, odpuzováním mezi všemi vrcholy a klesající teplotou.
+    of: sha256:23596dbaed66f06d
+  gabow-scc:
+    title: Silně souvislé komponenty podle cest (Gabow)
+    summary: Jediný průchod do hloubky, který najde silně souvislé komponenty pomocí dvou zásobníků místo hodnot low-link.
+    of: sha256:9924377203072ae9
+  gale-shapley:
+    title: Galeovo–Shapleyho stabilní párování
+    summary: Navrhovatelé podávají nabídky v pořadí svých preferencí a příjemci si drží nejlepší z nich; vždy skončí stabilním párováním.
+    of: sha256:37beb0631bc50273
+  geo-graph:
+    title: Graf nad mapou
+    summary: Silové rozvržení, jehož vrcholy jsou přitahovány ke svým místům na mapě.
+    of: sha256:9cd86d1241cd94cd
+  girvan-newman:
+    title: Komunity podle Girvanové a Newmana
+    summary: Divizivní detekce komunit, která opakovaně odstraňuje hranu s nejvyšší mezilehlostí a zaznamenává rozpady.
+    of: sha256:dcecc6eed589171a
+  gomory-hu-tree:
+    title: Gomoryho–Huův strom
+    summary: Vážený strom na vrcholech grafu, který kóduje minimální řez každé dvojice, sestavený z n − 1 výpočtů maximálního toku.
+    of: sha256:1888fb6f25406fdc
+  graph-edit-distance:
+    title: Editační vzdálenost grafů
+    summary: Nejlevnější posloupnost vložení, smazání a záměn vrcholů a hran, která převede jeden graf na druhý, nalezená algoritmem A*.
+    of: sha256:94db66f213c31874
+  greedy-best-first-search:
+    title: Hladové prohledávání podle nejlepšího odhadu
+    summary: Vždy rozvine vrchol hranice s nejmenším heuristickým odhadem vzdálenosti k cíli; rychlé, ale ne optimální.
+    of: sha256:664a8a31f778f142
+  greedy-colouring:
+    title: Hladové barvení
+    summary: Barví vrcholy v daném pořadí nejmenší barvou, kterou nemá žádný soused; použije nejvýše max. stupeň + 1 barev.
+    of: sha256:e65641963f6717e6
+  greedy-dominating-set:
+    title: Hladová dominující množina
+    summary: Opakovaně vybírá vrchol, který pokryje nejvíce dosud nedominovaných vrcholů; nejvýše ln(max. stupeň + 1) + 1krát horší než optimum.
+    of: sha256:014dd2b057b1a3b9
+  hamilton-path:
+    title: Hamiltonovská cesta prohledáváním s návratem
+    summary: Cesta, která projde každým vrcholem jednou, nalezená úplným prohledáváním s návratem.
+    of: sha256:43c42c19e6dfd1dd
+  havel-hakimi:
+    title: Havlův–Hakimiho test posloupnosti stupňů
+    summary: "Rozhodne, zda je posloupnost skóre nějakého grafu: vrchol nejvyššího stupně opakovaně spojuje s vrcholy dalších nejvyšších stupňů."
+    of: sha256:7024b0f783fb6438
+  heavy-light-decomposition:
+    title: Heavy-light dekompozice
+    summary: Rozdělí strom na těžké cesty tak, že každá cesta z kořene do listu jich protne O(log n), což umožní dotazy na cesty pomocí intervalových stromů.
+    of: sha256:07e099c39cca5787
+  hierarchical-edge-bundling:
+    title: Hierarchické svazkování hran
+    summary: Vede hrany jako spline křivky podél cest ve stromu hierarchie, takže se příbuzné hrany spojí do svazků a kresba se zpřehlední.
+    of: sha256:403735f7a567227f
+  hits-hubs-authorities:
+    title: "HITS: rozcestníky a autority"
+    summary: "Vzájemně se posilující skóre: dobré rozcestníky odkazují na dobré autority a na dobré autority odkazují dobré rozcestníky."
+    of: sha256:61f54a11ee04ac4e
+  hopcroft-karp:
+    title: Hopcroftovo–Karpovo párování
+    summary: "Největší bipartitní párování v čase O(E sqrt V): v každé fázi zlepší tok podél maximální množiny nejkratších disjunktních cest."
+    of: sha256:8391df3a84b8333d
+  hopcroft-tarjan-planarity:
+    title: Hopcroftův–Tarjanův test rovinnosti
+    summary: První test rovinnosti v lineárním čase; vnořuje graf cestu po cestě podél stromu prohledávání do hloubky.
+    of: sha256:259ca7f19f1406e4
+  hungarian-algorithm:
+    title: Maďarský algoritmus
+    summary: Nejlevnější perfektní přiřazení ve váženém bipartitním grafu pomocí potenciálů vrcholů a podgrafů rovnosti, O(n^3).
+    of: sha256:82e4e73752b9436b
+  ida-star:
+    title: A* s iterativním prohlubováním (IDA*)
+    summary: Prohledávání do hloubky omezená mezí na f = g + h, která v každém kole roste; optimální, s pamětí lineární v hloubce.
+    of: sha256:434efed28253d9b6
+  infomap:
+    title: Infomap
+    summary: Hledá komunity jako rozklad, který minimalizuje délku popisu náhodné procházky na grafu (mapová rovnice).
+    of: sha256:f3bbdb920572d8bb
+  iterative-deepening-dfs:
+    title: Prohledávání do hloubky s iterativním prohlubováním
+    summary: Opakované prohledávání do hloubky s rostoucím omezením hloubky; najde nejmělčí cíl s pamětí prohledávání do hloubky.
+    of: sha256:b3729d0fb512f0c8
+  johnson-all-pairs:
+    title: Johnsonovy nejkratší cesty všech dvojic
+    summary: Pomocí Bellmanových–Fordových potenciálů převáží hrany, aby odstranil záporné váhy, a pak spustí Dijkstrův algoritmus z každého vrcholu.
+    of: sha256:fa9fbd5a3cf7bddb
+  johnson-elementary-cycles:
+    title: Johnsonův výčet elementárních cyklů
+    summary: Vypíše všechny elementární cykly orientovaného grafu s časem O(V+E) mezi po sobě jdoucími cykly díky blokování vrcholů.
+    of: sha256:fcbfc43298f4fa16
+  jump-point-search:
+    title: Jump point search
+    summary: A* na mřížkách s jednotnou cenou, které skáče podél přímek a prořezává symetrické cesty, takže rozvíjí jen skokové body.
+    of: sha256:c3056f0aa357ecfd
+  k-core-decomposition:
+    title: Rozklad na k-jádra
+    summary: Postupně odlupuje vrcholy s nejmenším zbývajícím stupněm a každému vrcholu určí číslo jádra, v O(V + E).
+    of: sha256:8d661d9e5c60f531
+  kamada-kawai:
+    title: Rozvržení Kamada–Kawai
+    summary: Umístí vrcholy tak, aby geometrické vzdálenosti odpovídaly vzdálenostem v grafu; energii pružin minimalizuje Newtonovými kroky.
+    of: sha256:9d62aa27cfe76871
+  karger-klein-tarjan-mst:
+    title: Náhodnostní minimální kostra v lineárním čase
+    summary: Minimální kostra v očekávaném lineárním čase z Borůvkových kroků, náhodného vzorkování hran a vyřazování F-těžkých hran ověřením stromu.
+    of: sha256:20b3d8ca4469217c
+  karger-min-cut:
+    title: Kargerův kontrakční algoritmus
+    summary: Kontrahuje náhodné hrany, dokud nezbudou dva vrcholy; opakované běhy najdou s vysokou pravděpodobností globální minimální řez.
+    of: sha256:536205f2d90921d9
+  karp-minimum-mean-cycle:
+    title: Karpův cyklus s minimálním průměrem
+    summary: Najde cyklus s nejmenší průměrnou vahou hrany v čase O(VE) z nejkratších sledů všech délek.
+    of: sha256:64878c36792df2ee
+  katz-centrality:
+    title: Katzova centralita
+    summary: Hodnotí vrchol podle všech sledů, které do něj vedou, přičemž sled délky k je tlumen činitelem alpha^k.
+    of: sha256:e8ab4e4445157bba
+  konig-vertex-cover:
+    title: Kőnigovo nejmenší vrcholové pokrytí
+    summary: V bipartitním grafu má nejmenší vrcholové pokrytí stejnou velikost jako největší párování a vyčte se z jeho střídavých cest.
+    of: sha256:4c53c67362f935e1
+  kosaraju-scc:
+    title: Silné komponenty (Kosaraju)
+    summary: "Průchod do hloubky na obráceném grafu a pak druhý na grafu v obráceném postorderu: každý strom je silně souvislá komponenta."
+    of: sha256:6777523b8b7070b4
+  kruskal-mst:
+    title: Kruskalův algoritmus
+    summary: Bere hrany od nejlevnější a přeskakuje každou, která by uzavřela cyklus.
+    of: sha256:a013e747485f597f
+  label-propagation:
+    title: Propagace značek
+    summary: Každý vrchol přebírá nejčastější značku mezi svými sousedy, dokud se značky neustálí.
+    of: sha256:a07a28bafb237bda
+  left-right-planarity:
+    title: Levopravý test rovinnosti
+    summary: Testuje rovinnost tak, že každé zpětné hraně průchodu do hloubky přiřadí stranu, aby žádné dvě konfliktní hrany neležely na téže.
+    of: sha256:8ed6ae6ee7eae311
+  lexicographic-bfs:
+    title: Lexikografické prohledávání do šířky
+    summary: Prohledávání do šířky, které remízy rozhoduje zjemňováním rozkladu; jeho pořadí je perfektní eliminační, právě když je graf chordální.
+    of: sha256:dbf9166e71ce5e68
+  link-cut-tree:
+    title: Link-cut strom
+    summary: Dynamický les, který podporuje spojení, odříznutí a agregace na cestách v amortizovaném čase O(log n) díky preferovaným cestám ve splay stromech.
+    of: sha256:f368d5862df56213
+  louvain-leiden:
+    title: Komunity metodami Louvain a Leiden
+    summary: Přesouvá vrcholy do sousední komunity, která nejvíce zvýší modularitu, pak graf kontrahuje a postup opakuje.
+    of: sha256:a5bbada213a9e97c
+  luby-mis:
+    title: Lubyho algoritmus pro maximální nezávislou množinu
+    summary: "Náhodnostní paralelní hledání maximální nezávislé množiny: vrcholy, jejichž náhodná značka porazí značky sousedů, se přidají; stačí O(log n) kol."
+    of: sha256:223b276b72c0b0f4
+  matrix-tree-theorem:
+    title: Kirchhoffova věta o počtu koster
+    summary: Spočítá kostry grafu jako libovolný algebraický doplněk jeho Laplaceovy matice.
+    of: sha256:0b39e7fd9fd11034
+  max-clique-branch-and-bound:
+    title: Největší klika metodou větví a mezí
+    summary: Přesné hledání největší kliky, které odřízne větev, jakmile současná klika ani se všemi kandidáty nemůže překonat nejlepší nalezenou.
+    of: sha256:2da1e8547469ff8d
+  maze-flood:
+    title: Bludiště a záplava
+    summary: "Dokonalé bludiště vytesané buňku po buňce a pak zaplavené do šířky ze svého středu: barva je vzdálenost, bílá nit je nejdelší nejkratší cesta."
+    of: sha256:06aff9500e521bbc
+  maze-runner:
+    title: Maze Runner, 3D závod až pro tři hráče
+    summary: Bludiště z nástroje příkazové řádky maze-rs, vytesaná jádrem v Rustu; v osvětlené 3D zahradě jimi závodí jeden, dva nebo tři hráči na jedné obrazovce.
+    of: sha256:e7edcb28516d5a2b
+  min-cost-flow:
+    title: Tok s minimální cenou
+    summary: Maximální tok, jehož cena se snižuje rušením záporných cyklů v reziduálním grafu.
+    of: sha256:022bd62db840ddc8
+  misra-gries-edge-colouring:
+    title: Misrovo–Griesovo hranové barvení
+    summary: Obarví hrany nejvýše max. stupeň + 1 barvami pomocí rotace vějířů a přebarvování střídavých cest; konstruktivní Vizingova věta.
+    of: sha256:fff140a51dafe4d5
+  multilevel-force-layout:
+    title: Víceúrovňové silově řízené rozvržení
+    summary: Zhrubí graf do hierarchie, rozvrhne nejhrubší úroveň a pak ji postupně zjemňuje s Barnesovými–Hutovými silami (sfdp).
+    of: sha256:149a96822dad53be
+  ownership-cycles:
+    title: Kruhové vlastnictví obarvením při prohledávání do hloubky
+    summary: "Bílé, šedé a černé vrcholy: šedý vrchol potkaný znovu uzavírá cyklus firem, které se navzájem vlastní."
+    of: sha256:a385e7ea44d5c829
+  pagerank:
+    title: PageRank
+    summary: Vliv jako stacionární rozdělení náhodného surfaře, který se občas teleportuje.
+    of: sha256:fadcdb64a4a541cd
+  pathfinding-compare:
+    title: Dijkstra, nebo A*? Odhadněte, spusťte, změňte mapu
+    summary: "Nejprve odhadněte: najdou Dijkstrův algoritmus a A* stejně dlouhou cestu a který z nich zpracuje méně buněk? Pak spusťte oba vedle sebe na téže mapě a měňte ji, dokud odhad nepřestane platit."
+    of: sha256:138bd1068e0686bb
+  pathfinding-terrain:
+    title: Kartograf
+    summary: "Tři prohledávání překonávají tytéž kopce: Dijkstrův algoritmus zaplaví vše, A* se naklání k cíli, hladové sprintuje a platí za to. Stejná mapa, změřené ceny."
+    of: sha256:8d2e7e89f7e378bd
+  personalised-pagerank:
+    title: Personalizovaný PageRank
+    summary: Surfař se teleportuje jen ke zvolenému subjektu, takže skóre říká, kdo je významný vzhledem k němu.
+    of: sha256:23860f26360320ab
+  planar-separator:
+    title: Liptonův–Tarjanův separátor rovinného grafu
+    summary: Rozdělí rovinný graf na části o nejvýše 2n/3 vrcholech odebráním O(sqrt n) vrcholů nalezených ze stromu prohledávání do šířky.
+    of: sha256:bdafed04b573fbc3
+  pq-tree:
+    title: PQ-stromy (Booth–Lueker)
+    summary: Reprezentují všechny permutace, v nichž jsou dané množiny souvislé; slouží k testu vlastnosti po sobě jdoucích jedniček a k testu rovinnosti přidáváním vrcholů.
+    of: sha256:a6d9ec26d3eccb3b
+  preflow-push:
+    title: Preflow-push
+    summary: Zaplaví síť ze zdroje a tlačí přebytek z kopce dolů, dokud neodteče.
+    of: sha256:54c14866ec289d3f
+  prim-mst:
+    title: Primův (Jarníkův) algoritmus
+    summary: Pěstuje jediný strom a vždy přidá nejlevnější hranu, která z něj vychází.
+    of: sha256:f73de2623566281f
+  prufer-code:
+    title: Prüferův kód
+    summary: Bijekce mezi stromy s očíslovanými n vrcholy a posloupnostmi délky n − 2, která dokazuje Cayleyho vzorec n^(n−2).
+    of: sha256:b66401bba1186406
+  random-geometric-graph:
+    title: Náhodný geometrický graf
+    summary: Body rozházené rovnoměrně ve čtverci a spojené, jsou-li blíže než poloměr r; model bezdrátových a senzorových sítí.
+    of: sha256:c357201cd9d49fbf
+  recursive-largest-first:
+    title: Recursive largest first (RLF)
+    summary: Staví vždy jednu barevnou třídu jako velkou nezávislou množinu a dává přednost vrcholům, které sousedí s mnoha neobarvenými.
+    of: sha256:d49388fae0c69d55
+  reingold-tilford:
+    title: Reingoldovo–Tilfordovo kreslení stromů
+    summary: "Úhledně kreslí zakořeněné stromy: podstromy rozvrhuje rekurzivně a přisouvá k sobě tak těsně, jak dovolí jejich obrysy."
+    of: sha256:a313461ae865044e
+  relevance-networks:
+    title: Sítě relevance
+    summary: Sestaví graf spojením každé dvojice proměnných, jejichž párová asociace překročí práh.
+    of: sha256:040ecf88cdce868c
+  reverse-delete-mst:
+    title: Algoritmus zpětného mazání
+    summary: Odebírá hrany od nejtěžší po nejlehčí, pokud graf zůstane souvislý; co zbude, je minimální kostra.
+    of: sha256:f379897aca2c375e
+  spectral-clustering:
+    title: Spektrální shlukování (normalizovaný řez)
+    summary: Rozdělí graf pomocí předních vlastních vektorů jeho normalizovaného laplaciánu a aproximuje tak normalizovaný řez.
+    of: sha256:f0d88c81a1e02eaf
+  spectral-layout:
+    title: Spektrální rozvržení (Hall)
+    summary: Jako souřadnice vrcholů použije vlastní vektory laplaciánu příslušné nejmenším nenulovým vlastním číslům.
+    of: sha256:c07fcdb4f9012890
+  spreading-activation:
+    title: Šíření aktivace
+    summary: Relevance se z výchozího vrcholu šíří po vážených hranách a slábne; tím určuje, na co se podívat.
+    of: sha256:3cfd923ce97d4dc5
+  stable-roommates:
+    title: Irvingův algoritmus pro stabilní spolubydlící
+    summary: Najde stabilní párování pro nebipartitní preference, nebo ohlásí, že neexistuje, v čase O(n^2) pomocí eliminace rotací.
+    of: sha256:89f557070075bfd2
+  steiner-tree-kmb:
+    title: Aproximace Steinerova stromu (Kou–Markowsky–Berman)
+    summary: Propojí množinu terminálů nejvýše za dvojnásobek optima minimální kostrou jejich metrického uzávěru nejkratších cest.
+    of: sha256:6d1bcb67fb3e5f3a
+  stochastic-block-model:
+    title: Stochastický blokový model
+    summary: Vrcholy patří do bloků a každá hrana se objeví s pravděpodobností, která závisí jen na dvojici těchto bloků.
+    of: sha256:01dff72d7fadda0f
+  stoer-wagner-min-cut:
+    title: Stoerův–Wagnerův minimální řez
+    summary: Najde globální minimální řez váženého neorientovaného grafu opakovaným uspořádáním podle největší přilehlosti a slučováním vrcholů.
+    of: sha256:7e1c9667daa018cc
+  stress-majorization:
+    title: Majorizace stresu
+    summary: Minimalizuje stres rozvržení vůči délkám nejkratších cest iterativní majorizací, která konverguje monotónně.
+    of: sha256:bc26d1c4e5f9105d
+  sugiyama-layout:
+    title: Vrstvené rozvržení DAG (Sugiyama)
+    summary: "Přiřadí vrstvy, uspořádá každou vrstvu tak, aby ubylo křížení, a pak vrcholy umístí: tak se kreslí plány."
+    of: sha256:a1d3370bc9d8735c
+  tabucol:
+    title: Tabucol
+    summary: "Tabu prohledávání pro k-obarvení: přebarvuje konfliktní vrcholy a zakazuje nedávné tahy, aby uniklo z lokálních minim."
+    of: sha256:fe115bae129cedff
+  tarjan-offline-lca:
+    title: Tarjanův offline algoritmus pro nejbližšího společného předka
+    summary: Zodpoví dávku dotazů na nejbližšího společného předka jedním průchodem do hloubky s union-find v téměř lineárním čase.
+    of: sha256:4052048584f3eeaa
+  tarjan-scc:
+    title: Silně souvislé komponenty (Tarjan)
+    summary: Jediný průchod do hloubky se zásobníkem a hodnotami low-link odebere každou silně souvislou komponentu, jakmile je úplná.
+    of: sha256:0723aa655cee1b53
+  topological-sort:
+    title: Topologické uspořádání
+    summary: Obrácený postorder prohledávání do hloubky seřadí vrcholy tak, že každá hrana směřuje vpřed.
+    of: sha256:9a446a62404c9e22
+  track-planning:
+    title: Plánovač trati
+    summary: "Železnice ze stanice A do stanice B zvlněnou krajinou, kladená tak, jak ji klade OpenTTD: přímé a diagonální koleje, stoupání, základy, most přes řeku a tunel pod vesnicí; nejlevnější trasa, jakou A* dokáže najít."
+    of: sha256:cddade8179d8489c
+  transitive-closure:
+    title: Tranzitivní uzávěr (Warshall)
+    summary: "Kdo se dostane ke komu: matice, která se vyplňuje po jednom mezilehlém vrcholu."
+    of: sha256:9b5879a7c79c13b3
+  transitive-reduction:
+    title: Tranzitivní redukce
+    summary: Nejmenší orientovaný graf se stejnou dosažitelností jako vstup; pro DAG je jednoznačný a vypouští každou hranu, která plyne z ostatních.
+    of: sha256:e6ec19186e9e2bb7
+  transport-investment:
+    title: Co postavit podle návratnosti
+    summary: Pro každou poptávku ocení všechny způsoby přepravy (autobus, vlak, letadlo nebo přípojnou linku, která přes přestupní uzel navazuje na páteřní) tak, jak platí hra, a ponechá ten s nejlepší návratností investice; zdánlivě nejlevnější druh dopravy se tedy zvolí, jen když se opravdu vyplatí.
+    of: sha256:cb4b059ebefc21ed
+  tree-diameter:
+    title: Průměr stromu dvěma prohledáváními
+    summary: Vrchol nejvzdálenější od libovolného začátku je jedním koncem nejdelší cesty; druhé prohledávání z něj najde druhý konec.
+    of: sha256:4c7c2107c0a7515f
+  triangle-counting:
+    title: Počítání trojúhelníků uspořádáním podle stupně
+    summary: Spočítá trojúhelníky v O(E·arboricity) tak, že hrany orientuje od nižšího stupně k vyššímu a protíná seznamy sousedů.
+    of: sha256:e4c621c1fe00de9c
+  tutte-embedding:
+    title: Tutteovo vnoření
+    summary: Upevní vnější stěnu na konvexní mnohoúhelník a každý další vrchol umístí do průměru jeho sousedů; 3-souvislé rovinné grafy se nakreslí bez křížení.
+    of: sha256:6e0427f3484cfbc4
+  two-sat:
+    title: 2-SAT pomocí silně souvislých komponent
+    summary: "Řeší formule ve 2-CNF v lineárním čase z grafu implikací: formule je nesplnitelná, právě když proměnná leží ve stejné komponentě jako její negace."
+    of: sha256:09baa239b8f664f9
+  ullmann-subgraph-isomorphism:
+    title: Ullmannův izomorfismus podgrafu
+    summary: Prohledávání s návratem, které hledá vzor uvnitř cílového grafu a prořezává matice kandidátů zjemňováním podle okolí.
+    of: sha256:d20043b7f6111377
+  vertex-cover-approximation:
+    title: 2-aproximace vrcholového pokrytí
+    summary: Vezme oba konce každé hrany maximálního párování; pokrytí je nejvýše dvakrát větší než nejmenší možné.
+    of: sha256:20531cccbfa3718a
+  vf2:
+    title: Porovnávání grafů VF2
+    summary: Prohledávání stavového prostoru, které rozšiřuje částečné zobrazení po dvojicích a řídí se pravidly přípustnosti na terminálních množinách.
+    of: sha256:5eaa6d85d1610251
+  watts-strogatz:
+    title: Wattsův–Strogatzův malý svět
+    summary: Přepojuje hrany kruhové mřížky s pravděpodobností p; shlukování zůstává vysoké, zatímco délky cest prudce klesnou.
+    of: sha256:efa64d14c0087113
+  weisfeiler-lehman:
+    title: Weisfeilerovo–Lemanovo zjemňování barev
+    summary: Opakovaně přebarvuje vrcholy podle jejich barvy a multimnožiny barev sousedů; různé histogramy dokazují, že grafy nejsou izomorfní.
+    of: sha256:973b6557753ffb0d
+  welsh-powell:
+    title: Welshovo–Powellovo barvení
+    summary: Hladové barvení v pořadí klesajícího stupně, které dává mez rovnou maximu min(d_i + 1, i) přes všechna i.
+    of: sha256:40ff2c2bc3fe2867
+  wilson-uniform-spanning-tree:
+    title: Wilsonův algoritmus
+    summary: Vzorkuje rovnoměrně náhodnou kostru náhodnými procházkami s mazáním smyček, které končí na rostoucím stromu.
+    of: sha256:1992cb9e440ead1c
+  yen-k-shortest:
+    title: Yenových k nejkratších cest
+    summary: Nejlepší cesta, pak nejlepší z těch, které se od ní liší, a tak dále, pomocí odbočných cest.
+    of: sha256:316be392ff7b9fe5
+  zero-one-bfs:
+    title: 0-1 BFS
+    summary: "Nejkratší cesty s vahami hran 0 nebo 1 v lineárním čase pomocí oboustranné fronty: hrany váhy 0 dopředu, hrany váhy 1 dozadu."
+    of: sha256:8a9ff68e8fb3c06f

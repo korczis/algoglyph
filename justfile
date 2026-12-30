@@ -229,6 +229,11 @@ describe-bench:
     cargo test --quiet --release -p algoglyph-runtime --lib -- --ignored --nocapture --test-threads=1 describing_every_package
 
 [group('rust')]
+[doc('Time deriving a function block from its source and one checked run of it (ADR 0045)')]
+block-bench:
+    cargo test --quiet --release -p algoglyph-runtime --lib -- --ignored --nocapture --test-threads=1 deriving_and_running_a_block
+
+[group('rust')]
 [doc('Carve a maze in the terminal, with the flags of maze-rs; e.g. just maze -x 20 -y 10 -a wilson -s')]
 maze *args:
     cargo run --quiet -p algoglyph-cli -- maze "$@"

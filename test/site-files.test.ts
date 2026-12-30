@@ -86,6 +86,7 @@ describe('the 404 page', () => {
   it('forwards a route typed as a path, and a route behind a wrong path', () => {
     expect(go(`${base}p/first-plate`, '?seed=7')).toBe(`${base}#/${'p/first-plate'}?seed=7`);
     expect(go(`${base}collection/`)).toBe(`${base}#/collection`);
+    expect(go(`${base}cs/p/first-plate`, '?seed=7')).toBe(`${base}cs/#/${'p/first-plate'}?seed=7`);
     expect(go(`${base}old/page`, '?x=1', '#/collection')).toBe(`${base}#/collection`);
   });
 

@@ -237,7 +237,7 @@ jobs:
         run: |
           scripts/wasm.sh
           scripts/kernel-alone.sh
-          cargo test -p algoglyph-cli -p algoglyph-runtime -p algoglyph-lab --locked
+          cargo test -p algoglyph-cli -p algoglyph-runtime -p algoglyph-lab -p algoglyph-cards --locked
           cargo run --quiet --locked -p algoglyph-cli -- capabilities export --check
           cargo run --quiet --locked -p algoglyph-cli -- algorithms readme --check
           node examples/pathfinding/mcp-client.mjs target/debug/algoglyph
@@ -278,6 +278,8 @@ jobs:
         run: |
           node scripts/i18n.mjs
           node scripts/i18n.mjs --self-test
+          node scripts/site-i18n.mjs --negative-control
+          node scripts/site-i18n.mjs
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Unit tests (algorithms against reference values, integrator invariants)
@@ -327,6 +329,8 @@ jobs:
       # refused; the 404 page opened in Chromium, served as Pages serves it (issue #159)
       - name: robots.txt, sitemap.xml, llms.txt and 404.html (scripts/site-files-check.mjs)
         run: |
+          node scripts/site-i18n.mjs --dist dist
+          AUDIT_CHANNEL='' node scripts/site-i18n-browser.mjs --dist dist
           node scripts/site-files-check.mjs --negative-control
           AUDIT_CHANNEL='' node scripts/site-files-check.mjs --dist dist
       # rule project.pages-are-papers: every paper and post has its sections, a gap is listed, planted
