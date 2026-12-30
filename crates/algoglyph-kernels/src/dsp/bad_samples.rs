@@ -228,6 +228,151 @@ fn am_gets_over_a_bad_sample() {
     gets_over("am", 0.25, 1.0);
 }
 
+/// `work`, or a failure when it takes longer than `seconds`: a loop that never ends would hold up the
+/// whole suite. Its thread then lives until the suite ends.
+fn within<T: Send + 'static>(seconds: u64, work: impl FnOnce() -> T + Send + 'static) -> T {
+    let (done, wait) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || done.send(work()));
+    match wait.recv_timeout(std::time::Duration::from_secs(seconds)) {
+        Ok(x) => x,
+        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => panic!("not done after {seconds} s"),
+        Err(_) => std::panic::resume_unwind(worker.join().expect_err("it ended without an answer")),
+    }
+}
+
+/// `count` symbols of QPSK, 40 000 a second.
+fn points(count: usize) -> Vec<C32> {
+    use super::modem::{linear::{Linear, LinearModulator}, pulse::Pulse, variants::Map};
+    let table = Map::Psk(4, 0.0).points().unwrap();
+    let mut seed = 11u32;
+    let labels: Vec<u32> = (0..count).map(|_| { seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223); (seed >> 16) % 4 }).collect();
+    let (mut x, mut iq) = (Vec::new(), Vec::new());
+    LinearModulator::new(Linear::new(table, Pulse::RootRaisedCosine { roll: 0.35, span: 8 }, 8)).unwrap().process(&labels, &mut x);
+    Resampler::<C32>::new(320_000.0, 5, 4, 30_000.0, 100_000.0, 60.0).process(&x, &mut iq);
+    Nco::new(-OFFSET, f64::from(RATE)).mix(&mut iq);
+    iq.iter_mut().for_each(|v| *v = C32::new(0.1 * v.re, 0.1 * v.im));
+    add_noise(&mut iq, -50.0, 7);
+    iq
+}
+
+/// Points come as symbols and hold again soon; how they lie is judged by the receiver's own lock.
+#[test]
+fn points_get_over_a_bad_sample_and_a_silence() {
+    const PART: usize = RATE as usize / 100;
+    let x = points(24_000);
+    let start = || {
+        let mut s = Stream::new("qpsk", RATE, OFFSET).unwrap();
+        s.set("symbol-rate", 40_000.0).unwrap();
+        s
+    };
+    /// Whether it holds after each 10 ms.
+    fn held(s: &mut Stream, iq: &[C32]) -> Vec<bool> {
+        iq.chunks(PART).map(|c| {
+            let mut out = Vec::new();
+            s.process(c, &mut out);
+            assert!(finite(&out) && s.status().row().iter().all(|v| v.is_finite()), "{:?}", s.status());
+            s.status().locked == 1.0
+        }).collect()
+    }
+    let mut worst = 0;
+    for bad in &BAD[..3] {
+        for (at, long) in [(0, 1), (100_000, 1), (100_000, 1_000), (100_000, 40_000)] {
+            let mut y = x.clone();
+            y[at..at + long].fill(C32::new(*bad, *bad));
+            let mut s = start();
+            let got = within(60, move || held(&mut s, &y));
+            let from = (at + long).div_ceil(PART);
+            let took = got.iter().rposition(|h| !h).map_or(0, |i| (i + 1).saturating_sub(from));
+            worst = worst.max(took);
+            assert!(took <= 10, "{bad} for {long} from {at}: holds after {took} times 10 ms");
+        }
+    }
+    println!("qpsk: holds again after {worst} times 10 ms");
+    let (first, silence) = within(120, move || {
+        let mut s = start();
+        held(&mut s, &x);
+        let silence = held(&mut s, &vec![C32::default(); 3 * RATE as usize]);
+        (held(&mut s, &x), silence)
+    });
+    assert!(!silence[silence.len() - 1], "a silence holds no points");
+    let took = first.iter().rposition(|h| !h).map_or(0, |i| i + 1);
+    assert!(took <= 10, "after a silence it holds after {took} times 10 ms");
+}
+
+/// A sideband's level lets go of a peak with 0.5 s, by its square: 2.3 s for each power of ten. That
+/// is the same for a strong station that leaves, and a quicker one would lift the noise in every
+/// pause of a voice. So one absurd sample mutes it until then, 2.3 s more for each power of ten.
+#[test]
+fn a_sideband_comes_back_from_a_sample_far_too_loud() {
+    let x = air("usb", 9.0);
+    let clean = Rx::new("usb").hear(&x);
+    let back = |loud: f32| {
+        let mut y = x.clone();
+        y[200_000] = C32::new(loud, loud);
+        let out = Rx::new("usb").hear(&y);
+        assert!(finite(&out), "{loud}");
+        // half as loud as without it, by blocks of 10 ms
+        let most = |v: &[f32]| v.iter().fold(0f32, |a, v| a.max(v.abs()));
+        let quiet = out.chunks(480).zip(clean.chunks(480)).rposition(|(a, b)| most(a) < 0.5 * most(b));
+        quiet.map_or(0.0, |i| (i + 1) as f64 * 0.01 - 0.5)
+    };
+    // both far above the tone, which adds its own part to a weaker peak
+    let (near, far) = (back(1e3), back(1e4));
+    println!("usb: back after {near:.2} s from 1e3, {far:.2} s from 1e4");
+    assert!((far - near - 2.303).abs() < 0.05, "{near} {far}");
+    // eleven powers more to the loudest there is
+    assert!(far + 11.0 * 2.303 < 35.0, "{far}");
+}
+
+/// The check changes no sample it lets through, so it changes no answer on good samples.
+#[test]
+fn a_good_sample_goes_through_bit_for_bit() {
+    let bits = |x: C32| (x.re.to_bits(), x.im.to_bits());
+    let few = [0.0, -0.0, f32::from_bits(1), -f32::from_bits(1), f32::MIN_POSITIVE, 1.0, -1.0, MAX_SAMPLE, -MAX_SAMPLE];
+    // and a walk through every exponent and both signs
+    let all: Vec<f32> = few.into_iter().chain((0..=u32::MAX).step_by(9_973).map(f32::from_bits)).collect();
+    let (mut good, mut none) = (0, 0);
+    for (i, &v) in all.iter().enumerate() {
+        for x in [C32::new(v, few[i % few.len()]), C32::new(few[i % few.len()], v)] {
+            if v.is_finite() && v.abs() <= MAX_SAMPLE {
+                assert_eq!(bits(x.or_silence()), bits(x), "{v:e}");
+                good += 1;
+            } else {
+                assert_eq!(bits(x.or_silence()), (0, 0), "{v:e}");
+                none += 1;
+            }
+        }
+    }
+    assert!(good > 500_000 && none > 100_000, "{good} {none}");
+    let next = f32::from_bits(MAX_SAMPLE.to_bits() + 1);
+    assert_eq!(bits(C32::new(next, 1.0).or_silence()), (0, 0));
+    // the channel's front gives what its parts give the samples as they came
+    let mut x = air("am", 0.1);
+    x[..few.len()].iter_mut().zip(few).for_each(|(x, v)| *x = C32::new(v, -v));
+    let mut front = Channelizer::new(RATE, OFFSET, 8e3, 4e4).unwrap();
+    let mut out = Vec::new();
+    front.process(&x, &mut out);
+    Nco::new(OFFSET, f64::from(RATE)).mix(&mut x);
+    assert!(front.plan().is_empty() && out.iter().zip(&x).all(|(a, b)| bits(*a) == bits(*b)) && out.len() == x.len());
+}
+
+#[test]
+fn a_parameter_that_is_no_number_is_refused() {
+    use super::fm::PlanError::Offset;
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_eq!(Channelizer::new(RATE, bad, 8e3, 4e4).err(), Some(Offset), "{bad}");
+        assert_eq!(WfmReceiver::new(RATE, bad, 50e-6).err(), Some(Offset), "{bad}");
+        assert_eq!(WfmReceiver::new(RATE, 0.0, bad).err(), Some(Offset), "{bad}");
+        assert_eq!(NfmReceiver::new(RATE, bad, 6e3, 5e3, 3e3).err(), Some(Offset), "{bad}");
+        assert_eq!(NfmReceiver::new(RATE, 0.0, 6e3, bad, 3e3).err(), Some(Offset), "{bad}");
+        assert_eq!(AmReceiver::new(RATE, bad, 9e3).err(), Some(Offset), "{bad}");
+        for id in ["wfm", "nfm", "am", "usb", "qpsk"] {
+            assert_eq!(Stream::new(id, RATE, bad).err(), Some(super::modem::stream::StreamError::Plan), "{id}, {bad}");
+        }
+    }
+    assert!(WfmReceiver::new(RATE, 0.0, -50e-6).is_err() && WfmReceiver::new(RATE, 0.0, 0.0).is_ok());
+}
+
 /// The loudest sample that still counts as one: AM's carrier comes down from it by its own time
 /// constant of 50 ms, about forty of them down to a hundredth of a carrier at -20 dBFS.
 #[test]
