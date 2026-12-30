@@ -18,7 +18,6 @@
 5% critical value 1.36/√n
 50% intervals covering
 99 % power bandwidth (measured)
-: vehicle}, overhead_periods, min_leg?, max_leg?, length_factor?}], hubs?: [ids], prebuilt?: [{from, to, mode}], params?: {payback_months, load_factor, transfer_periods, transfer_cost_per_unit, max_legs, k, budget?}}
 ; the other report is {0} s old, past the {1} s pairing limit
 ;; scripts/lib/vite-sources.mjs (src/ide/wasm-abi.ts) when the site was built.
 ;; {0}: the exports named ag_{1}_*, read from the module's bytes by
@@ -175,7 +174,6 @@ Dendrite (c = i)
 Detected
 Detected vs true
 Digits carried
-Dijkstra processed {0} fewer cells here ({1} against {2}): on this grid the proof in algorithm.lean rules that out, so this result is a fault of the engine and worth reporting.
 Dimensions
 Direct path: measured vs true delay
 Distance field
@@ -329,8 +327,6 @@ KS distance D
 Kaiser beta
 Karatsuba
 Kept: the largest {0} of {1} coefficients
-KeyQ
-KeyU
 Knots
 Křovák
 Křovák scale k
@@ -627,7 +623,6 @@ Show circles
 Show the c-plane map
 Show the target curve
 Sideband amplitudes
-Sidewinder
 Siegel disc
 Signal length (samples)
 Signal-to-noise ratio (dB)
@@ -647,7 +642,6 @@ Sinc-interpolated estimate
 Sine with a step and a burst
 Singular values at convergence
 Skew (log-normal σ)
-Slash
 Smooth-minimum radius k
 Soft shadows
 Sort and sweep
@@ -799,7 +793,6 @@ Zoom out ×3
 Zoomed to the stencil, x₀ ± 2.5h
 a diagram of the controls: the whole sequence is computed once when a control changes and drawn as it stands
 a function block carries its source and contract
-a non-negative integer
 action id {0} appears twice
 actions must list 1 to {0} actions
 actions[{0}] must be an object
@@ -837,9 +830,6 @@ best objective
 bin (Hz)
 bin {0}, {1} dB
 bits alone
-blocked must list [x, y] tiles
-blocked[{0}] must be [x, y] inside the map
-bridges must be openttd://bridges' data ({types: [{price, min_length, max_length, available}]})
 brown
 browse {0} {1} {2}
 buried in leakage
@@ -855,10 +845,6 @@ coefficients n
 combined
 converged: counter {0} (sum of writes {1}), set {{2}}
 correct digits
-costs must be an object
-costs.{0} must be a number 0..1e6
-costs: bridgeSpan and tunnelSpan come from prices, not from the caller
-costs: {0}
 coverage-{0}-title
 crates/algoglyph-kernels/src/sorting/algorithms/{0}.rs
 crates/{0}/src
@@ -869,12 +855,6 @@ data
 decimal digits
 degree
 degree n
-demands must list 1 to {0} demands
-demands[{0}] must be an object
-demands[{0}] needs an id and a cargo
-demands[{0}].production_cost must be a non-negative number
-demands[{0}].{1} must be a non-negative number
-demands[{0}]: from and to must be two different places
 designing in the capability worker
 designing the new setting; the readouts are of the last design
 designing the new setting…
@@ -922,15 +902,10 @@ from {0} batches of {1} runs
 from,to,cost A,B,4
 function evaluations
 gcd
-give either map (openttd://map) or heights, not both
 great-circle error
 groups (gaps above 0.001)
 h = 2^−{0} … 2^−{1}, where truncation sets the error
 harmonics K
-heights must list the map's rows
-heights: the map must be 3 to {0} tiles, rows of equal length (2 hex digits a tile, or numbers)
-heights: tile ({0}, {1}) has corners {2}, more than OpenTTD's 2 apart
-hubs must list up to {0} place ids
 id from label kind unit index fields
 ide-{0}.rhai
 ies cite
@@ -965,7 +940,6 @@ longest orbit
 longitude (°)
 loss
 loss rate
-map must be openttd://map's data ({width, height, heights, types, ...})
 max iterations
 max |Xᵀr| (normal equations)
 max |f - p|
@@ -981,13 +955,6 @@ minus {0}
 model must be an object
 model.{0} must be a number {1}..{2}
 model: {0}
-modes must list 1 to {0} modes
-modes[{0}] needs a mode name
-modes[{0}] needs a vehicle, or vehicles keyed by cargo
-modes[{0}].vehicle must be {1}
-modes[{0}].vehicles must map each cargo to its vehicle
-modes[{0}].vehicles.{1} must be {2}
-modes[{0}]: build_per_tile, terminal and overhead_periods must be non-negative numbers
 modulator
 mono
 mono, left {0} Hz{1}, RDS; noise {2} dBFS against a carrier at {3} dBFS
@@ -1060,11 +1027,6 @@ overshoots
 p(x) by Horner
 p(x) of degree {0}, evaluated left to right
 parabola
-params.k must be an integer 1..256
-params.max_legs must be 1 or 2
-params.one_per_source must be a boolean
-params.{0} must be a non-negative number
-params: {0}
 partial sum
 pass to {0} Hz, stop from {1} Hz at {2} dB, at {3} samples a second
 paths
@@ -1082,19 +1044,13 @@ pilot not locked
 pink
 pivot
 pixel noise (relative standard error)
-places must list 1 to {0} places
-places: an id appears twice
-places[{0}] must be {id, x, y} with integer tile coordinates
 player {0}
 playing the sweep
 population mean
 positives caught
 posterior mean
 preamble
-prebuilt must list {from, to, mode} legs already built
 predicted probability
-prices must be openttd://economy/prices' data ({prices: {build_rail, ...}})
-prices.prices.build_rail must be a positive amount: every cost is a multiple of it
 primary rays cut at the step limit
 primary rays that escaped
 primary rays that hit
@@ -1104,7 +1060,6 @@ project length
 pulse over the whole band's noise (dB)
 r[lag]
 radius {0}
-railtype must be an openttd://railtypes entry with build_cost or cost_multiplier (plain rail: leave it out)
 ranges of the {0} inputs
 raw scores, each column shaded on its own range
 ray-object tests / ray
@@ -1129,10 +1084,6 @@ row {0} −= f · row {1}
 rows rendered
 rows reordered best first
 rule must be "bland" or "dantzig"
-rules must be an object
-rules.{0} must be a boolean
-rules.{0} must be a non-negative integer
-rules: {0}
 run [json]
 rung k
 runs must be an integer 1..{0} with runs × tasks at most {1}
@@ -1184,11 +1135,6 @@ tasks[{0}].after must name earlier tasks only, by index 0..{1}
 tasks[{0}]: durations must be finite with 0 <= a <= m <= b and a < b
 terms
 terms N
-terrain must be openttd://map/terrain's data ({slopes, buildable, vehicles, ...})
-terrain, prices and bridges are read with map (openttd://map), not with heights
-terrain.slopes[{0}] says tile ({1}, {2}) has Slope {3}, its heights give {4}: read map and terrain at the same moment
-terrain.{0} must be rows of {1} character a tile
-terrain.{0} must be rows of {1} characters a tile
 the block carries no contract
 the block has no source
 the edge from {0} to {1} carries {2} entr{3} of paths by labels
@@ -1196,8 +1142,6 @@ the epicycles turn in continuous time: its speed scales simulated time
 the input must be an object {A, b, c, rule?}
 the input must be an object {actions, cash, loan?, max_loan?}
 the input must be an object {from, to, width, seed, model?, drag?}
-the input must be an object {heights, types?, roads?, blocked?, from, to, costs?, rules?, meta?} or {map, ways?, from, to, ...}
-the input must be an object {places, demands, modes, hubs?, prebuilt?, params?}
 the input must be an object {successes, failures, prior?, credible?, cells?}
 the input must be an object {tasks, runs?, lambda?, seed?}
 the microphone, its newest {0} samples at {1}
@@ -1230,8 +1174,6 @@ vertex {0}: {1} {2}
 view centre
 view width
 waiting for an even/odd pair
-ways must be openttd://map/ways' data ({roads, occupancy, ...})
-ways.occupancy must list {x, y, ...} tiles
 weak
 weight of {0}
 weights {0}
@@ -1274,7 +1216,6 @@ yours
 {0} (first {1})
 {0} (guarantee: at least {1} on rows split at random)
 {0} (guarantee: at least {1})
-{0} (letters CRrHTSWVIBO, one a tile)
 {0} (mean distance to the centroid)
 {0} (nothing merges in a chain, so no merge bias)
 {0} (residual {1} of {2})
@@ -1323,10 +1264,6 @@ yours
 {0} items, {1} supporting vertices
 {0} losses, in their order
 {0} ms per bit
-{0} must be a tile inside the map (x < {1}, y < {2})
-{0} must be {x, y, dir?}
-{0} must be {x, y, dir}
-{0} must have {1} rows, one per row of heights
 {0} of an event
 {0} of {1} (Lamé bound {2})
 {0} of {1} (bit-reversed input)
@@ -1384,7 +1321,6 @@ yours
 {0}, the {1} quantile
 {0}, {1} and {2} Hz
 {0}. The block still runs its last working version.
-{0}.dir must be one of {1}
 {0}/blob/main/catalogue/entries/{1}.md
 {0}: a {1} action needs its step or the game's loan_step to know what one press moves
 {0}: amount {1} is not a whole number of steps of {2}
@@ -1405,16 +1341,10 @@ yours
 {0}; uphill moves taken {1}
 {0}; {1} at or beyond VaR averaged
 {0}; {1} flipped
-{0}[{1}] is malformed at tile {2}
-{0}[{1}] must be a string
-{0}[{1}] must have {2} integers 0..255
 {0}|cap{1}|seed{2}|o{3}|t{4}|e{5}|{6}
 {A: number[][], b: number[] (each >= 0), c: number[], rule?: "bland" | "dantzig"}: maximise c·x, A x <= b, x >= 0
 {actions: [{id, kind, label?, cost?, income?, loan?, repeat? | amount?+step?, after?: [ids], params?: {the executor's arguments, carried onto each step}}], cash, loan?, max_loan?, loan_step? (openttd://companies loan_step: the step of repay/repay_loan/borrow actions that give none)}
 {from: [x, y], to: [x, y], width (target px), seed (integer >= 0), model?: {fitts_a, fitts_b, rate_hz, curvature, overshoot_from, tremor, speed}, drag?: boolean}
-{map?: openttd://map data, ways?, terrain?, prices?, bridges?, railtype? | heights: string[] (2 hex digits a tile) | number[][], types?: string[], roads?: string[] (1 hex digit a tile), blocked?: [x, y][], from: {x, y, dir: NE|SE|SW|NW}, to: {x, y, dir?}, costs?, rules?, meta?: boolean}. from and to are the station tiles themselves (a station site's end tile, not the tile beyond it): the plan starts on the tile after from and stops on the tile before to. Pieces and spans keep their shape: track {kind, x, y, track, piece, heading, z, foundation, incline, crossing, cleared}; bridge or tunnel {kind, from, to, heading, axis, length, z, foundations}
-{name, price, running_per_year, capacity >= 1, speed_kmh >= 1} (the effective speed; a train is its whole consist)
-{places: [{id, x, y}], demands: [{id, from, to, cargo, volume, payment, td1, td2, two_way?, production_cost?}], modes: [{mode, build_per_tile, terminal, vehicle?: {name, price, running_per_year, capacity, speed_kmh}, vehicles?: {
 {successes, failures, prior?: "flat" | "jeffreys" | "sceptical" | "hopeful" | [a, b], credible?: 0.8 | 0.9 | 0.95 | 0.99, cells?: 100 | 200 | 400}
 {tasks: [{name?, a, m, b, after: number[]}] in topological order, runs? (default 10000), lambda? (default 4), seed? (default 1)}
 |H(e^{jω})|: from the impulse response, and evaluated

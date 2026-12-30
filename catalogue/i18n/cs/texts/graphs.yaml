@@ -11,6 +11,15 @@ same:
   - Camera
   - Dijkstra {0} · A* {1}
   - Louvain
+  - KeyQ
+  - KeyU
+  - Sidewinder
+  - Slash
+  - "costs: {0}"
+  - "rules: {0}"
+  - ": vehicle}, overhead_periods, min_leg?, max_leg?, length_factor?}], hubs?: [ids], prebuilt?: [{from, to, mode}], params?: {payback_months, load_factor, transfer_periods, transfer_cost_per_unit, max_legs, k, budget?}}"
+  - "params: {0}"
+  - "{places: [{id, x, y}], demands: [{id, from, to, cargo, volume, payment, td1, td2, two_way?, production_cost?}], modes: [{mode, build_per_tile, terminal, vehicle?: {name, price, running_per_year, capacity, speed_kmh}, vehicles?: {"
 texts:
   Flags: Příznaky
   Every third edge carries one flag, the flags taken in turn; a path's labels are the flags of all its edges.: Každá třetí hrana nese jeden příznak, příznaky se střídají; označení cesty tvoří příznaky všech jejích hran.
@@ -356,3 +365,64 @@ texts:
   0 (target not reachable): 0 (cíl není dosažitelný)
   Path costs: Ceny cest
   "A* processed {0} cells, Dijkstra {1}: {2} fewer on this map. Dijkstra spreads out evenly in every direction; A* takes first the cells whose cost so far plus Manhattan distance to the goal is smallest, so cells pointing away from the goal wait, and many are never needed.": "A* zpracoval {0} {0?buňku|buňky|buněk}, Dijkstra {1}: na této mapě o {2} méně. Dijkstrův algoritmus se šíří do všech stran stejně; A* bere nejdřív buňky s nejmenším součtem dosavadní ceny a manhattanské vzdálenosti k cíli, takže buňky mířící pryč od cíle čekají a mnohé nejsou nikdy potřeba."
+  "Dijkstra processed {0} fewer cells here ({1} against {2}): on this grid the proof in algorithm.lean rules that out, so this result is a fault of the engine and worth reporting.": "Dijkstrův algoritmus tu zpracoval o {0} buněk méně ({1} proti {2}): na této mřížce to důkaz v algorithm.lean vylučuje, takže je tento výsledek chyba enginu a stojí za nahlášení."
+  a non-negative integer: nezáporné celé číslo
+  blocked must list [x, y] tiles: blocked musí vypisovat políčka [x, y]
+  blocked[{0}] must be [x, y] inside the map: blocked[{0}] musí být [x, y] uvnitř mapy
+  "bridges must be openttd://bridges' data ({types: [{price, min_length, max_length, available}]})": "bridges musí být data z openttd://bridges ({types: [{price, min_length, max_length, available}]})"
+  costs must be an object: costs musí být objekt
+  costs.{0} must be a number 0..1e6: costs.{0} musí být číslo 0..1e6
+  "costs: bridgeSpan and tunnelSpan come from prices, not from the caller": "costs: bridgeSpan a tunnelSpan pocházejí z prices, ne od volajícího"
+  give either map (openttd://map) or heights, not both: zadejte buď map (openttd://map), nebo heights, ne obojí
+  heights must list the map's rows: heights musí vypisovat řádky mapy
+  "heights: the map must be 3 to {0} tiles, rows of equal length (2 hex digits a tile, or numbers)": "heights: mapa musí mít 3 až {0} políček a stejně dlouhé řádky (2 šestnáctkové číslice na políčko, nebo čísla)"
+  "heights: tile ({0}, {1}) has corners {2}, more than OpenTTD's 2 apart": "heights: políčko ({0}, {1}) má rohy {2}, víc než 2 od sebe, které OpenTTD dovoluje"
+  map must be openttd://map's data ({width, height, heights, types, ...}): map musí být data z openttd://map ({width, height, heights, types, ...})
+  "prices must be openttd://economy/prices' data ({prices: {build_rail, ...}})": "prices musí být data z openttd://economy/prices ({prices: {build_rail, ...}})"
+  "prices.prices.build_rail must be a positive amount: every cost is a multiple of it": "prices.prices.build_rail musí být kladná částka: každá cena je jejím násobkem"
+  "railtype must be an openttd://railtypes entry with build_cost or cost_multiplier (plain rail: leave it out)": "railtype musí být položka z openttd://railtypes s build_cost nebo cost_multiplier (obyčejná trať: vynechte)"
+  rules must be an object: rules musí být objekt
+  rules.{0} must be a boolean: rules.{0} musí být logická hodnota
+  rules.{0} must be a non-negative integer: rules.{0} musí být nezáporné celé číslo
+  terrain must be openttd://map/terrain's data ({slopes, buildable, vehicles, ...}): terrain musí být data z openttd://map/terrain ({slopes, buildable, vehicles, ...})
+  terrain, prices and bridges are read with map (openttd://map), not with heights: terrain, prices a bridges se čtou s map (openttd://map), ne s heights
+  "terrain.slopes[{0}] says tile ({1}, {2}) has Slope {3}, its heights give {4}: read map and terrain at the same moment": "terrain.slopes[{0}] říká, že políčko ({1}, {2}) má Slope {3}, jeho výšky dávají {4}: přečtěte map a terrain ve stejném okamžiku"
+  terrain.{0} must be rows of {1} character a tile: "terrain.{0} musí být řádky, na políčko znaků: {1}"
+  terrain.{0} must be rows of {1} characters a tile: "terrain.{0} musí být řádky se znaky na políčko: {1}"
+  the input must be an object {heights, types?, roads?, blocked?, from, to, costs?, rules?, meta?} or {map, ways?, from, to, ...}: vstup musí být objekt {heights, types?, roads?, blocked?, from, to, costs?, rules?, meta?} nebo {map, ways?, from, to, ...}
+  ways must be openttd://map/ways' data ({roads, occupancy, ...}): ways musí být data z openttd://map/ways ({roads, occupancy, ...})
+  ways.occupancy must list {x, y, ...} tiles: ways.occupancy musí vypisovat políčka {x, y, ...}
+  "{0} (letters CRrHTSWVIBO, one a tile)": "{0} (písmena CRrHTSWVIBO, jedno na políčko)"
+  "{0} must be a tile inside the map (x < {1}, y < {2})": "{0} musí být políčko uvnitř mapy (x < {1}, y < {2})"
+  "{0} must be {x, y, dir?}": "{0} musí být {x, y, dir?}"
+  "{0} must be {x, y, dir}": "{0} musí být {x, y, dir}"
+  "{0} must have {1} rows, one per row of heights": "{0} musí mít tolik řádků, kolik jich mají heights: {1}"
+  "{0}.dir must be one of {1}": "{0}.dir musí být jedna z hodnot {1}"
+  "{0}[{1}] is malformed at tile {2}": "{0}[{1}] má chybu u políčka {2}"
+  "{0}[{1}] must be a string": "{0}[{1}] musí být řetězec"
+  "{0}[{1}] must have {2} integers 0..255": "{0}[{1}] musí mít celá čísla 0..255 v počtu {2}"
+  "{map?: openttd://map data, ways?, terrain?, prices?, bridges?, railtype? | heights: string[] (2 hex digits a tile) | number[][], types?: string[], roads?: string[] (1 hex digit a tile), blocked?: [x, y][], from: {x, y, dir: NE|SE|SW|NW}, to: {x, y, dir?}, costs?, rules?, meta?: boolean}. from and to are the station tiles themselves (a station site's end tile, not the tile beyond it): the plan starts on the tile after from and stops on the tile before to. Pieces and spans keep their shape: track {kind, x, y, track, piece, heading, z, foundation, incline, crossing, cleared}; bridge or tunnel {kind, from, to, heading, axis, length, z, foundations}": "{map?: data openttd://map, ways?, terrain?, prices?, bridges?, railtype? | heights: string[] (2 šestnáctkové číslice na políčko) | number[][], types?: string[], roads?: string[] (1 šestnáctková číslice na políčko), blocked?: [x, y][], from: {x, y, dir: NE|SE|SW|NW}, to: {x, y, dir?}, costs?, rules?, meta?: boolean}. from a to jsou sama políčka stanic (koncové políčko stanice, ne políčko za ním): plán začíná na políčku za from a končí na políčku před to. Kusy a rozpětí si drží tvar: track {kind, x, y, track, piece, heading, z, foundation, incline, crossing, cleared}; bridge nebo tunnel {kind, from, to, heading, axis, length, z, foundations}"
+  demands must list 1 to {0} demands: demands musí vypisovat poptávky v počtu 1 až {0}
+  demands[{0}] must be an object: demands[{0}] musí být objekt
+  demands[{0}] needs an id and a cargo: demands[{0}] potřebuje id a cargo
+  demands[{0}].production_cost must be a non-negative number: demands[{0}].production_cost musí být nezáporné číslo
+  demands[{0}].{1} must be a non-negative number: demands[{0}].{1} musí být nezáporné číslo
+  "demands[{0}]: from and to must be two different places": "demands[{0}]: from a to musí být dvě různá místa"
+  hubs must list up to {0} place ids: hubs smí vypisovat id míst v počtu nejvýš {0}
+  modes must list 1 to {0} modes: modes musí vypisovat druhy dopravy v počtu 1 až {0}
+  modes[{0}] needs a mode name: modes[{0}] potřebuje název mode
+  modes[{0}] needs a vehicle, or vehicles keyed by cargo: modes[{0}] potřebuje vehicle, nebo vehicles s klíčem podle nákladu
+  modes[{0}].vehicle must be {1}: modes[{0}].vehicle musí být {1}
+  modes[{0}].vehicles must map each cargo to its vehicle: modes[{0}].vehicles musí každému nákladu přiřadit jeho vozidlo
+  modes[{0}].vehicles.{1} must be {2}: modes[{0}].vehicles.{1} musí být {2}
+  "modes[{0}]: build_per_tile, terminal and overhead_periods must be non-negative numbers": "modes[{0}]: build_per_tile, terminal a overhead_periods musí být nezáporná čísla"
+  params.k must be an integer 1..256: params.k musí být celé číslo 1..256
+  params.max_legs must be 1 or 2: params.max_legs musí být 1 nebo 2
+  params.one_per_source must be a boolean: params.one_per_source musí být logická hodnota
+  params.{0} must be a non-negative number: params.{0} musí být nezáporné číslo
+  places must list 1 to {0} places: places musí vypisovat místa v počtu 1 až {0}
+  "places: an id appears twice": "places: některé id se opakuje"
+  places[{0}] must be {id, x, y} with integer tile coordinates: places[{0}] musí být {id, x, y} s celočíselnými souřadnicemi políčka
+  prebuilt must list {from, to, mode} legs already built: prebuilt musí vypisovat už postavené úseky {from, to, mode}
+  the input must be an object {places, demands, modes, hubs?, prebuilt?, params?}: vstup musí být objekt {places, demands, modes, hubs?, prebuilt?, params?}
+  "{name, price, running_per_year, capacity >= 1, speed_kmh >= 1} (the effective speed; a train is its whole consist)": "{name, price, running_per_year, capacity >= 1, speed_kmh >= 1} (účinná rychlost; vlak je celá souprava)"
