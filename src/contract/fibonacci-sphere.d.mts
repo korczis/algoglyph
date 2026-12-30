@@ -2,8 +2,9 @@ export interface SphereInput { vertices: number; start: number; edges: number[][
 export const MAX_VERTICES: number;
 export const MAX_EDGES: number;
 export const COORDINATE_ERROR: number;
-export const MEAN_ERROR: number;
 export const SPACING: [number, number];
+/** How far a mean may lie from the true one after so many additions. */
+export function meanError(additions: number): number;
 /** 1 in the oracle's scaled integers. */
 export const ONE: bigint;
 /** The golden angle π(3 − √5), scaled by ONE. */

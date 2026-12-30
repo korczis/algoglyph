@@ -34,7 +34,7 @@ fn meta() {
         entry: "fibonacci-sphere",
         params: #{
             vertices: #{ min: 2, max: 400, help: "how many points; the vertices are 0 to n − 1" },
-            start: #{ min: 0, max: 399, help: "the vertex that takes the first point, at the top" },
+            start: #{ min: 0, max: 399, help: "the vertex that takes the first point, the highest of all" },
             edges: #{ max_items: 4000, help: "undirected edges [from, to], at least one of them between two different vertices" },
         },
     }
@@ -194,7 +194,7 @@ fn run(input) {
 
 // Independent of `run`: no search is made and no angle is reduced. The directions are the powers of
 // one, found by halving the golden angle six times and squaring back; a distance follows from two
-// heights and the turn between them. The order is judged by what only a breadth-first order does.
+// heights and the turn between them. How far the two ways may differ is counted, not chosen. The order is judged by what only a breadth-first order does.
 fn check(input, output) {
     let n = input.vertices;
     let placed = output.placed;
@@ -210,10 +210,11 @@ fn check(input, output) {
         slot[p.vertex] = k;
     }
     let turns = powers(n);
+    let slack = 470.0 * n.to_float() * rounding();
     for (p, i) in placed {
         let y = 1.0 - (2 * i + 1).to_float() / n.to_float();
         let r = (1.0 - y * y).sqrt();
-        if apart(p.y, y) || apart(p.x, r * turns[i][0]) || apart(p.z, r * turns[i][1]) {
+        if apart(p.y, y, slack) || apart(p.x, r * turns[i][0], slack) || apart(p.z, r * turns[i][1], slack) {
             return false;
         }
     }
@@ -233,16 +234,31 @@ fn check(input, output) {
             pair_sum += distance(i, j, n, turns);
         }
     }
-    if apart(output.mean_edge_chord, edge_sum / (m - loops).to_float())
-        || apart(output.mean_pair_chord, 2.0 * pair_sum / (n * (n - 1)).to_float()) {
+    if apart(output.mean_edge_chord, edge_sum / (m - loops).to_float(), mean_slack(n, m))
+        || apart(output.mean_pair_chord, 2.0 * pair_sum / (n * (n - 1)).to_float(), mean_slack(n, n * (n - 1) / 2)) {
         return false;
     }
     let searches = searches_in(input, placed, slot);
     searches > 0 && output.searches == searches && output.edges_examined == 2 * m - loops
 }
 
-fn apart(a, b) {
-    (a - b).abs() > 0.00000000001
+// One rounding is off by at most this share, 2^−53.
+fn rounding() { 1.0 / 9007199254740992.0 }
+
+// The bounds, in roundings. The golden angle is off by 14 (π, √5 and the difference 3 − √5), so i of
+// them by 14i. One turn starts 4 off, doubles its error and adds 3 in each of six squarings, which
+// makes 4 · 64 + 3 · 63 = 445, and each multiplication adds 3: i turns are off by 448i. That is 462(n − 1)
+// for the last point, and the radius, the height and the other way's own error fit in the 8n left of 470n.
+//
+// A chord d comes from d², which is off by at most 2 · 470n, so d is off by that over 2d. No two points
+// are nearer than 2.6/√n, which makes at most 181 n√n. A sum of k chords, none above 2, loses 2k in each
+// of the two ways; 190 and 40 leave room for the roots, the divisions and the other way's chords.
+fn mean_slack(n, k) {
+    (190.0 * n.to_float() * n.to_float().sqrt() + 4.0 * k.to_float() + 40.0) * rounding()
+}
+
+fn apart(a, b, slack) {
+    (a - b).abs() > slack
 }
 
 // [cos, sin] of 0 to n − 1 golden angles.

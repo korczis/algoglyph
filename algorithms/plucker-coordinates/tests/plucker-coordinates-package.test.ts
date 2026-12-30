@@ -3,7 +3,7 @@
 // moments), and what a side product must keep when the same lines are given otherwise.
 import { describe, expect, it } from 'vitest';
 import { rng } from '../../../scripts/lib/mcp-certificates-core.mjs';
-import { along, cross, dot, project, screen, type V3 } from '../../../src/core/space3';
+import { alongOnGrid, cross, dot, GRID, project, screen, type V3 } from '../../../src/core/space3';
 import { CUBE, makeInput } from '../../../src/engines/geometry/input';
 import { record } from '../../../src/engines/geometry/trace';
 import { kernel, type LinePair } from '../../../src/kernels/geometry/plucker-coordinates';
@@ -121,7 +121,7 @@ describe('the drawing of lines in space', () => {
     const { lines } = makeInput('lines3', 'skew-lines', 20, 3);
     for (const l of lines) for (const m of lines) {
       if (l === m) continue;
-      const { foot, dir } = along(l, m);
+      const { foot, dir } = alongOnGrid(l, m);
       expect(dir).not.toBeNull();
       expect(foot[0] * dir![0] + foot[1] * dir![1]).toBeCloseTo(0, 6);
       expect(Math.sign(foot[0] * dir![1] - foot[1] * dir![0])).toBe(volume(l, m) > 0n ? 1 : -1);
@@ -129,8 +129,25 @@ describe('the drawing of lines in space', () => {
   });
 
   it('has no direction for a parallel line, and its distance as the foot', () => {
-    const { foot, dir } = along([0, 0, 0, 0, 0, 2], [3, 4, 0, 3, 4, -9]);
+    const { foot, dir } = alongOnGrid([0, 0, 0, 0, 0, 2], [3, 4, 0, 3, 4, -9]);
     expect(dir).toBeNull();
     expect(Math.hypot(...foot)).toBeCloseTo(5, 12);
+  });
+
+  it('tells parallel from nearly parallel as far out as its grid goes, and refuses what lies off it', () => {
+    const G = GRID, long = [-G, -G, -G, G, G, G - 1], shifted = [-G, 1 - G, -G, G, G, G - 1];
+    expect(alongOnGrid(long, [-G, -G, 1 - G, G, G, G]).dir).toBeNull();
+    // their directions' largest cross product is 1
+    expect(alongOnGrid(long, [1 - G, -G, -G, G, G - 1, G - 2]).dir).not.toBeNull();
+    const { foot, dir } = alongOnGrid(long, shifted);
+    expect([...foot, ...dir!].every(Number.isFinite)).toBe(true);
+    expect(Math.hypot(...dir!)).toBeCloseTo(1, 12);
+    // these two are parallel, but their cross product in doubles is not zero
+    const a = [0, 0, 0, 0.1, 0.2, 0.3], b = [1, 0, 0, 1 + 0.1 * 3, 0.2 * 3, 0.3 * 3];
+    const off = (l: number[]): V3 => [l[3] - l[0], l[4] - l[1], l[5] - l[2]];
+    expect(cross(off(a), off(b))).not.toEqual([0, 0, 0]);
+    expect(() => alongOnGrid(a, b)).toThrow(/integer coordinates/);
+    expect(() => alongOnGrid([0, 0, 0, 0, 0, G + 1], long)).toThrow(RangeError);
+    expect(() => alongOnGrid(long, [0, 0, NaN, 0, 0, 1])).toThrow(RangeError);
   });
 });

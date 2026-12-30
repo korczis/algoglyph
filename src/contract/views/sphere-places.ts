@@ -1,7 +1,7 @@
 // The view of the `sphere-places` trace adapter (fibonacci-sphere): the sphere from a fixed place, the
 // points taken so far and the edges whose two ends have a point, the newest vertex with the one it was
 // met from. Discovered by src/contract/views.ts. Numbers and fixed words only.
-import { dot, project, type V3 } from '../../core/space3';
+import { dot, EYE, project, type V3 } from '../../core/space3';
 import type { SphereInput } from '../fibonacci-sphere.mjs';
 import { VALIDATORS } from '../registry.mjs';
 import { applied, num, OUT_OF_RANGE } from '../search-view';
@@ -13,7 +13,6 @@ interface Row { step: number; vertex: number; from: number; x: number; y: number
 const W = 640;
 const H = 360;
 const R = 160;
-const EYE: V3 = [4, -7, 3.5];
 const FAR = Math.sqrt(dot(EYE, EYE));
 
 /** On the page, and from −1 at the back to 1 in front. The script's axis is y; here it points up. */

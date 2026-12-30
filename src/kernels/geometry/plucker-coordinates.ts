@@ -1,4 +1,4 @@
-import { along, project, type V3 } from '../../core/space3';
+import { alongOnGrid, project, type V3 } from '../../core/space3';
 import { line, type GeometryKernel, type Line3, type Mark } from '../../engines/geometry/trace';
 
 export type Relation = 'counterclockwise' | 'clockwise' | 'meet' | 'parallel' | 'same';
@@ -57,7 +57,7 @@ export const kernel: GeometryKernel = {
       { t: 'x', x: EYE.x, y: EYE.y + EYE.r + 45, s: 'Along the first line', align: 'c', a: 200 }]);
 
     const eye = (i: number, j: number, c?: number): Mark[] => {
-      const { foot, dir } = along(L[i], L[j]);
+      const { foot, dir } = alongOnGrid(L[i], L[j]);
       const k = EYE.r / wide;
       const x = EYE.x + k * foot[0]; const y = EYE.y + k * foot[1];
       const out: Mark[] = [];

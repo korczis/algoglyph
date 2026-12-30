@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { rng } from '../../../scripts/lib/mcp-certificates-core.mjs';
 import {
-  DIRECTIONS, distance, goldenAngle, lattice, MAX_EDGES, MAX_VERTICES, meanEdge, meanPair, ONE, placement, type SphereInput,
+  DIRECTIONS, distance, goldenAngle, lattice, MAX_EDGES, MAX_VERTICES, meanEdge, meanPair, ONE, placement, type SphereInput, meanError,
 } from '../../../src/contract/fibonacci-sphere.mjs';
 import { ADAPTERS, ORACLES, preconditionFailures, VALIDATORS } from '../../../src/contract/registry.mjs';
 import { evaluate, mutate, type Contract } from '../../../src/contract/run';
@@ -131,13 +131,29 @@ describe('the oracle', () => {
       [at(5, { x: placed[4].x, y: placed[4].y, z: placed[4].z }), [POINTS, EVEN]],
       // the same height on the far side: the caps hold, the neighbours do not
       [at(6, { x: -placed[6].x, z: -placed[6].z }), [POINTS, EVEN]],
-      [{ mean_edge_chord: good.mean_edge_chord + 1e-11 }, [MEANS]],
+      [{ mean_edge_chord: good.mean_edge_chord + 1e-13 }, [MEANS]],
+      [{ mean_pair_chord: good.mean_pair_chord - 1e-13 }, [MEANS]],
+      // what only reads as the number is not the number
+      [{ mean_edge_chord: String(good.mean_edge_chord) }, [MEANS]],
+      [{ mean_pair_chord: [good.mean_pair_chord] }, [MEANS]],
+      [{ mean_edge_chord: NaN }, [MEANS]],
+      [at(5, { x: String(placed[5].x) }), [POINTS, EVEN]],
       [{ mean_pair_chord: 4 / 3 }, [MEANS]],
       [{ mean_pair_chord: undefined }, [MEANS]],
       [{ edges_examined: 13 }, [COUNT]],
       [{ searches: 1 }, [COUNT]],
     ];
     for (const [change, violated] of wrong) expect(named(input, { ...good, ...change }), JSON.stringify(change)).toEqual(violated);
+  });
+
+  it('bounds a mean by its additions, below 1e-12 for every request, and matches no case to a string', () => {
+    expect(meanError(MAX_EDGES)).toBeLessThan(1e-12);
+    expect(meanError(2 * MAX_VERTICES)).toBeLessThan(meanError(MAX_EDGES));
+    // the coordinates alone: 2√3 · 5e-16, and 8 roundings of a number of at most 2
+    expect(meanError(0)).toBeCloseTo(2 * Math.sqrt(3) * 5e-16 + 16 * 2 ** -53, 28);
+    const c = cases[0], placed = c.expect.order.map((vertex: number) => ({ vertex }));
+    expect(oracle.matchesCase(c, { ...c.expect, placed })).toBeNull();
+    expect(oracle.matchesCase(c, { ...c.expect, placed, mean_edge_chord: String(c.expect.mean_edge_chord) })).toMatch(/expected/);
   });
 
   it('refuses a reference case that is wrong, or outside the bounds, and matches only the right answer', () => {

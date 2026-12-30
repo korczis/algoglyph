@@ -13928,10 +13928,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:5ddc3f662159711b013e3ab498f52d7a7f2ccfd39b46c4519909e422eb85c0e3",
+        "contract_digest": "sha256:81e50f85b2536857fcd5698e7532e468074715c40ef89e3943603cc18ac37ec7",
         "origin": {
           "check": true,
-          "digest": "sha256:321e92b294eabb068cae9a0834b8c326553a0ca915776dc8babb6f001af784fe",
+          "digest": "sha256:11724bb67292096976e024f3b7bc19fc1a9a3c3c7aa4d731bd0cd706c18ecd32",
           "entry": "fibonacci-sphere",
           "kind": "rhai",
           "package": "fibonacci-sphere",
@@ -14001,7 +14001,7 @@
           },
           {
             "default": 0,
-            "help": "the vertex that takes the first point, at the top",
+            "help": "the vertex that takes the first point, the highest of all",
             "label": "Start",
             "max": 399,
             "min": 0,
@@ -14201,7 +14201,7 @@
             "type": "array"
           },
           "start": {
-            "description": "the vertex that takes the first point, at the top",
+            "description": "the vertex that takes the first point, the highest of all",
             "maximum": 399,
             "minimum": 0,
             "type": "integer"

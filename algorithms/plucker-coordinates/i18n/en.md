@@ -44,7 +44,7 @@ up to that size every number is an integer that a double holds exactly.
 
 ## teaching
 
-Hold one pencil upright and point it at your eye: it becomes a dot. Move a second pencil past it and
+Point one pencil at your eye: it becomes a dot. Move a second pencil past it and
 say whether it goes around the dot with the clock or against it. Turn the first pencil around and ask
 again, then turn the second as well. The sign changes with every turn, and exchanging the two pencils
 does not change it. Only then write the six numbers down. Leave zero for last, and let the class find

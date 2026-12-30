@@ -28,7 +28,8 @@ measured.
 
 Placing the vertices costs one step for each vertex and two for each edge (one for a loop), so it grows with the size
 of the graph. Finding the mean over all pairs takes n(n − 1)/2 distances, 79,800 of them for 400
-points, and is most of the work. It depends on n alone, so a program that lays out many graphs of one
+points. The search and the edges cost at most 12,400 steps together, so at that size the pairs are most of the
+work; in a small graph with many edges they are not. It depends on n alone, so a program that lays out many graphs of one
 size needs it once.
 
 ## experiment
@@ -53,7 +54,7 @@ golden one stays farthest from all of them.
 The result lists the vertices in the order of their points, with three coordinates each, so it can be
 read without the picture. Every step has a caption that names the vertex, the one it was met from,
 its place and its height. The newest vertex is larger as well as coloured, and points at the back are
-fainter, which the caption's numbers also tell. The Step slider moves with the arrow keys.
+fainter; how far back a point lies is not in the caption, but follows from its coordinates in the list. The Step slider moves with the arrow keys.
 
 ## objective.spread-by-one-angle
 

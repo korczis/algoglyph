@@ -19,14 +19,23 @@ export function screen(toViewer: V3): [V3, V3] {
   return [e1, cross(n, e1)];
 }
 
-const [RIGHT, UP] = screen([4, -7, 3.5]);
+/** From the scene to the fixed eye that `project` draws for. */
+export const EYE: V3 = [4, -7, 3.5];
+const [RIGHT, UP] = screen(EYE);
 
 /** The scene from a fixed place, in front, to the right and a little above; z is up. */
 export const project = (p: V3): [number, number] => [dot(p, RIGHT), dot(p, UP)];
 
+/** The largest coordinate `alongOnGrid` takes: differences reach 2^26, their products 2^52 and the
+ * difference of two products 2^53, so its test for parallel lines is exact. */
+export const GRID = 2 ** 25;
+
 /** What an eye sees that the first line points at: the first line is the origin; the second is
- * the point nearest to it (`foot`) and a unit direction, or no direction when it is parallel. */
-export function along(first: readonly number[], second: readonly number[]): { foot: [number, number]; dir: [number, number] | null } {
+ * the point nearest to it (`foot`) and a unit direction, or no direction when it is parallel.
+ * Integer coordinates of at most GRID in size only; between others no test here could tell
+ * parallel from nearly parallel, so they are refused. */
+export function alongOnGrid(first: readonly number[], second: readonly number[]): { foot: [number, number]; dir: [number, number] | null } {
+  if (![...first, ...second].every((v) => Number.isInteger(v) && Math.abs(v) <= GRID)) throw new RangeError(`a line on the grid has integer coordinates of at most ${GRID} in size`);
   const at = (l: readonly number[], k: number): V3 => [l[k], l[k + 1], l[k + 2]];
   const a = at(first, 0), u = sub(at(first, 3), a), v = sub(at(second, 3), at(second, 0));
   const [e1, e2] = screen(u);

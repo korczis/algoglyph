@@ -9,11 +9,18 @@ import { judgeWith } from './_judge.mjs';
 /** The package's own bounds (`fn meta()` and its refusals). */
 export const MAX_VERTICES = 400;
 export const MAX_EDGES = 4000;
-/** How far a returned coordinate may lie from the lattice, a mean chord from the true mean, and
- * the least and the greatest distance from one of n points to its nearest neighbour, times √n. */
+/** How far a returned coordinate may lie from the lattice (measured for every size), and the least and
+ * the greatest distance from one of n points to its nearest neighbour, times √n. */
 export const COORDINATE_ERROR = 5e-16;
-export const MEAN_ERROR = 1e-12;
 export const SPACING = [2.6, 3.6];
+
+/** How far a mean of chords may lie from the true mean when no chord went through more than `additions`. Two ends off by COORDINATE_ERROR in
+ * each of three coordinates move a chord by at most 2√3 of it. The rest is rounding, 2^−53 of a number
+ * of at most 2 each time: 4 for a chord, one an addition, one for the division, 3 in this file. */
+export function meanError(additions) {
+  const k = (additions + 8) * 2 ** -53;
+  return 2 * Math.sqrt(3) * COORDINATE_ERROR + (2 * k) / (1 - k);
+}
 
 const BITS = 160n;
 export const ONE = 1n << BITS;
@@ -64,12 +71,15 @@ export function lattice(n) {
 /** The straight distance of two lattice points, from their exact scalar product. */
 const chord = (p, q) => Math.sqrt(Number(2n * ONE - 2n * (times(p[0], q[0]) + times(p[1], q[1]) + times(p[2], q[2]))) / Number(ONE));
 
+/** The mean of doubles, added without rounding. */
+const mean = (values) => Number(values.reduce((sum, v) => sum + scaled(v), 0n) / BigInt(values.length)) / Number(ONE);
+
 const means = new Map();
 /** The mean distance over the n(n − 1)/2 pairs of the lattice. */
 export function meanPair(n) {
   if (!means.has(n)) {
-    const p = lattice(n), rows = p.map((a, i) => p.slice(0, i).reduce((sum, b) => sum + chord(a, b), 0));
-    means.set(n, rows.reduce((a, b) => a + b, 0) / ((n * (n - 1)) / 2));
+    const p = lattice(n);
+    means.set(n, mean(p.flatMap((a, i) => p.slice(0, i).map((b) => chord(a, b)))));
   }
   return means.get(n);
 }
@@ -103,7 +113,7 @@ export function placement({ vertices, start, edges }) {
 /** The mean distance of the ends of the edges, loops left out, when every vertex stands on its point. */
 export function meanEdge(input, { slot } = placement(input)) {
   const p = lattice(input.vertices), joined = input.edges.filter(([u, v]) => u !== v);
-  return joined.reduce((sum, [u, v]) => sum + chord(p[slot.get(u)], p[slot.get(v)]), 0) / joined.length;
+  return mean(joined.map(([u, v]) => chord(p[slot.get(u)], p[slot.get(v)])));
 }
 
 /** A double as the exact scaled integer; what lies below 2^−100 is dropped. */
@@ -180,10 +190,12 @@ export const PROPERTIES = {
     },
   },
   'chords-are-the-means': {
-    title: 'mean_edge_chord is the mean distance of the ends of the edges, loops left out, and mean_pair_chord the mean over all pairs of points, each within 1e-12',
+    title: 'mean_edge_chord is the mean distance of the ends of the edges, loops left out, and mean_pair_chord the mean over all pairs of points, each within the rounding that its own number of additions can make, at most 1e-12',
     check(input, out) {
-      for (const [name, want] of [['mean_edge_chord', meanEdge(input)], ['mean_pair_chord', meanPair(input.vertices)]]) {
-        if (!(Math.abs(out[name] - want) <= MEAN_ERROR)) return `${name} is ${out[name]}, the lattice gives ${want}`;
+      const n = input.vertices, edges = input.edges.length;
+      for (const [name, want, room] of [['mean_edge_chord', meanEdge(input), meanError(edges)], ['mean_pair_chord', meanPair(n), meanError(2 * n)]]) { // a row of at most n chords, then n rows
+        // a string or a list of one number would pass for a number in the subtraction
+        if (!Number.isFinite(out[name]) || Math.abs(out[name] - want) > room) return `${name} is ${out[name]}, the lattice gives ${want}`;
       }
       return null;
     },
@@ -201,9 +213,10 @@ export const PROPERTIES = {
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** What a reference case states: the order, the two counts and the means to nine decimals. */
+const nine = (v) => (Number.isFinite(v) ? Number(v.toFixed(9)) : null);
 export const stated = (order, out) => ({
   order, searches: out.searches, edges_examined: out.edges_examined,
-  mean_edge_chord: Number(out.mean_edge_chord?.toFixed(9)), mean_pair_chord: Number(out.mean_pair_chord?.toFixed(9)),
+  mean_edge_chord: nine(out.mean_edge_chord), mean_pair_chord: nine(out.mean_pair_chord),
 });
 const expected = (input) => {
   const p = placement(input);

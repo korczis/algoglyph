@@ -76,7 +76,7 @@ contract:
   formal:
     lean: algorithm.lean
     relation_to_rhai: model-only
-    scope: "Lean maturity: compiled property proofs for a model in whole numbers. Each point has the middle height of its band and a cap holds its share of the points, give or take a half; no whole number of turns is within 1/(3k) of k golden turns, so no two points share a meridian; the script's constants are the golden angle to within 2^−97 of a turn and its reduction is exact; the search with its queue gives exactly the breadth-first order that a rule without a queue describes, with every tie, new start and vertex met from, places every vertex once and examines every edge twice, a loop once. Not proved: that algorithm.rhai or the oracle computes this model, Archimedes' theorem, the series and rounding of cosine and sine, the distances, or the mean over all orders; the error and the spread are measured for every size from 2 to 400."
+    scope: "Lean maturity: compiled property proofs for a model in whole numbers. Each point has the middle height of its band and a cap holds its share of the points, give or take a half; no whole number of turns is within 1/(3k) of k golden turns, so no two points share a meridian; the script's constants are the golden angle to within 2^−97 of a turn, and taking out the quarter turns in whole numbers is exact; the search with its queue gives exactly the breadth-first order that a rule without a queue describes, with every tie, new start and vertex met from, places every vertex once and examines every edge twice, a loop once. Not proved: that algorithm.rhai or the oracle computes this model, Archimedes' theorem, the series and rounding of cosine and sine, the distances, or the mean over all orders; the error and the spread are measured for every size from 2 to 400."
     case_theorems:
       file: cases.lean
       namespace: FibonacciSphere
@@ -205,7 +205,7 @@ The sphere turns slowly; nearer vertices are drawn larger and edges fainter towa
 
 The readouts compare the mean chord length of the edges with the mean chord over every pair of the n points, which is what the edges would measure on average if the vertices took the points in a random order. That baseline tends to 4/3, the mean distance between two random points on the unit sphere, only as n grows; on a handful of points it is well above 4/3, so an edge chord above 4/3 can still beat a random assignment.
 
-Every coordinate has the same digits on every machine. The angle is reduced in whole numbers and its cosine and sine are summed from their series; the platform's own functions may differ from machine to machine in the last digit. The usual formula, the cosine of i times a rounded golden angle, was measured to be off by up to 2.7e-13 among 400 points, because the rounding of the angle is multiplied by i. Here a coordinate is within 5e-16 for every size from 2 to 400, measured against 160-bit integers.
+Every coordinate has the same digits on every machine. The angle is reduced in whole numbers and its cosine and sine are summed from their series; the platform's own functions may differ from machine to machine in the last digit. The usual formula, the cosine of i times a rounded golden angle, was measured to be off by up to 1.5e-13 among 400 points, because the rounding of the angle is multiplied by i. Here a coordinate is within 5e-16 for every size from 2 to 400, measured against 160-bit integers.
 
 <!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 

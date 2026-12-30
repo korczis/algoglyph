@@ -19,18 +19,18 @@ translates:
   property.placed-breadth-first: "sha256:ee67e0ab8ae06c72"
   property.points-on-the-lattice: "sha256:8bbae31105ec321c"
   property.evenly-spread: "sha256:908d43225691a853"
-  property.chords-are-the-means: "sha256:97b3759552ffdcf2"
+  property.chords-are-the-means: "sha256:3529758f6441b3b7"
   property.counts-are-the-lists: "sha256:0e4fcdbaa64c2ff2"
-  formal.scope: "sha256:0cca42bfe8f0edf6"
+  formal.scope: "sha256:a4a7ecf1a4aab3f4"
   param.vertices: "sha256:cb6713053f809a72"
-  param.start: "sha256:0c72900298e22940"
+  param.start: "sha256:ac2b47a7990975a3"
   param.edges: "sha256:7657af930b426c4c"
   motivation: "sha256:9d32ef3fbfc5d923"
   steps: "sha256:80dd9a83efa64388"
-  complexity-interpretation: "sha256:775242874939d7e3"
+  complexity-interpretation: "sha256:37e904af95cdc380"
   experiment: "sha256:4d3d1d343014eb1e"
   teaching: "sha256:63368520b2e23e33"
-  accessibility: "sha256:00a574038933d91e"
+  accessibility: "sha256:19660990cb6227d6"
   objective.spread-by-one-angle: "sha256:9e5c9c288bda1d1f"
   objective.order-of-the-search: "sha256:04c5e6d9c46f5288"
   objective.the-right-baseline: "sha256:78c3e309fb989d35"
@@ -98,7 +98,7 @@ měřeno na vrácených bodech: nad každou rovnoběžkou leží tolik bodů, ja
 
 ## property.chords-are-the-means
 
-mean_edge_chord je průměrná vzdálenost konců hran bez smyček a mean_pair_chord průměr přes všechny dvojice bodů, obojí s přesností 1e-12
+mean_edge_chord je průměrná vzdálenost konců hran bez smyček a mean_pair_chord průměr přes všechny dvojice bodů, obojí s přesností na zaokrouhlení, které může způsobit jeho vlastní počet sčítání, nejvýš 1e-12
 
 ## property.counts-are-the-lists
 
@@ -106,7 +106,7 @@ edges_examined je dvojnásobek počtu hran, za smyčku jen jednou, a searches je
 
 ## formal.scope
 
-Zralost v Leanu: přeložené důkazy vlastností modelu v celých číslech. Každý bod leží ve střední výšce svého pásu a vrchlík obsahuje svůj podíl bodů s odchylkou nejvýš půl bodu; žádný celý počet otáček není blíž než 1/(3k) ke k zlatým otočením, takže žádné dva body neleží na témž poledníku; konstanty skriptu udávají zlatý úhel s chybou pod 2^−97 otáčky a jejich redukce je přesná; prohledávání s frontou dá přesně to pořadí do šířky, které popisuje pravidlo bez fronty, i s každou shodou, každým novým začátkem a vrcholem, od kterého byl kdo potkán, každý vrchol umístí jednou a každou hranu prozkoumá dvakrát, smyčku jednou. Není dokázáno, že tento model počítá algorithm.rhai nebo soudce, ani Archimédova věta, řady a zaokrouhlení kosinu a sinu, vzdálenosti či průměr přes všechna pořadí; chyba a rozložení jsou změřené pro každou velikost od 2 do 400.
+Zralost v Leanu: přeložené důkazy vlastností modelu v celých číslech. Každý bod leží ve střední výšce svého pásu a vrchlík obsahuje svůj podíl bodů s odchylkou nejvýš půl bodu; žádný celý počet otáček není blíž než 1/(3k) ke k zlatým otočením, takže žádné dva body neleží na témž poledníku; konstanty skriptu udávají zlatý úhel s chybou pod 2^−97 otáčky a odebrání čtvrtotáček v celých číslech je přesné; prohledávání s frontou dá přesně to pořadí do šířky, které popisuje pravidlo bez fronty, i s každou shodou, každým novým začátkem a vrcholem, od kterého byl kdo potkán, každý vrchol umístí jednou a každou hranu prozkoumá dvakrát, smyčku jednou. Není dokázáno, že tento model počítá algorithm.rhai nebo soudce, ani Archimédova věta, řady a zaokrouhlení kosinu a sinu, vzdálenosti či průměr přes všechna pořadí; chyba a rozložení jsou změřené pro každou velikost od 2 do 400.
 
 ## param.vertices
 
@@ -114,7 +114,7 @@ kolik je bodů; vrcholy jsou 0 až n − 1
 
 ## param.start
 
-vrchol, který dostane první bod, úplně nahoře
+vrchol, který dostane první bod, nejvýš ze všech
 
 ## param.edges
 
@@ -138,7 +138,8 @@ a tuhle volbu lze změřit.
 ## complexity-interpretation
 
 Umístění stojí jeden krok na vrchol a dva na hranu (na smyčku jeden), roste tedy s velikostí grafu. Průměr přes všechny
-dvojice potřebuje n(n − 1)/2 vzdáleností, pro 400 bodů 79 800, a je to většina práce. Závisí jen na n,
+dvojice potřebuje n(n − 1)/2 vzdáleností, pro 400 bodů 79 800. Prohledávání a hrany stojí dohromady nejvýš 12 400 kroků, takže u této velikosti jsou dvojice
+většinou práce; u malého grafu s mnoha hranami nejsou. Závisí jen na n,
 takže program, který rozvrhuje mnoho stejně velkých grafů, ho potřebuje jednou.
 
 ## experiment
@@ -161,7 +162,7 @@ třetinou do tří. Zeptej se, který úhel řady nikdy neudělá. Každý zlome
 
 Výsledek vypisuje vrcholy v pořadí jejich bodů, každý se třemi souřadnicemi, takže se dá číst bez
 obrázku. Každý krok má popisek, který jmenuje vrchol, vrchol, od kterého byl potkán, jeho místo a výšku.
-Nejnovější vrchol je nejen barevný, ale i větší, a body vzadu jsou slabší, což říkají i čísla v popisku.
+Nejnovější vrchol je nejen barevný, ale i větší, a body vzadu jsou slabší; jak daleko vzadu bod leží, popisek neříká, plyne to ale z jeho souřadnic v seznamu.
 Posuvník kroků se ovládá šipkami.
 
 ## objective.spread-by-one-angle

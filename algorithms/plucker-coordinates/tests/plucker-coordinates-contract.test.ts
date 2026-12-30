@@ -135,6 +135,11 @@ describe('the oracle', () => {
       [{ pairs: [pairs[1], pairs[0], ...pairs.slice(2)] }, [SIDES, REL]],
       [{ pairs: at(0, { side: -120 }) }, [SIDES]],
       [{ pairs: at(0, { side: 119 }) }, [SIDES]],
+      // what only reads as the number is not the number
+      [{ pairs: at(0, { side: '120' }) }, [SIDES]],
+      [{ pairs: at(0, { side: [120] }) }, [SIDES]],
+      [{ coordinates: row(1, coordinates[1].map(String)) }, [COORDS]],
+      [{ side_products: '15' }, [COUNT]],
       [{ pairs: at(0, { relation: 'clockwise' }) }, [REL]],
       [{ pairs: at(3, { relation: 'meet' }) }, [REL]],
       [{ pairs: at(4, { relation: 'parallel' }) }, [REL]],
@@ -213,5 +218,6 @@ describe('the picture', () => {
       for (const [, y] of svg.matchAll(/ y[12]="([^"]+)"/g)) expect(Math.abs(Number(y) - 160)).toBeLessThanOrEqual(160);
     }
     expect(drawn(view.svg(seeded(1, 30, 99), [], 0), /<text/g)).toBe(0);
+    expect(view.svg({ lines: [[0, 0, 0, 0.1, 0.2, 0.3], [1, 0, 0, 2, 0, 0]] }, frames, 1)).toMatch(/out of range/);
   });
 });

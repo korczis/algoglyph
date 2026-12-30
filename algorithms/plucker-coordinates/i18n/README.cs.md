@@ -26,7 +26,8 @@ selže a u skoro rovnoběžných přímek zaokrouhluje. Šest čísel na přímk
 
 Přímka je `[x1, y1, z1, x2, y2, z2]`, orientovaná od prvního bodu a k druhému bodu b, na celočíselných
 souřadnicích o velikosti nejvýš 50 000. Jejími souřadnicemi jsou směr b − a a moment a × b. Smíšený
-součin dvou přímek je směr každé z nich krát moment té druhé. Kladný je, když druhá přímka míjí první
+součin dvou přímek je směr každé z nich krát moment té druhé. Vede-li první přímka z bodu a do b a druhá
+z c do d, je to totéž číslo jako smíšený součin tří vektorů b − a, c − a a d − a. Kladný je, když druhá přímka míjí první
 proti směru hodinových ručiček, díváme-li se tak, že první míří na pozorovatele, a záporný, když ji
 míjí po směru. Nulový je právě tehdy, když přímky leží v jedné rovině: protínají se v jednom bodě
 (`meet`), jsou rovnoběžné (`parallel`), nebo jde o tutéž přímku (`same`), a který z těchto případů
@@ -146,7 +147,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:01561506ca05fc218670c43d0fb3bd89f2f62a94c4658c20dfb5b0ab0be3d87c` |
+| Kontrakt | verze 1, `sha256:0f69cf442e6f5e861ddfd5011446c9fc21ddcff30f5bcc73f0513ed12b0b378c` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/plucker-coordinates/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

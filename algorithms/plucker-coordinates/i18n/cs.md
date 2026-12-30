@@ -26,7 +26,7 @@ translates:
   steps: "sha256:742087ff4b5d1919"
   complexity-interpretation: "sha256:b1b2426235d7d734"
   experiment: "sha256:f8c591d34f550ef2"
-  teaching: "sha256:40a965e5269a8157"
+  teaching: "sha256:88f2c919a4a5ac52"
   accessibility: "sha256:6f48330c9001a615"
   objective.six-numbers: "sha256:5339ea4802a763a8"
   objective.sign-is-a-side: "sha256:0ad3ce58a19e6e9a"
@@ -48,7 +48,8 @@ Plückerovy souřadnice přímky
 
 Přímka je `[x1, y1, z1, x2, y2, z2]`, orientovaná od prvního bodu a k druhému bodu b, na celočíselných
 souřadnicích o velikosti nejvýš 50 000. Jejími souřadnicemi jsou směr b − a a moment a × b. Smíšený
-součin dvou přímek je směr každé z nich krát moment té druhé. Kladný je, když druhá přímka míjí první
+součin dvou přímek je směr každé z nich krát moment té druhé. Vede-li první přímka z bodu a do b a druhá
+z c do d, je to totéž číslo jako smíšený součin tří vektorů b − a, c − a a d − a. Kladný je, když druhá přímka míjí první
 proti směru hodinových ručiček, díváme-li se tak, že první míří na pozorovatele, a záporný, když ji
 míjí po směru. Nulový je právě tehdy, když přímky leží v jedné rovině: protínají se v jednom bodě
 (`meet`), jsou rovnoběžné (`parallel`), nebo jde o tutéž přímku (`same`), a který z těchto případů

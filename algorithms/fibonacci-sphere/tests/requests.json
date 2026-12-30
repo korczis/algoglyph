@@ -11,6 +11,8 @@
     {"id":"last-placed-twice-another-lost","input":{"vertices":4,"start":0,"edges":[[0,1]]},"set":{"/placed/2/vertex":3}},
     {"id":"start-placed-again-another-lost","input":{"vertices":3,"start":2,"edges":[[2,0]]},"set":{"/placed/1/from":-1,"/placed/2/vertex":2,"/placed/2/from":0,"/mean_edge_chord":1.7604558000464685}},
     {"id":"search-started-before-the-last-ended","input":{"vertices":3,"start":0,"edges":[[0,2]]},"set":{"/placed/1/vertex":1,"/placed/1/from":-1,"/placed/2/vertex":2,"/placed/2/from":0,"/mean_edge_chord":1.6708528345605225}},
+    {"id":"mean-off-by-1e-12","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/mean_edge_chord":1.8989611152209722}},
+    {"id":"point-off-by-1e-12","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/placed/0/x":0.8660254037854386}},
     {"id":"point-off-by-1e-9","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/placed/0/x":0.866025404784}},
     {"id":"point-on-the-other-side","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/placed/1/z":-0.6539}},
     {"id":"height-upside-down","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/placed/0/y":-0.5}},

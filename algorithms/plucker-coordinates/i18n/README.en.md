@@ -110,7 +110,7 @@ Lean maturity: compiled property proofs for a model on integer points. The side 
 
 ## Teaching notes
 
-Hold one pencil upright and point it at your eye: it becomes a dot. Move a second pencil past it and
+Point one pencil at your eye: it becomes a dot. Move a second pencil past it and
 say whether it goes around the dot with the clock or against it. Turn the first pencil around and ask
 again, then turn the second as well. The sign changes with every turn, and exchanging the two pencils
 does not change it. Only then write the six numbers down. Leave zero for last, and let the class find
@@ -143,7 +143,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:01561506ca05fc218670c43d0fb3bd89f2f62a94c4658c20dfb5b0ab0be3d87c` |
+| Contract | version 1, `sha256:0f69cf442e6f5e861ddfd5011446c9fc21ddcff30f5bcc73f0513ed12b0b378c` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/plucker-coordinates/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

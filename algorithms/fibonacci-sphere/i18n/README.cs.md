@@ -54,7 +54,7 @@ souřadnice se od skutečné liší nejvýš o 5e-16 pro každou zde povolenou v
 | Parametr | Typ | Výchozí hodnota | Rozsah | Význam |
 |---|---|---|---|---|
 | `edges` | [array] | `[[0,1], [1,2], [2,3], [3,0], … 13 položek]` | nejvýše 4000 položek | neorientované hrany [from, to], alespoň jedna z nich mezi dvěma různými vrcholy |
-| `start` | celé číslo | `0` | od 0, do 399 | vrchol, který dostane první bod, úplně nahoře |
+| `start` | celé číslo | `0` | od 0, do 399 | vrchol, který dostane první bod, nejvýš ze všech |
 | `vertices` | celé číslo | `12` | od 2, do 400 | kolik je bodů; vrcholy jsou 0 až n − 1 |
 
 ## Výstup
@@ -72,7 +72,8 @@ souřadnice se od skutečné liší nejvýš o 5e-16 pro každou zde povolenou v
 **O(V + E) na umístění vrcholů; srovnání s náhodným přiřazením přidá O(V²), jednu tětivu pro každou dvojici bodů**
 
 Umístění stojí jeden krok na vrchol a dva na hranu (na smyčku jeden), roste tedy s velikostí grafu. Průměr přes všechny
-dvojice potřebuje n(n − 1)/2 vzdáleností, pro 400 bodů 79 800, a je to většina práce. Závisí jen na n,
+dvojice potřebuje n(n − 1)/2 vzdáleností, pro 400 bodů 79 800. Prohledávání a hrany stojí dohromady nejvýš 12 400 kroků, takže u této velikosti jsou dvojice
+většinou práce; u malého grafu s mnoha hranami nejsou. Závisí jen na n,
 takže program, který rozvrhuje mnoho stejně velkých grafů, ho potřebuje jednou.
 
 ## Cíle učení
@@ -106,14 +107,14 @@ takže program, který rozvrhuje mnoho stejně velkých grafů, ho potřebuje je
 - `placed-breadth-first`: placed vypisuje každý vrchol jednou, v pořadí prohledávání do šířky od start, každý s vrcholem, od kterého byl potkán; prohledávání skončí dřív, než další začne v nejmenším zbylém vrcholu
 - `points-on-the-lattice`: bod na místě i z n má výšku 1 − (2i + 1)/n a je otočený o i zlatých úhlů; každá souřadnice je nejvýš 5e-16 od mřížky spočítané ve 160bitových celých číslech
 - `evenly-spread`: měřeno na vrácených bodech: nad každou rovnoběžkou leží tolik bodů, jaký podíl obsahu má její vrchlík, s odchylkou nejvýš půl bodu, a nejbližší soused každého bodu je vzdálený 2,6/√n až 3,6/√n
-- `chords-are-the-means`: mean_edge_chord je průměrná vzdálenost konců hran bez smyček a mean_pair_chord průměr přes všechny dvojice bodů, obojí s přesností 1e-12
+- `chords-are-the-means`: mean_edge_chord je průměrná vzdálenost konců hran bez smyček a mean_pair_chord průměr přes všechny dvojice bodů, obojí s přesností na zaokrouhlení, které může způsobit jeho vlastní počet sčítání, nejvýš 1e-12
 - `counts-are-the-lists`: edges_examined je dvojnásobek počtu hran, za smyčku jen jednou, a searches je počet kusů grafu
 
 ## Formální ověření
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Zralost v Leanu: přeložené důkazy vlastností modelu v celých číslech. Každý bod leží ve střední výšce svého pásu a vrchlík obsahuje svůj podíl bodů s odchylkou nejvýš půl bodu; žádný celý počet otáček není blíž než 1/(3k) ke k zlatým otočením, takže žádné dva body neleží na témž poledníku; konstanty skriptu udávají zlatý úhel s chybou pod 2^−97 otáčky a jejich redukce je přesná; prohledávání s frontou dá přesně to pořadí do šířky, které popisuje pravidlo bez fronty, i s každou shodou, každým novým začátkem a vrcholem, od kterého byl kdo potkán, každý vrchol umístí jednou a každou hranu prozkoumá dvakrát, smyčku jednou. Není dokázáno, že tento model počítá algorithm.rhai nebo soudce, ani Archimédova věta, řady a zaokrouhlení kosinu a sinu, vzdálenosti či průměr přes všechna pořadí; chyba a rozložení jsou změřené pro každou velikost od 2 do 400.
+Zralost v Leanu: přeložené důkazy vlastností modelu v celých číslech. Každý bod leží ve střední výšce svého pásu a vrchlík obsahuje svůj podíl bodů s odchylkou nejvýš půl bodu; žádný celý počet otáček není blíž než 1/(3k) ke k zlatým otočením, takže žádné dva body neleží na témž poledníku; konstanty skriptu udávají zlatý úhel s chybou pod 2^−97 otáčky a odebrání čtvrtotáček v celých číslech je přesné; prohledávání s frontou dá přesně to pořadí do šířky, které popisuje pravidlo bez fronty, i s každou shodou, každým novým začátkem a vrcholem, od kterého byl kdo potkán, každý vrchol umístí jednou a každou hranu prozkoumá dvakrát, smyčku jednou. Není dokázáno, že tento model počítá algorithm.rhai nebo soudce, ani Archimédova věta, řady a zaokrouhlení kosinu a sinu, vzdálenosti či průměr přes všechna pořadí; chyba a rozložení jsou změřené pro každou velikost od 2 do 400.
 
 ## Poznámky pro výuku
 
@@ -126,7 +127,7 @@ třetinou do tří. Zeptej se, který úhel řady nikdy neudělá. Každý zlome
 
 Výsledek vypisuje vrcholy v pořadí jejich bodů, každý se třemi souřadnicemi, takže se dá číst bez
 obrázku. Každý krok má popisek, který jmenuje vrchol, vrchol, od kterého byl potkán, jeho místo a výšku.
-Nejnovější vrchol je nejen barevný, ale i větší, a body vzadu jsou slabší, což říkají i čísla v popisku.
+Nejnovější vrchol je nejen barevný, ale i větší, a body vzadu jsou slabší; jak daleko vzadu bod leží, popisek neříká, plyne to ale z jeho souřadnic v seznamu.
 Posuvník kroků se ovládá šipkami.
 
 ## Spuštění
@@ -148,11 +149,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:cde4c8ce3e31b1d473f46554448098eada4e0d4b9b3d6b7308caf9a07ea2333f` |
+| Kontrakt | verze 1, `sha256:7a8174dac21d111264a98d64fc052135ba9dec4b01e145de76054d19d45fe19f` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/fibonacci-sphere/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:321e92b294eabb068cae9a0834b8c326553a0ca915776dc8babb6f001af784fe` |
+| Balíček | `sha256:11724bb67292096976e024f3b7bc19fc1a9a3c3c7aa4d731bd0cd706c18ecd32` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

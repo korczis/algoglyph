@@ -3,8 +3,8 @@
 // package allows; and the mean over all pairs against every order of a small graph.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COORDINATE_ERROR, DIRECTIONS, distance, lattice, MAX_VERTICES, SPACING } from '../../../src/contract/fibonacci-sphere.mjs';
-import { goldenDirection } from '../../../src/core/golden';
+import { COORDINATE_ERROR, DIRECTIONS, distance, lattice, MAX_EDGES, MAX_VERTICES, ONE, SPACING } from '../../../src/contract/fibonacci-sphere.mjs';
+import { goldenDirection, LAST } from '../../../src/core/golden';
 import { build, makeGraph, type Graph } from '../../../src/engines/graph/graph';
 import { trace, type GraphKernel } from '../../../src/engines/graph/trace';
 import { fibonacciPoint, kernel, type SphereResult } from '../../../src/kernels/graph/fibonacci-sphere';
@@ -61,6 +61,41 @@ describe('fibonacci-sphere (algorithm.rhai)', () => {
     ]) expect(await checkFile(ID, input, { ...output, ...lie }), JSON.stringify(lie).slice(0, 80)).toBe(false);
   });
 
+  it('its check allows what rounding can do at each size, and refuses what is past it', async () => {
+    const u = 2 ** -53;
+    const lab = testClient(), source = readFileSync(`algorithms/${ID}/algorithm.rhai`, 'utf8');
+    const env = await lab.ask({ op: 'eval', script: `${source}\n[mean_slack(2, 1), mean_slack(4, 4000), mean_slack(400, 79800), rounding()]` });
+    const exact = [2 ** 1.5 * 190 + 44, 190 * 8 + 16_040, 190 * 8000 + 319_240, 1].map((v) => v * u);
+    ((env as { result: { value: number[] } }).result.value).forEach((v, k) => expect(v / exact[k]).toBeCloseTo(1, 14));
+    for (const [n, m] of [[2, 1], [12, 40], [90, 9], [400, 1], [400, MAX_EDGES]]) {
+      const r = rng(n + m), at = () => Math.floor(r() * n);
+      const input = { vertices: n, start: n - 1, edges: Array.from({ length: m }, (_, k) => (k ? [at(), at()] : [0, n - 1])) };
+      const { output, check } = await runFile(ID, input);
+      expect(check, `${n} points, ${m} edges`).toBe(true);
+      // an answer of 400 points judged on its own is past what one cell may compute
+      if (n > 90) continue;
+      const placed = output.placed as Record<string, number>[], last = placed.length - 1;
+      const point = 470 * n * u, mean = (k: number) => (190 * n ** 1.5 + 4 * k + 40) * u;
+      const moved = (by: number) => ({ placed: placed.map((p, k) => (k === last ? { ...p, x: p.x + by } : p)) });
+      const pairs = (n * (n - 1)) / 2;
+      for (const [change, want] of [
+        [moved(0.98 * point), true], [moved(1.02 * point), false],
+        [{ mean_edge_chord: (output.mean_edge_chord as number) + 0.98 * mean(m) }, true], [{ mean_edge_chord: (output.mean_edge_chord as number) + 1.02 * mean(m) }, false],
+        [{ mean_pair_chord: (output.mean_pair_chord as number) - 0.98 * mean(pairs) }, true], [{ mean_pair_chord: (output.mean_pair_chord as number) - 1.02 * mean(pairs) }, false],
+      ] as const) expect(await checkFile(ID, input, { ...output, ...change }), `${n} points, ${m} edges: ${JSON.stringify(change).slice(0, 40)}`).toBe(want);
+    }
+  }, 120_000);
+
+  it('names its refusal, and its check says no, for the first number past the last vertex', async () => {
+    const edges = [[0, 1], [1, 2]], input = { vertices: 3, start: 0, edges };
+    await expect(runFile(ID, { ...input, start: 3 })).rejects.toThrow('start is not a vertex');
+    for (const e of [[3, 0], [0, 3]]) await expect(runFile(ID, { ...input, edges: [...edges, e] })).rejects.toThrow('an edge joins two of the vertices');
+    const { output } = await runFile(ID, input);
+    const placed = output.placed as Record<string, number>[];
+    // an answer, not an error while reading past the end of a list
+    for (const vertex of [3, -1]) expect(await checkFile(ID, input, { ...output, placed: placed.map((p, k) => (k === 2 ? { ...p, vertex } : p)) })).toBe(false);
+  });
+
   it('refuses a request it cannot answer', async () => {
     const edges = [[0, 1]];
     await expect(runFile(ID, { vertices: 1, start: 0, edges: [[0, 0]] })).rejects.toThrow();
@@ -85,6 +120,19 @@ describe('the lattice, measured on every point of every size allowed', () => {
     expect(worst).toBeLessThan(COORDINATE_ERROR);
     // the bound is not idle: the worst coordinate uses most of it
     expect(worst).toBeGreaterThan(COORDINATE_ERROR / 2);
+  });
+
+  it('keeps the directions within 3e-16 up to the 405 points of the plate’s largest grid, and refuses any other count', () => {
+    expect(makeGraph('grid', kernel.n!.max, 7, 16 / 9).n).toBe(405);
+    const times = (a: bigint, b: bigint) => (a * b) / ONE;
+    const [c, s] = DIRECTIONS[MAX_VERTICES - 1];
+    for (let k = 1; k <= 5; k++) {
+      const [a, b] = DIRECTIONS[k], got = goldenDirection(MAX_VERTICES - 1 + k);
+      expect(distance(got[0], times(c, a) - times(s, b))).toBeLessThan(3e-16);
+      expect(distance(got[1], times(c, b) + times(s, a))).toBeLessThan(3e-16);
+    }
+    expect(goldenDirection(LAST).every(Number.isFinite)).toBe(true);
+    for (const i of [-1, 0.5, LAST + 1, NaN]) expect(() => goldenDirection(i), String(i)).toThrow(RangeError);
   });
 
   it('keeps every nearest neighbour between 2.6 and 3.6 over √n', () => {

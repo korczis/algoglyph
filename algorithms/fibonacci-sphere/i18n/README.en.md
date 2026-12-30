@@ -46,7 +46,7 @@ Point i of n lies at height y = 1 − (2i + 1)/n and is turned by i golden angle
 | Parameter | Type | Default | Range | Meaning |
 |---|---|---|---|---|
 | `edges` | [array] | `[[0,1], [1,2], [2,3], [3,0], … 13 items]` | at most 4000 items | undirected edges [from, to], at least one of them between two different vertices |
-| `start` | integer | `0` | from 0, to 399 | the vertex that takes the first point, at the top |
+| `start` | integer | `0` | from 0, to 399 | the vertex that takes the first point, the highest of all |
 | `vertices` | integer | `12` | from 2, to 400 | how many points; the vertices are 0 to n − 1 |
 
 ## Output
@@ -65,7 +65,8 @@ Point i of n lies at height y = 1 − (2i + 1)/n and is turned by i golden angle
 
 Placing the vertices costs one step for each vertex and two for each edge (one for a loop), so it grows with the size
 of the graph. Finding the mean over all pairs takes n(n − 1)/2 distances, 79,800 of them for 400
-points, and is most of the work. It depends on n alone, so a program that lays out many graphs of one
+points. The search and the edges cost at most 12,400 steps together, so at that size the pairs are most of the
+work; in a small graph with many edges they are not. It depends on n alone, so a program that lays out many graphs of one
 size needs it once.
 
 ## Learning objectives
@@ -99,14 +100,14 @@ size needs it once.
 - `placed-breadth-first`: placed lists every vertex once, in breadth-first order from start, each with the vertex it was met from; a search ends before the next one starts at the smallest vertex left
 - `points-on-the-lattice`: the point in place i of n has height 1 − (2i + 1)/n and is turned by i golden angles; every coordinate is within 5e-16 of the lattice computed in 160-bit integers
 - `evenly-spread`: measured on the returned points: above every parallel lie as many points as its cap has share of the area, give or take a half, and the nearest neighbour of every point is between 2.6/√n and 3.6/√n away
-- `chords-are-the-means`: mean_edge_chord is the mean distance of the ends of the edges, loops left out, and mean_pair_chord the mean over all pairs of points, each within 1e-12
+- `chords-are-the-means`: mean_edge_chord is the mean distance of the ends of the edges, loops left out, and mean_pair_chord the mean over all pairs of points, each within the rounding that its own number of additions can make, at most 1e-12
 - `counts-are-the-lists`: edges_examined is twice the edges, once for a loop, and searches is the number of pieces of the graph
 
 ## Formal verification
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean maturity: compiled property proofs for a model in whole numbers. Each point has the middle height of its band and a cap holds its share of the points, give or take a half; no whole number of turns is within 1/(3k) of k golden turns, so no two points share a meridian; the script's constants are the golden angle to within 2^−97 of a turn and its reduction is exact; the search with its queue gives exactly the breadth-first order that a rule without a queue describes, with every tie, new start and vertex met from, places every vertex once and examines every edge twice, a loop once. Not proved: that algorithm.rhai or the oracle computes this model, Archimedes' theorem, the series and rounding of cosine and sine, the distances, or the mean over all orders; the error and the spread are measured for every size from 2 to 400.
+Lean maturity: compiled property proofs for a model in whole numbers. Each point has the middle height of its band and a cap holds its share of the points, give or take a half; no whole number of turns is within 1/(3k) of k golden turns, so no two points share a meridian; the script's constants are the golden angle to within 2^−97 of a turn, and taking out the quarter turns in whole numbers is exact; the search with its queue gives exactly the breadth-first order that a rule without a queue describes, with every tie, new start and vertex met from, places every vertex once and examines every edge twice, a loop once. Not proved: that algorithm.rhai or the oracle computes this model, Archimedes' theorem, the series and rounding of cosine and sine, the distances, or the mean over all orders; the error and the spread are measured for every size from 2 to 400.
 
 ## Teaching notes
 
@@ -121,7 +122,7 @@ golden one stays farthest from all of them.
 The result lists the vertices in the order of their points, with three coordinates each, so it can be
 read without the picture. Every step has a caption that names the vertex, the one it was met from,
 its place and its height. The newest vertex is larger as well as coloured, and points at the back are
-fainter, which the caption's numbers also tell. The Step slider moves with the arrow keys.
+fainter; how far back a point lies is not in the caption, but follows from its coordinates in the list. The Step slider moves with the arrow keys.
 
 ## Run it
 
@@ -142,11 +143,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:cde4c8ce3e31b1d473f46554448098eada4e0d4b9b3d6b7308caf9a07ea2333f` |
+| Contract | version 1, `sha256:7a8174dac21d111264a98d64fc052135ba9dec4b01e145de76054d19d45fe19f` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/fibonacci-sphere/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:321e92b294eabb068cae9a0834b8c326553a0ca915776dc8babb6f001af784fe` |
+| Package | `sha256:11724bb67292096976e024f3b7bc19fc1a9a3c3c7aa4d731bd0cd706c18ecd32` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

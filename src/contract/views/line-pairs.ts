@@ -3,7 +3,9 @@
 // first line of the pair points at. The first line is a dot there and the second passes it on the
 // side its sign says. Discovered by src/contract/views.ts. Numbers and fixed words only: nothing a
 // script returns becomes markup.
-import { along, project } from '../../core/space3';
+import { alongOnGrid, project } from '../../core/space3';
+import { VALIDATORS } from '../registry.mjs';
+import { OUT_OF_RANGE } from '../search-view';
 import type { ContractView } from '../views';
 
 export const ADAPTER = 'line-pairs';
@@ -24,6 +26,7 @@ const SECOND = 'stroke-blue-600 dark:stroke-blue-500';
 
 export const view: ContractView = {
   svg(input, frames, upto) {
+    if (VALIDATORS['lines-on-the-grid'].check(input)) return OUT_OF_RANGE;
     const { lines } = input as Input;
     const ends = lines.map((l) => [project([l[0], l[1], l[2]]), project([l[3], l[4], l[5]])]);
     const xs = ends.flatMap((e) => e.map((p) => p[0]));
@@ -41,7 +44,7 @@ export const view: ContractView = {
     const now = (frames as Row[]).slice(0, Math.max(0, Math.min(upto, frames.length))).at(-1);
     if (now && lines[now.i] && lines[now.j]) {
       out.push(segment(now.i, FIRST, 6, 'data-pair="first" '), segment(now.j, SECOND, 3, 'data-pair="second" stroke-dasharray="8 6" '));
-      const { foot, dir } = along(lines[now.i], lines[now.j]);
+      const { foot, dir } = alongOnGrid(lines[now.i], lines[now.j]);
       // the circle is as wide as the scene, so the nearest point always lies inside it
       const reach = 2 * Math.max(...lines.flatMap((l) => [Math.hypot(l[0], l[1], l[2]), Math.hypot(l[3], l[4], l[5])]));
       const [x, y] = [EYE.x + (R * foot[0]) / reach, EYE.y - (R * foot[1]) / reach];
