@@ -52,7 +52,8 @@ jobs:
             echo "$code ${BASE_URL}${path}"
             test "$code" = 200
           done
-          curl -fsS "${BASE_URL}" | grep -q '<title>algoglyph</title>'
+          # the name only: the words after it are the landing's (test/smoke-test.test.ts runs this step)
+          curl -fsS "${BASE_URL}" | grep -q '<title>algoglyph[:<]' || { echo "no page of algoglyph at ${BASE_URL}"; exit 1; }
           asset="$(curl -fsS "${BASE_URL}" | grep -o 'assets/index-[A-Za-z0-9_-]*\.js' | head -n 1)"
           test -n "$asset"
           code="$(curl -s -o /dev/null -w '%{http_code}' "${BASE_URL}${asset}")"
