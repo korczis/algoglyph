@@ -35,10 +35,10 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', attrs: Reco
 function control(d: ParamDef, params: Params, change: () => void): HTMLElement {
   const wrap = el('div', 'mb-3', { 'data-wing-param': d.key });
   const id = `wing-param-${d.key}`;
-  const label = el('label', 'block mb-1 text-sm font-medium text-gray-900 dark:text-white', { for: id }, d.label);
-  const value = el('span', 'ms-2 font-mono text-xs text-gray-600 dark:text-gray-300');
+  const label = el('label', 'block mb-1 text-sm font-medium text-heading', { for: id }, d.label);
+  const value = el('span', 'ms-2 font-mono text-xs text-body');
   if (d.kind === 'range') {
-    const input = el('input', 'w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700', {
+    const input = el('input', 'w-full h-2 bg-neutral-quaternary rounded-lg appearance-none cursor-pointer', {
       id, type: 'range', min: String(d.min), max: String(d.max), step: String(d.step), value: String(params[d.key]),
     });
     value.textContent = String(params[d.key]);
@@ -47,14 +47,14 @@ function control(d: ParamDef, params: Params, change: () => void): HTMLElement {
     label.append(value);
     wrap.append(label, input);
   } else if (d.kind === 'select') {
-    const sel = el('select', 'bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white', { id });
+    const sel = el('select', 'bg-neutral-secondary-strong border border-gray-300 text-heading text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:border-gray-600', { id });
     for (const o of d.options) sel.append(el('option', '', { value: o.value }, o.label));
     sel.value = String(params[d.key]);
     sel.addEventListener('change', () => { params[d.key] = sel.value; change(); });
     wrap.append(label, sel);
   } else {
-    const row = el('label', 'inline-flex items-center gap-2 text-sm font-medium text-gray-900 cursor-pointer dark:text-white', { for: id });
-    const box = el('input', 'w-4 h-4 border-gray-300 rounded text-primary-600 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600', { id, type: 'checkbox' });
+    const row = el('label', 'inline-flex items-center gap-2 text-sm font-medium text-heading cursor-pointer', { for: id });
+    const box = el('input', 'w-4 h-4 border-gray rounded text-primary-600 focus:ring-primary-500 dark:bg-gray-700', { id, type: 'checkbox' });
     box.checked = Boolean(params[d.key]);
     box.addEventListener('change', () => { params[d.key] = box.checked; change(); });
     row.append(box, d.label);
@@ -154,29 +154,29 @@ export class WingViewer {
 
   private build(card: WingCard, plate: Plate): HTMLDialogElement {
     const f = card.featured as NonNullable<WingCard['featured']>;
-    const d = el('dialog', 'w-[calc(100%-1rem)] max-w-5xl max-h-[calc(100dvh-1rem)] p-0 m-auto overflow-y-auto text-gray-900 bg-white border-0 rounded-lg shadow-xl backdrop:bg-gray-900/60 dark:bg-gray-800 dark:text-white', {
+    const d = el('dialog', 'w-[calc(100%-1rem)] max-w-5xl max-h-[calc(100dvh-1rem)] p-0 m-auto overflow-y-auto text-heading bg-neutral-primary-medium border-0 rounded-lg shadow-xl backdrop:bg-gray-900/60', {
       'data-wing-dialog': card.key, 'aria-labelledby': 'wing-dialog-title',
     });
     d.addEventListener('close', this.onClosed);
-    const head = el('div', 'flex items-start justify-between gap-3 p-4 border-b border-gray-200 sm:p-5 dark:border-gray-700');
+    const head = el('div', 'flex items-start justify-between gap-3 p-4 border-b border-default-medium sm:p-5');
     const titles = el('div', 'min-w-0');
     const wing = el('a', 'text-sm font-semibold text-primary-700 hover:underline dark:text-primary-400', { href: `#/c/${card.key}`, 'data-wing-link': 'wing' }, `${card.title} wing`);
-    const title = el('h2', 'text-xl font-bold text-gray-900 sm:text-2xl dark:text-white', { id: 'wing-dialog-title' }, plate.title);
+    const title = el('h2', 'text-xl font-bold text-heading sm:text-2xl', { id: 'wing-dialog-title' }, plate.title);
     titles.append(wing, title);
-    const x = el('button', 'inline-flex items-center justify-center w-10 h-10 text-gray-600 rounded-lg shrink-0 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-gray-600', { type: 'button', 'aria-label': 'Close (Escape)', 'data-wing-close': '' });
+    const x = el('button', 'inline-flex items-center justify-center w-10 h-10 text-body rounded-lg shrink-0 hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-default-strong', { type: 'button', 'aria-label': 'Close (Escape)', 'data-wing-close': '' });
     x.innerHTML = '<svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"></path></svg>';
     x.addEventListener('click', () => d.close());
     head.append(titles, x);
 
     const body = el('div', 'grid gap-4 p-4 sm:p-5 lg:grid-cols-3');
     const stageCol = el('div', 'min-w-0 lg:col-span-2');
-    const surface = el('div', 'relative w-full overflow-hidden bg-gray-100 rounded-lg dark:bg-gray-900', { 'data-wing-stage': plate.title });
+    const surface = el('div', 'relative w-full overflow-hidden bg-neutral-tertiary-soft rounded-lg', { 'data-wing-stage': plate.title });
     this.surface = surface;
-    this.stat = el('p', 'mt-2 font-mono text-xs text-gray-600 break-words min-h-4 dark:text-gray-300', { 'data-wing-stat': '', 'aria-live': 'off' });
+    this.stat = el('p', 'mt-2 font-mono text-xs text-body break-words min-h-4', { 'data-wing-stat': '', 'aria-live': 'off' });
     stageCol.append(surface, this.stat);
 
     const side = el('div', 'min-w-0');
-    side.append(el('p', 'mb-4 text-sm text-gray-600 dark:text-gray-300', {}, plate.summary));
+    side.append(el('p', 'mb-4 text-sm text-body', {}, plate.summary));
     const bar = el('div', 'flex flex-wrap gap-2 mb-4');
     this.playBtn = el('button', PRIMARY, { type: 'button', 'data-wing-play': '', 'aria-pressed': 'false' }, 'Play');
     this.playBtn.addEventListener('click', () => { this.paused = !this.paused; this.stage?.setPaused(this.paused); });

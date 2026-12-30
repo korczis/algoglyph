@@ -72,6 +72,13 @@ srovnání a celé řazení O(n log n) na každém vstupu. Seřazený vstup, nej
 512, kde obyčejné řazení stromem potřebuje 2 016 a 130 816. Průchod i uzly jsou po n zápisech bez
 ohledu na pořadí; rotace přepojují uzly a nezapisují žádný klíč.
 
+```math
+C(n) = \sum_{m=1}^{n-1} \left( \lfloor \lg m \rfloor + 1 \right)
+```
+
+Na seřazených klíčích se porovnání C sčítají přes stromy o m klíčích: délka cesty, kterou nový klíč
+projde.
+
 ## Cíle učení
 
 - Spusť Already sorted s 64 klíči: 321 srovnání, kde obyčejné řazení stromem potřebuje 2 016; při 512 klíčích 4 097 proti 130 816.

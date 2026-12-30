@@ -34,6 +34,12 @@ After round k every vertex whose shortest path has at most k edges has its final
 4. When a whole round changes nothing, stop: the distances are final.
 5. If round V still changes something, the source reaches a negative cycle. Walk the parents back from the last vertex changed to find it.
 
+```math
+d_v \leftarrow \min(d_v, d_u + w_{uv})
+```
+
+The edge from u to v with the weight w lowers the distance of its head when the way over it is cheaper.
+
 ## Assumptions
 
 - vertices is an integer from 1 to 100; edges is a list of at most 2,000 integer triples [from, to, weight] with both ends from 0 to vertices − 1 and |weight| ≤ 1,000,000; and source is one of the vertices.

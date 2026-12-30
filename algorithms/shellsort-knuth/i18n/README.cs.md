@@ -74,6 +74,12 @@ V rámci průchodu jsou posuny inverze každého h-řetězce; průchod nemůže 
 vytvořil dřívější, větší průchod, a proto se průchody sčítají na tak málo. Mez O(n^(3/2)) je
 nejhorší případ; důkaz průměrného případu této posloupnosti není znám.
 
+```math
+C(n) = \sum_{h < n} (n - h)
+```
+
+Na seřazených klíčích se porovnání C sčítají jako n minus h přes všechny přírůstky h.
+
 ## Cíle učení
 
 - Sleduj, jak každé h-řazení přesouvá klíče o h míst najednou, takže závěrečnému 1-řazení zbývá málo práce.

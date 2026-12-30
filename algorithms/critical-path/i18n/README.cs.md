@@ -39,6 +39,14 @@ a koncem, které jí průchod dává.
 4. Jděte zprava doleva. Úloha smí skončit nejpozději tehdy, kdy musí začít první z úloh, které na ni čekají, nebo na konci projektu, když nečeká žádná.
 5. Odečtěte oba začátky. Kritické jsou úlohy, u kterých mezi nimi nic nezbývá.
 
+```math
+s_v = \max_{u \to v} (s_u + t_u), \qquad l_v = \min_{v \to w} l_w - t_v, \qquad r_v = l_v - s_v
+```
+
+Nejdřívější začátek s úlohy je nejpozdější konec úloh, na které čeká, každé s jejím trváním t.
+Nejpozdější začátek l je první nejpozdější začátek úloh, které čekají na ni, minus její trvání. Rezerva
+r je to, co leží mezi nimi.
+
 ## Předpoklady
 
 - durations je seznam 1 až 300 celých čísel od 0 do 1 000 000 a edges je seznam nejvýš 3 000 dvojic [dřív, později] úloh číslovaných od 0, bez cyklu.

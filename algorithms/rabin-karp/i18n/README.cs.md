@@ -36,6 +36,13 @@ Shoda otisků ještě není shoda: znaky se vždy porovnají dřív, než se vý
 4. Posuň otisk o jednu pozici: odečti odcházející znak krát R^(m−1), vynásob R a přičti přicházející znak, vše modulo q: jedna aktualizace.
 5. Opakuj kroky 3 a 4 až do posledního okna; celkem n + m aktualizací.
 
+```math
+g = (h - t_s R^{m-1}) \bmod q, \qquad h \leftarrow (g\,R + t_{s+m}) \bmod q
+```
+
+Odcházející znak t na místě s odejde se svou mocninou základu R. Co zbude, g, se posune o jednu číslici
+a přičte se přicházející znak.
+
 ## Předpoklady
 
 - text má nejvýše 2048 znaků, vzor 1 až 64, základ je celé číslo od 2 do 1024 a modul celé číslo od 2 do 1000003, tedy deklarované meze balíčku.

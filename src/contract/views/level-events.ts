@@ -54,14 +54,14 @@ export const view: ContractView = {
       const [a, b] = [place.get(Number(f.parent)), place.get(Number(f.vertex))!];
       return a ? [`<line class="stroke-gray-400 dark:stroke-gray-500" stroke-width="1" data-tree="${n(f.vertex)}" x1="${n(a.x)}" y1="${n(a.y)}" x2="${n(b.x)}" y2="${n(b.y)}"/>`] : [];
     });
-    const label = on(R >= 7, 'fill-white dark:fill-gray-900', 'hidden');
+    const label = on(R >= 7, 'fill-neutral-primary-soft', 'hidden');
     const dots = now.map((f) => {
       const p = place.get(Number(f.vertex))!;
       const fill = on(f.vertex === source, 'fill-primary-700 dark:fill-primary-400', 'fill-green-700 dark:fill-green-400');
       return `<circle class="${fill}" data-vertex="${n(f.vertex)}" cx="${n(p.x)}" cy="${n(p.y)}" r="${n(R)}"><title>vertex ${n(f.vertex)}: distance ${n(f.distance)}</title></circle>`
         + `<text class="${label}" font-size="${n(R)}" text-anchor="middle" dominant-baseline="central" x="${n(p.x)}" y="${n(p.y)}">${n(f.vertex)}</text>`;
     });
-    const words = on(column >= 70, 'fill-gray-900 dark:fill-white', 'hidden');
+    const words = on(column >= 70, 'fill-heading', 'hidden');
     // level k leads from column k to column k + 1: its side and cost stand between the two
     const notes = done.map((f) => {
       const x = n(Math.min(W - 34, 20 + column * (Number(f.level) + 1)));

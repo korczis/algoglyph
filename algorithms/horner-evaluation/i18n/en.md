@@ -23,7 +23,20 @@ and one addition per coefficient. Reading the decimal number 4096 digit by digit
 3. After the constant term, `b` is p(x).
 4. Repeat for every point. The package also evaluates each point with carried powers and with powers from scratch, to compare the counts.
 
-After the step for aₖ the value is `aₖ + aₖ₊₁·x + … + aₙ·xⁿ⁻ᵏ`, so nothing is left over when k reaches 0.
+After the step for aₖ the value holds every coefficient from aₖ up, so nothing is left over when k reaches 0.
+
+```math
+b_n = a_n, \qquad b_k = b_{k+1}\,x + a_k
+```
+
+The value starts as the leading coefficient; each step multiplies it by x and adds the next coefficient
+a.
+
+```math
+b_k = a_k + a_{k+1} x + \ldots + a_n x^{n-k}
+```
+
+This is what the value holds after the step for the coefficient k; at k = 0 it is p(x).
 
 ## complexity-interpretation
 

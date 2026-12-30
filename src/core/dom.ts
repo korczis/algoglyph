@@ -36,5 +36,5 @@ export const BTN_PRIMARY = 'btn-primary';
 export const INPUT = 'field';
 export const CHIP = 'chip';
 export const LINK = 'link';
-export const LABEL = 'block mb-1 text-sm font-medium text-gray-900 dark:text-white';
-export const CARD = 'bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700';
+export const LABEL = 'block mb-1 text-sm font-medium text-heading';
+export const CARD = 'bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm';

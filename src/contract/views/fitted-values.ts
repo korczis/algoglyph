@@ -26,7 +26,7 @@ export const view: ContractView = {
     const wide = Number.isInteger(half) ? 2 * Number(half) + 1 : 0;
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The samples as dots, the window of the last value as a pale band and the fitted values as a line" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
       + (now && wide ? `<rect class="fill-green-100 dark:fill-green-900" x="${f(now.start * slot)}" width="${f(wide * slot)}" y="0" height="${H}"/>` : '')
-      + samples.map((v, n) => `<circle class="fill-gray-500 dark:fill-gray-400" cx="${x(n)}" cy="${y(v)}" r="3"/>`).join('')
+      + samples.map((v, n) => `<circle class="fill-body-subtle" cx="${x(n)}" cy="${y(v)}" r="3"/>`).join('')
       + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${shown.map((u) => `${x(u.n)},${y(u.value)}`).join(' ')}"/>`
       + shown.map((u) => `<circle class="fill-green-600 dark:fill-green-500" data-sample="${f(u.n)}" cx="${x(u.n)}" cy="${y(u.value)}" r="2"/>`).join('')
       + '</svg>';

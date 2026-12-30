@@ -21,7 +21,7 @@ translates:
   formal.scope: "sha256:5cece9c506186dda"
   param.segments: "sha256:22ec1ebee61801c8"
   motivation: "sha256:f3f01f4a22b70722"
-  steps: "sha256:79c66eef73aaa26a"
+  steps: "sha256:d17d7edfe0c40dd0"
   complexity-interpretation: "sha256:05ce6238aa580c26"
   experiment: "sha256:90f1c6d8425109be"
   teaching: "sha256:8540aabbabe70dad"
@@ -110,6 +110,12 @@ o jednotku zásah.
 3. Leží-li c a d na opačných stranách přímky ab a zároveň a a b na opačných stranách přímky cd, úsečky se kříží.
 4. Je-li znaménko nulové, leží ten koncový bod na přímce druhé úsečky; úsečky se dotýká právě tehdy, když leží i v obdélníku kolem ní.
 5. Udělej to pro každou dvojici po řadě a zapiš dvojice, které se potkávají.
+
+```math
+o(a, b, c) = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x)
+```
+
+To je vektorový součin pro bod c vůči přímce ab: vlevo kladný, vpravo záporný a na přímce nula.
 
 ## complexity-interpretation
 

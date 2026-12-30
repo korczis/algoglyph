@@ -60,6 +60,13 @@ export async function auditBrowse({ page, context, base, label, fail, axe, overf
     if (card < row - 1) fail(where, `the one lab card is ${Math.round(card)}px of a ${Math.round(row)}px row`);
   }
 
+  // its words have the card's width, the button stands below them: beside it they had 140px
+  const narrow = await labCards.evaluateAll((els) => els.map((el) => {
+    const [card, words] = [el, el.querySelector('[x-text="l.summary"]')].map((x) => x.getBoundingClientRect().width);
+    return { id: el.getAttribute('href'), card, words };
+  }).filter((c) => c.words < 0.6 * c.card));
+  for (const c of narrow) fail(where, `the lab card ${c.id} gives its words ${Math.round(c.words)}px of ${Math.round(c.card)}px`);
+
   // every card's complexity badges keep every word of its line
   const cards = await p.locator('[data-gallery-card]').evaluateAll((els) => els.map((el) => ({
     id: el.dataset.galleryCard,

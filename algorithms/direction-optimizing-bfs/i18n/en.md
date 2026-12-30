@@ -25,6 +25,14 @@ work: once most of the graph is seen, nearly every link it follows leads back.
 
 A vertex no level finds has distance -1: no links lead to it from the source.
 
+```math
+\alpha\,m_f > m_u, \qquad \beta\,n_f < n
+```
+
+The search turns up when the links m out of a growing frontier, times alpha, outnumber the links into
+the vertices not yet reached. It turns down when the size of a shrinking frontier, times beta, is below
+the number n of vertices.
+
 ## complexity-interpretation
 
 Top-down looks at each link out of a reached vertex once, which is `top_down_edges`. A bottom-up

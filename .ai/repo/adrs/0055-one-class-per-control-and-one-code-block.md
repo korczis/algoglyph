@@ -46,10 +46,13 @@ allows only one.
    no page scrolls sideways (`scripts/lib/audit-targets.mjs`, which defines a control). A link within a
    sentence is exempt, by a rule in the code: drawn as text, with words beside it in its block. What
    stays low is listed by kind of page and role, with a reason, and the list only shrinks.
-5. **Raw grays are counted.** The count of `gray-*` classes in each file only falls
-   (`config/raw-gray.yaml`). Flowbite 4's semantic tokens come next: its theme file also sets radii,
-   line heights and fonts, and its `.dark` tokens would reach into a code shell the reader set to
-   light, so mapping it is a change of its own, looked at in both themes.
+5. **A neutral has one name for both themes.** `src/styles/app.css` declares Flowbite 4's semantic
+   neutrals (`text-heading`, `text-body`, `bg-neutral-*`, `border-default-*`) with a light and a dark
+   half, and takes the light half back inside a code shell the reader set to light. Flowbite's theme
+   file is not imported: it also sets radii, line heights and fonts. The values are Flowbite's, except
+   the body text, which stays a step lighter in the dark. A light gray and its dark twin that equal a
+   token are written as the token; the `gray-*` classes left are counted per file and only fall
+   (`config/raw-gray.yaml`).
 
 ## Consequences
 

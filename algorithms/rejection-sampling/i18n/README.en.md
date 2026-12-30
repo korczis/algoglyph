@@ -62,6 +62,13 @@ The curve runs in straight pieces through `heights`, evenly apart from `low` to 
 A try costs two numbers and one look at the curve. How many tries a value takes is a matter of chance; on
 average it is the area of the box over the area under the curve.
 
+```math
+N = \frac{M\,(b - a)}{\int_a^b f(x)\,dx}
+```
+
+The mean number of tries N is the area of the box, M high and from a to b wide, over the area under the
+curve f.
+
 ## Learning objectives
 
 - Explain why the places kept follow the curve.

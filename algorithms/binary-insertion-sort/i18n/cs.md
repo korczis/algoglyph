@@ -27,7 +27,7 @@ translates:
   param.keys: "sha256:4abfadfd09042b83"
   motivation: "sha256:c5e27d8504db8860"
   steps: "sha256:1b7f4c8967611faf"
-  complexity-interpretation: "sha256:7552e4cf4a7f2b4e"
+  complexity-interpretation: "sha256:56d37672bc030ff0"
   experiment: "sha256:67a1b39e8ba37056"
   teaching: "sha256:1830996e30d590b2"
   accessibility: "sha256:4e9e76f06f1777ce"
@@ -137,6 +137,13 @@ nebo ⌊lg i⌋ + 1 dotazů bez ohledu na pořadí klíčů: na 256 obrácených
 jako u přímého vkládání: jeden za každou inverzi a jedno vložení za každý klíč, před nímž stojí
 větší klíč, tedy 32 895 na tomtéž obráceném vstupu a žádný na seřazeném. Řazení je proto O(n log n)
 ve srovnáních a O(n²) v zápisech.
+
+```math
+C(n) = \sum_{i=1}^{n-1} \left( \lfloor \lg i \rfloor + 1 \right)
+```
+
+Na obrácených klíčích běží každé hledání celou svou délku a porovnání C se sčítají přes předpony o i
+klíčích.
 
 ## experiment
 

@@ -22,12 +22,12 @@ import {
 } from './model';
 
 const REPO = 'https://github.com/korczis/algoglyph';
-const CARD = 'min-w-0 p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 dark:border-gray-700';
-const MUTED = 'text-sm text-gray-600 dark:text-gray-300';
+const CARD = 'min-w-0 p-4 bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm sm:p-6';
+const MUTED = 'text-sm text-body';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const OK = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
 const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
-const PLAIN = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+const PLAIN = 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300';
 const ROW = { ok: '', tight: 'bg-green-50 dark:bg-green-950', bad: 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-300' } as const;
 
 const theme = (): Theme => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
@@ -92,14 +92,14 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     const t = evidence?.tools[l.id];
     const b = h('button', {
       type: 'button', role: 'tab', id: `lab-tab-${l.id}`, 'aria-controls': 'lab-panel', 'data-lab-tab': l.id,
-      class: 'relative flex flex-col items-start min-w-0 p-4 text-left border border-gray-200 rounded-lg hover:shadow-lg focus:ring-4 focus:ring-primary-300 dark:border-gray-700 dark:focus:ring-primary-800',
+      class: 'relative flex flex-col items-start min-w-0 p-4 text-left border border-default-medium rounded-lg hover:shadow-lg focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800',
       onclick: () => set({ lab: l.id, preset: l.presets[0].id, seed: null, lie: false, step: -1 }),
     },
-      h('span', { class: 'text-lg font-bold text-gray-900 dark:text-white' }, l.title),
+      h('span', { class: 'text-lg font-bold text-heading' }, l.title),
       h('span', { class: 'font-mono text-xs text-primary-700 dark:text-primary-400' }, l.tool),
-      t ? h('span', { class: 'mt-2 font-mono text-sm text-gray-900 dark:text-white', 'data-lab-evidence': l.id },
+      t ? h('span', { class: 'mt-2 font-mono text-sm text-heading', 'data-lab-evidence': l.id },
         `${t.certified}/${t.answered} certified · ${t.mutants.refused}/${t.mutants.tried} lies refused`) : null,
-      h('span', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-300' }, `seeds 1..${t?.seeds ?? SEEDS}, one SHA-256 per tool`));
+      h('span', { class: 'mt-1 text-xs text-body' }, `seeds 1..${t?.seeds ?? SEEDS}, one SHA-256 per tool`));
     tabBtns.set(l.id, b);
     tabs.append(b);
   }
@@ -111,11 +111,11 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   const nextSeed = h('button', { type: 'button', class: BTN, 'data-lab-next-seed': '', onclick: () => set({ seed: (Number(seedIn.value) || 1) + 1, step: -1 }) }, 'Next seed');
   const lie = h('input', { id: 'lab-lie', type: 'checkbox', class: 'sr-only peer', 'data-lab-lie': '', onchange: () => set({ lie: lie.checked }) });
   const lieLabel = h('label', { for: 'lab-lie', class: 'relative inline-flex items-center cursor-pointer', 'data-lab-lie-label': '' }, lie,
-    h('div', { class: "relative w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-red-600" }),
+    h('div', { class: "relative w-11 h-6 bg-neutral-quaternary rounded-full peer peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-red-600" }),
     h('span', { class: 'text-sm font-medium text-gray-900 ms-3 dark:text-gray-300' }, 'Lie'));
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-lab-max': '', 'aria-pressed': 'false', onclick: () => set({ max: !state.max }) }, 'Maximize');
   const copyBtn = h('button', { type: 'button', class: BTN, 'data-lab-copy': '', onclick: () => { void navigator.clipboard?.writeText(location.href); copyBtn.textContent = 'Link copied'; setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 1500); } }, 'Copy link');
-  const field = (label: string, id: string, el: HTMLElement) => h('div', { class: 'min-w-0' }, h('label', { for: id, class: 'block mb-2 text-sm font-medium text-gray-900 dark:text-white' }, label), el);
+  const field = (label: string, id: string, el: HTMLElement) => h('div', { class: 'min-w-0' }, h('label', { for: id, class: 'block mb-2 text-sm font-medium text-heading' }, label), el);
   const seedField = h('div', { class: 'flex items-end gap-2', 'data-lab-seed-field': '' }, field('Seed', 'lab-seed', seedIn), nextSeed);
   const controls = h('div', { class: 'grid items-end gap-4 mb-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_auto_auto_auto]' },
     field('Input', 'lab-preset', presetSel), seedField, lieLabel, maxBtn, copyBtn);
@@ -126,7 +126,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   const playBtn = h('button', { type: 'button', class: BTN, 'data-lab-play': '', 'aria-pressed': 'false', onclick: () => togglePlay() }, 'Play');
   const stepBack = h('button', { type: 'button', class: BTN, 'data-lab-step-back': '', onclick: () => set({ step: Math.max(0, stepNow() - 1) }) }, 'Back');
   const stepFwd = h('button', { type: 'button', class: BTN, 'data-lab-step-next': '', onclick: () => set({ step: Math.min(Number(stepRange.max), stepNow() + 1) }) }, 'Step');
-  const eventText = h('p', { class: 'font-mono text-xs text-gray-600 dark:text-gray-300', 'data-lab-event': '', 'aria-live': 'polite' });
+  const eventText = h('p', { class: 'font-mono text-xs text-body', 'data-lab-event': '', 'aria-live': 'polite' });
   const stepper = h('div', { class: 'flex flex-wrap items-center gap-2 mb-3', 'data-lab-stepper': '' }, stepBack, playBtn, stepFwd, h('div', { class: 'flex-1 min-w-32' }, stepRange), eventText);
   const stepNow = () => (state.step >= 0 ? state.step : Number(stepRange.max));
   // Play starts only on a click and each frame is scheduled by the previous one (no repeating timer,
@@ -146,13 +146,13 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
 
   // ---- the answer ----
   const verdict = h('div', { role: 'status', 'aria-live': 'polite', class: 'flex flex-wrap items-center gap-3 p-4 mb-4 border rounded-lg', 'data-lab-verdict': '' });
-  const claim = h('p', { class: 'mb-4 text-gray-600 dark:text-gray-300', 'data-lab-claim': '' });
+  const claim = h('p', { class: 'mb-4 text-body', 'data-lab-claim': '' });
   const graphEl = h('div', { class: 'w-full h-72 min-w-0', 'data-lab-graph': '', role: 'img', 'aria-label': 'The graph' });
   const facts = h('dl', { class: 'grid gap-2 mb-3 text-sm sm:grid-cols-2', 'data-lab-facts': '' });
   const tables = h('div', { class: 'min-w-0 space-y-4', 'data-lab-tables': '' });
   const wireHost = h('div', { class: 'min-w-0', 'data-lab-wire': '' });
   const chartEl = h('div', { class: 'w-full h-72 min-w-0', 'data-lab-chart': '', role: 'img', 'aria-label': 'Evidence chart' });
-  const chartTitle = h('h3', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' });
+  const chartTitle = h('h3', { class: 'mb-2 text-lg font-semibold text-heading' });
   const api = h('p', { class: `${MUTED} break-words`, 'data-lab-api': '' });
   const links = h('ul', { class: 'flex flex-wrap gap-x-4 gap-y-2 text-sm', 'data-lab-links': '' });
 
@@ -172,7 +172,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
       h('p', { class: same ? 'text-green-800 dark:text-green-300' : 'text-red-800 dark:text-red-300', 'data-lab-property-result': same ? 'equal' : 'different' },
         `${same ? 'EQUAL' : 'DIFFERENT'}: this browser's ${got.answered} answers have SHA-256 ${got.sha256.slice(0, 16)}…, the committed evidence has ${want.sha256.slice(0, 16)}…`),
       h('p', {}, `${got.certified}/${got.answered} certified, ${got.mutants.refused}/${got.mutants.tried} lies refused, ${got.bytes} bytes.`),
-      h('p', { class: 'text-gray-600 dark:text-gray-300', 'data-lab-property-ms': '' }, `Measured here, now: ${ms.toFixed(0)} ms (depends on your device and load; never checked).`));
+      h('p', { class: 'text-body', 'data-lab-property-ms': '' }, `Measured here, now: ${ms.toFixed(0)} ms (depends on your device and load; never checked).`));
     propBtn.disabled = false;
   }
 
@@ -180,21 +180,21 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     controls, claim, verdict, stepper,
     h('div', { class: 'grid gap-4 mb-4 lg:grid-cols-2' }, h('div', { class: 'min-w-0' }, graphEl), h('div', { class: 'min-w-0' }, facts, tables)),
     h('div', { class: 'grid gap-4 mb-4 lg:grid-cols-2' }, wireHost, h('div', { class: 'min-w-0' }, chartTitle, chartEl)),
-    h('div', { class: 'p-4 mb-4 border border-gray-200 rounded-lg dark:border-gray-700' },
-      h('h3', { class: 'mb-1 text-lg font-semibold text-gray-900 dark:text-white' }, 'Property test'),
+    h('div', { class: 'p-4 mb-4 border border-default-medium rounded-lg' },
+      h('h3', { class: 'mb-1 text-lg font-semibold text-heading' }, 'Property test'),
       h('p', { class: MUTED }, 'The same seeded requests as the evidence run, through this page\'s own wasm: every answer judged by its certificate, every lie refused, and one SHA-256 over the answers compared with the committed evidence.'),
       h('div', { class: 'mt-3' }, propBtn), propOut),
     api, links);
 
-  const summary = evidence ? h('p', { class: 'text-base text-gray-600 sm:text-lg dark:text-gray-300', 'data-labs-summary': '' },
+  const summary = evidence ? h('p', { class: 'text-base text-body sm:text-lg', 'data-labs-summary': '' },
     `${labs.length} tools, each over ${evidence.seeds} seeded requests: ${sum((t) => t.certified)} of ${sum((t) => t.answered)} answers pass their certificate and ${sum((t) => t.mutants.refused)} of ${sum((t) => t.mutants.tried)} forged answers are refused. The numbers are the committed evidence, regenerated and checked on every commit.`) : null;
   const head = h('div', { class: 'max-w-screen-md mb-6' },
     h('p', { class: 'mb-1 text-sm font-semibold text-primary-700 dark:text-primary-400' }, 'Certified answers'),
-    h('h2', { id: 'labs-title', class: 'mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white' }, 'Do not trust the answer, check it'),
-    h('p', { class: 'mb-2 text-base font-medium text-gray-900 dark:text-white', 'data-labs-explain': '' },
+    h('h2', { id: 'labs-title', class: 'mb-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl' }, 'Do not trust the answer, check it'),
+    h('p', { class: 'mb-2 text-base font-medium text-heading', 'data-labs-explain': '' },
       'Certified means a short checker, sound by a theorem, verifies the answer without trusting the kernel, the transport or this page; a forged answer is refused.'),
     summary,
-    h('p', { class: 'mt-2 text-sm text-gray-600 dark:text-gray-300' }, 'Every figure is published as ',
+    h('p', { class: 'mt-2 text-sm text-body' }, 'Every figure is published as ',
       h('a', { href: `${base}certified.json`, class: LINK, 'data-labs-data': '' }, 'certified.json'),
       ', with the decision for every served tool.'));
   root.append(head, tabs, panel);
@@ -218,8 +218,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     root.classList.toggle('z-50', state.max);
     root.classList.toggle('overflow-auto', state.max);
     root.classList.toggle('p-4', state.max);
-    root.classList.toggle('bg-gray-50', state.max);
-    root.classList.toggle('dark:bg-gray-900', state.max);
+    root.classList.toggle('bg-neutral-secondary-soft', state.max);
     root.dataset.max = String(state.max);
     maxBtn.setAttribute('aria-pressed', String(state.max));
     maxBtn.textContent = state.max ? 'Close (Esc)' : 'Maximize';
@@ -235,7 +234,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     }
     panel.setAttribute('aria-labelledby', `lab-tab-${l.id}`);
     panel.dataset.lab = l.id;
-    claim.replaceChildren(h('strong', { class: 'font-semibold text-gray-900 dark:text-white' }, 'What the certificate proves: '), l.claim);
+    claim.replaceChildren(h('strong', { class: 'font-semibold text-heading' }, 'What the certificate proves: '), l.claim);
     chartTitle.textContent = l.chart.title;
     presetSel.replaceChildren(...l.presets.map((p) => h('option', { value: p.id, selected: p.id === state.preset }, p.label)));
     presetSel.value = state.preset;
@@ -298,19 +297,19 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     verdict.replaceChildren(
       h('span', { class: `${BADGE} ${e.refusal !== null ? PLAIN : e.verdict!.ok ? OK : BAD} text-base font-bold`, 'data-lab-verdict-word': '' },
         e.refusal !== null ? 'INPUT REFUSED' : e.verdict!.ok ? 'CERTIFIED' : 'REFUSED'),
-      h('span', { class: 'text-sm text-gray-900 dark:text-white', 'data-lab-verdict-detail': '' },
+      h('span', { class: 'text-sm text-heading', 'data-lab-verdict-detail': '' },
         e.refusal !== null ? `the kernel refused the request before running: ${e.refusal}`
           : e.verdict!.ok ? `${l.tool}'s answer passes its certificate${e.forged ? '' : ', and the kernel\'s own strategy predicts it'}`
             : `the certificate refuses the forged answer (${e.forged?.name ?? 'an answer that is not the kernel\'s'}): ${e.verdict!.reasons.join('; ')}`));
     // the graph and the tables
     const fact = (k: string, v: Node | string, wide = false) => h('div', { class: `min-w-0 ${wide ? 'col-span-full' : ''}` },
-      h('dt', { class: 'text-xs font-medium text-gray-500 dark:text-gray-400' }, k), h('dd', { class: 'font-mono text-sm break-all text-gray-900 dark:text-white', 'data-lab-fact': k }, v));
+      h('dt', { class: 'text-xs font-medium text-body-subtle' }, k), h('dd', { class: 'font-mono text-sm break-all text-heading', 'data-lab-fact': k }, v));
     // a refused input has no facts: the request itself, whole, in the JSON view
     facts.replaceChildren(...(view ? view.facts.map(([k, v]) => fact(k, v)) : [fact('request', new JsonView({ value: e.request, title: 'The refused request', maxHeight: '12rem' }).root, true)]));
     tables.replaceChildren(...(view?.tables ?? []).map((t) => h('div', { class: 'overflow-x-auto', 'data-lab-table': '' },
       h('table', { class: 'w-full text-sm text-left text-gray-700 dark:text-gray-300' },
-        h('caption', { class: 'mb-1 text-left text-xs text-gray-600 dark:text-gray-300' }, t.caption),
-        h('thead', { class: 'text-xs uppercase bg-gray-50 dark:bg-gray-700' }, h('tr', {}, ...t.head.map((c) => h('th', { scope: 'col', class: 'px-2 py-1' }, c)))),
+        h('caption', { class: 'mb-1 text-left text-xs text-body' }, t.caption),
+        h('thead', { class: 'text-xs uppercase bg-neutral-secondary-strong' }, h('tr', {}, ...t.head.map((c) => h('th', { scope: 'col', class: 'px-2 py-1' }, c)))),
         h('tbody', {}, ...t.rows.map((r) => h('tr', { class: `border-b dark:border-gray-700 ${ROW[r.state]}`, 'data-row': r.state }, ...r.cells.map((c) => h('td', { class: 'px-2 py-1 font-mono' }, c)))),
           t.more ? h('tr', {}, h('td', { class: 'px-2 py-1 text-xs', colspan: t.head.length }, `… and ${t.more} more`)) : null)))));
     // the stepper

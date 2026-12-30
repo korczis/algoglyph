@@ -25,7 +25,7 @@ translates:
   param.symbols: "sha256:4ef875d3304eb339"
   param.weights: "sha256:1bc0b1a3086fde12"
   motivation: "sha256:d1a69bd051ca07c6"
-  steps: "sha256:6941f7b6616b3a26"
+  steps: "sha256:333bda88e5605650"
   complexity-interpretation: "sha256:5b9062b3b0d42036"
   experiment: "sha256:e14d166762826ae7"
   teaching: "sha256:14bf5cae2f103d10"
@@ -77,6 +77,12 @@ formátů ZIP, PNG, JPEG a MP3.
 5. Kód každého symbolu přečtěte cestou od kořene k jeho listu: 0 doleva, 1 doprava.
 
 Vzácné symboly se spojují první a skončí hluboko ve stromu, takže dostanou dlouhé kódy.
+
+```math
+L = \sum_s w_s d_s
+```
+
+Délka zakódovaného textu L je součet přes všechny symboly s: počet výskytů krát hloubka listu.
 
 ## complexity-interpretation
 

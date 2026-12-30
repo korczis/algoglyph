@@ -30,11 +30,18 @@ Každý řádek `steps` je jedno dělení a = q·b + r. Počet dělení roste s 
 ### Krok za krokem
 
 1. Začni dvojicí `(a, b)`. Je-li `a < b`, první dělení má podíl 0 a jen čísla prohodí.
-2. Dokud `b` není nula, dělej: `a = q·b + r` s `0 ≤ r < b`.
+2. Dokud `b` není nula, děl jím `a`, s podílem `q` a zbytkem `r`.
 3. Dvojici nahraď dvojicí `(b, r)`: společný dělitel `a` a `b` dělí `r`, takže dvojice má stejné dělitele.
 4. Když je zbytek nula, poslední dělitel `a` je největší společný dělitel.
 
 Každé dělení druhé číslo přísně zmenší, takže cyklus skončí.
+
+```math
+a = q\,b + r, \quad 0 \le r < b, \qquad \gcd(a, b) = \gcd(b, r)
+```
+
+Dělení rozloží a na q celých b a zbytek r menší než b. Dvojice b a r má stejného největšího společného
+dělitele jako a a b.
 
 ## Předpoklady
 

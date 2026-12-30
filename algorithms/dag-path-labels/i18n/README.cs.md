@@ -52,6 +52,12 @@ některý skutečný počet je větší. Vrcholy, které zdroj nedosáhne, mají
 
 Seznam vrcholu je hotový, když na něj přijde řada, protože každá hrana do něj začíná ve vrcholu zařazeném dřív.
 
+```math
+c_v[S \cup \{l\}] \leftarrow c_v[S \cup \{l\}] + c_u[S]
+```
+
+Přes hranu z u do v se štítkem l přejde počet c cest se štítky S do položky, ke které je l připojen.
+
 ## Předpoklady
 
 - vertices je celé číslo od 1 do 200, source je jeden z vrcholů a edges je seznam nejvýš 1000 trojic [from, to, label], oba konce v rozsahu 0 až vertices − 1 a štítek od 0 do 255; smyčky, opakované hrany, cykly a vrcholy, které zdroj nedosáhne, jsou dovoleny.

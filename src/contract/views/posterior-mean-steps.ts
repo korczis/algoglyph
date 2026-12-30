@@ -15,7 +15,7 @@ export const view: ContractView = {
     const span = Math.max(1, frames.length - 1);
     const pts = rows.map((r, i) => `${f((i / span) * (W - 8) + 4)},${f(H - 4 - Math.min(1, Math.max(0, r.mean)) * (H - 8))}`);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posterior mean after each observation" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
-      + `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${H - 4}" y2="${H - 4}"/>`
+      + `<line class="stroke-gray" x1="0" x2="${W}" y1="${H - 4}" y2="${H - 4}"/>`
       + (pts.length ? `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${pts.join(' ')}"/>` : '')
       + '</svg>';
   },

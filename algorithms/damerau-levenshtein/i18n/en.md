@@ -24,6 +24,20 @@ and it suggests the right one first when a swap counts as one slip and not as tw
 6. When the table is full, the corner is the distance.
 7. Walk back from the corner through the cells the values came from; a swap jumps over the rows and columns it covers.
 
+```math
+x = D_{i-1,j} + 1, \qquad y = D_{i,j-1} + 1, \qquad z = D_{i-1,j-1} + c, \qquad D_{i,j} = \min(x, y, z, s)
+```
+
+The four offers are a deletion x, an insertion y, keeping (c = 0) or replacing (c = 1) the character, z,
+and the swap s.
+
+```math
+s = D_{k-1,l-1} + (i - k - 1) + 1 + (j - l - 1)
+```
+
+A swap with the row k and the column l adds, to the cell before them, one edit for itself and one for
+every character between.
+
 ## complexity-interpretation
 
 Every cell is written once and costs a few comparisons, because the last crosswise places are

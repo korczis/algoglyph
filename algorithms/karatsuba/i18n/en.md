@@ -20,12 +20,24 @@ method and the Fourier methods.
 
 1. Pad both factors with zeros to the same power of two, n = 2^k.
 2. A factor of one coefficient is multiplied directly.
-3. Otherwise split both in half: `x = x0 + x1·t^h` and `y = y0 + y1·t^h`.
+3. Otherwise split both in half, into `x0`, `x1` and `y0`, `y1`.
 4. Recurse three times: `x0·y0`, `x1·y1` and `(x0 + x1)·(y0 + y1)`.
 5. The middle term is the third product less the other two; add the three parts at offsets 0, h and 2h.
 6. With decimal digits as coefficients, carry the result into the integer it spells.
 
-The third product holds `x0·y0 + x0·y1 + x1·y0 + x1·y1`, so taking away the first two leaves exactly the middle term.
+The third product holds all four products of the halves, so taking away the first two leaves exactly the middle term.
+
+```math
+x = x_0 + x_1 t^h, \qquad y = y_0 + y_1 t^h
+```
+
+Each factor is a low half and a high half that stands h places further up.
+
+```math
+(x_0 + x_1)(y_0 + y_1) - x_0 y_0 - x_1 y_1 = x_0 y_1 + x_1 y_0
+```
+
+The third product less the other two is the middle term.
 
 ## complexity-interpretation
 

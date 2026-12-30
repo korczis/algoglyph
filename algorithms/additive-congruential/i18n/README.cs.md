@@ -43,6 +43,12 @@ slovy, jejichž jsou součtem, a uvádí, zda součet dosáhl 2^30.
 
 Nic se nepřesouvá, pohybuje se jen začátek, takže tabulka vždy obsahuje posledních 55 čísel.
 
+```math
+x_n = (x_{n-24} + x_{n-55}) \bmod 2^{30}
+```
+
+Každé číslo je součet čísel o 24 a o 55 míst zpět, bez 2 na třicátou, pokud jí dosáhne.
+
 ## Předpoklady
 
 - seed je celé číslo od 0 do 2^31 − 1 a count celé číslo od 2 do 65 536.

@@ -178,8 +178,8 @@ export function indexPage(card: ServerCard, tools: readonly McpTool[], { css = '
   };
   const alternates = [['en', ''], ['cs', 'cs/'], ['x-default', '']].map(([l, d]) => `<link rel="alternate" hreflang="${l}" href="${esc(card.site)}${d}mcp/">`).join('\n');
   const languages = [['en', ''], ['cs', 'cs/']].map(([l, d]) => `<a class="btn-segment min-h-11" href="${up}${d}mcp/" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('');
-  const rows = tools.map((t) => `<tr class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">`
-    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-gray-900 whitespace-nowrap dark:text-white"><a class="link-tap underline" href="${up}mcp/tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
+  const rows = tools.map((t) => `<tr class="bg-neutral-primary-medium border-b border-default-medium">`
+    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-heading whitespace-nowrap"><a class="link-tap underline" href="${up}mcp/tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
     + `${cell(t.title)}${cell(t.description)}</tr>`).join('\n');
   return `<!doctype html>
 <html lang="${lang}" class="dark">
@@ -194,20 +194,20 @@ ${css ? `<link rel="stylesheet" href="${up}${esc(css)}">` : ''}
 <link rel="alternate" type="application/json" href="${up}${CARD_FILE}">
 <script>try{const s=localStorage.getItem('color-theme');document.documentElement.classList.toggle('dark',s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}</script>
 </head>
-<body class="bg-gray-50 dark:bg-gray-900">
+<body class="bg-neutral-secondary-soft">
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
-<nav class="flex flex-wrap items-center justify-between gap-2 mb-5" aria-label="${w.crumbs}"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="crumb" href="${up}${dir}">algoglyph</a></li><li aria-current="page" class="text-gray-500 dark:text-gray-400">/ ${w.title}</li></ol><span class="btn-group" role="group" aria-label="${w.language}" data-lang-switch>${languages}</span></nav>
-<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">${w.title}</h1>
-<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, ${w.lead(`<code class="font-mono text-sm">${esc(card.revision)}</code>`, card.tools.count, `<code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code>`, `<a class="link" href="${up}${dir}${PAGE_ROUTE}">${w.live}</a>`, `<a class="link" href="${up}${CARD_FILE}">${w.card}</a>`)} · <a class="link" href="${up}${TOOLS_FILE}">tools.json</a> · <a class="link" href="${esc(card.links.docs)}">${w.how}</a></p>
-<section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="install-title">
-<h2 id="install-title" class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">${w.outside}</h2>
-<p class="mb-2 text-sm text-gray-600 dark:text-gray-300">${w.install}</p>
+<nav class="flex flex-wrap items-center justify-between gap-2 mb-5" aria-label="${w.crumbs}"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="crumb" href="${up}${dir}">algoglyph</a></li><li aria-current="page" class="text-body-subtle">/ ${w.title}</li></ol><span class="btn-group" role="group" aria-label="${w.language}" data-lang-switch>${languages}</span></nav>
+<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">${w.title}</h1>
+<p class="mb-6 max-w-3xl text-body">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, ${w.lead(`<code class="font-mono text-sm">${esc(card.revision)}</code>`, card.tools.count, `<code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code>`, `<a class="link" href="${up}${dir}${PAGE_ROUTE}">${w.live}</a>`, `<a class="link" href="${up}${CARD_FILE}">${w.card}</a>`)} · <a class="link" href="${up}${TOOLS_FILE}">tools.json</a> · <a class="link" href="${esc(card.links.docs)}">${w.how}</a></p>
+<section class="p-4 mb-6 bg-neutral-primary-medium rounded-lg shadow sm:p-6" aria-labelledby="install-title">
+<h2 id="install-title" class="mb-2 text-lg font-semibold text-heading">${w.outside}</h2>
+<p class="mb-2 text-sm text-body">${w.install}</p>
 ${code(card.transports.stdio.install, lang)}
 </section>
-<div class="relative overflow-x-auto bg-white rounded-lg shadow dark:bg-gray-800">
-<table class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
-<caption class="p-4 text-lg font-semibold text-left text-gray-900 dark:text-white">${w.count(card.tools.count)}</caption>
-<thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300"><tr><th scope="col" class="px-4 py-3">${w.tool}</th><th scope="col" class="px-4 py-3">${w.name}</th><th scope="col" class="px-4 py-3">${w.description}</th></tr></thead>
+<div class="relative overflow-x-auto bg-neutral-primary-medium rounded-lg shadow">
+<table class="w-full text-sm text-left text-body">
+<caption class="p-4 text-lg font-semibold text-left text-heading">${w.count(card.tools.count)}</caption>
+<thead class="text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300"><tr><th scope="col" class="px-4 py-3">${w.tool}</th><th scope="col" class="px-4 py-3">${w.name}</th><th scope="col" class="px-4 py-3">${w.description}</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>

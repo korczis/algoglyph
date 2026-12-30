@@ -27,7 +27,7 @@ translates:
   formal.scope: "sha256:2f8a380010222fd3"
   param.keys: "sha256:4abfadfd09042b83"
   motivation: "sha256:ac69ba437f315948"
-  steps: "sha256:d1fc43b8ae671cfb"
+  steps: "sha256:8ab652ac35a5f4d2"
   complexity-interpretation: "sha256:5c7a907ddda2e39d"
   experiment: "sha256:f381260c3189d267"
   teaching: "sha256:78820eb81df54238"
@@ -131,6 +131,12 @@ konstanty a parametry.
 3. Porovnej ho s klíčem o h míst dříve; dokud je ten větší, posuň ho o h míst doprava (jeden zápis) a vrať se o h míst zpět.
 4. Vlož klíč do mezery, u které se zastavil (ještě jeden zápis, pokud se nepohnul, odpadá): klíče vzdálené h jsou teď seřazené, řetězec po řetězci.
 5. Opakuj s dalším menším přírůstkem; poslední průchod, s h = 1, je přímé řazení vkládáním nad klíči, které už jsou skoro na svém místě.
+
+```math
+h_k = 4^k + 3 \cdot 2^{k-1} + 1
+```
+
+Pro k = 1, 2, 3 a tak dál dává tento vzorec přírůstky 8, 23, 77; poslední průchod má přírůstek 1.
 
 ## complexity-interpretation
 

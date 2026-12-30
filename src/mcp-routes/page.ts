@@ -22,15 +22,15 @@ import { controlled, endpoint, post, ranLocally, type Exchange } from './client'
 import { connectionOptions, type Live, type Tone, type WorkerState } from './connection';
 import { CARD_FILE, INDEX_FILE, SERVER_FILE, TOOLS_FILE, toolFile } from './routes';
 
-const CARD = 'min-w-0 p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 dark:border-gray-700';
-const H2 = 'mb-3 text-lg font-semibold text-gray-900 dark:text-white';
+const CARD = 'min-w-0 p-4 bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm sm:p-6';
+const H2 = 'mb-3 text-lg font-semibold text-heading';
 const MUTED = 'text-sm text-gray-600 dark:text-gray-400';
-const LABEL = 'block mb-2 text-sm font-medium text-gray-900 dark:text-white';
+const LABEL = 'block mb-2 text-sm font-medium text-heading';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const OK = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
 const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
 const WAIT = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
-const PLAIN = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+const PLAIN = 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300';
 const TONE: Record<Tone, string> = { ok: OK, bad: BAD, wait: WAIT, plain: PLAIN };
 
 /** How long the page waits for the service worker to take it over on a first visit. */
@@ -56,8 +56,8 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   const status = h('span', { class: `${BADGE} ${WAIT}`, 'data-mcp-status': 'waiting' }, 'Waiting for the service worker');
   const facts = h('dl', { class: 'grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3', 'data-mcp-server': '' });
   const fact = (term: string, value: Node | string, key: string) => facts.append(h('div', {},
-    h('dt', { class: 'font-medium text-gray-900 dark:text-white' }, term),
-    h('dd', { class: 'font-mono text-xs break-all text-gray-600 dark:text-gray-300', [`data-mcp-fact`]: key }, value)));
+    h('dt', { class: 'font-medium text-heading' }, term),
+    h('dd', { class: 'font-mono text-xs break-all text-body', [`data-mcp-fact`]: key }, value)));
   const routeLink = (file: string, label: string) => h('a', { href: `${base}${file}`, class: `${LINK} link-tap`, 'data-mcp-route': file }, label);
   const select = h('select', { id: 'mcp-tool', class: INPUT, 'data-mcp-tool': '', disabled: true, onchange: () => void choose(select.value, 0) });
   const exampleBar = h('div', { class: 'flex flex-wrap gap-2 mb-3', 'data-mcp-examples': '' });
@@ -94,14 +94,14 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     class: `${CARD} flex flex-col`, 'aria-labelledby': `mcp-conn-${o.id}`, 'data-conn': o.id, 'data-conn-state': o.state, 'data-conn-tools': o.tools ?? '',
   },
   h('div', { class: 'flex flex-wrap items-center justify-between gap-2 mb-1' },
-    h('h3', { id: `mcp-conn-${o.id}`, class: 'text-base font-semibold text-gray-900 dark:text-white' }, o.title),
+    h('h3', { id: `mcp-conn-${o.id}`, class: 'text-base font-semibold text-heading' }, o.title),
     h('span', { class: `${BADGE} ${TONE[o.tone]}`, 'data-conn-badge': '' }, o.badge)),
   h('p', { class: `${MUTED} mb-3` }, o.client),
   h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300', 'data-conn-how': '' }, o.how),
   o.line ? lineBox : null,
   h('dl', { class: 'grid gap-2 mt-auto text-sm' }, ...o.facts.map((f) => h('div', {},
-    h('dt', { class: 'font-medium text-gray-900 dark:text-white' }, f.term),
-    h('dd', { class: 'font-mono text-xs break-all text-gray-600 dark:text-gray-300', 'data-conn-fact': f.key }, f.value)))))));
+    h('dt', { class: 'font-medium text-heading' }, f.term),
+    h('dd', { class: 'font-mono text-xs break-all text-body', 'data-conn-fact': f.key }, f.value)))))));
   window.addEventListener('webmcp', (e) => { live.webmcp.registered = (e as CustomEvent<number>).detail; renderOptions(); }, { signal: alive.signal });
   void (async () => {
     // both decide whether the screen is drawn at all, so a busy host is asked again
@@ -135,7 +135,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
         options),
       h('section', { class: CARD, 'aria-labelledby': 'mcp-server-title' },
         h('div', { class: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
-          h('h2', { id: 'mcp-server-title', class: 'min-w-0 text-lg font-semibold text-gray-900 break-words dark:text-white' }, 'The server, at ', h('code', { class: 'font-mono text-base break-all' }, `POST ${endpoint(base)}`)),
+          h('h2', { id: 'mcp-server-title', class: 'min-w-0 text-lg font-semibold text-heading break-words' }, 'The server, at ', h('code', { class: 'font-mono text-base break-all' }, `POST ${endpoint(base)}`)),
           status),
         h('p', { class: `${MUTED} mb-4` }, 'This tab sends JSON-RPC to the route; the site\'s service worker answers it with the lab module, the native server\'s code compiled to wasm. GitHub Pages runs no server, so nothing leaves the browser. Every file below is derived from the same server when the site is built.'),
         facts,

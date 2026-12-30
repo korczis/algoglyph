@@ -33,7 +33,13 @@ Nikdy není horší než 11/9 optima plus konstanta a je dost rychlá, aby běž
 2. Ber předměty v tomto pořadí.
 3. Procházej otevřené koše od prvního; první, do kterého se předmět vejde, ho přijme.
 4. Pokud se nevejde do žádného otevřeného koše, otevři pro něj nový.
-5. Vrať koš každého předmětu, zatížení každého koše a dolní mez `⌈Σ velikost / kapacita⌉`.
+5. Vrať koš každého předmětu, zatížení každého koše a dolní mez.
+
+```math
+B = \left\lceil \frac{\sum_i s_i}{C} \right\rceil
+```
+
+Dolní mez B je součet velikostí s dělený kapacitou C a zaokrouhlený nahoru.
 
 ## Předpoklady
 

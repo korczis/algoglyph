@@ -19,11 +19,18 @@ first place the Fibonacci numbers appear as a worst case.
 ## steps
 
 1. Start with the pair `(a, b)`. If `a < b` the first division has quotient 0 and only swaps them.
-2. While `b` is not zero, divide: `a = q·b + r` with `0 ≤ r < b`.
+2. While `b` is not zero, divide `a` by it, with the quotient `q` and the remainder `r`.
 3. Replace the pair by `(b, r)`: a common divisor of `a` and `b` divides `r`, so the pair has the same divisors.
 4. When the remainder is zero, the last divisor `a` is the greatest common divisor.
 
 Each division makes the second number strictly smaller, so the loop ends.
+
+```math
+a = q\,b + r, \quad 0 \le r < b, \qquad \gcd(a, b) = \gcd(b, r)
+```
+
+A division splits a into q whole b and a remainder r smaller than b. The pair b and r has the same
+greatest common divisor as a and b.
 
 ## complexity-interpretation
 

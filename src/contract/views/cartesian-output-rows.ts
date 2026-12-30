@@ -27,7 +27,7 @@ export const view: ContractView = {
     const cell = Math.max(2, LANE / span);
     const out = rows.map((f, i) => {
       const y = 4 + i * ROW;
-      const done = rows.slice(0, i).map((g) => `<rect class="fill-gray-300 dark:fill-gray-600" x="${n(x(g.node))}" y="${y}" width="${n(cell)}" height="12"/>`);
+      const done = rows.slice(0, i).map((g) => `<rect class="fill-gray" x="${n(x(g.node))}" y="${y}" width="${n(cell)}" height="12"/>`);
       return done.join('')
         + `<rect class="fill-green-600 dark:fill-green-500" x="${n(x(f.node))}" y="${y}" width="${n(cell)}" height="12" data-output="${n(f.step)}"/>`
         + (f.queue > 0 ? `<rect class="fill-amber-400 dark:fill-amber-500" x="${n(W - STRIP)}" y="${y}" width="${n(Math.max(2, (f.queue / widest) * STRIP))}" height="12"/>` : '');

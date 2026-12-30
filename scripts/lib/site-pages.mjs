@@ -70,14 +70,14 @@ export function routePage(p, css) {
   const list = p.list.slice(0, LIST);
   const facts = p.facts.filter(([, v]) => v);
   const body = `<article class="card" data-route-page="${esc(p.key)}">
-<p class="mb-2 text-sm text-gray-600 dark:text-gray-300">${esc(p.kind)}${p.live ? '' : ` · ${esc(w.planned)}`}</p>
-<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl dark:text-white">${esc(p.title)}</h1>
-<p class="max-w-3xl mb-6 text-lg text-gray-600 dark:text-gray-300">${esc(line(p.text))}</p>
-${p.live ? '' : `<p class="mb-6 text-gray-600 dark:text-gray-300">${esc(w.status)}</p>`}
+<p class="mb-2 text-sm text-body">${esc(p.kind)}${p.live ? '' : ` · ${esc(w.planned)}`}</p>
+<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">${esc(p.title)}</h1>
+<p class="max-w-3xl mb-6 text-lg text-body">${esc(line(p.text))}</p>
+${p.live ? '' : `<p class="mb-6 text-body">${esc(w.status)}</p>`}
 <p class="flex flex-wrap gap-2 mb-6"><a class="btn-primary btn-lg" href="${app}${esc(p.route)}" data-open-app>${esc(action)}</a>${p.paper ? `<a class="btn-secondary btn-lg" href="${app}papers/${esc(p.key)}/">${esc(w.read)}</a>` : ''}</p>
-${facts.length ? `<dl class="grid gap-4 mb-6 sm:grid-cols-2">${facts.map(([k, v]) => `<div><dt class="text-sm text-gray-600 dark:text-gray-300">${esc(k)}</dt><dd class="font-medium text-gray-900 break-words dark:text-white">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-${list.length ? `<h2 class="mb-3 text-xl font-semibold text-gray-900 dark:text-white">${esc(p.listTitle)}</h2>
-<ul class="flex flex-wrap gap-2">${list.map((x) => `<li><a class="btn-secondary min-h-11" href="${app}${esc(x.path)}">${esc(x.title)}</a></li>`).join('')}</ul>${p.list.length > LIST ? `<p class="mt-3 text-gray-600 dark:text-gray-300">${esc(w.more(p.list.length - LIST))}</p>` : ''}` : ''}
+${facts.length ? `<dl class="grid gap-4 mb-6 sm:grid-cols-2">${facts.map(([k, v]) => `<div><dt class="text-sm text-body">${esc(k)}</dt><dd class="font-medium text-heading break-words">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+${list.length ? `<h2 class="mb-3 text-xl font-semibold text-heading">${esc(p.listTitle)}</h2>
+<ul class="flex flex-wrap gap-2">${list.map((x) => `<li><a class="btn-secondary min-h-11" href="${app}${esc(x.path)}">${esc(x.title)}</a></li>`).join('')}</ul>${p.list.length > LIST ? `<p class="mt-3 text-body">${esc(w.more(p.list.length - LIST))}</p>` : ''}` : ''}
 </article>`;
   return shell({ path, title: p.headline, description: p.description, css, lang: p.locale, body, type: p.type === 'CollectionPage' ? 'website' : 'article',
     crumbs: p.crumbs.map((c) => ({ name: c.name, path: dir + c.path })), image: p.card, imageAlt: `${p.title}: ${brief(p.text, 120)}`,

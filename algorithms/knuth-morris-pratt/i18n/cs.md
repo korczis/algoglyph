@@ -27,7 +27,7 @@ translates:
   param.pattern: "sha256:0801e1095dceb11e"
   param.text: "sha256:233446af48a5d48d"
   motivation: "sha256:0cdfd4cc4611fa86"
-  steps: "sha256:5c1207c35fc7ad00"
+  steps: "sha256:058ea0eac236347b"
   complexity-interpretation: "sha256:cc22a92a17f4ee24"
   experiment: "sha256:2a3b1bf3fffbb366"
   teaching: "sha256:db9e5d20130bb4e1"
@@ -121,6 +121,13 @@ proudů dat.
 3. Porovnej další znak textu s pattern[q]: při shodě q vzroste o jedna.
 4. Při neshodě s q > 0 posuň vzor tak, aby zůstalo shodných pi[q − 1] znaků, a porovnej tentýž znak textu znovu; při q = 0 pokračuj dalším znakem textu.
 5. Když q dosáhne m, ohlas výskyt na aktuální pozici minus m + 1 a ponech shodných pi[m − 1] znaků, aby se našly i překrývající se výskyty.
+
+```math
+u_k = p_0 \ldots p_{k-1}, \qquad v_k = p_{q-k+1} \ldots p_q, \qquad \pi_q = \max \{ k \le q : u_k = v_k \}
+```
+
+Prefixová funkce v místě q je největší k, pro které se u, prvních k znaků vzoru p, rovná v, posledním k
+znakům části končící v q.
 
 ## complexity-interpretation
 

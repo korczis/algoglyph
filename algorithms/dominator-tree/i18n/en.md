@@ -26,6 +26,14 @@ answers it for every w at once, and the answer is short: one parent per vertex.
 
 The parents found last form the dominator tree; a vertex the root does not reach has none.
 
+```math
+P = \{ v : v \to w \}, \qquad Q = \{ s_u : u > w,\ u \to^{*} v \in P \}, \qquad s_w = \min(P \cup Q)
+```
+
+Vertices stand for their numbers. P holds the predecessors v of w, and Q the semidominators of the
+vertices u numbered after w that lie on the tree path to one of them. The least of all is the
+semidominator s of w.
+
 ## complexity-interpretation
 
 The search follows each edge out of a reached vertex once, so `edges_examined` equals the edges

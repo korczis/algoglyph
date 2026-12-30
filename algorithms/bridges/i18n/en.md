@@ -25,6 +25,14 @@ whole search for each; Tarjan showed in 1974 that one depth-first search finds t
 5. Skip only the edge a vertex was entered by, not its parent: a second edge to the parent is a way
    round.
 
+```math
+l_v = \min \left( t_v, \min_{v \to u} t_u, \min_{c} l_c \right), \qquad l_c > t_v
+```
+
+The low point l of v is the least of its own entry time t, of the entry times its edges back up reach,
+and of the low points of its children c. If a child's low point is later than the entry of v, the edge
+to it is a bridge.
+
 ## complexity-interpretation
 
 One search does all the work, so the cost is that of a depth-first search: each edge is examined

@@ -71,6 +71,13 @@ those of straight insertion sort: one per inversion, plus one drop for every key
 before it, so 32,895 on the same reversed input and none on sorted input. The sort is therefore
 O(n log n) in comparisons and O(n²) in writes.
 
+```math
+C(n) = \sum_{i=1}^{n-1} \left( \lfloor \lg i \rfloor + 1 \right)
+```
+
+On reversed keys every search runs its full length, and the comparisons C add up over the prefixes of i
+keys.
+
 ## Learning objectives
 
 - Find each insertion point by binary search and watch the Comparisons readout fall far below insertion sort's on the same input.

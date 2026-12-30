@@ -27,11 +27,11 @@ export const view: ContractView = {
     const curve = now ? Array.from({ length: 31 }, (_, i) => i / 10 - 1).map((x) => `${px(now.from - x)},${py(0, cubic(now, x))}`).join(' ') : '';
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Above the samples as bars with a cubic through four of them and a mark where it is read; below the values that came out" viewBox="0 0 ${W} ${2 * LANE}" class="w-full h-auto">`
       + [0, 1].map((lane) => `<line class="stroke-gray-400 dark:stroke-gray-500" x1="0" x2="${W}" y1="${py(lane, 0)}" y2="${py(lane, 0)}"/>`).join('')
-      + samples.map((v, n) => bar(0, n, v, 'stroke-gray-300 dark:stroke-gray-600')).join('')
+      + samples.map((v, n) => bar(0, n, v, 'stroke-gray')).join('')
       + shown.map((u) => bar(1, u.n, u.value, 'stroke-green-600 dark:stroke-green-500', ' data-out')).join('')
       + (now ? `<polyline fill="none" stroke-width="2" class="stroke-blue-600 dark:stroke-blue-500" points="${curve}"/>`
         + `<circle class="fill-green-600 dark:fill-green-500" r="5" cx="${px(now.from - now.part)}" cy="${py(0, now.value)}"/>` : '')
-      + ['came in', 'came out'].map((word, lane) => `<text class="fill-gray-900 dark:fill-white" font-size="12" x="4" y="${LANE * lane + 14}">${word}</text>`).join('')
+      + ['came in', 'came out'].map((word, lane) => `<text class="fill-heading" font-size="12" x="4" y="${LANE * lane + 14}">${word}</text>`).join('')
       + '</svg>';
   },
   caption(frames, at, mode) {

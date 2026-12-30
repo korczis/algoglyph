@@ -28,7 +28,7 @@ translates:
   param.uniforms: "sha256:897b8b9846b365da"
   motivation: "sha256:f714af2d5787e2d7"
   steps: "sha256:b86a2cb324fe80b8"
-  complexity-interpretation: "sha256:125036d2b32de232"
+  complexity-interpretation: "sha256:e3dd83be3756a81a"
   experiment: "sha256:a54e1c8199072090"
   teaching: "sha256:4e7ceb507997bbde"
   accessibility: "sha256:2a117de56fd952e7"
@@ -132,6 +132,13 @@ přesto chce losovat přesně, hází rovnoměrné body do obdélníku kolem ní
 
 Pokus stojí dvě čísla a jeden pohled na křivku. Kolik pokusů hodnota potřebuje, je věc náhody; v průměru
 tolik, kolikrát je plocha obdélníku větší než plocha pod křivkou.
+
+```math
+N = \frac{M\,(b - a)}{\int_a^b f(x)\,dx}
+```
+
+Průměrný počet pokusů N je plocha obdélníku, vysokého M a širokého od a do b, lomeno plocha pod křivkou
+f.
 
 ## experiment
 

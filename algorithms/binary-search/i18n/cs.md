@@ -24,10 +24,10 @@ translates:
   param.key: "sha256:581df8e4d95f3dc3"
   param.keys: "sha256:4e231f13d6efc7fc"
   motivation: "sha256:9a49ee52d2d02aab"
-  steps: "sha256:cf2639bc61330201"
+  steps: "sha256:cfba4bcdebc973ee"
   complexity-interpretation: "sha256:b0dc4cd4f51bedb7"
   experiment: "sha256:b5fb2eada201b45a"
-  teaching: "sha256:46736f3d713a4a93"
+  teaching: "sha256:0cbce0a8327a48ac"
   accessibility: "sha256:0af2ab250129e71b"
   objective.keep-interval: "sha256:6cc29abbf423443c"
   objective.probe-bound: "sha256:6db4df0bb3acaa7b"
@@ -69,7 +69,7 @@ hledání kořenů rovnic i v příkazu `git bisect`.
 ## steps
 
 1. Začněte s intervalem `lo = 0`, `hi = n − 1`: pokud klíč v seznamu je, leží uvnitř.
-2. Dokud interval není prázdný (`lo ≤ hi`), podívejte se na jeho prostředek `mid = ⌊(lo + hi) / 2⌋`.
+2. Dokud interval není prázdný (`lo ≤ hi`), podívejte se na jeho prostředek, `mid`.
 3. Je-li na pozici `mid` hledaný klíč, skončete: nalezen na `mid`.
 4. Je-li tam menší hodnota, klíč může ležet jen napravo: nastavte `lo = mid + 1`.
 5. Je-li tam větší hodnota, klíč může ležet jen nalevo: nastavte `hi = mid − 1`.
@@ -77,6 +77,12 @@ hledání kořenů rovnic i v příkazu `git bisect`.
 
 Každý dotaz odstraní prozkoumaný prvek a nejméně polovinu zbytku, takže se interval nemůže zmenšovat
 donekonečna a cyklus skončí.
+
+```math
+\mathit{mid} = \left\lfloor \frac{\mathit{lo} + \mathit{hi}}{2} \right\rfloor
+```
+
+Zkouší se střed obou konců intervalu, zaokrouhlený dolů.
 
 ## complexity-interpretation
 
@@ -103,7 +109,9 @@ Nechte studenty před každým spuštěním odhadnout počet dotazů a zeptejte 
 zaokrouhluje dolů a proč prozkoumaný prvek z intervalu vypadne: obě rozbitá cvičení odpovídají
 protipříkladem, který nezávislé orákulum pojmenuje. Zdůrazněte předpoklad: na neseřazeném seznamu
 algoritmus odpověď vrátí také, jen ta odpověď nic neznamená. Lean dokazuje model algoritmu; samotný
-skript ověřují testy proti lineárnímu průchodu a ten rozdíl stojí za to vyslovit nahlas.
+skript ověřují testy proti lineárnímu průchodu a ten rozdíl stojí za to vyslovit nahlas. Model
+hledá v polootevřeném intervalu od `lo` po `hi`, které už do něj nepatří, kdežto skript a vzorec
+používají uzavřený interval, do kterého `hi` patří.
 
 ## accessibility
 

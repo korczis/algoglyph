@@ -35,6 +35,13 @@ the worst case of plain tree sort, costs Σ(⌊lg m⌋ + 1) comparisons over m =
 keys and 4,097 at the limit of 512, where plain tree sort needs 2,016 and 130,816. The walk and
 the nodes are n writes each, whatever the order; rotations relink nodes and write no key.
 
+```math
+C(n) = \sum_{m=1}^{n-1} \left( \lfloor \lg m \rfloor + 1 \right)
+```
+
+On sorted keys the comparisons C add up, over the trees of m keys, the length of the way a new key
+walks.
+
 ## experiment
 
 Open the [IDE of the plate](https://korczis.github.io/algoglyph/#/ide/avl-tree-sort), choose

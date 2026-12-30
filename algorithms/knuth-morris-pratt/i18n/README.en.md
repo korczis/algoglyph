@@ -36,6 +36,13 @@ automaton idea runs through Aho–Corasick, regular expressions and stream filte
 4. On a mismatch with q > 0, slide the pattern so that pi[q − 1] characters stay matched and compare the same text character again; with q = 0, move on to the next text character.
 5. When q reaches m, report a match at the current position minus m + 1 and keep pi[m − 1] characters matched, so overlapping occurrences are found.
 
+```math
+u_k = p_0 \ldots p_{k-1}, \qquad v_k = p_{q-k+1} \ldots p_q, \qquad \pi_q = \max \{ k \le q : u_k = v_k \}
+```
+
+The prefix function at q is the largest k for which u, the first k characters of the pattern p, is also
+v, the last k of the part that ends at q.
+
 ## Assumptions
 
 - text has at most 2048 characters and pattern 1 to 64, the package's declared limits.

@@ -36,6 +36,13 @@ jejíž podúlohy se překrývají, převedená na tabulku vyplněnou jednou.
 4. Pravý dolní roh je délka nejdelší společné podposloupnosti.
 5. Jdi zpět od rohu: při shodě udělej diagonální krok a vezmi znak; jinak jdi k většímu sousedovi, při rovnosti nahoru, dokud nedojdeš k okraji. Vzaté znaky čtené pozpátku jsou jedna nejdelší společná podposloupnost.
 
+```math
+x = L_{i-1,j-1} + 1, \qquad y = \max(L_{i-1,j}, L_{i,j-1}), \qquad L_{i,j} = \begin{cases} x & a_i = b_j \\ y & a_i \ne b_j \end{cases}
+```
+
+Kde se oba znaky shodují, je buňka x, o jedna větší než její diagonální soused; jinde je to y, větší z
+buňky nad ní a buňky vlevo.
+
 ## Předpoklady
 
 - a a b jsou řetězce o nejvýše 64 znacích, tedy deklarovaná mez balíčku.

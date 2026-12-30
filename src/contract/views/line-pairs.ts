@@ -39,8 +39,8 @@ export const view: ContractView = {
       const e = ends[n];
       return e ? `<line ${more}class="${cls}" stroke-width="${width}" stroke-linecap="round" x1="${f(X(e[0][0]))}" y1="${f(Y(e[0][1]))}" x2="${f(X(e[1][0]))}" y2="${f(Y(e[1][1]))}"/>` : '';
     };
-    const out = lines.map((_, n) => segment(n, 'stroke-gray-300 dark:stroke-gray-600', 2));
-    out.push(`<circle class="stroke-gray-300 dark:stroke-gray-600" fill="none" cx="${EYE.x}" cy="${EYE.y}" r="${R}"/>`);
+    const out = lines.map((_, n) => segment(n, 'stroke-gray', 2));
+    out.push(`<circle class="stroke-gray" fill="none" cx="${EYE.x}" cy="${EYE.y}" r="${R}"/>`);
     const now = (frames as Row[]).slice(0, Math.max(0, Math.min(upto, frames.length))).at(-1);
     if (now && lines[now.i] && lines[now.j]) {
       out.push(segment(now.i, FIRST, 6, 'data-pair="first" '), segment(now.j, SECOND, 3, 'data-pair="second" stroke-dasharray="8 6" '));
@@ -60,7 +60,7 @@ export const view: ContractView = {
     if (lines.length <= 12) {
       ends.forEach(([a, b], n) => {
         const third = [a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3];
-        out.push(`<text class="fill-gray-900 dark:fill-white" font-size="20" text-anchor="middle" x="${f(X(third[0]))}" y="${f(Y(third[1]) - 6)}">${n}</text>`);
+        out.push(`<text class="fill-heading" font-size="20" text-anchor="middle" x="${f(X(third[0]))}" y="${f(Y(third[1]) - 6)}">${n}</text>`);
       });
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The lines in space, and the second line of the pair as seen along the first" viewBox="0 0 ${W} ${H}" class="w-full h-auto">${out.join('')}</svg>`;

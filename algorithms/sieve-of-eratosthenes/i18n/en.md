@@ -33,6 +33,13 @@ more than the 153 and 490 composites, because a composite is crossed once by eac
 square it reaches. The sum of 1/p over the primes grows like ln ln n, which gives the Θ(n log log n)
 crossings, close to linear for every n a computer can store.
 
+```math
+C(n) = \sum_{p \le \sqrt{n}} \left( \left\lfloor \frac{n}{p} \right\rfloor - p + 1 \right)
+```
+
+The crossings C are added up over the primes p up to the root of n, each with its multiples from its
+square to n.
+
 ## experiment
 
 Open the [IDE of the plate](https://korczis.github.io/algoglyph/#/ide/sieve-of-eratosthenes), choose

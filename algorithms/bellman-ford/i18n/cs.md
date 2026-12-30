@@ -24,7 +24,7 @@ translates:
   param.source: "sha256:19c485b4c95fb1cb"
   param.vertices: "sha256:f5cd4c636a15172b"
   motivation: "sha256:7323bb6e32322b89"
-  steps: "sha256:e416c67e8afb82f0"
+  steps: "sha256:b9e39b74360a4116"
   complexity-interpretation: "sha256:5e59da1245a08d57"
   experiment: "sha256:78cee52153ffee9b"
   teaching: "sha256:ba451f283ff723f3"
@@ -77,6 +77,12 @@ cestu: procházet všechny hrany znovu a znovu, dokud se něco zlepšuje.
 3. Pokud ano, snižte vzdálenost konce a jako rodiče si zapište začátek.
 4. Když celé kolo nezmění nic, skončete: vzdálenosti jsou konečné.
 5. Pokud V-té kolo stále něco mění, zdroj dosáhne na záporný cyklus. Najdete ho chůzí po rodičích zpět od naposled změněného vrcholu.
+
+```math
+d_v \leftarrow \min(d_v, d_u + w_{uv})
+```
+
+Hrana z u do v s váhou w sníží vzdálenost svého konce, když je cesta přes ni levnější.
 
 ## complexity-interpretation
 

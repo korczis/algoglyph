@@ -27,7 +27,7 @@ translates:
   param.rungs: "sha256:ea2cc2f9d20b751c"
   param.steps: "sha256:8ebbfb47579a3cd0"
   motivation: "sha256:e69dec409291ac05"
-  steps: "sha256:c08f4a7129f0adce"
+  steps: "sha256:dc14e0c35cbf8432"
   complexity-interpretation: "sha256:bb0c052bf4e9334b"
   experiment: "sha256:f252145b43965800"
   teaching: "sha256:f78b53309706a8e9"
@@ -91,6 +91,19 @@ počítaných jedna z druhé.
 4. Pro log₁₀ a vezměte odmocninu z 10, pak odmocninu z ní a tak dál: to je 10 na ½, ¼, ⅛…
 5. Vydělte a každou z nich, která se ještě vejde. Každá taková přidá k logaritmu svůj exponent.
 6. Zbytek je blízko 1 a jeho logaritmus je přibližně přebytek dělený ln 10: přičtěte i ten.
+
+```math
+x \leftarrow \frac{1}{2} \left( x + \frac{a}{x} \right)
+```
+
+Newtonův krok je střed mezi odhadem x a číslem a děleným tímto odhadem.
+
+```math
+\log_{10} a \approx \sum_k 2^{-k} + \frac{q - 1}{\ln 10}
+```
+
+Logaritmus a sčítá exponenty odmocnin, které se vešly, a to málo, o co je poslední podíl q větší než 1,
+děleno přirozeným logaritmem 10.
 
 ## complexity-interpretation
 

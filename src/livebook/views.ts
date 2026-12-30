@@ -137,7 +137,7 @@ function mapView(m: { layers: MapLayer[] }, input: unknown, theme: Theme): HTMLE
   const longest = Math.max(0, ...m.layers.map((l) => l.trace?.length ?? 0));
   let step = longest;
   const panes = m.layers.map((l, i) => {
-    const cv = h('canvas', { role: 'img', 'data-map': l.name || 'result', class: 'rounded border border-gray-200 dark:border-gray-700' });
+    const cv = h('canvas', { role: 'img', 'data-map': l.name || 'result', class: 'rounded border border-default-medium' });
     const caption = h('figcaption', { class: 'mt-1 text-sm text-gray-700 dark:text-gray-300' });
     return { l, cv, caption, colour: SERIES[theme][i % SERIES[theme].length], fig: h('figure', { class: 'min-w-0' }, cv, caption) };
   });
@@ -183,19 +183,19 @@ function mapView(m: { layers: MapLayer[] }, input: unknown, theme: Theme): HTMLE
 
 function readouts(value: unknown, keys: string[]): HTMLElement {
   return h('dl', { class: 'grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4', 'data-view': 'readouts' },
-    ...keys.map((k) => h('div', { class: 'p-3 rounded-lg bg-gray-50 dark:bg-gray-700', 'data-readout': k },
-      h('dt', { class: 'text-xs font-medium text-gray-600 dark:text-gray-300' }, words(k)),
-      h('dd', { class: 'text-lg font-semibold text-gray-900 dark:text-white break-words' }, show(at(value, k))))));
+    ...keys.map((k) => h('div', { class: 'p-3 rounded-lg bg-neutral-secondary-strong', 'data-readout': k },
+      h('dt', { class: 'text-xs font-medium text-body' }, words(k)),
+      h('dd', { class: 'text-lg font-semibold text-heading break-words' }, show(at(value, k))))));
 }
 
 const TABLE = 'w-full text-sm text-left text-gray-700 dark:text-gray-300';
-const TH = 'px-3 py-2 text-xs font-medium uppercase text-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-gray-300';
+const TH = 'px-3 py-2 text-xs font-medium uppercase text-body bg-neutral-secondary-strong';
 
 function compare(value: unknown, of: string[], fields: string[]): HTMLElement {
   return h('div', { class: 'overflow-x-auto', 'data-view': 'compare' }, h('table', { class: TABLE },
     h('thead', {}, h('tr', {}, h('th', { scope: 'col', class: TH }, ''), ...of.map((o) => h('th', { scope: 'col', class: TH }, o)))),
-    h('tbody', {}, ...fields.map((f) => h('tr', { class: 'border-b border-gray-200 dark:border-gray-700' },
-      h('th', { scope: 'row', class: 'px-3 py-2 font-medium text-gray-900 dark:text-white' }, words(f)),
+    h('tbody', {}, ...fields.map((f) => h('tr', { class: 'border-b border-default-medium' },
+      h('th', { scope: 'row', class: 'px-3 py-2 font-medium text-heading' }, words(f)),
       ...of.map((o) => h('td', { class: 'px-3 py-2 font-mono' }, show(at(value, `${o}.${f}`)))))))));
 }
 
@@ -205,10 +205,10 @@ function table(rows: Record<string, unknown>[], columns: string[], key: string):
   const draw = () => {
     const more = rows.length - limit;
     box.replaceChildren(
-      h('p', { class: 'mb-1 text-sm font-medium text-gray-900 dark:text-white' }, `${words(key)} (${rows.length} rows)`),
+      h('p', { class: 'mb-1 text-sm font-medium text-heading' }, `${words(key)} (${rows.length} rows)`),
       h('div', { class: 'overflow-x-auto' }, h('table', { class: TABLE },
         h('thead', {}, h('tr', {}, ...columns.map((c) => h('th', { scope: 'col', class: TH }, c)))),
-        h('tbody', {}, ...rows.slice(0, limit).map((r) => h('tr', { class: 'border-b border-gray-200 dark:border-gray-700' },
+        h('tbody', {}, ...rows.slice(0, limit).map((r) => h('tr', { class: 'border-b border-default-medium' },
           ...columns.map((c) => h('td', { class: 'px-3 py-1.5 font-mono' }, show(r[c])))))))),
       more > 0 ? h('button', { type: 'button', class: 'mt-2 link-tap', onclick: () => { limit = Math.min(rows.length, limit + 200); draw(); } }, `Show ${Math.min(more, 200)} more of ${more}`) : '',
     );
@@ -282,7 +282,7 @@ export function renderResult(r: Result, theme: Theme): HTMLElement {
   if (r.assertions) {
     box.append(h('ul', { class: 'space-y-1', 'data-assertions': '' }, ...r.assertions.map((a) => h('li', { class: 'flex items-center gap-2 text-sm', 'data-assertion': a.name, 'data-ok': String(a.ok) },
       h('span', { class: `inline-flex px-2 py-0.5 text-xs font-medium rounded ${a.ok ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300'}` }, a.ok ? 'holds' : 'fails'),
-      h('span', { class: 'text-gray-900 dark:text-white' }, words(a.name))))));
+      h('span', { class: 'text-heading' }, words(a.name))))));
     return box;
   }
   const m = r.input !== undefined ? maps(r.value, r.input, r.views) : null;

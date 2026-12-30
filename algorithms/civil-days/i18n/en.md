@@ -20,10 +20,23 @@ and without a table of years. Grand Finale's strict UTC instants run on this con
 
 1. Shift the year to start on 1 March: January and February belong to the year before, so the leap day is the last day of its year.
 2. Find the era, the shifted year divided by 400 and rounded down, and the year of the era, 0 to 399.
-3. Find the day of the March year from the month's fixed offset, `⌊(153·mp + 2) / 5⌋`, plus the day, less one.
-4. Find the day of the era: 365 days a year, a leap day every 4 years, none every 100: `365·yoe + ⌊yoe/4⌋ − ⌊yoe/100⌋ + doy`.
-5. The day number is `146097·era + doe − 719468`: the days from 0000-03-01 to 1970-01-01 are subtracted.
-6. Back: divide the day number into eras, remove the era's leap days from the day of the era and divide by 365 for the year, then read the month from the day of the year with the inverse line `⌊(5·doy + 2) / 153⌋`.
+3. Find the day of the March year from the month's fixed offset plus the day, less one.
+4. Find the day of the era: 365 days a year, a leap day every 4 years, none every 100.
+5. The day number is the days of all eras before, plus the day of the era; the days from 0000-03-01 to 1970-01-01 are subtracted.
+6. Back: divide the day number into eras, remove the era's leap days from the day of the era and divide by 365 for the year, then read the month from the day of the year with the inverse line.
+
+```math
+t = \left\lfloor \frac{153m + 2}{5} \right\rfloor + d - 1, \qquad u = 365y + \left\lfloor \frac{y}{4} \right\rfloor - \left\lfloor \frac{y}{100} \right\rfloor + t, \qquad N = 146097g + u - 719468
+```
+
+With the month m counted from March as 0 and the day d, t is the day of the March year. With y for the
+year of the era, u is the day of the era; with g for the era, N is the day number.
+
+```math
+m = \left\lfloor \frac{5t + 2}{153} \right\rfloor
+```
+
+On the way back the same line, turned round, gives the month from the day of the March year.
 
 ## complexity-interpretation
 

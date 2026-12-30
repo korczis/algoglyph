@@ -23,8 +23,8 @@ const SKIP = new Set(['node_modules', 'dist', 'target', '.git', 'wasm']);
 const config = parseYaml(readFileSync(join(HERE, 'config/doctrine.yaml'), 'utf8'));
 
 /** A glob in the layer's subset: `**` spans segments, `*` stays in one. */
-const glob = (g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '(?:.*/)?')
-  .replace(/\*\*/g, '.*').replace(/\*/g, '[^/]*')}$`);
+const glob = (g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/|\*\*|\*/g,
+  (m) => ({ '**/': '(?:.*/)?', '**': '.*' })[m] ?? '[^/]*')}$`);
 
 function walk(dir, root = dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -153,7 +153,7 @@ function load(root) {
 
 /** Each planted defect must be refused by exactly its check; a clean tree must pass. */
 function negativeControl() {
-  const clean = { 'package.json': '{"dependencies":{"flowbite":"1"}}', 'index.html': '<div class="dark:bg-gray-800"></div>' };
+  const clean = { 'package.json': '{"dependencies":{"flowbite":"1"}}', 'index.html': '<div class="bg-neutral-primary-medium text-gray-700"></div>' };
   const plants = {
     'no-css-3d': { 'src/ui/x.ts': "el.style.perspective = '800px';" },
     'no-autoplay': { 'src/ui/y.ts': 'const o = { autoplay: true };' },
@@ -161,8 +161,8 @@ function negativeControl() {
     'no-other-ui-kit': { 'package.json': '{"dependencies":{"flowbite":"1","bootstrap":"5"}}' },
     requires: { 'package.json': '{"dependencies":{}}' },
     'one-control': { 'src/ui/w.ts': "const BTN_BIG = 'px-3 py-2 bg-white border';" },
-    'count:raw-gray': { 'src/ui/v.ts': "const c = 'text-gray-500';" },
-    'ratchet:button-variants': { 'index.html': '<div class="dark:bg-gray-800"></div>'
+    'count:raw-gray': { 'src/ui/deep/er/v.ts': "const c = 'text-gray-500';" },
+    'ratchet:button-variants': { 'index.html': '<div class="bg-neutral-primary-medium text-gray-700"></div>'
       + Array.from({ length: config.ratchets[0].max + 1 }, (_, i) => `<button class="px-${i} rounded">x</button>`).join('') },
   };
   const bare = { ...config, exemptions: [], partial: true };
@@ -182,7 +182,8 @@ function negativeControl() {
     'button-variants': ['<button class="px-7 py-3 bg-primary-700 rounded-lg">x</button>', '<button class="btn-primary px-7">x</button>',
       '<button>x</button>', '<a href="#/" class="inline-flex px-7 py-3 font-medium rounded-lg">x</a>'],
     'card-variants': ['<div class="p-7 bg-white rounded-lg shadow">x</div>', '<section class="card p-7">x</section>',
-      '<div class="card" :class="on ? \'p-7\' : \'\'">x</div>', '<li class="p-7 border border-gray-200 rounded-lg">x</li>'],
+      '<div class="card" :class="on ? \'p-7\' : \'\'">x</div>', '<li class="p-7 border border-gray-200 rounded-lg">x</li>',
+      '<li class="p-7 border border-default-medium rounded-lg">x</li>'],
   };
   for (const r of config.ratchets) {
     const only = { ...bare, checks: [], requires: [], counts: [], ratchets: [r] };

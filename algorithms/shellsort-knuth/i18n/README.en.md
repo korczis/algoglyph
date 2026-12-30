@@ -74,6 +74,12 @@ shifts 130,816 times. Within a pass, the shifts are the inversions of each h-cha
 undo the order an earlier, larger pass established, which is why the passes add up to so little.
 The O(n^(3/2)) bound is a worst case; no proof of the average case of this sequence is known.
 
+```math
+C(n) = \sum_{h < n} (n - h)
+```
+
+On sorted keys the comparisons C add up n less h over the increments h.
+
 ## Learning objectives
 
 - Watch each h-sort move keys h places at a time, leaving the final 1-sort little to do.

@@ -22,7 +22,7 @@ translates:
   param.uniforms: "sha256:78c9632438327777"
   param.weights: "sha256:a1c32ea1403a65e4"
   motivation: "sha256:51119da19574c0c7"
-  steps: "sha256:274e71cb1e4057b3"
+  steps: "sha256:25feb6679a388976"
   complexity-interpretation: "sha256:03e0bb65f1cfbc88"
   experiment: "sha256:b931447e2ad4ab15"
   teaching: "sha256:b1bc45b42cc1bfb2"
@@ -103,6 +103,12 @@ z nestejných šancí pořád a často z týchž. Čas na přípravu pak proti �
 3. Má-li teď bohatá méně než 1, zařaď ji mezi chudé. Pokračuj, dokud nějaká chudá zbývá.
 4. Co zbude, po 1 na každou, dostane vlastní sloupec.
 5. Při losování ať jedno číslo vybere sloupec a jeho zbytek jednu ze dvou položek v něm.
+
+```math
+s_i = \frac{n\,w_i}{\sum_j w_j}
+```
+
+Po přepočtu má položka svou váhu w krát počet položek n lomeno součet všech vah, takže průměr je 1.
 
 ## complexity-interpretation
 

@@ -33,6 +33,12 @@ Každý řádek `steps` je jeden průchod: jeho mezera, jeho srovnání, kterýc
 4. Je-li mezera větší než 1, vrať se ke kroku 2.
 5. S mezerou 1 opakuj průchod, dokud některý nic nevymění; pak skonči.
 
+```math
+g \leftarrow \max \left( 1, \left\lfloor \frac{10g}{13} \right\rfloor \right)
+```
+
+Mezera g se zmenší na deset třináctin, zaokrouhleno dolů, nikdy však pod 1.
+
 ## Předpoklady
 
 - keys je seznam nejvýše 512 celých čísel, tedy deklarovaná mez balíčku.

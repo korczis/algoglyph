@@ -1,33 +1,67 @@
 # raw-gray of config/doctrine.yaml, per file; it only falls. Written by node scripts/check-doctrine.mjs --write-counts.
 files:
-  index.html: 723
-  src/capability-coverage/page.ts: 31
-  src/contract/_rows-view.ts: 2
-  src/contract/graph-page.ts: 16
-  src/contract/graph-view.ts: 10
-  src/contract/probe-view.ts: 2
-  src/contract/search-view.ts: 7
-  src/contract/views.ts: 8
-  src/core/dom.ts: 4
+  index.html: 143
+  src/capability-coverage/page.ts: 15
+  src/contract/graph-page.ts: 8
+  src/contract/graph-view.ts: 2
+  src/contract/views.ts: 4
+  src/contract/views/averaged-segments.ts: 2
+  src/contract/views/both-passes-samples.ts: 2
+  src/contract/views/bvh-walk.ts: 4
+  src/contract/views/cleaned-frames.ts: 2
+  src/contract/views/comb-samples.ts: 4
+  src/contract/views/convolved-blocks.ts: 2
+  src/contract/views/counting-sort-placements.ts: 2
+  src/contract/views/division-rows.ts: 2
+  src/contract/views/dominator-events.ts: 2
+  src/contract/views/emphasis-samples.ts: 2
+  src/contract/views/filled-columns.ts: 2
+  src/contract/views/flanged-samples.ts: 4
+  src/contract/views/geofence-edges.ts: 2
+  src/contract/views/hall-samples.ts: 4
+  src/contract/views/halved-outputs.ts: 2
+  src/contract/views/inverted-numbers.ts: 2
+  src/contract/views/ladder-stages.ts: 2
+  src/contract/views/level-events.ts: 2
+  src/contract/views/line-samples.ts: 4
+  src/contract/views/low-link-events.ts: 4
+  src/contract/views/moving-delay-samples.ts: 2
+  src/contract/views/path-label-events.ts: 2
+  src/contract/views/phased-samples.ts: 4
+  src/contract/views/pulse-along-signal.ts: 4
+  src/contract/views/queue-events.ts: 4
+  src/contract/views/search-events.ts: 2
+  src/contract/views/section-values.ts: 2
+  src/contract/views/section-waves.ts: 2
+  src/contract/views/selection-bands.ts: 2
+  src/contract/views/shellsort-knuth-rows.ts: 2
+  src/contract/views/shellsort-sedgewick-rows.ts: 2
+  src/contract/views/sphere-places.ts: 2
+  src/contract/views/symbols-at-their-instants.ts: 2
+  src/contract/views/three-way-samples.ts: 2
+  src/contract/views/transformed-coefficients.ts: 2
+  src/contract/views/tries-in-the-box.ts: 2
+  src/contract/views/wave-events.ts: 4
+  src/contract/views/weighed-draws.ts: 4
   src/flow/function-panel.ts: 2
-  src/flow/studio.ts: 107
-  src/ide/contract-panel.ts: 24
+  src/flow/studio.ts: 83
+  src/ide/contract-panel.ts: 13
   src/ide/hooks-panel.ts: 4
-  src/ide/page.ts: 93
+  src/ide/page.ts: 33
   src/ide/try.ts: 2
   src/ide/ui.ts: 4
-  src/livebook/editor.ts: 2
-  src/livebook/smart.ts: 7
-  src/livebook/view.ts: 112
-  src/livebook/views.ts: 26
+  src/landing/labs/mount.ts: 11
+  src/livebook/smart.ts: 3
+  src/livebook/view.ts: 79
+  src/livebook/views.ts: 8
   src/main.ts: 4
-  src/mcp-routes/page.ts: 24
-  src/mcp-routes/routes.ts: 23
-  src/sources/page.ts: 33
-  src/ui/json-view.ts: 26
+  src/mcp-routes/page.ts: 9
+  src/mcp-routes/routes.ts: 2
+  src/sources/page.ts: 12
+  src/ui/json-view.ts: 20
   src/ui/schema-editor.ts: 3
   src/ui/schema-field.ts: 2
-  src/ui/shell-model.ts: 4
-  src/ui/shell.ts: 30
-  src/ui/wing-viewer.ts: 32
-  src/workflow/screen.ts: 80
+  src/ui/shell-model.ts: 2
+  src/ui/shell.ts: 17
+  src/ui/wing-viewer.ts: 4
+  src/workflow/screen.ts: 40

@@ -25,6 +25,12 @@ ruins a good idea: RANDU was used for years before anyone looked at its triples.
 
 Since a is prime to m, two different numbers never lead to the same next one, so every start lies on a cycle.
 
+```math
+x_{n+1} = (a\,x_n + c) \bmod m
+```
+
+The next number is a times the last one, plus the increment c, less every whole m in it.
+
 ## complexity-interpretation
 
 A number costs the same however many came before, and the state is one word. The period is at most m,

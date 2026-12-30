@@ -24,7 +24,7 @@ translates:
   property.geofence-steps-replay: "sha256:0eb1da9dcc9c917f"
   formal.scope: "sha256:7b33b629a0a54988"
   motivation: "sha256:4fcf55f648d41e1a"
-  steps: "sha256:a8a3d457170d88b0"
+  steps: "sha256:8f2d63d49f8b8167"
   complexity-interpretation: "sha256:19077ffd32975eb2"
   experiment: "sha256:b91f9f15fdc84b40"
   teaching: "sha256:e310dd4727a6f249"
@@ -127,6 +127,13 @@ velikost je vzdálenost nejbližší hranice a porovnání s přesností řekne,
 4. Mnohoúhelník: spočítej hrany, které protne paprsek na východ, přes všechny prstence dohromady. Lichý počet je uvnitř a okraj je nejmenší vzdálenost; sudý je venku a okraj je její záporná hodnota.
 5. Koridor: okraj je poloviční šířka minus nejmenší vzdálenost.
 6. Strana: uvnitř nad součtem hystereze a přesnosti, venku pod jeho zápornou hodnotou, mezi nimi neznámo, včetně krajů.
+
+```math
+s = \frac{(p - a) \cdot (b - a)}{\lvert b - a \rvert^2}, \qquad t = \min(1, \max(0, s)), \qquad d = \lvert a + t\,(b - a) - p \rvert
+```
+
+Poloha p se promítne na přímku hrany z a do b. Podíl cesty s, omezený na oba konce, je t a d je
+vzdálenost k tomuto bodu.
 
 ## complexity-interpretation
 

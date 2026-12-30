@@ -36,6 +36,13 @@ proudů dat.
 4. Při neshodě s q > 0 posuň vzor tak, aby zůstalo shodných pi[q − 1] znaků, a porovnej tentýž znak textu znovu; při q = 0 pokračuj dalším znakem textu.
 5. Když q dosáhne m, ohlas výskyt na aktuální pozici minus m + 1 a ponech shodných pi[m − 1] znaků, aby se našly i překrývající se výskyty.
 
+```math
+u_k = p_0 \ldots p_{k-1}, \qquad v_k = p_{q-k+1} \ldots p_q, \qquad \pi_q = \max \{ k \le q : u_k = v_k \}
+```
+
+Prefixová funkce v místě q je největší k, pro které se u, prvních k znaků vzoru p, rovná v, posledním k
+znakům části končící v q.
+
 ## Předpoklady
 
 - text má nejvýše 2048 znaků a vzor 1 až 64, tedy deklarované meze balíčku.
