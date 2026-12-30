@@ -59,8 +59,14 @@ pub struct Status {
     pub width: f64,
     /// Moments a second: sound samples, or symbols as the loop has them.
     pub rate: f64,
-    /// 1 when the pilot, or the points and the instants of their symbols, are held; 0 when not. A
-    /// carrier without symbols is not held, nor points read at another symbol rate than the sender's.
+    /// 1 when the pilot, or the points and the instants of their symbols, look held; 0 when not.
+    ///
+    /// For points it is a judgement of the last few hundred symbols, not a proof. It comes about 500
+    /// symbols after they begin, and late or never where the points stay blurred. It stays for up to
+    /// some 600 symbols after they end or their rate changes. With a small roll-off or in noise it can
+    /// go and come back while the points are good. A carrier without symbols, or one symbol sent over
+    /// and over, reads 0. So do points read at another symbol rate than the sender's, in all that was
+    /// measured over the settings offered here; `LinearReceiver::locked` says where that ends.
     pub locked: f64,
     /// The error vector's magnitude, a share of the points' level.
     pub evm: f64,
