@@ -34,7 +34,9 @@ texts:
   Radius or half width (m): Poloměr nebo polovina šířky (m)
   Hysteresis (m): Hystereze (m)
   Accuracy of a position (m): Přesnost polohy (m)
-  "margin {0} m, band ±{1} m: {2}": "odstup {0} m, pásmo ±{1} m: {2}"
+  "margin {0} m, band ±{1} m: inside": "odstup {0} m, pásmo ±{1} m: uvnitř"
+  "margin {0} m, band ±{1} m: outside": "odstup {0} m, pásmo ±{1} m: venku"
+  "margin {0} m, band ±{1} m: unknown": "odstup {0} m, pásmo ±{1} m: nelze určit"
   every position judged: všechny polohy posouzeny
   Nearest to the boundary: Nejblíž k hranici
   Not decided: Nerozhodnuto

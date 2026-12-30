@@ -73,6 +73,12 @@ export function brewsterByBisection(n1: number, n2: number): number {
   return (lo + hi) / 2;
 }
 
+/** What the Input readout says of each light, whole: another language inflects the word. */
+const LIGHT_LABELS: Record<string, string> = {
+  h: 'seeded photons, h light', v: 'seeded photons, v light', d: 'seeded photons, d light',
+  r: 'seeded photons, r light', unpolarised: 'seeded photons, unpolarised light',
+};
+
 export const polarizationBench: PlateCode = {
   id: 'polarization-bench',
   mode: '2d',
@@ -207,7 +213,7 @@ export const polarizationBench: PlateCode = {
       const frac = sent ? through / sent : 0;
       return [
         pacer.row(params),
-        { label: 'Input', value: view === 'bench' ? `seeded photons, ${str(params, 'input')} light` : `seeded photons, ${str(params, 'pol')}-polarised` },
+        { label: 'Input', value: view === 'bench' ? LIGHT_LABELS[str(params, 'input')] : `seeded photons, ${str(params, 'pol') === 's' ? 's' : 'p'}-polarised` },
         ...fixed,
         { label: view === 'bench' ? 'photons through, of those sent' : 'photons reflected, of those sent', value: `${through} of ${sent}` },
         { label: 'photon fraction minus the prediction, in standard errors', value: sent && predicted > 0 && predicted < 1 ? ((frac - predicted) / se).toFixed(3) : '0' },

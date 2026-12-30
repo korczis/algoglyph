@@ -274,7 +274,16 @@ texts:
   Rotations: Rotace
   Recolourings: Přebarvení
   Array reads / writes: Čtení / zápisy pole
-  Cost per {0}: "Cena: {0}"
+  "Cost per insert": "Cena jednoho vložení"
+  "Cost per search": "Cena jednoho hledání"
+  "Cost per search ({0})": "Cena jednoho hledání ({0})"
+  "Cost per delete": "Cena jednoho smazání"
+  "Cost per remove": "Cena jednoho odebrání"
+  "Cost per traverse": "Cena jednoho průchodu"
+  "Cost per balance": "Cena jednoho vyvážení"
+  "Cost per merge": "Cena jednoho slití"
+  "Cost per replace": "Cena jednoho nahrazení"
+  "Cost per drain": "Cena jednoho vyprázdnění"
   "{0} {1} (max {2})": "{0} {1} (nejvýš {2})"
   Already connected: Už spojené
   Lookups: Dotazy
@@ -288,15 +297,20 @@ texts:
   predicted over: předpověď přes
   measured over: měřeno přes
   "{0} · height {1}": "{0} · výška {1}"
-  Measured cost per {0} as n grows: "Naměřená cena s rostoucím n: {0}"
+  "Measured cost per union as n grows": "Naměřená cena jednoho spojení s rostoucím n"
+  "Measured cost per search as n grows": "Naměřená cena jednoho hledání s rostoucím n"
   sites n: prvků n
-  "{0} per {1}": "{0} na {1}"
+  "{0} per union": "{0} na jedno spojení"
+  "{0} per search": "{0} na jedno hledání"
   lg n (reference): lg n (pro srovnání)
   "{0} rotations": "{0} {0?rotace|rotace|rotací}"
+  "{0} probes/hit · {1} probes/miss": "{0} pokusů na nález · {1} pokusů na nenalezený"
+  "{0} compared/hit · {1} compared/miss": "{0} porovnání na nález · {1} porovnání na nenalezený"
   "{0} splits": "{0} dělení"
   "{0} array accesses": "{0} {0?přístup|přístupy|přístupů} do pole"
   "{0} tests{1}": "{0} {0?test|testy|testů}{1}"
-  "· n={0}: {1} per {2}, height {3}": "· n={0}: {1} na {2}, výška {3}"
+  "· n={0}: {1} per union, height {2}": "· n={0}: {1} na jedno spojení, výška {2}"
+  "· n={0}: {1} per search, height {2}": "· n={0}: {1} na jedno hledání, výška {2}"
   "· curve stops before n={0}: {1} the per-frame budget": "· křivka končí před n={0}: {1} časem na snímek"
   Random order: Náhodné pořadí
   Ascending: Vzestupně

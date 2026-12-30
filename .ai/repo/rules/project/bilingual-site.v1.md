@@ -42,6 +42,10 @@ every route was a fragment: a shared link to any plate showed the home page's ti
   no translation in a plate.
 - **Whole sentences with holes.** `${n} rows left` is the key `{0} rows left`; its Czech places `{0}` and
   picks a form by it, `{0?řádek|řádky|řádků}`. A sentence joined from pieces cannot be translated.
+- **A choice is said whole.** A control's own value (`str(params, 'shape')`) is an identifier of the code and stays
+  English inside a text, so the static gate refuses a text filled with one (`raw-value`). Give each value its
+  own phrase: a `<NAME>_LABELS` table, or a choice the text spells out,
+  `a ${shape === 'square' ? 'square' : 'circle'} about`.
 - **The tables** are `catalogue/i18n/cs/texts/*.yaml`; the build derives from the code which wing or
   screen a text ships with, and only the open one's table is loaded. A text that data brings, and no
   code declares, is in `shown-<area>.yaml`.

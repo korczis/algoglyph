@@ -18,10 +18,14 @@ texts:
   index probes and page reads: pokusy v indexu a čtení stránek
   "index: first key of each page": "index: první klíč každé stránky"
   already stored: už uloženo
-  "insert {0}: {1}, {2} page reads": "vložit {0}: {1}, {2} čtení stránek"
-  "insert {0}: {1}, {2} page read": "vložit {0}: {1}, {2} čtení stránky"
-  "search {0}: {1}, {2} page reads": "hledat {0}: {1}, {2} čtení stránek"
-  "search {0}: {1}, {2} page read": "hledat {0}: {1}, {2} čtení stránky"
+  "insert {0}: inserted, {1} page reads": "vložit {0}: vloženo, {1} čtení stránek"
+  "insert {0}: inserted, {1} page read": "vložit {0}: vloženo, {1} čtení stránky"
+  "insert {0}: already stored, {1} page reads": "vložit {0}: už uložen, {1} čtení stránek"
+  "insert {0}: already stored, {1} page read": "vložit {0}: už uložen, {1} čtení stránky"
+  "search {0}: found, {1} page reads": "hledat {0}: nalezen, {1} čtení stránek"
+  "search {0}: found, {1} page read": "hledat {0}: nalezen, {1} čtení stránky"
+  "search {0}: not found, {1} page reads": "hledat {0}: nenalezen, {1} čtení stránek"
+  "search {0}: not found, {1} page read": "hledat {0}: nenalezen, {1} čtení stránky"
   Inserted since the load: Vloženo od načtení
   Primary pages: Primární stránky
   Overflow pages: Přetokové stránky

@@ -130,13 +130,17 @@ function textControls() {
   if (judgeTexts(want, clean()).length) bad.push('clean texts are refused');
   const plant = { missing: (t) => { t.owed = []; }, orphan: (t) => t.texts.set('Gone now', { to: 'Pryč', file: 'x' }), untranslated: (t) => { t.texts.get('Heap size').to = 'Heap size'; },
     holes: (t) => { t.texts.get('{0} step').to = 'krok'; }, 'owed-paid': (t) => t.owed.push('Heap size'), 'owed-orphan': (t) => t.owed.push('Gone now'), 'owed-grew': () => {},
-    figures: (t) => t.texts.set('Heap of 8 keys', { to: 'Halda klíčů', file: 'x' }) };
+    figures: (t) => t.texts.set('Heap of 8 keys', { to: 'Halda klíčů', file: 'x' }), 'raw-value': () => {} };
   for (const c of TEXT_CODES) {
     const t = clean();
     plant[c]?.(t);
-    const got = judgeTexts(want, t, { before: c === 'owed-grew' ? new Set() : null }).map((e) => e.code);
+    const of = c === 'raw-value' ? new Map([...want, ['Heap size', { ...want.get('Heap size'), raw: [['x.ts', 'shape']] }]]) : want;
+    const got = judgeTexts(of, t, { before: c === 'owed-grew' ? new Set() : null }).map((e) => e.code);
     if (!got.includes(c)) bad.push(`${c} planted in the code's texts, ${got} found`);
   }
+  const raw = new Map();
+  declared("const s = str(params, 'shape') as Shape; const c = { label: `a ${s} lens` }; const d = { label: `a ${s === 'x' ? 'round' : 'flat'} lens` };", 'x.ts', raw);
+  if ([...raw].join() !== 'a {0} lens,shape') bad.push(`a control's value in a text is read as ${[...raw].join()}`);
   const debt = (now, listed, before) => judgeDebt(now, listed, before).map((e) => e.code).join();
   if (debt({ a: 1 }, { a: 1 }, { a: 1 })) bad.push('a clean list of the catalogue is refused');
   for (const [code, got] of [['missing', debt({ a: 2 }, { a: 1 })], ['owed-paid', debt({}, { a: 1 })], ['owed-grew', debt({ a: 2 }, { a: 2 }, { a: 1 })]]) if (got !== code) bad.push(`${code} planted in the catalogue's list, ${got} found`);

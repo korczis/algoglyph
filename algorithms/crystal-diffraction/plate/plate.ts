@@ -99,7 +99,7 @@ export const crystalDiffraction: PlateCode = {
       } else {
         lattice = raw as Lattice;
         atoms = basis(lattice);
-        input = `seeded: ${raw}, ${atoms.length} atoms in the cell`;
+        input = `seeded: ${lattice === 'sc' ? 'sc' : lattice === 'bcc' ? 'bcc' : lattice === 'fcc' ? 'fcc' : 'diamond'}, ${atoms.length} atoms in the cell`;
       }
       const I = transform3(crystal(atoms));
       refl = reflections(I);

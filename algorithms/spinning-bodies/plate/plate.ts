@@ -213,7 +213,7 @@ export const spinningBodies: PlateCode = {
         const fp = freePeriod(I, s.L);
         out.push(
           { label: 'period of the body’s motion 4K(k)·√(I₁I₂I₃/((I₃ − I₂)(L² − 2EI₁))) (s)', value: Number.isFinite(fp.period) ? fx(fp.period) : 'none: on the separatrix' },
-          { label: 'its orbit circles the axis of the', value: `${fp.around} moment, k² = ${fp.m.toFixed(9)}` },
+          { label: 'its orbit circles the axis of the', value: `${fp.around === 'largest' ? 'largest' : fp.around === 'smallest' ? 'smallest' : 'separatrix'} moment, k² = ${fp.m.toFixed(9)}` },
         );
         if (spinAxis === 1) out.push({ label: 'growth rate λ = ω√((I₃ − I₂)(I₂ − I₁)/(I₁I₃)) (1/s)', value: fx(growthRate(I, w)) });
         else out.push({ label: 'small-wobble period 2π/Ω about that axis (s)', value: fx(wobblePeriod(I, spinAxis as 0 | 2, w)) });

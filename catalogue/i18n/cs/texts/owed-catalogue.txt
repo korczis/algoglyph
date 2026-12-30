@@ -95,7 +95,7 @@ bead-sort.misconceptions 1
 bead-sort.notes 3
 bead-sort.objectives 3
 binary-heap.bounds 3
-binary-heap.claims 2
+binary-heap.claims 1
 binary-heap.interaction 1
 binary-heap.links 4
 binary-heap.misconceptions 1
@@ -113,7 +113,7 @@ binary-trie.interaction 1
 binary-trie.notes 2
 binary-trie.objectives 2
 binomial-queue.bounds 3
-binomial-queue.claims 2
+binomial-queue.claims 1
 binomial-queue.interaction 1
 binomial-queue.misconceptions 1
 binomial-queue.notes 2

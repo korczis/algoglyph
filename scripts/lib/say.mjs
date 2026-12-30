@@ -76,9 +76,50 @@ export function segments(key) {
 }
 const bare = (key) => tidy(key.replace(/\{\d+\}/g, ' '));
 
-/** The texts one source file declares. */
-export function declared(source, file = 'x.ts') {
+/** Controls whose values are names in every language, so a text may hold them as they are. */
+const NAMES_OF = {
+  'algorithms/langton-turmites/plate/plate.ts': 'turmite', // a rule is its own code, RL
+  'src/kernels/signal/stft-spectrogram.ts': 'window', // a window has its author's name, hann
+};
+/**
+ * The control whose own value an expression is, str(params, 'shape') or a variable that was given one:
+ * that value is an identifier of the code, and in a text it stays English whatever the language.
+ */
+function controlValues(body, file) {
+  const from = new Map();
+  const of = (node) => {
+    const n = strip(node);
+    if (n?.type === 'CallExpression' && n.callee.name === 'str') return text(n.arguments[1]) ?? '?';
+    return n?.type === 'Identifier' ? from.get(n.name) : undefined;
+  };
+  const given = [];
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (node.type === 'VariableDeclarator') given.push([node.id.name, node.init]);
+    if (node.type === 'AssignmentExpression') given.push([node.left.name, node.right]);
+    for (const k in node) if (k !== 'type') walk(node[k]);
+  };
+  walk(body);
+  for (let was = -1; was !== from.size;) {
+    was = from.size;
+    for (const [name, value] of given) if (name && of(value)) from.set(name, of(value));
+  }
+  return (node) => { const c = of(node); return c === NAMES_OF[file] ? undefined : c; };
+}
+/** The values a text is filled with, through its joined and nested parts. */
+function filled(node) {
+  const n = strip(node);
+  if (n?.type === 'TemplateLiteral') return n.expressions.flatMap(filled);
+  if (n?.type === 'BinaryExpression' && n.operator === '+') return [...filled(n.left), ...filled(n.right)];
+  if (n?.type === 'ConditionalExpression') return [...filled(n.consequent), ...filled(n.alternate)];
+  return [n];
+}
+
+/** The texts one source file declares; `raw` receives those that hold a control's own value. */
+export function declared(source, file = 'x.ts', raw = new Map()) {
   const found = new Set();
+  let control = () => undefined;
   const put = (node, shown) => {
     for (const key of says(node).map(keyOf).flatMap(segments)) {
       const own = bare(key);
@@ -86,6 +127,8 @@ export function declared(source, file = 'x.ts') {
       if (/^#|^\.{0,2}\/\S+$|^\{"|^#\{|^curl |\bfor \w+ in \w+\[|^\w+(?:_\{\d+\}|\{\d+\}_)\w*$|sans-serif|^\w+\.\w+\(/.test(key)) continue;
       if (/^[a-z]+(?:[-:/._][a-z0-9]+)+$/i.test(own)) continue; // an id, a file, a data key
       found.add(key);
+      const c = /\{\d+\}/.test(key) ? filled(node).map(control).find(Boolean) : undefined;
+      if (c) raw.set(key, c);
     }
   };
   const walk = (node, shown) => {
@@ -135,6 +178,7 @@ export function declared(source, file = 'x.ts') {
   };
   const { program, errors } = parseSync(file, source);
   if (errors?.length) throw new Error(`${file}: ${errors[0].message}`);
+  if (/\bstr\(/.test(source)) control = controlValues(program.body, file);
   walk(program.body, false);
   return found;
 }
@@ -156,10 +200,12 @@ export const sources = (root) => [...below(root, 'src'), ...readdirSync(join(roo
 export function catalogueTexts(root, wingOf) {
   const all = new Map();
   for (const file of sources(root)) {
-    for (const key of declared(readFileSync(join(root, file), 'utf8'), file)) {
+    const raw = new Map();
+    for (const key of declared(readFileSync(join(root, file), 'utf8'), file, raw)) {
       const at = all.get(key) ?? { areas: new Set(), files: [] };
       at.areas.add(areaOf(file, wingOf));
       at.files.push(file);
+      if (raw.has(key)) (at.raw ??= []).push([file, raw.get(key)]);
       all.set(key, at);
     }
   }
@@ -195,7 +241,7 @@ export function readTexts(root, locale) {
 }
 export const readOwed = (s) => s.split('\n').filter((l) => l && !l.startsWith('#'));
 
-export const TEXT_CODES = ['missing', 'orphan', 'untranslated', 'holes', 'owed-paid', 'owed-orphan', 'owed-grew', 'figures'];
+export const TEXT_CODES = ['missing', 'orphan', 'untranslated', 'holes', 'owed-paid', 'owed-orphan', 'owed-grew', 'figures', 'raw-value'];
 const holes = (s) => new Set([...s.matchAll(/\{(\d+)(?:\?[^}]*)?\}/g)].map((m) => m[1]));
 const context = (key) => key.replace(/@[a-z]+$/, '');
 
@@ -217,6 +263,7 @@ export function judgeTexts(want, { texts, same, owed, also = new Map() }, { loca
   const debt = new Set(owed);
   const has = (k) => texts.has(k) || same.has(k);
   for (const [k, at] of want) if (!has(k) && !debt.has(k)) out.push({ code: 'missing', where: at.files[0], message: `${JSON.stringify(k)} has no translation in ${TEXTS_DIR(locale)}` });
+  for (const [k, at] of want) for (const [file, control] of at.raw ?? []) out.push({ code: 'raw-value', where: file, message: `${JSON.stringify(k)} is filled with the value of the control "${control}", which no translation reaches; say the whole phrase for each value` });
   for (const [k, { file }] of [...texts, ...same]) if (!shownArea(file) && !want.has(context(k)) && !want.has(k) && !seen.has(k)) out.push({ code: 'orphan', where: file, message: `no code says ${JSON.stringify(k)}` });
   for (const [k, { to, file }] of texts) {
     if (to === k) out.push({ code: 'untranslated', where: file, message: `${JSON.stringify(k)} is the English text; list it under same if it is the same word` });

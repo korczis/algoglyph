@@ -256,7 +256,19 @@ texts:
   closed form −1/2n², n = n_r + ℓ + 1: uzavřený tvar −1/2n², n = n_r + ℓ + 1
   half-period of the tunnelling, π/(E₁ − E₀): polovina periody tunelování, π/(E₁ − E₀)
   matching conditions k tan ka = κ, −k cot ka = κ, by bisection: podmínky navázání k tan ka = κ, −k cot ka = κ, půlením
-  "seeded: {0}": "ze semínka: {0}"
+  "seeded: box": "ze semínka: krabice"
+  "seeded: finite": "ze semínka: konečná jáma"
+  "seeded: double": "ze semínka: dvojitá jáma"
+  "seeded: harmonic": "ze semínka: harmonický oscilátor"
+  "seeded: hydrogen": "ze semínka: vodík"
+  "seeded: gyration": "ze semínka: kroužení"
+  "seeded: drift": "ze semínka: unášení"
+  "seeded: wien": "ze semínka: Wienův filtr"
+  "seeded: mirror": "ze semínka: magnetické zrcadlo"
+  "seeded: slit": "ze semínka: štěrbina"
+  "seeded: grating": "ze semínka: mřížka"
+  "seeded: circle": "ze semínka: kruhový otvor"
+  "seeded: rectangle": "ze semínka: obdélníkový otvor"
   splitting E₁ − E₀: rozdělení E₁ − E₀
   the grid’s own (1 − cos kπ/(N + 1))/h² (numerics): vlastní (1 − cos kπ/(N + 1))/h² sítě (numerika)
   your data, V(x) through {0} points, ψ = 0 at both ends: vaše data, V(x) přes {0} bodů, ψ = 0 na obou koncích
@@ -420,7 +432,10 @@ texts:
   reflections measured, |h|, |k|, |l| ≤ {0}: naměřené reflexe, |h|, |k|, |l| ≤ {0}
   scan 2θ (degrees): projížděné 2θ (stupně)
   scan steps: kroky průchodu
-  "seeded: {0}, {1} atoms in the cell": "ze semínka: {0}, atomů v buňce: {1}"
+  "seeded: sc, {0} atoms in the cell": "ze semínka: prostá kubická mřížka (sc), atomů v buňce: {0}"
+  "seeded: bcc, {0} atoms in the cell": "ze semínka: prostorově centrovaná mřížka (bcc), atomů v buňce: {0}"
+  "seeded: fcc, {0} atoms in the cell": "ze semínka: plošně centrovaná mřížka (fcc), atomů v buňce: {0}"
+  "seeded: diamond, {0} atoms in the cell": "ze semínka: diamantová mřížka, atomů v buňce: {0}"
   the cubic cell (drag to turn): krychlová buňka (tažením otočíte)
   your data, {0} atoms in the cell{1}: "vaše data, atomů v buňce: {0}{1}"
   "your data: none attached; attach a table of u, v, w, f (the simple cubic cell is shown)": "vaše data: nic nepřipojeno; připojte tabulku u, v, w, f (zobrazena je prostá krychlová buňka)"
@@ -675,7 +690,9 @@ texts:
   a periodic channel of width {0} (and of {1}) between no-slip walls, at rest, driven by a uniform force: periodický kanál šířky {0} (a {1}) mezi stěnami s ulpíváním, z klidu, poháněný stejnoměrnou silou
   a periodic {0} × {1} box, one Taylor–Green vortex pair of speed U₀ = {2}: periodický box {0} × {1}, jedna dvojice Taylorových–Greenových vírů o rychlosti U₀ = {2}
   a square: čtverec
-  a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a {3} of D = {4} cells: "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, překážka: {3}, D = {4} buněk"
+  "a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a cylinder of D = {3} cells": "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, válec o D = {3} buněk"
+  "a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a square of D = {3} cells": "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, čtverec o D = {3} buněk"
+  "a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a plate of D = {3} cells": "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, deska o D = {3} buněk"
   blockage D/H: zahrazení D/H
   cross-flow at the probe, v/U; timed right of the dashes: příčné proudění v sondě, v/U; měří se vpravo od čárkované čáry
   energy decay rate of the continuum, 2ν|k|² = 4νk₀² (per step): rychlost poklesu energie spojitého prostředí, 2ν|k|² = 4νk₀² (za krok)
@@ -693,7 +710,12 @@ texts:
   "none: too few samples": "žádné: příliš málo vzorků"
   relative error of u_max against F H²/(8ρν), at H and at H/2: relativní chyba u_max proti F H²/(8ρν), při H a při H/2
   speed |u|: rychlost |u|
-  the wake behind a {0}, Re = {1}; coloured by {2}: "úplav, překážka: {0}, Re = {1}; obarvení: {2}"
+  "the wake behind a cylinder, Re = {0}; coloured by speed": "úplav za válcem, Re = {0}; obarveno podle rychlosti"
+  "the wake behind a cylinder, Re = {0}; coloured by vorticity": "úplav za válcem, Re = {0}; obarveno podle vířivosti"
+  "the wake behind a square, Re = {0}; coloured by speed": "úplav za čtvercem, Re = {0}; obarveno podle rychlosti"
+  "the wake behind a square, Re = {0}; coloured by vorticity": "úplav za čtvercem, Re = {0}; obarveno podle vířivosti"
+  "the wake behind a plate, Re = {0}; coloured by speed": "úplav za deskou, Re = {0}; obarveno podle rychlosti"
+  "the wake behind a plate, Re = {0}; coloured by vorticity": "úplav za deskou, Re = {0}; obarveno podle vířivosti"
   "u/U across the channel, H and H/2; dashed: the parabola": "u/U napříč kanálem, H a H/2; čárkovaně: parabola"
   u_max = F H²/(8ρν) of the closed form: u_max = F H²/(8ρν) z uzavřeného tvaru
   "u_max of the lattice’s closed form: the walls’ slip, (48ν² − 1)/H² of it, added": "u_max z uzavřeného tvaru mřížky: s připočteným prokluzem stěn, (48ν² − 1)/H² jeho hodnoty"
@@ -855,8 +877,13 @@ texts:
   polariser: polarizátor
   rms residual: střední kvadratické reziduum
   s, normal to the plane of incidence: s, kolmo k rovině dopadu
-  seeded photons, {0} light: "fotony ze semínka, světlo: {0}"
-  seeded photons, {0}-polarised: fotony ze semínka, polarizace {0}
+  "seeded photons, h light": "fotony ze semínka, vodorovně polarizované světlo"
+  "seeded photons, v light": "fotony ze semínka, svisle polarizované světlo"
+  "seeded photons, d light": "fotony ze semínka, šikmo polarizované světlo"
+  "seeded photons, r light": "fotony ze semínka, kruhově polarizované světlo"
+  "seeded photons, unpolarised light": "fotony ze semínka, nepolarizované světlo"
+  "seeded photons, s-polarised": "fotony ze semínka, polarizace s"
+  "seeded photons, p-polarised": "fotony ze semínka, polarizace p"
   "the half-wave plate mirrors θ₁ to 2θ₂ − θ₁: cos²(θ₃ − 2θ₂ + θ₁)": "půlvlnná destička zrcadlí θ₁ na 2θ₂ − θ₁: cos²(θ₃ − 2θ₂ + θ₁)"
   the polarisation along the beam (Jones); the last photons, absorbed or through: polarizace podél svazku (Jones); poslední fotony, pohlcené nebo prošlé
   transmission angle θt, °: úhel lomu θt, °
@@ -936,7 +963,10 @@ texts:
   optical path of the straight line, longer: optická dráha přímky, delší
   paraxial ray: paraxiální paprsek
   rays traced exactly; the paraxial focus (dot): paprsky trasované přesně; paraxiální ohnisko (tečka)
-  "seeded: a {0} lens": "ze semínka, čočka: {0}"
+  "seeded: a biconvex lens": "ze semínka: dvojvypuklá čočka"
+  "seeded: a plano-curved-first lens": "ze semínka: ploskovypuklá čočka, vypuklou stranou ke světlu"
+  "seeded: a plano-flat-first lens": "ze semínka: ploskovypuklá čočka, plochou stranou ke světlu"
+  "seeded: a meniscus lens": "ze semínka: spojný meniskus"
   "seeded: air above, index {0} below": "ze semínka: nahoře vzduch, dole index {0}"
   the marginal ray is lost: krajní paprsek se ztratil
   trial paths (faint) and the path of least time: zkušební cesty (slabě) a cesta nejkratšího času
@@ -1105,7 +1135,10 @@ texts:
   growth rate of the tilt from the middle axis, fitted from {0} to {1} rad (1/s): rychlost růstu odklonu od střední osy, proložená od {0} do {1} rad (1/s)
   growth rate λ = ω√((I₃ − I₂)(I₂ − I₁)/(I₁I₃)) (1/s): rychlost růstu λ = ω√((I₃ − I₂)(I₂ − I₁)/(I₁I₃)) (1/s)
   gyroscope approximation Mgl/(I₃ω₃) (rad/s): gyroskopická aproximace Mgl/(I₃ω₃) (rad/s)
-  its orbit circles the axis of the: její dráha krouží kolem osy, kterou má
+  "its orbit circles the axis of the": "její dráha krouží kolem osy, kterou má"
+  "largest moment, k² = {0}": "největší moment, k² = {0}"
+  "smallest moment, k² = {0}": "nejmenší moment, k² = {0}"
+  "separatrix moment, k² = {0}": "separatrix, k² = {0}"
   "lean θ (down) against azimuth φ: the nutation": "náklon θ (dolů) proti azimutu φ: nutace"
   mean precession of the reduced top, by quadrature (rad/s): průměrná precese redukovaného setrvačníku, kvadraturou (rad/s)
   "none: fewer than two nutations; run longer": "žádná: méně než dvě nutace; nechte běžet déle"
@@ -1320,7 +1353,8 @@ texts:
   area integral of div F, inside: plošný integrál div F, uvnitř
   circulation, closed form: cirkulace, uzavřený tvar
   flux, closed form: tok, uzavřený tvar
-  "seeded: a {0} about ({1}, {2})": "ze semínka: {0}, střed ({1}, {2})"
+  "seeded: a circle about ({0}, {1})": "ze semínka: kružnice se středem ({0}, {1})"
+  "seeded: a square about ({0}, {1})": "ze semínka: čtverec se středem ({0}, {1})"
   work from A to B under the bottom: práce z A do B spodem
   your data, a loop of {0} corners: "vaše data, smyčka, rohů: {0}"
   "your data: none attached; attach a table of x, y, the loop’s corners in order": "vaše data: nic nepřipojeno; připojte tabulku x, y, rohy smyčky v pořadí"
@@ -1370,7 +1404,6 @@ same:
   - atan(n₂/n₁), °
   - synchrotron (2/3)γ⁴a², a = β²/ρ
   - "{0}, dt {1} ms"
-  - "{0} moment, k² = {1}"
   - "{0} nm, kd = {1}"
   - γ_eff = (1 − η) + η·γ
   - Divergence

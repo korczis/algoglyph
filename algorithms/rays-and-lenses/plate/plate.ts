@@ -15,6 +15,11 @@ const f6 = (v: number) => v.toFixed(6);
 const H0 = 1e-6;
 
 type Shape = 'biconvex' | 'plano-curved-first' | 'plano-flat-first' | 'meniscus';
+/** What the Input readout says of each, whole: another language inflects the word. */
+const SEEDED_LABELS: Record<Shape, string> = {
+  biconvex: 'seeded: a biconvex lens', 'plano-curved-first': 'seeded: a plano-curved-first lens',
+  'plano-flat-first': 'seeded: a plano-flat-first lens', meniscus: 'seeded: a meniscus lens',
+};
 
 /** A lens of a shape, index n, radius scale R and thickness t. */
 export function shaped(shape: Shape, n: number, R: number, t: number): Surface[] {
@@ -183,8 +188,9 @@ export const raysAndLenses: PlateCode = {
         rows = lensRows(`your data, a prescription of ${table.rows} surfaces`);
         return;
       }
-      surfaces = shaped(str(params, 'shape') as Shape, num(params, 'n'), num(params, 'R'), num(params, 't'));
-      rows = lensRows(`seeded: a ${str(params, 'shape')} lens`);
+      const shape = str(params, 'shape') as Shape;
+      surfaces = shaped(shape, num(params, 'n'), num(params, 'R'), num(params, 't'));
+      rows = lensRows(SEEDED_LABELS[shape]);
     }
 
     return {

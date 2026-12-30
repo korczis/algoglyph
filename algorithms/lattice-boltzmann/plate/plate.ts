@@ -227,7 +227,7 @@ export const latticeBoltzmann: PlateCode = {
       runSteps = Math.round((WAKE_RUN * D) / U);
       re = (U * D) / nu;
       band = shape === 'cylinder' ? strouhalBand(re, D / ny) : null;
-      input = `a ${nx} × ${ny} channel, free-slip walls, inflow U = ${U} at the left, a ${shape} of D = ${D} cells`;
+      input = `a ${nx} × ${ny} channel, free-slip walls, inflow U = ${U} at the left, a ${shape === 'cylinder' ? 'cylinder' : shape === 'square' ? 'square' : 'plate'} of D = ${D} cells`;
       fixed = [
         { label: 'ν = (τ − ½)/3 (lattice units)', value: fx(nu, 8) },
         { label: 'Reynolds number U·D/ν of the controls', value: fx(re, 4) },
@@ -493,7 +493,7 @@ export const latticeBoltzmann: PlateCode = {
         g.fillStyle = rgba(fg, 0.75);
         const pal = ctx.palette();
         if (mode === 'wake') {
-          g.fillText(`the wake behind a ${shape}, Re = ${re.toFixed(0)}; coloured by ${str(params, 'show')}`, W * 0.03, Hc * 0.07);
+          g.fillText(`the wake behind a ${shape === 'cylinder' ? 'cylinder' : shape === 'square' ? 'square' : 'plate'}, Re = ${re.toFixed(0)}; coloured by ${str(params, 'show') === 'speed' ? 'speed' : 'vorticity'}`, W * 0.03, Hc * 0.07);
           // the probe that times the shedding
           const sx = fw / flow.nx;
           g.strokeStyle = rgba(fg, 0.9);

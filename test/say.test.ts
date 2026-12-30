@@ -199,6 +199,27 @@ describe('the texts the code declares', () => {
     expect(of("const SHAPE_LABELS: Record<string, string> = { a: 'Reversed', b: 'On a circle' };")).toEqual(['On a circle', 'Reversed']);
     expect(of("const SHAPES = { a: 'reversed' };")).toEqual([]);
   });
+  it('names the control whose own value a text is filled with, however the value came there', () => {
+    const raw = (code: string, file = 'x.ts') => { const m = new Map<string, string>(); declared(code, file, m); return [...m]; };
+    expect(raw("const p = { label: `a ${str(params, 'shape')} lens` };")).toEqual([['a {0} lens', 'shape']]);
+    // through a variable, a cast, a later assignment, a joined string and a choice
+    expect(raw("let k: Kind; const r = str(params, 'kind'); k = r as Kind; const p = { label: 'seeded: ' + n + ' of ' + k }; const q = { label: `${on ? `a ${k} field` : 'no field'} drawn` };"))
+      .toEqual([['seeded: {0} of {1}', 'kind'], ['{0} drawn', 'kind'], ['a {0} field', 'kind']]);
+    // each value said whole, a number, another variable and a control that cannot be read
+    expect(raw("const r = str(params, 'loop'); const p = { label: `a ${r === 'square' ? 'square' : 'circle'} about ${num(params, 'cx')} and ${other}` };")).toEqual([]);
+    expect(raw('const p = { label: `a ${str(params, key)} lens` };')).toEqual([['a {0} lens', '?']]);
+    // a control of names, only in the file that has it
+    const rule = "const p = { label: `${str(params, 'turmite')} with colours` };";
+    expect(raw(rule, 'algorithms/langton-turmites/plate/plate.ts')).toEqual([]);
+    expect(raw(rule)).toEqual([['{0} with colours', 'turmite']]);
+  });
+  it('are refused where a control\'s own value fills them, translated or not', () => {
+    const want = new Map([['a {0} lens', { areas: new Set(['w']), files: ['x.ts'], raw: [['x.ts', 'shape']] }]]);
+    const table = { texts: new Map([['a {0} lens', { to: 'čočka: {0}', file: 'x.yaml' }]]), same: new Map(), owed: [] };
+    expect(judgeTexts(want, table).map((e: { code: string }) => e.code)).toEqual(['raw-value']);
+    // the repository's own sources hold none
+    expect([...catalogueTexts(process.cwd(), () => 'w')].filter(([, at]) => (at as { raw?: unknown }).raw)).toEqual([]);
+  });
   it('refuses code it cannot read', () => { expect(() => declared('const = 1', 'bad.ts')).toThrow('bad.ts'); });
   it('ships a text with the wing or the screen that declares it', () => {
     const wing = (id: string) => (id === 'dijkstra' ? 'graphs' : undefined);

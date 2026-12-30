@@ -182,7 +182,7 @@ const worstsortPlate: PlateCode = {
         { label: 'lexicographic comparisons / exact for this list', value: `${fmt(st.lex)} / ${cost ? fmt(cost.lex[cost.lex.length - 1]) : '–'}` },
         { label: 'bubble swaps / inversions of the list', value: `${fmt(st.swaps)} / ${cost ? fmt(cost.inversions) : '–'}` },
         { label: 'kernel (wasm) on this input', value: !kernelMode ? 'other levels than the kernel\'s f(n)'
-          : wasm ? `${fmt(wasm.counts.cmp)} key comparisons, ${wasm.outcome}` : 'loading' },
+          : wasm ? `${fmt(wasm.counts.cmp)} key comparisons, ${wasm.outcome === 'sorted' ? 'sorted' : wasm.outcome === 'truncated' ? 'truncated' : wasm.outcome === 'unsupported' ? 'unsupported' : 'not-a-sort'}` : 'loading' },
         ...completed.rows(),
         pacer.row(params),
       ]);
