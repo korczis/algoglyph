@@ -143,9 +143,12 @@
 //!                                                  symbol rate, look held, else 0; NaN where there
 //!                                                  is nothing to hold. A carrier without symbols
 //!                                                  reads 0. Of points it is a judgement of the last
-//!                                                  symbols: it comes after about 500, stays for up
-//!                                                  to some 600 once they end, and can go and come
-//!                                                  back with a small roll-off or in noise
+//!                                                  symbols: it comes after about 500, or up to 2000
+//!                                                  after something 60 dB louder, stays for up to
+//!                                                  some 600 once they end, can go and come back with
+//!                                                  a small roll-off or in noise, and at a wrong rate
+//!                                                  shows for a few symbols now and then, or up to
+//!                                                  some 250 if told a roll-off under the sender's
 //!                                                4 the error vector's magnitude, or NaN
 //!                                                5 the carrier's distance from offset, Hz, or NaN
 //!                                               run, run_i16 and run_i8 answer how many moments

@@ -157,6 +157,17 @@ fn unheld(table: &Constellation) -> f64 {
     sum / n
 }
 
+/// The least mean power that is still a signal: a level of the least f32 with all its digits. What is
+/// under it is silence. The mean itself never comes to 0 by halves, and what brings a fainter level to
+/// the table's is more than an f32 holds.
+const LEAST_POWER: f64 = f32::MIN_POSITIVE as f64 * f32::MIN_POSITIVE as f64;
+
+/// The square of a sample's size. In an f32 it is 0 from a size of about 1e-23 on: the level would sink
+/// under samples that are still there.
+fn power(v: C32) -> f64 {
+    f64::from(v.re).powi(2) + f64::from(v.im).powi(2)
+}
+
 /// How far the symbol rate may lie from the nominal, as a share.
 const MOST_DRIFT: f64 = 0.01;
 
@@ -230,9 +241,15 @@ impl LinearReceiver {
     /// follow, and a right lock is seen later. There the ripple of the cut pulse can also pass for
     /// symbols, when a table that turns by a quarter is sent one symbol over and over without noise.
     ///
-    /// It is a judgement of the last few hundred symbols. It comes about 500 symbols after the first,
-    /// and stays for up to some 600 after the last, or after the rate has changed. With a small roll-off
-    /// or in noise it can be lost and come back while the points are good.
+    /// It is a judgement of the last few hundred symbols, by chance wrong now and then: at another rate
+    /// than the sender's a lock can show for a few symbols, more easily with a wide carrier loop. With the
+    /// sender's roll-off the longest measured was 31 symbols (`every_carrier_loop_and_a_roll_not_told` in
+    /// the tests). Told a narrower one than the sender's it asks for less contrast than the signal has,
+    /// and at half the rate such locks came again and again, up to 243 symbols long. A right one comes
+    /// about 500 symbols after the first. After something louder it waits for the level as well, which forgets a hundredth
+    /// a symbol: after 60 dB louder it came 1500 to 2000 symbols on. It stays for up to some 600 after
+    /// the last symbol, or after the rate has changed. With a small roll-off or in noise it can be lost
+    /// and come back while the points are good.
     ///
     /// It rather says no: in noise that makes a symbol in a hundred wrong, a receiver that holds may be
     /// told it does not. Nor is it a proof: a wrong turn by the table's own symmetry looks the same. A
@@ -268,7 +285,7 @@ impl LinearReceiver {
         true
     }
 
-    /// What stands here is no number, or its square is none. The level and the error are those of the
+    /// What stands here is no number, or its square is none, or there is only silence. The level and the error are those of the
     /// start again, so nothing is called locked, and neither of the instants the timing compares is
     /// kept: with one of them the step to the next instant would be no number either, and the receiver
     /// would stand still for good. The loops keep the rate and the carrier they had.
@@ -287,11 +304,12 @@ impl LinearReceiver {
     }
 
     fn symbol(&mut self, v: C32, out: &mut Vec<C32>) {
-        let now = f64::from(v.norm_sqr());
+        let now = power(v);
         // sooner at first, so a loud or a faint start is taken at once
         let weight = if self.power == 0.0 { 1.0 } else { 0.01 };
         self.power += weight * (now - self.power);
-        if self.power <= 0.0 {
+        if self.power < LEAST_POWER {
+            self.begin_again();
             return;
         }
         // timing: positive when the instants come late. In f64, where no product of two samples that
@@ -320,7 +338,7 @@ impl LinearReceiver {
         self.phase = (self.phase + self.step + self.turn + self.carrier.0 * e).rem_euclid(1.0);
         let error = f64::from((z - near).norm_sqr());
         self.error += 0.01 * (error - self.error);
-        self.clock.see([error, astray], [now / self.power, f64::from(self.middle.norm_sqr()) / self.power]);
+        self.clock.see([error, astray], [now / self.power, power(self.middle) / self.power]);
         out.push(z);
     }
 }
@@ -591,19 +609,23 @@ mod tests {
         /// Symbols locked in all, not one in a hundred, and the last of them.
         all: u32,
         last: Option<usize>,
+        /// The most of them one after another.
+        most: u32,
         /// Of the readings whose error is small enough: the error at the symbols by the one at the
         /// middles, and whether the powers part.
         clock: Vec<(f64, bool)>,
     }
 
     fn listen(rx: &mut LinearReceiver, x: &[C32]) -> Says {
-        let mut says = Says::default();
+        let (mut says, mut run) = (Says::default(), 0);
         for (n, c) in x.chunks((2.0 * rx.nominal) as usize).enumerate() {
             rx.process(c, &mut Vec::new());
             let now = [rx.error < rx.held, rx.locked()];
             for (since, now) in says.since.iter_mut().zip(now) {
                 *since = since.or(now.then_some(n));
             }
+            run = if now[1] { run + 1 } else { 0 };
+            says.most = says.most.max(run);
             if now[1] {
                 says.all += 1;
                 says.last = Some(n);
@@ -622,6 +644,89 @@ mod tests {
         listen(&mut LinearReceiver::new(spec, LIVE_LOOPS).unwrap(), &sent(spec, air, symbols))
     }
 
+    /// What is said of each of many, on five threads.
+    fn of_each<J: Sync>(jobs: &[J], says: impl Fn(&J) -> Says + Sync) -> Vec<Says> {
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let said = std::sync::Mutex::new(vec![Says::default(); jobs.len()]);
+        std::thread::scope(|s| {
+            for _ in 0..5 {
+                s.spawn(|| while let Some((i, j)) = Some(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)).and_then(|i| Some((i, jobs.get(i)?))) {
+                    let one = says(j);
+                    said.lock().unwrap()[i] = one;
+                });
+            }
+        });
+        said.into_inner().unwrap()
+    }
+
+    /// The first seed of a measurement; other seeds: SWEEP_SEED=<n>.
+    fn first_seed() -> u64 {
+        std::env::var("SWEEP_SEED").ok().and_then(|s| s.parse().ok()).unwrap_or(500_009)
+    }
+
+    /// The settings the other measurement leaves alone: the carrier loop from its narrowest to its widest,
+    /// and a sender whose roll-off is not the one told. Then how long a lock takes after something louder.
+    #[test]
+    #[ignore = "a measurement of minutes: cargo test -p algoglyph-kernels --lib every_carrier_loop_and_a_roll_not_told -- --ignored --nocapture"]
+    fn every_carrier_loop_and_a_roll_not_told() {
+        let mut jobs = Vec::new();
+        for roll in [0.1, 0.35, 0.5] {
+            for theirs in [0.1, 0.35, 0.5] {
+                for carrier in [0.002, 0.01, 0.05] {
+                    for (id, spec) in live(roll) {
+                        let sender = Linear { pulse: Pulse::RootRaisedCosine { roll: theirs, span: 8 }, ..spec.clone() };
+                        // the tables of two are the ones a wrong rate passes most easily
+                        let seeds = if spec.constellation.points().len() == 2 { 12 } else { 2 };
+                        for times in [0.5, 0.989, 1.011, 1.013, 1.0] {
+                            for es_n0 in [50.0, 14.0] {
+                                for _ in 0..seeds {
+                                    let air = Air { times, offset: 0.0005, es_n0, seed: first_seed() + jobs.len() as u64, data: true };
+                                    jobs.push(((roll, theirs, carrier), id, spec.clone(), sender.clone(), air));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let said = of_each(&jobs, |j| listen(&mut LinearReceiver::new(&j.2, Loops { carrier: j.0.2, ..LIVE_LOOPS }).unwrap(), &sent(&j.3, j.4, 6_000)));
+        println!("roll-off told, the sender's, carrier loop | wrong rate: runs, those with a lock, symbols locked, the most in a row, the last | right rate: close, locked");
+        for of in jobs.chunk_by(|a, b| a.0 == b.0).map(|c| c[0].0) {
+            let (mut wrong, mut right) = ((0, 0, 0, 0, 0), (0, 0));
+            for (s, j) in said.iter().zip(&jobs).filter(|(_, j)| j.0 == of) {
+                if j.4.times == 1.0 {
+                    right = (right.0 + s.close, right.1 + s.locked);
+                } else {
+                    wrong = (wrong.0 + 1, wrong.1 + u32::from(s.all > 0), wrong.2 + s.all, wrong.3.max(s.most), wrong.4.max(s.last.unwrap_or(0)));
+                }
+            }
+            println!("{of:?} | {wrong:?} | {right:?}");
+        }
+        for (s, j) in said.iter().zip(&jobs).filter(|(s, j)| j.4.times != 1.0 && s.all > 0) {
+            println!("wrong: {} {:?} at {} of the rate, {} dB: {} symbols, {} in a row, the last {:?}", j.1, j.0, j.4.times, j.4.es_n0, s.all, s.most, s.last);
+        }
+        let mut after = Vec::new();
+        for db in [0.0, 20.0, 40.0, 60.0] {
+            for (_, spec) in live(0.35) {
+                after.extend((0..8).map(|k| (db, spec.clone(), first_seed() + 100_000 + k)));
+            }
+        }
+        let said = of_each(&after, |(db, spec, seed)| {
+            let air = Air { times: 1.0, offset: 0.0, es_n0: 40.0, seed: *seed, data: true };
+            let mut rx = LinearReceiver::new(spec, LIVE_LOOPS).unwrap();
+            // something else, louder
+            let mut noise = vec![C32::default(); 16_000];
+            add_noise(&mut noise, *db, seed + 1);
+            rx.process(&noise, &mut Vec::new());
+            listen(&mut rx, &sent(spec, air, 6_000))
+        });
+        for (jobs, said) in after.chunks(15 * 8).zip(said.chunks(15 * 8)) {
+            let mut v: Vec<usize> = said.iter().filter_map(|s| s.since[1]).collect();
+            v.sort_unstable();
+            println!("after {} dB more: first lock at symbol {} (median), {} to {}, {} of {} runs", jobs[0].0, v[v.len() / 2], v[0], v[v.len() - 1], v.len(), said.len());
+        }
+    }
+
     /// The rule judged on what did not choose it, every row, roll-offs down to 0, noise down to where
     /// nothing holds, carriers without data, and signals that begin after noise.
     #[test]
@@ -634,8 +739,7 @@ mod tests {
             Right,
             Carrier,
         }
-        // other seeds: SWEEP_SEED=<n>
-        let first: u64 = std::env::var("SWEEP_SEED").ok().and_then(|s| s.parse().ok()).unwrap_or(500_009);
+        let first = first_seed();
         let rolls = [0.0, 0.05, 0.1, 0.12, 0.17, 0.25, 0.3, 0.35, 0.42, 0.5];
         let rates = [0.25, 1.0 / 3.0, 0.5, 0.55, 2.0 / 3.0, 0.75, 0.8, 0.95, 0.98, 0.987, 1.013, 1.02, 1.05, 1.2, 4.0 / 3.0, 1.5, 2.0, 3.0];
         let mut jobs = Vec::new();
@@ -660,23 +764,15 @@ mod tests {
                 }
             }
         }
-        let next = std::sync::atomic::AtomicUsize::new(0);
-        let said = std::sync::Mutex::new(vec![Says::default(); jobs.len()]);
-        std::thread::scope(|s| {
-            for _ in 0..5 {
-                s.spawn(|| while let Some((i, j)) = Some(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)).and_then(|i| Some((i, jobs.get(i)?))) {
-                    let mut rx = LinearReceiver::new(&j.2, LIVE_LOOPS).unwrap();
-                    if j.3 == Kind::WrongAfterNoise {
-                        let mut noise = vec![C32::default(); 16_000];
-                        add_noise(&mut noise, -20.0, j.4.seed + 1);
-                        rx.process(&noise, &mut Vec::new());
-                    }
-                    let says = listen(&mut rx, &sent(&j.2, j.4, 6_000));
-                    said.lock().unwrap()[i] = says;
-                });
+        let said = of_each(&jobs, |j| {
+            let mut rx = LinearReceiver::new(&j.2, LIVE_LOOPS).unwrap();
+            if j.3 == Kind::WrongAfterNoise {
+                let mut noise = vec![C32::default(); 16_000];
+                add_noise(&mut noise, -20.0, j.4.seed + 1);
+                rx.process(&noise, &mut Vec::new());
             }
+            listen(&mut rx, &sent(&j.2, j.4, 6_000))
         });
-        let said = said.into_inner().unwrap();
         println!("roll-off | wrong rate: readings close, locked; symbols locked of all, in runs, the last | the same after noise | carrier: close, locked; symbols | right rate: close, locked, dropped | symbols to a lock, by the error alone and now: median, 90 %, longest | error ratio of close readings, least, 1 %, median, 99 %, greatest: at a wrong rate where the powers part too, at the right one");
         for (r, roll) in rolls.into_iter().enumerate() {
             let of = |kind: Kind| said.iter().zip(&jobs).filter(move |(_, j)| j.0 == r && j.3 == kind).map(|(s, _)| s);
@@ -799,6 +895,38 @@ mod tests {
             rx.process(&[C32::new(f32::NAN, 0.0); 8], &mut Vec::new());
             assert_eq!(listen(&mut rx, &sent(&bpsk, air(0.5), 3_000)).all, 0, "{seed}");
         }
+    }
+
+    /// Silence and levels at the end of what an f32 holds: the level sinks for as long as they last, and
+    /// neither the points nor the loops may go with it.
+    #[test]
+    fn a_long_silence_is_got_over() {
+        let (_, qpsk) = live(0.35).find(|(id, _)| *id == "qpsk").unwrap();
+        let x = sent(&qpsk, Air { times: 1.0, offset: 0.001, es_n0: 30.0, seed: 110, data: true }, 5_000);
+        let mut held = LinearReceiver::new(&qpsk, LIVE_LOOPS).unwrap();
+        held.process(&x, &mut Vec::new());
+        assert!(held.locked());
+        let at = |level: f64, v: C32| C32::new((level * f64::from(v.re)) as f32, (level * f64::from(v.im)) as f32);
+        let over = |what: String, between: &mut dyn Iterator<Item = C32>| {
+            let (mut rx, mut out) = (held.clone(), Vec::new());
+            rx.process(&between.collect::<Vec<_>>(), &mut out);
+            assert!(rx.step.is_finite() && rx.phase.is_finite() && rx.evm().is_finite(), "{what}: {rx:?}");
+            rx.process(&x, &mut out);
+            // no point stands further out than the level's weight of a symbol lets it
+            let most = out.iter().map(|p| p.norm_sqr()).fold(0.0, |a, b| if b <= a { a } else { b });
+            assert!(most < 101.0, "{what}: {most}");
+            assert!(rx.locked() && rx.evm() < 0.1, "{what}: {} {:?}", rx.evm(), rx.clock);
+        };
+        for symbols in [15_000, 17_500, 18_000, 80_000] {
+            over(format!("{symbols} symbols of zeros"), &mut std::iter::repeat_n(C32::default(), 8 * symbols));
+        }
+        // the square of a sample is none in an f32 from about 1e-23 on, and a sample itself from 1e-45 on
+        for level in [1e-19, 1e-22, 1e-23, 1e-30, 1e-37, 1e-39, 1e-42, 1e-44, 1e-45] {
+            over(format!("at {level:e}"), &mut x.iter().cycle().take(5 * x.len()).map(|&v| at(level, v)));
+        }
+        // fading to nothing and back, over 10,000 symbols each way
+        let fade = 80_000.0;
+        over("a fade".into(), &mut (0..160_000).map(|i| at(10f64.powf(-50.0 * (1.0 - (f64::from(i) / fade - 1.0).abs())), x[i as usize % x.len()])));
     }
 
     /// What was heard before, however loud, holds no lock for long: not on another rate, nor on a

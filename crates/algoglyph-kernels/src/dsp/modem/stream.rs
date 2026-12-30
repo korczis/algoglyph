@@ -62,11 +62,13 @@ pub struct Status {
     /// 1 when the pilot, or the points and the instants of their symbols, look held; 0 when not.
     ///
     /// For points it is a judgement of the last few hundred symbols, not a proof. It comes about 500
-    /// symbols after they begin, and late or never where the points stay blurred. It stays for up to
-    /// some 600 symbols after they end or their rate changes. With a small roll-off or in noise it can
-    /// go and come back while the points are good. A carrier without symbols, or one symbol sent over
-    /// and over, reads 0. So do points read at another symbol rate than the sender's, in all that was
-    /// measured over the settings offered here; `LinearReceiver::locked` says where that ends.
+    /// symbols after they begin, but 1500 to 2000 after something 60 dB louder, and late or never where
+    /// the points stay blurred. It stays for up to some 600 symbols after they end or their rate
+    /// changes. With a small roll-off or in noise it can go and come back while the points are good. A
+    /// carrier without symbols, or one symbol sent over and over, reads 0. So do points read at another
+    /// symbol rate than the sender's, but for a few symbols now and then, and for up to some 250 when
+    /// the roll-off told is narrower than the sender's: ask for a lock that lasts.
+    /// `LinearReceiver::locked` says more.
     pub locked: f64,
     /// The error vector's magnitude, a share of the points' level.
     pub evm: f64,
@@ -588,6 +590,23 @@ mod tests {
         let mut s = new("qpsk");
         hear(&mut s, &noise);
         assert_eq!(s.status().locked, 0.0, "{:?}", s.status());
+    }
+
+    /// A sender that stops leaves zeros where the source has no noise of its own.
+    #[test]
+    fn a_long_silence_is_got_over_by_the_points() {
+        let mut s = new("qpsk");
+        s.set("symbol-rate", 40_000.0).unwrap();
+        let iq = symbols("qpsk", 40_000, 0.0, 6_000);
+        hear(&mut s, &iq);
+        assert_eq!(s.status().locked, 1.0, "{:?}", s.status());
+        for part in 0..3 {
+            let out = hear(&mut s, &vec![C32::default(); RATE as usize / 5]);
+            let st = s.status();
+            assert!(st.locked == 0.0 && st.row().iter().all(|v| v.is_finite()) && out.iter().all(|v| v.is_finite()), "{part}: {st:?}");
+        }
+        let out = hear(&mut s, &iq);
+        assert!(s.status().locked == 1.0 && s.status().evm < 0.1 && out.iter().all(|v| v.is_finite()), "{:?}", s.status());
     }
 
     /// The caller's samples come unread (`dsp::abi`): one that is no number costs its moment only.
