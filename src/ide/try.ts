@@ -46,7 +46,7 @@ export async function mountTryShell(host: HTMLElement, opts: TryOptions): Promis
   let note: HTMLElement | null = null;
   const away = () => {
     note = document.createElement('p');
-    note.className = 'text-sm text-gray-600 dark:text-gray-400';
+    note.className = 'text-sm text-body-muted';
     note.setAttribute('role', 'status');
     note.dataset.tryAway = '';
     note.textContent = AWAY[LANG].record;

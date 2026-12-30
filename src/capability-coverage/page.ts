@@ -18,7 +18,7 @@ const GAP = `${BADGE} bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900 d
 const NA = `${BADGE} bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300`;
 const STATE = `${BADGE} bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300`;
 const TH = 'px-4 py-3';
-const TD = 'px-4 py-2 text-sm text-gray-700 dark:text-gray-300';
+const TD = 'px-4 py-2 text-sm text-body-strong';
 const MUTED = 'text-sm text-body';
 const DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/CAPABILITY-COVERAGE.md';
 
@@ -38,7 +38,7 @@ function columns(c: Coverage, s: CoverageState): HTMLElement {
     h('div', { class: 'overflow-x-auto', tabindex: 0, role: 'region', 'aria-label': 'Columns' },
       h('table', { class: 'w-full text-left' },
         h('caption', { class: 'sr-only' }, 'Each column: the state it proves, how many rows it holds for, its gaps and their ceiling'),
-        h('thead', { class: 'text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300' },
+        h('thead', { class: 'text-xs text-body-strong uppercase bg-neutral-secondary-strong' },
           h('tr', {}, ...['Column', 'State', 'Holds for', 'Gaps', 'Ceiling', 'A cell holds when'].map((t) => h('th', { scope: 'col', class: TH }, t)))),
         h('tbody', {}, ...summary(c).map((m) => h('tr', { class: 'border-b dark:border-gray-700', 'data-coverage-column': m.col },
           h('th', { scope: 'row', class: `${TD} font-mono text-heading whitespace-nowrap` }, m.col),
@@ -69,7 +69,7 @@ function table(c: Coverage, kind: Kind, rows: Row[], s: CoverageState): HTMLElem
     h('div', { class: 'overflow-x-auto', tabindex: 0, role: 'region', 'aria-label': HEADINGS[kind] },
       h('table', { class: 'w-full text-left' },
         h('caption', { class: 'sr-only' }, `${HEADINGS[kind]}: one row each, one cell per column`),
-        h('thead', { class: 'text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300' },
+        h('thead', { class: 'text-xs text-body-strong uppercase bg-neutral-secondary-strong' },
           h('tr', {}, h('th', { scope: 'col', class: TH }, 'Row'), ...cols.map((col) => h('th', { scope: 'col', class: TH }, col)))),
         h('tbody', {}, ...rows.map((r) => h('tr', { class: 'border-b dark:border-gray-700', 'data-coverage-row': r.id },
           h('th', { scope: 'row', class: `${TD} font-mono whitespace-nowrap` }, h('a', { href: rowHref(r), class: `${LINK} link-tap`, title: r.title }, r.id)),
@@ -100,7 +100,7 @@ export function render(c: Coverage, query: string): HTMLElement {
   const shown = visibleRows(c, s);
   const kinds = kindsOf(c).filter((k) => s.kind === 'all' || k === s.kind);
   return h('div', { class: 'min-w-0', 'data-coverage-view': '' },
-    h('p', { class: 'mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300' },
+    h('p', { class: 'mb-4 max-w-3xl text-sm text-body-strong' },
       `One row per capability of the registry, per lab and per algorithm folder (${c.rows.length} rows); one column per thing every capability owes. `
       + `Each column proves one state (${c.states.join(', ')}); a cell holds, is a gap, or does not apply to its row's kind for a written reason, and a column's gaps never exceed its ceiling. `
       + 'Every cell is derived from the repository when the site is built; open one to see its evidence. ',

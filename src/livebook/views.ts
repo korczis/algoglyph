@@ -138,7 +138,7 @@ function mapView(m: { layers: MapLayer[] }, input: unknown, theme: Theme): HTMLE
   let step = longest;
   const panes = m.layers.map((l, i) => {
     const cv = h('canvas', { role: 'img', 'data-map': l.name || 'result', class: 'rounded border border-default-medium' });
-    const caption = h('figcaption', { class: 'mt-1 text-sm text-gray-700 dark:text-gray-300' });
+    const caption = h('figcaption', { class: 'mt-1 text-sm text-body-strong' });
     return { l, cv, caption, colour: SERIES[theme][i % SERIES[theme].length], fig: h('figure', { class: 'min-w-0' }, cv, caption) };
   });
   const draw = () => {
@@ -188,7 +188,7 @@ function readouts(value: unknown, keys: string[]): HTMLElement {
       h('dd', { class: 'text-lg font-semibold text-heading break-words' }, show(at(value, k))))));
 }
 
-const TABLE = 'w-full text-sm text-left text-gray-700 dark:text-gray-300';
+const TABLE = 'w-full text-sm text-left text-body-strong';
 const TH = 'px-3 py-2 text-xs font-medium uppercase text-body bg-neutral-secondary-strong';
 
 function compare(value: unknown, of: string[], fields: string[]): HTMLElement {
@@ -243,7 +243,7 @@ function points(pts: Pt[], key: string, theme: Theme): HTMLElement {
   line.setAttribute('stroke', SERIES[theme][0]);
   line.setAttribute('stroke-width', '2');
   svg.append(line);
-  return h('figure', { 'data-view': 'points', 'data-key': key }, svg, h('figcaption', { class: 'text-sm text-gray-700 dark:text-gray-300' }, `${words(key)}: ${pts.length} points`));
+  return h('figure', { 'data-view': 'points', 'data-key': key }, svg, h('figcaption', { class: 'text-sm text-body-strong' }, `${words(key)}: ${pts.length} points`));
 }
 
 function heat(rows: number[][], key: string, theme: Theme): HTMLElement {
@@ -265,7 +265,7 @@ function heat(rows: number[][], key: string, theme: Theme): HTMLElement {
     g.fillStyle = SERIES[theme][0];
     g.fillRect(x * cell, y * cell, cell, cell);
   }));
-  return h('figure', { 'data-view': 'grid', 'data-key': key }, cv, h('figcaption', { class: 'text-sm text-gray-700 dark:text-gray-300' }, `${words(key)}: ${hgt} × ${w}, from ${show(lo)} to ${show(hi)}`));
+  return h('figure', { 'data-view': 'grid', 'data-key': key }, cv, h('figcaption', { class: 'text-sm text-body-strong' }, `${words(key)}: ${hgt} × ${w}, from ${show(lo)} to ${show(hi)}`));
 }
 
 function value(v: unknown): HTMLElement {

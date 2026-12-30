@@ -183,7 +183,7 @@ ${code(card.transports.stdio.install)}
 <div class="relative overflow-x-auto bg-neutral-primary-medium rounded-lg shadow">
 <table class="w-full text-sm text-left text-body">
 <caption class="p-4 text-lg font-semibold text-left text-heading">${card.tools.count} tools</caption>
-<thead class="text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300"><tr><th scope="col" class="px-4 py-3">Tool</th><th scope="col" class="px-4 py-3">Title</th><th scope="col" class="px-4 py-3">Description</th></tr></thead>
+<thead class="text-xs text-body-strong uppercase bg-neutral-secondary-strong"><tr><th scope="col" class="px-4 py-3">Tool</th><th scope="col" class="px-4 py-3">Title</th><th scope="col" class="px-4 py-3">Description</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>

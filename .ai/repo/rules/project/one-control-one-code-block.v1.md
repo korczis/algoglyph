@@ -35,7 +35,7 @@ not: twelve modules kept copies of the class lists, and nothing measured the pag
   sitemap, never typed.
 - **What remains low** is an entry of `targets.allowed` in `config/doctrine.yaml` (kind of page, role,
   how many, why). An entry that matches nothing is refused, so the list only shrinks.
-- **A neutral is a token** of `src/styles/app.css` (`text-heading`, `bg-neutral-*`, `border-default-*`),
+- **A neutral is a token** of `src/styles/app.css` (`text-heading`, `text-body-strong`, `bg-neutral-*`, `border-default-*`),
   which carries both themes. Raw grays only fall, per file, in `config/raw-gray.yaml`.
 
 # Failure behaviour

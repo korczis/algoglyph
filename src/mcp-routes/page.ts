@@ -24,7 +24,7 @@ import { CARD_FILE, INDEX_FILE, SERVER_FILE, TOOLS_FILE, toolFile } from './rout
 
 const CARD = 'min-w-0 p-4 bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm sm:p-6';
 const H2 = 'mb-3 text-lg font-semibold text-heading';
-const MUTED = 'text-sm text-gray-600 dark:text-gray-400';
+const MUTED = 'text-sm text-body-muted';
 const LABEL = 'block mb-2 text-sm font-medium text-heading';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const OK = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
@@ -97,7 +97,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     h('h3', { id: `mcp-conn-${o.id}`, class: 'text-base font-semibold text-heading' }, o.title),
     h('span', { class: `${BADGE} ${TONE[o.tone]}`, 'data-conn-badge': '' }, o.badge)),
   h('p', { class: `${MUTED} mb-3` }, o.client),
-  h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300', 'data-conn-how': '' }, o.how),
+  h('p', { class: 'mb-3 text-sm text-body-strong', 'data-conn-how': '' }, o.how),
   o.line ? lineBox : null,
   h('dl', { class: 'grid gap-2 mt-auto text-sm' }, ...o.facts.map((f) => h('div', {},
     h('dt', { class: 'font-medium text-heading' }, f.term),
@@ -201,7 +201,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
       h('span', { class: `${BADGE} ${PLAIN}`, 'data-mcp-latency': x.ms.toFixed(1) }, `${x.ms.toFixed(1)} ms`),
       h('span', { class: `${BADGE} ${ranLocally(x) ? OK : BAD}`, 'data-mcp-local': String(ranLocally(x)) },
         ranLocally(x) ? 'Ran locally in this browser' : 'Not answered by the service worker'),
-      h('span', { class: 'font-mono text-xs break-all text-gray-600 dark:text-gray-400', 'data-mcp-answered-by': x.answeredBy }, x.answeredBy || 'no x-algoglyph-mcp header'));
+      h('span', { class: 'font-mono text-xs break-all text-body-muted', 'data-mcp-answered-by': x.answeredBy }, x.answeredBy || 'no x-algoglyph-mcp header'));
   };
 
   /** A call's outcome for the terminal: the tool's result, or what went wrong. */

@@ -65,7 +65,7 @@ export const view: ContractView = {
       + `<text class="${on(vertices <= 40, 'fill-neutral-primary-soft', 'hidden')}" font-size="11" text-anchor="middle" x="${n(4 + (i + 0.5) * slot)}" y="376">${v}</text>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tarjan's search on ${vertices} vertices and ${edges.length} edges: ${shown} of ${frames.length} events shown, ${waiting.length} vertices waiting, ${component.size} taken off into ${new Set(component.values()).size} components" viewBox="0 0 ${W} ${H}" class="w-full h-auto" data-contract-svg data-contract-frames="${frames.length}" data-contract-shown="${shown}">`
       + '<defs><marker id="ag-scc-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-gray-400 dark:fill-gray-500"/></marker></defs>'
-      + `${lines.join('')}${dots.join('')}<text class="fill-gray-700 dark:fill-gray-300" font-size="11" x="4" y="354">Waiting stack, the latest on the right</text>${stack.join('')}</svg>`;
+      + `${lines.join('')}${dots.join('')}<text class="fill-body-strong" font-size="11" x="4" y="354">Waiting stack, the latest on the right</text>${stack.join('')}</svg>`;
   },
   caption(all, at, mode) {
     if (mode !== 'step') return `${all.length} event${on(all.length === 1, '', 's')} in the trace the script emitted.`;

@@ -307,7 +307,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     // a refused input has no facts: the request itself, whole, in the JSON view
     facts.replaceChildren(...(view ? view.facts.map(([k, v]) => fact(k, v)) : [fact('request', new JsonView({ value: e.request, title: 'The refused request', maxHeight: '12rem' }).root, true)]));
     tables.replaceChildren(...(view?.tables ?? []).map((t) => h('div', { class: 'overflow-x-auto', 'data-lab-table': '' },
-      h('table', { class: 'w-full text-sm text-left text-gray-700 dark:text-gray-300' },
+      h('table', { class: 'w-full text-sm text-left text-body-strong' },
         h('caption', { class: 'mb-1 text-left text-xs text-body' }, t.caption),
         h('thead', { class: 'text-xs uppercase bg-neutral-secondary-strong' }, h('tr', {}, ...t.head.map((c) => h('th', { scope: 'col', class: 'px-2 py-1' }, c)))),
         h('tbody', {}, ...t.rows.map((r) => h('tr', { class: `border-b dark:border-gray-700 ${ROW[r.state]}`, 'data-row': r.state }, ...r.cells.map((c) => h('td', { class: 'px-2 py-1 font-mono' }, c)))),

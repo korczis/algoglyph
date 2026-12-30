@@ -53,9 +53,9 @@ export function mountHooks(host: HooksHost): HooksPanel {
     ],
   });
   const text = () => editor.view.state.doc.toString();
-  const result = h('div', { class: 'min-w-0 space-y-1 text-xs text-gray-700 dark:text-gray-300', 'data-hooks-result': 'none', 'aria-live': 'polite' });
+  const result = h('div', { class: 'min-w-0 space-y-1 text-xs text-body-strong', 'data-hooks-result': 'none', 'aria-live': 'polite' });
   const buttons = files.map((f) => h('button', { type: 'button', class: `${BTN} aria-pressed:bg-primary-700 aria-pressed:text-white`, 'aria-pressed': 'false', 'data-hooks-file': f.name, title: f.path, onclick: () => void choose(f.name).then(run) }, f.title));
-  const el = h('details', { class: 'text-xs text-gray-700 dark:text-gray-300', 'data-hooks': host.contract.id },
+  const el = h('details', { class: 'text-xs text-body-strong', 'data-hooks': host.contract.id },
     h('summary', { class: 'cursor-pointer select-none font-medium' }, 'Hook into it with Rhai'),
     h('p', { class: 'mt-1' }, 'Your functions are called on this run: before it, on each event and after it. Every one is optional, nothing is compiled or uploaded, and the oracle still judges the answer.'),
     h('div', { class: 'flex flex-wrap items-center gap-1.5 my-2' }, h('span', { class: MUTED }, 'Start from: '), ...buttons, h('button', { type: 'button', class: BTN_PRIMARY, 'data-hooks-run': '', title: 'Run with these hooks (Ctrl/Cmd-Enter)', onclick: () => void run() }, '▶ Run hooks'),

@@ -52,10 +52,10 @@ const SBTN = 'btn-tool btn-tool-sm';
 const RUN = 'btn-run';
 const GHOST = 'btn-ghost';
 const SINPUT = 'field field-studio';
-const MUTED = 'text-gray-600 dark:text-gray-400';
+const MUTED = 'text-body-muted';
 const H2 = 'text-sm font-semibold text-heading';
 const TAB_ON = 'text-violet-700 border-violet-600 dark:text-violet-300 dark:border-violet-400';
-const TAB_OFF = 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-studio-line';
+const TAB_OFF = 'border-transparent text-body-muted hover:text-gray-900 hover:border-gray-300 dark:hover:text-gray-200 dark:hover:border-studio-line';
 const TAB = 'inline-block px-3 py-2 max-sm:min-w-11 max-sm:min-h-11 text-sm font-medium border-b-2 rounded-t-lg focus:outline-none focus:ring-2 focus:ring-violet-500';
 const SELECTED = 'border-violet-500 ring-2 ring-violet-500/60';
 const UNSELECTED = 'border-gray-300 dark:border-studio-line';
@@ -326,7 +326,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       h('label', { for: 'flow-search', class: 'sr-only' }, 'Search blocks'),
       h('span', { class: 'absolute inset-y-0 flex items-center pointer-events-none start-5 text-body-subtle' }, icon('search')),
       search,
-      h('kbd', { class: 'absolute hidden px-1.5 text-[11px] font-mono -translate-y-1/2 border rounded sm:block end-5 top-1/2 text-gray-600 border-gray-300 dark:text-gray-400 dark:border-studio-line' }, '⌘K')),
+      h('kbd', { class: 'absolute hidden px-1.5 text-[11px] font-mono -translate-y-1/2 border rounded sm:block end-5 top-1/2 text-body-muted border-gray-300 dark:border-studio-line' }, '⌘K')),
     libTablist,
     h('div', { id: 'flow-lib-blocks', role: 'tabpanel', 'aria-labelledby': 'flow-lib-blocks-tab', class: 'flex-1 min-h-0 px-2 py-3 overflow-y-auto', tabindex: 0 }, paletteList, coverageCard),
     h('div', { id: 'flow-lib-types', role: 'tabpanel', 'aria-labelledby': 'flow-lib-types-tab', class: 'hidden flex-1 min-h-0 px-2 py-3 overflow-y-auto', tabindex: 0 }, typesList));
@@ -517,12 +517,12 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       list.replaceChildren(...rows.filter((r) => r.level === level).map((r) => h('li', { class: 'py-1 border-b border-gray-100 dark:border-studio-line', 'data-flow-coverage': r.level },
         h('a', { href: `#/p/${r.id}`, class: 'font-medium text-violet-700 hover:underline dark:text-violet-300' }, r.title),
         h('span', { class: `ms-2 text-xs ${MUTED}` }, `${r.engine} engine`),
-        h('span', { class: 'block text-xs text-gray-700 dark:text-gray-300' }, r.node ? `${r.reason} (node ${r.node})` : r.reason),
+        h('span', { class: 'block text-xs text-body-strong' }, r.node ? `${r.reason} (node ${r.node})` : r.reason),
         r.proposal ? h('span', { class: `block text-xs ${MUTED}` }, `Proposed: ${r.proposal}`) : '')));
     }
     const details = h('details', { class: 'p-3 mt-4 border rounded-lg border-gray-200 dark:border-studio-line', 'data-flow-coverage-panel': true, ontoggle: () => { if (details.open && !list.childElementCount) fill(); } },
       h('summary', { class: `cursor-pointer ${H2}` }, 'Catalogue coverage'),
-      h('p', { class: 'mt-2 text-xs text-gray-700 dark:text-gray-300' },
+      h('p', { class: 'mt-2 text-xs text-body-strong' },
         'Every live entry of the catalogue, at the level the flow can run it. Nodes are derived from the catalogue by one adapter per engine; an entry no adapter runs is inferred, with the reason.'),
       h('ul', { class: 'flex flex-wrap gap-2 mt-2' }, ...(['declared', 'derived', 'inferred'] as Level[]).map((l) =>
         h('li', { class: `text-xs font-medium px-2 py-0.5 rounded-sm ${LEVEL[l]}`, title: LEVEL_TEXT[l], 'data-flow-tally': l }, `${l}: ${t[l]}`))),
@@ -661,7 +661,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
             class: `absolute inset-y-0 rounded ${r.cached ? 'border border-cyan-500' : BAR[r.status]}`,
             style: `left:${(100 * r.start / span).toFixed(2)}%;width:${Math.max(0.8, 100 * r.ms / span).toFixed(2)}%`,
           })),
-        h('span', { class: 'font-mono text-right tabular-nums text-gray-700 dark:text-gray-300', title: r.reason || undefined },
+        h('span', { class: 'font-mono text-right tabular-nums text-body-strong', title: r.reason || undefined },
           r.cached ? 'reused' : r.status === 'done' ? `${r.ms.toFixed(2)} ms` : r.status));
       }));
   }
@@ -672,7 +672,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     const lib = library(reg, term, favorites, titleOf);
     libCount.textContent = term ? `${lib.shown} of ${lib.total}` : `${lib.total} blocks`;
     const favs = lib.favorites.length ? h('section', { 'data-flow-favorites': true },
-      h('h3', { class: 'flex items-center gap-1.5 px-1 py-1 text-xs font-semibold tracking-wide text-gray-700 uppercase dark:text-gray-300' },
+      h('h3', { class: 'flex items-center gap-1.5 px-1 py-1 text-xs font-semibold tracking-wide text-body-strong uppercase' },
         icon('star', 'w-3 h-3 text-amber-500'), `Favorites (${lib.favorites.length})`),
       h('ul', { class: 'mt-1 space-y-1' }, ...lib.favorites.map((it) => h('li', {}, libraryButton(it, 'favorites'))))) : '';
     paletteList.replaceChildren(favs, ...lib.groups.map((g) => {
@@ -681,7 +681,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       const listId = `flow-group-${g.category}`;
       return h('section', { 'data-flow-group': g.category },
         h('h3', {}, h('button', {
-          type: 'button', class: 'flex items-center w-full gap-1.5 px-1 py-1 max-sm:min-h-11 text-xs font-semibold tracking-wide text-gray-700 uppercase rounded hover:text-heading dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-violet-500',
+          type: 'button', class: 'flex items-center w-full gap-1.5 px-1 py-1 max-sm:min-h-11 text-xs font-semibold tracking-wide text-body-strong uppercase rounded hover:text-heading focus:outline-none focus:ring-2 focus:ring-violet-500',
           'aria-expanded': String(open), 'aria-controls': listId,
           onclick: () => { if (collapsed.has(g.category)) collapsed.delete(g.category); else collapsed.add(g.category); renderPalette(); },
         }, icon('chevron', `w-3 h-3 transition-transform ${open ? 'rotate-90' : ''}`), `${g.title} (${g.items.length})`)),
@@ -715,7 +715,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
           }, tile(r.kind), h('span', { class: 'min-w-0' },
             h('span', { class: 'block text-sm font-medium text-heading' }, r.title),
             h('span', { class: `block text-xs ${MUTED}` }, r.holds),
-            h('span', { class: 'block mt-1 text-xs text-gray-700 dark:text-gray-300', 'data-flow-kind-count': r.kind }, `${r.makes.length} make it · ${r.takes.length} take it`))),
+            h('span', { class: 'block mt-1 text-xs text-body-strong', 'data-flow-kind-count': r.kind }, `${r.makes.length} make it · ${r.takes.length} take it`))),
           h('div', { id: listId, class: `px-2 pb-2 space-y-2 ${on ? '' : 'hidden'}` }, blocks('Made by', r.makes, 'makes'), blocks('Taken by', r.takes, 'takes')));
       }));
   }
@@ -855,7 +855,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     });
     return h('button', {
       type: 'button',
-      class: `flow-port absolute flex items-center gap-1 h-7 text-[11px] text-gray-700 dark:text-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-violet-500 ${ring} ${dir === 'in' ? 'left-0 -translate-x-1.5 pr-2' : 'right-0 translate-x-1.5 pl-2 flex-row-reverse'}`,
+      class: `flow-port absolute flex items-center gap-1 h-7 text-[11px] text-body-strong rounded focus:outline-none focus:ring-2 focus:ring-violet-500 ${ring} ${dir === 'in' ? 'left-0 -translate-x-1.5 pr-2' : 'right-0 translate-x-1.5 pl-2 flex-row-reverse'}`,
       style: `top:${i * ROW}px;--hit-up:${i === 0 ? 1 : 0};--hit-down:${i === (dir === 'in' ? d.inputs : d.outputs).length - 1 ? 1 : 0}`,
       'aria-label': label, title: `${dir}:${p.id} ${show(t)}${why ? ` — ${why}` : ''}`,
       'aria-pressed': dir === 'out' ? String(Boolean(isArmed)) : undefined,
@@ -924,7 +924,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       const d = defOf(reg, n) as AnyNodeDef;
       const rows = Math.max(d.inputs.length, d.outputs.length);
       const badge = h('span', { class: `shrink-0 whitespace-nowrap text-[10px] font-medium px-1.5 py-0.5 rounded ${BADGE.idle}`, 'data-flow-badge': true }, 'not run');
-      const reason = h('p', { class: 'px-2.5 pb-2 text-[11px] leading-snug text-gray-700 dark:text-gray-300 break-words' });
+      const reason = h('p', { class: 'px-2.5 pb-2 text-[11px] leading-snug text-body-strong break-words' });
       const sub = h('span', { class: `block text-[11px] font-mono truncate ${MUTED}` }, subtitle(d, n.params, titleOf));
       badges.set(n.id, badge); reasons.set(n.id, reason); subtitles.set(n.id, sub);
       const head = h('div', {
@@ -1202,7 +1202,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   function drawReadout(n: NodeInstance, pv: HTMLElement) {
     const r = inputValue(n.id, 'in') as RecordValue | undefined;
     if (!r) return;
-    pv.replaceChildren(h('div', { class: 'overflow-y-auto max-h-48', tabindex: 0, role: 'region', 'aria-label': `Readouts of ${n.id}` }, h('table', { class: 'w-full text-xs text-left text-gray-700 dark:text-gray-300', 'data-flow-readout': n.id },
+    pv.replaceChildren(h('div', { class: 'overflow-y-auto max-h-48', tabindex: 0, role: 'region', 'aria-label': `Readouts of ${n.id}` }, h('table', { class: 'w-full text-xs text-left text-body-strong', 'data-flow-readout': n.id },
       h('tbody', {}, ...r.rows.map((x) => h('tr', { class: 'border-b border-gray-100 dark:border-studio-line' },
         h('th', { scope: 'row', class: 'py-1 pr-2 font-medium text-heading' }, x.label),
         h('td', { class: 'py-1 font-mono text-right tabular-nums', 'data-value': String(x.value) }, fmt(x.value)),
@@ -1505,7 +1505,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       h('label', { for: `flow-csv-file-${n.id}`, class: LABEL }, 'CSV file'), file,
       h('label', { for: `flow-csv-${n.id}`, class: LABEL }, 'Or paste CSV'), ta,
       h('button', { type: 'button', class: GHOST, onclick: () => void attach(ta.value, 'pasted text') }, 'Attach pasted text'),
-      side ? h('p', { class: 'text-xs text-gray-700 dark:text-gray-300' }, `Attached: ${side.name}, digest ${side.digest.slice(0, 12)}`) : '',
+      side ? h('p', { class: 'text-xs text-body-strong' }, `Attached: ${side.name}, digest ${side.digest.slice(0, 12)}`) : '',
       schema ? h('div', { class: 'space-y-2' },
         h('p', { class: 'text-sm text-heading' }, proposal[n.id] ? 'Proposed from the header (inferred; units are yours to declare):' : 'Approved schema:'),
         ...unitInputs, approve) : '');
@@ -1537,7 +1537,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
         h('h3', { class: `mb-1 ${H2}` }, 'Type schema'),
         codeBlock(signature(d, check(store.graph, reg).types.get(n.id) ?? {}).join('\n'), 'text',
           { label: 'type schema', numbers: false, attrs: { 'data-flow-signature': n.id } })),
-      h('div', { class: 'py-2 text-xs text-gray-700 dark:text-gray-300', 'data-flow-trace': true },
+      h('div', { class: 'py-2 text-xs text-body-strong', 'data-flow-trace': true },
         h('h3', { class: `mb-1 ${H2}` }, 'Last run'),
         h('p', { 'data-flow-trace-text': true }, traceText(n.id, t))));
   }
@@ -1576,11 +1576,11 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
         h('div', { class: 'flex items-center justify-between gap-2 mb-2' },
           h('h2', { id: 'flow-inspector-title', class: H2, tabindex: -1 }, 'Graph'),
           h('button', { type: 'button', class: `${SBTN} lg:hidden`, 'aria-label': 'Close the inspector', onclick: () => closeDrawers() }, icon('close'))),
-        h('p', { class: 'text-sm text-gray-700 dark:text-gray-300' }, 'Compose the collection\'s kernels into a typed graph. Every connection is checked, units included: seconds never meet hertz without a conversion. Select a node to set its parameters; choose an output port, then an input port, to connect them; incompatible inputs dim and say why.'),
+        h('p', { class: 'text-sm text-body-strong' }, 'Compose the collection\'s kernels into a typed graph. Every connection is checked, units included: seconds never meet hertz without a conversion. Select a node to set its parameters; choose an output port, then an input port, to connect them; incompatible inputs dim and say why.'),
         h('h3', { class: `mt-4 mb-2 ${H2}` }, 'Order of execution'),
-        h('ol', { class: 'text-sm text-gray-700 list-decimal list-inside dark:text-gray-300' }, ...(exec?.order ?? []).map((id) => h('li', {}, id))),
+        h('ol', { class: 'text-sm text-body-strong list-decimal list-inside' }, ...(exec?.order ?? []).map((id) => h('li', {}, id))),
         h('h3', { class: `mt-4 mb-2 ${H2}` }, 'Recent changes'),
-        log.length ? h('ul', { class: 'space-y-1 text-xs text-gray-700 dark:text-gray-300', 'data-flow-log': true },
+        log.length ? h('ul', { class: 'space-y-1 text-xs text-body-strong', 'data-flow-log': true },
           ...log.map((c) => h('li', {}, `#${c.revision} ${c.intent} (${c.origin})`))) : h('p', { class: `text-xs ${MUTED}` }, 'None yet.'));
       return;
     }
@@ -1612,7 +1612,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
           h('h2', { id: 'flow-inspector-title', class: `${H2} text-base`, tabindex: -1 }, d.title),
           h('p', { class: `font-mono text-xs ${MUTED}` }, n.id)),
         h('button', { type: 'button', class: SBTN, 'aria-label': 'Close the inspector', title: 'Deselect', onclick: () => { select(null); closeDrawers(); } }, icon('close'))),
-      h('p', { class: 'mb-2 text-sm text-gray-700 dark:text-gray-300' }, d.summary),
+      h('p', { class: 'mb-2 text-sm text-body-strong' }, d.summary),
       e ? h('p', { class: 'mb-3 text-sm' }, 'Runs the code of ', h('a', { href: `#/p/${e.id}`, class: 'font-medium text-violet-700 hover:underline dark:text-violet-300', 'data-flow-entry-link': true }, e.title), '.') : '',
       tablist, codeTab ?? '', params, io, info,
       h('div', { class: 'pt-4 mt-4 border-t border-gray-200 dark:border-studio-line' },

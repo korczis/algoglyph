@@ -44,7 +44,7 @@ function algoRow(a: Algorithm): HTMLElement {
   for (const r of l.related.slice(0, 4)) tags.push(h('a', { href: r.href, class: CHIP, 'data-related-link': r.id, title: r.type }, r.title));
   return h('tr', { class: 'border-b dark:border-gray-700', 'data-algorithm': a.entry.id },
     h('td', { class: 'px-4 py-3 font-mono text-sm text-heading whitespace-nowrap' }, a.section ? `§${a.section}` : 'chapter'),
-    h('td', { class: 'px-4 py-3 text-sm text-gray-700 dark:text-gray-300' }, a.name),
+    h('td', { class: 'px-4 py-3 text-sm text-body-strong' }, a.name),
     h('td', { class: 'px-4 py-3 text-sm' }, h('a', { href: l.entry, class: 'link-tap min-w-40 underline', 'data-entry-link': a.entry.id }, a.entry.title)),
     h('td', { class: 'px-4 py-3' }, h('span', { class: a.entry.status === 'live' ? LIVE : PLANNED, 'data-status': a.entry.status }, a.entry.status)),
     h('td', { class: 'px-4 py-3' }, h('div', { class: 'flex flex-wrap gap-1.5' }, ...tags)));
@@ -65,7 +65,7 @@ function chapterCard(v: SourceView, ch: ChapterView, f: Filter): HTMLElement {
     h('div', { class: 'mt-3 overflow-x-auto' },
       h('table', { class: 'w-full text-left' },
         h('caption', { class: 'sr-only' }, `Algorithms of ${v.inventoried ? `chapter ${ch.n}, ${ch.title}` : ch.title}`),
-        h('thead', { class: 'text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300' },
+        h('thead', { class: 'text-xs text-body-strong uppercase bg-neutral-secondary-strong' },
           h('tr', {}, ...['Section', 'Named there', 'Catalogue entry', 'Status', 'Connected'].map((t) => h('th', { scope: 'col', class: 'px-4 py-3' }, t)))),
         h('tbody', {}, ...rows.map(algoRow)))));
 }
@@ -85,7 +85,7 @@ function list(): HTMLElement {
   return h('div', { class: 'min-w-0 wrap-anywhere', 'data-sources-list': '' },
     crumbs(['Sources']),
     h('h1', { class: 'mb-2 text-xl font-semibold text-heading sm:text-2xl' }, 'Sources'),
-    h('p', { class: 'mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300' },
+    h('p', { class: 'mb-4 max-w-3xl text-sm text-body-strong' },
       `The ${views.length} works the catalogue cites, from its own citations. A work whose algorithms are inventoried chapter by chapter shows its chapters and how much of each is live; the others list what cites them.`),
     h('div', { class: 'grid gap-4 md:grid-cols-2 xl:grid-cols-3' }, ...views.map((v) => h('a', {
       href: v.href, class: `${CARD} block p-4 hover:bg-neutral-secondary-strong`, 'data-source-card': v.source.id },
@@ -105,7 +105,7 @@ function detail(id: string, f: Filter): HTMLElement {
   return h('div', { class: 'min-w-0 wrap-anywhere', 'data-source-page': id },
     crumbs(['Sources', '#/sources'], [s.title]),
     h('h1', { class: 'mb-1 text-xl font-semibold text-heading sm:text-2xl' }, s.title),
-    h('p', { class: 'mb-2 text-sm text-gray-700 dark:text-gray-300' },
+    h('p', { class: 'mb-2 text-sm text-body-strong' },
       [s.author, s.publisher, s.year, s.kind].filter(Boolean).join(' · '), ' ',
       s.url ? h('a', { href: s.url, class: LINK, rel: 'noopener' }, 'Publisher page') : null),
     v.inventoried ? h('p', { class: 'mb-2 text-sm text-body', 'data-inventory-note': '' },

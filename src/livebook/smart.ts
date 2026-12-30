@@ -90,7 +90,7 @@ export function smartForm(cell: Cell, card: CapabilityCard, onSource: (source: s
     }, readonly);
     if (readonly) for (const el of [c, ...c.querySelectorAll('input,select,textarea')]) el.setAttribute('disabled', '');
     return h('div', { class: p.type === 'json' ? 'sm:col-span-2' : '' }, label, c,
-      p.help ? h('p', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-400' }, p.help) : null);
+      p.help ? h('p', { class: 'mt-1 text-xs text-body-muted' }, p.help) : null);
   });
   return h('div', { class: 'space-y-2', 'data-smart-form': card.id },
     h('div', { class: 'grid gap-3 sm:grid-cols-2' }, ...fields), error);
