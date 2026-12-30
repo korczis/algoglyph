@@ -12,9 +12,11 @@ import { diagramChunks } from './scripts/lib/vite-diagrams.mjs';
 import { installChannel } from './scripts/lib/vite-install.mjs';
 import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { lessons } from './scripts/lib/vite-lessons.mjs';
+import { localesPlugin } from './scripts/lib/vite-locales.mjs';
 import { offline } from './scripts/lib/vite-offline.mjs';
 import { pacing } from './scripts/lib/vite-pacing.mjs';
 import { papersPlugin } from './scripts/lib/vite-papers.mjs';
+import { sitePagesPlugin } from './scripts/lib/vite-site-pages.mjs';
 import { siteFilesPlugin } from './scripts/lib/vite-site-files.mjs';
 import { sources } from './scripts/lib/vite-sources.mjs';
 import { sourceMaps } from './scripts/lib/vite-sourcemaps.mjs';
@@ -87,7 +89,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(), catalogue(), contracts(), lessons(), pacing(), webmcp(), revision(), certifiedFile(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
-    sources({ revision: gitRevision }), papersPlugin(), siteFilesPlugin({ later: ['revision.txt', PUBLISHED] }),
+    sources({ revision: gitRevision }), papersPlugin(), localesPlugin(), sitePagesPlugin(), siteFilesPlugin({ later: ['revision.txt', PUBLISHED] }),
     offline({ revision: gitRevision }), sourceMaps(),
   ],
   // the same commit inside the bundle: a workflow link's reference names the build that made it

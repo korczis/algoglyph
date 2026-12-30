@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "butterworth-filter",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -35,7 +35,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over any commutative ring, that the squared sizes of the sections' denominators multiply to 1 + w^(2 order) for the orders two, three and four, that the transposed form gives what the equation gives and that only the output satisfies it, that outputs of weighted sums are weighted sums of outputs, that a steady constant passes a low-pass section unchanged, and that the filters of order one and three in the reference cases give exactly the fractions stated. Nothing proves flatness above order four, that a section is stable, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model of the script's design and loop over any ordered field, that for every order n, low-pass and high-pass, the designed chain divides the square of a tone's strength by 1 + w^(2n), where w is the tangent of the tone's half angle over the cut-off or for a high-pass that turned over, so that at the cut-off half the power is left; that every pole of every section of the design lies inside the unit circle; that a tone times the number a section's two polynomials give for it satisfies the section's equation; that a constant that comes out of a low-pass section as a constant comes out unchanged; that the loop, sample by sample through all sections in the transposed form, gives what each section's equation gives over the whole signal, one after another; that only the output satisfies the equation and that outputs of weighted sums are weighted sums of outputs; and that the filters of order one and three in the reference cases give exactly the fractions stated. The sines are a parameter with one stated property: the turn they belong to has size one, points up, leans to the right in all powers below the n-th and stands straight up in the n-th. Nothing proves that the real sine has this property, that the cut-off number is a tangent, that the output of a tone that starts at the first sample comes ever closer to the steady one, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.ButterworthFilter",
@@ -133,13 +133,13 @@
     },
     "complexity": "O(n · order) for n samples, five multiplications for each section of two poles"
   },
-  "declarations_digest": "sha256:c7a6ad37f7e634e2a220ed03e83f50c3a9cee9d193c0b87da3e9d7803f1da1d2",
+  "declarations_digest": "sha256:2757734b6f0d7613d5634f7e0d88de4e47730112f6e38f4cd4f90f97cc97e4d8",
   "sources": {
-    "entry": "sha256:fa38f988a79ebc330dc032c2c2eed86e72707bcda71a888659c3ffb5aff99b7c",
-    "rhai": "sha256:a8033e2fd6281794978bf77628b6a2efdf7c077ad8c339c7f941f2e4cc5a0c6e",
+    "entry": "sha256:1c667478d50c58c8f273eb0c542c7de761c302e942e17eef81ebb65563880dbe",
+    "rhai": "sha256:182b89ed4f9231e9c3430620ba6631fc308ade56b2bbcfde754721e39da3f533",
     "cases": "sha256:b1dce14fa49a969afddbf68fc5567c45ba848276b4be0056a0a56976f0544158",
-    "readme": "sha256:fa38f988a79ebc330dc032c2c2eed86e72707bcda71a888659c3ffb5aff99b7c",
-    "lean": "sha256:38bd94af20b3ce8caf2c253cba066e2ecdc253c2ac8f742e576863c11e31c6c8"
+    "readme": "sha256:1c667478d50c58c8f273eb0c542c7de761c302e942e17eef81ebb65563880dbe",
+    "lean": "sha256:c91b3f253eceee37f54e98ed355f3a155360018a746243fe507cfa9ed1c8fa9a"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -167,7 +167,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/butterworth-filter/algorithm.lean",
-      "digest": "sha256:38bd94af20b3ce8caf2c253cba066e2ecdc253c2ac8f742e576863c11e31c6c8",
+      "digest": "sha256:c91b3f253eceee37f54e98ed355f3a155360018a746243fe507cfa9ed1c8fa9a",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -192,7 +192,11 @@
     {
       "version": 1,
       "digest": "sha256:c7a6ad37f7e634e2a220ed03e83f50c3a9cee9d193c0b87da3e9d7803f1da1d2"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:2757734b6f0d7613d5634f7e0d88de4e47730112f6e38f4cd4f90f97cc97e4d8"
     }
   ],
-  "digest": "sha256:657d791070055ca06ecb8732f7c22ec70b5b0996ee3034fe61e6bc631beb0299"
+  "digest": "sha256:30b9280839d9cdf061d19e7c49c6e1067ed988d740b36e7440f890eef7788268"
 }

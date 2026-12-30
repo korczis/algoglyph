@@ -96,7 +96,7 @@ oba sloupce jsou stejné.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky s úrovněmi v decibelech, že úroveň do prahu se netlumí, že nad ním je o jeden poměr víc na vstupu o decibel víc na výstupu, že co přijde hlasitější, nevyjde při poměru aspoň jedna tišší, že platný útlum nikdy neopustí rozmezí mezi tím, kde byl, a tím, kam jde, že se při jedné úrovni jeho vzdálenost od cíle s každým vzorkem zmenší na ponechaný podíl a že každý referenční případ má uvedené útlumy. Nic nedokazuje logaritmus skriptu, vztah dob a podílů ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky s úrovněmi v decibelech: o křivce, že úroveň do prahu se netlumí, že nad ním je o jeden poměr víc na vstupu o decibel víc a že hlasitější úroveň nedostane při poměru aspoň jedna tišší výsledek; o smyčce přes vzorky, že se platný útlum pohybuje ke svému cíli a nikdy za něj, není nikdy záporný ani větší než největší požadovaný, že při úrovni, která se nemění, se jeho vzdálenost od cíle s každým vzorkem zmenší na podíl zvolený u prvního vzorku, ten pro růst, nebo ten pro pokles, takže se s podíly pod jednou přiblíží ke křivce, jak blízko si kdo přeje, a že ze dvou signálů nemá ten s vyššími úrovněmi nikdy menší útlum. Pokud zesílení daného útlumu leží od 0 do 1, žádný vzorek nevyjde větší, než přišel, ani s opačným znaménkem. Každý referenční případ má uvedené útlumy. Tichý vzorek po hlasitém je ještě tlumený; co je dokázáno o tichých úrovních, platí pro křivku. Nic nedokazuje logaritmus a mocninu skriptu, vztah dob a podílů ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -127,11 +127,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:9095f5e8dd6c14d7b00750f4a58f0afc4edb8ee5f9ea8053fe1510d789e9ed84` |
+| Kontrakt | verze 2, `sha256:a066f80792ac7e841a61d1d7b298cfcae8e6e2aa79b3078c0d2ddf171e1046e1` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/dynamic-range-compressor/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:04337d28379e69aae403443c6e213cc69165f1b431f37d7fe0de878bf7429dbe` |
+| Balíček | `sha256:4872ee605dfe95b2293f5df1b2f6df50b5d34eb8047d196341e921d2c5ddcf82` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

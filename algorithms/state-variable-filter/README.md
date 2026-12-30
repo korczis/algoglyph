@@ -86,7 +86,7 @@ claims:
     readout: Largest growth of the energy, frequency thrown about
     expect: { below: 1.000001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -127,7 +127,7 @@ Two integrators and a sum, wired in a ring: engineers built this with amplifiers
 
 **At its own frequency** all three outputs are equally strong, one over the damping. Below it the sound is in low, above it in high.
 
-**Moved while it plays.** The two integrators hold energy like a weight on a spring. The input brings some, the damping takes some, and the frequency has no part in it. So the filter can be thrown from one end to the other in every sample and will not run away. Lean proves that for every sequence of frequencies.
+**Moved while it plays.** The two integrators hold energy like a weight on a spring. The input brings some, the damping takes some, and the frequency has no part in it. So in silence the filter can be thrown from one end to the other in every sample and holds no more than before. Lean proves that for every sequence of frequencies. With sound coming in, the damping has to take what the sound brings: without any, a tone at the filter's own frequency makes it louder for ever, like pushes on a swing.
 
 <!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 

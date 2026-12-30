@@ -22,6 +22,14 @@ gates:
     job: validate
     runs: node scripts/check-doctrine.mjs --negative-control
     summary: every planted defect is refused by its check
+  - id: site-i18n
+    job: validate
+    runs: node scripts/site-i18n.mjs
+    summary: every text of index.html and of the catalogue has a fresh Czech translation, and every page's title, description, canonical, hreflang, social tags and preview card are its own
+  - id: site-i18n-negative-control
+    job: validate
+    runs: node scripts/site-i18n.mjs --negative-control
+    summary: a missing, stale, untranslated or orphan text and a head without its own tags are refused
   - id: coverage
     job: validate
     runs: node scripts/capability-matrix.mjs --check
@@ -34,6 +42,22 @@ gates:
     job: validate
     runs: node scripts/algo.mjs complete --negative-control
     summary: a line no request runs, a field check never judges, a package that does not run and an incomplete algorithm the list does not name are refused
+  - id: lean-debt
+    job: lean
+    runs: node scripts/lean-debt.mjs --base HEAD^1
+    summary: no algorithm starts to owe a Lean proof, and one whose method or plate changes brings its proof in the same change
+  - id: lean-debt-negative-control
+    job: lean
+    runs: node scripts/lean-debt.mjs --negative-control
+    summary: a changed debtor and a new debtor are refused, and a change that pays passes
+  - id: lean-review
+    job: lean
+    runs: node scripts/lean-review.mjs --base HEAD^1
+    summary: every proof a change adds or edits carries a STRONG review of exactly that text by another vendor's model
+  - id: lean-review-negative-control
+    job: lean
+    runs: node scripts/lean-review.mjs --negative-control
+    summary: a missing, outdated, same-vendor or WEAK review is refused, and a STRONG one of this text passes
   - id: callable-labs
     job: validate
     runs: node scripts/labs.mjs --check
@@ -49,4 +73,4 @@ gates:
 classes:
   - id: ui-and-catalogue
     paths: ['index.html', 'src/**', 'public/**', 'config/**', 'catalogue/**', 'scripts/**', 'package.json', '.github/workflows/**']
-    gates: [doctrine, doctrine-negative-control, callable-labs, coverage, coverage-negative-control, callable]
+    gates: [doctrine, doctrine-negative-control, site-i18n, site-i18n-negative-control, callable-labs, coverage, coverage-negative-control, callable]

@@ -93,7 +93,7 @@ claims:
     readout: Kept from round to round (measured)
     expect: { against: Square of the bond, tolerance: 0.02 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -112,7 +112,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model, that of the whole numbers up to the sum of a line exactly as many pick a cell as the cell weighs, that over fractions a line on which walkers stand by weight stands as before when all of them draw their cell anew, that therefore a turn for the columns and a turn for the rows each leave the whole table as it was, and that every reference case goes through the cells stated with the shares stated. Nothing proves that a walk from one start comes to the table or how long it takes, anything about the source of the numbers or about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions that picks, turns and walks as the script does, for any table without weights below zero: that a draw picks a cell for exactly the numbers of one span, as long as the cell's share of its line; that a turn for the columns, a turn for the rows, and any number of them in alternation leave the weights of the whole table as they are, lines without weight included; that from a cell with a weight the walk makes one step for every number and stands only on cells of the table with a weight; that the visits count the steps; and that every reference case goes through the cells stated with the shares stated. Nothing proves that a walk from one fixed start comes to the table or how long it takes, that the numbers are even and independent, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.GibbsSampling

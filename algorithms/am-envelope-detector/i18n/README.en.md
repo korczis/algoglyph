@@ -59,9 +59,9 @@ The envelope is √(i² + q²). It does not change when the sample turns, so the
 
 ## Complexity
 
-**O(1) a sample, two multiplications, a square root and two divisions, and one number kept between samples**
+**O(1) a sample, four multiplications, a square root and at most one division, and one number kept between samples**
 
-Two multiplications, a square root and two divisions a sample cost nothing beside the filter that cut
+Four multiplications, a square root and one division a sample cost nothing beside the filter that cut
 the channel out of the band. Only one number, the carrier, is kept from sample to sample, so a
 receiver can follow many channels at once.
 
@@ -96,7 +96,7 @@ carriers grow tenfold and `audio` stays as it was.
 ## What the independent oracle checks
 
 - `envelopes-are-lengths`: there is one step a sample, in order, and its envelope is the length of the sample
-- `carriers-are-the-running-average`: each carrier is the average of the envelopes so far, every later one weighing more, and the last one is the carrier answered
+- `carriers-are-the-running-average`: each carrier is the average of the envelopes so far, every later one weighing more, to a part of itself, and the last one is the carrier answered
 - `audio-is-in-carriers`: the audio is what the envelope has above the carrier, divided by the carrier, and nothing where there is no carrier
 - `depth-from-peak-and-valley`: peak and valley are the largest and the smallest envelope, and the depth is their difference over their sum
 
@@ -104,7 +104,7 @@ carriers grow tenfold and `audio` stays as it was.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model in exact fractions, that turning a sample leaves the square of its envelope as it was, that the envelopes less their carriers add up to the average less one times the way the carrier has come, that a stronger station has a carrier stronger by as much and the same audio, that whole samples have at most one list of whole envelopes, and that each reference case has the envelopes and the exact last carrier stated. Nothing proves anything about rounding, that the envelope is the message, or that the Rhai script computes this model.
+Lean proves, for its own model in exact fractions of the loop over the envelopes, a carrier of zero set to the envelope first as in the script: that the envelopes less their carriers add up to the average less one times the way the carrier has come from the first envelope that is not zero; that the carrier never leaves the range of the envelopes; that the audio lies between minus one and the average less one; that every carrier of the loop is one weighted sum of the envelopes so far and every sound what its envelope has above that carrier, in carriers, or nothing without one; that a stronger station has carriers stronger by as much and the same audio at every sample, silence included; and that two carriers above zero under the same envelopes draw together by a fixed factor a sample. It proves that turning a sample leaves the square of its envelope as it was, that the envelope of a modulated carrier is the message on its carrier while that is not negative and its mirror image when it is, that with the true carrier the audio is then the message and with another one off by a stated amount, and that a message reaching both its ends has the depth it was sent with, up to a depth of one. Whole samples have at most one list of whole envelopes, and each reference case has the envelopes and the exact last carrier stated. The square root is not computed: an envelope is any number, not negative, with the right square. Nothing proves anything about rounding, how far the carrier swings with the message, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -139,11 +139,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:dfcb3254d8f620f6abdf17b532e6e719a51618d03d0851a1c092d163236ae817` |
+| Contract | version 2, `sha256:5ffaf18a5b13a3131a5cb90ebc5b86d04da83d90d884ae0c703161af2c069cc2` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/am-envelope-detector/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:d911fb2ca3a0e48b6eb4189974810b6023b5b89ed7619f797739a5e1fff3c108` |
+| Package | `sha256:b2f35c31904b4aebef0f711de33d76b095788f0f78d6c27e5e1bc04de34694e2` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

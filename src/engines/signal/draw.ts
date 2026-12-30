@@ -5,6 +5,7 @@ import type p5 from 'p5';
 import { ramp, rampInto, type RGB } from '../../core/palette';
 import type { PlateContext } from '../../core/plate';
 import { Raster } from '../../core/raster';
+import { LEADING, wrapLines } from '../../core/wrap';
 import type { ButterflyPanel, LanesPanel, Mark, Panel, PlanePanel, Series, SpectrumPanel, TextPanel,
   WaterfallPanel, WavePanel, XYPanel } from './trace';
 
@@ -62,9 +63,26 @@ export class Painter {
     this.ink(190);
     p.textSize(fs);
     p.textAlign(p.LEFT, p.TOP);
-    p.text(title, b.x + 6, b.y + 4);
-    const top = fs + 8;
+    // beside another panel on a phone a title is longer than its panel: it takes the lines it needs
+    const step = Math.round(fs * LEADING);
+    const lines = wrapLines(title, b.w - 12, (s) => p.textWidth(s));
+    lines.forEach((line, i) => p.text(line, b.x + 6, b.y + 4 + i * step));
+    const top = fs + 8 + (lines.length - 1) * step;
     return { x: b.x + 6, y: b.y + top, w: b.w - 12, h: b.h - top - fs - 6 };
+  }
+
+  private get smallSize(): number { return Math.max(8, this.fs - 2); }
+
+  /** The plot lowered until the name above its highest grid line, a share `below` of its height down, clears the title. */
+  private underTitle(a: Box, below: number): Box {
+    if (this.ctx.thumbnail) return a;
+    const down = Math.max(0, (this.smallSize + 1 - below * a.h) / (1 - below));
+    return { ...a, y: a.y + down, h: a.h - down };
+  }
+
+  /** The plot shortened by the line that names its series under the axis, so that line stands inside the panel. */
+  private overLegend(a: Box, series: Series[]): Box {
+    return this.ctx.thumbnail || series.length < 2 ? a : { ...a, h: a.h - this.smallSize / 2 - 4 };
   }
 
   private small(text: string, x: number, y: number, ax: 'left' | 'center' | 'right', ay: 'top' | 'bottom' | 'center'): void {
@@ -72,7 +90,7 @@ export class Painter {
     const { p } = this;
     p.noStroke();
     this.ink(150);
-    p.textSize(Math.max(8, this.fs - 2));
+    p.textSize(this.smallSize);
     p.textAlign(ax === 'left' ? p.LEFT : ax === 'center' ? p.CENTER : p.RIGHT,
       ay === 'top' ? p.TOP : ay === 'bottom' ? p.BOTTOM : p.CENTER);
     p.text(text, x, y);
@@ -217,7 +235,7 @@ export class Painter {
   }
 
   private spectrum(s: SpectrumPanel, b: Box): void {
-    const a = this.frame(b, s.title);
+    const a = this.underTitle(this.overLegend(this.frame(b, s.title), s.series), (s.ceil - Math.floor(s.ceil / 20) * 20) / (s.ceil - s.floor));
     const { p } = this;
     const f = this.ctx.fg;
     const fmin = s.logx ? Math.max(1e-6, s.fmin ?? s.fmax / 1000) : 0;

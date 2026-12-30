@@ -37,7 +37,7 @@ fn place(window, v) {
     let high = window.len();
     while low < high {
         let mid = (low + high) / 2;
-        if window[mid] < v { low = mid + 1; } else { high = mid; }
+        if (window[mid] - v).sign() < 0 { low = mid + 1; } else { high = mid; }
     }
     low
 }
@@ -74,7 +74,8 @@ fn run(input) {
         window.insert(to, came);
         moved += (from - to).abs();
         let value = window[half];
-        if value != samples[n] {
+        // the sign of the difference: == and < take numbers a hair apart for the same
+        if (value - samples[n]).sign() != 0 {
             changed += 1;
         }
         steps.push(#{ n: n, left: left, came: came, low: window[0], high: window[input.width - 1], value: value });
@@ -90,26 +91,39 @@ fn check(input, output) {
     if output.steps.len() != count {
         return false;
     }
+    // the samples with the first and the last repeated beyond the ends
+    let wide = [];
+    wide.pad(half, samples[0]);
+    wide += samples;
+    wide.pad(count + 2 * half, samples[count - 1]);
     let changed = 0;
+    let moved = 0;
     for (step, n) in output.steps {
         let below = 0;
         let above = 0;
         let same = 0;
+        let left = 0;
+        let came = 0;
         let low = samples[n];
         let high = samples[n];
-        for i in 0..input.width {
-            let v = samples[min(count - 1, max(0, n + i - half))];
-            if v < step.value { below += 1; } else if v > step.value { above += 1; } else { same += 1; }
+        for v in wide.extract(n, input.width) {
+            let side = (v - step.value).sign();
+            if side < 0 { below += 1; } else if side > 0 { above += 1; } else { same += 1; }
+            if (v - step.left).sign() < 0 { left += 1; }
+            if (v - step.came).sign() < 0 { came += 1; }
             low = min(low, v);
             high = max(high, v);
         }
-        if step.n != n || same == 0 || below > half || above > half || step.low != low || step.high != high
-            || step.left != samples[max(0, n - half - 1)] || step.came != samples[min(count - 1, n + half)] {
+        if step.n != n || same == 0 || below > half || above > half || (step.low - low).sign() != 0 || (step.high - high).sign() != 0
+            || (step.left - samples[max(0, n - half - 1)]).sign() != 0 || (step.came - samples[min(count - 1, n + half)]).sign() != 0 {
             return false;
         }
-        if step.value != samples[n] {
+        // the one that came is not among those the one that left stood beside
+        let beside = if (step.came - step.left).sign() < 0 { 1 } else { 0 };
+        moved += (left - beside - came).abs();
+        if (step.value - samples[n]).sign() != 0 {
             changed += 1;
         }
     }
-    output.changed == changed && output.moved >= 0 && output.moved <= count * (input.width - 1)
+    output.changed == changed && output.moved == moved
 }

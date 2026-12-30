@@ -89,7 +89,7 @@ claims:
     readout: Energy beyond the band
     expect: { below: 0.001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -152,9 +152,9 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 
 | Field | Value |
 |---|---|
-| `steps` | [{"at":12,"before":0.0,"symbol":0,"value":1.0}, {"at":16,"before":3.470064663364894e-17,"symbol":1,"value":-1.0}, {"at":20,"before":-5.856822907174075e-17,"symbol":2,"value":-1.0}, {"at":24,"before":4.577829264832556e-19,"symbol":3,"value":1.0}] |
-| `taps` | [1.1290847122040388e-17, 0.030040974732186147, 0.05703369480556633, 0.05305819773754378, … 25 items] |
-| `values` | [1.1290847122040388e-17, 0.030040974732186147, 0.05703369480556633, 0.05305819773754378, … 37 items] |
+| `steps` | [{"at":12,"before":0.0,"symbol":0,"value":1.0}, {"at":16,"before":3.470064663165326e-17,"symbol":1,"value":-1.0}, {"at":20,"before":-5.856822906837241e-17,"symbol":2,"value":-1.0}, {"at":24,"before":4.577829272513288e-19,"symbol":3,"value":1.0}] |
+| `taps` | [1.1290847122185442e-17, 0.030040974732186136, 0.05703369480556633, 0.05305819773754377, … 25 items] |
+| `values` | [1.1290847122185442e-17, 0.030040974732186136, 0.05703369480556633, 0.05305819773754377, … 37 items] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
 

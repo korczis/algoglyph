@@ -91,7 +91,7 @@ claims:
     readout: Mean density of the noise
     expect: { value: 2, tolerance: 0.02 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -108,7 +108,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that a transform by butterflies whose turning factors have length one gives as many numbers as went in and exactly their count times the energy, for every depth and all values, and that every reference case, with segments of two or four samples, has the density stated. Nothing proves that the script's turning factors are the right ones for longer segments, that a tone ends up in its place, how much averaging calms the estimate, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over any field, so for the real numbers too: that the script's reordering of the samples and its stages of butterflies give the plain sum over the samples at every frequency, for every segment length that is a power of two; that for real samples a frequency and its mirror image have the same size; that the first half with both ends, all but the ends counted twice, therefore holds the whole energy; and that for every hop, window and count of segments the density, summed over the frequencies, is the mean of the segments' energies under the window, each divided by the window's own. The segments start one hop apart, as many as fit. The sine and the cosine are not computed: it is assumed that the turning factors have length one, that each squared is the one before, and that the first two are 1 and -1. Every reference case, with segments of two or four samples, has the density stated. Nothing proves that the script's sines and cosines are such factors but for rounding, how much averaging calms the estimate, which frequency is called the strongest, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.WelchPsd
@@ -132,7 +132,7 @@ Take the spectrum of a minute of noise and it is all spikes. Take an hour, and t
 
 **Overlap.** What the window fades is nearly lost to the average. If the next segment starts half way, the samples at one's faded end stand in the middle of the other. With the Hann window, an overlap of a half brings nearly all of it back.
 
-**Per hertz.** Divided by the rate and by the window's energy the result is a density: power for every hertz. Added up over all frequencies it gives the power of the signal. That the transform loses none of it is what Lean proves here.
+**Per hertz.** Divided by the rate and by the window's energy the result is a density: power for every hertz. Added up over all frequencies it gives the power of the weighted segments, on average. Samples left over at the end, too few for a segment, count nowhere. That the transform loses nothing of what it is given is what Lean proves here.
 
 <!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 

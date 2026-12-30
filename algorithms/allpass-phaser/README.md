@@ -83,7 +83,7 @@ claims:
     readout: Lowest notch in the middle (measured)
     expect: { against: 'By the phase, in the middle', tolerance: 0.0002 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

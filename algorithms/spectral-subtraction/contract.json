@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "spectral-subtraction",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,12 +31,12 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions, that a frequency is never weakened below the floor nor made stronger, that no frequency of a frame gains energy, that above the floor exactly the noise is taken from its magnitude, that in frames of four samples with nothing taken the window, the transform there and back and the adding of the halves give every signal back, and that every reference case has the values stated. Nothing proves the same for longer frames, how much noise goes, that the voice survives, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model of the whole run over any ordered field, so for the real numbers too, that it returns as many values as there are samples; that with over at 0 it gives every signal back exactly, for every frame length that is a power of two and every length of signal; that whatever noise it finds no frequency is weakened below the floor and none made stronger, and where the floor is not reached what is left of a size is the size less the noise taken over times; that a signal which nowhere stands out of the noise found comes out as the floor's share of itself, every sample of it, as a single click does that is its own noise; that the noise is the mean size of the plain sums over the frames of the quiet start; that a frequency and its mirror image are multiplied by one number, so that their phase stays; that what a frame gives back has no more energy than the frame had under its window; that the transform by butterflies is the plain sum and the backward one undoes it; that before is the energy of the frame; and that every reference case, with frames of four, has the noise and the values stated. The turning factors, the window and the size of a complex number are given to the model with the properties they need. Nothing proves that the script's sines, cosines and roots are such numbers but for rounding, what is left of a signal that stands out of the noise at some frequencies only, that a voice survives, how much is left of random noise, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.SpectralSubtraction",
           "title": "Spectral subtraction, the reference cases stated to Lean",
-          "statement": "Answers {quiet} {over_of} {floor_of} {samples} {roots} {nums} {dens}",
+          "statement": "Answers {quiet} {over_of} {floor_of} {samples} {hums} {hum_dens} {nums} {dens}",
           "proof": "by unfold Answers; decide +kernel"
         }
       },
@@ -141,13 +141,13 @@
     },
     "complexity": "O(n log f) for n samples in frames of f"
   },
-  "declarations_digest": "sha256:a5eacdb72c839d1fd04072647278d2c4ca1af5c23328df790ad431c6ecb371d4",
+  "declarations_digest": "sha256:fce67896297f580cf01a097ce144c3f9eb7b61b01467e915771008191391d27e",
   "sources": {
-    "entry": "sha256:62a979941b93cf1c6619a337e1c6a418e5cba14e60aff1990bc1ea20620743b0",
-    "rhai": "sha256:026e0fc2d7c15ea51898fe3fd80e7604b47e383915337b1fdae87ac5336a99a9",
-    "cases": "sha256:236d87ee1856a147b21012541a8d8b9e4a080cfd912c6dcb6f68ae85527d0400",
-    "readme": "sha256:62a979941b93cf1c6619a337e1c6a418e5cba14e60aff1990bc1ea20620743b0",
-    "lean": "sha256:c415720b33e3371105049d66e7f70b6f6071dd514898724e72bf4e0fd2e57061"
+    "entry": "sha256:629e24f04cd69d54497d65056ca5750cd7f0bb89aae2ca81e66351c16936447f",
+    "rhai": "sha256:cb1bb3d697ce727f40dfcf0e27ded454c39cd180e23bbb8b94c472eacf785acd",
+    "cases": "sha256:fed12b925304cd2f546ba980b2fd9cd72889882ec1ffa0c11b02f3854153189c",
+    "readme": "sha256:629e24f04cd69d54497d65056ca5750cd7f0bb89aae2ca81e66351c16936447f",
+    "lean": "sha256:86e09fc42ee2e65a08938ae81fde48537a8a8f7bc3b6daa9d26b63c86ed2ca7b"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -174,7 +174,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/spectral-subtraction/algorithm.lean",
-      "digest": "sha256:c415720b33e3371105049d66e7f70b6f6071dd514898724e72bf4e0fd2e57061",
+      "digest": "sha256:86e09fc42ee2e65a08938ae81fde48537a8a8f7bc3b6daa9d26b63c86ed2ca7b",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -189,7 +189,7 @@
     "lean_level": {
       "level": 4,
       "name": "output-correspondence",
-      "domain": "the 6 reference cases of cases.json",
+      "domain": "the 7 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -199,7 +199,11 @@
     {
       "version": 1,
       "digest": "sha256:a5eacdb72c839d1fd04072647278d2c4ca1af5c23328df790ad431c6ecb371d4"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:fce67896297f580cf01a097ce144c3f9eb7b61b01467e915771008191391d27e"
     }
   ],
-  "digest": "sha256:04206bf28d458123cb484603e6c9c5326e29e575efe277d185020c5b301d68ce"
+  "digest": "sha256:6bdd0a0126a56464ca98233b841619e12c88b569d69917380fd1acf704c83d89"
 }

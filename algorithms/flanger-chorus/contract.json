@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "flanger-chorus",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -135,14 +135,14 @@
         }
       ]
     },
-    "complexity": "O(n) for n samples, in memory for the longest delay"
+    "complexity": "O(n) for n samples; the script keeps all it has fed in, and the longest delay would do"
   },
-  "declarations_digest": "sha256:c689126679557fe91de9b90ffa04b2a59c41204b7141027ad66cc7f2a8511d4a",
+  "declarations_digest": "sha256:f1d0ca29b16ef39c856c46bda6530e8ec3bc7d6db4aa8c19c3385e48a19f52fc",
   "sources": {
-    "entry": "sha256:38533763f5901250386de800e33e9dfdcc84fbf5e1ab62b6f9cd6f1d1ec3db60",
+    "entry": "sha256:a2331270a22bb62fa5d22850d67f883cfd168db7b259f0ee8d5f02282b8d17e8",
     "rhai": "sha256:2b59a1dd3271c50bf9563903b7f91d029a3d43e16c796e875167233e580a81a5",
     "cases": "sha256:46a5fe9ee9bd7137cdf084eeaa658314368be941e29618ed3d54e76b84455147",
-    "readme": "sha256:38533763f5901250386de800e33e9dfdcc84fbf5e1ab62b6f9cd6f1d1ec3db60",
+    "readme": "sha256:a2331270a22bb62fa5d22850d67f883cfd168db7b259f0ee8d5f02282b8d17e8",
     "lean": "sha256:7095063fab9c0fc5bdf0d8c8a2a09518d4f3a7866ef14f53db29bd973e23ecb3"
   },
   "versions": {
@@ -195,7 +195,11 @@
     {
       "version": 1,
       "digest": "sha256:c689126679557fe91de9b90ffa04b2a59c41204b7141027ad66cc7f2a8511d4a"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:f1d0ca29b16ef39c856c46bda6530e8ec3bc7d6db4aa8c19c3385e48a19f52fc"
     }
   ],
-  "digest": "sha256:858cc1f72b62b4cdba179d4f651821f0e4df7c479c9e38b0bcd1b5a6ecbccb6e"
+  "digest": "sha256:ec0f9b66405f3b4923ea7dd39131cdbf78e7ee64c3262c22c81400092809f168"
 }

@@ -14,6 +14,8 @@ export type LabRequest =
   | { op: 'eval'; script: string; scope?: Record<string, unknown> }
   | { op: 'describe'; name: string; source: string }
   | { op: 'install'; name: string; source: string }
+  | { op: 'block'; source: string }
+  | { op: 'run_block'; source: string; contract: unknown; params?: unknown; inputs?: unknown }
   | { op: 'views'; value: unknown }
   | { op: 'analyse'; source: string };
 

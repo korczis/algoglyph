@@ -18,7 +18,7 @@ translates:
   property.noise-from-the-quiet-start: "sha256:7a9632393abddc28"
   property.values-less-the-noise: "sha256:4f63cd09aa358aad"
   property.energy-of-every-frame: "sha256:3b8c67c49cb71c7a"
-  formal.scope: "sha256:e5e5969c3bc83581"
+  formal.scope: "sha256:cbbfb98d17940aa0"
   param.floor: "sha256:49a5ce0b16ff8a4f"
   param.frame: "sha256:c739afc02d5d7c6b"
   param.over: "sha256:a639de058ca0ab3b"
@@ -84,7 +84,7 @@ rámce leží půl rámce od sebe, každý se svou energií před odečtením a 
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že frekvence se nikdy nezeslabí pod spodní mez ani nezesílí, že žádná frekvence rámce nezíská energii, že nad mezí se z velikosti odečte přesně šum, že v rámcích o čtyřech vzorcích, když se nic neodečítá, vrátí okno, transformace tam a zpět a sečtení polovin každý signál a že každý referenční případ má uvedené hodnoty. Nic nedokazuje totéž pro delší rámce, kolik šumu zmizí, že hlas přežije, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého běhu nad libovolným uspořádaným tělesem, tedy i pro reálná čísla, že vrátí tolik hodnot, kolik je vzorků; že s over rovným 0 vrátí každý signál přesně, pro každou délku rámce, která je mocninou dvou, a každou délku signálu; že ať najde jakýkoli šum, žádnou frekvenci nezeslabí pod floor ani nezesílí, a kde se na floor nedojde, zbude z velikosti velikost bez over násobku šumu; že signál, který z nalezeného šumu nikde nevyčnívá, vyjde vzorek po vzorku jako svůj floor násobek, třeba jediné lupnutí, které je samo sobě šumem; že šum je průměrná velikost prostých součtů přes rámce tichého začátku; že se frekvence i její zrcadlový obraz násobí jedním číslem, takže jejich fáze zůstane; že to, co rámec vrátí, nemá víc energie, než měl rámec pod oknem; že převod motýlky je prostý součet a zpětný převod jej zruší; že before je energie rámce; a že každý referenční případ, s rámci o čtyřech vzorcích, má uvedený šum i hodnoty. Otáčivé činitele, okno a velikost komplexního čísla dostane model zvenčí s vlastnostmi, které potřebuje. Nic nedokazuje, že sinus, kosinus a odmocnina skriptu jsou až na zaokrouhlení taková čísla, co zbude ze signálu, který z šumu vyčnívá jen na některých frekvencích, že hlas přežije, kolik zbude z náhodného šumu, ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

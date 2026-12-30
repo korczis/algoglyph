@@ -1511,53 +1511,6 @@ export function certifyRejection({ heights, bound, low, high, uniforms }, ans) {
   return { ok: reasons.length === 0, reasons };
 }
 
-/** Either curve in 4 to 67 layers, and 20 to 160 numbers to draw by. */
-export function randomZiggurat(seed) {
-  const r = rng(seed);
-  return { shape: r() < 0.5 ? 'normal' : 'exponential', layers: 4 + Math.floor(r() * 64), uniforms: Array.from({ length: 20 + Math.floor(r() * 140) }, () => Math.floor(r() * 1e6) / 1e6) };
-}
-
-/**
- * The stairs are climbed from the foot by the stated area and must end at the top, with the foot itself weighed
- * as the whole curve less what lies before the first end. Then every try is held against the numbers it says it
- * used. Certifies algoglyph.ziggurat.
- */
-export function certifyZiggurat({ shape, layers, uniforms }, ans) {
-  const two = shape === 'normal', f = (x) => Math.exp(two ? (-x * x) / 2 : -x), e = ans.edges, reasons = [];
-  if (e?.length !== layers + 1 || !Array.isArray(ans.steps) || !Array.isArray(ans.drawn)) return { ok: false, reasons: ['the table, the tries or the draws are missing'] };
-  const r = e[1], cells = 2000;
-  let before = f(0) + f(r);
-  for (let k = 1; k < cells; k++) before += (k % 2 ? 4 : 2) * f((k * r) / cells);
-  const foot = r * f(r) + (two ? Math.sqrt(Math.PI / 2) : 1) - (before * r) / (3 * cells);
-  if (!(Math.abs(foot - ans.area) <= 1e-9) || !(Math.abs(e[0] * f(r) - ans.area) <= 1e-9)) reasons.push(`the foot holds ${foot}, not ${ans.area}`);
-  let height = f(r);
-  for (let k = 1; k < layers; k++) {
-    height += ans.area / e[k];
-    if (!(Math.abs(height - f(e[k + 1])) <= 1e-8)) reasons.push(`layer ${k} ends at the height ${height}, the curve has ${f(e[k + 1])}`);
-  }
-  if (e[layers] !== 0) reasons.push('the last layer does not end at the middle');
-  let at = 0;
-  const taken = [];
-  for (const [k, { layer, x, how, used }] of ans.steps.entries()) {
-    const [pick, across, ...more] = uniforms.slice(at, at + used), size = Math.abs(x), spot = pick * layers - layer, place = across * e[layer];
-    const side = two && spot >= 0.5 ? x <= 0 : x >= 0, here = Math.abs(size - place) <= 1e-9, short = place < e[layer + 1];
-    let fits = at + used <= uniforms.length && spot >= 0 && spot < 1 && side;
-    if (how === 'inside') fits &&= here && short && used === 2;
-    else if (how === 'tail') {
-      const past = (size - r) * (two ? r : 1), last = more.slice(two ? -2 : -1);
-      fits &&= !short && layer === 0 && more.length >= last.length && Math.abs(Math.exp(-past) - (1 - last[0])) <= 1e-9 && (!two || 1 - last[1] <= Math.exp(-((size - r) ** 2) / 2) + 1e-12);
-    } else fits &&= here && !short && layer > 0 && used === 3 && (f(e[layer]) + more[0] * (f(e[layer + 1]) - f(e[layer])) < f(place)) === (how === 'edge');
-    if (!fits) reasons.push(`try ${k}: ${JSON.stringify({ layer, x, how, used })} is not what its numbers give`);
-    if (how !== 'missed') taken.push(x);
-    at += used;
-  }
-  // what is left over must be too little for one more try: at most one in the tail that is refused to the end
-  if (uniforms.length - at >= 3 && uniforms[at + 1] * e[Math.floor(uniforms[at] * layers)] < e[Math.floor(uniforms[at] * layers) + 1]) reasons.push('a try is left out');
-  if (uniforms.length - at >= 3 && uniforms[at] * layers >= 1) reasons.push('the tries end before the numbers do');
-  if (taken.length !== ans.drawn.length || taken.some((x, k) => x !== ans.drawn[k])) reasons.push('drawn is not what the tries took');
-  return { ok: reasons.length === 0, reasons };
-}
-
 /** Up to forty values, some of them without weight in the target, and 2 to 120 numbers to draw by. */
 export function randomImportance(seed) {
   const r = rng(seed), n = 1 + Math.floor(r() * 40), some = () => Number((10 ** (3 * r() - 1)).toPrecision(5));
@@ -1626,34 +1579,6 @@ export function certifySvf({ samples, pulls, damping }, ans) {
     was = s;
     before = g;
   });
-  return { ok: reasons.length === 0, reasons };
-}
-
-/** Up to 200 cells of noise with a loud one now and then, a guard of up to 5 and up to 12 neighbours to a side. */
-export function randomCfar(seed) {
-  const r = rng(seed), guard = Math.floor(6 * r()), loud = 10 ** Math.floor(6 * r());
-  return { powers: Array.from({ length: 2 * guard + 2 + Math.floor(200 * r()) }, () => Math.round(-1000 * loud * Math.log(1 - r()) * (r() < 0.05 ? 40 : 1)) / 1000), guard, train: 1 + Math.floor(12 * r()), false_alarm: Math.round(1e6 * 10 ** (-4 * r() - 0.4)) / 1e6 };
-}
-
-/**
- * From one cell to the next the sum of the neighbours changes only by those that come and go. And each
- * threshold, put into the law of the rate, must give the rate back. Certifies algoglyph.ca-cfar.
- */
-export function certifyCfar({ powers, guard, train, false_alarm }, ans) {
-  const S = ans.steps, count = powers.length, reasons = [], at = (n) => powers[n] ?? 0, is = (n) => (n >= 0 && n < count ? 1 : 0), all = powers.reduce((s, v) => s + v, 0);
-  if (S?.length !== count) return { ok: false, reasons: [`${S?.length} steps for ${count} cells`] };
-  let sum = 0, cells = 0;
-  for (let d = guard + 1; d <= guard + train; d++) { sum += at(d); cells += is(d); }
-  S.forEach((s, n) => {
-    if (n) {
-      for (const [come, sign] of [[n + guard + train, 1], [n + guard, -1], [n - guard - 1, 1], [n - guard - train - 1, -1]]) { sum += sign * at(come); cells += sign * is(come); }
-    }
-    if (s.n !== n || s.cells !== cells || !(Math.abs(s.noise * s.cells - sum) <= 1e-9 * all)) reasons.push(`cell ${n}: ${s.cells} neighbours with a noise of ${s.noise}, not ${cells} with ${sum / cells}`);
-    const log = s.noise > 0 ? -s.cells * Math.log1p(s.threshold / (s.noise * s.cells)) : Math.log(false_alarm);
-    if (!(Math.abs(log - Math.log(false_alarm)) <= 1e-8) || (s.noise === 0 && s.threshold !== 0)) reasons.push(`cell ${n}: the threshold ${s.threshold} lets ${Math.exp(log)} through`);
-    if (s.hit !== powers[n] > s.threshold || s.hit !== ans.hits?.includes(n)) reasons.push(`cell ${n} is wrongly called ${s.hit ? 'a hit' : 'quiet'}`);
-  });
-  if (ans.hits?.some((n, k) => k && n <= ans.hits[k - 1]) || ans.hits?.length !== S.filter((s) => s.hit).length) reasons.push('the hits are not in order');
   return { ok: reasons.length === 0, reasons };
 }
 
@@ -2871,19 +2796,6 @@ export const CERTIFIED = {
       'no such strongest frequency': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, strongest: a.density.length })) },
     }),
   },
-  'algoglyph_ca-cfar': {
-    gen: randomCfar,
-    certify: certifyCfar,
-    predict: (req, a) => a.steps.length === req.powers.length && a.steps.every((s) => s.cells >= 1 && s.cells <= 2 * req.train),
-    mutants: (a) => ({
-      'the last cell left out': { ...a, steps: a.steps.slice(0, -1) },
-      'another noise': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, noise: 2 * s.noise + 1 })) },
-      'another count of neighbours': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, cells: s.cells + 1 })) },
-      'another threshold': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, threshold: 2 * s.threshold + 1 })) },
-      'a hit turned round': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, hit: !s.hit })) },
-      'a hit too many': { ...a, hits: [...a.hits, a.steps.length] },
-    }),
-  },
   'algoglyph_state-variable-filter': {
     gen: randomSvf,
     certify: certifySvf,
@@ -2908,19 +2820,6 @@ export const CERTIFIED = {
       'more effective draws': { ...a, effective: a.effective + 0.5 },
       'the error of a tenth more': { ...a, error: a.error * 1.1 + 0.1 },
       'the normalised one moved': { ...a, normalised: a.normalised + 1 },
-    }),
-  },
-  'algoglyph_ziggurat': {
-    gen: randomZiggurat,
-    certify: certifyZiggurat,
-    predict: (req, a) => a.edges.length === req.layers + 1 && a.drawn.length <= req.uniforms.length / 2 && (req.shape === 'normal' || a.drawn.every((x) => x >= 0)),
-    mutants: (a) => ({
-      'another area': { ...a, area: a.area * 1.001 },
-      'an end moved': { ...a, edges: a.edges.map((v, i) => (i === 2 ? v + 0.001 : v)) },
-      'the first try left out': { ...a, steps: a.steps.slice(1), drawn: a.steps.slice(1).filter((s) => s.how !== 'missed').map((s) => s.x) },
-      'one draw too many': { ...a, drawn: [...a.drawn, 0] },
-      'a try in another layer': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, layer: s.layer + 1 })) },
-      'a try said to be missed': { ...a, steps: a.steps.map((s, i) => (i ? s : { ...s, how: s.how === 'missed' ? 'edge' : 'missed' })) },
     }),
   },
   'algoglyph_rejection-sampling': {

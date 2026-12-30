@@ -100,7 +100,7 @@ corner and see how the walk can now leap.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model, that of the whole numbers up to the sum of a line exactly as many pick a cell as the cell weighs, that over fractions a line on which walkers stand by weight stands as before when all of them draw their cell anew, that therefore a turn for the columns and a turn for the rows each leave the whole table as it was, and that every reference case goes through the cells stated with the shares stated. Nothing proves that a walk from one start comes to the table or how long it takes, anything about the source of the numbers or about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions that picks, turns and walks as the script does, for any table without weights below zero: that a draw picks a cell for exactly the numbers of one span, as long as the cell's share of its line; that a turn for the columns, a turn for the rows, and any number of them in alternation leave the weights of the whole table as they are, lines without weight included; that from a cell with a weight the walk makes one step for every number and stands only on cells of the table with a weight; that the visits count the steps; and that every reference case goes through the cells stated with the shares stated. Nothing proves that a walk from one fixed start comes to the table or how long it takes, that the numbers are even and independent, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -132,11 +132,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:0461681de917306a40c8c01da42632935071a6d1bd71bf4c9a7e17077fe43bac` |
+| Contract | version 2, `sha256:ced1c0648f315f73e5b9de4e429987f34fd3c2349756e46852f882ec9376d3d3` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/gibbs-sampling/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:062e699afaf725d356647a347207f482c4a746bd359e2d44951cda480c422ada` |
+| Package | `sha256:3549b4f6254990d145b74eaa544b3f63a2d99a6a2ef0515552221b5024b59728` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

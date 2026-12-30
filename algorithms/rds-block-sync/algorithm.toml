@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -32,7 +33,7 @@ tool = "algoglyph_rds-block-sync"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/rds-block-sync/algorithm.rhai"
-digest = "sha256:9109ac479de77bd3c698db89a60d2e221d613475188739b06ef69f889cd4115c"
+digest = "sha256:0d605f163fa46ce8154f1b920463fcacf30c698f19d244b9522677700eb2cb73"
 contract_digest = "sha256:85ae3078807c47feb77a11855e949846df6dfa8aba717517e99d9b1a9fbae3d9"
 check = true
 

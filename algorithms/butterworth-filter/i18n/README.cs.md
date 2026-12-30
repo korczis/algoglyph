@@ -99,7 +99,7 @@ pak nic. Změň `order` na 3 a lupnutí doznívá se střídavým znaménkem.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad libovolným komutativním okruhem, že čtverce velikostí jmenovatelů sekcí se pro řády dva, tři a čtyři vynásobí na 1 + w^(2 řád), že transponovaný tvar dává totéž co rovnice a že ji splňuje jen výstup, že výstup váženého součtu je vážený součet výstupů, že ustálená konstanta projde sekcí dolní propusti beze změny a že filtry prvního a třetího řádu v referenčních případech dají přesně uvedené zlomky. Nic nedokazuje rovnost nad čtvrtým řádem, stabilitu sekce, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model návrhu a smyčky skriptu nad libovolným uspořádaným tělesem, že pro každý řád n, u dolní i horní propusti, navržený řetězec vydělí druhou mocninu síly tónu číslem 1 + w^(2n), kde w je tangens polovičního úhlu tónu děleno mezní frekvencí, u horní propusti obráceně, takže na mezní frekvenci zbude polovina výkonu; že každý pól každé sekce návrhu leží uvnitř jednotkové kružnice; že tón vynásobený číslem, které pro něj dávají oba polynomy sekce, splňuje její rovnici; že konstanta, která ze sekce dolní propusti vyjde jako konstanta, vyjde beze změny; že smyčka, která vede vzorek po vzorku všemi sekcemi v transponovaném tvaru, dává totéž co rovnice jednotlivých sekcí použité po řadě na celý signál; že rovnici splňuje jen výstup a že výstupy vážených součtů jsou vážené součty výstupů; a že filtry řádu jedna a tři v referenčních případech dávají přesně uvedené zlomky. Siny jsou parametr s jednou uvedenou vlastností: otočení, ke kterému patří, má velikost jedna, míří vzhůru, ve všech mocninách nižších než n-tá se kloní doprava a v n-té stojí svisle. Nic nedokazuje, že skutečný sinus tuto vlastnost má, že číslo mezní frekvence je tangens, že se výstup tónu, který začíná prvním vzorkem, blíží ustálenému, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -131,11 +131,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:657d791070055ca06ecb8732f7c22ec70b5b0996ee3034fe61e6bc631beb0299` |
+| Kontrakt | verze 2, `sha256:30b9280839d9cdf061d19e7c49c6e1067ed988d740b36e7440f890eef7788268` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/butterworth-filter/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:a8033e2fd6281794978bf77628b6a2efdf7c077ad8c339c7f941f2e4cc5a0c6e` |
+| Balíček | `sha256:182b89ed4f9231e9c3430620ba6631fc308ade56b2bbcfde754721e39da3f533` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

@@ -73,10 +73,10 @@ describe(`${ID} (algorithm.rhai)`, () => {
 
   it('the independent oracle names each planted defect, with the package’s own check silenced', async () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
-    // the last: whether the package's own check sees it; it does not judge the ends
+    // the last: what the package's own check says
     const planted: [string, string, string, boolean][] = [
       ['- share * before[i]', '', 'weights-of-one-click', false],
-      ['let row = rows[n - start];', 'let row = rows[half];', 'values-of-the-best-fit', true],
+      ['let row = rows[n - start];', 'let row = rows[half];', 'values-of-the-best-fit', false],
       ['noise += w * w;', 'noise += w;', 'weights-of-one-click', false],
       ['moved: value - input.samples[n]', 'moved: input.samples[n] - value', 'values-of-the-best-fit', false],
       ['for k in 0..=degree {\n        let size', 'for k in 0..degree {\n        let size', 'values-of-the-best-fit', false],

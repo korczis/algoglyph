@@ -129,9 +129,10 @@ fn run(input) {
     #{ density: density, power: power, steps: steps }
 }
 
-// Apart from the run: no butterflies. The power of every segment is added up from its samples, and the density
-// is computed by the plain sum of cosines and sines at zero, at the next frequency, at the highest value and
-// at half the rate.
+// Apart from the run: no butterflies. The power of every segment is added up from its samples. The density turned back
+// must be what the segments are against themselves some places on, for every distance while the work is small and for
+// the first ones where it is not; and at zero, at the next frequency, at the highest value and at half the rate it is
+// computed by the plain sum of cosines and sines.
 fn check(input, output) {
     let size = input.segment;
     let half = size / 2;
@@ -145,15 +146,20 @@ fn check(input, output) {
         return false;
     }
     let mean = 0.0;
+    // every segment under the window
+    let held = [];
     for (s, n) in output.steps {
         if s.n != n || s.start != n * input.hop || s.strongest < 0 || s.strongest > half {
             return false;
         }
         let own = 0.0;
+        let line = [];
         for i in 0..size {
             let v = w[i] * input.samples[s.start + i];
+            line.push(v);
             own += v * v;
         }
+        held.push(line);
         own /= energy;
         if (s.power - own).abs() > 1e-9 * own {
             return false;
@@ -174,13 +180,27 @@ fn check(input, output) {
     if (total - mean).abs() > 1e-9 * mean || (output.power - total).abs() > 1e-9 * mean {
         return false;
     }
+    for far in 1..=min(half, max(1, 16000 / (size * count))) {
+        let back = 0.0;
+        for (d, k) in output.density {
+            back += d * input.rate / size * cos(2.0 * PI() * ((k * far) % size) / size);
+        }
+        let own = 0.0;
+        for line in held {
+            for (v, i) in line {
+                own += v * line[(i + far) % size];
+            }
+        }
+        if (back - own / (energy * count)).abs() > 1e-9 * mean {
+            return false;
+        }
+    }
     // the energy at the frequency every segment calls its strongest
     let bars = [];
-    for s in output.steps {
+    for (s, n) in output.steps {
         let re = 0.0;
         let im = 0.0;
-        for i in 0..size {
-            let v = w[i] * input.samples[s.start + i];
+        for (v, i) in held[n] {
             let turn = 2.0 * PI() * ((s.strongest * i) % size) / size;
             re += v * cos(turn);
             im += v * sin(turn);
@@ -192,16 +212,16 @@ fn check(input, output) {
         let turn_re = [];
         let turn_im = [];
         for i in 0..size {
-            turn_re.push(w[i] * cos(2.0 * PI() * ((k * i) % size) / size));
-            turn_im.push(w[i] * sin(2.0 * PI() * ((k * i) % size) / size));
+            turn_re.push(cos(2.0 * PI() * ((k * i) % size) / size));
+            turn_im.push(sin(2.0 * PI() * ((k * i) % size) / size));
         }
         let sum = 0.0;
         for (s, n) in output.steps {
             let re = 0.0;
             let im = 0.0;
-            for i in 0..size {
-                re += turn_re[i] * input.samples[s.start + i];
-                im += turn_im[i] * input.samples[s.start + i];
+            for (v, i) in held[n] {
+                re += turn_re[i] * v;
+                im += turn_im[i] * v;
             }
             sum += re * re + im * im;
             if sides * (re * re + im * im) > bars[n] + 1e-9 * s.power * size * energy {

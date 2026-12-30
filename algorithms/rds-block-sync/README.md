@@ -91,7 +91,7 @@ claims:
     setup:
       params: { repair: 0 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -110,12 +110,12 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over single bits, that a block comes in with the syndrome of its errors added to its own offset word whatever its data, that the five offset words differ, that no burst of up to 10 bits leaves the syndrome zero, that no two bursts of up to 5 bits in a block leave the same one, and that the blocks of each reference case have the syndromes and the data stated. Nothing proves that the search finds the right start in noise, or that the Rhai script computes this model.
+      Lean proves, for its own model of the receiver over blocks of 26 bits with the script's sixteen steps of division, that no burst of up to 10 bits leaves the syndrome zero, that the bursts tried are exactly the errors that lie within so many places and no two of up to 5 leave the same syndrome, that with a known word the data come out as sent exactly when nothing is wrong or all of it lies within the repair, that the start is the first pair, that a run over whole groups behind bits without a pair starts at the first group and gives every block, all data and the station when the first two blocks came without errors and what is wrong with any other lies within the repair, which one error turns a third block of one kind into the other, and that each reference case has the places, syndromes, kinds, data, station, losses and name stated. Nothing proves that the first pair is the right start in noise, how a name is spelled beyond the cases, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.RdsBlockSync
       title: RDS block synchronisation, the reference cases stated to Lean
-      statement: 'Answers {ones} {at} {syndromes} {words}'
+      statement: 'Answers {ones} {repair_of} {at} {syndromes} {words} {kinds} {datas} {told} {name}'
       proof: 'by unfold Answers; decide +kernel'
   cases: cases.json
   walk:
@@ -128,9 +128,11 @@ contract:
 
 The step between the bits of a radio station's data channel and what they say. A receiver of FM stereo locks on the pilot, takes the bits from the carrier at 57 kHz, and has an endless row of ones and zeros. This finds where the blocks begin, mends or drops the damaged ones, and spells the station's name.
 
-**The check bits as a mark.** Every block holds 16 bits of data and 10 that make the whole divisible by a fixed polynomial over single bits. To these ten the station adds one of five words, by the block's place in its group. The receiver divides any 26 bits in a row: at the start of an errorless block the remainder is that word, and elsewhere it is anything. One hit may be chance. Two hits 26 bits apart, in the right order, happen by chance once in some hundred thousand places.
+**The check bits as a mark.** Every block holds 16 bits of data and 10 that make the whole divisible by a fixed polynomial over single bits. To these ten the station adds one of five words, by the block's place in its group. The receiver divides any 26 bits in a row: at the start of an errorless block the remainder is that word, and elsewhere it is anything. One hit may be chance. Two hits 26 bits apart, in the right order, happen by chance once in some hundred thousand places. So the search can stop too early: bits that stand before the first group may, with its own, make such a pair. Then the blocks that follow come out lost, and the receiver has to search again.
 
-**What a syndrome says.** Division is linear: the remainder of a block is its word plus the remainder of the errors, whatever the data. No burst of up to ten bits leaves zero, so each is noticed. The bursts of up to five bits, 367 of them in a block, all leave different remainders, so each can be found again and taken back.
+**What a syndrome says.** Division is linear: the remainder of a block is its word plus the remainder of the errors, whatever the data. No burst of up to ten bits leaves zero, so each is noticed where the word is known. The bursts of up to five bits, 367 of them in a block, all leave different remainders, so each can be found again and taken back.
+
+**Where the word is not known.** The third block of a group has one of two words, C or C2. One error of three wrong bits within five places turns the first into the second, and the damaged block would look right. A bit in the second block says which it is, so the receiver goes by that. Only where the second block is lost does it go by the syndrome, and then it can be misled.
 
 **What a repair costs.** There are 1023 remainders that mean an error, and a table of 367 bursts claims a third of them. A block with scattered errors lands on one of those by chance, and is mended into something else. With few errors that is rare and the repair wins much. With many it fills the name with wrong letters; receivers repair one or two bits, or wait for the next group.
 

@@ -96,7 +96,7 @@ minulého a nic se nevrací: nejjednodušší filtr, jaký je. Nastav `pull` na 
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že pro každý polynom, každé pull kromě nuly a každé q kromě -1 je převedený polynom v q původní polynom v s, které k němu patří, krát činitel, který je nad čarou i pod ní stejný, že počet koeficientů zůstává, že každý bod roviny s nalevo od osy padne dovnitř jednotkové kružnice a osa na ni a že každý referenční případ má uvedené koeficienty. Nic nedokazuje, že pull je tangens úhlu frekvence, jak se ostatní frekvence stlačí, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model smyčky skriptu nad libovolným uspořádaným tělesem, že po každé vzaté mocnině jsou oba polynomy dosud vzatou částí s dosazeným s, zbavenou zlomků jedním společným činitelem, přičemž příliš krátký polynom nad čarou doplní nulami sama smyčka; že pro kladné pull a koeficienty pod čarou, které nejsou záporné ani všechny nulové, je číslo, kterým se dělí, kladné; že v každém q komplexní roviny kromě -1 mají oba vrácené polynomy hodnoty analogových polynomů v s, které k q patří, krát jedno společné nenulové číslo, takže pro reálné q je jejich podíl stejný; že tón, jehož poloviční úhel má tangens t, leží na jednotkové kružnici a patří k analogovému tónu t děleno pull; že když každý pól analogového filtru leží nalevo od osy a poslední koeficient pod čarou je kladný, leží každý pól digitálního filtru uvnitř jednotkové kružnice; že oba vrácené seznamy jsou stejně dlouhé jako polynom pod čarou; a že každý referenční případ má uvedené koeficienty. Nic nedokazuje, že pull je tangens úhlu žádané frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -127,11 +127,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:2938db39dbe34ad7f4b0a54807baba5b881d6bbf59e62b21f8076624ddc446e1` |
+| Kontrakt | verze 2, `sha256:36a9e074f1584ee86e363f54c0c41768f37b8e8f670b72121853cf9208eab90d` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/bilinear-transform/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:8986f6b24c2fb4c8ee71cb190caacfbf918d12d14fa5e7bc34ef6d5c47b36c21` |
+| Balíček | `sha256:c224612dd68edadebda48493da1ff3a21f9a0fd8601ea9b9a294f90624945250` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

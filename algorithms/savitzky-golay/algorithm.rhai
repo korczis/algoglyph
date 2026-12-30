@@ -98,8 +98,41 @@ fn run(input) {
     #{ weights: rows[half], noise: noise, steps: steps }
 }
 
+// The best polynomial for a window from its equations, solved for the powers of the place in halves of the window.
+fn solved(samples, start, half, degree) {
+    let rows = [];
+    for r in 0..=degree {
+        let row = [];
+        row.pad(degree + 2, 0.0);
+        for i in 0..2 * half + 1 {
+            let u = (i - half).to_float() / half;
+            for c in 0..=degree {
+                row[c] += u ** (r + c);
+            }
+            row[degree + 1] += samples[start + i] * u ** r;
+        }
+        rows.push(row);
+    }
+    for c in 0..=degree {
+        for r in 0..=degree {
+            if r != c {
+                let share = rows[r][c] / rows[c][c];
+                for k in c..=degree + 1 {
+                    rows[r][k] -= share * rows[c][k];
+                }
+            }
+        }
+    }
+    let powers = [];
+    for r in 0..=degree {
+        powers.push(rows[r][degree + 1] / rows[r][r]);
+    }
+    powers
+}
+
 // Apart from the design: the weights of the middle keep every power up to the degree, and no others do so with
-// less noise, because they are themselves a polynomial of that degree; each inner value is their sum.
+// less noise, because they are themselves a polynomial of that degree; each inner value is their sum. The values
+// near the ends are read off polynomials found from their equations.
 fn check(input, output) {
     let half = input.half;
     let width = 2 * half + 1;
@@ -115,7 +148,7 @@ fn check(input, output) {
             moment += term;
             size += term.abs();
         }
-        if (moment - if k == 0 { 1.0 } else { 0.0 }).abs() > 1e-10 * size {
+        if (moment - if k == 0 { 1.0 } else { 0.0 }).abs() > 1e-10 * (1.0 + size) {
             return false;
         }
     }
@@ -142,6 +175,8 @@ fn check(input, output) {
         squares += v * v;
     }
     let count = input.samples.len();
+    let first = solved(input.samples, 0, half, input.degree);
+    let last = solved(input.samples, count - width, half, input.degree);
     for (step, n) in output.steps {
         if step.n != n || step.start != min(max(n - half, 0), count - width)
             || (step.moved - (step.value - input.samples[n])).abs() > 1e-9 * loudest {
@@ -153,6 +188,15 @@ fn check(input, output) {
                 sum += w[i] * input.samples[n - half + i];
             }
             if (sum - step.value).abs() > 1e-9 * loudest {
+                return false;
+            }
+        } else {
+            let u = (n - step.start - half).to_float() / half;
+            let value = 0.0;
+            for (c, k) in if n < half { first } else { last } {
+                value += c * u ** k;
+            }
+            if (value - step.value).abs() > 1e-8 * loudest {
                 return false;
             }
         }

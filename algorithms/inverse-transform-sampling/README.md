@@ -88,7 +88,7 @@ claims:
     readout: Gap times the root of the numbers
     expect: { value: 1, tolerance: 1 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -126,7 +126,7 @@ Line people up by height along a wall, all with the same room. Point at the wall
 
 **The wall is the function.** The distribution function says for every value what share lies to its left. It rises from 0 to 1. Pointing at the wall is picking a share, and the person there is the value which has that share to its left. The method reads the curve sideways: in at the height, out at the place.
 
-**Why it is right.** The value drawn is at most x just when the number is at most the function at x. An even number is at most 0.3 in three cases of ten. So the value is at most x as often as the function says, and that is what it means to have this distribution. For rows of bars Lean proves the step from number to place exactly.
+**Why it is right.** A number below the function at x gives a value of at most x, and a number above it one beyond x. Only a number equal to it can go either way: where a gap follows, it gives the far side. One single number has no chance of its own. An even number is at most 0.3 in three cases of ten. So the value is at most x as often as the function says, and that is what it means to have this distribution. For rows of bars Lean proves the step from number to place exactly.
 
 **With pen and paper or by search.** For the wait for a click the function is one less e to the minus x, and turned round it is minus the logarithm of one less the number. For measured data, given as bars, there is a sum to walk along, and a search by halves finds the bar in a few looks.
 

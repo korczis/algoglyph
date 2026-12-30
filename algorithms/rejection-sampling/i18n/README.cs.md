@@ -70,7 +70,7 @@ tolik, kolikrát je plocha obdélníku větší než plocha pod křivkou.
 
 ## Časté omyly
 
-- Zahozené pokusy nejsou chyba, která kazí výsledek; ponechané hodnoty jsou losované přesně podle křivky.
+- Zahozené pokusy nejsou chyba, která kazí výsledek; pod obdélníkem, který křivku celou zakrývá, a s rovnoměrnými nezávislými čísly se ponechané hodnoty řídí přesně podle ní.
 - Plocha pod křivkou nemusí být 1; počítá se jen její tvar.
 - Vyšší obdélník není bezpečnější, jakmile křivku kryje; jen stojí víc pokusů.
 
@@ -101,7 +101,7 @@ první.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro obdélník rozřezaný na sloupce stejně pravděpodobných buněk, že z každého sloupce zůstane přesně tolik buněk, jak vysoká tam křivka je, pokud ji obdélník kryje, že přes všechny sloupce jich zůstane tolik, kolik jich leží pod křivkou, že kde křivka obdélník přerůstá, zůstane jich méně, než žádá, a pro křivky z rovných úseků nad zlomky, že každý referenční případ ponechá uvedené pokusy a má uvedené hodnoty. Nic nedokazuje krok od buněk ke spojité křivce, cokoli o zdroji čísel a o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, který zkouší, zapisuje a losuje stejně jako skript: že každá dvojice čísel udělá jeden krok a vylosovaná jsou místa ponechaných kroků v pořadí; že křivka vede mezi svými výškami rovně a zůstává od 0 do meze, když v nich zůstávají ony; že pokus na daném místě se ponechá právě pro druhá čísla pod výškou křivky dělenou mezí; že chance je plocha úseků dělená plochou krabice, průměrná šance přes středy libovolného počtu stejných dílů, větší než 0 a nejvýš 1; že z místa rozděleného na stejné buňky se ponechá přesně tolik pokusů, kolik jich leží pod křivkou, a nikdy víc, než je buněk, takže tam, kde křivka krabici přesahuje, pokusy chybí; že pro celočíselné výšky vylosuje rovnoměrná mřížka přes celou krabici přesně podíl chance ze všech pokusů; a že každý referenční případ ponechá uvedené pokusy, vylosuje uvedené hodnoty a má uvedenou šanci. Nic nedokazuje integrál přes všechna místa, jak se rozloží hodnoty z rovnoměrných a nezávislých čísel, kolik pokusů stojí jedna hodnota, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -133,11 +133,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:4c22e4f5248d4f106b0baf63d23ed360f9a87b3d45a9e9cbfc8b9a49f71a4c3b` |
+| Kontrakt | verze 2, `sha256:a5dc0cd4ad0925275cb66aa5d35ff41f499f1aecb51deec14e34e757284700c6` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/rejection-sampling/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:fce0452d1ff15469c8cb4cebe8826d3772df9e459867a9867c6b0229fc1023fc` |
+| Balíček | `sha256:2f8b787dc3d6cc47b56842308f2e714a5fb146458a16b6c17710b5819bd46078` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

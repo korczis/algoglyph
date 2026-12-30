@@ -9,7 +9,7 @@ provenance:
 translates:
   title: "sha256:0ae75c2b8d81c089"
   summary: "sha256:d8022e7ead989af4"
-  explanation: "sha256:70ba24351751ef3a"
+  explanation: "sha256:f1bdab7dc34de625"
   complexity: "sha256:278e92a92b7fb6c6"
   exercise.starts-at-one-block: "sha256:ee09f68762cfd06e"
   exercise.check-lies: "sha256:a2409b0905160725"
@@ -19,7 +19,7 @@ translates:
   property.a-block-every-26-bits: "sha256:35f5d72b872e29f9"
   property.only-short-bursts-repaired: "sha256:4b365d36c741cfad"
   property.station-name-and-losses: "sha256:fce80480933433f3"
-  formal.scope: "sha256:37ab1a3811a17f78"
+  formal.scope: "sha256:bcfc892df90f346a"
   param.bits: "sha256:17601397c1a2bd25"
   param.repair: "sha256:e181edb99305f277"
   motivation: "sha256:13a623491a17f856"
@@ -46,7 +46,7 @@ Kde v proudu bitů začínají bloky systému RDS a co v nich stanice říká.
 
 ## explanation
 
-Stanice posílá své jméno v blocích po 26 bitech: 16 datových a 10, které je kontrolují, s přičteným jedním ze slov A, B, C, C2 nebo D, které říká, kolikátý blok ze skupiny čtyř to je. Blok bez chyb po dělení generátorem nechá právě to slovo, svůj syndrom (`syndrome`). Hledání se tedy posouvá bit po bitu, dokud jedno místo a místo o 26 bitů dál neukážou dvě slova, která jdou po sobě; to je `start`, nebo −1. Odtud je každých 26 bitů blok, jehož slovo je známé předem. Blok s jiným syndromem má chyby: shluk do `repair` bitů, který by takový syndrom nechal, se vrátí zpátky a každý jiný znamená, že je blok ztracený a jeho data −1. `station` je kód v prvním bloku A, který prošel, nebo −1; `name` osm písmen, která skupiny typu 0 nesou po dvou, s _ za ta, která ještě chybí; `lost` počet bloků, které se vzdaly. `steps` drží pro každý blok jeho místo, očekávané slovo, nalezený syndrom, data a co se s ním stalo.
+Stanice posílá své jméno v blocích po 26 bitech: 16 datových a 10, které je kontrolují, s přičteným jedním ze slov A, B, C, C2 nebo D, které říká, kolikátý blok ze skupiny čtyř to je. Blok bez chyb po dělení generátorem nechá právě to slovo, svůj syndrom (`syndrome`). Hledání se tedy posouvá bit po bitu, dokud jedno místo a místo o 26 bitů dál neukážou dvě slova, která jdou po sobě; to je `start`, nebo −1. Odtud je každých 26 bitů blok, jehož slovo je známé předem: C nebo C2 určí bit bloku B před ním, nebo syndrom, je-li tento B ztracený. Blok s jiným syndromem má chyby: shluk do `repair` bitů, který by takový syndrom nechal, se vrátí zpátky a každý jiný znamená, že je blok ztracený a jeho data −1. `station` je kód v prvním bloku A, který prošel, nebo −1; `name` osm písmen, která skupiny typu 0 nesou po dvou, s _ za ta, která ještě chybí; `lost` počet bloků, které se vzdaly. `steps` drží pro každý blok jeho místo, očekávané slovo, nalezený syndrom, data a co se s ním stalo.
 
 ## complexity
 
@@ -86,7 +86,7 @@ station, name a lost jsou přečtené z bloků, které prošly
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad jednotlivými bity, že blok přijde se syndromem svých chyb přičteným ke svému slovu, ať nese jakákoli data, že se pět slov liší, že žádný shluk do 10 bitů nenechá syndrom nulový, že žádné dva shluky do 5 bitů v bloku nenechají tentýž a že bloky každého referenčního případu mají uvedené syndromy a data. Nic nedokazuje, že hledání najde v šumu správný začátek, ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model přijímače nad bloky po 26 bitech s šestnácti kroky dělení jako ve skriptu, že žádný shluk do 10 bitů nenechá syndrom nulový, že zkoušené shluky jsou právě chyby, které leží v tolika místech, a žádné dva do 5 bitů nenechají tentýž syndrom, že při známém slově vyjdou data tak, jak byla vyslána, právě když není chyba žádná nebo se všechny vejdou do opravy, že začátek je první dvojice, že běh přes celé skupiny za bity bez dvojice začne u první skupiny a dá každý blok, všechna data i stanici, když první dva bloky přišly bez chyb a chyby každého dalšího se vejdou do opravy, která jediná chyba změní třetí blok jednoho druhu v druhý a že každý referenční případ má uvedená místa, syndromy, druhy, data, stanici, ztráty a jméno. Nic nedokazuje, že první dvojice je v šumu správný začátek, jak se jméno skládá mimo tyto případy, ani to, že skript v Rhai počítá tento model.
 
 ## param.bits
 

@@ -19,7 +19,7 @@ translates:
   property.maximally-flat: "sha256:b4dd35353d23f8cb"
   property.poles-from-the-circle: "sha256:aee95c8908600308"
   property.signal-obeys-the-whole-filter: "sha256:37f1da93d132b700"
-  formal.scope: "sha256:e4752773ab135585"
+  formal.scope: "sha256:884d7859cf29f04e"
   param.cutoff: "sha256:473626f6f89ccbe3"
   param.highpass: "sha256:9c768d0ee4819707"
   param.order: "sha256:10844936b9c5c4eb"
@@ -89,7 +89,7 @@ hodnoty splňují jedinou rovnici celého filtru a first rovnici první sekce
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad libovolným komutativním okruhem, že čtverce velikostí jmenovatelů sekcí se pro řády dva, tři a čtyři vynásobí na 1 + w^(2 řád), že transponovaný tvar dává totéž co rovnice a že ji splňuje jen výstup, že výstup váženého součtu je vážený součet výstupů, že ustálená konstanta projde sekcí dolní propusti beze změny a že filtry prvního a třetího řádu v referenčních případech dají přesně uvedené zlomky. Nic nedokazuje rovnost nad čtvrtým řádem, stabilitu sekce, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model návrhu a smyčky skriptu nad libovolným uspořádaným tělesem, že pro každý řád n, u dolní i horní propusti, navržený řetězec vydělí druhou mocninu síly tónu číslem 1 + w^(2n), kde w je tangens polovičního úhlu tónu děleno mezní frekvencí, u horní propusti obráceně, takže na mezní frekvenci zbude polovina výkonu; že každý pól každé sekce návrhu leží uvnitř jednotkové kružnice; že tón vynásobený číslem, které pro něj dávají oba polynomy sekce, splňuje její rovnici; že konstanta, která ze sekce dolní propusti vyjde jako konstanta, vyjde beze změny; že smyčka, která vede vzorek po vzorku všemi sekcemi v transponovaném tvaru, dává totéž co rovnice jednotlivých sekcí použité po řadě na celý signál; že rovnici splňuje jen výstup a že výstupy vážených součtů jsou vážené součty výstupů; a že filtry řádu jedna a tři v referenčních případech dávají přesně uvedené zlomky. Siny jsou parametr s jednou uvedenou vlastností: otočení, ke kterému patří, má velikost jedna, míří vzhůru, ve všech mocninách nižších než n-tá se kloní doprava a v n-té stojí svisle. Nic nedokazuje, že skutečný sinus tuto vlastnost má, že číslo mezní frekvence je tangens, že se výstup tónu, který začíná prvním vzorkem, blíží ustálenému, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

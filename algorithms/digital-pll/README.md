@@ -96,7 +96,7 @@ claims:
     readout: Whole turns slipped
     expect: { value: 0, tolerance: 0 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

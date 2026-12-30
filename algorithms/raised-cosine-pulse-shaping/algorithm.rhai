@@ -33,9 +33,36 @@ fn meta() {
     }
 }
 
+// The sine, operation by operation, so that every machine gives the same digits.
+fn kernel_sin(r) {
+    let z = r * r;
+    r + r * z * (-1.6666666666666632e-1 + z * (8.33333333332249e-3 + z * (-1.984126982985795e-4
+            + z * (2.7557313707070068e-6 + z * (-2.5050760253406863e-8 + z * 1.58969099521155e-10)))))
+}
+
+fn kernel_cos(r) {
+    let z = r * r;
+    1.0 - 0.5 * z + z * z * (4.16666666666666e-2 + z * (-1.388888888887411e-3 + z * (2.480158728947673e-5
+            + z * (-2.7557314351390663e-7 + z * (2.087572321298175e-9 + z * -1.1359647557788195e-11)))))
+}
+
+// [k mod 4, r] with x = k·π/2 + r: the nearest k, half away from zero, and π/2 in two parts.
+fn reduce(x) {
+    let k = x * 0.6366197723675814;
+    k = if k.sign() >= 0 { (k + 0.5).floor() } else { -((-k + 0.5).floor()) };
+    let r = (x - k * 1.5707963267341256) - k * 6.077100506506192e-11;
+    [((k.to_int() % 4) + 4) % 4, r]
+}
+
+fn sine(x) {
+    let t = reduce(x);
+    if t[0] == 0 { kernel_sin(t[1]) } else if t[0] == 1 { kernel_cos(t[1]) }
+    else if t[0] == 2 { -kernel_sin(t[1]) } else { -kernel_cos(t[1]) }
+}
+
 // sin(pi x) over pi x.
 fn swing(x) {
-    if x == 0.0 { 1.0 } else { sin(PI() * x) / (PI() * x) }
+    if x == 0.0 { 1.0 } else { sine(PI() * x) / (PI() * x) }
 }
 
 fn run(input) {

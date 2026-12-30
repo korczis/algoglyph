@@ -123,7 +123,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:2a5a015b5c5aa8534cc7ce3ef8d2b466dca5c57f76fcc81426b1ced1b89337c0` |
+| Contract | version 2, `sha256:b996eeb0a922005dc0e7e6f8b090536e645629c4a89b7bc89d64d96d80766462` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/farrow-interpolator/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

@@ -24,7 +24,7 @@ where a block starts and which one it is.
 
 ## How it works
 
-A station sends its name in blocks of 26 bits: 16 of data and 10 that check them, with one of the words A, B, C, C2 or D added to say which block of its group of four it is. Divided by the generator, a block without errors leaves just that word, its `syndrome`. So the search slides along bit by bit until a place and the place 26 bits on show two words that follow each other; that is `start`, or −1. From there every 26 bits are a block, whose word is known in advance. A block with another syndrome has errors: a burst of up to `repair` bits that would leave that syndrome is taken back, and any other makes the block lost, its data −1. `station` is the code in the first block A that came through, or −1; `name` the eight letters that groups of type 0 carry two at a time, with _ for those still missing; `lost` how many blocks were given up. `steps` holds, for every block, its place, the word expected, the syndrome found, its data and what became of it.
+A station sends its name in blocks of 26 bits: 16 of data and 10 that check them, with one of the words A, B, C, C2 or D added to say which block of its group of four it is. Divided by the generator, a block without errors leaves just that word, its `syndrome`. So the search slides along bit by bit until a place and the place 26 bits on show two words that follow each other; that is `start`, or −1. From there every 26 bits are a block, whose word is known in advance: C or C2 goes by a bit of the B before it, or by the syndrome where that B is lost. A block with another syndrome has errors: a burst of up to `repair` bits that would leave that syndrome is taken back, and any other makes the block lost, its data −1. `station` is the code in the first block A that came through, or −1; `name` the eight letters that groups of type 0 carry two at a time, with _ for those still missing; `lost` how many blocks were given up. `steps` holds, for every block, its place, the word expected, the syndrome found, its data and what became of it.
 
 ### Step by step
 
@@ -103,7 +103,7 @@ now no two blocks follow each other without an error.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over single bits, that a block comes in with the syndrome of its errors added to its own offset word whatever its data, that the five offset words differ, that no burst of up to 10 bits leaves the syndrome zero, that no two bursts of up to 5 bits in a block leave the same one, and that the blocks of each reference case have the syndromes and the data stated. Nothing proves that the search finds the right start in noise, or that the Rhai script computes this model.
+Lean proves, for its own model of the receiver over blocks of 26 bits with the script's sixteen steps of division, that no burst of up to 10 bits leaves the syndrome zero, that the bursts tried are exactly the errors that lie within so many places and no two of up to 5 leave the same syndrome, that with a known word the data come out as sent exactly when nothing is wrong or all of it lies within the repair, that the start is the first pair, that a run over whole groups behind bits without a pair starts at the first group and gives every block, all data and the station when the first two blocks came without errors and what is wrong with any other lies within the repair, which one error turns a third block of one kind into the other, and that each reference case has the places, syndromes, kinds, data, station, losses and name stated. Nothing proves that the first pair is the right start in noise, how a name is spelled beyond the cases, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -137,11 +137,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:cb76e1fdde4ceb70db9ed82bf35457ca6214a4306be77d849320b9e0ea0aa04c` |
+| Contract | version 2, `sha256:7ce9d3713b43820d615ff85cbc54dcd764917eb4fcccacca84e39dc4b7895a9f` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/rds-block-sync/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:9109ac479de77bd3c698db89a60d2e221d613475188739b06ef69f889cd4115c` |
+| Package | `sha256:0d605f163fa46ce8154f1b920463fcacf30c698f19d244b9522677700eb2cb73` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

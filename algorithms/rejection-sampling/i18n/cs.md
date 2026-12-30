@@ -20,7 +20,7 @@ translates:
   property.kept-only-under-the-curve: "sha256:368d58b28e7ef4b0"
   property.drawn-are-the-kept: "sha256:140569a74ccc0307"
   property.chance-is-the-area: "sha256:aa642ff66aa8a79d"
-  formal.scope: "sha256:9a7d5570e4eeb42c"
+  formal.scope: "sha256:318f6487bcafcd3f"
   param.bound: "sha256:d4744149319b2462"
   param.heights: "sha256:fdc0b4ca6bdc2a48"
   param.high: "sha256:ff3ce2943919d66a"
@@ -35,7 +35,7 @@ translates:
   objective.places-follow-the-curve: "sha256:c1d73058d57c6150"
   objective.tries-from-areas: "sha256:c77e05ffdba3a62d"
   objective.curve-above-the-box: "sha256:3336aeb0725ac344"
-  misconception.thrown-away-spoils: "sha256:a5995d22a7727217"
+  misconception.thrown-away-spoils: "sha256:537d638cfcaaf349"
   misconception.area-of-one: "sha256:58c1d49f20e17dda"
   misconception.higher-is-safer: "sha256:d9732df603068e5a"
 ---
@@ -94,7 +94,7 @@ chance je díl obdélníku, který leží pod křivkou
 
 ## formal.scope
 
-Lean dokazuje pro obdélník rozřezaný na sloupce stejně pravděpodobných buněk, že z každého sloupce zůstane přesně tolik buněk, jak vysoká tam křivka je, pokud ji obdélník kryje, že přes všechny sloupce jich zůstane tolik, kolik jich leží pod křivkou, že kde křivka obdélník přerůstá, zůstane jich méně, než žádá, a pro křivky z rovných úseků nad zlomky, že každý referenční případ ponechá uvedené pokusy a má uvedené hodnoty. Nic nedokazuje krok od buněk ke spojité křivce, cokoli o zdroji čísel a o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, který zkouší, zapisuje a losuje stejně jako skript: že každá dvojice čísel udělá jeden krok a vylosovaná jsou místa ponechaných kroků v pořadí; že křivka vede mezi svými výškami rovně a zůstává od 0 do meze, když v nich zůstávají ony; že pokus na daném místě se ponechá právě pro druhá čísla pod výškou křivky dělenou mezí; že chance je plocha úseků dělená plochou krabice, průměrná šance přes středy libovolného počtu stejných dílů, větší než 0 a nejvýš 1; že z místa rozděleného na stejné buňky se ponechá přesně tolik pokusů, kolik jich leží pod křivkou, a nikdy víc, než je buněk, takže tam, kde křivka krabici přesahuje, pokusy chybí; že pro celočíselné výšky vylosuje rovnoměrná mřížka přes celou krabici přesně podíl chance ze všech pokusů; a že každý referenční případ ponechá uvedené pokusy, vylosuje uvedené hodnoty a má uvedenou šanci. Nic nedokazuje integrál přes všechna místa, jak se rozloží hodnoty z rovnoměrných a nezávislých čísel, kolik pokusů stojí jedna hodnota, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.heights
 
@@ -169,7 +169,7 @@ Ze dvou ploch odvodit, kolik pokusů hodnota stojí.
 
 ## misconception.thrown-away-spoils
 
-Zahozené pokusy nejsou chyba, která kazí výsledek; ponechané hodnoty jsou losované přesně podle křivky.
+Zahozené pokusy nejsou chyba, která kazí výsledek; pod obdélníkem, který křivku celou zakrývá, a s rovnoměrnými nezávislými čísly se ponechané hodnoty řídí přesně podle ní.
 
 ## misconception.area-of-one
 

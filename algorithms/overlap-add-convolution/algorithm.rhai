@@ -117,8 +117,9 @@ fn run(input) {
     #{ values: values, steps: steps }
 }
 
-// Apart from the run: no transform. At five numbers z between -1 and 1 the signal, the filter and the values are
-// read as polynomials; the values must be the product. The first place of every block is added up by hand.
+// Apart from the run: no transform. The values are added up from the definition, sample by sample, as far as 20000
+// products go. Past them, at five numbers z between -1 and 1, the signal, the filter and the values are read as
+// polynomials, and the values must be the product; the independent judge adds up every value. The first place of every block is added up by hand.
 fn check(input, output) {
     let count = input.samples.len();
     let hop = input.size - input.taps.len() + 1;
@@ -134,6 +135,15 @@ fn check(input, output) {
         peak = max(peak, x.to_float().abs());
     }
     let allowed = 1e-9 * loud * peak;
+    for n in 0..min(output.values.len(), 20000 / input.taps.len()) {
+        let sum = 0.0;
+        for i in max(0, n - count + 1)..min(input.taps.len(), n + 1) {
+            sum += input.taps[i] * input.samples[n - i];
+        }
+        if (output.values[n] - sum).abs() > allowed {
+            return false;
+        }
+    }
     for z in [-1.0, -0.7, 0.3, 0.9, 1.0] {
         let sums = [];
         for list in [input.samples, input.taps, output.values] {

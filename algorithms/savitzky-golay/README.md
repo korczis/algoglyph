@@ -85,7 +85,7 @@ claims:
     readout: Narrowest peak, without noise
     expect: { value: 0.896, tolerance: 0.001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -102,7 +102,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over whole numbers, that for every window the closed-form weights of the parabola add up to their divisor and times the square of the place to zero, that a filter with them returns every polynomial up to the third degree unchanged, that the sum of two signals gives the sum of their outputs, and that in every reference case each window's polynomial leaves a remainder at right angles to all powers up to the degree and has the values stated. Nothing proves how much noise is taken away, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions that makes the weights as the script does, for every window and every degree below its width: that the polynomials the loop makes are at right angles over the window, that what the values leave of a window is at right angles to every polynomial up to the degree, so that no such polynomial misses the window by less and only one with the same values misses it by as little, at every place of the window, those near an end included; that a window that is such a polynomial comes out as it went in; that in the middle the weights of degree 2 are the closed ones, which over whole numbers keep every polynomial up to the third degree and add over two signals; and that the run gives the values of every reference case. Nothing proves how much noise is taken away, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.SavitzkyGolay
@@ -122,7 +122,7 @@ Abraham Savitzky and Marcel Golay had spectra on paper tape and a computer to re
 
 **A fit that is a sum.** Lay the best parabola through the samples of a window and take its value in the middle. The equations of the fit do not depend on what the samples are, only on where they lie, and they are linear. So the answer is a weighted sum with weights that are the same at every place. For five samples and a parabola they are -3, 12, 17, 12, -3, over 35.
 
-**What stays.** A signal that is a polynomial of the degree fits itself, and comes out unchanged. By symmetry an even degree keeps the next odd one too. A smooth peak looks like a parabola near its top as long as the window is not much wider than the peak.
+**What stays.** A signal that is a polynomial of the degree fits itself, and comes out unchanged. In the middle of a window an even degree keeps the next odd one too, by symmetry; near the ends of the signal it does not. A smooth peak looks like a parabola near its top as long as the window is not much wider than the peak.
 
 **What goes.** Noise fits no polynomial. Each output keeps the sum of the squared weights of its power: a ninth for a mean of nine, about a quarter for a parabola over nine. A higher degree keeps more of the peak and more of the noise.
 

@@ -12,6 +12,7 @@
     {"id":"asked-below-the-threshold","input":{"samples":[0.01],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/asked":1}},
     {"id":"asked-too-little","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/asked":10}},
     {"id":"another-pace","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/held":9}},
-    {"id":"another-value","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/value":1}}
+    {"id":"another-value","input":{"samples":[1,0.1],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/value":1}},
+    {"id":"silence-below-the-floor","input":{"samples":[0],"threshold":-20,"ratio":4,"attack":0.5,"release":0.5},"set":{"/steps/0/level":-999}}
   ]
 }

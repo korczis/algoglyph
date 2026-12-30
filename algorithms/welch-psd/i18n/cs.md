@@ -17,7 +17,7 @@ translates:
   precondition.segment-hop-and-window: "sha256:b55f0f4b8b6eeda6"
   property.density-of-the-autocorrelation: "sha256:144634cfc9113b42"
   property.power-of-the-segments: "sha256:0670df56d0a3c33e"
-  formal.scope: "sha256:9d529d764c0341ec"
+  formal.scope: "sha256:7c3271c4ed78de7c"
   param.hop: "sha256:24cb7da3bcf2257a"
   param.rate: "sha256:46c197f9c9c5fb8f"
   param.samples: "sha256:7bd15537e6c49ca7"
@@ -79,7 +79,7 @@ každý úsek má výkon svých zvážených vzorků, jeho nejsilnější frekve
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že převod motýlky, jejichž otáčivé činitele mají délku jedna, vydá tolik čísel, kolik jich dostal, a přesně jejich počet krát energii, pro každou hloubku a všechny hodnoty, a že každý referenční případ, s úseky o dvou nebo čtyřech vzorcích, má uvedenou hustotu. Nic nedokazuje, že otáčivé činitele skriptu jsou pro delší úseky ty správné, že tón skončí na svém místě, jak moc průměr odhad uklidní, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad jakýmkoli tělesem, tedy i pro reálná čísla: že přerovnání vzorků a stupně motýlků, jak je má skript, dají na každé frekvenci prostý součet přes vzorky, a to pro každou délku úseku, která je mocninou dvou; že u reálných vzorků mají frekvence a její zrcadlový obraz stejnou velikost; že první polovina s oběma kraji, v níž se vše kromě krajů počítá dvakrát, proto nese celou energii; a že pro každý posun, každé okno a každý počet úseků je hustota sečtená přes frekvence průměrem energií úseků pod oknem, z nichž každá je vydělená energií okna. Úseky začínají vždy o posun dál a je jich tolik, kolik se vejde. Sinus a kosinus se nepočítají: předpokládá se, že otáčivé činitele mají délku jedna, že druhá mocnina každého je ten předchozí a že první dva jsou 1 a -1. Každý referenční případ, s úseky o dvou nebo čtyřech vzorcích, má uvedenou hustotu. Nic nedokazuje, že sinus a kosinus skriptu jsou až na zaokrouhlení takové činitele, jak moc průměr odhad uklidní, která frekvence se označí za nejsilnější, ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

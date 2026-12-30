@@ -97,7 +97,7 @@ je 27: krok krát výkon přesáhl dvě.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky a pro prosté pravidlo, že hned znovu dotázaný filtr se mýlí o starou chybu krát jedna minus krok krát výkon, že když je žádaný signál sám takovým váženým součtem, klesne čtverec vzdálenosti k jeho vahám o krok krát dva minus krok krát výkon, krát čtverec chyby, že proto žádný vzorek váhy nevzdálí, dokud je krok krát výkon nejvýš dva, a že každý referenční případ má uvedené chyby a poslední váhy. Nic nedokazuje, jak rychle váhy dorazí, co s nimi dělá šum, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky a pro prosté pravidlo, že hned znovu dotázaný filtr se mýlí o starou chybu krát jedna minus krok krát výkon, že když je žádaný signál sám takovým váženým součtem, klesne čtverec vzdálenosti k jeho vahám o krok krát dva minus krok krát výkon, krát čtverec chyby, že přes celý signál sama smyčka zmenší vzdálenost přesně o součet těchto hodnot, že proto nikdy neskončí dál, dokud je krok krát výkon nejvýš dva, a že každý referenční případ má uvedené chyby a poslední váhy. Nic nedokazuje, jak rychle váhy dorazí, co s nimi dělá šum, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -128,11 +128,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:4745e508e3f8f7039e1b6b90abd80a330430a08a98e7893e41faf17791b8bd1c` |
+| Kontrakt | verze 2, `sha256:e52f172fd421003bad581c4119120433a58c7f3925d2c25fff6ebad22c7472d3` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/lms-adaptive-filter/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:74a350fa4bcea40cf50ef72ecb36f148cd58eacafac43a0d8635fb17b93ab4fd` |
+| Balíček | `sha256:114e0eeb8842b7cb50662ebed3f2f840566c4bf02577e9ff569606bac7687862` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

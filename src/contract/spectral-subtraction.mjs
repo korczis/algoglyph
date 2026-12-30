@@ -62,7 +62,7 @@ export const PROPERTIES = {
     check(input, out) {
       const { noise } = subtracted(input), tol = 1e-9 * input.frame * loudest(input.samples);
       if (!Array.isArray(out.noise) || out.noise.length !== noise.length) return `${out.noise?.length} frequencies of noise, a frame has ${noise.length}`;
-      const k = noise.findIndex((v, i) => !(Math.abs(out.noise[i] - v) <= tol));
+      const k = noise.findIndex((v, i) => typeof out.noise[i] !== 'number' || !(Math.abs(out.noise[i] - v) <= tol));
       return k < 0 ? null : `frequency ${k} is said to have ${out.noise[k]} of noise, the quiet frames give ${noise[k]}`;
     },
   },
@@ -71,17 +71,18 @@ export const PROPERTIES = {
     check(input, out) {
       const { values } = subtracted(input), tol = 1e-8 * loudest(input.samples);
       if (!Array.isArray(out.values) || out.values.length !== values.length) return `${out.values?.length} values for ${values.length} samples`;
-      const n = values.findIndex((v, i) => !(Math.abs(out.values[i] - v) <= tol));
+      const n = values.findIndex((v, i) => typeof out.values[i] !== 'number' || !(Math.abs(out.values[i] - v) <= tol));
       return n < 0 ? null : `value ${n} is ${out.values[n]}, the frequencies less the noise give ${values[n]}`;
     },
   },
   'energy-of-every-frame': {
     title: 'the frames lie half a frame apart, each with its energy before and after',
     check(input, out) {
-      const { steps } = subtracted(input), tol = 1e-8 * input.frame * loudest(input.samples) ** 2, S = out.steps;
+      const { steps } = subtracted(input), loud = loudest(input.samples), S = out.steps;
       if (!Array.isArray(S) || S.length !== steps.length) return `${S?.length} frames, the signal has ${steps.length}`;
       for (const [k, s] of S.entries()) {
-        const bad = eventError(EVENTS, 'frame', s, `step ${k}`), want = steps[k];
+        // a frame is held to its own energy, so a loud one does not excuse a quiet one
+        const bad = eventError(EVENTS, 'frame', s, `step ${k}`), want = steps[k], tol = 1e-8 * (want.before + loud * Math.sqrt(input.frame * want.before));
         if (bad) return bad;
         if (s.frame !== k || s.from !== want.from) return `frame ${s.frame} starts at ${s.from}, not ${want.from}`;
         if (!(Math.abs(s.before - want.before) <= tol) || !(Math.abs(s.after - want.after) <= tol)) return `frame ${k} has ${s.before} before and ${s.after} after, not ${want.before} and ${want.after}`;
@@ -100,12 +101,13 @@ export const ORACLES = {
       for (const v of Object.values(VALIDATORS)) if (v.check(c?.input)) return 'the case input breaks a precondition';
       const e = c.expect ?? {}, i = c.input, is = (pair, v) => Math.abs(pair?.[0] / pair?.[1] - v) <= 1e-12;
       if (!is(e.over_of, i.over) || !is(e.floor_of, i.floor)) return 'expect states another share of the noise or another floor';
-      const { values } = subtracted(i);
+      const { values, noise } = subtracted(i);
+      if (e.hums?.length !== noise.length || !noise.every((v, k) => Math.abs(e.hums[k] / e.hum_dens[k] - v) <= 1e-9 * (1 + v))) return `expects the noise ${e.hums} over ${e.hum_dens}, the quiet frames give ${noise}`;
       return e.nums?.length === values.length && values.every((v, n) => Math.abs(e.nums[n] / e.dens[n] - v) <= 1e-9 * (1 + Math.abs(v))) ? null : `expects ${e.nums} over ${e.dens}, the frequencies give ${values}`;
     },
     matchesCase(c, out) {
       const e = c.expect;
-      return out.values.length === e.nums.length && out.values.every((v, n) => Math.abs(v - e.nums[n] / e.dens[n]) <= 1e-9 * (1 + Math.abs(v))) ? null : `values ${out.values}, expected ${e.nums} over ${e.dens}`;
+      return out.values.length === e.nums.length && out.values.every((v, n) => Math.abs(v - e.nums[n] / e.dens[n]) <= 1e-9 * (1 + Math.abs(v))) && out.noise.length === e.hums.length && out.noise.every((v, k) => Math.abs(v - e.hums[k] / e.hum_dens[k]) <= 1e-9 * (1 + v)) ? null : `values ${out.values}, expected ${e.nums} over ${e.dens}`;
     },
     contradict(c) { return { ...c, expect: { ...c.expect, nums: c.expect.nums.map((v, i) => (i ? v : v + c.expect.dens[0])) } }; },
   },

@@ -37,7 +37,7 @@ A running sum less itself some samples ago is the sum of the samples between. So
 ## Assumptions
 
 - bits is a whole number from 2 to 48, and samples holds 1 to 1024 whole numbers that fit a register of so many bits.
-- down is 1 to 64, stages 1 to 6 and delay 1 or 2, all whole, and (down·delay)^stages is at most 2^40.
+- down is 1 to 64, stages 1 to 6 and delay 1 or 2, all whole, and (down·delay)^stages is at most 2^40 and, times the largest sample, below 2^62.
 
 ## Input
 
@@ -98,6 +98,7 @@ below, a constant of one. The last values are 16, the `gain`, although the runni
 
 - `one-output-a-block`: there is one step for every full block of samples, in order, and its numbers fit the register
 - `values-are-the-weighted-sums`: every value is the sum of the samples under the filter’s weights, exactly where the register is wide enough and else but for a multiple of its size
+- `sums-are-the-samples-added-up`: every running sum kept is the samples so far, each as often as the stages count it, but for a multiple of the register’s size
 - `gain-and-width`: gain is the sum of the weights, needed the fewest bits that hold gain times the largest sample, and fits compares them
 - `wraps-of-the-running-sums`: the wraps are the additions whose exact result does not fit the register, one after the other
 
@@ -139,11 +140,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:1e26969bfbe1e6f11938a646cd608176c3fbd646a7ae0942a82bf9f5bfb09e9d` |
+| Contract | version 2, `sha256:328093234e708849caa430bab1932edab9bf1b7e5b7813b571f8ffe7700cf300` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/cic-decimator/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:6fc4c76912c846319a13db2e284a9f81163dc1cab8df1e753844006f703c3df8` |
+| Package | `sha256:facee0d05a29da6c70ca8638cd63c16253f30904799767c66e475a5a3aed53dc` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

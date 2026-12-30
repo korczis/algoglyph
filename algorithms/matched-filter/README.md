@@ -95,7 +95,7 @@ claims:
     readout: Pulses found
     expect: { value: 3 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

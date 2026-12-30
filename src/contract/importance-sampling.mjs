@@ -52,7 +52,7 @@ export const PROPERTIES = {
       for (let n = 0; n < S.length; n++) {
         const bad = eventError(EVENTS, 'draw', S[n], `step ${n}`), j = S[n].entry, spot = input.uniforms[n] * whole;
         if (bad) return bad;
-        if (!(q[j] > 0) || spot < ends[j] - q[j] - 1e-12 * whole || spot > ends[j] + 1e-12 * whole) return `draw ${n}: ${input.uniforms[n]} does not lie on the piece of entry ${j}`;
+        if (!(q[j] > 0) || spot < (ends[j - 1] ?? 0) || (spot >= ends[j] && q.some((v, k) => k > j && v > 0))) return `draw ${n}: ${input.uniforms[n]} does not lie on the piece of entry ${j}`;
       }
       return null;
     },

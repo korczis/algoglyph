@@ -70,7 +70,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
     const planted: [string, string, string][] = [
       ['let part = u * whole;', 'let part = u;', 'mass-is-the-number'],
       ['let within = min((part - sums[low]) / input.weights[low], 1.0);', 'let within = 0.5;', 'mass-is-the-number'],
-      ['if w > 0.0 { last = i; }', '', 'mass-is-the-number'],
+      ['if w.sign() > 0 { last = i; }', '', 'mass-is-the-number'],
       ['bar: low, within', 'bar: 0, within', 'value-in-a-weighted-bar'],
       ['sums.push(whole);', 'sums.push(w);', 'sums-before-each-edge'],
     ];
@@ -87,7 +87,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
     const c = cases[0];
     expect(oracle.caseError({ ...c, input: { ...c.input, weights: [] } })).toMatch(/precondition/);
     expect(oracle.caseError({ ...c, expect: { ...c.expect, weights: [1] } })).toMatch(/other bars/);
-    expect(oracle.caseError({ ...c, expect: { ...c.expect, nums: [2] } })).toMatch(/of the mass on its left/);
+    expect(oracle.caseError({ ...c, expect: { ...c.expect, nums: [2] } })).toMatch(/is not in the bar/);
     expect(massUpTo({ edges: [0, 1, 3], weights: [1, 1] }, 2)).toBe(0.75);
     const step = { u: 0.25, bar: 0, within: 0.25, value: 0.5 };
     const judge = (over: object) => oracle.judge({ edges: [0, 2], weights: [4], uniforms: [0.25] }, { sums: [0, 4], steps: [step], ...over }, ['mass-is-the-number', 'value-in-a-weighted-bar', 'sums-before-each-edge']).violations.map((v) => v.message).join('; ');

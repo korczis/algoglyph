@@ -15,6 +15,7 @@
     {"id":"another-strongest","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/steps/1/strongest":1}},
     {"id":"another-density","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/density/0":4}},
     {"id":"no-density","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/density":[]}},
-    {"id":"another-power","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/power":2}}
+    {"id":"another-power","input":{"samples":[1,1,3,1],"rate":1,"segment":2,"hop":2,"window":"rect"},"set":{"/power":2}},
+    {"id":"two-frequencies-swapped","input":{"samples":[1,1,0,0,0,0,0,0],"rate":1,"segment":8,"hop":8,"window":"rect"},"set":{"/density/2":0.14644660940672627,"/density/3":0.5}}
   ]
 }

@@ -32,7 +32,8 @@ page that names another URL than the README. Each is named here as a defect.
 - Verified before registered: install.sh checks every file against the manifest and runs the
   installed host's self-test as a separate process; any failure leaves nothing installed and
   nothing registered. It reports success only when `claude mcp get` says connected and fetched the
-  tools; "Connected · tools fetch failed" is a failure.
+  tools; "Connected · tools fetch failed" is a failure. From a folder Claude Code does not trust it
+  checks nothing: the line then says the server is registered and self-tested, never connected.
 - Listed in time: `tools/list` runs no package's examples. The build embeds each package's recorded
   output schema for the digest of its source, and what writes or checks the record computes it anew.
 - Idempotent and reversible: running the line again installs the manifest's revision and keeps

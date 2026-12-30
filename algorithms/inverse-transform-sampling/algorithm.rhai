@@ -37,9 +37,9 @@ fn run(input) {
     for (w, i) in input.weights {
         whole += w;
         sums.push(whole);
-        if w > 0.0 { last = i; }
+        if w.sign() > 0 { last = i; }
     }
-    if whole <= 0.0 {
+    if whole.sign() <= 0 {
         throw "the weights add up to nothing";
     }
     let steps = [];
@@ -50,7 +50,8 @@ fn run(input) {
         let high = last;
         while low < high {
             let middle = (low + high) / 2;
-            if sums[middle + 1] > part { high = middle; } else { low = middle + 1; }
+            // by the sign of the difference: compared at once, two close numbers would count as equal
+            if (sums[middle + 1] - part).sign() > 0 { high = middle; } else { low = middle + 1; }
         }
         let within = min((part - sums[low]) / input.weights[low], 1.0);
         let value = input.edges[low] + within * (input.edges[low + 1] - input.edges[low]);
@@ -75,9 +76,18 @@ fn check(input, output) {
     }
     for (step, k) in output.steps {
         let i = step.bar;
-        if step.u != input.uniforms[k] || i < 0 || i >= count || input.weights[i] <= 0.0
+        if step.u != input.uniforms[k] || i < 0 || i >= count || input.weights[i].sign() <= 0
             || step.value < input.edges[i] || step.value > input.edges[i + 1]
             || (step.value - input.edges[i] - step.within * (input.edges[i + 1] - input.edges[i])).abs() > 1e-9 * (1.0 + step.value.abs()) {
+            return false;
+        }
+        // where a gap follows, the number belongs to the bar after it
+        let part = step.u * whole;
+        let later = false;
+        for j in i + 1..count {
+            later = later || input.weights[j].sign() > 0;
+        }
+        if (part - output.sums[i]).sign() < 0 || (later && (output.sums[i + 1] - part).sign() <= 0) {
             return false;
         }
         let left = output.sums[i] + input.weights[i] * step.within;

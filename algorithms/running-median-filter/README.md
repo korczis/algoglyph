@@ -88,7 +88,7 @@ claims:
     setup:
       params: { clicks: 0 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -106,7 +106,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over whole numbers, that a window has one median only, that the median lies in any range that holds all but at most half of the window whatever the others are, that it goes along with any rising function, that a window which only rises has its middle value as its median, how the count below a bound changes when one value leaves and one comes, and that every value of the reference cases is the median of its window. Nothing proves that the script's sorted window holds the samples it should, or that the Rhai script computes this model.
+      Lean proves, for its own model over whole numbers that keeps the sorted window as the script does, by halving, taking out and putting in, for every signal and every odd width: that the halving ends at the first place whose value is not below the one sought, that the window stays sorted and always holds exactly the samples around the current one, the first and the last repeated beyond the ends, and that every step names the value that left, the one that came, the lowest, the highest and the median of that window; that `changed` counts the samples that are not their median and `moved` is at most the width less one for each sample; that a window has one median only; that the output lies in any range that holds all but at most half of the places of the window, whatever the others hold, an end sample counting once for every place it fills; that the median goes along with any rising function, and is the middle value of a window that only rises; and that the run gives the values of every reference case. Nothing proves that a sample beside a click gets back the value it would have had without it, anything about the values as floats, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.RunningMedianFilter
@@ -124,7 +124,7 @@ contract:
 
 John Tukey smoothed series by hand, with a pencil, and wanted a way that one wrong number could not spoil. He looked at three neighbours and wrote down the middle one.
 
-**A vote, not a sum.** In a mean every value pulls with its whole weight, so one reading of a million moves everything near it. In a median each value has one vote: above or below. As long as fewer than half of a window are wrong, the middle one lies among the right ones, however wrong the others are. A window of 2h + 1 samples removes every click up to h long.
+**A vote, not a sum.** In a mean every value pulls with its whole weight, so one reading of a million moves everything near it. In a median each value has one vote: above or below. As long as fewer than half of a window are wrong, the middle one lies among the right ones, however wrong the others are. Away from the ends a window of 2h + 1 samples removes every click up to h long; beyond an end the last sample is repeated, so a click there has more votes than one.
 
 **Edges stay.** Where the signal only rises or only falls, the middle of the window in time is its middle in height, and the filter returns the sample itself. A step stays a step. A mean of the same width turns it into a ramp.
 

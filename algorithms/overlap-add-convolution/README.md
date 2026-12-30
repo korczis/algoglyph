@@ -88,7 +88,7 @@ claims:
     readout: Products a sample in blocks (counted)
     expect: { against: By the formula, tolerance: 0.01 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

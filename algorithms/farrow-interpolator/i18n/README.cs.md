@@ -123,7 +123,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:2a5a015b5c5aa8534cc7ce3ef8d2b466dca5c57f76fcc81426b1ced1b89337c0` |
+| Kontrakt | verze 2, `sha256:b996eeb0a922005dc0e7e6f8b090536e645629c4a89b7bc89d64d96d80766462` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/farrow-interpolator/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

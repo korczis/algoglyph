@@ -98,7 +98,7 @@ no floor, nothing is left of its first six values, and the loud ones after it co
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions, that a frequency is never weakened below the floor nor made stronger, that no frequency of a frame gains energy, that above the floor exactly the noise is taken from its magnitude, that in frames of four samples with nothing taken the window, the transform there and back and the adding of the halves give every signal back, and that every reference case has the values stated. Nothing proves the same for longer frames, how much noise goes, that the voice survives, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model of the whole run over any ordered field, so for the real numbers too, that it returns as many values as there are samples; that with over at 0 it gives every signal back exactly, for every frame length that is a power of two and every length of signal; that whatever noise it finds no frequency is weakened below the floor and none made stronger, and where the floor is not reached what is left of a size is the size less the noise taken over times; that a signal which nowhere stands out of the noise found comes out as the floor's share of itself, every sample of it, as a single click does that is its own noise; that the noise is the mean size of the plain sums over the frames of the quiet start; that a frequency and its mirror image are multiplied by one number, so that their phase stays; that what a frame gives back has no more energy than the frame had under its window; that the transform by butterflies is the plain sum and the backward one undoes it; that before is the energy of the frame; and that every reference case, with frames of four, has the noise and the values stated. The turning factors, the window and the size of a complex number are given to the model with the properties they need. Nothing proves that the script's sines, cosines and roots are such numbers but for rounding, what is left of a signal that stands out of the noise at some frequencies only, that a voice survives, how much is left of random noise, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -129,11 +129,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:04206bf28d458123cb484603e6c9c5326e29e575efe277d185020c5b301d68ce` |
+| Contract | version 2, `sha256:6bdd0a0126a56464ca98233b841619e12c88b569d69917380fd1acf704c83d89` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/spectral-subtraction/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:026e0fc2d7c15ea51898fe3fd80e7604b47e383915337b1fdae87ac5336a99a9` |
+| Package | `sha256:cb1bb3d697ce727f40dfcf0e27ded454c39cd180e23bbb8b94c472eacf785acd` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

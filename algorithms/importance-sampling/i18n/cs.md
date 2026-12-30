@@ -18,7 +18,7 @@ translates:
   property.drawn-by-the-proposal: "sha256:220c737fc44ff30e"
   property.weighed-by-the-ratio: "sha256:61f3c91c290f6c1e"
   property.figures-of-the-draws: "sha256:f48ae89d8fe88725"
-  formal.scope: "sha256:925b3c1579fe982d"
+  formal.scope: "sha256:654b279c5554daae"
   param.proposal: "sha256:ffb6dd9cb8e8a1ba"
   param.target: "sha256:1e3f167ac5c45796"
   param.uniforms: "sha256:2897a67830e437f7"
@@ -83,7 +83,7 @@ odhad po celou dobu i na konci, normalizovaný odhad, efektivní počet a chyba 
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky a konečně mnoha položkami, že pokud lze vylosovat každou položku, kterou target může dát, je průměr z váhy krát hodnoty přes proposal průměrem hodnoty přes target, že průměr vah je součet šancí v target, že proposal úměrný šanci krát hodnotě dá při každém losování totéž číslo, že efektivní počet losování je nejvýš jejich počet a že každý referenční případ má uvedené položky a čísla. Nic nedokazuje, jak daleko je odhad od pravdy, že se k ní normalizovaný odhad blíží, cokoli o zaokrouhlování nebo o zdroji náhodných čísel ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, který dojde k položce, sečte losování a skončí u výsledných čísel stejně jako skript, a pro každý vstup, který skript přijme: že číslo od 0 do 1 vede k položce právě na jednom úseku, který je tak dlouhý, jakou má položka šanci v proposal; že výsledná čísla patří takto vybraným položkám a efektivní počet losování je nejvýš jejich počet; že při jakémkoli počtu nezávislých losování s těmito šancemi je odhad v průměru průměrem hodnoty přes target, ať je proposal jakýkoli, a jeho čtvercová chyba je v průměru chybou jednoho losování dělenou jejich počtem; že kde každé losování přidá totéž číslo, je to správná odpověď, a že proposal, který to dokáže, existuje právě tehdy, když jsou hodnoty, které target může dát, všechny nulové, všechny kladné, nebo všechny záporné; a že každý referenční případ má uvedené položky a čísla. Nic nedokazuje, že jsou zadaná čísla rovnoměrná a nezávislá, že se normalizovaný odhad blíží k pravdě, že je směrodatná chyba v průměru správná, cokoli o průběžných odhadech a o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## param.values
 

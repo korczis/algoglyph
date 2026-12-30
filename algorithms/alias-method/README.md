@@ -48,7 +48,7 @@ pedagogy:
     prompt: Turn the comparison of a draw round, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
     input: { weights: [1, 2, 3, 4], uniforms: [0.05, 0.3, 0.95] }
     mutations:
-    - { find: 'if place - column < keep[column] { column }', replace: 'if place - column >= keep[column] { column }' }
+    - { find: 'if (place - column - keep[column]).sign() < 0 { column }', replace: 'if (place - column - keep[column]).sign() >= 0 { column }' }
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [draws-by-the-table]
 algorithm:
@@ -86,7 +86,7 @@ claims:
     readout: By a walk along the running sums
     expect: { value: 6, tolerance: 0.1 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -104,7 +104,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over whole numbers, that filling a column moves weight between the table and the entries and makes none, that an entry with a column's worth or more can always pay for one and is not overdrawn, that among entries with a column's worth each on average one has that much, that the average stays so after a step, and that in every reference case each entry has exactly its share of the table. Nothing proves anything about rounding, about the source of the random numbers, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions that fills the columns from two stacks and draws as the script does, for any weights from 0 on that are not all 0: that a round of the loop makes no weight and loses none, that the loop never gets stuck and ends within as many rounds as there are entries, that the finished table has exactly one column for every entry, each with a part of its own from 0 to 1 and an entry of the list on top, and gives every entry exactly its scaled weight; that a number from 0 to 1 falls in one column and gives its own entry on the first part of it and the other on the rest; that the lengths that give an entry add up to its share of the weights, so that an entry without weight is never drawn; and that in every reference case each entry has exactly its share of the table. The tables of the cases were written apart and may pair the entries in another way. Nothing proves anything about rounding, that the numbers given are even and independent, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.AliasMethod

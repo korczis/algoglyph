@@ -88,7 +88,7 @@ claims:
     readout: Error on a new recording
     expect: { against: Error where it was computed, tolerance: 0.25 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

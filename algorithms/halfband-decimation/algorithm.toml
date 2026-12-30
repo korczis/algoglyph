@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -54,7 +55,7 @@ tool = "algoglyph_halfband-decimation"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/halfband-decimation/algorithm.rhai"
-digest = "sha256:fbd31b0cb59a165dea68ba261cad8883801ff805352ca6c4af6e540490ff3d63"
+digest = "sha256:826dafed18e2b3ec3019ab034978a031e518e0b9987d9e77a03368ef49e5a47b"
 contract_digest = "sha256:eea5c27795468b3b4c18fde4ba7fccb2d24a9cda9e172dfaccd68bd376e725bd"
 check = true
 

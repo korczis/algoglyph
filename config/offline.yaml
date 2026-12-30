@@ -1,0 +1,9 @@
+# What a first visit downloads before its service worker takes over (docs/ARCHITECTURE.md#offline):
+# the document's own scripts and styles, the lab module and the files that name what is served. The
+# build refuses a heavier install (scripts/lib/vite-offline.mjs). A new algorithm's chunk and pages
+# are fetched after the worker is active and count nothing here; its entry in the catalogue and its
+# package in the lab do, a few kilobytes each. The bytes are before compression.
+# Measured on 2026-12-27: 30 files, 15.8 MB. Raise a limit only for what every page needs, and say what.
+install:
+  files: 45
+  bytes: 24000000

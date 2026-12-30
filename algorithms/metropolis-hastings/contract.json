@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "metropolis-hastings",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -35,7 +35,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions, that of two flows let through by the chance exactly as much goes one way as the other, namely the smaller of the two, that walkers standing on a ring as the weights say stand on it in the same way after a step of all of them, for every ring, all weights not below 0 and every chance to propose the right neighbour, and that every reference case goes through the states stated with the chances stated. Nothing proves that a walk from one start comes to the weights or how long it takes, anything about the source of the numbers or about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model over fractions, every ring, all weights not below 0 and every chance to propose the right neighbour, that of two flows let through by the chance exactly as much goes one way as the other, namely the smaller of the two, that one step of the walk itself, counted over all pairs of evenly spread numbers of a grid that every chance divides, keeps walkers standing on the ring as the weights say, that every ring has such grids, that a walk with both proposals possible never comes to a state of weight 0, and that every reference case goes through the states stated with the chances stated. Nothing proves that a walk from one start comes to the weights or how long it takes, that the weights are kept by numbers drawn otherwise, anything about the counts of visits, about rounding or about the walk of the picture, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.MetropolisHastings",
@@ -47,8 +47,8 @@
       "cases": "cases.json",
       "walk": {
         "edit": {
-          "find": "let back = input.weights[there] * (1.0 - forth);",
-          "replace": "let back = input.weights[there];"
+          "find": " * if rightward { 1.0 - input.right } else { input.right };",
+          "replace": ";"
         },
         "editViolates": "chance-from-the-weights",
         "editLabel": "the flow of the way back",
@@ -92,8 +92,8 @@
           },
           "mutations": [
             {
-              "find": "let back = input.weights[there] * (1.0 - forth);",
-              "replace": "let back = input.weights[there] * forth;"
+              "find": "* if rightward { 1.0 - input.right } else { input.right };",
+              "replace": "* forth;"
             }
           ],
           "violates": [
@@ -139,13 +139,13 @@
     },
     "complexity": "O(1) for every step; how many steps are enough depends on the weights and is not known beforehand"
   },
-  "declarations_digest": "sha256:22c6f94d6a08068c5a39478790096998b6f1a3bcc5a2404431d09699be6da39e",
+  "declarations_digest": "sha256:c1bc94754b033e86a7206fc13b6a91b2f5d9dc6f9dad356101173267e40fa3d2",
   "sources": {
-    "entry": "sha256:38d98373fbf429c5766588320c51d7c469e3e47aa905656e2f49f9c10d229195",
-    "rhai": "sha256:eea14cf55fec0841c48ee97a0015e2a494678aec43d83797996c3b39dbb44346",
+    "entry": "sha256:ef0c0ed487fc183253b7933d6b309df31d0cb546a50f3384f9f8ffea5d4cb817",
+    "rhai": "sha256:56370a2f4cf8cf3e00d21e09301940772ea31eff6a5c1b7afdc883d2d510a8ed",
     "cases": "sha256:21f073cfa3abaaf2bb523dd8fdbc051b6be2eb14470cb5d1e845df2685181430",
-    "readme": "sha256:38d98373fbf429c5766588320c51d7c469e3e47aa905656e2f49f9c10d229195",
-    "lean": "sha256:1e10dd817a84795256e463d46cdc60a95fa4b5064f86ee2a67b4a793366d2c5a"
+    "readme": "sha256:ef0c0ed487fc183253b7933d6b309df31d0cb546a50f3384f9f8ffea5d4cb817",
+    "lean": "sha256:8becabea1d8faecd7afa34d88cca99d0c48dacc70108097084354b426ce38c9a"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -173,7 +173,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/metropolis-hastings/algorithm.lean",
-      "digest": "sha256:1e10dd817a84795256e463d46cdc60a95fa4b5064f86ee2a67b4a793366d2c5a",
+      "digest": "sha256:8becabea1d8faecd7afa34d88cca99d0c48dacc70108097084354b426ce38c9a",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -198,7 +198,11 @@
     {
       "version": 1,
       "digest": "sha256:22c6f94d6a08068c5a39478790096998b6f1a3bcc5a2404431d09699be6da39e"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:c1bc94754b033e86a7206fc13b6a91b2f5d9dc6f9dad356101173267e40fa3d2"
     }
   ],
-  "digest": "sha256:48f3d4d3cf31e0baf58ef302e5f80e7f00d6a5aceefe8d0b4cf1d6c105703600"
+  "digest": "sha256:ec23e1f6260b05438a30f14eab825df8b091d63807722650290f8cf98a3d4e82"
 }

@@ -45,12 +45,12 @@ fn run(input) {
     let last = input.heights.len() - 1;
     let area = 0.0;
     for (h, i) in input.heights {
-        if h > input.bound {
+        if (h - input.bound).sign() > 0 {
             throw "the curve rises above the bound";
         }
         area += if i == 0 || i == last { h / 2.0 } else { h };
     }
-    if area <= 0.0 {
+    if area.sign() <= 0 {
         throw "there is nothing under the curve";
     }
     let steps = [];
@@ -60,7 +60,7 @@ fn run(input) {
         let x = input.low + share * (input.high - input.low);
         let y = input.uniforms[2 * k + 1] * input.bound;
         let top = curve(input.heights, share);
-        let kept = y < top;
+        let kept = (y - top).sign() < 0;
         steps.push(#{ x: x, y: y, top: top, kept: kept });
         if kept { drawn.push(x); }
     }
@@ -85,19 +85,19 @@ fn check(input, output) {
     let wide = input.high - input.low;
     for (step, k) in output.steps {
         let share = input.uniforms[2 * k].to_float();
-        if (step.x - input.low - share * wide).abs() > 1e-9 * (1.0 + step.x.abs())
-            || (step.y - input.uniforms[2 * k + 1] * input.bound).abs() > 1e-9 * input.bound {
+        if (step.x - (input.low + share * wide)).abs() > 1e-14 * (input.low.abs() + input.high.abs())
+            || (step.y - input.uniforms[2 * k + 1] * input.bound).abs() > 1e-14 * input.bound {
             return false;
         }
         let i = min((share * (count - 1)).floor().to_int(), count - 2);
         let along = share * (count - 1) - i;
         let turn = (input.heights[i + 1] - input.heights[i]) * along - (step.y - input.heights[i]);
-        if (turn > 0.0) != step.kept && turn.abs() > 1e-9 * input.bound
-            || (step.top - step.y - turn).abs() > 1e-9 * input.bound {
+        // a try on the curve itself is not under it
+        if ((step.top - step.y).sign() > 0) != step.kept || (step.top - step.y - turn).abs() > 1e-14 * input.bound {
             return false;
         }
         if step.kept {
-            if next >= output.drawn.len() || output.drawn[next] != step.x {
+            if next >= output.drawn.len() || (output.drawn[next] - step.x).sign() != 0 {
                 return false;
             }
             next += 1;

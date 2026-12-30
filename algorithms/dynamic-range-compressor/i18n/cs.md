@@ -17,7 +17,7 @@ translates:
   precondition.curve-and-shares: "sha256:2c966463dd1e7aec"
   property.reduction-from-the-past: "sha256:91a7a9bc1c41a999"
   property.gain-of-the-reduction: "sha256:ab672899c63089bf"
-  formal.scope: "sha256:df3fa6056063909c"
+  formal.scope: "sha256:018f3b069fdecd87"
   param.attack: "sha256:2ca7b2c1ef87922e"
   param.ratio: "sha256:5b4a8829de85cde7"
   param.release: "sha256:cd0d0617dd6ae387"
@@ -79,7 +79,7 @@ každá hodnota je její vzorek ztlumený platným útlumem
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky s úrovněmi v decibelech, že úroveň do prahu se netlumí, že nad ním je o jeden poměr víc na vstupu o decibel víc na výstupu, že co přijde hlasitější, nevyjde při poměru aspoň jedna tišší, že platný útlum nikdy neopustí rozmezí mezi tím, kde byl, a tím, kam jde, že se při jedné úrovni jeho vzdálenost od cíle s každým vzorkem zmenší na ponechaný podíl a že každý referenční případ má uvedené útlumy. Nic nedokazuje logaritmus skriptu, vztah dob a podílů ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky s úrovněmi v decibelech: o křivce, že úroveň do prahu se netlumí, že nad ním je o jeden poměr víc na vstupu o decibel víc a že hlasitější úroveň nedostane při poměru aspoň jedna tišší výsledek; o smyčce přes vzorky, že se platný útlum pohybuje ke svému cíli a nikdy za něj, není nikdy záporný ani větší než největší požadovaný, že při úrovni, která se nemění, se jeho vzdálenost od cíle s každým vzorkem zmenší na podíl zvolený u prvního vzorku, ten pro růst, nebo ten pro pokles, takže se s podíly pod jednou přiblíží ke křivce, jak blízko si kdo přeje, a že ze dvou signálů nemá ten s vyššími úrovněmi nikdy menší útlum. Pokud zesílení daného útlumu leží od 0 do 1, žádný vzorek nevyjde větší, než přišel, ani s opačným znaménkem. Každý referenční případ má uvedené útlumy. Tichý vzorek po hlasitém je ještě tlumený; co je dokázáno o tichých úrovních, platí pro křivku. Nic nedokazuje logaritmus a mocninu skriptu, vztah dob a podílů ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

@@ -79,29 +79,33 @@ fn check(input, output) {
     }
     let sums = [];
     sums.pad(input.taps, 0.0);
-    let size = 1.0;
+    // the sizes of the moves added up: a sum can be no surer than they are
+    let sizes = [];
+    sizes.pad(input.taps, 0.0);
     for (s, n) in output.steps {
         let guess = 0.0;
         let power = 0.0;
+        let size = input.wanted[n].to_float().abs();
         for i in 0..input.taps {
             let x = if n >= i { input.samples[n - i].to_float() } else { 0.0 };
             guess += sums[i] * x;
+            size += sizes[i] * x.abs();
             power += x * x;
         }
-        size = max(size, max(s.error.abs(), s.guess.abs()));
-        if s.n != n || (s.guess - guess).abs() > 1e-9 * size || (s.power - power).abs() > 1e-9 * (1.0 + power)
-            || (s.guess + s.error - input.wanted[n]).abs() > 1e-9 * size {
+        if s.n != n || (s.guess - guess).abs() > 1e-11 * size || (s.power - power).abs() > 1e-11 * power
+            || (s.guess + s.error - input.wanted[n]).abs() > 1e-11 * size {
             return false;
         }
         let step = if !input.normalised { input.rate } else if power > silence() { input.rate / power } else { 0.0 };
         for i in 0..input.taps {
             if n >= i {
                 sums[i] += step * s.error * input.samples[n - i];
+                sizes[i] += (step * s.error * input.samples[n - i]).abs();
             }
         }
     }
     for (w, i) in output.weights {
-        if (w - sums[i]).abs() > 1e-9 * size * (1.0 + input.rate * count) {
+        if (w - sums[i]).abs() > 1e-11 * sizes[i] {
             return false;
         }
     }

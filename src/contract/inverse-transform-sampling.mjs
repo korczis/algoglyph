@@ -14,6 +14,14 @@ export function massUpTo({ edges, weights }, x) {
   return left / all;
 }
 
+/** The bar a number belongs to: the first with more than its share before the end, and past a gap the one after it. */
+export function barOf({ weights }, u) {
+  const part = u * weights.reduce((s, w) => s + w, 0);
+  let upto = 0;
+  const i = weights.findIndex((w) => (upto += w) > part);
+  return i < 0 ? weights.findLastIndex((w) => w > 0) : i;
+}
+
 /** By how much a mass may be off when its place is a rounded number. */
 const slack = ({ edges }) => 1e-9 + edges.reduce((m, e) => Math.max(m, Math.abs(e)), 0) * 4e-16 / edges.slice(1).reduce((m, e, i) => Math.min(m, e - edges[i]), Infinity);
 
@@ -46,6 +54,8 @@ export const PROPERTIES = {
         if (bad) return bad;
         const left = massUpTo(input, S[k].value);
         if (S[k].u !== input.uniforms[k] || !(Math.abs(left - S[k].u) <= tol)) return `step ${k}: ${left} of the mass lies left of ${S[k].value}, the number is ${input.uniforms[k]}`;
+        const bar = barOf(input, S[k].u);
+        if (S[k].bar !== bar) return `step ${k}: ${S[k].u} belongs to bar ${bar}, not to ${S[k].bar}`;
       }
       return null;
     },
@@ -80,6 +90,8 @@ export const ORACLES = {
       const e = c.expect ?? {}, i = c.input;
       if (`${e.edges}` !== `${i.edges}` || `${e.weights}` !== `${i.weights}` || `${e.picks?.map((k) => k / e.grid)}` !== `${i.uniforms}`) return 'expect states other bars or other numbers';
       const k = i.uniforms.findIndex((u, n) => !(Math.abs(massUpTo(i, e.nums?.[n] / e.dens?.[n]) - u) <= slack(i)));
+      const g = i.uniforms.findIndex((u, n) => { const b = barOf(i, u), v = e.nums?.[n] / e.dens?.[n]; return !(v >= i.edges[b] && v <= i.edges[b + 1]); });
+      if (g >= 0) return `value ${g}: ${e.nums?.[g]} over ${e.dens?.[g]} is not in the bar ${i.uniforms[g]} belongs to`;
       return k < 0 && e.nums.length === i.uniforms.length ? null : `value ${k}: ${e.nums?.[k]} over ${e.dens?.[k]} has not ${i.uniforms[k]} of the mass on its left`;
     },
     matchesCase(c, out) {

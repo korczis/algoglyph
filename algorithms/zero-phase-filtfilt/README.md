@@ -88,7 +88,7 @@ claims:
     readout: Tone at the edge after both
     expect: { against: Square of its strength after one, tolerance: 0.001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -105,7 +105,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, every signal and every row of sections, that from silence the backward pass is the forward pass turned over, that one signal has as much in common with another filtered both ways as the other has with the one, that a signal has with its own filtered self what the forward pass has of energy, never below zero, that taking a value off and giving the gain's share of it back is a section that has held it for ever, that with this start a constant comes out as itself times the squared gain at every sample, and that every reference case has the values stated. Nothing proves which frequencies pass and how strongly, that a section settles, that the ends of a recording that is no constant are right, anything about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions, every signal and every row of sections, that from silence each section gives the recursion it is known by, that from silence the way back of the whole row is the way there of the signal read from its end, that one signal has as much in common with another filtered there and back as the other with the one, that a signal has in common with its filtered self what the first pass has of energy, never below zero, that taking a value off and giving back its share by the gain is the same as sections that have each held their first value for ever, that with this start a constant comes out at every sample as itself times the squared gain, and that every reference case has the values stated. Nothing proves that an event keeps its place or its sign, which frequencies pass and how strongly, that a section settles, that the ends of a recording that is not constant are right, anything about rounding, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.ZeroPhaseFiltfilt

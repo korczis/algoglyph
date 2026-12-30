@@ -57,7 +57,7 @@ export const PROPERTIES = {
       if (!list(out.top, m, m, -Infinity, Infinity) || !list(out.low, m, m, -Infinity, Infinity)) return `${out.top?.length} and ${out.low?.length} coefficients for a degree of ${m - 1}`;
       for (let i = 0; i < m; i++) for (const [k, size] of [['low', last.lowSize], ['top', last.topSize]]) {
         const want = last[k][i] / last.low[0];
-        if (!(Math.abs(out[k][i] - want) <= (1e-11 * size) / last.low[0])) return `${k} ${i} is ${out[k][i]}, the binomial theorem gives ${want}`;
+        if (!(Math.abs(out[k][i] - want) <= (1e-15 * m * size) / last.low[0])) return `${k} ${i} is ${out[k][i]}, the binomial theorem gives ${want}`;
       }
       return null;
     },
@@ -78,13 +78,13 @@ export const PROPERTIES = {
   'powers-taken-in-turn': {
     title: 'the trace holds both polynomials after every power, the highest first, one place at a time',
     check(input, out) {
-      const want = expanded(input).flatMap((r) => r.top.map((top, place) => ({ power: r.power, place, top, low: r.low[place], r }))), S = out.steps;
+      const want = expanded(input).flatMap((r) => r.top.map((top, place) => ({ power: r.power, place, top, low: r.low[place], r }))), S = out.steps, m = input.below.length;
       if (!Array.isArray(S) || S.length !== want.length) return `${S?.length} steps for ${want.length} coefficients`;
       for (let n = 0; n < S.length; n++) {
         const bad = eventError(EVENTS, 'coefficient', S[n], `step ${n}`), w = want[n];
         if (bad) return bad;
         if (S[n].power !== w.power || S[n].place !== w.place) return `step ${n} is place ${S[n].place} of power ${S[n].power}, not ${w.place} of ${w.power}`;
-        if (!(Math.abs(S[n].top - w.top) <= 1e-11 * w.r.topSize) || !(Math.abs(S[n].low - w.low) <= 1e-11 * w.r.lowSize)) return `step ${n}: ${S[n].top} over ${S[n].low}, the binomial theorem gives ${w.top} over ${w.low}`;
+        if (!(Math.abs(S[n].top - w.top) <= 1e-15 * m * w.r.topSize) || !(Math.abs(S[n].low - w.low) <= 1e-15 * m * w.r.lowSize)) return `step ${n}: ${S[n].top} over ${S[n].low}, the binomial theorem gives ${w.top} over ${w.low}`;
       }
       return null;
     },

@@ -110,7 +110,7 @@ fn check(input, output) {
                     sizes[j] += parts[2 * j].abs() + parts[2 * j + 1].abs();
                 }
             }
-            if sums[0].abs() > 1e-9 * sizes[0] || sums[1].abs() > 1e-9 * sizes[1] {
+            if sums[0].abs() > 1e-14 * size * sizes[0] || sums[1].abs() > 1e-14 * size * sizes[1] {
                 return false;
             }
         }
@@ -120,8 +120,8 @@ fn check(input, output) {
     let first = output.steps[last].low;
     for i in 0..size {
         let s = output.steps[last + i];
-        if (s.top / first - output.top[i]).abs() > 1e-12 * output.top[i].abs()
-            || (s.low / first - output.low[i]).abs() > 1e-12 * output.low[i].abs() {
+        if (s.top / first - output.top[i]).abs() > 1e-15 * output.top[i].abs()
+            || (s.low / first - output.low[i]).abs() > 1e-15 * output.low[i].abs() {
             return false;
         }
     }

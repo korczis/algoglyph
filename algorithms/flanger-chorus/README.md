@@ -80,7 +80,7 @@ claims:
     readout: Pitch of the copy while the delay grows (measured)
     expect: { against: By the slope of the delay, tolerance: 0.05 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

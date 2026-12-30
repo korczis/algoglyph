@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "tpdf-dither",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -35,7 +35,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for a step cut into equal parts and random numbers spread evenly over the middles of all parts, that without dither a sample below the middle has itself as its error, that with the even dither the errors add up to nought at every place while their squares follow the place, that with the triangular dither over an odd count of parts the errors add up to nought and their squares to the same sum at every place, a quarter of a step squared but for a share that goes as the parts get finer, and that every reference case has the levels and the two means stated. Nothing proves the passage from evenly spread numbers to random ones, that higher powers of the error still follow the signal, anything about rounding of floats, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model of the whole run over fractions, that every sample gets the level within half a step of it with its noise, half-way the upper one; that without dither a sample within half a step of nought has itself, turned over, as its error; and, for random numbers spread evenly over the middles of equal parts of a step and a sample anywhere, that with the even dither the mean error is less than a part while the power follows the sample; that with the triangular dither over an odd count m of parts the mean error is at most half a part and the power lies between a quarter of a step squared and a quarter less 1/(4 m²); and that every reference case has the levels and the two means stated. Nothing proves the passage from evenly spread numbers to random ones, that higher powers of the error still follow the signal, anything about rounding of floats, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.TpdfDither",
@@ -144,13 +144,13 @@
     },
     "complexity": "O(1) for every sample"
   },
-  "declarations_digest": "sha256:720ac338ae6e68f2d2c5c23ae8e1d9fe3d9cb5aa68985e1968eca3fe1c87b529",
+  "declarations_digest": "sha256:a2ea29a69e19d39270b1a6195a14d146f0a0004e992997752e1c90acc585f21a",
   "sources": {
-    "entry": "sha256:92a8e7093276562ff06e893f60a45cd9b9cfdc7f1703b898a1f6256ba0c6fff2",
-    "rhai": "sha256:d73d7f4d03a8391240aa260a2f45ee4f7bdc4889056b3deda30748307dc614cb",
+    "entry": "sha256:cbacb66990cf56daf52473f3a809c080eb960720757f716611a56843597203f8",
+    "rhai": "sha256:2d39b1610ad5be149cc1e8cae1181806da6cfdf62b354ccc577fdeeb7e3cfc1e",
     "cases": "sha256:53ed7685def8ea00b36772a360716f2e3da9b35651772ea2736a6b2151416848",
-    "readme": "sha256:92a8e7093276562ff06e893f60a45cd9b9cfdc7f1703b898a1f6256ba0c6fff2",
-    "lean": "sha256:59e9e925fee68f416a2d53e9ffcb98be00dcd86ba076ecf1d77d23d191f38a6d"
+    "readme": "sha256:cbacb66990cf56daf52473f3a809c080eb960720757f716611a56843597203f8",
+    "lean": "sha256:66411c708f90bc9890e3d55e2fdaf29edb3a93af8d0f830bfb0d332ed67991e2"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -178,7 +178,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/tpdf-dither/algorithm.lean",
-      "digest": "sha256:59e9e925fee68f416a2d53e9ffcb98be00dcd86ba076ecf1d77d23d191f38a6d",
+      "digest": "sha256:66411c708f90bc9890e3d55e2fdaf29edb3a93af8d0f830bfb0d332ed67991e2",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -203,7 +203,11 @@
     {
       "version": 1,
       "digest": "sha256:720ac338ae6e68f2d2c5c23ae8e1d9fe3d9cb5aa68985e1968eca3fe1c87b529"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:a2ea29a69e19d39270b1a6195a14d146f0a0004e992997752e1c90acc585f21a"
     }
   ],
-  "digest": "sha256:34fb3075190f4c7b6b9059917cb796463aa79f01af1ed3aeedb95f922b38d1dc"
+  "digest": "sha256:5fcf92412320ef53426e64c3416cc2dfa499a6f090db2b10c36662019cc4d9cf"
 }

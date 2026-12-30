@@ -80,7 +80,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
       ['first = band + pull * high;', 'first = band;', 'three-parts-of-the-loop'],
       ['second = low + pull * band;', 'second = low;', 'three-parts-of-the-loop'],
       ['- second) / (1.0', '+ second) / (1.0', 'three-parts-of-the-loop'],
-      ['share: atan(pull) / PI()', 'share: pull / PI()', 'three-parts-of-the-loop'],
+      ['share: arctan(pull) / PI()', 'share: pull / PI()', 'three-parts-of-the-loop'],
       ['energy: first * first + second * second', 'energy: 0.0', 'integrator-energy-accounted'],
     ];
     for (const [find, replace, property] of planted) {

@@ -58,9 +58,9 @@ Obálka je √(i² + q²). Otočením vzorku se nezmění, takže přijímač sm
 
 ## Složitost
 
-**O(1) na vzorek, dvě násobení, jedna odmocnina a dvě dělení, a jedno číslo uchované mezi vzorky**
+**O(1) na vzorek, čtyři násobení, jedna odmocnina a nejvýš jedno dělení, a jedno číslo uchované mezi vzorky**
 
-Dvě násobení, odmocnina a dvě dělení na vzorek nestojí nic vedle filtru, který kanál z pásma vyřízl.
+Čtyři násobení, odmocnina a jedno dělení na vzorek nestojí nic vedle filtru, který kanál z pásma vyřízl.
 Od vzorku ke vzorku se drží jediné číslo, nosná, takže přijímač může sledovat mnoho kanálů najednou.
 
 ## Cíle učení
@@ -94,7 +94,7 @@ jaké bylo.
 ## Co kontroluje nezávislé orákulum
 
 - `envelopes-are-lengths`: na každý vzorek připadá jeden krok, v pořadí, a jeho obálka je délka vzorku
-- `carriers-are-the-running-average`: každá nosná je průměr dosavadních obálek, v němž pozdější váží víc, a poslední z nich je nosná v odpovědi
+- `carriers-are-the-running-average`: každá nosná je průměr dosavadních obálek, v němž pozdější váží víc, až na nepatrnou část sebe sama, a poslední z nich je nosná v odpovědi
 - `audio-is-in-carriers`: zvuk je to, co má obálka nad nosnou, dělené nosnou, a nic tam, kde nosná není
 - `depth-from-peak-and-valley`: peak a valley jsou největší a nejmenší obálka a hloubka je jejich rozdíl dělený jejich součtem
 
@@ -102,7 +102,7 @@ jaké bylo.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model v přesných zlomcích, že otočení vzorku nechá druhou mocninu jeho obálky, jak byla, že obálky bez svých nosných dají v součtu průměr bez jedné krát cestu, kterou nosná urazila, že silnější stanice má o totéž silnější nosnou a stejný zvuk, že celočíselné vzorky mají nejvýše jeden seznam celočíselných obálek a že každý referenční případ má uvedené obálky a přesnou poslední nosnou. Nic nedokazuje cokoli o zaokrouhlování, že obálka je zpráva, ani že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model smyčky nad obálkami v přesných zlomcích, v němž se nulová nosná nejdřív nastaví na obálku jako ve skriptu: že obálky bez svých nosných dají v součtu průměr bez jedné krát cestu, kterou nosná urazila od první nenulové obálky; že nosná nikdy neopustí rozmezí obálek; že zvuk leží mezi minus jednou a průměrem bez jedné; že každá nosná smyčky je jeden vážený součet dosavadních obálek a každý zvuk to, co má jeho obálka nad touto nosnou, měřeno v nosných, nebo nic, když nosná není; že silnější stanice má o totéž silnější nosné a v každém vzorku stejný zvuk, i když je ticho; a že se dvě nosné větší než nula pod stejnými obálkami s každým vzorkem sblíží o pevný činitel. Dokazuje, že otočení vzorku nechá druhou mocninu jeho obálky, jak byla, že obálka modulované nosné je zpráva na své nosné, dokud ta není záporná, a její zrcadlový obraz, když záporná je, že se skutečnou nosnou je pak zvuk zprávou a s jinou se od ní liší o uvedenou hodnotu a že zpráva, která dosáhne obou svých krajů, má hloubku, s jakou byla odeslána, pokud ta nepřesáhne jedničku. Celočíselné vzorky mají nejvýše jeden seznam celočíselných obálek a každý referenční případ má uvedené obálky a přesnou poslední nosnou. Odmocnina se nepočítá: obálkou je každé nezáporné číslo se správnou druhou mocninou. Nic nedokazuje cokoli o zaokrouhlování, jak daleko se nosná se zprávou rozkývá, ani že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -136,11 +136,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:dfcb3254d8f620f6abdf17b532e6e719a51618d03d0851a1c092d163236ae817` |
+| Kontrakt | verze 2, `sha256:5ffaf18a5b13a3131a5cb90ebc5b86d04da83d90d884ae0c703161af2c069cc2` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/am-envelope-detector/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:d911fb2ca3a0e48b6eb4189974810b6023b5b89ed7619f797739a5e1fff3c108` |
+| Balíček | `sha256:b2f35c31904b4aebef0f711de33d76b095788f0f78d6c27e5e1bc04de34694e2` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

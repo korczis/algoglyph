@@ -72,9 +72,9 @@ describe(`${ID} (algorithm.rhai)`, () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
     // the last column says whether the package's own check, which has no transform, sees it too
     const planted: [string, string, string, boolean][] = [
-      ['max(input.floor.to_float(), 1.0 - input.over * noise[k] / mag)', '1.0 - input.over * noise[k] / mag', 'values-less-the-noise', false],
-      ['1.0 - input.over * noise[k] / mag', '1.0 - noise[k] / mag', 'values-less-the-noise', false],
-      ['noise[k] /= heard;', 'noise[k] /= heard + 1;', 'noise-from-the-quiet-start', false],
+      ['max(input.floor.to_float(), 1.0 - input.over * noise[k] / mag)', '1.0 - input.over * noise[k] / mag', 'values-less-the-noise', true],
+      ['1.0 - input.over * noise[k] / mag', '1.0 - noise[k] / mag', 'values-less-the-noise', true],
+      ['noise[k] /= heard;', 'noise[k] /= heard + 1;', 'noise-from-the-quiet-start', true],
       ['values[n] += y[i] / size;', 'values[n] += 3.0 * y[i] / size;', 'values-less-the-noise', true],
       ['before: before, after: after', 'before: before, after: 2.0 * before', 'energy-of-every-frame', true],
       ['let from = -half;', 'let from = 0;', 'energy-of-every-frame', true],

@@ -93,7 +93,7 @@ claims:
     readout: Least power, in steps squared
     expect: { value: 0.25, tolerance: 0.03 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

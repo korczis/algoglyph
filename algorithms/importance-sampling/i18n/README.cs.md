@@ -101,7 +101,7 @@ Těch osm losování stojí za 5,36 losování o stejné váze.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky a konečně mnoha položkami, že pokud lze vylosovat každou položku, kterou target může dát, je průměr z váhy krát hodnoty přes proposal průměrem hodnoty přes target, že průměr vah je součet šancí v target, že proposal úměrný šanci krát hodnotě dá při každém losování totéž číslo, že efektivní počet losování je nejvýš jejich počet a že každý referenční případ má uvedené položky a čísla. Nic nedokazuje, jak daleko je odhad od pravdy, že se k ní normalizovaný odhad blíží, cokoli o zaokrouhlování nebo o zdroji náhodných čísel ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, který dojde k položce, sečte losování a skončí u výsledných čísel stejně jako skript, a pro každý vstup, který skript přijme: že číslo od 0 do 1 vede k položce právě na jednom úseku, který je tak dlouhý, jakou má položka šanci v proposal; že výsledná čísla patří takto vybraným položkám a efektivní počet losování je nejvýš jejich počet; že při jakémkoli počtu nezávislých losování s těmito šancemi je odhad v průměru průměrem hodnoty přes target, ať je proposal jakýkoli, a jeho čtvercová chyba je v průměru chybou jednoho losování dělenou jejich počtem; že kde každé losování přidá totéž číslo, je to správná odpověď, a že proposal, který to dokáže, existuje právě tehdy, když jsou hodnoty, které target může dát, všechny nulové, všechny kladné, nebo všechny záporné; a že každý referenční případ má uvedené položky a čísla. Nic nedokazuje, že jsou zadaná čísla rovnoměrná a nezávislá, že se normalizovaný odhad blíží k pravdě, že je směrodatná chyba v průměru správná, cokoli o průběžných odhadech a o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -133,11 +133,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:66b37f3989de012e3bdb577bd44e5e8e4dcc81f10d3329b8799078d3080fe971` |
+| Kontrakt | verze 2, `sha256:88050df934b8136d3b5c66ceadc5df55472ba495cd849ea6cffeebc6a7ce1da3` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/importance-sampling/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:b1ba00bf3b4355d462b769118c674f5631d589245ed0a847b837a7beb3c3e968` |
+| Balíček | `sha256:8a585338aa94d1f8244174621258b954de869564ec7ff2ee3eb830dcb89e1e60` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

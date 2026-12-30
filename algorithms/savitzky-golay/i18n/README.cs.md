@@ -95,7 +95,7 @@ pěti vzorky vrátí z chyby 17 dílů z 35. Nastav `degree` na 0 a ohnou se i s
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad celými čísly, že pro každé okno dají váhy paraboly v uzavřeném tvaru v součtu svůj dělitel a krát čtverec místa nulu, že filtr s nimi vrátí beze změny každý mnohočlen do třetího stupně, že součet dvou signálů dá součet jejich výstupů a že v každém referenčním případě nechá mnohočlen každého okna zbytek kolmý na všechny mocniny do svého stupně a má uvedené hodnoty. Nic nedokazuje, kolik šumu ubude, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, který tvoří váhy jako skript, pro každé okno a každý stupeň menší než jeho šířka: že mnohočleny, které smyčka tvoří, jsou nad oknem navzájem kolmé, že to, co hodnoty z okna nechají, je kolmé na každý mnohočlen do daného stupně, takže žádný takový mnohočlen nemine okno o méně a o stejně málo ho mine jen ten se stejnými hodnotami, a to na každém místě okna včetně míst u krajů; že okno, které samo je takovým mnohočlenem, vyjde tak, jak vešlo; že uprostřed jsou váhy stupně 2 ty v uzavřeném tvaru, které nad celými čísly zachovají každý mnohočlen do třetího stupně a sčítají se přes dva signály; a že běh dává hodnoty každého referenčního případu. Nic nedokazuje, kolik šumu ubude, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -127,11 +127,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:2a49f9e12a58a7f4efa2ca020798d0c40296031b54f7dfec21bb41784ad9c1fd` |
+| Kontrakt | verze 2, `sha256:065ddb6b00a593c60ce1b8e7a2279ad3bc0d43c983453af7b66c471eac3e5400` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/savitzky-golay/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:84f522e7e096913b76f2048444301f1c27f645e4fe9cafc92455443751d4a3e6` |
+| Balíček | `sha256:a467a7a79bbec760c34140872496d083bdfb0e7265de2e034bd35d4a20b0741c` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

@@ -1,0 +1,18 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 8becabea1d8faecd7afa34d88cca99d0c48dacc70108097084354b426ce38c9a
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  One step of the walk, counted over all pairs of an even grid that the chances divide, keeps every weight as
+  it was.
+open:
+  - point: Nothing follows about how soon a walk comes to the weights, nor about the walk of the picture.
+    why: True. Both stand under what is not proved; the claim of the picture now names its length and its step.
+  - point: For a step to the left the script took 1 - (1 - right) for the way back, which differs from right in the last digit.
+    why: True. It now takes right itself.
+  - point: Both judges let a step pass that was taken at an exact tie.
+    why: True. Both now hold the second number against the chance itself, and a lie at a tie is refused.
+  - point: The counts of visits and of moves are not modelled.
+    why: True. The contract counts them.

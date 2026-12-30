@@ -132,11 +132,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:46ebad183705a853d95fa7185e6d205004338552c827b913f38dfdeca3ec3e10` |
+| Contract | version 1, `sha256:8eb675d4e7dbbcaf17225ec88d5cfeaa3e6fd9f1bc026edcb11fd734965aa460` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/nlms-adaptive-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:470dec911d1b6e5a5b7ce534c2f6d989b63d3815ffd14014bab08743edb964e5` |
+| Package | `sha256:4aabf7c83b6a6a08a317abc3dc3a9833cb0bbcfcb06bf19f06f5fbb84e023e56` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

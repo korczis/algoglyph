@@ -92,7 +92,7 @@ claims:
     readout: Largest miss of the cubic
     expect: { below: 0.5 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "farrow-interpolator",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,7 +31,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions, that four fixed filters and Horner's rule give what the weights of Lagrange give at every place, that the cubic goes through its four samples, that a signal that is a cubic is read exactly and by how much a fourth power is missed, that the value does not jump where the whole part of the delay grows by one, that reading from the other side gives the same, that a whole delay gives back the samples, that no output depends on the delay at another sample, and that every reference case has the values stated. Nothing proves how far a tone is missed, that the slope is smooth, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model over fractions, that four fixed filters and Horner's rule give what the weights of Lagrange give at every place, that the cubic goes through its four samples, that a signal is read exactly wherever the four samples are of one cubic and by how much a fourth power is missed, that the value does not jump where the whole part of the delay grows by one, that reading from the other side gives the same, that a whole delay gives back the samples, that no output depends on the delay at another sample, and that every reference case has the values stated. Nothing proves how far a tone is missed, that the slope is smooth, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.FarrowInterpolator",
@@ -136,12 +136,12 @@
     },
     "complexity": "O(n) for n samples, with the same work for every delay"
   },
-  "declarations_digest": "sha256:79cb6489d4ef69b8238462d016f162681b5d28e76c5ed1229fb2e226ea694944",
+  "declarations_digest": "sha256:5cf30b22414b31e39b9e6a15a7e08508cb3146b1e9c6459424e98fa00aa654ea",
   "sources": {
-    "entry": "sha256:f8e3a012e3c7ccc3716ee58df8b0635ec57b3091d76205be27b368d23c7a5997",
+    "entry": "sha256:d22f94fe89c9693eedb9fcb16a0b024b3ce428e6d859f5ed725d747d3d3c0438",
     "rhai": "sha256:2fc54488815444c4b35429e0d32ea13f4b5141a460aee2147e95c693f237b833",
     "cases": "sha256:825c70b8550392320657c4a7e96075e32e0fbfa3753ff6592a95257d1c10d411",
-    "readme": "sha256:f8e3a012e3c7ccc3716ee58df8b0635ec57b3091d76205be27b368d23c7a5997",
+    "readme": "sha256:d22f94fe89c9693eedb9fcb16a0b024b3ce428e6d859f5ed725d747d3d3c0438",
     "lean": "sha256:e6cf759ccc4c32539e7e5acbb9f363936a5e54f4bcfe17e3f2a82a3b829b3aee"
   },
   "versions": {
@@ -194,7 +194,11 @@
     {
       "version": 1,
       "digest": "sha256:79cb6489d4ef69b8238462d016f162681b5d28e76c5ed1229fb2e226ea694944"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:5cf30b22414b31e39b9e6a15a7e08508cb3146b1e9c6459424e98fa00aa654ea"
     }
   ],
-  "digest": "sha256:2a5a015b5c5aa8534cc7ce3ef8d2b466dca5c57f76fcc81426b1ced1b89337c0"
+  "digest": "sha256:b996eeb0a922005dc0e7e6f8b090536e645629c4a89b7bc89d64d96d80766462"
 }

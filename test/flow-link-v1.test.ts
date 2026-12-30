@@ -21,8 +21,10 @@ describe('version 1 links stay readable (fixtures frozen before version 2 existe
     if (r.ok && frozen.ok) expect(serialiseGraph(r.doc)).toBe(serialiseGraph(frozen.doc));
   });
 
-  it('covers every preset the editor offers', () => {
-    expect(V1.links.map((f) => f.preset).sort()).toEqual(PRESETS.map((p) => p.id).sort());
+  it('every example of that time is still offered; a later one has no version 1 link', () => {
+    const now = PRESETS.map((p) => p.id);
+    expect(V1.links.map((f) => f.preset).filter((id) => !now.includes(id))).toEqual([]);
+    expect(now.filter((id) => !V1.links.some((f) => f.preset === id))).toEqual(['function']);
   });
 
   it.each(V1.links)('$preset: export and import give the document back', (f) => {

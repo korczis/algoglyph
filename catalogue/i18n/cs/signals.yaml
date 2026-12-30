@@ -1,0 +1,629 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  adaptive-noise-cancelling:
+    title: Adaptivní potlačení šumu
+    summary: Adaptivní filtr tvaruje referenční záznam šumu tak, aby od hlavního signálu odečetl korelovaný šum.
+    of: sha256:efb0eb02d8db6747
+  additive-gibbs:
+    title: Aditivní syntéza a Gibbsův jev
+    summary: Obdélníkový a pilový průběh složený z harmonických a překmit, který nikdy nezmizí.
+    of: sha256:537c83130001d88b
+  adpcm:
+    title: Adaptivní diferenční PCM
+    summary: Kvantuje chybu predikce s krokem, který se přizpůsobuje její nedávné velikosti.
+    of: sha256:d9372f3480d36760
+  adsb-cpr:
+    title: Dekódování polohy ADS-B
+    summary: Kompaktní hlášení polohy ze dvou rámců spojená do zeměpisné šířky a délky.
+    of: sha256:db08b53c94c26441
+  affine-projection:
+    title: Algoritmus afinní projekce
+    summary: Promítá aktualizaci vah na lineární obal několika posledních vstupních vektorů a na barevném vstupu konverguje rychleji než NLMS.
+    of: sha256:7bc2c63562e4a612
+  allpass-filter:
+    title: Fázovací filtr (all-pass)
+    summary: "Kolem roku 1960 chtěl Manfred Schroeder v Bellových laboratořích sál postavený z elektroniky. Zpožďovací smyčka dává ozvěny, ale také zvoní: kmitočty, které se do smyčky vejdou, se vracejí pokaždé silnější. Zjistil, že jediný součin navíc toto zvonění odstraní."
+    of: sha256:dedc21cfe23eefd8
+  allpass-phaser:
+    title: Phaser z fázovacích článků
+    summary: Flanger potřebuje zpoždění. Phaser získává své zářezy z filtru, který zdánlivě nedělá vůbec nic.
+    of: sha256:d8c26e4f7a615a38
+  am-envelope-detector:
+    title: Obálková detekce AM
+    summary: Zvuk amplitudově modulované stanice, přečtený z délky jejích vzorků IQ. Délka je obálka, její klouzavý průměr je nosná a to, co zbývá nad nosnou, je po vydělení nosnou sama zpráva. Přesně to dělá přijímač leteckého pásma, jakmile si z pásma odfiltruje svůj kanál.
+    of: sha256:72cb80e3ecabd0a8
+  bandpass-sampling:
+    title: Pásmové vzorkování
+    summary: Vzorkuje úzkopásmový signál pod dvojnásobkem jeho nejvyššího kmitočtu; vzorkovací kmitočet volí tak, aby se pásmo přeložilo bez překryvu.
+    of: sha256:33a61cfd68f45bf2
+  bartlett-method:
+    title: Bartlettův průměrovaný periodogram
+    summary: Průměruje periodogramy nepřekrývajících se úseků, čímž snižuje rozptyl za cenu rozlišení.
+    of: sha256:e6a652da99d5077f
+  bilateral-filter:
+    title: Bilaterální filtr
+    summary: Průměruje sousedy s vahami podle prostorové vzdálenosti i rozdílu intenzit, takže vyhlazuje a zachovává hrany.
+    of: sha256:bddaf2c9a5ed27e5
+  bilinear-transform:
+    title: Bilineární transformace
+    summary: "Analogový filtr se zapisuje jediným písmenem: s. Jedna lomeno s je integrál, kondenzátor, který se nabíjí. Počítač integrál nemá. Má vzorky a má zpoždění: předchozí vzorek."
+    of: sha256:3ec3f9b152350d50
+  biquad-filters:
+    title: Bikvadratické filtry, póly a nuly
+    summary: Posouvání pólů a nul v rovině z a sledování, jak se podle nich mění kmitočtová charakteristika.
+    of: sha256:a5a84c4bfb01a26a
+  blackman-tukey:
+    title: Blackmanův–Tukeyův odhad spektra
+    summary: Odhadnutou autokorelaci vynásobí oknem a Fourierovou transformací z ní získá vyhlazené výkonové spektrum.
+    of: sha256:379515aabd8ce4c5
+  blit-oscillator:
+    title: Oscilátor z pásmově omezeného sledu impulsů
+    summary: Generuje pilové a obdélníkové průběhy bez aliasingu integrací pásmově omezeného sledu impulsů.
+    of: sha256:878833f04dd19112
+  bs1770-loudness:
+    title: Hlasitost podle ITU-R BS.1770
+    summary: K-vážení, střední kvadratický výkon a hradlování dávají integrovanou hlasitost v LUFS, používanou k normalizaci ve vysílání.
+    of: sha256:9a54bd1508038bcc
+  burg-maximum-entropy:
+    title: Burgova metoda maximální entropie
+    summary: Odhaduje koeficienty odrazu minimalizací dopředné a zpětné chyby predikce a dává ostrá spektra z krátkých záznamů.
+    of: sha256:9fa692637b07c8d5
+  butterworth-filter:
+    title: Butterworthův filtr
+    summary: "Stephen Butterworth chtěl filtr, který se vším, co propustí, zachází stejně. V roce 1930 to bylo vzácné: filtry se stavěly z cívek a kondenzátorů a jejich zisk se v propustném pásmu vlnil nahoru a dolů."
+    of: sha256:fe8ef4d0a3d566e8
+  ca-cfar:
+    title: Detekce CFAR s průměrováním buněk
+    summary: Práh radarové detekce nastavuje podle středního výkonu okolních referenčních buněk, aby četnost falešných poplachů zůstala konstantní.
+    of: sha256:be0ebcdd7e9bf8a8
+  canny-edge-detector:
+    title: Cannyho detektor hran
+    summary: Gaussovské vyhlazení, gradient, potlačení nemaxim a prahování s hysterezí dávají tenké souvislé hrany.
+    of: sha256:b93cec776ba45974
+  celp:
+    title: Lineární predikce s kódovým buzením (CELP)
+    summary: Vybírá buzení z kódové knihy analýzou pomocí syntézy podle percepčně vážené chyby.
+    of: sha256:ccab862b93ddfb90
+  cepstral-pitch:
+    title: Kepstrální detekce výšky tónu
+    summary: Najde základní periodu jako vrchol inverzní Fourierovy transformace logaritmu amplitudového spektra.
+    of: sha256:9d1a9306e4cdf202
+  channel-vocoder:
+    title: Kanálový vokodér
+    summary: Obálky pásem modulačního hlasu řídí zisky odpovídajících pásem nosného signálu.
+    of: sha256:ac7a27223c7cd365
+  chebyshev-filter:
+    title: Čebyševův filtr
+    summary: Filtr s několika málo póly nemůže být zároveň plochý v propustném pásmu a strmý na jeho okraji. Butterworthův filtr vynaloží vše, co má, na plochost v nule, a proto se od ní směrem k okraji odchyluje čím dál víc. Tento filtr rozloží stejnou odchylku po celém pásmu.
+    of: sha256:c60232899b8e662e
+  chirp-z-transform:
+    title: Chirp z-transformace
+    summary: Vyčíslí z-transformaci na spirálovém oblouku tak, že DFT přepíše jako konvoluci s chirpem a spočítá ji pomocí FFT.
+    of: sha256:a5f9eeec7dc9dbc4
+  chroma-features:
+    title: Chroma profil tónových tříd
+    summary: Skládá spektrální energii do dvanácti tónových tříd, a popisuje tak harmonii nezávisle na oktávě.
+    of: sha256:5266bdbb3b7ff2fd
+  cic-decimator:
+    title: Decimační filtr CIC
+    summary: Filtr, který výrazně sníží vzorkovací kmitočet pouhým sčítáním. Při vysokém kmitočtu vede průběžné součty, většinu hodnot zahodí a ze zbylých počítá rozdíly. Hardwarové přijímače ho řadí hned za převodník, kde by jinak byly třeba miliony násobení za sekundu.
+    of: sha256:f4ba82353f66ed66
+  comb-filter:
+    title: Hřebenový filtr
+    summary: Promluvte do dlouhé trubky a hlas se vrátí dutý. Vzdálený konec ho o okamžik později pošle zpět a oba zvuky se setkají. Tón, jehož perioda se do zpoždění vejde právě celočíselně, se zdvojnásobí, a ten, který je o půl otáčky posunutý, se vyruší.
+    of: sha256:b6af45e4413a4b81
+  constant-modulus-algorithm:
+    title: Algoritmus konstantního modulu
+    summary: Slepě ekvalizuje kanál tak, že obálku výstupu vede ke konstantnímu modulu.
+    of: sha256:c4b158cc160766e7
+  constant-q-transform:
+    title: Transformace s konstantním Q
+    summary: Spektrální transformace s geometricky rozmístěnými biny a stálým poměrem středního kmitočtu k šířce pásma, který odpovídá hudební výšce.
+    of: sha256:5954409e33dac51c
+  costas-loop:
+    title: Costasova smyčka
+    summary: Obnovuje fázi nosné signálu s potlačenou nosnou ze součinu soufázové a kvadraturní větve.
+    of: sha256:fab59380871f785c
+  coupled-form-oscillator:
+    title: Sinusový oscilátor ve vázaném tvaru
+    summary: Rotační rekurze se dvěma stavy vytváří stabilní sinusovku se dvěma násobeními na vzorek.
+    of: sha256:de462fd10607956d
+  daubechies-dwt:
+    title: Vlnková transformace Daubechies
+    summary: Signál rozdělený na detail a aproximaci, oktávu po oktávě.
+    of: sha256:433c6b9600b33cc5
+  dct-ii:
+    title: Diskrétní kosinová transformace
+    summary: DCT-II soustředí energii hladkých signálů do několika koeficientů díky kosinům se sudou symetrií na obou koncích.
+    of: sha256:e2a79677a6b9d864
+  de-emphasis:
+    title: De-emfáze
+    summary: Poslední filtr přijímače FM a druhá polovina toho, který je ve vysílači. Stanice před vysíláním zesílí výšky o známou míru a přijímač je o tutéž míru zeslabí. Hudba je zpátky taková, jaká byla, a šum, který přidala cesta, je slabší.
+    of: sha256:e7709041c9d4a810
+  delay-and-sum-beamformer:
+    title: Tvarování svazku metodou zpoždění a součtu
+    summary: Srovná kanály pole snímačů o zpoždění zvoleného směru a sečte je, čímž tam nasměruje citlivost.
+    of: sha256:e75c5411bc1d396f
+  delta-modulation:
+    title: Delta modulace
+    summary: Přenáší jeden bit na vzorek, který schodovitému sledovači říká, zda má stoupnout, nebo klesnout.
+    of: sha256:042a66d200679079
+  delta-sigma-modulation:
+    title: Modulace delta-sigma
+    summary: Integrátor a jednobitový kvantizér ve smyčce převzorkují signál a kvantovací šum přesunou k vysokým kmitočtům.
+    of: sha256:b0a03d9ae4ccad9d
+  digital-pll:
+    title: Digitální fázový závěs
+    summary: Oscilátor, který najde tón a drží se ho. Při každém vzorku změří úhel mezi tónem a sebou, o část tohoto úhlu se pootočí a o menší část upraví svůj kmitočet. Přijímač stereofonního FM takto zavěsí oscilátor na pilotní tón 19 kHz a odvodí z něj nosnou 38 kHz pro rozdílový signál a nosnou 57 kHz pro data stanice.
+    of: sha256:5472753bed00cd0a
+  digital-waveguide:
+    title: Syntéza číslicovým vlnovodem
+    summary: Dvě zpožďovací linky nesou postupné vlny v opačných směrech a filtry na koncích modelují ztráty a odrazy.
+    of: sha256:301c167a5a846ecf
+  direct-digital-synthesis:
+    title: Přímá digitální syntéza
+    summary: "Laditelná sinusovka z celých čísel: fázový registr roste při každém vzorku o totéž slovo a jednou za periodu přeteče a jeho horní bity vyhledají sinus v tabulce. Takto softwarové rádio posouvá kanál do středu svého pásma a generátor signálu nastavuje svůj kmitočet."
+    of: sha256:f85ba050228c5324
+  dp-beat-tracking:
+    title: Sledování dob dynamickým programováním
+    summary: Volí časy dob tak, aby padly na výrazné nástupy a rozestupy mezi nimi zůstaly blízké globálnímu tempu.
+    of: sha256:613743ba91a4c20e
+  dynamic-range-compressor:
+    title: Kompresor dynamiky
+    summary: Posluchačův pokoj má svůj vlastní šum a reproduktor má nejhlasitější zvuk, jaký dokáže vydat. Mezi tyto dvě meze se musí vejít vše, co zaznělo mezi šepotem a křikem. Kompresor tuto vzdálenost zmenší tím, že hlasitá místa ztlumí.
+    of: sha256:7b16e36a57b4c533
+  elliptic-filter:
+    title: Návrh eliptického (Cauerova) filtru
+    summary: Rovnoměrné zvlnění v obou pásmech dává nejužší přechodové pásmo pro daný řád.
+    of: sha256:39bfe91c80eac0f2
+  esprit:
+    title: ESPRIT
+    summary: Odhaduje kmitočty z rotační invariance mezi dvěma posunutými kopiemi signálového podprostoru.
+    of: sha256:03316ae4715aa9f1
+  farrow-interpolator:
+    title: Farrowovo proměnné zlomkové zpoždění
+    summary: Zpozdit zvuk o tři vzorky znamená uchovat ho a číst o tři místa zpátky. Zpozdit ho o tři a čtvrt znamená vědět, jaký byl zvuk mezi dvěma vzorky. A když se zpoždění hýbe, třeba při vibratu, je to místo mezi nimi pokaždé jiné.
+    of: sha256:7ee4a682a5c9d26b
+  fast-block-lms:
+    title: Blokový LMS v kmitočtové oblasti
+    summary: Provádí LMS po blocích s konvolucí a korelací pomocí FFT, takže jsou dlouhé potlačovače ozvěny výpočetně dostupné.
+    of: sha256:4868266b652359fb
+  fastica:
+    title: FastICA
+    summary: Oddělí smíchané zdroje iterací pevného bodu, která maximalizuje negaussovskost každé projekce.
+    of: sha256:3c71980212adfe0a
+  feedback-delay-network:
+    title: Zpětnovazební síť zpožďovacích linek
+    summary: Několik zpožďovacích linek smíchaných ortogonální zpětnovazební maticí tvoří dozvukovou jednotku s nastavitelným dozníváním v každém pásmu.
+    of: sha256:34dbaaeb0630cb8f
+  fft-butterfly:
+    title: Rychlá Fourierova transformace
+    summary: Motýlky radix-2 skládají transformace poloviční velikosti po bitově reverzním přeskládání.
+    of: sha256:5d5ea207775bfb05
+  flanger-chorus:
+    title: Flanger a chorus
+    summary: Pusťte jednu nahrávku na dvou přístrojích najednou. Dokud běží společně, o druhém není slyšet nic. Jeden trochu zpomalte a zvuk zdutní a to duté místo klouže přes všechny výšky.
+    of: sha256:a6140420f9e9d77f
+  floyd-steinberg-dithering:
+    title: Floydova–Steinbergova difuze chyby
+    summary: Kvantuje každý pixel a jeho chybu rozloží mezi dosud nenavštívené sousedy s vahami 7, 3, 5 a 1 šestnáctin.
+    of: sha256:6b5d1a27169a58a1
+  fm-quadrature-demodulation:
+    title: Kvadraturní demodulace FM
+    summary: "Rozhlasová stanice FM přijatá z komplexních vzorků: zvuk je rychlost otáčení fáze nosné a nad ním leží stereo, pilotní tón a RDS."
+    of: sha256:65843b6918cd9d11
+  fm-synthesis:
+    title: FM syntéza a Besselova postranní pásma
+    summary: Jeden oscilátor moduluje kmitočet druhého; postranní pásma jsou vážena Besselovými funkcemi.
+    of: sha256:8d39a55ea7246237
+  formant-synthesis:
+    title: Kaskádně-paralelní formantová syntéza
+    summary: Tvaruje hlasivkový zdroj rezonátory na formantových kmitočtech, a syntetizuje tak samohlásky a řeč.
+    of: sha256:1342844a82db421d
+  fourier-epicycles:
+    title: Stroj na epicykly
+    summary: Řetěz otáčejících se kružnic, jedna na každý Fourierův koeficient, překresluje uzavřenou křivku. Když se členy ubírají, rozpouštějí se jako první rohy.
+    of: sha256:a516ad9f4970b652
+  gardner-timing-recovery:
+    title: Gardnerův detektor chyby časování
+    summary: Odhaduje chybu časování symbolů ze dvou vzorků na symbol, nezávisle na fázi nosné.
+    of: sha256:5368865d43fa53fa
+  gcc-phat:
+    title: Odhad časového zpoždění GCC-PHAT
+    summary: Před korelací vybělí křížové spektrum dvou mikrofonů, takže vrchol zpoždění zůstane ostrý i v dozvuku.
+    of: sha256:48f4df7b0b5301f6
+  goertzel-algorithm:
+    title: Goertzelův algoritmus
+    summary: "Kolik jednoho kmitočtu blok vzorků obsahuje, bez celé Fourierovy transformace: rekurze se dvěma hodnotami projde vzorky s jedním násobením na každý a její poslední dvě hodnoty dají kvadrát velikosti transformace na tomto kmitočtu."
+    of: sha256:dca6150967c4f5f4
+  gold-codes:
+    title: Goldovy kódy pro rozprostřené spektrum
+    summary: Operací XOR dvou preferovaných m-posloupností získá velké rodiny kódů s omezenou vzájemnou korelací, jaké používá GPS.
+    of: sha256:996682bf29cc5918
+  granular-synthesis:
+    title: Granulární syntéza
+    summary: Překrývá mnoho krátkých zvukových zrn s oknem o zvolené hustotě, výšce a poloze a skládá z nich zvukové textury.
+    of: sha256:3925608d954e22ef
+  halfband-decimation:
+    title: Půlpásmový decimační filtr
+    summary: Filtr, který sníží vzorkovací kmitočet na polovinu a nestojí téměř nic. Řeže přesně uprostřed původního pásma a takový filtr může mít na každém druhém místě nulu. Zbytek je sám sobě zrcadlovým obrazem, takže se o každé násobení dělí dva vzorky. Přijímač jich řadí několik za sebou, každý s polovičním kmitočtem oproti předchozímu.
+    of: sha256:f94e677f99dd8bb3
+  harris-corner-detector:
+    title: Harrisův detektor rohů
+    summary: Hodnotí rohy podle vlastních čísel strukturního tenzoru lokálního gradientu.
+    of: sha256:c08a490a2b5a2a9a
+  hilbert-analytic:
+    title: Hilbertova transformace a analytický signál
+    summary: Obálka a okamžitý kmitočet signálu získané z jeho analytického protějšku.
+    of: sha256:5c6c716ce16d2f68
+  histogram-equalisation:
+    title: Ekvalizace histogramu
+    summary: Převádí úrovně šedi přes kumulativní histogram, takže výstupní histogram je zhruba plochý.
+    of: sha256:1167532f9fc76eb4
+  hough-transform:
+    title: Houghova transformace pro přímky
+    summary: Každý hranový pixel hlasuje pro všechny přímky, které jím procházejí, v prostoru rho-theta; maxima v akumulátoru jsou přímky.
+    of: sha256:da083fcb93e5817e
+  human-pointing:
+    title: Ruka na myši
+    summary: "Ukazatel se pohybuje tak, jak jím pohybuje ruka: ke vzdálenějším a menším cílům to trvá déle, každý pohyb zrychlí a zpomalí po mírném oblouku, dlouhé pohyby cíl přejedou a opraví se a každý skončí na svém cíli."
+    of: sha256:6cf8b137644cd752
+  inverse-variance-sensor-fusion:
+    title: Fúze senzorů vážená převráceným rozptylem
+    summary: Sloučí zašuměná měření jedné veličiny do jediného odhadu tak, že každé váží jeho přesností, takže spolehlivé senzory mají větší váhu.
+    of: sha256:9ee3a0639c7f99d1
+  karplus-strong:
+    title: Karplusova–Strongova drnknutá struna
+    summary: Šumový impuls obíhající zpožďovací linkou a dvoubodovým průměrem doznívá jako drnknutá struna.
+    of: sha256:04bec4bf447cf204
+  lagrange-fractional-delay:
+    title: Lagrangeovo zlomkové zpoždění
+    summary: Filtr FIR, jehož koeficienty jsou váhy Lagrangeovy interpolace, zpozdí signál o neceločíselný počet vzorků.
+    of: sha256:551275322b39c657
+  lanczos-resampling:
+    title: Lanczosovo převzorkování
+    summary: Interpoluje jádrem sinc s oknem ze širší funkce sinc, což je úsporná aproximace ideální rekonstrukce.
+    of: sha256:ada9b75414d95382
+  laplacian-pyramid:
+    title: Laplaceova pyramida
+    summary: Ukládá obraz jako pásmové rozdíly mezi po sobě jdoucími rozostřenými a podvzorkovanými úrovněmi; slouží k prolínání a kódování.
+    of: sha256:bf83548813ea18f4
+  lbg-vector-quantisation:
+    title: Návrh vektorového kvantizéru LBG
+    summary: Rozšiřuje a zpřesňuje kódovou knihu dělením a Lloydovými iteracemi, aby minimalizoval průměrné zkreslení.
+    of: sha256:7caf6026a42facaa
+  levinson-durbin:
+    title: Levinsonova–Durbinova rekurze
+    summary: Řeší toeplitzovské normální rovnice v O(p na druhou) a cestou dává koeficienty odrazu pro každý řád modelu.
+    of: sha256:59affa7d4c52adde
+  lifting-scheme:
+    title: Lifting schéma pro vlnky
+    summary: Skládá vlnkovou transformaci z kroků rozdělení, predikce a aktualizace, které jsou invertovatelné na místě.
+    of: sha256:31ebc9b94175c1a4
+  line-spectral-pairs:
+    title: Čárové spektrální páry
+    summary: Vyjadřují koeficienty LPC jako prokládané kořeny na jednotkové kružnici, které se robustně kvantují a interpolují.
+    of: sha256:640c9e133e6cb36a
+  linear-predictive-coding:
+    title: Lineární prediktivní kódování
+    summary: Modeluje řeč jako buzení procházející celopólovým filtrem hlasového traktu, který odhaduje lineární predikcí.
+    of: sha256:6344288da4a6c956
+  lms-adaptive-filter:
+    title: Adaptivní filtr LMS
+    summary: V roce 1960 chtěli Bernard Widrow a jeho student Marcian Hoff obvod, který se učí ze svých chyb. Pravidlo, které zapsali, má jeden řádek. Dnes je v modemech, v telefonech, které ruší vlastní ozvěnu, a ve sluchátkách, která potlačují hluk letadla.
+    of: sha256:1ea96b073b88bfea
+  lomb-scargle:
+    title: Lombův–Scargleův periodogram
+    summary: Pro každý zkoušený kmitočet proloží sinusovky metodou nejmenších čtverců, a najde tak periodicitu v nerovnoměrně vzorkovaných datech.
+    of: sha256:c4534278481eabba
+  malvar-demosaicing:
+    title: Gradientně korigovaná interpolace Bayerovy mozaiky
+    summary: Chybějící barevné vzorky Bayerovy mozaiky interpoluje bilineárně s korekcí laplaciánem známého kanálu.
+    of: sha256:a4be8dd4e74d0836
+  matched-filter:
+    title: Přizpůsobený filtr
+    summary: Přijímač často přesně ví, na co čeká. Tvar pulzu je domluvený. Neví, kdy pulz přijde, jak bude silný a co s ním udělá šum.
+    of: sha256:3a9c4e4d7dee1d00
+  mcaulay-quatieri:
+    title: Sinusová analýza a resyntéza
+    summary: Sleduje spektrální vrcholy od rámce k rámci a zvuk znovu složí jako součet sinusovek s interpolovanou amplitudou a fází.
+    of: sha256:46286dde83666718
+  mdct-tdac:
+    title: MDCT s potlačením aliasingu v časové oblasti
+    summary: Překryvná transformace oken s 50% překryvem, která je kriticky vzorkovaná a umožňuje dokonalou rekonstrukci.
+    of: sha256:fcdc04556c06d770
+  mfcc:
+    title: Melovské kepstrální koeficienty
+    summary: Energie melovské banky filtrů, logaritmus a DCT dávají úsporný popis spektrální obálky řeči a zvuku.
+    of: sha256:b7cbdfd3f5b10ade
+  mls-impulse-response:
+    title: Měření posloupností maximální délky
+    summary: Budí systém pseudonáhodnou binární posloupností a jeho impulsní odezvu získá kruhovou vzájemnou korelací.
+    of: sha256:8c05c189f79a80b5
+  modal-synthesis:
+    title: Modální syntéza
+    summary: Sčítá banku exponenciálně doznívajících rezonátorů, jejichž kmitočty a tlumení vycházejí z módů kmitajícího tělesa.
+    of: sha256:d22e716244c5286d
+  modulation-and-demodulation:
+    title: Modulace a demodulace
+    summary: "Zpráva vložená na nosnou a přečtená zpět: každá modulace, kterou jádro zná, vyslaná, zarušená a přijatá, s chybovostí porovnanou s teorií."
+    of: sha256:eeb9d758e4d8ac05
+  moog-ladder-filter:
+    title: Moogův žebříkový filtr
+    summary: Čtyři malé filtry stojí za sebou jako příčky žebříku a od poslední vede drát zpátky k první. Robert Moog ho v šedesátých letech postavil z dvojic tranzistorů a jeho patent z roku 1969 z něj udělal nejkopírovanější filtr v hudbě.
+    of: sha256:c34ef3ce1f74085d
+  morlet-cwt:
+    title: Spojitá vlnková transformace s Morletovou vlnkou
+    summary: Koreluje signál se škálovanými komplexními sinusovkami v gaussovském okně a dává mapu jeho energie v čase a měřítku.
+    of: sha256:2009984197ca1516
+  morphological-opening:
+    title: Morfologické otevření a uzavření
+    summary: Eroze následovaná dilatací, nebo naopak, odstraní strukturním prvkem malé skvrny, nebo zaplní malé díry.
+    of: sha256:d924f406f6646470
+  mu-law-companding:
+    title: Kompandování mu-law
+    summary: Logaritmická komprese před 8bitovým kvantováním dává telefonní řeči téměř konstantní relativní chybu.
+    of: sha256:206ce2c00509660f
+  multitaper-spectrum:
+    title: Thomsonova metoda multitaper
+    summary: Průměruje spektra získaná s ortogonálními Slepianovými okny, čímž snižuje zároveň rozptyl i prosakování.
+    of: sha256:0ea3b943ce50378b
+  music-pseudospectrum:
+    title: MUSIC
+    summary: Určuje sinusovky nebo úhly příchodu jako vrcholy tam, kde jsou směrové vektory ortogonální k šumovému podprostoru.
+    of: sha256:c48b3bfa0b0a19d9
+  mvdr-beamformer:
+    title: Tvarování svazku MVDR (Capon)
+    summary: Minimalizuje výstupní výkon při jednotkovém zisku ve směru pohledu a adaptivně potlačuje rušivé zdroje.
+    of: sha256:fa984cb3993be179
+  nlms-adaptive-filter:
+    title: Normalizovaný LMS
+    summary: Telefon ruší vlastní ozvěnu a nemůže předem vědět, jestli jeho majitel šeptá, nebo křičí. V roce 1967 zveřejnili Jin-iči Nagumo a Acuhiko Noda pravidlo pro učení neznámé soustavy, kterému na tom nezáleží. Je to staré pravidlo LMS s jedním dělením navíc.
+    of: sha256:e8d61180c20255a9
+  noise-colours:
+    title: Bílý, růžový a hnědý šum
+    summary: Šum, jehož výkon klesá o 0, 3 a 6 dB na oktávu, a filtry, které ho zabarvují.
+    of: sha256:6fba6707968ad930
+  noise-shaping:
+    title: Tvarování šumu
+    summary: Vrací kvantovací chybu přes filtr zpět, a přesouvá tak její spektrum tam, kde je nejméně slyšet.
+    of: sha256:654b1eaf4d7a7b39
+  non-local-means:
+    title: Odšumění metodou non-local means
+    summary: Průměruje pixely, jejichž okolní výřezy vypadají podobně, ať jsou v obrazu kdekoli.
+    of: sha256:f861d9d3bfb3d7d9
+  ofdm-modulation:
+    title: OFDM
+    summary: Rozprostře data na mnoho ortogonálních podnosných inverzní FFT a přidá cyklický prefix, který pohltí vícecestné šíření.
+    of: sha256:3da56f3eb3a8c33e
+  on-off-keyed-bursts:
+    title: Dávky s klíčováním OOK
+    summary: "Krátká dávka impulsů nalezená v zašuměném pásmu a poté změřená: jak dlouho trval každý impuls a každá mezera, v mikrosekundách."
+    of: sha256:6d3ef6c599596686
+  one-euro-filter:
+    title: Filtr One Euro krok za krokem
+    summary: "Zašuměný ukazatel vyhlazený dolní propustí, jejíž mezní kmitočet roste s rychlostí: v klidu je stabilní, při pohybu rychlý."
+    of: sha256:8a882b5c1858c663
+  orthogonal-matching-pursuit:
+    title: Orthogonal matching pursuit (OMP)
+    summary: Hladově vybírá atom slovníku nejvíce korelovaný s reziduem a pak všechny vybrané atomy znovu proloží metodou nejmenších čtverců.
+    of: sha256:7cfe5681c7bdc031
+  otsu-threshold:
+    title: Otsuovo prahování
+    summary: K binarizaci obrazu zvolí úroveň šedi, která maximalizuje mezitřídní rozptyl histogramu.
+    of: sha256:707482f6e48edc3b
+  overlap-add-convolution:
+    title: Rychlá konvoluce po blocích (overlap-add)
+    summary: "V roce 1965 byla publikována rychlá Fourierova transformace a o rok později Thomas Stockham ukázal, co znamená pro filtry. Věta byla stará: konvoluce dvou signálů je násobení jejich spekter. S rychlou transformací vyšla cesta tam a zpět najednou levněji než cesta přímá."
+    of: sha256:7ee47143eb56b1f3
+  parks-mcclellan:
+    title: Parksův–McClellanův FIR s rovnoměrným zvlněním
+    summary: Navrhuje optimální filtr FIR s lineární fází Remezovým výměnným algoritmem pro Čebyševovu aproximaci.
+    of: sha256:20cf761e6e0c4aa5
+  partitioned-convolution:
+    title: Dělená konvoluce s nulovou latencí
+    summary: Rozdělí dlouhou impulsní odezvu na rostoucí části, takže konvoluční dozvuk běží bez zpoždění mezi vstupem a výstupem.
+    of: sha256:a714bb49b6f6b14f
+  perceptual-entropy:
+    title: Percepční práh maskování
+    summary: Z rozprostření mezi Barkovými pásmy a z tonality odhaduje, kolik kvantovacího šumu každé pásmo skryje.
+    of: sha256:fd8ca3ab954d2da2
+  perona-malik-diffusion:
+    title: Peronova–Malikova anizotropní difuze
+    summary: Rozptyluje intenzitu s vodivostí, která u silných gradientů klesá, takže vyhlazuje oblasti, ale ne hrany.
+    of: sha256:9ee26cc8db2cbf4b
+  phase-vocoder:
+    title: Fázový vokodér
+    summary: Upravuje rámce STFT a konzistentně posouvá fázi, takže čas lze protáhnout a výšku tónu posunout nezávisle na sobě.
+    of: sha256:f718e5a7e77d3731
+  polyblep:
+    title: Oscilátor PolyBLEP
+    summary: Opraví každou nespojitost naivního průběhu krátkým polynomiálním pásmově omezeným skokem, a potlačí tak aliasing.
+    of: sha256:5f28c8bb22993a28
+  polyphase-quadrature-filter:
+    title: Banka filtrů pseudo-QMF
+    summary: Kosinově modulovaný prototyp dělí zvuk na 32 podpásem s téměř dokonalou rekonstrukcí, jako v MPEG-1 vrstvách I a II.
+    of: sha256:19f5560dfc3a2e38
+  polyphase-resampler:
+    title: Polyfázové převzorkování v racionálním poměru
+    summary: Signál převedený z jednoho vzorkovacího kmitočtu na jiný v poměru L/M. V principu se za každý vzorek vloží L − 1 nul, výsledek vyhladí dolní propust a ponechá se každá M-tá hodnota. Polyfázový tvar počítá jen ty hodnoty, které se ponechají, a v nich jen ty součiny, které nenarazí na nulu. Výsledek je stejný do posledního součinu.
+    of: sha256:02e81b454c697e4f
+  prony-method:
+    title: Pronyho metoda
+    summary: Proloží rovnoměrně rozloženými vzorky součet tlumených komplexních exponenciál pomocí lineární predikce a kořenů polynomu.
+    of: sha256:5fe99ba86428dd7c
+  pyin-pitch:
+    title: Pravděpodobnostní YIN
+    summary: Uchovává pro každý rámec několik kandidátů výšky z YIN a skrytým Markovovým modelem jimi proloží hladkou dráhu.
+    of: sha256:04422b3606db9b65
+  qam-modulation:
+    title: Kvadraturní amplitudová modulace
+    summary: Přiřazuje skupiny bitů bodům konstelace I/Q a demoduluje rozhodnutím podle nejbližšího bodu.
+    of: sha256:6d955800ab10268e
+  qmf-filter-bank:
+    title: Banka kvadraturních zrcadlových filtrů
+    summary: Dělí signál na dvě pásma s polovičním vzorkovacím kmitočtem, jejichž aliasing se při rekonstrukci vyruší.
+    of: sha256:f7e52624bb1375fa
+  quadratic-peak-interpolation:
+    title: Kvadratická interpolace spektrálního vrcholu
+    summary: Proloží spektrálním vrcholem a jeho dvěma sousedy v dB parabolu a odhadne kmitočet mezi biny.
+    of: sha256:79ee96b3840b91db
+  quantisation-noise:
+    title: Šum rovnoměrného kvantování
+    summary: Zaokrouhlení na rovnoměrnou mřížku přidá chybu s rozptylem q na druhou děleno dvanácti, asi 6 dB SNR na bit.
+    of: sha256:51d5b1b94fbf2421
+  rader-fft:
+    title: Raderova FFT prvočíselné délky
+    summary: Převádí DFT prvočíselné délky na cyklickou konvoluci délky N-1 pomocí primitivního kořene modulo N.
+    of: sha256:ec1c3cdbd1f272ce
+  raised-cosine-pulse-shaping:
+    title: Tvarování pulzů zdviženým kosinem
+    summary: Vysílejte jedničku jako vysokou úroveň a nulu jako nízkou, přepínejte mezi nimi naráz, a signál potřebuje pásmo bez konce. Skutečný kanál má okraj. Co projde, je zaoblené a každý symbol přetéká do dalšího.
+    of: sha256:378b2897e78276ef
+  rds-block-sync:
+    title: Synchronizace bloků RDS
+    summary: Krok mezi bity datového kanálu rozhlasové stanice a tím, co říkají. Přijímač stereofonní FM se zavěsí na pilotní tón, vezme bity z nosné na 57 kHz a má nekonečnou řadu jedniček a nul. Tady se najde, kde bloky začínají, poškozené se opraví nebo zahodí a složí se jméno stanice.
+    of: sha256:e09295a9ec53d7f3
+  reassigned-spectrogram:
+    title: Spektrogram s přeřazením
+    summary: Přesune každou hodnotu spektrogramu do místního těžiště energie v čase a kmitočtu, čímž obraz zaostří.
+    of: sha256:168d5da8b8be45ac
+  rls-adaptive-filter:
+    title: Rekurzivní metoda nejmenších čtverců
+    summary: Při každém vzorku aktualizuje přesné exponenciálně vážené řešení nejmenších čtverců úpravou inverze o matici hodnosti jedna.
+    of: sha256:7398000ac6e6a7bb
+  running-median-filter:
+    title: Klouzavý medián
+    summary: John Tukey vyhlazoval řady ručně, tužkou, a chtěl způsob, který by jediné chybné číslo nepokazilo. Podíval se na tři sousední hodnoty a zapsal tu prostřední.
+    of: sha256:90b43e8f5845947c
+  savitzky-golay:
+    title: Savitzkého–Golayův filtr
+    summary: "Abraham Savitzky a Marcel Golay měli spektra na děrné pásce a počítač, který je četl. V roce 1964 otiskli tabulky celých čísel: body kolem každého bodu jimi vynásobte, sečtěte a vydělte, a šum se zmenší, zatímco vrcholy zůstanou stát. Článek se stal jedním z nejcitovanějších ve svém časopise."
+    of: sha256:4ae659a6985ecdff
+  schroeder-backward-integration:
+    title: Schroederova zpětná integrace
+    summary: Integruje kvadrát impulsní odezvy od jejího konce a získá hladkou křivku poklesu, z níž se odečte doba dozvuku.
+    of: sha256:28b6980b1c369530
+  schroeder-reverb:
+    title: Schroederův dozvuk
+    summary: V roce 1962 Manfred Schroeder popsal, jak dát nahrávce sál, ve kterém nikdy nebyla. Do té doby studia používala prázdnou místnost s reproduktorem a mikrofonem, nebo ocelovou desku. On použil zpožďovací linky.
+    of: sha256:162204ca5496bf51
+  separable-gaussian-blur:
+    title: Separabilní gaussovské rozostření
+    summary: Rozostří obraz gaussovským jádrem v průchodu po řádcích a pak po sloupcích, čímž sníží cenu na pixel z k na druhou na 2k.
+    of: sha256:5def21de26b1b21f
+  sinc-interpolation:
+    title: Whittakerova–Shannonova interpolace funkcí sinc
+    summary: Přesně rekonstruuje pásmově omezený signál z jeho vzorků jako součet posunutých funkcí sinc.
+    of: sha256:48a0dd4451731aa9
+  sine-sweep-ir:
+    title: Rozmítaný sinus a impulsní odezva
+    summary: Exponenciálně rozmítaný sinus projde systémem a dekonvolucí se z něj získá impulsní odezva.
+    of: sha256:0027c8a4aefee4ab
+  sobel-operator:
+    title: Sobelův operátor
+    summary: Dvě jádra 3x3 odhadují vodorovný a svislý gradient intenzity s vestavěným vyhlazením.
+    of: sha256:23f6316233bea5b7
+  spectral-band-replication:
+    title: Replikace spektrálního pásma
+    summary: Obnoví vysoké kmitočty z přeneseného dolního pásma a malého množství vedlejších údajů o obálce.
+    of: sha256:68b4e438f86e142a
+  spectral-flux-onset:
+    title: Detekce nástupů spektrálním tokem
+    summary: Sčítá kladné přírůstky spektrální amplitudy mezi rámci a vrcholy označí za nástupy tónů.
+    of: sha256:27a75345ad819d30
+  spectral-subtraction:
+    title: Spektrální odečítání
+    summary: "V roce 1979 Steven Boll popsal jednoduchý způsob, jak vyčistit řeč nahranou ve stálém šumu. Klíčem je, že lidé dělají pauzy: mezi slovy zůstává šum sám."
+    of: sha256:04ff6aeef0066a8e
+  split-radix-fft:
+    title: Split-radix FFT
+    summary: Kombinuje rozklady radix-2 a radix-4 a dosahuje nejnižšího ve své době známého počtu operací pro FFT délky mocniny dvou.
+    of: sha256:6d50748c3f504fa9
+  state-variable-filter:
+    title: Stavový filtr (SVF)
+    summary: "Dva integrátory a součet zapojené do kruhu: inženýři to stavěli ze zesilovačů dávno předtím, než se to začalo počítat. Otočte jedním knoflíkem a filtr je naladěn na jinou výšku, otočte druhým a zvoní více nebo méně. Všechny tři výstupy jsou k dispozici najednou."
+    of: sha256:0a83d1bcba78b665
+  stft-spectrogram:
+    title: Spektrogram
+    summary: Krátké transformace s oknem v průběhu času, průměrované Welchovou metodou do vodopádového zobrazení.
+    of: sha256:f4119066837923a3
+  td-psola:
+    title: TD-PSOLA
+    summary: Vyřízne oknem signál kolem značek základní periody a změní rozestupy zrn, čímž mění výšku a trvání řeči.
+    of: sha256:762ab8a4de4b4ccb
+  temporal-noise-shaping:
+    title: Časové tvarování šumu
+    summary: Používá lineární predikci napříč kmitočty, takže kvantovací šum sleduje časovou obálku přechodových jevů.
+    of: sha256:9357b839a9b52dd2
+  tpdf-dither:
+    title: Trojúhelníkový dither (TPDF)
+    summary: Tón doznívá. V nahrávce se musí zaokrouhlit na celé kroky jako všechno ostatní, a jakmile je slabší než půl kroku, spadne každý vzorek na nulu. Tón nedozní, utrhne se, a těsně předtím se změní v hrubé praskání.
+    of: sha256:7e252d3f81bddd4a
+  vector-base-amplitude-panning:
+    title: Vektorové amplitudové panorámování (VBAP)
+    summary: Umístí virtuální zdroj mezi nejbližší dvojici nebo trojici reproduktorů se zisky určenými z vektorové báze.
+    of: sha256:aed6e99ee9f117f6
+  viterbi-convolutional-decoding:
+    title: Viterbiho dekódování konvolučních kódů
+    summary: Najde nejpravděpodobnější vyslanou kódovou posloupnost dynamickým programováním nad mřížovým diagramem kodéru.
+    of: sha256:b7941a97fff4d7b1
+  walsh-hadamard-transform:
+    title: Rychlá Walshova–Hadamardova transformace
+    summary: Rozkládá signál na obdélníkové Walshovy funkce jen sčítáním a odčítáním v N log N krocích.
+    of: sha256:c67f859fcc11d1a8
+  waveguide-mesh:
+    title: Dvourozměrná síť číslicových vlnovodů
+    summary: Mřížka rozptylových uzlů spojených jednotkovými zpožděními simuluje vlny na membránách a deskách.
+    of: sha256:5171153e3fe1d74b
+  waveshaping-synthesis:
+    title: Syntéza tvarováním vlny
+    summary: Vede sinusovku přenosovou funkcí z Čebyševových polynomů, takže vstupní amplituda řídí obsah harmonických.
+    of: sha256:8549f3542e4dd552
+  welch-psd:
+    title: Welchova metoda
+    summary: Vezměte spektrum minuty šumu a jsou to samé špičky. Vezměte hodinu a je jich šedesátkrát víc, stejně vysokých. Vše, co delší nahrávka přinese, vynaloží transformace na jemnější dělení kmitočtů a nic na jistotu.
+    of: sha256:d033736d2b819b63
+  wiener-filter:
+    title: Wienerův filtr
+    summary: Za druhé světové války se Norberta Wienera ptali, kde bude letadlo, až k němu střela doletí. Jeho dráhu bylo znát jen přes šum. Odpověď, vytištěná v roce 1942 ve žlutých deskách a plná těžké matematiky, brala žádaný signál i šum stejně, jako věci známé svými korelacemi. V roce 1946 ukázal Norman Levinson, jak to udělat s konečnou řadou vah a prostým počítáním.
+    of: sha256:250786d5e087892e
+  wigner-ville-distribution:
+    title: Wignerova–Villeova distribuce
+    summary: Kvadratická časově-kmitočtová distribuce s ideálním rozlišením pro chirpy, ale s křížovými členy mezi složkami.
+    of: sha256:6e7994a9361ed48f
+  window-leakage:
+    title: Okna a prosakování spektra
+    summary: Tón mezi biny se rozmaže přes spektrum; každé okno vyvažuje šířku hlavního laloku a postranní laloky.
+    of: sha256:ff584d2fff507366
+  window-method-fir:
+    title: Návrh FIR metodou oken
+    summary: "Dolní propust vytvořená z ideální: funkce sinc zkrácená na konečnou délku a tvarovaná Kaiserovým oknem, přičemž délka i tvar se odečtou ze specifikace."
+    of: sha256:b5076a01a58143ff
+  wsola-time-stretch:
+    title: Časové protahování WSOLA
+    summary: Sčítá s překryvem úseky signálu vybrané v tolerančním okně tak, aby si byly co nejpodobnější, a mění rychlost beze změny výšky.
+    of: sha256:35e11d4f56b1b46d
+  xcorr-alignment:
+    title: Zarovnání vzájemnou korelací
+    summary: Zpoždění mezi dvěma záznamy s přesností na zlomek vzorku, získané jejich korelací.
+    of: sha256:a63ddff5e9d6872d
+  yin-pitch:
+    title: Detekce výšky tónu YIN
+    summary: Rozdílová funkce s kumulativní normalizací, která najde základní periodu.
+    of: sha256:d080779d0ae51832
+  yule-walker:
+    title: Yuleův–Walkerův odhad AR modelu
+    summary: Řeší autokorelační normální rovnice pro autoregresní koeficienty, které určují parametrické spektrum.
+    of: sha256:22680d8ad2b9d7d0
+  zero-phase-filtfilt:
+    title: Filtrace tam a zpět s nulovou fází
+    summary: Filtr, který pracuje v čase, se může dívat jen zpět. Při vyhlazování vzorku se opírá o ty předchozí, a tak vše, co propustí, vychází se zpožděním, některé výšky s větším než jiné. V záznamu srdce nebo zemětřesení je přitom čas právě to, co chceme znát.
+    of: sha256:7ef1000f4bbab4c8

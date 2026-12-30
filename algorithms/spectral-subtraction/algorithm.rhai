@@ -156,47 +156,154 @@ fn run(input) {
     #{ values: values, noise: noise, steps: steps }
 }
 
-// Apart from the run: no transform. The energy of a frame is summed from its samples, no frame gains any or falls
-// below the floor, and what is left of all frames together bounds the energy of the values. With nothing to
-// take away the values are the samples.
+// Apart from the run: no fast transform. Every frequency is added up as it is defined, and so is every value from
+// the frequencies of the two frames over it. In a long signal that is done for some frequencies of the noise and for
+// some pairs of neighbours among the frames; the energy of every frame is that of its samples, and none gains any.
+// Where no pair is worked out, the values themselves are not compared. They and the noise are then only held to what
+// the energies allow: no value is above the roots of what its two frames keep, and no noise above what was heard.
 fn check(input, output) {
+    let size = input.frame;
+    let half = size / 2;
     let count = input.samples.len();
-    let half = input.frame / 2;
-    if output.values.len() != count || output.noise.len() != half + 1 || output.steps.len() != (count + half - 1) / half + 1 {
+    let frames = (count + half - 1) / half + 1;
+    if output.values.len() != count || output.noise.len() != half + 1 || output.steps.len() != frames {
         return false;
     }
-    let all = 0.0;
-    for x in input.samples {
-        all += x.to_float() * x;
-    }
-    let left = 0.0;
-    for (s, k) in output.steps {
-        let energy = 0.0;
-        for i in 0..input.frame {
-            let n = s.from + i;
-            if n >= 0 && n < count {
-                let v = sin(PI() * i / input.frame) ** 2.0 * input.samples[n];
-                energy += v * v;
-            }
-        }
-        if s.frame != k || s.from != (k - 1) * half || (s.before - energy).abs() > 1e-9 * all
-            || s.after > s.before + 1e-9 * all || s.after < input.floor * input.floor * s.before - 1e-9 * all {
+    for v in output.values + output.noise {
+        if type_of(v) != "f64" {
             return false;
         }
-        left += s.after;
     }
-    // two frames lie over every value, so its square is at most twice the sum of theirs
-    let out = 0.0;
-    for v in output.values {
-        out += v * v;
+    let loudest = 0.0;
+    for x in input.samples {
+        loudest = max(loudest, x.to_float().abs());
     }
-    if out > 2.0 * left + 1e-9 * all || output.noise.some(|v| v < 0.0) {
+    let turn_re = [];
+    let turn_im = [];
+    let window = [];
+    for i in 0..size {
+        turn_re.push(cos(2.0 * PI() * i / size));
+        turn_im.push(sin(2.0 * PI() * i / size));
+        window.push(sin(PI() * i / size) ** 2.0);
+    }
+    // the noise, frequency by frequency, over the frames within the quiet start
+    let heard = (input.quiet - size) / half + 1;
+    let gap = 1 + heard * size * (half + 1) / 6000;
+    for f in 0..=half {
+        if output.noise[f] < 0.0 {
+            return false;
+        }
+        if f % gap != 0 {
+            continue;
+        }
+        let sum = 0.0;
+        for k in 0..heard {
+            let re = 0.0;
+            let im = 0.0;
+            for i in 0..size {
+                let v = window[i] * input.samples[k * half + i];
+                let at = i * f % size;
+                re += v * turn_re[at];
+                im += v * turn_im[at];
+            }
+            sum += sqrt(re * re + im * im);
+        }
+        if (output.noise[f] - sum / heard).abs() > 1e-9 * size * loudest {
+            return false;
+        }
+    }
+    // the square of a mean is at most the mean of the squares
+    let hum = 0.0;
+    for (v, f) in output.noise {
+        hum += if f == 0 || f == half { v * v / size } else { 2.0 * v * v / size };
+    }
+    let quiet = 0.0;
+    for k in 1..=heard {
+        quiet += output.steps[k].before / heard;
+    }
+    if hum > quiet * (1.0 + 1e-9) {
         return false;
     }
-    let still = input.over == 0.0 || output.noise.all(|v| v == 0.0);
-    if still {
-        for (v, n) in output.values {
-            if (v - input.samples[n]).abs() > 1e-9 * sqrt(all) {
+    let roots = [];
+    for s in output.steps {
+        roots.push(sqrt(max(0.0, s.after)));
+    }
+    for (v, n) in output.values {
+        let k = n / half;
+        if v.abs() > (roots[k] + roots[k + 1]) * (1.0 + 1e-9) + 1e-9 * loudest {
+            return false;
+        }
+    }
+    // the frames; of every `apart` pairs of neighbours one is worked out
+    let apart = 1 + frames * size * (half + 1) / 12000;
+    let places = 1 + half * size / 1024;
+    let left = [];
+    for (s, k) in output.steps {
+        if s.frame != k || s.from != (k - 1) * half {
+            return false;
+        }
+        let held = [];
+        let energy = 0.0;
+        for i in 0..size {
+            let n = s.from + i;
+            let v = if n >= 0 && n < count { window[i] * input.samples[n] } else { 0.0 };
+            held.push(v);
+            energy += v * v;
+        }
+        if (s.before - energy).abs() > 1e-9 * energy || s.after > s.before + 1e-9 * energy
+            || s.after < input.floor * input.floor * s.before - 1e-9 * energy {
+            return false;
+        }
+        let later = left;
+        left = [];
+        // the widest frames over the longest signals leave no work for more than the energies
+        if count * size > 300000 || (k % (apart + 1) > 1 && apart > 1) {
+            continue;
+        }
+        // a cosine is the same on both sides of the middle and a sine is turned over, so both sides go together
+        let even = [held[0]];
+        let odd = [0.0];
+        for i in 1..half {
+            even.push(held[i] + held[size - i]);
+            odd.push(held[i] - held[size - i]);
+        }
+        even.push(held[half]);
+        odd.push(0.0);
+        let kept = [];
+        let after = 0.0;
+        for f in 0..=half {
+            let re = 0.0;
+            let im = 0.0;
+            for (v, i) in even {
+                let at = i * f % size;
+                re += v * turn_re[at];
+                im -= odd[i] * turn_im[at];
+            }
+            let mag = sqrt(re * re + im * im);
+            // what is left of the size, not the share: never below the floor
+            let rest = max(input.floor * mag, mag - input.over * output.noise[f]);
+            let sides = if f == 0 || f == half { 1.0 } else { 2.0 };
+            after += sides * rest * rest / size;
+            let share = if mag > 0.0 { sides * rest / mag / size } else { 0.0 };
+            kept.push([re * share, im * share]);
+        }
+        if (s.after - after).abs() > 1e-8 * (energy + loudest * sqrt(size * energy)) {
+            return false;
+        }
+        for i in 0..size {
+            // the second half waits for the next frame; of a long half only some places are added up
+            let n = s.from + i;
+            let sum = 0.0;
+            let tried = i % half % places == 0;
+            if tried && n >= 0 && n < count {
+                for (part, f) in kept {
+                    let at = i * f % size;
+                    sum += part[0] * turn_re[at] - part[1] * turn_im[at];
+                }
+            }
+            if i >= half {
+                left.push(sum);
+            } else if tried && later.len() > 0 && n >= 0 && n < count && (output.values[n] - later[i] - sum).abs() > 1e-8 * loudest {
                 return false;
             }
         }

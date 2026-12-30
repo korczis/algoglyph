@@ -15,6 +15,7 @@
     {"id":"another-start","input":{"samples":[1,2,3,4],"taps":[1,1],"size":4},"set":{"/steps/1/from":2}},
     {"id":"another-length","input":{"samples":[1,2,3,4],"taps":[1,1],"size":4},"set":{"/steps/1/taken":3}},
     {"id":"no-tail","input":{"samples":[1,2,3,4],"taps":[1,1],"size":4},"set":{"/steps/1/tail":0}},
-    {"id":"another-share","input":{"samples":[1,2,3,4],"taps":[1,1],"size":4},"set":{"/steps/1/added":7}}
+    {"id":"another-share","input":{"samples":[1,2,3,4],"taps":[1,1],"size":4},"set":{"/steps/1/added":7}},
+    {"id":"nought-at-five-places","input":{"samples":[1,2,3,4,5,6,7],"taps":[1,2,1],"size":8},"set":{"/values":[1,4.001,8,12,16.001,20,24,20.001,7]}}
   ]
 }

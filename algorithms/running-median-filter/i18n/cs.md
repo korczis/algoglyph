@@ -18,7 +18,7 @@ translates:
   property.middle-of-the-sorted-window: "sha256:71d0c49171b79eee"
   property.one-out-one-in: "sha256:c58274c806353e79"
   property.changes-and-shifts-counted: "sha256:7d01751b99e11fbf"
-  formal.scope: "sha256:333e09bb3efc6c7d"
+  formal.scope: "sha256:953b82d77d472f60"
   param.samples: "sha256:a19fcecfaf0b88f1"
   param.width: "sha256:9f0e7e617f145b92"
   motivation: "sha256:87feb636f6ff45fd"
@@ -81,7 +81,7 @@ changed počítá vzorky, které filtr změnil, moved místa mezi hodnotami, kte
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad celými čísly, že okno má jen jeden medián, že medián leží v každém rozsahu, který drží okno až na nejvýš polovinu, ať jsou ostatní hodnoty jakékoli, že jde s každou rostoucí funkcí, že okno, které jen roste, má za medián svou prostřední hodnotu, jak se změní počet hodnot pod mezí, když jedna odejde a jedna přijde, a že každá hodnota referenčních případů je mediánem svého okna. Nic nedokazuje, že seřazené okno skriptu drží vzorky, které má, ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad celými čísly, který udržuje seřazené okno stejně jako skript, tedy půlením, vyjmutím a vložením, a pro každý signál a každou lichou šířku: že půlení skončí na prvním místě, jehož hodnota není menší než hledaná, že okno zůstává seřazené a drží vždy právě vzorky kolem toho současného, přičemž za okraji se opakuje první a poslední, a že každý krok uvádí hodnotu, která odešla, tu, která přišla, a nejnižší hodnotu, nejvyšší hodnotu a medián tohoto okna; že `changed` počítá vzorky, které se od svého mediánu liší, a `moved` je na každý vzorek nejvýš šířka bez jedné; že okno má jen jeden medián; že výstup leží v každém rozsahu, do kterého padnou všechna místa okna až na nejvýš polovinu, ať je na těch ostatních cokoli, přičemž krajní vzorek se počítá za každé místo, které zaplní; že medián jde s každou rostoucí funkcí a v okně, které jen roste, je to prostřední hodnota; a že běh dá hodnoty každého referenčního případu. Nic nedokazuje, že vzorek vedle lupnutí dostane zpět hodnotu, kterou by měl bez něj, cokoli o hodnotách v plovoucí čárce ani to, že skript v Rhai počítá tento model.
 
 ## param.samples
 

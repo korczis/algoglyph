@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "wiener-filter",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,7 +31,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions, that the errors of some weights times the answers of any others are those others times what the errors have in common with the samples at each place, that when this is nothing at every place the squared error of any other weights is larger by the squared differences of the answers, so that no other weights do better, that the squared error is then the errors times the wanted values, and that for the weights of every reference case the errors have nothing in common with the samples and leave the squared error stated. Nothing proves that the recursion of the script finds such weights, that they are the only ones, how they do on another signal, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model of the whole computation over fractions, Levinson's recursion included, that as long as no power is 0 the weights after every turn satisfy all equations so far; that weights which satisfy them leave errors that have nothing in common with any sample held; that no other weights then have a smaller squared error, and none as small a one; that the squared error returned is exactly theirs; and that the weights stated by a reference case are therefore those of the model. Nothing proves when a power comes near 0, how the filter does on a signal it was not computed from, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.WienerFilter",
@@ -139,13 +139,13 @@
     },
     "complexity": "O(n · t + t²) for n samples and t weights"
   },
-  "declarations_digest": "sha256:d5e296b3f2c943741d652047ae202326e912bcebe0dade988061f6cfa01cc463",
+  "declarations_digest": "sha256:cf0652887cb190f63871009254639ff49fce370a8b060a58507f363a1ae05feb",
   "sources": {
-    "entry": "sha256:305648e5580fa840119578faf2cd32f406781d6088ae69dfbfd246894faa9e72",
-    "rhai": "sha256:706af4eaa1d20700e30342438069d4b37f5ca710d0370969938fbe427713da81",
+    "entry": "sha256:7a7984cd157fa45ff04beaa7ec556df139e6653585677eef9db96510fd8ade97",
+    "rhai": "sha256:c8b1624b58e0a1b65f561dc518e10d4f7f296b318559155c99acea35fddcd36c",
     "cases": "sha256:7f1f1ca43b826ebcf83db7b8666316bd7a3aebbac4874c7509ac771be35c6517",
-    "readme": "sha256:305648e5580fa840119578faf2cd32f406781d6088ae69dfbfd246894faa9e72",
-    "lean": "sha256:8cdc5f7fc220fa9d137fecf11fa26eed97cde737a246bb97ffc05a8d66601e25"
+    "readme": "sha256:7a7984cd157fa45ff04beaa7ec556df139e6653585677eef9db96510fd8ade97",
+    "lean": "sha256:9c3f839965166b95ce992097a5dd9561788869e7af85adefbd98c71d5340ec5e"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -172,7 +172,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/wiener-filter/algorithm.lean",
-      "digest": "sha256:8cdc5f7fc220fa9d137fecf11fa26eed97cde737a246bb97ffc05a8d66601e25",
+      "digest": "sha256:9c3f839965166b95ce992097a5dd9561788869e7af85adefbd98c71d5340ec5e",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -197,7 +197,11 @@
     {
       "version": 1,
       "digest": "sha256:d5e296b3f2c943741d652047ae202326e912bcebe0dade988061f6cfa01cc463"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:cf0652887cb190f63871009254639ff49fce370a8b060a58507f363a1ae05feb"
     }
   ],
-  "digest": "sha256:8f12fff61b010141623216d825cc36d5f1a618042fd47d6f855889728ffe7757"
+  "digest": "sha256:e43678b4c25268c5d50e5cc0efa7eb97aed74cf8f376f6e0e50a7daacd74225d"
 }

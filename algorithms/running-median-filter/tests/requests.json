@@ -3,7 +3,8 @@
     {"id":"no-samples","input":{"samples":[],"width":3},"refused":"there are no samples"},
     {"id":"no-middle","input":{"samples":[1,2],"width":4},"refused":"the window needs an odd width, or it has no middle"},
     {"id":"whole-and-broken-numbers","input":{"samples":[3,-1.5,2,2],"width":3}},
-    {"id":"wider-than-the-signal","input":{"samples":[4,1],"width":9}}
+    {"id":"wider-than-the-signal","input":{"samples":[4,1],"width":9}},
+    {"id":"a-hair-apart","input":{"samples":[0,1e-17,1e-17],"width":3}}
   ],
   "lies": [
     {"id":"a-value-left-out","input":{"samples":[1,2],"width":3},"set":{"/steps":[]}},
@@ -17,6 +18,7 @@
     {"id":"another-came","input":{"samples":[1,2,3],"width":3},"set":{"/steps/1/came":1}},
     {"id":"another-count","input":{"samples":[1,2,3],"width":3},"set":{"/changed":2}},
     {"id":"moved-backwards","input":{"samples":[1,2,3],"width":3},"set":{"/moved":-1}},
-    {"id":"moved-too-far","input":{"samples":[1,2,3],"width":3},"set":{"/moved":99}}
+    {"id":"moved-too-far","input":{"samples":[1,2,3],"width":3},"set":{"/moved":99}},
+    {"id":"nothing-moved","input":{"samples":[1,2,3],"width":3},"set":{"/moved":0}}
   ]
 }

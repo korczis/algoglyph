@@ -188,9 +188,22 @@ describe('the check', () => {
     folder(root, 'good');
     const r = algo.checkOne(algo.loadContext(root), 'good');
     expect(r).toMatchObject({ conform: true, errors: [], required: [], scattered: [] });
-    expect(r.optional).toEqual(['rhai', 'lean', 'cases', 'contract', 'case_theorems', 'i18n', 'rust', 'benches']);
+    expect(r.optional).toEqual(['rhai', 'lean', 'proof_review', 'cases', 'contract', 'case_theorems', 'i18n', 'rust', 'benches']);
     const toml = parseToml(readFileSync(join(root, 'algorithms/good/algorithm.toml'), 'utf8'));
     expect(toml).toMatchObject({ id: 'good', status: 'live', engine: 'custom', parts: { readme: true, manifest: true, plate: true, tests: true, lean: false }, flow: { block: false } });
+  });
+
+  it('takes a proof\'s review record as a part, and names it in the manifest only where there is one', () => {
+    const root = repo();
+    folder(root, 'good');
+    const file = join(root, 'algorithms/good/algorithm.toml');
+    expect(parseToml(readFileSync(file, 'utf8')).parts).not.toHaveProperty('proof_review');
+    write(root, 'algorithms/good/algorithm.lean', '-- proof\n');
+    write(root, 'algorithms/good/proof-review.yaml', 'verdict: STRONG\n');
+    expect(algo.checkOne(algo.loadContext(root), 'good').errors).toEqual(['algorithms/good/algorithm.toml: stale; run just algo sync good']);
+    algo.syncManifest(algo.loadContext(root), 'good');
+    expect(parseToml(readFileSync(file, 'utf8')).parts).toMatchObject({ lean: true, proof_review: true });
+    expect(algo.checkOne(algo.loadContext(root), 'good')).toMatchObject({ conform: true, errors: [] });
   });
 
   it('refuses a stale or missing manifest, a stray file, an empty part and a missing test', () => {

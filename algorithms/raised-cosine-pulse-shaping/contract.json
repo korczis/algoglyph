@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "raised-cosine-pulse-shaping",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,12 +31,12 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions, that with any pulse that is one in its middle and nothing at the instants of the other symbols the line has exactly the symbol at the instant of every symbol, whatever and however many the others are, that such a pulse stays one when it is multiplied by anything that is one in the middle, that a slope odd about the edge of the band adds up to one with its mirror image, and that every reference case has the line stated for the pulse stated. Nothing proves that the raised cosine is such a pulse, that its spectrum has that slope, anything between the instants or about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model over any ordered field, so for the real numbers too, that builds the pulse by the script's formula from the roll-off and the reach and adds it once for every symbol: that the pulse is one in its middle and nothing at the instants of all other symbols, whatever the roll-off; that every symbol finds its instant empty, stands there after, and still stands there at the end; that every value of the line is the sum over the symbols of each times the pulse in its own place; that the pulse is the same to both sides, and which it is with one sample to a symbol, and with two at the widest roll-off; that the spectrum usually stated for it adds up to one with its mirror image about the edge of the narrowest band; and that every reference case has the pulse, the line and the steps stated. The model is given pi and a sine by the properties it needs. Nothing proves that this spectrum is the one of the pulse, how much of a cut-off pulse lies outside the band, anything between the instants or about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.RaisedCosinePulseShaping",
           "title": "Raised-cosine pulse shaping, the reference cases stated to Lean",
-          "statement": "Answers {symbols} {per_symbol} {taps} {tap_dens} {values} {value_dens}",
+          "statement": "Answers {symbols} {per_symbol} {reach} {rolloff_of} {taps} {tap_dens} {values} {value_dens}",
           "proof": "by unfold Answers; decide +kernel"
         }
       },
@@ -123,13 +123,13 @@
     },
     "complexity": "O(k · r · s) for k symbols, a reach of r symbols and s samples a symbol"
   },
-  "declarations_digest": "sha256:ffcf45615295f134f2ca89cc3551d4086bca812754d295d5f0f3dd96e6bc7260",
+  "declarations_digest": "sha256:0ba04f5dcfd7907f2f345d349f9d7fc8713c5bc3ce4002dbc444141a6182b603",
   "sources": {
-    "entry": "sha256:90701c89aaeca6245f98972fa52dddcaec30ac4b5533340d0ffe619c9c348f1e",
-    "rhai": "sha256:f64c972168beb7011bcbf6b8e6d175868ae5aefda12269b07998380be812d226",
-    "cases": "sha256:a39aa2157dc135d350d3dc811cfcd66c0c78cc675460fffc2e485370e0372927",
-    "readme": "sha256:90701c89aaeca6245f98972fa52dddcaec30ac4b5533340d0ffe619c9c348f1e",
-    "lean": "sha256:f3f6b04267d155d74ac4be40316f299eaaeeb862097b746a1a6fefae05378527"
+    "entry": "sha256:063208fd3bcefaee09e15c7a0f327ab2ce7c2d79112193b2c009a1a3b2c41ccc",
+    "rhai": "sha256:84b65173bf6bfb5bd69d3291676ac76ecf7e2923ea40be4b276552024334a0f5",
+    "cases": "sha256:42fba087ac98fa3c5e8a92fe89eb010e188dedbd30a9903e382f5268d0bd6492",
+    "readme": "sha256:063208fd3bcefaee09e15c7a0f327ab2ce7c2d79112193b2c009a1a3b2c41ccc",
+    "lean": "sha256:809aae81552ff28f7aa7581db7d8c2d4c2763539ff2a9d5a509e1c88552b3561"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -156,7 +156,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/raised-cosine-pulse-shaping/algorithm.lean",
-      "digest": "sha256:f3f6b04267d155d74ac4be40316f299eaaeeb862097b746a1a6fefae05378527",
+      "digest": "sha256:809aae81552ff28f7aa7581db7d8c2d4c2763539ff2a9d5a509e1c88552b3561",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -181,7 +181,11 @@
     {
       "version": 1,
       "digest": "sha256:ffcf45615295f134f2ca89cc3551d4086bca812754d295d5f0f3dd96e6bc7260"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:0ba04f5dcfd7907f2f345d349f9d7fc8713c5bc3ce4002dbc444141a6182b603"
     }
   ],
-  "digest": "sha256:83d78b739aeec176584110044d4df78c1aa2149a67d883d1f49e317e6aa6fcde"
+  "digest": "sha256:70cbaa4414952eb73197c4b0a2a33ad43391c98cb8e7b3400d450c93c2ea9ab3"
 }

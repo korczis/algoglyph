@@ -33,7 +33,6 @@ import { betaCdf, Sampler } from '../src/engines/stochastic/sample';
 import { build, draw as drawAlias } from '../algorithms/alias-method/plate/stochastic';
 import { SHAPES, widestGap } from '../algorithms/inverse-transform-sampling/plate/stochastic';
 import { CURVES, areaOf, attempt } from '../algorithms/rejection-sampling/plate/stochastic';
-import { build as buildZiggurat, draw as drawZiggurat } from '../algorithms/ziggurat/plate/stochastic';
 import { weightAt, worth, type ImportanceResult } from '../algorithms/importance-sampling/plate/stochastic';
 import { chanceToGo, hills, propose } from '../algorithms/metropolis-hastings/plate/stochastic';
 import { given as givenTheOther, Pairs as GibbsPairs } from '../algorithms/gibbs-sampling/plate/stochastic';
@@ -115,17 +114,6 @@ const CHECKS: Record<string, () => void> = {
     // the whole light behind a slit has the area pi; the picture holds nine tenths of it and more
     expect(areaOf(CURVES.slit, -1000, 1000, 200000)).toBeCloseTo(Math.PI, 2);
     expect(areaOf(CURVES.slit, -10, 10) / Math.PI).toBeGreaterThan(0.9);
-  },
-  ziggurat() {
-    // the outer ends that Marsaglia and Tsang print for 128 layers of the normal and 256 of the exponential
-    expect(buildZiggurat('normal', 128).edges[1]).toBeCloseTo(3.442619855899, 9);
-    expect(buildZiggurat('exponential', 256).edges[1]).toBeCloseTo(7.69711747013104972, 9);
-    // the draws against the distribution function by Simpson's rule: the largest gap of 20000 stays below 1.95 roots
-    const t = buildZiggurat('normal', 8), rnd = mulberry32(11), tries = { inside: 0, edge: 0, missed: 0, tail: 0 };
-    const xs = Array.from({ length: 20000 }, () => drawZiggurat(t, rnd, tries)).sort((a, b) => a - b);
-    let gap = 0;
-    for (let k = 0; k < xs.length; k += 100) gap = Math.max(gap, Math.abs(phi(xs[k]) - k / xs.length));
-    expect(gap).toBeLessThan(1.95 / Math.sqrt(xs.length));
   },
   'importance-sampling'() {
     // the chance beyond four by Simpson's rule, and the formula for the spread by the same rule on the weights

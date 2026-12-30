@@ -4,10 +4,9 @@
 // catalogue; scripts/lib/vite-site-files.mjs writes them and scripts/site-files-check.mjs refuses a
 // build without them or with an address that does not resolve. Pure: everything is passed in.
 //
-// The decision on the sitemap: it lists the site root and every other HTML page of the build, and no
-// route. The routes are fragments (`#/p/<id>`), and a fragment is never sent to a server: to a crawler
-// every route is the root again, so listing them would name one address over and over. The routes are
-// in llms.txt instead, beside the JSON files that hold the same content without running the page.
+// The decision on the sitemap: it lists every HTML page of the build and no fragment. A fragment
+// (`#/p/<id>`) is never sent to a server, so to a crawler it is the root again; each route therefore has
+// a static page of its own in every language (scripts/lib/site-pages.mjs), and those are listed.
 import { SITE } from '../../src/core/site.ts';
 import { LAZY, PAGE_DIRS, SW_FILE } from '../../src/core/offline.ts';
 import { INSTALL_SCRIPT } from '../../src/mcp/manifest.ts';
@@ -90,7 +89,7 @@ Sitemap: ${site}${SITEMAP}
 `;
 
 export const sitemap = (files, site = SITE) => `<?xml version="1.0" encoding="UTF-8"?>
-<!-- The HTML pages of this build. The routes are fragments of the first one, which no server sees: ${LLMS} lists them. -->
+<!-- The HTML pages of this build, in every language; each page's head names its twin. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages(files).map((p) => `  <url><loc>${esc(site + p)}</loc></url>`).join('\n')}
 </urlset>
@@ -108,10 +107,10 @@ export function llms({ files, model, html, site = SITE }) {
 
 > ${line(description)}
 
-The catalogue holds ${model.entries.length} entries, ${live} of them live plates and the rest planned. The site is one
-page: a route is the fragment of its address, so a client that runs no JavaScript gets the same HTML for
-every route. Read the data files below instead: they hold the catalogue and the tools. A live plate is at
-\`${site}#/p/<id>\`, with the ids of \`catalogue.json\`.
+The catalogue holds ${model.entries.length} entries, ${live} of them live plates and the rest planned. Every
+entry has a page that needs no JavaScript at \`${site}p/<id>/\`, and in Czech at \`${site}cs/p/<id>/\`, with the ids
+of \`catalogue.json\`; a live plate runs at \`${site}#/p/<id>\`. The data files below hold the whole catalogue and the
+tools.
 
 ## Data
 
@@ -149,6 +148,8 @@ ${model.labs.map((l) => item(l.title, `#/lab/${l.id}`, l.summary)).join('\n')}
 export const FORWARD = `(function (location, base, heads) {
   var rest = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length).replace(/\\/+$/, '') : '';
   if (!rest) return;
+  // the Czech site keeps its reader: its routes are the same words under its own folder
+  if (rest.indexOf('cs/') === 0) { base += 'cs/'; rest = rest.slice(3); }
   if (location.hash.indexOf('#/') === 0) location.replace(base + location.hash);
   else if (!/\\.[a-z0-9]+$/i.test(rest) && heads.indexOf(rest.split('/')[0]) >= 0) location.replace(base + '#/' + rest + location.search);
 })`;

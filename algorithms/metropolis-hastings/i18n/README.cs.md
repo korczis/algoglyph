@@ -100,7 +100,7 @@ se šance změní, ačkoli váhy ne.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že ze dvou toků propuštěných šancí jde přesně tolik jedním směrem jako druhým, totiž menší z obou, že chodci rozestavení na kruhu podle vah na něm po kroku všech stojí stejně, a to pro každý kruh, všechny váhy ne menší než 0 a každou šanci navrhnout pravého souseda, a že každý referenční případ projde uvedenými stavy s uvedenými šancemi. Nic nedokazuje, že procházka z jednoho začátku k vahám dojde nebo jak dlouho jí to potrvá, cokoli o zdroji čísel a o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, každý kruh, všechny váhy ne menší než 0 a každou šanci navrhnout pravého souseda, že ze dvou toků propuštěných šancí jde přesně tolik jedním směrem jako druhým, totiž menší z obou, že jeden krok samotné procházky, sečtený přes všechny dvojice rovnoměrně rozložených čísel mřížky, kterou každá šance dělí, nechá chodce rozestavené na kruhu podle vah, že takové mřížky má každý kruh, že procházka, která může navrhnout oba směry, nikdy nepřijde do stavu s vahou 0, a že každý referenční případ projde uvedenými stavy s uvedenými šancemi. Nic nedokazuje, že procházka z jednoho začátku k vahám dojde nebo jak dlouho jí to potrvá, že váhy zachovají čísla losovaná jinak, cokoli o počtech návštěv, o zaokrouhlování a o procházce na obrázku ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -131,11 +131,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:48f3d4d3cf31e0baf58ef302e5f80e7f00d6a5aceefe8d0b4cf1d6c105703600` |
+| Kontrakt | verze 2, `sha256:ec23e1f6260b05438a30f14eab825df8b091d63807722650290f8cf98a3d4e82` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/metropolis-hastings/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:eea14cf55fec0841c48ee97a0015e2a494678aec43d83797996c3b39dbb44346` |
+| Balíček | `sha256:56370a2f4cf8cf3e00d21e09301940772ea31eff6a5c1b7afdc883d2d510a8ed` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

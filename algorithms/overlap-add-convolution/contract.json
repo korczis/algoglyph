@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "overlap-add-convolution",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -30,7 +30,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over whole numbers, that the convolution of pieces put together is the sum of their convolutions, each moved to its place, so that for every filter and every way to cut a signal the added blocks are the convolution of the whole, and that every reference case has the values stated. Nothing proves that the FFT convolves a block, that the transform has room for it, how many products are saved, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model over whole numbers, that every value of the convolution is the sum of the samples times the filter at the distance between the places, that the convolution of pieces put together is the sum of their convolutions, each moved to its place, so that for every filter and every way to cut a signal the added blocks are the convolution of the whole, that the cutting leaves nothing out and no block is longer than the transform has room for, and that every reference case has the values stated. Nothing proves that the FFT convolves a block, how many products are saved, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.OverlapAddConvolution",
@@ -133,13 +133,13 @@
     },
     "complexity": "O(n log t) for n samples and t taps"
   },
-  "declarations_digest": "sha256:4008cd2fcd46ecb45fe80659d6ed276d1c5872e0038c990c6ee8863b35f6eeba",
+  "declarations_digest": "sha256:df0cd044140e99f260733f2a4a487640f668abd09b8056d4c3c1c9a0493c1a6a",
   "sources": {
-    "entry": "sha256:b6e4a94781219f5ed5fc83d169cdf955d0fb71ad6e28aadafb64298d1da68162",
-    "rhai": "sha256:5604786794506d961e0e7aee40668ac7149cf5258b360beb1e73da9bbf39b603",
+    "entry": "sha256:8bec0da0c735999deec92c9e1561a9b17feb70375e0e7f5c16e6a5e7465784b6",
+    "rhai": "sha256:68e060525daf8a56c27a6972ad4558ec49c2c572455667a86f5ef52c29484ad3",
     "cases": "sha256:14df9644051232d1785c65504509b64a73a5ace9561e07f2feafd0d0230e8c83",
-    "readme": "sha256:b6e4a94781219f5ed5fc83d169cdf955d0fb71ad6e28aadafb64298d1da68162",
-    "lean": "sha256:593b452860073c5aa47af8cc299fb7143be189e338ebf2bb5699ac0a2a52ffe7"
+    "readme": "sha256:8bec0da0c735999deec92c9e1561a9b17feb70375e0e7f5c16e6a5e7465784b6",
+    "lean": "sha256:fe067081b78d0f582aa77833484fd468b6541aaadc15289312b207d4f3909a36"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -165,7 +165,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/overlap-add-convolution/algorithm.lean",
-      "digest": "sha256:593b452860073c5aa47af8cc299fb7143be189e338ebf2bb5699ac0a2a52ffe7",
+      "digest": "sha256:fe067081b78d0f582aa77833484fd468b6541aaadc15289312b207d4f3909a36",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -190,7 +190,11 @@
     {
       "version": 1,
       "digest": "sha256:4008cd2fcd46ecb45fe80659d6ed276d1c5872e0038c990c6ee8863b35f6eeba"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:df0cd044140e99f260733f2a4a487640f668abd09b8056d4c3c1c9a0493c1a6a"
     }
   ],
-  "digest": "sha256:aa3f94956508b408b14dc05b4055896c4129075f3f5dec27d6cea7d5481b8b39"
+  "digest": "sha256:ed574a24100fe50502c71fff51031514f3f448d2986ba0e5678e25cf710a97f4"
 }

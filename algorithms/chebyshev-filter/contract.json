@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "chebyshev-filter",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -39,7 +39,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over any commutative ring, that the squared sizes of the sections' denominators multiply to a constant times 1 + e²T(w)² for the orders two and three, that T is 1 at the edge for every order, that T(w)² and (1 - w²)U(w)² add to 1 for every order so that no wave in the band is higher than another, that the transposed form gives what the equation gives and only the output satisfies it, that outputs of weighted sums are weighted sums of outputs, and that the filters of order one and three in the reference cases give exactly the fractions stated. Nothing proves the sizes above order three, that a section is stable, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model of the script's design and loop over any ordered field, that for every order n, low-pass and high-pass, the designed chain divides the square of a tone's strength by 1 + e²T(w)², the lowering of an even order included, where T is the Chebyshev polynomial of the order and w the tangent of the tone's half angle over the edge or for a high-pass that turned over; that this law stays between 1 / (1 + e²) and one within the band; that T is one and minus one in turn at n + 1 points running down from one to minus one and is one at the edge, so that all waves reach one height; that every pole of every section of the design lies inside the unit circle; that a tone times the number a section's two polynomials give for it satisfies the section's equation; that the loop, sample by sample through all sections in the transposed form, gives what each section's equation gives over the whole signal, one after another; that only the output satisfies the equation and that outputs of weighted sums are weighted sums of outputs; and that the filters of order one and three in the reference cases give exactly the fractions stated. The sines, the roots and the powers with a fraction in the exponent are numbers with stated properties: a turn of size one whose powers lean to the right until the n-th stands straight up, a number above one whose n-th power is 1/e plus the root of 1/e² + 1, and a lowering whose square times 1 + e² is one. Nothing proves that the real functions have these properties, that the edge number is a tangent, that the output of a tone that starts at the first sample comes ever closer to the steady one, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.ChebyshevFilter",
@@ -139,13 +139,13 @@
     },
     "complexity": "O(n · order) for n samples, five multiplications for each section of two poles"
   },
-  "declarations_digest": "sha256:a9f527a1e1e3b8b07e6e5e7b5c299b1c34a5f37f38985a5d7325dea2c9a3884b",
+  "declarations_digest": "sha256:f292228bc09a8682aefdab8630526c33cdd3353fd54dcde51801eb60ef44302d",
   "sources": {
-    "entry": "sha256:436fc13822cd280f2b3cf8ce7971c10b3a5be707b5fd8dc70a0c6b381b816bf2",
-    "rhai": "sha256:dbac5ee827090d1d97df2cc0f7bc022e4887d54e3b2e7edc98b4b6727d9a0eb8",
+    "entry": "sha256:abfe31378c1426b03e31bfed1b77cf888e61fef33ea59e2a69d8136d1c37a517",
+    "rhai": "sha256:4a309d8a864f679ba86918ccbbd4c0ed05b0f742dc10dd1de94c94c240a5cfdb",
     "cases": "sha256:a101a09cd51cd16aca5e7381eda6e138cd9b9d6816429954268920a6db9b7181",
-    "readme": "sha256:436fc13822cd280f2b3cf8ce7971c10b3a5be707b5fd8dc70a0c6b381b816bf2",
-    "lean": "sha256:d03f4c28775c90d7a8cccb4f0114e7c7595d74085c97a8ae3169a68ee70e52fa"
+    "readme": "sha256:abfe31378c1426b03e31bfed1b77cf888e61fef33ea59e2a69d8136d1c37a517",
+    "lean": "sha256:fde2d90d60730a311f221486b7303579b7fea372d0f3cd63df2cf38472557d71"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -174,7 +174,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/chebyshev-filter/algorithm.lean",
-      "digest": "sha256:d03f4c28775c90d7a8cccb4f0114e7c7595d74085c97a8ae3169a68ee70e52fa",
+      "digest": "sha256:fde2d90d60730a311f221486b7303579b7fea372d0f3cd63df2cf38472557d71",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -199,7 +199,11 @@
     {
       "version": 1,
       "digest": "sha256:a9f527a1e1e3b8b07e6e5e7b5c299b1c34a5f37f38985a5d7325dea2c9a3884b"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:f292228bc09a8682aefdab8630526c33cdd3353fd54dcde51801eb60ef44302d"
     }
   ],
-  "digest": "sha256:b7a5317fe40876435b0f3d4c0ed8ef33c04ebcf4bb3f473875ba7aca48c48e62"
+  "digest": "sha256:d5121f53f9ac139a0921dcce06f6c83aabf6739890d8d2ba8720365e1ee16ed3"
 }

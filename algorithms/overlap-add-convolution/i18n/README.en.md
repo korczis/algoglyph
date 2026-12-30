@@ -94,7 +94,7 @@ first block left 10 there, twice the fifth sample; the second adds 7, and the va
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over whole numbers, that the convolution of pieces put together is the sum of their convolutions, each moved to its place, so that for every filter and every way to cut a signal the added blocks are the convolution of the whole, and that every reference case has the values stated. Nothing proves that the FFT convolves a block, that the transform has room for it, how many products are saved, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over whole numbers, that every value of the convolution is the sum of the samples times the filter at the distance between the places, that the convolution of pieces put together is the sum of their convolutions, each moved to its place, so that for every filter and every way to cut a signal the added blocks are the convolution of the whole, that the cutting leaves nothing out and no block is longer than the transform has room for, and that every reference case has the values stated. Nothing proves that the FFT convolves a block, how many products are saved, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -125,11 +125,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:aa3f94956508b408b14dc05b4055896c4129075f3f5dec27d6cea7d5481b8b39` |
+| Contract | version 2, `sha256:ed574a24100fe50502c71fff51031514f3f448d2986ba0e5678e25cf710a97f4` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/overlap-add-convolution/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:5604786794506d961e0e7aee40668ac7149cf5258b360beb1e73da9bbf39b603` |
+| Package | `sha256:68e060525daf8a56c27a6972ad4558ec49c2c572455667a86f5ef52c29484ad3` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

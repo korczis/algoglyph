@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "moog-ladder-filter",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -35,7 +35,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions and for every pull and resonance not below zero, that what enters the ladder is the sample less the resonance times what leaves it in the same instant, that each stage moves by the pull times how far its input is ahead of it, half of it before and half now, that nothing else satisfies these five equations, that a weighed sum of sounds gives that sum of answers, that a constant once settled leaves every stage as itself over one and the resonance, that the squared size of (1 + iw)⁴ + r is (4 - r)² at the cut-off and is zero only there and only for a resonance of four, and that every reference case has the outputs stated. Nothing proves that the gain is one over that size, that a click dies away below four, what happens when the cut-off moves, that the pull is the tangent of the cut-off, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model of the whole run over fractions, which goes through the loop body statement by statement, and for every pull and resonance not below zero, that what enters the ladder is the sample less the resonance times what leaves it in the same instant; that each stage moves by the pull times how far its input is ahead of it, half of it before and half now, also when the pull changes from one sample to the next; that the outputs of the run are the only ones that satisfy these equations; that a weighed sum of sounds gives that sum of answers; that a constant once settled leaves every stage as itself over one and the resonance; that with nothing coming in a steady tone goes on neither louder nor softer just when the squared size of (1 + iw)⁴ + r is zero, which is only at the cut-off and only for a resonance of four; and that every reference case has the outputs stated. Nothing proves that the gain is one over the root of that size, that a click dies away below four, that the pull is the tangent of the cut-off, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.MoogLadderFilter",
@@ -60,7 +60,7 @@
     },
     "pedagogy": {
       "objectives": [
-        "Explain why taking the output off the input makes a peak at the cut-off and nowhere else.",
+        "Explain why taking the output off the input makes a peak near the cut-off and nowhere else.",
         "Say why the whole loop has to be solved at once, and what a delay in it would do.",
         "Read from the resonance how strong the peak is and how much of the bass is lost."
       ],
@@ -143,13 +143,13 @@
     },
     "complexity": "O(n) for n samples, with four numbers of memory"
   },
-  "declarations_digest": "sha256:ec5f296b8da55cdd6f7df71fd293361610832ba6ce60bb56796f2409ae35cda4",
+  "declarations_digest": "sha256:e63326d59b1176637c867a9e4310fb3130ef77a879d8a534f8e3dd7b5439ef90",
   "sources": {
-    "entry": "sha256:3894d33430404174788a01b325a2c8e71dffbe7dba4da3fef037de264729e886",
-    "rhai": "sha256:67fdddb1468ba2048432fa2a324ba4f40a36bcb33a1f7550e47ab3720d2d9033",
-    "cases": "sha256:9d63db39218d39a7c36640978081223cebcb4772d1f501fa3348296dc4ee50ef",
-    "readme": "sha256:3894d33430404174788a01b325a2c8e71dffbe7dba4da3fef037de264729e886",
-    "lean": "sha256:947e8e5c0e6d5433fb1d553f35ef71983316528c6b0796d87c206769603d00c0"
+    "entry": "sha256:ce43e356766c54aab4b2cf1187053e1e8c21f24adcfeab0001fb1badbbc60b89",
+    "rhai": "sha256:dde5f81c40d163491d572777ff6d245276e97638c9559f612e70b79e42fa0390",
+    "cases": "sha256:18516078014e749c631c7be3599eded8d95f0dfb70a298ec74cb2168ff186d1b",
+    "readme": "sha256:ce43e356766c54aab4b2cf1187053e1e8c21f24adcfeab0001fb1badbbc60b89",
+    "lean": "sha256:d3d994057c2317a7f32fb2f2b262819f3433cfd0c3e9a34abba7c1c8f37bf5ba"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -177,7 +177,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/moog-ladder-filter/algorithm.lean",
-      "digest": "sha256:947e8e5c0e6d5433fb1d553f35ef71983316528c6b0796d87c206769603d00c0",
+      "digest": "sha256:d3d994057c2317a7f32fb2f2b262819f3433cfd0c3e9a34abba7c1c8f37bf5ba",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -202,7 +202,11 @@
     {
       "version": 1,
       "digest": "sha256:ec5f296b8da55cdd6f7df71fd293361610832ba6ce60bb56796f2409ae35cda4"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:e63326d59b1176637c867a9e4310fb3130ef77a879d8a534f8e3dd7b5439ef90"
     }
   ],
-  "digest": "sha256:f2a191b33582364e5c9da6442ff470b691885be44e8c5aad31f8819321889f52"
+  "digest": "sha256:76b3658ada52acb34d7fe03001bf14fd1bfa33489c6512de6efcd17f7f3f4dbd"
 }

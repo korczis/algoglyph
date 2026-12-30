@@ -16,6 +16,7 @@ and `just algo sync` writes the derived manifest.
 | manifest | `algorithm.toml` | planned, live |  | The derived, declarative manifest (the fields below), written by `just algo sync` and refused when stale by `just algo check`. |
 | rhai | `algorithm.rhai` | optional (one implementation part for live) |  | The bounded reference implementation, a capability with the id algoglyph.<id> (ADR 0015, rule project.algorithm-package). |
 | lean | `algorithm.lean` | optional |  | A Lean 4 statement or proof of the algorithm. Reported missing when absent, never faked. |
+| proof_review | `proof-review.yaml` | optional |  | The record of an independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed) - who wrote the proof, which model of another vendor read it and when, the verdict, what the proof says and which points stay open, bound to the text by its SHA-256. Required by `scripts/lean-review.mjs` for every proof a change adds or edits. |
 | cases | `cases.json` | optional |  | The independent reference cases of the Algorithm Contract (ADR 0031), each judged by the contract's oracle outside the editable Rhai, and the requests its preconditions must refuse (refused, each with id, why, input and validator). Present only when the entry declares a contract. |
 | contract | `contract.json` | optional |  | The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests. |
 | case_theorems | `cases.lean` | optional |  | The reference cases stated to Lean as one theorem each (ADR 0032, Lean maturity level 4), derived by `npm run contract` from cases.json when the contract declares formal.case_theorems; built by the Lean gate. Never edited. |
@@ -91,11 +92,12 @@ and `just algo sync` writes the derived manifest.
 | `flow.params[].step` | number |  |  |
 | `flow.params[].value` | any | yes |  |
 | `flow.params[].options` | list |  |  |
-| `parts` | map | yes | Every part named under parts above, true when the folder has it; derived from the tree (its fields are the part names, never listed twice). |
+| `parts` | map | yes | Every part named under parts above, true when the folder has it (a part whose `manifest` is `when_present` is left out when it does not); derived from the tree (its fields are the part names, never listed twice). |
 | `parts.readme` | boolean | yes | The catalogue entry itself, authored once - YAML front matter (catalogue/schema/entry.yaml) and the body (summary, then reading notes). A Rhai package adds a derived region that `just algorithms readme` writes between its markers. |
 | `parts.manifest` | boolean | yes | The derived, declarative manifest (the fields below), written by `just algo sync` and refused when stale by `just algo check`. |
 | `parts.rhai` | boolean | yes | The bounded reference implementation, a capability with the id algoglyph.<id> (ADR 0015, rule project.algorithm-package). |
 | `parts.lean` | boolean | yes | A Lean 4 statement or proof of the algorithm. Reported missing when absent, never faked. |
+| `parts.proof_review` | boolean |  | The record of an independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed) - who wrote the proof, which model of another vendor read it and when, the verdict, what the proof says and which points stay open, bound to the text by its SHA-256. Required by `scripts/lean-review.mjs` for every proof a change adds or edits. |
 | `parts.cases` | boolean | yes | The independent reference cases of the Algorithm Contract (ADR 0031), each judged by the contract's oracle outside the editable Rhai, and the requests its preconditions must refuse (refused, each with id, why, input and validator). Present only when the entry declares a contract. |
 | `parts.contract` | boolean | yes | The compiled, content-addressed Algorithm Contract (ADR 0031), written by `npm run contract` from the entry's contract block and the sources it digests. |
 | `parts.case_theorems` | boolean | yes | The reference cases stated to Lean as one theorem each (ADR 0032, Lean maturity level 4), derived by `npm run contract` from cases.json when the contract declares formal.case_theorems; built by the Lean gate. Never edited. |

@@ -130,11 +130,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:34fb3075190f4c7b6b9059917cb796463aa79f01af1ed3aeedb95f922b38d1dc` |
+| Contract | version 2, `sha256:5fcf92412320ef53426e64c3416cc2dfa499a6f090db2b10c36662019cc4d9cf` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/tpdf-dither/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:d73d7f4d03a8391240aa260a2f45ee4f7bdc4889056b3deda30748307dc614cb` |
+| Package | `sha256:2d39b1610ad5be149cc1e8cae1181806da6cfdf62b354ccc577fdeeb7e3cfc1e` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

@@ -32,6 +32,39 @@ fn meta() {
     }
 }
 
+// The sine and the cosine, operation by operation, so that every machine gives the same digits.
+fn kernel_sin(r) {
+    let z = r * r;
+    r + r * z * (-1.6666666666666632e-1 + z * (8.33333333332249e-3 + z * (-1.984126982985795e-4
+            + z * (2.7557313707070068e-6 + z * (-2.5050760253406863e-8 + z * 1.58969099521155e-10)))))
+}
+
+fn kernel_cos(r) {
+    let z = r * r;
+    1.0 - 0.5 * z + z * z * (4.16666666666666e-2 + z * (-1.388888888887411e-3 + z * (2.480158728947673e-5
+            + z * (-2.7557314351390663e-7 + z * (2.087572321298175e-9 + z * -1.1359647557788195e-11)))))
+}
+
+// [k mod 4, r] with x = k·π/2 + r: the nearest k, half away from zero, and π/2 in two parts.
+fn reduce(x) {
+    let k = x * 0.6366197723675814;
+    k = if k.sign() >= 0 { (k + 0.5).floor() } else { -((-k + 0.5).floor()) };
+    let r = (x - k * 1.5707963267341256) - k * 6.077100506506192e-11;
+    [((k.to_int() % 4) + 4) % 4, r]
+}
+
+fn sine(x) {
+    let t = reduce(x);
+    if t[0] == 0 { kernel_sin(t[1]) } else if t[0] == 1 { kernel_cos(t[1]) }
+    else if t[0] == 2 { -kernel_sin(t[1]) } else { -kernel_cos(t[1]) }
+}
+
+fn cosine(x) {
+    let t = reduce(x);
+    if t[0] == 0 { kernel_cos(t[1]) } else if t[0] == 1 { -kernel_sin(t[1]) }
+    else if t[0] == 2 { -kernel_cos(t[1]) } else { kernel_sin(t[1]) }
+}
+
 fn run(input) {
     if input.samples.len() == 0 {
         throw "there are no samples";
@@ -49,7 +82,8 @@ fn run(input) {
     let held = [0.0, 0.0, 0.0, 0.0];
     let steps = [];
     for (x, n) in input.samples {
-        let pull = tan(PI() * input.cutoffs[if still { 0 } else { n }] / input.sample_rate);
+        let turn = PI() * input.cutoffs[if still { 0 } else { n }] / input.sample_rate;
+        let pull = sine(turn) / cosine(turn);
         // of what enters a stage this share leaves it at once; the rest comes from what it holds
         let share = pull / (1.0 + pull);
         let brings = 0.0;

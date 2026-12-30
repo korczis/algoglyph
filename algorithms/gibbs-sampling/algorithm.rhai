@@ -63,7 +63,7 @@ fn run(input) {
             if w > 0 {
                 picked = i;
                 below += w;
-                if target < below {
+                if (target - below).sign() < 0 {
                     break;
                 }
             }
@@ -78,7 +78,8 @@ fn run(input) {
 // Apart from the run: the cell drawn is given, and the number must lie between what the line weighs before it and
 // what it weighs up to it; the visits are taken off again until none is left.
 fn check(input, output) {
-    if output.steps.len() != input.uniforms.len() || output.visits.len() != input.table.len() {
+    if output.steps.len() != input.uniforms.len() || output.visits.len() != input.table.len()
+        || output.visits.some(|line| line.len() != input.table[0].len()) {
         return false;
     }
     let left = output.visits;
@@ -101,7 +102,7 @@ fn check(input, output) {
         let own = input.table[s.row][s.col];
         let sum = before + own + beyond;
         let target = input.uniforms[k] * sum;
-        if own <= 0 || target < before - 1e-9 * sum || target > before + own + 1e-9 * sum || (s.share * sum - own).abs() > 1e-9 * sum {
+        if own <= 0 || (target - before).sign() < 0 || (beyond > 0 && (target - before - own).sign() >= 0) || (s.share * sum - own).abs() > 1e-9 * sum {
             return false;
         }
         row = s.row;

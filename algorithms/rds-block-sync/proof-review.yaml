@@ -1,0 +1,18 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 12bf49ca792647edd655eaa8233dc0e8d2c79636339015164158e30cf93189bf
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  With a known word the data come out as sent exactly when what is wrong lies within the repair, and a run over
+  whole groups behind bits without a pair gives every block of them.
+open:
+  - point: A pair can stand before the first group, and the run then starts there.
+    why: True. The theorem asks openly that there is none; the page now says it, and a request with such bits holds it.
+  - point: The theorems about whole groups do not ask that the stream is as long as the groups.
+    why: True. acquire_and_decode, which joins them to the search, builds the stream from the groups, so it has them whole.
+  - point: The cases do not state whether a block was good, repaired or lost.
+    why: True for Lean. The comparison with a case works the state out from the syndrome and the data and refuses another.
+  - point: Where the second block is lost, one wrong check bit in a block C2 makes it a C.
+    why: True. The page says that the syndrome can then mislead; such a block may be lost or mended wrongly.

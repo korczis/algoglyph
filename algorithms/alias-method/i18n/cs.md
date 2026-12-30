@@ -18,7 +18,7 @@ translates:
   property.shares-of-the-weights: "sha256:0fc48be7911a7f0b"
   property.every-column-once: "sha256:e878a0af4269d8e7"
   property.draws-by-the-table: "sha256:03887c09b31ebcee"
-  formal.scope: "sha256:040eee39ad6e2587"
+  formal.scope: "sha256:e48a63832c7c9434"
   param.uniforms: "sha256:78c9632438327777"
   param.weights: "sha256:a1c32ea1403a65e4"
   motivation: "sha256:51119da19574c0c7"
@@ -81,7 +81,7 @@ každé losování je položka, na kterou jeho číslo padne
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad celými čísly, že naplnění sloupce váhu mezi tabulkou a položkami přesouvá a žádnou nevytvoří, že položka, která má aspoň na sloupec, ho vždy zaplatí a nepřečerpá se, že mezi položkami, které mají v průměru na sloupec, jedna tolik má, že průměr po kroku zůstane a že v každém referenčním případě má každá položka z tabulky přesně svůj díl. Nic nedokazuje cokoli o zaokrouhlování, o zdroji náhodných čísel ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, který plní sloupce ze dvou zásobníků a losuje stejně jako skript, a pro libovolné váhy od 0 výš, které nejsou všechny 0: že krok smyčky žádnou váhu nevytvoří ani neztratí, že se smyčka nikdy nezasekne a skončí nejvýš po tolika krocích, kolik je položek, že hotová tabulka má pro každou položku právě jeden sloupec s vlastní částí od 0 do 1 a s některou položkou seznamu nad ní a že dává každé položce přesně její přepočtenou váhu; že číslo od 0 do 1 padne do jednoho sloupce a v jeho první části dá vlastní položku a ve zbytku tu druhou; že délky úseků, které dávají jednu položku, se sečtou na její podíl na vahách, takže položka bez váhy nikdy nepadne; a že v každém referenčním případu má každá položka z tabulky přesně svůj díl. Tabulky případů vznikly odděleně a mohou položky párovat jinak. Nic nedokazuje cokoli o zaokrouhlování, že jsou zadaná čísla rovnoměrná a nezávislá, ani to, že skript v Rhai počítá tento model.
 
 ## param.weights
 

@@ -65,7 +65,7 @@ fn check(input, output) {
         let x = input.samples[n].to_float();
         let size = x.abs();
         if s.n != n || (size >= 1e-10 && (10.0 ** (s.level / 20.0) - size).abs() > 1e-9 * size)
-            || (size < 1e-10 && s.level > -199.0) {
+            || (size < 1e-10 && s.level != floor_db()) {
             return false;
         }
         let over = s.level - input.threshold;

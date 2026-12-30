@@ -13,6 +13,7 @@
     {"id":"another-low","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/low/1":0.5}},
     {"id":"no-trace","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/steps":[]}},
     {"id":"another-power","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/steps/0/power":0}},
-    {"id":"another-part","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/steps/0/low":2}}
+    {"id":"another-part","input":{"above":[1],"below":[1,1],"pull":0.5},"set":{"/steps/0/low":2}},
+    {"id":"a-pole-just-outside","input":{"above":[1],"below":[0,1],"pull":1},"set":{"/low/1":-1.00000000001,"/steps/2/low":-1.00000000001}}
   ]
 }

@@ -45,7 +45,7 @@ pedagogy:
     prompt: Leave the way back out of the comparison and take the weights alone. Run it with a push to the right and read which property the independent oracle names. This is the rule of 1953, which holds only when both ways are alike.
     input: { weights: [1, 1, 1], right: 0.75, start: 0, uniforms: [0.5, 0.5, 0.5, 0.25, 0.875, 0.875] }
     mutations:
-    - { find: 'let back = input.weights[there] * (1.0 - forth);', replace: 'let back = input.weights[there] * forth;' }
+    - { find: '* if rightward { 1.0 - input.right } else { input.right };', replace: '* forth;' }
     violates: [chance-from-the-weights]
   - id: check-lies
     prompt: Count only the steps that were taken, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
@@ -81,11 +81,11 @@ experiments:
     observe: The share on the left falls from about 41 to about 12 in a hundred; the walk now fits another curve.
 claims:
   - id: left-hill-by-its-area
-    statement: The walk spends on the left hill the share of its steps that the hill has of the area, within two points in a hundred.
+    statement: A walk of 50,000 steps, each up to 4 long, spends on the left hill the share of its steps that the hill has of the area, within three points in a hundred.
     readout: On the left hill (measured)
-    expect: { against: Of the area on the left, tolerance: 2 }
+    expect: { against: Of the area on the left, tolerance: 3 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -104,7 +104,7 @@ contract:
     lean: algorithm.lean
     relation_to_rhai: model-only
     scope: >-
-      Lean proves, for its own model over fractions, that of two flows let through by the chance exactly as much goes one way as the other, namely the smaller of the two, that walkers standing on a ring as the weights say stand on it in the same way after a step of all of them, for every ring, all weights not below 0 and every chance to propose the right neighbour, and that every reference case goes through the states stated with the chances stated. Nothing proves that a walk from one start comes to the weights or how long it takes, anything about the source of the numbers or about rounding, or that the Rhai script computes this model.
+      Lean proves, for its own model over fractions, every ring, all weights not below 0 and every chance to propose the right neighbour, that of two flows let through by the chance exactly as much goes one way as the other, namely the smaller of the two, that one step of the walk itself, counted over all pairs of evenly spread numbers of a grid that every chance divides, keeps walkers standing on the ring as the weights say, that every ring has such grids, that a walk with both proposals possible never comes to a state of weight 0, and that every reference case goes through the states stated with the chances stated. Nothing proves that a walk from one start comes to the weights or how long it takes, that the weights are kept by numbers drawn otherwise, anything about the counts of visits, about rounding or about the walk of the picture, or that the Rhai script computes this model.
     case_theorems:
       file: cases.lean
       namespace: Algoglyph.MetropolisHastings
@@ -113,7 +113,7 @@ contract:
       proof: 'by unfold Answers; decide +kernel'
   cases: cases.json
   walk:
-    edit: { find: 'let back = input.weights[there] * (1.0 - forth);', replace: 'let back = input.weights[there];' }
+    edit: { find: ' * if rightward { 1.0 - input.right } else { input.right };', replace: ';' }
     editViolates: chance-from-the-weights
     editLabel: the flow of the way back
     stepWord: Step

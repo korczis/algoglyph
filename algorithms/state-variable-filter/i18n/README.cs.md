@@ -93,7 +93,7 @@ lupnutí. Nastav `damping` na 0: energie je po každém vzorku 32 a smyčka se n
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky a pro každý pull a damping, které nejsou pod nulou, že high, damping krát band a low dají dohromady vzorek, že se energie obou integrátorů za vzorek změní o čtyřikrát pull krát to, co přinese vstup, bez toho, co vezme tlumení, že proto v tichu nikdy neroste, ať pull mezi vzorky skáče jakkoli, že se vstupem a damping nad nulou vzroste nejvýš o pull krát čtverec vzorku děleno damping a že každý referenční případ má uvedené výstupy. Nic nedokazuje, které frekvence projdou a jak silně, že pull je tangens frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky a pro každý pull a damping, které nejsou pod nulou, že high, damping krát band a low dají dohromady vzorek, že tyto tři vztahy nemají jiné řešení, že smyčka dává v každém vzorku signálu právě tyto výstupy, že se energie obou integrátorů za vzorek změní o čtyřikrát pull krát to, co přinese vstup, bez toho, co vezme tlumení, že proto v tichu nikdy neroste, ať pull mezi vzorky skáče jakkoli, že se vstupem a damping nad nulou vzroste nejvýš o pull krát čtverec vzorku děleno damping a že každý referenční případ má uvedené výstupy. Nic nedokazuje, které frekvence projdou a jak silně, že pull je tangens frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -124,11 +124,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:567c7a80d4d7fe3b707f828ae871e8c2c710984facaffee0ec84801774d75d35` |
+| Kontrakt | verze 2, `sha256:909911db1bbd5fb3ba24dbc9fbaad66c93fd289f05caea6d1f0331bc22db1046` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/state-variable-filter/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:423e9e11574debadf1195f23c758d41710c996d0b6609f193933771b28daccaa` |
+| Balíček | `sha256:5a3230514fc85f6b23548f6c6ebe4c9689dbb66006b5cffaa07bbc6392825e2d` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

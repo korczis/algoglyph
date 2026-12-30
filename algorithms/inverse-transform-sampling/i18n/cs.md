@@ -82,7 +82,7 @@ sums drží váhu nalevo od každé hrany
 
 ## formal.scope
 
-Lean dokazuje pro vlastní model nad zlomky, že pro každou řadu sloupců a každé číslo pod celou plochou je hmota nalevo od vylosovaného místa právě to číslo, že tato hmota zleva doprava nikdy neklesá, že proto místo nejvýš v x pochází z čísla nejvýš rovného hmotě po x a místo za x z čísla aspoň takového že sloupce mezi rostoucími hranami drží přesně zadané váhy a že každý referenční případ má uvedené hodnoty. Nic nedokazuje cokoli o zdroji čísel, o zaokrouhlování a hledání ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že pro každou řadu sloupců a každé číslo pod celou plochou je hmota nalevo od vylosovaného místa právě to číslo, že tato hmota zleva doprava nikdy neklesá, že proto místo nejvýš v x pochází z čísla nejvýš rovného hmotě po x a místo za x z čísla aspoň takového, že sloupce mezi rostoucími hranami drží přesně zadané váhy a že každý referenční případ má uvedené hodnoty. Nic nedokazuje cokoli o zdroji čísel, o zaokrouhlování a hledání ani to, že skript v Rhai počítá tento model.
 
 ## param.edges
 

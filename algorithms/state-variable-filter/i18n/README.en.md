@@ -93,7 +93,7 @@ each. Set `damping` to 0: the energy is 32 after every sample, and the ring neve
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions and for every pull and damping not below zero, that high, the damping times band and low add up to the sample, that the energy in the two integrators changes in a sample by four times the pull times what the input brings less what the damping takes, that it therefore never grows in silence however the pull jumps from sample to sample, that with an input and a damping above zero it grows by at most the pull times the squared sample over the damping, and that every reference case has the outputs stated. Nothing proves which frequencies pass and how strongly, that the pull is the tangent of the frequency, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions and for every pull and damping not below zero, that high, the damping times band and low add up to the sample, that the three relations have no other solution, that the loop gives these outputs at every sample of a signal, that the energy in the two integrators changes in a sample by four times the pull times what the input brings less what the damping takes, that it therefore never grows in silence however the pull jumps from sample to sample, that with an input and a damping above zero it grows by at most the pull times the squared sample over the damping, and that every reference case has the outputs stated. Nothing proves which frequencies pass and how strongly, that the pull is the tangent of the frequency, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -124,11 +124,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:567c7a80d4d7fe3b707f828ae871e8c2c710984facaffee0ec84801774d75d35` |
+| Contract | version 2, `sha256:909911db1bbd5fb3ba24dbc9fbaad66c93fd289f05caea6d1f0331bc22db1046` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/state-variable-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:423e9e11574debadf1195f23c758d41710c996d0b6609f193933771b28daccaa` |
+| Package | `sha256:5a3230514fc85f6b23548f6c6ebe4c9689dbb66006b5cffaa07bbc6392825e2d` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

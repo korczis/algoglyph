@@ -41,19 +41,22 @@ export const PROPERTIES = {
     check(input, out) {
       const n = input.weights.length;
       if (!isTable(out, n)) return `keep and alias are not a table of ${n} columns`;
-      const got = shares(out), want = wanted(input.weights), bad = want.findIndex((p, j) => !(Math.abs(got[j] - p) <= 1e-9));
+      const got = shares(out), want = wanted(input.weights), bad = want.findIndex((p, j) => !(Math.abs(got[j] - p) <= 1e-9) || (p === 0 && got[j] !== 0));
       return bad < 0 ? null : `entry ${bad} is drawn from ${got[bad]} of the line, its weight is ${want[bad]} of all`;
     },
   },
   'every-column-once': {
     title: 'the steps fill every column once, as the table has it, and the entry that pays is not overdrawn',
     check(input, out) {
-      const n = input.weights.length, S = out.steps, seen = new Set();
+      const n = input.weights.length, S = out.steps, seen = new Set(), owns = wanted(input.weights).map((p) => p * n);
       if (!Array.isArray(S) || S.length !== n) return `${S?.length} steps for ${n} columns`;
       for (let k = 0; k < n; k++) {
         const bad = eventError(EVENTS, 'column', S[k], `step ${k}`);
         if (bad) return bad;
         if (seen.has(S[k].column) || S[k].keep !== out.keep?.[S[k].column] || S[k].alias !== out.alias?.[S[k].column]) return `step ${k} fills column ${S[k].column} again or not as the table has it`;
+        const pays = S[k].alias !== S[k].column;
+        if (pays) owns[S[k].alias] -= 1 - S[k].keep;
+        if (!(Math.abs(S[k].left - (pays ? owns[S[k].alias] : 0)) <= 1e-9 * n)) return `step ${k}: entry ${S[k].alias} is said to have ${S[k].left} left, it has ${pays ? owns[S[k].alias] : 0}`;
         if (S[k].left < -1e-9) return `step ${k}: entry ${S[k].alias} is overdrawn to ${S[k].left}`;
         seen.add(S[k].column);
       }

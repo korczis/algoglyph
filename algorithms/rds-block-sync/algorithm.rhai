@@ -6,7 +6,8 @@
 //! words A, B, C, C2 or D added to say which block of its group of four it is. Divided by the
 //! generator, a block without errors leaves just that word, its `syndrome`. So the search slides
 //! along bit by bit until a place and the place 26 bits on show two words that follow each other; that
-//! is `start`, or −1. From there every 26 bits are a block, whose word is known in advance. A block with
+//! is `start`, or −1. From there every 26 bits are a block, whose word is known in advance: C or C2 goes by
+//! a bit of the B before it, or by the syndrome where that B is lost. A block with
 //! another syndrome has errors: a burst of up to `repair` bits that would leave that syndrome is taken
 //! back, and any other makes the block lost, its data −1. `station` is the code in the first block A
 //! that came through, or −1; `name` the eight letters that groups of type 0 carry two at a time, with _
@@ -101,7 +102,8 @@ fn run(input) {
     let place = start;
     while place >= 0 && place < at.len() {
         let syndrome = at[place].syndrome;
-        if block == "C" && (syndrome == words.C2 || (syndrome != words.C && kind >= 0 && (kind & 0x0800) != 0)) {
+        // the second block says which of the two the third is; only where it was lost does the syndrome decide
+        if block == "C" && (if kind >= 0 { (kind & 0x0800) != 0 } else { syndrome == words.C2 }) {
             block = "C2";
         }
         let word = at[place].word;
@@ -162,6 +164,37 @@ fn check(input, output) {
         rows.push(row);
         row = if (row & 0x200) != 0 { (row << 1) ^ generator() } else { row << 1 };
     }
+    // the start: every syndrome from the one before, the new bit in and the oldest out, and the first two that follow
+    let gone = rows[25] << 1;
+    gone = if (gone & 0x400) != 0 { gone ^ generator() } else { gone };
+    let follows = #{ A: ["B"], B: ["C", "C2"], C: ["D"], C2: ["D"], D: ["A"] };
+    let named = [];
+    let left = 0;
+    let first_pair = -1;
+    for n in 0..input.bits.len() {
+        left = (left << 1) ^ (if input.bits[n] == '1' { 1 } else { 0 });
+        if (left & 0x400) != 0 {
+            left ^= generator();
+        }
+        if n >= 26 && input.bits[n - 26] == '1' {
+            left ^= gone;
+        }
+        let name = "";
+        if n >= 25 {
+            for word in words.keys() {
+                if words[word] == left {
+                    name = word;
+                }
+            }
+        }
+        named.push(name);
+        if first_pair < 0 && n >= 51 && named[n - 26] != "" && follows[named[n - 26]].contains(name) {
+            first_pair = n - 51;
+        }
+    }
+    if output.start != first_pair || (first_pair < 0 && (output.station != -1 || output.name != "________")) {
+        return false;
+    }
     let received = |at| {
         let sum = 0;
         for k in 0..26 {
@@ -171,22 +204,48 @@ fn check(input, output) {
         }
         sum
     };
+    // what is left by one burst within the repair: its lowest bit, and any of those above it
+    let mended = [];
+    for low in 0..if input.repair > 0 { 26 } else { 0 } {
+        for shape in 0..(1 << max(0, min(input.repair, 26 - low) - 1)) {
+            let sum = rows[low];
+            for k in 1..input.repair {
+                if (shape & (1 << (k - 1))) != 0 {
+                    sum ^= rows[low + k];
+                }
+            }
+            mended.push(sum);
+        }
+    }
     let order = "ABCD";
     let lost = 0;
     let station = -1;
     let before = -1;
+    let second = -1;
+    let letters_told = ["_", "_", "_", "_", "_", "_", "_", "_"];
     for (step, k) in output.steps {
         if step.at != output.start + 26 * k || step.syndrome != received.call(step.at)
-            || (before >= 0 && order.index_of(step.block[0]) != (before + 1) % 4) {
+            || (before >= 0 && order.index_of(step.block[0]) != (before + 1) % 4) || (before < 0 && step.block != named[step.at + 25]) {
             return false;
         }
         before = order.index_of(step.block[0]);
+        if before == 0 {
+            second = -1;
+        }
+        // the third block goes by a bit of the second, and by its own syndrome where that was lost
+        if before == 2 && (step.block == "C2") != (if second >= 0 { (second >> 11) % 2 == 1 } else { step.syndrome == words.C2 }) {
+            return false;
+        }
         if step.state == "lost" {
-            if step.data != -1 || step.syndrome == words[step.block] {
+            let left = step.syndrome ^ words[step.block];
+            if step.data != -1 || left == 0 || mended.contains(left) {
                 return false;
             }
             lost += 1;
             continue;
+        }
+        if step.data < 0 || step.data > 0xFFFF {
+            return false;
         }
         let first = -1;
         let last = -1;
@@ -204,14 +263,24 @@ fn check(input, output) {
             }
         }
         let wrong = if first < 0 { 0 } else { last - first + 1 };
-        if (step.state == "good" && wrong != 0) || (step.state == "repaired" && (wrong == 0 || wrong > input.repair)) {
+        if step.state != (if wrong == 0 { "good" } else { "repaired" }) || wrong > input.repair {
             return false;
         }
         if step.block == "A" && station < 0 {
             station = step.data;
         }
+        if step.block == "B" {
+            second = step.data;
+        }
+        if step.block == "D" && second >= 0 && second < 0x1000 {
+            letters_told[second % 4 * 2] = letter(step.data / 256);
+            letters_told[second % 4 * 2 + 1] = letter(step.data % 256);
+        }
     }
     let whole = if output.start < 0 { 0 } else { (input.bits.len() - output.start) / 26 };
-    output.steps.len() == whole && output.lost == lost && output.station == station
-        && output.name.len() == 8 && (output.start < 0 || (output.steps[0].state == "good" && output.steps[1].state == "good"))
+    let spelled = "";
+    for l in letters_told {
+        spelled += l;
+    }
+    output.steps.len() == whole && output.lost == lost && output.station == station && output.name == spelled
 }

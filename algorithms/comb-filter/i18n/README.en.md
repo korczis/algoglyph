@@ -95,7 +95,7 @@ one click of 16 through a line of two samples that feeds half of its end back. T
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions, that for every signal, both gains and every line a second comb with the gains exchanged and turned round gives the signal back exactly, that one value goes out for each that comes in, that the output obeys the recursion between input and output, and that every reference case has the values stated. Nothing proves where the teeth lie or how high they are, that the output stays bounded, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions, that for every signal, both gains and every line a second comb with the gains exchanged and turned round gives the signal back exactly when both start with the same line, that one value goes out for each that comes in, that the loop itself, from an empty line, obeys the recursion between input and output at every sample, that the output is therefore the input and its echoes with the weights stated, and that every reference case has the values stated. Nothing proves where the teeth lie or how high they are, that the output stays bounded, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -126,11 +126,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:2004756c9ec195698f89968867d9d9f633c7e76a4be3ce2aa2961d4f07b91bea` |
+| Contract | version 2, `sha256:f794c16c4b16df126179ff9b0d98fe362ed6fc7556930bda599c20b6e73e9e92` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/comb-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:c71cb46750df210199e88864d1e2b8d1f9c83e05071f02091b918ea23536609f` |
+| Package | `sha256:cba1b616e0f9c71293ad185e3b33fee07720093db8d7608d8a5a9d4f3bb13d6a` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

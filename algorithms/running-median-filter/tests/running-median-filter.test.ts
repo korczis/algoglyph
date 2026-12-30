@@ -71,13 +71,13 @@ describe(`${ID} (algorithm.rhai)`, () => {
 
   it('the independent oracle names each planted defect, with the package’s own check silenced', async () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
-    // the last: whether the package's own check sees it; it only bounds the values moved
+    // the last: what the package's own check says
     const planted: [string, string, string, boolean][] = [
       ['let value = window[half];', 'let value = window[half - 1];', 'middle-of-the-sorted-window', false],
       ['high: window[input.width - 1]', 'high: window[half]', 'middle-of-the-sorted-window', false],
       ['let left = samples[max(0, n - half - 1)];', 'let left = samples[max(0, n - half)];', 'one-out-one-in', false],
-      ['moved += (from - to).abs();', 'moved += 1;', 'changes-and-shifts-counted', true],
-      ['if value != samples[n] {\n            changed += 1;', 'if value > samples[n] {\n            changed += 1;', 'changes-and-shifts-counted', false],
+      ['moved += (from - to).abs();', 'moved += 1;', 'changes-and-shifts-counted', false],
+      ['if (value - samples[n]).sign() != 0 {\n            changed += 1;', 'if (value - samples[n]).sign() > 0 {\n            changed += 1;', 'changes-and-shifts-counted', false],
     ];
     for (const [find, replace, property, own] of planted) {
       const loud = await judged(mutate(text('algorithm.rhai'), [{ find, replace }]), EX);

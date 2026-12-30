@@ -3468,20 +3468,6 @@
    "chapters": []
   },
   {
-   "id": "finn-johnson-1968",
-   "title": "Adaptive Detection Mode with Threshold Control as a Function of Spatially Sampled Clutter-Level Estimates (RCA Review 29(3), 414–464)",
-   "author": "H. M. Finn, R. S. Johnson",
-   "publisher": null,
-   "year": 1968,
-   "kind": "paper",
-   "url": "https://worldradiohistory.com/ARCHIVE-RCA/RCA-Review/RCA-Review-1968-09.pdf",
-   "inventoried": false,
-   "cited": 1,
-   "live": 1,
-   "planned": 0,
-   "chapters": []
-  },
-  {
    "id": "de-leva-1996",
    "title": "Adjustments to Zatsiorsky-Seluyanov's segment inertia parameters (Journal of Biomechanics 29(9), 1223–1230)",
    "author": "Paolo de Leva",
@@ -6653,20 +6639,6 @@
    "year": 1946,
    "kind": "paper",
    "url": "https://doi.org/10.1002/sapm1946251261",
-   "inventoried": false,
-   "cited": 1,
-   "live": 1,
-   "planned": 0,
-   "chapters": []
-  },
-  {
-   "id": "marsaglia-tsang-ziggurat-2000",
-   "title": "The Ziggurat Method for Generating Random Variables (Journal of Statistical Software 5(8), 1–7)",
-   "author": "George Marsaglia, Wai Wan Tsang",
-   "publisher": null,
-   "year": 2000,
-   "kind": "paper",
-   "url": "https://doi.org/10.18637/jss.v005.i08",
    "inventoried": false,
    "cited": 1,
    "live": 1,

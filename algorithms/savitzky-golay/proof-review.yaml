@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: f392edbe6ab8068c6df593716f360c41191cca2e236a8226a645e33e341a5252
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The values the loop gives are those of the one polynomial that misses the window by least, at every place of
+  it, also near the ends.
+open:
+  - point: That a parabola keeps cubics holds in the middle of a window only; the case of a cubic shows its first value changed.
+    why: True. The page said it without that limit and is corrected.
+  - point: The proof does not show that no weight divides by zero.
+    why: True. The contract refuses a degree that reaches the width, and the cases run the weights as they are.
+  - point: The check of the script let a made-up value near an end pass and refused its own answer where the degree fills the window.
+    why: True. It now fits both ends from their equations, and a weight of nought is no fault.

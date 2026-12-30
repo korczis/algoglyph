@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "savitzky-golay",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -30,7 +30,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over whole numbers, that for every window the closed-form weights of the parabola add up to their divisor and times the square of the place to zero, that a filter with them returns every polynomial up to the third degree unchanged, that the sum of two signals gives the sum of their outputs, and that in every reference case each window's polynomial leaves a remainder at right angles to all powers up to the degree and has the values stated. Nothing proves how much noise is taken away, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model over fractions that makes the weights as the script does, for every window and every degree below its width: that the polynomials the loop makes are at right angles over the window, that what the values leave of a window is at right angles to every polynomial up to the degree, so that no such polynomial misses the window by less and only one with the same values misses it by as little, at every place of the window, those near an end included; that a window that is such a polynomial comes out as it went in; that in the middle the weights of degree 2 are the closed ones, which over whole numbers keep every polynomial up to the third degree and add over two signals; and that the run gives the values of every reference case. Nothing proves how much noise is taken away, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.SavitzkyGolay",
@@ -130,13 +130,13 @@
     },
     "complexity": "O(n · w) for n samples and a window of w, after O(w² · degree) for the weights"
   },
-  "declarations_digest": "sha256:d29fe7d62dd7df38071de97311eafd1a921e8be7b99f4ba76bef1b94f13320b5",
+  "declarations_digest": "sha256:583305b34510ae795ef47363b333f23ceecd66d17e30cfb60855f70936c6b53c",
   "sources": {
-    "entry": "sha256:600c61ac93dbdcebe40e2513dba66d26a67b9cf4df34e5c09e2c4b18e5fa9f78",
-    "rhai": "sha256:84f522e7e096913b76f2048444301f1c27f645e4fe9cafc92455443751d4a3e6",
+    "entry": "sha256:4542d5b05538d9049aa088a90c2efaf3442bd03486646cf7bcdeca6352d6dbb0",
+    "rhai": "sha256:a467a7a79bbec760c34140872496d083bdfb0e7265de2e034bd35d4a20b0741c",
     "cases": "sha256:f074a25ff44efd1ba514511a950e796779a20bea40cb534110ebbed562acc2ed",
-    "readme": "sha256:600c61ac93dbdcebe40e2513dba66d26a67b9cf4df34e5c09e2c4b18e5fa9f78",
-    "lean": "sha256:a65675eaef12927527ec97b942915e6ef7399822a098e76fc664dfe2ca0c573d"
+    "readme": "sha256:4542d5b05538d9049aa088a90c2efaf3442bd03486646cf7bcdeca6352d6dbb0",
+    "lean": "sha256:f392edbe6ab8068c6df593716f360c41191cca2e236a8226a645e33e341a5252"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -162,7 +162,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/savitzky-golay/algorithm.lean",
-      "digest": "sha256:a65675eaef12927527ec97b942915e6ef7399822a098e76fc664dfe2ca0c573d",
+      "digest": "sha256:f392edbe6ab8068c6df593716f360c41191cca2e236a8226a645e33e341a5252",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -187,7 +187,11 @@
     {
       "version": 1,
       "digest": "sha256:d29fe7d62dd7df38071de97311eafd1a921e8be7b99f4ba76bef1b94f13320b5"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:583305b34510ae795ef47363b333f23ceecd66d17e30cfb60855f70936c6b53c"
     }
   ],
-  "digest": "sha256:2a49f9e12a58a7f4efa2ca020798d0c40296031b54f7dfec21bb41784ad9c1fd"
+  "digest": "sha256:065ddb6b00a593c60ce1b8e7a2279ad3bc0d43c983453af7b66c471eac3e5400"
 }

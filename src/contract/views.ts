@@ -17,8 +17,8 @@ export const genericView: ContractView = {
     const shown = frames.slice(0, Math.max(0, Math.min(upto, frames.length))) as Record<string, unknown>[];
     if (!shown.length) return '<p data-contract-generic-trace>No steps yet.</p>';
     const cols = [...new Set(shown.flatMap((f) => Object.keys(f)))];
-    const row = (f: Record<string, unknown>) => `<tr>${cols.map((c) => `<td>${esc(f[c] ?? '')}</td>`).join('')}</tr>`;
-    return `<table data-contract-generic-trace class="text-xs"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${shown.map(row).join('')}</tbody></table>`;
+    const row = (f: Record<string, unknown>) => `<tr class="border-b border-gray-200 dark:border-gray-700">${cols.map((c) => `<td class="px-3 py-1 font-mono">${esc(f[c] ?? '')}</td>`).join('')}</tr>`;
+    return `<div class="overflow-x-auto" tabindex="0" role="region" aria-label="The trace, step by step"><table data-contract-generic-trace class="w-full text-left text-xs text-gray-900 dark:text-gray-200"><thead class="bg-gray-50 text-gray-700 dark:bg-gray-700 dark:text-gray-300"><tr>${cols.map((c) => `<th scope="col" class="px-3 py-1">${esc(c)}</th>`).join('')}</tr></thead><tbody>${shown.map(row).join('')}</tbody></table></div>`;
   },
   // in Step the caption names the step shown, in the contract's own word for one (a Placement, an
   // Iterate): it said only the trace's length, so a reader stepping saw no step named, and the

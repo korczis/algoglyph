@@ -8,6 +8,12 @@ import { codeBlock } from './highlight.mjs';
 import { PAPERS_DIR, SECTIONS } from './papers.mjs';
 
 export const BLOG_DIR = 'blog';
+/** The frame's own words in each language of the site (rule project.bilingual-site). */
+const WORDS = {
+  en: { skip: 'Skip to content', main: 'Main', collection: 'Collection', papers: 'Papers', blog: 'Blog', source: 'Source', crumbs: 'Breadcrumb', language: 'Language', foot: 'algoglyph: algorithms drawn, tested and proved in the open.' },
+  cs: { skip: 'Přeskočit na obsah', main: 'Hlavní navigace', collection: 'Sbírka', papers: 'Články', blog: 'Blog', source: 'Zdrojový kód', crumbs: 'Drobečková navigace', language: 'Jazyk', foot: 'algoglyph: algoritmy kreslené, testované a dokazované veřejně.' },
+};
+const OG = { en: 'en_US', cs: 'cs_CZ' };
 const REPO = 'https://github.com/korczis/algoglyph/blob/main/';
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const line = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -40,12 +46,15 @@ const GRAY = `${BADGE} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray
 const NAV = 'inline-flex items-center min-h-11 px-3 text-base font-medium text-gray-900 rounded-lg hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700';
 
 /** One page: the head a crawler reads, the navbar, the breadcrumb, the article and the footer. */
-export function shell({ path, title, description, css, crumbs, ld, body, type = 'article' }) {
+// `lang` and `alternates` ({ en: path, cs: path }) name the page's language and its twin; `image` is its own card.
+export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '' }) {
+  const w = WORDS[lang];
+  const app = lang === 'en' ? '' : `${lang}/`;
   const url = SITE + path;
   const up = '../'.repeat(path.split('/').filter(Boolean).length);
-  const trail = [{ name: 'algoglyph', path: '' }, ...crumbs, { name: title, path }];
+  const trail = [{ name: 'algoglyph', path: app }, ...crumbs, { name: title, path }];
   return `<!doctype html>
-<html lang="en" class="dark">
+<html lang="${lang}" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,39 +62,47 @@ export function shell({ path, title, description, css, crumbs, ld, body, type = 
 <title>${esc(title)} · algoglyph</title>
 <meta name="description" content="${esc(line(description))}">
 <link rel="canonical" href="${esc(url)}">
+${alternates ? [...Object.entries(alternates), ['x-default', alternates.en]].map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + p)}">`).join('\n') : ''}
+<meta property="og:locale" content="${OG[lang]}">
+${alternates ? Object.keys(alternates).filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${OG[l]}">`).join('\n') : ''}
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="algoglyph">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(line(description))}">
 <meta property="og:url" content="${esc(url)}">
-<meta property="og:image" content="${SITE}og.jpg">
+<meta property="og:image" content="${esc(SITE + image)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(line(description))}">
-<meta name="twitter:image" content="${SITE}og.jpg">
+<meta name="twitter:image" content="${esc(SITE + image)}">
+<meta name="twitter:image:alt" content="${esc(imageAlt)}">
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${up}${esc(css)}">
 <script>try{const s=localStorage.getItem('color-theme');document.documentElement.classList.toggle('dark',s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}</script>
 ${ld ? jsonLd({ '@context': 'https://schema.org', url, ...ld }) : ''}
 ${jsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) })}
+${script}
 </head>
 <body class="antialiased bg-gray-50 dark:bg-gray-900">
-<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-gray-900 focus:rounded-lg">Skip to content</a>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-gray-900 focus:rounded-lg">${w.skip}</a>
 <header class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-<nav class="flex flex-wrap items-center justify-between max-w-screen-xl px-4 py-2 mx-auto" aria-label="Main">
-<a href="${up}" class="inline-flex items-center text-xl font-semibold text-gray-900 min-h-11 dark:text-white"><img src="${up}favicon.svg" class="w-8 h-8 mr-3" alt="" width="32" height="32">algoglyph</a>
-<div class="flex flex-wrap items-center"><a class="${NAV}" href="${up}#/collection">Collection</a><a class="${NAV}" href="${up}${PAPERS_DIR}/">Papers</a><a class="${NAV}" href="${up}${BLOG_DIR}/">Blog</a></div>
+<nav class="flex flex-wrap items-center justify-between max-w-screen-xl px-4 py-2 mx-auto" aria-label="${w.main}">
+<a href="${up}${app}" class="inline-flex items-center text-xl font-semibold text-gray-900 min-h-11 dark:text-white"><img src="${up}favicon.svg" class="w-8 h-8 mr-3" alt="" width="32" height="32">algoglyph</a>
+<div class="flex flex-wrap items-center"><a class="${NAV}" href="${up}${app}#/collection">${w.collection}</a><a class="${NAV}" href="${up}${PAPERS_DIR}/">${w.papers}</a><a class="${NAV}" href="${up}${BLOG_DIR}/">${w.blog}</a>${alternates ? `<span class="btn-group ms-2" role="group" aria-label="${w.language}" data-lang-switch>${Object.entries(alternates).map(([l, p]) => `<a class="btn-segment min-h-11" href="${up}${esc(p)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</span>` : ''}</div>
 </nav>
 </header>
 <main id="main" class="max-w-screen-xl px-4 py-6 mx-auto lg:py-10">
-<nav class="mb-5 overflow-x-auto" aria-label="Breadcrumb"><ol class="inline-flex items-center gap-2 text-sm whitespace-nowrap">
+<nav class="mb-5 overflow-x-auto" aria-label="${w.crumbs}"><ol class="inline-flex items-center gap-2 text-sm whitespace-nowrap">
 ${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page" class="text-gray-600 dark:text-gray-300">${esc(c.name)}</li>`
     : `<li><a class="inline-flex items-center text-gray-700 min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white" href="${up}${esc(c.path)}">${esc(c.name)}</a></li><li aria-hidden="true" class="text-gray-500">/</li>`)).join('\n')}
 </ol></nav>
 ${body}
 </main>
 <footer class="bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-gray-600 dark:text-gray-300"><span>algoglyph: algorithms drawn, tested and proved in the open.</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center min-h-11 hover:underline" href="${up}${PAPERS_DIR}/">Papers</a><a class="inline-flex items-center min-h-11 hover:underline" href="${up}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">Source</a></span></div>
+<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-gray-600 dark:text-gray-300"><span>${w.foot}</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center min-h-11 hover:underline" href="${up}${PAPERS_DIR}/">${w.papers}</a><a class="inline-flex items-center min-h-11 hover:underline" href="${up}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">${w.source}</a></span></div>
 </footer>
 </body>
 </html>

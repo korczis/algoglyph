@@ -89,7 +89,7 @@ claims:
     readout: A constant (measured)
     expect: { against: One over 1 and the resonance, tolerance: 0.001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
