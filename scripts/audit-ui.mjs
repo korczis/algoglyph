@@ -140,7 +140,7 @@ import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
 import { auditUpdate } from './lib/audit-update.mjs';
 import { auditWays } from './lib/audit-ways.mjs';
-import { auditLeaveFrames } from './lib/audit-leave.mjs';
+import { auditFullPicture, auditLeaveFrames, auditQuality } from './lib/audit-leave.mjs';
 import { auditInputs } from './lib/audit-inputs.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
@@ -961,7 +961,8 @@ try {
         if (desktop) await p.keyboard.press('KeyD');
         else await canvas.click({ position: { x: 40, y: 40 } });
         if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'play')) { fail(where, `a ${desktop ? 'key' : 'press'} did not start the race`); continue; }
-        // the views differ: a camera per player, each its own picture
+        // the views differ: a camera per player, each its own picture (the map is shown until one is drawn)
+        if (!await until(() => document.querySelector('#stage canvas')?.dataset.drawn === 'yes')) fail(where, 'no frame of the garden was finished');
         const views = await canvas.evaluate((c, n) => {
           const g = c.getContext('2d');
           const at = n === 3 ? [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75]] : [[0.5, 0.25], [0.5, 0.75]];
@@ -1057,8 +1058,12 @@ try {
         }, before, { timeout: 15000, polling: 100 }).then(() => true, () => false);
         if (!fuller) fail(where, `full screen kept the canvas at ${before}px of ${h}`);
         await p.evaluate(() => document.fullscreenElement && document.exitFullscreen());
-        // and the reader can leave it where no graphics card draws, as here (issue #217)
-        await auditLeaveFrames({ context, base, id: e.id, page, fail, log, where });
+        // and the reader can leave it where no graphics card draws, as here (issue #217); this page's own
+        // garden first, for the browser draws every page in one process
+        await p.goto(`${base}robots.txt`, { waitUntil: 'load' });
+        await auditLeaveFrames({ context, base, id: e.id, flat: 'binary-search', page, fail, log, where });
+        await auditFullPicture({ context, base, id: e.id, page, fail, log, where });
+        await auditQuality({ context, base, id: e.id, page, fail, log, where });
       }
 
       lap(label, 'data');
@@ -1797,6 +1802,7 @@ try {
           await op.goto(plateUrl);
           await op.reload({ waitUntil: 'load' });
           await readout(op, `${where} ${plate.id}`, plateUrl);
+          if (!(await until(() => { const d = document.querySelector('#stage canvas')?.dataset; return d?.renderer !== 'three' || d.drawn === 'yes'; }, null, 90000))) fail(where, `${plate.id} finished no frame offline`);
           // a page of a route is the app's route offline, in the page's own language, and it draws there
           for (const [dir, lang] of [['', 'en'], ['cs/', 'cs']]) {
             await op.goto(`${ob}${dir}p/${page2d.id}/`, { waitUntil: 'load' });

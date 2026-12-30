@@ -9,6 +9,11 @@ export type Fences = Pick<WebGL2RenderingContext, 'fenceSync' | 'getSyncParamete
 
 /** Milliseconds between two looks at the fence; a look costs nothing measurable. */
 export const LOOK_MS = 4;
+/**
+ * A fence silent for this long is given up, or a driver that never signals would stop the plate for
+ * good. The slowest first frame measured took 28 s, on a machine loaded eight times over.
+ */
+export const LOST_MS = 60000;
 
 export class OwedFrame {
   private fence: WebGLSync | null = null;
@@ -22,7 +27,11 @@ export class OwedFrame {
     private readonly hidden: () => boolean = () => document.hidden) {}
 
   /** A frame was sent that is not finished yet. */
-  get busy(): boolean { return this.fence !== null; }
+  get busy(): boolean {
+    // looked at here too: the next tick of the display may come before the timer
+    this.check();
+    return this.fence !== null;
+  }
 
   /** The frame begun at `since` (performance.now) is sent whole. */
   sent(since: number): void {
@@ -38,14 +47,19 @@ export class OwedFrame {
 
   private look(): void {
     this.timer = setTimeout(() => {
-      this.unseen ||= this.hidden();
-      if (this.gl.getSyncParameter(this.fence!, this.gl.SYNC_STATUS) === this.gl.UNSIGNALED) {
-        this.look();
-        return;
-      }
-      this.drop();
-      this.finished(this.unseen ? null : performance.now() - this.since);
+      this.check();
+      if (this.fence) this.look();
     }, LOOK_MS);
+  }
+
+  private check(): void {
+    if (!this.fence) return;
+    this.unseen ||= this.hidden();
+    const ms = performance.now() - this.since;
+    const lost = ms > LOST_MS;
+    if (!lost && this.gl.getSyncParameter(this.fence, this.gl.SYNC_STATUS) === this.gl.UNSIGNALED) return;
+    this.drop();
+    this.finished(this.unseen || lost ? null : ms);
   }
 
   /** Stop watching. */

@@ -44,11 +44,16 @@ export class ThreeView {
   private readonly pass: RenderPass;
   private size = '';
   private readonly owed: OwedFrame;
-  /** When the frame being drawn began, or null between two frames. */
-  private began: number | null = null;
+  /** When the frame drawn last began, how long it took, and whether a tick of the display went by meanwhile. */
+  private began = 0;
+  private took: number | null = null;
+  private missed = false;
+  private open = false;
+  /** A first frame is finished. */
+  drawn = false;
 
-  /** `free` is called whenever a frame that was sent is finished. */
-  private constructor(readonly renderer: WebGLRenderer, bloom: Bloom, free: () => void) {
+  /** `free` is called whenever a frame that was sent is finished; `still`: one picture, no frames. */
+  private constructor(readonly renderer: WebGLRenderer, bloom: Bloom, free: () => void, private readonly still: boolean) {
     const coarse = drawnBySoftware(rendererName(renderer.getContext()));
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.shadowMap.enabled = !coarse;
@@ -63,34 +68,53 @@ export class ThreeView {
     this.composer.addPass(new OutputPass());
     this.quality = new Quality((level) => { glow.enabled = level.bloom; }, coarse);
     this.owed = new OwedFrame(renderer.getContext() as WebGL2RenderingContext, (ms) => {
-      if (ms !== null) this.quality.frame(ms);
+      this.took = ms;
+      this.drawn = true;
       free();
     });
   }
 
   /** A view, or null where the browser has no WebGL 2 (and in the node tests). */
-  static open(bloom: Bloom, free: () => void = () => {}): ThreeView | null {
+  static open(bloom: Bloom, free: () => void, still: boolean): ThreeView | null {
     if (typeof WebGL2RenderingContext === 'undefined') return null;
     try {
-      return new ThreeView(new WebGLRenderer({ powerPreference: 'high-performance' }), bloom, free);
+      return new ThreeView(new WebGLRenderer({ powerPreference: 'high-performance' }), bloom, free, still);
     } catch {
       return null;
     }
   }
 
+  /** No graphics card draws: the scene is better made of simple materials, whose shaders compile fast. */
+  get software(): boolean { return this.quality.coarse; }
+
   /** The last frame is not finished: the plate sends no other before it is. */
-  get busy(): boolean { return this.owed.busy; }
+  get busy(): boolean {
+    const busy = this.owed.busy;
+    this.missed ||= busy;
+    return busy;
+  }
 
   /** The views of one frame are all rendered. */
   sent(): void {
-    if (this.began !== null) this.owed.sent(this.began);
-    this.began = null;
+    this.open = false;
+    this.missed = false;
+    this.owed.sent(this.began);
+  }
+
+  /** A frame begins: the last one is judged by its own time and by what the reader saw. */
+  private begin(): void {
+    const now = performance.now();
+    if (this.took !== null) this.quality.frame(this.took, this.missed ? now - this.began : this.took);
+    this.took = null;
+    this.began = now;
+    this.open = true;
   }
 
   /** Render the scene through `camera` into `at` (CSS pixels) of a 2D canvas of this density. */
   render(scene: Scene, camera: PerspectiveCamera, into: CanvasRenderingContext2D, at: Place, density: number): void {
-    this.began ??= performance.now();
-    const k = density * this.quality.level.scale;
+    if (!this.open) this.begin();
+    // one picture costs little at its full size, whoever draws it
+    const k = density * (this.still ? 1 : this.quality.level.scale);
     const w = Math.max(1, Math.round(at.w * k));
     const h = Math.max(1, Math.round(at.h * k));
     if (this.size !== `${w}x${h}`) {

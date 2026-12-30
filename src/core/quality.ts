@@ -1,27 +1,46 @@
-// How finely a three.js plate is drawn: lowered one level at a time while its frames take too long.
+// How finely a three.js plate is drawn: lowered one level at a time while the reader sees too few
+// frames, and raised again once that no longer holds. Two times are judged. What the reader sees is the
+// time from one frame to the next, and a display shows them in whole ticks: a frame of 20 ms on a 60 Hz
+// display comes every 33 ms. Whether another level helps is the frame's own time, which no tick rounds.
 export interface Level { scale: number; bloom: boolean }
 
 export const LEVELS: Level[] = [
   { scale: 1, bloom: true }, { scale: 0.7, bloom: true }, { scale: 0.5, bloom: true }, { scale: 0.5, bloom: false },
   { scale: 0.3, bloom: false },
 ];
-/** Milliseconds a frame takes, averaged over WINDOW of them, that lower the level. */
+/** Milliseconds between two frames, the median of a window of them, that lower the level. */
 export const SLOW_MS = 26;
+/** The frames of a window; the median keeps one stall (a shader compiled late) from deciding. */
 export const WINDOW = 24;
-/** Frames so slow that this many milliseconds have passed are judged without waiting for WINDOW. */
+/** Frames so slow that a window has taken this many milliseconds are judged from FEW of them on. */
 export const ENOUGH_MS = 2000;
+export const FEW = 5;
+/** Good windows before a finer level is tried; doubled each time the finer one was too slow again. */
+export const PATIENCE = 25;
+/** A finer level that failed is tried again only if its frames would now take less than this. */
+export const QUICK_MS = 14;
+
+const median = (a: number[]): number => [...a].sort((x, y) => x - y)[a.length >> 1];
 
 export class Quality {
   private at = 0;
-  private sum = 0;
+  private took: number[] = [];
+  private shown: number[] = [];
   /** The first frames compile shaders and are not counted, unless they alone take ENOUGH_MS. */
-  private n = -12;
-  private warming = 0;
-  private before = Infinity;
+  private warm = 12;
+  private spent = 0;
+  /** Of the level that was left for a coarser one: its frame's time, and the first one here after it. */
+  private left: { fine: number; here: number; failed: boolean }[] = [];
+  private good = 0;
+  private patience = PATIENCE;
+  /** The level last tried again, and the windows judged since the level changed. */
+  private tried = -1;
+  private age = 0;
+  /** A coarser level was no faster: the processor sets the pace, so it stays fine. */
   private settled = false;
 
-  /** `coarse` starts at the last level: where no graphics card draws, one fine frame takes seconds. */
-  constructor(private readonly changed: (level: Level) => void = () => {}, coarse = false) {
+  /** `coarse`: no graphics card draws. The last level then, for good: one fine frame can take seconds. */
+  constructor(private readonly changed: (level: Level) => void = () => {}, readonly coarse = false) {
     if (!coarse) return;
     this.at = LEVELS.length - 1;
     changed(this.level);
@@ -29,30 +48,58 @@ export class Quality {
 
   get level(): Level { return LEVELS[this.at]; }
 
-  /** Report how long a frame took until it was finished (owed-frame.ts). */
-  frame(ms: number): void {
-    if (this.settled) return;
-    if (this.n < 0) {
-      this.warming += ms;
-      this.n = this.warming < ENOUGH_MS ? this.n + 1 : 0;
+  /** Report a frame: how long it took until it was finished, and how long after it the next one began. */
+  frame(took: number, shown = took): void {
+    if (this.settled || this.coarse) return;
+    this.spent += shown;
+    if (this.warm > 0) {
+      this.warm = this.spent < ENOUGH_MS ? this.warm - 1 : 0;
+      if (!this.warm) this.spent = 0;
       return;
     }
-    this.n++;
-    this.sum += ms;
-    if (this.n < WINDOW && this.sum < ENOUGH_MS) return;
-    const mean = this.sum / this.n;
-    this.sum = this.n = 0;
-    if (mean > this.before * 0.95) {
-      // coarser was no faster: the display or the processor sets the pace, so draw finely again
-      this.at--;
-      this.settled = true;
-    } else if (mean > SLOW_MS && this.at < LEVELS.length - 1) {
-      this.before = mean;
-      this.at++;
-    } else {
-      this.before = Infinity;
+    this.took.push(took);
+    this.shown.push(shown);
+    if (this.took.length < WINDOW && (this.took.length < FEW || this.spent < ENOUGH_MS)) return;
+    const [own, seen] = [median(this.took), median(this.shown)];
+    this.took = [];
+    this.shown = [];
+    this.spent = 0;
+    this.judge(own, seen);
+  }
+
+  private judge(own: number, seen: number): void {
+    this.age++;
+    const past = this.left.at(-1);
+    if (past && !past.here) {
+      past.here = own;
+      if (own > past.fine * 0.95) {
+        // coarser was no faster, so draw finely again
+        this.settled = true;
+        this.to(this.at - 1);
+        return;
+      }
+    }
+    if (seen > SLOW_MS) {
+      this.good = 0;
+      if (this.at === LEVELS.length - 1) return;
+      // too slow again soon after it was tried: this level itself is, not what else ran beside it
+      const again = this.tried === this.at && this.age <= PATIENCE;
+      if (again) this.patience *= 2;
+      this.left.push({ fine: own, here: 0, failed: again });
+      this.to(this.at + 1);
       return;
     }
+    if (!past || ++this.good < this.patience) return;
+    if (past.failed && past.fine * own / past.here > QUICK_MS) return;
+    this.good = 0;
+    this.left.pop();
+    this.tried = this.at - 1;
+    this.to(this.at - 1);
+  }
+
+  private to(at: number): void {
+    this.at = at;
+    this.age = 0;
     this.changed(this.level);
   }
 }
