@@ -23,7 +23,9 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
 - A new check is added to the gate, not run by hand once.
 - A game (an entry tagged `game`) is played by the gate, not only mounted: drawn by three.js,
   started by a key and by a press on the canvas, won by keys alone along the way out, its keys
-  never reaching the page's shortcuts, and the next round opened (the `games` section).
+  never reaching the page's shortcuts, and the next round opened (the `games` section). Where no
+  graphics card draws, it has one frame unfinished at most, and once the first one is finished a reader
+  leaves it, running or paused, within 5 s of what a blank page takes (`scripts/lib/audit-leave.mjs`).
 - A plate's canvas and its charts can be read at once: its `layout` section opens a charted
   plate and a lab in both themes and widths, passes axe without overflow in every layout
   (beside, over, below) with the charts never covering the side column or the article at any

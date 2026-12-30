@@ -140,6 +140,7 @@ import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
 import { auditUpdate } from './lib/audit-update.mjs';
 import { auditWays } from './lib/audit-ways.mjs';
+import { auditLeaveFrames } from './lib/audit-leave.mjs';
 import { auditInputs } from './lib/audit-inputs.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
@@ -1056,6 +1057,8 @@ try {
         }, before, { timeout: 15000, polling: 100 }).then(() => true, () => false);
         if (!fuller) fail(where, `full screen kept the canvas at ${before}px of ${h}`);
         await p.evaluate(() => document.fullscreenElement && document.exitFullscreen());
+        // and the reader can leave it where no graphics card draws, as here (issue #217)
+        await auditLeaveFrames({ context, base, id: e.id, page, fail, log, where });
       }
 
       lap(label, 'data');
@@ -1726,7 +1729,7 @@ try {
         await oc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
         const op = await page(oc, where);
         const until = (fn, arg, timeout = READOUT_MS) => op.waitForFunction(fn, arg, { timeout, polling: 200 }).then(() => true, () => false);
-        // the route pages are left again and again: a plate in 2D
+        // the route pages: a plate in 2D, with a package whose code this section reads
         const page2d = live.find((e) => e.id === 'binary-search') ?? live[0];
         const plate = live.find((e) => e.id === 'maze-runner') ?? live.find((e) => e.id === 'pathfinding-compare') ?? live[0];
         try {
@@ -1788,6 +1791,12 @@ try {
             && [...document.querySelectorAll('main [data-thumb] img')].some((i) => i.getAttribute('src')?.startsWith('data:image'))))) {
             fail(where, 'the landing page rendered no journey or thumbnail offline');
           }
+          // the 3D plate, reloaded cold on its own route, and left again for the pages below: it owes one
+          // frame at most, so the software renderer holds no navigation (issue #217)
+          const plateUrl = `${ob}#/p/${plate.id}`;
+          await op.goto(plateUrl);
+          await op.reload({ waitUntil: 'load' });
+          await readout(op, `${where} ${plate.id}`, plateUrl);
           // a page of a route is the app's route offline, in the page's own language, and it draws there
           for (const [dir, lang] of [['', 'en'], ['cs/', 'cs']]) {
             await op.goto(`${ob}${dir}p/${page2d.id}/`, { waitUntil: 'load' });
@@ -1818,12 +1827,6 @@ try {
           }, null, 120000))) fail(where, 'the laboratory did not evaluate offline');
           if (!(await op.evaluate(() => document.querySelectorAll('[data-assertion]').length))) fail(where, 'the laboratory published no assertion offline');
           await overflow(op, where);
-          // last, for nothing leaves it: the 3D plate, reloaded cold on its own route. The software
-          // renderer owes its frames for longer than a navigation waits, paused or not
-          const plateUrl = `${ob}#/p/${plate.id}`;
-          await op.goto(plateUrl);
-          await op.reload({ waitUntil: 'load' });
-          await readout(op, `${where} ${plate.id}`, plateUrl);
         } catch (e) {
           // with the address it was on its way to, and the one it stood at
           fail(where, `stopped: ${e.message.split('\n')[0]} ${/navigating to "[^"]*"/.exec(e.message)?.[0] ?? ''} at ${op.url()}`);

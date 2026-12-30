@@ -4,11 +4,12 @@
 // build's committed outputs (crates/algoglyph-kernels/fixtures/maze) and a breadth-first search
 // written here. The WebGL path and real keys are played in a browser by scripts/audit-ui.mjs.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GROUNDS, palette as lookupPalette } from '../../../src/core/palette';
 import type { Params, PlateContext, Stat } from '../../../src/core/plate';
-import { LEVELS, Quality, SLOW_MS, WINDOW } from '../../../src/core/quality';
-import { ThreeView } from '../../../src/core/three-view';
+import { LOOK_MS, OwedFrame, type Fences } from '../../../src/core/owed-frame';
+import { ENOUGH_MS, LEVELS, Quality, SLOW_MS, WINDOW } from '../../../src/core/quality';
+import { drawnBySoftware, ThreeView } from '../../../src/core/three-view';
 import { mulberry32 } from '../../../src/core/random';
 import { carve, CONTRACT_VERSION, respond, type Algorithm, type Maze } from '../plate/engine';
 import { BODY, collide, DT, Game, HINT_S, layout, opens, POST, rightHand, wayOut, WALL, type Options } from '../plate/game';
@@ -322,7 +323,6 @@ describe('maze-runner: drawing quality', () => {
     const q = new Quality((l) => seen.push(LEVELS.indexOf(l)));
     for (let k = 0; k < 12 + WINDOW; k++) q.frame(SLOW_MS * 2);
     expect(q.level).toBe(LEVELS[1]);
-    q.frame(5000);
     for (let k = 0; k < WINDOW; k++) q.frame(SLOW_MS + 1);
     expect(q.level).toBe(LEVELS[2]);
     for (let k = 0; k < WINDOW; k++) q.frame(SLOW_MS + 1);
@@ -343,6 +343,69 @@ describe('maze-runner: drawing quality', () => {
     } finally {
       delete g.WebGL2RenderingContext;
     }
+  });
+
+  it('judges frames of seconds at once, the first ones included, and starts coarse where told', () => {
+    const q = new Quality();
+    q.frame(ENOUGH_MS);
+    expect(q.level).toBe(LEVELS[0]);
+    q.frame(3 * ENOUGH_MS);
+    expect(q.level).toBe(LEVELS[1]);
+    q.frame(2 * ENOUGH_MS);
+    expect(q.level).toBe(LEVELS[2]);
+    const seen: boolean[] = [];
+    const coarse = new Quality((l) => seen.push(l.bloom), true);
+    expect(coarse.level).toBe(LEVELS.at(-1));
+    expect(seen).toEqual([false]);
+    for (let k = 0; k < 12 + 3 * WINDOW; k++) coarse.frame(SLOW_MS * 3);
+    expect(coarse.level).toBe(LEVELS.at(-1));
+  });
+
+  it('owes a frame until its fence is signalled, and times it only while the page is seen', () => {
+    vi.useFakeTimers();
+    try {
+      let signalled = false;
+      let hidden = false;
+      const made: object[] = [];
+      let lost = false;
+      const gl = { SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, UNSIGNALED: 3, flush() {},
+        fenceSync: () => { if (lost) return null; made.push({}); return made.at(-1); },
+        getSyncParameter: () => (signalled ? 4 : 3), deleteSync: () => { made.pop(); } } as unknown as Fences;
+      const took: (number | null)[] = [];
+      const owed = new OwedFrame(gl, (ms) => took.push(ms), () => hidden);
+      expect(owed.busy).toBe(false);
+      owed.sent(performance.now());
+      vi.advanceTimersByTime(20 * LOOK_MS);
+      expect(owed.busy).toBe(true);
+      expect(took).toEqual([]);
+      signalled = true;
+      vi.advanceTimersByTime(LOOK_MS);
+      expect(owed.busy).toBe(false);
+      expect(took).toEqual([21 * LOOK_MS]);
+      hidden = true;
+      owed.sent(performance.now());
+      hidden = false;
+      vi.advanceTimersByTime(LOOK_MS);
+      expect(took.at(-1)).toBeNull();
+      // let go of: nothing is heard later; a lost context owes nothing
+      owed.sent(performance.now());
+      owed.drop();
+      vi.advanceTimersByTime(10 * LOOK_MS);
+      lost = true;
+      owed.sent(performance.now());
+      expect(owed.busy).toBe(false);
+      expect(took).toHaveLength(2);
+      expect(made).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('knows a renderer without a graphics card by its name', () => {
+    for (const n of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)',
+      'llvmpipe (LLVM 15.0.7, 256 bits)', 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0)', 'Apple Software Renderer']) expect(drawnBySoftware(n)).toBe(true);
+    for (const n of ['ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)', 'Mali-G715', 'WebKit WebGL',
+      'ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0)']) expect(drawnBySoftware(n)).toBe(false);
   });
 
   it('needs no listener to lower its level', () => {
