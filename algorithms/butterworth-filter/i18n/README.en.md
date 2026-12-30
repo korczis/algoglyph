@@ -133,11 +133,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:30b9280839d9cdf061d19e7c49c6e1067ed988d740b36e7440f890eef7788268` |
+| Contract | version 3, `sha256:0412a5690eab9629f6e5b034ee87ccb1e5096bea7aba0e032abb1e9aa6ebfdda` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/butterworth-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:182b89ed4f9231e9c3430620ba6631fc308ade56b2bbcfde754721e39da3f533` |
+| Package | `sha256:57e10f2f29c320db4c14ad770eec4776f51268f51dda6ac87360ee6ae01761eb` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

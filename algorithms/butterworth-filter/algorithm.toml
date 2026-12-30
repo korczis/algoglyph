@@ -33,7 +33,7 @@ tool = "algoglyph_butterworth-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/butterworth-filter/algorithm.rhai"
-digest = "sha256:182b89ed4f9231e9c3430620ba6631fc308ade56b2bbcfde754721e39da3f533"
+digest = "sha256:57e10f2f29c320db4c14ad770eec4776f51268f51dda6ac87360ee6ae01761eb"
 contract_digest = "sha256:c10f52ca6badbc98f86a07b8f02147f0df3fc71474878c34b47fe2eccb6def3a"
 check = true
 

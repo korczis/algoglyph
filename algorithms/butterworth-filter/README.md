@@ -43,7 +43,7 @@ pedagogy:
     prompt: Give both sections of a fourth-order filter the damping of the second order, run it and read which property the independent oracle names. The gain at the cut-off falls to a half where it should be the root of a half.
     input: { samples: [1, 0, 0, 0, 0, 0], sample_rate: 48000, cutoff: 6000, order: 4, highpass: false }
     mutations:
-    - { find: 'let damping = 2.0 * sin(PI() * (2 * i + 1) / (2 * input.order));', replace: 'let damping = sqrt(2.0);' }
+    - { find: 'let damping = 2.0 * sin_cos(PI() * (2 * i + 1) / (2 * input.order))[0];', replace: 'let damping = sqrt(2.0);' }
     violates: [maximally-flat, poles-from-the-circle]
   - id: check-lies
     prompt: The first number kept left out of the second one's sum, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
@@ -88,7 +88,7 @@ claims:
     setup:
       params: { order: 8 }
 contract:
-  version: 2
+  version: 3
   runtime:
     mode: live
   preconditions:
@@ -154,7 +154,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | Field | Value |
 |---|---|
 | `sections` | [{ 5 fields }, { 5 fields }] |
-| `steps` | [{"first":0.49999999999999994,"n":0,"value":0.16666666666666663}, {"first":0.9999999999999999,"n":1,"value":0.6666666666666665}, {"first":1.0,"n":2,"value":1.111111111111111}, {"first":1.0,"n":3,"value":1.1111111111111112}, … 8 items] |
+| `steps` | [{"first":0.5,"n":0,"value":0.16666666666666666}, {"first":1.0,"n":1,"value":0.6666666666666666}, {"first":1.0,"n":2,"value":1.111111111111111}, {"first":1.0,"n":3,"value":1.111111111111111}, … 8 items] |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
 

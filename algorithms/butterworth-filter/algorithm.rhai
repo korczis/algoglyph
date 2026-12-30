@@ -35,8 +35,33 @@ fn meta() {
     }
 }
 
+// The sine and the cosine are worked out here, because a computer's own differ in the last digit from
+// one system to another, and every copy of this script has to give the same digits.
+
+// [sin x, cos x] for x from 0 to π/2: x less π/2 when that is nearer to 0, so that r lies within π/4 of 0,
+// then the Taylor series of sin r and cos r to the 19th and 20th powers (the next terms are below 1e-19).
+// π/2 is taken in two parts, which add up to it to about 2⁻¹⁰⁶.
+fn sin_cos(x) {
+    let turned = x > 0.7853981633974483;
+    let r = if turned { (x - 1.5707963267948966) - 6.123233995736766e-17 } else { x };
+    let s = r;
+    let term = r;
+    for m in 1..10 {
+        term = -term * r * r / ((2 * m) * (2 * m + 1));
+        s += term;
+    }
+    let c = 1.0;
+    term = 1.0;
+    for m in 1..11 {
+        term = -term * r * r / ((2 * m - 1) * (2 * m));
+        c += term;
+    }
+    if turned { [c, -s] } else { [s, c] }
+}
+
 fn design(input) {
-    let k = tan(PI() * input.cutoff / input.sample_rate);
+    let edge = sin_cos(PI() * input.cutoff / input.sample_rate);
+    let k = edge[0] / edge[1];
     let high = input.highpass;
     let sections = [];
     if input.order % 2 == 1 {
@@ -47,7 +72,7 @@ fn design(input) {
     for back in 0..input.order / 2 {
         // from the pair farthest from the axis to the one nearest it, which rings the most
         let i = input.order / 2 - 1 - back;
-        let damping = 2.0 * sin(PI() * (2 * i + 1) / (2 * input.order));
+        let damping = 2.0 * sin_cos(PI() * (2 * i + 1) / (2 * input.order))[0];
         let a0 = 1.0 + damping * k + k * k;
         let b = if high { 1.0 } else { k * k };
         sections.push(#{

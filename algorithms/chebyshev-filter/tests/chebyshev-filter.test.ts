@@ -82,13 +82,18 @@ describe(`${ID} (algorithm.rhai)`, () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
     // the last: whether the package's own check sees it; it says nothing on the order of the sections
     const planted: [string, string, string, ChebyshevInput, boolean][] = [
-      ['+ cos(angle) ** 2;', '+ sin(angle) ** 2;', 'waves-within-the-ripple', EX, false],
+      ['+ at[1] * at[1];', '+ at[0] * at[0];', 'waves-within-the-ripple', EX, false],
       ['let i = input.order / 2 - 1 - back;', 'let i = back;', 'poles-from-the-ellipse', EX, true],
       ['if input.order % 2 == 0 {', 'if input.order % 2 == 2 {', 'waves-within-the-ripple', EX, false],
       ['#{ width: half_width(input.order, input.ripple)', '#{ width: 2.0 * half_width(input.order, input.ripple)', 'waves-within-the-ripple', EX, false],
       ['kept[i][1] = s.b2 * v - s.a2 * y;', 'kept[i][1] = s.b2 * v + s.a2 * y;', 'signal-obeys-the-rippled-filter', EX, false],
       ['if i == 0 {\n                first = y;', 'if i == 1 {\n                first = y;', 'signal-obeys-the-rippled-filter', EX, false],
-      ['tan(PI() * input.cutoff / input.sample_rate);\n    let high', '(PI() * input.cutoff / input.sample_rate);\n    let high', 'waves-within-the-ripple', EX, false],
+      ['let k = edge[0] / edge[1];', 'let k = PI() * input.cutoff / input.sample_rate;', 'waves-within-the-ripple', EX, false],
+      // the sine's series with a sign lost
+      ['term = -term * r * r / ((2 * m) * (2 * m + 1));', 'term = term * r * r / ((2 * m) * (2 * m + 1));', 'waves-within-the-ripple', EX, false],
+      // the logarithm's series and the exponential's with a wrong divisor
+      ['1.0 / (23 - 2 * k)', '1.0 / (24 - 2 * k)', 'waves-within-the-ripple', EX, false],
+      ['sum * r / (14 - m)', 'sum * r / (15 - m)', 'waves-within-the-ripple', EX, false],
     ];
     for (const [find, replace, property, input, own] of planted) {
       const loud = await judged(mutate(text('algorithm.rhai'), [{ find, replace }]), input);

@@ -137,11 +137,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:d5121f53f9ac139a0921dcce06f6c83aabf6739890d8d2ba8720365e1ee16ed3` |
+| Contract | version 3, `sha256:742fc830d0f7d37bd36f200e1eafb3705ebdbbd37c257552b2124eb671396adf` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/chebyshev-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:4a309d8a864f679ba86918ccbbd4c0ed05b0f742dc10dd1de94c94c240a5cfdb` |
+| Package | `sha256:9d4b268407a9ecc8c8db8fa5614c199e88a767ed24373fd93950e718068a1d7b` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

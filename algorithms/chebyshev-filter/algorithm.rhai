@@ -37,16 +37,78 @@ fn meta() {
     }
 }
 
+// The sine, the cosine, the logarithm and the power are worked out here, because a computer's own differ in the last digit from
+// one system to another, and every copy of this script has to give the same digits.
+
+// [sin x, cos x] for x from 0 to π/2: x less π/2 when that is nearer to 0, so that r lies within π/4 of 0,
+// then the Taylor series of sin r and cos r to the 19th and 20th powers (the next terms are below 1e-19).
+// π/2 is taken in two parts, which add up to it to about 2⁻¹⁰⁶.
+fn sin_cos(x) {
+    let turned = x > 0.7853981633974483;
+    let r = if turned { (x - 1.5707963267948966) - 6.123233995736766e-17 } else { x };
+    let s = r;
+    let term = r;
+    for m in 1..10 {
+        term = -term * r * r / ((2 * m) * (2 * m + 1));
+        s += term;
+    }
+    let c = 1.0;
+    term = 1.0;
+    for m in 1..11 {
+        term = -term * r * r / ((2 * m - 1) * (2 * m));
+        c += term;
+    }
+    if turned { [c, -s] } else { [s, c] }
+}
+
+// ln 2 in two parts: the first times a small whole number is exact.
+fn ln2_hi() { 0.6931471803691238 }
+fn ln2_lo() { 1.9082149292705877e-10 }
+
+// The natural logarithm of x > 0: x = m · 2^e with m within √2 of 1, and ln m = 2 (z + z³/3 + z⁵/5 + …)
+// for z = (m − 1) / (m + 1), to the 23rd power (what is left out is below 1e-20).
+fn ln(x) {
+    let m = x;
+    let e = 0;
+    while m > 1.4142135623730951 {
+        m /= 2.0;
+        e += 1;
+    }
+    while m < 0.7071067811865476 {
+        m *= 2.0;
+        e -= 1;
+    }
+    let z = (m - 1.0) / (m + 1.0);
+    let sum = 0.0;
+    for k in 0..12 {
+        sum = sum * z * z + 1.0 / (23 - 2 * k);
+    }
+    e * ln2_hi() + (2.0 * z * sum + e * ln2_lo())
+}
+
+// e^t: t = k ln 2 + r with r within half of ln 2, by the series of e^r to the 14th power (what is left out
+// is below 1e-18).
+fn exp_of(t) {
+    let k = (t / (ln2_hi() + ln2_lo()) + 0.5).floor();
+    let r = (t - k * ln2_hi()) - k * ln2_lo();
+    let sum = 1.0;
+    for m in 0..14 {
+        sum = 1.0 + sum * r / (14 - m);
+    }
+    sum * 2.0 ** k.to_int()
+}
+
 // Half the width of the ellipse on which the poles lie.
 fn half_width(order, ripple) {
-    let e = sqrt(10.0 ** (ripple / 10.0) - 1.0);
+    let e = sqrt(exp_of(ln(10.0) * ripple / 10.0) - 1.0);
     // sinh(asinh(1/e)/order), by the exponential
-    let grown = (1.0 / e + sqrt(1.0 / (e * e) + 1.0)) ** (1.0 / order);
+    let grown = exp_of(ln(1.0 / e + sqrt(1.0 / (e * e) + 1.0)) / order);
     (grown - 1.0 / grown) / 2.0
 }
 
 fn design(input) {
-    let k = tan(PI() * input.cutoff / input.sample_rate);
+    let edge = sin_cos(PI() * input.cutoff / input.sample_rate);
+    let k = edge[0] / edge[1];
     let high = input.highpass;
     let width = half_width(input.order, input.ripple);
     let sections = [];
@@ -60,9 +122,10 @@ fn design(input) {
         // from the pair farthest from the axis to the one nearest it, which rings the most
         let i = input.order / 2 - 1 - back;
         let angle = PI() * (2 * i + 1) / (2 * input.order);
-        let damping = 2.0 * width * sin(angle);
+        let at = sin_cos(angle);
+        let damping = 2.0 * width * at[0];
         // the pole's distance from zero, squared
-        let far = width * width + cos(angle) ** 2;
+        let far = width * width + at[1] * at[1];
         // the terms of s^2, s and 1 once s is put between samples; a high-pass has the frequencies turned over
         let square = if high { k * k } else { 1.0 };
         let level = if high { far } else { far * k * k };
@@ -78,7 +141,7 @@ fn design(input) {
     }
     if input.order % 2 == 0 {
         // an even order starts at the bottom of a wave
-        let down = 10.0 ** (-input.ripple / 20.0);
+        let down = exp_of(-ln(10.0) * input.ripple / 20.0);
         sections[0].b0 *= down;
         sections[0].b1 *= down;
         sections[0].b2 *= down;

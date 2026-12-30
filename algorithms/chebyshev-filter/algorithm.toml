@@ -88,7 +88,7 @@ tool = "algoglyph_chebyshev-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/chebyshev-filter/algorithm.rhai"
-digest = "sha256:4a309d8a864f679ba86918ccbbd4c0ed05b0f742dc10dd1de94c94c240a5cfdb"
+digest = "sha256:9d4b268407a9ecc8c8db8fa5614c199e88a767ed24373fd93950e718068a1d7b"
 contract_digest = "sha256:fb2958dd4eca4edb57860b366c2814b1d8b31482caae38c29c0d18e015829a93"
 check = true
 

@@ -57,7 +57,8 @@ U každého vzorku se přečte úroveň v decibelech. Do prahu `threshold` se ne
 **O(n) pro n vzorků, v konstantní paměti**
 
 Jeden logaritmus, jedna mocnina a pár součinů na vzorek a jedno zapamatované číslo. Logaritmus a mocnina
-jsou ta drahá část, a tak je skutečná zařízení čtou z tabulek.
+jsou ta drahá část, a tak je skutečná zařízení čtou z tabulek. Skript obojí počítá vlastními krátkými
+řadami, aby jeho číslice byly na každém počítači stejné.
 
 ## Cíle učení
 
@@ -127,11 +128,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:a066f80792ac7e841a61d1d7b298cfcae8e6e2aa79b3078c0d2ddf171e1046e1` |
+| Kontrakt | verze 3, `sha256:febfad880bddab2f82742fd541170eed8ffae26269eaa63c0a633b50ab7e207a` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/dynamic-range-compressor/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:4872ee605dfe95b2293f5df1b2f6df50b5d34eb8047d196341e921d2c5ddcf82` |
+| Balíček | `sha256:40d064cfe1b719d98efb9528de95cf5a4fbcbea892ad159a4231efc7dc06e56b` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

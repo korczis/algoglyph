@@ -38,7 +38,48 @@ fn floor_db() { -200.0 }
 
 fn level_of(x) {
     let size = x.to_float().abs();
-    if size < 1e-10 { floor_db() } else { 20.0 * size.log(10.0) }
+    if size < 1e-10 { floor_db() } else { 20.0 * ln(size) / ln(10.0) }
+}
+
+// ln 2 in two parts: the first times a small whole number is exact.
+fn ln2_hi() { 0.6931471803691238 }
+fn ln2_lo() { 1.9082149292705877e-10 }
+
+// The logarithm and the power are worked out here, because a computer's own differ in the last digit from
+// one system to another, and every copy of this script has to give the same digits.
+
+// The natural logarithm of x > 0: x = m · 2^e with m within √2 of 1, and ln m = 2 (z + z³/3 + z⁵/5 + …)
+// for z = (m − 1) / (m + 1), to the 23rd power (what is left out is below 1e-20).
+fn ln(x) {
+    let m = x;
+    let e = 0;
+    while m > 1.4142135623730951 {
+        m /= 2.0;
+        e += 1;
+    }
+    while m < 0.7071067811865476 {
+        m *= 2.0;
+        e -= 1;
+    }
+    let z = (m - 1.0) / (m + 1.0);
+    let sum = 0.0;
+    for k in 0..12 {
+        sum = sum * z * z + 1.0 / (23 - 2 * k);
+    }
+    e * ln2_hi() + (2.0 * z * sum + e * ln2_lo())
+}
+
+// The gain of so many decibels, 10^(db / 20): e^t with t = k ln 2 + r and r within half of ln 2, by the
+// series of e^r to the 14th power (what is left out is below 1e-18).
+fn gain_of(db) {
+    let t = db / 20.0 * ln(10.0);
+    let k = (t / (ln2_hi() + ln2_lo()) + 0.5).floor();
+    let r = (t - k * ln2_hi()) - k * ln2_lo();
+    let sum = 1.0;
+    for m in 0..14 {
+        sum = 1.0 + sum * r / (14 - m);
+    }
+    sum * 2.0 ** k.to_int()
 }
 
 fn run(input) {
@@ -49,7 +90,7 @@ fn run(input) {
         let asked = if level <= input.threshold { 0.0 } else { (level - input.threshold) * (1.0 - 1.0 / input.ratio) };
         let share = if held < asked { input.attack } else { input.release };
         held = share * held + (1.0 - share) * asked;
-        steps.push(#{ n: n, level: level, asked: asked, held: held, value: x * 10.0 ** (-held / 20.0) });
+        steps.push(#{ n: n, level: level, asked: asked, held: held, value: x * gain_of(-held) });
     }
     #{ steps: steps }
 }

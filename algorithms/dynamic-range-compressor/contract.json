@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "dynamic-range-compressor",
-  "version": 2,
+  "version": 3,
   "declarations": {
     "contract": {
-      "version": 2,
+      "version": 3,
       "runtime": {
         "mode": "live"
       },
@@ -111,8 +111,8 @@
           },
           "mutations": [
             {
-              "find": "10.0 ** (-held / 20.0)",
-              "replace": "10.0 ** (held / 20.0)"
+              "find": "gain_of(-held)",
+              "replace": "gain_of(held)"
             },
             {
               "find": "fn check(input, output) {",
@@ -127,12 +127,12 @@
     },
     "complexity": "O(n) for n samples, in constant memory"
   },
-  "declarations_digest": "sha256:c05a1e0ea34660fee55d7d7304537b81d0e49b93633bc293bdedafa4e018be6d",
+  "declarations_digest": "sha256:0216d33dd6932f6b8e0a1cd36c3f0330cc0bc44fa0769157796c56f2394cd70b",
   "sources": {
-    "entry": "sha256:55329e602ec585d84e998d1abe8fa885d0178f3f64dc78d0a586746e8e52031e",
-    "rhai": "sha256:4872ee605dfe95b2293f5df1b2f6df50b5d34eb8047d196341e921d2c5ddcf82",
+    "entry": "sha256:501c357d63c6f9dc7c383798ba5cc67f5b677a8d655efc38fef0c7e614109c8b",
+    "rhai": "sha256:40d064cfe1b719d98efb9528de95cf5a4fbcbea892ad159a4231efc7dc06e56b",
     "cases": "sha256:c663f480a5579acaae362bf9155a0eccb9f2d265bc011db2ebc52ac18b9a1bac",
-    "readme": "sha256:55329e602ec585d84e998d1abe8fa885d0178f3f64dc78d0a586746e8e52031e",
+    "readme": "sha256:501c357d63c6f9dc7c383798ba5cc67f5b677a8d655efc38fef0c7e614109c8b",
     "lean": "sha256:24167a7c0eed8b261aa81060619f5324a39523c3a866355be96cf56eb5d24aaf"
   },
   "versions": {
@@ -188,7 +188,11 @@
     {
       "version": 2,
       "digest": "sha256:c05a1e0ea34660fee55d7d7304537b81d0e49b93633bc293bdedafa4e018be6d"
+    },
+    {
+      "version": 3,
+      "digest": "sha256:0216d33dd6932f6b8e0a1cd36c3f0330cc0bc44fa0769157796c56f2394cd70b"
     }
   ],
-  "digest": "sha256:a066f80792ac7e841a61d1d7b298cfcae8e6e2aa79b3078c0d2ddf171e1046e1"
+  "digest": "sha256:febfad880bddab2f82742fd541170eed8ffae26269eaa63c0a633b50ab7e207a"
 }

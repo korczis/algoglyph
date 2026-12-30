@@ -25,7 +25,7 @@ translates:
   param.threshold: "sha256:a945a00ae2fd3251"
   motivation: "sha256:430283e4129b1c59"
   steps: "sha256:482f924de2e441c1"
-  complexity-interpretation: "sha256:34040a18d8900a59"
+  complexity-interpretation: "sha256:aff6cac96cfc76c3"
   experiment: "sha256:db64e7fd72d1bb31"
   teaching: "sha256:3da4a85c589551a2"
   accessibility: "sha256:e7ad15a1f670ff58"
@@ -116,7 +116,8 @@ reproduktoru místo snad na třicetinásobek. Něco musí oba konce přiblížit
 ## complexity-interpretation
 
 Jeden logaritmus, jedna mocnina a pár součinů na vzorek a jedno zapamatované číslo. Logaritmus a mocnina
-jsou ta drahá část, a tak je skutečná zařízení čtou z tabulek.
+jsou ta drahá část, a tak je skutečná zařízení čtou z tabulek. Skript obojí počítá vlastními krátkými
+řadami, aby jeho číslice byly na každém počítači stejné.
 
 ## experiment
 

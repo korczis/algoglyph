@@ -80,7 +80,9 @@ describe(`${ID} (algorithm.rhai)`, () => {
       ['let i = input.order / 2 - 1 - back;', 'let i = back;', 'poles-from-the-circle', EX, true],
       ['kept[i][1] = s.b2 * v - s.a2 * y;', 'kept[i][1] = s.b2 * v + s.a2 * y;', 'signal-obeys-the-whole-filter', EX, false],
       ['if i == 0 {\n                first = y;', 'if i == 1 {\n                first = y;', 'signal-obeys-the-whole-filter', EX, false],
-      ['tan(PI() * input.cutoff / input.sample_rate);\n    let high', '(PI() * input.cutoff / input.sample_rate);\n    let high', 'maximally-flat', EX, false],
+      ['let k = edge[0] / edge[1];', 'let k = PI() * input.cutoff / input.sample_rate;', 'maximally-flat', EX, false],
+      // the sine's series with a sign lost
+      ['term = -term * r * r / ((2 * m) * (2 * m + 1));', 'term = term * r * r / ((2 * m) * (2 * m + 1));', 'maximally-flat', EX, false],
     ];
     for (const [find, replace, property, input, own] of planted) {
       const loud = await judged(mutate(text('algorithm.rhai'), [{ find, replace }]), input);
