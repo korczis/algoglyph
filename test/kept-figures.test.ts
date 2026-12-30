@@ -22,6 +22,9 @@ describe('the figures of a text', () => {
 describe('a translation', () => {
   it.each([
     ['1,770 keys', `1${hard}770 klíčů`], ['0.5 % off', `o 0,5${hard}% vedle`], ['10 000 steps', '10 000 kroků'],
+    // one digit begins a number only before three groups and more: '1 500' may be two numbers
+    ['9 460 730 472 580 800 m', '9 460 730 472 580 800 m'],
+    ['1 500 keys', '1 z 500 klíčů'],
     ['n - 1 keys', 'n − 1 klíčů'], ['the 1 at the end', 'jednička na konci'], ['up to 8 channels', 'až osm kanálů'],
     ['the ratio is 2 within 0.05', 'poměr je 2 s odchylkou do 0,05'], ['Light@physics 3', 'Světlo 3'],
     ['every 15 seconds, 15 s apart', 'každých 15 sekund, 15 s od sebe'],

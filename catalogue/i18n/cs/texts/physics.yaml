@@ -759,8 +759,293 @@ texts:
   "|V₂/V₁|, closed form ωMR/|jωL₁R − ω²L₁L₂(1 − k²)|": "|V₂/V₁|, uzavřený tvar ωMR/|jωL₁R − ω²L₁L₂(1 − k²)|"
   "|V₂/V₁|, trapezoidal transient (lock-in)": "|V₂/V₁|, lichoběžníkové časové řešení (synchronní detektor)"
   π in the stop band: π v závěrném pásmu
+  Each step adds one unknown. The top is what finding a path by shooting affords when a rebuild must stay quick.: Každý krok přidá jednu neznámou. Horní mez je to, co si hledání dráhy střelbou může dovolit, když má být přepočet rychlý.
+  "Past T = π the spring path stops being a minimum of the action: a conjugate point.": "Za T = π přestává být dráha pružiny minimem akce: konjugovaný bod."
+  Pendulum, ω²(1 − cos q): Kyvadlo, ω²(1 − cos q)
+  Quartic well, q⁴/4: Kvartická jáma, q⁴/4
+  S(q + εηⱼ) − S(q), ε from −0.5 to 0.5; ηⱼ = sin(jπt/T), j = 1, 2: S(q + εηⱼ) − S(q), ε od −0,5 do 0,5; ηⱼ = sin(jπt/T), j = 1, 2
+  Spring, ½ω²q²: Pružina, ½ω²q²
+  Uniform gravity, gq: Homogenní tíže, gq
+  Up to ±3, just short of the pendulum’s top at ±π.: Až ±3, těsně pod vrcholem kyvadla v ±π.
+  action, closed form (ω/2 sin ωT)((a² + b²) cos ωT − 2ab): akce, uzavřený tvar (ω/2 sin ωT)((a² + b²) cos ωT − 2ab)
+  from the straight line by: "z přímky:"
+  from the straight line by Newton, {0} iteration(s), converged: "z přímky Newtonovou metodou, iterací: {0}, konvergovalo"
+  from the straight line by Newton, {0} iteration(s), not converged: "z přímky Newtonovou metodou, iterací: {0}, nekonvergovalo"
+  how the path was found: jak se dráha našla
+  not converged: nekonvergovalo
+  path points walked: projité body dráhy
+  "q(t): straight guess (dashed), Newton iterates (faint), stationary path, Verlet (dots)": "q(t): přímka jako odhad (čárkovaně), Newtonovy iterace (slabě), stacionární dráha, Verlet (tečky)"
+  "q(t): straight guess (dashed), shot and Newton iterates (faint), stationary path, Verlet (dots)": "q(t): přímka jako odhad (čárkovaně), vystřelené a Newtonovy iterace (slabě), stacionární dráha, Verlet (tečky)"
+  second variation, continuous (T/2)((π/T)² − ω²): druhá variace, spojitá (T/2)((π/T)² − ω²)
+  shooting, then: střelba, pak
+  shooting, then Newton, {0} iteration(s), converged: "střelba, pak Newtonova metoda, iterací: {0}, konvergovalo"
+  shooting, then Newton, {0} iteration(s), not converged: "střelba, pak Newtonova metoda, iterací: {0}, nekonvergovalo"
+  shot and: vystřelené a
+  ⌊ωT/π⌋, conjugate points of the continuous path: ⌊ωT/π⌋, konjugované body spojité dráhy
+  "1/χ against T: Curie's straight line": "1/χ proti T: Curieova přímka"
+  Classical, any direction (Langevin): Klasické, libovolný směr (Langevin)
+  Curie temperature, measured: Curieova teplota, naměřená
+  "M/M_s against x = gμ_B J B/kT: every J, the classical limit, Curie's tangent": "M/M_s proti x = gμ_B J B/kT: každé J, klasická mez, Curieova tečna"
+  M/M_s with the molecular field: M/M_s s molekulárním polem
+  M/M_s with the molecular field, against T/T_c: M/M_s s molekulárním polem, proti T/T_c
+  Quantum, 2J + 1 states (Brillouin): Kvantové, 2J + 1 stavů (Brillouin)
+  free moments, M/M_s from the sums: volné momenty, M/M_s ze součtů
+  reduced field x = gμ_B J B/kT: redukované pole x = gμ_B J B/kT
+  spontaneous M/M_s: spontánní M/M_s
+  "thermal equilibrium: the moments' mean is computed once when the controls change and drawn as it stands": "tepelná rovnováha: průměr momentů se spočítá jednou, když se změní ovládací prvky, a nakreslí se tak, jak je"
+  unsaturated, 1 − M/M_s: nenasyceno, 1 − M/M_s
+  χT at zero field: χT v nulovém poli
+  A pulse meets a slab of glass: Puls dopadá na skleněnou desku
+  "A wave enters a conductor: the skin depth": "Vlna vstupuje do vodiče: hloubka vniku"
+  A wave in a medium of bound electrons: Vlna v prostředí vázaných elektronů
+  E (solid) and H (dashed) along the line; the shaded cells are the material: E (plně) a H (čárkovaně) podél přímky; stínované buňky jsou materiál
+  decay rate Im k = ω√(½(√(1 + (σ/ω)²) − 1)), the continuum: rychlost poklesu Im k = ω√(½(√(1 + (σ/ω)²) − 1)), spojité prostředí
+  good-conductor skin depth √(2/σω) (cells): hloubka vniku dobrého vodiče √(2/σω) (buňky)
+  index n = Re √(1 + χ) of the bound-electron model: index lomu n = Re √(1 + χ) modelu vázaných elektronů
+  phase velocity c/n, measured: fázová rychlost c/n, naměřená
+  reflectance ((n − 1)/(n + 1))² at normal incidence, n = √ε: odrazivost ((n − 1)/(n + 1))² při kolmém dopadu, n = √ε
+  reflected in all, the slab’s every echo: odraženo celkem, všechny ozvěny desky
+  skin depth 1/α, measured (cells): hloubka vniku 1/α, naměřená (buňky)
+  transmitted through the slab: prošlo deskou
+  "{0} of {1}, Courant number {2}": "{0} z {1}, Courantovo číslo {2}"
+  A rod at rest in S, measured in S′: Tyč v klidu v S, měřená v S′
+  "Simultaneity: flashes along a train": "Současnost: záblesky podél vlaku"
+  S′ moves at: S′ se pohybuje rychlostí
+  "The twins: out and back at proper acceleration a": "Dvojčata: tam a zpět s vlastním zrychlením a"
+  evaluations of √(1 − v²): vyčíslení √(1 − v²)
+  events in S′ (t′, x′): události v S′ (t′, x′)
+  first leg, asinh(aT)/a of hyperbolic motion: první úsek, asinh(aT)/a hyperbolického pohybu
+  rest length / γ: klidová délka / γ
+  the same spread in closed form, γ v Δx: totéž rozpětí v uzavřeném tvaru, γ v Δx
+  the twin at home ages: dvojče doma zestárne
+  traveller ages, 4 asinh(aT/4)/a: cestovatel zestárne, 4 asinh(aT/4)/a
+  Two galaxies: Dvě galaxie
+  bodies: tělesa
+  energy error: chyba energie
+  largest energy error {0} % over t = {1} to {2}: největší chyba energie {0} % za t = {1} až {2}
+  orbital rate √(GM/(d² + ε²)^(3/2)) of the softened pair: úhlová rychlost √(GM/(d² + ε²)^(3/2)) změkčené dvojice
+  "|total momentum|": "|celková hybnost|"
+  "A bench: polariser, a plate, an analyser": "Lavice: polarizátor, destička, analyzátor"
+  A half-wave plate: Půlvlnná destička
+  A quarter-wave plate: Čtvrtvlnná destička
+  A third polariser: Třetí polarizátor
+  Circular: Kruhové
+  Diagonal, 45°: Šikmé, 45°
+  Horizontal: Vodorovné
+  Malus twice, cos²(θ₂ − θ₁) cos²(θ₃ − θ₂): Malus dvakrát, cos²(θ₂ − θ₁) cos²(θ₃ − θ₂)
+  Malus, cos²(θ₃ − θ₁) after the first polariser: Malus, cos²(θ₃ − θ₁) za prvním polarizátorem
+  Nothing: Nic
+  Reflection and refraction at an interface: Odraz a lom na rozhraní
+  Rs (dark) and Rp (bright) against the angle of incidence, 0° to 90°: Rs (tmavě) a Rp (světle) proti úhlu dopadu, 0° až 90°
+  Stokes S₁/S₀, S₂/S₀, S₃/S₀ out: Stokesovy S₁/S₀, S₂/S₀, S₃/S₀ na výstupu
+  Unpolarised: Nepolarizované
+  Vertical: Svislé
+  critical angle asin(n₂/n₁), °: mezní úhel asin(n₂/n₁), °
+  extinction B/(A + B): zhášecí poměr B/(A + B)
+  fitted amplitude A of A cos²(θ − θ₀) + B: proložená amplituda A funkce A cos²(θ − θ₀) + B
+  fitted axis θ₀, °: proložená osa θ₀, °
+  fitted floor B: proložené pozadí B
+  no light: žádné světlo
+  "none: totally reflected": "žádný: úplný odraz"
+  normal incidence ((n₁ − n₂)/(n₁ + n₂))²: kolmý dopad ((n₁ − n₂)/(n₁ + n₂))²
+  p, in the plane of incidence: p, v rovině dopadu
+  phase of r_s, °: fáze r_s, °
+  photons reflected, of those sent: odražené fotony z vyslaných
+  photons through, of those sent: prošlé fotony z vyslaných
+  polariser: polarizátor
+  rms residual: střední kvadratické reziduum
+  s, normal to the plane of incidence: s, kolmo k rovině dopadu
+  seeded photons, {0} light: "fotony ze semínka, světlo: {0}"
+  seeded photons, {0}-polarised: fotony ze semínka, polarizace {0}
+  "the half-wave plate mirrors θ₁ to 2θ₂ − θ₁: cos²(θ₃ − 2θ₂ + θ₁)": "půlvlnná destička zrcadlí θ₁ na 2θ₂ − θ₁: cos²(θ₃ − 2θ₂ + θ₁)"
+  the polarisation along the beam (Jones); the last photons, absorbed or through: polarizace podél svazku (Jones); poslední fotony, pohlcené nebo prošlé
+  transmission angle θt, °: úhel lomu θt, °
+  your data, {0} readings of a Malus curve: "vaše data, čtení Malusovy křivky: {0}"
+  "your data: none attached; attach a table of angle, intensity": "vaše data: nic nepřipojeno; připojte tabulku úhel, intenzita"
+  your readings and the fitted A cos²(θ − θ₀) + B, θ from 0° to 360°: vaše čtení a proložená A cos²(θ − θ₀) + B, θ od 0° do 360°
+  λ/2 plate: destička λ/2
+  λ/4 plate: destička λ/4
+  Double barrier (resonant): Dvojitá bariéra (rezonanční)
+  Each of the two barriers in the double barrier.: Každá ze dvou bariér dvojité bariéry.
+  Inside the structure: Uvnitř struktury
+  Phase arg ψ: Fáze arg ψ
+  Potential step: Potenciálový schod
+  Probability density: Hustota pravděpodobnosti
+  Reflected: Odražené
+  Single barrier: Jedna bariéra
+  Steps per frame (Δt = {0}): Kroků na snímek (Δt = {0})
+  Transmitted: Prošlé
+  Where the probability went, this run: Kam v tomto běhu odešla pravděpodobnost
+  "a Schrödinger integrator: its steps per frame (Δt each) set simulated time per frame": "integrátor Schrödingerovy rovnice: jeho kroky na snímek (každý Δt) určují simulovaný čas na snímek"
+  packet-averaged T: T zprůměrované přes balík
+  plane-wave T at ⟨H⟩₀: T rovinné vlny při ⟨H⟩₀
+  reflected / inside / transmitted: odražené / uvnitř / prošlé
+  time (ħ = m = 1): čas (ħ = m = 1)
+  transmitted {0}, inside {1}: prošlé {0}, uvnitř {1}
+  "{0} · run {1}": "{0} · běh {1}"
+  ⟨H⟩ of the state on the grid: ⟨H⟩ stavu na síti
+  (capped at {0}, at t = {1}): (omezeno na {0}, v t = {1})
+  A decay chain A → B → C: Rozpadový řetězec A → B → C
+  Above 0, where a boson level has a finite mean; at 5 a level is occupied a few times in a thousand.: Nad 0, kde má bosonová hladina konečnou střední hodnotu; při 5 je hladina obsazená několikrát z tisíce.
+  Bateman’s share of B there, λ₁/(λ₂ − λ₁)(e^(−λ₁t) − e^(−λ₂t)): Batemanův podíl B v tom čase, λ₁/(λ₂ − λ₁)(e^(−λ₁t) − e^(−λ₂t))
+  "Bosons: arrivals favoured by n + 1": "Bosony: příchody zvýhodněné faktorem n + 1"
+  "Distinguishable: arrivals at a constant rate": "Rozlišitelné: příchody se stálou četností"
+  Einstein’s atoms and one mode of light: Einsteinovy atomy a jeden mód světla
+  "Fermions: no second one": "Fermiony: žádný druhý"
+  One level and a reservoir of particles: Jedna hladina a rezervoár částic
+  Planck’s occupancy 1/(e^(hν/kT) − 1): Planckovo obsazení 1/(e^(hν/kT) − 1)
+  Up to 20 000, whose 40 000 decays a rebuild affords at once.: Až 20 000, jejichž 40 000 rozpadů se při přepočtu stihne naráz.
+  "atoms of A, B and C against time; dashed: Bateman’s B": "atomy A, B a C proti času; čárkovaně: Batemanovo B"
+  atoms of A, B, C now: atomy A, B, C teď
+  binomial standard deviation of that share, √(p(1 − p)/N₀): binomická směrodatná odchylka tohoto podílu, √(p(1 − p)/N₀)
+  changes in the run: změny v běhu
+  excited share by Boltzmann, 1/(e^(hν/kT) + 1): excitovaný podíl podle Boltzmanna, 1/(e^(hν/kT) + 1)
+  mean occupancy, {0}: střední obsazení, {0}
+  measurements: měření
+  particles in the level against time: částice na hladině proti času
+  particles in the level now: částice na hladině teď
+  peak time of B, ln(λ₂/λ₁)/(λ₂ − λ₁) (s): čas vrcholu B, ln(λ₂/λ₁)/(λ₂ − λ₁) (s)
+  photons (0 to {0}) and excited atoms (0 to {1}) against time: fotony (0 až {0}) a excitované atomy (0 až {1}) proti času
+  photons, excited atoms now: fotony, excitované atomy teď
+  share of A after one half-life, e^(−ln 2): podíl A po jednom poločasu, e^(−ln 2)
+  "time at 0 … {0}; dots: closed form": "podíl času při 0 … {0}; tečky: uzavřený tvar"
+  time shown (s): zobrazený čas (s)
+  variance of the occupancy, measured: rozptyl obsazení, naměřený
+  variance, n̄: rozptyl, n̄
+  variance, n̄(1 + n̄): rozptyl, n̄(1 + n̄)
+  variance, n̄(1 − n̄): rozptyl, n̄(1 − n̄)
+  "A lens: its rays, focus and aberration": "Čočka: její paprsky, ohnisko a aberace"
+  A positive meniscus: Spojný meniskus
+  Biconvex: Dvojvypuklá
+  "Fermat: the path of least time across an interface": "Fermat: cesta nejkratšího času přes rozhraní"
+  Plano-convex, curved side to the light: Ploskovypuklá, vypuklou stranou ke světlu
+  Plano-convex, flat side to the light: Ploskovypuklá, plochou stranou ke světlu
+  "a diagram of the controls: every ray is traced once when they change, and nothing in it moves": "schéma ovládacích prvků: každý paprsek se trasuje jednou, když se změní, a nic se v něm nehýbe"
+  axis crossing against ray height (spherical aberration): průsečík s osou proti výšce paprsku (sférická aberace)
+  back focal distance by ABCD, −A·n/C: zadní ohnisková vzdálenost podle ABCD, −A·n/C
+  back focal distance, lensmaker f(1 − (n − 1)t/nR₁): zadní ohnisková vzdálenost, tlustá čočka f(1 − (n − 1)t/nR₁)
+  effective focal length by ABCD, −1/C: efektivní ohnisková vzdálenost podle ABCD, −1/C
+  image behind the last vertex by ABCD: obraz za posledním vrcholem podle ABCD
+  least-time crossing x, by golden-section search: průsečík nejkratšího času x, zlatým řezem
+  lensmaker focal length, 1/f = (n − 1)(1/R₁ − 1/R₂ + (n − 1)t/nR₁R₂): ohnisková vzdálenost tlusté čočky, 1/f = (n − 1)(1/R₁ − 1/R₂ + (n − 1)t/nR₁R₂)
+  longitudinal spherical aberration at the aperture: podélná sférická aberace na kraji apertury
+  "lost: it misses a surface or is totally reflected": "ztracený: mine plochu nebo se úplně odrazí"
+  magnification by ABCD, 1/(C·s_o + D): zvětšení podle ABCD, 1/(C·s_o + D)
+  none measured: žádný nebyl změřen
+  optical path of the least-time route: optická dráha cesty nejkratšího času
+  optical path of the straight line, longer: optická dráha přímky, delší
+  paraxial ray: paraxiální paprsek
+  rays traced exactly; the paraxial focus (dot): paprsky trasované přesně; paraxiální ohnisko (tečka)
+  "seeded: a {0} lens": "ze semínka, čočka: {0}"
+  "seeded: air above, index {0} below": "ze semínka: nahoře vzduch, dole index {0}"
+  the marginal ray is lost: krajní paprsek se ztratil
+  trial paths (faint) and the path of least time: zkušební cesty (slabě) a cesta nejkratšího času
+  your data, a prescription of {0} surfaces: "vaše data, předpis, ploch: {0}"
+  "your data: none attached; attach a table of c, t, n, one surface a row": "vaše data: nic nepřipojeno; připojte tabulku c, t, n, jednu plochu na řádek"
+  At rest, then kicked: V klidu, pak kopnutý
+  Heaviside’s flattening (1 − β²)^(3/2): Heavisideovo zploštění (1 − β²)^(3/2)
+  Liénard’s (2/3)⟨γ⁶(a² − (v × a)²)⟩: Liénardovo (2/3)⟨γ⁶(a² − (v × a)²)⟩
+  Liénard’s (2/3)⟨γ⁶a²⟩, Larmor’s (2/3)⟨a²⟩ at low speed: Liénardovo (2/3)⟨γ⁶a²⟩, při malé rychlosti Larmorovo (2/3)⟨a²⟩
+  On a circle (a synchrotron): Na kružnici (synchrotron)
+  Oscillating (an antenna), perhaps carried along: Kmitající (anténa), případně unášený
+  Uniform motion: Rovnoměrný pohyb
+  power through a sphere of radius {0}, averaged over a period: výkon sférou o poloměru {0}, průměr za periodu
+  power through a sphere, being measured: výkon sférou, měří se
+  relativistic Doppler 1/(γ(1 − β)), ahead: relativistický Dopplerův faktor 1/(γ(1 − β)), vpředu
+  "the kink: between the light fronts from the kick’s start and end": "zlom: mezi světelnými čely začátku a konce kopnutí"
+  "{0} of {1} times of a period": "{0} z {1} časů periody"
+  "|E| on a log scale, and its direction; the charge now (dot)": "|E| v logaritmickém měřítku a jeho směr; náboj teď (tečka)"
+  Double slit (Young): Dvojštěrbina (Young)
+  Drum (a membrane fixed at its rim): Buben (membrána upevněná na okraji)
+  Free surface: Volná hladina
+  Mach angle asin(c / v) (degrees): Machův úhel asin(c / v) (stupně)
+  Moving source (Mach cone): Pohybující se zdroj (Machův kužel)
+  Phased array: Fázované pole
+  Single slit: Jedna štěrbina
+  Surface height: Výška hladiny
+  Time-averaged intensity: Časově zprůměrovaná intenzita
+  "a wave-equation integrator: its steps per frame set simulated time per frame": "integrátor vlnové rovnice: jeho kroky na snímek určují simulovaný čas na snímek"
+  arc radius (cells): poloměr oblouku (buňky)
+  blocks of 100 steps: bloky po 100 krocích
+  drum f₁₁ on the grid, sin²(ω/2) = C²(sin²(π/2a) + sin²(π/2b)): f₁₁ bubnu na síti, sin²(ω/2) = C²(sin²(π/2a) + sin²(π/2b))
+  drum f₁₁, membrane (c/2)√(1/a² + 1/b²): f₁₁ bubnu, membrána (c/2)√(1/a² + 1/b²)
+  drum f₂₁ / f₁₁, membrane √((4/a² + 1/b²) / (1/a² + 1/b²)): f₂₁ / f₁₁ bubnu, membrána √((4/a² + 1/b²) / (1/a² + 1/b²))
+  drum, recorded steps: buben, zaznamenané kroky
+  main lobe, array factor at the same radius (degrees): hlavní lalok, skupinový faktor na témže poloměru (stupně)
+  main lobe, far field asin(Δφ / kd) (degrees): hlavní lalok, vzdálené pole asin(Δφ / kd) (stupně)
+  period: perioda
+  waiting for the field: čeká se na pole
+  wave speed: rychlost vln
+  "{0} cells / step": "{0} buňky / krok"
+  "{0}×{1} cells of {2}": "{0}×{1} buněk po {2}"
+  Bohr radius: Bohrův poloměr
+  Julian year: juliánský rok
+  Lyman α, infinite nuclear mass: Lyman α, nekonečná hmotnost jádra
+  Planck length: Planckova délka
+  Planck time: Planckův čas
+  "a ruler of the controls: the scales are computed once from the constants, and nothing in it moves": "pravítko ovládacích prvků: měřítka se spočítají jednou z konstant a nic se na něm nehýbe"
+  atomic unit of time: atomová jednotka času
+  classical electron radius: klasický poloměr elektronu
+  electron's reduced Compton wavelength: redukovaná Comptonova vlnová délka elektronu
+  lengths (m): délky (m)
+  light across a Bohr radius: světlo přes Bohrův poloměr
+  one Bohr orbit, ground state: jeden Bohrův oběh, základní stav
+  times (s): časy (s)
+  "{0} against its tabled value": "{0} proti tabulkové hodnotě"
+  "{0} of the {1} lengths lie between 10^{2} and 10^{3}": "{0} z {1} délek leží mezi 10^{2} a 10^{3}"
+  "{0} of the {1} times lie between 10^{2} and 10^{3}": "{0} z {1} časů leží mezi 10^{2} a 10^{3}"
+  All on the surface (a shell): Celý na povrchu (slupka)
+  CODATA 2018 rₑ, fm: rₑ podle CODATA 2018, fm
+  Denser outwards, ρ ∝ rᵏ: Hustší směrem ven, ρ ∝ rᵏ
+  E(r) (bright) and the share of the field energy inside r; the ball’s edge dashed: E(r) (světle) a podíl energie pole uvnitř r; okraj koule čárkovaně
+  Spread evenly through the ball: Rovnoměrně v celé kouli
+  a derivation of the controls, drawn once; only the sum over pairs is spread over a few frames: odvození z ovládacích prvků, nakreslené jednou; přes několik snímků se rozkládá jen součet dvojic
+  a slice |z| < 0.2R of the points: řez body |z| < 0,2R
+  closed form (k + 3)/(2k + 5), ½ for a shell: uzavřený tvar (k + 3)/(2k + 5), pro slupku ½
+  field energy minus assembly work (numerics): energie pole minus práce sestavení (numerika)
+  r from 0 to {0}R: r od 0 do {0}R
+  radiation reaction time 2rₑ/3c, s: doba radiační reakce 2rₑ/3c, s
+  radius whose field energy would be mₑc², fm: poloměr, při němž by energie pole byla mₑc², fm
+  "seeded: a thin shell": "ze semínka: tenká slupka"
+  "seeded: an even ball": "ze semínka: homogenní koule"
+  share of the energy outside the ball: podíl energie vně koule
+  "your data, {0} points of ρ(r), all zero: no charge to weigh": "vaše data, bodů ρ(r): {0}, vesměs nulové: žádný náboj k vážení"
+  your data, ρ(r) through {0} points: vaše data, ρ(r) přes body ({0})
+  "your data: none attached; attach a table of r, rho": "vaše data: nic nepřipojeno; připojte tabulku r, rho"
+  "{0} (partial: {1} of {2} rows)": "{0} (částečně: {1} z {2} řádků)"
+  Silicon: Křemík
+  built-in potential from neutrality: vestavěný potenciál z neutrality
+  conduction band, intrinsic level, valence band; the Fermi level flat at 0: vodivostní pás, intrinsická hladina, valenční pás; Fermiho hladina vodorovně na 0
+  depletion approximation width: šířka podle aproximace ochuzené oblasti
+  field at the junction, first integral: pole na přechodu, první integrál
+  field at the junction, solved: pole na přechodu, řešení
+  intrinsic density n_i: intrinsická hustota n_i
+  n side, N_D = {0}: strana n, N_D = {0}
+  p side, N_A = {0}: strana p, N_A = {0}
+  space charge, a share of the larger doping: prostorový náboj, podíl větší dotace
+  "thermal equilibrium: nothing in it moves, so the junction is solved once when the controls change and drawn as it stands": "tepelná rovnováha: nic se v ní nehýbe, takže se přechod vyřeší jednou, když se změní ovládací prvky, a nakreslí se tak, jak je"
+  "{0} nodes, {1} nm apart, {2} Newton steps": "uzlů: {0}, rozteč {1} nm, Newtonových kroků: {2}"
+  Annulus, as two regular polygons: Mezikruží, jako dva pravidelné mnohoúhelníky
+  Disc, as a regular polygon: Kruh, jako pravidelný mnohoúhelník
+  Rectangle: Obdélník
+  Triangle: Trojúhelník
+  "a diagram of the controls: the shape's integrals are computed once when a control changes, and nothing in it moves": "schéma ovládacích prvků: integrály tvaru se spočítají jednou, když se změní ovládací prvek, a nic se v něm nehýbe"
+  area: plocha
+  area against the closed form, relative: plocha proti uzavřenému tvaru, relativně
+  centroid: těžiště
+  only for the disc and the annulus: jen pro kruh a mezikruží
+  origin: počátek
+  polar moment about the centroid J_c: polární moment kolem těžiště J_c
+  polar moment about the pivot: polární moment kolem osy otáčení
+  principal moments about the centroid: hlavní momenty kolem těžiště
+  the centroid, its principal axes as long as the radii of gyration, and the pivot d away: těžiště, jeho hlavní osy dlouhé jako poloměry setrvačnosti a osa otáčení ve vzdálenosti d
+  "{0} and {1} m⁴": "{0} a {1} m⁴"
 same:
   - Kramers–Kronig
   - "{0} nm"
   - kT = E/N
   - "Onsager: Tc ≈ 2.269"
+  - tanh(φᵤ + φᵥ)
+  - Rp, Tp
+  - atan(n₂/n₁), °
+  - synchrotron (2/3)γ⁴a², a = β²/ρ
