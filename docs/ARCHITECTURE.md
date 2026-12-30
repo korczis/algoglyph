@@ -908,6 +908,21 @@ ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authore
   `test/contract.test.ts` runs the broken variants through the real lab module;
   `scripts/lib/audit-contract.mjs` drives the IDE in a real browser and its judge is itself tested.
 
+### Controls and code blocks
+
+ADR 0055, rule `project.one-control-one-code-block`.
+
+- **A control is a class.** The roles are in `src/styles/app.css`, which says what each is for: the
+  buttons `btn-*`, `field`, `choice`, `range`, `chip`, `link`, `link-tap`, `link-title`, `crumb` and
+  `nav-link`. Each is 44 px high below Tailwind's `sm`. `src/core/dom.ts` names the common ones
+  (`BTN`, `INPUT`, `CHIP`, `LINK`); a constant that holds a class list is refused.
+- **A code block is `codeBlockHtml`** (`src/ui/shell-model.ts`), in the app, in rendered Markdown and on
+  the papers, the blog and the tools' index. Copy is in it, in the page's language; one listener
+  (`src/ui/copy.ts`) answers it everywhere.
+- **A browser judges both** at 390 px: `scripts/lib/audit-targets.mjs` defines a control, its target and
+  a link within a sentence. A link that is all its cell, item or paragraph says is not one
+  (`src/ide/alone.ts`), so it takes a finger.
+
 ### The terminal shell
 
 ADR 0024, rule `project.code-surfaces-use-the-shell`. Every code or Markdown surface of the page
@@ -1550,6 +1565,7 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
+| `project.one-control-one-code-block` | `scripts/check-doctrine.mjs` (a class list in a constant; raw grays per file against `config/raw-gray.yaml`) and its `--negative-control`; `test/ui-shell-boundary.test.ts`, `test/copy.test.ts`, `test/targets.test.ts`, `test/alone.test.ts`; the browser gate's `targets` section (one page of every kind in both languages at 390 px, all that opens on it, planted pages refused) and its `doctrine` section (every route); what stays low is `targets.allowed` in `config/doctrine.yaml` | verify, CI before every deploy |
 | `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts` | verify, CI before every deploy, against production with `--url` |
 | `project.no-python` | the check `no-python` in both facts gates (`tools/checks/no-python.rhai`, `scripts/lib/facts-gate.mjs`); `crates/algoglyph-cli/tests/no_python.rs`; a directory is served by `algoglyph serve` | pre-commit, verify, CI |
 | `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow and links); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
