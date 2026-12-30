@@ -18200,6 +18200,373 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:81e50f85b2536857fcd5698e7532e468074715c40ef89e3943603cc18ac37ec7",
+        "origin": {
+          "check": true,
+          "digest": "sha256:11724bb67292096976e024f3b7bc19fc1a9a3c3c7aa4d731bd0cd706c18ecd32",
+          "entry": "fibonacci-sphere",
+          "kind": "rhai",
+          "package": "fibonacci-sphere",
+          "path": "algorithms/fibonacci-sphere/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                2,
+                7
+              ],
+              [
+                7,
+                8
+              ],
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                9
+              ]
+            ],
+            "help": "undirected edges [from, to], at least one of them between two different vertices",
+            "label": "Edges",
+            "max_items": 4000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 0,
+            "help": "the vertex that takes the first point, the highest of all",
+            "label": "Start",
+            "max": 399,
+            "min": 0,
+            "path": "start",
+            "type": "integer"
+          },
+          {
+            "default": 12,
+            "help": "how many points; the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 400,
+            "min": 2,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "edges_examined",
+              "mean_edge_chord",
+              "mean_pair_chord",
+              "searches"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "from",
+              "vertex",
+              "x",
+              "y",
+              "z"
+            ],
+            "key": "placed",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                2,
+                7
+              ],
+              [
+                7,
+                8
+              ],
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                9
+              ]
+            ],
+            "start": 0,
+            "vertices": 12
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.fibonacci-sphere",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "undirected edges [from, to], at least one of them between two different vertices",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 4000,
+            "type": "array"
+          },
+          "start": {
+            "description": "the vertex that takes the first point, the highest of all",
+            "maximum": 399,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "vertices": {
+            "description": "how many points; the vertices are 0 to n − 1",
+            "maximum": 400,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "start",
+          "vertices"
+        ],
+        "title": "Fibonacci sphere layout request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "edges_examined": {
+            "type": "integer"
+          },
+          "mean_edge_chord": {
+            "type": "number"
+          },
+          "mean_pair_chord": {
+            "type": "number"
+          },
+          "placed": {
+            "items": {
+              "properties": {
+                "from": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "from",
+                "vertex",
+                "x",
+                "y",
+                "z"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "searches": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges_examined",
+          "mean_edge_chord",
+          "mean_pair_chord",
+          "placed",
+          "searches"
+        ],
+        "title": "Fibonacci sphere layout result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A home on the sphere for every vertex of a graph: points spread evenly by the golden angle, taken by the vertices in breadth-first order, and a measure of what that order is worth.",
+      "title": "Fibonacci sphere layout"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:9c65f2ec23d03444379d73624fd5257c50873c25666b67b569f439ed0b25cb6a",
         "origin": {
           "check": true,
@@ -33407,6 +33774,340 @@
       },
       "summary": "PCG32 (O'Neill, PCG-XSH-RR 64/32): a 64-bit linear congruential state whose output is permuted. The state steps by one multiplication and one addition modulo 2^64. A word is read from the state before the step: its high bits are folded down, 32 bits are taken, and the top five bits say how far those are turned to the right.",
       "title": "PCG random number generator"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:a003fe26258d628f35fd3bff160613c66f711668579499213ae70dee0a099a23",
+        "origin": {
+          "check": true,
+          "digest": "sha256:f1ebd8c42db60b2a76d573aa7bb15753d74f61fa55bbb052b10e29fc6c4fd1d8",
+          "entry": "plucker-coordinates",
+          "kind": "rhai",
+          "package": "plucker-coordinates",
+          "path": "algorithms/plucker-coordinates/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                0,
+                -5,
+                0,
+                0,
+                5
+              ],
+              [
+                2,
+                -3,
+                0,
+                2,
+                3,
+                1
+              ],
+              [
+                -2,
+                -3,
+                1,
+                -2,
+                3,
+                0
+              ],
+              [
+                -4,
+                0,
+                0,
+                4,
+                0,
+                0
+              ],
+              [
+                3,
+                1,
+                0,
+                3,
+                1,
+                7
+              ],
+              [
+                0,
+                0,
+                9,
+                0,
+                0,
+                2
+              ]
+            ],
+            "help": "lines [x1, y1, z1, x2, y2, z2] through two points on integers of at most 50 000 in size",
+            "label": "Lines",
+            "max_items": 60,
+            "path": "lines",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "coplanar",
+              "multiplications",
+              "passing",
+              "side_products"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "coordinates",
+            "kind": "grid"
+          },
+          {
+            "columns": [
+              "i",
+              "j",
+              "relation",
+              "side"
+            ],
+            "key": "pairs",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "lines": [
+              [
+                0,
+                0,
+                -5,
+                0,
+                0,
+                5
+              ],
+              [
+                2,
+                -3,
+                0,
+                2,
+                3,
+                1
+              ],
+              [
+                -2,
+                -3,
+                1,
+                -2,
+                3,
+                0
+              ],
+              [
+                -4,
+                0,
+                0,
+                4,
+                0,
+                0
+              ],
+              [
+                3,
+                1,
+                0,
+                3,
+                1,
+                7
+              ],
+              [
+                0,
+                0,
+                9,
+                0,
+                0,
+                2
+              ]
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.plucker-coordinates",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "description": "lines [x1, y1, z1, x2, y2, z2] through two points on integers of at most 50 000 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 60,
+            "type": "array"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "Plücker line coordinates request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "coplanar": {
+            "type": "integer"
+          },
+          "multiplications": {
+            "type": "integer"
+          },
+          "pairs": {
+            "items": {
+              "properties": {
+                "i": {
+                  "type": "integer"
+                },
+                "j": {
+                  "type": "integer"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "side": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "i",
+                "j",
+                "relation",
+                "side"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "passing": {
+            "type": "integer"
+          },
+          "side_products": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "coordinates",
+          "coplanar",
+          "multiplications",
+          "pairs",
+          "passing",
+          "side_products"
+        ],
+        "title": "Plücker line coordinates result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Six numbers for a line in space, and from them how two lines pass each other: one sum of six products, the side product, with no intersection computed and no division.",
+      "title": "Plücker line coordinates"
     },
     {
       "catalogue": [],

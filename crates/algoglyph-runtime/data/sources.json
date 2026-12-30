@@ -5666,6 +5666,20 @@
    "chapters": []
   },
   {
+   "id": "shoemake-1998-plucker",
+   "title": "Plücker coordinate tutorial (Ray Tracing News 11(1))",
+   "author": "Ken Shoemake",
+   "publisher": null,
+   "year": 1998,
+   "kind": "report",
+   "url": null,
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "morwenn-2017",
    "title": "poplar-heap: make_heap and sort_heap for a poplar heap with O(1) extra memory (README quotes the definitions of Bron & Hesselink 1991)",
    "author": "Morwenn",

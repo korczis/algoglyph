@@ -1,0 +1,281 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "plucker-coordinates",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "lines-on-the-grid",
+          "statement": "lines is a list of 2 to 60 lines [x1, y1, z1, x2, y2, z2] of integers at most 50 000 in size, each through two distinct points; lines may meet, be parallel and repeat."
+        }
+      ],
+      "oracle": "lines-by-elimination",
+      "properties": [
+        "coordinates-hold-both-points",
+        "sides-are-volumes",
+        "relations-by-rank",
+        "counts-are-the-closed-form"
+      ],
+      "trace": {
+        "path": "pairs",
+        "adapter": "line-pairs"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean maturity: compiled property proofs for a model on integer points. The side product is six times the signed volume of the four points, its sign does not depend on which points give the directed line, it is zero exactly when one plane holds both lines, each of the five answers is given exactly when it is true, lines that meet do so in one point only, and with coordinates of at most 50 000 no product or sum reaches 2^53. Not proved: that algorithm.rhai or the oracle computes this model, or the counts; the Rhai is conformance-tested by the oracle, the reference cases and the broken variants.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "PluckerCoordinates",
+          "title": "Plücker line coordinates, the reference cases stated to Lean",
+          "statement": "(sides {lines}, relations {lines}) = ({sides}, {relations})",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "relation = if one { \"same\" } else { \"parallel\" };",
+          "replace": "relation = \"meet\";"
+        },
+        "editViolates": "relations-by-rank",
+        "editLabel": "how the lines lie, judged by the rank of their points",
+        "stepWord": "Pair",
+        "lieViolates": [
+          "relations-by-rank"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Write a line in space as six numbers, the direction from its first point to its second and the moment, and say why the moment is the same at every point of the line.",
+        "Read from the sign of one sum of six products on which side a second line passes the first, and connect that number with the volume of the tetrahedron of the four points.",
+        "Tell apart the three ways the sum can be zero, lines that meet, parallel lines and one line given twice, from the same six numbers."
+      ],
+      "misconceptions": [
+        "Two lines in space usually meet somewhere; in space they usually pass each other, and meeting is the special case in which the side product is exactly zero.",
+        "A side product of zero means that the lines meet; it means that they share a plane, and parallel lines do so without a common point.",
+        "The six numbers belong to the two points; other points of the same line multiply all six by one factor, and with it the side product, so the sign stays unless the direction is turned around."
+      ],
+      "exercises": [
+        {
+          "id": "half-the-product",
+          "prompt": "Multiply only the direction of the first line by the moment of the second and leave the other half out. Run it and find why the answer now depends on where the origin is.",
+          "input": {
+            "lines": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": " + q[0] * p[3] + q[1] * p[4] + q[2] * p[5]",
+              "replace": ""
+            }
+          ],
+          "violates": [
+            "sides-are-volumes",
+            "relations-by-rank",
+            "counts-are-the-closed-form"
+          ]
+        },
+        {
+          "id": "zero-means-meet",
+          "prompt": "Say that two lines meet whenever the side product is zero, without looking at the directions. Run it and find the pairs that share a plane and do not meet in one point.",
+          "input": {
+            "lines": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                3,
+                1,
+                0,
+                3,
+                1,
+                7
+              ],
+              [
+                0,
+                0,
+                9,
+                0,
+                0,
+                2
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "relation = if one { \"same\" } else { \"parallel\" };",
+              "replace": "relation = \"meet\";"
+            }
+          ],
+          "violates": [
+            "relations-by-rank"
+          ]
+        },
+        {
+          "id": "turned-moment",
+          "prompt": "Take the moment as b × a instead of a × b. Every side changes its sign; read which properties notice, and which numbers stay as they were.",
+          "input": {
+            "lines": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "l[1] * l[5] - l[2] * l[4], l[2] * l[3] - l[0] * l[5], l[0] * l[4] - l[1] * l[3],",
+              "replace": "l[2] * l[4] - l[1] * l[5], l[0] * l[5] - l[2] * l[3], l[1] * l[3] - l[0] * l[4],"
+            }
+          ],
+          "violates": [
+            "coordinates-hold-both-points",
+            "sides-are-volumes",
+            "relations-by-rank"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The moment taken as b × a again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "lines": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
+            ]
+          },
+          "mutations": [
+            {
+              "find": "l[1] * l[5] - l[2] * l[4], l[2] * l[3] - l[0] * l[5], l[0] * l[4] - l[1] * l[3],",
+              "replace": "l[2] * l[4] - l[1] * l[5], l[0] * l[5] - l[2] * l[3], l[1] * l[3] - l[0] * l[4],"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "coordinates-hold-both-points",
+            "sides-are-volumes",
+            "relations-by-rank"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) to reduce n lines to six numbers each, then one sum of six products for each of the n(n − 1)/2 pairs"
+  },
+  "declarations_digest": "sha256:359b76f6444970af0c5a6437a3a30ba76682d75b0dfb5b86961850c1bd19b392",
+  "sources": {
+    "entry": "sha256:d46960a6a26908368a6f6daef9483ccbf3da783666b7f1745f37968114e2759f",
+    "rhai": "sha256:f1ebd8c42db60b2a76d573aa7bb15753d74f61fa55bbb052b10e29fc6c4fd1d8",
+    "cases": "sha256:8f9dfb9e1c3666caed083175256c035ef7d724aaa5bf4fcf1e778c26a380b9a3",
+    "readme": "sha256:d46960a6a26908368a6f6daef9483ccbf3da783666b7f1745f37968114e2759f",
+    "lean": "sha256:83e72ad32d2b055e3810dbc148b2de4713a5ae02e90a922af950c7f66a4670a4"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:a003fe26258d628f35fd3bff160613c66f711668579499213ae70dee0a099a23"
+    }
+  },
+  "registry": {
+    "validators": [
+      "lines-on-the-grid"
+    ],
+    "oracle": "lines-by-elimination",
+    "properties": [
+      "coordinates-hold-both-points",
+      "sides-are-volumes",
+      "relations-by-rank",
+      "counts-are-the-closed-form"
+    ],
+    "adapter": "line-pairs"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/plucker-coordinates/algorithm.lean",
+      "digest": "sha256:83e72ad32d2b055e3810dbc148b2de4713a5ae02e90a922af950c7f66a4670a4",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 15 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:359b76f6444970af0c5a6437a3a30ba76682d75b0dfb5b86961850c1bd19b392"
+    }
+  ],
+  "digest": "sha256:0f69cf442e6f5e861ddfd5011446c9fc21ddcff30f5bcc73f0513ed12b0b378c"
+}

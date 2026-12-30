@@ -1,0 +1,30 @@
+{
+  "requests": [],
+  "lies": [
+    {"id":"vertex-minus-one","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/placed/3/vertex":-1}},
+    {"id":"vertex-past-the-last","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/placed/3/vertex":4}},
+    {"id":"start-placed-twice","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/placed/1/vertex":0}},
+    {"id":"start-met-from-another","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/placed/0/from":1}},
+    {"id":"rows-of-a-tie-exchanged","input":{"vertices":4,"start":0,"edges":[[0,1],[0,2],[0,3]]},"set":{"/placed/2/vertex":3,"/placed/3/vertex":2}},
+    {"id":"first-rows-of-a-tie-exchanged","input":{"vertices":4,"start":0,"edges":[[0,1],[0,2],[0,3]]},"set":{"/placed/1/vertex":2,"/placed/2/vertex":1}},
+    {"id":"next-search-from-a-larger-vertex","input":{"vertices":4,"start":0,"edges":[[0,1]]},"set":{"/placed/2/vertex":3,"/placed/3/vertex":2}},
+    {"id":"last-placed-twice-another-lost","input":{"vertices":4,"start":0,"edges":[[0,1]]},"set":{"/placed/2/vertex":3}},
+    {"id":"start-placed-again-another-lost","input":{"vertices":3,"start":2,"edges":[[2,0]]},"set":{"/placed/1/from":-1,"/placed/2/vertex":2,"/placed/2/from":0,"/mean_edge_chord":1.7604558000464685}},
+    {"id":"search-started-before-the-last-ended","input":{"vertices":3,"start":0,"edges":[[0,2]]},"set":{"/placed/1/vertex":1,"/placed/1/from":-1,"/placed/2/vertex":2,"/placed/2/from":0,"/mean_edge_chord":1.6708528345605225}},
+    {"id":"mean-off-by-1e-12","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/mean_edge_chord":1.8989611152209722}},
+    {"id":"point-off-by-1e-12","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/placed/0/x":0.8660254037854386}},
+    {"id":"point-off-by-1e-9","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/placed/0/x":0.866025404784}},
+    {"id":"point-on-the-other-side","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/placed/1/z":-0.6539}},
+    {"id":"height-upside-down","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/placed/0/y":-0.5}},
+    {"id":"vertex-placed-twice","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/placed/3/vertex":2}},
+    {"id":"two-places-exchanged","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/placed/2/vertex":3,"/placed/3/vertex":2}},
+    {"id":"met-from-another","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/placed/3/from":1}},
+    {"id":"vertex-lost","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/placed":[]}},
+    {"id":"mean-of-the-edges-too-short","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/mean_edge_chord":1.5}},
+    {"id":"four-thirds-as-the-baseline","input":{"vertices":2,"start":0,"edges":[[0,1]]},"set":{"/mean_pair_chord":1.3333333333333333}},
+    {"id":"edges-examined-once","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/edges_examined":3}},
+    {"id":"order-and-count-of-a-failure","input":{"vertices":3,"start":0,"edges":[[0,1]]},"set":{"/placed/1/from":-1,"/searches":-1}},
+    {"id":"no-search-at-all","input":{"vertices":3,"start":0,"edges":[[0,1]]},"set":{"/placed/1/from":-1,"/searches":0}},
+    {"id":"a-search-too-many","input":{"vertices":4,"start":0,"edges":[[0,1],[1,2],[2,3]]},"set":{"/searches":2}}
+  ]
+}

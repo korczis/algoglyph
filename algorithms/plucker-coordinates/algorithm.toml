@@ -1,0 +1,59 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "plucker-coordinates"
+title = "Plücker line coordinates"
+status = "live"
+engine = "geometry"
+taxonomy = "geometry/primitives"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+proof_review = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = false
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field lines (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.plucker-coordinates"
+tool = "algoglyph_plucker-coordinates"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/plucker-coordinates/algorithm.rhai"
+digest = "sha256:f1ebd8c42db60b2a76d573aa7bb15753d74f61fa55bbb052b10e29fc6c4fd1d8"
+contract_digest = "sha256:a003fe26258d628f35fd3bff160613c66f711668579499213ae70dee0a099a23"
+check = true
+
+[[capability.params]]
+default = [[0, 0, -5, 0, 0, 5], [2, -3, 0, 2, 3, 1], [-2, -3, 1, -2, 3, 0], [-4, 0, 0, 4, 0, 0], [3, 1, 0, 3, 1, 7], [0, 0, 9, 0, 0, 2]]
+help = "lines [x1, y1, z1, x2, y2, z2] through two points on integers of at most 50 000 in size"
+label = "Lines"
+max_items = 60
+path = "lines"
+type = "json"
+
+[[capability.views]]
+keys = ["coplanar", "multiplications", "passing", "side_products"]
+kind = "readouts"
+
+[[capability.views]]
+key = "coordinates"
+kind = "grid"
+
+[[capability.views]]
+columns = ["i", "j", "relation", "side"]
+key = "pairs"
+kind = "table"
