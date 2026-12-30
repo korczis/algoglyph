@@ -53,3 +53,62 @@ texts:
   At the pole the plane turns at the full Ω, again within 0.5 %.: Na pólu se rovina stáčí plnou rychlostí Ω, opět s přesností 0,5 %.
   precession, measured: naměřené stáčení
   half-swing, measured between turning points (s): půlkmit měřený mezi body obratu (s)
+  O(beads), a reflection, a few sums, a Biot–Savart sum over the wire and a 4 × 4 Jacobi eigenproblem; up to 384 beads: O(korálky), zrcadlení, pár součtů, Biotův–Savartův součet přes drát a Jacobiho úloha vlastních čísel 4 × 4; až 384 korálků
+  O(12) per change: O(12) na změnu
+  O(N) per Newton step on the tridiagonal Hessian; a few steps per load step, 400 load steps a run: O(N) na Newtonův krok s tridiagonální Hessovou maticí; pár kroků na krok zatížení, 400 kroků zatížení na běh
+  O(n) per setting for an n-sided polygon, three passes over the edges, and three more at 2n sides for the round shapes: O(n) na nastavení pro mnohoúhelník o n stranách, tři průchody hranami a pro kulaté tvary další tři při 2n stranách
+  O(events × disks) on the shared event core; the π billiard takes ⌈π/θ⌉ − 1 events, about π·10^k: O(události × disky) na sdíleném jádru událostí; kulečník pro π potřebuje ⌈π/θ⌉ − 1 událostí, asi π·10^k
+  O(beads × steps) per run, 600 samples of 40 RATTLE steps; each step a scalar Newton solve of a few iterations: O(korálky × kroky) na běh, 600 vzorků po 40 krocích RATTLE; každý krok je skalární Newtonovo řešení o několika iteracích
+  O(bonds) per relaxation iteration or time step; the relaxation stops by 4n iterations, the run takes about 0.25/√(12k) per step: O(vazby) na iteraci relaxace nebo časový krok; relaxace skončí do 4n iterací, běh jde asi po 0,25/√(12k) na krok
+  O(springs + faces) per step, velocity Verlet: O(pružiny + stěny) na krok, rychlostní Verlet
+  O(N) per Newton iteration (one tridiagonal solve), a few iterations; O(800 N) when the path has to be found by shooting: O(N) na Newtonovu iteraci (jedna tridiagonální soustava), pár iterací; O(800 N), když se dráha musí hledat metodou střelby
+  O(n) per setting, three differences and two running sums over the samples, done for n and for 2n intervals: O(n) na nastavení, tři diference a dva průběžné součty přes vzorky, pro n i pro 2n intervalů
+  O(T/h) steps of O(1) each; the step size keeps every rate of the body below a fiftieth of a turn per step: O(T/h) kroků po O(1); velikost kroku drží každou rychlost otáčení tělesa pod padesátinou otáčky na krok
+  O(steps) by RK4 at 400 steps a period; a sweep is 61 lock-ins: O(kroky) metodou RK4 při 400 krocích na periodu; přejezd je 61 synchronních měření
+  O(1) per change: O(1) na změnu
+  O(links × iterations) per step: O(spojnice × iterace) na krok
+  O(n²) per step, leapfrog KDK: O(n²) na krok, leapfrog KDK
+  O(L) per step; ten periods of the fundamental, about 10L/C steps, then one DFT bin per harmonic over that record: O(L) na krok; deset period základního tónu, asi 10L/C kroků, pak jedna přihrádka DFT na harmonickou přes tento záznam
+  O(cells) per time step; a line of up to 1,600 cells for 480 steps, the field kept every 4 steps: O(buňky) na časový krok; čára až o 1 600 buňkách po 480 kroků, pole se uchovává každé 4 kroky
+  Split-step Fourier, O(N log N) per step, N = 2048: Fourierova metoda s dělením kroku, O(N log N) na krok, N = 2048
+  O(cells) per step, explicit FD: O(buňky) na krok, explicitní konečné diference
+  O(cells) per time step, three tanks at once; explicit leapfrog: O(buňky) na časový krok, tři nádrže najednou; explicitní leapfrog
+  O(elements) per photon; the interface's curves O(angles) per frame: O(prvky) na foton; křivky rozhraní O(úhly) na snímek
+  O(6001) per spectrum for its XYZ, O(27) for the 3×3 solve; per change, nothing per frame: O(6001) na spektrum pro jeho XYZ, O(27) na řešení 3×3; při změně, na snímek nic
+  O(N³ log N) for the 32³ transform; 342 reflections read off it: O(N³ log N) na transformaci 32³; čte se z ní 342 odrazů
+  O(G² log G) for the 256 × 256 transform; each zero is bracketed on the transform's bins and bisected in O(G) a step: O(G² log G) na transformaci 256 × 256; každá nula se sevře na přihrádkách transformace a půlí v O(G) na krok
+  O(sizes × root steps × pupil nodes), 121 facet sizes and a golden-section refinement, each blur a 24-node pupil sum closed in on by regula falsi: O(velikosti × kroky hledání kořene × uzly pupily), 121 velikostí plošek a zpřesnění zlatým řezem, každé rozostření je součet přes 24 uzlů pupily dohledaný metodou regula falsi
+  O(steps) per frequency, a lock-in of 20 drive periods after 28/γ of settling; 512 frequencies and an FFT of 1024: O(kroky) na frekvenci, synchronní měření přes 20 period buzení po 28/γ ustalování; 512 frekvencí a FFT o 1024
+  O(cells × steps); the dielectric run is two grids of 35 wavelengths for about 200 periods: O(buňky × kroky); běh s dielektrikem jsou dvě mřížky o 35 vlnových délkách po asi 200 period
+  O(surfaces) per ray; a few dozen rays per change of the controls: O(plochy) na paprsek; několik desítek paprsků na změnu ovládání
+  O(N × 240) per change for the recording, O(40 × 161) for each line's own shape: O(N × 240) na změnu pro záznam, O(40 × 161) pro vlastní tvar každé čáry
+  O(nodes × Newton steps), a tridiagonal solve per step; nodes from the Debye lengths, up to about 5,300: O(uzly × Newtonovy kroky), tridiagonální soustava na krok; uzly podle Debyeových délek, až asi 5 300
+  O(steps) per orbit; the mirror O(particles × steps), a few particles a frame: O(kroky) na dráhu; zrcadlo O(částice × kroky), několik částic na snímek
+  O(charges) per field evaluation; Gauss flux O(96 × 192 × charges): O(náboje) na vyhodnocení pole; Gaussův tok O(96 × 192 × náboje)
+  O(n) boundary nodes and O(n²) inside nodes per integral, computed once when a control changes: O(n) uzlů na hranici a O(n²) uzlů uvnitř na integrál, počítá se jednou při změně ovládání
+  O(quadrature nodes) for the integrals; O(N²) for the pair sum, spread over frames: O(uzly kvadratury) na integrály; O(N²) na součet dvojic, rozložený do snímků
+  O(shells), one Thomas solve; 32 shells per scale height, at least 16 either side of the probe, up to about 2,900 at the shortest scale height and the highest ionosphere: O(slupky), jedno Thomasovo řešení; 32 slupek na výškovou stupnici, aspoň 16 na každou stranu sondy, až asi 2 900 při nejkratší výškové stupnici a nejvyšší ionosféře
+  O(nodes³) to factor the MNA matrix once, then O(nodes²) a step; a sweep is 121 complex solves: O(uzly³) na jeden rozklad matice MNA, pak O(uzly²) na krok; přejezd je 121 komplexních řešení
+  O(dim³) per Crank–Nicolson step, dim = 2j + 1 ≤ 4: O(dim³) na Crankův–Nicolsonův krok, dim = 2j + 1 ≤ 4
+  O(arrows) per setting, about 14 at n = 1.5; O(arrows × 241) for the thickness sweep: O(šipky) na nastavení, asi 14 při n = 1,5; O(šipky × 241) na přejezd tloušťkou
+  O(N² log(1/ε)) for the spectrum by bisection; O(N) per Crank–Nicolson step, a few thousand steps a run: O(N² log(1/ε)) na spektrum půlením; O(N) na Crankův–Nicolsonův krok, několik tisíc kroků na běh
+  O(N) per Sturm count, O(N log ε) per level by bisection; O(N log N) per split-step in the double well: O(N) na Sturmův počet, O(N log ε) na hladinu půlením; O(N log N) na dělený krok ve dvojité jámě
+  O(1) per bullet; O(bins) for the comparison at the end: O(1) na kulku; O(přihrádky) na závěrečné porovnání
+  O(blocks × d³) for the eigenproblems, d ≤ 3 for the coupling of j₁ ≤ 3/2 with j₂ ≤ 1: O(bloky × d³) na úlohy vlastních čísel, d ≤ 3 pro skládání j₁ ≤ 3/2 s j₂ ≤ 1
+  O((2j + 1)³ log θ) for each rotation matrix, then O(1) per particle: O((2j + 1)³ log θ) na každou matici rotace, pak O(1) na částici
+  O(log cells) per particle; the wall's grid O(n log n) once per setting: O(log buněk) na částici; mřížka stěny O(n log n) jednou na nastavení
+  O(steps), 64 Simpson intervals for the radius and two legs of 128 RK4 steps for the interior: O(kroky), 64 Simpsonových intervalů na poloměr a dva úseky po 128 krocích RK4 na vnitřek
+  O(slider positions) for the invariance readouts; 4×4 products for the tensor: O(polohy posuvníku) na údaje o invarianci; součiny 4×4 pro tenzor
+  O(events × slider positions) for the invariance readout; proper time by adaptive Simpson: O(události × polohy posuvníku) na údaj o invarianci; vlastní čas adaptivním Simpsonem
+  O(segments) per field point; the map is 48 × 30 points; Neumann's integral O(segments²): O(úseky) na bod pole; mapa má 48 × 30 bodů; Neumannův integrál O(úseky²)
+  O(nodes), one Thomas solve; sixteen nodes per London depth, at least 33, up to about 3,400 at the thickest slab and the shortest depth: O(uzly), jedno Thomasovo řešení; šestnáct uzlů na Londonovu hloubku, aspoň 33, až asi 3 400 u nejtlustší desky a nejkratší hloubky
+  O(2J + 1) exponentials a quantum response, at most 200 a classical one; the Curie temperature and each self-consistent magnetisation by about 60 to 200 bisection steps: O(2J + 1) exponenciál na kvantovou odezvu, nejvýš 200 na klasickou; Curieova teplota a každá samokonzistentní magnetizace asi 60 až 200 kroky půlení
+  O(Newton steps) per field point; the map is a few thousand points a frame, the power one sphere of points a frame: O(Newtonovy kroky) na bod pole; mapa má několik tisíc bodů na snímek, výkon jednu kouli bodů na snímek
+  O(cells) per step, nine populations a cell; a wake run is 100 D/U steps on 160 D² cells: O(buňky) na krok, devět populací na buňku; běh s úplavem je 100 D/U kroků na 160 D² buňkách
+  O(n² · sweeps) per step, unconditionally stable: O(n² · průchody) na krok, bezpodmínečně stabilní
+  O(walkers) per step, Euler–Maruyama: O(chodci) na krok, Euler–Maruyama
+  O((2K + 1)³ × basis) per change, K = 4, then a sort: O((2K + 1)³ × báze) na změnu, K = 4, pak seřazení
+  O(N) per collision (every disk's next meeting is predicted), at most a counted budget of predictions a frame: O(N) na srážku (předpovídá se další setkání každého disku), na snímek nejvýš daný počet předpovědí
+  O(4 × 2000) per change, Simpson's rule along each leg: O(4 × 2000) na změnu, Simpsonovo pravidlo podél každého úseku
+  O(spins) per sweep, Metropolis single-spin flips: O(spiny) na tah, Metropolisova překlopení jednoho spinu
+  O(changes × reactions) for Gillespie's direct method; up to 400 000 changes a run: O(změny × reakce) pro Gillespieho přímou metodu; až 400 000 změn na běh

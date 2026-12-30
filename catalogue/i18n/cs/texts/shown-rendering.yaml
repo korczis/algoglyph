@@ -79,5 +79,7 @@ texts:
   Shadow rays: Stínové paprsky
   "Both find the nearest surface along a ray: one solves for the intersection with explicit triangles, the other steps through an implicit surface it never stores.": "Obojí hledá nejbližší povrch podél paprsku: jedno počítá průsečík s danými trojúhelníky, druhé krokuje implicitním povrchem, který nikdy neukládá."
   Each step of a path, and each shadow ray towards the light, is a ray cast for its nearest surface.: Každý krok cesty i každý stínový paprsek ke světlu je paprsek vržený k nejbližšímu povrchu.
+  one path of up to B + 1 rays a sample, plus a shadow ray a light at each diffuse bounce; noise falls as 1/√samples: na vzorek jedna cesta až o B + 1 paprscích, plus stínový paprsek ke každému světlu při každém difuzním odrazu; šum klesá jako 1/√vzorky
+  steps a ray set by how close it passes to the surface; at most the step limit: počet kroků na paprsek určuje, jak blízko projde kolem povrchu; nejvýš limit kroků
 same:
   - Detail

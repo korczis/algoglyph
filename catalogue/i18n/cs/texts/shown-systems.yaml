@@ -56,5 +56,19 @@ texts:
   "Only the differing blocks are transferred: the blocks transferred equal the number of differing blocks the result line reports (its second number), an identity whose difference is exactly 0.": "Přenášejí se jen rozdílné bloky: přenesených je tolik, kolik rozdílných bloků uvádí řádek výsledku (jeho druhé číslo), rovnost s rozdílem přesně 0."
   An entry edited with every later link recomputed leaves a chain consistent on its own, but the head the auditor anchored for that entry no longer matches, so the audit finds the break at exactly the entry tampered with.: Záznam upravený s přepočtem všech pozdějších článků nechá řetěz sám o sobě v pořádku, ale hlava, kterou auditor pro tento záznam ukotvil, už nesouhlasí, takže audit najde zlom přesně u záznamu, do něhož se zasáhlo.
   An entry edited in place breaks the recomputation of its own link, so the audit finds the break at exactly the entry tampered with.: Záznam upravený na místě poruší přepočet svého vlastního článku, takže audit najde zlom přesně u záznamu, do něhož se zasáhlo.
+  O(A + D + P) for A actions, D dependencies and P presses: O(A + D + P) pro A akcí, D závislostí a P stisků
+  O(n² + e) for n tasks and e precedence edges; no guarantee of optimality (the problem is NP-hard): O(n² + e) pro n úkolů a e hran předcházení; bez záruky optima (úloha je NP-těžká)
+  O(1) per event; one integer per message: O(1) na událost; jedno celé číslo na zprávu
+  O(n) per event and per message for n workers: O(n) na událost i na zprávu pro n pracovníků
+  O(r + d) per session for r replicas and d missing writes: O(r + d) na sezení pro r replik a d chybějících zápisů
+  merge O(size of state); state grows with tombstones: sloučení O(velikost stavu); stav roste s náhrobky
+  O(1) per grant and per write: O(1) na přidělení i na zápis
+  O(n) messages per election round for n nodes: O(n) zpráv na volební kolo pro n uzlů
+  O(log(cap / base)) attempts to reach the cap: O(log(cap / base)) pokusů k dosažení stropu
+  O(1) per call: O(1) na volání
+  O(p + l) for p pages and l links, plus O(h) per pick for h hosts: O(p + l) pro p stránek a l odkazů, plus O(h) na výběr pro h hostitelů
+  O(1) per acquire; a waiter spins once per poll: O(1) na získání; čekající se otočí jednou na dotaz
+  O(1) per request: O(1) na požadavek
+  1 hash pair per trial: 1 dvojice otisků na pokus
 same:
   - O(d log n)

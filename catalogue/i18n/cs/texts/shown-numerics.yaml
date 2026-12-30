@@ -161,3 +161,19 @@ texts:
   "Strassen's product equals the triple loop's entry by entry: with integer entries in [−9, 9] every intermediate is an integer far below 2^53, so the arithmetic is exact and the largest difference is 0, not a rounding error.": "Strassenův součin se prvek po prvku rovná trojité smyčce: s celočíselnými prvky v [−9, 9] je každý mezivýsledek celé číslo hluboko pod 2^53, takže je aritmetika přesná a největší rozdíl je 0, ne zaokrouhlovací chyba."
   max |C − triple loop|: max |C − trojitá smyčka|
   Matrix size: Velikost matice
+  two uniforms, one logarithm, one square root and a sine–cosine pair per two normals: dvě rovnoměrná čísla, jeden logaritmus, jedna odmocnina a dvojice sinus–kosinus na dvě normální
+  O(k²) complex products for (1 + z/n)ⁿ at n = 2, 4, …, 2ᵏ by squaring; O(N) for N terms of a series: O(k²) komplexních součinů pro (1 + z/n)ⁿ při n = 2, 4, …, 2ᵏ umocňováním; O(N) pro N členů řady
+  about n³/3 multiplications to triangularise, n²/2 to substitute back: asi n³/3 násobení na trojúhelníkový tvar, n²/2 na zpětné dosazení
+  O(m d²) per sweep of the one-sided Jacobi method; a few sweeps converge: O(m d²) na tah jednostranné Jacobiho metody; ke konvergenci stačí pár tahů
+  O(n) to build (one tridiagonal solve), O(log n) per evaluation: O(n) na sestavení (jedna tridiagonální soustava), O(log n) na vyhodnocení
+  O(m n²) for m samples and n coefficients by Householder QR: O(m n²) pro m vzorků a n koeficientů Householderovým rozkladem QR
+  O(n²) for the divided differences, O(n) per evaluation: O(n²) na poměrné diference, O(n) na vyhodnocení
+  O(1) per estimate, two to four function values; thirty halvings of the step a run: O(1) na odhad, dvě až čtyři hodnoty funkce; třicet půlení kroku na běh
+  evaluations grow where the integrand is hard, not with the length of the interval: vyhodnocení přibývá tam, kde je integrand obtížný, ne s délkou intervalu
+  n + 1 evaluations; error O(h²) for trapezoids, O(h⁴) for Simpson on smooth integrands: n + 1 vyhodnocení; chyba O(h²) pro lichoběžníky, O(h⁴) pro Simpsona na hladkých integrandech
+  swarm size evaluations per iteration: na iteraci tolik vyhodnocení, kolik má hejno částic
+  exponential in the worst case, usually a small multiple of the number of constraints: v nejhorším případě exponenciální, obvykle malý násobek počtu omezení
+  one objective evaluation per proposal: jedno vyhodnocení cílové funkce na návrh
+  S-shape and largest gap O(n log n); the optimal tour O(2ⁿ n²) by dynamic programming over subsets: S-tvar a největší mezera O(n log n); optimální okruh O(2ⁿ n²) dynamickým programováním přes podmnožiny
+  O(Σ stopping times): O(Σ časů zastavení)
+  O(pixels × iterations), progressive rows: O(pixely × iterace), postupně po řádcích

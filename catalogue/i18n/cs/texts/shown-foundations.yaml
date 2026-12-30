@@ -67,5 +67,17 @@ texts:
   "At 0.5 unions per site (m = 12 connections over 24 sites) no tree holds more than m + 1 = 13 sites, and a site sinks a level only when its tree at least doubles, so the forest is at most ⌊lg 13⌋ + 1 = 4 levels high: a hard bound.": "Při 0,5 sjednocení na prvek (m = 12 spojení přes 24 prvků) nemá žádný strom víc než m + 1 = 13 prvků a prvek klesne o úroveň, jen když se jeho strom aspoň zdvojnásobí, takže les má nejvýš ⌊lg 13⌋ + 1 = 4 úrovně: tvrdá mez."
   "At 1 union per site (m = 24 connections) a tree can hold all 24 sites, so the bound is ⌊lg 24⌋ + 1 = 5 levels (⌊lg n⌋ links below the root): a hard bound.": "Při 1 sjednocení na prvek (m = 24 spojení) může jeden strom držet všech 24 prvků, takže mez je ⌊lg 24⌋ + 1 = 5 úrovní (⌊lg n⌋ odkazů pod kořenem): tvrdá mez."
   Flattening every path a find walks makes later finds almost constant.: Když se zploští každá cesta, kterou hledání projde, jsou pozdější hledání téměř konstantní.
+  O(1) per enqueue and dequeue, O(capacity) space: O(1) na zařazení i odebrání, O(kapacita) paměti
+  "O(n) for n tokens: each operator is pushed and popped once": "O(n) pro n tokenů: každý operátor se jednou uloží a jednou odebere"
+  (N − 1)(M − 1) link steps and N − 1 removals: (N − 1)(M − 1) kroků po odkazech a N − 1 vyřazení
+  O(n) for n tokens, one push or two pops and a push per token: O(n) pro n tokenů, na token jedno uložení, nebo dvě odebrání a uložení
+  2ⁿ − 1 marks; the recursive versions make 2ⁿ⁺¹ − 1 calls at depth at most n: 2ⁿ − 1 značek; rekurzivní verze udělají 2ⁿ⁺¹ − 1 volání v hloubce nejvýš n
+  2ⁿ − 1 moves, recursion depth n: 2ⁿ − 1 tahů, hloubka rekurze n
+  "linear: each order visits every node once": "lineární: každé pořadí navštíví každý uzel jednou"
+  exponential calls naive (about φ^n), linear calls memoised: naivně exponenciálně mnoho volání (asi φ^n), s pamětí lineárně
+  Θ(nW) time and space for n items and capacity W (pseudo-polynomial): Θ(nW) času i paměti pro n věcí a nosnost W (pseudopolynomiální)
+  Θ(n³) time, Θ(n²) space: Θ(n³) času, Θ(n²) paměti
+  Θ(n³) time, Θ(n²) space (Knuth's monotone-root bound gives Θ(n²)): Θ(n³) času, Θ(n²) paměti (s Knuthovou mezí monotónních kořenů Θ(n²))
+  n! permutations, one exchange each; amortised O(1) work per step for Heap's method, O(n) for Johnson–Trotter as written: n! permutací, každá jednou výměnou; amortizovaně O(1) práce na krok u Heapovy metody, O(n) u zapsaného Johnsonova–Trotterova algoritmu
 same:
   - Θ(mn)

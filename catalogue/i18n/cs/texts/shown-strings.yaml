@@ -59,3 +59,27 @@ texts:
   "**Data.** The plate merges records whose names are alike and scores the clusters against the entity each record truly belongs to; an edge list carries neither the names nor the true entities, so its precision and recall would have nothing to be measured against.": "**Data.** Tabule slučuje záznamy s podobnými jmény a shluky hodnotí proti entitě, ke které každý záznam skutečně patří; seznam hran nenese ani jména, ani skutečné entity, takže by přesnost a úplnost neměly být vůči čemu změřeny."
   candidate pairs examined and merging matches: prozkoumané kandidátské dvojice a slučující shody
   each of the m candidate pairs examined once; at most n − 1 merging matches for n records, each joining two clusters into one: každá z m kandidátských dvojic prozkoumaná jednou; nejvýš n − 1 slučujících shod pro n záznamů, každá spojí dva shluky v jeden
+  O(n m) worst case as written here; about n / m comparisons on large alphabets: v zapsané podobě nejhůř O(n m); na velkých abecedách asi n / m porovnání
+  worst case m(n − m + 1) comparisons; about n on random text: nejhůř m(n − m + 1) porovnání; na náhodném textu asi n
+  "O(n) for n tokens: the grammar needs one token of lookahead and never backtracks": "O(n) pro n tokenů: gramatice stačí výhled o jeden token a nikdy se nevrací"
+  O(m n) for a pattern of length m and a text of length n: O(m n) pro vzor délky m a text délky n
+  O(k n) for k merges over n characters as written here: v zapsané podobě O(k n) pro k sloučení nad n znaky
+  O(n) dictionary lookups for n characters: O(n) hledání ve slovníku pro n znaků
+  O(n) for n symbols: O(n) pro n symbolů
+  O(n w) bit operations for n message bits and a w-bit generator: O(n w) bitových operací pro n bitů zprávy a generátor o w bitech
+  O(n) histogram updates for n bytes, whatever the window: O(n) úprav histogramu pro n bajtů, ať je okno jakékoli
+  "O(1) per number: seven multiplications and one remainder": "O(1) na číslo: sedm násobení a jeden zbytek po dělení"
+  O(1) per keystream bit; period 2^w − 1 for a primitive feedback polynomial: O(1) na bit proudu klíče; perioda 2^w − 1 pro primitivní zpětnovazební polynom
+  O(n L_max) letter tallies for n letters and candidate key lengths up to L_max: O(n L_max) započtení písmen pro n písmen a zkoušené délky klíče do L_max
+  O(n log n) to sort the keys, then O(n w) candidate pairs instead of n(n − 1)/2: O(n log n) na seřazení klíčů, pak O(n w) kandidátních dvojic místo n(n − 1)/2
+  O(N² s) for N documents of s shingles each: O(N² s) pro N dokumentů po s šindelích
+  O(n² f) field comparisons for n records and f fields, then O(n² f) per EM iteration: O(n² f) porovnání polí pro n záznamů a f polí, pak O(n² f) na iteraci EM
+  O(|a| · |b|) comparisons in the worst case, O(|a| · window) as written: v nejhorším případě O(|a| · |b|) porovnání, v zapsané podobě O(|a| · okno)
+  O(|a| · |b|) time and cells: O(|a| · |b|) času i políček
+  O(N s k) hash evaluations for N documents of s shingles and k = b·r functions: O(N s k) výpočtů otisku pro N dokumentů po s šindelích a k = b·r funkcí
+  O(n) in the length of the name, plus sorting its tokens: O(n) v délce jména, plus seřazení jeho tokenů
+  O(n) in the length of the name: O(n) v délce jména
+  O(f · 64) bit votes per document of f distinct words, O(64) to compare two fingerprints: O(f · 64) bitových hlasů na dokument o f různých slovech, O(64) na porovnání dvou otisků
+  O(|a| + |b|) trigrams and set lookups: O(|a| + |b|) trigramů a hledání v množině
+  O((N + M) D) time for versions of N and M tokens that differ by D edits: O((N + M) D) času pro verze o N a M tokenech, které se liší o D úprav
+  O((N + M) D) for the two diffs, then linear in the lines: O((N + M) D) na oba rozdíly, pak lineární v řádcích

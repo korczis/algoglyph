@@ -1,0 +1,23 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  quadratic in the number of focal sets per combination: kvadratická v počtu ohniskových množin na kombinaci
+  linear in the number of causes: lineární v počtu příčin
+  O(V + E) for the search; O(L E) for L independent lines: O(V + E) na hledání; O(L E) pro L nezávislých linií
+  linear after sorting the scores: lineární po seřazení skóre
+  "2ᵈ + m(d + 1) model evaluations: the 2ᵈ exact values, then d + 1 per sampled ordering": "2ᵈ + m(d + 1) vyhodnocení modelu: 2ᵈ na přesné hodnoty, pak d + 1 na vylosované pořadí"
+  N (d + 2) model evaluations for d inputs: N (d + 2) vyhodnocení modelu pro d vstupů
+  2d + 1 model evaluations for d inputs, 11d for the spider plot, plus the Monte Carlo runs: 2d + 1 vyhodnocení modelu pro d vstupů, 11d na pavoučí graf, plus běhy Monte Carlo
+  "O(n log n) for two criteria: one sort, one sweep": "O(n log n) pro dvě kritéria: jedno řazení, jeden průchod"
+  O(m k) for m options and k criteria: O(m k) pro m možností a k kritérií
+  n log n to sort the scores for the full curve: n log n na seřazení skóre pro celou křivku
+  B n draws for B resamples of n points: B n losování pro B převýběrů z n bodů
+  one sort of the calibration residuals: jedno seřazení kalibračních reziduí
+  one pass over the evidence per run: jeden průchod důkazy na běh
+  linear in tasks and dependencies per run: lineární v úkolech a závislostech na běh
+  n log n to sort the simulated losses: n log n na seřazení simulovaných ztrát
+  O(E) per step: O(E) na krok
+  n log n per step with the opinions sorted: n log n na krok se seřazenými názory

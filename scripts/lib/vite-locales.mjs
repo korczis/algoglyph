@@ -70,7 +70,7 @@ export function localesPlugin() {
           for (const area of ['home', 'ide']) areas[area] = { ...titles, ...areas[area] };
           // a block that shows an algorithm carries its title
           areas.flow = { ...Object.fromEntries(model.entries.filter((e) => e.status === 'live' && map.get(e.id)?.title).map((e) => [e.title, map.get(e.id).title])), ...areas.flow };
-          areas.browse = { ...costs(model, own), ...areas.browse }; // a card says what its algorithm costs
+          areas.browse = { ...costs(model, own, readTexts(root, locale).texts, locale), ...areas.browse }; // a card says what its algorithm costs
           areas.book = { ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
           writeFileSync(join(outDir, overlayFile(locale)), overlayScript(map, shared, Object.keys(own)));
           mkdirSync(join(outDir, LOCALE_DIR[locale], 'texts/p'), { recursive: true });

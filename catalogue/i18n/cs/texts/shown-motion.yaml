@@ -35,3 +35,10 @@ texts:
   An even tempo. The path should be a straight line; is it?: Rovnoměrné tempo. Cesta by měla být přímka; je?
   A hurried attempt: Uspěchaný pokus
   The attempt is shorter than the template. How does the path pair one attempt frame with several template frames?: Pokus je kratší než předloha. Jak cesta spáruje jeden snímek pokusu s několika snímky předlohy?
+  O(1) a frame, one atan2 of a cross and a dot product: O(1) na snímek, jeden atan2 z vektorového a skalárního součinu
+  O(n) for a chain of n links, one cosine and one sine a link: O(n) pro řetěz o n článcích, jeden kosinus a jeden sinus na článek
+  O(1) a sample, one comparison or two and a state: O(1) na vzorek, jedno nebo dvě porovnání a stav
+  O(1) a sample for each filter; the chart reruns each one over the recording for every setting it sweeps: O(1) na vzorek pro každý filtr; graf pouští každý znovu přes záznam pro každé zkoušené nastavení
+  O(steps) for the contact, 4000 RK4 steps of a two-body system; O(frames) for the camera: O(kroky) na dotyk, 4000 kroků RK4 soustavy dvou těles; O(snímky) na kameru
+  O(steps) a punch, each step a 4 × 4 linear solve, four times for RK4: O(kroky) na úder, každý krok je lineární soustava 4 × 4, čtyřikrát kvůli RK4
+  O(samples) a trial, one comparison a sample; the fit is O(trials): O(vzorky) na pokus, jedno porovnání na vzorek; proložení je O(pokusy)

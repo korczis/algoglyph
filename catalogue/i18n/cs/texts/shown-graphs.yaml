@@ -304,5 +304,26 @@ texts:
   At two-way share 0 the breadth-first search from every vertex in the test counts 509 reachable pairs, so 509 matrix writes, exactly.: Při podílu obousměrných hran 0 napočítá prohledávání do šířky z každého vrcholu v testu 509 dosažitelných dvojic, tedy přesně 509 zápisů do matice.
   "Each row is an edge from its from vertex to its to vertex; list an edge both ways to make it two-way. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 64 of them; edges to ids past the first 64 are left out and the Input readout says how many. The weight column is read but not used: this algorithm looks only at which vertices are joined. Every vertex reaches itself, so Reachable pairs is at least the number of vertices. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.": "Každý řádek je hrana z vrcholu from do vrcholu to; má-li být obousměrná, uveďte ji v obou směrech. Vrcholy jsou vaše různé identifikátory číslované vzestupně od 0, nejvýš 64; hrany k identifikátorům za prvními 64 se vynechají a údaj Vstup říká, kolik jich bylo. Sloupec weight se čte, ale nepoužívá: tento algoritmus sleduje jen to, které vrcholy jsou spojené. Každý vrchol dosáhne sám na sebe, takže údaj Dosažitelné dvojice je aspoň počet vrcholů. Graf se rozloží silovým rozložením z kružnice v pořadí identifikátorů, takže obrázek je stejný všude, kde se odkaz otevře."
   Happened-before is the transitive closure of program order and messages, checked by graph search.: Relace „stalo se dřív“ je tranzitivní uzávěr pořadí v programu a zpráv, ověřovaný hledáním v grafu.
+  O(cells) carve, O(cells) BFS: O(buňky) na vyhloubení, O(buňky) na BFS
+  O(cells) carve for binary tree and sidewinder; expected cover time for Aldous-Broder, mean hitting time for Wilson: O(buňky) na vyhloubení u binárního stromu a sidewinderu; očekávaná doba pokrytí u Aldouse–Brodera, střední doba dosažení u Wilsona
+  O(n²) here (Bowyer–Watson insertion); O(n log n) with a faster triangulation: tady O(n²) (Bowyerovo–Watsonovo vkládání); s rychlejší triangulací O(n log n)
+  O(E log V) with a binary heap: O(E log V) s binární haldou
+  O(E log V), binary heap: O(E log V), binární halda
+  O(V log V) each on a grid of V cells, binary heap with lazy deletion: každé O(V log V) na mřížce o V buňkách, binární halda s líným mazáním
+  O(S log S) in the states S = tiles × 4 headings × 3 motions × heights: O(S log S) ve stavech S = dílky × 4 směry × 3 pohyby × výšky
+  O(k V E log V) with a binary heap: O(k V E log V) s binární haldou
+  O(E f) for integer capacities, f the maximum flow: O(E f) pro celočíselné kapacity, f je maximální tok
+  O(VE) per cancelled cycle (Bellman–Ford); with integer costs the cycles are finite: O(VE) na zrušený cyklus (Bellman–Ford); s celočíselnými cenami je cyklů konečně mnoho
+  O(V³) with a FIFO queue of active vertices: O(V³) s frontou FIFO aktivních vrcholů
+  per demand, Yen's k paths on a graph of places × modes; the portfolio a knapsack over the demands: na poptávku k Yenových cest na grafu místa × druhy dopravy; portfolio je úloha batohu přes poptávky
+  O(VE) for unweighted graphs: O(VE) pro neohodnocené grafy
+  degree O(E); closeness O(VE); eigenvector O(E) per power-iteration round: stupeň O(E); blízkost O(VE); vlastní vektor O(E) na kolo mocninné metody
+  O(E) per round: O(E) na kolo
+  O(V + E) within the neighbourhood: O(V + E) uvnitř okolí
+  O(E) per sweep of local moving: O(E) na tah místních přesunů
+  O(E) per round; the error shrinks by a factor d per round: O(E) na kolo; chyba se každým kolem zmenší činitelem d
+  O(V² + E) per iteration with exact repulsion; O(V log V + E) with Barnes–Hut: O(V² + E) na iteraci s přesným odpuzováním; O(V log V + E) s Barnesem–Hutem
+  O(V² + E) per iteration: O(V² + E) na iteraci
+  crossing minimisation is NP-hard; each barycentre sweep sorts every layer, O(N log N) for N vertices and dummy nodes, and counts the crossings by testing pairs of segments, O(S²) for S segments: minimalizace křížení je NP-těžká; každý barycentrický tah seřadí každou vrstvu, O(N log N) pro N vrcholů i pomocných uzlů, a křížení spočítá zkoušením dvojic úseček, O(S²) pro S úseček
 same:
   - O(VE)

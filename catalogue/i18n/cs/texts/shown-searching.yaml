@@ -16,3 +16,27 @@ texts:
   Stop after (searches): Skončit po (hledáních)
   Bisection on x² = a is binary search on the real line; each halves what is left, one bit a step, against Newton's doubling of the digits.: Půlení intervalu na x² = a je binární vyhledávání na reálné přímce; obojí půlí, co zbývá, po jednom bitu za krok, kdežto Newtonova metoda číslice zdvojuje.
   The self-consistent magnetisation and the Curie temperature are both found by bisection, a binary search over the real line for where a monotone test changes.: Samosouhlasná magnetizace i Curieova teplota se hledají půlením intervalu, binárním vyhledáváním na reálné přímce toho místa, kde se změní monotónní test.
+  about lg lg n probes on uniformly spread keys, O(n) in the worst case: asi lg lg n sond na rovnoměrně rozprostřených klíčích, v nejhorším případě O(n)
+  O(n) per search; a hit costs its position, a miss the whole list: O(n) na hledání; nález stojí svou pozici, neúspěch celý seznam
+  about 1.39 lg n compares per search on random keys, n in the worst case: na náhodných klíčích asi 1,39 lg n porovnání na hledání, v nejhorším případě n
+  proportional to the height of the tree per operation: úměrné výšce stromu na operaci
+  the comparisons of a plain insertion plus one rotation per level climbed: porovnání prostého vložení plus jedna rotace na každou úroveň výstupu
+  one rotation changes two links in constant time and keeps the in-order: jedna rotace změní dva odkazy v konstantním čase a zachová pořadí inorder
+  height below 1.44 lg n; lg n per insert and search: výška pod 1,44 lg n; lg n na vložení i hledání
+  about 1.39 lg n expected compares per search, whatever the input order: očekávaně asi 1,39 lg n porovnání na hledání, ať je pořadí vstupu jakékoli
+  height at most 2 lg n; lg n per insert and search: výška nejvýš 2 lg n; lg n na vložení i hledání
+  O(log n) expected comparisons per search, insert and delete; 1/(1 − p) links per node on average: očekávaně O(log n) porovnání na hledání, vložení i smazání; průměrně 1/(1 − p) odkazů na uzel
+  amortised lg n per operation: amortizovaně lg n na operaci
+  between log4 n and lg n levels; every leaf at the same depth: mezi log4 n a lg n úrovněmi; každý list ve stejné hloubce
+  expected (1/α) ln(1/(1 − α)) probes per hit and 1/(1 − α) per miss (uniform probing): očekávaně (1/α) ln(1/(1 − α)) sond na nález a 1/(1 − α) na neúspěch (rovnoměrné sondování)
+  O(1) amortised expected per operation: amortizovaně a očekávaně O(1) na operaci
+  expected ½(1 + 1/(1 − α)) probes per hit and ½(1 + 1/(1 − α)²) per miss: očekávaně ½(1 + 1/(1 − α)) sond na nález a ½(1 + 1/(1 − α)²) na neúspěch
+  O(1 + α) expected comparisons per operation, O(n) in the worst case: očekávaně O(1 + α) porovnání na operaci, v nejhorším případě O(n)
+  about lg n bit tests per search on random keys, at most the key width: na náhodných klíčích asi lg n testů bitů na hledání, nejvýš šířka klíče
+  at most w + 1 nodes per search for w-bit keys, about lg n on random keys: nejvýš w + 1 uzlů na hledání pro klíče o w bitech, na náhodných klíčích asi lg n
+  one character test per character of the key; R links per node: jeden test znaku na každý znak klíče; R odkazů na uzel
+  about lg n bit tests and one full comparison per search: asi lg n testů bitů a jedno úplné porovnání na hledání
+  character comparisons in proportion to the key length plus lg n on random input: porovnání znaků úměrně délce klíče plus lg n na náhodném vstupu
+  about log_t n pages per search, each searched in lg t comparisons: asi log_t n stránek na hledání, každá prohledaná lg t porovnáními
+  one directory read and one page read per search; the directory grows faster than linearly: jedno čtení adresáře a jedno čtení stránky na hledání; adresář roste rychleji než lineárně
+  about lg(pages) index comparisons and one page read per search until overflow chains form: asi lg(počet stránek) porovnání v indexu a jedno čtení stránky na hledání, dokud nevzniknou přetokové řetězy

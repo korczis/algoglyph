@@ -1,0 +1,23 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  O(N · L) for a filter of length L; each level halves the work: O(N · L) pro filtr délky L; každá úroveň práci zmenší na polovinu
+  O(N²) DFT once, O(terms) per frame: O(N²) jednou na DFT, O(členy) na snímek
+  "O(N log N): N/2 butterflies in each of log2 N stages": "O(N log N): N/2 motýlků v každém z log2 N stupňů"
+  "O(N log N): one forward and one inverse FFT": "O(N log N): jedna přímá a jedna zpětná FFT"
+  O(F · M log M) for F frames of M samples: O(F · M log M) pro F rámců po M vzorcích
+  O(N log N) per spectrum: O(N log N) na spektrum
+  O(samples) a move, samples = time × update rate: O(vzorky) na pohyb, vzorky = čas × obnovovací frekvence
+  O(K · N) for K harmonics over N samples: O(K · N) pro K harmonických přes N vzorků
+  O(n) to generate; O(n log M) for the Welch estimate: O(n) na vytvoření; O(n log M) na Welchův odhad
+  "O(1) per sample: five multiplies": "O(1) na vzorek: pět násobení"
+  O(N) to design N taps; O(N·M) to measure the response at M frequencies: O(N) na návrh N koeficientů; O(N·M) na změření odezvy na M frekvencích
+  O(N · L) for L lags, directly; O(N log N) by FFT: O(N · L) pro L posunů přímo; O(N log N) přes FFT
+  O(n log n) by FFT convolution: O(n log n) konvolucí přes FFT
+  O(W · τmax) per frame: O(W · τmax) na rámec
+  "O(1) per frame: a CRC over 88 bits and a few divisions": "O(1) na rámec: CRC přes 88 bitů a pár dělení"
+  "O(N) per IQ sample: a channel filter, one phase step, the pilot loop and the audio path": "O(N) na vzorky IQ: kanálový filtr, jeden krok fáze, smyčka pilotu a zvuková cesta"
+  O(N log F) over N samples to look at the band in frames of F, and O(N) per burst followed to keep its envelope: O(N log F) přes N vzorků na prohlédnutí pásma po rámcích o F a O(N) na každou sledovanou dávku, aby se uchovala její obálka

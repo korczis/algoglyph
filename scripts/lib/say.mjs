@@ -102,6 +102,11 @@ export function declared(source, file = 'x.ts') {
     if (node.type === 'TaggedTemplateExpression') return;
     // words written in both languages side by side ({ en: …, cs: … }) are no debt
     if (node.type === 'ObjectExpression' && ['en', 'cs'].every((l) => node.properties.some((p) => p.key?.name === l))) return;
+    // a table of labels (SHAPE_LABELS, KEY_NAMES) says each of its words
+    if (node.type === 'VariableDeclarator' && /(?:LABELS?|_NAMES)$/.test(node.id.name ?? '') && strip(node.init)?.type === 'ObjectExpression') {
+      for (const p of strip(node.init).properties) walk(p.value ?? p, true);
+      return;
+    }
     if (node.type === 'Property') {
       const k = node.key.name ?? node.key.value;
       if (node.computed) walk(node.key, false);
@@ -272,12 +277,25 @@ export function packageTexts(root, locale, model) {
   return out;
 }
 
-/** What each package costs, for the cards that list algorithms. */
-export const costs = (model, own) => Object.assign({}, ...model.entries.map((e) => {
+/** What a card's badge says in words of its own (src/ui/complexity.ts), so its bound stands without them. */
+const CASE = {
+  en: /^extra space +| +(?:in every case|best and average|average and worst|best|(?:on )?average|(?:in the )?worst(?: case)?)$/,
+  cs: /^(?:paměť navíc|průměrně|nejhůř|v nejhorším případě) +| +(?:v každém případě|nejlépe i průměrně|průměrně i nejhůř|nejlépe|průměrně|v průměru|nejhůř|v nejhorším případě)$/,
+};
+
+/** What each algorithm costs, for the cards that list them: each part a badge shows. */
+export const costs = (model, own, texts, locale) => Object.assign({}, ...model.entries.map((e) => {
   const en = tidy(e.complexity ?? '');
-  const to = own[e.id]?.[en];
-  const [a, b] = [en.split('; '), (to ?? '').split('; ')]; // a card shows each part on a line of its own
-  return to ? { [en]: to, ...(a.length === b.length ? Object.fromEntries(a.map((x, i) => [x, b[i]])) : {}) } : {};
+  const to = own[e.id]?.[en] ?? texts.get(en)?.to;
+  if (!to) return {};
+  const out = {};
+  const pair = (a, b, then) => { if (a.length === b.length) a.forEach((x, i) => then(x, b[i])); };
+  const put = (x, y) => { if (x !== y) out[x] = y; };
+  pair(en.split('; '), to.split('; '), (x, y) => {
+    put(x, y);
+    pair(x.split(', '), y.split(', '), (p, q) => { if (CASE.en.test(p) && CASE[locale].test(q)) put(p.replace(CASE.en, ''), q.replace(CASE[locale], '')); });
+  });
+  return out;
 }));
 
 /** A list the page shows as one paragraph, its sentences joined, where every one of them has its Czech: wing -> { English: translation }. */

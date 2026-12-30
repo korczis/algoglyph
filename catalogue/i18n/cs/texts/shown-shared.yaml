@@ -12,6 +12,12 @@ same:
   - POST /mcp
   - "{0} (algoglyph.{1} v{2})"
   - "{0} (algoglyph_{1})"
+  - II
+  - CC
+  - TypeScript
+  - JSON
+  - YAML
+  - WAT
 texts:
   "{0} crates": "{0} {0?crate|cratey|cratů}"
   "{0} modules": "{0} {0?modul|moduly|modulů}"
@@ -114,6 +120,15 @@ texts:
   Inputs by size, acyclic or not: Vstupy podle velikosti, acyklické i ne
   "{0} minus {1} below {2}": "{0} minus {1} pod {2}"
   "{0} minus {1} above {2}": "{0} minus {1} nad {2}"
+  Up: Nahoru
+  Down: Dolů
+  Left: Doleva
+  Right: Doprava
+  Reversed: Obrácené pořadí
+  On a circle: Na kružnici
+  In a disk: V kruhu
+  Bipartite: Bipartitní
+  average: průměrně
 also:
   - "{0} of {1}"
   - Collection

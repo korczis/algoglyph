@@ -2,7 +2,9 @@
 
 One Czech word for each recurring English one, so that a control, the note that quotes it and the
 readout beside it agree (rule `project.bilingual-site`). The texts are in `catalogue/i18n/cs/texts/`.
-A text that quotes a control, an input or a readout uses the Czech name given to it there.
+A text that quotes a control, an input or a readout uses the Czech name given to it there, in the form
+it stands in on the control. A name does not inflect: "on Random permutation" is "na vstupu Náhodná
+permutace" and "on Already sorted" is "na vstupu Už seřazeno".
 
 | English | Czech | Note |
 | --- | --- | --- |

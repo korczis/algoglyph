@@ -24,6 +24,8 @@ describe('a translation', () => {
     ['1,770 keys', `1${hard}770 klíčů`], ['0.5 % off', `o 0,5${hard}% vedle`], ['10 000 steps', '10 000 kroků'],
     ['n - 1 keys', 'n − 1 klíčů'], ['the 1 at the end', 'jednička na konci'], ['up to 8 channels', 'až osm kanálů'],
     ['the ratio is 2 within 0.05', 'poměr je 2 s odchylkou do 0,05'], ['Light@physics 3', 'Světlo 3'],
+    ['every 15 seconds, 15 s apart', 'každých 15 sekund, 15 s od sebe'],
+    ['in the 1850s', 'v 50. letech 19. století'],
   ])('keeps %s in %s', (en, cs) => {
     expect(lostFigures(en, cs)).toEqual([]);
   });

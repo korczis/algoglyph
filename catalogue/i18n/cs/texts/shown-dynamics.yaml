@@ -1,0 +1,22 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  RK4, O(pendulums) per step: RK4, O(kyvadla) na krok
+  linear in the integration time; the estimate converges slowly, like a mean: lineární v době integrace; odhad konverguje pomalu, jako průměr
+  RK4, O(tracers × trail): RK4, O(stopovací body × stopa)
+  linear in the integration time: lineární v době integrace
+  O(N²) per dimension for the false-neighbour search over N vectors: O(N²) na rozměr při hledání falešných sousedů přes N vektorů
+  O(N) per window size, O(N log N) over the logarithmic set of sizes; Θ(N²) to generate the fractional Gaussian noise by Hosking's recursion: O(N) na velikost okna, O(N log N) přes logaritmickou sadu velikostí; Θ(N²) na vytvoření zlomkového Gaussova šumu Hoskingovou rekurzí
+  O(N²) for N states: O(N²) pro N stavů
+  linear in the samples per window, then linear in the bins: lineární ve vzorcích na okno, pak lineární v přihrádkách
+  constant time and memory per sample: konstantní čas i paměť na vzorek
+  O(N) per step in the mean-field form: O(N) na krok ve tvaru středního pole
+  O(N log N) to read ratio and phase back: O(N log N) na zpětné přečtení poměru a fáze
+  O(N·k) per step, uniform grid (k neighbours a bird): O(N·k) na krok, rovnoměrná mřížka (k sousedů na ptáka)
+  O(1) per ant step, O(cells) per frame drawn: O(1) na krok mravence, O(buňky) na vykreslený snímek
+  O(cells) per generation: O(buňky) na generaci
+  O(width) per generation: O(šířka) na generaci
+  O(cells) per step, explicit Euler: O(buňky) na krok, explicitní Euler

@@ -25,7 +25,9 @@ export function figures(text, locale = 'en') {
   const rest = text.replace(/`[^`]*`|https?:\/\/[^\s)]+|[\w.-]+\/[\w./-]*\.\w+|\{\d+(?:\?[^}]*)?\}/g, (c) => {
     if (!c.startsWith('{')) found.push(c);
     return ' ; ';
-  }).replace(/(?<=\s)-(?=\s)/g, '−');
+  }).replace(/(?<=\s)-(?=\s)/g, '−')
+    // the 1850s are "50. léta 19. století" in Czech: the decade and the century
+    .replace(/\b(\d\d)(\d0)s\b/g, (_, century, decade) => `${decade} ${+century + 1}`);
   const number = new RegExp(`(?<![\\w.,)\\]])([−-]?)(${NUMBER[locale]})(?:[\\s\\u00a0\\u202f]?(${UNIT})(?![\\p{L}\\d]))?|(${NUMBER[locale]})`, 'gu');
   for (const [, sign, a, unit, b] of rest.matchAll(number)) found.push(`${sign ? '−' : ''}${plain[locale](a ?? b)}${unit ?? ''}`);
   return [...found, ...rest.match(SIGNS) ?? []];
@@ -36,7 +38,7 @@ export function lostFigures(text, to, locale = 'cs') {
   const left = figures(to, locale);
   return figures(text).filter((f) => {
     // in Czech "2 s odchylkou" is "2 with", not two seconds
-    const at = Math.max(left.indexOf(f), locale === 'cs' ? left.indexOf(`${f}s`) : -1);
+    const at = locale !== 'cs' || left.includes(f) ? left.indexOf(f) : left.indexOf(`${f}s`);
     if (at >= 0) left.splice(at, 1);
     const word = WORDS[locale]?.[f];
     return at < 0 && !(word && new RegExp(`(?<!\\p{L})(?:${word})`, 'iu').test(to));

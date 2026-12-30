@@ -173,6 +173,10 @@ describe('the texts the code declares', () => {
     expect(of("const A = 'btn-tool btn-tool-sm'; const B = 'field field-studio'; const C = 'flex gap-2';")).toEqual([]);
     expect(of("const A = 'field of view';")).toEqual(['field of view']);
   });
+  it('are every word of a table of labels', () => {
+    expect(of("const SHAPE_LABELS: Record<string, string> = { a: 'Reversed', b: 'On a circle' };")).toEqual(['On a circle', 'Reversed']);
+    expect(of("const SHAPES = { a: 'reversed' };")).toEqual([]);
+  });
   it('refuses code it cannot read', () => { expect(() => declared('const = 1', 'bad.ts')).toThrow('bad.ts'); });
   it('ships a text with the wing or the screen that declares it', () => {
     const wing = (id: string) => (id === 'dijkstra' ? 'graphs' : undefined);
@@ -251,7 +255,14 @@ describe('texts that come from data', () => {
     expect(debt['dijkstra.interaction']).toBeUndefined();
     expect(debt['dijkstra.claims']).toBeGreaterThan(0);
     expect(entryProse({})).toEqual({});
-    expect(costs(model, own)).toEqual({ 'O(E log V) with a binary heap': 'O(E log V) s binární haldou' });
+    expect(costs(model, own, new Map(), 'cs')).toEqual({ 'O(E log V) with a binary heap': 'O(E log V) s binární haldou' });
+    // a badge shows a part of the line, without the words of its case
+    const line = 'linear best, about n keys on average; extra space n bits';
+    const texts = new Map([[line, { to: 'lineárně nejlépe, průměrně asi n klíčů; paměť navíc n bitů' }]]);
+    expect(costs({ entries: [{ id: 'x', complexity: line }, { id: 'y', complexity: 'owed still' }, { id: 'z' }] }, {}, texts, 'cs')).toEqual({
+      'linear best, about n keys on average': 'lineárně nejlépe, průměrně asi n klíčů', linear: 'lineárně', 'about n keys': 'asi n klíčů',
+      'extra space n bits': 'paměť navíc n bitů', 'n bits': 'n bitů',
+    });
     const [a, b] = ['One limit.', 'Another limit.'];
     const listed = { entries: [{ id: 'x', status: 'live', taxonomy: 'graphs/y', algorithm: { limitations: [a, b] } }, { id: 'z', status: 'planned', taxonomy: 'graphs/y' }] };
     expect(joined(listed, { x: { [a]: 'Jedna mez.' } }, new Map([[b, { to: 'Druhá mez.' }]]))).toEqual({ graphs: { 'One limit. Another limit.': 'Jedna mez. Druhá mez.' } });
