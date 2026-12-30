@@ -6,6 +6,7 @@
 import { optionId } from '../../../src/core/data';
 import { mix, paletteParam, ramp } from '../../../src/core/palette';
 import { num, str, type PlateCode, type Stat } from '../../../src/core/plate';
+import { wrapLines } from '../../../src/core/wrap';
 import { abcd, axisCrossing, fermatCrossing, lens, traceRay, type Surface } from '../../../src/plates/_shared/optics/rays';
 import { rgba } from '../../../src/plates/_shared/two-slit/draw';
 
@@ -266,7 +267,9 @@ export const raysAndLenses: PlateCode = {
             });
             g.stroke();
             g.fillStyle = rgba(fg, 0.75);
-            g.fillText('axis crossing against ray height (spherical aberration)', px, top - 6);
+            // as wide as its small chart: at one line it ran past the canvas's edge
+            const caption = wrapLines('axis crossing against ray height (spherical aberration)', pw, (s) => g.measureText(s).width);
+            caption.forEach((line, i) => g.fillText(line, px, top - 6 - (caption.length - 1 - i) * 13));
           }
           g.fillStyle = rgba(fg, 0.75);
           g.fillText('rays traced exactly; the paraxial focus (dot)', 10, 16);
