@@ -356,6 +356,14 @@ and a test holds every setting to changing what comes out. A new live row is a l
   (`rhai_host.rs`, `invoke(id, map)` and one function per capability, sandboxed: no modules,
   operation limits, collection limits derived from the largest result the contract allows, and
   at most `MAX_CALLS` capability calls per script, since operations do not count kernel time).
+- **A program outside that depends on it**: [weapon](https://github.com/korczis/weapon) loads
+  `algoglyph_lab.wasm` as a library and asks `algoglyph.connected-components` to group the hosts of
+  a scan (`{"op":"invoke","id":…,"input":{"vertices":…,"edges":…}}`). It sends only numbered
+  vertices and edges, never an address or a text of a host. It reads `output.comp`, one label per
+  vertex, and uses it only when `check` is true and weapon's own count of the pieces agrees. Its
+  limits are this capability's own, 400 vertices and 4000 edges. A change of the id, the request,
+  `comp`, `check` or a lower limit breaks weapon: change its `federation/algoglyph.toml` too.
+  `connected-components-contract.test.ts` holds the id, the request, `comp` and the limits to it.
 - **Derived artefacts**: `public/capabilities.json` (schema `algoglyph.capabilities/v1`) is the
   registry's manifest, published with the site; `just capabilities` writes it and
   `capabilities export --check` refuses a stale one in CI. Without a local cargo build it comes
