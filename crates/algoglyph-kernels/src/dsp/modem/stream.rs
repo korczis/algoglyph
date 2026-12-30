@@ -584,6 +584,24 @@ mod tests {
         assert_eq!(s.status().locked, 0.0, "{:?}", s.status());
     }
 
+    /// The caller's samples come unread (`dsp::abi`): one that is no number costs its moment only.
+    #[test]
+    fn a_sample_that_is_no_number_is_got_over_by_the_points() {
+        for bad in [f32::NAN, f32::INFINITY] {
+            let mut iq = symbols("qpsk", 4_800, 0.0, 8_000);
+            let half = iq.len() / 2;
+            iq[half] = C32::new(bad, bad);
+            let mut s = new("qpsk");
+            hear(&mut s, &iq[..half]);
+            assert_eq!(s.status().locked, 1.0, "{:?}", s.status());
+            // 20 ms, about a hundred symbols
+            hear(&mut s, &iq[half..half + RATE as usize / 50]);
+            assert_eq!(s.status().locked, 0.0, "{bad}: {:?}", s.status());
+            let out = hear(&mut s, &iq[half + RATE as usize / 50..]);
+            assert!(s.status().locked == 1.0 && out.iter().all(|v| v.is_finite()), "{bad}: {:?}", s.status());
+        }
+    }
+
     #[test]
     fn a_ratio_is_near_and_small() {
         for symbols in (1_000..=40_000).step_by(7) {

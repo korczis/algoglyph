@@ -229,19 +229,38 @@ impl LinearReceiver {
     /// Append a point for each symbol, at the level and turn of the table.
     pub fn process(&mut self, samples: &[C32], out: &mut Vec<C32>) {
         self.filter.process(samples, &mut self.buf);
-        while self.at + 2 < self.buf.len() {
-            let v = cubic(&self.buf[self.at - 1..self.at + 3], self.share as f32);
-            if self.on_symbol {
-                self.symbol(v, out);
-            } else {
-                self.middle = v;
-            }
-            self.on_symbol = !self.on_symbol;
-            self.advance(self.half);
-        }
+        while self.instant(out) {}
         let gone = (self.at - 1).min(self.buf.len());
         self.buf.drain(..gone);
         self.at -= gone;
+    }
+
+    /// Look at the next instant, a symbol or the middle after one, if its samples are there.
+    fn instant(&mut self, out: &mut Vec<C32>) -> bool {
+        if self.at + 2 >= self.buf.len() {
+            return false;
+        }
+        let v = cubic(&self.buf[self.at - 1..self.at + 3], self.share as f32);
+        if !v.norm_sqr().is_finite() {
+            self.begin_again();
+        } else if self.on_symbol {
+            self.symbol(v, out);
+        } else {
+            self.middle = v;
+        }
+        self.on_symbol = !self.on_symbol;
+        self.advance(self.half);
+        true
+    }
+
+    /// What stands here is no number, or its square is none. The level and the error are those of the
+    /// start again, so nothing is called locked, and neither of the instants the timing compares is
+    /// kept: with one of them the step to the next instant would be no number either, and the receiver
+    /// would stand still for good. The loops keep the rate and the carrier they had.
+    fn begin_again(&mut self) {
+        (self.last, self.middle) = (C32::default(), C32::default());
+        self.power = 0.0;
+        self.error = 1.0;
     }
 
     /// Move the next instant by some samples; a step back never outweighs the half symbol after it.
@@ -256,12 +275,13 @@ impl LinearReceiver {
         // sooner at first, so a loud or a faint start is taken at once
         let weight = if self.power == 0.0 { 1.0 } else { 0.01 };
         self.power += weight * (now - self.power);
-        if !self.power.is_finite() || self.power <= 0.0 {
-            self.power = 0.0;
+        if self.power <= 0.0 {
             return;
         }
-        // timing: positive when the instants come late
-        let e = f64::from((v - self.last).re * self.middle.re + (v - self.last).im * self.middle.im) / self.power;
+        // timing: positive when the instants come late. In f64, where no product of two samples that
+        // came this far overflows
+        let (d, m) = (v - self.last, self.middle);
+        let e = (f64::from(d.re) * f64::from(m.re) + f64::from(d.im) * f64::from(m.im)) / self.power;
         self.last = v;
         let e = e.clamp(-1.0, 1.0);
         let most = self.nominal * MOST_DRIFT;
@@ -438,6 +458,44 @@ mod tests {
         assert!(out.is_empty() && !rx.locked());
         rx.process(&[C32::new(f32::NAN, 1.0); 400], &mut out);
         assert!(!rx.locked());
+    }
+
+    /// What is no number is lost like a gap: nothing is called locked, and what follows is received.
+    #[test]
+    fn samples_that_are_no_numbers_are_got_over() {
+        /// As `process`, but it gives up on a receiver that no longer moves on.
+        fn heard(rx: &mut LinearReceiver, x: &[C32], out: &mut Vec<C32>) {
+            rx.filter.process(x, &mut rx.buf);
+            // two instants a symbol, and each at least half a sample after the one before
+            let most = 2 * rx.buf.len() + 2;
+            assert!((0..most).any(|_| !rx.instant(out)), "it stands still");
+            let empty: [C32; 0] = [];
+            rx.process(&empty, out);
+        }
+        for sps in [4, 5, 8] {
+            let spec = Linear::new(Constellation::qam(4).unwrap(), RRC, sps);
+            let x = received(&spec, &labels(6000, 4), 0.001, 1.0, 0.0, 1.0, 30.0);
+            let (before, after) = x.split_at(x.len() / 2);
+            let mut held = LinearReceiver::new(&spec, Loops::default()).unwrap();
+            held.process(before, &mut Vec::new());
+            assert!(held.locked());
+            // 1e25 is a number, and its square is not
+            for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, f32::MAX, 1e25] {
+                for (at, long) in (0..2 * sps as usize).map(|at| (at, 1)).chain([(0, 7), (3, 501), (1, 4000)]) {
+                    let what = format!("{bad} for {long} samples, {at} later, {sps} samples a symbol");
+                    let (mut rx, mut out) = (held.clone(), Vec::new());
+                    heard(&mut rx, &after[..at], &mut out);
+                    heard(&mut rx, &vec![C32::new(bad, 0.5); long], &mut out);
+                    // the filter's half length later the first of them stands in the points
+                    let (soon, rest) = after[at..].split_at(8 * sps as usize);
+                    heard(&mut rx, soon, &mut out);
+                    assert!(!rx.locked(), "{what}");
+                    heard(&mut rx, rest, &mut out);
+                    assert!(rx.locked() && rx.evm() < 0.1, "{what}: {}", rx.evm());
+                    assert!(out.iter().all(|p| p.re.is_finite() && p.im.is_finite()), "{what}");
+                }
+            }
+        }
     }
 
     #[test]
