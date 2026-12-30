@@ -1,0 +1,96 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  "an integrator: its time factor sets simulated time per frame": "integrátor: jeho časový činitel určuje simulovaný čas na snímek"
+  full turn on the real Earth: celá otočka na skutečné Zemi
+  half-swing π/√(ω₀² + Ωz²) of the rotating-frame equations (s): půlkmit π/√(ω₀² + Ωz²) rovnic otáčející se soustavy (s)
+  precession, theory Ω·sin φ: precese, teorie Ω·sin φ
+  "{0} mrad/s over {1} turning points": "{0} mrad/s přes {1} bodů obratu"
+  "A repulsive inverse square: Rutherford scattering": "Odpudivá síla nepřímo úměrná čtverci: Rutherfordův rozptyl"
+  "An inverse-square orbit: Kepler’s three laws": "Dráha pod silou nepřímo úměrnou čtverci: tři Keplerovy zákony"
+  "Another force law: which orbits close (Bertrand)": "Jiný silový zákon: které dráhy se uzavírají (Bertrand)"
+  Explicit Euler (order 1): Explicitní Euler (řád 1)
+  "Kepler III: 2π√(a³/GM), a measured": "Kepler III: 2π√(a³/GM), a naměřené"
+  Leapfrog (symplectic, order 2): Leapfrog (symplektický, řád 2)
+  Runge–Kutta 4 (order 4): Rungova–Kuttova 4 (řád 4)
+  Symplectic Euler (order 1): Symplektický Euler (řád 1)
+  "The weak-field relativistic correction: perihelion advance": "Relativistická oprava ve slabém poli: posun perihelia"
+  apsidal angle 180°/√(n + 3), the near-circular closed form: apsidální úhel 180°/√(n + 3), uzavřený tvar pro téměř kruhovou dráhu
+  beam radius b_max over κ/v₀²: poloměr svazku b_max lomeno κ/v₀²
+  body {0}: těleso {0}
+  bound bodies, energy below zero: vázaná tělesa, energie pod nulou
+  classical Runge–Kutta (order 4, not symplectic): klasická Rungova–Kuttova (řád 4, není symplektická)
+  dN/dΩ against θ, log scale: dN/dΩ proti θ, logaritmická stupnice
+  deflected beyond 90°, counted: odchýlené o víc než 90°, spočtené
+  drag to launch: vypustíte tažením
+  eccentricity (r_apo − r_peri)/(r_apo + r_peri), measured: výstřednost (r_apo − r_peri)/(r_apo + r_peri), naměřená
+  eccentricity of the launch: výstřednost při vypuštění
+  energy −GM/2a, a measured: energie −GM/2a, a naměřené
+  escaped (energy {0}): uniklo (energie {0})
+  escaped beyond r = 50: uniklo za r = 50
+  explicit Euler (order 1, energy grows): explicitní Euler (řád 1, energie roste)
+  fewer than two: méně než dvě
+  field strength GM/(c²a) set: nastavená síla pole GM/(c²a)
+  first-order weak field 6πGM/(c²a(1 − e²)), a and e measured (rad): slabé pole v prvním řádu 6πGM/(c²a(1 − e²)), a a e naměřené (rad)
+  force exponent n, |F| ∝ rⁿ: exponent síly n, |F| ∝ rⁿ
+  from the controls, at perihelion: z ovládání, v periheliu
+  largest Kepler III residual |T − 2π√(a³/GM)|/T, closed orbits: největší zbytek Keplera III |T − 2π√(a³/GM)|/T, uzavřené dráhy
+  largest angular momentum drift |Δh/h|: největší odchylka momentu hybnosti |Δh/h|
+  largest energy error, first half then second half: největší chyba energie, první polovina, pak druhá
+  launch: vypuštění
+  launch speed over the circular speed: počáteční rychlost lomeno rychlostí po kružnici
+  leapfrog (kick-drift-kick, symplectic, order 2): leapfrog (kick-drift-kick, symplektický, řád 2)
+  none closed: žádná se neuzavřela
+  "none: a circle to round-off, the period from whole turns": "žádná: kružnice až na zaokrouhlení, perioda z celých oběhů"
+  "none: it escaped": "žádná: uniklo"
+  not closed within 20π (energy {0}): neuzavřená za 20π (energie {0})
+  orbits closed, two perihelia within 20π: uzavřené dráhy, dvě perihelia za 20π
+  particles scattered: rozptýlené částice
+  paths of the latest particles near the nucleus: dráhy posledních částic blízko jádra
+  perihelion advance per orbit, measured (rad): posun perihelia za oběh, naměřený (rad)
+  perihelion advance per orbit, measured (°): posun perihelia za oběh, naměřený (°)
+  perihelion advance per orbit, the integrator’s own (rad): posun perihelia za oběh, vlastní posun integrátoru (rad)
+  perihelion passages measured: naměřené průlety periheliem
+  radial range r_apo/r_peri, measured: radiální rozsah r_apo/r_peri, naměřený
+  semimajor axis (r_peri + r_apo)/2, measured: velká poloosa (r_peri + r_apo)/2, naměřená
+  semimajor axis and eccentricity, measured: velká poloosa a výstřednost, naměřené
+  skipped, starting within r = 0.05: vynechaná, začínají do r = 0,05
+  "skipped: starts within r = 0.05 of the centre": "vynecháno: začíná do r = 0,05 od středu"
+  steps per time 2π: kroků na čas 2π
+  symplectic Euler (order 1): symplektický Euler (řád 1)
+  the integrator’s own advance without the correction (rad, numerics): vlastní posun integrátoru bez opravy (rad, numerika)
+  "the orbit under |F| ∝ rⁿ: filled dots perihelia, rings aphelia": "dráha pod |F| ∝ rⁿ: plné body perihelia, kroužky afelia"
+  "the orbit with the 1/r⁴ correction: the perihelia (filled) advance": "dráha s opravou 1/r⁴: perihelia (plná) se posouvají"
+  the orbit, and the areas swept in twelve equal times of one period: dráha a plochy opsané za dvanáct stejných dob jedné periody
+  your bodies around GM = 1, over 20π: vaše tělesa kolem GM = 1, po dobu 20π
+  your data, {0} bodies around GM = 1: "vaše data, těles kolem GM = 1: {0}"
+  "your data: none attached; attach a table of x, y, vx, vy": "vaše data: nic není připojeno; připojte tabulku x, y, vx, vy"
+  "{0} (the run stops at time 80π)": "{0} (běh končí v čase 80π)"
+  χ² 99.9 % point for 9 degrees of freedom: 99,9 % bod χ² pro 9 stupňů volnosti
+  "A charge outside a conducting ring: the cage": "Náboj vně vodivého prstence: klec"
+  "A coaxial cable: two round conductors": "Koaxiální kabel: dva kulaté vodiče"
+  A dielectric cylinder in a uniform field: Dielektrický válec v homogenním poli
+  A line charge: Přímkový náboj
+  E across the field inside, measured (zero by symmetry): E napříč polem uvnitř, naměřené (ze symetrie nula)
+  E inside 2E₀/(1 + ε/ε₀), the closed form: E uvnitř 2E₀/(1 + ε/ε₀), uzavřený tvar
+  capacitance 2πε/ln(b/a), the round coaxial pair: kapacita 2πε/ln(b/a), kulatá koaxiální dvojice
+  charge induced on the ring, Gauss on the grid: náboj indukovaný na prstenci, Gauss na mřížce
+  charge on electrode {0} at V = {1}, Gauss: náboj na elektrodě {0} při V = {1}, Gauss
+  charge on the inner conductor at V = 1, Gauss on the grid: náboj na vnitřním vodiči při V = 1, Gauss na mřížce
+  charge on the outer conductor, Gauss on the grid: náboj na vnějším vodiči, Gauss na mřížce
+  conjugate-gradient iterations: iterace sdružených gradientů
+  energy ½(Σρφh² + ΣQV) over the sources: energie ½(Σρφh² + ΣQV) přes zdroje
+  largest |E| inside the ring: největší |E| uvnitř prstence
+  largest |E| outside it: největší |E| vně prstence
+  relative residual ‖ρ − Aφ‖/‖b‖: relativní zbytek ‖ρ − Aφ‖/‖b‖
+  replayed iteration: přehrávaná iterace
+  residual against iteration (log): zbytek proti iteraci (logaritmicky)
+  "solving: {0} iterations, residual {1}": "řeší se: iterace {0}, zbytek {1}"
+  your data, {0} electrodes in the grounded box: "vaše data, elektrod v uzemněné krabici: {0}"
+  "{0} of {1}, residual {2}": "{0} z {1}, zbytek {2}"
+  "{0} × {1} nodes, h = {2}": "{0} × {1} uzlů, h = {2}"
+  φ at (0.25, 0.625), the sine series: φ v (0,25, 0,625), sinová řada
+  φ at (0.5, 0.75), the grounded box’s sine series: φ v (0,5, 0,75), sinová řada uzemněné krabice

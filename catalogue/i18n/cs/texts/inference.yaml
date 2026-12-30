@@ -1,0 +1,63 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  Cells changed by hand: Ručně změněná políčka
+  Chance that an item contradicts the hypothesis that is true.: Pravděpodobnost, že položka odporuje pravdivé hypotéze.
+  Chance that an item is rated alike (all N or all C) for every hypothesis.: Pravděpodobnost, že je položka hodnocená u všech hypotéz stejně (samé N nebo samé C).
+  Evidence weighed: Zvážené důkazy
+  Least contradicted: Nejméně odporovaná
+  Weighted inconsistency as evidence is weighed: Vážený rozpor, jak se důkazy zvažují
+  against: proti
+  inconsistency: rozpor
+  items of evidence: počet důkazů
+  tied {0}: nerozhodně {0}
+  "{0} (tied 1st, {1})": "{0} (dělené 1. místo, {1})"
+  Bond as set: Nastavená vazba
+  Rounds worth one fresh pair, for the mean: Kola, která pro průměr vydají za jednu novou dvojici
+  Square of the bond: Druhá mocnina vazby
+  The bond measured in the walk: Vazba naměřená v procházce
+  correlation: korelace
+  rounds: kola
+  the pairs drawn, and the last turns of the walk: vylosované dvojice a poslední otočky procházky
+  Estimate, in a million: Odhad, v milionu
+  Exact, in a million: Přesně, v milionu
+  Its standard error, of the exact: Jeho směrodatná chyba, z přesné hodnoty
+  Plain draws beyond the threshold: Prostá losování za prahem
+  Standard error over the chance sought: Směrodatná chyba lomeno hledanou pravděpodobností
+  both curves, and draws: obě křivky a losování
+  draws: losování
+  estimate over exact: odhad lomeno přesnou hodnotou
+  moved and weighed: posunuté a vážené
+  plain, by the formula: prosté, podle vzorce
+  share: podíl
+  Largest gap between the draws and the distribution: Největší odchylka losování od rozdělení
+  Largest gap to the distribution: Největší odchylka od rozdělení
+  Numbers for one value: Čísel na jednu hodnotu
+  Numbers used: Použitá čísla
+  draws, and the density: losování a hustota
+  from number to value: od čísla k hodnotě
+  numbers: čísla
+  one over the root of the numbers: jedna lomeno odmocninou z počtu čísel
+  the larger of two even numbers (ramp): větší ze dvou rovnoměrných čísel (rampa)
+  the place of a pendulum (arcsine): poloha kyvadla (arkussinus)
+  the spot of a turning lamp (Cauchy): skvrna otáčivé lampy (Cauchy)
+  the wait for a click (exponential): čekání na cvaknutí (exponenciální)
+  Of the area on the left: Z plochy vlevo
+  Proposals taken: Přijaté návrhy
+  Share of the walk on the left hill: Podíl procházky na levém kopci
+  of the area: z plochy
+  places, and the hills: místa a kopce
+  the last steps: poslední kroky
+  Of the box under the curve: Z obdélníku pod křivkou
+  Share of the tries kept: Podíl ponechaných pokusů
+  Tries for one draw: Pokusů na jedno losování
+  half a circle: půlkruh
+  kept, and the curve: ponechané a křivka
+  the light behind a slit: světlo za štěrbinou
+  tries: pokusy
+  tries, bright if kept: pokusy, ponechané světle
+  two hills: dva kopce
+  under the curve: pod křivkou
