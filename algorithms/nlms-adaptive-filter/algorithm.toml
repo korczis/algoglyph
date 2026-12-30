@@ -1,0 +1,138 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "nlms-adaptive-filter"
+title = "Normalised LMS"
+status = "live"
+engine = "signal"
+taxonomy = "signals/adaptive"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "wanted"
+label = "Wanted"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "weights"
+label = "Weights"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "rate"
+label = "Rate"
+kind = "range"
+min = 0
+max = 2
+step = 0.002
+value = 0.5
+
+[[flow.params]]
+key = "small"
+label = "Small"
+kind = "range"
+min = 0
+max = 1000
+step = 1
+value = 0
+
+[[flow.params]]
+key = "taps"
+label = "Taps"
+kind = "range"
+min = 1
+max = 32
+step = 1
+value = 2
+
+[capability]
+id = "algoglyph.nlms-adaptive-filter"
+tool = "algoglyph_nlms-adaptive-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/nlms-adaptive-filter/algorithm.rhai"
+digest = "sha256:470dec911d1b6e5a5b7ce534c2f6d989b63d3815ffd14014bab08743edb964e5"
+contract_digest = "sha256:1ce9fc868dfa867b3144396841c8bead5832d8961530249f275b8db0ba3f3f9c"
+check = true
+
+[[capability.params]]
+default = 0.5
+help = "the share of the error a move takes away, 0 to 2; at 1 all of it"
+label = "Rate"
+max = 2
+min = 0
+path = "rate"
+type = "number"
+
+[[capability.params]]
+default = [10, 0, -10, 20, 10, -10]
+help = "the input, 1 to 2048 values within ±1000"
+label = "Samples"
+max_items = 2048
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = 0
+help = "added to the power before the division, 0 to 1000"
+label = "Small"
+max = 1000
+min = 0
+path = "small"
+type = "number"
+
+[[capability.params]]
+default = 2
+help = "how many of the last samples are weighed, 1 to 32"
+label = "Taps"
+max = 32
+min = 1
+path = "taps"
+type = "integer"
+
+[[capability.params]]
+default = [20, 10, -20, 30, 40, -10]
+help = "the value wanted at every sample, as many, within ±1000"
+label = "Wanted"
+max_items = 2048
+path = "wanted"
+type = "json"
+
+[[capability.views]]
+columns = ["after", "error", "guess", "n", "power"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "weights"
+kind = "chart"

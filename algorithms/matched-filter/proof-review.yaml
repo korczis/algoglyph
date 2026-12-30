@@ -1,0 +1,20 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: cdedec453d60281b5b75b53bf5e5731fdf682862d2b0dd1f7a33ab3bfe77b9c7
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The loop holds the first place with the largest score at every step, the pulse taken off the signal at the place
+  and strength found leaves no more than at any other, and only filters of the shape of the pulse reach the bound.
+open:
+  - point: The theorem about the run says nothing of the scores, the energy and the rest it reports.
+    why: True. The definition of the run gives them, the cases hold them exactly, and the contract judges each.
+  - point: The refusals are one and the same in the model, and the script throws two messages.
+    why: True. The tests of the package run both.
+  - point: That the power of noise goes with the energy of the filter could be proved from second moments.
+    why: True. The header and the scope say that it is not proved here.
+  - point: Both judges took a score and a rest that were off by one beside a very loud signal.
+    why: True. The tolerances now go with the numbers judged, and a test plants both.
+  - point: How the plate adds silence, hides a found pulse and measures is not in the model.
+    why: True. The plate is measured, not proved; the page no longer promises that a pulse is found in any noise.

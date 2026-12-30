@@ -1,0 +1,84 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "matched-filter"
+title = "Matched filter"
+status = "live"
+engine = "signal"
+taxonomy = "signals/radio"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+params = []
+
+[[flow.inputs]]
+id = "pulse"
+label = "Pulse"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["amplitude", "at", "energy", "left"]
+
+[capability]
+id = "algoglyph.matched-filter"
+tool = "algoglyph_matched-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/matched-filter/algorithm.rhai"
+digest = "sha256:b0db70c024547a6fbcb1d345d9a03e31a180dad801762dafe581967c4c443f57"
+contract_digest = "sha256:c0fc85b8f27c0e022f12358c930d382b7d93e00e8ee6d8163255ed61186d3374"
+check = true
+
+[[capability.params]]
+default = [1, 1, 1, -1, -1, -1]
+help = "the pulse as it was sent, 1 to 64 samples within ±1e6, one of them at least 0.001 in size"
+label = "Pulse"
+max_items = 64
+path = "pulse"
+type = "json"
+
+[[capability.params]]
+default = [0.4, -0.3, -1.2, -0.7, -1.4, 0.8, 1.3, 0.9, 0.2, -0.5]
+help = "the signal, 1 to 1024 samples within ±1e6, no fewer than the pulse has"
+label = "Samples"
+max_items = 1024
+path = "samples"
+type = "json"
+
+[[capability.views]]
+keys = ["amplitude", "at", "energy", "left"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["at", "best", "score"]
+key = "steps"
+kind = "table"

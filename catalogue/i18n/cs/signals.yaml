@@ -189,8 +189,8 @@ units:
     of: sha256:03316ae4715aa9f1
   farrow-interpolator:
     title: Farrowovo proměnné zlomkové zpoždění
-    summary: Polynomiální dílčí filtry spojené Hornerovým schématem dávají zpoždění, které lze přeladit při každém vzorku.
-    of: sha256:262abcefc3c63251
+    summary: Zpozdit zvuk o tři vzorky znamená uchovat ho a číst o tři místa zpátky. Zpozdit ho o tři a čtvrt znamená vědět, jaký byl zvuk mezi dvěma vzorky. A když se zpoždění hýbe, třeba při vibratu, je to místo mezi nimi pokaždé jiné.
+    of: sha256:7ee4a682a5c9d26b
   fast-block-lms:
     title: Blokový LMS v kmitočtové oblasti
     summary: Provádí LMS po blocích s konvolucí a korelací pomocí FFT, takže jsou dlouhé potlačovače ozvěny výpočetně dostupné.
@@ -329,8 +329,8 @@ units:
     of: sha256:a4be8dd4e74d0836
   matched-filter:
     title: Přizpůsobený filtr
-    summary: Koreluje přijatý signál se známým impulsem, a maximalizuje tak odstup signálu od šumu v okamžiku vzorkování.
-    of: sha256:9c0f107fea1c93dd
+    summary: Přijímač často přesně ví, na co čeká. Tvar pulzu je domluvený. Neví, kdy pulz přijde, jak bude silný a co s ním udělá šum.
+    of: sha256:3a9c4e4d7dee1d00
   mcaulay-quatieri:
     title: Sinusová analýza a resyntéza
     summary: Sleduje spektrální vrcholy od rámce k rámci a zvuk znovu složí jako součet sinusovek s interpolovanou amplitudou a fází.
@@ -357,8 +357,8 @@ units:
     of: sha256:eeb9d758e4d8ac05
   moog-ladder-filter:
     title: Moogův žebříkový filtr
-    summary: Čtyři jednopólové stupně v kaskádě s celkovou zpětnou vazbou tvoří rezonanční dolní propust syntezátoru Moog se strmostí 24 dB na oktávu.
-    of: sha256:4e560b3c7181591b
+    summary: Čtyři malé filtry stojí za sebou jako příčky žebříku a od poslední vede drát zpátky k první. Robert Moog ho v šedesátých letech postavil z dvojic tranzistorů a jeho patent z roku 1969 z něj udělal nejkopírovanější filtr v hudbě.
+    of: sha256:c34ef3ce1f74085d
   morlet-cwt:
     title: Spojitá vlnková transformace s Morletovou vlnkou
     summary: Koreluje signál se škálovanými komplexními sinusovkami v gaussovském okně a dává mapu jeho energie v čase a měřítku.
@@ -385,8 +385,8 @@ units:
     of: sha256:fa984cb3993be179
   nlms-adaptive-filter:
     title: Normalizovaný LMS
-    summary: Škáluje krok LMS výkonem vstupu, takže konvergence nezávisí na úrovni signálu.
-    of: sha256:e2f0ac1ddce0d67d
+    summary: Telefon ruší vlastní ozvěnu a nemůže předem vědět, jestli jeho majitel šeptá, nebo křičí. V roce 1967 zveřejnili Jin-iči Nagumo a Acuhiko Noda pravidlo pro učení neznámé soustavy, kterému na tom nezáleží. Je to staré pravidlo LMS s jedním dělením navíc.
+    of: sha256:e8d61180c20255a9
   noise-colours:
     title: Bílý, růžový a hnědý šum
     summary: Šum, jehož výkon klesá o 0, 3 a 6 dB na oktávu, a filtry, které ho zabarvují.
@@ -484,9 +484,9 @@ units:
     summary: Převádí DFT prvočíselné délky na cyklickou konvoluci délky N-1 pomocí primitivního kořene modulo N.
     of: sha256:ec1c3cdbd1f272ce
   raised-cosine-pulse-shaping:
-    title: Tvarování impulsů zvýšeným kosinem
-    summary: Tvaruje symboly impulsem, jehož průchody nulou padnou na okamžiky ostatních symbolů, takže nevzniká mezisymbolová interference.
-    of: sha256:0c4965804e02dc31
+    title: Tvarování pulzů zdviženým kosinem
+    summary: Vysílejte jedničku jako vysokou úroveň a nulu jako nízkou, přepínejte mezi nimi naráz, a signál potřebuje pásmo bez konce. Skutečný kanál má okraj. Co projde, je zaoblené a každý symbol přetéká do dalšího.
+    of: sha256:378b2897e78276ef
   rds-block-sync:
     title: Synchronizace bloků RDS
     summary: Krok mezi bity datového kanálu rozhlasové stanice a tím, co říkají. Přijímač stereofonní FM se zavěsí na pilotní tón, vezme bity z nosné na 57 kHz a má nekonečnou řadu jedniček a nul. Tady se najde, kde bloky začínají, poškozené se opraví nebo zahodí a složí se jméno stanice.
@@ -564,9 +564,9 @@ units:
     summary: Používá lineární predikci napříč kmitočty, takže kvantovací šum sleduje časovou obálku přechodových jevů.
     of: sha256:9357b839a9b52dd2
   tpdf-dither:
-    title: Dither TPDF
-    summary: Před kvantováním přidá šum s trojúhelníkovou hustotou, takže střední hodnota a rozptyl chyby nezávisejí na signálu.
-    of: sha256:1157da1390066ab8
+    title: Trojúhelníkový dither (TPDF)
+    summary: Tón doznívá. V nahrávce se musí zaokrouhlit na celé kroky jako všechno ostatní, a jakmile je slabší než půl kroku, spadne každý vzorek na nulu. Tón nedozní, utrhne se, a těsně předtím se změní v hrubé praskání.
+    of: sha256:7e252d3f81bddd4a
   vector-base-amplitude-panning:
     title: Vektorové amplitudové panorámování (VBAP)
     summary: Umístí virtuální zdroj mezi nejbližší dvojici nebo trojici reproduktorů se zisky určenými z vektorové báze.
@@ -593,8 +593,8 @@ units:
     of: sha256:d033736d2b819b63
   wiener-filter:
     title: Wienerův filtr
-    summary: Lineární filtr, který minimalizuje střední kvadratickou chybu mezi svým výstupem a žádaným signálem, určený z jejich korelací.
-    of: sha256:63020bcdf4d4b3fa
+    summary: Za druhé světové války se Norberta Wienera ptali, kde bude letadlo, až k němu střela doletí. Jeho dráhu bylo znát jen přes šum. Odpověď, vytištěná v roce 1942 ve žlutých deskách a plná těžké matematiky, brala žádaný signál i šum stejně, jako věci známé svými korelacemi. V roce 1946 ukázal Norman Levinson, jak to udělat s konečnou řadou vah a prostým počítáním.
+    of: sha256:250786d5e087892e
   wigner-ville-distribution:
     title: Wignerova–Villeova distribuce
     summary: Kvadratická časově-kmitočtová distribuce s ideálním rozlišením pro chirpy, ale s křížovými členy mezi složkami.

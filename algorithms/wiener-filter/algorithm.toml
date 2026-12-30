@@ -1,0 +1,102 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "wiener-filter"
+title = "Wiener filter"
+status = "live"
+engine = "signal"
+taxonomy = "signals/adaptive"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "wanted"
+label = "Wanted"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "weights"
+label = "Weights"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "taps"
+label = "Taps"
+kind = "range"
+min = 1
+max = 32
+step = 1
+value = 2
+
+[capability]
+id = "algoglyph.wiener-filter"
+tool = "algoglyph_wiener-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/wiener-filter/algorithm.rhai"
+digest = "sha256:706af4eaa1d20700e30342438069d4b37f5ca710d0370969938fbe427713da81"
+contract_digest = "sha256:010f816f89dbdffa1bccd98dd07438eeefef6540aa6cd8dc1dcf8f8624152e7b"
+check = true
+
+[[capability.params]]
+default = [1, 2, -1, 0, 1, 1]
+help = "the signal to be filtered, 1 to 2048 values within ±1000"
+label = "Samples"
+max_items = 2048
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = 2
+help = "how many of the last samples are weighed, 1 to 32"
+label = "Taps"
+max = 32
+min = 1
+path = "taps"
+type = "integer"
+
+[[capability.params]]
+default = [2, 5, 0, -1, 2, 3]
+help = "what should come out, as many values, within ±1000"
+label = "Wanted"
+max_items = 2048
+path = "wanted"
+type = "json"
+
+[[capability.views]]
+columns = ["cross", "left", "n", "own"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "weights"
+kind = "chart"
