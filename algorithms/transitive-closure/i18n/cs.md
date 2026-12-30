@@ -22,7 +22,7 @@ translates:
   param.edges: "sha256:b8aa20789a910545"
   param.vertices: "sha256:f5cd4c636a15172b"
   motivation: "sha256:9964cb769ae6574f"
-  steps: "sha256:031f7500cf4e075a"
+  steps: "sha256:f257e8cfd63bebb9"
   complexity-interpretation: "sha256:6de014f60b8683f7"
   experiment: "sha256:8ca9c9a91c164e6a"
   teaching: "sha256:1244f1c114f32d5b"
@@ -73,6 +73,12 @@ trojitou smyčku, která to udělá, zveřejnil Stephen Warshall v roce 1962.
 3. Podívejte se na každý řádek, který má ve sloupci této zastávky vyplněnou buňku: jeho vrchol na zastávku dosáhne, přidejte mu tedy vše z řádku zastávky.
 4. Totéž udělejte s vrcholem 1, potom 2 a tak dál, s každou zastávkou jednou.
 5. Po poslední zastávce jsou vyplněné buňky řádku právě vrcholy, do kterých se z jeho vrcholu dá dojít.
+
+```math
+r_{ij} \leftarrow r_{ij} \lor (r_{ik} \land r_{kj})
+```
+
+Se zastávkou k se z i dá dojít do j, pokud to šlo už dřív, nebo pokud se z i dá dojít do k a z k do j.
 
 ## complexity-interpretation
 

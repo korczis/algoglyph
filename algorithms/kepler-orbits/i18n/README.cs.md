@@ -29,10 +29,23 @@ Newton začíná v E₀ = M, když e < 0.8, jinak v E₀ = π, krokuje E ← E �
 ### Krok za krokem
 
 1. Začni v `E = M`, když `e < 0.8`, jinak v `E = π`.
-2. Spočti `f(E) = E − e·sin E − M` a zastav se, když `|f(E)| ≤ tol`.
-3. Jinak udělej krok `E ← E − f(E) / (1 − e·cos E)`, Newtonův krok.
-4. Z výsledného `E` přečti pravou anomálii `ν = 2·atan2(√(1 + e)·sin(E/2), √(1 − e)·cos(E/2))`.
-5. Přečti vzdálenost `r = 1 − e·cos E` v jednotkách velké poloosy.
+2. Spočti `f(E)`, tedy jak daleko je `E` od řešení rovnice, a zastav se, když je velikost nejvýše `tol`.
+3. Jinak udělej Newtonův krok a vrať se k bodu 2.
+4. Z výsledného `E` přečti pravou anomálii `ν`.
+5. Přečti vzdálenost `r` v jednotkách velké poloosy.
+
+```math
+f(E) = E - e \sin E - M, \qquad E \leftarrow E - \frac{f(E)}{1 - e \cos E}
+```
+
+Funkce f je nulová tam, kde E řeší rovnici pro výstřednost e a střední anomálii M. Newtonův krok odečte
+od E podíl f a jejího sklonu.
+
+```math
+x = \sqrt{1 - e}\,\cos \frac{E}{2}, \qquad y = \sqrt{1 + e}\,\sin \frac{E}{2}, \qquad \nu = 2 \operatorname{atan2}(y, x), \qquad r = 1 - e \cos E
+```
+
+Pravá anomálie ν je dvojnásobek úhlu bodu x, y a r je vzdálenost od ohniska.
 
 ## Předpoklady
 

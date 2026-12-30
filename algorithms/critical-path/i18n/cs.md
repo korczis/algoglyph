@@ -23,7 +23,7 @@ translates:
   param.durations: "sha256:4b6bb831661ea156"
   param.edges: "sha256:11b5b79e0b588a3e"
   motivation: "sha256:031653a0e1aefd2b"
-  steps: "sha256:2e482525cf010775"
+  steps: "sha256:362ab4213a8ca372"
   complexity-interpretation: "sha256:0dc056a2ce5fcaf8"
   experiment: "sha256:57bdca09d572bf2c"
   teaching: "sha256:a17a1e8becff5280"
@@ -73,6 +73,14 @@ toho někdo všimne? Morgan Walker a James Kelley odpověděli dvěma průchody 
 3. Nejpozdější konec je délka projektu.
 4. Jděte zprava doleva. Úloha smí skončit nejpozději tehdy, kdy musí začít první z úloh, které na ni čekají, nebo na konci projektu, když nečeká žádná.
 5. Odečtěte oba začátky. Kritické jsou úlohy, u kterých mezi nimi nic nezbývá.
+
+```math
+s_v = \max_{u \to v} (s_u + t_u), \qquad l_v = \min_{v \to w} l_w - t_v, \qquad r_v = l_v - s_v
+```
+
+Nejdřívější začátek s úlohy je nejpozdější konec úloh, na které čeká, každé s jejím trváním t.
+Nejpozdější začátek l je první nejpozdější začátek úloh, které čekají na ni, minus její trvání. Rezerva
+r je to, co leží mezi nimi.
 
 ## complexity-interpretation
 

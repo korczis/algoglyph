@@ -23,6 +23,12 @@ published the short triple loop for it in 1962.
 4. Do the same with vertex 1, then 2 and so on, each stop once.
 5. After the last stop the filled cells of a row are the vertices its vertex reaches.
 
+```math
+r_{ij} \leftarrow r_{ij} \lor (r_{ik} \land r_{kj})
+```
+
+With the stop k allowed, i reaches j if it did before, or if it reaches k and k reaches j.
+
 ## complexity-interpretation
 
 Each of the V rounds goes over a matrix of V × V cells, so doubling the number of vertices makes the work

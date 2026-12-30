@@ -35,6 +35,12 @@ klíčů a druhé pole velké jako vstup.
 3. Ber klíče v pořadí vstupu a každý zapiš na další volné místo jeho vlastního běhu v pomocném poli; další volné místo toho běhu se tím posune o jedno.
 4. Zkopíruj pomocné pole zpět do vstupního pole.
 
+```math
+s_v = \sum_{u < v} c_u
+```
+
+Úsek klíče v začíná na místě s, součtu počtů c všech menších klíčů.
+
 ## Předpoklady
 
 - range je celé číslo od 1 do 1024 a keys seznam nejvýše 4096 celých čísel, každé od 0 do range − 1, tedy deklarované meze balíčku.

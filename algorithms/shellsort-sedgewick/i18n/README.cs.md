@@ -39,6 +39,12 @@ Každý řádek `steps` je jeden průchod pro jeden přírůstek h menší než 
 4. Vlož klíč do mezery, u které se zastavil (ještě jeden zápis, pokud se nepohnul, odpadá): klíče vzdálené h jsou teď seřazené, řetězec po řetězci.
 5. Opakuj s dalším menším přírůstkem; poslední průchod, s h = 1, je přímé řazení vkládáním nad klíči, které už jsou skoro na svém místě.
 
+```math
+h_k = 4^k + 3 \cdot 2^{k-1} + 1
+```
+
+Pro k = 1, 2, 3 a tak dál dává tento vzorec přírůstky 8, 23, 77; poslední průchod má přírůstek 1.
+
 ## Předpoklady
 
 - keys je seznam nejvýše 1024 celých čísel, tedy deklarovaná mez balíčku.

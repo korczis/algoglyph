@@ -26,6 +26,13 @@ chunks files for deduplication.
 4. Roll the hash one position: subtract the leaving character times R^(m−1), multiply by R and add the entering character, all modulo q: one update.
 5. Repeat steps 3 and 4 until the last window; n + m updates in all.
 
+```math
+g = (h - t_s R^{m-1}) \bmod q, \qquad h \leftarrow (g\,R + t_{s+m}) \bmod q
+```
+
+The leaving character t at the place s goes with its power of the radix R. What is left, g, moves up one
+digit, and the entering character is added.
+
 ## complexity-interpretation
 
 The bound counts character comparisons and hash updates. The updates are exactly n + m whatever

@@ -30,10 +30,17 @@ Náboj q v uzlu (i, j) je tam hustota q / h². (Aφ) v uzlu je pětibodová dife
 ### Krok za krokem
 
 1. Vzorkuj jednotkovou krabici v `(cells + 1)²` uzlech; drž okraj na 0 a každý uzel elektrody na jejím potenciálu.
-2. Polož každý náboj `q` do jeho uzlu jako hustotu `q / h²`.
+2. Polož každý náboj `q` do jeho uzlu jako hustotu.
 3. Začni od nuly ve volných uzlech; počáteční reziduum `b` je náboj plus tah držených sousedů.
 4. Spusť sdružené gradienty s Jacobiho předpodmíněním: směr hledání, krok `α` podél něj, nové reziduum, další směr.
-5. Zastav, když relativní reziduum `‖ρ − Aφ‖ / ‖b‖` je nejvýše `tol`, nebo po `max_iterations`.
+5. Zastav, když relativní reziduum je nejvýše `tol`, nebo po `max_iterations`.
+
+```math
+\rho = \frac{q}{h^2}, \qquad \frac{\lVert \rho - A \varphi \rVert}{\lVert b \rVert} \le \mathrm{tol}
+```
+
+Náboj q v uzlu platí jako hustota ρ na čtverci o straně h. Běh končí, když je to, co operátor A při
+potenciálu φ z ρ ponechá, malé proti počátečnímu reziduu b.
 
 ## Předpoklady
 

@@ -32,6 +32,13 @@ small answers replaces the large one.
 3. Take that column, add up its weights and draw a row from it in the same way.
 4. Count the cell after every draw, and begin again.
 
+```math
+P(j \mid i) = \frac{w_{ij}}{\sum_k w_{ik}}
+```
+
+In the row i the column j is drawn with its share of the row: its weight w over the sum of the weights
+in the row. In a column a row is drawn in the same way.
+
 ## Assumptions
 
 - table holds 1 to 64 rows of the same 1 to 64 columns, every weight 0 or from 1e-6 to 1e6.

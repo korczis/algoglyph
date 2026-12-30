@@ -24,6 +24,19 @@ taken one from another.
 5. Divide a by each of them that still fits. Every one that does adds its power to the logarithm.
 6. What is left is close to 1, and its logarithm is close to the remainder divided by ln 10: add that too.
 
+```math
+x \leftarrow \frac{1}{2} \left( x + \frac{a}{x} \right)
+```
+
+Newton's step is the middle of the guess x and of a divided by it.
+
+```math
+\log_{10} a \approx \sum_k 2^{-k} + \frac{q - 1}{\ln 10}
+```
+
+The logarithm of a adds up the powers of the roots that fitted, and the little by which the last
+quotient q is above 1, over the natural logarithm of 10.
+
 ## complexity-interpretation
 
 Newton doubles the correct digits with each step, so twice the precision costs one step more. The secant

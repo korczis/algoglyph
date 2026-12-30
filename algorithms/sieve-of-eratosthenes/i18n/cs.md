@@ -25,7 +25,7 @@ translates:
   formal.scope: "sha256:7e93c82e374af232"
   motivation: "sha256:b77302d043418e52"
   steps: "sha256:23c78cd1d973549e"
-  complexity-interpretation: "sha256:e1f57f64946d3e96"
+  complexity-interpretation: "sha256:7f26b0760419e509"
   experiment: "sha256:ce462dc5547f2f86"
   teaching: "sha256:a4e4ec15849fda26"
   accessibility: "sha256:0e9a41d5d37ce6e2"
@@ -123,6 +123,12 @@ počet je součet ⌊n/p⌋ − p + 1 přes prvočísla p do √n: 232 pro n = 2
 a 490 složených čísel, protože složené číslo se škrtne jednou za každého prvočinitele, jehož druhé
 mocniny dosáhne. Součet 1/p přes prvočísla roste jako ln ln n, a z toho plyne Θ(n log log n) škrtnutí,
 téměř lineárně pro každé n, které počítač dokáže uložit.
+
+```math
+C(n) = \sum_{p \le \sqrt{n}} \left( \left\lfloor \frac{n}{p} \right\rfloor - p + 1 \right)
+```
+
+Škrtnutí C se sčítají přes prvočísla p do odmocniny z n, každé se svými násobky od svého čtverce do n.
 
 ## experiment
 

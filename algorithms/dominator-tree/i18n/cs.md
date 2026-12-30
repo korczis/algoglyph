@@ -27,7 +27,7 @@ translates:
   param.root: "sha256:6f2d03f71a601524"
   param.vertices: "sha256:f5cd4c636a15172b"
   motivation: "sha256:5a61d5d3e7d52734"
-  steps: "sha256:54b0000db5157e5e"
+  steps: "sha256:9999a344aca3b45c"
   complexity-interpretation: "sha256:836a148f6ef52e84"
   experiment: "sha256:1b7c24304325ddc9"
   teaching: "sha256:a684e3c9ed35e975"
@@ -132,6 +132,13 @@ Překladač se ptá, které instrukce proběhnou před danou instrukcí na každ
 5. Ve vzestupném pořadí čísel nahraď každou prozatímní odpověď dominátorem vrcholu, který jmenuje.
 
 Rodiče nalezení nakonec tvoří strom dominátorů; vrchol, na který kořen nedosáhne, žádného nemá.
+
+```math
+P = \{ v : v \to w \}, \qquad Q = \{ s_u : u > w,\ u \to^{*} v \in P \}, \qquad s_w = \min(P \cup Q)
+```
+
+Vrcholy zastupují svá čísla. V P jsou předchůdci v vrcholu w, v Q semidominátory vrcholů u očíslovaných
+po w, které leží na stromové cestě k některému z nich. Nejmenší ze všech je semidominátor s vrcholu w.
 
 ## complexity-interpretation
 

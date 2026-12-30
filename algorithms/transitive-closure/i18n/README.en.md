@@ -34,6 +34,12 @@ Every vertex reaches itself. One round enters the diagonal and the edges and one
 4. Do the same with vertex 1, then 2 and so on, each stop once.
 5. After the last stop the filled cells of a row are the vertices its vertex reaches.
 
+```math
+r_{ij} \leftarrow r_{ij} \lor (r_{ik} \land r_{kj})
+```
+
+With the stop k allowed, i reaches j if it did before, or if it reaches k and k reaches j.
+
 ## Assumptions
 
 - vertices is an integer from 1 to 64, and edges is a list of at most 2,000 integer pairs [from, to] with both ends from 0 to vertices − 1.

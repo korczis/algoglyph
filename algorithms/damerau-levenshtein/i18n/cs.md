@@ -24,7 +24,7 @@ translates:
   param.b: "sha256:8d790613cc8a12a2"
   param.variant: "sha256:8df3c982a839e845"
   motivation: "sha256:dfd493c1eafe825a"
-  steps: "sha256:f54d34304256d1d2"
+  steps: "sha256:db417e787cc84e32"
   complexity-interpretation: "sha256:805f207f1153a9b1"
   experiment: "sha256:4fc4ef0ed686195b"
   teaching: "sha256:981ff67dce9f0c26"
@@ -129,6 +129,19 @@ navrhne první, když se prohození počítá za jednu chybu, ne za dvě.
 5. Zapiš nejmenší ze čtyř nabídek.
 6. Když je tabulka plná, je vzdálenost v jejím rohu.
 7. Z rohu se vracej políčky, ze kterých hodnoty vzešly; prohození přeskočí řádky a sloupce, které pokrývá.
+
+```math
+x = D_{i-1,j} + 1, \qquad y = D_{i,j-1} + 1, \qquad z = D_{i-1,j-1} + c, \qquad D_{i,j} = \min(x, y, z, s)
+```
+
+Čtyři nabídky jsou smazání x, vložení y, ponechání (c = 0) nebo náhrada (c = 1) znaku z a prohození s.
+
+```math
+s = D_{k-1,l-1} + (i - k - 1) + 1 + (j - l - 1)
+```
+
+Prohození s řádkem k a sloupcem l přičte k políčku před nimi jednu úpravu za sebe a jednu za každý znak
+mezi nimi.
 
 ## complexity-interpretation
 

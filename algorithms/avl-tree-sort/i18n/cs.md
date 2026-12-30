@@ -27,7 +27,7 @@ translates:
   param.keys: "sha256:4abfadfd09042b83"
   motivation: "sha256:da11745fee589e4e"
   steps: "sha256:66f9d31b4e6a5acb"
-  complexity-interpretation: "sha256:b2374fd7ecae830d"
+  complexity-interpretation: "sha256:6516cd8d17da2cdf"
   experiment: "sha256:ebe1aa0330c8d9f5"
   teaching: "sha256:92e30738d4289f9a"
   accessibility: "sha256:670d9c048238d57e"
@@ -136,6 +136,13 @@ srovnání a celé řazení O(n log n) na každém vstupu. Seřazený vstup, nej
 řazení stromem, stojí Σ(⌊lg m⌋ + 1) srovnání přes m = 1..n − 1: 321 při 64 klíčích a 4 097 na mezi
 512, kde obyčejné řazení stromem potřebuje 2 016 a 130 816. Průchod i uzly jsou po n zápisech bez
 ohledu na pořadí; rotace přepojují uzly a nezapisují žádný klíč.
+
+```math
+C(n) = \sum_{m=1}^{n-1} \left( \lfloor \lg m \rfloor + 1 \right)
+```
+
+Na seřazených klíčích se porovnání C sčítají přes stromy o m klíčích: délka cesty, kterou nový klíč
+projde.
 
 ## experiment
 

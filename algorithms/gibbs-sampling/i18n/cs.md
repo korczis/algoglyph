@@ -25,7 +25,7 @@ translates:
   param.table: "sha256:5c615cf5a364be32"
   param.uniforms: "sha256:740b557a81c1ec6e"
   motivation: "sha256:42c719652611d628"
-  steps: "sha256:5d9e132b37b4562c"
+  steps: "sha256:ce85335ea46eec60"
   complexity-interpretation: "sha256:60d1e5b62e4a30c9"
   experiment: "sha256:f600e71699747764"
   teaching: "sha256:7e7e21e301ad2846"
@@ -118,6 +118,13 @@ velkou.
 2. Vylosuj z něj sloupec, každý podle jeho podílu na řádku.
 3. Vezmi ten sloupec, sečti jeho váhy a stejně z něj vylosuj řádek.
 4. Po každém losu započítej buňku a začni znovu.
+
+```math
+P(j \mid i) = \frac{w_{ij}}{\sum_k w_{ik}}
+```
+
+V řádku i se sloupec j losuje podle svého podílu: jeho váha w lomeno součet vah řádku. Ve sloupci se
+stejně losuje řádek.
 
 ## complexity-interpretation
 

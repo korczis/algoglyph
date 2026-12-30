@@ -71,6 +71,13 @@ jako u přímého vkládání: jeden za každou inverzi a jedno vložení za ka�
 větší klíč, tedy 32 895 na tomtéž obráceném vstupu a žádný na seřazeném. Řazení je proto O(n log n)
 ve srovnáních a O(n²) v zápisech.
 
+```math
+C(n) = \sum_{i=1}^{n-1} \left( \lfloor \lg i \rfloor + 1 \right)
+```
+
+Na obrácených klíčích běží každé hledání celou svou délku a porovnání C se sčítají přes předpony o i
+klíčích.
+
 ## Cíle učení
 
 - Najdi každé místo vložení binárním vyhledáváním a sleduj, jak údaj Comparisons klesne hluboko pod hodnotu řazení vkládáním na stejném vstupu.

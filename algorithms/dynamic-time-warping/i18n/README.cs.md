@@ -30,10 +30,22 @@ Buňka (i, j) leží v pásmu, když |i − j·(M − 1)/(N − 1)| ≤ band, st
 ### Krok za krokem
 
 1. Polož obě řady podél stran matice M × N; buňka `(i, j)` páruje snímek `i` z `a` se snímkem `j` z `b`.
-2. Ponech jen buňky uvnitř pásma Sakoe–Chiba, `|i − j·(M − 1)/(N − 1)| ≤ band`.
-3. Plň matici sloupec po sloupci: každá buňka stojí `|a[i] − b[j]|` plus nejmenší nasčítanou cenu ze svých tří předchůdců, pod ní, vlevo a šikmo.
+2. Ponech jen buňky uvnitř pásma Sakoe–Chiba kolem diagonály.
+3. Plň matici sloupec po sloupci: každá buňka stojí rozdíl svých dvou snímků plus nejmenší nasčítanou cenu ze svých tří předchůdců, pod ní, vlevo a šikmo.
 4. Poslední buňka drží borcenou vzdálenost.
 5. Sleduj cestu zpět od poslední buňky k `(0, 0)`, vždy k nejlevnějšímu předchůdci, při shodě s předností diagonály.
+
+```math
+\left\lvert i - j\,\frac{M - 1}{N - 1} \right\rvert \le R
+```
+
+Buňka je uvnitř pásma, když je její řádek i nejvýše o poloměr R, `band`, od diagonály v jejím sloupci j.
+
+```math
+x = D_{i-1,j}, \qquad y = D_{i,j-1}, \qquad z = D_{i-1,j-1}, \qquad D_{i,j} = \lvert a_i - b_j \rvert + \min(x, y, z)
+```
+
+Nasčítaná cena D buňky je rozdíl jejích dvou snímků plus nejmenší cena z jejích tří předchůdců x, y a z.
 
 ## Předpoklady
 

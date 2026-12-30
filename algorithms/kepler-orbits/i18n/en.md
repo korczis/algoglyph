@@ -19,10 +19,23 @@ method does it in a handful of steps from a good start.
 ## steps
 
 1. Start at `E = M` when `e < 0.8`, else at `E = π`.
-2. Compute `f(E) = E − e·sin E − M` and stop when `|f(E)| ≤ tol`.
-3. Otherwise step `E ← E − f(E) / (1 − e·cos E)`, Newton's step.
-4. From the final `E`, read the true anomaly `ν = 2·atan2(√(1 + e)·sin(E/2), √(1 − e)·cos(E/2))`.
-5. Read the distance `r = 1 − e·cos E`, in units of the semimajor axis.
+2. Compute `f(E)`, how far `E` is from solving the equation, and stop when its size is at most `tol`.
+3. Otherwise take Newton's step and go back to 2.
+4. From the final `E`, read the true anomaly `ν`.
+5. Read the distance `r`, in units of the semimajor axis.
+
+```math
+f(E) = E - e \sin E - M, \qquad E \leftarrow E - \frac{f(E)}{1 - e \cos E}
+```
+
+The function f is nothing where E solves the equation for the eccentricity e and the mean anomaly M.
+Newton's step takes f over its slope off E.
+
+```math
+x = \sqrt{1 - e}\,\cos \frac{E}{2}, \qquad y = \sqrt{1 + e}\,\sin \frac{E}{2}, \qquad \nu = 2 \operatorname{atan2}(y, x), \qquad r = 1 - e \cos E
+```
+
+The true anomaly ν is twice the angle of the point x, y, and r is the distance from the focus.
 
 ## complexity-interpretation
 

@@ -66,6 +66,12 @@ a 490 složených čísel, protože složené číslo se škrtne jednou za každ
 mocniny dosáhne. Součet 1/p přes prvočísla roste jako ln ln n, a z toho plyne Θ(n log log n) škrtnutí,
 téměř lineárně pro každé n, které počítač dokáže uložit.
 
+```math
+C(n) = \sum_{p \le \sqrt{n}} \left( \left\lfloor \frac{n}{p} \right\rfloor - p + 1 \right)
+```
+
+Škrtnutí C se sčítají přes prvočísla p do odmocniny z n, každé se svými násobky od svého čtverce do n.
+
 ## Cíle učení
 
 - Přečti Primes found a Crossings pro N = 200: 46 prvočísel a 232 škrtnutí, víc než 153 složených čísel, protože složené číslo se škrtne jednou za každého prvočinitele, jehož druhé mocniny dosáhne.

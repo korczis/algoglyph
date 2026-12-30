@@ -35,7 +35,7 @@ možných hledání dohromady vykreslují implicitní vyvážený binární vyhl
 ### Krok za krokem
 
 1. Začněte s intervalem `lo = 0`, `hi = n − 1`: pokud klíč v seznamu je, leží uvnitř.
-2. Dokud interval není prázdný (`lo ≤ hi`), podívejte se na jeho prostředek `mid = ⌊(lo + hi) / 2⌋`.
+2. Dokud interval není prázdný (`lo ≤ hi`), podívejte se na jeho prostředek, `mid`.
 3. Je-li na pozici `mid` hledaný klíč, skončete: nalezen na `mid`.
 4. Je-li tam menší hodnota, klíč může ležet jen napravo: nastavte `lo = mid + 1`.
 5. Je-li tam větší hodnota, klíč může ležet jen nalevo: nastavte `hi = mid − 1`.
@@ -43,6 +43,12 @@ možných hledání dohromady vykreslují implicitní vyvážený binární vyhl
 
 Každý dotaz odstraní prozkoumaný prvek a nejméně polovinu zbytku, takže se interval nemůže zmenšovat
 donekonečna a cyklus skončí.
+
+```math
+\mathit{mid} = \left\lfloor \frac{\mathit{lo} + \mathit{hi}}{2} \right\rfloor
+```
+
+Zkouší se střed obou konců intervalu, zaokrouhlený dolů.
 
 ## Předpoklady
 

@@ -38,6 +38,13 @@ A depth-first search from the source, following each vertex's edges in the order
 
 A vertex's list is final when its turn comes, since every edge into it starts at a vertex placed earlier.
 
+```math
+c_v[S \cup \{l\}] \leftarrow c_v[S \cup \{l\}] + c_u[S]
+```
+
+Over the edge from u to v with the label l, the count c of the paths with the labels S goes to the entry
+with l joined to them.
+
 ## Assumptions
 
 - vertices is an integer from 1 to 200, source is one of them and edges is a list of at most 1000 triples [from, to, label], both ends in 0 to vertices − 1 and the label in 0 to 255; self-loops, repeated edges, cycles and vertices the source does not reach are allowed.

@@ -27,7 +27,7 @@ translates:
   formal.scope: sha256:de28560402ebfcc8
   param.keys: sha256:4abfadfd09042b83
   motivation: sha256:ec7df7c688fa60b6
-  steps: sha256:2694c4ad9598c7cb
+  steps: sha256:9a9d602d4ab74174
   complexity-interpretation: sha256:05e5aca4dc6aa0e2
   experiment: sha256:4d07477b57c58e3a
   teaching: sha256:3e8a2d260beb6503
@@ -127,6 +127,12 @@ Hřebenové řazení si od bublinkového řazení bere porovnání a výměnu, a
 3. Porovnej každý klíč s klíčem o mezeru dál a vyměň je, když je první větší (dva zápisy do pole).
 4. Je-li mezera větší než 1, vrať se ke kroku 2.
 5. S mezerou 1 opakuj průchod, dokud některý nic nevymění; pak skonči.
+
+```math
+g \leftarrow \max \left( 1, \left\lfloor \frac{10g}{13} \right\rfloor \right)
+```
+
+Mezera g se zmenší na deset třináctin, zaokrouhleno dolů, nikdy však pod 1.
 
 ## complexity-interpretation
 

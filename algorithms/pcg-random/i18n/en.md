@@ -26,6 +26,13 @@ more operations.
 6. With a bound, throw the word away if it lies below the threshold, `2^32 mod bound`; otherwise its remainder is the number.
 7. Go on from step 4 until there are enough numbers.
 
+```math
+c = 2k + 1, \qquad s \leftarrow (a\,s + c) \bmod 2^{64}
+```
+
+The increment c comes from the number k of the stream and is always odd. A step multiplies the state s
+by the constant a, adds c and keeps 64 bits.
+
 ## complexity-interpretation
 
 A word costs the same whatever came before it: one 64-bit multiplication, one addition, a few shifts

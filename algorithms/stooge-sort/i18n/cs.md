@@ -29,7 +29,7 @@ translates:
   param.keys: "sha256:4abfadfd09042b83"
   motivation: "sha256:b452457c4768e671"
   steps: "sha256:8b3506a354311c9a"
-  complexity-interpretation: "sha256:bf282e5811a9be85"
+  complexity-interpretation: "sha256:6bd9e9b09dc5bf46"
   experiment: "sha256:178a8c064b7d3d13"
   teaching: "sha256:39453588dd362f7e"
   accessibility: "sha256:bb6a08d3a3908e5f"
@@ -138,6 +138,12 @@ deseti klíčích, 3 280 na 24 a 9 841 na mezi balíčku 32 klíčů, na každé
 Θ(n^(log 3 / log 1,5)), zhruba n^2,71, a pro sudé n stojí 1,5n klíčů přesně 3·C(n) + 1. Každá
 výměna dá ostře větší klíč za menší, takže výměn nikdy není víc než inverzí vstupu a Already sorted
 jich neudělá vůbec žádnou.
+
+```math
+C(n) = 1 + 3\,C \left( n - \left\lfloor \frac{n}{3} \right\rfloor \right), \qquad C(2) = 1
+```
+
+Porovnání C pro n klíčů jsou jedno vlastní a porovnání tří volání na tom, co zbude bez třetiny.
 
 ## experiment
 

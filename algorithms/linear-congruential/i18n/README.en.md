@@ -36,6 +36,12 @@ The start is the seed reduced mod m and, for a multiplicative generator (c = 0),
 
 Since a is prime to m, two different numbers never lead to the same next one, so every start lies on a cycle.
 
+```math
+x_{n+1} = (a\,x_n + c) \bmod m
+```
+
+The next number is a times the last one, plus the increment c, less every whole m in it.
+
 ## Assumptions
 
 - m is an integer from 2 to 2^31, a one from 1 to m - 1 that is prime to m, c one from 0 to m - 1, seed one from 0 to 2^31 - 1 and count one from 2 to 65,536.

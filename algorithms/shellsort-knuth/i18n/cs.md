@@ -28,7 +28,7 @@ translates:
   param.keys: "sha256:4abfadfd09042b83"
   motivation: "sha256:e1db20f3a171069e"
   steps: "sha256:dbe0211caf79dfc2"
-  complexity-interpretation: "sha256:f0585dd59ca82faf"
+  complexity-interpretation: "sha256:6752b9d4a8608268"
   experiment: "sha256:382e52d468c2ca54"
   teaching: "sha256:74e75603e2ec3b48"
   accessibility: "sha256:61811ce7f5450c83"
@@ -144,6 +144,12 @@ udělá řazení 4 098 srovnání a 3 106 zápisů, zatímco přímé řazení v
 V rámci průchodu jsou posuny inverze každého h-řetězce; průchod nemůže zničit uspořádání, které
 vytvořil dřívější, větší průchod, a proto se průchody sčítají na tak málo. Mez O(n^(3/2)) je
 nejhorší případ; důkaz průměrného případu této posloupnosti není znám.
+
+```math
+C(n) = \sum_{h < n} (n - h)
+```
+
+Na seřazených klíčích se porovnání C sčítají jako n minus h přes všechny přírůstky h.
 
 ## experiment
 

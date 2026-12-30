@@ -24,6 +24,13 @@ n^2.807, and it opened the search for the true exponent, which is still not know
 
 The terms that do not belong in a quadrant cancel, whatever the entries are, as long as every product keeps its A factor on the left.
 
+```math
+M_3 = A_{11}(B_{12} - B_{22}), \qquad M_5 = (A_{11} + A_{12})\,B_{22}, \qquad C_{12} = M_3 + M_5 = A_{11} B_{12} + A_{12} B_{22}
+```
+
+One quadrant as an example: in the sum of the third and the fifth product the two terms with A11 and B22
+cancel, and the quadrant of the definition is left.
+
 ## complexity-interpretation
 
 The counts are exact: 7^k multiplications and 6(7^k − 4^k) additions for side 2^k. At 32 × 32 that is

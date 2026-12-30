@@ -22,6 +22,13 @@ the time of a single choice.
 4. Give what remains, 1 each, a column of its own.
 5. For a draw let one number choose a column, and its remainder between the pair of entries there.
 
+```math
+s_i = \frac{n\,w_i}{\sum_j w_j}
+```
+
+Scaled, an entry has its weight w times the number of entries n over the sum of all weights, so the mean
+is 1.
+
 ## complexity-interpretation
 
 Every round of the construction finishes one column, so it ends after as many rounds as there are entries.

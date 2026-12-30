@@ -25,6 +25,13 @@ The hash chain beside it answers another question: has anybody touched the log s
 6. For the log, hash each entry together with the digest before it, and let an auditor keep the digests.
 7. To audit, compute every link again and compare it with the one stored and with the one kept.
 
+```math
+h_i = H(i, b_i), \qquad h = H(h_l, h_r), \qquad c_i = H(c_{i-1}, e_i)
+```
+
+A leaf is the hash H of a block b with its number, a node the hash of its left and right child, and a
+link c of the log the hash of the link before it and the entry e.
+
 ## complexity-interpretation
 
 Building a tree of n blocks takes 2n − 1 hashes once. A repair then compares the root and two digests for

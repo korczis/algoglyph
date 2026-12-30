@@ -22,7 +22,7 @@ translates:
   property.mean-by-step-matches-closed-form: "sha256:d832960354b8d6a5"
   formal.scope: "sha256:10383ce40f2d48aa"
   motivation: "sha256:449af3f1c241901d"
-  steps: "sha256:950b303e628b0817"
+  steps: "sha256:4104ff5c9bf8f712"
   complexity-interpretation: "sha256:43c4a835cc1b4d11"
   experiment: "sha256:9b18dae7aaf4e21d"
   teaching: "sha256:e9a77bfca734061c"
@@ -104,7 +104,21 @@ analýzu a uzavřený tvar sdruženého rozdělení dává nezávislou odpověď
 2. Každé buňce dej apriorní váhu a znovu normalizuj, aby součet vah byl jedna.
 3. Pro každé pozorování vynásob každou buňku její věrohodností: mírou pro 1, jedna minus míra pro 0.
 4. Znovu normalizuj a zapiš střední hodnotu, vážený průměr měr.
-5. Po posledním pozorování se střední hodnota má rovnat `(a + events) / (a + b + seen)` s přesností mřížky.
+5. Po posledním pozorování se střední hodnota má rovnat uzavřenému tvaru s přesností mřížky.
+
+```math
+w_i \leftarrow \frac{w_i L_i}{\sum_j w_j L_j}, \qquad L_i = x_i \text{ or } 1 - x_i
+```
+
+Váha w míry x se vynásobí věrohodností L pozorování, mírou pro 1 a jednou minus mírou pro 0, a vydělí se
+novým součtem.
+
+```math
+\operatorname{E}[x] = \frac{a + s}{a + b + n}
+```
+
+Po n pozorováních s počtem událostí s dává uzavřený tvar pro apriorní rozdělení s parametry a a b tuto
+střední hodnotu.
 
 ## complexity-interpretation
 

@@ -28,7 +28,7 @@ translates:
   param.source: "sha256:a6202e1f00bc0f6e"
   param.vertices: "sha256:f5cd4c636a15172b"
   motivation: "sha256:cd49bb770f95fd8b"
-  steps: "sha256:563c85444e742b09"
+  steps: "sha256:c0f0844c305ee9a3"
   complexity-interpretation: "sha256:6ba4c88f9d8c01d6"
   experiment: "sha256:de006e1c69695ab8"
   teaching: "sha256:0624faf06a1934ee"
@@ -154,6 +154,12 @@ zodpoví každou takovou otázku jedním krátkým seznamem na vrchol.
 5. Zastavte počet na 2^53 − 1 a řekněte to, aby čtenář v JavaScriptu dostal každé číslo přesně.
 
 Seznam vrcholu je hotový, když na něj přijde řada, protože každá hrana do něj začíná ve vrcholu zařazeném dřív.
+
+```math
+c_v[S \cup \{l\}] \leftarrow c_v[S \cup \{l\}] + c_u[S]
+```
+
+Přes hranu z u do v se štítkem l přejde počet c cest se štítky S do položky, ke které je l připojen.
 
 ## complexity-interpretation
 

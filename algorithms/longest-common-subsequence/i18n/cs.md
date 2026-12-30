@@ -25,7 +25,7 @@ translates:
   param.a: "sha256:f7099fa815cbea61"
   param.b: "sha256:8d790613cc8a12a2"
   motivation: "sha256:06b6846a97f2f4d2"
-  steps: "sha256:6a15a905c49f10de"
+  steps: "sha256:a6e6a642a972422d"
   complexity-interpretation: "sha256:648df7daa0f19902"
   experiment: "sha256:74d198b17e0a6d81"
   teaching: "sha256:138ca3c29a11e1f3"
@@ -119,6 +119,13 @@ jejíž podúlohy se překrývají, převedená na tabulku vyplněnou jednou.
 3. Jinak je buňka větší z buňky nad ní a buňky vlevo od ní.
 4. Pravý dolní roh je délka nejdelší společné podposloupnosti.
 5. Jdi zpět od rohu: při shodě udělej diagonální krok a vezmi znak; jinak jdi k většímu sousedovi, při rovnosti nahoru, dokud nedojdeš k okraji. Vzaté znaky čtené pozpátku jsou jedna nejdelší společná podposloupnost.
+
+```math
+x = L_{i-1,j-1} + 1, \qquad y = \max(L_{i-1,j}, L_{i,j-1}), \qquad L_{i,j} = \begin{cases} x & a_i = b_j \\ y & a_i \ne b_j \end{cases}
+```
+
+Kde se oba znaky shodují, je buňka x, o jedna větší než její diagonální soused; jinde je to y, větší z
+buňky nad ní a buňky vlevo.
 
 ## complexity-interpretation
 

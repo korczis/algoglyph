@@ -32,6 +32,13 @@ velkou.
 3. Vezmi ten sloupec, sečti jeho váhy a stejně z něj vylosuj řádek.
 4. Po každém losu započítej buňku a začni znovu.
 
+```math
+P(j \mid i) = \frac{w_{ij}}{\sum_k w_{ik}}
+```
+
+V řádku i se sloupec j losuje podle svého podílu: jeho váha w lomeno součet vah řádku. Ve sloupci se
+stejně losuje řádek.
+
 ## Předpoklady
 
 - table má 1 až 64 řádků po stejných 1 až 64 sloupcích, každá váha je 0 nebo od 1e-6 do 1e6.

@@ -32,6 +32,12 @@ Váhy se přepočítají tak, aby měly průměr 1. Položka pod 1 je chudá, os
 4. Co zbude, po 1 na každou, dostane vlastní sloupec.
 5. Při losování ať jedno číslo vybere sloupec a jeho zbytek jednu ze dvou položek v něm.
 
+```math
+s_i = \frac{n\,w_i}{\sum_j w_j}
+```
+
+Po přepočtu má položka svou váhu w krát počet položek n lomeno součet všech vah, takže průměr je 1.
+
 ## Předpoklady
 
 - weights je 1 až 1024 čísel od 0 do 1e9 a nejsou všechna 0.

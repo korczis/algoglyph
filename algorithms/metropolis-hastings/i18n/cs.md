@@ -25,7 +25,7 @@ translates:
   param.uniforms: "sha256:f0fa448e132ff5b3"
   param.weights: "sha256:d550ae3787211c3f"
   motivation: "sha256:d728f7e4f9e7a2fe"
-  steps: "sha256:0de02b17718e11f7"
+  steps: "sha256:c0e501936292ff83"
   complexity-interpretation: "sha256:949f14ddd72be47c"
   experiment: "sha256:9362d8c72f0021cf"
   teaching: "sha256:2a71de8010e816cc"
@@ -118,6 +118,13 @@ průměr přes všechna v průměr podél cesty.
 2. Spočítej tok tam, váhu zde krát šanci ho navrhnout, a tok zpět.
 3. Je-li tok zpět aspoň tak velký, jdi. Jinak jdi, když je druhé číslo pod podílem obou.
 4. Započítej stav, na kterém procházka je, ať se pohnula, nebo ne.
+
+```math
+\alpha = \min \left( 1, \frac{w_j q_{ji}}{w_i q_{ij}} \right)
+```
+
+Šance α přejít ze stavu i k sousedovi j je tok zpět lomeno tok tam, nejvýše však jedna. Tok je váha w
+stavu krát šance q navrhnout z něj ten druhý.
 
 ## complexity-interpretation
 

@@ -32,6 +32,13 @@ Rozdělení je řada sloupců mezi `edges`, každý s vahou. Průběžné součt
 3. Půlením najdi sloupec, ve kterém ho průběžný součet přeroste.
 4. Jdi do sloupce tak daleko, jaký díl jeho váhy je zbytek čísla.
 
+```math
+x = e_i + \frac{u W - S_i}{w_i}\,(e_{i+1} - e_i)
+```
+
+Číslo u se roztáhne na celkovou váhu W. Co z něj zbude po součtu S sloupců před sloupcem i, děleno váhou
+toho sloupce, říká, jak daleko mezi oběma hranami e sloupce x leží.
+
 ## Předpoklady
 
 - edges je 2 až 1025 čísel v rozsahu ±1e6, každé aspoň o 0,001 nad předchozím, a weights o jedno méně, od 0 do 1e9 a ne všechna 0.

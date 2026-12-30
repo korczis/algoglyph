@@ -32,6 +32,13 @@ Stavy stojí v kruhu, každý se svou vahou ve `weights`; součet vah nemusí b�
 3. Je-li tok zpět aspoň tak velký, jdi. Jinak jdi, když je druhé číslo pod podílem obou.
 4. Započítej stav, na kterém procházka je, ať se pohnula, nebo ne.
 
+```math
+\alpha = \min \left( 1, \frac{w_j q_{ji}}{w_i q_{ij}} \right)
+```
+
+Šance α přejít ze stavu i k sousedovi j je tok zpět lomeno tok tam, nejvýše však jedna. Tok je váha w
+stavu krát šance q navrhnout z něj ten druhý.
+
 ## Předpoklady
 
 - weights je 2 až 1024 čísel, každé 0 nebo od 1e-6 do 1e6, a start je stav s vahou nad 0.

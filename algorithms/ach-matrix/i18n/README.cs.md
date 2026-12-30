@@ -47,6 +47,13 @@ hodnotu a to, kdo po něm vede a o kolik, z rovných vedoucích ten první.
 5. Seřaďte hypotézy od nejnižšího skóre. Stejná skóre sdílejí místo.
 6. Hledejte důkazy, na kterých pořadí visí, a takové, které by vedoucí hypotézu vyvrátily.
 
+```math
+S_h = \sum_{e:\,\mathrm{I}} w_e + 2 \sum_{e:\,\mathrm{II}} w_e
+```
+
+Skóre S hypotézy h je součet vah w důkazů, které jsou vůči ní hodnoceny I, a dvojnásobek vah důkazů
+hodnocených II.
+
 ## Předpoklady
 
 - cells obsahuje 1 až 100 řádků stejné délky, 2 až 12, s celými čísly od −2 do 2 a weights jedno číslo na řádek, 0,5 až 100 po 0,5.

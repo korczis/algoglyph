@@ -23,7 +23,7 @@ translates:
   param.cells: "sha256:44a76ae3490a9d4f"
   param.weights: "sha256:206a1a6cda565489"
   motivation: "sha256:182a8727d09eec1b"
-  steps: "sha256:c03f963503c29555"
+  steps: "sha256:bfa5dfd08a75ef37"
   complexity-interpretation: "sha256:f8757cf809750617"
   experiment: "sha256:7101fc5e4c7a39ab"
   teaching: "sha256:204e6040456c7b9f"
@@ -79,6 +79,13 @@ všechna vysvětlení, ohodnoťte vůči každému všechny důkazy a ponechte s
 4. U každé hypotézy sečtěte váhu každého I a dvojnásobek váhy každého II. Za ostatní nepřičítejte nic.
 5. Seřaďte hypotézy od nejnižšího skóre. Stejná skóre sdílejí místo.
 6. Hledejte důkazy, na kterých pořadí visí, a takové, které by vedoucí hypotézu vyvrátily.
+
+```math
+S_h = \sum_{e:\,\mathrm{I}} w_e + 2 \sum_{e:\,\mathrm{II}} w_e
+```
+
+Skóre S hypotézy h je součet vah w důkazů, které jsou vůči ní hodnoceny I, a dvojnásobek vah důkazů
+hodnocených II.
 
 ## complexity-interpretation
 

@@ -22,7 +22,7 @@ translates:
   param.edges: "sha256:18983b46ad653f6d"
   param.vertices: "sha256:f5cd4c636a15172b"
   motivation: "sha256:e493a5ba9e75a7ee"
-  steps: "sha256:7a4945543d2c7b67"
+  steps: "sha256:6f675a5342a94769"
   complexity-interpretation: "sha256:19199336390c82a0"
   experiment: "sha256:c1478afd92e53bf8"
   teaching: "sha256:9022f3df0f802c7a"
@@ -74,6 +74,12 @@ nejspolehlivější spojení, když „sečti“ a „menší“ dostanou jiný 
 4. Totéž opakujte s každým dalším vrcholem jako zastávkou.
 5. Po posledním smí každá cesta procházet každým vrcholem, takže hodnoty jsou nejmenší vzdálenosti.
 6. Je-li na diagonále kdykoli záporná hodnota, skončete: okruh zpět na začátek se vyplácí, takže nejkratší cesta neexistuje.
+
+```math
+d_{ij} \leftarrow \min(d_{ij}, d_{ik} + d_{kj})
+```
+
+Se zastávkou k je cesta z i do j ta kratší ze zapsané hodnoty a cesty přes k.
 
 ## complexity-interpretation
 

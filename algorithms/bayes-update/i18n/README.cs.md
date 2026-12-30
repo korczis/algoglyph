@@ -32,7 +32,21 @@ Střední hodnota aposteriorního rozdělení na mřížce se porovnává s uzav
 2. Každé buňce dej apriorní váhu a znovu normalizuj, aby součet vah byl jedna.
 3. Pro každé pozorování vynásob každou buňku její věrohodností: mírou pro 1, jedna minus míra pro 0.
 4. Znovu normalizuj a zapiš střední hodnotu, vážený průměr měr.
-5. Po posledním pozorování se střední hodnota má rovnat `(a + events) / (a + b + seen)` s přesností mřížky.
+5. Po posledním pozorování se střední hodnota má rovnat uzavřenému tvaru s přesností mřížky.
+
+```math
+w_i \leftarrow \frac{w_i L_i}{\sum_j w_j L_j}, \qquad L_i = x_i \text{ or } 1 - x_i
+```
+
+Váha w míry x se vynásobí věrohodností L pozorování, mírou pro 1 a jednou minus mírou pro 0, a vydělí se
+novým součtem.
+
+```math
+\operatorname{E}[x] = \frac{a + s}{a + b + n}
+```
+
+Po n pozorováních s počtem událostí s dává uzavřený tvar pro apriorní rozdělení s parametry a a b tuto
+střední hodnotu.
 
 ## Předpoklady
 

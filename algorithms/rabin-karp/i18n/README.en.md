@@ -37,6 +37,13 @@ A hash hit is not a match: the characters are always compared before one is repo
 4. Roll the hash one position: subtract the leaving character times R^(m−1), multiply by R and add the entering character, all modulo q: one update.
 5. Repeat steps 3 and 4 until the last window; n + m updates in all.
 
+```math
+g = (h - t_s R^{m-1}) \bmod q, \qquad h \leftarrow (g\,R + t_{s+m}) \bmod q
+```
+
+The leaving character t at the place s goes with its power of the radix R. What is left, g, moves up one
+digit, and the entering character is added.
+
 ## Assumptions
 
 - text has at most 2048 characters, pattern 1 to 64, radix is an integer from 2 to 1024 and modulus an integer from 2 to 1000003, the package's declared limits.

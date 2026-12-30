@@ -28,7 +28,7 @@ translates:
   param.pattern: "sha256:0801e1095dceb11e"
   param.text: "sha256:233446af48a5d48d"
   motivation: "sha256:0bf3e81e35e13d1b"
-  steps: "sha256:275716c04f5ea256"
+  steps: "sha256:b264cb03bdff98c0"
   complexity-interpretation: "sha256:c439dbbe36acfb2b"
   experiment: "sha256:68c21a2581491835"
   teaching: "sha256:a4d87b1c4a2663ef"
@@ -127,6 +127,13 @@ soubory na bloky pro deduplikaci.
 3. Pokud se otisk okna rovná otisku vzoru, porovnávej jeho znaky jeden po druhém až k první neshodě; výskyt ohlas, jen když se shoduje všech m, jinak započti falešný zásah.
 4. Posuň otisk o jednu pozici: odečti odcházející znak krát R^(m−1), vynásob R a přičti přicházející znak, vše modulo q: jedna aktualizace.
 5. Opakuj kroky 3 a 4 až do posledního okna; celkem n + m aktualizací.
+
+```math
+g = (h - t_s R^{m-1}) \bmod q, \qquad h \leftarrow (g\,R + t_{s+m}) \bmod q
+```
+
+Odcházející znak t na místě s odejde se svou mocninou základu R. Co zbude, g, se posune o jednu číslici
+a přičte se přicházející znak.
 
 ## complexity-interpretation
 
