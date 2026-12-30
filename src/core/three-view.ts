@@ -49,7 +49,7 @@ export class ThreeView {
   private took: number | null = null;
   private missed = false;
   private open = false;
-  /** A first frame is finished. */
+  /** A first frame is finished; one given up (src/core/owed-frame.ts) is not. */
   drawn = false;
 
   /** `free` is called whenever a frame that was sent is finished; `still`: one picture, no frames. */
@@ -67,9 +67,9 @@ export class ThreeView {
     this.composer.addPass(glow);
     this.composer.addPass(new OutputPass());
     this.quality = new Quality((level) => { glow.enabled = level.bloom; }, coarse);
-    this.owed = new OwedFrame(renderer.getContext() as WebGL2RenderingContext, (ms) => {
+    this.owed = new OwedFrame(renderer.getContext() as WebGL2RenderingContext, (ms, lost) => {
       this.took = ms;
-      this.drawn = true;
+      this.drawn ||= !lost;
       free();
     });
   }

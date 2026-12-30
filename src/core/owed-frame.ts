@@ -22,8 +22,11 @@ export class OwedFrame {
   private unseen = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  /** `finished` hears how long a frame took from its first call, or null where that is unknown. */
-  constructor(private readonly gl: Fences, private readonly finished: (ms: number | null) => void,
+  /**
+   * `finished` hears how long a frame took from its first call, or null where that is unknown, and
+   * whether it was given up instead of finished.
+   */
+  constructor(private readonly gl: Fences, private readonly finished: (ms: number | null, lost: boolean) => void,
     private readonly hidden: () => boolean = () => document.hidden) {}
 
   /** A frame was sent that is not finished yet. */
@@ -59,7 +62,7 @@ export class OwedFrame {
     const lost = ms > LOST_MS;
     if (!lost && this.gl.getSyncParameter(this.fence, this.gl.SYNC_STATUS) === this.gl.UNSIGNALED) return;
     this.drop();
-    this.finished(this.unseen || lost ? null : ms);
+    this.finished(this.unseen || lost ? null : ms, lost);
   }
 
   /** Stop watching. */

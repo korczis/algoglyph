@@ -386,7 +386,38 @@ describe('maze-runner: drawing quality', () => {
   });
 
   it('draws finely where coarser is no faster: the processor sets the pace', () => {
-    expect(play(600, () => 40).changes).toEqual([1, 0]);
+    // asked again now and then, each time after twice as long, for one window
+    const { changes, at } = play(600, () => 40);
+    expect(changes.slice(0, 2)).toEqual([1, 0]);
+    expect(changes).toEqual(changes.map((_, i) => (i + 1) % 2));
+    const fine = at.flatMap((s, i) => (i > 1 && !(i % 2) ? [s - at[i - 1]] : []));
+    expect(fine.length).toBeGreaterThan(2);
+    for (let i = 1; i < fine.length; i++) expect(fine[i]).toBeGreaterThan(1.8 * fine[i - 1]);
+    for (let i = 1; i < at.length; i += 2) expect(at[i] - at[i - 1]).toBeLessThan(2);
+  });
+
+  it('is not left slow by a load that rises just after it was lowered', () => {
+    let rose = false;
+    const seen = play(600, (l) => {
+      rose ||= l.scale < 1;
+      return drawnIn(20)(l) * (rose ? 3 : 1);
+    });
+    // the coarser level looks no faster under the new load: fine again, and slow for a while only
+    expect(seen.changes.slice(0, 3)).toEqual([1, 0, 1]);
+    expect(seen.lastSecond).toBe(60);
+  });
+
+  it('waits twice as long after every finer level that failed, however late it did', () => {
+    // a card that slows down once it has drawn finely for 15 s, which is more windows than PATIENCE
+    let cool = 0;
+    const { changes, at } = play(900, (l, now) => {
+      if (l.scale < 1) cool = now;
+      return drawnIn(now - cool > 15000 ? 20 : 8)(l);
+    });
+    expect(changes).toEqual(changes.map((_, i) => (i + 1) % 2));
+    const coarse = at.flatMap((s, i) => (i % 2 ? [s - at[i - 1]] : []));
+    expect(coarse.length).toBeGreaterThan(3);
+    for (let i = 1; i < coarse.length; i++) expect(coarse[i]).toBeGreaterThan(1.8 * coarse[i - 1]);
   });
 
   it('lowers a slow renderer nobody named within seconds, and never leaves the last level where told', () => {
@@ -422,7 +453,8 @@ describe('maze-runner: drawing quality', () => {
         fenceSync: () => { if (lost) return null; made.push({}); return made.at(-1); },
         getSyncParameter: () => (signalled ? 4 : 3), deleteSync: () => { made.pop(); } } as unknown as Fences;
       const took: (number | null)[] = [];
-      const owed = new OwedFrame(gl, (ms) => took.push(ms), () => hidden);
+      const given: boolean[] = [];
+      const owed = new OwedFrame(gl, (ms, up) => { took.push(ms); given.push(up); }, () => hidden);
       expect(owed.busy).toBe(false);
       owed.sent(performance.now());
       vi.advanceTimersByTime(20 * LOOK_MS);
@@ -459,6 +491,8 @@ describe('maze-runner: drawing quality', () => {
       vi.advanceTimersByTime(2 * LOOK_MS);
       expect(owed.busy).toBe(false);
       expect(took.at(-1)).toBeNull();
+      // and only that one was not finished: the hidden page's was
+      expect(given).toEqual([false, false, false, true]);
       expect(made).toHaveLength(0);
     } finally {
       vi.useRealTimers();

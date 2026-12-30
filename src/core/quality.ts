@@ -36,8 +36,12 @@ export class Quality {
   /** The level last tried again, and the windows judged since the level changed. */
   private tried = -1;
   private age = 0;
-  /** A coarser level was no faster: the processor sets the pace, so it stays fine. */
-  private settled = false;
+  /**
+   * Windows to stay fine because a coarser level was no faster: the processor sets the pace, or a load
+   * rose just then, so it is tried again later, each time after twice as long.
+   */
+  private rest = 0;
+  private pause = PATIENCE;
 
   /** `coarse`: no graphics card draws. The last level then, for good: one fine frame can take seconds. */
   constructor(private readonly changed: (level: Level) => void = () => {}, readonly coarse = false) {
@@ -50,7 +54,7 @@ export class Quality {
 
   /** Report a frame: how long it took until it was finished, and how long after it the next one began. */
   frame(took: number, shown = took): void {
-    if (this.settled || this.coarse) return;
+    if (this.coarse) return;
     this.spent += shown;
     if (this.warm > 0) {
       this.warm = this.spent < ENOUGH_MS ? this.warm - 1 : 0;
@@ -69,12 +73,18 @@ export class Quality {
 
   private judge(own: number, seen: number): void {
     this.age++;
+    if (this.rest > 0) {
+      this.rest--;
+      return;
+    }
     const past = this.left.at(-1);
     if (past && !past.here) {
       past.here = own;
       if (own > past.fine * 0.95) {
         // coarser was no faster, so draw finely again
-        this.settled = true;
+        this.rest = this.pause;
+        this.pause *= 2;
+        this.left.pop();
         this.to(this.at - 1);
         return;
       }
@@ -82,10 +92,10 @@ export class Quality {
     if (seen > SLOW_MS) {
       this.good = 0;
       if (this.at === LEVELS.length - 1) return;
-      // too slow again soon after it was tried: this level itself is, not what else ran beside it
-      const again = this.tried === this.at && this.age <= PATIENCE;
+      const again = this.tried === this.at;
       if (again) this.patience *= 2;
-      this.left.push({ fine: own, here: 0, failed: again });
+      // too slow again soon after it was tried: this level itself is, not what else ran beside it
+      this.left.push({ fine: own, here: 0, failed: again && this.age <= PATIENCE });
       this.to(this.at + 1);
       return;
     }

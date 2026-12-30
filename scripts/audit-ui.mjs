@@ -961,7 +961,7 @@ try {
         if (desktop) await p.keyboard.press('KeyD');
         else await canvas.click({ position: { x: 40, y: 40 } });
         if (!await until(() => document.querySelector('#stage canvas')?.dataset.phase === 'play')) { fail(where, `a ${desktop ? 'key' : 'press'} did not start the race`); continue; }
-        // the views differ: a camera per player, each its own picture (the map is shown until one is drawn)
+        // the views differ: a camera per player, each its own picture
         if (!await until(() => document.querySelector('#stage canvas')?.dataset.drawn === 'yes')) fail(where, 'no frame of the garden was finished');
         const views = await canvas.evaluate((c, n) => {
           const g = c.getContext('2d');
@@ -1060,10 +1060,26 @@ try {
         await p.evaluate(() => document.fullscreenElement && document.exitFullscreen());
         // and the reader can leave it where no graphics card draws, as here (issue #217); this page's own
         // garden first, for the browser draws every page in one process
-        await p.goto(`${base}robots.txt`, { waitUntil: 'load' });
-        await auditLeaveFrames({ context, base, id: e.id, flat: 'binary-search', page, fail, log, where });
-        await auditFullPicture({ context, base, id: e.id, page, fail, log, where });
-        await auditQuality({ context, base, id: e.id, page, fail, log, where });
+        const ask = async (promise) => {
+          const got = await answered(promise);
+          if (got === HUNG) throw new Error(`the page did not answer in ${ANSWER_MS} ms`);
+          return got;
+        };
+        // a check that stopped leaves no garden running beside the next one
+        const opened = [];
+        const garden = { context, base, id: e.id, flat: 'binary-search', fail, log, where, ask,
+          page: async (...a) => { const q = await page(...a); opened.push(q); return q; } };
+        const checked = (what, run) => guarded(`${where} ${what}`, async () => {
+          try { await run(); } finally {
+            for (const q of opened.splice(0)) if (!q.isClosed()) await answered(q.close()).catch(() => {});
+          }
+        });
+        await checked('leave', async () => {
+          await p.goto(`${base}robots.txt`, { waitUntil: 'load' });
+          await auditLeaveFrames(garden);
+        });
+        await checked('full picture', () => auditFullPicture(garden));
+        await checked('quality', () => auditQuality(garden));
       }
 
       lap(label, 'data');
