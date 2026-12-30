@@ -1,0 +1,31 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "plucker-coordinates",
+  "note": "Reference cases written apart from algorithm.rhai: each pair of lines was chosen for how it lies and is checked by elimination on the four points (src/contract/plucker-coordinates.mjs), which shares no step with the script. The contract gate checks them against that oracle; the tests run the package on them.",
+  "cases": [
+    {"id":"reference-request","why":"The package example: around an axis one line passes on each side, one crosses it, one runs beside it and one lies on it.","input":{"lines":[[0,0,-5,0,0,5],[2,-3,0,2,3,1],[-2,-3,1,-2,3,0],[-4,0,0,4,0,0],[3,1,0,3,1,7],[0,0,9,0,0,2]]},"expect":{"sides":[120,-120,0,0,0,-48,-24,-42,-84,-24,-210,84,56,0,0],"relations":["counterclockwise","clockwise","meet","parallel","same","clockwise","clockwise","clockwise","clockwise","clockwise","clockwise","counterclockwise","counterclockwise","meet","parallel"]}},
+    {"id":"unit-turn","why":"The z axis and a line at distance 1 along +y: six times the volume of the unit corner is 1, counterclockwise seen from above.","input":{"lines":[[0,0,0,0,0,1],[1,0,0,1,1,0]]},"expect":{"sides":[1],"relations":["counterclockwise"]}},
+    {"id":"turned-around","why":"The same with the second line reversed: only the sign changes.","input":{"lines":[[0,0,0,0,0,1],[1,1,0,1,0,0]]},"expect":{"sides":[-1],"relations":["clockwise"]}},
+    {"id":"both-reversed","why":"Both lines reversed: the sign is back.","input":{"lines":[[0,0,1,0,0,0],[1,1,0,1,0,0]]},"expect":{"sides":[1],"relations":["counterclockwise"]}},
+    {"id":"longer-pieces","why":"The same two lines given by points 3 and 5 apart: 15 times the side product, the same side.","input":{"lines":[[0,0,-1,0,0,2],[1,-4,0,1,1,0]]},"expect":{"sides":[15],"relations":["counterclockwise"]}},
+    {"id":"meet-beyond-the-points","why":"The lines meet at (10, 0, 0), far outside both pairs of points: lines are asked about, not segments.","input":{"lines":[[0,0,0,1,0,0],[10,7,7,10,8,8]]},"expect":{"sides":[0],"relations":["meet"]}},
+    {"id":"meet-off-the-grid","why":"They meet at (1/2, 1/2, 1/2), which is no integer point.","input":{"lines":[[0,0,0,1,1,1],[1,0,0,0,1,1]]},"expect":{"sides":[0],"relations":["meet"]}},
+    {"id":"meet-at-a-given-point","why":"Three lines through (2, 3, 5): every pair meets there.","input":{"lines":[[2,3,5,0,0,0],[2,3,5,9,3,5],[-1,4,5,2,3,5]]},"expect":{"sides":[0,0,0],"relations":["meet","meet","meet"]}},
+    {"id":"parallel-other-way","why":"Parallel, given in opposite directions and different lengths.","input":{"lines":[[0,0,0,1,2,3],[5,9,13,1,1,1]]},"expect":{"sides":[0],"relations":["parallel"]}},
+    {"id":"same-line-other-points","why":"One line given by four different points, once backwards.","input":{"lines":[[1,1,1,3,5,7],[6,11,16,0,-1,-2]]},"expect":{"sides":[0],"relations":["same"]}},
+    {"id":"same-line-through-the-origin","why":"A line through the origin has moment 0; so has the other one, and both are the same.","input":{"lines":[[0,0,0,0,2,0],[0,-7,0,0,5,0]]},"expect":{"sides":[0],"relations":["same"]}},
+    {"id":"parallel-to-one-through-the-origin","why":"Moment 0 against a moment that is not.","input":{"lines":[[0,0,0,0,2,0],[1,0,0,1,1,0]]},"expect":{"sides":[0],"relations":["parallel"]}},
+    {"id":"miss-by-one-at-the-bound","why":"Four corners of the largest cube, one of them moved by one unit: the lines miss each other.","input":{"lines":[[-50000,-50000,-50000,50000,50000,50000],[50000,-50000,-50000,-50000,50000,49999]]},"expect":{"sides":[10000000000],"relations":["counterclockwise"]}},
+    {"id":"meet-at-the-bound","why":"Two diagonals of the largest cube: they meet in its centre.","input":{"lines":[[-50000,-50000,-50000,50000,50000,50000],[50000,-50000,-50000,-50000,50000,50000]]},"expect":{"sides":[0],"relations":["meet"]}},
+    {"id":"largest-side","why":"The edges of a tetrahedron in the corners of the largest cube.","input":{"lines":[[-50000,-50000,-50000,50000,50000,-50000],[50000,-50000,50000,-50000,50000,50000]]},"expect":{"sides":[-2000000000000000],"relations":["clockwise"]}}
+  ],
+  "refused": [
+    {"id":"one-line","why":"There is no pair to compare.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0]]}},
+    {"id":"too-many","why":"61 lines, one past the bound.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,0,0,1],[1,0,0,1,0,1],[2,0,0,2,0,1],[3,0,0,3,0,1],[4,0,0,4,0,1],[5,0,0,5,0,1],[6,0,0,6,0,1],[7,0,0,7,0,1],[8,0,0,8,0,1],[9,0,0,9,0,1],[10,0,0,10,0,1],[11,0,0,11,0,1],[12,0,0,12,0,1],[13,0,0,13,0,1],[14,0,0,14,0,1],[15,0,0,15,0,1],[16,0,0,16,0,1],[17,0,0,17,0,1],[18,0,0,18,0,1],[19,0,0,19,0,1],[20,0,0,20,0,1],[21,0,0,21,0,1],[22,0,0,22,0,1],[23,0,0,23,0,1],[24,0,0,24,0,1],[25,0,0,25,0,1],[26,0,0,26,0,1],[27,0,0,27,0,1],[28,0,0,28,0,1],[29,0,0,29,0,1],[30,0,0,30,0,1],[31,0,0,31,0,1],[32,0,0,32,0,1],[33,0,0,33,0,1],[34,0,0,34,0,1],[35,0,0,35,0,1],[36,0,0,36,0,1],[37,0,0,37,0,1],[38,0,0,38,0,1],[39,0,0,39,0,1],[40,0,0,40,0,1],[41,0,0,41,0,1],[42,0,0,42,0,1],[43,0,0,43,0,1],[44,0,0,44,0,1],[45,0,0,45,0,1],[46,0,0,46,0,1],[47,0,0,47,0,1],[48,0,0,48,0,1],[49,0,0,49,0,1],[50,0,0,50,0,1],[51,0,0,51,0,1],[52,0,0,52,0,1],[53,0,0,53,0,1],[54,0,0,54,0,1],[55,0,0,55,0,1],[56,0,0,56,0,1],[57,0,0,57,0,1],[58,0,0,58,0,1],[59,0,0,59,0,1],[60,0,0,60,0,1]]}},
+    {"id":"one-point","why":"The two points are the same: no line is given.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[4,5,6,4,5,6]]}},
+    {"id":"past-the-bound","why":"A coordinate one unit past 50 000.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[0,0,50001,1,1,1]]}},
+    {"id":"not-an-integer","why":"Half a unit: the sign would be a rounded one.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[0,0,0.5,1,1,1]]}},
+    {"id":"seven-numbers","why":"A seventh number would be ignored in silence: the request is not a list of lines.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[0,1,0,1,1,1,9]]}},
+    {"id":"five-numbers","why":"A line needs two points of three coordinates.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[0,0,0,1,1]]}}
+  ]
+}

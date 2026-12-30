@@ -18200,6 +18200,373 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:81e50f85b2536857fcd5698e7532e468074715c40ef89e3943603cc18ac37ec7",
+        "origin": {
+          "check": true,
+          "digest": "sha256:11724bb67292096976e024f3b7bc19fc1a9a3c3c7aa4d731bd0cd706c18ecd32",
+          "entry": "fibonacci-sphere",
+          "kind": "rhai",
+          "package": "fibonacci-sphere",
+          "path": "algorithms/fibonacci-sphere/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                2,
+                7
+              ],
+              [
+                7,
+                8
+              ],
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                9
+              ]
+            ],
+            "help": "undirected edges [from, to], at least one of them between two different vertices",
+            "label": "Edges",
+            "max_items": 4000,
+            "path": "edges",
+            "type": "json"
+          },
+          {
+            "default": 0,
+            "help": "the vertex that takes the first point, the highest of all",
+            "label": "Start",
+            "max": 399,
+            "min": 0,
+            "path": "start",
+            "type": "integer"
+          },
+          {
+            "default": 12,
+            "help": "how many points; the vertices are 0 to n − 1",
+            "label": "Vertices",
+            "max": 400,
+            "min": 2,
+            "path": "vertices",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "edges_examined",
+              "mean_edge_chord",
+              "mean_pair_chord",
+              "searches"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "from",
+              "vertex",
+              "x",
+              "y",
+              "z"
+            ],
+            "key": "placed",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                2,
+                7
+              ],
+              [
+                7,
+                8
+              ],
+              [
+                9,
+                10
+              ],
+              [
+                10,
+                11
+              ],
+              [
+                11,
+                9
+              ]
+            ],
+            "start": 0,
+            "vertices": 12
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.fibonacci-sphere",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "description": "undirected edges [from, to], at least one of them between two different vertices",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 4000,
+            "type": "array"
+          },
+          "start": {
+            "description": "the vertex that takes the first point, the highest of all",
+            "maximum": 399,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "vertices": {
+            "description": "how many points; the vertices are 0 to n − 1",
+            "maximum": 400,
+            "minimum": 2,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges",
+          "start",
+          "vertices"
+        ],
+        "title": "Fibonacci sphere layout request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "edges_examined": {
+            "type": "integer"
+          },
+          "mean_edge_chord": {
+            "type": "number"
+          },
+          "mean_pair_chord": {
+            "type": "number"
+          },
+          "placed": {
+            "items": {
+              "properties": {
+                "from": {
+                  "type": "integer"
+                },
+                "vertex": {
+                  "type": "integer"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "from",
+                "vertex",
+                "x",
+                "y",
+                "z"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "searches": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "edges_examined",
+          "mean_edge_chord",
+          "mean_pair_chord",
+          "placed",
+          "searches"
+        ],
+        "title": "Fibonacci sphere layout result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A home on the sphere for every vertex of a graph: points spread evenly by the golden angle, taken by the vertices in breadth-first order, and a measure of what that order is worth.",
+      "title": "Fibonacci sphere layout"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:9c65f2ec23d03444379d73624fd5257c50873c25666b67b569f439ed0b25cb6a",
         "origin": {
           "check": true,
@@ -19191,6 +19558,348 @@
       },
       "summary": "The shortest distance between every pair of vertices of a directed graph with weighted edges, negative weights allowed: enter the edges into a matrix, then in round k let every path pass through vertex k, keeping d[i][k] + d[k][j] wherever it beats d[i][j].",
       "title": "Floyd–Warshall"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:04d741e6b0f5f69f1fdd3be57ea1ee492358eb32d79d596a15bb32a6d0007798",
+        "origin": {
+          "check": true,
+          "digest": "sha256:9a66670b00194fe39a42fb1c491a6f74df2a2c1fca5ca6933dc4ab7be7982c7b",
+          "entry": "foucault-pendulum",
+          "kind": "rhai",
+          "package": "foucault-pendulum",
+          "path": "algorithms/foucault-pendulum/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.1,
+            "help": "the length of one step in seconds",
+            "label": "H",
+            "max": 0.1,
+            "min": 0.0001,
+            "path": "h",
+            "type": "number"
+          },
+          {
+            "default": 2.6,
+            "help": "ω₀, the rate of the swing in these equations when Ωz is 0, in radians a second",
+            "label": "Omega0",
+            "max": 10,
+            "min": 0.1,
+            "path": "omega0",
+            "type": "number"
+          },
+          {
+            "default": 0.165,
+            "help": "Ωz = Ω·sin(latitude), the Earth's turning about the vertical there, in radians a second",
+            "label": "Omega z",
+            "max": 10,
+            "min": -10,
+            "path": "omega_z",
+            "type": "number"
+          },
+          {
+            "default": [
+              0.2,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the bob's place and velocity [x, y, x′, y′] on the floor, x and y at most 1 rope length, x′ and y′ at most 10 a second",
+            "label": "Start",
+            "max_items": 4,
+            "path": "start",
+            "type": "json"
+          },
+          {
+            "default": 40,
+            "help": "how many steps are taken",
+            "label": "Steps",
+            "max": 400,
+            "min": 1,
+            "path": "steps",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "derivatives"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "energy",
+              "j",
+              "k",
+              "t",
+              "vx",
+              "vy",
+              "x",
+              "y"
+            ],
+            "key": "states",
+            "kind": "table"
+          },
+          {
+            "key": "turning_points",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "h": 0.1,
+            "omega0": 2.6,
+            "omega_z": 0.165,
+            "start": [
+              0.2,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "steps": 40
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "h": 0.1,
+            "omega0": 2.6,
+            "omega_z": 0.0,
+            "start": [
+              0.2,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "steps": 30
+          },
+          "name": "equator"
+        },
+        {
+          "input": {
+            "h": 0.05,
+            "omega0": 2.6,
+            "omega_z": 0.165,
+            "start": [
+              0.2,
+              0.0,
+              0.0,
+              -0.033
+            ],
+            "steps": 60
+          },
+          "name": "through_the_middle"
+        }
+      ],
+      "id": "algoglyph.foucault-pendulum",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "h": {
+            "description": "the length of one step in seconds",
+            "maximum": 0.1,
+            "minimum": 0.0001,
+            "type": "number"
+          },
+          "omega0": {
+            "description": "ω₀, the rate of the swing in these equations when Ωz is 0, in radians a second",
+            "maximum": 10,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "omega_z": {
+            "description": "Ωz = Ω·sin(latitude), the Earth's turning about the vertical there, in radians a second",
+            "maximum": 10,
+            "minimum": -10,
+            "type": "number"
+          },
+          "start": {
+            "description": "the bob's place and velocity [x, y, x′, y′] on the floor, x and y at most 1 rope length, x′ and y′ at most 10 a second",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "type": "array"
+          },
+          "steps": {
+            "description": "how many steps are taken",
+            "maximum": 400,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "h",
+          "omega0",
+          "omega_z",
+          "start",
+          "steps"
+        ],
+        "title": "Foucault's Rosette request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "derivatives": {
+            "type": "integer"
+          },
+          "states": {
+            "items": {
+              "properties": {
+                "energy": {
+                  "type": "number"
+                },
+                "j": {
+                  "type": "number"
+                },
+                "k": {
+                  "type": "integer"
+                },
+                "t": {
+                  "type": "number"
+                },
+                "vx": {
+                  "type": "number"
+                },
+                "vy": {
+                  "type": "number"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "energy",
+                "j",
+                "k",
+                "t",
+                "vx",
+                "vy",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "turning_points": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "derivatives",
+          "states",
+          "turning_points"
+        ],
+        "title": "Foucault's Rosette result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A small swing on the turning Earth, in the floor's own frame, by the classical fourth-order Runge–Kutta method, with every state it computes in the answer.",
+      "title": "Foucault's Rosette"
     },
     {
       "catalogue": [],
@@ -33411,6 +34120,340 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:a003fe26258d628f35fd3bff160613c66f711668579499213ae70dee0a099a23",
+        "origin": {
+          "check": true,
+          "digest": "sha256:f1ebd8c42db60b2a76d573aa7bb15753d74f61fa55bbb052b10e29fc6c4fd1d8",
+          "entry": "plucker-coordinates",
+          "kind": "rhai",
+          "package": "plucker-coordinates",
+          "path": "algorithms/plucker-coordinates/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              [
+                0,
+                0,
+                -5,
+                0,
+                0,
+                5
+              ],
+              [
+                2,
+                -3,
+                0,
+                2,
+                3,
+                1
+              ],
+              [
+                -2,
+                -3,
+                1,
+                -2,
+                3,
+                0
+              ],
+              [
+                -4,
+                0,
+                0,
+                4,
+                0,
+                0
+              ],
+              [
+                3,
+                1,
+                0,
+                3,
+                1,
+                7
+              ],
+              [
+                0,
+                0,
+                9,
+                0,
+                0,
+                2
+              ]
+            ],
+            "help": "lines [x1, y1, z1, x2, y2, z2] through two points on integers of at most 50 000 in size",
+            "label": "Lines",
+            "max_items": 60,
+            "path": "lines",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "coplanar",
+              "multiplications",
+              "passing",
+              "side_products"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "coordinates",
+            "kind": "grid"
+          },
+          {
+            "columns": [
+              "i",
+              "j",
+              "relation",
+              "side"
+            ],
+            "key": "pairs",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "lines": [
+              [
+                0,
+                0,
+                -5,
+                0,
+                0,
+                5
+              ],
+              [
+                2,
+                -3,
+                0,
+                2,
+                3,
+                1
+              ],
+              [
+                -2,
+                -3,
+                1,
+                -2,
+                3,
+                0
+              ],
+              [
+                -4,
+                0,
+                0,
+                4,
+                0,
+                0
+              ],
+              [
+                3,
+                1,
+                0,
+                3,
+                1,
+                7
+              ],
+              [
+                0,
+                0,
+                9,
+                0,
+                0,
+                2
+              ]
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.plucker-coordinates",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "description": "lines [x1, y1, z1, x2, y2, z2] through two points on integers of at most 50 000 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 60,
+            "type": "array"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "title": "Plücker line coordinates request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "coplanar": {
+            "type": "integer"
+          },
+          "multiplications": {
+            "type": "integer"
+          },
+          "pairs": {
+            "items": {
+              "properties": {
+                "i": {
+                  "type": "integer"
+                },
+                "j": {
+                  "type": "integer"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "side": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "i",
+                "j",
+                "relation",
+                "side"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "passing": {
+            "type": "integer"
+          },
+          "side_products": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "coordinates",
+          "coplanar",
+          "multiplications",
+          "pairs",
+          "passing",
+          "side_products"
+        ],
+        "title": "Plücker line coordinates result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "Six numbers for a line in space, and from them how two lines pass each other: one sum of six products, the side product, with no intersection computed and no division.",
+      "title": "Plücker line coordinates"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:7eac956c5d6d235ce942e2760dd563ec7870042aab9a003349ada1bd21e99fc0",
         "origin": {
           "check": true,
@@ -36159,6 +37202,540 @@
       },
       "summary": "Turns a row of symbols into a smooth line in which every symbol can still be read by itself.",
       "title": "Raised-cosine pulse shaping"
+    },
+    {
+      "catalogue": [],
+      "cell": {
+        "contract_digest": "sha256:866b7fcac8bdaf54f7fca0898d8b11ba36bfeebe77355b569f422b866837801b",
+        "origin": {
+          "check": true,
+          "digest": "sha256:f22b69e5c6d043d45e92169a861c459091693bb2c86224c91d72cac7c60628c1",
+          "entry": "ray-casting-bvh",
+          "kind": "rhai",
+          "package": "ray-casting-bvh",
+          "path": "algorithms/ray-casting-bvh/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 1,
+            "help": "the most triangles a leaf holds without trying a split",
+            "label": "Leaf",
+            "max": 16,
+            "min": 1,
+            "path": "leaf",
+            "step": 1,
+            "type": "integer"
+          },
+          {
+            "default": [
+              [
+                1,
+                1,
+                -3,
+                0,
+                0,
+                1
+              ],
+              [
+                7,
+                4,
+                20,
+                0,
+                0,
+                -2
+              ],
+              [
+                2,
+                2,
+                8,
+                1,
+                0,
+                1
+              ]
+            ],
+            "help": "the rays [ox, oy, oz, dx, dy, dz], whole numbers of at most 100 in size, the direction not zero",
+            "label": "Rays",
+            "max_items": 32,
+            "path": "rays",
+            "type": "json"
+          },
+          {
+            "default": "median",
+            "help": "how the tree is split: object median, surface area heuristic, or no tree",
+            "label": "Split",
+            "options": [
+              "median",
+              "sah",
+              "none"
+            ],
+            "path": "split",
+            "type": "string"
+          },
+          {
+            "default": [
+              [
+                3,
+                3,
+                6,
+                9,
+                3,
+                9,
+                3,
+                9,
+                6
+              ],
+              [
+                0,
+                0,
+                6,
+                6,
+                0,
+                6,
+                0,
+                6,
+                6
+              ],
+              [
+                3,
+                3,
+                15,
+                9,
+                3,
+                21,
+                3,
+                9,
+                18
+              ],
+              [
+                9,
+                0,
+                12,
+                15,
+                0,
+                15,
+                9,
+                6,
+                18
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                12,
+                6,
+                6,
+                15
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                15,
+                6,
+                6,
+                12
+              ]
+            ],
+            "help": "the triangles [ax, ay, az, bx, by, bz, cx, cy, cz], whole numbers of at most 100 in size",
+            "label": "Triangles",
+            "max_items": 64,
+            "path": "triangles",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "triangle_tests",
+              "box_tests",
+              "brute_tests",
+              "leaves",
+              "depth"
+            ],
+            "kind": "readouts"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "leaf": 1,
+            "rays": [
+              [
+                1,
+                1,
+                -3,
+                0,
+                0,
+                1
+              ],
+              [
+                7,
+                4,
+                20,
+                0,
+                0,
+                -2
+              ],
+              [
+                2,
+                2,
+                8,
+                1,
+                0,
+                1
+              ]
+            ],
+            "split": "median",
+            "triangles": [
+              [
+                3,
+                3,
+                6,
+                9,
+                3,
+                9,
+                3,
+                9,
+                6
+              ],
+              [
+                0,
+                0,
+                6,
+                6,
+                0,
+                6,
+                0,
+                6,
+                6
+              ],
+              [
+                3,
+                3,
+                15,
+                9,
+                3,
+                21,
+                3,
+                9,
+                18
+              ],
+              [
+                9,
+                0,
+                12,
+                15,
+                0,
+                15,
+                9,
+                6,
+                18
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                12,
+                6,
+                6,
+                15
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                15,
+                6,
+                6,
+                12
+              ]
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.ray-casting-bvh",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "leaf": {
+            "description": "the most triangles a leaf holds without trying a split",
+            "maximum": 16,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rays": {
+            "description": "the rays [ox, oy, oz, dx, dy, dz], whole numbers of at most 100 in size, the direction not zero",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "split": {
+            "description": "how the tree is split: object median, surface area heuristic, or no tree",
+            "enum": [
+              "median",
+              "sah",
+              "none"
+            ],
+            "type": "string"
+          },
+          "triangles": {
+            "description": "the triangles [ax, ay, az, bx, by, bz, cx, cy, cz], whole numbers of at most 100 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 64,
+            "type": "array"
+          }
+        },
+        "required": [
+          "leaf",
+          "rays",
+          "split",
+          "triangles"
+        ],
+        "title": "Ray casting with a bounding volume hierarchy request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "box_tests": {
+            "type": "integer"
+          },
+          "brute_tests": {
+            "type": "integer"
+          },
+          "depth": {
+            "type": "integer"
+          },
+          "hits": {
+            "items": {
+              "properties": {
+                "time": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "triangle": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "time",
+                "triangle"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "leaves": {
+            "type": "integer"
+          },
+          "nodes": {
+            "items": {
+              "properties": {
+                "box": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "depth": {
+                  "type": "integer"
+                },
+                "first": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "box",
+                "count",
+                "depth",
+                "first"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "order": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "box": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "nearest": {
+                  "type": "integer"
+                },
+                "node": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "ray": {
+                  "type": "integer"
+                },
+                "tests": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "box",
+                "nearest",
+                "node",
+                "outcome",
+                "ray",
+                "tests"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "triangle_tests": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "box_tests",
+          "brute_tests",
+          "depth",
+          "hits",
+          "leaves",
+          "nodes",
+          "order",
+          "steps",
+          "triangle_tests"
+        ],
+        "title": "Ray casting with a bounding volume hierarchy result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The nearest triangle each ray meets, found through a tree of boxes that lets the ray skip almost every other triangle.",
+      "title": "Ray casting with a bounding volume hierarchy"
     },
     {
       "catalogue": [],

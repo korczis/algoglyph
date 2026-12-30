@@ -3109,6 +3109,7 @@ export const CERTIFIED = {
  * cannot be certified. A new tool fails test/mcp-certificates.test.ts until it is in one of the two.
  */
 export const UNCERTIFIED = {
+  'algoglyph_foucault-pendulum': { status: 'candidate', certificate: 'every listed state is one exact Runge–Kutta step from the state before it, within what 19 roundings can do, computed in whole numbers; the contract oracle already judges them so' },
   'algoglyph_bellman-ford': { status: 'candidate', certificate: 'distances that satisfy every edge and are attained by the parent tree; a negative cycle given as real edges with negative sum' },
   'algoglyph_floyd-warshall': { status: 'candidate', certificate: 'per source, potentials that satisfy every edge and are attained by a path; a negative cycle given as real edges' },
   'algoglyph_breadth-first-search': { status: 'candidate', certificate: 'a path of unit steps through open cells whose length equals the BFS layer of the goal, layers differing by at most one across every open edge' },
@@ -3128,6 +3129,8 @@ export const UNCERTIFIED = {
   'algoglyph_huffman-coding': { status: 'candidate', certificate: 'no code is a prefix of another, Kraft’s sum is exactly 1, the bits decode to the message, and the encoded length equals the sum of merge weights taken from two sorted queues, the least of any prefix code by Huffman’s theorem' },
   'algoglyph_merkle-tree': { status: 'candidate', certificate: 'the root recomputed by recursion from the blocks, every inclusion proof climbed to it, the blocks sent exactly those that differ word by word, and each audit stopping at the entry tampered with' },
   'algoglyph_ccw-intersection': { status: 'candidate', certificate: 'every pair decided again by solving for the meeting point in exact integer fractions; the listed pairs are exactly the meeting ones' },
+  'algoglyph_plucker-coordinates': { status: 'candidate', certificate: 'every pair decided again from the points as a signed tetrahedron volume and, when it is zero, by the directions and the way between the lines; every moment taken again at the other point' },
+  'algoglyph_fibonacci-sphere': { status: 'candidate', certificate: 'every point found again from powers of one rotation, every distance from two heights and the turn between them, and the order judged by its keys: the place of the first neighbour and the row of the edge, rising within each search' },
   'algoglyph_point-in-polygon': { status: 'candidate', certificate: 'each point off the boundary gets the parity of an upward ray, a ray in another direction; each count’s parity is its answer' },
   'algoglyph_simple-closed-path': { status: 'candidate', certificate: 'the path visits every point once, and no two edges share a point but neighbours at their common vertex, each pair solved exactly' },
   'algoglyph_gift-wrapping': { status: 'candidate', certificate: 'distinct input corners from the lowest point, every point on or left of every edge, every corner a strict left turn; h(n − 2) tests' },
@@ -3153,6 +3156,7 @@ export const UNCERTIFIED = {
   'algoglyph_binary-search': { status: 'candidate', certificate: 'an index holding the key, or two neighbours that bracket it in the ascending list' },
   'algoglyph_geofence-margin': { status: 'candidate', certificate: 'the point of the nearest edge that attains the margin, no edge nearer, and for a polygon the winding number over integers whose parity is the sign; the contract oracle already judges all three' },
   'algoglyph_civil-days': { status: 'candidate', certificate: 'the day count by whole years and months from year 0, which shares no step with the eras, and the date the to-date row turns it back into' },
+  'algoglyph_ray-casting-bvh': { status: 'candidate', certificate: 'for each ray the named triangle and its two weights, whose point is the ray’s point at the time given, and for every other triangle that it is met no earlier; the contract oracle already judges both by brute force' },
   'algoglyph_interval-cover': { status: 'candidate', certificate: 'for a true answer, the intervals of a chain from lo to hi each starting within the one before; for a false one, the half-integer point just past the reach that no interval holds' },
   'algoglyph_counting-sort': { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },
   algoglyph_heapsort: { status: 'candidate', certificate: 'the output is ascending and a permutation of the input (equal multisets)' },

@@ -48,8 +48,10 @@ import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_euler_tour from './euler-tour.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
 import * as m_farrow_interpolator from './farrow-interpolator.mjs';
+import * as m_fibonacci_sphere from './fibonacci-sphere.mjs';
 import * as m_flanger_chorus from './flanger-chorus.mjs';
 import * as m_floyd_warshall from './floyd-warshall.mjs';
+import * as m_foucault_pendulum from './foucault-pendulum.mjs';
 import * as m_geofence_margin from './geofence-margin.mjs';
 import * as m_gibbs_sampling from './gibbs-sampling.mjs';
 import * as m_gift_wrapping from './gift-wrapping.mjs';
@@ -88,6 +90,7 @@ import * as m_ownership_cycles from './ownership-cycles.mjs';
 import * as m_pair_insertion_sort from './pair-insertion-sort.mjs';
 import * as m_path_compression from './path-compression.mjs';
 import * as m_pcg_random from './pcg-random.mjs';
+import * as m_plucker_coordinates from './plucker-coordinates.mjs';
 import * as m_point_in_polygon from './point-in-polygon.mjs';
 import * as m_poisson_grid from './poisson-grid.mjs';
 import * as m_polyphase_resampler from './polyphase-resampler.mjs';
@@ -96,6 +99,7 @@ import * as m_quick_union from './quick-union.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
 import * as m_raised_cosine_pulse_shaping from './raised-cosine-pulse-shaping.mjs';
+import * as m_ray_casting_bvh from './ray-casting-bvh.mjs';
 import * as m_rds_block_sync from './rds-block-sync.mjs';
 import * as m_rejection_sampling from './rejection-sampling.mjs';
 import * as m_roots_and_logarithms from './roots-and-logarithms.mjs';
@@ -175,8 +179,10 @@ export const MODULES = {
   'euler-tour.mjs': m_euler_tour,
   'exchange-sort.mjs': m_exchange_sort,
   'farrow-interpolator.mjs': m_farrow_interpolator,
+  'fibonacci-sphere.mjs': m_fibonacci_sphere,
   'flanger-chorus.mjs': m_flanger_chorus,
   'floyd-warshall.mjs': m_floyd_warshall,
+  'foucault-pendulum.mjs': m_foucault_pendulum,
   'geofence-margin.mjs': m_geofence_margin,
   'gibbs-sampling.mjs': m_gibbs_sampling,
   'gift-wrapping.mjs': m_gift_wrapping,
@@ -215,6 +221,7 @@ export const MODULES = {
   'pair-insertion-sort.mjs': m_pair_insertion_sort,
   'path-compression.mjs': m_path_compression,
   'pcg-random.mjs': m_pcg_random,
+  'plucker-coordinates.mjs': m_plucker_coordinates,
   'point-in-polygon.mjs': m_point_in_polygon,
   'poisson-grid.mjs': m_poisson_grid,
   'polyphase-resampler.mjs': m_polyphase_resampler,
@@ -223,6 +230,7 @@ export const MODULES = {
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,
   'raised-cosine-pulse-shaping.mjs': m_raised_cosine_pulse_shaping,
+  'ray-casting-bvh.mjs': m_ray_casting_bvh,
   'rds-block-sync.mjs': m_rds_block_sync,
   'rejection-sampling.mjs': m_rejection_sampling,
   'roots-and-logarithms.mjs': m_roots_and_logarithms,

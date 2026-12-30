@@ -60,8 +60,6 @@ const CONTRAST: f32 = 2.5;
 const DEAD_ZONE: f32 = 0.12;
 /// A run shorter than this, in microseconds, is a splinter of noise.
 const SPLINTER_US: f32 = 40.0;
-/// A sample past this, or not a number, counts as silence.
-const MAX_SAMPLE: f32 = 1e15;
 
 /// A burst received.
 #[derive(Clone, Debug, PartialEq)]
@@ -150,6 +148,8 @@ pub struct BurstReceiver {
     power: Vec<f32>,
     noise: Vec<f32>,
     frames: u32,
+    /// The frames that still begin the noise afresh.
+    begins: u32,
     /// The magnitude of each bin that holds the radio's own DC, a frame ago.
     centre: [f32; 2 * DC_BINS + 1],
     /// How far each went up or down since, as a power.
@@ -202,6 +202,7 @@ impl BurstReceiver {
             power: vec![0.0; size],
             noise: vec![0.0; size],
             frames: 0,
+            begins: 1,
             centre: [0.0; 2 * DC_BINS + 1],
             moved: [0.0; 2 * DC_BINS + 1],
             swing: 0.0,
@@ -271,9 +272,7 @@ impl BurstReceiver {
             let (now, later) = iq.split_at(iq.len().min(size - self.filled));
             let at = BEFORE * size + self.filled;
             for (to, x) in self.raw[at..].iter_mut().zip(now) {
-                // false for NaN too
-                let good = (x.re.abs() <= MAX_SAMPLE) & (x.im.abs() <= MAX_SAMPLE);
-                *to = if good { *x } else { C32::default() };
+                *to = x.or_silence();
             }
             self.filled += now.len();
             if self.filled == size {
@@ -291,6 +290,7 @@ impl BurstReceiver {
         self.look();
         self.swing();
         self.see();
+        self.begin();
         let first = size / 2 - DC_BINS;
         for i in (0..self.open.len()).rev() {
             let (bin, reach) = (self.bin(self.open[i].hz), self.bins(APART_HZ / 4.0));
@@ -425,18 +425,35 @@ impl BurstReceiver {
         }
     }
 
+    /// Take the noise from the middle bin of the first frame that has any: the mean of noise is its
+    /// median over ln 2.
+    fn begin(&mut self) {
+        if self.begins == 0 {
+            return;
+        }
+        let mut sorted = self.power.clone();
+        let mid = sorted.len() / 2;
+        let (_, m, _) = sorted.select_nth_unstable_by(mid, f32::total_cmp);
+        self.noise
+            .fill((*m / core::f32::consts::LN_2).max(f32::MIN_POSITIVE));
+        // the first frame after silence may be silence for the most part, so the next begins again
+        self.begins = if self.silent() { 2 } else { self.begins - 1 };
+    }
+
+    /// Nothing at all came in: a radio that is starting or pausing, or samples that were none.
+    fn silent(&self) -> bool {
+        self.power.iter().all(|&p| p == 0.0)
+    }
+
     /// Each bin's noise follows its power, and only creeps up under what stands on it: between its
     /// pulses a burst is weak, not absent, and would teach a noise that hides the rest of it.
+    /// Silence teaches nothing: from there the noise would creep for minutes to where it was, and
+    /// every bin would stand out of it until then.
     fn learn(&mut self) {
-        if self.frames == 0 {
-            // begin from the middle bin: the mean of noise is its median over ln 2
-            let mut sorted = self.power.clone();
-            let mid = sorted.len() / 2;
-            let (_, m, _) = sorted.select_nth_unstable_by(mid, f32::total_cmp);
-            self.noise
-                .fill((*m / core::f32::consts::LN_2).max(f32::MIN_POSITIVE));
-        }
         self.frames = self.frames.saturating_add(1);
+        if self.silent() {
+            return;
+        }
         let apart = self.bins(APART_HZ);
         for k in 0..self.noise.len() {
             let (n, p) = (self.noise[k], self.power[k]);
