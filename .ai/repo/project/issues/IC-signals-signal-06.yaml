@@ -6,7 +6,7 @@ title: "Signals and sound: batch 6, the signal plates"
 slug: signals-and-sound-batch-6-signal-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: gardner-timing-recovery, gold-codes, matched-filter, ofdm-modulation, qam-modulation, raised-cosine-pulse-shaping, bandpass-sampling, cic-decimator, delta-sigma-modulation, farrow-interpolator, halfband-decimation, lagrange-fractional-delay, lanczos-resampling, noise-shaping, polyphase-resampler, quantisation-noise, sinc-interpolation, bartlett-method."
+objective: "Make live, each with its Rhai package: gardner-timing-recovery, gold-codes, matched-filter, ofdm-modulation, qam-modulation, raised-cosine-pulse-shaping, bandpass-sampling, delta-sigma-modulation, farrow-interpolator, lagrange-fractional-delay, lanczos-resampling, noise-shaping, quantisation-noise, sinc-interpolation."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/signal/gardner-timing-recovery.ts
@@ -30,18 +30,12 @@ scope:
   - src/kernels/signal/bandpass-sampling.ts
   - algorithms/bandpass-sampling
   - catalogue/entries/bandpass-sampling.md
-  - src/kernels/signal/cic-decimator.ts
-  - algorithms/cic-decimator
-  - catalogue/entries/cic-decimator.md
   - src/kernels/signal/delta-sigma-modulation.ts
   - algorithms/delta-sigma-modulation
   - catalogue/entries/delta-sigma-modulation.md
   - src/kernels/signal/farrow-interpolator.ts
   - algorithms/farrow-interpolator
   - catalogue/entries/farrow-interpolator.md
-  - src/kernels/signal/halfband-decimation.ts
-  - algorithms/halfband-decimation
-  - catalogue/entries/halfband-decimation.md
   - src/kernels/signal/lagrange-fractional-delay.ts
   - algorithms/lagrange-fractional-delay
   - catalogue/entries/lagrange-fractional-delay.md
@@ -51,18 +45,12 @@ scope:
   - src/kernels/signal/noise-shaping.ts
   - algorithms/noise-shaping
   - catalogue/entries/noise-shaping.md
-  - src/kernels/signal/polyphase-resampler.ts
-  - algorithms/polyphase-resampler
-  - catalogue/entries/polyphase-resampler.md
   - src/kernels/signal/quantisation-noise.ts
   - algorithms/quantisation-noise
   - catalogue/entries/quantisation-noise.md
   - src/kernels/signal/sinc-interpolation.ts
   - algorithms/sinc-interpolation
   - catalogue/entries/sinc-interpolation.md
-  - src/kernels/signal/bartlett-method.ts
-  - algorithms/bartlett-method
-  - catalogue/entries/bartlett-method.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

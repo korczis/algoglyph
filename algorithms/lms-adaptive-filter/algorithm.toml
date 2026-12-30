@@ -1,0 +1,133 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "lms-adaptive-filter"
+title = "LMS adaptive filter"
+status = "live"
+engine = "signal"
+taxonomy = "signals/adaptive"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "wanted"
+label = "Wanted"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "weights"
+label = "Weights"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "normalised"
+label = "Normalised"
+kind = "toggle"
+value = false
+
+[[flow.params]]
+key = "rate"
+label = "Rate"
+kind = "range"
+min = 0
+max = 2
+step = 0.002
+value = 0.25
+
+[[flow.params]]
+key = "taps"
+label = "Taps"
+kind = "range"
+min = 1
+max = 32
+step = 1
+value = 2
+
+[capability]
+id = "algoglyph.lms-adaptive-filter"
+tool = "algoglyph_lms-adaptive-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/lms-adaptive-filter/algorithm.rhai"
+digest = "sha256:74a350fa4bcea40cf50ef72ecb36f148cd58eacafac43a0d8635fb17b93ab4fd"
+contract_digest = "sha256:0347232458f296129b257a12909278ed88d826ba30f710a51c59ca77ec912765"
+check = true
+
+[[capability.params]]
+default = false
+help = "whether the step is divided by the power of the samples held"
+label = "Normalised"
+path = "normalised"
+type = "boolean"
+
+[[capability.params]]
+default = 0.25
+help = "the size of a step, 0 to 2; too large a one makes the weights run away"
+label = "Rate"
+max = 2
+min = 0
+path = "rate"
+type = "number"
+
+[[capability.params]]
+default = [1, 0, -1, 2, 1, -1]
+help = "the input, 1 to 2048 values within ±1000"
+label = "Samples"
+max_items = 2048
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = 2
+help = "how many of the last samples are weighed, 1 to 32"
+label = "Taps"
+max = 32
+min = 1
+path = "taps"
+type = "integer"
+
+[[capability.params]]
+default = [2, 1, -2, 3, 4, -1]
+help = "the value wanted at every sample, as many, within ±1000"
+label = "Wanted"
+max_items = 2048
+path = "wanted"
+type = "json"
+
+[[capability.views]]
+columns = ["error", "guess", "n", "power"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "weights"
+kind = "chart"

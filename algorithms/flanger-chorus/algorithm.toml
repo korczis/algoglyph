@@ -1,0 +1,157 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "flanger-chorus"
+title = "Flanger and chorus"
+status = "live"
+engine = "signal"
+taxonomy = "signals/effects"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["longest"]
+
+[[flow.params]]
+key = "delay"
+label = "Delay"
+kind = "range"
+min = 1
+max = 1024
+step = 1.023
+value = 1
+
+[[flow.params]]
+key = "feedback"
+label = "Feedback"
+kind = "range"
+min = -0.95
+max = 0.95
+step = 0.0019
+value = 0
+
+[[flow.params]]
+key = "mix"
+label = "Mix"
+kind = "range"
+min = -1
+max = 1
+step = 0.002
+value = 1
+
+[[flow.params]]
+key = "period"
+label = "Period"
+kind = "range"
+min = 2
+max = 1000000
+step = 1
+value = 8
+
+[[flow.params]]
+key = "sweep"
+label = "Sweep"
+kind = "range"
+min = 0
+max = 1024
+step = 1.024
+value = 2
+
+[capability]
+id = "algoglyph.flanger-chorus"
+tool = "algoglyph_flanger-chorus"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/flanger-chorus/algorithm.rhai"
+digest = "sha256:2b59a1dd3271c50bf9563903b7f91d029a3d43e16c796e875167233e580a81a5"
+contract_digest = "sha256:9c65f2ec23d03444379d73624fd5257c50873c25666b67b569f439ed0b25cb6a"
+check = true
+
+[[capability.params]]
+default = 1
+help = "the shortest delay in samples, 1 to 1024"
+label = "Delay"
+max = 1024
+min = 1
+path = "delay"
+type = "number"
+
+[[capability.params]]
+default = 0
+help = "how much of the copy is fed in again, -0.95 to 0.95"
+label = "Feedback"
+max = 0.95
+min = -0.95
+path = "feedback"
+type = "number"
+
+[[capability.params]]
+default = 1
+help = "how much of the copy is added to the sound, -1 to 1"
+label = "Mix"
+max = 1
+min = -1
+path = "mix"
+type = "number"
+
+[[capability.params]]
+default = 8
+help = "the samples of one way up and down, 2 to 1000000"
+label = "Period"
+max = 1000000
+min = 2
+path = "period"
+type = "integer"
+
+[[capability.params]]
+default = [8, 0, 0, 0, 8, 0, 0, 0]
+help = "the sound, 1 to 4096 values within ±1e6"
+label = "Samples"
+max_items = 4096
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = 2
+help = "how many samples longer the delay grows, 0 to 1024"
+label = "Sweep"
+max = 1024
+min = 0
+path = "sweep"
+type = "number"
+
+[[capability.views]]
+keys = ["longest"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["copy", "fed", "late", "n", "value"]
+key = "steps"
+kind = "table"

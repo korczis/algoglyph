@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 7095063fab9c0fc5bdf0d8c8a2a09518d4f3a7866ef14f53db29bd973e23ecb3
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  From an empty history the output with feedback stays under an explicit bound for every sweep, and the
+  interpolated tap never exceeds its neighbours in size.
+open:
+  - point: mean_between bounds the size and does not say that the tap lies between its two samples.
+    why: True. The bound on the size is what the theorem on the output uses.
+  - point: Odd periods never reach the peak of the triangle, and no theorem fixes the delay schedule or the index of the tap.
+    why: True. The contract judges the delay of every sample, and the oracle adds the rounds up without the loop.
+  - point: The trace and the longest delay are not modelled.
+    why: True. The contract judges both.

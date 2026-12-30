@@ -1,0 +1,67 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "state-variable-filter"
+title = "State-variable filter"
+status = "live"
+engine = "signal"
+taxonomy = "signals/filters"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the result has no numeric field for a port"
+
+[capability]
+id = "algoglyph.state-variable-filter"
+tool = "algoglyph_state-variable-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/state-variable-filter/algorithm.rhai"
+digest = "sha256:423e9e11574debadf1195f23c758d41710c996d0b6609f193933771b28daccaa"
+contract_digest = "sha256:70b16da22a18c2c0733914564a9daa7c7e615226fb20f49500a157d645c19fa6"
+check = true
+
+[[capability.params]]
+default = 0.5
+help = "one over the resonance, 0 to 10; 1.414 has no peak, 0 rings for ever"
+label = "Damping"
+max = 10
+min = 0
+path = "damping"
+type = "number"
+
+[[capability.params]]
+default = [0.5]
+help = "tan(pi · frequency / rate), 0 to 1000: one value, or one for each sample"
+label = "Pulls"
+max_items = 4096
+path = "pulls"
+type = "json"
+
+[[capability.params]]
+default = [4, 0, 0, 0, 0, 0, 0, 0]
+help = "the sound, 1 to 4096 values within ±1e6"
+label = "Samples"
+max_items = 4096
+path = "samples"
+type = "json"
+
+[[capability.views]]
+columns = ["band", "energy", "high", "low", "n", "share"]
+key = "steps"
+kind = "table"

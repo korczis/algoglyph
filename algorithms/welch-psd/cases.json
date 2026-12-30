@@ -1,0 +1,267 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "welch-psd",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions: the autocorrelation of the weighted segments and its cosine sum, without any transform. Segments of two and of four samples have only whole cosines. cases.lean proves every value for the transform by butterflies. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "two-segments",
+      "why": "the mean and the difference of every pair",
+      "input": {
+        "samples": [
+          1,
+          1,
+          3,
+          1
+        ],
+        "rate": 1,
+        "segment": 2,
+        "hop": 2,
+        "window": "rect"
+      },
+      "expect": {
+        "depth": 1,
+        "count": 2,
+        "halves": [
+          2,
+          2
+        ],
+        "nums": [
+          5,
+          1
+        ],
+        "dens": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a-swing",
+      "why": "all the power at half the rate",
+      "input": {
+        "samples": [
+          1,
+          -1,
+          1,
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ],
+        "rate": 1,
+        "segment": 4,
+        "hop": 4,
+        "window": "rect"
+      },
+      "expect": {
+        "depth": 2,
+        "count": 2,
+        "halves": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "nums": [
+          0,
+          0,
+          4
+        ],
+        "dens": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a-quarter-tone",
+      "why": "a tone at a quarter of the rate, at the middle place",
+      "input": {
+        "samples": [
+          2,
+          0,
+          -2,
+          0,
+          2,
+          0,
+          -2,
+          0
+        ],
+        "rate": 4,
+        "segment": 4,
+        "hop": 2,
+        "window": "rect"
+      },
+      "expect": {
+        "depth": 2,
+        "count": 3,
+        "halves": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "nums": [
+          0,
+          2,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "hann-overlapping",
+      "why": "faded ends, each segment half over the last",
+      "input": {
+        "samples": [
+          1,
+          1,
+          3,
+          1,
+          0,
+          -2,
+          1,
+          1
+        ],
+        "rate": 8,
+        "segment": 4,
+        "hop": 2,
+        "window": "hann"
+      },
+      "expect": {
+        "depth": 2,
+        "count": 3,
+        "halves": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "nums": [
+          11,
+          29,
+          13
+        ],
+        "dens": [
+          24,
+          36,
+          72
+        ]
+      }
+    },
+    {
+      "id": "a-quarter-hop",
+      "why": "four times over",
+      "input": {
+        "samples": [
+          4,
+          1,
+          -2,
+          0,
+          3,
+          5,
+          -1
+        ],
+        "rate": 2,
+        "segment": 4,
+        "hop": 1,
+        "window": "hann"
+      },
+      "expect": {
+        "depth": 2,
+        "count": 4,
+        "halves": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "nums": [
+          275,
+          73,
+          91
+        ],
+        "dens": [
+          48,
+          8,
+          48
+        ]
+      }
+    },
+    {
+      "id": "the-rest-is-left",
+      "why": "the last samples do not fill a segment",
+      "input": {
+        "samples": [
+          3,
+          1,
+          2,
+          2,
+          100
+        ],
+        "rate": 1,
+        "segment": 4,
+        "hop": 4,
+        "window": "rect"
+      },
+      "expect": {
+        "depth": 2,
+        "count": 1,
+        "halves": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "nums": [
+          16,
+          1,
+          1
+        ],
+        "dens": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "hann-of-two",
+      "why": "the first weight is nothing",
+      "input": {
+        "samples": [
+          5,
+          1,
+          5,
+          3
+        ],
+        "rate": 1,
+        "segment": 2,
+        "hop": 1,
+        "window": "hann"
+      },
+      "expect": {
+        "depth": 1,
+        "count": 3,
+        "halves": [
+          0,
+          2
+        ],
+        "nums": [
+          35,
+          35
+        ],
+        "dens": [
+          3,
+          3
+        ]
+      }
+    }
+  ]
+}

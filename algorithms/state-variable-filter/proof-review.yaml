@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 6de5df9901ad49c176fbb79ba3fabbefc89950d4d319d7fb6148e202cfd7448d
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The three outputs are the only solution of the loop, and in silence the energy in the two integrators never
+  grows, however the frequency jumps.
+open:
+  - point: With sound coming in and no damping the energy can grow without bound.
+    why: True. The page said otherwise and is corrected; growth_bounded asks for a damping above zero.
+  - point: The number, the share and the energy that the script reports are not modelled.
+    why: True. The contract judges all three.
+  - point: The check of the script took a share a whole turn too large, as the tangent repeats.
+    why: True. It now asks for a share from 0 to just under one half.

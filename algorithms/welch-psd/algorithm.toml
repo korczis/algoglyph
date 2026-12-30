@@ -1,0 +1,92 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "welch-psd"
+title = "Welch's method"
+status = "live"
+engine = "signal"
+taxonomy = "signals/spectral-estimation"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field window (string) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.welch-psd"
+tool = "algoglyph_welch-psd"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/welch-psd/algorithm.rhai"
+digest = "sha256:045be99964ecf5dbd62a8a335838bde537fb5de1ded48ee7b1a311824f0fb36b"
+contract_digest = "sha256:90891d622ee8715cd177f31ee1def17d8671fe712a3e1a1ae76108fb38e0daef"
+check = true
+
+[[capability.params]]
+default = 2
+help = "from one segment's start to the next, from a quarter of a segment to a whole one"
+label = "Hop"
+max = 256
+min = 1
+path = "hop"
+type = "integer"
+
+[[capability.params]]
+default = 8
+help = "samples in a second, 0.001 to 1e10"
+label = "Rate"
+max = 10000000000
+min = 0.001
+path = "rate"
+type = "number"
+
+[[capability.params]]
+default = [1, 1, 3, 1, 0, -2, 1, 1]
+help = "the signal, 2 to 4096 values within ±1e6, at least one segment"
+label = "Samples"
+max_items = 4096
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = 4
+help = "samples in a segment, a power of two from 2 to 256"
+label = "Segment"
+max = 256
+min = 2
+path = "segment"
+type = "integer"
+
+[[capability.params]]
+default = "hann"
+help = "hann, which fades the ends, or rect, which does not"
+label = "Window"
+path = "window"
+type = "string"
+
+[[capability.views]]
+keys = ["power"]
+kind = "readouts"
+
+[[capability.views]]
+key = "density"
+kind = "chart"
+
+[[capability.views]]
+columns = ["n", "power", "start", "strongest"]
+key = "steps"
+kind = "table"

@@ -1,0 +1,536 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "zero-phase-filtfilt",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions: both passes run the plain form with its history written out, the second over the turned row. expect holds the forward pass as forwards over forward_dens and both passes as values over value_dens; sections_of has six whole numbers for each section, the last what the five are over. cases.lean proves them for the sections turned over. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "click",
+      "why": "a click comes out the same to both sides but for the end of the recording",
+      "input": {
+        "samples": [
+          0,
+          0,
+          0,
+          64,
+          0,
+          0,
+          0
+        ],
+        "sections": [
+          [
+            0.5,
+            0,
+            0,
+            -0.5,
+            0
+          ]
+        ],
+        "settled": false
+      },
+      "expect": {
+        "sections_of": [
+          1,
+          0,
+          0,
+          -1,
+          0,
+          2
+        ],
+        "settled_of": 0,
+        "samples": [
+          0,
+          0,
+          0,
+          64,
+          0,
+          0,
+          0
+        ],
+        "forwards": [
+          0,
+          0,
+          0,
+          32,
+          16,
+          8,
+          4
+        ],
+        "forward_dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "values": [
+          85,
+          85,
+          85,
+          85,
+          21,
+          5,
+          2
+        ],
+        "value_dens": [
+          32,
+          16,
+          8,
+          4,
+          2,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "constant",
+      "why": "a constant passes whole at both ends",
+      "input": {
+        "samples": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "sections": [
+          [
+            0.5,
+            0,
+            0,
+            -0.5,
+            0
+          ]
+        ],
+        "settled": true
+      },
+      "expect": {
+        "sections_of": [
+          1,
+          0,
+          0,
+          -1,
+          0,
+          2
+        ],
+        "settled_of": 1,
+        "samples": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "forwards": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "forward_dens": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "values": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "value_dens": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "constant-from-silence",
+      "why": "the same constant from silence: both ends sag",
+      "input": {
+        "samples": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "sections": [
+          [
+            0.5,
+            0,
+            0,
+            -0.5,
+            0
+          ]
+        ],
+        "settled": false
+      },
+      "expect": {
+        "sections_of": [
+          1,
+          0,
+          0,
+          -1,
+          0,
+          2
+        ],
+        "settled_of": 0,
+        "samples": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "forwards": [
+          2,
+          3,
+          7,
+          15
+        ],
+        "forward_dens": [
+          1,
+          1,
+          2,
+          4
+        ],
+        "values": [
+          155,
+          91,
+          43,
+          15
+        ],
+        "value_dens": [
+          64,
+          32,
+          16,
+          8
+        ]
+      }
+    },
+    {
+      "id": "step",
+      "why": "a step is rounded off before and after",
+      "input": {
+        "samples": [
+          0,
+          0,
+          0,
+          8,
+          8,
+          8
+        ],
+        "sections": [
+          [
+            0.5,
+            0,
+            0,
+            -0.5,
+            0
+          ]
+        ],
+        "settled": true
+      },
+      "expect": {
+        "sections_of": [
+          1,
+          0,
+          0,
+          -1,
+          0,
+          2
+        ],
+        "settled_of": 1,
+        "samples": [
+          0,
+          0,
+          0,
+          8,
+          8,
+          8
+        ],
+        "forwards": [
+          0,
+          0,
+          0,
+          4,
+          6,
+          7
+        ],
+        "forward_dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "values": [
+          21,
+          21,
+          21,
+          21,
+          13,
+          7
+        ],
+        "value_dens": [
+          32,
+          16,
+          8,
+          4,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "difference",
+      "why": "a filter without memory of its own: each sample less the one before",
+      "input": {
+        "samples": [
+          1,
+          3,
+          2,
+          5
+        ],
+        "sections": [
+          [
+            1,
+            -1,
+            0,
+            0,
+            0
+          ]
+        ],
+        "settled": false
+      },
+      "expect": {
+        "sections_of": [
+          1,
+          -1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "settled_of": 0,
+        "samples": [
+          1,
+          3,
+          2,
+          5
+        ],
+        "forwards": [
+          1,
+          2,
+          -1,
+          3
+        ],
+        "forward_dens": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "values": [
+          -1,
+          3,
+          -4,
+          3
+        ],
+        "value_dens": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "resonance",
+      "why": "a pair of poles that ring",
+      "input": {
+        "samples": [
+          8,
+          0,
+          0,
+          0
+        ],
+        "sections": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0.5
+          ]
+        ],
+        "settled": false
+      },
+      "expect": {
+        "sections_of": [
+          2,
+          0,
+          0,
+          0,
+          1,
+          2
+        ],
+        "settled_of": 0,
+        "samples": [
+          8,
+          0,
+          0,
+          0
+        ],
+        "forwards": [
+          8,
+          0,
+          -4,
+          0
+        ],
+        "forward_dens": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "values": [
+          10,
+          0,
+          -4,
+          0
+        ],
+        "value_dens": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "two-sections",
+      "why": "one section after another, settled",
+      "input": {
+        "samples": [
+          6,
+          2,
+          -4,
+          2
+        ],
+        "sections": [
+          [
+            0.5,
+            0.5,
+            0,
+            0,
+            0
+          ],
+          [
+            0.5,
+            0,
+            0,
+            0.5,
+            0
+          ]
+        ],
+        "settled": true
+      },
+      "expect": {
+        "sections_of": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          2,
+          1,
+          0,
+          0,
+          1,
+          0,
+          2
+        ],
+        "settled_of": 1,
+        "samples": [
+          6,
+          2,
+          -4,
+          2
+        ],
+        "forwards": [
+          2,
+          1,
+          -1,
+          0
+        ],
+        "forward_dens": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "values": [
+          11,
+          1,
+          -1,
+          0
+        ],
+        "value_dens": [
+          16,
+          8,
+          4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "one-sample",
+      "why": "one sample that has been there for ever",
+      "input": {
+        "samples": [
+          5
+        ],
+        "sections": [
+          [
+            0.25,
+            0.25,
+            0.25,
+            -0.25,
+            0.25
+          ]
+        ],
+        "settled": true
+      },
+      "expect": {
+        "sections_of": [
+          1,
+          1,
+          1,
+          -1,
+          1,
+          4
+        ],
+        "settled_of": 1,
+        "samples": [
+          5
+        ],
+        "forwards": [
+          15
+        ],
+        "forward_dens": [
+          4
+        ],
+        "values": [
+          45
+        ],
+        "value_dens": [
+          16
+        ]
+      }
+    }
+  ]
+}

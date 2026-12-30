@@ -1,0 +1,151 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "spectral-subtraction"
+title = "Spectral subtraction"
+status = "live"
+engine = "signal"
+taxonomy = "signals/effects"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "noise"
+label = "Noise"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "values"
+label = "Values"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "floor"
+label = "Floor"
+kind = "range"
+min = 0
+max = 1
+step = 0.001
+value = 0.1
+
+[[flow.params]]
+key = "frame"
+label = "Frame"
+kind = "range"
+min = 4
+max = 256
+step = 1
+value = 4
+
+[[flow.params]]
+key = "over"
+label = "Over"
+kind = "range"
+min = 0
+max = 10
+step = 0.01
+value = 1
+
+[[flow.params]]
+key = "quiet"
+label = "Quiet"
+kind = "range"
+min = 4
+max = 2048
+step = 1
+value = 8
+
+[capability]
+id = "algoglyph.spectral-subtraction"
+tool = "algoglyph_spectral-subtraction"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/spectral-subtraction/algorithm.rhai"
+digest = "sha256:026e0fc2d7c15ea51898fe3fd80e7604b47e383915337b1fdae87ac5336a99a9"
+contract_digest = "sha256:fe443879ebbe54fa1a807c6b0921106b0d4db57c7806d702213f11b077ccc53a"
+check = true
+
+[[capability.params]]
+default = 0.1
+help = "the share of a frequency that is always left, 0 to 1"
+label = "Floor"
+max = 1
+min = 0
+path = "floor"
+type = "number"
+
+[[capability.params]]
+default = 4
+help = "the length of a frame, a power of two from 4 to 256"
+label = "Frame"
+max = 256
+min = 4
+path = "frame"
+type = "integer"
+
+[[capability.params]]
+default = 1
+help = "how many times the noise is taken away, 0 to 10"
+label = "Over"
+max = 10
+min = 0
+path = "over"
+type = "number"
+
+[[capability.params]]
+default = 8
+help = "how many samples at the start are noise alone, at least one frame"
+label = "Quiet"
+max = 2048
+min = 4
+path = "quiet"
+type = "integer"
+
+[[capability.params]]
+default = [2, 0, -2, 0, 2, 0, -2, 0, 12, 10, -3, 18]
+help = "the signal, 4 to 2048 values within ±1e6; it starts with noise alone"
+label = "Samples"
+max_items = 2048
+path = "samples"
+type = "json"
+
+[[capability.views]]
+key = "noise"
+kind = "chart"
+
+[[capability.views]]
+columns = ["after", "before", "frame", "from"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "values"
+kind = "chart"

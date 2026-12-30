@@ -1,0 +1,80 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "gibbs-sampling"
+title = "Gibbs sampling"
+status = "live"
+engine = "stochastic"
+taxonomy = "inference/sampling"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field table (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.gibbs-sampling"
+tool = "algoglyph_gibbs-sampling"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/gibbs-sampling/algorithm.rhai"
+digest = "sha256:062e699afaf725d356647a347207f482c4a746bd359e2d44951cda480c422ada"
+contract_digest = "sha256:ea18638479ab0f70f69180d306309d2ba5e753110d82a7397421410f33d62b6e"
+check = true
+
+[[capability.params]]
+default = 0
+help = "the column it begins in, counted from 0; the cell has a weight above 0"
+label = "Col"
+max = 63
+min = 0
+path = "col"
+type = "integer"
+
+[[capability.params]]
+default = 0
+help = "the row the walk begins in, counted from 0"
+label = "Row"
+max = 63
+min = 0
+path = "row"
+type = "integer"
+
+[[capability.params]]
+default = [[4, 1, 0], [1, 2, 2], [0, 1, 5]]
+help = "rows of weights, 1 to 64 rows of 1 to 64 numbers each, every one 0 or from 1e-6 to 1e6"
+label = "Table"
+max_items = 64
+path = "table"
+type = "json"
+
+[[capability.params]]
+default = [0.875, 0.5, 0.75, 0.625, 0.25, 0.125]
+help = "one number from 0 to just under 1 for each draw, the first for a column; at most 1024"
+label = "Uniforms"
+max_items = 1024
+path = "uniforms"
+type = "json"
+
+[[capability.views]]
+columns = ["col", "row", "share", "turn"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "visits"
+kind = "grid"

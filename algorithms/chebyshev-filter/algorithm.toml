@@ -1,0 +1,160 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "chebyshev-filter"
+title = "Chebyshev filter"
+status = "live"
+engine = "signal"
+taxonomy = "signals/filters"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "samples"
+label = "Samples"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["width"]
+
+[[flow.params]]
+key = "cutoff"
+label = "Cutoff"
+kind = "range"
+min = 0.001
+max = 4990000
+step = 4989.999999
+value = 12000
+
+[[flow.params]]
+key = "highpass"
+label = "Highpass"
+kind = "toggle"
+value = false
+
+[[flow.params]]
+key = "order"
+label = "Order"
+kind = "range"
+min = 1
+max = 8
+step = 1
+value = 3
+
+[[flow.params]]
+key = "ripple"
+label = "Ripple"
+kind = "range"
+min = 0.01
+max = 6
+step = 0.0059900000000000005
+value = 0.9691001300805642
+
+[[flow.params]]
+key = "sample_rate"
+label = "Sample rate"
+kind = "range"
+min = 1
+max = 10000000
+step = 9999.999
+value = 48000
+
+[capability]
+id = "algoglyph.chebyshev-filter"
+tool = "algoglyph_chebyshev-filter"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/chebyshev-filter/algorithm.rhai"
+digest = "sha256:dbac5ee827090d1d97df2cc0f7bc022e4887d54e3b2e7edc98b4b6727d9a0eb8"
+contract_digest = "sha256:fb2958dd4eca4edb57860b366c2814b1d8b31482caae38c29c0d18e015829a93"
+check = true
+
+[[capability.params]]
+default = 12000
+help = "the band's edge, where the gain leaves the ripple, from 0.001 to 0.499 of the sample rate"
+label = "Cutoff"
+max = 4990000
+min = 0.001
+path = "cutoff"
+type = "number"
+unit = "Hz"
+
+[[capability.params]]
+default = false
+help = "true keeps what lies above the edge, false what lies below"
+label = "Highpass"
+path = "highpass"
+type = "boolean"
+
+[[capability.params]]
+default = 3
+help = "the number of poles, 1 to 8"
+label = "Order"
+max = 8
+min = 1
+path = "order"
+type = "integer"
+
+[[capability.params]]
+default = 0.9691001300805642
+help = "how far the gain may dip within the band, 0.01 to 6"
+label = "Ripple"
+max = 6
+min = 0.01
+path = "ripple"
+type = "number"
+unit = "dB"
+
+[[capability.params]]
+default = 48000
+help = "samples a second, 1 to 1e7"
+label = "Sample rate"
+max = 10000000
+min = 1
+path = "sample_rate"
+type = "number"
+unit = "Hz"
+
+[[capability.params]]
+default = [1, 1, 1, 1, 0, 0, 0, 0]
+help = "the signal, 1 to 1024 values within ±1e6"
+label = "Samples"
+max_items = 1024
+path = "samples"
+type = "json"
+
+[[capability.views]]
+keys = ["width"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["a1", "a2", "b0", "b1", "b2"]
+key = "sections"
+kind = "table"
+
+[[capability.views]]
+columns = ["first", "n", "value"]
+key = "steps"
+kind = "table"

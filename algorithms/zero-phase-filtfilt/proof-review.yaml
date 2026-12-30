@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 818cd61dd98beb8c0bee07c9890b2a0fd41b6f21cd3adf59c112ae472a67bb09
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  From silence the way back of the whole row is the way there from the other end, and both together treat any
+  two signals alike.
+open:
+  - point: Neither that an event keeps its place nor which tones pass is shown.
+    why: True. The header and the scope say so.
+  - point: The statement of a case would allow a coefficient over zero.
+    why: True. The oracle holds every coefficient of a case against its input, so no such case is stated.
+  - point: Both judges allowed for a rounding so large that a made-up value passed between loud sections.
+    why: True. The allowance is now worked out from what each section adds up; two such answers are refused.

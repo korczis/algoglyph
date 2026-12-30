@@ -38,7 +38,7 @@ const PLATES = {
 };
 const KERNELS = {
   ...import.meta.glob<unknown>('./kernels/*/[!_]*.ts', { import: 'kernel' }),
-  ...import.meta.glob<unknown>('../algorithms/*/plate/{array,string,signal}.ts', { import: 'kernel' }),
+  ...import.meta.glob<unknown>('../algorithms/*/plate/{array,string,signal,stochastic}.ts', { import: 'kernel' }),
 };
 const ENGINES = import.meta.glob<Engine>('./engines/*/index.ts', { import: 'engine' });
 // A glob, not a literal import(): each adapter becomes its own lazy chunk, and the bundle

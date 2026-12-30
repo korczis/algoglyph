@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 9f6b9824a6911a33d04374066246810319a6b6672d89d9e24906af198546e95a
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The loop is the difference equation at every sample, a click gives exactly its echoes, and the weighted
+  balance of energy holds.
+open:
+  - point: The balance says that nothing is lost only for a gain below 1 in size.
+    why: True. The contract takes gains up to 0.999.
+  - point: flush gives the scaling of the line in silence, not its convergence, and a delay of 0 becomes the identity.
+    why: True. The contract refuses a delay of 0.
+  - point: The group delay is not proved.
+    why: True. The header lists the single frequency under "Not proved"; the plate measures the delay.

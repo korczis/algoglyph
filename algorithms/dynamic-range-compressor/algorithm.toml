@@ -1,0 +1,87 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "dynamic-range-compressor"
+title = "Dynamic range compressor"
+status = "live"
+engine = "signal"
+taxonomy = "signals/effects"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the result has no numeric field for a port"
+
+[capability]
+id = "algoglyph.dynamic-range-compressor"
+tool = "algoglyph_dynamic-range-compressor"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/dynamic-range-compressor/algorithm.rhai"
+digest = "sha256:04337d28379e69aae403443c6e213cc69165f1b431f37d7fe0de878bf7429dbe"
+contract_digest = "sha256:5030e17b02cadc03f7fd2779b3430363dd63feb31c790ca2d444fcf4af97d289"
+check = true
+
+[[capability.params]]
+default = 0.5
+help = "the share of the reduction kept from sample to sample while it grows, 0 to 0.99999"
+label = "Attack"
+max = 0.99999
+min = 0
+path = "attack"
+type = "number"
+
+[[capability.params]]
+default = 4
+help = "decibels in for one decibel out above the threshold, 1 to 100"
+label = "Ratio"
+max = 100
+min = 1
+path = "ratio"
+type = "number"
+
+[[capability.params]]
+default = 0.75
+help = "the share kept while it shrinks, 0 to 0.99999"
+label = "Release"
+max = 0.99999
+min = 0
+path = "release"
+type = "number"
+
+[[capability.params]]
+default = [0.1, 0.1, 1, -1, 1, -1, 0.1, -0.1, 0.1]
+help = "the signal, 1 to 4096 values within ±1000, where 1 is 0 dB"
+label = "Samples"
+max_items = 4096
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = -20
+help = "the level above which the sound is turned down, -80 to 20 dB"
+label = "Threshold"
+max = 20
+min = -80
+path = "threshold"
+type = "number"
+unit = "dB"
+
+[[capability.views]]
+columns = ["asked", "held", "level", "n", "value"]
+key = "steps"
+kind = "table"

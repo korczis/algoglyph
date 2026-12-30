@@ -1,0 +1,113 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "bilinear-transform"
+title = "Bilinear transform"
+status = "live"
+engine = "signal"
+taxonomy = "signals/filters"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "above"
+label = "Above"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "below"
+label = "Below"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "low"
+label = "Low"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.outputs]]
+id = "top"
+label = "Top"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "pull"
+label = "Pull"
+kind = "range"
+min = 0.001
+max = 1000
+step = 0.999999
+value = 0.5
+
+[capability]
+id = "algoglyph.bilinear-transform"
+tool = "algoglyph_bilinear-transform"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/bilinear-transform/algorithm.rhai"
+digest = "sha256:8986f6b24c2fb4c8ee71cb190caacfbf918d12d14fa5e7bc34ef6d5c47b36c21"
+contract_digest = "sha256:3b9ea78796b01a2efded192a74f3b9cab84c8825fb9269a871d9bde4fd386e85"
+check = true
+
+[[capability.params]]
+default = [1]
+help = "the polynomial above the line, 1 to 9 coefficients within ±1e6, the constant first; no more than below"
+label = "Above"
+max_items = 9
+path = "above"
+type = "json"
+
+[[capability.params]]
+default = [1, 1.4, 1]
+help = "the polynomial below the line, 2 to 9 coefficients from 0 to 1e6, the constant first, the last above 0"
+label = "Below"
+max_items = 9
+path = "below"
+type = "json"
+
+[[capability.params]]
+default = 0.5
+help = "tan(pi · frequency / rate) for the frequency that s of size 1 goes to, 0.001 to 1000"
+label = "Pull"
+max = 1000
+min = 0.001
+path = "pull"
+type = "number"
+
+[[capability.views]]
+key = "low"
+kind = "chart"
+
+[[capability.views]]
+columns = ["low", "place", "power", "top"]
+key = "steps"
+kind = "table"
+
+[[capability.views]]
+key = "top"
+kind = "chart"

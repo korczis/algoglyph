@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: fde2d90d60730a311f221486b7303579b7fea372d0f3cd63df2cf38472557d71
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The sections as designed divide the power of every tone by 1 + e²T(w)², for every order, and that law keeps
+  within the ripple in the band.
+open:
+  - point: The sines, the roots and the powers are parameters, and no one witness meets all that is asked of them.
+    why: True. The header and the scope name each property; over the reals it needs Mathlib.
+  - point: No case has an even order, whose first section is lowered.
+    why: True. Over fractions the lowering of an even order is no number; the tests of the package run even orders.
+  - point: Both judges let the signs of two sections be turned together.
+    why: True. Every section must now pass the steady end of its band by itself, and such an answer is refused.

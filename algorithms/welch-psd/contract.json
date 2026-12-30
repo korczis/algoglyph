@@ -1,0 +1,199 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "welch-psd",
+  "version": 2,
+  "declarations": {
+    "contract": {
+      "version": 2,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "signal-of-a-segment",
+          "statement": "samples holds 2 to 4096 numbers within ±1e6, at least one segment, and rate is from 0.001 to 1e10."
+        },
+        {
+          "id": "segment-hop-and-window",
+          "statement": "segment is a power of two from 2 to 256, hop a whole number from a quarter of it to all of it, window hann or rect."
+        }
+      ],
+      "oracle": "autocorrelation-of-the-segments",
+      "properties": [
+        "density-of-the-autocorrelation",
+        "power-of-the-segments"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "averaged-segments"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over any field, so for the real numbers too: that the script's reordering of the samples and its stages of butterflies give the plain sum over the samples at every frequency, for every segment length that is a power of two; that for real samples a frequency and its mirror image have the same size; that the first half with both ends, all but the ends counted twice, therefore holds the whole energy; and that for every hop, window and count of segments the density, summed over the frequencies, is the mean of the segments' energies under the window, each divided by the window's own. The segments start one hop apart, as many as fit. The sine and the cosine are not computed: it is assumed that the turning factors have length one, that each squared is the one before, and that the first two are 1 and -1. Every reference case, with segments of two or four samples, has the density stated. Nothing proves that the script's sines and cosines are such factors but for rounding, how much averaging calms the estimate, which frequency is called the strongest, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.WelchPsd",
+          "title": "Welch's method, the reference cases stated to Lean",
+          "statement": "Answers {depth} {hop} {count} {rate} {halves} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "v *= 2.0;",
+          "replace": "v *= 1.0;"
+        },
+        "editViolates": "density-of-the-autocorrelation",
+        "editLabel": "the share of the mirror image",
+        "stepWord": "Segment",
+        "lieViolates": [
+          "power-of-the-segments"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a longer transform does not make a spectrum calmer.",
+        "Weigh the length of the segments between a calm line and sharp peaks.",
+        "Say what the overlap wins back that the window took away."
+      ],
+      "misconceptions": [
+        "One transform of the whole signal is not the best spectrum of noise; its values stray by as much as they are high.",
+        "Overlapping segments are not independent; twice as many do not calm twice as well.",
+        "A density is not a power; a tone's height in it grows with the length of the segment, that of noise does not."
+      ],
+      "exercises": [
+        {
+          "id": "one-side-only",
+          "prompt": "Count every frequency once, without its mirror image, run it and read which properties the independent oracle names. Part of the power is lost.",
+          "input": {
+            "samples": [
+              1,
+              1,
+              3,
+              1,
+              0,
+              -2,
+              1,
+              1
+            ],
+            "rate": 8,
+            "segment": 4,
+            "hop": 2,
+            "window": "hann"
+          },
+          "mutations": [
+            {
+              "find": "v *= 2.0;",
+              "replace": "v *= 1.0;"
+            }
+          ],
+          "violates": [
+            "density-of-the-autocorrelation",
+            "power-of-the-segments"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that there is no power, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              1,
+              3,
+              1,
+              0,
+              -2,
+              1,
+              1
+            ],
+            "rate": 8,
+            "segment": 4,
+            "hop": 2,
+            "window": "hann"
+          },
+          "mutations": [
+            {
+              "find": "power: power, steps: steps }",
+              "replace": "power: 0.0, steps: steps }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "power-of-the-segments"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n log s) for n samples in segments of s, for a fixed overlap"
+  },
+  "declarations_digest": "sha256:04c3a43aa0569983cd9c0f53470e39dd4ada049e45a0be209488e32c8ea0f653",
+  "sources": {
+    "entry": "sha256:f2fbfa29eace2c3caafe95dab0da11cd42b708d1cfd859e799d40c70fecf87c3",
+    "rhai": "sha256:af6fac65f68be83cba11fab6868f2719d2795a03c705ff26d4532927a89f2d3a",
+    "cases": "sha256:97d50ddb51da3845cc35f93b74f11f292e102dcca1f6fe8eb98c4df101e8980e",
+    "readme": "sha256:f2fbfa29eace2c3caafe95dab0da11cd42b708d1cfd859e799d40c70fecf87c3",
+    "lean": "sha256:3aad81c84d3410591e5bc451a451c7a4f4f7802026e26d3bbeb5166a18bbf3db"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:90891d622ee8715cd177f31ee1def17d8671fe712a3e1a1ae76108fb38e0daef"
+    }
+  },
+  "registry": {
+    "validators": [
+      "signal-of-a-segment",
+      "segment-hop-and-window"
+    ],
+    "oracle": "autocorrelation-of-the-segments",
+    "properties": [
+      "density-of-the-autocorrelation",
+      "power-of-the-segments"
+    ],
+    "adapter": "averaged-segments"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/welch-psd/algorithm.lean",
+      "digest": "sha256:3aad81c84d3410591e5bc451a451c7a4f4f7802026e26d3bbeb5166a18bbf3db",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:b694d20f95b91a97ffe2c0f180232259df251d21f2b9e7e9f271edc77b7d4a6b"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:04c3a43aa0569983cd9c0f53470e39dd4ada049e45a0be209488e32c8ea0f653"
+    }
+  ],
+  "digest": "sha256:7f660cdd6684f11ecd5d20ed5c190f79caa3805764097d3f15ed691d337ea9cb"
+}

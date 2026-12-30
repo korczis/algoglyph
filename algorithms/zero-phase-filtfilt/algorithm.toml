@@ -1,0 +1,69 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "zero-phase-filtfilt"
+title = "Forward-backward zero-phase filtering"
+status = "live"
+engine = "signal"
+taxonomy = "signals/filters"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = false
+reason = "the request field sections (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.zero-phase-filtfilt"
+tool = "algoglyph_zero-phase-filtfilt"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/zero-phase-filtfilt/algorithm.rhai"
+digest = "sha256:b022bb81c3584ee6f61e00bd68ee0684b179462700f0971ee3a2a979c0126654"
+contract_digest = "sha256:35f42f16484745f1cbb91f3d52ab5607a7d80faf26947bac0d8edb01adca80d4"
+check = true
+
+[[capability.params]]
+default = [0, 0, 0, 8, 0, 0, 0]
+help = "the recording, 1 to 4096 values within ±1e6"
+label = "Samples"
+max_items = 4096
+path = "samples"
+type = "json"
+
+[[capability.params]]
+default = [[0.5, 0, 0, -0.5, 0]]
+help = "1 to 8 sections of five numbers, b0, b1, b2, a1, a2; each must settle"
+label = "Sections"
+max_items = 8
+path = "sections"
+type = "json"
+
+[[capability.params]]
+default = true
+help = "whether the first and the last value count as having been there for ever"
+label = "Settled"
+path = "settled"
+type = "boolean"
+
+[[capability.views]]
+keys = ["energy"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["forward", "n", "value"]
+key = "steps"
+kind = "table"

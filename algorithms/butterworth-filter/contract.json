@@ -1,0 +1,202 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "butterworth-filter",
+  "version": 2,
+  "declarations": {
+    "contract": {
+      "version": 2,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-to-filter",
+          "statement": "samples holds 1 to 1024 numbers within ±1e6, and highpass is true or false."
+        },
+        {
+          "id": "cutoff-below-half-the-rate",
+          "statement": "sample_rate is from 1 to 1e7 and cutoff from 0.001 to 0.499 of it."
+        },
+        {
+          "id": "one-to-eight-poles",
+          "statement": "order is a whole number from 1 to 8."
+        }
+      ],
+      "oracle": "poles-on-the-circle",
+      "properties": [
+        "maximally-flat",
+        "poles-from-the-circle",
+        "signal-obeys-the-whole-filter"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "section-values"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model of the script's design and loop over any ordered field, that for every order n, low-pass and high-pass, the designed chain divides the square of a tone's strength by 1 + w^(2n), where w is the tangent of the tone's half angle over the cut-off or for a high-pass that turned over, so that at the cut-off half the power is left; that every pole of every section of the design lies inside the unit circle; that a tone times the number a section's two polynomials give for it satisfies the section's equation; that a constant that comes out of a low-pass section as a constant comes out unchanged; that the loop, sample by sample through all sections in the transposed form, gives what each section's equation gives over the whole signal, one after another; that only the output satisfies the equation and that outputs of weighted sums are weighted sums of outputs; and that the filters of order one and three in the reference cases give exactly the fractions stated. The sines are a parameter with one stated property: the turn they belong to has size one, points up, leans to the right in all powers below the n-th and stands straight up in the n-th. Nothing proves that the real sine has this property, that the cut-off number is a tangent, that the output of a tone that starts at the first sample comes ever closer to the steady one, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.ButterworthFilter",
+          "title": "Butterworth filter, the reference cases stated to Lean",
+          "statement": "Answers {order} {high} {p} {q} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "- s.a1 * y + kept[i][1];",
+          "replace": "- s.a1 * y;"
+        },
+        "editViolates": "signal-obeys-the-whole-filter",
+        "editLabel": "a section",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "signal-obeys-the-whole-filter"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why evenly spaced poles give a gain without a ripple.",
+        "Split a filter of any order into sections of two poles and say why one does.",
+        "Foresee what a steeper edge costs in time."
+      ],
+      "misconceptions": [
+        "The cut-off is not where the filter begins to act; there the power is already halved, whatever the order.",
+        "A higher order is not simply better; it rings longer and overshoots more at an edge.",
+        "Two filters of order two, one after the other, are not one of order four; the dampings differ."
+      ],
+      "exercises": [
+        {
+          "id": "same-damping",
+          "prompt": "Give both sections of a fourth-order filter the damping of the second order, run it and read which property the independent oracle names. The gain at the cut-off falls to a half where it should be the root of a half.",
+          "input": {
+            "samples": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 48000,
+            "cutoff": 6000,
+            "order": 4,
+            "highpass": false
+          },
+          "mutations": [
+            {
+              "find": "let damping = 2.0 * sin(PI() * (2 * i + 1) / (2 * input.order));",
+              "replace": "let damping = sqrt(2.0);"
+            }
+          ],
+          "violates": [
+            "maximally-flat",
+            "poles-from-the-circle"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The first number kept left out of the second one's sum, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "sample_rate": 48000,
+            "cutoff": 6000,
+            "order": 4,
+            "highpass": false
+          },
+          "mutations": [
+            {
+              "find": "- s.a1 * y + kept[i][1];",
+              "replace": "- s.a1 * y;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "signal-obeys-the-whole-filter"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · order) for n samples, five multiplications for each section of two poles"
+  },
+  "declarations_digest": "sha256:2757734b6f0d7613d5634f7e0d88de4e47730112f6e38f4cd4f90f97cc97e4d8",
+  "sources": {
+    "entry": "sha256:1c667478d50c58c8f273eb0c542c7de761c302e942e17eef81ebb65563880dbe",
+    "rhai": "sha256:182b89ed4f9231e9c3430620ba6631fc308ade56b2bbcfde754721e39da3f533",
+    "cases": "sha256:b1dce14fa49a969afddbf68fc5567c45ba848276b4be0056a0a56976f0544158",
+    "readme": "sha256:1c667478d50c58c8f273eb0c542c7de761c302e942e17eef81ebb65563880dbe",
+    "lean": "sha256:c91b3f253eceee37f54e98ed355f3a155360018a746243fe507cfa9ed1c8fa9a"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:c10f52ca6badbc98f86a07b8f02147f0df3fc71474878c34b47fe2eccb6def3a"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-to-filter",
+      "cutoff-below-half-the-rate",
+      "one-to-eight-poles"
+    ],
+    "oracle": "poles-on-the-circle",
+    "properties": [
+      "maximally-flat",
+      "poles-from-the-circle",
+      "signal-obeys-the-whole-filter"
+    ],
+    "adapter": "section-values"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/butterworth-filter/algorithm.lean",
+      "digest": "sha256:c91b3f253eceee37f54e98ed355f3a155360018a746243fe507cfa9ed1c8fa9a",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:c7a6ad37f7e634e2a220ed03e83f50c3a9cee9d193c0b87da3e9d7803f1da1d2"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:2757734b6f0d7613d5634f7e0d88de4e47730112f6e38f4cd4f90f97cc97e4d8"
+    }
+  ],
+  "digest": "sha256:30b9280839d9cdf061d19e7c49c6e1067ed988d740b36e7440f890eef7788268"
+}
