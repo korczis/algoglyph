@@ -185,10 +185,10 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   const bar = h('div', { class: 'ag-shell-bar flex items-center gap-2 px-3 py-2' }, dots(),
     h('span', { class: 'ag-shell-title flex-1 min-w-0 font-mono text-xs font-semibold truncate text-gray-900 dark:text-gray-100', 'data-shell-title': '' }, opts.title),
     themeBtn, maxBtn);
-  const tablist = h('div', { role: 'tablist', 'aria-label': `${opts.title}: tabs`, class: 'ag-shell-tabs flex overflow-x-auto text-xs font-medium text-center border-b border-gray-200 dark:border-gray-700' });
+  const tablist = h('div', { role: 'tablist', 'aria-label': `${opts.title}: tabs`, class: 'ag-shell-tabs flex overflow-x-auto text-xs font-medium text-center border-b border-default-medium' });
   const body = h('div', { class: `ag-shell-body relative flex flex-col min-h-0 ${opts.height ?? 'h-80'}` });
   const root = h('section', {
-    class: 'ag-shell ag-shell-pane flex flex-col overflow-hidden border border-gray-200 rounded-lg shadow-sm dark:border-gray-700',
+    class: 'ag-shell ag-shell-pane flex flex-col overflow-hidden border border-default-medium rounded-lg shadow-sm',
     'data-shell': opts.id, 'aria-label': opts.title,
   }, bar, tablist, body);
 
@@ -223,14 +223,14 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   function fileBar(f: ShellFile, code: () => string): HTMLElement {
     const copyBtn = h('button', { type: 'button', class: BTN, 'data-shell-copy-file': f.id }, 'Copy');
     copyBtn.addEventListener('click', () => void copy(code(), copyBtn));
-    return h('div', { class: 'ag-shell-filebar flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-xs border-b border-gray-200 dark:border-gray-700', 'data-shell-filebar': f.id },
+    return h('div', { class: 'ag-shell-filebar flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-xs border-b border-default-medium', 'data-shell-filebar': f.id },
       h('span', { class: 'font-mono text-gray-900 break-all dark:text-gray-100' }, f.path ?? f.label),
       f.provenance ? h('span', { class: `${BADGE} ${PROVENANCE[f.provenance].cls}`, 'data-provenance': f.provenance, title: f.why ?? '' }, PROVENANCE[f.provenance].label) : null,
       h('span', { class: MUTED }, LANG_LABEL[f.lang]),
       h('span', { class: 'flex-1' }),
       ...(f.links ?? []).map((l) => (l.href
         ? h('a', { href: l.href, class: LINK, title: l.title, 'data-shell-link': l.kind, ...(/^https?:/.test(l.href) ? { target: '_blank', rel: 'noopener' } : {}) }, l.label)
-        : h('span', { class: `${BADGE} bg-white text-gray-700 border border-dashed border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600`, title: l.title, 'data-shell-link': l.kind }, l.label))),
+        : h('span', { class: `${BADGE} bg-neutral-primary-medium text-gray-700 border border-dashed border-gray dark:text-gray-300`, title: l.title, 'data-shell-link': l.kind }, l.label))),
       copyBtn);
   }
   function renderFile(f: ShellFile): void {
@@ -280,13 +280,13 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   // ---------- the terminal ----------
   const log = h('div', { class: 'ag-shell-log flex-1 min-h-0 overflow-auto px-3 py-2 font-mono text-xs space-y-1', role: 'log', 'aria-live': 'polite', 'aria-label': 'Terminal output', tabindex: 0, 'data-shell-log': '' });
   const input = h('input', {
-    type: 'text', id: `${uid}-input`, class: 'ag-shell-input flex-1 min-w-24 p-0 font-mono text-xs bg-transparent border-0 focus:ring-0 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400',
+    type: 'text', id: `${uid}-input`, class: 'ag-shell-input flex-1 min-w-24 p-0 font-mono text-xs bg-transparent border-0 focus:ring-0 text-gray-900 dark:text-gray-100 placeholder-body-subtle',
     autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', 'data-shell-input': '',
     placeholder: 'JSON input, example, or help',
   });
   const runBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-shell-run': '' }, 'Run');
   const promptText = h('span', { class: 'ag-shell-prompt min-w-0 truncate font-mono text-xs font-semibold', 'aria-hidden': 'true', 'data-shell-prompt': '' });
-  const promptLine = h('div', { class: 'ag-shell-promptline flex items-center gap-2 px-3 py-2 border-t border-gray-200 dark:border-gray-700' },
+  const promptLine = h('div', { class: 'ag-shell-promptline flex items-center gap-2 px-3 py-2 border-t border-default-medium' },
     h('label', { for: input.id, class: 'sr-only' }, 'Command'), promptText, input, runBtn);
   const promptOf = () => `${opts.runner?.prompt() ?? 'shell'} ❯`;
   if (opts.runner) {

@@ -15,15 +15,15 @@ const COVERAGE = data as unknown as Coverage;
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const HOLD = `${BADGE} bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900 dark:text-green-300`;
 const GAP = `${BADGE} bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900 dark:text-red-300`;
-const NA = `${BADGE} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`;
+const NA = `${BADGE} bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300`;
 const STATE = `${BADGE} bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300`;
 const TH = 'px-4 py-3';
 const TD = 'px-4 py-2 text-sm text-gray-700 dark:text-gray-300';
-const MUTED = 'text-sm text-gray-600 dark:text-gray-300';
+const MUTED = 'text-sm text-body';
 const DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/CAPABILITY-COVERAGE.md';
 
 function bar(held: number, of: number, label: string): HTMLElement {
-  return h('div', { class: 'w-full h-2 bg-gray-200 rounded-full dark:bg-gray-700', role: 'img', 'aria-label': `${label}: ${held} of ${of} hold` },
+  return h('div', { class: 'w-full h-2 bg-neutral-quaternary rounded-full', role: 'img', 'aria-label': `${label}: ${held} of ${of} hold` },
     h('div', { class: 'h-2 rounded-full bg-green-600 dark:bg-green-500', style: `width:${of ? Math.round((100 * held) / of) : 0}%` }));
 }
 
@@ -33,15 +33,15 @@ function chip(text: string, s: CoverageState, on: boolean, attr: string): HTMLEl
 
 function columns(c: Coverage, s: CoverageState): HTMLElement {
   return h('section', { class: `${CARD} p-4 mb-4 sm:p-6`, 'aria-labelledby': 'coverage-columns-title', 'data-coverage-columns': '' },
-    h('h2', { id: 'coverage-columns-title', class: 'mb-3 text-lg font-semibold text-gray-900 dark:text-white' }, 'Columns'),
+    h('h2', { id: 'coverage-columns-title', class: 'mb-3 text-lg font-semibold text-heading' }, 'Columns'),
     // a region that scrolls sideways on a phone is focusable, so a keyboard can scroll it (WCAG 2.1.1)
     h('div', { class: 'overflow-x-auto', tabindex: 0, role: 'region', 'aria-label': 'Columns' },
       h('table', { class: 'w-full text-left' },
         h('caption', { class: 'sr-only' }, 'Each column: the state it proves, how many rows it holds for, its gaps and their ceiling'),
-        h('thead', { class: 'text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300' },
+        h('thead', { class: 'text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300' },
           h('tr', {}, ...['Column', 'State', 'Holds for', 'Gaps', 'Ceiling', 'A cell holds when'].map((t) => h('th', { scope: 'col', class: TH }, t)))),
         h('tbody', {}, ...summary(c).map((m) => h('tr', { class: 'border-b dark:border-gray-700', 'data-coverage-column': m.col },
-          h('th', { scope: 'row', class: `${TD} font-mono text-gray-900 dark:text-white whitespace-nowrap` }, m.col),
+          h('th', { scope: 'row', class: `${TD} font-mono text-heading whitespace-nowrap` }, m.col),
           h('td', { class: TD }, h('span', { class: STATE }, m.state)),
           h('td', { class: `${TD} min-w-40` }, h('p', { class: 'mb-1', 'data-coverage-held': m.col }, `${m.held} of ${m.applicable}`), bar(m.held, m.applicable, m.col)),
           // a column without gaps has nothing to filter by, so its count is plain text
@@ -64,12 +64,12 @@ function table(c: Coverage, kind: Kind, rows: Row[], s: CoverageState): HTMLElem
   const cols = columnsOf(c, kind);
   const na = c.not_applicable.filter((n) => n.rows.includes(kind));
   return h('section', { class: `${CARD} min-w-0 p-4 mb-4 sm:p-6`, 'aria-labelledby': `coverage-${kind}-title`, 'data-coverage-kind': kind },
-    h('h2', { id: `coverage-${kind}-title`, class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, `${HEADINGS[kind]} (${rows.length})`),
+    h('h2', { id: `coverage-${kind}-title`, class: 'mb-2 text-lg font-semibold text-heading' }, `${HEADINGS[kind]} (${rows.length})`),
     ...na.map((n) => h('p', { class: `mb-2 ${MUTED}` }, `Not applicable here: ${n.columns.join(', ')}, because ${n.reason}.`)),
     h('div', { class: 'overflow-x-auto', tabindex: 0, role: 'region', 'aria-label': HEADINGS[kind] },
       h('table', { class: 'w-full text-left' },
         h('caption', { class: 'sr-only' }, `${HEADINGS[kind]}: one row each, one cell per column`),
-        h('thead', { class: 'text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300' },
+        h('thead', { class: 'text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300' },
           h('tr', {}, h('th', { scope: 'col', class: TH }, 'Row'), ...cols.map((col) => h('th', { scope: 'col', class: TH }, col)))),
         h('tbody', {}, ...rows.map((r) => h('tr', { class: 'border-b dark:border-gray-700', 'data-coverage-row': r.id },
           h('th', { scope: 'row', class: `${TD} font-mono whitespace-nowrap` }, h('a', { href: rowHref(r), class: `${LINK} link-tap`, title: r.title }, r.id)),
@@ -81,13 +81,13 @@ function modal(c: Coverage, s: CoverageState): HTMLElement {
   const v = r.cells[s.col];
   const close = coverageHref({ ...s, row: '', col: '' });
   return h('div', { class: 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 dark:bg-gray-900/80', 'data-coverage-modal': '' },
-    h('div', { class: 'relative w-full max-w-2xl bg-white rounded-lg shadow dark:bg-gray-800', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'coverage-modal-title' },
+    h('div', { class: 'relative w-full max-w-2xl bg-neutral-primary-medium rounded-lg shadow', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'coverage-modal-title' },
       h('div', { class: 'flex items-center justify-between p-4 border-b rounded-t md:p-5 dark:border-gray-600' },
-        h('h3', { id: 'coverage-modal-title', class: 'text-lg font-semibold text-gray-900 dark:text-white' }, `${r.id}: ${s.col}`),
+        h('h3', { id: 'coverage-modal-title', class: 'text-lg font-semibold text-heading' }, `${r.id}: ${s.col}`),
         h('a', { href: close, class: 'btn-icon', 'aria-label': 'Close', 'data-coverage-close': '' }, '✕')),
       h('div', { class: 'p-4 space-y-3 md:p-5' },
         h('p', { class: MUTED }, r.title),
-        h('p', { class: 'text-sm text-gray-900 dark:text-white', 'data-coverage-verdict': v.ok ? 'holds' : 'gap' },
+        h('p', { class: 'text-sm text-heading', 'data-coverage-verdict': v.ok ? 'holds' : 'gap' },
           h('span', { class: v.ok ? HOLD : GAP }, v.ok ? 'holds' : 'gap'), ' ', cellText(v, s.col), ', proving ', c.columns[s.col].state, ': ', c.columns[s.col].holds, '.'),
         v.note ? h('p', { class: MUTED, 'data-coverage-note': '' }, v.note) : null,
         h('ul', { class: 'space-y-1 list-disc list-inside', 'data-coverage-evidence': '' },

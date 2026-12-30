@@ -32,7 +32,7 @@ export const view: ContractView = {
       const a = at.get(u), b = at.get(v);
       return a && b ? `<line ${more}class="${cls}" stroke-width="${width}" stroke-opacity="${fade((a.depth + b.depth) / 2)}" x1="${num(a.x)}" y1="${num(a.y)}" x2="${num(b.x)}" y2="${num(b.y)}"/>` : '';
     };
-    const out = [`<circle class="stroke-gray-300 dark:stroke-gray-600" fill="none" cx="${W / 2}" cy="${H / 2}" r="${R}"/>`];
+    const out = [`<circle class="stroke-gray" fill="none" cx="${W / 2}" cy="${H / 2}" r="${R}"/>`];
     for (const [u, v] of edges) out.push(line(u, v, 'stroke-gray-400 dark:stroke-gray-500', 1.5, 'data-edge '));
     if (last) out.push(line(last.vertex, last.from, 'stroke-green-600 dark:stroke-green-500', 4, 'data-met '));
     const names: string[] = [];
@@ -42,7 +42,7 @@ export const view: ContractView = {
       const tone = now ? 'fill-green-600 dark:fill-green-500' : 'fill-primary-600 dark:fill-primary-500';
       out.push(`<circle data-vertex="${num(v)}" class="${tone}" fill-opacity="${now ? 1 : fade(p.depth)}" cx="${num(p.x)}" cy="${num(p.y)}" r="${num(now ? size + 2 : size)}"><title>vertex ${num(v)}, place ${num(p.r.step - 1)}</title></circle>`);
       // more numbers than this lie over each other
-      if (vertices <= 30) names.push(`<text class="fill-gray-900 dark:fill-white" font-size="18" x="${num(p.x + size + 3)}" y="${num(p.y - 5)}">${num(v)}</text>`);
+      if (vertices <= 30) names.push(`<text class="fill-heading" font-size="18" x="${num(p.x + size + 3)}" y="${num(p.y - 5)}">${num(v)}</text>`);
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A graph of ${vertices} vertices on the sphere: ${frames.length} have taken their point" viewBox="0 0 ${W} ${H}" class="w-full h-auto">${[...out, ...names].join('')}</svg>`;
   },

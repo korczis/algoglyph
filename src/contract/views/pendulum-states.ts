@@ -19,16 +19,16 @@ export const view: ContractView = {
     const at = (r: Row): string => `${f(W / 2 + (R * r.x) / far)},${f(H / 2 - (R * r.y) / far)}`;
     const shown = all.slice(0, Math.max(0, upto));
     const out = [
-      `<circle class="stroke-gray-300 dark:stroke-gray-600" fill="none" cx="${W / 2}" cy="${H / 2}" r="${R}"/>`,
-      `<path class="stroke-gray-300 dark:stroke-gray-600" d="M${W / 2 - R} ${H / 2}H${W / 2 + R}M${W / 2} ${H / 2 - R}V${H / 2 + R}"/>`,
-      `<text class="fill-gray-900 dark:fill-white" font-size="20" x="${W / 2 + R + 8}" y="${H / 2 + 7}">E</text>`,
-      `<text class="fill-gray-900 dark:fill-white" font-size="20" x="${W / 2 + 8}" y="${H / 2 - R + 20}">N</text>`,
+      `<circle class="stroke-gray" fill="none" cx="${W / 2}" cy="${H / 2}" r="${R}"/>`,
+      `<path class="stroke-gray" d="M${W / 2 - R} ${H / 2}H${W / 2 + R}M${W / 2} ${H / 2 - R}V${H / 2 + R}"/>`,
+      `<text class="fill-heading" font-size="20" x="${W / 2 + R + 8}" y="${H / 2 + 7}">E</text>`,
+      `<text class="fill-heading" font-size="20" x="${W / 2 + 8}" y="${H / 2 - R + 20}">N</text>`,
       `<polyline class="stroke-green-600 dark:stroke-green-500" fill="none" stroke-width="2" points="${shown.map(at).join(' ')}"/>`,
     ];
     const now = shown.at(-1);
     if (now) {
       const [x, y] = at(now).split(',');
-      out.push(`<line class="stroke-gray-500 dark:stroke-gray-400" x1="${W / 2}" y1="${H / 2}" x2="${x}" y2="${y}"/>`);
+      out.push(`<line class="stroke-body-subtle" x1="${W / 2}" y1="${H / 2}" x2="${x}" y2="${y}"/>`);
       out.push(`<circle data-bob class="fill-blue-600 dark:fill-blue-500" cx="${x}" cy="${y}" r="8"/>`);
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The bob's track on the floor seen from above, north up" viewBox="0 0 ${W} ${H}" class="w-full h-auto">${out.join('')}</svg>`;

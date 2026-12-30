@@ -29,7 +29,7 @@ export const view: ContractView = {
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The share of the mass to the left of every place, rising from 0 to 1, and for every number a way across to the line and down to its value" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
       + `<line class="stroke-gray-400 dark:stroke-gray-500" x1="${PAD}" x2="${W - PAD}" y1="${H - PAD}" y2="${H - PAD}"/>`
       + shown.map((s, k) => `<polyline fill="none" stroke-width="${k === shown.length - 1 ? 2.5 : 1}" class="stroke-green-600 dark:stroke-green-500" data-number="${k}" points="${PAD},${py(s.u)} ${px(s.value)},${py(s.u)} ${px(s.value)},${H - PAD}"/>`).join('')
-      + `<polyline fill="none" stroke-width="2" class="stroke-gray-900 dark:stroke-white" points="${line}"/>`
+      + `<polyline fill="none" stroke-width="2" class="stroke-heading" points="${line}"/>`
       + '</svg>';
   },
   caption(frames, at, mode) {

@@ -24,8 +24,8 @@ export const view: ContractView = {
       return `<rect ${look} x="${f((i + 0.15) * slot)}" width="${f(slot * 0.7)}" y="${f(w < 0 ? TOP / 2 : TOP / 2 - tall)}" height="${f(tall)}"/>`;
     };
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The weights of this step as bars, up or down, with the outline of the last ones; below, the squared error left after every step" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
-      + `<line class="stroke-gray-500 dark:stroke-gray-400" x1="0" x2="${W}" y1="${TOP / 2}" y2="${TOP / 2}"/>`
-      + (all.at(-1)?.weights ?? []).map((w, i) => bar(w, i, 'fill="none" class="stroke-gray-500 dark:stroke-gray-400"')).join('')
+      + `<line class="stroke-body-subtle" x1="0" x2="${W}" y1="${TOP / 2}" y2="${TOP / 2}"/>`
+      + (all.at(-1)?.weights ?? []).map((w, i) => bar(w, i, 'fill="none" class="stroke-body-subtle"')).join('')
       + (shown.at(-1)?.weights ?? []).map((w, i) => bar(w, i, 'data-weight="now" class="fill-blue-600 dark:fill-blue-500"')).join('')
       + shown.map((u) => { const tall = Math.max(0, u.left / most) * (H - TOP - 8); return `<rect data-left="${f(u.n)}" class="fill-red-500 dark:fill-red-400" x="${f((u.n + 0.15) * slot)}" width="${f(slot * 0.7)}" y="${f(H - tall)}" height="${f(tall)}"/>`; }).join('')
       + '</svg>';

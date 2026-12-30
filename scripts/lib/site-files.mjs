@@ -173,12 +173,12 @@ export function notFound({ files, model, html, site = SITE }) {
 <link rel="stylesheet" href="${base}${esc(css)}">
 <script>try{const s=localStorage.getItem('color-theme');document.documentElement.classList.toggle('dark',s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}</script>
 </head>
-<body class="bg-gray-50 dark:bg-gray-900">
+<body class="bg-neutral-secondary-soft">
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
 <section class="card">
-<p class="mb-2 font-mono text-sm text-gray-600 dark:text-gray-300">404</p>
-<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">There is no page at this address</h1>
-<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">The link may be mistyped or old. The home page has the search and every wing of the collection.</p>
+<p class="mb-2 font-mono text-sm text-body">404</p>
+<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">There is no page at this address</h1>
+<p class="mb-6 max-w-3xl text-body">The link may be mistyped or old. The home page has the search and every wing of the collection.</p>
 <a class="btn-primary btn-lg" href="${base}${esc(home.route)}">${esc(home.title)}</a>
 <nav class="flex flex-wrap gap-2 mt-6" aria-label="Main routes">
 ${routes.map((r) => `<a class="btn-secondary" href="${base}${esc(r.route)}">${esc(r.title)}</a>`).join('\n')}

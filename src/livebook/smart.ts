@@ -18,7 +18,7 @@ export const boundBy = (cell: Cell, path: string): string | undefined => {
 function control(p: Param, value: unknown, id: string, write: (v: unknown) => void, fail: (m: string) => void, readonly = false): HTMLElement {
   const common = { id, 'data-param': p.path };
   if (p.type === 'boolean') {
-    const c = h('input', { ...common, type: 'checkbox', class: 'w-4 h-4 rounded text-primary-600 border-gray-300 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600', checked: value === true }) as HTMLInputElement;
+    const c = h('input', { ...common, type: 'checkbox', class: 'w-4 h-4 rounded text-primary-600 border-gray focus:ring-primary-500 dark:bg-gray-700', checked: value === true }) as HTMLInputElement;
     c.addEventListener('change', () => write(c.checked));
     return c;
   }
@@ -74,7 +74,7 @@ export function smartForm(cell: Cell, card: CapabilityCard, onSource: (source: s
   const fields = card.cell.params.map((p) => {
     const id = `p-${cell.id}-${p.path.replace(/\W/g, '-')}`;
     const bound = boundBy(cell, p.path);
-    const label = h('label', { for: id, class: LABEL }, p.label, p.unit ? h('span', { class: 'ms-1 text-gray-500 dark:text-gray-400' }, `(${p.unit})`) : null);
+    const label = h('label', { for: id, class: LABEL }, p.label, p.unit ? h('span', { class: 'ms-1 text-body-subtle' }, `(${p.unit})`) : null);
     if (bound) {
       return h('div', { 'data-bound': p.path }, h('span', { class: LABEL }, p.label),
         h('span', { class: 'inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300' }, `from ${bound}`));

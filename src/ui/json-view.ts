@@ -97,7 +97,7 @@ export class JsonView {
       ...MODES.map((m) => h('button', { type: 'button', class: SEG, 'data-json-mode-btn': m, 'aria-pressed': 'false' }, MODE_LABEL[m])));
     this.forPretty = h('span', { class: 'inline-flex gap-1' }, tool('fold', 'Fold all'), tool('unfold', 'Unfold all'));
     const search = h('input', {
-      type: 'search', class: 'min-w-0 w-36 px-2 py-1 text-xs text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-300',
+      type: 'search', class: 'min-w-0 w-36 px-2 py-1 text-xs text-heading border border-gray-300 rounded-lg bg-neutral-secondary-strong focus:ring-primary-500 focus:border-primary-500 dark:border-gray-600 dark:placeholder-gray-300',
       placeholder: 'Search keys, values', 'aria-label': `${title}: search keys and values`, 'data-json-search': '',
     });
     search.addEventListener('input', () => { this.query = search.value; this.renderTree(); });
@@ -365,9 +365,9 @@ export function maximizeJson(src: { value?: unknown; text?: string }, title: str
   back = document.activeElement as HTMLElement | null;
   if (!dialog) {
     const close = h('button', { type: 'button', class: TOOL, 'data-json-close': '' }, 'Close');
-    const d = h('dialog', { class: 'ag-json-dialog m-0 p-0 w-dvw max-w-none h-dvh max-h-none bg-white text-gray-900 backdrop:bg-gray-900/60 dark:bg-gray-800 dark:text-gray-100', 'aria-labelledby': 'json-dialog-title', 'data-json-dialog': '' },
+    const d = h('dialog', { class: 'ag-json-dialog m-0 p-0 w-dvw max-w-none h-dvh max-h-none bg-neutral-primary-medium text-gray-900 backdrop:bg-gray-900/60 dark:text-gray-100', 'aria-labelledby': 'json-dialog-title', 'data-json-dialog': '' },
       h('div', { class: 'flex flex-col h-full' },
-        h('div', { class: 'flex items-center gap-2 px-4 py-2 border-b border-gray-200 dark:border-gray-700' },
+        h('div', { class: 'flex items-center gap-2 px-4 py-2 border-b border-default-medium' },
           h('h2', { id: 'json-dialog-title', class: 'flex-1 min-w-0 m-0 font-mono text-sm font-semibold truncate' }), close),
         h('div', { class: 'flex-1 min-h-0 p-2', 'data-json-dialog-body': '' })));
     close.addEventListener('click', () => d.close());

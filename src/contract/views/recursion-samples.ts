@@ -19,10 +19,10 @@ export const view: ContractView = {
     const topS = most('s');
     const at = (n: number): number => ((n + 0.5) / Math.max(1, all.length)) * W;
     const up = (v: number, top: number, strip: number): string => f(strip * H + H / 2 - (v / top) * (H / 2 - 6));
-    const axis = (strip: number): string => `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${up(0, 1, strip)}" y2="${up(0, 1, strip)}"/>`;
+    const axis = (strip: number): string => `<line class="stroke-gray" x1="0" x2="${W}" y1="${up(0, 1, strip)}" y2="${up(0, 1, strip)}"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The samples above and the recursion's value after each below" viewBox="0 0 ${W} ${2 * H}" class="w-full h-auto">`
       + axis(0) + axis(1)
-      + shown.map((u) => `<line class="stroke-gray-500 dark:stroke-gray-400" stroke-width="2" data-sample="${f(u.n)}" x1="${f(at(u.n))}" x2="${f(at(u.n))}" y1="${up(0, 1, 0)}" y2="${up(u.x, topX, 0)}"/>`).join('')
+      + shown.map((u) => `<line class="stroke-body-subtle" stroke-width="2" data-sample="${f(u.n)}" x1="${f(at(u.n))}" x2="${f(at(u.n))}" y1="${up(0, 1, 0)}" y2="${up(u.x, topX, 0)}"/>`).join('')
       + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${shown.map((u) => `${f(at(u.n))},${up(u.s, topS, 1)}`).join(' ')}"/>`
       + '</svg>';
   },

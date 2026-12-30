@@ -50,8 +50,8 @@ export function markdown(md, { up, from, lang: ui = 'en', count = { n: 0 } }) {
 const BADGE = 'inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-sm';
 const GREEN = `${BADGE} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300`;
 const YELLOW = `${BADGE} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300`;
-const GRAY = `${BADGE} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`;
-const NAV = 'inline-flex items-center min-h-11 px-3 text-base font-medium text-gray-900 rounded-lg hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700';
+const GRAY = `${BADGE} bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300`;
+const NAV = 'inline-flex items-center min-h-11 px-3 text-base font-medium text-heading rounded-lg hover:bg-neutral-tertiary-medium';
 
 /** One page: the head a crawler reads, the navbar, the breadcrumb, the article and the footer. */
 // `lang` and `alternates` ({ en: path, cs: path }) name the page's language and its twin; `image` is its own card.
@@ -95,23 +95,23 @@ ${jsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemList
 ${script}
 ${body.includes('data-shell-copy') ? COPY_SCRIPT : ''}
 </head>
-<body class="antialiased bg-gray-50 dark:bg-gray-900">
+<body class="antialiased bg-neutral-secondary-soft">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-gray-900 focus:rounded-lg">${w.skip}</a>
-<header class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+<header class="bg-neutral-primary-medium border-b border-default-medium">
 <nav class="flex flex-wrap items-center justify-between max-w-screen-xl px-4 py-2 mx-auto" aria-label="${w.main}">
-<a href="${up}${app}" class="inline-flex items-center text-xl font-semibold text-gray-900 min-h-11 dark:text-white"><img src="${up}favicon.svg" class="w-8 h-8 mr-3" alt="" width="32" height="32">algoglyph</a>
+<a href="${up}${app}" class="inline-flex items-center text-xl font-semibold text-heading min-h-11"><img src="${up}favicon.svg" class="w-8 h-8 mr-3" alt="" width="32" height="32">algoglyph</a>
 <div class="flex flex-wrap items-center"><a class="${NAV}" href="${up}${app}#/collection">${w.collection}</a><a class="${NAV}" href="${up}${PAPERS_DIR}/">${w.papers}</a><a class="${NAV}" href="${up}${BLOG_DIR}/">${w.blog}</a>${alternates ? `<span class="btn-group ms-2" role="group" aria-label="${w.language}" data-lang-switch>${Object.entries(alternates).map(([l, p]) => `<a class="btn-segment min-h-11" href="${up}${esc(p)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</span>` : ''}</div>
 </nav>
 </header>
 <main id="main" class="max-w-screen-xl px-4 py-6 mx-auto lg:py-10">
 <nav class="mb-5 overflow-x-auto" aria-label="${w.crumbs}"><ol class="inline-flex items-center gap-2 text-sm whitespace-nowrap">
-${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page" class="text-gray-600 dark:text-gray-300">${esc(c.name)}</li>`
+${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page" class="text-body">${esc(c.name)}</li>`
     : `<li><a class="inline-flex items-center min-w-11 text-gray-700 min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white" href="${up}${esc(c.path)}">${esc(c.name)}</a></li><li aria-hidden="true" class="text-gray-500">/</li>`)).join('\n')}
 </ol></nav>
 ${body}
 </main>
-<footer class="bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-gray-600 dark:text-gray-300"><span>${w.foot}</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${PAPERS_DIR}/">${w.papers}</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">${w.source}</a></span></div>
+<footer class="bg-neutral-primary-medium border-t border-default-medium">
+<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-body"><span>${w.foot}</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${PAPERS_DIR}/">${w.papers}</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">${w.source}</a></span></div>
 </footer>
 </body>
 </html>
@@ -122,12 +122,12 @@ ${body}
 export function article({ kicker, title, byline, actions = '', sections }) {
   const toc = sections.map((s, i) => `<li><a class="inline-flex items-center min-h-11 lg:min-h-0 lg:py-1 text-gray-700 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white" href="#${s.id}">${i ? `${i}. ` : ''}${esc(s.title)}</a></li>`).join('');
   return `<div class="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-<nav aria-label="Contents" class="text-sm lg:sticky lg:top-6 lg:self-start"><details open class="card"><summary class="font-semibold text-gray-900 cursor-pointer dark:text-white">Contents</summary><ol class="mt-2">${toc}</ol></details></nav>
+<nav aria-label="Contents" class="text-sm lg:sticky lg:top-6 lg:self-start"><details open class="card"><summary class="font-semibold text-heading cursor-pointer">Contents</summary><ol class="mt-2">${toc}</ol></details></nav>
 <article class="min-w-0 card" data-paper>
-<header class="pb-6 mb-6 border-b border-gray-200 dark:border-gray-700">
-<p class="mb-2 text-sm text-gray-600 dark:text-gray-300">${kicker}</p>
-<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl dark:text-white">${esc(title)}</h1>
-<p class="text-sm text-gray-600 dark:text-gray-300">${byline}</p>
+<header class="pb-6 mb-6 border-b border-default-medium">
+<p class="mb-2 text-sm text-body">${kicker}</p>
+<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">${esc(title)}</h1>
+<p class="text-sm text-body">${byline}</p>
 ${actions}</header>
 <div class="ag-markdown">
 ${sections.map((s, i) => `<section id="${s.id}" data-paper-section="${s.id}" class="scroll-mt-6"><h2>${i ? `${i}. ` : ''}${esc(s.title)}</h2>\n${s.html}\n</section>`).join('\n')}
@@ -146,7 +146,7 @@ export const missing = (what) => `<p><strong>Not here yet.</strong> ${esc(what)}
 
 function theorem(p, t, n) {
   const says = t.says ? markdown(t.says, { up: '../../', from: p.proofs.file }) : '';
-  return `<div class="p-4 my-4 border border-gray-200 rounded-lg dark:border-gray-700" id="${esc(t.name)}" data-theorem="${esc(t.name)}">
+  return `<div class="p-4 my-4 border border-default-medium rounded-lg" id="${esc(t.name)}" data-theorem="${esc(t.name)}">
 <p class="flex flex-wrap items-center gap-2 !mt-0"><strong>Theorem ${n}</strong> <a class="link-alone" href="${REPO}${p.proofs.file}#L${t.line}"><code>${esc(t.name)}</code></a> <span class="${t.open ? YELLOW : GREEN}">${t.open ? 'open goal' : 'proved in Lean'}</span></p>
 ${says}${blockFor('en')(t.statement, 'lean', { numbers: false })}
 </div>`;
@@ -212,8 +212,8 @@ export function paperPage(p, lacks, css) {
   });
 }
 
-const cards = (items) => `<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">${items.map((x) => `<li class="flex flex-col card"><h2 class="mb-2 text-lg font-semibold"><a class="inline-flex items-center text-gray-900 min-h-11 hover:underline dark:text-white" href="${esc(x.href)}">${esc(x.title)}</a></h2><p class="mb-3 text-sm text-gray-600 dark:text-gray-300">${esc(line(x.text))}</p><p class="mt-auto">${x.foot}</p></li>`).join('')}</ul>`;
-const lead = (title, text) => `<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl dark:text-white">${esc(title)}</h1><p class="max-w-3xl mb-6 text-lg text-gray-600 dark:text-gray-300">${esc(text)}</p>`;
+const cards = (items) => `<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">${items.map((x) => `<li class="flex flex-col card"><h2 class="mb-2 text-lg font-semibold"><a class="inline-flex items-center text-heading min-h-11 hover:underline" href="${esc(x.href)}">${esc(x.title)}</a></h2><p class="mb-3 text-sm text-body">${esc(line(x.text))}</p><p class="mt-auto">${x.foot}</p></li>`).join('')}</ul>`;
+const lead = (title, text) => `<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">${esc(title)}</h1><p class="max-w-3xl mb-6 text-lg text-body">${esc(text)}</p>`;
 
 /** papers/: every paper, with what is proved in each. */
 export function papersIndex(all, css) {
@@ -243,5 +243,5 @@ export function postPage(post, css) {
 export function blogIndex(posts, css) {
   const text = 'How the collection is built: what is proved, what is only tested, and how to change it yourself.';
   return shell({ path: `${BLOG_DIR}/`, title: 'Blog', description: text, css, crumbs: [], type: 'website', ld: { '@type': 'Blog', name: 'algoglyph blog' },
-    body: lead('Blog', text) + cards(posts.map((p) => ({ href: `${p.slug}/`, title: p.title, text: p.description, foot: `<time class="text-sm text-gray-600 dark:text-gray-300" datetime="${esc(p.date)}">${esc(p.date)}</time>` }))) });
+    body: lead('Blog', text) + cards(posts.map((p) => ({ href: `${p.slug}/`, title: p.title, text: p.description, foot: `<time class="text-sm text-body" datetime="${esc(p.date)}">${esc(p.date)}</time>` }))) });
 }

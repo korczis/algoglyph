@@ -28,8 +28,8 @@ export const view: ContractView = {
     const every = Math.max(1, Math.ceil((high - low) / 24));
     const lines = Array.from({ length: Math.floor((high - low) / every) + 1 }, (_, i) => low + i * every);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Levels as lines; every sample as an empty mark, a stroke to where its noise moves it and a full mark on the level taken" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
-      + lines.map((v) => `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${py(v)}" y2="${py(v)}"/>`).join('')
-      + samples.map((v, n) => `<circle fill="none" stroke-width="1.5" class="stroke-gray-500 dark:stroke-gray-400" r="4" cx="${px(n)}" cy="${py(v / step)}"/>`).join('')
+      + lines.map((v) => `<line class="stroke-gray" x1="0" x2="${W}" y1="${py(v)}" y2="${py(v)}"/>`).join('')
+      + samples.map((v, n) => `<circle fill="none" stroke-width="1.5" class="stroke-body-subtle" r="4" cx="${px(n)}" cy="${py(v / step)}"/>`).join('')
       + shown.map((u) => {
         const place = u.level - u.error / step;
         return `<line stroke-width="2" class="stroke-blue-600 dark:stroke-blue-500" x1="${px(u.n)}" x2="${px(u.n)}" y1="${py(place)}" y2="${py(place + u.dither)}"/>`

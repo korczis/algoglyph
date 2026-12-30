@@ -62,7 +62,7 @@ const draftKey = (c: Contract) => `algoglyph:draft:${c.id}:v${c.version}`;
 const GOOD = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
 const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
 const WARN = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
-const NEUTRAL = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+const NEUTRAL = 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300';
 
 /** A badge here can hold a sentence, so it wraps on a phone instead of running past the panel. */
 const WRAPPING = BADGE.replace('whitespace-nowrap', 'max-w-full');
@@ -108,9 +108,9 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   const verdict = h('div', { class: 'space-y-1 text-xs', 'data-contract-verdict': 'none', 'aria-live': 'polite' });
   const own = h('p', { class: MUTED, 'data-contract-own-check': 'none' });
   const exercises = h('div', { class: 'flex flex-wrap gap-1.5', 'data-contract-exercises': '' });
-  const task = h('p', { class: 'p-2 text-sm text-gray-900 rounded-lg bg-primary-50 dark:bg-gray-700 dark:text-white', role: 'status', 'data-contract-exercise-task': 'none', hidden: true });
+  const task = h('p', { class: 'p-2 text-sm text-heading rounded-lg bg-primary-50 dark:bg-gray-700', role: 'status', 'data-contract-exercise-task': 'none', hidden: true });
   const cases$ = h('div', { class: 'space-y-0.5 text-xs', 'data-contract-cases-result': '' });
-  const svgHost = h('div', { class: 'p-2 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700', 'data-contract-preview': '', 'data-contract-svg': '', 'data-fresh': 'false' });
+  const svgHost = h('div', { class: 'p-2 bg-neutral-primary-medium border border-default-medium rounded-lg', 'data-contract-preview': '', 'data-contract-svg': '', 'data-fresh': 'false' });
   const slider = h('input', { type: 'range', min: '0', max: '0', value: '0', class: 'w-full', 'data-contract-step': '', 'aria-label': 'Probe to show' }) as HTMLInputElement;
   slider.addEventListener('input', () => { setStep(Number(slider.value)); });
   const stepBack = h('button', { type: 'button', class: BTN, 'data-contract-step-back': '', onclick: () => setStep(state.step - 1) }, '◀ Back');
@@ -159,9 +159,9 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     pedagogy, evidence);
   const right = h('div', { class: 'min-w-0 space-y-2' }, svgHost, stepRow, cap);
   const el = h('section', {
-    class: 'ag-ide-contract min-h-0 max-h-56 sm:max-h-72 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700',
+    class: 'ag-ide-contract min-h-0 max-h-56 sm:max-h-72 overflow-y-auto bg-neutral-primary-medium border-t border-default-medium',
     'aria-label': 'Algorithm contract', 'data-ide-contract': contract.id, 'data-contract-version': String(contract.version), 'data-contract-mode': state.mode,
-  }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right), h('div', { class: 'p-3 border-t border-gray-200 dark:border-gray-700' }, hooks.el));
+  }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right), h('div', { class: 'p-3 border-t border-default-medium' }, hooks.el));
 
   // ---------- input controls, derived from the package's own reference request ----------
   const fields: { name: string; read(): unknown; set(v: unknown): void }[] = [];

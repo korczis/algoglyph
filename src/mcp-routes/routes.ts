@@ -155,8 +155,8 @@ const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeA
 
 /** The routes for a person: the card's facts and every tool, linked to its file. */
 export function indexPage(card: ServerCard, tools: readonly McpTool[], { css = '', code }: Pick<RoutesInput, 'css' | 'code'>): string {
-  const rows = tools.map((t) => `<tr class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">`
-    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-gray-900 whitespace-nowrap dark:text-white"><a class="link-tap underline" href="tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
+  const rows = tools.map((t) => `<tr class="bg-neutral-primary-medium border-b border-default-medium">`
+    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-heading whitespace-nowrap"><a class="link-tap underline" href="tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
     + `<td class="px-4 py-3">${esc(t.title)}</td><td class="px-4 py-3">${esc(t.description)}</td></tr>`).join('\n');
   return `<!doctype html>
 <html lang="en" class="dark">
@@ -170,20 +170,20 @@ ${css ? `<link rel="stylesheet" href="../${esc(css)}">` : ''}
 <link rel="alternate" type="application/json" href="../${CARD_FILE}">
 <script>try{const s=localStorage.getItem('color-theme');document.documentElement.classList.toggle('dark',s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}catch(e){}</script>
 </head>
-<body class="bg-gray-50 dark:bg-gray-900">
+<body class="bg-neutral-secondary-soft">
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
-<nav class="flex mb-5" aria-label="Breadcrumb"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="crumb" href="../">algoglyph</a></li><li aria-current="page" class="text-gray-500 dark:text-gray-400">/ MCP routes</li></ol></nav>
-<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">MCP routes</h1>
-<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, built from <code class="font-mono text-sm">${esc(card.revision)}</code>: ${card.tools.count} tools, each the native server's own answer. In a page of this site, <code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code> is answered by the service worker with the lab module; nothing leaves the browser. <a class="link" href="../${PAGE_ROUTE}">Call a tool live</a> · <a class="link" href="../${CARD_FILE}">server card</a> · <a class="link" href="tools.json">tools.json</a> · <a class="link" href="${esc(card.links.docs)}">how it works</a></p>
-<section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="install-title">
-<h2 id="install-title" class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">Outside the browser</h2>
-<p class="mb-2 text-sm text-gray-600 dark:text-gray-300">GitHub Pages runs no server. Claude Code and other stdio clients install the same server, which answers the same bytes:</p>
+<nav class="flex mb-5" aria-label="Breadcrumb"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="crumb" href="../">algoglyph</a></li><li aria-current="page" class="text-body-subtle">/ MCP routes</li></ol></nav>
+<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">MCP routes</h1>
+<p class="mb-6 max-w-3xl text-body">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, built from <code class="font-mono text-sm">${esc(card.revision)}</code>: ${card.tools.count} tools, each the native server's own answer. In a page of this site, <code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code> is answered by the service worker with the lab module; nothing leaves the browser. <a class="link" href="../${PAGE_ROUTE}">Call a tool live</a> · <a class="link" href="../${CARD_FILE}">server card</a> · <a class="link" href="tools.json">tools.json</a> · <a class="link" href="${esc(card.links.docs)}">how it works</a></p>
+<section class="p-4 mb-6 bg-neutral-primary-medium rounded-lg shadow sm:p-6" aria-labelledby="install-title">
+<h2 id="install-title" class="mb-2 text-lg font-semibold text-heading">Outside the browser</h2>
+<p class="mb-2 text-sm text-body">GitHub Pages runs no server. Claude Code and other stdio clients install the same server, which answers the same bytes:</p>
 ${code(card.transports.stdio.install)}
 </section>
-<div class="relative overflow-x-auto bg-white rounded-lg shadow dark:bg-gray-800">
-<table class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
-<caption class="p-4 text-lg font-semibold text-left text-gray-900 dark:text-white">${card.tools.count} tools</caption>
-<thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300"><tr><th scope="col" class="px-4 py-3">Tool</th><th scope="col" class="px-4 py-3">Title</th><th scope="col" class="px-4 py-3">Description</th></tr></thead>
+<div class="relative overflow-x-auto bg-neutral-primary-medium rounded-lg shadow">
+<table class="w-full text-sm text-left text-body">
+<caption class="p-4 text-lg font-semibold text-left text-heading">${card.tools.count} tools</caption>
+<thead class="text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300"><tr><th scope="col" class="px-4 py-3">Tool</th><th scope="col" class="px-4 py-3">Title</th><th scope="col" class="px-4 py-3">Description</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>

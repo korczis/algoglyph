@@ -27,7 +27,7 @@ translates:
   steps: "sha256:cfba4bcdebc973ee"
   complexity-interpretation: "sha256:b0dc4cd4f51bedb7"
   experiment: "sha256:b5fb2eada201b45a"
-  teaching: "sha256:46736f3d713a4a93"
+  teaching: "sha256:0cbce0a8327a48ac"
   accessibility: "sha256:0af2ab250129e71b"
   objective.keep-interval: "sha256:6cc29abbf423443c"
   objective.probe-bound: "sha256:6db4df0bb3acaa7b"
@@ -109,7 +109,9 @@ Nechte studenty před každým spuštěním odhadnout počet dotazů a zeptejte 
 zaokrouhluje dolů a proč prozkoumaný prvek z intervalu vypadne: obě rozbitá cvičení odpovídají
 protipříkladem, který nezávislé orákulum pojmenuje. Zdůrazněte předpoklad: na neseřazeném seznamu
 algoritmus odpověď vrátí také, jen ta odpověď nic neznamená. Lean dokazuje model algoritmu; samotný
-skript ověřují testy proti lineárnímu průchodu a ten rozdíl stojí za to vyslovit nahlas.
+skript ověřují testy proti lineárnímu průchodu a ten rozdíl stojí za to vyslovit nahlas. Model
+hledá v polootevřeném intervalu od `lo` po `hi`, které už do něj nepatří, kdežto skript a vzorec
+používají uzavřený interval, do kterého `hi` patří.
 
 ## accessibility
 

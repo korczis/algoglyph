@@ -34,7 +34,25 @@
   --color-brand-soft: var(--color-primary-100);
   --color-brand-softer: var(--color-primary-50);
   --color-brand-subtle: var(--color-primary-100);
-  --color-body: var(--color-gray-500);
+
+  /* Flowbite 4's semantic neutrals (ADR 0055): one name for a shade in the light and its twin in the
+     dark, so the markup names no gray. The values are Flowbite's own, except body, which is a step
+     lighter in the dark. Their other halves are in the base layer below. */
+  --color-heading: var(--color-gray-900);
+  --color-body: var(--color-gray-600);
+  --color-body-subtle: var(--color-gray-500);
+  --color-neutral-primary-soft: var(--color-white);
+  --color-neutral-primary-medium: var(--color-white);
+  --color-neutral-secondary-soft: var(--color-gray-50);
+  --color-neutral-secondary-medium: var(--color-gray-50);
+  --color-neutral-secondary-strong: var(--color-gray-50);
+  --color-neutral-tertiary-soft: var(--color-gray-100);
+  --color-neutral-tertiary-medium: var(--color-gray-100);
+  --color-neutral-quaternary: var(--color-gray-200);
+  --color-neutral-quaternary-medium: var(--color-gray-200);
+  --color-default-medium: var(--color-gray-200);
+  --color-default-strong: var(--color-gray-200);
+  --color-gray: var(--color-gray-300);
 
   /* the flow studio's grounds (docs/design/flow/README.md): deep navy, panels a step lighter,
      fine lines; the accents are the theme's own cyan (run) and violet (selection) */
@@ -53,6 +71,46 @@
      it, so a light page on a dark system never draws a dark scrollbar */
   html { color-scheme: light; }
   html.dark { color-scheme: dark; }
+
+  /* the semantic neutrals in the dark, and back in the light inside a shell the reader set to light:
+     the same reach as the dark variant above. test/theme-tokens.test.ts holds the three lists together */
+  .dark {
+    --color-heading: var(--color-white);
+    --color-body: var(--color-gray-300);
+    --color-body-subtle: var(--color-gray-400);
+    --color-neutral-primary-soft: var(--color-gray-900);
+    --color-neutral-primary-medium: var(--color-gray-800);
+    --color-neutral-secondary-soft: var(--color-gray-900);
+    --color-neutral-secondary-medium: var(--color-gray-800);
+    --color-neutral-secondary-strong: var(--color-gray-700);
+    --color-neutral-tertiary-soft: var(--color-gray-900);
+    --color-neutral-tertiary-medium: var(--color-gray-700);
+    --color-neutral-quaternary: var(--color-gray-700);
+    --color-neutral-quaternary-medium: var(--color-gray-600);
+    --color-default-medium: var(--color-gray-700);
+    --color-default-strong: var(--color-gray-600);
+    --color-gray: var(--color-gray-600);
+  }
+  [data-shell-theme='light'] {
+    --color-heading: var(--color-gray-900);
+    --color-body: var(--color-gray-600);
+    --color-body-subtle: var(--color-gray-500);
+    --color-neutral-primary-soft: var(--color-white);
+    --color-neutral-primary-medium: var(--color-white);
+    --color-neutral-secondary-soft: var(--color-gray-50);
+    --color-neutral-secondary-medium: var(--color-gray-50);
+    --color-neutral-secondary-strong: var(--color-gray-50);
+    --color-neutral-tertiary-soft: var(--color-gray-100);
+    --color-neutral-tertiary-medium: var(--color-gray-100);
+    --color-neutral-quaternary: var(--color-gray-200);
+    --color-neutral-quaternary-medium: var(--color-gray-200);
+    --color-default-medium: var(--color-gray-200);
+    --color-default-strong: var(--color-gray-200);
+    --color-gray: var(--color-gray-300);
+  }
+
+  /* the plugin draws a bare field's border and placeholder from the body colour: they stay as they were */
+  input, select, textarea { --color-body: var(--color-gray-500); }
 
   /* the sidebar's scrollbar: thin and in the shell's greys, never the system's wide gutter */
   .sidebar-scroll {
@@ -112,18 +170,18 @@
     @apply inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-center border border-transparent rounded-lg max-sm:min-h-11 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary { @apply text-white bg-primary-700 hover:bg-primary-800 focus:ring-primary-300 dark:focus:ring-primary-800; }
-  .btn-secondary { @apply text-gray-900 bg-white border-gray-300 hover:bg-gray-100 hover:text-primary-700 focus:ring-gray-200 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700; }
-  .btn-secondary[aria-pressed='true'] { @apply text-primary-700 bg-gray-100 dark:text-white dark:bg-gray-700; }
+  .btn-secondary { @apply text-heading bg-neutral-primary-medium border-gray hover:bg-neutral-tertiary-medium hover:text-primary-700 focus:ring-default-medium dark:hover:text-white; }
+  .btn-secondary[aria-pressed='true'] { @apply text-primary-700 bg-neutral-tertiary-medium dark:text-white; }
   .btn-soft { @apply text-primary-700 bg-primary-50 hover:bg-primary-100 focus:ring-primary-300 dark:text-primary-300 dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-primary-800; }
   .btn-lg { @apply px-5 py-3 text-base; }
   .btn-sm { @apply py-1 sm:min-h-8; }
   .btn-xs { @apply gap-1.5 px-2.5 py-1.5 text-xs; }
 
-  .btn-icon { @apply inline-flex items-center justify-center p-2.5 text-gray-500 rounded-lg max-sm:min-w-11 max-sm:min-h-11 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600; }
+  .btn-icon { @apply inline-flex items-center justify-center p-2.5 text-body-subtle rounded-lg max-sm:min-w-11 max-sm:min-h-11 hover:text-heading hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-default-strong dark:hover:bg-gray-600; }
   .btn-link { @apply min-w-6 min-h-6 max-sm:min-w-11 max-sm:min-h-11 font-medium text-left underline text-primary-700 hover:no-underline dark:text-primary-400; }
 
   /* the chosen member is the one its own aria-pressed or aria-current says */
-  .btn-segment, .btn-pill { @apply inline-flex items-center justify-center px-3 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 max-sm:min-h-11 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:outline-none focus:ring-2 focus:ring-primary-700 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-white dark:text-gray-300 dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:disabled:text-gray-400 dark:disabled:hover:bg-gray-800; }
+  .btn-segment, .btn-pill { @apply inline-flex items-center justify-center px-3 text-sm font-medium text-center text-gray-900 bg-neutral-primary-medium border border-gray max-sm:min-h-11 hover:bg-neutral-tertiary-medium hover:text-primary-700 focus:z-10 focus:outline-none focus:ring-2 focus:ring-primary-700 disabled:cursor-not-allowed disabled:text-body-subtle disabled:hover:bg-neutral-primary-medium dark:text-gray-300 dark:disabled:text-body-subtle dark:hover:text-white; }
   .btn-segment { @apply py-2 grow sm:grow-0 not-first-of-type:border-l-0 first-of-type:rounded-s-lg last-of-type:rounded-e-lg; }
   .btn-pill { @apply py-1.5 rounded-full; }
   .btn-segment, .btn-pill {
@@ -131,18 +189,18 @@
   }
   .btn-group { @apply inline-flex rounded-lg shadow-sm; }
 
-  .btn-tool { @apply inline-flex items-center justify-center shrink-0 w-9 h-9 text-gray-600 rounded-lg max-sm:min-w-11 max-sm:min-h-11 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:opacity-40 disabled:pointer-events-none dark:text-gray-300 dark:hover:text-white dark:hover:bg-studio-raised; }
+  .btn-tool { @apply inline-flex items-center justify-center shrink-0 w-9 h-9 text-body rounded-lg max-sm:min-w-11 max-sm:min-h-11 hover:text-heading hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:opacity-40 disabled:pointer-events-none dark:hover:bg-studio-raised; }
   .btn-tool-sm { @apply w-8 h-8 rounded-md; }
   .btn-run, .btn-ghost { @apply inline-flex items-center justify-center gap-1.5 shrink-0 h-9 px-3 text-sm rounded-lg max-sm:min-w-11 max-sm:min-h-11 focus:outline-none focus:ring-4; }
   .btn-run { @apply font-semibold text-white bg-cyan-700 hover:bg-cyan-800 focus:ring-cyan-300 dark:text-studio-ground dark:bg-cyan-400 dark:hover:bg-cyan-300 dark:focus:ring-cyan-800; }
   .btn-ghost { @apply font-medium border border-gray-300 text-gray-900 bg-white hover:bg-gray-100 focus:ring-gray-100 disabled:opacity-40 dark:bg-transparent dark:text-gray-100 dark:border-studio-line dark:hover:bg-studio-raised dark:focus:ring-studio-line; }
 
-  .field { @apply block w-full p-2.5 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-lg max-sm:min-h-11 max-sm:text-base focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500; }
+  .field { @apply block w-full p-2.5 text-sm text-heading bg-neutral-secondary-strong border border-gray rounded-lg max-sm:min-h-11 max-sm:text-base focus:ring-primary-500 focus:border-primary-500 dark:placeholder-gray-400 dark:focus:ring-primary-500 dark:focus:border-primary-500; }
   .field-xs { @apply p-1.5 text-xs max-sm:text-base; }
   select.field { @apply pe-8; }
   .field-studio { @apply p-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-studio-ground dark:border-studio-line dark:focus:ring-violet-500 dark:focus:border-violet-500; }
   .choice { @apply inline-flex items-center cursor-pointer max-sm:min-w-11 max-sm:min-h-11; }
-  .range { @apply w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700; }
+  .range { @apply w-full h-2 bg-neutral-quaternary rounded-lg appearance-none cursor-pointer; }
 
   .chip { @apply inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-lg text-primary-700 bg-primary-50 max-sm:min-w-11 max-sm:min-h-11 hover:bg-primary-100 dark:bg-gray-700 dark:text-primary-300 dark:hover:bg-gray-600 dark:hover:text-white; }
   .chip[aria-current='true'] { @apply text-white bg-primary-700 hover:bg-primary-800 dark:bg-primary-700 dark:hover:bg-primary-800; }
@@ -152,16 +210,16 @@
   .link-tap { @apply inline-flex items-center min-h-8 text-sm font-medium text-primary-700 max-sm:min-w-11 max-sm:min-h-11 hover:underline dark:text-primary-400; }
   .link-title { @apply rounded hover:underline max-sm:inline-flex max-sm:items-center max-sm:min-w-11 max-sm:min-h-11 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800; }
   .crumb { @apply inline-flex items-center text-sm font-medium text-gray-700 max-sm:min-w-11 max-sm:min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white; }
-  .nav-link { @apply flex items-center p-2 text-base text-gray-900 rounded-lg max-sm:min-h-11 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700; }
-  .nav-link[aria-current='page'] { @apply bg-gray-100 dark:bg-gray-700; }
+  .nav-link { @apply flex items-center p-2 text-base text-gray-900 rounded-lg max-sm:min-h-11 hover:bg-neutral-tertiary-medium dark:text-gray-200; }
+  .nav-link[aria-current='page'] { @apply bg-neutral-tertiary-medium; }
 
-  .card { @apply p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800; }
-  .card-link { @apply p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-lg focus-within:outline-none focus-within:ring-4 focus-within:ring-primary-300 dark:bg-gray-800 dark:border-gray-700 dark:focus-within:ring-primary-800; }
-  .card-flush { @apply overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700; }
+  .card { @apply p-4 bg-neutral-primary-medium rounded-lg shadow sm:p-6; }
+  .card-link { @apply p-4 bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm hover:shadow-lg focus-within:outline-none focus-within:ring-4 focus-within:ring-primary-300 dark:focus-within:ring-primary-800; }
+  .card-flush { @apply overflow-hidden bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm; }
   a.card-flush { @apply hover:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800; }
-  .card-planned { @apply overflow-hidden bg-gray-50 border-2 border-gray-300 border-dashed rounded-lg dark:bg-gray-900 dark:border-gray-600; }
-  .card-inset { @apply p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-700; }
-  .card-well { @apply p-3 rounded-lg bg-gray-50 dark:bg-gray-700; }
+  .card-planned { @apply overflow-hidden bg-neutral-secondary-soft border-2 border-gray border-dashed rounded-lg; }
+  .card-inset { @apply p-3 border border-default-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500; }
+  .card-well { @apply p-3 rounded-lg bg-neutral-secondary-strong; }
 }
 
 /* the stage reserves its height before p5 mounts, so nothing below it jumps */
@@ -398,6 +456,8 @@
 .ag-formula-line { display: flex; flex-wrap: wrap; align-items: baseline; }
 /* the room between two lines; the wide space after a statement may stand on a line of its own, which has no height */
 .ag-formula-line > mrow:not(.ag-formula-line, :has(> mspace:only-child)) { padding-block: 0.25rem; }
+/* the rows of a case bracket keep the space the preflight takes from a cell */
+.ag-formula mtd { padding-block: 0.2em; }
 .ag-formula math { flex: 0 1 auto; display: block math; font-family: 'STIX Two Math', math; font-size: 1.25rem; font-style: normal; line-height: normal; color: var(--color-gray-900); }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula math { color: var(--color-white); }
 .ag-markdown a.ag-formula-number { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; }

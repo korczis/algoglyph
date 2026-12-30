@@ -61,7 +61,8 @@ why the probed element leaves the interval: the two broken exercises answer both
 counterexample the independent oracle names. Stress the precondition: on an unsorted list the
 algorithm still returns an answer, only the answer means nothing. Lean proves a model of the
 algorithm; the script itself is checked by tests against a linear scan, and the difference is
-worth saying aloud.
+worth saying aloud. That model searches the half-open interval from `lo` up to but not including
+`hi`, while the script and the formula use the closed one that includes `hi`.
 
 ## accessibility
 

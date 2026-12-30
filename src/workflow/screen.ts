@@ -22,17 +22,17 @@ import {
 } from './model';
 
 const SVG = 'http://www.w3.org/2000/svg';
-const LABEL = 'block mb-2 text-sm font-medium text-gray-900 dark:text-white';
-const CARD = 'p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 dark:border-gray-700';
-const H2 = 'mb-3 text-lg font-semibold text-gray-900 dark:text-white';
+const LABEL = 'block mb-2 text-sm font-medium text-heading';
+const CARD = 'p-4 bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm sm:p-6';
+const H2 = 'mb-3 text-lg font-semibold text-heading';
 const MUTED = 'text-sm text-gray-600 dark:text-gray-400';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const STATE: Record<string, string> = {
-  planned: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
+  planned: 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300',
   running: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
   done: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
   refused: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
-  'not run': 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
+  'not run': 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300',
 };
 const FACT = 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300';
 /** The most bytes of a reader's CSV read, checked before reading (the kernel caps a request at 1 MiB). */
@@ -80,10 +80,10 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   const text = h('textarea', { id: 'wf-intent', rows: 3, class: INPUT, 'aria-describedby': 'wf-intent-help', oninput: () => { endpoints = 'text'; schedule(); } });
   const chips = h('div', { class: 'flex flex-wrap gap-2 mt-3', role: 'group', 'aria-label': 'Examples' });
   const modes = h('div', { class: 'inline-flex rounded-md shadow-xs', role: 'group', 'aria-label': 'Mode' });
-  const understood = h('div', { class: 'mt-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900', 'data-wf-understood': true, 'aria-labelledby': 'wf-understood-title' });
+  const understood = h('div', { class: 'mt-4 p-4 rounded-lg bg-neutral-secondary-soft', 'data-wf-understood': true, 'aria-labelledby': 'wf-understood-title' });
   const inputSel = h('select', { id: 'wf-input', class: INPUT, onchange: () => { showCsv(); schedule(0); } });
   const csv = h('textarea', { id: 'wf-csv', rows: 6, class: `${INPUT} font-mono`, spellcheck: 'false', placeholder: 'from,to,cost\nA,B,4\n', oninput: () => schedule() });
-  const file = h('input', { id: 'wf-file', type: 'file', accept: '.csv,text/csv,text/plain', class: 'block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-300 focus:outline-none dark:bg-gray-700 dark:border-gray-600', onchange: () => void readUpload() });
+  const file = h('input', { id: 'wf-file', type: 'file', accept: '.csv,text/csv,text/plain', class: 'block w-full text-sm text-gray-900 border border-gray rounded-lg cursor-pointer bg-neutral-secondary-strong dark:text-gray-300 focus:outline-none', onchange: () => void readUpload() });
   const csvBox = h('div', { class: 'hidden mt-3 space-y-3', 'data-wf-csv': true },
     h('label', { for: 'wf-csv', class: LABEL }, 'Your CSV (from,to,cost)'), csv,
     h('label', { for: 'wf-file', class: LABEL }, 'Or upload a file'), file,
@@ -126,15 +126,15 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   const dag = h('div', { class: 'relative', 'data-wf-dag': true });
   const steps = h('ol', { class: 'space-y-2 text-sm text-gray-700 list-decimal list-inside dark:text-gray-300', 'data-wf-steps': true });
   const decisions = h('ul', { class: 'space-y-1 text-sm text-gray-700 list-disc list-inside dark:text-gray-300', 'data-wf-decisions': true });
-  const inspector = h('div', { class: 'hidden mt-4 p-4 rounded-lg border border-gray-200 dark:border-gray-700', 'data-wf-inspector': true, tabindex: -1, 'aria-live': 'polite' });
+  const inspector = h('div', { class: 'hidden mt-4 p-4 rounded-lg border border-default-medium', 'data-wf-inspector': true, tabindex: -1, 'aria-live': 'polite' });
   const planCard = h('section', { class: CARD, 'aria-labelledby': 'wf-plan-title', 'data-wf-plan': true },
     h('h2', { id: 'wf-plan-title', class: H2 }, 'Derived plan'),
     identity, h('div', { class: 'mt-4' }, dag), inspector,
-    h('details', { class: 'mt-4', open: true }, h('summary', { class: 'text-sm font-medium cursor-pointer text-gray-900 dark:text-white' }, 'Steps and bindings (text)'), h('div', { class: 'mt-2' }, steps)),
-    h('details', { class: 'mt-3', open: true }, h('summary', { class: 'text-sm font-medium cursor-pointer text-gray-900 dark:text-white' }, 'Why this plan'), h('div', { class: 'mt-2' }, decisions)));
+    h('details', { class: 'mt-4', open: true }, h('summary', { class: 'text-sm font-medium cursor-pointer text-heading' }, 'Steps and bindings (text)'), h('div', { class: 'mt-2' }, steps)),
+    h('details', { class: 'mt-3', open: true }, h('summary', { class: 'text-sm font-medium cursor-pointer text-heading' }, 'Why this plan'), h('div', { class: 'mt-2' }, decisions)));
   const result = h('div', { 'data-wf-result': true });
   const metric = h('p', { class: `${MUTED} mt-3`, 'data-wf-metric': true });
-  const embed = h('input', { id: 'wf-embed', type: 'checkbox', class: 'w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-primary-500 dark:focus:ring-primary-600 dark:bg-gray-700 dark:border-gray-600' });
+  const embed = h('input', { id: 'wf-embed', type: 'checkbox', class: 'w-4 h-4 text-primary-600 bg-neutral-tertiary-medium border-gray rounded-sm focus:ring-primary-500 dark:focus:ring-primary-600' });
   const embedBox = h('div', { class: 'hidden items-center', 'data-wf-embed': true }, embed, h('label', { for: 'wf-embed', class: 'ms-2 text-sm text-gray-900 dark:text-gray-300' }, 'Embed my data in the export (else only its SHA-256)'));
   const exportBtn = h('button', { id: 'wf-export', type: 'button', class: BTN, disabled: true, onclick: () => download() }, 'Export JSON');
   const where = h('p', { class: MUTED, 'data-wf-where': true });
@@ -394,10 +394,10 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
       type: 'button', class: `${BTN} mr-2 mt-2`, 'data-wf-option': o.mode, onclick: () => { mode = o.mode; schedule(0); },
     }, o.label));
     understood.replaceChildren(
-      h('h3', { id: 'wf-understood-title', class: 'mb-2 text-sm font-semibold text-gray-900 dark:text-white' }, 'How the intent was read'),
+      h('h3', { id: 'wf-understood-title', class: 'mb-2 text-sm font-semibold text-heading' }, 'How the intent was read'),
       h('p', { class: 'text-sm text-gray-700 dark:text-gray-300', 'data-wf-interpret-status': interp?.status ?? 'error' }, interp?.message ?? envError(ir)),
       ...(rows.length ? [h('dl', { class: 'grid grid-cols-2 gap-x-4 gap-y-1 mt-2 text-sm' },
-        ...rows.flatMap(([k, l, v]) => [h('dt', { class: 'text-gray-600 dark:text-gray-400' }, l), h('dd', { class: 'font-medium text-gray-900 dark:text-white', 'data-wf-intent-field': k }, v)]))] : []),
+        ...rows.flatMap(([k, l, v]) => [h('dt', { class: 'text-gray-600 dark:text-gray-400' }, l), h('dd', { class: 'font-medium text-heading', 'data-wf-intent-field': k }, v)]))] : []),
       ...((interp?.matched.length ?? 0) ? [h('p', { class: `${MUTED} mt-2` }, 'Read from: ', ...(interp?.matched ?? []).flatMap((m, k) => [k ? '; ' : '', h('q', {}, m.text), ` → ${m.means}`]))] : []),
       ...(options.length ? [h('div', {}, ...options)] : []));
   }
@@ -434,14 +434,14 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
         return h('div', { class: 'min-w-0' },
           h('button', {
             type: 'button', 'data-wf-node': n.id, 'data-wf-state': n.step ? 'planned' : 'input',
-            class: 'relative z-10 w-full p-3 text-left bg-white border border-gray-200 rounded-lg shadow-sm hover:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:bg-gray-800 dark:border-gray-600 dark:focus:ring-primary-800',
+            class: 'relative z-10 w-full p-3 text-left bg-neutral-primary-medium border border-gray-200 rounded-lg shadow-sm hover:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:border-gray-600 dark:focus:ring-primary-800',
             onclick: () => showInspector(n.id),
           },
-          h('span', { class: 'block text-sm font-semibold text-gray-900 dark:text-white', 'data-wf-label': true }, n.label),
+          h('span', { class: 'block text-sm font-semibold text-heading', 'data-wf-label': true }, n.label),
           h('span', { class: 'block text-xs text-gray-600 dark:text-gray-400 truncate' }, n.step ? `${n.step.id} v${n.step.version}` : typeLabel(cat as Catalogue, p.input.type)),
           n.step ? h('span', { class: `${BADGE} mt-1 ${STATE.planned}`, 'data-wf-badge': true }, 'planned') : null,
           h('span', { class: 'sr-only' }, ' (inspect)')),
-          ...notes.map((d) => h('p', { class: 'relative z-10 mt-1 text-xs text-gray-600 bg-white dark:bg-gray-800 dark:text-gray-400', 'data-wf-node-note': d.code }, d.text)));
+          ...notes.map((d) => h('p', { class: 'relative z-10 mt-1 text-xs text-gray-600 bg-neutral-primary-medium dark:text-gray-400', 'data-wf-node-note': d.code }, d.text)));
       })));
     const svg = document.createElementNS(SVG, 'svg');
     svg.setAttribute('aria-hidden', 'true');
@@ -490,23 +490,23 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     selected = id;
     const kids: (Node | string)[] = [];
     if (id === 'input') {
-      kids.push(h('h3', { class: 'text-base font-semibold text-gray-900 dark:text-white' }, 'Input'),
+      kids.push(h('h3', { class: 'text-base font-semibold text-heading' }, 'Input'),
         jsonOf(plan.input, 'input', 'Input'));
     } else {
       const x = inspect(plan, run, id);
       const step = cat.steps.find((s) => s.id === x.node?.step);
       kids.push(
-        h('h3', { class: 'text-base font-semibold text-gray-900 dark:text-white' }, x.node?.label ?? id),
+        h('h3', { class: 'text-base font-semibold text-heading' }, x.node?.label ?? id),
         h('p', { class: MUTED }, `${step?.id} v${step?.version}: ${step?.summary}`),
         ...(step?.plate ? [h('a', { href: `#/p/${step.plate}`, class: 'text-sm link', 'data-wf-plate': step.plate }, 'See it drawn on its plate')] : []),
         h('p', { class: 'mt-2 text-sm text-gray-700 dark:text-gray-300' }, `Preconditions: ${step?.preconditions.join(', ') || 'none'}. Guarantees: ${step?.guarantees.join(', ')}.`),
-        h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Parameters'),
+        h('h4', { class: 'mt-3 text-sm font-semibold text-heading' }, 'Parameters'),
         jsonOf(x.params, 'params', 'Parameters'),
-        h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Inputs'),
+        h('h4', { class: 'mt-3 text-sm font-semibold text-heading' }, 'Inputs'),
         jsonOf(x.inputs, 'inputs', 'Inputs'),
-        h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Outputs'),
+        h('h4', { class: 'mt-3 text-sm font-semibold text-heading' }, 'Outputs'),
         x.outputs ? jsonOf(x.outputs, 'outputs', 'Outputs') : h('p', { class: MUTED, 'data-wf-inspect': 'outputs' }, 'Not run yet.'),
-        h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Why'),
+        h('h4', { class: 'mt-3 text-sm font-semibold text-heading' }, 'Why'),
         h('ul', { class: 'text-sm list-disc list-inside text-gray-700 dark:text-gray-300' }, ...x.reasons.map((r) => h('li', {}, r.text))));
     }
     kids.push(h('button', { type: 'button', class: `${BTN} mt-3`, onclick: () => { inspector.classList.add('hidden'); selected = ''; } }, 'Close'));
@@ -557,22 +557,22 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
           v.path.length ? v.path.join(' → ') : 'No path')),
       h('dl', { class: 'grid grid-cols-2 gap-2 mt-3 text-sm sm:grid-cols-3' }, ...v.fields.flatMap((f) => [
         h('div', {}, h('dt', { class: 'text-gray-600 dark:text-gray-400' }, f.label + (f.unit ? ` (${f.unit})` : '')),
-          h('dd', { class: 'text-lg font-semibold text-gray-900 dark:text-white', 'data-wf-field': f.key }, f.value))]))),
+          h('dd', { class: 'text-lg font-semibold text-heading', 'data-wf-field': f.key }, f.value))]))),
     comparison: (v: Extract<ResultView, { renderer: 'comparison' }>) => h('div', {},
       h('span', { class: 'inline-flex items-center px-3 py-1 text-base font-semibold rounded-full bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300', 'data-wf-path': v.path.join('>') },
         v.path.length ? v.path.join(' → ') : 'No path'),
       h('div', { class: 'relative mt-3 overflow-x-auto', tabindex: 0, role: 'region', 'aria-label': `${v.label}: table` },
         h('table', { class: 'w-full text-sm text-left text-gray-600 dark:text-gray-400', 'data-wf-table': true },
-          h('thead', { class: 'text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300' },
+          h('thead', { class: 'text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300' },
             h('tr', {}, ...v.columns.map((c) => h('th', { scope: 'col', class: 'px-4 py-3' }, c.label + (c.unit ? ` (${c.unit})` : ''))),
               h('th', { scope: 'col', class: 'px-4 py-3' }, 'Path valid'))),
-          h('tbody', {}, ...v.rows.map((r) => h('tr', { class: 'bg-white border-b dark:bg-gray-800 dark:border-gray-700', 'data-wf-row': r.node },
-            ...r.cells.map((c, i) => h(i ? 'td' : 'th', { class: `px-4 py-3 ${i ? '' : 'font-medium text-gray-900 dark:text-white'}`, 'data-wf-cell': v.columns[i].key, ...(i ? {} : { scope: 'row' }) },
+          h('tbody', {}, ...v.rows.map((r) => h('tr', { class: 'bg-neutral-primary-medium border-b dark:border-gray-700', 'data-wf-row': r.node },
+            ...r.cells.map((c, i) => h(i ? 'td' : 'th', { class: `px-4 py-3 ${i ? '' : 'font-medium text-heading'}`, 'data-wf-cell': v.columns[i].key, ...(i ? {} : { scope: 'row' }) },
               c, v.columns[i].key === 'expansions' && r.fewest ? h('span', { class: `${BADGE} ms-2 ${STATE.done}` }, 'fewest') : null)),
             h('td', { class: 'px-4 py-3' }, r.valid ? 'yes' : 'no')))))),
       h('p', { class: `${MUTED} mt-2`, 'data-wf-summary': true }, v.summary)),
     generic: (v: Extract<ResultView, { renderer: 'generic' }>) => h('dl', { class: 'grid grid-cols-2 gap-2 text-sm' },
-      ...v.fields.flatMap((f) => [h('dt', { class: 'text-gray-600 dark:text-gray-400' }, f.label), h('dd', { class: 'font-medium text-gray-900 dark:text-white', 'data-wf-field': f.key }, f.value)])),
+      ...v.fields.flatMap((f) => [h('dt', { class: 'text-gray-600 dark:text-gray-400' }, f.label), h('dd', { class: 'font-medium text-heading', 'data-wf-field': f.key }, f.value)])),
   } as never;
 
   function drawResult(): void {

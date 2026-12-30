@@ -35,7 +35,8 @@ not: twelve modules kept copies of the class lists, and nothing measured the pag
   sitemap, never typed.
 - **What remains low** is an entry of `targets.allowed` in `config/doctrine.yaml` (kind of page, role,
   how many, why). An entry that matches nothing is refused, so the list only shrinks.
-- **Raw grays only fall**, per file, in `config/raw-gray.yaml`.
+- **A neutral is a token** of `src/styles/app.css` (`text-heading`, `bg-neutral-*`, `border-default-*`),
+  which carries both themes. Raw grays only fall, per file, in `config/raw-gray.yaml`.
 
 # Failure behaviour
 
@@ -50,6 +51,7 @@ gate by page, role and size, and the deploy waits for it.
 - `test/ui-shell-boundary.test.ts`, `test/ui-shell-model.test.ts`, `test/copy.test.ts`,
   `test/papers.test.ts`, `test/mcp-routes.test.ts`: the one block, its words and its Copy, in the app and
   on the pages without the bundle.
+- `test/theme-tokens.test.ts`: every token has both halves, and no class names one the theme lacks.
 - `test/targets.test.ts`, `test/alone.test.ts`: the kinds of pages, the verdicts, the list, and the links
   that stand alone in a document.
 - `node scripts/audit-ui.mjs --only targets --dist dist`: one page of every kind in both languages with

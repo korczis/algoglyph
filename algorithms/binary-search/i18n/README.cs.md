@@ -133,7 +133,9 @@ Nechte studenty před každým spuštěním odhadnout počet dotazů a zeptejte 
 zaokrouhluje dolů a proč prozkoumaný prvek z intervalu vypadne: obě rozbitá cvičení odpovídají
 protipříkladem, který nezávislé orákulum pojmenuje. Zdůrazněte předpoklad: na neseřazeném seznamu
 algoritmus odpověď vrátí také, jen ta odpověď nic neznamená. Lean dokazuje model algoritmu; samotný
-skript ověřují testy proti lineárnímu průchodu a ten rozdíl stojí za to vyslovit nahlas.
+skript ověřují testy proti lineárnímu průchodu a ten rozdíl stojí za to vyslovit nahlas. Model
+hledá v polootevřeném intervalu od `lo` po `hi`, které už do něj nepatří, kdežto skript a vzorec
+používají uzavřený interval, do kterého `hi` patří.
 
 ## Přístupnost
 

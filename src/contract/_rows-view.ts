@@ -13,7 +13,7 @@ export const plural = (k: number, word: string, many = `${word}s`): string => `$
 export interface Mark { from: number; width: number; tone: 'rest' | 'done' | 'focus' | 'moved' | 'other' }
 const TONES: Record<Mark['tone'], string> = {
   rest: 'fill-amber-200 dark:fill-amber-800',
-  done: 'fill-gray-300 dark:fill-gray-600',
+  done: 'fill-gray',
   focus: 'fill-green-600 dark:fill-green-500',
   moved: 'fill-amber-500 dark:fill-amber-400',
   other: 'fill-blue-600 dark:fill-blue-400',

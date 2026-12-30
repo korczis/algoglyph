@@ -55,8 +55,8 @@ requires:
     pattern: '"flowbite"\s*:'
     why: the Flowbite dependency is declared (fleet.ui-uses-flowbite-pro)
   - file: index.html
-    pattern: 'dark:bg-gray-800'
-    why: the page is built from Flowbite's Tailwind component classes
+    pattern: 'bg-neutral-primary-medium'
+    why: the page is built from Flowbite's Tailwind component classes and its semantic colours
 
 # One component class per role (src/styles/app.css, which says what each role is for): the distinct
 # looks of every button and every card in index.html, counted. A look is the component classes plus
@@ -88,7 +88,9 @@ ratchets:
       - { element: 'div|article|a|section|figure|li|header|footer', has: [card] }
       - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, shadow] }
       - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, bg-white, shadow-sm] }
+      - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, bg-neutral-primary-medium, shadow-sm] }
       - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, border, border-gray-200] }
+      - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, border, border-default-medium] }
     class_prefixes: ['card', 'p-', 'px-', 'py-', 'sm:p', 'md:p', 'lg:p', 'xl:p', 'bg-', 'rounded', 'shadow', 'border', 'hover:bg', 'hover:shadow']
     max: 6
     why: one card style per role; a new variant is a new component, not a new class list
