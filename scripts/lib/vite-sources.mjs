@@ -2,7 +2,7 @@
 // site: sources/manifest.json (src/ide/sources.ts buildManifest: which files make each plate and
 // what each one is), sources/files/<path> (each repository file the manifest names, byte for
 // byte), sources/wasm/<module>.<prefix>.wat (each wasm module's exports, read from its bytes),
-// sources/names.json (the ADRs and rules a rendered document links) and the virtual module
+// sources/names.json (the ADRs, rules and MCP tools a rendered document links) and the virtual module
 // `virtual:code-docs` (each plate's MCP tools and docs, and each comparison lab's tool or the reason
 // it has none, for the page's code-and-docs bar).
 // Nothing is listed here: the catalogue, the import graphs, capabilities.json, the wasm modules
@@ -90,7 +90,7 @@ export function sourcesBuild({ root, revision, wasm, tools }) {
   const built = buildManifest({
     revision, entries: model.entries, sidecar: model.sidecar ?? {}, capabilities, tools, wasm: exports, tree, sha256, listing: watListing,
   });
-  return { ...built, tree, names: names(root, files), labs: labFacts(root, model, capabilities, tools) };
+  return { ...built, tree, names: { ...names(root, files), tools: [...tools].sort() }, labs: labFacts(root, model, capabilities, tools) };
 }
 
 /** The emitted tool of each comparison lab one runs, and the written reason of each lab without one. */

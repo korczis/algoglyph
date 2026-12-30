@@ -1,4 +1,4 @@
-// The chart throttle is per title: a plate's second chart in the same frame is never dropped
+// The chart throttle is per panel: a plate's second chart in the same frame is never dropped
 // (one shared throttle lost the sorting plates' rounds charts).
 import { describe, expect, it } from 'vitest';
 import { keyedThrottle } from '../src/core/throttle';

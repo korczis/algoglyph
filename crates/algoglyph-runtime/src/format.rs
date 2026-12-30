@@ -3,8 +3,10 @@
 //!
 //! The formatter changes white space at the edges of lines and nothing else: indentation follows
 //! the brackets, blank lines come one at a time, the file ends with one newline. A line that
-//! starts inside a string or a block comment is copied as it is. So the program cannot change,
-//! which `proofs/rhai-format.lean` proves of the model and the tests check on every script here.
+//! starts inside a string or a block comment is copied as it is, and one that a `"…"` string leaves
+//! open keeps its place, because Rhai drops the next line's white space up to the column of the quote.
+//! The tests check that the program does not change, on every script here and on made ones.
+//! `proofs/rhai-format.lean` proves of a model without strings that no other character changes.
 use rhai::Engine;
 use serde::Serialize;
 
@@ -171,8 +173,8 @@ pub fn format(source: &str) -> String {
     let mut out = String::with_capacity(source.len());
     let mut r = Reader::default();
     let mut blank = false;
-    for line in source.split('\n') {
-        let line = line.strip_suffix('\r').unwrap_or(line);
+    let mut lines = source.split('\n').peekable();
+    while let Some(line) = lines.next() {
         let inside = !r.modes.is_empty();
         let text = if inside { line } else { line.trim_start() };
         if !inside && text.trim_end().is_empty() {
@@ -185,12 +187,19 @@ pub fn format(source: &str) -> String {
         }
         let (indent, block) = if inside { (0, 0) } else { r.indent(text) };
         r.line(text, indent, block);
-        for _ in 0..indent {
-            out.push_str(INDENT);
+        if !inside && r.modes.contains(&Mode::Text) {
+            out.push_str(&line[..line.len() - text.len()]);
+        } else {
+            for _ in 0..indent {
+                out.push_str(INDENT);
+            }
         }
-        // white space before an open string's line break belongs to the string
+        // white space before an open string's line break belongs to the string, a carriage return too
         out.push_str(if r.modes.is_empty() { text.trim_end() } else { text });
-        out.push('\n');
+        // a file that ends inside a comment ends as it did
+        if r.modes.is_empty() || lines.peek().is_some() {
+            out.push('\n');
+        }
     }
     out
 }
@@ -291,8 +300,52 @@ mod tests {
         is("let s = `a  \n  {${ #{ x: \"}\" }.x + `}` } \n b`;\n  c", "let s = `a  \n  {${ #{ x: \"}\" }.x + `}` } \n b`;\nc\n");
         is("/* { /* ( */ \n  [ */ a", "/* { /* ( */ \n  [ */ a\n");
         is("let a = [\"{\\\"\", '{', '\\'', #\"{\"\"#, `\\``];\nb // {\nc", "let a = [\"{\\\"\", '{', '\\'', #\"{\"\"#, `\\``];\nb // {\nc\n");
+        is("a /* b\n", "a /* b\n");
         is("let a = ##\"x\n \"# {\n\"##;\n b", "let a = ##\"x\n \"# {\n\"##;\nb\n");
         is("`${ if a { (1) } else { 2 } }`;\n b", "`${ if a { (1) } else { 2 } }`;\nb\n");
+    }
+
+    /// Formats `source` and expects the same value of it, before and after, and no second change.
+    fn same(e: &Engine, source: &str) -> bool {
+        let Ok(value) = e.eval::<rhai::Dynamic>(source) else { return false };
+        let once = format(source);
+        let after = e.eval::<rhai::Dynamic>(&once).unwrap_or_else(|x| panic!("{source:?} became {once:?}: {x}"));
+        assert_eq!(after.to_string(), value.to_string(), "{source:?} became {once:?}");
+        assert_eq!(format(&once), once, "{source:?}");
+        true
+    }
+
+    #[test]
+    fn a_string_over_lines_keeps_its_value() {
+        let e = Engine::new();
+        is("{\n  let a = \"x\\\n    y\";\na\n}", "{\n  let a = \"x\\\n    y\";\n    a\n}\n");
+        for source in ["  \"a\\\n   b\"", "#\"a\r\r\nb\"#", "{\n\t\"a\\\n\t\t b\\\n  c\"\n}", "  `${ \"a\\\n     b\" }`", "  `a\r\n  b`"] {
+            assert!(same(&e, source), "{source:?} runs");
+        }
+    }
+
+    #[test]
+    fn made_scripts_keep_their_value() {
+        const PARTS: [&str; 26] = [
+            "\"", "\"", "`", "`", "\\\n", "\n", "\n", "\r\n", "\r", " ", "   ", "\t", "a", "1", "+", "{", "}", "(", ")", "${", "#\"", "\"#", "/*", "*/", "//", ";",
+        ];
+        let e = Engine::new();
+        let mut seed = 0x9e37_79b9_7f4a_7c15_u64;
+        let mut pick = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 33) as usize % n
+        };
+        let mut ran = 0;
+        for _ in 0..60_000 {
+            // what a string holds, in a frame that is a program for most of them
+            let inner: String = (0..pick(9)).map(|_| PARTS[pick(PARTS.len())]).collect();
+            let [open, close] = [["\"", "\""], ["`", "`"], ["#\"", "\"#"], ["/*", "*/1"], ["", ""], ["`${\"", "\"}`"]][pick(6)];
+            let gap = ["", "  ", "\n", "\t", " \r\n "][pick(5)];
+            ran += usize::from(same(&e, &format!("{gap}{{{gap}let b = 2;{gap}{open}{inner}{close}{gap}}}{gap}")));
+        }
+        assert!(ran > 5_000, "{ran} of the made scripts run");
     }
 
     #[test]

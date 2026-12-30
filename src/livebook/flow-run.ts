@@ -3,8 +3,10 @@
 // flow's runtime (src/flow/runtime.ts), the one the studio runs. Loaded on first use: it brings
 // the whole node library.
 import { paramValue, type GraphDoc } from '../flow/graph';
+import { trust } from '../flow/function';
 import { executionHash, identity, outputsHash } from '../flow/identity';
 import { decodeLink, encodeLink } from '../flow/link';
+import { defOf } from '../flow/node';
 import { REGISTRY } from '../flow/nodes';
 import { preset, PRESETS } from '../flow/presets';
 import { Runtime } from '../flow/runtime';
@@ -66,6 +68,7 @@ export function withFlows(doc: Doc): Doc {
 
 /** What a cell shows of one output: a readout's values by label; of a series, its extent. */
 function shown(v: Value): unknown {
+  if (v.kind === 'scalar') return v.value;
   if (v.kind === 'record') return Object.fromEntries(v.rows.map((r) => [r.label, r.value]));
   if (v.kind === 'points') return { points: v.xs.length };
   if (v.kind === 'table') return { rows: v.rows, columns: v.keys };
@@ -95,7 +98,7 @@ export async function runFlow(ref: FlowRef, attached: Doc['flows'], bound: Recor
   for (const [path, raw] of Object.entries(bound)) {
     const [id, key] = path.split('.');
     const node = doc.nodes.find((n) => n.id === id);
-    const def = node && REGISTRY.get(node.type)?.params.find((p) => p.key === key);
+    const def = node && defOf(REGISTRY, node)?.params.find((p) => p.key === key);
     if (!node || !def) return no('unbound', `the workflow '${ref.flow}' has no parameter ${path}`);
     const v = paramValue(def, raw);
     if ('error' in v) return no('bad_parameter', `${id}: ${v.error}`);
@@ -116,4 +119,8 @@ export async function runFlow(ref: FlowRef, attached: Doc['flows'], bound: Recor
   };
 }
 
-export const flowRuntime = (): Runtime => new Runtime(REGISTRY);
+/** The flow's runtime, with the function blocks' code the reader allowed in the studio (ADR 0045). */
+export function flowRuntime(allowed: string[] = []): Runtime {
+  trust(...allowed);
+  return new Runtime(REGISTRY);
+}

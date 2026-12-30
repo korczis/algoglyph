@@ -124,11 +124,11 @@ path: the validator refuses home paths and source locators, and an untracked den
 | an input from the live camera | an `ArmInput` in the plate (`arm`), a select option it names, `ctx.arm()` read in `draw`; thumbnails and wall cards replay the seeded input | the plate's code; the browser gate's `arm` section finds the plates there |
 | a three.js scene | a `mode: 'three'` plate that opens a `ThreeView` (`src/core/three-view.ts`), renders its scene into rectangles of its canvas and lets go of it in `dispose` | the facet `#/3d`; the browser gate's games section plays an entry tagged `game` |
 | a ray-traced plate | a `mode: '2d'` plate on `src/plates/_shared/raytrace/` (orbit camera and drag, BVH, scene, progressive film and sweep) with `pace: { kind: 'still' }` and a work budget a frame | path; `test/budget/rendering.test.ts` holds each frame to the budget at every corner |
-| a chart | `ctx.chart({ title, x, y, series })` from any plate or engine | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
+| a chart | `ctx.chart({ title, x, y, series })` from any plate or engine; the title is free to change, and only a plate's second chart names its panel by an `id`; a panel that no chart of a frame is drawn in goes, and `ctx.noChart()` says that a run has none (`src/core/chart-panels.ts`) | rendered by `src/core/charts.ts`, placed beside, over or below the canvas by the reader's layout (`src/core/layout.ts`) |
 | a heavy kernel | Rust in `crates/algoglyph-kernels`, a C ABI in `crates/algoglyph-kernels/src/wasm.rs`, a plate that imports `src/wasm/algoglyph_kernels.wasm?init` | built by `scripts/wasm.sh` |
 | a classification level | a node in `taxonomy.yaml` (any depth) | the tree |
 | a hook file | `hooks/<name>.rhai` (every contracted algorithm) or `algorithms/<id>/hooks/<name>.rhai` (one), defining any of `before`, `start`, `on_event`, `on_<kind>`, `after` | file name; `src/paper/hooks.ts`, the IDE's hooks panel |
-| a proof about a tool | `proofs/<tool>.lean`, its header naming the Rust source it models | file name; `scripts/lean.mjs` |
+| a proof about a tool | `proofs/<tool>.lean`, its header naming the Rust or TypeScript source it models | file name; `scripts/lean.mjs` |
 | a blog post | `content/blog/<date>-<slug>.md` with front matter, an abstract, limitations and cited references | file name; `scripts/papers.mjs` |
 | a check of the facts gate | `tools/checks/<name>.rhai` defining `fn check(file)` + a refused fixture | file name; `algoglyph facts` |
 | a tunable constant of a compiled sorting kernel | the plugin reads `opt.<field>` of `Options::TUNABLE`; the sidecar record's `options` | the manifest (`build.rs`); a range control of the array engine; its law in `test/sorting-options.test.ts` |
@@ -438,7 +438,8 @@ curl -fsSL https://korczis.github.io/algoglyph/install.sh | sh
   `${XDG_DATA_HOME:-~/.local/share}/algoglyph/<revision>/`, switches the link `current` with one
   rename and removes older revisions, then `claude mcp remove`/`add -s user algoglyph -- <node>
   <dir>/current/algoglyph-mcp.mjs` and refuses to finish unless `claude mcp get algoglyph` reports
-  it connected with its tools: "Connected · tools fetch failed" is a refusal. A version manager's shim is replaced by the executable it resolves to. Without
+  it connected with its tools: "Connected · tools fetch failed" is a refusal. In a folder Claude
+  Code does not trust it checks no server, and the line says so instead of calling it connected. A version manager's shim is replaced by the executable it resolves to. Without
   `claude` it prints the `mcpServers` entry to add by hand. Any failure before registering leaves
   nothing installed or registered. Running it again is the update; `--uninstall` removes both.
 - **Listed in time**: Claude Code asks for `tools/list` as soon as it connects and gives up after a
@@ -711,6 +712,8 @@ by the native server's own code (the lab module, `algoglyph_runtime::mcp::reply`
   shows whether `document.modelContext` exists and how many tools `src/webmcp` registered on it.
   The site holds no MCP session, so no Connect control is drawn. `scripts/webmcp-check.mjs` checks
   every option against its source in Chromium with WebMCP and without it, locally and on production.
+  A case that GitHub Pages stopped with 429 (too many requests) is run again after a minute, three
+  times at most (`scripts/lib/rate-limit.mjs`); every other failure is a finding at once.
 - **The page.** Below the options, `#/mcp` (`src/mcp-routes/page.ts`, Flowbite Pro cards) waits for the worker to
   control the tab, sends `server/discover` and `tools/list` to the route, lists the tools, loads a
   tool's examples from its file, and sends `tools/call` with the reader's JSON arguments, completed
@@ -777,7 +780,8 @@ A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named s
 points); the page renders it with Apache ECharts, loaded with the first chart, or as a table
 of the same data. Categorical hues come in a fixed order validated against the shell's
 surfaces in both themes; series past eight fold to a muted grey instead of a generated hue; a
-legend appears from two series, direct labels up to four, and a crosshair tooltip always.
+legend appears from two series, direct labels up to four, moved apart where
+their lines end together (`src/core/end-labels.ts`), and a crosshair tooltip always.
 
 ### Three.js
 
@@ -811,9 +815,10 @@ and its sources, and every link and badge on the way is derived when the site is
   module's bytes by `src/ide/wasm-abi.ts` and written as a WAT listing), its Rhai package, its
   docs (the package README, else the catalogue entry) and the MCP tool files the bundle holds
   for it. It emits `sources/manifest.json`, `sources/plates/<id>.json` (what the IDE reads),
-  `sources/names.json` (the ADRs and rules a document may link) and the repository's bytes under
+  `sources/names.json` (the ADRs, rules and MCP tools a document may link) and the repository's bytes under
   `sources/files/`, and fails the build when a plate names a tool it did not emit. The
-  `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`).
+  `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`), but for
+  `sources/names.json`, which every livebook reads (`KEPT`).
 - **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
   file whose header names its generator is derived, a tool file is derived by
   `scripts/lib/vite-mcp-routes.mjs`, a listing is WASM, the plate as the tab runs it is dynamic,
@@ -835,12 +840,17 @@ and its sources, and every link and badge on the way is derived when the site is
   (`nameIndex`, `linker`). A Mermaid fence is a diagram (`diagramHtml`), drawn by Mermaid in
   `src/ide/diagrams.ts` (imported only when a document has one, `securityLevel: 'strict'`, in
   the page's theme); the docs show the plate's relations as a derived figure (`relationsDiagram`)
-  whose nodes link to the related plates.
+  whose nodes link to the related plates. A livebook's prose goes through the same renderer
+  (`src/livebook/prose.ts`) as `untrusted`, since anyone may have written it: a link leads only to
+  http(s) or a route of the site, and an image is its alternative text, never fetched.
+  A diagram can name a picture too, in several of Mermaid's syntaxes, so the page's
+  Content-Security-Policy (`index.html`) lets no picture, style, font or frame of another host load.
 - **The gate.** The browser gate's `ide` section (`scripts/lib/audit-ide.mjs`) walks every Rhai
   plate and one plate per wing in the dark desktop pass and a spread of the sample in the others,
   and runs against production with `--url`. Each document it opens is judged by
-  `scripts/lib/audit-docs.mjs` (no raw Markdown, every diagram drawn, every plate, ADR and rule
-  named linked), whose negative control refuses a planted page for each check.
+  `scripts/lib/audit-docs.mjs` (no raw Markdown, every diagram drawn, every plate, MCP tool,
+  ADR and rule named linked), whose negative control refuses a planted page for each check. The
+  `book` section judges the prose of every shipped livebook the same way.
 
 ### Proofs
 
@@ -870,6 +880,9 @@ the algorithm and theorems about it, under a header that lists what is proved an
 - **The runtime's proofs** are `proofs/<subject>/proof.lean`, under the same gate.
   `proofs/recorded-output/proof.lean`: a package described from its record is described as its
   examples would describe it, and a changed source is always computed anew.
+  `proofs/flow-function/proof.lean`: a flow whose function block took another contract is a valid
+  graph, holds no connection it did not have, keeps all of a graph that is still valid, and refuses
+  each connection it left out, put back alone.
 - **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.
@@ -966,19 +979,24 @@ mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Le
   JSON parameters; the IDE's JSON files (JSON view or Source, the bytes) and Run input. Nothing is
   cut for display any more: a large value is shown whole, CodeMirror and the tree render lazily.
 - **Arguments by the tool's own schema.** The `#/mcp` arguments and the `#/workflow` request are that
-  view inside `src/ui/schema-editor.ts` (issue #55), over `src/ui/schema-model.ts` (pure). The
+  view inside `src/ui/schema-editor.ts` (issue #55), over `src/ui/schema-model.ts` (pure). Both pages
+  mount `src/ui/schema-field.ts`: a textarea that the editor replaces, text, focus and caret kept,
+  when the reader comes near it, so its code is not part of either page's load; where that code does
+  not load the textarea stays, says so, and calls and runs the same. The
   schema is the server's: `tools/list` gives it on `#/mcp`, `mcp/tools/algoglyph_workflow_plan.json`
   on `#/workflow`. Typing, Ctrl-Space or the Suggest button offers the names an object may still
   have (what tells a union apart first, then the required ones), and the default and the constants
   of a value; a name is written with its colon, its commas and a start (its default, or an empty
   text, object or list with the caret inside). What the schema refuses is underlined at its place
   and listed below in words, each entry leading to it. The editor advises and never stops a call:
-  the tool judges, and a refusal beyond the schema (an unknown vertex) is the tool's own answer. A
+  the tool judges, its refusal is shown in its own words, and `#/workflow` plans a marked request the
+  planner takes. On a phone the text is 16 px and every control 44 px. A
   tool with no usable schema gets the plain editor, which says so. `test/schema-model.test.ts` sends
   thousands of changed requests over every published schema to the lab module and refuses a mark on
   a request the tool takes, or a request refused for its shape that the editor leaves unmarked; it
   also refuses a schema keyword the editor does not read. `scripts/lib/audit-schema-editor.mjs`
-  drives both editors by keyboard and by touch, and proves each check on a page without a schema.
+  drives both editors by keyboard and by touch, proves each check on a page without a schema, and
+  drives the textarea on a page whose editor code is broken.
 - **The palette** is the shell's (`.ag-json` shares `.ag-shell`'s variables), so a view follows
   the theme of the shell or page around it.
 - **Enforced.** `test/ui-shell-boundary.test.ts` refuses JSON shown as a static block
@@ -1195,7 +1213,22 @@ canon.ts    the canonical parts of a workflow          link.ts     FlowLink: bot
             and its reconstruction                                 bounded decoding
 identity.ts content hashes, node capabilities          repro.ts    what a link may promise: levels
 build.ts    the commit this build was made from                    derived from a run
+function.ts a block that is a function: its contract,  lab.ts      the flow's lanes to the lab's
+            backends, trust                                        WebAssembly module
+function-panel.ts  the Code tab: the Rhai editor of a function block (DOM)
 ```
+
+A **function block** (ADR 0045) is written in the page: its Rhai source is the block, and its typed
+ports, its controls and its run follow as the reader types. The contract is derived, and every run is
+held to it, in Rust (`crates/algoglyph-runtime/src/block.rs`, compiled into the lab's WebAssembly
+module): a list of numbers in `example()` is a series input, a number with `min` and `max` a slider,
+a number without them a scalar input, a switch and a choice themselves; each number and each list of
+the result is an output. `meta()` names units (`params: #{ x: #{ unit: "V", index: "s" } }` and
+`outputs: #{ y: #{ unit: "V", index: "s" } }`), and `check(input, output)` states what must hold of
+every result. The source and the contract travel in the document and in its link. Code that came with
+one does not run until the reader allows it, by digest; the lab derives a foreign contract again and
+refuses a run when it differs. What computes a block is a backend (`BACKENDS` in `function.ts`): two
+functions, `describe` and `run`, and nothing else in the flow names one.
 
 A workflow travels as a link (ADR 0014, `docs/rfc/0002-flowlink-v2.md`): `canon.ts` splits a
 document into topology, configuration, seed and presentation, each with one canonical text that
@@ -1224,9 +1257,12 @@ reporting the engine's own measurement. Every live entry is declared (a node nam
 (an adapter runs it) or inferred (the reason, and a proposed node where the engine has a
 headless runner); the editor's *Catalogue coverage* panel computes the levels on each open.
 
-`npm run flow -- <nodes|coverage|preset|check|run|kernel|kernels|link|sizes|serve>` answers from the same registry, validator
+`npm run flow -- <nodes|coverage|preset|check|run|function|kernel|kernels|link|sizes|serve>` answers from the same registry, validator
 and runtime without a browser: `check -` reads a proposed document from standard input and
 exits 1 when it is refused, so an agent's graph is decided exactly as an import in the page.
+`function <file|->` turns a Rhai source into the node of a graph document, its contract derived by
+the same module the page loads; `run --trust` and `link verify --trust` run the code of a document's function blocks, which
+without it wait, as they do in the page.
 `kernel <id> <file|-> [--trace]` runs one catalogue kernel on a caller's own graph (`{n, edges:
 [{u, v, w, cap, cost}], s, t, side?, params?}`), with the plate's code and engine, and returns its
 result, counts, report and optionally its operation trace; a grid kernel that declares a data form
@@ -1246,8 +1282,8 @@ shape it reads, found from the kernels themselves; each form owes a reference te
 uses it as a backend; `serve` keeps one process for many requests, a JSON request per stdin line
 answered by a JSON line on stdout, so a planner that replans pays the start-up once.
 
-A port carries a series (values in a unit along an axis in a unit), points, a table or
-readouts; units compare exactly, `$` variables bind per node, and a conversion is a node. A
+A port carries a series (values in a unit along an axis in a unit), points, a table, readouts or
+one number in a unit; units compare exactly, `$` variables bind per node, and a conversion is a node. A
 view never writes back along an edge: dragging a point sends a `move` intent to the node that
 owns the points, the store validates and commits it, and the runtime re-runs exactly the nodes
 whose fingerprints changed. A reader's table stays in the tab: the document and its link carry
@@ -1295,7 +1331,7 @@ client.ts   a worker per lane; cancel ends it           store.ts    IndexedDB: r
 gist.ts     gist import pinned by revision and digest               drafts
 flow.ts     a flow cell's reference (ADR 0043)          flow-run.ts the workflow it names, run by src/flow
 books.ts    livebooks/*.livemd, found by path           smart.ts    a Smart Cell's controls from its card
-views.ts    outputs from inferred views, maps and       prose.ts    safe Markdown to DOM
+views.ts    outputs from inferred views, maps and       prose.ts    prose by the one renderer
             trace replay on a request's grid            editor.ts   CodeMirror 6, Rhai and JSON
 view.ts     the pages, a projection of the session      manifest.ts the build's manifest, read before
                                                                    the lab has started
@@ -1437,7 +1473,9 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   build open, puts the new worker in control of both, the route answering with the new
   revision and card from the new build's cache, the tab reloading itself once and `tools/list`
   answering 200; a planted new worker that ignores the page must stay
-  waiting; and a page whose lazy chunks fail reloads exactly once.
+  waiting; and a page whose lazy chunks fail reloads exactly once. Its `ways` section
+  (`scripts/lib/audit-ways.mjs`) takes the ways no other section does: a copied link, a chart as a
+  table, a diagram and a plate's code whose first request failed, and a graph file that is refused.
 - **The MCP route.** Before the offline policy sees a request, the worker answers `<base>/mcp`
   with the lab module ([MCP routes](#mcp-routes)); the policy itself is unchanged, and a POST
   anywhere else still passes through.

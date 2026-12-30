@@ -34,9 +34,9 @@ export function loadWebmcp(root) {
   return { errors, token: typeof token === 'string' ? token : '', trial, file };
 }
 
-/** The trial's browsers as the page says them: 'Chrome 149 and later and Edge 150 and later'. */
+/** The trial's browsers as the page says them in every language: 'Chrome 149+, Edge 150+'. */
 export function trialText(trial) {
-  return trial.map((t) => `${t.browser} ${t.from} and later`).join(' and ');
+  return trial.map((t) => `${t.browser} ${t.from}+`).join(', ');
 }
 
 /** The head tag for `token`, or none. */

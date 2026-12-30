@@ -4,6 +4,7 @@
 import type { Claim } from './claims';
 import type { DataDecl } from './data';
 import type { Inputs } from './inputs';
+import { applyOverlay, pageOverlay } from './overlay';
 import model from 'virtual:catalogue';
 
 export type Status = 'live' | 'planned';
@@ -193,7 +194,7 @@ export interface Catalogue {
   chapters: Chapter[];
 }
 
-export const CATALOGUE = model as Catalogue;
+export const CATALOGUE = applyOverlay(model as Catalogue, pageOverlay());
 export const ENTRIES = CATALOGUE.entries;
 const NODES = new Map(CATALOGUE.nodes.map((n) => [n.key, n]));
 const BY_ID = new Map(ENTRIES.map((e) => [e.id, e]));

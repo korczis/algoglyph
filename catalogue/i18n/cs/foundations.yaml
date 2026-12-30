@@ -1,0 +1,613 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  ac-3:
+    title: Hranová konzistence AC-3
+    summary: Pro každou binární podmínku odstraní z domén hodnoty bez podpory a hrany vrací do fronty, dokud se něco mění.
+    of: sha256:79b5f44a4ded8825
+  ac-4:
+    title: Hranová konzistence AC-4
+    summary: "Hranová konzistence v optimálním čase O(ed²): počítá podpory každé hodnoty a změnu šíří, když počet klesne na nulu."
+    of: sha256:67b1f24c2af9eae6
+  ackermann-function:
+    title: Ackermannova funkce
+    summary: Totální vyčíslitelná funkce, která není primitivně rekurzivní a jejíž vnořená rekurze roste rychleji než jakákoli věž exponenciál.
+    of: sha256:73c30da31853eb60
+  activity-selection:
+    title: Výběr aktivit
+    summary: "Největší množina nepřekrývajících se intervalů: vždy se vezme ten, který končí nejdříve."
+    of: sha256:c91805e0b21eb812
+  all-nearest-smaller-values:
+    title: Nejbližší menší hodnoty
+    summary: Pro každý prvek pole nejbližší menší prvek vlevo od něj, nalezený jediným průchodem s monotónním zásobníkem.
+    of: sha256:973cee00afb9f049
+  alpha-beta-pruning:
+    title: Alfa-beta prořezávání
+    summary: Minimax, který přeskakuje podstromy bez možného vlivu na výsledek a udržuje si okno zaručených hodnot.
+    of: sha256:2d540740bdf2c878
+  backjumping:
+    title: Backjumping (zpětný skok)
+    summary: Ve slepé uličce skočí prohledávání rovnou k poslední proměnné, která je v konfliktu, a přeskočí nesouvisející úrovně.
+    of: sha256:cad22db556ffd36d
+  backtrack-size-estimate:
+    title: Knuthův odhad velikosti prohledávání
+    summary: Odhaduje velikost stromu prohledávání s návratem náhodnými sestupy od kořene k listu, každý vážený součinem stupňů větvení.
+    of: sha256:b753993fdc7e2538
+  bankers-queue:
+    title: Bankéřova fronta
+    summary: Líná funkcionální fronta, která převrátí zadní část do přední, když je zadní delší; amortizovaná cena je O(1) i při perzistenci.
+    of: sha256:796bb0994f4a6a8a
+  belady-optimal-caching:
+    title: Béládyho optimální cache
+    summary: Při výpadku se z cache vyřadí položka, jejíž příští požadavek je nejdále v budoucnosti, což minimalizuje počet výpadků.
+    of: sha256:70a2cd3c6ce43cd1
+  binary-counter-increment:
+    title: Inkrementace binárního čítače
+    summary: Binární čítač, jehož inkrementace překlopí v průměru O(1) bitů, ačkoli jediná může překlopit všechny.
+    of: sha256:538ad080082e156e
+  binary-reflected-gray-code:
+    title: Binární zrcadlový Grayův kód
+    summary: Vypíše všechny n-bitové řetězce tak, že se sousední liší právě v jednom bitu, a to zrcadlením seznamu pro n − 1.
+    of: sha256:2929bf3d4d9df909
+  bitonic-tsp:
+    title: Bitonická okružní cesta obchodního cestujícího
+    summary: Nejkratší okružní cesta body, která jde striktně zleva doprava a zpět, nalezená dynamickým programováním v O(n²).
+    of: sha256:45ba088acbf9a12f
+  blelloch-scan:
+    title: Blellochův paralelní prefixový součet
+    summary: "Pracovně efektivní paralelní prefixový součet: redukční strom směrem vzhůru, po něm průchod směrem dolů."
+    of: sha256:5ce81120f93fd23d
+  branch-and-bound-knapsack:
+    title: Metoda větví a mezí pro problém batohu
+    summary: Batoh 0/1 řešený stromem prohledávání, který zahodí větev, jejíž mez ze zlomkové relaxace nemůže překonat nejlepší nalezené řešení.
+    of: sha256:1d9b4005602cdec4
+  braun-tree:
+    title: Braunův strom
+    summary: Vyvážený binární strom, v němž je každý levý podstrom stejně velký jako pravý, nebo o jeden větší; slouží jako funkcionální pole.
+    of: sha256:fd4acabf38db8b72
+  brent-cycle-detection:
+    title: Brentova detekce cyklu
+    summary: Detekce cyklu, která pomalý ukazatel při mocninách dvou přemístí k rychlému a potřebuje méně vyhodnocení funkce než Floydova.
+    of: sha256:1d856609df3af4b9
+  brent-kung-prefix:
+    title: Brentova–Kungova prefixová síť
+    summary: Paralelní prefixový obvod hloubky 2 log n − 1 s přibližně 2n operátory, který vyměňuje hloubku za plochu.
+    of: sha256:d669ce1045bd3386
+  brodnik-resizable-array:
+    title: Zvětšovatelná pole v optimálním čase a prostoru
+    summary: Rostoucí pole z bloků zvětšující se velikosti s přístupem i přidáním v O(1) v nejhorším případě a s O(√n) nevyužitého místa.
+    of: sha256:26a5bcd3ae9aff71
+  catenable-deque:
+    title: Zřetězitelná oboustranná fronta
+    summary: Čistě funkcionální oboustranná fronta, která díky rekurzivnímu zpomalení zvládá zřetězení v čase O(1) v nejhorším případě.
+    of: sha256:289296ea5ad9755c
+  cdcl:
+    title: Učení klauzulí řízené konflikty (CDCL)
+    summary: Řešení SAT, které z rozboru každého konfliktu odvodí naučenou klauzuli a vrací se nechronologickým skokem.
+    of: sha256:00ebb4fe2bc458d4
+  change-making-dp:
+    title: Rozměňování mincí dynamickým programováním
+    summary: Nejmenší počet mincí s daným součtem pro libovolný mincovní systém, z odpovědí pro všechny menší částky.
+    of: sha256:bf75316b253f2c17
+  circular-queue:
+    title: Fronta FIFO v kruhovém bufferu
+    summary: Fronta typu první dovnitř, první ven, jejíž začátek a konec se honí dokola v poli pevné délky.
+    of: sha256:626edae09adc96e6
+  conflict-directed-backjumping:
+    title: Zpětný skok řízený konflikty
+    summary: Backjumping, který s sebou stromem vzhůru nese množinu konfliktů, takže z vnitřních slepých uliček může skočit i opakovaně.
+    of: sha256:0febf62da5b543d6
+  counting-inversions:
+    title: Počítání inverzí
+    summary: Počet dvojic v nesprávném pořadí, spočítaný během slévání v merge sortu v čase O(n log n).
+    of: sha256:afcb46cffafcb569
+  cyclic-hanoi:
+    title: Cyklické Hanojské věže
+    summary: Hanojské věže, v nichž se disky smějí přesouvat jen po směru hodinových ručiček, řešené dvojicí vzájemně rekurzivních procedur.
+    of: sha256:71daa51227108dff
+  dancing-links:
+    title: Tančící odkazy (algoritmus X)
+    summary: Přesné pokrytí prohledáváním s návratem nad řídkou maticí z obousměrných spojových seznamů, jejichž vrcholy se odebírají a vracejí na místě.
+    of: sha256:8d6b67712d324a85
+  de-bruijn-sequence:
+    title: De Bruijnova posloupnost
+    summary: Cyklická posloupnost, která obsahuje každý řetězec délky n nad danou abecedou právě jednou, sestavená zřetězením Lyndonových slov.
+    of: sha256:0976d46e425b6a07
+  deque:
+    title: Oboustranná fronta
+    summary: Seznam, který umožňuje vkládání a mazání na obou koncích v konstantním čase.
+    of: sha256:243a00838cef4d90
+  doubly-linked-list:
+    title: Obousměrný spojový seznam
+    summary: Seznam, jehož vrcholy odkazují na oba sousedy, takže vrchol lze odebrat nebo vložit vedle jiného v konstantním čase.
+    of: sha256:59b45c8053975009
+  dpll:
+    title: DPLL
+    summary: Rozhoduje o splnitelnosti výrokové formule prohledáváním přiřazení s návratem, jednotkovou propagací a eliminací čistých literálů.
+    of: sha256:97bbddc71139cb48
+  dynamic-array-doubling:
+    title: Dynamické pole se zdvojováním
+    summary: Pole, které při zaplnění zdvojnásobí kapacitu a při zaplnění z jedné čtvrtiny ji zmenší na polovinu; přidání stojí amortizovaně O(1).
+    of: sha256:fdebba0b67d05f0e
+  egg-dropping:
+    title: Úloha o házení vajec
+    summary: Nejmenší počet pokusů, který s k vejci a n patry vždy najde nejvyšší bezpečné patro.
+    of: sha256:686fd3cf924e9caf
+  fat-node-persistence:
+    title: Perzistence tlustými vrcholy
+    summary: Perzistence, při níž si každá položka uchovává celou historii hodnot označených čísly verzí.
+    of: sha256:61664d3fa23b00ff
+  fenwick-tree:
+    title: Fenwickův strom
+    summary: Prefixové součty s bodovými změnami v O(log n); každá buňka pokrývá rozsah daný nejnižším nastaveným bitem svého indexu.
+    of: sha256:f6626906c8352b70
+  fibonacci-memo:
+    title: "Fibonacciho čísla: rekurze a memoizace"
+    summary: Exponenciální strom volání naivní rekurze vedle lineární tabulky, která si výsledky pamatuje.
+    of: sha256:c7fb8bc1ed15d630
+  finger-tree:
+    title: Prstový strom
+    summary: Funkcionální 2-3 strom s přístupem na obou koncích, s amortizovaně O(1) operacemi oboustranné fronty a logaritmickým dělením a zřetězením.
+    of: sha256:681034e592180cdf
+  fischer-heun-rmq:
+    title: Fischerovo–Heunovo minimum na intervalu
+    summary: Dotazy na minimum intervalu v konstantním čase a lineárním prostoru; pole se dělí na bloky klasifikované podle kartézských stromů.
+    of: sha256:851de8b69df002cb
+  fisher-yates-shuffle:
+    title: Fisherovo–Yatesovo zamíchání
+    summary: "Rovnoměrně náhodná permutace na místě: každá pozice se vymění s náhodnou dřívější nebo stejnou pozicí."
+    of: sha256:cc74e6fc12a88b2a
+  floyd-cycle-detection:
+    title: Floydova detekce cyklu
+    summary: Pomalý a rychlý ukazatel procházejí posloupnost, dokud se nesetkají; najdou cyklus i jeho délku v konstantním prostoru.
+    of: sha256:b289e1eb0cb86639
+  floyd-random-sampling:
+    title: Floydův náhodný výběr
+    summary: Rovnoměrně náhodná k-prvková podmnožina čísel 1 až n pomocí přesně k náhodných čísel a množiny, bez míchání celého rozsahu.
+    of: sha256:a7c5fc16116cffbd
+  forward-checking:
+    title: Dopředná kontrola
+    summary: Prohledávání s návratem, které po každém přiřazení odstraní konfliktní hodnoty z domén dosud nepřiřazených proměnných.
+    of: sha256:f8e151fdc750ced9
+  fractional-knapsack:
+    title: Zlomkový problém batohu
+    summary: Plní batoh dělitelnými předměty sestupně podle hodnoty na jednotku hmotnosti, což je optimální.
+    of: sha256:42812d89bb1f580c
+  frame-stewart-hanoi:
+    title: Frameův–Stewartův algoritmus
+    summary: "Hanojské věže se čtyřmi kolíky: nejlépe zvolená dílčí věž se odloží stranou a zbytek se vyřeší se třemi kolíky."
+    of: sha256:c5f93ccbf29d3a81
+  gap-buffer:
+    title: Gap buffer
+    summary: Pole s prázdnou mezerou u kurzoru, takže úpravy v tomto místě jsou levné a posun kurzoru posouvá mezeru.
+    of: sha256:e7e5164be2619d3c
+  garwick-multiple-stacks:
+    title: Více zásobníků v jednom poli
+    summary: Několik zásobníků sdílí jedno pole, které se při přetečení přeskládá, a volné místo se rozdělí podle nedávného růstu.
+    of: sha256:8e2365343563b2a3
+  global-rebuilding:
+    title: Globální přestavba
+    summary: Udržuje strukturu vyváženou tak, že ji po konstantním podílu aktualizací postaví celou znovu a práci rozloží do dalších operací.
+    of: sha256:66b44a3786e65141
+  greedy-change-making:
+    title: Hladové rozměňování mincí
+    summary: Vyplácí částku v každém kroku největší mincí, která se vejde; optimální je to jen pro kanonické mincovní systémy.
+    of: sha256:c26cd8fb25b3203b
+  greedy-set-cover:
+    title: Hladové množinové pokrytí
+    summary: Opakovaně vybírá množinu, která pokryje nejvíce dosud nepokrytých prvků; výsledek je nejvýše H(n)krát horší než optimum.
+    of: sha256:2eb222d5b6206e1e
+  hash-array-mapped-trie:
+    title: Hash array mapped trie (HAMT)
+    summary: Trie nad bity haše, jejíž vrcholy nesou bitovou mapu a kompaktní pole potomků; základ perzistentních hašovacích map.
+    of: sha256:8d31133f477d71f1
+  hashed-array-tree:
+    title: Hashed array tree
+    summary: Rostoucí pole v podobě hlavního adresáře stejně velkých listových bloků, které plýtvá jen O(√n) místa.
+    of: sha256:5053e2813adb52b5
+  held-karp-tsp:
+    title: Heldův–Karpův algoritmus
+    summary: Přesné řešení úlohy obchodního cestujícího dynamickým programováním přes podmnožiny měst v čase O(2ⁿ n²).
+    of: sha256:b90eb27c65084495
+  hillis-steele-scan:
+    title: Hillisův–Steeleův paralelní prefixový součet
+    summary: Paralelní prefixový součet v log n krocích, z nichž každý přičte prvek o 2^k míst zpět, s prací O(n log n).
+    of: sha256:31212e83a03e9d8d
+  hirschberg-lcs:
+    title: Hirschbergův algoritmus
+    summary: Nejdelší společná podposloupnost v lineárním prostoru metodou rozděl a panuj nad dopřednými a zpětnými řádky skóre.
+    of: sha256:eb86752930cf932f
+  hofstadter-q-sequence:
+    title: Hofstadterova Q-posloupnost
+    summary: Posloupnost daná metarekurzí, jejíž členy indexují dřívější členy, což vede k nepravidelnému kolísání kolem hodnoty zhruba n/2.
+    of: sha256:3737a015ea39ccb2
+  hoshen-kopelman:
+    title: Hoshenovo–Kopelmanovo značení shluků
+    summary: Označí souvislé shluky obsazených buněk mřížky při jediném řádkovém průchodu a značky slučuje pomocí union-find.
+    of: sha256:df9f29ac41010ae6
+  infix-to-postfix:
+    title: Převod z infixu do postfixu
+    summary: Převede výraz z infixového zápisu do postfixového pomocí zásobníku operátorů.
+    of: sha256:a4299781d2fa5451
+  integer-partitions:
+    title: Generování rozkladů čísla
+    summary: Všechny rozklady čísla n na kladné sčítance v obráceném lexikografickém pořadí, každý z předchozího v konstantním amortizovaném čase.
+    of: sha256:2afe210ec1c53ef9
+  interval-cover:
+    title: Pokrývá sjednocení intervalů okno
+    summary: Uzavřené intervaly [a, b] s celočíselnými konci přicházejí po jednom v libovolném pořadí a po každém se ptáme, zda jejich sjednocení pokrývá pevné okno [lo, hi].
+    of: sha256:3e0681c40068a43c
+  interval-partitioning:
+    title: Rozdělení intervalů
+    summary: Přiřazuje intervaly podle času začátku co nejmenšímu počtu zdrojů, který se rovná největší hloubce překryvu.
+    of: sha256:b1110ef391e46d5b
+  interval-union-find:
+    title: Intervalový union-find
+    summary: Zvláštní případ, kdy je strom sjednocení předem znám, řešený v lineárním čase pomocí mikromnožin o velikosti slova.
+    of: sha256:f847b3d11022db33
+  jackson-edd-rule:
+    title: Pravidlo nejbližšího termínu (EDD)
+    summary: Řazení úloh podle nejbližšího termínu dokončení minimalizuje na jednom stroji největší zpoždění.
+    of: sha256:ae1a41c6177e84a2
+  job-sequencing-deadlines:
+    title: Rozvrhování úloh s termíny
+    summary: Maximalizuje zisk z úloh jednotkové délky s termíny tak, že je bere v pořadí podle zisku a dává na nejpozdější volné místo.
+    of: sha256:438fde14dea23268
+  josephus-circle:
+    title: Josefův problém
+    summary: Lidé stojí v kruhu a každý M-tý odchází; na kruhovém spojovém seznamu, dokud nezbude jediný.
+    of: sha256:69c80084ad8e2156
+  kadane-max-subarray:
+    title: Kadaneův algoritmus
+    summary: Souvislé podpole s největším součtem při jediném lineárním průchodu, který si pamatuje nejlepší součet končící na každé pozici.
+    of: sha256:317648be0cb66153
+  knapsack-dp:
+    title: Problém batohu dynamickým programováním
+    summary: Tabulka kapacit se plní předmět po předmětu; nejlepší hodnota pro každou kapacitu využívá hodnoty pro menší.
+    of: sha256:2e432a27eb72dfe3
+  knuth-plass-line-breaking:
+    title: Knuthův–Plassův řádkový zlom
+    summary: Láme odstavec na řádky tak, že minimalizuje celkovou špatnost přes všechny přípustné zlomy, nikoli řádek po řádku.
+    of: sha256:84ac02929b2558eb
+  knuth-yao-speedup:
+    title: Knuthovo–Yaovo zrychlení
+    summary: Omezí každé dělení mezi optimální dělení sousedů, čímž za platnosti čtyřúhelníkové nerovnosti zrychlí intervalové dynamické programování z O(n³) na O(n²).
+    of: sha256:206f99a17dd841e8
+  kogge-stone-prefix:
+    title: Koggeova–Stoneova prefixová síť
+    summary: Paralelní prefixový obvod minimální hloubky log n s logickým ziskem výstupu dva, užívaný v rychlých sčítačkách s predikcí přenosu.
+    of: sha256:688f9a7e0e4a3de9
+  ladner-fischer-prefix:
+    title: Ladnerova–Fischerova prefixová síť
+    summary: Rekurzivní rodina paralelních prefixových obvodů, která vyvažuje hloubku a velikost; nejrychlejší z nich má hloubku log n.
+    of: sha256:adc65037a3b471c2
+  langford-pairs:
+    title: Langfordovo párování
+    summary: Rozmístí dvě kopie čísel 1 až n tak, aby mezi oběma kopiemi čísla k leželo k čísel, úplným prohledáváním.
+    of: sha256:b43ee05dc7108f1f
+  lexicographic-combinations:
+    title: Kombinace v lexikografickém pořadí
+    summary: Všechny k-prvkové podmnožiny n prvků v lexikografickém pořadí, každá z předchozí posunem nejpravějšího prvku, který se posunout dá.
+    of: sha256:7becf8f6905294f9
+  lexicographic-permutations:
+    title: Permutace v lexikografickém pořadí
+    summary: "Následující permutace ve slovníkovém pořadí: vymění se začátek nejpravějšího vzestupu a obrátí se přípona."
+    of: sha256:a0ec46345086e617
+  linked-list-disjoint-sets:
+    title: Disjunktní množiny ve spojových seznamech
+    summary: Každá množina je spojový seznam, jehož prvky ukazují na hlavu; pravidlo váženého sjednocení připojí kratší seznam k delšímu.
+    of: sha256:47c83611c9bd759c
+  linked-list-queue:
+    title: Fronta ve spojovém seznamu
+    summary: Fronta typu první dovnitř, první ven, která do jednosměrného spojového seznamu přidává na konci a odebírá na začátku.
+    of: sha256:94cd72330e896277
+  linked-list-stack:
+    title: Zásobník ve spojovém seznamu
+    summary: Zásobník typu poslední dovnitř, první ven, jehož push a pop vkládají a odebírají na začátku jednosměrného spojového seznamu.
+    of: sha256:bd6851933f7d99f2
+  logarithmic-method:
+    title: Bentleyho–Saxeova logaritmická metoda
+    summary: "Ze statické rozložitelné struktury udělá dynamickou: udržuje statické části o velikostech mocnin dvou a slučuje je jako binární čítač."
+    of: sha256:f1a67741e985d6c6
+  longest-common-subsequence:
+    title: Nejdelší společná podposloupnost
+    summary: Nejdelší posloupnost, kterou oba řetězce obsahují ve stejném pořadí, zpětně přečtená z vyplněné tabulky.
+    of: sha256:5a06c62bbb4f803c
+  longest-increasing-subsequence:
+    title: Nejdelší rostoucí podposloupnost
+    summary: Nejdelší ostře rostoucí podposloupnost v O(n log n) binárním vyhledáváním mezi nejmenšími koncovými prvky pro každou délku.
+    of: sha256:0a3f5e80567381d1
+  longest-palindromic-subsequence:
+    title: Nejdelší palindromická podposloupnost
+    summary: Nejdelší podposloupnost řetězce, která se čte stejně z obou stran, z tabulky přes všechny podřetězce.
+    of: sha256:701a91cd57ea7ba1
+  master-theorem:
+    title: Mistrovská věta (master theorem)
+    summary: Řeší rekurence T(n) = aT(n/b) + f(n) porovnáním f(n) s n umocněným na log_b a.
+    of: sha256:35bb3c73a5b4164e
+  matrix-chain:
+    title: Pořadí násobení řetězce matic
+    summary: Nejlevnější pořadí násobení řetězce matic, z cen všech kratších řetězců.
+    of: sha256:7cb4da17cb427695
+  matroid-greedy:
+    title: Hladový algoritmus na matroidu
+    summary: Přidávání prvků podle váhy, dokud platí nezávislost, je optimální pro každé ohodnocení právě tehdy, když je systém matroid.
+    of: sha256:31aed46a575658ce
+  max-subarray-divide-conquer:
+    title: Podpole s největším součtem metodou rozděl a panuj
+    summary: Souvislé podpole s největším součtem jako nejlepší z levé poloviny, pravé poloviny a z těch, která procházejí středem.
+    of: sha256:9091a37d4c5026f4
+  mccarthy-91:
+    title: McCarthyho funkce 91
+    summary: Dvojitě vnořená rekurze, která pro každý vstup do 100 vrací 91; klasický test důkazů o rekurzivních programech.
+    of: sha256:c904464c27907b05
+  meet-in-the-middle-subset-sum:
+    title: Setkání uprostřed pro součet podmnožiny
+    summary: "Součet podmnožiny v čase O(2^(n/2)): vypíše součty obou polovin a páruje je v seřazeném pořadí."
+    of: sha256:38eba20897e84920
+  min-conflicts:
+    title: Heuristika minimálního počtu konfliktů
+    summary: Opravuje úplné přiřazení tak, že proměnné v konfliktu opakovaně dává hodnotu s nejmenším počtem konfliktů.
+    of: sha256:8a7a1dbb55eedd3b
+  minimax:
+    title: Prohledávání herního stromu minimaxem
+    summary: "Hodnota stromu hry dvou hráčů s nulovým součtem: na tahu jednoho hráče se maximalizuje, na tahu druhého minimalizuje."
+    of: sha256:c6f905f943daf66f
+  moore-hodgson:
+    title: Mooreův–Hodgsonův algoritmus
+    summary: "Minimalizuje počet opožděných úloh: rozvrhuje je podle termínů, a kdykoli se některá opozdí, vyřadí nejdelší."
+    of: sha256:3fe02eda81121bfd
+  multipop-stack:
+    title: Zásobník s operací multipop
+    summary: Zásobník, jehož multipop odebere k prvků, a přesto libovolná posloupnost n operací stojí celkem O(n).
+    of: sha256:32e497b6dfe2f71e
+  n-queens:
+    title: Osm dam metodou zpětného hledání
+    summary: Dámy se kladou řádek po řádku, při prvním ohrožení se prohledávání vrací a počítají se slepé uličky.
+    of: sha256:4e622db146a06225
+  nested-parentheses:
+    title: Generování vnořených závorek
+    summary: Všechny správně uzávorkované řetězce s n páry závorek, a tedy všechny binární stromy s n vrcholy, v lexikografickém pořadí.
+    of: sha256:c07ca1d7c49d530b
+  newman-ziff-percolation:
+    title: Newmanova–Ziffova perkolace
+    summary: Obsazuje místa mřížky v náhodném pořadí a pomocí union-find sleduje shluky, aby našla perkolační práh.
+    of: sha256:50427aba09a15b1f
+  optimal-bst:
+    title: Optimální binární vyhledávací strom
+    summary: Vyhledávací strom s nejmenší očekávanou cenou pro známé četnosti přístupů, sestavený z podstromů.
+    of: sha256:360692caa4c6e997
+  orthogonal-sparse-matrix:
+    title: Řídká matice v ortogonálních seznamech
+    summary: Řídká matice uložená jako kruhové spojové seznamy, které procházejí nenulovými prvky každého řádku a každého sloupce.
+    of: sha256:9b3057f0997c694c
+  pascal-triangle-binomials:
+    title: Kombinační čísla z Pascalova trojúhelníku
+    summary: Každé kombinační číslo jako součet dvou čísel nad ním, vyplňováno řádek po řádku bez faktoriálů.
+    of: sha256:9ad7dc5b26fd3d0c
+  path-compression:
+    title: Vážený quick-union s kompresí cest
+    summary: Každý vrchol, kterým projde operace find, se přepojí přímo na kořen, takže každá operace trvá téměř konstantní čas.
+    of: sha256:70211610dc386b33
+  path-copying:
+    title: Kopírování cesty
+    summary: Perzistentní strom, který kopíruje jen vrcholy na cestě ke změně a všechny ostatní podstromy sdílí.
+    of: sha256:a3ce733f2b3cd7f5
+  path-halving:
+    title: Union-find s půlením cest
+    summary: Každá operace find přepojí každý druhý vrchol na své cestě na jeho prarodiče, a zplošťuje tak stromy jediným průchodem.
+    of: sha256:bb07b0a23fcbfaa8
+  path-splitting:
+    title: Union-find se štěpením cest
+    summary: Každá operace find přepojí každý vrchol na své cestě na jeho prarodiče, čímž cestu rozštěpí na dvě poloviny.
+    of: sha256:27e49f881b50af01
+  pentomino-tiling:
+    title: Pokrývání pentominy prohledáváním s návratem
+    summary: Všechna pokrytí desky dvanácti pentominy, nalezená kladením dílků na první prázdné pole a návraty.
+    of: sha256:0eaf747c02c06674
+  permutation-generation:
+    title: Generování permutací
+    summary: Všechny permutace n prvků, každá z předchozí jedinou výměnou.
+    of: sha256:387fd511a29a0889
+  permutation-ranking:
+    title: Pořadové číslo permutace a jeho inverze
+    summary: Zobrazí každou permutaci n prvků na jednoznačné celé číslo menší než n! a zpět, v lineárním čase.
+    of: sha256:16760c0ec562b808
+  persistent-array-baker:
+    title: Bakerovo perzistentní pole
+    summary: Funkcionální pole, jehož nejnovější verze je skutečné pole a starší verze jsou řetězce rozdílů, které se při přístupu překoření.
+    of: sha256:cecc8d9ae4665e37
+  persistent-union-find:
+    title: Perzistentní union-find
+    summary: Union-find nad perzistentními poli, takže dřívější rozklady zůstávají dostupné i po dalších sjednoceních.
+    of: sha256:d2ad18e79edab0e3
+  postfix-evaluation:
+    title: Vyhodnocení postfixu se zásobníkem
+    summary: Čte výraz v postfixovém zápisu a vyhodnotí jej pomocí jediného zásobníku.
+    of: sha256:48110ac710352577
+  potential-method:
+    title: Metoda potenciálu
+    summary: Amortizovaná cena jako skutečná cena plus změna potenciálové funkce stavu datové struktury.
+    of: sha256:c0058f38cddc22de
+  prefix-sums:
+    title: Prefixové součty
+    summary: Každá pozice uchovává součet všech prvků před ní, takže součet libovolného úseku je jediné odečtení.
+    of: sha256:aa1f6bb2a71c6f0a
+  quick-find:
+    title: Quick-find
+    summary: Každý objekt nese identifikátor své komponenty, takže find je jediné nahlédnutí a union přepíše všechny členy jedné strany.
+    of: sha256:099871c2a45f2965
+  quick-union:
+    title: Quick-union
+    summary: Každý objekt ukazuje na rodiče; union připojí jeden kořen pod druhý a find vystoupá ke kořeni.
+    of: sha256:f281bf2e9efed7de
+  real-time-queue:
+    title: Hoodova–Melvilleova fronta v reálném čase
+    summary: Čistě funkcionální fronta s operacemi O(1) v nejhorším případě, která zadní seznam obrací postupně, vždy po několika krocích.
+    of: sha256:3efdba7824bb0d8a
+  redundant-binary-counter:
+    title: Redundantní binární čítač
+    summary: Čítač s číslicemi 0, 1 a 2, který zvládá zvýšení i snížení o jedničku s O(1) změnami číslic v nejhorším případě.
+    of: sha256:0ba498f000429bee
+  reservoir-sampling:
+    title: Rezervoárové vzorkování
+    summary: Rovnoměrně náhodný vzorek k prvků z proudu neznámé délky při jediném průchodu a s pamětí O(k).
+    of: sha256:26c992927234a589
+  revolving-door-combinations:
+    title: Kombinace metodou otáčivých dveří
+    summary: Všechny k-prvkové podmnožiny n prvků tak, že se každá liší od předchozí jedním odcházejícím a jedním přicházejícím prvkem.
+    of: sha256:0ef39ab96bfffeb9
+  rod-cutting:
+    title: Řezání tyče
+    summary: Nejvýnosnější rozřezání tyče na oceněné délky, sestavené z nejlepších hodnot kratších tyčí.
+    of: sha256:a36e38d5bfa8358f
+  rrb-vector:
+    title: RRB vektor
+    summary: Perzistentní vektor v podobě uvolněného radixově vyváženého stromu, který umožňuje zřetězení a výřez v logaritmickém čase.
+    of: sha256:fefc997d9d73b330
+  ruler-drawing:
+    title: Rekurzivní kreslení pravítka
+    summary: "Vyznačí se střed a pak rekurzivně každá polovina: dílky pravítka jsou stromem volání."
+    of: sha256:9da3c04da8d84802
+  sattolo-cycle:
+    title: Sattolové algoritmus
+    summary: Rovnoměrně náhodná cyklická permutace z Fisherova–Yatesova zamíchání, které nikdy nevymění prvek sám se sebou.
+    of: sha256:89e1bfae9d237cb4
+  schoning-random-walk:
+    title: Schöningova náhodná procházka pro k-SAT
+    summary: Opakovaně spouštěné náhodné procházky, které překlápějí proměnnou z nesplněné klauzule; 3-SAT řeší v očekávaném čase O(1.334ⁿ).
+    of: sha256:e1ca360308b589df
+  seam-carving:
+    title: Seam carving (vyřezávání švů)
+    summary: Mění rozměry obrázku odstraněním souvislé cesty pixelů s nejmenší energií, nalezené dynamickým programováním.
+    of: sha256:1c469a24cf20c97f
+  segment-tree:
+    title: Intervalový strom (segment tree)
+    summary: Vyvážený strom nad úseky pole, který v O(log n) odpovídá na agregační dotazy nad úsekem a provádí změny.
+    of: sha256:526fad992ac479c6
+  segmented-scan:
+    title: Segmentovaný prefixový součet
+    summary: Prefixový součet, který na značkách segmentů začíná znovu, takže jediný paralelní průchod zpracuje mnoho nezávislých seznamů.
+    of: sha256:a2e785bd651aefa7
+  set-partitions:
+    title: Generování rozkladů množiny
+    summary: Všechny rozklady množiny jako řetězce s omezeným růstem, generované v lexikografickém pořadí.
+    of: sha256:4d52076562ec0896
+  skew-binary-random-access-list:
+    title: Seznam s náhodným přístupem v šikmé dvojkové soustavě
+    summary: Funkcionální seznam úplných binárních stromů s velikostmi podle šikmých dvojkových čísel, s operací cons v O(1) a indexováním v O(log n).
+    of: sha256:2d20073a7c8c34cb
+  skyline-divide-conquer:
+    title: Panorama města metodou rozděl a panuj
+    summary: Obrys překrývajících se obdélníkových budov, spočítaný sloučením panoramat dvou polovin.
+    of: sha256:7e72a86eb17c16c8
+  sliding-window-maximum:
+    title: Maximum v klouzavém okně
+    summary: Maximum každého okna šířky w, udržované v monotónní oboustranné frontě s amortizovaně O(1) prací na prvek.
+    of: sha256:24dd33c3297fba9e
+  smith-ratio-rule:
+    title: Smithovo poměrové pravidlo
+    summary: Seřazení úloh podle poměru doby zpracování a váhy minimalizuje vážený součet časů dokončení.
+    of: sha256:22a52cccec9e12ad
+  sparse-set:
+    title: Řídká množina
+    summary: Množina malých celých čísel ve dvou polích, která na sebe navzájem odkazují, s vložením, testem příslušnosti a vyprázdněním v konstantním čase.
+    of: sha256:9ea57129abc5dc76
+  sparse-table-rmq:
+    title: Řídká tabulka pro minimum na intervalu
+    summary: Předpočítá minima všech úseků s délkou mocniny dvou, takže minimum libovolného úseku dají dvě překrývající se nahlédnutí v O(1).
+    of: sha256:e9c5db9a5fef262c
+  subset-sum-dp:
+    title: Součet podmnožiny dynamickým programováním
+    summary: Zda má některá podmnožina celých čísel daný součet, rozhodne tabulka dosažitelných součtů v pseudopolynomiálním čase.
+    of: sha256:90f290ccc3bfd39a
+  sum-of-subsets-backtracking:
+    title: Podmnožiny s daným součtem prohledáváním s návratem
+    summary: Všechny podmnožiny s daným součtem, nalezené prohledáváním do hloubky, které odřezává větve, jejichž meze cíle nedosáhnou.
+    of: sha256:32f495649ce8180e
+  summed-area-table:
+    title: Tabulka součtů ploch
+    summary: Dvourozměrný prefixový součet, který ze čtyř nahlédnutí určí součet přes libovolný obdélník rovnoběžný s osami.
+    of: sha256:0c628eec8f9b8eb2
+  takeuchi-function:
+    title: Takeučiho funkce
+    summary: Trojitě rekurzivní funkce s prudce rostoucím počtem volání, dlouho užívaná jako test rychlosti volání procedur.
+    of: sha256:f9f9cdb5558ef353
+  tiered-vector:
+    title: Vrstvený vektor
+    summary: Posloupnost uložená v kruhových blocích, která umožňuje vložení a smazání na libovolné pozici v O(√n) a přístup v O(1).
+    of: sha256:275bfc047baa44b7
+  towers-of-hanoi:
+    title: Hanojské věže
+    summary: "Přesun n disků: n − 1 stranou, největší jednou a n − 1 zpět, celkem 2ⁿ − 1 tahů."
+    of: sha256:ccc4300e42437354
+  tree-traversal:
+    title: Způsoby průchodu stromem
+    summary: Průchod preorder, inorder, postorder a po úrovních týmž stromem.
+    of: sha256:75d97e30bddd9111
+  tromino-tiling:
+    title: Pokrytí neúplné desky trominy
+    summary: "Deska 2ⁿ × 2ⁿ bez jednoho pole se pokryje L-trominy: jedno se položí do středu a rekurze pokračuje do čtyř kvadrantů."
+    of: sha256:4d65081874678087
+  two-stack-queue:
+    title: Fronta ze dvou zásobníků
+    summary: Fronta FIFO ze vstupního a výstupního zásobníku, která vstup obrací, teprve když se výstup vyprázdní.
+    of: sha256:0bdb2b0fe75fb0f6
+  two-watched-literals:
+    title: Dva sledované literály
+    summary: Jednotková propagace, která v každé klauzuli sleduje jen dva literály, takže při návratu není třeba sledování obnovovat.
+    of: sha256:33b4c079b6b58dd6
+  uct-monte-carlo-tree-search:
+    title: Stromové prohledávání Monte Carlo (UCT)
+    summary: Buduje herní strom náhodnými dohrávkami a potomky volí podle horní konfidenční meze, která vyvažuje průzkum a využití známého.
+    of: sha256:0749d200cf6ae469
+  union-by-rank:
+    title: Sjednocení podle ranku
+    summary: Každý kořen si pamatuje svůj rank a kořen s nižším rankem se zavěsí pod vyšší, takže žádný strom nepřeroste lg n.
+    of: sha256:e93b53d1135836d6
+  union-find-randomized-linking:
+    title: Union-find s náhodným spojováním
+    summary: Disjunktní množiny spojované podle náhodného pořadí vrcholů namísto ranku či velikosti, v kombinaci se zkracováním cest se stejnými amortizovanými mezemi.
+    of: sha256:6e939c73f83d6220
+  union-find-rollback:
+    title: Union-find s návratem
+    summary: Sjednocení podle ranku bez komprese cest se zásobníkem provedených sjednocení, takže poslední z nich lze vrátit zpět.
+    of: sha256:f44a1b272fcad192
+  union-find-with-deletion:
+    title: Union-find s mazáním
+    summary: Disjunktní množiny, z nichž lze prvek i odebrat, přičemž union a find si zachovají obvyklou amortizovanou cenu.
+    of: sha256:0323f5b0e24e0f3e
+  unrolled-linked-list:
+    title: Rozvinutý spojový seznam
+    summary: Spojový seznam, jehož každý vrchol obsahuje malé pole prvků, což snižuje režii ukazatelů i počet výpadků cache.
+    of: sha256:41e635683da06a0a
+  walksat:
+    title: WalkSAT
+    summary: Lokální prohledávání splnitelnosti, které překlápí proměnnou z nesplněné klauzule, někdy náhodně a někdy hladově.
+    of: sha256:4c9744280df1d75b
+  warnsdorff-knights-tour:
+    title: Warnsdorffovo pravidlo pro jezdcovu procházku
+    summary: Jezdcova procházka, při níž se vždy táhne na pole s nejmenším počtem dalších možných tahů.
+    of: sha256:19b68befb362b1f9
+  weighted-interval-scheduling:
+    title: Vážené rozvrhování intervalů
+    summary: Množina nepřekrývajících se intervalů s největší vahou; u každého intervalu se volí, zda jej vzít, nebo vynechat.
+    of: sha256:f4b0d29d47b3c50e
+  weighted-quick-union:
+    title: Vážený quick-union
+    summary: Menší strom se připojí pod větší, takže žádný strom nepřeroste výšku lg n.
+    of: sha256:80ecf69bcfff48cb
+  xor-linked-list:
+    title: XOR spojový seznam
+    summary: Obousměrný spojový seznam, který v jediném poli odkazu uchovává XOR adres předchozího a následujícího vrcholu.
+    of: sha256:1f06652cb403f492
+  zipper:
+    title: Zipper
+    summary: Zaostření na místo ve funkcionálním stromu s obrácenou cestou zpět ke kořeni, díky němuž stojí lokální úpravy O(1).
+    of: sha256:9c1a5a9a7fbf6f6f

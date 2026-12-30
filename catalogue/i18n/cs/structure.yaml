@@ -1,0 +1,897 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  node:foundations:
+    title: Základy
+    summary: "Stavební kameny, na kterých stojí každá další tabule: souvislost, rekurze, seznamy, zásobníky a počítání ceny."
+    of: sha256:03ac2c7b201589a1
+  node:foundations/connectivity:
+    title: Union-find
+    summary: Dynamická souvislost, od quick-find po kompresi cest.
+    of: sha256:15ea092ba3aca809
+  node:foundations/structures:
+    title: Elementární struktury
+    summary: Pole, spojové seznamy, zásobníky a fronty, každá se svým jediným úkolem.
+    of: sha256:28a782dee8dab899
+  node:foundations/recursion:
+    title: Rekurze a rozděl a panuj
+    summary: Úlohy, které se zmenšují na kopie sebe samých.
+    of: sha256:32bc6419aa0a58d1
+  node:foundations/dynamic-programming:
+    title: Dynamické programování
+    summary: Překrývající se podúlohy vyřešené jednou a zapamatované.
+    of: sha256:a13f4df8bb67c496
+  node:foundations/exhaustive:
+    title: Úplné prohledávání
+    summary: Výčet, návrat (backtracking) a prořezávání stromu hledání.
+    of: sha256:6d5df658af179099
+  node:foundations/greedy:
+    title: Hladové algoritmy
+    summary: Lokálně nejlepší volby, u nichž je dokázáno, že stačí.
+    of: sha256:41930751a895e5a7
+  node:foundations/amortised:
+    title: Amortizovaná analýza
+    summary: "Cena zprůměrovaná přes posloupnost operací: agregací, účetní metodou nebo potenciálem."
+    of: sha256:d58824a56cc84411
+  node:foundations/persistent:
+    title: Perzistentní a funkcionální struktury
+    summary: Struktury, které si nechávají staré verze a sdílejí, co se nezměnilo.
+    of: sha256:5fb10269ed8ebb8a
+  node:foundations/prefix-sums:
+    title: Prefixové součty a intervalové dotazy
+    summary: Průběžné součty, které zodpoví dotaz na interval jediným odečtením.
+    of: sha256:550d308222397a9f
+  node:foundations/combinatorial:
+    title: Kombinatorické generování a vzorkování
+    summary: Každá podmnožina, permutace nebo rozklad, vypsané popořadě nebo vybrané náhodně.
+    of: sha256:244102e4181c9fe2
+  node:foundations/constraints:
+    title: Splnitelnost a omezující podmínky
+    summary: Řešiče SAT a šíření omezení, které prořezávají prostor před hledáním i během něj.
+    of: sha256:23b5cbc98ac024fb
+  node:sorting:
+    title: Řazení a výběr
+    summary: Jak věci uspořádat a co která metoda stojí na porovnáních, přesunech a paměti.
+    of: sha256:43d5e82cdfcf883d
+  node:sorting/overview:
+    title: Přehledy
+    summary: Mnoho řazení na jednom plátně.
+    of: sha256:47aeb77eac2679b7
+  node:sorting/elementary:
+    title: Elementární řazení
+    summary: Výběr, vkládání, bublinkové řazení a Shellovy klesající kroky.
+    of: sha256:2fbcf4cf4aa6a868
+  node:sorting/trees:
+    title: Řazení stromem a hromádkami
+    summary: Vkládání do vyhledávacího stromu nebo na hromádky a zpětné přečtení pořadí.
+    of: sha256:05ce2a12a8514bd3
+  node:sorting/quicksort:
+    title: Quicksort
+    summary: Dělení podle pivota a varianty, které zkrotí nejhorší případ i opakované klíče.
+    of: sha256:e17608052f66a82e
+  node:sorting/mergesort:
+    title: Mergesort
+    summary: "Slévání seřazených běhů: shora dolů, zdola nahoru a přirozené."
+    of: sha256:25a6e1ed21ca8458
+  node:sorting/priority-queues:
+    title: Prioritní fronty a heapsort
+    summary: Haldy, jejich invarianty a řazení, které z nich plyne zadarmo.
+    of: sha256:53dbed359981c0d5
+  node:sorting/radix:
+    title: Číslicová řazení
+    summary: Řazení podle číslic místo porovnávání.
+    of: sha256:837d24063cf04394
+  node:sorting/distribution:
+    title: Přihrádková a distribuční řazení
+    summary: Rozházení klíčů do přihrádek podle hodnoty a úklid v každé z nich.
+    of: sha256:c021d599d81b46cc
+  node:sorting/hybrid:
+    title: Hybridní řazení
+    summary: Několik metod v jedné, každá nastupuje tam, kde je nejsilnější.
+    of: sha256:39d49a311027ecc7
+  node:sorting/networks:
+    title: Řadicí sítě
+    summary: Pevné rozvrhy komparátorů, které seřadí každý vstup stejnými kroky.
+    of: sha256:57c2bfe1b4bf3b1d
+  node:sorting/parallel:
+    title: Paralelní a distribuovaná řazení
+    summary: Mnoho pracovníků řadí jeden vstup, od vláken se sdílenou pamětí po GPU a klastry.
+    of: sha256:87c80e95fabe8b44
+  node:sorting/external:
+    title: Řazení ve vnější paměti
+    summary: Řazení dat větších než paměť s co nejmenším počtem přenosů bloků.
+    of: sha256:d2c72ff2180f37d4
+  node:sorting/selection:
+    title: Výběr
+    summary: K-tý nejmenší prvek bez seřazení všech.
+    of: sha256:9fcf336462280653
+  node:sorting/special:
+    title: Řazení pro zvláštní účely
+    summary: Řazení za neobvyklých pravidel, od obracení prefixů po analogové stroje.
+    of: sha256:c06d5ed705ef269d
+  node:sorting/esoteric:
+    title: Esoterická a žertovná řazení
+    summary: Záměrně pomalá nebo absurdní řazení, na kterých je vidět cena těch dobrých.
+    of: sha256:25d9d9e75d456020
+  node:searching:
+    title: Vyhledávání a tabulky symbolů
+    summary: Jak najít jeden klíč mezi mnoha a jaké struktury to zrychlí.
+    of: sha256:d212397f51546e19
+  node:searching/elementary:
+    title: Elementární vyhledávání
+    summary: Sekvenční, binární a interpolační vyhledávání.
+    of: sha256:fc559a741065640a
+  node:searching/binary-trees:
+    title: Binární vyhledávací stromy
+    summary: Uspořádané stromy, jejich průchody, rotace a spojování.
+    of: sha256:2a44dc596c323e11
+  node:searching/balanced-trees:
+    title: Vyvážené stromy
+    summary: Stromy, které zůstávají mělké díky náhodě, splayingu nebo barvám.
+    of: sha256:65e10dadc8578092
+  node:searching/hashing:
+    title: Hašování
+    summary: Klíče proměněné v adresy a co se stane, když se dva srazí.
+    of: sha256:7a2ca305a6f695ef
+  node:searching/radix-search:
+    title: Číslicové vyhledávání
+    summary: Hledání podle bitů a znaků klíče.
+    of: sha256:109c773e1627c4a8
+  node:searching/external:
+    title: Vyhledávání ve vnější paměti
+    summary: Struktury přizpůsobené stránkám na disku.
+    of: sha256:74cae05ba55ef538
+  node:searching/probabilistic:
+    title: Filtry a skici
+    summary: Přibližná příslušnost, četnost a počet různých prvků v mnohem menším prostoru, než zabírá sama množina.
+    of: sha256:3b68366538a7f325
+  node:searching/integer:
+    title: Celočíselné vyhledávání a předchůdci
+    summary: Hledání celočíselných klíčů rychleji, než dovolují porovnání, díky jejich bitům.
+    of: sha256:c37f74e1a21cf4e1
+  node:searching/succinct:
+    title: Úsporné struktury
+    summary: Bitové vektory, posloupnosti a stromy uložené blízko informačního minima, a přesto rychle dotazovatelné.
+    of: sha256:0a1635c325511f59
+  node:searching/range-query:
+    title: Intervalové dotazy nad poli
+    summary: Součty a minima přes libovolný úsek pole bez jeho procházení.
+    of: sha256:871dcbb98b6feb45
+  node:searching/persistent:
+    title: Perzistentní a funkcionální struktury
+    summary: Struktury, které uchovávají každou minulou verzi nebo se nikdy nemění na místě.
+    of: sha256:f5baa79e91062c78
+  node:searching/concurrent:
+    title: Souběžné vyhledávací struktury
+    summary: Seznamy, tabulky a stromy, které prohledává a mění mnoho vláken najednou.
+    of: sha256:18b2c76dd3b7e52b
+  node:strings:
+    title: Řetězce a text
+    summary: Hledání, porovnávání, srovnávání, komprese a šifrování textu.
+    of: sha256:d7926846d3aa3c0e
+  node:strings/search:
+    title: Vyhledávání v řetězcích
+    summary: Nalezení vzorku v textu.
+    of: sha256:f4fb9ff8eac675cd
+  node:strings/patterns:
+    title: Vzory a syntaktická analýza
+    summary: Regulární výrazy, automaty a gramatiky.
+    of: sha256:dbebdc690ecf5fcc
+  node:strings/compression:
+    title: Komprese
+    summary: Totéž řečeno méně bity.
+    of: sha256:44736bbf4fe4e92a
+  node:strings/cryptology:
+    title: Kryptologie
+    summary: Šifry, proudy klíče a kontrolní číslice.
+    of: sha256:22b3712cf80b325a
+  node:strings/similarity:
+    title: Podobnost a párování záznamů
+    summary: Jak podobná jsou dvě jména nebo dva dokumenty a které záznamy patří téže entitě.
+    of: sha256:a90e5b0ca874a175
+  node:strings/diff:
+    title: Rozdíly a slučování
+    summary: Úpravy mezi verzemi a spojení dvou z nich.
+    of: sha256:9b975f36ebb96874
+  node:strings/indexing:
+    title: Sufixové struktury a textové indexy
+    summary: Jedno předzpracování textu, po němž se každý vzorek najde bez dalšího čtení.
+    of: sha256:0a3a1e2160e25075
+  node:strings/alignment:
+    title: Zarovnání sekvencí
+    summary: Ohodnocení a zarovnání dvou či více sekvencí se shodami, neshodami a mezerami.
+    of: sha256:2ba4d5c6f99c3fd8
+  node:strings/approximate:
+    title: Přibližné vyhledávání
+    summary: Hledání vzorku v textu s omezeným počtem povolených chyb.
+    of: sha256:91e43818f6bf6142
+  node:strings/words:
+    title: Kombinatorika slov
+    summary: Periody, opakování, palindromy, rotace a faktorizace jediného řetězce.
+    of: sha256:bd4d7287f957ad83
+  node:strings/text:
+    title: Zpracování textu
+    summary: Zalamování, dělení slov, hledání kmene, tokenizace, normalizace a úpravy běžného textu.
+    of: sha256:3401201a61004779
+  node:geometry:
+    title: Geometrie a prostor
+    summary: Body, přímky a oblasti v rovině i na zeměkouli.
+    of: sha256:1832ad88b0cacd4b
+  node:geometry/primitives:
+    title: Geometrická primitiva
+    summary: Orientace, průnik a náležení.
+    of: sha256:1d502099c3478eaa
+  node:geometry/hulls:
+    title: Konvexní obaly
+    summary: Nejtěsnější konvexní plot kolem množiny bodů.
+    of: sha256:2d3be0777c320217
+  node:geometry/range:
+    title: Prostorové dotazy a indexy
+    summary: Všechny body v oblasti, aniž by se prohlédly všechny.
+    of: sha256:b0d05c0cefb192e4
+  node:geometry/intersection:
+    title: Průsečíky
+    summary: Všechna křížení mezi mnoha úsečkami nalezená zametáním přímkou.
+    of: sha256:fde1107cb1788f6d
+  node:geometry/proximity:
+    title: Blízkost
+    summary: Nejbližší dvojice, nejbližší sousedé a oblasti, které jim patří.
+    of: sha256:5c962aa9a57aca55
+  node:geometry/clustering:
+    title: Shlukování
+    summary: Skupiny nalezené podle toho, kam body padly.
+    of: sha256:3159ddf309a9fdcc
+  node:geometry/geodesy:
+    title: Mapy a zeměkoule
+    summary: Vzdálenosti na kouli a projekce na list papíru.
+    of: sha256:aede59f1f8e93472
+  node:geometry/triangulation:
+    title: Triangulace
+    summary: Rozřezání mnohoúhelníku nebo množiny bodů na trojúhelníky, od ořezávání uší po kvalitní Delaunayovy sítě.
+    of: sha256:0ab49873b98b76c8
+  node:geometry/polygons:
+    title: Mnohoúhelníky
+    summary: Obsah, zjednodušení, rozklad a viditelnost uvnitř mnohoúhelníku.
+    of: sha256:bff661a3c4612961
+  node:geometry/point-location:
+    title: Rozdělení roviny a lokalizace bodu
+    summary: Rovinná rozdělení, jejich hranové struktury a nalezení stěny, ve které leží dotazovaný bod.
+    of: sha256:05a7c4de5a2a523a
+  node:geometry/motion-planning:
+    title: Plánování pohybu
+    summary: Cesty pohybujícího se tělesa mezi překážkami, v rovině i v konfiguračním prostoru.
+    of: sha256:eebefe55fa08e80a
+  node:geometry/topology:
+    title: Výpočetní topologie
+    summary: Díry, komponenty a kostry tvaru změřené z bodů a komplexů.
+    of: sha256:01bb43c5474ad68b
+  node:geometry/shape:
+    title: Prokládání a porovnávání tvarů
+    summary: Obalení, zarovnání a srovnání tvarů a mračen bodů.
+    of: sha256:eb6368198c8503ed
+  node:graphs:
+    title: Grafy a sítě
+    summary: "Vrcholy a hrany: prohledané, spojené, proložené kostrou, směrované, změřené a rozvržené."
+    of: sha256:40eecb48746c4bb7
+  node:graphs/search:
+    title: Prohledávání grafu
+    summary: Průchod do hloubky a do šířky.
+    of: sha256:488815dd5c88eff2
+  node:graphs/connectivity:
+    title: Souvislost
+    summary: Komponenty, mosty, artikulace a tahy.
+    of: sha256:b8cf1dcef2e06639
+  node:graphs/digraphs:
+    title: Orientované grafy a DAG
+    summary: Směr, dosažitelnost, pořadí a silné komponenty.
+    of: sha256:3efe90fd3cc4ddde
+  node:graphs/spanning-trees:
+    title: Minimální kostry
+    summary: Nejlevnější způsob, jak všechno propojit.
+    of: sha256:00271060bb093f13
+  node:graphs/shortest-paths:
+    title: Nejkratší cesty
+    summary: Nejlevnější způsob, jak se dostat odsud tam.
+    of: sha256:725c6b930136fce8
+  node:graphs/flows:
+    title: Toky a párování
+    summary: Kapacita, řezy a dvojice.
+    of: sha256:adf626cb7d882ae7
+  node:graphs/analysis:
+    title: Analýza sítí
+    summary: Kdo je v centru, kdo tvoří most a jaké skupiny existují.
+    of: sha256:cae5c0224cf21cad
+  node:graphs/layout:
+    title: Kreslení grafů
+    summary: Jak z grafu udělat čitelný obrázek.
+    of: sha256:c74bd2352c142f02
+  node:graphs/colouring:
+    title: Barvení grafů
+    summary: Různé barvy pro sousední vrcholy nebo hrany, a to co nejmenším počtem barev.
+    of: sha256:8cfbf2028cc82c1a
+  node:graphs/cliques:
+    title: Kliky a pokrytí
+    summary: Kliky, nezávislé množiny a vrcholová pokrytí, přesně i přibližně.
+    of: sha256:dd5b2dcd3035d0c6
+  node:graphs/isomorphism:
+    title: Izomorfismus
+    summary: Rozhodnutí, zda jsou dva grafy týmž grafem s jiným očíslováním.
+    of: sha256:a46a2d90ac353f15
+  node:graphs/random-models:
+    title: Modely náhodných grafů
+    summary: Generátory, které pěstují grafy se zvoleným rozdělením stupňů, shlukováním nebo strukturou komunit.
+    of: sha256:8ef3ead48ec7d019
+  node:graphs/planarity:
+    title: Rovinnost
+    summary: Ověření, zda lze graf nakreslit bez křížení, a jeho nakreslení.
+    of: sha256:74f2dd1a68a934e0
+  node:graphs/trees:
+    title: Stromové algoritmy
+    summary: Předkové, cesty, centroidy a rozklady stromu.
+    of: sha256:d00dc27a228e21e9
+  node:numerics:
+    title: Čísla a výpočty
+    summary: Náhodná čísla, aritmetika, lineární algebra, prokládání křivek, derivování, integrování a teorie čísel.
+    of: sha256:2596e7eba5f0899d
+  node:numerics/random:
+    title: Náhodná čísla
+    summary: Deterministické posloupnosti, které projdou jako náhoda.
+    of: sha256:6e70ab69ce9e53b3
+  node:numerics/arithmetic:
+    title: Aritmetika
+    summary: Polynomy, velké součiny a rychlé násobení matic.
+    of: sha256:074f21baecb5f93d
+  node:numerics/linear-algebra:
+    title: Lineární algebra
+    summary: Eliminace, rozklady a hlavní osy.
+    of: sha256:901e4452670da3ed
+  node:numerics/fitting:
+    title: Prokládání křivek
+    summary: Interpolace, splajny a nejmenší čtverce.
+    of: sha256:5eeca56864059a9d
+  node:numerics/differentiation:
+    title: Derivování
+    summary: Derivace z funkčních hodnot a jak malý smí být krok.
+    of: sha256:96cd6790022c72d2
+  node:numerics/integration:
+    title: Integrování
+    summary: Adaptivní výpočet plochy pod křivkou.
+    of: sha256:15a170391e948948
+  node:numerics/optimisation:
+    title: Optimalizace
+    summary: Lineární programy a heuristiky, které šplhají vzhůru.
+    of: sha256:7259b0ba291f1bd8
+  node:numerics/number-theory:
+    title: Teorie čísel
+    summary: Celá čísla, prvočísla a jejich posloupnosti.
+    of: sha256:be813135840b2bae
+  node:numerics/fractals:
+    title: Fraktály
+    summary: Množiny, kterým nikdy nedojdou podrobnosti.
+    of: sha256:1e1e7459258d908a
+  node:numerics/roots:
+    title: Hledání kořenů
+    summary: Určení, kde funkce protíná nulu, půlením intervalu, tečnami a deflací polynomu.
+    of: sha256:7776c25ef2b65336
+  node:numerics/ode:
+    title: Diferenciální rovnice
+    summary: Krokování obyčejných diferenciálních rovnic v čase s řízenou chybou.
+    of: sha256:3b09051838c6e19b
+  node:numerics/iterative:
+    title: Řídké a iterační metody
+    summary: Řešení velkých řídkých lineárních soustav opakovaným zpřesňováním místo eliminace.
+    of: sha256:f9a1328c041a5d94
+  node:numerics/cryptography:
+    title: Kryptografická teorie čísel
+    summary: Schémata s veřejným klíčem a modulární aritmetika i faktorizační útoky kolem nich.
+    of: sha256:e43d930d9394f25a
+  node:numerics/combinatorics:
+    title: Kombinatorické generování
+    summary: Vypisování, číslování a kódování podmnožin, rozkladů, posloupností a stromů jeden po druhém.
+    of: sha256:156822ea61f07cb6
+  node:numerics/approximation:
+    title: Aproximace funkcí
+    summary: Nahrazení funkce polynomem, racionální funkcí nebo zrychlenou řadou, jejíž vyčíslení je levné.
+    of: sha256:fbf3158f5458b0a9
+  node:signals:
+    title: Signály a zvuk
+    summary: Transformace, syntéza a měření vln v čase i kmitočtu.
+    of: sha256:c0dee9325450ef40
+  node:signals/transforms:
+    title: Transformace
+    summary: Z času do kmitočtu a zpět, v jednom měřítku i v mnoha.
+    of: sha256:7407ea4cbcfeaeec
+  node:signals/synthesis:
+    title: Syntéza
+    summary: Stavba zvuku z oscilátorů, operátorů a šumu.
+    of: sha256:6ef6644f39133892
+  node:signals/filters:
+    title: Filtry
+    summary: Tvarování spektra póly a nulami.
+    of: sha256:468c7c0eb4b4ec52
+  node:signals/measurement:
+    title: Měření
+    summary: Odezvy, zarovnání a výška tónu změřené ze záznamů.
+    of: sha256:5b87c9ef89444a03
+  node:signals/radio:
+    title: Rádio
+    summary: Dekódování toho, co letí vzduchem.
+    of: sha256:fd1559817f2f4480
+  node:signals/sampling:
+    title: Vzorkování a převzorkování
+    summary: Převod spojitého signálu na čísla a změna jeho rychlosti, zpoždění a délky slova.
+    of: sha256:9d319350d9f407c0
+  node:signals/spectral-estimation:
+    title: Odhad spektra
+    summary: Odhad výkonového spektra nebo kmitočtů sinusovek z konečného zašuměného záznamu.
+    of: sha256:6c222ff6fcc94fc1
+  node:signals/effects:
+    title: Zvukové efekty
+    summary: Dozvuk, modulace zpožďovací linky, dynamika, změna tempa a umístění zvuku v prostoru.
+    of: sha256:6113adf3daf288fe
+  node:signals/coding:
+    title: Kódování zvuku a řeči
+    summary: Kompandování, predikce, banky filtrů a modely vnímání, díky nimž se zvuk levně ukládá a posílá.
+    of: sha256:8c3a6ab5524d0aab
+  node:signals/image:
+    title: Zpracování obrazu
+    summary: Dvourozměrné signály vyhlazené, doostřené, prahované a prohledané kvůli hranám a rohům.
+    of: sha256:c18ed9584fa14fd6
+  node:signals/adaptive:
+    title: Adaptivní filtry a pole
+    summary: Filtry a pole senzorů, které si ladí váhy podle dat, jež vidí.
+    of: sha256:c7955fb2ff8b5d27
+  node:dynamics:
+    title: Dynamika a komplexita
+    summary: Chaos, synchronie, emergence a rozbor trajektorií.
+    of: sha256:504ca97f35b0ee1a
+  node:dynamics/chaos:
+    title: Chaos
+    summary: Deterministické systémy, které zapomínají, odkud vyšly.
+    of: sha256:78f1383649c02179
+  node:dynamics/time-series:
+    title: Analýza časových řad
+    summary: Rekonstrukce a měření systému z jediného pozorovaného signálu.
+    of: sha256:7d69da3617acdc3b
+  node:dynamics/change:
+    title: Změna a drift
+    summary: Jak si všimnout, že proces už není, čím býval.
+    of: sha256:59a98a5c29fcc0ee
+  node:dynamics/synchrony:
+    title: Synchronie
+    summary: Oscilátory, které se navzájem stahují do rytmu.
+    of: sha256:d83712a2264c1d15
+  node:dynamics/collective:
+    title: Kolektivní pohyb
+    summary: Jednoduchá místní pravidla, hejna a davy.
+    of: sha256:b22cfd7ed7d7daa9
+  node:dynamics/automata:
+    title: Celulární automaty
+    summary: Mřížky, které se přepisují podle místního pravidla.
+    of: sha256:dd272a773d6e5749
+  node:dynamics/patterns:
+    title: Vznik vzorů
+    summary: Struktura z reakce a difuze.
+    of: sha256:094b65706bdaa5ef
+  node:dynamics/bifurcation:
+    title: Bifurkace a stabilita
+    summary: Pevné body a limitní cykly a to, jak s pohybem parametru vznikají, mizí nebo si vyměňují stabilitu.
+    of: sha256:f72a177de48789ce
+  node:dynamics/epidemics:
+    title: Epidemie a sítě
+    summary: Nákaza v populacích a kontaktních sítích a sítě samotné, jak rostou.
+    of: sha256:b418d0730738f2d7
+  node:dynamics/evolution:
+    title: Evoluce a populace
+    summary: Výběr, drift, hry a populace, které je hrají.
+    of: sha256:8d34c3f3ae4ecca7
+  node:dynamics/agents:
+    title: Agentní modely
+    summary: Populace jednoduchých aktérů, jejichž interakce se sečtou do trhů, měst a společností.
+    of: sha256:c6b09dba02084e79
+  node:dynamics/criticality:
+    title: Samoorganizovaná kritičnost
+    summary: Pomalu hnané systémy, které se samy naladí do kritického bodu, s lavinami všech velikostí.
+    of: sha256:3d382a6dd4bf3709
+  node:dynamics/growth:
+    title: Růst a morfogeneze
+    summary: Rostliny, krystaly a tkáně pěstované přepisovacími pravidly, agregací a místní mechanikou.
+    of: sha256:3fc69df5c52a5df9
+  node:physics:
+    title: Fyzika
+    summary: Mechanika, gravitace, vlny, tekutiny a statistická fyzika, poctivě integrované.
+    of: sha256:2cc04eb89e14d8a6
+  node:physics/mechanics:
+    title: Mechanika
+    summary: Kyvadla, vazby a látka.
+    of: sha256:84f7f765c7365632
+  node:physics/gravitation:
+    title: Gravitace
+    summary: Mnoho těles a stromy, díky nimž je výpočet rychlý.
+    of: sha256:6c3758b3cd089bbb
+  node:physics/waves:
+    title: Vlny
+    summary: Vlnová rovnice na mřížce.
+    of: sha256:7b388128d9b90777
+  node:physics/optics:
+    title: Optika
+    summary: Světlo v látce, její index lomu, disperze a pohlcování.
+    of: sha256:cbdee33f8e84f499
+  node:physics/electrostatics:
+    title: Elektrostatika
+    summary: Náboje, jejich pole a potenciály a Gaussův zákon.
+    of: sha256:d6c7486a53ef3e14
+  node:physics/circuits:
+    title: Obvody
+    summary: Rezistory, cívky a kondenzátory, v čase i na jednom kmitočtu.
+    of: sha256:763c8d5eb377f9ff
+  node:physics/quantum:
+    title: Kvantové chování
+    summary: Dvě štěrbiny, amplitudy a cena za to, že víme kudy.
+    of: sha256:58e6edf6b02ff879
+  node:physics/relativity:
+    title: Relativita
+    summary: Události, boosty a veličiny, na kterých se shodne každý pozorovatel.
+    of: sha256:933d3b4c52eea2b5
+  node:physics/magnetism:
+    title: Magnetismus
+    summary: Proudy, jejich magnetická pole a indukce.
+    of: sha256:956bca9f278791b8
+  node:physics/radiation:
+    title: Záření
+    summary: Pohybující se náboje, jejich retardovaná pole a světlo, které vysílají.
+    of: sha256:cb0af42e5dda0ca3
+  node:physics/fluids:
+    title: Tekutiny
+    summary: Advekce, difuze a nestlačitelnost.
+    of: sha256:16fdefe1d92f13d0
+  node:physics/statistical:
+    title: Statistická fyzika
+    summary: Spiny, teplota a fázové přechody.
+    of: sha256:a6dfdc4d7584dfb8
+  node:physics/integrators:
+    title: Integrátory
+    summary: Schémata časového krokování pohybových rovnic a která z nich zachovávají energii a objem fázového prostoru.
+    of: sha256:8dfb24b612c71962
+  node:physics/molecular:
+    title: Molekulární dynamika
+    summary: Atomy v silových polích s termostaty, vazbami a účetnictvím, díky němuž jsou velké systémy rychlé.
+    of: sha256:3e2a83c0327a25b8
+  node:physics/rigid-bodies:
+    title: Tuhá tělesa a srážky
+    summary: Zjištění kontaktu mezi pevnými tvary a jeho vyřešení impulzy a vazbami.
+    of: sha256:55289645f264bfea
+  node:physics/deformables:
+    title: Deformovatelná tělesa
+    summary: Pružná tělesa, látka, tyče a sypké hmoty konečnými prvky, vazbami a metodami částic na mřížce.
+    of: sha256:c411ef4a8f74a6c3
+  node:physics/plasma:
+    title: Plazma
+    summary: Nabité částice a jejich samosouhlasná pole metodou částic v buňce a kinetickými řešiči.
+    of: sha256:75760f98462e473f
+  node:inference:
+    title: Důkazy a rozhodování
+    summary: Přesvědčení, kalibrace, atribuce, nejistota a úsudek podložený důkazy.
+    of: sha256:e1ae97f5ffc68995
+  node:inference/belief:
+    title: Přesvědčení a důkazy
+    summary: Skládání důkazů do přesvědčení a soupeřící hypotézy.
+    of: sha256:10977ece235fe637
+  node:inference/calibration:
+    title: Kalibrace
+    summary: Zda je udávaná jistota tou jistotou, která je zasloužená.
+    of: sha256:99392fa57b0d6e45
+  node:inference/attribution:
+    title: Atribuce a citlivost
+    summary: Který vstup řídil výstup a jak moc.
+    of: sha256:9aa08014dca614c5
+  node:inference/multi-criteria:
+    title: Vícekriteriální rozhodování
+    summary: Volba, když žádná možnost není nejlepší ve všem.
+    of: sha256:dc508b6d7955fcb8
+  node:inference/uncertainty:
+    title: Nejistota a simulace
+    summary: Monte Carlo, bootstrap a chvosty rozdělení.
+    of: sha256:3297fc1328dcd932
+  node:inference/opinion:
+    title: Názory a šíření
+    summary: Jak se přesvědčení a příběhy pohybují populací.
+    of: sha256:0c5f69bc7465d3c0
+  node:inference/estimation:
+    title: Odhad a filtrace
+    summary: Získání skrytých parametrů a stavů ze zašuměných pozorování, dávkově nebo průběžně.
+    of: sha256:22a40932702fc99d
+  node:inference/testing:
+    title: Testování hypotéz
+    summary: Rozhodnutí, zda jsou data při nulové hypotéze překvapivá, a kontrola chyb přes mnoho testů.
+    of: sha256:27a85c8b3ff0ccec
+  node:inference/regression:
+    title: Regrese a klasifikace
+    summary: Učení zobrazení z příznaků na číslo nebo třídu z označených příkladů.
+    of: sha256:21888db5699f9a1b
+  node:inference/sampling:
+    title: Vzorkování a MCMC
+    summary: Výběr z rozdělení známých jen až na konstantu, zamítáním, vážením nebo Markovovými řetězci.
+    of: sha256:080a22cafefbdd84
+  node:inference/games:
+    title: Hry a hlasování
+    summary: Strategická volba mezi aktéry a skládání osobních preferencí do jednoho výsledku.
+    of: sha256:cf587197f9811ab6
+  node:inference/learning:
+    title: Bandité a zpětnovazební učení
+    summary: Zkoušením se naučit, které akce se vyplácejí, a vyvážit průzkum s využitím.
+    of: sha256:1d3fec205a1e255d
+  node:inference/kernels:
+    title: Jádrové metody
+    summary: Modely, které se dat dotýkají jen přes funkci podobnosti, od jádrové hřebenové regrese po klasifikaci gaussovskými procesy.
+    of: sha256:208101fcd329a641
+  node:inference/latent:
+    title: Modely se skrytými proměnnými
+    summary: Směsi, faktory, témata a další skryté příčiny pozorovaného, odhadované algoritmem EM, variačním Bayesem nebo vzorkováním.
+    of: sha256:005156a771be13b4
+  node:inference/graphical:
+    title: Grafické modely
+    summary: Sdružená rozdělení nakreslená jako grafy a předávání zpráv, variační metody i učení struktury nad nimi.
+    of: sha256:f55fe216c190583a
+  node:inference/neural:
+    title: Neuronové sítě a hluboké učení
+    summary: Vrstvené modely učené zpětným šířením chyby a vrstvené energetické modely, které jim předcházely.
+    of: sha256:0bff6fec5d98009d
+  node:systems:
+    title: Distribuované systémy
+    summary: Plánování, čas, replikace, řízení toku a integrita napříč mnoha pracovníky.
+    of: sha256:b3da16fb17e7ed29
+  node:systems/scheduling:
+    title: Plánování
+    summary: Pořadí, vlny, kritické cesty a skládání práce do kapacity.
+    of: sha256:76e399a6e73aa6e0
+  node:systems/time:
+    title: Logický čas
+    summary: Uspořádání událostí bez společných hodin.
+    of: sha256:402e5abc021e48ca
+  node:systems/replication:
+    title: Replikace a konsenzus
+    summary: Mnoho kopií, které se shodnou, časem nebo hlasováním.
+    of: sha256:5b48a2d5d3aaddd4
+  node:systems/flow-control:
+    title: Řízení toku
+    summary: Rychlosti, opakování, jističe a zámky, díky nimž se systém chová slušně.
+    of: sha256:b826caa790c7254f
+  node:systems/integrity:
+    title: Integrita
+    summary: Haše, stromy a řetězy, na kterých je vidět každý zásah.
+    of: sha256:225e7ca216305157
+  node:systems/caching:
+    title: Cache a její uvolňování
+    summary: Co mít po ruce a co vyhodit, když dojde místo.
+    of: sha256:055c72a427daeff7
+  node:systems/placement:
+    title: Vyvažování zátěže a umístění
+    summary: Který server vezme požadavek a který uzel uchová klíč.
+    of: sha256:2dfa0144fa40a891
+  node:systems/membership:
+    title: Epidemické šíření a detekce selhání
+    summary: Kdo je naživu a kdo je ve skupině, zjištěné z drbů a chybějících signálů života.
+    of: sha256:bec2797d2ede438d
+  node:systems/transactions:
+    title: Transakce a řízení souběhu
+    summary: Mnoho operací, které se potvrdí společně, nebo vůbec.
+    of: sha256:67b4df60945faad1
+  node:systems/storage:
+    title: Úložiště a logy
+    summary: Logy, stromy a kompakce, díky nimž zápis přetrvá a čtení je rychlé.
+    of: sha256:724b5a196fa9b156
+  node:systems/coordination:
+    title: Vzájemné vyloučení a koordinace
+    summary: Zámky, dočasné nájmy a bariéry, které pustí dovnitř vždy jen jednoho.
+    of: sha256:ea5b12305cae78fc
+  node:rendering:
+    title: Vykreslování a 3D
+    summary: Světlo dopravené z 3D scény na pixely obrazu, každý pixel spočítaný přímo na stránce vrženým, sledovaným, vzorkovaným nebo krokovaným paprskem.
+    of: sha256:cdd9e51739e24206
+  node:rendering/ray-casting:
+    title: Vrhání paprsků a zrychlení
+    summary: Nejbližší povrch podél paprsku a hierarchie, které ho najdou bez zkoušení všeho.
+    of: sha256:3fa7b98b8c6fd9f5
+  node:rendering/ray-tracing:
+    title: Rekurzivní sledování paprsku
+    summary: Zrcadla, sklo a stíny sledované paprsek po paprsku do dané hloubky.
+    of: sha256:5303113adce49525
+  node:rendering/global-illumination:
+    title: Sledování cest
+    summary: Zobrazovací rovnice odhadnutá metodou Monte Carlo, světlo se odráží, dokud není pohlceno.
+    of: sha256:a67e5b4700bc3bf2
+  node:rendering/ray-marching:
+    title: Krokování paprsku
+    summary: Postup podél paprsku o vzdálenost k nejbližšímu povrchu, skrz implicitní tvary a fraktály.
+    of: sha256:a4c3b7a017db8079
+  node:rendering/rasterization:
+    title: Rasterizace a ořezávání
+    summary: Převod úseček a trojúhelníků na pixely, nejdříve oříznutých na výřez.
+    of: sha256:256486cd3c751945
+  node:rendering/visibility:
+    title: Viditelnost a odstraňování neviditelného
+    summary: Který povrch je v každém pixelu vpředu a co lze před kreslením vynechat.
+    of: sha256:dda43b794e86d7d0
+  node:rendering/shading:
+    title: Stínování a odrazivost
+    summary: Jak povrch mění dopadající světlo ve viděnou barvu, od Lamberta po mikroplošky.
+    of: sha256:0635b204f80e5f3b
+  node:rendering/texturing:
+    title: Textury a procedurální detail
+    summary: Obrázky a šum nanesené na povrchy a filtrované tak, aby se netřpytily ani nerozmazaly.
+    of: sha256:216ac614fa1304dd
+  node:rendering/shadows:
+    title: Stíny
+    summary: "Které body světlo nevidí: stínová tělesa, hloubkové mapy a filtrované polostíny."
+    of: sha256:09804e1e38bffe27
+  node:rendering/meshes:
+    title: Sítě a zpracování geometrie
+    summary: Získání, zjednodušení, vyhlazení, parametrizace a deformace trojúhelníkových sítí.
+    of: sha256:96b11bcb182a8e65
+  node:rendering/curves-surfaces:
+    title: Křivky a plochy
+    summary: Hladké křivky a pláty z řídicích bodů a plochy zjemňované dělením.
+    of: sha256:3bf3c5b075fb5773
+  node:rendering/image-space:
+    title: Vzorkování obrazu
+    summary: Kam padnou vzorky, jak se filtrují do pixelů a co se děje s hotovým obrazem.
+    of: sha256:9f572b2cb47f4c1a
+  node:motion:
+    title: Lidský pohyb
+    summary: "Tělo, jak ho vidí kamera: orientační body a úhly mezi nimi, jejich šum, pohyb filtrovaný, počítaný, měřený v čase a hodnocený, a mechanika zřetězení a nárazu za ním."
+    of: sha256:5779e183cd006b69
+  node:motion/kinematics:
+    title: Klouby a orientační body
+    summary: Úhly změřené ze sledovaných bodů a co s nimi udělá šum a tělo odvrácené od kamery.
+    of: sha256:a0d064c47a1d06af
+  node:motion/tracking:
+    title: Sledování a počítání
+    summary: Vyhlazení dráhy bodu bez ztráty pohybu a převod zašuměného úhlu kloubu na spočítaná opakování.
+    of: sha256:5aaa30f408a6f523
+  node:motion/striking:
+    title: Zřetězení a náraz
+    summary: Kinetický řetězec, který buduje rychlost úderu od boků po pěst, a srážka, která ho ukončí.
+    of: sha256:5806a89caf2af1d6
+  node:motion/grading:
+    title: Načasování a hodnocení
+    summary: Reakční časy odečtené z kamery a pohyb porovnaný se vzorem bez ohledu na tempo.
+    of: sha256:878efb19f8aaa6c5
+  node:motion/pose-estimation:
+    title: Odhad pózy a orientačních bodů
+    summary: Nalezení kloubů těla v obraze, jejich složení do koster a ohodnocení, jak přesně sedí.
+    of: sha256:c37cd80eb56b3f70
+  node:motion/inverse-kinematics:
+    title: Inverzní a přímá kinematika
+    summary: Úhly kloubů, které dostanou ruku nebo nohu na určené místo, a matematika řetězce, která z úhlů počítá polohy.
+    of: sha256:59f97d5f09a07985
+  node:motion/imu-fusion:
+    title: IMU a fúze senzorů
+    summary: Orientace a poloha z gyroskopů, akcelerometrů a magnetometrů, s jejich driftem a kalibrací.
+    of: sha256:f32074fec19992c7
+  node:motion/gait:
+    title: Chůze a rovnováha
+    summary: Fáze chůze, délka kroku, stabilita a držení těla z kamer, silových desek a senzorů na těle.
+    of: sha256:07b9e9c6d18a6e30
+  node:motion/motion-capture:
+    title: Zpracování snímání pohybu
+    summary: Kalibrace kamer, triangulace značek, jejich pojmenování, doplnění mezer a proložení tuhých segmentů.
+    of: sha256:91acbcc5d2f06274
+  node:motion/biomechanics:
+    title: Biomechanika
+    summary: Setrvačnost segmentů, těžiště, momenty a výkony v kloubech a svalové síly za nimi.
+    of: sha256:d3167c77cee580db
+  node:motion/activity:
+    title: Rozpoznání a členění činností
+    summary: Pojmenování toho, co tělo dělá, z proudu senzorů nebo kostry a rozdělení proudu na jednotlivé akce.
+    of: sha256:a45ad47f9dcfe79c
+  node:motion/motion-synthesis:
+    title: Syntéza a přenos pohybu
+    summary: Nový pohyb z nasnímaných ukázek nebo z principů optimality a jeho přenesení na jiné kostry.
+    of: sha256:2023290a5e8ea53b
+  lab:sorting:
+    title: Laboratoř řazení
+    summary: Všechna řazení na stejných klíčích se stejným rozpočtem operací na snímek, seřazená podle toho, kdy skončí, s prací každého změřenou od n = 16 do 512.
+    of: sha256:26e9fb0486d69eb4
+  lab:quadrature:
+    title: Laboratoř kvadratur
+    summary: Rovnoměrné lichoběžníkové a Simpsonovo pravidlo proti adaptivnímu Simpsonovi na téže funkci, s chybou každého změřenou proti integrálu v uzavřeném tvaru za vynaložená vyčíslení.
+    of: sha256:0e30575465e734a9
+  lab:interpolation:
+    title: Laboratoř interpolace
+    summary: Jeden polynom všemi uzly proti přirozenému kubickému splajnu na téže funkci, s největší chybou každého změřenou při přidávání uzlů.
+    of: sha256:0081acb94cc62430
+  lab:dynamic-programming:
+    title: Laboratoř dynamického programování
+    summary: Několik tabulek dynamického programování se plní vedle sebe při stejné velikosti úlohy a stejném rozpočtu operací na snímek, seřazených podle toho, kdy která skončí; práce každé je změřena s rostoucím n a její exponent růstu proložen změřeným rozsahem, což je proložení přes malá n, nikoli asymptotická mez.
+    of: sha256:46bbab34c6161b5d
+  lab:hashing:
+    title: Laboratoř hašování
+    summary: Všechna hašovací schémata na témže proudu klíčů se stejným rozpočtem operací na snímek, seřazená podle toho, kdy skončí, s počtem dotazů na hledání a prací každého změřenou s rostoucím n.
+    of: sha256:766a6782a1005f6a
+  lab:search-trees:
+    title: Laboratoř vyhledávacích stromů
+    summary: Prostý strom, vkládání do kořene, randomizovaný, splay, červeno-černý, AVL, 2-3-4 a B-strom na stejných klíčích se stejným rozpočtem kroků na snímek, seřazené podle toho, kdy skončí, se změřenou cenou hledání proti lg n při růstu n k 1024; křivka, jejíž další běh by přerostl jeden snímek, se tam zastaví a řekne to.
+    of: sha256:7ac87245a6c73daf
+  lab:union-find:
+    title: Laboratoř union-find
+    summary: Quick-find, quick-union, vážený quick-union, komprese cest a spojování podle ranku na stejných spojeních, se změřeným počtem přístupů do pole na jedno spojení při rostoucím počtu prvků; křivka, jejíž další běh by přerostl jeden snímek, se tam zastaví a řekne to.
+    of: sha256:123adec37c090f83
+  lab:stochastic-search:
+    title: Laboratoř stochastického hledání
+    summary: Simulované žíhání a roj částic na téže krajině a se stejným semínkem, oba závodí s rovnoměrným náhodným hledáním při stejném rozpočtu vyčíslení a porovnávají se podle dosud nejlepší hodnoty.
+    of: sha256:d5048180e929a2a3
+  lab:uncertainty:
+    title: Laboratoř nejistoty
+    summary: "Percentilové intervaly bootstrapu a dělené konformní intervaly změřené stejně: opakováním pokusu a počítáním, jak často každý pokryje pravdu na každé jmenovité hladině."
+    of: sha256:cc3ac4d6f8f1a9e5
+  lab:graph-search:
+    title: Laboratoř prohledávání grafu
+    summary: Prohledávání do šířky a do hloubky na témže grafu se stejným rozpočtem událostí na snímek, seřazené podle toho, kdy skončí, se spočítanou prací změřenou s růstem grafu.
+    of: sha256:508c0f6aef06b377
+  lab:shortest-paths:
+    title: Laboratoř nejkratších cest
+    summary: Nejkratší cesty z jednoho zdroje i mezi všemi dvojicemi na témže vrstveném DAG, seřazené podle toho, kdy skončí, se spočítanou prací změřenou s růstem grafu.
+    of: sha256:aa51df073799ed38
+  lab:spanning-trees:
+    title: Laboratoř koster
+    summary: "Kruskal, Prim a Borůvka na témže ohodnoceném grafu: stejná váha kostry, stavěná v různém pořadí, se spočítanou prací změřenou s růstem grafu."
+    of: sha256:bd5884bada4dbd11
+  lab:max-flow:
+    title: Laboratoř maximálního toku
+    summary: Zlepšující cesty, nejkratší zlepšující cesty a preflow-push na téže síti, které dojdou ke stejné velikosti toku různými cestami.
+    of: sha256:d788e37f8239844c
+  lab:strong-components:
+    title: Laboratoř silných komponent
+    summary: Dvě prohledání podle Kosaraju proti jedinému podle Tarjana na témže orientovaném grafu.
+    of: sha256:d3fe890588d16e40
+  lab:communities:
+    title: Laboratoř komunit
+    summary: Šíření značek proti optimalizaci modularity na témže grafu, vedle sebe.
+    of: sha256:52e71d1b5092acbe
+  lab:centrality:
+    title: Laboratoř centrality
+    summary: Kdo je v centru podle PageRanku, podle mezilehlosti a podle stupně, blízkosti a vlastního vektoru, na témže grafu.
+    of: sha256:514aae2097edf315
+  lab:string-search:
+    title: Laboratoř vyhledávání v řetězcích
+    summary: Hrubá síla, Knuth–Morris–Pratt, Boyer–Moore a Rabin–Karp na témže textu a vzorku se stejným rozpočtem počítaných operací na snímek, seřazené podle toho, kdy skončí, s prací každého změřenou s růstem textu.
+    of: sha256:c8b9a80020f92525
+  lab:name-similarity:
+    title: Laboratoř podobnosti jmen
+    summary: Levenshteinova vzdálenost, Jaro–Winkler a trigramová podobnost na téže zašuměné dvojici jmen se stejným rozpočtem počítaných operací na snímek, s prací každé změřenou s prodlužováním jmen.
+    of: sha256:652ce44c9dee2238
+  lab:signal-transforms:
+    title: Laboratoř transformací
+    summary: Transformace použité vedle sebe na jeden signál z daného semínka, se spočítanými reálnými násobeními a jejich růstem změřeným s prodlužováním signálu.
+    of: sha256:d4dfef48b03c4caa
+  lab:hulls:
+    title: Laboratoř konvexních obalů
+    summary: Všechny algoritmy konvexního obalu na stejných bodech se stejným rozpočtem testů orientace na snímek, seřazené podle toho, kdy uzavřou obal, s prací každého změřenou s rostoucím n.
+    of: sha256:de6e9c787cea3d4b
+  lab:replication:
+    title: Laboratoř replikace
+    summary: Repliky se srovnávají, slučují a volí vůdce na jedné síti z daného semínka se stejnými zpožděními, ztrátami a rozdělením sítě, a zprávy každého protokolu se průběžně počítají.
+    of: sha256:4dd843ddd6e5a9fe
+  facet:3d:
+    title: 3D a sledování paprsků
+    summary: "Všechny tabule, které kreslí trojrozměrnou scénu: hejna, látku, rotující tělesa a krystaly, i obrazy spočítané pixel po pixelu vrháním, sledováním, vzorkováním a krokováním paprsků."
+    of: sha256:d8b4e34eabbbf959
+  facet:try-mcp:
+    title: Vyzkoušet přes MCP
+    summary: "Všechny tabule, jejichž výpočet může agent AI zavolat jako nástroj MCP: totéž jádro odpovídá tady, na stránce #/mcp i v Claude Code. Každá karta otevře tabuli i jeho nástroj."
+    of: sha256:4947c3d902daf8c5
+  facet:complete:
+    title: Úplné algoritmy
+    summary: "Všechny algoritmy, které nic nedluží: vlastní testy, skript, jehož každý řádek testy spustí, kontrola, která posuzuje každé pole odpovědi, důkaz v Leanu, kontrakt, dokumentace v angličtině i češtině a měření výkonu. Kontrola odmítne nový, kterému cokoli z toho chybí."
+    of: sha256:484b8a2e5d4339f0
+  collection:feynman:
+    title: Feynmanova laboratoř
+    summary: "Interaktivní stránky k obrázkům Feynmanových přednášek z fyziky, každá s původním modelem toho, co obrázek ukazuje, na stejných tabulích jako zbytek sbírky. Samotné přednášky jsou odkázané, nikdy kopírované: každý obrázek čtěte v online vydání vedle jeho stránky."
+    of: sha256:32d7dce53cc47075

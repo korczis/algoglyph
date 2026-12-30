@@ -105,16 +105,18 @@ describe('a reader\'s points on the geometry grid', () => {
     const plate = (await loadPlate('quickhull'))!;
     const table = tableFor('quickhull', [[0, 0], [4, 0], [4, 3], [0, 3], [2, 1]]);
     let rows: Stat[] = [];
+    let without = 0;
     const params: Params = { ...defaults(plate), shape: optionValue('points') };
     const ground = GROUNDS.dark;
     const ctx: PlateContext = {
       width: 800, height: 500, params, seed: 5, rnd: mulberry32(5), theme: 'dark', bg: ground.bg, fg: ground.fg,
-      thumbnail: false, palette: () => lookupPalette('spectral'), stats(r) { rows = r; }, chart() {},
+      thumbnail: false, palette: () => lookupPalette('spectral'), stats(r) { rows = r; }, chart() { throw new Error('these points have no size to grow'); }, noChart() { without++; },
       data: (id) => (id === 'points' ? table : null),
     };
     const sim = plate.create(p5Stub(), ctx);
     sim.setup();
     for (let i = 0; i < 400 && !rows.some((r) => r.label === 'Input'); i++) sim.draw();
+    expect(without, 'the chart of the generated points is withdrawn').toBeGreaterThan(0);
     expect(rows.find((r) => r.label === 'Input')?.value).toBe('your data, 5 points');
     expect(rows.find((r) => r.label === 'Mapped from')?.value).toMatch(/^x \[0, 4\] 1, y \[0, 3\] 1; /);
   });

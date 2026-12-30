@@ -80,7 +80,8 @@ type PortType =
   | { kind: 'series'; unit: Unit; index: Unit }        // Series<V, axis s> ≠ Series<V, axis Hz>
   | { kind: 'points'; x: Unit; y: Unit }
   | { kind: 'table'; columns?: { key: string; unit: Unit }[] }
-  | { kind: 'record' };                                // measured readouts with units
+  | { kind: 'record' }                                 // measured readouts with units
+  | { kind: 'scalar'; unit: Unit };                    // one number
 function unify(out: PortType, inp: PortType, b?: Bindings): { ok: true; bindings } | { ok: false; reason };
 
 // src/flow/node.ts — what a node is

@@ -279,8 +279,8 @@ export function describe(path, text) {
   const notProved = section(doc, 'Not proved');
   if (!proved?.length) errors.push('the module docstring has no "Proved" list');
   if (!notProved?.length) errors.push('the module docstring has no "Not proved" list (no-fake-science: say what is not)');
-  // what the model stands for: the package's script, or the runtime's Rust for a proof in proofs/
-  const [models, named] = path.startsWith('proofs/') ? [/`[\w./-]+\.rs`/, 'the Rust source'] : [/algorithm\.rhai/, '`algorithm.rhai`'];
+  // what the model stands for: the package's script, or the Rust or TypeScript file for a proof in proofs/
+  const [models, named] = path.startsWith('proofs/') ? [/`[\w./-]+\.(?:rs|ts)`/, 'the source it models (a .rs or .ts file)'] : [/algorithm\.rhai/, '`algorithm.rhai`'];
   if (notProved && !notProved.some((s) => models.test(s))) {
     errors.push(`the "Not proved" list does not say how ${named} relates to the Lean definition`);
   }

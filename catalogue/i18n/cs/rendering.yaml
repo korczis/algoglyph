@@ -1,0 +1,609 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  a-buffer:
+    title: A-buffer
+    summary: Ukládá pro každý pixel seznam fragmentů s maskami pokrytí, z nichž vyřeší průhlednost a vyhlazené hrany.
+    of: sha256:913b2c2be7fd6533
+  adaptive-depth-control:
+    title: Adaptivní řízení hloubky stromu
+    summary: Přestane vysílat odražené a lomené paprsky, jakmile jejich příspěvek k pixelu klesne pod práh.
+    of: sha256:cde67977fa61d33c
+  amanatides-woo-traversal:
+    title: Amanatidesův–Wooův průchod voxelovou mřížkou
+    summary: Vede paprsek pravidelnou mřížkou buňku po buňce a vždy překročí nejbližší z následujících hranic ve směru x, y nebo z.
+    of: sha256:6143524fadfe5be1
+  arap-deformation:
+    title: Co nejtužší deformace (ARAP)
+    summary: Deformuje síť podle úchytových omezení a přitom drží okolí každého vrcholu blízko pouhé rotaci.
+    of: sha256:69fb0635016852bf
+  ball-pivoting:
+    title: Rekonstrukce valením koule (ball pivoting)
+    summary: Valí kouli pevného poloměru po mračnu bodů a přidá trojúhelník všude, kde se opře o tři body.
+    of: sha256:c1613e9afed5ae33
+  beam-tracing:
+    title: Sledování svazků paprsků (beam tracing)
+    summary: Sleduje jehlany paprsků polygonální scénou a každý svazek dělí tam, kde narazí na hrany objektů.
+    of: sha256:61e545e8a9006792
+  bezier-patch:
+    title: Bézierův plát
+    summary: Plocha daná tenzorovým součinem nad sítí řídicích bodů, vyhodnocená v každém směru algoritmem de Casteljau.
+    of: sha256:b85341b0356cf77b
+  bidirectional-path-tracing:
+    title: Obousměrné sledování cest
+    summary: Sleduje dílčí cesty od kamery i od světla a propojí každou dvojici jejich vrcholů.
+    of: sha256:7b6257aeed5cb06b
+  blinn-phong:
+    title: Blinnův–Phongův model
+    summary: Zrcadlový odlesk z půlicího vektoru mezi světlem a okem, levnější a věrohodnější než Phongův vektor odrazu.
+    of: sha256:0659507ceace5e48
+  bresenham-line:
+    title: Bresenhamův algoritmus pro úsečku
+    summary: Kreslí úsečku na mřížce pixelů pouze celočíselným sčítáním a každý další pixel volí podle chybového členu.
+    of: sha256:605189d979a3ddb5
+  bsp-tree:
+    title: Strom binárního dělení prostoru (BSP)
+    summary: Dělí scénu rovinami mnohoúhelníků, takže průchod z libovolného místa pohledu dá správné pořadí odzadu dopředu.
+    of: sha256:f503e16b80d57721
+  bump-mapping:
+    title: Bump mapping
+    summary: Vychyluje normálu pro stínování podle gradientu výškové mapy, a napodobí tak nerovnosti povrchu bez posunu geometrie.
+    of: sha256:0d64005ff60abac6
+  butterfly-subdivision:
+    title: Dělení butterfly
+    summary: Interpolační dělení trojúhelníkové sítě, které každý nový bod na hraně umístí podle osmibodového schématu ve tvaru motýla.
+    of: sha256:8a02d37e6fb1d08a
+  cascaded-shadow-maps:
+    title: Kaskádové stínové mapy
+    summary: Rozdělí pohledový jehlan podle hloubky a každé části dá vlastní stínovou mapu, takže blízké stíny dostanou více texelů.
+    of: sha256:24edb5af3b79bfeb
+  catmull-clark:
+    title: Catmullovo–Clarkovo dělení
+    summary: Zjemňuje čtyřúhelníkovou síť body stěn, hran a vrcholů a konverguje k bikubické B-splajnové ploše.
+    of: sha256:4a13deb38e717749
+  catmull-rom-spline:
+    title: Catmullův–Romův splajn
+    summary: Interpolační kubika, jejíž tečnu v každém bodě určují jeho dva sousedé; prochází všemi klíčovými body.
+    of: sha256:f269cbcf2c917cb3
+  chaikin-corner-cutting:
+    title: Chaikinovo ořezávání rohů
+    summary: Nahradí každou hranu mnohoúhelníku body v její čtvrtině a třech čtvrtinách a konverguje ke kvadratickému B-splajnu.
+    of: sha256:7f9b0926622f98a2
+  clark-lod:
+    title: Hierarchická úroveň detailu
+    summary: Uspořádá scénu jako hierarchii modelů a objekty, které pokrývají málo pixelů, kreslí v hrubší verzi.
+    of: sha256:e223f154cffe2323
+  cohen-sutherland-clipping:
+    title: Cohenovo–Sutherlandovo ořezávání úseček
+    summary: Přiřadí každému koncovému bodu čtyřbitový kód polohy vůči oknu, takže většinu úseček přijme nebo zamítne okamžitě.
+    of: sha256:d99fb752f02e3a85
+  cone-tracing:
+    title: Sledování kuželů (cone tracing)
+    summary: Sleduje pro každý pixel kužel a zaznamenává částečné pokrytí, takže v jednom průchodu vyhlazuje hrany a rozostřuje odrazy.
+    of: sha256:64ba33e5c4803df5
+  conservative-rasterization:
+    title: Konzervativní rasterizace
+    summary: Zvětšením trojúhelníku označí každý pixel, kterého se trojúhelník vůbec dotkne, nejen ty, jejichž střed pokrývá.
+    of: sha256:4596b1a072be551c
+  cook-torrance:
+    title: Cookův–Torranceův mikroploškový model
+    summary: Zrcadlový odraz z rozdělení drobných zrcátek s Fresnelovým členem a členem geometrického stínění.
+    of: sha256:b0c2944545fb0f2b
+  coons-patch:
+    title: Coonsův plát
+    summary: Vyplní čtyři hraniční křivky plochou tak, že sečte lineární přímkové plochy a odečte bilineární rohový člen.
+    of: sha256:3e1d509ee23c60fd
+  cotangent-laplacian:
+    title: Kotangentový Laplacián
+    summary: Diskrétní Laplaceův–Beltramiho operátor vážený kotangentami protilehlých úhlů; dává střední křivost na trojúhelníkových sítích.
+    of: sha256:cee96ab0dac424c2
+  cube-mapping:
+    title: Krychlové mapování
+    summary: Ukládá okolí na šest stěn krychle a stěnu vybírá podle největší složky směru.
+    of: sha256:e7dcb87ae038a573
+  cyrus-beck-clipping:
+    title: Cyrusovo–Beckovo ořezávání
+    summary: Ořízne úsečku libovolným konvexním mnohoúhelníkem a podle normál hran rozliší vstupní a výstupní průsečíky.
+    of: sha256:312f6db401d27183
+  de-casteljau:
+    title: Algoritmus de Casteljau
+    summary: Vyhodnotí a rozdělí Bézierovu křivku opakovanou lineární interpolací mezi řídicími body.
+    of: sha256:76990a5c6f47cacc
+  deferred-shading:
+    title: Odložené stínování
+    summary: Nejprve zapíše normály, hloubku a materiál do G-bufferu a pak každý pixel osvětlí jednou pro každé světlo.
+    of: sha256:52b429a8e21a9bd5
+  depth-peeling:
+    title: Odlupování hloubky (depth peeling)
+    summary: Vykresluje scénu opakovaně, každý průchod zachová další nejbližší vrstvu, a dává průhlednost nezávislou na pořadí.
+    of: sha256:d471e8f9f02fdc70
+  disney-principled-brdf:
+    title: Disney principled BRDF
+    summary: "Model odrazivosti vstřícný k výtvarníkům: několik intuitivních parametrů mísí difuzní složku, zrcadlovou složku, sheen a clearcoat."
+    of: sha256:042af9bf99815796
+  displacement-mapping:
+    title: Displacement mapping
+    summary: Skutečně posouvá povrch podél normály podle textury, takže se mění siluety i stíny.
+    of: sha256:e903552e1aa7025a
+  distributed-ray-tracing:
+    title: Distribuované sledování paprsků
+    summary: Rozprostře paprsky přes čočku, čas, plochu světla a lalok odrazu, a zobrazí tak hloubku ostrosti, rozmazání pohybem a měkké stíny.
+    of: sha256:a8b09e97b7478744
+  doo-sabin:
+    title: Dooovo–Sabinovo dělení
+    summary: Zmenší každou stěnu směrem k jejímu těžišti a nové stěny propojí; konverguje k bikvadratické ploše.
+    of: sha256:7774c66cf286c290
+  dual-contouring:
+    title: Dual contouring
+    summary: Umístí do každé buňky jeden vrchol minimalizací kvadriky z hermitovských dat, a zachová tak ostré hrany izoplochy.
+    of: sha256:e69429766194f5d5
+  edge-avoiding-a-trous:
+    title: Vlnkový filtr à-trous šetřící hrany
+    summary: Odšumí obraz ze sledování cest řídkými roztaženými filtry, které se zastaví na hranách v bufferech normál, hloubky a barvy.
+    of: sha256:349ab34110b13bd2
+  efros-leung-synthesis:
+    title: Efrosova–Leungova syntéza textur
+    summary: Rozrůstá texturu pixel po pixelu a ze vzoru kopíruje ten pixel, jehož okolí se nejlépe shoduje.
+    of: sha256:9e8aa193b41e78b1
+  emission-absorption:
+    title: Emisně-absorpční model
+    summary: Světlo podél paprsku získává emisí a ztrácí absorpcí; integruje se s propustností danou exponenciálou optické hloubky.
+    of: sha256:8ae727b1cfc452a3
+  enhanced-sphere-tracing:
+    title: Vylepšený sphere tracing
+    summary: Prodlužuje kroky sphere tracingu nadrelaxací a vrací se, když se koule dané vzdálenostmi přestanou překrývat, čímž snižuje počet kroků.
+    of: sha256:8df3b3e15f03b03d
+  ewa-filtering:
+    title: Filtrování eliptickým váženým průměrem (EWA)
+    summary: Filtruje texturu gaussiánem přes eliptickou stopu pixelu a zůstává ostré i při tečných úhlech.
+    of: sha256:328acda611717ed6
+  exponential-shadow-maps:
+    title: Exponenciální stínové mapy
+    summary: Ukládají exponenciálu hloubky, takže se test stínu stane filtrovatelným součinem, který aproximuje skokovou funkci.
+    of: sha256:987bcb341d491752
+  fxaa:
+    title: Rychlé přibližné vyhlazování hran (FXAA)
+    summary: Najde hrany ve výsledném obrazu podle kontrastu jasu a jediným dodatečným průchodem podél nich míchá barvy.
+    of: sha256:f191c9c7d21a9201
+  gaussian-splatting:
+    title: 3D Gaussian splatting
+    summary: Promítne optimalizované anizotropní 3D gaussiány na obrazovku a po dlaždicích je alfa mícháním skládá v pořadí podle hloubky.
+    of: sha256:0ee708e386d99057
+  ggx-microfacet:
+    title: Rozdělení mikroplošek GGX
+    summary: Rozdělení normál mikroplošek s dlouhým chvostem, které odpovídá záři kolem skutečných odlesků.
+    of: sha256:66ccc73de942ee9f
+  gooch-shading:
+    title: Goochovo stínování
+    summary: Nefotorealistické stínování pro technickou ilustraci, které podle orientace povrchu přechází od teplých tónů ke studeným.
+    of: sha256:d3659aa5d14e2fd7
+  gouraud-shading:
+    title: Gouraudovo stínování
+    summary: Osvětlí každý vrchol a barvy interpoluje přes mnohoúhelník, čímž vyhladí hranaté sítě.
+    of: sha256:207680b51c3371e0
+  hbao:
+    title: Zastínění okolím podle horizontu (HBAO)
+    summary: Odhadne zastínění tak, že v hloubkovém bufferu najde úhel horizontu v několika směrech v prostoru obrazovky.
+    of: sha256:ee224f0aada278f0
+  heat-method-geodesics:
+    title: Tepelná metoda pro geodetické vzdálenosti
+    summary: Nechá krátce šířit teplo, znormuje jeho gradient a vyřeší Poissonovu rovnici, čímž získá geodetické vzdálenosti.
+    of: sha256:9a4a0c5950d1dbbe
+  hemicube:
+    title: Konfigurační faktory polokrychlí
+    summary: Promítne scénu na polokrychli z pixelů kolem plošky a pomocí z-bufferu odhadne všechny její konfigurační faktory.
+    of: sha256:c112aa63f3009ec3
+  henyey-greenstein:
+    title: Henyeyova–Greensteinova fázová funkce
+    summary: Jednoparametrická fázová funkce pro dopředný nebo zpětný rozptyl v prostředí, vzorkovaná v uzavřeném tvaru.
+    of: sha256:fa41c288f4016d81
+  hierarchical-z-buffer:
+    title: Hierarchický z-buffer
+    summary: Testuje krychle oktantového stromu proti hloubkové pyramidě a zamítne celé skryté oblasti scény dříve, než se kreslí.
+    of: sha256:38a59729654fe1cb
+  instant-radiosity:
+    title: Okamžitá radiozita
+    summary: Umístí virtuální bodová světla tam, kam dopadnou světelné cesty, a vykreslí scénu osvětlenou všemi z nich.
+    of: sha256:0b59b9c495db5adc
+  irradiance-caching:
+    title: Cache ozáření (irradiance caching)
+    summary: Spočítá nepřímé difuzní světlo v řídce rozmístěných bodech a mezi nimi interpoluje tam, kde se mění pomalu.
+    of: sha256:78ba4cda27626ad0
+  jensen-dipole-bssrdf:
+    title: Dipólový model podpovrchového rozptylu
+    summary: Modeluje světlo, které vstoupí do kůže či mramoru a vystoupí poblíž, dvojicí bodových zdrojů z teorie difuze.
+    of: sha256:5d8b612606c31c5b
+  jittered-sampling:
+    title: Stratifikované vzorkování s roztřesením
+    summary: Umístí jeden náhodný vzorek do každé buňky mřížky; aliasing vymění za šum, menší než při čistě náhodném vzorkování.
+    of: sha256:161419233f6c516a
+  kd-tree-ray-traversal:
+    title: Průchod paprsku kd-stromem
+    summary: Vede paprsek kd-stromem zepředu dozadu, nejprve navštíví bližší podstrom a vzdálenější jen v případě potřeby.
+    of: sha256:32dcad8f77346b29
+  kochanek-bartels:
+    title: Kochanekův–Bartelsův splajn
+    summary: Interpolační kubika pro klíčové snímky, u níž se tečny v každém klíči řídí napětím, spojitostí a vychýlením.
+    of: sha256:a241fe4dde4db363
+  lambertian:
+    title: Lambertovská odrazivost
+    summary: Matný povrch rozptyluje světlo do všech směrů stejně, takže jas závisí na kosinu úhlu dopadu.
+    of: sha256:ba0b40a2116a32e5
+  lbvh:
+    title: Lineární BVH
+    summary: "Staví BVH paralelně: seřadí primitiva podle Mortonových kódů a dělí je tam, kde se mění vedoucí bit kódu."
+    of: sha256:a1e8ff04058b9d9a
+  liang-barsky-clipping:
+    title: Liangovo–Barskyho ořezávání úseček
+    summary: Ořízne parametricky zadanou úsečku tak, že její interval parametru postupně zužuje podle každé hrany okna.
+    of: sha256:c4849a5a8ce45ef9
+  lightcuts:
+    title: Lightcuts
+    summary: Seskupí tisíce světel do stromu a pro každý pixel zvolí řez, jehož chyba zůstává pod percepční mezí.
+    of: sha256:3f0a44aa0ab1e210
+  loop-subdivision:
+    title: Loopovo dělení
+    summary: Rozdělí každý trojúhelník na čtyři a vyhladí vrcholy; konverguje k box-splajnové ploše.
+    of: sha256:43677706570d6d56
+  lscm-parameterization:
+    title: Konformní zobrazení metodou nejmenších čtverců (LSCM)
+    summary: Rozvine část sítě do roviny minimalizací zkreslení úhlů ve smyslu nejmenších čtverců.
+    of: sha256:c6e829ee41094b33
+  marching-cubes:
+    title: Marching cubes
+    summary: Získá izoplochu tak, že znaménka v rozích každého voxelu vyhledá v tabulce 256 trojúhelníkových vzorů.
+    of: sha256:a26b1dac95270f6e
+  marching-tetrahedra:
+    title: Marching tetrahedra
+    summary: Rozdělí každý voxel na čtyřstěny a z každého získá izoplochu, čímž se vyhne nejednoznačným případům metody marching cubes.
+    of: sha256:ffb95d576af9c736
+  metropolis-light-transport:
+    title: Metropolisův transport světla
+    summary: Prozkoumává prostor cest tak, že mutuje celé světelné cesty a přijímá je podle Metropolisova–Hastingsova pravidla.
+    of: sha256:ca2fd3bc77ec11ec
+  midpoint-circle:
+    title: Algoritmus středního bodu pro kružnici
+    summary: Vykreslí jeden oktant kružnice testováním středu mezi kandidátními pixely a zrcadlí jej do všech osmi oktantů.
+    of: sha256:659d9d4fa0253c76
+  mipmapping:
+    title: Mipmapping
+    summary: Předem vyfiltruje texturu do pyramidy postupně polovičních obrazů a vzorkuje úroveň, která odpovídá stopě pixelu.
+    of: sha256:5a966e855be44c78
+  mitchell-netravali-filter:
+    title: Mitchellův–Netravaliho filtr
+    summary: Dvouparametrická rodina kubických rekonstrukčních filtrů, která vyvažuje rozmazání, zákmity a anizotropii.
+    of: sha256:8c27bce24901e860
+  mlaa:
+    title: Morfologické vyhlazování hran (MLAA)
+    summary: Rozpozná v obrazu vzory hran ve tvaru L, Z a U a míchá pixely podle plochy pod rekonstruovanou hranou.
+    of: sha256:a4c69df4510076ce
+  moller-trumbore:
+    title: Möllerův–Trumboreův průsečík paprsku s trojúhelníkem
+    summary: Spočítá vzdálenost zásahu a barycentrické souřadnice přímo pomocí vektorových součinů, bez roviny trojúhelníku.
+    of: sha256:1f318c0c4b88dd6b
+  moment-shadow-maps:
+    title: Momentové stínové mapy
+    summary: Ukládají čtyři momenty hloubky a rekonstruují z nich těsnou mez viditelnosti, čímž omezují prosvítání světla známé z rozptylových map.
+    of: sha256:10bca9a5d2b61bac
+  msaa:
+    title: Vyhlazování hran s více vzorky (MSAA)
+    summary: Testuje pokrytí a hloubku v několika vzorcích na pixel, ale stínuje jen jednou, takže levně vyhladí hrany trojúhelníků.
+    of: sha256:ab8ffd312d6db48c
+  multiple-importance-sampling:
+    title: Vícenásobné vzorkování podle důležitosti
+    summary: Kombinuje vzorky z několika strategií s vahami podle vyrovnané nebo mocninné heuristiky, aby nepřevládl rozptyl žádné z nich.
+    of: sha256:a3c463a5a56498c4
+  nerf-volume-rendering:
+    title: Vykreslování neuronových radiančních polí
+    summary: Vede paprsky neuronovou sítí, která pro každý bod vrací hustotu a barvu, a skládá je numerickou kvadraturou.
+    of: sha256:9ea198855883d796
+  nishita-sky:
+    title: Nishitův model oblohy
+    summary: Integruje jednonásobný Rayleighův a Mieův rozptyl v exponenciální atmosféře a určí tak barvu oblohy.
+    of: sha256:5ca437c9181de551
+  normal-mapping:
+    title: Normálové mapování
+    summary: Ukládá podrobné normály povrchu do textury, takže zjednodušená síť se stínuje jako podrobný originál.
+    of: sha256:7176b858fd70b96c
+  nurbs:
+    title: NURBS
+    summary: "Neuniformní racionální B-splajny: vážené řídicí body v homogenním prostoru, které přesně vyjadřují kuželosečky."
+    of: sha256:9662cc196aeb289f
+  oren-nayar:
+    title: Orenův–Nayarův model odrazu
+    summary: Difuzní odraz od drsných povrchů z plošek ve tvaru V, které vypadají plošeji než lambertovské.
+    of: sha256:e33c8b7e60c12190
+  painters-algorithm:
+    title: Malířův algoritmus
+    summary: Seřadí mnohoúhelníky podle hloubky a kreslí je odzadu dopředu; ty, jejichž pořadí je cyklické, rozdělí.
+    of: sha256:20e55e8900629f19
+  parallax-occlusion-mapping:
+    title: Parallax occlusion mapping
+    summary: Vede pohledový paprsek výškovou mapou v prostoru textury, posouvá tím čtení textury a nechává nerovnosti zakrývat se navzájem.
+    of: sha256:32d5054d163940bd
+  path-tracing:
+    title: Sledování cest
+    summary: "Světlo sledované pozpátku od oka, vždy po jedné náhodné cestě: na každém povrchu si cesta náhodně vybere nový směr, dokud neunikne, není useknuta nebo ji neukončí ruleta. Zprůměruje-li se dost cest, šum ustoupí měkkým stínům, barvě přenesené ze stěny na stěnu a kaustice zaostřené sklem."
+    of: sha256:3667309e818fac90
+  pcss:
+    title: Měkké stíny PCSS
+    summary: Odhadne šířku polostínu z průměrné hloubky stínících objektů a podle ní rozšíří jádro PCF.
+    of: sha256:0e14cc30048193c4
+  pencil-tracing:
+    title: Pencil tracing
+    summary: Sleduje paraxiální svazek paprsků kolem středního paprsku pomocí lineárních systémových matic pro každé rozhraní.
+    of: sha256:a99e324ee75cb51f
+  percentage-closer-filtering:
+    title: Filtrování stínů PCF
+    summary: Filtruje výsledky mnoha porovnání hloubky se stínovou mapou, nikoli hloubky samotné, a dává měkké vyhlazené okraje.
+    of: sha256:8dfbc32d7299934d
+  perlin-noise:
+    title: Perlinův šum
+    summary: Hladký pseudonáhodný gradientní šum na mřížce, sčítaný po oktávách pro mramor, oblaka a terén.
+    of: sha256:987489af44d8c866
+  perspective-correct-interpolation:
+    title: Perspektivně správná interpolace
+    summary: Interpoluje atributy dělené w lineárně v prostoru obrazovky a pak je vydělí zpět, takže textury neplavou.
+    of: sha256:ef7e32adefb1b10b
+  perspective-projection:
+    title: Matice perspektivní projekce
+    summary: Zobrazí pohledový jehlan do kanonické krychle v homogenních souřadnicích, takže dělení w zmenší vzdálené objekty.
+    of: sha256:3e255e2d2028d22a
+  perspective-shadow-maps:
+    title: Perspektivní stínové mapy
+    summary: Vykreslí stínovou mapu v prostoru po perspektivní transformaci, takže hustota texelů odpovídá pohledu kamery.
+    of: sha256:e7d6ec66165ea41c
+  phong-shading:
+    title: Phongův model odrazu a stínování
+    summary: Interpoluje normály přes mnohoúhelník a přidává zrcadlový odlesk z kosinu umocněného na exponent lesklosti.
+    of: sha256:528f78d168036e4c
+  photon-mapping:
+    title: Fotonové mapy
+    summary: Sleduje fotony ze světel, uloží je do kd-stromu a poté odhadne zář z hustoty blízkých fotonů.
+    of: sha256:2cfbbec192d4cf1c
+  pineda-edge-functions:
+    title: Rasterizace trojúhelníků hranovými funkcemi
+    summary: Testuje každý pixel proti třem lineárním hranovým funkcím, které se aktualizují přírůstkově, takže se trojúhelníky rasterizují paralelně.
+    of: sha256:361d814b64d3956b
+  poisson-disk-sampling:
+    title: Vzorkování Poissonovým diskem
+    summary: Náhodné vzorky, z nichž žádné dva nejsou blíže než daný poloměr, vytvořené v lineárním čase růstem z aktivního seznamu.
+    of: sha256:94d9c40d24b08ad7
+  poisson-surface-reconstruction:
+    title: Poissonova rekonstrukce povrchu
+    summary: Řeší Poissonovu rovnici pro indikátorovou funkci, jejíž gradient odpovídá orientovaným normálám vzorků.
+    of: sha256:7b5e55873f05a859
+  portal-culling:
+    title: Ořezávání pomocí portálů
+    summary: Vykreslí místnost a pak jen místnosti viditelné jejími portály, dveřmi a okny, a pohledový jehlan pokaždé zúží.
+    of: sha256:e46d154d6fc139d6
+  potentially-visible-set:
+    title: Potenciálně viditelné množiny
+    summary: Předem spočítá pro každou buňku budovy buňky, které z ní vůbec mohou být vidět.
+    of: sha256:e6f83e53fecb1939
+  pre-integrated-volume-rendering:
+    title: Předintegrované vykreslování objemu
+    summary: Barvu každého úseku paprsku vyhledá v tabulce integrované pro dvojice hodnot vzorků, čímž předchází artefaktům řezů.
+    of: sha256:07ae653ec8ed5e3e
+  progressive-meshes:
+    title: Progresivní sítě
+    summary: Ukládá hrubou síť a posloupnost štěpení vrcholů, takže lze přenést a přehrát libovolnou úroveň detailu.
+    of: sha256:01c84c6aca8444aa
+  progressive-photon-mapping:
+    title: Progresivní fotonové mapy
+    summary: Opakuje průchody fotonů a přitom zmenšuje sběrný poloměr každého pixelu; konverguje k přesnému výsledku v omezené paměti.
+    of: sha256:1be2df35d1ebd2c7
+  progressive-radiosity:
+    title: Radiozita s postupným zpřesňováním
+    summary: Vyzařuje světlo nejprve z plošky s největší dosud nevyzářenou energií, takže po několika krocích dává použitelný obraz.
+    of: sha256:1b76dabb64191ca0
+  quadric-error-simplification:
+    title: Zjednodušení sítě podle kvadrik chyb
+    summary: Stáhne do bodu tu hranu, jejíž sloučený vrchol má nejmenší součet čtverců vzdáleností od původních rovin.
+    of: sha256:5c20880fcb96f197
+  radiosity:
+    title: Radiozita
+    summary: Řeší lineární soustavu pro světlo odrážející se mezi difuzními ploškami, vážené jejich konfiguračními faktory.
+    of: sha256:4d4b844fdb325031
+  ratio-tracking:
+    title: Ratio tracking
+    summary: Odhaduje propustnost nehomogenního prostředí násobením poměrů přežití v kandidátních srážkách.
+    of: sha256:1cc70090e285b651
+  ray-casting-bvh:
+    title: Vrhání paprsků s hierarchií obalových těles
+    summary: Paprsek vedený z oka každým pixelem najde nejbližší trojúhelník sítě a druhý paprsek zjistí, zda na daný bod vidí slunce. Hierarchie obalových těles dovolí každému paprsku přeskočit téměř všechny trojúhelníky; po jejím vypnutí stojí stejný obraz tisíckrát více.
+    of: sha256:75ab0766e8905896
+  ray-casting-csg:
+    title: Vrhání paprsků na tělesa CSG
+    summary: Kombinuje intervaly průchodu paprsku jednotlivými primitivy podle sjednocení, průniku a rozdílu ve stromu CSG.
+    of: sha256:4c048a38cc3187c6
+  ray-differentials:
+    title: Diferenciály paprsků
+    summary: Sledují, jak stopa paprsku roste odrazy a lomy, aby bylo možné textury filtrovat ve správné šířce.
+    of: sha256:14b1ca3cd44655a0
+  ray-packet-traversal:
+    title: Koherentní svazky paprsků
+    summary: Sleduje skupiny sousedních paprsků hierarchií společně, takže dráhy SIMD sdílejí každý test uzlu.
+    of: sha256:fdf47fcf51398df3
+  ray-sphere-intersection:
+    title: Průsečík paprsku s koulí
+    summary: Dosadí paprsek do rovnice koule a řeší kvadratickou rovnici pro nejbližší kladný kořen.
+    of: sha256:7907bcbc0c9b561b
+  ray-tracing-patches:
+    title: Sledování paprsků parametrických plátů
+    summary: Hledá průsečíky paprsků s bikubickými pláty převodem úlohy na polynom jedné proměnné řešený numericky.
+    of: sha256:9cb06402ad695d22
+  reinhard-tone-mapping:
+    title: Reinhardovo mapování tónů
+    summary: Komprimuje jas s vysokým dynamickým rozsahem vztahem L/(1+L) po přeškálování podle logaritmického průměru jasu obrazu.
+    of: sha256:02a440de410e6704
+  restir:
+    title: ReSTIR
+    summary: Rezervoárové převzorkování sdílí dobré vzorky světel mezi sousedními pixely a snímky pro přímé osvětlení mnoha světly.
+    of: sha256:15400cfd658185ed
+  russian-roulette:
+    title: Ruská ruleta
+    summary: Náhodně ukončuje cesty a přeživší převažuje, takže odhad zůstane nestranný bez nekonečného sledování.
+    of: sha256:539a4f5b246f27be
+  sah-bvh:
+    title: Stavba BVH podle heuristiky plochy povrchu
+    summary: Volí každé dělení tak, aby minimalizovalo očekávanou cenu paprsku; počet primitiv každého potomka váží plochou jeho povrchu.
+    of: sha256:c4f69f5de3c315af
+  sbvh:
+    title: BVH s prostorovým dělením (SBVH)
+    summary: Stavba BVH, která smí velké primitivum také rozdělit mezi potomky, pokud to sníží cenu podle plochy povrchu.
+    of: sha256:35337ac20e65f551
+  scanline-polygon-fill:
+    title: Řádkové vyplňování mnohoúhelníku
+    summary: Vyplňuje mnohoúhelník řádek po řádku podle tabulky aktivních hran seřazené podle x a kreslí mezi dvojicemi průsečíků.
+    of: sha256:0ec9d17615d2ec92
+  schlick-fresnel:
+    title: Schlickova aproximace Fresnelova členu
+    summary: Aproximuje Fresnelovu odrazivost hodnotou při kolmém dopadu a členem páté mocniny pro tečné úhly.
+    of: sha256:06ecad80bdfaa2a8
+  screen-space-reflections:
+    title: Pochod paprsku v prostoru obrazovky
+    summary: Vede odražené paprsky hloubkovou pamětí v prostoru obrazovky a hledá, co zasáhnou, pro odrazy v reálném čase.
+    of: sha256:3dfa1c630f7c925f
+  shadow-mapping:
+    title: Stínové mapy
+    summary: Vykreslí hloubku z pohledu světla; bod je ve stínu, pokud leží dále než uložená hloubka.
+    of: sha256:761a13b021193bbc
+  shadow-volumes:
+    title: Stínová tělesa
+    summary: Vytáhne siluety stínících objektů směrem od světla a podél každého pohledového paprsku počítá vstupy a výstupy.
+    of: sha256:06329342f8872310
+  shear-warp:
+    title: Vykreslování objemu metodou shear-warp
+    summary: Zkosí řezy objemu tak, aby paprsky byly rovnoběžné s osou, složí je a mezivýsledný obraz nakonec zdeformuje.
+    of: sha256:ecea121b4d715f81
+  slab-ray-box:
+    title: Průsečík paprsku s kvádrem metodou desek
+    summary: Protne paprsek s osově zarovnaným kvádrem jako průnik intervalů vstupu a výstupu pro tři dvojice rovin.
+    of: sha256:e8007c832330fc93
+  smaa:
+    title: Subpixelové morfologické vyhlazování hran (SMAA)
+    summary: Zlepšuje MLAA lepší detekcí hran, diagonálními vzory a volitelnými časovými a vícevzorkovými vstupy.
+    of: sha256:293fc83d891a4306
+  smith-masking:
+    title: Smithovo maskování a stínění
+    summary: Podíl mikroplošek viditelných zároveň ze směru světla i oka, odvozený z rozdělení sklonů.
+    of: sha256:5411277e2603f9f0
+  sphere-environment-mapping:
+    title: Mapování okolí
+    summary: Zrcadlové odrazy vyhledává v obrazu okolí podle směru odraženého paprsku.
+    of: sha256:81b874c96f256722
+  sphere-tracing:
+    title: Sphere tracing vzdálenostních polí
+    summary: "Povrch je dán vzorcem pro svou vzdálenost a paprsek po této vzdálenosti postupuje: každý krok je dlouhý jako prázdná koule kolem aktuálního bodu, takže paprsek nikdy nemůže povrchem projít a zpomalí se jen tam, kde se ho téměř dotýká. Hladké tvary, Mengerova houba i Mandelbulb, nic z toho není z trojúhelníků."
+    of: sha256:07e1b904617453fa
+  sqrt3-subdivision:
+    title: Dělení sqrt(3)
+    summary: Vloží do každého trojúhelníku vrchol a překlopí staré hrany, čímž se počet trojúhelníků v každém kroku ztrojnásobí.
+    of: sha256:bb35ff15c46550d4
+  ssao:
+    title: Zastínění okolím v prostoru obrazovky (SSAO)
+    summary: Ztmaví záhyby tak, že náhodné vzorky kolem každého pixelu porovná s hloubkovým bufferem.
+    of: sha256:8f5c540b37b61408
+  sutherland-hodgman-clipping:
+    title: Sutherlandův–Hodgmanův ořez mnohoúhelníku
+    summary: Ořezává mnohoúhelník postupně podle jednotlivých hranic konvexního okna a výstup předává dalšímu stupni.
+    of: sha256:f1e063cb70f7eb69
+  svgf:
+    title: Časoprostorové filtrování řízené rozptylem (SVGF)
+    summary: Akumuluje přes snímky sledování cest s jedním vzorkem a řídí filtr à-trous odhadnutým rozptylem každého pixelu.
+    of: sha256:805928349b462725
+  taubin-smoothing:
+    title: Taubinovo vyhlazování
+    summary: Střídá smršťující a nafukující Laplaceův krok, takže se síť vyhladí beze ztráty objemu.
+    of: sha256:f5d2d9bdc8c4c83c
+  temporal-anti-aliasing:
+    title: Časové vyhlazování hran (TAA)
+    summary: V každém snímku mírně posune kameru a přimíchá reprojektovanou historii, omezenou na hodnoty okolí, aby potlačila duchy.
+    of: sha256:4d2c548866954da0
+  texture-mapping:
+    title: Mapování textur
+    summary: Barvu povrchu vyhledává v obrazu podle texturových souřadnic vrcholů interpolovaných přes každý mnohoúhelník.
+    of: sha256:43d3c38f90919d58
+  thin-lens-camera:
+    title: Kamera s tenkou čočkou
+    summary: Vzorkuje počátky paprsků na apertuře čočky zaostřené na jednu vzdálenost, čímž vzniká hloubka ostrosti.
+    of: sha256:493583b62740db6f
+  treelet-restructuring:
+    title: Přestavba podstromků (treelet restructuring)
+    summary: Vylepší rychle postavenou BVH paralelním optimálním přeskupením malých podstromků jejích uzlů.
+    of: sha256:406249873db2ea40
+  variance-shadow-maps:
+    title: Rozptylové stínové mapy
+    summary: Ukládají hloubku a její druhou mocninu, takže stínové mapy lze rozostřit; viditelnost omezuje Čebyševova nerovnost.
+    of: sha256:264800c8564dadbd
+  vertex-clustering-simplification:
+    title: Zjednodušení sítě shlukováním vrcholů
+    summary: Přichytí všechny vrcholy v každé buňce mřížky k jednomu zástupci a zahodí degenerované trojúhelníky.
+    of: sha256:562f1924739cfccc
+  view-frustum-culling:
+    title: Ořezávání pohledovým jehlanem
+    summary: Před kreslením zahodí obalová tělesa, která leží celá vně některé ze šesti rovin pohledového jehlanu.
+    of: sha256:ddb2e854bc8221ac
+  volume-ray-casting:
+    title: Vrhání paprsků objemem
+    summary: Vzorkuje trojrozměrné skalární pole podél každého paprsku, vzorky klasifikuje přenosovou funkcí a skládá je zepředu dozadu.
+    of: sha256:b0630cfdc21ca9eb
+  volume-splatting:
+    title: Splatting objemu
+    summary: Promítne rekonstrukční jádro každého voxelu na obrazovku jako stopu a stopy v daném pořadí smísí.
+    of: sha256:f61720907b02f350
+  voxel-cone-tracing:
+    title: Sledování kuželů ve voxelech
+    summary: Převede osvětlenou scénu na voxely v oktalovém stromu s mipmapami a nepřímé světlo sbírá průchodem širokých kuželů.
+    of: sha256:c6578ce82f4f45a4
+  wang-tiles:
+    title: Wangovy dlaždice
+    summary: Dláždí rovinu neperiodicky čtvercovými dlaždicemi s barevnými hranami, takže malá sada textur pokryje velké plochy bez opakování.
+    of: sha256:11a35764a5e0f59a
+  ward-anisotropic:
+    title: Wardův anizotropní model
+    summary: Eliptický gaussovský zrcadlový lalok přizpůsobený měřením, protažený pro kartáčované kovy.
+    of: sha256:b2fa0de159d20ef2
+  warnock-subdivision:
+    title: Warnockovo dělení plochy
+    summary: Rekurzivně dělí obrazovku na čtvrtiny, dokud není každá oblast tak jednoduchá, že lze určit viditelný mnohoúhelník.
+    of: sha256:7d2e2b57d5feec83
+  watertight-ray-triangle:
+    title: Vodotěsný průsečík paprsku s trojúhelníkem
+    summary: Zkosí trojúhelník do prostoru paprsku, takže se zásahy na sdílených hranách nikdy neztratí zaokrouhlením.
+    of: sha256:6accccf93be4c200
+  watkins-scanline:
+    title: Řádkový algoritmus viditelnosti
+    summary: Řeší viditelnost po jednotlivých řádcích obrazu a hloubky porovnává jen tam, kde se aktivní úseky překrývají.
+    of: sha256:09959c81fd65cf11
+  whitted-ray-tracing:
+    title: Rekurzivní sledování paprsků
+    summary: "Paprsky, které se odrážejí: z každého povrchu míří paprsek ke každému světlu a testuje stín, zrcadlo vyšle odražený paprsek dál a sklo rozdělí každý paprsek na odražený a lomený, dokud strom neutne omezení hloubky. Odrazy odrazů i lom v kouli, to vše z paprsků."
+    of: sha256:f90da0c8f00d7611
+  woodcock-delta-tracking:
+    title: Delta tracking
+    summary: Vzorkuje volné dráhy v nehomogenním prostředí vůči majorantě a zamítá fiktivní srážky.
+    of: sha256:c7182e2a3cf58815
+  worley-noise:
+    title: Worleyho buněčný šum
+    summary: Textura ze vzdáleností k nejbližším rozptýleným význačným bodům, která připomíná buňky, kameny a šupiny.
+    of: sha256:649b96188a9a2d06
+  xiaolin-wu-line:
+    title: Algoritmus Xiaolina Wu pro úsečku
+    summary: Vykreslí vyhlazenou úsečku tak, že v každém kroku rozdělí intenzitu mezi dva pixely, mezi nimiž úsečka prochází.
+    of: sha256:cd1ea43dc4d245be
+  z-buffer:
+    title: Z-buffer
+    summary: Uchovává nejmenší hloubku každého pixelu a fragment vykreslí jen tehdy, je-li blíže než uložená hodnota.
+    of: sha256:11ed21093041fce5
+  z-fail-shadow-volumes:
+    title: Stínová tělesa metodou depth-fail
+    summary: Počítá stěny stínových těles za viditelným povrchem místo před ním, takže metoda funguje i s kamerou uvnitř stínu.
+    of: sha256:48f72a3a5ad3d948

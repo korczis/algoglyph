@@ -1,11 +1,12 @@
 // Types for scripts/lib/audit-docs.mjs (the browser gate's document judge), for the tests.
 import type { BrowserContext, Page } from 'playwright-core';
 
-export interface DocName { text: string; href: string }
+export interface DocName { text: string; href: string; code?: boolean }
 export interface DocFinding { check: 'missing' | 'raw-markdown' | 'diagram' | 'unlinked-name'; what: string }
 
 export function docNames(src: {
   entries: readonly { id: string; title: string }[];
+  tools?: readonly string[];
   adrs: readonly { n: string; path: string }[];
   rules: readonly { id: string; path: string }[];
 }): DocName[];
