@@ -589,7 +589,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
    */
   function runAll() {
     runtime.clear();
-    if (status.textContent?.startsWith('Refused: ')) announce({ ok: true });
+    if (/^(?:Refused|Odmítnuto): /.test(status.textContent ?? '')) announce({ ok: true });
     pushLog([{ level: 'info', text: `Run requested: every node of revision ${store.revision} runs again` }]);
     void execute();
   }
@@ -947,7 +947,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       h('button', {
         type: 'button', class: 'sr-only focus:not-sr-only focus:m-2 text-xs underline',
         onclick: (e: Event) => { e.stopPropagation(); select(n.id); inspector.querySelector<HTMLElement>('h2')?.focus(); },
-      }, `Inspect ${n.id}`));
+      }, `Inspect node ${n.id}`));
       return card;
     }));
     setZoom(zoom);

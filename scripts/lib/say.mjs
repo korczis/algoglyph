@@ -1,0 +1,343 @@
+// The texts TypeScript declares and their translations (rule project.bilingual-site, ADR 0057). The
+// code says a text in English where it is declared and src/core/say.ts translates it where it is
+// shown, so the build must know what is declared: this module reads it from the syntax tree, never
+// by a pattern over lines. A value the code fills in is a hole, `{0}`; a hole that chooses between
+// two words ("step", "steps") gives two texts, so a sentence is never put together from pieces.
+// Translations: catalogue/i18n/<locale>/texts/<any>.yaml, keyed by the English. Which file of the
+// site a text ships in follows from where the code declares it (`areaOf`), never from the yaml file.
+// Not read: what an Error says (scripts/site-i18n-browser.mjs meets it where a page shows it).
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseSync } from 'vite';
+import { parse as parseYaml } from 'yaml';
+import { PROPERTIES } from '../../src/contract/registry.mjs';
+import { fp, parseLocale } from './i18n.mjs';
+import { english, Say, tidy, worded } from '../../src/core/say.ts';
+
+export const TEXTS_DIR = (locale) => `catalogue/i18n/${locale}/texts`;
+export const OWED_FILE = 'owed.txt';
+/** The site's file of an area's texts; `shared` rides with the catalogue's overlay instead. */
+export const areaFile = (locale, area) => `${locale}/texts/${area}.json`;
+
+/** Properties whose string is shown to a reader, also when it is a single word. */
+const SHOWN = new Set(['label', 'title', 'hint', 'name', 'aria-label', 'aria-description', 'aria-roledescription', 'alt', 'placeholder',
+  'summary', 'note', 'detail', 'caption', 'prompt', 'xLabel', 'yLabel', 'text', 'why', 'reason', 'heading', 'description']);
+/** Properties and calls whose string is for the machine. */
+const MACHINE = new Set(['class', 'className', 'style', 'cssText', 'd', 'viewBox', 'font', 'transform', 'accept', 'rel', 'href', 'src', 'signature', 'code', 'example', 'sql', 'fragmentShader', 'vertexShader', 'content', 'pattern']);
+const MACHINE_CALLS = /^(querySelector(All)?|closest|matches|log|warn|error|debug|importScripts|RegExp|fetch|getItem|setItem|test|exec|match|replace(All)?|split|join|startsWith|endsWith|includes|indexOf|localeCompare|createElement|addEventListener|getContext|createShader|matchMedia|getPropertyValue|setProperty|.*Error)$/;
+/** Tailwind classes, paths and code: strings with spaces that are no sentence. */
+const CODE = /^(?:(?:flex|grid|block|hidden|absolute|relative|fixed|sticky|static|truncate|uppercase|underline|italic)(?:\s+|$))+$|(?:^|\s)(?:inline-flex|sr-only|rounded(?:-\S+)?|(?:dark|hover|focus|sm|md|lg|xl|group-\w+|disabled):\S+|-?(?:p|m|w|h|z|text|bg|border|gap|px|py|pt|pb|pl|pr|mt|mb|ml|mr|mx|my|min-w|max-w|min-h|max-h|items|justify|overflow|font|leading|tracking|shrink|grow|whitespace|pointer-events|inset|top|left|right|bottom|space-[xy]|divide|opacity|cursor|select|object|self|grid-cols|col-span)-(?:\d[\w./]*|\[[^\]]+\]|px|full|auto|none|xs|sm|md|lg|xl|center|start|end|between|stretch|baseline|hidden|scroll|nowrap|pre|mono|sans|medium|semibold|bold|tight|snug|relaxed|wide|screen|pointer|cover|contain|left|right|default|[a-z]+-\d{2,3}(?:\/\d+)?|x-auto|y-auto))(?:\s|$)|[{};]\s*\n|=>|^\s*(?:let|const|fn|SELECT|precision|uniform)\s|^\w+\(\S*\)$|[=({,]\s*$.*=|\b\w+-width=|marker-end=|data-\w+=|\$\{|===|&&|\breturn \w+;|^[\w./-]+$(?<=[/_.].*)/;
+
+const text = (n) => (n?.type === 'Literal' && typeof n.value === 'string' ? n.value : null);
+const strip = (n) => (n && /^(TSAsExpression|TSNonNullExpression|ParenthesizedExpression|TSSatisfiesExpression)$/.test(n.type) ? strip(n.expression) : n);
+
+/** What an expression can say: lists of parts, a string or null for a value the code fills in. */
+function says(node) {
+  const n = strip(node);
+  if (!n) return [[null]];
+  if (text(n) !== null) return [[text(n)]];
+  if (n.type === 'TemplateLiteral') {
+    let out = [[]];
+    n.quasis.forEach((q, i) => {
+      out = out.map((p) => [...p, q.value.cooked ?? '']);
+      if (i < n.expressions.length) out = cross(out, choice(n.expressions[i]));
+    });
+    return out;
+  }
+  if (n.type === 'BinaryExpression' && n.operator === '+') return cross(says(n.left), says(n.right));
+  return [[null]];
+}
+/** A hole that can only be one of two words is those words. */
+function choice(node) {
+  const n = strip(node);
+  if (n?.type === 'ConditionalExpression') {
+    const both = [...choice(n.consequent), ...choice(n.alternate)];
+    if (both.every((p) => p.every((x) => x !== null)) && both.length <= 4) return both;
+  }
+  return text(n) !== null ? [[text(n)]] : [[null]];
+}
+const cross = (a, b) => (a.length * b.length > 16 ? a.map((p) => [...p, null]) : a.flatMap((p) => b.map((q) => [...p, ...q])));
+/** The key of a list of parts: neighbouring values are one hole. */
+function keyOf(parts) {
+  let n = 0; let was = false; let out = '';
+  for (const p of parts) {
+    if (p === '') continue;
+    if (p === null) { if (!was) out += `{${n++}}`; was = true; } else { out += p; was = false; }
+  }
+  return tidy(out);
+}
+/** Markup written as a string: the texts between its tags and in the attributes a reader is told. */
+export function segments(key) {
+  if (!/<\/?[a-z][^>]*>|<[a-z]+ /i.test(key)) return [key];
+  const said = [...key.matchAll(/\b(?:aria-label|title|placeholder|alt)="([^"]*)"/g)].map((m) => m[1]);
+  const between = key.replace(/<[^<>]*>?/g, '\n').replace(/^[^\n]*"[^\n]*>/, '').split('\n').filter((x) => !/["<>=]/.test(x));
+  return [...said, ...between].map((x) => { let n = 0; return tidy(x.replace(/\{\d+\}/g, () => `{${n++}}`)); }).filter(Boolean);
+}
+const bare = (key) => tidy(key.replace(/\{\d+\}/g, ' '));
+
+/** The texts one source file declares. */
+export function declared(source, file = 'x.ts') {
+  const found = new Set();
+  const put = (node, shown) => {
+    for (const key of says(node).map(keyOf).flatMap(segments)) {
+      const own = bare(key);
+      if (!worded(own) || CODE.test(key) || (!shown && !/\p{L}{2,}\S* \S*\p{L}{2,}/u.test(own) && !/\{\d+\} \p{L}{3,}|\p{L}{3,}:? \{\d+\}/u.test(key))) continue;
+      if (/^#|^\.{0,2}\/\S+$|^\{"|^#\{|^curl |\bfor \w+ in \w+\[|^\w+(?:_\{\d+\}|\{\d+\}_)\w*$|sans-serif|^\w+\.\w+\(/.test(key)) continue;
+      if (/^[a-z]+(?:[-:/._][a-z0-9]+)+$/i.test(own)) continue; // an id, a file, a data key
+      found.add(key);
+    }
+  };
+  const walk = (node, shown) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const x of node) walk(x, shown); return; }
+    if (/^(Import|Export(All|Named)|TS(Type|Interface|Literal|Union))/.test(node.type) && !node.declaration) return;
+    const isText = text(node) !== null || node.type === 'TemplateLiteral' || (node.type === 'BinaryExpression' && node.operator === '+');
+    if (isText) {
+      put(node, shown);
+      const inner = (n) => { const x = strip(n); if (x?.type === 'BinaryExpression' && x.operator === '+') { inner(x.left); inner(x.right); } else if (x?.type === 'TemplateLiteral') x.expressions.forEach((e) => walk(e, false)); else if (text(x) === null) walk(x, false); };
+      inner(node);
+      return;
+    }
+    if (node.type === 'TaggedTemplateExpression') return;
+    // words written in both languages side by side ({ en: …, cs: … }) are no debt
+    if (node.type === 'ObjectExpression' && ['en', 'cs'].every((l) => node.properties.some((p) => p.key?.name === l))) return;
+    if (node.type === 'Property') {
+      const k = node.key.name ?? node.key.value;
+      if (node.computed) walk(node.key, false);
+      if (MACHINE.has(k)) return;
+      walk(node.value, SHOWN.has(k));
+      return;
+    }
+    if (node.type === 'CallExpression' || node.type === 'NewExpression') {
+      const c = strip(node.callee);
+      const name = c?.name ?? c?.property?.name ?? '';
+      walk(node.callee, false);
+      if (MACHINE_CALLS.test(name)) { for (const a of node.arguments) if (/Function/.test(strip(a)?.type ?? '')) walk(a, false); return; }
+      node.arguments.forEach((a, i) => walk(a, (name === 'h' && i >= 2) || (/^(fillText|text)$/.test(name) && i === 0) || (name === 'setAttribute' && i === 1 && SHOWN.has(text(node.arguments[0])))));
+      return;
+    }
+    if (node.type === 'AssignmentExpression') {
+      walk(node.left, false);
+      const k = node.left.property?.name;
+      if (!MACHINE.has(k)) walk(node.right, k === 'textContent' || SHOWN.has(k));
+      return;
+    }
+    if (node.type === 'ConditionalExpression') { walk(node.test, false); walk(node.consequent, shown); walk(node.alternate, shown); return; }
+    if (node.type === 'LogicalExpression') { walk(node.left, shown); walk(node.right, shown); return; }
+    if (node.type === 'BinaryExpression') { walk(node.left, false); walk(node.right, false); return; }
+    for (const k in node) if (k !== 'type' && typeof node[k] === 'object') walk(node[k], /Expression$|^expression$/.test(node.type) && node.type !== 'ArrayExpression' ? shown && k === 'expression' : false);
+  };
+  const { program, errors } = parseSync(file, source);
+  if (errors?.length) throw new Error(`${file}: ${errors[0].message}`);
+  walk(program.body, false);
+  return found;
+}
+
+const SCREENS = { flow: 'flow', livebook: 'book', workflow: 'workflow', 'mcp-routes': 'mcp', ide: 'ide', contract: 'ide', sources: 'sources', 'capability-coverage': 'coverage', landing: 'home', engines: 'plates' };
+/** The area whose table holds the texts of `file`: a wing's, a screen's, or the one every page loads. */
+export function areaOf(file, wingOf) {
+  const own = /^algorithms\/([^/]+)\/plate\//.exec(file) ?? /^src\/kernels\/[^/]+\/([^/_][^/]*)\.ts$/.exec(file);
+  if (own) return wingOf(own[1]) ?? 'plates';
+  if (/^src\/(kernels|labs|plates)\//.test(file)) return 'plates';
+  return SCREENS[/^src\/([^/]+)\//.exec(file)?.[1]] ?? 'shared';
+}
+
+const below = (root, dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir), { recursive: true }).map((f) => `${dir}/${f}`) : []);
+export const sources = (root) => [...below(root, 'src'), ...readdirSync(join(root, 'algorithms')).flatMap((a) => below(root, `algorithms/${a}/plate`))]
+  .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts') && !f.startsWith('src/wasm/') && !/\/cli\.ts$/.test(f)).sort();
+
+/** Every declared text: Map English -> { areas: Set, files: [path] }. */
+export function catalogueTexts(root, wingOf) {
+  const all = new Map();
+  for (const file of sources(root)) {
+    for (const key of declared(readFileSync(join(root, file), 'utf8'), file)) {
+      const at = all.get(key) ?? { areas: new Set(), files: [] };
+      at.areas.add(areaOf(file, wingOf));
+      at.files.push(file);
+      all.set(key, at);
+    }
+  }
+  return all;
+}
+
+/** The translations of a locale: { texts: Map key -> { to, file }, same: Map, owed: [key], errors }. */
+export function readTexts(root, locale) {
+  const dir = TEXTS_DIR(locale);
+  const out = { texts: new Map(), same: new Map(), also: new Map(), owed: [], errors: [] };
+  if (!existsSync(join(root, dir))) return out;
+  for (const f of readdirSync(join(root, dir)).filter((x) => x.endsWith('.yaml')).sort()) {
+    const file = `${dir}/${f}`;
+    let doc = null;
+    try { doc = parseYaml(readFileSync(join(root, file), 'utf8')); } catch (e) { out.errors.push({ code: 'bad-file', where: file, message: e.message.split('\n')[0] }); continue; }
+    if (doc?.schema !== 'algoglyph.texts-i18n/v1' || doc.locale !== locale || !doc.provenance?.authored_by) {
+      out.errors.push({ code: 'bad-file', where: file, message: 'needs schema algoglyph.texts-i18n/v1, its folder as locale and provenance.authored_by' });
+      continue;
+    }
+    const add = (map, key, to) => {
+      const was = out.texts.get(key) ?? out.same.get(key);
+      if (was) out.errors.push({ code: 'duplicate', where: file, message: `${JSON.stringify(key)} is already in ${was.file}` });
+      else map.set(key, { to, file });
+    };
+    for (const [k, to] of Object.entries(doc.texts ?? {})) add(out.texts, k, String(to));
+    for (const k of doc.same ?? []) add(out.same, String(k), String(k));
+    // translated in another file, shown in this one's area too
+    for (const k of doc.also ?? []) out.also.set(k, [...(out.also.get(k) ?? []), shownArea(f)]);
+  }
+  const owed = join(root, dir, OWED_FILE);
+  if (existsSync(owed)) out.owed = readOwed(readFileSync(owed, 'utf8'));
+  return out;
+}
+export const readOwed = (s) => s.split('\n').filter((l) => l && !l.startsWith('#'));
+
+export const TEXT_CODES = ['missing', 'orphan', 'untranslated', 'holes', 'owed-paid', 'owed-orphan', 'owed-grew'];
+const holes = (s) => new Set([...s.matchAll(/\{(\d+)(?:\?[^}]*)?\}/g)].map((m) => m[1]));
+const context = (key) => key.replace(/@[a-z]+$/, '');
+
+/** The area a file of texts nobody declares ships in (shown-<area>.yaml), or null for a declared text's. */
+export const shownArea = (file) => /(?:^|\/)shown-([a-z]+)\.yaml$/.exec(file)?.[1] ?? null;
+
+/** The findings: every declared text has its translation or is owed by name, and what is owed only shrinks. */
+export function judgeTexts(want, { texts, same, owed, also = new Map() }, { locale = 'cs', before = null, seen = new Set() } = {}) {
+  const out = [];
+  const list = `${TEXTS_DIR(locale)}/${OWED_FILE}`;
+  const debt = new Set(owed);
+  const has = (k) => texts.has(k) || same.has(k);
+  for (const [k, at] of want) if (!has(k) && !debt.has(k)) out.push({ code: 'missing', where: at.files[0], message: `${JSON.stringify(k)} has no translation in ${TEXTS_DIR(locale)}` });
+  for (const [k, { file }] of [...texts, ...same]) if (!shownArea(file) && !want.has(context(k)) && !want.has(k) && !seen.has(k)) out.push({ code: 'orphan', where: file, message: `no code says ${JSON.stringify(k)}` });
+  for (const [k, { to, file }] of texts) {
+    if (to === k) out.push({ code: 'untranslated', where: file, message: `${JSON.stringify(k)} is the English text; list it under same if it is the same word` });
+    const a = holes(k); const b = holes(to);
+    if ([...a].some((x) => !b.has(x)) || [...b].some((x) => !a.has(x))) out.push({ code: 'holes', where: file, message: `${JSON.stringify(k)} and its translation fill in different values` });
+  }
+  for (const k of also.keys()) if (!has(k)) out.push({ code: 'orphan', where: TEXTS_DIR(locale), message: `${JSON.stringify(k)} is listed under also and has no translation` });
+  for (const k of debt) {
+    if (has(k)) out.push({ code: 'owed-paid', where: list, message: `${JSON.stringify(k)} has a translation; take it off the list` });
+    else if (!want.has(k)) out.push({ code: 'owed-orphan', where: list, message: `no code says ${JSON.stringify(k)}` });
+    if (before && !before.has(k)) out.push({ code: 'owed-grew', where: list, message: `${JSON.stringify(k)} is new on the list, which may only shrink` });
+  }
+  return out;
+}
+
+/** The prose of a catalogue entry a page shows, by its field. */
+export function entryProse(e) {
+  const p = e.pedagogy ?? {};
+  const a = e.algorithm ?? {};
+  const of = {
+    complexity: [e.complexity], interaction: [e.interaction], motivation: [e.motivation], notes: e.notes ?? [],
+    objectives: p.objectives, misconceptions: p.misconceptions, questions: p.questions, exercises: p.exercises?.map((x) => x.prompt),
+    bounds: Object.values(e.bounds ?? {}), limitations: a.limitations, invariants: a.invariants, conditions: [...(a.preconditions ?? []), ...(a.postconditions ?? [])],
+    claims: e.claims?.flatMap((c) => [c.statement, c.readout]), experiments: e.experiments?.flatMap((x) => [x.title, x.observe]),
+    data: e.data?.flatMap((d) => [d.title, d.note]), controls: e.inputs?.controls?.map((c) => c.label), links: e.links?.map((l) => l.reason),
+  };
+  return Object.fromEntries(Object.entries(of).map(([k, v]) => [k, [...new Set([v ?? []].flat().filter((t) => typeof t === 'string' && worded(t)).map(tidy))]]).filter(([, v]) => v.length));
+}
+
+/**
+ * The Czech a package already has (algorithms/<id>/i18n, rule project.bilingual-algorithm-docs) for
+ * what the site shows of it: id -> { English: translation }. A unit pins the English it translates by
+ * a fingerprint, so the pair is found by it and a stale translation finds none. A text with Markdown
+ * in it is shown in pieces, so no whole sentence would be looked up; it stays owed.
+ */
+export function packageTexts(root, locale, model) {
+  const out = {};
+  const manifest = join(root, 'public/capabilities.json');
+  const caps = new Map((existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).capabilities : []).map((c) => [c.cell?.origin?.package, c]));
+  for (const e of model.entries) {
+    const file = join(root, `algorithms/${e.id}/i18n/${locale}.md`);
+    if (!existsSync(file)) continue;
+    const { fm, units } = parseLocale(readFileSync(file, 'utf8'), file, []);
+    const cap = caps.get(e.id);
+    const compiled = join(root, `algorithms/${e.id}/contract.json`);
+    const contract = existsSync(compiled) ? JSON.parse(readFileSync(compiled, 'utf8')) : {};
+    const english = [...Object.values(entryProse(e)).flat(), ...Object.values(PROPERTIES).map((p) => p.title), ...(cap?.cell?.params ?? []).map((p) => p.help),
+      cap?.title, cap?.summary, ...(contract.declarations?.contract?.preconditions ?? []).map((p) => p.statement)].filter(Boolean);
+    const by = new Map(english.map((t) => [fp(t), tidy(t)]));
+    const own = {};
+    const summary = tidy(cap?.summary ?? ''); // shown as it is written, its markup included
+    for (const [unit, pin] of Object.entries(fm?.translates ?? {})) {
+      const en = by.get(pin);
+      const to = tidy(units.get(unit) ?? '');
+      if (en && to && to !== en && (en === summary || !/[`*[\]{}]/.test(en))) own[en] = to;
+    }
+    // a list shown as one paragraph is its sentences joined
+    for (const list of Object.values(entryProse(e))) if (list.length > 1 && list.every((t) => own[t])) own[list.join(' ')] = list.map((t) => own[t]).join(' ');
+    if (Object.keys(own).length) out[e.id] = own;
+  }
+  return out;
+}
+
+/** What each package costs, for the cards that list algorithms. */
+export const costs = (model, own) => Object.assign({}, ...model.entries.map((e) => {
+  const en = tidy(e.complexity ?? '');
+  const to = own[e.id]?.[en];
+  const [a, b] = [en.split('; '), (to ?? '').split('; ')]; // a card shows each part on a line of its own
+  return to ? { [en]: to, ...(a.length === b.length ? Object.fromEntries(a.map((x, i) => [x, b[i]])) : {}) } : {};
+}));
+
+/** What the Academy's lessons and the list of capabilities show of the packages. */
+export function lessonTexts(root, model, own) {
+  const caps = new Map((JSON.parse(readFileSync(join(root, 'public/capabilities.json'), 'utf8')).capabilities).map((c) => [c.cell?.origin?.package, tidy(c.summary ?? '')]));
+  return Object.assign({}, ...model.entries.filter((e) => own[e.id]).map((e) => {
+    const p = entryProse(e);
+    const shown = [caps.get(e.id), ...(p.objectives ?? []), ...(p.misconceptions ?? []), ...(p.exercises ?? [])];
+    return Object.fromEntries(shown.filter((t) => own[e.id][t]).map((t) => [t, own[e.id][t]]));
+  }));
+}
+
+/** A tool is shown by its capability's title: the Czech of the entry it runs, for the screens that list tools. */
+export function toolTitles(root, map) {
+  const manifest = join(root, 'public/capabilities.json');
+  const caps = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).capabilities : [];
+  return Object.fromEntries(caps.map((c) => [tidy(c.title ?? ''), map.get(c.cell?.origin?.package ?? '')?.title]).filter(([en, to]) => en && to && en !== to));
+}
+
+/** What of the catalogue's prose has no translation: '<id>.<field>' -> how many texts. */
+export function catalogueDebt(model, own, texts) {
+  const out = {};
+  for (const e of model.entries.filter((x) => x.status === 'live')) {
+    for (const [field, list] of Object.entries(entryProse(e))) {
+      const n = list.filter((t) => !own[e.id]?.[t] && !texts.has(t)).length;
+      if (n) out[`${e.id}.${field}`] = n;
+    }
+  }
+  return out;
+}
+export const CATALOGUE_FILE = 'owed-catalogue.txt';
+export const readDebt = (s) => Object.fromEntries(readOwed(s).map((l) => [l.slice(0, l.lastIndexOf(' ')), Number(l.slice(l.lastIndexOf(' ') + 1))]));
+/** The list says exactly what is owed, and no line of it is new or larger than the trunk's. */
+export function judgeDebt(now, listed, before = null) {
+  const out = [];
+  const where = `${TEXTS_DIR('cs')}/${CATALOGUE_FILE}`;
+  for (const k of new Set([...Object.keys(now), ...Object.keys(listed)])) {
+    const [a, b] = [now[k] ?? 0, listed[k] ?? 0];
+    if (a > b) out.push({ code: 'missing', where, message: `${k} has ${a} text(s) without a translation, ${b} listed` });
+    if (a < b) out.push({ code: 'owed-paid', where, message: `${k} owes ${a}, not ${b}; lower the list` });
+    if (before && b > (before[k] ?? 0)) out.push({ code: 'owed-grew', where, message: `${k} rose from ${before[k] ?? 0} to ${b}; the list may only shrink` });
+  }
+  return out;
+}
+
+/** The texts met in English on a Czech page that no declaration owns (a contract's prose, a tool's message), numbers as #. */
+export const SHOWN_FILE = 'owed-shown.txt';
+export const shape = (s) => s.replace(/\d+(?:[.,\u00a0]\d+)*/g, '#');
+
+/**
+ * What a page showed in English against the lists: a text is owed by name (OWED_FILE, its values
+ * filled in) or by shape (SHOWN_FILE); every other one is refused.
+ */
+export function judgeShown(seen, { owed, shown, prose = '' }) {
+  const names = new Say(Object.fromEntries(owed.map((k) => [k, `${k}\u200b`])));
+  const shapes = new Set(shown);
+  const plain = (t) => t.replace(/[`*]/g, '').trim();
+  // a caption may name what it shows first, "Zkusit: <title>"
+  const ofProse = (t) => prose.includes(plain(t)) || (t.includes(': ') && prose.includes(plain(t.slice(t.indexOf(': ') + 2))));
+  return seen.filter(({ text }) => !text.replace(/^[✓✗●•▶→:] /u, '').split(' · ').every((t) => !english(t) || (prose && ofProse(t)) || names.say(t) !== undefined || shapes.has(shape(t))));
+}
+
+/** The tables the site ships: area -> { English: translation }, `same` texts included so they are known. */
+export function tables(want, { texts, same, also = new Map() }) {
+  const out = { shared: {} };
+  const put = (area, k, to) => { (out[area] ??= {})[k] = to; };
+  for (const [k, { to, file }] of [...same, ...texts]) for (const area of new Set([...(want.get(context(k))?.areas ?? (shownArea(file) ? [] : ['shared'])), ...(shownArea(file) ? [shownArea(file)] : []), ...(also.get(k) ?? [])])) put(area, k, to);
+  return out;
+}

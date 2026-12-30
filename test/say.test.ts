@@ -1,0 +1,262 @@
+// The texts of the code in the page's language (src/core/say.ts, scripts/lib/say.mjs, ADR 0057):
+// the lookup itself, how the declared texts are read from the code, and what the tables may hold.
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { CATALOGUE } from '../src/core/catalogue';
+import { areasOf, cut, czechNumber, english, form, holdP5, said, Say, setPage } from '../src/core/say';
+import { holdCanvas } from '../src/core/say-page';
+import { wrapLines } from '../src/core/wrap';
+// @ts-expect-error a plain module without types
+import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, lessonTexts, judgeDebt, judgeShown, judgeTexts, packageTexts, readDebt, readTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles } from '../scripts/lib/say.mjs';
+
+afterEach(() => setPage(null));
+const hard = '\u00a0';
+
+describe('the lookup', () => {
+  it('translates a text by its English and leaves its own output alone', () => {
+    const say = new Say({ 'Heap size': 'Velikost haldy', same: 'same' });
+    expect(say.say('Heap size')).toBe('Velikost haldy');
+    expect(say.say('Velikost haldy')).toBeUndefined();
+    expect(say.missing.size).toBe(0);
+    expect(say.say('Pick a start', 'canvas')).toBeUndefined();
+    expect([...say.missing]).toEqual([['Pick a start', 'canvas']]);
+  });
+  it('takes the context where a word has two translations', () => {
+    const say = new Say({ Light: 'Světlý', 'Light@physics': 'Světlo' });
+    expect(say.say('Light', 'dom', 'physics')).toBe('Světlo');
+    expect(say.say('Light', 'dom', 'other')).toBe('Světlý');
+  });
+  it('fills in values, in Czech notation, and chooses the plural form', () => {
+    const say = new Say({ '{0} steps': '{0} {0?krok|kroky|kroků|kroku}', 'a point': 'bod', 'pick {0} for {1} seconds': 'vyberte {0} na {1} s' });
+    expect(['1', '2', '4', '5', '0', '1.5', '12,345', '−3'].map((n) => say.say(`${n} steps`))).toEqual(
+      ['1 krok', '2 kroky', '4 kroky', '5 kroků', '0 kroků', '1,5 kroku', `12${hard}345 kroků`, '−3 kroky']);
+    expect(say.say('pick a point for 2.5 seconds')).toBe('vyberte bod na 2,5 s');
+    expect(say.say('pick Jan for 3 ms seconds')).toBe('vyberte Jan na 3 ms s');
+  });
+  it('does not take prose for a short pattern, and takes the most specific pattern', () => {
+    const say = new Say({ '{0} of {1}': '{0} z {1}', '{0} of {1} steps done': 'hotovo {0} z {1} kroků' });
+    expect(say.say('3 of 9')).toBe('3 z 9');
+    expect(say.say('a map of the heap')).toBeUndefined();
+    expect(say.say('3 of 9 steps done')).toBe('hotovo 3 z 9 kroků');
+  });
+  it('writes a number alone the Czech way, with its sign and unit, and leaves versions alone', () => {
+    const say = new Say();
+    expect(say.say('1,234.5 ms')).toBe(`1${hard}234,5 ms`);
+    expect(say.say('0.25')).toBe('0,25');
+    expect(say.say('±0.5 %')).toBe('±0,5 %');
+    expect(say.say('12')).toBeUndefined();
+    expect(say.say('1.2.3')).toBeUndefined();
+    expect(czechNumber('1,000,000.25')).toBe(`1${hard}000${hard}000,25`);
+  });
+  it('reads a text joined with dots part by part', () => {
+    const say = new Say({ Flow: 'Tok', algoglyph: 'algoglyph' });
+    expect(say.say('Flow · algoglyph')).toBe('Tok · algoglyph');
+    expect(say.say('Quicksort · algoglyph')).toBeUndefined();
+  });
+  it('knows a text once its table arrives, also where the text was asked for before', () => {
+    const say = new Say();
+    expect(say.say('3 rows left')).toBeUndefined();
+    say.add({ '{0} rows left': 'zbývá řádků: {0}' });
+    expect(say.missing.size).toBe(0);
+    expect(say.say('3 rows left')).toBe('zbývá řádků: 3');
+  });
+  it('stays bounded when every frame says something else', () => {
+    const say = new Say({ 'at {0} seconds now': 'teď v {0} s' });
+    for (let i = 0; i < 9000; i++) { say.say(`at ${i} seconds now`); say.say(`word ${String.fromCharCode(97 + (i % 26))}${i.toString(36).replace(/\d/g, 'q')}${'x'.repeat(i % 90)} more`); }
+    expect(say.missing.size).toBeLessThanOrEqual(4000);
+    expect(say.say('at 1.5 seconds now')).toBe('teď v 1,5 s');
+    say.add({});
+    say.say('Křídla');
+    expect(say.missing.size).toBe(0); // the page's own Czech is not missing
+  });
+  it('takes a tick for no part of the text, and prose for no value of a hole', () => {
+    const say = new Say({ 'the table holds': 'tabulka platí', '{0} between {1} and {2}': '{0} mezi {1} a {2}' });
+    expect(say.say('✓ the table holds')).toBe('✓ tabulka platí');
+    expect(say.say('✓ the other table')).toBeUndefined();
+    expect(say.say('Kruskal between 3 and 4')).toBe('Kruskal mezi 3 a 4');
+    const short = new Say({ 'Used in: {0}': 'Použito v: {0}', 'minus {0}': 'bez {0}', Maze: 'Bludiště' });
+    expect(short.say('Used in: Maze')).toBe('Použito v: Bludiště');
+    expect(short.say('minus Maze')).toBeUndefined();
+    const claim = new Say({ '{0} within ±{1}': '{0} s odchylkou do ±{1}', '{0} minus {1}': '{0} minus {1}', Settled: 'Uzavřené', Graph: 'Graf' });
+    const near = new Say({ '{0} above {1}': '{0} nad {1}' });
+    expect(near.say('Rank-biased sampling above 16 keys with a linear scan')).toBeUndefined();
+    expect(claim.say('Settled minus Graph within ±0.5')).toBe('Uzavřené minus Graf s odchylkou do ±0,5');
+    const wide = new Say({ 'every answer checked by a proof certificate on every commit{0}; more tools have one named': 'každou odpověď ověřuje certifikát{0}' });
+    expect(wide.say('every answer checked by a proof certificate on every commit; call 4 of them live here, forge an answer and see it refused; more tools have one named')).toMatch(/^každou/);
+    expect(say.say('The motion is deterministic but sensitive to where it starts from: the gap between two of them and all the rest grows')).toBeUndefined();
+  });
+  it('tells English from Czech and from names', () => {
+    expect(english('The camera is off.')).toBe(true);
+    expect(english('Dijkstra')).toBe(false);
+    expect(english('Kamera je vypnutá a nic neběží')).toBe(false);
+  });
+  it('gives a form for every number, with fewer forms than numbers', () => {
+    expect(form('1.5', ['a', 'b'])).toBe('b');
+    expect(form('1.5', ['a'])).toBe('a');
+    expect(form('7', ['a', 'b'])).toBe('b');
+  });
+});
+
+describe('text on a canvas', () => {
+  it('draws and measures the same words, and breaks a line in its own language', () => {
+    const say = new Say({ 'Merge sort': 'Řazení sléváním' });
+    const drawn: string[] = [];
+    const proto = { fillText: (t: string) => { drawn.push(t); }, strokeText: (t: string) => { drawn.push(t); }, measureText: (t: string) => ({ width: t.length }) as TextMetrics };
+    holdCanvas(say, proto);
+    proto.fillText('Merge sort');
+    proto.strokeText('Heap');
+    expect(drawn).toEqual(['Řazení sléváním', 'Heap']);
+    expect(proto.measureText('Merge sort').width).toBe('Řazení sléváním'.length);
+    expect(said('Merge sort')).toBe('Merge sort');
+    setPage(say);
+    expect(said('Merge sort')).toBe('Řazení sléváním');
+    expect(wrapLines('Merge sort', 8, (s) => s.length)).toEqual(['Řazení', 'sléváním']);
+    const p = { text: (...a: unknown[]) => a, textWidth: (t: unknown) => t };
+    holdP5(p);
+    expect(p.text('Merge sort', 3, 4)).toEqual(['Řazení sléváním', 3, 4]);
+    expect(p.text(7)).toEqual([7]);
+    expect(p.textWidth('Other')).toBe('Other');
+  });
+  it('cuts a text to fit in its own language, and what is cut off is not missing', () => {
+    const fits = (n: number) => (s: string) => s.length <= n;
+    expect(cut('Merge sort', fits(20))).toBe('Merge sort');
+    expect(cut('Merge sort', fits(6), '…')).toBe('Merge…');
+    const say = new Say({ 'Merge sort': 'Řazení sléváním' });
+    setPage(say);
+    expect(cut('Merge sort', fits(8), '…')).toBe('Řazení…');
+    expect(cut('the other one here', fits(9), '…')).toBe('the othe…');
+    expect(cut('abc', fits(0), '', 2)).toBe('ab');
+    expect([...say.missing.keys()]).toEqual(['the other one here', 'abc']);
+  });
+  it('leaves p5 as it is on an English page', () => {
+    const text = () => 1;
+    const p = { text, textWidth: text };
+    holdP5(p);
+    expect(p.text).toBe(text);
+  });
+});
+
+describe('the texts the code declares', () => {
+  const of = (code: string) => [...declared(code)].sort();
+  it('reads labels, sentences, templates and children, and no class, id, path or error', () => {
+    expect(of(`import x from 'some words here';
+      const p = { label: 'Speed', key: 'speed', class: 'mt-2 flex words' };
+      h('p', { class: 'text-sm words', title: 'Point at it' }, 'Pick', b ? 'a start' : 'an end');
+      el.textContent = 'Done'; el.className = 'one two three'; el.setAttribute('aria-label', 'Close');
+      throw new Error('not for a reader'); console.log('not this either'); document.querySelector('main section');
+      const f = 'src/core/say.ts'; const t = \`left \${n} of \${m} rows\` as string; const u = 'joined ' + n + ' words';
+      ctx.fillText('Heap', 1, 2); const q = (a && 'both of them') || 'neither of them';`)).toEqual(
+      ['Close', 'Done', 'Heap', 'Pick', 'Point at it', 'Speed', 'a start', 'an end', 'both of them', 'joined {0} words', 'left {0} of {1} rows', 'neither of them']);
+  });
+  it('gives a text for each word a hole can be, and one hole for neighbouring values', () => {
+    expect(of("const a = `${n} ${n === 1 ? 'step' : 'steps'} taken`; const b = `${x}${y} of them left`;")).toEqual(['{0} of them left', '{0} step taken', '{0} steps taken']);
+  });
+  it('reads the words of markup written as a string', () => {
+    expect(segments('<svg aria-label="The trace of {0}" viewBox="0 0 {1}"><text x="{2}">level {3} done</text></svg>')).toEqual(['The trace of {0}', 'level {0} done']);
+    expect(segments('no markup, a < b')).toEqual(['no markup, a < b']);
+  });
+  it('owes nothing for words written in both languages side by side', () => {
+    expect(of("const W = { en: { title: 'The routes' }, cs: { title: 'Naše cesty' } }; const o = { label: 'Speed' };")).toEqual(['Speed']);
+  });
+  it('takes a class list for code, and a sentence about a grid or a block for a text', () => {
+    expect(of("const a = 'flex items-center gap-2'; const b = 'grid hidden'; const c = 'The grid is connected'; const d = 'energy, largest relative change';")).toEqual(['The grid is connected', 'energy, largest relative change']);
+  });
+  it('refuses code it cannot read', () => { expect(() => declared('const = 1', 'bad.ts')).toThrow('bad.ts'); });
+  it('ships a text with the wing or the screen that declares it', () => {
+    const wing = (id: string) => (id === 'dijkstra' ? 'graphs' : undefined);
+    expect(['src/kernels/graph/dijkstra.ts', 'algorithms/dijkstra/plate/plate.ts', 'algorithms/none/plate/plate.ts', 'src/kernels/graph/_heap.ts', 'src/flow/studio.ts', 'src/core/arm.ts'].map((f) => areaOf(f, wing)))
+      .toEqual(['graphs', 'graphs', 'plates', 'plates', 'flow', 'shared']);
+    for (const view of ['flow', 'book', 'mcp', 'plate', 'coverage']) expect(areasOf(view).length).toBeGreaterThan(0);
+    expect(areasOf('plate', 'graphs')).toContain('graphs');
+    expect(areasOf('browse', undefined, true)).toEqual(['home', 'browse']);
+    expect(areasOf('browse')).toEqual(['browse']);
+    expect(areasOf('nowhere')).toEqual([]);
+    expect(areasOf('plate', 'graphs', false, 'dijkstra').at(-1)).toBe('p/dijkstra');
+  });
+});
+
+describe('the tables', () => {
+  const root = mkdtempSync(join(tmpdir(), 'say-'));
+  const dir = join(root, TEXTS_DIR('cs'));
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(root, 'src/flow'), { recursive: true });
+  mkdirSync(join(root, 'algorithms/a/plate'), { recursive: true });
+  writeFileSync(join(root, 'src/flow/x.ts'), "const a = { label: 'Heap size', hint: 'MCP server' };");
+  writeFileSync(join(root, 'algorithms/a/plate/plate.ts'), "const a = { label: 'Heap size', hint: 'Still owed' };");
+  const head = 'schema: algoglyph.texts-i18n/v1\nlocale: cs\nprovenance: {authored_by: test}\n';
+  const wing = () => 'graphs';
+  it('ships each text to every area that says it, with the texts that stay the same', () => {
+    writeFileSync(join(dir, 'a.yaml'), `${head}same: [MCP server]\ntexts: {Heap size: Velikost haldy, Heap size@big: Velká halda}\n`);
+    writeFileSync(join(dir, 'owed.txt'), '# a note\nStill owed\n');
+    const want = catalogueTexts(root, wing);
+    const t = readTexts(root, 'cs');
+    expect(t.errors).toEqual([]);
+    expect(judgeTexts(want, t)).toEqual([]);
+    expect(tables(want, t)).toEqual({ shared: {}, flow: { 'MCP server': 'MCP server', 'Heap size': 'Velikost haldy', 'Heap size@big': 'Velká halda' }, graphs: { 'Heap size': 'Velikost haldy', 'Heap size@big': 'Velká halda' } });
+  });
+  it('names a file it cannot read, a file of another schema and a text given twice', () => {
+    writeFileSync(join(dir, 'b.yaml'), 'texts: [');
+    writeFileSync(join(dir, 'c.yaml'), 'texts: {}\n');
+    writeFileSync(join(dir, 'd.yaml'), `${head}texts: {Heap size: Jinak}\n`);
+    expect(readTexts(root, 'cs').errors.map((e: { code: string }) => e.code)).toEqual(['bad-file', 'bad-file', 'duplicate']);
+    expect(readTexts(root, 'xx')).toEqual({ texts: new Map(), same: new Map(), also: new Map(), owed: [], errors: [] });
+  });
+});
+
+describe('texts that come from data', () => {
+  it('ship with the area their file names, and one translated elsewhere may ship there too', () => {
+    const root = mkdtempSync(join(tmpdir(), 'shown-'));
+    const dir = join(root, TEXTS_DIR('cs'));
+    mkdirSync(dir, { recursive: true });
+    const head = 'schema: algoglyph.texts-i18n/v1\nlocale: cs\nprovenance: {authored_by: test}\n';
+    writeFileSync(join(dir, 'a.yaml'), `${head}texts: {Heap size: Velikost haldy}\n`);
+    writeFileSync(join(dir, 'shown-ide.yaml'), `${head}texts: {From a tool: Z nástroje}\nalso: [Heap size]\n`);
+    writeFileSync(join(dir, 'shown-mcp.yaml'), `${head}also: [Heap size, Nobody says it]\n`);
+    const want = new Map([['Heap size', { areas: new Set(['graphs']), files: ['x.ts'] }]]);
+    const t = readTexts(root, 'cs');
+    expect(shownArea('a.yaml')).toBeNull();
+    expect(judgeTexts(want, t).map((e: { code: string; message: string }) => `${e.code} ${e.message}`)).toEqual(['orphan "Nobody says it" is listed under also and has no translation']);
+    expect(tables(want, t)).toEqual({ shared: {}, graphs: { 'Heap size': 'Velikost haldy' }, ide: { 'Heap size': 'Velikost haldy', 'From a tool': 'Z nástroje' }, mcp: { 'Heap size': 'Velikost haldy' } });
+    expect([areaFile('cs', 'ide'), areaFile('cs', 'p/dijkstra')]).toEqual(['cs/texts/ide.json', 'cs/texts/p/dijkstra.json']);
+  });
+  it('are owed by name, by shape or as the catalogue\'s prose, and refused otherwise', () => {
+    const at = (text: string) => ({ text, where: 'dom' });
+    const lists = { owed: ['{0} rows of the table'], shown: [shape('the sum is 12.5 here')], prose: 'Watch the queue in the trace.' };
+    expect(judgeShown([at('3 rows of the table'), at('the sum is 7 here'), at('the queue in the trace'), at('Dijkstra')], lists)).toEqual([]);
+    expect(judgeShown([at('3 rows of the table · a text of nobody')], lists)).toHaveLength(1);
+    expect(judgeShown([at('Watch the queue')], { owed: [], shown: [] })).toHaveLength(1);
+  });
+  it('take the Czech a package has, by the fingerprint of its English', () => {
+    const model = { entries: CATALOGUE.entries.filter((e) => ['dijkstra', 'crystal-diffraction'].includes(e.id)) };
+    const own = packageTexts(process.cwd(), 'cs', model);
+    expect(own.dijkstra['O(E log V) with a binary heap']).toBe('O(E log V) s binární haldou');
+    expect(packageTexts(process.cwd(), 'xx', model)).toEqual({});
+    const e = model.entries.find((x) => x.id === 'dijkstra')!;
+    const prose = entryProse(e);
+    expect(prose.complexity).toEqual(['O(E log V) with a binary heap']);
+    const debt = catalogueDebt(model, own, new Set(prose.interaction));
+    expect(debt['dijkstra.complexity']).toBeUndefined();
+    expect(debt['dijkstra.interaction']).toBeUndefined();
+    expect(debt['dijkstra.claims']).toBeGreaterThan(0);
+    expect(entryProse({})).toEqual({});
+    expect(costs(model, own)).toEqual({ 'O(E log V) with a binary heap': 'O(E log V) s binární haldou' });
+    const lessons = lessonTexts(process.cwd(), model, own);
+    expect(Object.keys(lessons)).toEqual(expect.arrayContaining([prose.objectives[0]]));
+    expect(lessons['O(E log V) with a binary heap']).toBeUndefined();
+  });
+  it('hold a list of the catalogue\'s debt that says exactly what is owed and only shrinks', () => {
+    expect(readDebt('# note\na.notes 2\n')).toEqual({ 'a.notes': 2 });
+    const codes = (...a: unknown[]) => judgeDebt(...a).map((e: { code: string }) => e.code);
+    expect(codes({ a: 1 }, { a: 1 }, { a: 2 })).toEqual([]);
+    expect(codes({ a: 2 }, { a: 1 })).toEqual(['missing']);
+    expect(codes({}, { a: 1 })).toEqual(['owed-paid']);
+    expect(codes({ a: 1, b: 1 }, { a: 1, b: 1 }, { a: 1 })).toEqual(['owed-grew']);
+  });
+  it('show a tool by the Czech title of the entry it runs', () => {
+    const titles = toolTitles(process.cwd(), new Map([['dijkstra', { title: 'Dijkstrův algoritmus' }]]));
+    expect(titles).toEqual({ "Dijkstra's algorithm": 'Dijkstrův algoritmus' });
+    expect(toolTitles('/nowhere', new Map())).toEqual({});
+  });
+});

@@ -694,8 +694,8 @@
               <div class="grid gap-4 lg:grid-cols-2">
                 <template x-for="w in sourcesHome" :key="'home-source-' + w.id">
                   <div class="card-inset min-w-0" :data-source-home="w.id">
-                    <h3 class="text-base font-semibold text-gray-900 dark:text-white"><a :href="w.href" class="hover:underline" x-text="w.title"></a></h3>
-                    <p class="text-sm text-gray-600 dark:text-gray-300" x-text="[w.author, w.year].filter(Boolean).join(' · ')"></p>
+                    <h3 class="text-base font-semibold text-gray-900 dark:text-white" lang="en" translate="no"><a :href="w.href" class="hover:underline" x-text="w.title"></a></h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-300" lang="en" translate="no" x-text="[w.author, w.year].filter(Boolean).join(' · ')"></p>
                     <p class="mt-1 text-sm text-gray-900 dark:text-white" x-text="w.live + ' of ' + w.cited + ' entries live, ' + w.planned + ' planned'"></p>
                     <div class="grid grid-cols-7 gap-1 mt-3 sm:grid-cols-14" x-show="w.chapters.length">
                       <template x-for="c in w.chapters" :key="'home-ch-' + w.id + c.n">
@@ -1228,7 +1228,7 @@
                 <div x-show="current.sources.length">
                   <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
                   <template x-for="s in current.sources" :key="'ps' + s.id + (s.ref || '')">
-                    <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="inline-block py-1 font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                    <dd class="text-gray-900 dark:text-white" data-citation lang="en" translate="no"><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="inline-block py-1 font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                   </template>
                 </div>
                 <div>
@@ -1754,7 +1754,7 @@
                   <div x-show="current.sources.length">
                     <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
                     <template x-for="s in current.sources" :key="'s' + s.id + (s.ref || '')">
-                      <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="inline-block py-1 font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                      <dd class="text-gray-900 dark:text-white" data-citation lang="en" translate="no"><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="inline-block py-1 font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                     </template>
                   </div>
                   <div>

@@ -1,0 +1,187 @@
+// The texts TypeScript declares, in the page's language (rule project.bilingual-site, ADR 0057). A
+// text is keyed by its English, as in gettext, and looked up where it is shown, never where it is
+// declared: a label is an identifier too. `{0}` in a key stands for a value the code fills in; its
+// translation says where the value goes, `{0}`, and may choose a form by it, `{0?krok|kroky|kroků}`.
+// A key `Input@port` is the text "Input" where the page says data-say="port". Pure: no DOM here;
+// src/core/say-page.ts holds the page and the canvas to it.
+
+/** Key (English) -> translation. */
+export type Texts = Record<string, string>;
+
+const NUMBER = /[-−+]?\d+(?:,\d{3})*(?:\.\d+)?(?:e[-+]?\d+)?/gi;
+const ONE_NUMBER = /^[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?$/i;
+/** A number that stands alone, with a sign before it or a unit after it. */
+const READOUT = /^([^\p{L}\d]{0,3})([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?)(\s?(?:[\p{L}%°µ/²³·]{0,3}|dBFS))$/iu;
+const MARKED = /^([✓✗✔✘●○•▶▸→:]+ )(.+)$/su;
+const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
+/** Fewer letters of its own than this, and a key's values must be numbers: "{0} of {1}" is no pattern for prose. */
+const OWN_LETTERS = 8;
+/** Short keys whose holes hold words all the same: a label with a colon ("Used in: {0}") and a claim ("{0} minus {1}"). */
+const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$/u;
+const CACHE = 4000;
+/** A value of this many letters with English words in it is prose, not a value. */
+const SENTENCE = 60;
+/** Letters no English text has: the page's own Czech is not missing. */
+const CZECH = /[ěščřžýůťďňáéíóú]/i;
+
+/** Text a reader reads as words, not only a symbol, a number or a variable's letter. */
+export const worded = (s: string): boolean => /\p{L}{2,}/u.test(s);
+export const tidy = (s: string): string => s.replace(/\s+/g, ' ').trim();
+const letters = (s: string) => (s.replace(HOLE, '').match(/\p{L}/gu) ?? []).length;
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** An English number written the Czech way: a decimal comma, and a hard space between thousands. */
+export const czechNumber = (s: string): string => s.replace(/,/g, '\u00a0').replace('.', ',');
+
+/** The form of a word after the value: one, two to four, the rest; a fourth form for a fraction. */
+export function form(value: string, forms: string[]): string {
+  const n = Math.abs(Number(value.replace(/,/g, '').replace('−', '-')));
+  if (!Number.isInteger(n)) return forms[3] ?? forms[1] ?? forms[0];
+  return forms[n === 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2] ?? forms[forms.length - 1];
+}
+
+/** Whether `s` reads as English: its function words, none of which a Czech sentence has. */
+export const english = (s: string): boolean =>
+  /\b(the|and|is|are|of|for|with|by|from|each|every|not|its|per|or|as|that|this|when|than|which|your|an|it|in|be|was|were|has|have|at|into|where)\b/i.test(s)
+  && !CZECH.test(s);
+
+interface Pattern { match: RegExp; numbers: boolean; to: string; own: number }
+
+export class Say {
+  private readonly exact = new Map<string, string>();
+  private patterns: Pattern[] = [];
+  /** A text with its numbers taken out -> the pattern it follows: a readout changes every frame, its words do not. */
+  private readonly shapes = new Map<string, Pattern | null>();
+  private readonly outputs = new Set<string>();
+  /** Texts asked for and not found: where each was shown. What the browser gate reads. */
+  readonly missing = new Map<string, string>();
+
+  constructor(texts: Texts = {}) { this.add(texts); }
+
+  /** One more table (a wing's, a screen's). What was missing before may be known now. */
+  add(texts: Texts): void {
+    for (const [key, to] of Object.entries(texts)) {
+      if (/\{\d+\}/.test(key)) {
+        const own = letters(key);
+        const numbers = own < OWN_LETTERS && !LABELLED.test(key);
+        const holes: string[] = [];
+        const source = escape(key).replace(/\\\{(\d+)\\\}/g, (_, i: string) => { holes.push(i); return `(?<v${holes.length - 1}>.+?)`; });
+        // the holes of a key are numbered as they come (scripts/lib/say.mjs), so the group's place is its number
+        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own });
+      } else {
+        this.exact.set(key, to);
+        this.outputs.add(to);
+      }
+    }
+    this.patterns.sort((a, b) => b.own - a.own);
+    this.shapes.clear();
+    this.missing.clear();
+  }
+
+  /** A text that is no text of its own (the beginning of one, cut to fit): neither looked up nor missing. */
+  hush(text: string): string { return this.note(text); }
+
+  /** What the lookup wrote itself: asked for again, it is neither missing nor translated twice. */
+  wrote(text: string): boolean { return this.outputs.has(text); }
+
+  private note(text: string): string {
+    if (this.outputs.size > CACHE + this.exact.size) { this.outputs.clear(); for (const t of this.exact.values()) this.outputs.add(t); }
+    this.outputs.add(text);
+    return text;
+  }
+
+  /** The value of a hole: a number in the page's notation, a declared word translated, data as it is. */
+  private value(v: string): string {
+    if (ONE_NUMBER.test(v)) return czechNumber(v);
+    const alone = READOUT.exec(v);
+    return alone ? `${alone[1]}${czechNumber(alone[2])}${alone[3]}` : this.find(v) ?? v;
+  }
+
+  private find(text: string, context?: string): string | undefined {
+    const plain = (context && this.exact.get(`${text}@${context}`)) ?? this.exact.get(text);
+    if (plain !== undefined) return plain;
+    const shape = text.replace(NUMBER, '#');
+    let p = this.shapes.get(shape);
+    if (p === undefined) {
+      p = this.patterns.find((x) => {
+        const m = x.match.exec(text);
+        // a sentence twice as long as the key's own words fits no hole: "between {0} and {1}" is not what a
+        // paragraph with both words says
+        return m && m.slice(1).every((v) => (x.numbers ? !worded(v) : v.length < Math.max(SENTENCE, 2 * x.own) || !english(v)));
+      }) ?? null;
+      if (this.shapes.size > CACHE) this.shapes.clear();
+      this.shapes.set(shape, p);
+    }
+    const m = p?.match.exec(text);
+    if (!p || !m) return undefined;
+    const values = m.slice(1);
+    return p.to.replace(HOLE, (_, i: string, forms?: string) => (forms === undefined
+      ? this.value(values[Number(i)] ?? '') : form(values[Number(i)] ?? '', forms.split('|'))));
+  }
+
+  /**
+   * `text` in the page's language, or undefined where there is none and it stays as it is. A number
+   * alone gets the language's notation. `where` names the place for the record of what is missing.
+   */
+  say(text: string, where = 'dom', context?: string): string | undefined {
+    if (this.outputs.has(text)) return undefined;
+    if (!worded(text) || READOUT.test(text)) {
+      const m = READOUT.exec(text);
+      if (!m) return undefined;
+      const to = `${m[1]}${czechNumber(m[2])}${m[3]}`;
+      return to === text ? undefined : this.note(to);
+    }
+    const whole = this.find(text, context);
+    if (whole !== undefined) return this.note(whole);
+    const mark = MARKED.exec(text); // a tick or a bullet before the text is no part of it
+    if (mark) {
+      const to = this.say(mark[2], where, context);
+      return to === undefined ? undefined : this.note(mark[1] + to);
+    }
+    // badges and titles are joined with a dot between: each part is a text of its own
+    if (text.includes(' · ')) {
+      const parts = text.split(' · ');
+      const to = parts.map((p) => this.say(p, where, context) ?? p).join(' · ');
+      return to === text ? undefined : this.note(to);
+    }
+    if (this.missing.size < CACHE && !CZECH.test(text)) this.missing.set(text, where);
+    return undefined;
+  }
+}
+
+/** The page's lookup, once src/core/say-page.ts has set it; an English page has none. */
+let page: Say | null = null;
+export const setPage = (s: Say | null): void => { page = s; };
+/** p5's part, from src/core/p5.ts: p5 breaks a text given a width into lines before it draws them: the words are looked up before that. */
+export function holdP5(proto: { text: unknown; textWidth: unknown }): void {
+  const say = page;
+  if (!say) return;
+  for (const name of ['text', 'textWidth'] as const) {
+    const was = proto[name] as (this: unknown, t: unknown, ...rest: unknown[]) => unknown;
+    proto[name] = function (this: unknown, t: unknown, ...rest: unknown[]) {
+      return was.call(this, typeof t === 'string' ? say.say(tidy(t), 'canvas') ?? t : t, ...rest);
+    };
+  }
+}
+
+/** For code that must know the words before it draws them, to break or to measure a line. */
+export const said = (text: string): string => page?.say(text, 'canvas') ?? text;
+
+/** `text` in the page's language, cut from its end until `fits` holds, with `tail` where it was cut; `least` letters stay. */
+export function cut(text: string, fits: (s: string) => boolean, tail = '', least = 1): string {
+  const whole = said(text);
+  const hush = (s: string) => page?.hush(s) ?? s;
+  if (whole.length <= least || fits(whole)) return whole;
+  let t = whole.slice(0, -1);
+  while (t.length > least && !fits(hush(`${t}${tail}`))) t = t.slice(0, -1);
+  return hush(`${t.trimEnd()}${tail}`);
+}
+
+const SCREEN: Record<string, string[]> = {
+  browse: ['browse'],
+  flow: ['flow', 'ide', 'plates'], book: ['book', 'flow', 'ide', 'plates'], workflow: ['workflow'], mcp: ['mcp', 'ide'],
+  ide: ['ide', 'plates'], graph: ['ide'], sources: ['sources'], coverage: ['coverage'], plate: ['plates', 'ide'], lab: ['plates'], figure: ['plates'],
+};
+/** The tables a route needs (scripts/lib/say.mjs areaOf names them): its screen's, its plate's wing's and the plate's own (`p/<id>`, from its package's Czech). */
+export const areasOf = (view: string, wing?: string, home = false, id = ''): string[] =>
+  [...(view === 'browse' && home ? ['home', 'browse'] : SCREEN[view] ?? []), ...(wing ? [wing, ...(id ? [`p/${id}`] : [])] : [])];

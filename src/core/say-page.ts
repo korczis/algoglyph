@@ -1,0 +1,115 @@
+// Holds a page that is not English to the lookup (src/core/say.ts): every text that comes into the
+// document and every text drawn on a canvas goes through it, so a plate, an engine or a screen
+// declares its texts in English and needs nothing else. An English page never loads this module.
+// Left alone: what a reader wrote, code, and whatever says translate="no" (data, names, titles of
+// works). A text without a translation stays in English and says so (lang="en"), for a screen reader.
+import { BASE, LANG } from './base';
+import { english, Say, setPage, tidy, type Texts, worded } from './say';
+
+const LEAVE = 'script,style,noscript,template,code,pre,kbd,samp,textarea,[contenteditable="true"],.cm-editor,[translate="no"],[lang="en"]:not([data-say-en])';
+const ATTRIBUTES = ['aria-label', 'aria-description', 'aria-roledescription', 'title', 'placeholder', 'alt', 'label'];
+
+interface Kept { en: string; out: string; hit: boolean }
+
+const contextOf = (el: Element | null) => el?.closest<HTMLElement>('[data-say]')?.dataset.say;
+
+/** The document's side: translates what is there and what comes, until `stop`. */
+export function holdPage(say: Say, root: HTMLElement): { again: () => void; stop: () => void } {
+  const texts = new WeakMap<Text, Kept>();
+  const attributes = new WeakMap<Element, Map<string, Kept>>();
+
+  /** What `now` becomes; `kept` is what this place held before, so its own output is never read again. */
+  const turn = (now: string, kept: Kept | undefined, el: Element | null): Kept | undefined => {
+    const en = kept?.out === now ? kept.en : now;
+    if (kept?.out === now && kept.hit) return kept;
+    const key = tidy(en);
+    if (!key || say.wrote(key)) return undefined;
+    const to = say.say(key, 'dom', contextOf(el));
+    return to === undefined ? { en, out: now, hit: false }
+      : { en, out: `${/^\s*/.exec(en)![0]}${to}${/\s*$/.exec(en)![0]}`, hit: true };
+  };
+  const text = (node: Text) => {
+    const el = node.parentElement;
+    const kept = turn(node.data, texts.get(node), el);
+    if (!kept) return;
+    texts.set(node, kept);
+    if (node.data !== kept.out) node.data = kept.out;
+    const key = tidy(kept.en);
+    if (!el || !worded(key)) return;
+    if (!kept.hit && english(key)) {
+      if (!el.hasAttribute('lang')) { el.setAttribute('lang', 'en'); el.setAttribute('data-say-en', ''); }
+    } else if (el.hasAttribute('data-say-en')) { el.removeAttribute('lang'); el.removeAttribute('data-say-en'); }
+  };
+  const attribute = (el: Element, name: string) => {
+    const now = el.getAttribute(name);
+    if (now === null) return;
+    const mine = attributes.get(el) ?? new Map<string, Kept>();
+    const kept = turn(now, mine.get(name), el);
+    if (!kept) return;
+    attributes.set(el, mine.set(name, kept));
+    if (now !== kept.out) el.setAttribute(name, kept.out);
+  };
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) { text(node as Text); return; }
+    if (node.nodeType !== Node.ELEMENT_NODE || (node as Element).matches(LEAVE)) return;
+    for (const a of ATTRIBUTES) attribute(node as Element, a);
+    for (const c of [...node.childNodes]) walk(c);
+  };
+  const own = (el: Element | null) => !!el && root.contains(el) && !el.closest(LEAVE);
+
+  const observer = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'childList') { for (const n of r.addedNodes) if (n.isConnected && own(n.parentElement)) walk(n); }
+      else if (r.type === 'characterData') { if (own(r.target.parentElement)) text(r.target as Text); }
+      else if (own(r.target as Element)) attribute(r.target as Element, r.attributeName!);
+    }
+    observer.takeRecords(); // its own changes
+  });
+  const start = () => observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
+  walk(root);
+  start();
+  return {
+    again: () => { walk(root); observer.takeRecords(); },
+    stop: () => observer.disconnect(),
+  };
+}
+
+type Draws = Pick<CanvasRenderingContext2D, 'fillText' | 'strokeText' | 'measureText'>;
+/** A canvas's side: the text drawn and the text measured are the same words. */
+export function holdCanvas(say: Say, proto: Draws): void {
+  for (const name of ['fillText', 'strokeText', 'measureText'] as const) {
+    const was = proto[name] as (this: Draws, t: string, ...rest: number[]) => unknown;
+    (proto as unknown as Record<string, unknown>)[name] = function (this: Draws, t: string, ...rest: number[]) {
+      return was.call(this, say.say(tidy(String(t)), 'canvas') ?? t, ...rest);
+    };
+  }
+}
+const page = globalThis as { __ALGOGLYPH_TEXTS__?: Texts; __ALGOGLYPH_OWN__?: string[]; __ALGOGLYPH_SAY__?: Say };
+let held: { say: Say; again: () => void } | null = null;
+const asked = new Map<string, Promise<void>>();
+
+/** Set up the page's lookup with the shared table, which the page loaded before the app. */
+export function holdAll(texts: Texts = page.__ALGOGLYPH_TEXTS__ ?? {}): Say {
+  const say = new Say(texts);
+  setPage(say);
+  page.__ALGOGLYPH_SAY__ = say; // the browser gate reads what is missing
+  for (const c of [globalThis.CanvasRenderingContext2D, globalThis.OffscreenCanvasRenderingContext2D]) if (c) holdCanvas(say, c.prototype);
+  held = { say, again: holdPage(say, document.documentElement).again };
+  return say;
+}
+
+/** The table of a wing or a screen, once; the page shows its words as soon as it is here. */
+export function loadTexts(area: string): Promise<void> {
+  const own = area.startsWith('p/') ? area.slice(2) : '';
+  if (own && !page.__ALGOGLYPH_OWN__?.includes(own)) return Promise.resolve();
+  let job = asked.get(area);
+  if (!job) {
+    job = fetch(`${BASE}${LANG}/texts/${area}.json`).then(async (r) => {
+      if (!r.ok) return; // an area without a table of its own
+      held?.say.add(await r.json() as Texts);
+      held?.again();
+    }).catch(() => { asked.delete(area); }); // offline: English, and asked for again with the next visit
+    asked.set(area, job);
+  }
+  return job;
+}

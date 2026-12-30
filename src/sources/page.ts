@@ -7,6 +7,8 @@ import { h, CARD } from '../core/dom';
 import { sourceView, sourceViews, sourcesHref, type Algorithm, type ChapterView, type SourceView } from '../core/sources';
 import { source } from '../core/catalogue';
 
+/** A work is cited in its own language: the lookup leaves it alone, a screen reader reads it as English. */
+const WORK = { lang: 'en', translate: 'no' };
 const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const LIVE = `${BADGE} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300`;
@@ -92,8 +94,8 @@ function list(): HTMLElement {
       `The ${views.length} works the catalogue cites, from its own citations. A work whose algorithms are inventoried chapter by chapter shows its chapters and how much of each is live; the others list what cites them.`),
     h('div', { class: 'grid gap-4 md:grid-cols-2 xl:grid-cols-3' }, ...views.map((v) => h('a', {
       href: v.href, class: `${CARD} block p-4 hover:bg-gray-50 dark:hover:bg-gray-700`, 'data-source-card': v.source.id },
-      h('h2', { class: 'mb-1 text-base font-semibold text-gray-900 dark:text-white' }, v.source.title),
-      h('p', { class: MUTED }, [v.source.author, v.source.publisher, v.source.year].filter(Boolean).join(' · ')),
+      h('h2', { class: 'mb-1 text-base font-semibold text-gray-900 dark:text-white', ...WORK }, v.source.title),
+      h('p', { class: MUTED, ...WORK }, [v.source.author, v.source.publisher, v.source.year].filter(Boolean).join(' · ')),
       h('p', { class: 'mt-2 text-sm text-gray-900 dark:text-white' }, `${v.cited} entr${v.cited === 1 ? 'y' : 'ies'}: ${v.live} live, ${v.planned} planned`),
       v.inventoried ? h('p', { class: MUTED }, `${v.chapters.length} chapters inventoried, ${v.coveredChapters} with a live algorithm`) : null,
       h('div', { class: 'mt-2' }, bar(v.live, v.cited, v.source.title))))));
@@ -107,9 +109,9 @@ function detail(id: string, f: Filter): HTMLElement {
   const chapters = v.chapters.filter((c) => !f.chapter || c.n === f.chapter);
   return h('div', { class: 'min-w-0 wrap-anywhere', 'data-source-page': id },
     crumbs(['Sources', '#/sources'], [s.title]),
-    h('h1', { class: 'mb-1 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white' }, s.title),
+    h('h1', { class: 'mb-1 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white', ...WORK }, s.title),
     h('p', { class: 'mb-2 text-sm text-gray-700 dark:text-gray-300' },
-      [s.author, s.publisher, s.year, s.kind].filter(Boolean).join(' · '), ' ',
+      h('span', WORK, [s.author, s.publisher, s.year, s.kind].filter(Boolean).join(' · ')), ' ',
       s.url ? h('a', { href: s.url, class: LINK, rel: 'noopener' }, 'Publisher page') : null),
     v.inventoried ? h('p', { class: 'mb-2 text-sm text-gray-600 dark:text-gray-300', 'data-inventory-note': '' },
       'An inventory lists the work\'s algorithms by chapter and section, each one a catalogue entry; the citations, counts and links here are derived from it.') : null,

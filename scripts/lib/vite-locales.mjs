@@ -1,14 +1,17 @@
 // Writes the app's page in every other language (rule project.bilingual-site): <locale>/index.html,
 // derived from the built index.html, and assets/catalogue-<locale>.js, the catalogue's titles and
-// summaries in it. Same bundle, same routes: only the texts, the head and the way to the root differ.
+// summaries in it with the texts every page may show, and <locale>/texts/<area>.json, the
+// texts of one wing or screen (src/core/say-page.ts loads it with that page). Same bundle, same routes: only the texts, the head and the way to the root differ.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { SITE } from '../../src/core/site.ts';
 import { mapHtml } from './html-i18n.mjs';
+import { loadCatalogue } from './catalogue.mjs';
+import { areaFile, catalogueTexts, costs, lessonTexts, packageTexts, readTexts, tables, toolTitles } from './say.mjs';
 import { LOCALE_DIR, LOCALES, OG_LOCALE, overlay, PIVOT, readLocale, readUi } from './site-i18n.mjs';
 
 export const overlayFile = (locale) => `assets/catalogue-${locale}.js`;
-export const overlayScript = (map) => `globalThis.__ALGOGLYPH_OVERLAY__=${JSON.stringify(overlay(map))};\n`;
+export const overlayScript = (map, texts = {}, own = []) => `globalThis.__ALGOGLYPH_OVERLAY__=${JSON.stringify(overlay(map))};\nglobalThis.__ALGOGLYPH_TEXTS__=${JSON.stringify(texts)};\nglobalThis.__ALGOGLYPH_OWN__=${JSON.stringify(own)};\n`;
 
 /** The built page in `locale`; throws on a text without a translation, so no build ships a mix. */
 export function localePage(html, locale, ui, site = SITE) {
@@ -36,6 +39,12 @@ export function localePage(html, locale, ui, site = SITE) {
   return `${out.slice(0, at)}<script defer src="../${overlayFile(locale)}"></script>\n  ${out.slice(at)}`;
 }
 
+/** The wing of an algorithm, by its id. */
+export function wings(root, model = loadCatalogue(root, { code: false }).model) {
+  const of = new Map(model.entries.map((e) => [e.id, e.taxonomy.split('/')[0]]));
+  return (id) => of.get(id);
+}
+
 export function localesPlugin() {
   let root = process.cwd();
   let outDir = 'dist';
@@ -48,10 +57,24 @@ export function localesPlugin() {
       sequential: true,
       handler() {
         const html = readFileSync(join(outDir, 'index.html'), 'utf8');
+        let said;
+        const { model } = loadCatalogue(root, { code: false });
         for (const locale of LOCALES.filter((l) => l !== PIVOT)) {
           mkdirSync(join(outDir, LOCALE_DIR[locale]), { recursive: true });
           writeFileSync(join(outDir, LOCALE_DIR[locale], 'index.html'), localePage(html, locale, readUi(root, locale)));
-          writeFileSync(join(outDir, overlayFile(locale)), overlayScript(readLocale(root, locale)));
+          const own = packageTexts(root, locale, model);
+          const { shared, ...areas } = tables(said ??= catalogueTexts(root, wings(root)), readTexts(root, locale));
+          const map = readLocale(root, locale);
+          const titles = toolTitles(root, map);
+          for (const area of ['home', 'ide']) areas[area] = { ...titles, ...areas[area] };
+          // a block that shows an algorithm carries its title
+          areas.flow = { ...Object.fromEntries(model.entries.filter((e) => e.status === 'live' && map.get(e.id)?.title).map((e) => [e.title, map.get(e.id).title])), ...areas.flow };
+          areas.browse = { ...costs(model, own), ...areas.browse }; // a card says what its algorithm costs
+          areas.book = { ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
+          writeFileSync(join(outDir, overlayFile(locale)), overlayScript(map, shared, Object.keys(own)));
+          mkdirSync(join(outDir, LOCALE_DIR[locale], 'texts/p'), { recursive: true });
+          for (const [id, texts] of Object.entries(own)) writeFileSync(join(outDir, areaFile(locale, `p/${id}`)), JSON.stringify(texts));
+          for (const [area, texts] of Object.entries(areas)) writeFileSync(join(outDir, areaFile(locale, area)), JSON.stringify(texts));
         }
       },
     },

@@ -457,6 +457,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   function renderPreview(t: Tab) {
     const self = `#/p/${opts.id}`;
     const link = linker(names, { self, ids: CATALOGUE.entries.map((x) => x.id) });
+    // a file is shown in the language it is written in
+    preview.lang = /\bcs\.md$/.test(t.path) ? 'cs' : 'en';
+    preview.translate = false;
     preview.innerHTML = renderDoc(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` }).html;
     if (t.path === data?.plate.docs) preview.append(citedSection());
     enhanceBlocks(preview);

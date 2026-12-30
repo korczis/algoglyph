@@ -3,6 +3,7 @@
 import type p5 from 'p5';
 import { ramp, rampInto, type RGB } from '../../core/palette';
 import type { PlateContext } from '../../core/plate';
+import { cut } from '../../core/say';
 import { OP, S, type Ev, type PartKind, type Trace } from './trace';
 
 /** The one colour the shading loop writes into, cell after cell. */
@@ -236,9 +237,7 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
       p.fill(fg[0], fg[1], fg[2], 190);
       p.textSize(lfs);
       p.textAlign(p.LEFT, p.CENTER);
-      let lab = q.label;
-      while (lab.length > 3 && p.textWidth(lab) > gw - 6) lab = lab.slice(0, -2);
-      p.text(lab === q.label ? lab : `${lab}…`, x, cy + u / 2);
+      p.text(cut(q.label, (t) => p.textWidth(t) <= gw - 6, '…', 3), x, cy + u / 2);
     }
     p.textAlign(p.CENTER, p.CENTER);
     const x0 = x + gw; const avail = w - gw;
@@ -313,8 +312,7 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
           p.fill(fg[0], fg[1], fg[2], 170);
           p.textSize(Math.max(6, ch * 0.55));
           p.textAlign(p.RIGHT, p.CENTER);
-          let s = q.rowHead[r] ?? '';
-          while (s.length > 2 && p.textWidth(s) > headW - 4) s = s.slice(0, -1);
+          const s = cut(q.rowHead[r] ?? '', (x) => p.textWidth(x) <= headW - 4, '', 2);
           p.text(s, x0 + headW - 4, ty + ch / 2);
           p.textAlign(p.CENTER, p.CENTER);
         }
@@ -358,8 +356,7 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
           p.noStroke();
           const c = ink(f);
           p.fill(c[0], c[1], c[2], s === S.dim ? 110 : 255);
-          let t = q.cells[i];
-          while (t.length > 2 && p.textWidth(t) > widths[i] - u * 0.4) t = t.slice(0, -1);
+          const t = cut(q.cells[i], (x) => p.textWidth(x) <= widths[i] - u * 0.4, '', 2);
           p.text(t, lx + widths[i] / 2, ly + chh / 2 + 0.5);
           pos.set(`${k}:${i}`, [lx + widths[i] / 2, ly + chh / 2]);
           lx += widths[i] + 3;
@@ -381,8 +378,6 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
     p.fill(fg[0], fg[1], fg[2], 210);
     p.textSize(Math.max(9, Math.min(13, u * 0.55)));
     p.textAlign(p.LEFT, p.CENTER);
-    let s = b.note;
-    while (s.length > 4 && p.textWidth(s) > w) s = s.slice(0, -2);
-    p.text(s === b.note ? s : `${s}…`, x, Math.min(y + h - u * 0.5, cy + u * 0.5));
+    p.text(cut(b.note, (t) => p.textWidth(t) <= w, '…', 4), x, Math.min(y + h - u * 0.5, cy + u * 0.5));
   }
 }

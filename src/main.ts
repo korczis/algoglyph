@@ -17,6 +17,7 @@ import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartL
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
 import { BASE, LANG, localeHref, shareHref } from './core/base';
+import { areasOf } from './core/say';
 import { citationHref, sourcesHref, sourceViews } from './core/sources';
 import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
@@ -61,7 +62,10 @@ reloadOnStaleChunk();
 
 const LOG_STEPS = 1000;
 
-const THUMB_CACHE = 'algoglyph:thumb:v3';
+const THUMB_CACHE = `algoglyph:thumb:v3${LANG === 'en' ? '' : `:${LANG}`}`;
+// the texts of the code in the page's language (ADR 0057); an English page loads none of it
+let loadTexts: (area: string) => Promise<void> = () => Promise.resolve();
+const wingTexts = (id: string) => Promise.all(areasOf('plate', entry(id)?.path[0]).map(loadTexts));
 const FACTS = facts(CATALOGUE);
 const LIVE = ENTRIES.filter((e) => e.status === 'live');
 // the home page's wing gallery: every wing, with its featured plate (src/landing/wings.ts)
@@ -862,6 +866,7 @@ Alpine.data('app', () => ({
     const r = parseRoute(location.hash);
     // another list opens at its top, however far down the page the link was; Back and Forward come to
     // an entry this page has already marked, and return to the place the reader left
+    for (const area of areasOf(r.view, entry(r.id)?.path[0], !r.key && !r.facet && !r.collection, r.id)) void loadTexts(area);
     const list = r.view === 'browse' ? `browse ${r.key} ${r.facet ?? ''} ${!!r.collection}` : '';
     const moved = browseList !== undefined && list !== browseList;
     browseList = list;
@@ -1669,7 +1674,7 @@ Alpine.data('app', () => ({
     thumbs?.add(id);
   },
   async renderThumb(id: string, signal: AbortSignal) {
-    const p = await loadPlate(id);
+    const [p] = await Promise.all([loadPlate(id), wingTexts(id)]);
     if (!p || signal.aborted) return;
     const { thumbnail } = await stageModule();
     if (signal.aborted) return;
@@ -1742,7 +1747,11 @@ Alpine.data('wingGallery', () => {
 });
 
 window.Alpine = Alpine;
-Alpine.start();
+if (LANG === 'en') Alpine.start();
+else {
+  void import('./core/say-page').then((m) => { m.holdAll(); loadTexts = m.loadTexts; })
+    .catch(console.warn).then(() => Alpine.start());
+}
 // the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only
 if (import.meta.env.PROD) void registerOffline(undefined, BASE);
 // WebMCP (ADR 0016): where the browser offers document.modelContext, every capability is an
