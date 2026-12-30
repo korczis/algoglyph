@@ -1960,7 +1960,7 @@ try {
       // a finger's targets, a field's text and the page's width on a phone (rule
       // project.one-control-one-code-block): one page of every kind, in Czech too, with all that opens
       if (!desktop && alone('targets', label)) {
-        await guarded(`${label} targets`, async () => auditTargets({ context, base, label, page, fail, log, routes: await routesOnce(context, label) }));
+        await guarded(`${label} targets`, () => auditTargets({ context, base, label, page, fail, log }));
       }
       lap(label, 'json');
       // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)

@@ -76,14 +76,17 @@ function measure({ minPx, textPx, page }) {
 
 export const sizes = (p, cfg = config) => p.evaluate(measure, { minPx: cfg.min_px, textPx: cfg.min_text_px, page: p.viewportSize().width });
 
-/** Wait until the page has the controls it will have: the same number twice, and some of its own. */
+/** Wait until the page has the controls it will have: the same number three times, and some of its own. */
 async function settled(p) {
   let last = -1;
+  let same = 0;
   for (let i = 0; i < config.settle_tries; i++) {
     await p.waitForTimeout(config.settle_ms);
     const { judged, own } = await sizes(p);
     const loading = await p.locator('[aria-busy="true"]:visible').count();
-    if (own && judged === last && !loading) return;
+    same = own && judged === last && !loading ? same + 1 : 0;
+    // a long page adds its cards in steps, and a busy machine can take a second between two
+    if (same === 2) return;
     last = judged;
   }
   throw new Error(`its controls still change after ${config.settle_tries * config.settle_ms} ms`);
@@ -121,8 +124,12 @@ export function judge({ small, text, over }, kind, allowed = config.allowed, use
 /** What opens on a page, by the attribute that says so: a drawer, a pane, a menu. */
 const OPENERS = 'button[aria-expanded="false"][aria-controls]:not([data-copy]), [data-drawer-toggle], [data-flow-pane-toggle], [data-flow-share]';
 
-/** One page: as it arrives, with every fold open, and with each drawer, pane and menu open in turn. */
-export async function judgePage(p, where, kind, { fail, used, full }) {
+/**
+ * One page: as it arrives, with every fold open, and with each drawer, pane and menu open in turn.
+ * `frame` holds what has been opened of the site's own frame (the navbar and the sidebar), which is the
+ * same on every page of a language and is opened once.
+ */
+export async function judgePage(p, where, kind, { fail, used, full, frame = new Set() }) {
   await settled(p);
   const said = new Set();
   let judged = 0;
@@ -140,7 +147,12 @@ export async function judgePage(p, where, kind, { fail, used, full }) {
   for (let i = 0; i < n; i++) {
     const b = p.locator(OPENERS).nth(i);
     if (!(await b.isVisible().catch(() => false))) continue;
-    const name = await b.evaluate((e) => (e.getAttribute('aria-label') || e.textContent).trim());
+    const [name, shared, away] = await b.evaluate((e) => [(e.getAttribute('aria-label') || e.textContent).trim(),
+      Boolean(e.closest('nav.fixed, #sidebar')), e.getBoundingClientRect().right <= 0]);
+    if (shared && frame.has(name)) continue;
+    if (shared) frame.add(name);
+    // what stands in the closed drawer is reached by opening it
+    if (away) { await p.click('[data-drawer-toggle]', { timeout: 5000 }).catch(() => undefined); await p.waitForTimeout(400); }
     await b.click({ timeout: 5000 }).catch(() => undefined);
     await p.waitForTimeout(400);
     await look(` with "${name}" open`);
@@ -185,27 +197,54 @@ export async function staticPages(base) {
 }
 
 /** The section: Czech and the static pages by kind, every page with what opens on it. */
-export async function auditTargets({ context, base, label, page, fail, log, routes }) {
+/**
+ * One route of every kind the site's own links reach from the home page, however far: a page of each
+ * kind is read for its links, so a kind nothing typed here names is found and judged.
+ */
+export async function kindRoutes(p, base) {
+  const found = new Map([['#/', '#/']]);
+  for (const [, route] of found) {
+    await p.goto(base + route, { waitUntil: 'load' });
+    await settled(p);
+    const links = await p.evaluate(() => [...document.querySelectorAll('a[href^="#/"]')].map((a) => a.getAttribute('href').split('?')[0]));
+    for (const l of links) if (!found.has(kindOf(l))) found.set(kindOf(l), l);
+  }
+  return [...found.values()];
+}
+
+export async function auditTargets({ context, base, label, page, fail, log }) {
+  const began = Date.now();
   await targetsControl(context, fail);
-  const app = onePerKind(routes);
+  const reader = await page(context, `${label} kinds`);
+  const app = await kindRoutes(reader, base);
+  await reader.close();
   const statics = onePerKind(await staticPages(base));
   if (!statics.length) fail(label, 'the build\'s sitemap lists no static page, so none was judged');
   const used = new Set();
   const all = [...app.flatMap((r) => [r, `cs/${r}`]), ...statics];
   let judged = 0;
-  for (const path of all) {
-    const where = `${label} ${path}`;
-    const p = await page(context, where);
-    try {
-      await p.goto(base + path, { waitUntil: 'load' });
-      const kind = kindOf(path.replace(/^cs\/(?=#)/, ''));
-      judged += await judgePage(p, where, kind, { fail, used, full: true });
-    } catch (e) {
-      fail(where, `not judged: ${e.message.split('\n')[0]}`);
-    } finally {
-      await p.close().catch(() => {});
+  // one frame a language: its words differ, so its widths do
+  const frames = { en: new Set(), cs: new Set() };
+  const left = [...all];
+  const slow = [];
+  const worker = async () => {
+    for (let path = left.shift(); path !== undefined; path = left.shift()) {
+      const t0 = Date.now();
+      const where = `${label} ${path}`;
+      const p = await page(context, where);
+      try {
+        await p.goto(base + path, { waitUntil: 'load' });
+        const kind = kindOf(path.replace(/^cs\/(?=#)/, ''));
+        judged += await judgePage(p, where, kind, { fail, used, full: true, frame: frames[path.startsWith('cs/') ? 'cs' : 'en'] });
+      } catch (e) {
+        fail(where, `not judged: ${e.message.split('\n')[0]}`);
+      } finally {
+        await p.close().catch(() => {});
+        slow.push([Date.now() - t0, path]);
+      }
     }
-  }
+  };
+  await Promise.all(Array.from({ length: config.pages_at_once }, worker));
   for (const a of config.allowed) if (!used.has(a)) fail(label, `the list allows ${a.max} ${a.role} on ${a.kind}, and none is there: remove the entry`);
-  log(`${label} targets: ${judged} controls on ${all.length} pages of ${app.length + statics.length} kinds`);
+  log(`${label} targets: ${judged} controls on ${all.length} pages of ${app.length + statics.length} kinds, ${config.pages_at_once} at a time, in ${((Date.now() - began) / 1000).toFixed(0)} s; slowest ${slow.sort((a, b) => b[0] - a[0]).slice(0, 4).map(([ms, r]) => `${r} ${(ms / 1000).toFixed(0)} s`).join(', ')}`);
 }

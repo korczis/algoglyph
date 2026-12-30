@@ -14,6 +14,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, resolve } from 'node:path';
 import { stringify } from 'yaml';
 import { parsePost } from './lib/blog.mjs';
+import { judge as judgeTargets, sizes } from './lib/audit-targets.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { CONFIG, findings, judge, readBaseline, shrink } from './lib/papers.mjs';
 import { paperFiles } from './lib/vite-papers.mjs';
@@ -117,6 +118,8 @@ async function inBrowser(dist, files) {
             dead: [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')).filter((h) => !document.getElementById(h.slice(1))), links: [...document.querySelectorAll('a[href]')].map((a) => a.href) };
         });
         views++;
+        // every paper, not one of them: what a paper folds away differs from package to package
+        if (width === 390) for (const t of judgeTargets({ ...await sizes(page), over: 0 }, 'papers/')) out.push(`${at}: ${t}`);
         if (seen.over > 0) out.push(`${at}: overflows by ${seen.over} px`);
         if (seen.dark !== (colorScheme === 'dark')) out.push(`${at}: does not follow the theme`);
         for (const v of seen.axe) out.push(`${at}: axe ${v}`);

@@ -1330,7 +1330,7 @@
                     <template x-for="o in q.options.concat([{ value: '', label: 'Not sure' }])" :key="q.id + ':' + (o.value || 'unsure')">
                       <div class="flex items-center min-h-6">
                         <input type="radio" :id="'guess-' + q.id + '-' + (o.value || 'unsure')" :name="'guess-' + q.id" :value="o.value" :checked="guesses[q.id] === o.value" @change="guesses[q.id] = o.value" :disabled="guessLocked()" class="w-6 h-6 shrink-0 text-primary-600 bg-gray-100 border-gray-300 focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
-                        <label :for="'guess-' + q.id + '-' + (o.value || 'unsure')" class="text-sm font-medium text-gray-900 ms-2 dark:text-gray-300" x-text="o.label"></label>
+                        <label :for="'guess-' + q.id + '-' + (o.value || 'unsure')" class="inline-flex items-center grow text-sm font-medium text-gray-900 ms-2 max-sm:min-w-11 max-sm:min-h-11 dark:text-gray-300" x-text="o.label"></label>
                       </div>
                     </template>
                     </div>
@@ -1373,7 +1373,7 @@
               </template>
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
                 <p class="text-sm text-gray-500 dark:text-gray-400" x-text="current ? current.summary : (currentLab ? currentLab.summary : '')"></p>
-                <a x-show="capabilityOf(current)" x-cloak data-capability :href="capabilitiesUrl" class="bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" :title="'Computed by the runtime capability ' + (capabilityOf(current) ? capabilityOf(current).id : '') + '; its contract is in capabilities.json'" x-text="capabilityOf(current) ? capabilityOf(current).id + ' v' + capabilityOf(current).contract_version : ''"></a>
+                <a x-show="capabilityOf(current)" x-cloak data-capability :href="capabilitiesUrl" class="inline-flex items-center max-sm:min-h-11 bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" :title="'Computed by the runtime capability ' + (capabilityOf(current) ? capabilityOf(current).id : '') + '; its contract is in capabilities.json'" x-text="capabilityOf(current) ? capabilityOf(current).id + ' v' + capabilityOf(current).contract_version : ''"></a>
                 <div x-show="charts.length" x-cloak class="btn-group" role="group" aria-label="Where the charts sit (C)">
                   <button type="button" data-layout-choice="beside" @click="setLayout('beside')" :aria-pressed="layout === 'beside'" class="btn-segment">Beside</button>
                   <button type="button" data-layout-choice="over" @click="setLayout('over')" :aria-pressed="layout === 'over'" class="btn-segment">Over</button>

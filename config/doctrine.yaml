@@ -130,8 +130,9 @@ browser:
 targets:
   min_px: 44
   min_text_px: 16
-  settle_ms: 1000    # the controls are counted this often until two counts agree
+  settle_ms: 1000    # the controls are counted this often until three counts agree
   settle_tries: 45
+  pages_at_once: 4
   allowed:
     - kind: '#/flow'
       role: circle.cursor-grab

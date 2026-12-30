@@ -437,7 +437,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const syms: Symbol[] = outline(active.text, active.record.lang);
     outlineList.replaceChildren(...(syms.length ? syms.map((s) => h('li', {},
       h('button', {
-        type: 'button', 'data-ide-symbol': s.name, class: 'w-full px-2 py-0.5 text-left font-mono truncate rounded hover:bg-gray-100 dark:hover:bg-gray-700',
+        type: 'button', 'data-ide-symbol': s.name, class: 'w-full px-2 py-0.5 max-sm:min-h-11 text-left font-mono truncate rounded hover:bg-gray-100 dark:hover:bg-gray-700',
         style: `padding-left:${0.5 + s.depth * 0.75}rem`, title: `${s.kind} ${s.name}, line ${s.line}`,
         onclick: () => (md && s.kind === 'heading' ? scrollHeading(s.name) : goLine(s.line)),
       }, h('span', { class: 'text-gray-500 dark:text-gray-400' }, `${s.kind} `), s.name))) : [h('li', { class: `${MUTED} px-2` }, 'No symbols in this file')]));

@@ -99,12 +99,12 @@ ${body.includes('data-shell-copy') ? COPY_SCRIPT : ''}
 <main id="main" class="max-w-screen-xl px-4 py-6 mx-auto lg:py-10">
 <nav class="mb-5 overflow-x-auto" aria-label="${w.crumbs}"><ol class="inline-flex items-center gap-2 text-sm whitespace-nowrap">
 ${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page" class="text-gray-600 dark:text-gray-300">${esc(c.name)}</li>`
-    : `<li><a class="inline-flex items-center text-gray-700 min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white" href="${up}${esc(c.path)}">${esc(c.name)}</a></li><li aria-hidden="true" class="text-gray-500">/</li>`)).join('\n')}
+    : `<li><a class="inline-flex items-center min-w-11 text-gray-700 min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white" href="${up}${esc(c.path)}">${esc(c.name)}</a></li><li aria-hidden="true" class="text-gray-500">/</li>`)).join('\n')}
 </ol></nav>
 ${body}
 </main>
 <footer class="bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-gray-600 dark:text-gray-300"><span>${w.foot}</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center min-h-11 hover:underline" href="${up}${PAPERS_DIR}/">${w.papers}</a><a class="inline-flex items-center min-h-11 hover:underline" href="${up}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">${w.source}</a></span></div>
+<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-gray-600 dark:text-gray-300"><span>${w.foot}</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${PAPERS_DIR}/">${w.papers}</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">${w.source}</a></span></div>
 </footer>
 </body>
 </html>
@@ -140,7 +140,7 @@ export const missing = (what) => `<p><strong>Not here yet.</strong> ${esc(what)}
 function theorem(p, t, n) {
   const says = t.says ? markdown(t.says, { up: '../../', from: p.proofs.file }) : '';
   return `<div class="p-4 my-4 border border-gray-200 rounded-lg dark:border-gray-700" id="${esc(t.name)}" data-theorem="${esc(t.name)}">
-<p class="flex flex-wrap items-center gap-2 !mt-0"><strong>Theorem ${n}</strong> <a href="${REPO}${p.proofs.file}#L${t.line}"><code>${esc(t.name)}</code></a> <span class="${t.open ? YELLOW : GREEN}">${t.open ? 'open goal' : 'proved in Lean'}</span></p>
+<p class="flex flex-wrap items-center gap-2 !mt-0"><strong>Theorem ${n}</strong> <a class="link-alone" href="${REPO}${p.proofs.file}#L${t.line}"><code>${esc(t.name)}</code></a> <span class="${t.open ? YELLOW : GREEN}">${t.open ? 'open goal' : 'proved in Lean'}</span></p>
 ${says}${blockFor('en')(t.statement, 'lean', { numbers: false })}
 </div>`;
 }
@@ -160,11 +160,11 @@ export function paperSections(p, lacks) {
       + (p.definitions.assumptions.length ? `<h3>Assumptions</h3>${list(p.definitions.assumptions)}` : ''),
     method: `${md(p.method.explanation)}<h3>Steps</h3>${md(p.method.steps)}`
       + `<h3>Listing</h3><p>The script that runs on the site, on the command line and as an MCP tool is one file, <a href="${REPO}algorithms/${p.id}/algorithm.rhai"><code>algorithm.rhai</code></a>.</p><details><summary>Show its ${p.listing.split('\n').length - 1} lines</summary>${blockFor('en')(p.listing, 'rhai')}</details>`
-      + (p.hooks.length ? `<h3>Extend it</h3><p>These functions are called on a run's own events, without a rebuild. The oracle judges the answer they cannot change.</p>${p.hooks.map((k) => `<details><summary><code>${esc(k.file)}</code></summary>${blockFor('en')(k.source, 'rhai')}<p><a href="../../#/ide/${p.id}?hooks=${k.name}">Run ${esc(k.name)} on ${esc(p.title)}</a></p></details>`).join('')}` : ''),
+      + (p.hooks.length ? `<h3>Extend it</h3><p>These functions are called on a run's own events, without a rebuild. The oracle judges the answer they cannot change.</p>${p.hooks.map((k) => `<details><summary><code>${esc(k.file)}</code></summary>${blockFor('en')(k.source, 'rhai')}<p><a class="link-alone" href="../../#/ide/${p.id}?hooks=${k.name}">Run ${esc(k.name)} on ${esc(p.title)}</a></p></details>`).join('')}` : ''),
     complexity: `<p><strong>${esc(p.complexity.bound)}</strong></p>${md(p.complexity.reading)}`,
     theorems: pr ? `<p>Stated and proved in <a href="${REPO}${pr.file}"><code>${esc(pr.file)}</code></a>, compiled by the pinned Lean 4 in every build. The theorems are about a model of the algorithm; the limitations below say what that leaves open.</p>`
       + pr.main.map((t, i) => theorem(p, t, i + 1)).join('')
-      + (pr.lemmas.length ? `<details><summary>Lemmas on the way: ${pr.lemmas.length}</summary><ul>${pr.lemmas.map((t) => `<li><a href="${REPO}${pr.file}#L${t.line}"><code>${esc(t.name)}</code></a></li>`).join('')}</ul></details>` : '')
+      + (pr.lemmas.length ? `<details><summary>Lemmas on the way: ${pr.lemmas.length}</summary><ul>${pr.lemmas.map((t) => `<li><a class="link-alone" href="${REPO}${pr.file}#L${t.line}"><code>${esc(t.name)}</code></a></li>`).join('')}</ul></details>` : '')
       + (pr.cases ? `<p><span class="${GREEN}">case by case</span> Lean also proves the model's answer on each of ${pr.cases} reference cases, in <a href="${REPO}${pr.caseFile}"><code>${esc(pr.caseFile)}</code></a>.</p>` : '') : '',
     evaluation: `<p>The script runs on ${p.evaluation.cases.length} reference cases, and an oracle that shares no code with it judges every answer${p.evaluation.refused ? `; ${p.evaluation.refused} more requests must be refused` : ''}.</p>`
       + `<h3>What the oracle checks</h3>${list(p.evaluation.properties.map((x) => `\`${x.id}\`: ${x.says}`))}`

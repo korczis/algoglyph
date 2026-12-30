@@ -45,7 +45,7 @@ function algoRow(a: Algorithm): HTMLElement {
   return h('tr', { class: 'border-b dark:border-gray-700', 'data-algorithm': a.entry.id },
     h('td', { class: 'px-4 py-3 font-mono text-sm text-gray-900 dark:text-white whitespace-nowrap' }, a.section ? `§${a.section}` : 'chapter'),
     h('td', { class: 'px-4 py-3 text-sm text-gray-700 dark:text-gray-300' }, a.name),
-    h('td', { class: 'px-4 py-3 text-sm' }, h('a', { href: l.entry, class: LINK, 'data-entry-link': a.entry.id }, a.entry.title)),
+    h('td', { class: 'px-4 py-3 text-sm' }, h('a', { href: l.entry, class: 'link-tap min-w-40 underline', 'data-entry-link': a.entry.id }, a.entry.title)),
     h('td', { class: 'px-4 py-3' }, h('span', { class: a.entry.status === 'live' ? LIVE : PLANNED, 'data-status': a.entry.status }, a.entry.status)),
     h('td', { class: 'px-4 py-3' }, h('div', { class: 'flex flex-wrap gap-1.5' }, ...tags)));
 }
