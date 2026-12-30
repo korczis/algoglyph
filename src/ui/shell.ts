@@ -12,7 +12,7 @@
 import { h, LINK } from '../core/dom';
 import { BTN, BTN_PRIMARY } from '../ide/ui';
 import { rhaiDriver } from '../ide/model';
-import { renderDiagrams } from '../ide/diagrams';
+import { renderFigures } from '../ide/figures';
 import { renderMarkdown, type Rendered, type RenderOptions } from '../ide/markdown';
 import type { Lang, Provenance } from '../ide/sources';
 import { workerClient, type LabClient } from '../livebook/client';
@@ -245,7 +245,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     } else if (f.render && f.lang === 'markdown') {
       const art = h('article', { class: 'ag-markdown px-4 py-3 text-sm', 'data-shell-doc': f.id });
       art.innerHTML = renderDoc(text, f.render).html;
-      void renderDiagrams(art);
+      void renderFigures(art);
       content.append(art);
     } else if (f.lang === 'json') {
       // a JSON file is the JSON view: Compact, Pretty or Tree, its paths, Maximize

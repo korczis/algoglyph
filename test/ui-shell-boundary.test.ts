@@ -18,7 +18,9 @@ const ALLOWED: Record<string, readonly string[]> = {
   json: SHELL,
   highlight: [...SHELL, 'src/ide/languages.ts'],
   markdown: ['src/ui/shell.ts', 'src/ide/markdown.ts'],
-  marked: ['src/ide/markdown.ts'],
+  // the formulas' gate finds a document's fences with the lexer, and renders nothing
+  marked: ['src/ide/markdown.ts', 'scripts/lib/formulas.mjs'],
+  formula: ['scripts/lib/formulas.mjs'],
   // the grammar that colours a heading, and the outline of a document's headings
   parser: ['src/ide/languages.ts', 'src/ide/model.ts'],
 };
@@ -30,6 +32,7 @@ const RULES: { what: keyof typeof ALLOWED | 'library'; re: RegExp; label: string
   { what: 'json', re: /\b(codeBlock|codeBlockHtml|codeLinesHtml)\([^;]*,\s*['"]json['"]/, label: 'JSON shown as a static block, not in the JSON view' },
   { what: 'marked', re: /from\s+['"]marked['"]/, label: 'the Markdown library imported outside its renderer' },
   { what: 'parser', re: /#\{\d(,\d?)?\}/, label: 'a Markdown parser of its own (a heading\'s pattern)' },
+  { what: 'formula', re: /from\s+['"](temml|katex|mathjax)[^'"]*['"]|<math[\s>]/, label: 'a formula typeset outside scripts/lib/formulas.mjs (ADR 0056)' },
   { what: 'library', re: /from\s+['"](highlight\.js|prismjs|shiki|markdown-it|remark|micromark|showdown|@shikijs\/[\w-]+)['"]/, label: 'a second highlighter or Markdown library' },
 ];
 
@@ -133,6 +136,7 @@ describe('every code or Markdown surface uses the terminal shell', () => {
       'src/x/b.ts': "import { marked } from 'marked';\nhighlightToHtml(code, 'rust');\nrenderMarkdown(md, {});",
       'src/x/c.ts': "import hljs from 'highlight.js';\n// a comment naming h('pre') is not one",
       'src/x/d.ts': "box.append(codeBlock(JSON.stringify(v, null, 2), 'json', { label: 'value' }));\ncodeBlock(text, 'rust');",
+      'src/x/f.ts': "import katex from 'katex';\nel.innerHTML = '<math><mi>x</mi></math>';",
       'src/x/e.ts': 'const head = /^(#{3,6})\\s+(.*)$/.exec(line);\nconst rhai = "#{ x: 1 }";',
       'src/ui/shell.ts': "const ok = h('pre', {});",
       'index.html': '<pre>1</pre>\n<pre>2</pre>\n<!-- <pre> in a comment -->',
@@ -143,6 +147,7 @@ describe('every code or Markdown surface uses the terminal shell', () => {
       'src/x/b.ts:1:marked', 'src/x/b.ts:2:highlight', 'src/x/b.ts:3:markdown',
       'src/x/c.ts:1:library',
       'src/x/d.ts:1:json',
+      'src/x/f.ts:1:formula', 'src/x/f.ts:2:formula',
       'src/x/e.ts:1:parser',
       // the landing holds none of its own
       'index.html:1:pre', 'index.html:2:pre',

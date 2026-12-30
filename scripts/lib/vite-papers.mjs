@@ -1,11 +1,12 @@
 // Writes papers/ and blog/ into the build (ADR 0041): one static page per contracted algorithm and
 // per post, with their indexes, before the sitemap and the offline list are derived from the output.
 // Production builds only. A post or a paper the gate would refuse fails the build.
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { blogIndex, BLOG_DIR, paperPage, papersIndex, postPage } from './papers-html.mjs';
 import { facts, posts } from './blog.mjs';
 import { loadCatalogue } from './catalogue.mjs';
+import { documents, FONT, fontCovers, formulaFindings } from './formulas.mjs';
 import { findings, judge, papers, PAPERS_DIR, readBaseline } from './papers.mjs';
 
 /** `{ files, errors }`: every page by its path, and why the build may not have them. */
@@ -13,7 +14,7 @@ export function paperFiles(root, model, css) {
   const all = papers(root, model);
   const hooks = readdirSync(join(root, 'hooks')).filter((f) => f.endsWith('.rhai')).length;
   const blog = posts(root, facts(all, hooks));
-  const errors = [...findings(all, readBaseline(root)), ...blog.errors];
+  const errors = [...findings(all, readBaseline(root)), ...blog.errors, ...formulaFindings(documents(root), fontCovers(readFileSync(join(root, FONT))))];
   if (errors.length) return { files: {}, errors, papers: all, posts: blog.posts };
   const files = { [`${PAPERS_DIR}/index.html`]: papersIndex(all, css), [`${BLOG_DIR}/index.html`]: blogIndex(blog.posts, css) };
   for (const p of all) files[`${PAPERS_DIR}/${p.id}/index.html`] = paperPage(p, judge(p), css);

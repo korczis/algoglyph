@@ -27,8 +27,8 @@ translates:
   param.start: "sha256:c669f195923a6359"
   param.target: "sha256:a2ad3633010ef438"
   motivation: "sha256:745e82d400852ed7"
-  steps: "sha256:74373833f186f409"
-  complexity-interpretation: "sha256:09ea9657a33aa09d"
+  steps: "sha256:a9d51918ee4b022e"
+  complexity-interpretation: "sha256:c626acaa1bbec4a2"
   experiment: "sha256:c47073856e309fcc"
   teaching: "sha256:1254d52c8663e4d3"
   accessibility: "sha256:9db14e5fb9ccff73"
@@ -130,9 +130,23 @@ Plánovače tras, směrovací protokoly sítí i hledání cest ve hrách se pta
 
 Cestu přečteš od cíle zpět po rodičích.
 
+```math
+d(s) = 0, \qquad d(v) = \min_{(u,v) \in E} \bigl( d(u) + c(u,v) \bigr)
+```
+
+Počátek nestojí nic. Každý další vrchol stojí nejmenší ze součtů ceny vrcholu, z něhož do něj hrana vede,
+a ceny té hrany.
+
 ## complexity-interpretation
 
 Mez počítá operace s haldou, ne sekundy. Každé zlepšující uvolnění vloží jednu položku, takže fronta drží nejvýše E položek a každé vložení či výběr stojí O(log E) = O(log V) porovnání. Běh hlásí přesně, kolik vrcholů uzavřel (`expansions`), kolik položek vložil (`pushed`) a kolik zastaralých položek zahodil (`stale_skipped`); líné mazání vyměňuje tyto zastaralé výběry za haldu, která nikdy nepotřebuje operaci snížení klíče. Zastavení u cíle často uzavře jen část grafu.
+
+```math
+\log E \le \log V^2 = 2 \log V
+```
+
+Graf bez rovnoběžných hran má nejvýše V² hran, takže logaritmus počtu hran je nejvýše dvojnásobek
+logaritmu počtu vrcholů.
 
 ## experiment
 

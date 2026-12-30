@@ -369,6 +369,25 @@
 .ag-markdown .ag-mermaid > svg { display: block; margin: 0 auto; height: auto; }
 .ag-markdown .ag-mermaid-caption { font-size: 0.8125rem; text-align: center; color: var(--color-gray-600); }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-mermaid-caption { color: var(--color-gray-400); }
+/* a display formula (src/ui/formula.ts, ADR 0056): ruled, numbered, scrolling on its own. The font has
+   the letters and signs formulas use and is read only by a page that shows one */
+@font-face { font-family: 'STIX Two Math'; src: url('/fonts/stix-two-math.woff2') format('woff2'); font-display: swap; }
+.ag-markdown .ag-formula { margin: 1.25em 0; scroll-margin-top: 1rem; border-block: 1px solid var(--color-gray-200); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula { border-color: var(--color-gray-700); }
+.ag-formula-row { display: flex; align-items: center; gap: 0.5rem; }
+.ag-formula-math { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 0.75rem 0.25rem; }
+.ag-formula-math:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: -2px; }
+/* centred while it fits; a wider one starts at its start, which `safe` keeps in reach */
+.ag-formula[data-formula="set"] .ag-formula-math { display: flex; justify-content: safe center; }
+.ag-formula math { flex: none; display: block math; font-family: 'STIX Two Math', math; font-size: 1.25rem; font-style: normal; line-height: normal; color: var(--color-gray-900); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula math { color: var(--color-white); }
+.ag-markdown a.ag-formula-number { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; }
+.ag-markdown .ag-formula-number:hover { text-decoration: underline; }
+.ag-formula figcaption { padding-bottom: 0.75rem; font-size: 0.875rem; color: var(--color-gray-600); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula figcaption { color: var(--color-gray-300); }
+/* a bound in a line of text, such as O(E log V): Unicode, never broken inside a bracket by the browser */
+.bound { font-weight: 600; font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
+@media print { .ag-markdown .ag-formula { break-inside: avoid; } .ag-formula-math { overflow: visible; } }
 .ag-markdown ul { list-style: disc; padding-left: 1.5em; }
 .ag-markdown ol { list-style: decimal; padding-left: 1.5em; }
 .ag-markdown a { color: var(--color-primary-700); font-weight: 500; text-decoration: underline; }

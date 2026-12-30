@@ -8,9 +8,14 @@
 // derived figure (a plate's relations, relationsDiagram). Pure: test/ide-links.test.ts.
 import { Marked, type Tokens } from 'marked';
 import { codeBlockHtml } from '../ui/shell-model';
+import { LANG } from '../core/base';
+import { formulas } from '../ui/formula';
 import { markAlone } from './alone';
 import { escapeHtml, fenceLang } from './languages';
 import { anchor, resolveDocLink, type Linker } from './links';
+
+/** For what teaches the renderer a block of its own (src/ui/formula.ts). */
+export type { MarkedExtension, Tokens } from 'marked';
 
 export interface Heading { depth: number; text: string; id: string }
 
@@ -123,6 +128,8 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
       },
     },
   });
+  // the app loads no typesetter: src/ide/figures.ts puts in what the build typeset
+  marked.use(formulas({ count: { n: 0 }, typeset: () => null, idPrefix: opts.idPrefix, lang: LANG, href: opts.anchorHref }));
   const html = markAlone(marked.parse(body) as string);
   return { html, headings, front };
 }

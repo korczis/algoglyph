@@ -9,7 +9,7 @@ import { h } from '../core/dom';
 import { linker, nameIndex, type Name } from '../ide/links';
 import { NAMES_FILE_PATH } from '../ide/model';
 import { siteBase } from '../mcp/card';
-import { renderDiagrams } from '../ide/diagrams';
+import { renderFigures } from '../ide/figures';
 import { renderDoc } from '../ui/shell';
 
 const ids = CATALOGUE.entries.map((e) => e.id);
@@ -27,7 +27,7 @@ export function prose(md: string): HTMLElement {
   const idPrefix = `prose-${++blocks}-`;
   const render = () => {
     box.innerHTML = renderDoc(md, { path: '', untrusted: true, fragment: true, idPrefix, linker: linker(names, { ids }) }).html;
-    void renderDiagrams(box);
+    void renderFigures(box);
     if (whole) box.dataset.bookProse = 'linked';
   };
   render();

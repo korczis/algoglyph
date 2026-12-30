@@ -16,6 +16,7 @@ import { stringify } from 'yaml';
 import { parsePost } from './lib/blog.mjs';
 import { judge as judgeTargets, sizes } from './lib/audit-targets.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { documents, FONT, fontCovers, formulaFindings, formulasOf } from './lib/formulas.mjs';
 import { CONFIG, findings, judge, readBaseline, shrink } from './lib/papers.mjs';
 import { paperFiles } from './lib/vite-papers.mjs';
 
@@ -66,6 +67,16 @@ if (args.includes('--negative-control')) {
   say('a post with a reference it never cites', post(good.replace('[1](#ref-1)', '')).length > 0);
   say('a post that cites nothing listed', post(good.replace('C', '[2](#ref-2)')).length > 0);
   say('a post with an unknown fact', post(good.replace('C', '{{plates}}')).length > 0);
+  const covers = fontCovers(readFileSync(join(root, FONT)));
+  const formula = (md, path = 'docs/x.md', docs = {}) => formulaFindings({ ...docs, [path]: md }, covers).length;
+  const math = (tex, words = 'One is less than two, always.') => `\`\`\`math\n${tex}\n\`\`\`\n\n${words}\n`;
+  if (formula(math('1 < 2'))) { ok = false; log('a whole formula is refused'); }
+  say('a formula without words', formula(math('1 < 2', '')) === 1);
+  say('a formula that is not TeX Temml knows', formula(math('\\nosuch{1}')) === 1);
+  say('a formula the font cannot draw', formula(math('\\mathfrak{A}')) === 1);
+  say('a formula inside a list', formula('- a\n\n  ```math\n  1 < 2\n  ```\n') === 1);
+  say('a formula that differs between the languages', formula(math('1 < 2'), 'algorithms/x/i18n/en.md', { 'algorithms/x/i18n/cs.md': math('1 < 3') }) === 1);
+  say('a formula one language lacks', formula(math('1 < 2'), 'algorithms/x/i18n/cs.md') === 1);
   process.exit(ok ? 0 : 1);
 }
 
@@ -85,7 +96,7 @@ log(`${made.papers.length} papers and ${made.posts.length} posts; ${made.papers.
 async function inBrowser(dist, files) {
   const { chromium } = await import('playwright-core');
   const axe = readFileSync(resolve('node_modules/axe-core/axe.min.js'), 'utf8');
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml' };
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
   const fileOf = (path) => join(dist, path.endsWith('/') ? `${path}index.html` : path);
   const server = createServer((req, res) => {
     const file = fileOf(decodeURIComponent(new URL(req.url, 'http://host').pathname));
@@ -100,6 +111,7 @@ async function inBrowser(dist, files) {
   const out = [];
   const links = new Set();
   let views = 0;
+  let set = 0;
   try {
     await Promise.all([[390, 'light'], [390, 'dark'], [1280, 'light'], [1280, 'dark']].map(async ([width, colorScheme]) => {
       const context = await browser.newContext({ viewport: { width, height: 844 }, colorScheme });
@@ -113,8 +125,12 @@ async function inBrowser(dist, files) {
         await page.evaluate(axe);
         const seen = await page.evaluate(async () => {
           for (const d of document.querySelectorAll('details')) d.open = true;
+          await document.fonts.ready;
           const r = await globalThis.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
-          return { over: document.documentElement.scrollWidth - innerWidth, dark: document.documentElement.classList.contains('dark'), axe: r.violations.map((v) => `${v.id}: ${v.nodes[0].target}`),
+          return {
+            formulas: [...document.querySelectorAll('.ag-formula')].filter((f) => !f.querySelector('math') || f.querySelector('math').getBoundingClientRect().height < 12 || !f.querySelector('figcaption').textContent.trim()).map((f) => f.id),
+            shown: document.querySelectorAll('.ag-formula').length, font: [...document.fonts].some((x) => /STIX/.test(x.family) && x.status === 'loaded'),
+            over: document.documentElement.scrollWidth - innerWidth, dark: document.documentElement.classList.contains('dark'), axe: r.violations.map((v) => `${v.id}: ${v.nodes[0].target}`),
             dead: [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href')).filter((h) => !document.getElementById(h.slice(1))), links: [...document.querySelectorAll('a[href]')].map((a) => a.href) };
         });
         views++;
@@ -122,6 +138,9 @@ async function inBrowser(dist, files) {
         if (width === 390) for (const t of judgeTargets({ ...await sizes(page), over: 0 }, 'papers/')) out.push(`${at}: ${t}`);
         if (seen.over > 0) out.push(`${at}: overflows by ${seen.over} px`);
         if (seen.dark !== (colorScheme === 'dark')) out.push(`${at}: does not follow the theme`);
+        for (const id of seen.formulas) out.push(`${at}: ${id} is not typeset, or says nothing in words`);
+        if (seen.font !== seen.shown > 0) out.push(`${at}: ${seen.shown} formula(s), and the font for them was ${seen.font ? '' : 'not '}loaded`);
+        if (width === 390 && colorScheme === 'light') set += seen.shown;
         for (const v of seen.axe) out.push(`${at}: axe ${v}`);
         for (const h of seen.dead) out.push(`${at}: ${h} leads nowhere on the page`);
         for (const l of seen.links) if (l.startsWith(base)) links.add(l);
@@ -139,6 +158,8 @@ async function inBrowser(dist, files) {
     const plate = /^#\/(?:p|ide)\/([^?]+)/.exec(hash)?.[1];
     if (plate && !model.entries.some((e) => e.id === plate)) out.push(`${hash} is linked and names no entry`);
   }
-  log(`${views} page views, ${links.size} local links`);
+  const want = Object.entries(documents(root)).filter(([p]) => p.endsWith('/i18n/en.md') || p.startsWith('content/')).flatMap(([, t]) => formulasOf(t)).length;
+  if (set !== want) out.push(`${set} formulas stand on the pages, and their sources hold ${want}`);
+  log(`${views} page views, ${set} formulas, ${links.size} local links`);
   return out;
 }

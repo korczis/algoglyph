@@ -27,6 +27,13 @@ is A*.
 
 The path is read back from the target along the parents.
 
+```math
+d(s) = 0, \qquad d(v) = \min_{(u,v) \in E} \bigl( d(u) + c(u,v) \bigr)
+```
+
+The start costs nothing. Every other vertex costs the least, over the edges that lead into it, of the
+cost of the edge's tail plus the cost of the edge.
+
 ## complexity-interpretation
 
 The bound counts heap operations, not seconds. Every improving relaxation pushes once, so the
@@ -35,6 +42,13 @@ reports exactly how many vertices it settled (`expansions`), how many entries it
 and how many stale entries it dropped (`stale_skipped`); lazy deletion trades those stale pops for
 a heap that never needs a decrease-key operation. Stopping at the target often settles only part
 of the graph.
+
+```math
+\log E \le \log V^2 = 2 \log V
+```
+
+A graph without parallel edges has at most V² edges, so the logarithm of the number of edges is at most
+twice the logarithm of the number of vertices.
 
 ## experiment
 

@@ -27,6 +27,7 @@ import { workerClient, type LabClient } from '../livebook/client';
 import { siteBase } from '../mcp/card';
 import { mountContractPanel, type ContractPanel } from './contract-panel';
 import { renderDiagrams } from './diagrams';
+import { renderFigures } from './figures';
 import { languageOf } from './languages';
 import { diagramHtml, relationsDiagram } from './markdown';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
@@ -459,7 +460,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const link = linker(names, { self, ids: CATALOGUE.entries.map((x) => x.id) });
     preview.innerHTML = renderDoc(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` }).html;
     if (t.path === data?.plate.docs) preview.append(citedSection());
-    void renderDiagrams(preview);
+    void renderFigures(preview);
     preview.querySelectorAll<HTMLAnchorElement>('[data-heading-link]').forEach((a) => a.addEventListener('click', (ev) => {
       ev.preventDefault();
       st.h = a.dataset.headingLink ?? '';
