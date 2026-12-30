@@ -4,7 +4,7 @@
 import * as echarts from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import { describe, expect, it } from 'vitest';
-import { chartOption, drawChart } from '../src/core/charts';
+import { chartOption, drawChart, resizeChart } from '../src/core/charts';
 import type { Chart } from '../src/core/plate';
 
 const option = (points: [number, number][], more: Partial<Chart['series'][number]> = {}, log = false) => chartOption({
@@ -41,7 +41,7 @@ describe('the names at the ends of the lines', () => {
       return ends.flatMap((_, i) => texts.filter((t) => t[3] === NAMES[i] && Number(t[2]) > 30).map((t) => Math.round(Number(t[2]))));
     };
     const seen = draws.map((ends) => { drawChart(chart, chartOf(ends), 'light'); return read(ends); });
-    chart.resize({ width: width + 200, height: 320 });
+    resizeChart(chart, { width: width + 200, height: 320 });
     seen.push(read(draws.at(-1)!));
     chart.dispose();
     return seen;
@@ -62,5 +62,45 @@ describe('the names at the ends of the lines', () => {
   it('keep the order of their lines when these end close together', () => {
     const [at] = heights(310, [100, 99, 98, 0]);
     expect(at).toEqual([40, 54, 68, BOTTOM]);
+  });
+});
+
+describe('the words of a chart', () => {
+  const LONG: Chart = { title: 't', x: { label: 'čas od začátku záznamu v sekundách, jak jej udává kamera' }, y: { label: 'úhel v lokti ve stupních, 180 je natažená paže' },
+    series: [{ name: 'naměřeno, po 60 snímcích', points: [[0, 0], [35, 90]] }, { name: 'vyhlazeno filtrem jednoho eura', points: [[0, 0], [35, 60]] }] };
+  /** Each text of a drawn chart with its box: SVG places it by its anchor and, for an axis's side, turned. */
+  const boxes = (svg: string) => [...svg.matchAll(/<text([^>]*)>([^<]*)</g)].map(([, a, text]) => {
+    const w = echarts.format.getTextRect(text).width;
+    const from = /text-anchor="middle"/.test(a) ? -w / 2 : /text-anchor="end"/.test(a) ? -w : 0;
+    const m = /matrix\(([^)]*)\)/.exec(a)?.[1].split(/[ ,]+/).map(Number);
+    const [x, y] = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(a)?.slice(1).map(Number) ?? [m?.[4] ?? 0, m?.[5] ?? 0];
+    const turned = !!m && Math.abs(m[1]) > 0.5;
+    return turned ? { text, left: x, right: x, top: y - w / 2, bottom: y + w / 2 } : { text, left: x + from, right: x + from + w, top: y, bottom: y };
+  });
+  const draw = (c: Chart, width: number, height = 260) => {
+    const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height });
+    drawChart(chart, c, 'light');
+    return { chart, texts: () => boxes(chart.renderToSVGString()) };
+  };
+  const past = (texts: ReturnType<typeof boxes>, width: number, height = 260) => texts.filter((t) => t.left < 0 || t.right > width || t.top < 0 || t.bottom > height).map((t) => t.text);
+
+  it.each([[1, 250], [2, 250], [1, 310], [2, 310], [2, 900]])('of %i lines stay inside its edges at %i px', (n, width) => {
+    const { chart, texts } = draw({ ...LONG, series: LONG.series.slice(0, n) }, width);
+    expect(past(texts(), width)).toEqual([]);
+    const said = texts().map((t) => t.text).join(' ');
+    for (const s of LONG.series.slice(0, n)) for (const word of s.name.split(' ')) expect(said).toContain(word);
+    for (const word of `${LONG.x.label} ${LONG.y.label}`.split(' ')) expect(said).toContain(word);
+    chart.dispose();
+  });
+
+  it('move from the lines to the legend and back as the chart changes its width', () => {
+    const { chart } = draw(LONG, 900);
+    const ends = () => (chart.getOption().series as { endLabel?: { show?: boolean } }[]).filter((s) => s.endLabel?.show).length;
+    expect(ends()).toBe(2);
+    resizeChart(chart, { width: 250, height: 260 });
+    expect(ends()).toBe(0);
+    resizeChart(chart, { width: 900, height: 260 });
+    expect(ends()).toBe(2);
+    chart.dispose();
   });
 });

@@ -8,6 +8,7 @@ import { AriaComponent, GridComponent, LegendComponent, TooltipComponent } from 
 import * as echarts from 'echarts/core';
 import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
+import { chartRoom, ITEM_GAP, LINE, MARK } from './chart-room';
 import { spread } from './end-labels';
 import { INK, SERIES } from './ink';
 import type { Chart, Theme } from './plate';
@@ -17,16 +18,22 @@ echarts.use([GraphChart, LineChart, ScatterChart, GridComponent, TooltipComponen
 const fmt = (v: number) => (Math.abs(v) >= 1e5 || (Math.abs(v) > 0 && Math.abs(v) < 1e-2)
   ? v.toExponential(2) : v.toLocaleString('en-US', { maximumFractionDigits: 3 }));
 
-/** What ECharts is asked to draw for a chart. */
-export function chartOption(c: Chart, theme: Theme) {
+const textWidth = (s: string) => echarts.format.getTextRect(s).width;
+/** The size a chart is laid out for before it has one. */
+const PANEL = { width: 640, height: 320 };
+
+/** What ECharts is asked to draw for a chart of this size. */
+export function chartOption(c: Chart, theme: Theme, size = PANEL) {
   const ink = INK[theme];
   const many = c.series.length;
+  const names = c.series.map((s) => s.name);
+  const room = chartRoom({ names, ending: many <= 4 ? c.series.filter((s) => s.kind !== 'scatter').map((s) => s.name) : [], x: c.x.label, y: c.y.label }, size, textWidth);
   const axis = (a: Chart['x'], name: string) => ({
     type: a.log ? 'log' as const : 'value' as const,
     name,
     nameLocation: 'middle' as const,
     nameGap: 28,
-    nameTextStyle: { color: ink.secondary },
+    nameTextStyle: { color: ink.secondary, ...(name.includes('\n') ? { lineHeight: LINE } : {}) },
     axisLabel: { color: ink.secondary, formatter: (v: number) => fmt(v) },
     axisLine: { lineStyle: { color: ink.grid } },
     splitLine: { lineStyle: { color: ink.grid } },
@@ -36,8 +43,11 @@ export function chartOption(c: Chart, theme: Theme) {
     animation: false,
     aria: { enabled: true, label: { description: `${c.title}: ${c.y.label} against ${c.x.label}.` } },
     textStyle: { color: ink.primary, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' },
-    grid: { left: 56, right: many <= 4 ? 96 : 16, top: many >= 2 ? 40 : 16, bottom: 44, containLabel: false },
-    legend: many >= 2 ? { type: 'scroll', top: 0, textStyle: { color: ink.secondary }, itemWidth: 14, itemHeight: 4 } : undefined,
+    grid: { ...room.grid, containLabel: false },
+    legend: room.legend === 'none' ? undefined : {
+      type: room.legend === 'paged' ? 'scroll' as const : 'plain' as const, top: 0, itemWidth: MARK, itemHeight: 4, itemGap: ITEM_GAP,
+      textStyle: { color: ink.secondary, lineHeight: LINE }, formatter: (name: string) => room.names[names.indexOf(name)] ?? name,
+    },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'cross', label: { formatter: (p: { value: number }) => fmt(Number(p.value)) } },
@@ -46,8 +56,8 @@ export function chartOption(c: Chart, theme: Theme) {
       borderColor: ink.grid,
       textStyle: { color: ink.primary },
     },
-    xAxis: { ...axis(c.x, c.x.label), nameGap: 26 },
-    yAxis: { ...axis(c.y, c.y.label), nameGap: 44, nameRotate: 90 },
+    xAxis: { ...axis(c.x, room.x), nameGap: 26 },
+    yAxis: { ...axis(c.y, room.y), nameGap: 44, nameRotate: 90 },
     series: c.series.map((s, i) => {
       const color = i < 8 ? SERIES[theme][i] : ink.muted;
       const scatter = s.kind === 'scatter';
@@ -66,7 +76,7 @@ export function chartOption(c: Chart, theme: Theme) {
         lineStyle: scatter ? undefined : { width: 2, color },
         itemStyle: { color, opacity: scatter && !s.size ? 0.55 : 1 },
         emphasis: { focus: 'series', lineStyle: { width: 3 } },
-        endLabel: many <= 4 && !scatter ? { show: true, formatter: '{a}', color: ink.secondary } : undefined,
+        endLabel: room.ends && !scatter ? { show: true, formatter: '{a}', color: ink.secondary } : undefined,
       };
     }),
   };
@@ -77,13 +87,13 @@ const END_LABEL = 14;
 
 /** Draw a chart on an instance; the names at the ends of its lines keep clear of one another at any size. */
 export function drawChart(chart: echarts.ECharts, c: Chart, theme: Theme): void {
-  const option = chartOption(c, theme);
+  const option = chartOption(c, theme, { width: chart.getWidth(), height: chart.getHeight() });
   const named = option.series.flatMap((s, i) => (s.endLabel && s.data.length ? [i] : []));
   // asked at every layout, a resize included: only then is it known where the lines end
   const labelLayout = ({ seriesIndex }: { seriesIndex: number }) => {
     const ends = named.map((i) => {
       const [x, y] = chart.convertToPixel({ seriesIndex: i }, option.series[i].data.at(-1)!);
-      return { x, y, width: echarts.format.getTextRect(option.series[i].name).width };
+      return { x, y, width: textWidth(option.series[i].name) };
     });
     const moved = spread(ends, END_LABEL, option.grid.top, chart.getHeight() - option.grid.bottom);
     const at = named.indexOf(seriesIndex);
@@ -91,13 +101,26 @@ export function drawChart(chart: echarts.ECharts, c: Chart, theme: Theme): void 
     return at < 0 ? {} : { y: ends[at].y + moved[at] };
   };
   chart.setOption({ ...option, series: option.series.map((s) => (s.endLabel ? { ...s, labelLayout } : s)) }, { notMerge: true });
+  drawn.set(chart, { c, theme });
+}
+
+/** What each instance shows, for a change of its size. */
+const drawn = new WeakMap<echarts.ECharts, { c: Chart; theme: Theme }>();
+
+/** Give a chart the size of its element: its words find their room again when that is another one. */
+export function resizeChart(chart: echarts.ECharts, size?: { width: number; height: number }): void {
+  const [width, height] = [chart.getWidth(), chart.getHeight()];
+  chart.resize(size);
+  const now = drawn.get(chart);
+  if (now && (chart.getWidth() !== width || chart.getHeight() !== height)) drawChart(chart, now.c, now.theme);
 }
 
 export function renderChart(el: HTMLElement, c: Chart, theme: Theme): void {
   let chart = echarts.getInstanceByDom(el);
   if (!chart) {
     chart = echarts.init(el, undefined, { renderer: 'canvas' });
-    new ResizeObserver(() => chart?.resize()).observe(el);
+    const mine = chart;
+    new ResizeObserver(() => resizeChart(mine)).observe(el);
   }
   drawChart(chart, c, theme);
 }

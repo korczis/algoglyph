@@ -229,7 +229,9 @@ axe and without overflow, the charts never covering the side column or the artic
 offset, and at 1440 px the canvas and the first chart in view at once in beside and over, in full
 screen too (plate and lab), the overlay inside the canvas, the choice surviving a reload, `C`
 cycling it, `C` doing nothing on a plate that publishes no chart, and at 1280 px a chart or the
-readouts beside every picture.
+readouts beside every picture. A chart's words stay inside it (`src/core/chart-room.ts`): a name too
+long for the end of its line moves to the legend, an axis's name breaks into lines, and the same
+section refuses a word past the edge at 390 and 1280 px.
 
 ### WebAssembly
 

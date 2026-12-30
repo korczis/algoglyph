@@ -122,6 +122,7 @@ import { auditFlowCells, auditLeave, auditLock, auditProse, auditReach, auditShi
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditCharts, rest } from './lib/audit-charts.mjs';
+import { auditChartWords } from './lib/audit-chart-words.mjs';
 import { enterFull, leaveFull, proveDropOut } from './lib/audit-fullscreen.mjs';
 import { auditPlatePage, plateLink } from './lib/audit-plate-page.mjs';
 import { auditContract, contractSample } from './lib/audit-contract.mjs';
@@ -1731,6 +1732,7 @@ try {
         await guarded(`${label} plate page`, () => auditPlatePage({ context: lc, base, label, page, fail, log, axe, desktop }));
         // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
         await guarded(`${label} charts`, () => auditCharts({ context: lc, base, label, page, fail, log }));
+        await guarded(`${label} chart words`, () => auditChartWords({ context: lc, base, label, page, fail, log, desktop }));
         await lc.close();
       }
 
