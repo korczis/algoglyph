@@ -96,6 +96,7 @@ import * as m_quick_union from './quick-union.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
 import * as m_raised_cosine_pulse_shaping from './raised-cosine-pulse-shaping.mjs';
+import * as m_ray_casting_bvh from './ray-casting-bvh.mjs';
 import * as m_rds_block_sync from './rds-block-sync.mjs';
 import * as m_rejection_sampling from './rejection-sampling.mjs';
 import * as m_roots_and_logarithms from './roots-and-logarithms.mjs';
@@ -223,6 +224,7 @@ export const MODULES = {
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,
   'raised-cosine-pulse-shaping.mjs': m_raised_cosine_pulse_shaping,
+  'ray-casting-bvh.mjs': m_ray_casting_bvh,
   'rds-block-sync.mjs': m_rds_block_sync,
   'rejection-sampling.mjs': m_rejection_sampling,
   'roots-and-logarithms.mjs': m_roots_and_logarithms,

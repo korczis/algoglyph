@@ -272,7 +272,6 @@ owed:
   randomized-bst: [tests, rhai, lines, judged, lean, contract, docs]
   randomized-quicksort: [tests, rhai, lines, judged, lean, contract, docs]
   rate-processes: [rhai, lines, judged, lean, contract, docs]
-  ray-casting-bvh: [rhai, lines, judged, lean, contract, docs]
   rays-and-lenses: [rhai, lines, judged, lean, contract, docs]
   reaction-time: [rhai, lines, judged, lean, contract, docs]
   recurrence-plot: [rhai, lines, judged, lean, contract, docs]
