@@ -15,6 +15,7 @@ import {
   serverFacts, toolDocument, toolFile,
 } from '../src/mcp-routes/routes';
 import { answerPost, bodyLine, mcpRoute, serveMcp, type McpServe } from '../src/mcp-routes/serve';
+import { czechWords } from '../scripts/lib/tool-words.mjs';
 import { labExamples, mcpRouteFiles, mcpRoutes } from '../scripts/lib/vite-mcp-routes.mjs';
 
 const LAB = readFileSync('src/wasm/algoglyph_lab.wasm');
@@ -22,7 +23,7 @@ const host = () => new CapabilityHost(new WebAssembly.Instance(new WebAssembly.M
 const manifest = JSON.parse(readFileSync('public/capabilities.json', 'utf8'));
 const SITE = 'https://korczis.github.io/algoglyph/';
 const SCOPE = SITE;
-const INPUT = { revision: 'abc123', site: SITE, lab: 'assets/algoglyph_lab-x.wasm', install: `curl -fsSL ${SITE}install.sh | sh`, examples: {}, css: 'assets/index-y.css' };
+const INPUT = { revision: 'abc123', site: SITE, lab: 'assets/algoglyph_lab-x.wasm', install: `curl -fsSL ${SITE}install.sh | sh`, examples: {}, css: 'assets/index-y.css', words: czechWords() };
 
 describe('static routes', () => {
   const files = mcpRouteFiles({ lab: LAB, labUrl: 'assets/algoglyph_lab-x.wasm', revision: 'abc123', css: 'assets/index-y.css' });
@@ -31,7 +32,7 @@ describe('static routes', () => {
 
   it('publishes the card twice, tools.json, one file per tool and the index', () => {
     const tools = JSON.parse(files[TOOLS_FILE]).tools as { name: string }[];
-    expect(Object.keys(files).sort()).toEqual([CARD_FILE, SERVER_FILE, TOOLS_FILE, INDEX_FILE, ...tools.map((t) => toolFile(t.name))].sort());
+    expect(Object.keys(files).sort()).toEqual([CARD_FILE, SERVER_FILE, TOOLS_FILE, INDEX_FILE, `cs/${INDEX_FILE}`, ...tools.map((t) => toolFile(t.name))].sort());
     expect(files[SERVER_FILE]).toBe(files[CARD_FILE]);
     expect(tools.map((t) => t.name)).toEqual(manifest.capabilities.map((c: { id: string }) => c.id.replaceAll('.', '_')));
   });
@@ -68,12 +69,22 @@ describe('static routes', () => {
 
   it('the index lists every tool, escaped, with the page\'s stylesheet', () => {
     expect(files[INDEX_FILE]).toContain('href="../assets/index-y.css"');
-    for (const c of manifest.capabilities) expect(files[INDEX_FILE]).toContain(`href="tools/${c.id.replaceAll('.', '_')}.json"`);
+    for (const c of manifest.capabilities) expect(files[INDEX_FILE]).toContain(`href="../mcp/tools/${c.id.replaceAll('.', '_')}.json"`);
     const card = serverCard(serverFacts(server), INPUT);
     const page = indexPage(card, [{ name: '<x>', title: 'a & b', description: '"q"', inputSchema: {}, outputSchema: {}, annotations: {} }], '');
     expect(page).toContain('&#60;x&#62;');
     expect(page).toContain('a &#38; b');
     expect(page).not.toContain('rel="stylesheet"');
+    const cs = files[`cs/${INDEX_FILE}`];
+    expect(cs).toContain('<html lang="cs"');
+    expect(cs).toContain('<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Cesty MCP</h1>');
+    expect(cs).toContain('href="../../mcp/tools.json"');
+    // a tool's Czech comes from its package and the tables; one without any stays English and says so
+    expect(cs).toContain('<td class="px-4 py-3">Laboratoř union-find</td>');
+    const odd = indexPage(card, [{ name: 'x', title: 'Nobody wrote this', description: 'd', inputSchema: {}, outputSchema: {}, annotations: {} }], '', 'cs', INPUT.words);
+    expect(odd).toContain('<td class="px-4 py-3" lang="en">Nobody wrote this</td>');
+    expect(indexPage(card, [], '', 'cs')).toContain('<html lang="cs"');
+    for (const p of [files[INDEX_FILE], cs]) expect(p.match(/hreflang="(?:en|cs|x-default)"/g)).toHaveLength(5);
   });
 
   it('is reproducible, and the examples are the lab\'s own', () => {

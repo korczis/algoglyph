@@ -34,6 +34,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { SITE } from '../src/core/site.ts';
 import { installLine } from '../src/mcp/manifest.ts';
+import { czechWords } from './lib/tool-words.mjs';
 import {
   ANSWERED_BY, CARD_FILE, INDEX_FILE, MCP_ENDPOINT, ROUTES_SCHEMA, SERVER_FILE, TOOLS_FILE, rawResult, routeFiles, rpc, toolFile,
 } from '../src/mcp-routes/routes.ts';
@@ -151,7 +152,7 @@ const examples = Object.fromEntries(JSON.parse(labAsk(JSON.stringify({ op: 'mani
   .result.capabilities.map((c) => [c.id.replaceAll('.', '_'), c.examples ?? []]));
 const css = (await get(INDEX_FILE)).match(/href="\.\.\/(assets\/index-[^"]+\.css)"/)?.[1] ?? '';
 check(css && html.includes(css), `${INDEX_FILE} links ${css || 'no stylesheet'}, which the page does not use`);
-const want = routeFiles(lab, { revision, site: SITE, lab: labPath, install: installLine(SITE), examples, css });
+const want = routeFiles(lab, { revision, site: SITE, lab: labPath, install: installLine(SITE), examples, css, words: czechWords() });
 const served = {};
 for (const file of Object.keys(want)) {
   try {

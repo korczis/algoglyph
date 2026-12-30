@@ -325,11 +325,19 @@ jobs:
       # rule project.site-files: derived from this build, every address resolves, planted defects
       # refused; the 404 page opened in Chromium, served as Pages serves it (issue #159)
       - name: robots.txt, sitemap.xml, llms.txt and 404.html (scripts/site-files-check.mjs)
+        env:
+          AUDIT_COVERAGE: ${{ runner.temp }}/v8-language
         run: |
           node scripts/site-i18n.mjs --dist dist
           AUDIT_CHANNEL='' node scripts/site-i18n-browser.mjs --dist dist
           node scripts/site-files-check.mjs --negative-control
           AUDIT_CHANNEL='' node scripts/site-files-check.mjs --dist dist
+      - name: Upload the languages' V8 coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: v8-language
+          path: ${{ runner.temp }}/v8-language
+          if-no-files-found: error
       # rule project.pages-are-papers: every paper and post has its sections, a gap is listed, planted
       # defects refused; every page opened in Chromium at both widths and themes (ADR 0041)
       - name: Papers and blog (scripts/papers.mjs)

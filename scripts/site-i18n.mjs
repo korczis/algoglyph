@@ -2,17 +2,24 @@
 // The gate of the bilingual site (rule project.bilingual-site).
 //   node scripts/site-i18n.mjs                      every text has its Czech, fresh and whole; every page head is its own
 //   node scripts/site-i18n.mjs --negative-control   a planted defect of every class is refused
+//   node scripts/site-i18n.mjs --owed <area>        the texts of the code still owed in an area (a wing, a screen), one per line
+//   node scripts/site-i18n.mjs --pay                takes what is translated, or said no more, off the owed list
 //   node scripts/site-i18n.mjs --dist [dir]         the built files: pages, twins, cards, language switch
 //   node scripts/site-i18n.mjs --todo               the units with no or a stale translation, with the pin to write
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { mapHtml, texts } from './lib/html-i18n.mjs';
 import { CODES, DIR, fingerprint, format, judge, LOCALE_DIR, LOCALES, localise, packageTitle, PIVOT, readLocale, readUi, UI_FILE, units } from './lib/site-i18n.mjs';
+import { areaFile, CATALOGUE_FILE, catalogueDebt, catalogueTexts, declared, judgeDebt, judgeTexts, OWED_FILE, packageTexts, readDebt, readOwed, readTexts, SHOWN_FILE, tables, TEXT_CODES, TEXTS_DIR } from './lib/say.mjs';
 import { judgeHeads, pagesOf, routePage } from './lib/site-pages.mjs';
+import { wings } from './lib/vite-locales.mjs';
 
 const root = process.cwd();
 const args = process.argv.slice(2);
+/** Pages in one language only, each with its reason; every other page has its twin or fails the build's check. */
+const ALONE = { '404.html': 'GitHub Pages serves one 404 page for the whole site; it says what happened in both languages' };
 const others = LOCALES.filter((l) => l !== PIVOT);
 
 /** The page's own texts against a locale: one missing, or one the page no longer has. */
@@ -30,6 +37,40 @@ export function judgeUi(html, ui, locale) {
 
 const heads = (model, map) => new Map(LOCALES.flatMap((l) => pagesOf(l === PIVOT ? model : localise(model, map), l).map((p) => [`${LOCALE_DIR[l]}${p.path}`, routePage(p, 'x.css')])));
 
+/** What the trunk owed where this branch left it; null where git cannot say, and then growth is not judged. */
+function owedBefore(locale, file, parse) {
+  const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
+  try { return parse(git('show', `${git('merge-base', 'HEAD', 'origin/main').trim()}:${TEXTS_DIR(locale)}/${file}`)); } catch { return null; }
+}
+
+/** The texts the code declares, against a locale's tables and its owed list. */
+function checkTexts(model) {
+  const want = catalogueTexts(root, wings(root, model));
+  return others.flatMap((l) => {
+    const t = readTexts(root, l);
+    const list = join(root, TEXTS_DIR(l), OWED_FILE);
+    if (args.includes('--pay')) {
+      t.owed = t.owed.filter((k) => want.has(k) && !t.texts.has(k) && !t.same.has(k));
+      writeFileSync(list, `${readFileSync(list, 'utf8').split('\n').filter((x) => x.startsWith('#')).join('\n')}\n${t.owed.join('\n')}\n`);
+    }
+    if (args.includes('--owed')) for (const k of t.owed) if (want.get(k)?.areas.has(args[args.indexOf('--owed') + 1])) console.log(k);
+    const before = owedBefore(l, OWED_FILE, (s) => new Set(readOwed(s)));
+    console.log(`site-i18n: ${l}: ${want.size} texts of the code, ${t.texts.size + t.same.size} translated, ${t.owed.length} owed${before ? ` (${before.size} on the trunk)` : '; the trunk has no list to compare with'}`);
+    const own = packageTexts(root, l, model);
+    const now = catalogueDebt(model, own, new Set([...t.texts.keys(), ...t.same.keys()]));
+    const at = join(root, TEXTS_DIR(l), CATALOGUE_FILE);
+    if (args.includes('--pay')) writeFileSync(at, `# The catalogue's prose without a translation: <entry>.<field> and how many texts. It may only shrink.\n${Object.entries(now).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, n]) => `${k} ${n}`).join('\n')}\n`);
+    const listed = existsSync(at) ? readDebt(readFileSync(at, 'utf8')) : {};
+    const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+    console.log(`site-i18n: ${l}: ${Object.values(own).reduce((n, o) => n + Object.keys(o).length, 0)} texts from ${Object.keys(own).length} packages, ${sum(now)} of the catalogue's prose owed`);
+    const shown = join(root, TEXTS_DIR(l), SHOWN_FILE);
+    const seen = owedBefore(l, SHOWN_FILE, (s) => new Set(readOwed(s)));
+    const grew = seen && existsSync(shown) ? readOwed(readFileSync(shown, 'utf8')).filter((k) => !seen.has(k)) : [];
+    return [...t.errors, ...judgeTexts(want, t, { locale: l, before }), ...judgeDebt(now, listed, owedBefore(l, CATALOGUE_FILE, readDebt)),
+      ...grew.map((k) => ({ code: 'owed-grew', where: `${TEXTS_DIR(l)}/${SHOWN_FILE}`, message: `${JSON.stringify(k)} is new on the list, which may only shrink` }))];
+  });
+}
+
 function check() {
   const { errors, model } = loadCatalogue(root, { code: false });
   const found = errors.map((e) => `[catalogue] ${e}`);
@@ -43,6 +84,7 @@ function check() {
     if (args.includes('--todo')) for (const [k, en] of units(model)) if (map.get(k)?.of !== fingerprint(en)) console.log(`${k}\n  title: ${en.title}\n  summary: ${en.summary}\n  of: ${fingerprint(en)}`);
     if (!out.length) { const h = heads(model, map); found.push(...judgeHeads(h).map((e) => `[head] ${e}`)); console.log(`site-i18n: ${l}: ${map.size} units, ${texts(html).size} page texts, ${h.size} page heads`); }
   }
+  found.push(...checkTexts(model).map(format));
   return found;
 }
 
@@ -66,6 +108,7 @@ function controls() {
   if (judgeUi('<b>Runs in @BROWSER@ today</b>', { texts: { 'Runs in @BROWSER@ today': 'Běží' }, same: [] }, 'cs')[0]?.code !== 'filled') bad.push('a filled value inside a sentence is not found');
   if (judgeUi(`${page}<p translate="no">Chrome 149+</p>`, ui, 'cs').length) bad.push('an element marked translate="no" is read');
   if (mapHtml(page, () => undefined) !== page) bad.push('reading a page changes it');
+  bad.push(...textControls());
   const h = heads(model, good());
   if (judgeHeads(h).length) bad.push(`clean heads are refused: ${judgeHeads(h)[0]}`);
   const [file, text] = [...h][0];
@@ -74,6 +117,38 @@ function controls() {
   }
   return bad;
 }
+
+/** A planted defect of each class of the code's texts. */
+function textControls() {
+  const code = "const a = { label: 'Heap size' }; const b = `${n} ${n === 1 ? 'step' : 'steps'}`; h('p', { class: 'mt-2 flex' }, 'Pick a start'); throw new Error('no such thing');";
+  const keys = declared(code);
+  const bad = [];
+  if ([...keys].sort().join('|') !== 'Heap size|Pick a start|{0} step|{0} steps') bad.push(`the code's texts are read as ${[...keys].join('|')}`);
+  const want = new Map([...keys].map((k) => [k, { areas: new Set(['a']), files: ['x.ts'] }]));
+  const clean = () => ({ texts: new Map([['Heap size', { to: 'Velikost haldy', file: 'x' }], ['{0} step', { to: '{0} krok', file: 'x' }], ['{0} steps', { to: '{0} {0?krok|kroky|kroků}', file: 'x' }]]), same: new Map(), owed: ['Pick a start'] });
+  if (judgeTexts(want, clean()).length) bad.push('clean texts are refused');
+  const plant = { missing: (t) => { t.owed = []; }, orphan: (t) => t.texts.set('Gone now', { to: 'Pryč', file: 'x' }), untranslated: (t) => { t.texts.get('Heap size').to = 'Heap size'; },
+    holes: (t) => { t.texts.get('{0} step').to = 'krok'; }, 'owed-paid': (t) => t.owed.push('Heap size'), 'owed-orphan': (t) => t.owed.push('Gone now'), 'owed-grew': () => {} };
+  for (const c of TEXT_CODES) {
+    const t = clean();
+    plant[c]?.(t);
+    const got = judgeTexts(want, t, { before: c === 'owed-grew' ? new Set() : null }).map((e) => e.code);
+    if (!got.includes(c)) bad.push(`${c} planted in the code's texts, ${got} found`);
+  }
+  const debt = (now, listed, before) => judgeDebt(now, listed, before).map((e) => e.code).join();
+  if (debt({ a: 1 }, { a: 1 }, { a: 1 })) bad.push('a clean list of the catalogue is refused');
+  for (const [code, got] of [['missing', debt({ a: 2 }, { a: 1 })], ['owed-paid', debt({}, { a: 1 })], ['owed-grew', debt({ a: 2 }, { a: 2 }, { a: 1 })]]) if (got !== code) bad.push(`${code} planted in the catalogue's list, ${got} found`);
+  const files = ['index.html', 'cs/index.html', 'papers/x/index.html', 'cs/blog/index.html'];
+  if (loneFiles(files, {}).join() !== 'papers/x/index.html,cs/blog/index.html') bad.push(`pages without a counterpart are read as ${loneFiles(files, {})}`);
+  if (loneFiles(files, { 'papers/x/index.html': 'a reason', 'cs/blog/index.html': 'a reason' }).length) bad.push('a page with a written reason is refused');
+  return bad;
+}
+
+/** The pages of a build in one language only, for which ALONE writes no reason. */
+export const loneFiles = (files, alone = ALONE) => {
+  const has = new Set(files);
+  return files.filter((f) => f.endsWith('.html') && !alone[f] && !has.has(f.startsWith('cs/') ? f.slice(3) : `cs/${f}`));
+};
 
 function dist(dir) {
   const { model } = loadCatalogue(root, { code: false });
@@ -92,6 +167,11 @@ function dist(dir) {
       if (!existsSync(join(dir, p.card)) || statSync(join(dir, p.card)).size < 1000) found.push(`${p.card}: no preview card`);
     }
   }
+  const said = catalogueTexts(root, wings(root, model));
+  for (const l of others) for (const area of Object.keys(tables(said, readTexts(root, l)))) if (area !== 'shared' && !read(areaFile(l, area))) found.push(`${areaFile(l, area)}: not built`);
+  const files = readdirSync(dir, { recursive: true }).map((f) => String(f).replaceAll('\\', '/'));
+  found.push(...loneFiles(files).map((f) => `${f}: no page in the other language, and no reason in ALONE`));
+  for (const l of others) for (const id of Object.keys(packageTexts(root, l, model))) if (!read(areaFile(l, `p/${id}`))) found.push(`${areaFile(l, `p/${id}`)}: not built`);
   console.log(`site-i18n: ${pages.size} built pages read`);
   return [...found, ...judgeHeads(pages)];
 }

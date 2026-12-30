@@ -20,7 +20,7 @@ export const FALLBACK = 'index.html';
  * opened works offline (cache-first).
  */
 export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/', 'og/',
-  'p/', 'c/', 'lab/', 's/', 'cs/texts/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
+  'p/', 'c/', 'lab/', 's/', 'cs/papers/', 'cs/blog/', 'cs/texts/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
 /**
  * The one small file of a LAZY folder that is precached all the same: the names a rendered document
  * links (src/ide/model.ts NAMES_FILE_PATH). Every livebook reads it (src/livebook/prose.ts), and a
@@ -28,7 +28,7 @@ export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/',
  */
 export const KEPT: readonly string[] = ['sources/names.json'];
 /** The LAZY folders that are pages for a reader (ADR 0041), so the sitemap lists them. */
-export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/', 'p/', 'c/', 'lab/', 's/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
+export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/', 'p/', 'c/', 'lab/', 's/', 'cs/papers/', 'cs/blog/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
 /** Files that say what production serves now: the network first, the cache only offline. */
 export const NETWORK_FIRST: readonly string[] = ['revision.txt', 'capabilities.json'];
 

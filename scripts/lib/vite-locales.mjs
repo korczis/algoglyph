@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { SITE } from '../../src/core/site.ts';
 import { mapHtml } from './html-i18n.mjs';
 import { loadCatalogue } from './catalogue.mjs';
-import { areaFile, catalogueTexts, costs, lessonTexts, packageTexts, readTexts, tables, toolTitles } from './say.mjs';
+import { areaFile, catalogueTexts, costs, joined, lessonTexts, packageTexts, readTexts, tables, toolTitles } from './say.mjs';
 import { LOCALE_DIR, LOCALES, OG_LOCALE, overlay, PIVOT, readLocale, readUi } from './site-i18n.mjs';
 
 export const overlayFile = (locale) => `assets/catalogue-${locale}.js`;
@@ -32,8 +32,8 @@ export function localePage(html, locale, ui, site = SITE) {
   once(`<meta property="og:url" content="${site}">`, `<meta property="og:url" content="${url}">`);
   once(`<meta property="og:locale" content="${OG_LOCALE[PIVOT]}">`, `<meta property="og:locale" content="${OG_LOCALE[locale]}">`);
   once(`<meta property="og:locale:alternate" content="${OG_LOCALE[locale]}">`, `<meta property="og:locale:alternate" content="${OG_LOCALE[PIVOT]}">`);
-  // the page lies one folder down: its own files are one folder up
-  out = out.replace(/\b(src|href)="\.\/(?!\/)/g, '$1="../');
+  // the page lies one folder down: its own files are one folder up, except the pages it has a twin of
+  out = out.replace(/\b(src|href)="\.\/(?!\/|papers\/|blog\/|mcp\/)/g, '$1="../');
   const at = out.indexOf('<script type="module"');
   if (at < 0) throw new Error('locales: index.html has no module script');
   return `${out.slice(0, at)}<script defer src="../${overlayFile(locale)}"></script>\n  ${out.slice(at)}`;
@@ -65,6 +65,7 @@ export function localesPlugin() {
           const own = packageTexts(root, locale, model);
           const { shared, ...areas } = tables(said ??= catalogueTexts(root, wings(root)), readTexts(root, locale));
           const map = readLocale(root, locale);
+          for (const [wing, texts] of Object.entries(joined(model, own, readTexts(root, locale).texts))) areas[wing] = { ...texts, ...areas[wing] };
           const titles = toolTitles(root, map);
           for (const area of ['home', 'ide']) areas[area] = { ...titles, ...areas[area] };
           // a block that shows an algorithm carries its title

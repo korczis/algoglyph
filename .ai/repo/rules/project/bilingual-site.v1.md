@@ -33,11 +33,34 @@ every route was a fragment: a shared link to any plate showed the home page's ti
   lacks fails the build.
 - **Honest provenance.** Agent text stays `method: machine-translated`, `review: draft`.
 
+# Texts the code declares
+
+- **Keyed by the English, translated where it is shown** (ADR 0057). A label, a hint, a stat, a chart's
+  title, a caption, a view's sentence and an `aria-label` are declared in English in TypeScript and
+  nowhere else: a label is also an identifier. On a page that is not English `src/core/say-page.ts`
+  looks every text up as it comes into the document or is drawn on a canvas. Write no `t()` call and
+  no translation in a plate.
+- **Whole sentences with holes.** `${n} rows left` is the key `{0} rows left`; its Czech places `{0}` and
+  picks a form by it, `{0?řádek|řádky|řádků}`. A sentence joined from pieces cannot be translated.
+- **The tables** are `catalogue/i18n/cs/texts/*.yaml`; the build derives from the code which wing or
+  screen a text ships with, and only the open one's table is loaded. A text that data brings, and no
+  code declares, is in `shown-<area>.yaml`.
+- **What is owed is on a list that only shrinks**: `owed.txt` by text, `owed-catalogue.txt` by entry and
+  field (the catalogue's prose; a package's own Czech is taken by its fingerprint), `owed-shown.txt` by
+  shape (what a page shows and nothing declares). After a translation run
+  `node scripts/site-i18n.mjs --pay`. A new text comes with its Czech.
+- **Every page has its twin.** Papers, posts and the MCP index are built in both languages; the build's
+  check refuses a page without a counterpart unless `ALONE` in `scripts/site-i18n.mjs` gives its reason.
+- **What stays as it is** carries `translate="no"`, and `lang="en"` where it is English: titles of works,
+  names, code, a repository file shown as it is. A text without a translation is shown in English
+  with `lang="en"`.
+
 # Not covered yet
 
-Texts built in TypeScript (`src/`), the notes and pedagogy of an entry without a package document, the
-papers and the blog are still English on a Czech page. They are owed, and a page that shows them is not
-counted as Czech.
+What the three lists hold is still English on a Czech page, and so are theorem statements, the notes
+beside them and the reasons of the reference cases in a paper, which are quoted from the Lean and YAML
+sources. The static gate does not read what an `Error` says; the browser gate meets it where a page
+shows it.
 
 # Failure behaviour
 
@@ -48,4 +71,4 @@ untranslated text of the page and a head that is not whole, so neither can be de
 
 `node scripts/site-i18n.mjs`, `node scripts/site-i18n.mjs --negative-control`,
 `node scripts/site-i18n.mjs --dist dist`, `node scripts/site-i18n-browser.mjs --dist dist` (and `--url`
-on production), `test/site-i18n.test.ts`, `cargo test -p algoglyph-cards`.
+on production), `test/site-i18n.test.ts`, `test/say.test.ts`, `cargo test -p algoglyph-cards`.

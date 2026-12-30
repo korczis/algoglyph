@@ -1,7 +1,8 @@
 // The blog (ADR 0041, rule project.pages-are-papers): content/blog/<date>-<slug>.md, front matter
 // and `## ` sections. A post is held to the papers' standard: an abstract, an introduction, the
 // limits of what it claims, and references the text cites by number. A number about the collection
-// is written `{{name}}` and filled from the repository (rule project.derived-facts).
+// is written `{{name}}` and filled from the repository (rule project.derived-facts). The Czech of a post
+// is content/blog/cs/<the same name>.md: the same sections, `## Úvod {#introduction}`, code and works.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
@@ -35,8 +36,8 @@ export function parsePost(file, text, known) {
   if (parts[0].trim()) errors.push(`${file}: text before the first section`);
   const sections = parts.slice(1).map((p) => {
     const at = p.indexOf('\n');
-    const title = p.slice(0, at).trim();
-    return { id: slugOf(title), title, md: p.slice(at + 1).trim() };
+    const [, title, id] = /^(.*?)(?:\s*\{#([a-z0-9-]+)\})?$/.exec(p.slice(0, at).trim());
+    return { id: id ?? slugOf(title), title, md: p.slice(at + 1).trim() };
   });
   for (const k of ['title', 'description', 'authored_by']) if (!fm[k]) errors.push(`${file}: no ${k}`);
   if (!fm.tags?.length) errors.push(`${file}: no tags`);
@@ -52,10 +53,19 @@ export function parsePost(file, text, known) {
   return { file, date: name[1], slug: name[2], title: fm.title, description: fm.description, authored_by: fm.authored_by, tags: fm.tags ?? [], references, sections, errors };
 }
 
-/** Every post, newest first, and what is wrong with any of them. */
-export function posts(root, known) {
-  const dir = join(root, CONTENT);
+const fences = (p) => p.sections.flatMap((s) => [...s.md.matchAll(/^```[\s\S]*?^```/gm)].map((m) => m[0]));
+/** What a translated post does not share with its original: its sections, its code or the works it cites. */
+export function judgeTwin(en, to) {
+  if (!to) return [`${en.file}: has no translation`];
+  const same = (what, a, b) => (JSON.stringify(a) === JSON.stringify(b) ? [] : [`${to.file}: ${what} differ from ${en.file}`]);
+  return [...same('the sections', en.sections.map((s) => s.id), to.sections.map((s) => s.id)), ...same('the code blocks', fences(en), fences(to)), ...same('the references', en.references, to.references)];
+}
+
+/** Every post, newest first, and what is wrong with any of them; `locale`: the folder of a translation. */
+export function posts(root, known, locale = '') {
+  const content = locale ? `${CONTENT}/${locale}` : CONTENT;
+  const dir = join(root, content);
   const all = (existsSync(dir) ? readdirSync(dir) : []).filter((f) => f.endsWith('.md')).sort().reverse()
-    .map((f) => parsePost(`${CONTENT}/${f}`, readFileSync(join(dir, f), 'utf8'), known));
+    .map((f) => parsePost(`${content}/${f}`, readFileSync(join(dir, f), 'utf8'), known));
   return { posts: all, errors: all.flatMap((p) => p.errors) };
 }

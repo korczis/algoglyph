@@ -127,7 +127,7 @@ ${[...model.facets.map((f) => item(f.title, `#/${f.id}`, f.summary)), ...collect
 
 ## Papers and blog
 
-${PAGE_DIRS.filter((d) => files.includes(`${d}index.html`)).map((d) => item(d === 'blog/' ? 'Blog' : 'Papers', d, d === 'blog/' ? 'how the collection is proved, judged and extended' : 'one static page per contracted algorithm: definitions, method, theorems with their Lean statements, evaluation, limits, references')).join('\n')}
+${PAGE_DIRS.filter((d) => files.includes(`${d}index.html`)).map((d) => item(`${d.endsWith('blog/') ? 'Blog' : 'Papers'}${d.startsWith('cs/') ? ' (Czech)' : ''}`, d, d.endsWith('blog/') ? 'how the collection is proved, judged and extended' : 'one static page per contracted algorithm: definitions, method, theorems with their Lean statements, evaluation, limits, references')).join('\n')}
 
 ## Labs
 
@@ -179,6 +179,7 @@ export function notFound({ files, model, html, site = SITE }) {
 <p class="mb-2 font-mono text-sm text-gray-600 dark:text-gray-300">404</p>
 <h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">There is no page at this address</h1>
 <p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">The link may be mistyped or old. The home page has the search and every wing of the collection.</p>
+<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300" lang="cs">Na této adrese nic není: odkaz může mít překlep nebo být starý. <a class="inline-flex items-center min-h-11 underline" href="${base}cs/${esc(home.route)}">Úvod v češtině</a> má hledání i všechna křídla sbírky.</p>
 <a class="btn-primary btn-lg" href="${base}${esc(home.route)}">${esc(home.title)}</a>
 <nav class="flex flex-wrap gap-2 mt-6" aria-label="Main routes">
 ${routes.map((r) => `<a class="btn-secondary" href="${base}${esc(r.route)}">${esc(r.title)}</a>`).join('\n')}
@@ -258,7 +259,7 @@ export function sample() {
   };
   const html = '<meta name="description" content="Plates."><aside id="sidebar"><a href="#/"><svg></svg><span>Home</span></a>'
     + '<a href="#/mcp" :class="a > b"><span>MCP &amp; routes</span></a></aside>';
-  const files = ['index.html', 'favicon.svg', 'assets/index-x.css', SW_FILE, 'sources/files/index.html', ...SITE_FILES, ...Object.keys(ABOUT)];
+  const files = ['index.html', 'cs/index.html', 'favicon.svg', 'assets/index-x.css', SW_FILE, 'sources/files/index.html', ...SITE_FILES, ...Object.keys(ABOUT)];
   return { files, model, html };
 }
 

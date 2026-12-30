@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../src/core/catalogue';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { facts, parsePost, posts } from '../scripts/lib/blog.mjs';
+import { facts, judgeTwin, parsePost, posts } from '../scripts/lib/blog.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { findings, judge, paper, proofsOf, readBaseline, SECTIONS, shrink, statement } from '../scripts/lib/papers.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
@@ -14,6 +14,7 @@ import { blogIndex, markdown, paperPage, papersIndex, postPage, references } fro
 
 const root = process.cwd();
 const css = 'assets/index-x.css';
+const model = CATALOGUE;
 const heap = paper(root, 'heapsort', CATALOGUE);
 // a package before its Lean file: made here, so the test holds when none is left
 const bare = { ...paper(root, 'kepler-orbits', CATALOGUE), proofs: null };
@@ -62,6 +63,36 @@ describe('a theorem\'s statement', () => {
     expect(statement(lean, "b'")).toBe("private lemma b' : True");
     expect(statement(lean, 'c')).toBeNull();
     expect(statement(lean, 'd')).toBeNull();
+  });
+});
+
+describe('the Czech of a paper and a post', () => {
+  const cs = paper(root, 'heapsort', model, 'cs');
+  it('says the package\'s own Czech, keeps the theorems, and names its twin', () => {
+    const html = paperPage(cs, [{ section: 'theorems', message: 'no theorem here' }], css, 'cs');
+    expect(html).toContain('<html lang="cs"');
+    expect(html).toContain('<link rel="alternate" hreflang="en" href="https://korczis.github.io/algoglyph/papers/heapsort/">');
+    expect(html).toContain('href="../../../papers/heapsort/" hreflang="en"');
+    expect(html).toContain('Věty a důkazy');
+    expect(html).toContain('Zatím chybí.</strong> <span lang="en">no theorem here.</span>');
+    expect(html).toContain('href="../../../cs/#/p/heapsort"');
+    expect(cs.abstract).not.toBe(heap.abstract);
+    expect(html).toContain(heap.proofs.main[0].name);
+    expect(papersIndex([cs, { ...cs, proofs: null }], css, 'cs')).toContain('zatím bez věty');
+    expect(paperPage({ ...cs, review: 'reviewed', evaluation: { ...cs.evaluation, refused: 2 } }, [], css, 'cs')).toContain('; zkontrolováno');
+  });
+  it('has the Czech of every post, with the same sections, code and works', () => {
+    const known = facts([heap, bare], 2);
+    const en = posts(root, known).posts;
+    const to = posts(root, known, 'cs');
+    expect(to.errors).toEqual([]);
+    for (const p of en) expect(judgeTwin(p, to.posts.find((x: { slug: string }) => x.slug === p.slug))).toEqual([]);
+    expect(judgeTwin(en[0], undefined)[0]).toContain('has no translation');
+    expect(judgeTwin(en[0], { ...en[0], sections: en[0].sections.slice(1), references: [] })).toHaveLength(3 - (en[0].sections[0].md.includes('```') ? 0 : 1));
+    const html = postPage(to.posts.find((p: { slug: string }) => p.slug === 'hook-into-any-algorithm'), css, 'cs');
+    expect(html).toContain('id="introduction"');
+    expect(html).toContain('href="../../../cs/#/ide/topological-sort?hooks=count-events"');
+    expect(blogIndex(to.posts, css, 'cs')).toContain('Jak sbírka vzniká');
   });
 });
 
@@ -115,6 +146,6 @@ describe('the Markdown of a page', () => {
     expect(markdown('```\n<b>\n```', at)).toContain('&lt;b&gt;');
   });
   it('writes a reference with what is known of it', () => {
-    expect(references([{ title: 'T' }, { author: 'A', year: 2000, title: 'U', doi: '10.1/x' }])).toBe('<ol><li id="ref-1"><cite>T</cite>.</li><li id="ref-2">A (2000) <cite>U</cite>. <a href="https://doi.org/10.1/x">10.1/x</a></li></ol>');
+    expect(references([{ title: 'T' }, { author: 'A', year: 2000, title: 'U', doi: '10.1/x' }])).toBe('<ol><li id="ref-1"><cite translate="no">T</cite>.</li><li id="ref-2">A (2000) <cite translate="no">U</cite>. <a href="https://doi.org/10.1/x">10.1/x</a></li></ol>');
   });
 });
