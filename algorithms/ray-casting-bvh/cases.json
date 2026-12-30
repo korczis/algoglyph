@@ -1,0 +1,493 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "ray-casting-bvh",
+  "note": "Reference cases worked out apart from algorithm.rhai: hits are [triangle, time as n, d] (-1 and 1, 0 for a miss), the times by brute force over every triangle; counts are the box and the triangle tests of a second walk over a tree built from the same rule. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each one to Lean.",
+  "cases": [
+    {
+      "id": "one-triangle",
+      "why": "the smallest scene: the root is a leaf",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 3, 1]
+        ],
+        "counts": [1, 1]
+      }
+    },
+    {
+      "id": "no-rays",
+      "why": "a tree and nothing to cast through it",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3],
+          [12, 0, 3, 18, 0, 3, 12, 6, 3]
+        ],
+        "rays": [],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [],
+        "counts": [0, 0]
+      }
+    },
+    {
+      "id": "misses-every-box",
+      "why": "one box test settles a ray that passes beside the scene",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3],
+          [12, 0, 3, 18, 0, 3, 12, 6, 3]
+        ],
+        "rays": [
+          [50, 50, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [-1, 1, 0]
+        ],
+        "counts": [1, 0]
+      }
+    },
+    {
+      "id": "in-the-box-beside-the-triangle",
+      "why": "the ray enters the box of a triangle and still misses the triangle",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [5, 5, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [-1, 1, 0]
+        ],
+        "counts": [1, 1]
+      }
+    },
+    {
+      "id": "behind-the-start",
+      "why": "a triangle behind the start is no hit",
+      "input": {
+        "triangles": [
+          [0, 0, -3, 6, 0, -3, 0, 6, -3],
+          [0, 0, -9, 6, 0, -9, 0, 6, -9]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [-1, 1, 0]
+        ],
+        "counts": [1, 0]
+      }
+    },
+    {
+      "id": "start-on-the-triangle",
+      "why": "a hit needs a time above zero, so the triangle the ray starts on is not met",
+      "input": {
+        "triangles": [
+          [0, 0, 0, 6, 0, 0, 0, 6, 0],
+          [0, 0, 6, 6, 0, 6, 0, 6, 6]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 4]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [1, 3, 2]
+        ],
+        "counts": [3, 1]
+      }
+    },
+    {
+      "id": "on-an-edge-and-a-corner",
+      "why": "the border belongs to the triangle",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [3, 3, 0, 0, 0, 1],
+          [0, 0, 0, 0, 0, 1],
+          [3, 0, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 3, 1],
+          [0, 3, 1],
+          [0, 3, 1]
+        ],
+        "counts": [3, 3]
+      }
+    },
+    {
+      "id": "inside-the-plane",
+      "why": "a ray that runs in the plane of a triangle does not meet it",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [-5, 1, 3, 1, 0, 0]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [-1, 1, 0]
+        ],
+        "counts": [1, 1]
+      }
+    },
+    {
+      "id": "same-time-twice",
+      "why": "two triangles in one place: the time is one, and the tree cannot part them",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3],
+          [0, 0, 3, 6, 0, 3, 0, 6, 3],
+          [0, 0, 3, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 2]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 3, 2]
+        ],
+        "counts": [1, 3]
+      }
+    },
+    {
+      "id": "nearer-box-farther-hit",
+      "why": "the box entered first holds the later hit, so the other one must still be opened",
+      "input": {
+        "triangles": [
+          [0, 0, 0, 12, 0, 24, 0, 12, 24],
+          [0, 0, 6, 12, 0, 6, 0, 12, 6]
+        ],
+        "rays": [
+          [4, 4, -6, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [1, 12, 1]
+        ],
+        "counts": [3, 2]
+      }
+    },
+    {
+      "id": "a-fraction-of-the-direction",
+      "why": "a slanted ray whose times are fractions, and one against every axis",
+      "input": {
+        "triangles": [
+          [0, 0, 9, 10, 1, 7, 1, 10, 5],
+          [2, 3, 20, 20, 3, 22, 3, 20, 25]
+        ],
+        "rays": [
+          [0, 1, 0, 1, 2, 7],
+          [9, 9, 30, -1, -1, -4]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 853, 785],
+          [1, 1147, 551]
+        ],
+        "counts": [6, 4]
+      }
+    },
+    {
+      "id": "terrain-by-surface-area",
+      "why": "twelve triangles of a rough floor, cut by the surface area heuristic",
+      "input": {
+        "triangles": [
+          [0, 0, 0, 9, 9, 0, 9, 0, 9],
+          [0, 0, 0, 9, 0, 9, 0, 3, 9],
+          [0, 3, 9, 9, 0, 9, 9, 3, 18],
+          [0, 3, 9, 9, 3, 18, 0, 6, 18],
+          [9, 9, 0, 18, 6, 0, 18, 9, 9],
+          [9, 9, 0, 18, 9, 9, 9, 0, 9],
+          [9, 0, 9, 18, 9, 9, 18, 0, 18],
+          [9, 0, 9, 18, 0, 18, 9, 3, 18],
+          [18, 6, 0, 27, 3, 0, 27, 6, 9],
+          [18, 6, 0, 27, 6, 9, 18, 9, 9],
+          [18, 9, 9, 27, 6, 9, 27, 9, 18],
+          [18, 9, 9, 27, 9, 18, 18, 0, 18]
+        ],
+        "rays": [
+          [4, 40, 3, 0, -5, 0],
+          [2, 20, 1, 3, -4, 2],
+          [-10, 6, 5, 6, -1, 1],
+          [13, -20, 8, 0, 3, 0]
+        ],
+        "split": "sah",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 39, 5],
+          [5, 19, 5],
+          [5, 7, 2],
+          [5, 25, 3]
+        ],
+        "counts": [30, 14]
+      }
+    },
+    {
+      "id": "terrain-by-medians",
+      "why": "the same floor cut by medians into leaves of two: the times are the same",
+      "input": {
+        "triangles": [
+          [0, 0, 0, 9, 9, 0, 9, 0, 9],
+          [0, 0, 0, 9, 0, 9, 0, 3, 9],
+          [0, 3, 9, 9, 0, 9, 9, 3, 18],
+          [0, 3, 9, 9, 3, 18, 0, 6, 18],
+          [9, 9, 0, 18, 6, 0, 18, 9, 9],
+          [9, 9, 0, 18, 9, 9, 9, 0, 9],
+          [9, 0, 9, 18, 9, 9, 18, 0, 18],
+          [9, 0, 9, 18, 0, 18, 9, 3, 18],
+          [18, 6, 0, 27, 3, 0, 27, 6, 9],
+          [18, 6, 0, 27, 6, 9, 18, 9, 9],
+          [18, 9, 9, 27, 6, 9, 27, 9, 18],
+          [18, 9, 9, 27, 9, 18, 18, 0, 18]
+        ],
+        "rays": [
+          [4, 40, 3, 0, -5, 0],
+          [2, 20, 1, 3, -4, 2],
+          [-10, 6, 5, 6, -1, 1],
+          [13, -20, 8, 0, 3, 0]
+        ],
+        "split": "median",
+        "leaf": 2
+      },
+      "expect": {
+        "hits": [
+          [0, 39, 5],
+          [5, 19, 5],
+          [5, 7, 2],
+          [5, 25, 3]
+        ],
+        "counts": [42, 11]
+      }
+    },
+    {
+      "id": "a-flat-floor-by-surface-area",
+      "why": "six triangles in one plane: the axis they do not spread along is never cut",
+      "input": {
+        "triangles": [
+          [0, 0, 6, 6, 0, 6, 0, 6, 6],
+          [9, 3, 6, 15, 3, 6, 9, 9, 6],
+          [18, 0, 6, 24, 0, 6, 18, 6, 6],
+          [27, 3, 6, 33, 3, 6, 27, 9, 6],
+          [36, 0, 6, 42, 0, 6, 36, 6, 6],
+          [45, 3, 6, 51, 3, 6, 45, 9, 6]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 5],
+          [28, 4, 0, 0, 0, 1],
+          [16, 9, 0, 0, 0, 1]
+        ],
+        "split": "sah",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 6, 5],
+          [3, 6, 1],
+          [-1, 1, 0]
+        ],
+        "counts": [17, 2]
+      }
+    },
+    {
+      "id": "terrain-without-a-tree",
+      "why": "the same floor with no tree: every ray tries all twelve triangles",
+      "input": {
+        "triangles": [
+          [0, 0, 0, 9, 9, 0, 9, 0, 9],
+          [0, 0, 0, 9, 0, 9, 0, 3, 9],
+          [0, 3, 9, 9, 0, 9, 9, 3, 18],
+          [0, 3, 9, 9, 3, 18, 0, 6, 18],
+          [9, 9, 0, 18, 6, 0, 18, 9, 9],
+          [9, 9, 0, 18, 9, 9, 9, 0, 9],
+          [9, 0, 9, 18, 9, 9, 18, 0, 18],
+          [9, 0, 9, 18, 0, 18, 9, 3, 18],
+          [18, 6, 0, 27, 3, 0, 27, 6, 9],
+          [18, 6, 0, 27, 6, 9, 18, 9, 9],
+          [18, 9, 9, 27, 6, 9, 27, 9, 18],
+          [18, 9, 9, 27, 9, 18, 18, 0, 18]
+        ],
+        "rays": [
+          [4, 40, 3, 0, -5, 0],
+          [13, -20, 8, 0, 3, 0]
+        ],
+        "split": "none",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 39, 5],
+          [5, 25, 3]
+        ],
+        "counts": [0, 24]
+      }
+    }
+  ],
+  "refused": [
+    {
+      "id": "no-triangles",
+      "why": "a scene needs a triangle",
+      "input": {
+        "triangles": [],
+        "rays": [
+          [1, 1, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "validator": "bvh-triangles-on-the-grid"
+    },
+    {
+      "id": "a-corner-missing",
+      "why": "a triangle has three corners",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "validator": "bvh-triangles-on-the-grid"
+    },
+    {
+      "id": "a-corner-too-far",
+      "why": "a coordinate beyond 100",
+      "input": {
+        "triangles": [
+          [0, 101, 0, 6, 101, 0, 0, 107, 0]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "validator": "bvh-triangles-on-the-grid"
+    },
+    {
+      "id": "a-corner-off-the-grid",
+      "why": "coordinates are whole numbers",
+      "input": {
+        "triangles": [
+          [0, 0, 0.5, 1, 0, 0, 0, 1, 0]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "validator": "bvh-triangles-on-the-grid"
+    },
+    {
+      "id": "no-direction",
+      "why": "a ray with a zero direction goes nowhere",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 0]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "validator": "bvh-rays-have-a-direction"
+    },
+    {
+      "id": "half-a-ray",
+      "why": "a ray is a start and a direction",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [1, 1, 0]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "validator": "bvh-rays-have-a-direction"
+    },
+    {
+      "id": "no-such-split",
+      "why": "three ways to split are known",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 1]
+        ],
+        "split": "octree",
+        "leaf": 1
+      },
+      "validator": "bvh-split-and-leaf"
+    },
+    {
+      "id": "an-empty-leaf",
+      "why": "a leaf holds at least one triangle",
+      "input": {
+        "triangles": [
+          [0, 0, 3, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [1, 1, 0, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 0
+      },
+      "validator": "bvh-split-and-leaf"
+    }
+  ]
+}

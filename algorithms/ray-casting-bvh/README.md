@@ -32,12 +32,62 @@ pedagogy:
   misconceptions:
     - "A hierarchy does not make every ray cheap: a ray that grazes many boxes still opens them, which the heat map shows along every silhouette."
     - "A shadow ray need not find the nearest blocker: any one will do, so it stops at the first triangle it hits and costs less than the primary ray."
+  exercises:
+    - id: prune-by-the-far-side
+      prompt: Skip a box when the hit so far lies before the place where the ray leaves it, not where it enters it. The tree still holds every triangle and many times stay right; find the ray whose nearest hit was thrown away.
+      input: { triangles: [[3, 3, 6, 9, 3, 9, 3, 9, 6], [0, 0, 6, 6, 0, 6, 0, 6, 6], [3, 3, 15, 9, 3, 21, 3, 9, 18], [9, 0, 12, 15, 0, 15, 9, 6, 18], [6, 0, 12, 12, 0, 12, 6, 6, 15], [6, 0, 12, 12, 0, 15, 6, 6, 12]], rays: [[1, 1, -3, 0, 0, 1], [7, 4, 20, 0, 0, -2], [2, 2, 8, 1, 0, 1]], split: median, leaf: 1 }
+      mutations:
+        - { find: 'if less(from, nearest)', replace: 'if less(to, nearest)' }
+      violates: [bvh-nearest-by-brute-force, bvh-walk-replays]
+    - id: check-lies
+      prompt: The walk goes down the nearer child only and forgets the other, and check() is rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
+      input: { triangles: [[0, 0, 0, 12, 0, 24, 0, 12, 24], [0, 0, 6, 12, 0, 6, 0, 12, 6]], rays: [[4, 4, -6, 0, 0, 1]], split: median, leaf: 1 }
+      mutations:
+        - { find: 'stack.push(c[0]);', replace: 'stack = [c[0]];' }
+        - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
+      violates: [bvh-nearest-by-brute-force, bvh-walk-replays]
 algorithm:
   paradigm: divide-and-conquer
   properties: { deterministic: true }
   limitations:
     - "The heuristic bins centroids into 12 slabs an axis; an exact sweep finds slightly better splits at a higher build cost."
     - "Pixels are computed on the main thread a row at a time, within a budget of ray tests a frame, so a large picture without a hierarchy takes minutes to finish."
+    - "The plate computes in floating point: a ray through the border of a triangle may be decided otherwise than in exact arithmetic. The script works in whole numbers and has no such case, but takes at most 64 triangles and 32 rays."
+contract:
+  version: 1
+  runtime:
+    mode: live
+  preconditions:
+  - { id: bvh-triangles-on-the-grid, statement: 'triangles is a list of 1 to 64 triangles, each nine whole numbers of at most 100 in size.' }
+  - { id: bvh-rays-have-a-direction, statement: 'rays is a list of at most 32 rays, each six whole numbers of at most 100 in size, and the direction is not zero.' }
+  - { id: bvh-split-and-leaf, statement: 'split is median, sah or none, and leaf a whole number from 1 to 16.' }
+  oracle: bvh-brute-force
+  properties:
+  - bvh-nearest-by-brute-force
+  - bvh-tree-holds-every-triangle-once
+  - bvh-splits-by-the-rule
+  - bvh-walk-replays
+  - bvh-tests-counted
+  trace:
+    path: steps
+    adapter: bvh-walk
+  formal:
+    lean: algorithm.lean
+    relation_to_rhai: model-only
+    scope: Lean proves, for its own model in exact fractions, that the triangle test is the geometry of the triangle, that a skipped box hides no nearer hit, that a walk over any tree finds a nearest hit, and that casting through the tree of either split rule gives the time of brute force and tests no triangle twice; it states the hits and the counts of each reference case. Nothing proves that algorithm.rhai or the plate computes that model, and the plate's rounding is outside it.
+    case_theorems:
+      file: cases.lean
+      namespace: Algoglyph.RayCastingBvh
+      title: Ray casting with a bounding volume hierarchy, the reference cases stated to Lean
+      statement: 'answer {split} {leaf} {triangles} {rays} = ({hits}, {counts})'
+      proof: by decide +kernel
+  cases: cases.json
+  walk:
+    edit: { find: 'if less(from, nearest)', replace: 'if less(to, nearest)' }
+    editViolates: bvh-walk-replays
+    editLabel: the bound a box is skipped by
+    stepWord: Step
+    lieViolates: [bvh-walk-replays]
 bounds:
   model: triangle tests a primary ray, as the readout counts them
   best: '0, when the ray misses the root box'
@@ -86,7 +136,7 @@ experiments:
 
 A ray from the eye through every pixel finds the nearest triangle of a mesh, and a second ray
 asks whether the sun can see that point. A bounding volume hierarchy lets each ray skip almost
-every triangle; switch it off and watch the same picture cost a thousand times more.
+every triangle; switch it off and watch the same picture cost hundreds of times more.
 
 Ray casting is the oldest way to make a picture of a 3D scene by computer: Appel described in
 1968 how to shoot a ray from the eye through each point of the picture, find the first surface
@@ -107,7 +157,65 @@ proportional to its surface area, times the triangles inside, and keeps the chea
 bins the centroids into 12 slabs an axis, the binned form Wald describes, and stops splitting
 when no split is cheaper than a leaf.
 
+The script behind this page is the same algorithm on a small scene: the build, the walk and both
+counts are the plate's, on whole-number coordinates, where every comparison is exact. A test casts
+the same rays through both and compares the trees, the hits and the counts. An oracle written
+apart from both tests every triangle against every ray. A skipped box can hide no nearer hit: a
+ray that meets a triangle at time t is inside its box at time t, so it entered the box no later.
+Lean proves that for every tree, so the choice of a split changes the cost of a ray and never the
+distance it reaches. Where two triangles meet the ray at one moment, the tree decides which is named.
+
 The heat map shows the box and triangle tests of each primary ray on one logarithmic scale
 whose top is N, the brute-force cost, so the three builds read on the same colours. The readouts
 count every test, primary and shadow rays apart; "tests against brute force" divides everything
 the rays did by N tests a ray.
+
+<!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
+
+## Parameters
+
+Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
+
+| Parameter | Type | Default | Range |
+|---|---|---|---|
+| `leaf` | integer | 1 | 1 to 16 |
+| `rays` | json | [[1, 1, -3, 0, 0, 1], [7, 4, 20, 0, 0, -2], [2, 2, 8, 1, 0, 1]] | at most 32 items |
+| `split` | string | "median" | one of ["median", "sah", "none"] |
+| `triangles` | json | [[3, 3, 6, 9, … 9 items], [0, 0, 6, 6, … 9 items], [3, 3, 15, 9, … 9 items], [9, 0, 12, 15, … 9 items], [6, 0, 12, 12, … 9 items], [6, 0, 12, 12, … 9 items]] | at most 64 items |
+
+## Result of the reference request
+
+| Field | Value |
+|---|---|
+| `box_tests` | 25 |
+| `brute_tests` | 18 |
+| `depth` | 3 |
+| `hits` | [{"time":[9,1],"triangle":1}, {"time":[1,4],"triangle":2}, {"time":[4,1],"triangle":5}] |
+| `leaves` | 6 |
+| `nodes` | [{"box":[0,0,6,15,9,21],"count":0,"depth":0,"first":1}, {"box":[0,0,6,12,9,15],"count":0,"depth":1,"first":3}, {"box":[3,0,12,15,9,21],"count":0,"depth":1,"first":7}, {"box":[0,0,6,6,6,6],"count":1,"depth":2,"first":0}, … 11 items] |
+| `order` | [1, 0, 4, 2, 5, 3] |
+| `steps` | [{ 6 fields }, { 6 fields }, { 6 fields }, { 6 fields }, … 29 items] |
+| `triangle_tests` | 4 |
+
+The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
+
+## Views
+
+Inferred from the shape of the result; a Smart Cell draws them.
+
+- readouts of `triangle_tests`, `box_tests`, `brute_tests`, `leaves`, `depth`
+
+## Run it
+
+One contract on every interface (ADR 0013); the browser runs this script in the Rust runtime compiled to WebAssembly.
+
+| Where | How |
+|---|---|
+| Browser | [a Smart Cell of it](https://korczis.github.io/algoglyph/#/book/cell/algoglyph.ray-casting-bvh) |
+| Catalogue | [its plate](https://korczis.github.io/algoglyph/#/p/ray-casting-bvh) |
+| CLI | `echo '{"leaf":1,"rays":[[1,1,-3,0,0,1],[7,4,20,0,0,-2],[2,2,8,1,0,1]],"split":"median","triangles":[[3,3,6,9,3,9,3,9,6],[0,0,6,6,0,6,0,6,6],[3,3,15,9,3,21,3,9,18],[9,0,12,15,0,15,9,6,18],[6,0,12,12,0,12,6,6,15],[6,0,12,12,0,15,6,6,12]]}' \| just capabilities invoke algoglyph.ray-casting-bvh -` |
+| Rhai | `ray_casting_bvh(#{ … })` or `invoke("algoglyph.ray-casting-bvh", #{ … })` |
+| HTTP | `POST /capabilities/algoglyph.ray-casting-bvh/invoke` on `just capabilities http` |
+| MCP | the tool `algoglyph_ray-casting-bvh` of `algoglyph capabilities mcp` |
+
+<!-- algorithms readme: end -->

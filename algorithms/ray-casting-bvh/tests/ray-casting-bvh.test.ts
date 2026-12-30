@@ -155,6 +155,27 @@ describe('raytrace bvh: the hierarchy finds the nearest triangle brute force fin
     expect(m.triTests + m.boxTests).toBe(0);
   });
 
+  it('a ray along the shared face of two boxes keeps its hit', () => {
+    // straight at the terrain from azimuth 0, ox = dx = 0: the ray runs along the face where the halves
+    // of the grid meet, 0 · ∞ is NaN there, and both halves used to be skipped
+    const input = terrain(12, mulberry32(4242));
+    const rays: [V, V][] = [];
+    for (let k = 1; k < 40; k++) rays.push([[0, 1.6, 4], [0, -0.02 * k, -1]], [[4, 1.6, 0], [-1, -0.02 * k, 0]], [[0, 1.6, -4], [-0, -0.02 * k, 1]]);
+    let met = 0;
+    for (const split of ['sah', 'median'] as Split[]) {
+      const m = new Mesh(input, split, 1);
+      const all = new Mesh(input, 'none', 1);
+      for (const [o, d] of rays) {
+        const [hit, want] = [newHit(), newHit()];
+        const found = m.intersect(o[0], o[1], o[2], d[0], d[1], d[2], Infinity, hit);
+        expect(all.intersect(o[0], o[1], o[2], d[0], d[1], d[2], Infinity, want)).toBe(found);
+        expect(hit.t).toBe(want.t);
+        if (found) met++;
+      }
+    }
+    expect(met).toBeGreaterThan(60);
+  });
+
   it('an empty mesh is one empty leaf that no ray hits', () => {
     const m = new Mesh({ verts: new Float64Array(0) }, 'sah', 4);
     expect(m.intersect(0, 0, 0, 0, 0, 1, Infinity, newHit())).toBe(false);
@@ -389,6 +410,16 @@ describe('ray-casting-bvh', () => {
     const r = await run({ split: 'median', leaf: 1, detail: 1, spp: 1, res: 4 });
     expect(r['BVH nodes']).toBe('1,919 (960 leaves, depth 10)');
     expect(r['BVH leaves']).toBe('960');
+  });
+
+  it('the split changes the cost of the picture, never what it shows, also from azimuth 0', async () => {
+    const hits: string[] = [];
+    for (const split of ['none', 'median', 'sah']) {
+      const r = await run({ model: 'terrain', split, leaf: 1, detail: 1, shadows: false, spp: 1, res: 4, azimuth: 0, elevation: 22 });
+      hits.push(r['primary rays that hit the model']);
+    }
+    expect(hits[1]).toBe(hits[0]);
+    expect(hits[2]).toBe(hits[0]);
   });
 
   it('runs every model and both views, samples to the count asked, and restarts on a new pose', async () => {

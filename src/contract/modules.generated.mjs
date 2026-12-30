@@ -70,6 +70,7 @@ import * as m_quick_find from './quick-find.mjs';
 import * as m_quick_union from './quick-union.mjs';
 import * as m_quicksort from './quicksort.mjs';
 import * as m_rabin_karp from './rabin-karp.mjs';
+import * as m_ray_casting_bvh from './ray-casting-bvh.mjs';
 import * as m_roots_and_logarithms from './roots-and-logarithms.mjs';
 import * as m_selection_sort from './selection-sort.mjs';
 import * as m_selection from './selection.mjs';
@@ -160,6 +161,7 @@ export const MODULES = {
   'quick-union.mjs': m_quick_union,
   'quicksort.mjs': m_quicksort,
   'rabin-karp.mjs': m_rabin_karp,
+  'ray-casting-bvh.mjs': m_ray_casting_bvh,
   'roots-and-logarithms.mjs': m_roots_and_logarithms,
   'selection-sort.mjs': m_selection_sort,
   'selection.mjs': m_selection,

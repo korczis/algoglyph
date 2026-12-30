@@ -27591,6 +27591,540 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:866b7fcac8bdaf54f7fca0898d8b11ba36bfeebe77355b569f422b866837801b",
+        "origin": {
+          "check": true,
+          "digest": "sha256:f22b69e5c6d043d45e92169a861c459091693bb2c86224c91d72cac7c60628c1",
+          "entry": "ray-casting-bvh",
+          "kind": "rhai",
+          "package": "ray-casting-bvh",
+          "path": "algorithms/ray-casting-bvh/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 1,
+            "help": "the most triangles a leaf holds without trying a split",
+            "label": "Leaf",
+            "max": 16,
+            "min": 1,
+            "path": "leaf",
+            "step": 1,
+            "type": "integer"
+          },
+          {
+            "default": [
+              [
+                1,
+                1,
+                -3,
+                0,
+                0,
+                1
+              ],
+              [
+                7,
+                4,
+                20,
+                0,
+                0,
+                -2
+              ],
+              [
+                2,
+                2,
+                8,
+                1,
+                0,
+                1
+              ]
+            ],
+            "help": "the rays [ox, oy, oz, dx, dy, dz], whole numbers of at most 100 in size, the direction not zero",
+            "label": "Rays",
+            "max_items": 32,
+            "path": "rays",
+            "type": "json"
+          },
+          {
+            "default": "median",
+            "help": "how the tree is split: object median, surface area heuristic, or no tree",
+            "label": "Split",
+            "options": [
+              "median",
+              "sah",
+              "none"
+            ],
+            "path": "split",
+            "type": "string"
+          },
+          {
+            "default": [
+              [
+                3,
+                3,
+                6,
+                9,
+                3,
+                9,
+                3,
+                9,
+                6
+              ],
+              [
+                0,
+                0,
+                6,
+                6,
+                0,
+                6,
+                0,
+                6,
+                6
+              ],
+              [
+                3,
+                3,
+                15,
+                9,
+                3,
+                21,
+                3,
+                9,
+                18
+              ],
+              [
+                9,
+                0,
+                12,
+                15,
+                0,
+                15,
+                9,
+                6,
+                18
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                12,
+                6,
+                6,
+                15
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                15,
+                6,
+                6,
+                12
+              ]
+            ],
+            "help": "the triangles [ax, ay, az, bx, by, bz, cx, cy, cz], whole numbers of at most 100 in size",
+            "label": "Triangles",
+            "max_items": 64,
+            "path": "triangles",
+            "type": "json"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "triangle_tests",
+              "box_tests",
+              "brute_tests",
+              "leaves",
+              "depth"
+            ],
+            "kind": "readouts"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "leaf": 1,
+            "rays": [
+              [
+                1,
+                1,
+                -3,
+                0,
+                0,
+                1
+              ],
+              [
+                7,
+                4,
+                20,
+                0,
+                0,
+                -2
+              ],
+              [
+                2,
+                2,
+                8,
+                1,
+                0,
+                1
+              ]
+            ],
+            "split": "median",
+            "triangles": [
+              [
+                3,
+                3,
+                6,
+                9,
+                3,
+                9,
+                3,
+                9,
+                6
+              ],
+              [
+                0,
+                0,
+                6,
+                6,
+                0,
+                6,
+                0,
+                6,
+                6
+              ],
+              [
+                3,
+                3,
+                15,
+                9,
+                3,
+                21,
+                3,
+                9,
+                18
+              ],
+              [
+                9,
+                0,
+                12,
+                15,
+                0,
+                15,
+                9,
+                6,
+                18
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                12,
+                6,
+                6,
+                15
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                15,
+                6,
+                6,
+                12
+              ]
+            ]
+          },
+          "name": "reference"
+        }
+      ],
+      "id": "algoglyph.ray-casting-bvh",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "leaf": {
+            "description": "the most triangles a leaf holds without trying a split",
+            "maximum": 16,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rays": {
+            "description": "the rays [ox, oy, oz, dx, dy, dz], whole numbers of at most 100 in size, the direction not zero",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "split": {
+            "description": "how the tree is split: object median, surface area heuristic, or no tree",
+            "enum": [
+              "median",
+              "sah",
+              "none"
+            ],
+            "type": "string"
+          },
+          "triangles": {
+            "description": "the triangles [ax, ay, az, bx, by, bz, cx, cy, cz], whole numbers of at most 100 in size",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 65536,
+              "type": "array"
+            },
+            "maxItems": 64,
+            "type": "array"
+          }
+        },
+        "required": [
+          "leaf",
+          "rays",
+          "split",
+          "triangles"
+        ],
+        "title": "Ray casting with a bounding volume hierarchy request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "box_tests": {
+            "type": "integer"
+          },
+          "brute_tests": {
+            "type": "integer"
+          },
+          "depth": {
+            "type": "integer"
+          },
+          "hits": {
+            "items": {
+              "properties": {
+                "time": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "triangle": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "time",
+                "triangle"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "leaves": {
+            "type": "integer"
+          },
+          "nodes": {
+            "items": {
+              "properties": {
+                "box": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "depth": {
+                  "type": "integer"
+                },
+                "first": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "box",
+                "count",
+                "depth",
+                "first"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "order": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "box": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "nearest": {
+                  "type": "integer"
+                },
+                "node": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "ray": {
+                  "type": "integer"
+                },
+                "tests": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "box",
+                "nearest",
+                "node",
+                "outcome",
+                "ray",
+                "tests"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "triangle_tests": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "box_tests",
+          "brute_tests",
+          "depth",
+          "hits",
+          "leaves",
+          "nodes",
+          "order",
+          "steps",
+          "triangle_tests"
+        ],
+        "title": "Ray casting with a bounding volume hierarchy result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The nearest triangle each ray meets, found through a tree of boxes that lets the ray skip almost every other triangle.",
+      "title": "Ray casting with a bounding volume hierarchy"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:1df6484eaff01210d4117b3cc668936660274eb474fc1881944c285e699fa926",
         "origin": {
           "check": true,
