@@ -11,17 +11,142 @@ taxonomy = "physics/mechanics"
 [parts]
 readme = true
 manifest = true
-rhai = false
-lean = false
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+rhai = true
+lean = true
+proof_review = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = true
 rust = false
-tests = false
+tests = true
 benches = true
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+
+[[flow.inputs]]
+id = "start"
+label = "Start"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["derivatives"]
+
+[[flow.outputs]]
+id = "turningpoints"
+from = "turning_points"
+label = "Turning points"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "h"
+label = "H"
+kind = "range"
+min = 0.0001
+max = 0.1
+step = 0.0000999
+value = 0.1
+
+[[flow.params]]
+key = "omega0"
+label = "Omega0"
+kind = "range"
+min = 0.1
+max = 10
+step = 0.0099
+value = 2.6
+
+[[flow.params]]
+key = "omega_z"
+label = "Omega z"
+kind = "range"
+min = -10
+max = 10
+step = 0.02
+value = 0.165
+
+[[flow.params]]
+key = "steps"
+label = "Steps"
+kind = "range"
+min = 1
+max = 400
+step = 1
+value = 40
+
+[capability]
+id = "algoglyph.foucault-pendulum"
+tool = "algoglyph_foucault-pendulum"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/foucault-pendulum/algorithm.rhai"
+digest = "sha256:e66b3667bdc3dce299919e6557cb2a12996564c848686c9f92895f971dc655bd"
+contract_digest = "sha256:28a9e5e07a7445561e711ae1c37f2e4a2822f252e152357dd3d1afdf8e50b92c"
+check = true
+
+[[capability.params]]
+default = 0.1
+help = "the length of one step in seconds"
+label = "H"
+max = 0.1
+min = 0.0001
+path = "h"
+type = "number"
+
+[[capability.params]]
+default = 2.6
+help = "ω₀, the rate of the swing on an Earth that stands still, in radians a second"
+label = "Omega0"
+max = 10
+min = 0.1
+path = "omega0"
+type = "number"
+
+[[capability.params]]
+default = 0.165
+help = "Ωz = Ω·sin(latitude), the Earth's turning about the vertical there, in radians a second"
+label = "Omega z"
+max = 10
+min = -10
+path = "omega_z"
+type = "number"
+
+[[capability.params]]
+default = [0.2, 0, 0, 0]
+help = "the bob's place and velocity [x, y, x′, y′] on the floor, x and y at most 1 rope length, x′ and y′ at most 10 a second"
+label = "Start"
+max_items = 4
+path = "start"
+type = "json"
+
+[[capability.params]]
+default = 40
+help = "how many steps are taken"
+label = "Steps"
+max = 400
+min = 1
+path = "steps"
+type = "integer"
+
+[[capability.views]]
+keys = ["derivatives"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["energy", "j", "k", "t", "vx", "vy", "x", "y"]
+key = "states"
+kind = "table"
+
+[[capability.views]]
+key = "turning_points"
+kind = "chart"

@@ -36,6 +36,7 @@ import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_euler_tour from './euler-tour.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
 import * as m_floyd_warshall from './floyd-warshall.mjs';
+import * as m_foucault_pendulum from './foucault-pendulum.mjs';
 import * as m_geofence_margin from './geofence-margin.mjs';
 import * as m_gift_wrapping from './gift-wrapping.mjs';
 import * as m_gnome_sort from './gnome-sort.mjs';
@@ -126,6 +127,7 @@ export const MODULES = {
   'euler-tour.mjs': m_euler_tour,
   'exchange-sort.mjs': m_exchange_sort,
   'floyd-warshall.mjs': m_floyd_warshall,
+  'foucault-pendulum.mjs': m_foucault_pendulum,
   'geofence-margin.mjs': m_geofence_margin,
   'gift-wrapping.mjs': m_gift_wrapping,
   'gnome-sort.mjs': m_gnome_sort,

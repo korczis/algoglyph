@@ -1445,6 +1445,7 @@ export const CERTIFIED = {
  * cannot be certified. A new tool fails test/mcp-certificates.test.ts until it is in one of the two.
  */
 export const UNCERTIFIED = {
+  'algoglyph_foucault-pendulum': { status: 'candidate', certificate: 'every listed state is one exact Runge–Kutta step from the state before it, within what 19 roundings can do, computed in whole numbers; the contract oracle already judges them so' },
   'algoglyph_bellman-ford': { status: 'candidate', certificate: 'distances that satisfy every edge and are attained by the parent tree; a negative cycle given as real edges with negative sum' },
   'algoglyph_floyd-warshall': { status: 'candidate', certificate: 'per source, potentials that satisfy every edge and are attained by a path; a negative cycle given as real edges' },
   'algoglyph_breadth-first-search': { status: 'candidate', certificate: 'a path of unit steps through open cells whose length equals the BFS layer of the goal, layers differing by at most one across every open edge' },

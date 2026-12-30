@@ -42,6 +42,8 @@ export function invariants([x, y, vx, vy]: State, w0: number, wz: number): { E: 
 export class PrecessionMeter {
   private prevR2 = -1;
   private prev2R2 = -1;
+  /** the sample before this one: a turning point is seen one sample after it */
+  private before: [number, number, number] = [NaN, NaN, NaN];
   private rising = false;
   /** the first and the last turning point's time, each refined by a parabola through three samples */
   private firstAt = NaN;
@@ -59,10 +61,13 @@ export class PrecessionMeter {
   sample(t: number, x: number, y: number, dt = NaN): boolean {
     const r2 = x * x + y * y;
     const peak = this.rising && r2 < this.prevR2;
-    this.rising = r2 > this.prevR2;
+    // the first sample has none before it to be farther than
+    this.rising = this.prevR2 >= 0 && r2 > this.prevR2;
     const [r0, r1] = [this.prev2R2, this.prevR2];
     this.prev2R2 = this.prevR2;
     this.prevR2 = r2;
+    const [ft, fx, fy] = this.before;
+    this.before = [t, x, y];
     if (!peak) return false;
     if (Number.isFinite(dt) && r0 >= 0) {
       // the largest r² lay at the previous sample's time, give or take the parabola's vertex
@@ -72,7 +77,7 @@ export class PrecessionMeter {
       this.lastAt = at;
       this.refined++;
     }
-    const a = Math.atan2(y, x);
+    const a = Math.atan2(fy, fx);
     if (Number.isNaN(this.last)) this.unwrapped = a;
     else {
       // a swing line has no direction: compare modulo π
@@ -82,10 +87,10 @@ export class PrecessionMeter {
     }
     this.last = a;
     this.n++;
-    this.st += t;
+    this.st += ft;
     this.sa += this.unwrapped;
-    this.stt += t * t;
-    this.sta += t * this.unwrapped;
+    this.stt += ft * ft;
+    this.sta += ft * this.unwrapped;
     return true;
   }
 
