@@ -58,7 +58,7 @@
             <span class="sr-only">Open the catalogue</span>
             <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"></path></svg>
           </button>
-          <a href="#/" class="flex items-center mr-2 sm:mr-4 lg:mr-14" aria-label="algoglyph">
+          <a href="#/" class="flex items-center mr-2 max-sm:min-h-11 sm:mr-4 lg:mr-14" aria-label="algoglyph">
             <svg class="h-8 w-8 mr-3" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="7" class="fill-gray-900 dark:fill-gray-950"></rect>
               <rect x="6" y="18" width="3" height="8" rx="1" fill="#fe9f6d"></rect>
@@ -75,7 +75,7 @@
               <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"></path></svg>
               </div>
-              <input type="search" id="topbar-search" x-model="query" @input="onSearch()" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full pl-10 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Search, e.g. heap, Dijkstra, chaos">
+              <input type="search" id="topbar-search" x-model="query" @input="onSearch()" class="field pl-10" placeholder="Search, e.g. heap, Dijkstra, chaos">
             </div>
           </form>
         </div>
@@ -90,7 +90,7 @@
             <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><path stroke-linecap="round" d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>
           </button>
           <label for="json-mode" class="hidden text-xs font-medium text-gray-700 sm:inline dark:text-gray-300">JSON</label>
-          <select id="json-mode" x-model="jsonMode" @change="setJsonMode(jsonMode)" aria-label="Show every JSON view as" title="Every JSON view on the site: Compact, Pretty or Tree (a view's own switch wins); remembered" class="block w-[5.5rem] py-1.5 ps-2 pe-7 text-xs text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" data-json-global>
+          <select id="json-mode" x-model="jsonMode" @change="setJsonMode(jsonMode)" aria-label="Show every JSON view as" title="Every JSON view on the site: Compact, Pretty or Tree (a view's own switch wins); remembered" class="field field-xs w-[5.5rem] ps-2 pe-7" data-json-global>
             <option value="compact">Compact</option>
             <option value="pretty">Pretty</option>
             <option value="tree">Tree</option>
@@ -115,65 +115,65 @@
       <div class="space-y-2 divide-y divide-gray-200 dark:divide-gray-700">
         <ul class="pb-2 space-y-1 font-medium">
           <li>
-            <a href="#/" data-nav-home class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="home ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="home ? 'page' : null">
+            <a href="#/" data-nav-home class="nav-link group" :aria-current="home ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Home</span>
             </a>
           </li>
           <li>
-            <a href="#/collection" data-nav-collection class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'browse' && collection ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'browse' && collection ? 'page' : null">
+            <a href="#/collection" data-nav-collection class="nav-link group" :aria-current="view === 'browse' && collection ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Collection</span>
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" data-sidebar-count x-text="facts.live + ' / ' + (facts.live + facts.planned)"></span>
             </a>
           </li>
           <li>
-            <a href="#/flow" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'flow' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'flow' ? 'page' : null">
+            <a href="#/flow" class="nav-link group" :aria-current="view === 'flow' ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M4 6h4v4H4zM16 6h4v4h-4zM10 14h4v4h-4zM8 8h8M18 10v2a2 2 0 0 1-2 2h-2M6 10v2a2 2 0 0 0 2 2h2"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Flow</span>
             </a>
           </li>
           <li>
-            <a href="#/book" data-nav-book class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'book' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'book' ? 'page' : null">
+            <a href="#/book" data-nav-book class="nav-link group" :aria-current="view === 'book' ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h10M9 8h5M9 11h3"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Livebooks</span>
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="books.length"></span>
             </a>
           </li>
           <li>
-            <a href="#/workflow" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'workflow' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'workflow' ? 'page' : null">
+            <a href="#/workflow" class="nav-link group" :aria-current="view === 'workflow' ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6M4 12h4M4 18h6M14 6l3 6-3 6M17 12h3"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Intent → result</span>
             </a>
           </li>
           <li>
-            <a href="#/mcp" data-nav-mcp class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'mcp' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'mcp' ? 'page' : null">
+            <a href="#/mcp" data-nav-mcp class="nav-link group" :aria-current="view === 'mcp' ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">MCP routes</span>
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="capabilities.length"></span>
             </a>
           </li>
           <li>
-            <a href="#/sources" data-nav-sources class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'sources' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'sources' ? 'page' : null">
+            <a href="#/sources" data-nav-sources class="nav-link group" :aria-current="view === 'sources' ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Sources</span>
               <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="sourcesCount"></span>
             </a>
           </li>
           <li>
-            <a href="#/coverage" data-nav-coverage class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'coverage' ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'coverage' ? 'page' : null">
+            <a href="#/coverage" data-nav-coverage class="nav-link group" :aria-current="view === 'coverage' ? 'page' : null">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Coverage</span>
             </a>
           </li>
           <li>
-            <a href="./papers/" data-nav-papers class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700">
+            <a href="./papers/" data-nav-papers class="nav-link group">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Papers</span>
             </a>
           </li>
           <li>
-            <a href="./blog/" data-nav-blog class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700">
+            <a href="./blog/" data-nav-blog class="nav-link group">
               <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16v14H4zM8 9h8M8 13h5"></path></svg>
               <span class="flex-1 ml-3 whitespace-nowrap">Blog</span>
             </a>
@@ -181,7 +181,7 @@
           <!-- Facets: sections across the wings (catalogue/facets.yaml), e.g. every 3D plate -->
           <template x-for="f in facets" :key="'facet-' + f.id">
             <li>
-              <a :href="'#/' + f.id" :data-facet-link="f.id" class="flex items-center p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="facetId === f.id ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="facetId === f.id ? 'page' : null">
+              <a :href="'#/' + f.id" :data-facet-link="f.id" class="nav-link group" :aria-current="facetId === f.id ? 'page' : null">
                 <svg class="w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 0v9m0 0 8-4.5M12 12l-8-4.5"></path></svg>
                 <span class="flex-1 ml-3 whitespace-nowrap" x-text="f.title"></span>
                 <span class="inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" x-text="f.items.length"></span>
@@ -193,7 +193,7 @@
           <template x-for="w in wings" :key="w.key">
             <li data-sidebar-wing>
               <div class="flex items-center">
-                <a :href="'#/c/' + w.key" class="flex items-center flex-1 min-w-0 p-2 text-base text-gray-900 rounded-lg hover:bg-gray-100 group dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === w.key ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === w.key ? 'page' : null" :title="w.title + ': ' + pct(w) + '% live'">
+                <a :href="'#/c/' + w.key" class="nav-link group flex-1 min-w-0" :aria-current="nodeKey === w.key ? 'page' : null" :title="w.title + ': ' + pct(w) + '% live'">
                   <svg class="w-6 h-6 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-sidebar-ring><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" class="stroke-gray-200 dark:stroke-gray-600"></circle><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" class="stroke-primary-600 dark:stroke-primary-400" :stroke-dasharray="pct(w) + ' 100'"></circle></svg>
                   <span class="flex-1 min-w-0 ml-3 leading-snug break-words" data-sidebar-title x-text="w.title"></span>
                   <span class="ml-2 shrink-0 whitespace-nowrap inline-flex items-center justify-center px-2 h-6 text-xs font-medium rounded-full text-primary-800 bg-primary-100 dark:bg-primary-900 dark:text-primary-200" data-sidebar-count x-text="w.live + ' / ' + (w.live + w.planned)"></span>
@@ -206,7 +206,7 @@
               <ul :id="'wing-' + w.id" class="py-1 space-y-0.5" x-show="open[w.key]" x-cloak>
                 <template x-for="s in children(w.key)" :key="s.key">
                   <li>
-                    <a :href="'#/c/' + s.key" class="flex items-center w-full p-2 pl-4 text-sm text-gray-900 rounded-lg hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" :class="nodeKey === s.key || (current && current.taxonomy === s.key) ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === s.key ? 'page' : null" :title="s.title + ': ' + pct(s) + '% live'">
+                    <a :href="'#/c/' + s.key" class="nav-link w-full pl-4 text-sm" :class="nodeKey === s.key || (current && current.taxonomy === s.key) ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="nodeKey === s.key ? 'page' : null" :title="s.title + ': ' + pct(s) + '% live'">
                       <svg class="w-4 h-4 ml-1 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-sidebar-ring><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" class="stroke-gray-200 dark:stroke-gray-600"></circle><circle cx="12" cy="12" r="9" fill="none" stroke-width="3" stroke-linecap="round" pathLength="100" class="stroke-primary-600 dark:stroke-primary-400" :stroke-dasharray="pct(s) + ' 100'"></circle></svg>
                       <span class="flex-1 min-w-0 ml-4 leading-snug break-words" data-sidebar-title x-text="s.title"></span>
                       <span class="ml-2 shrink-0 whitespace-nowrap inline-flex items-center justify-center px-2 h-5 text-xs font-medium rounded-full text-gray-700 bg-gray-100 dark:bg-gray-700 dark:text-gray-200" data-sidebar-count x-text="s.live + ' / ' + (s.live + s.planned)"></span>
@@ -222,7 +222,7 @@
           <ul class="space-y-0.5 font-medium">
             <template x-for="l in labs" :key="l.id">
               <li>
-                <a :href="'#/lab/' + l.id" class="flex items-center p-2 text-sm text-gray-900 rounded-lg hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" :class="view === 'lab' && currentId === l.id ? 'bg-gray-100 dark:bg-gray-700' : ''">
+                <a :href="'#/lab/' + l.id" class="nav-link text-sm" :class="view === 'lab' && currentId === l.id ? 'bg-gray-100 dark:bg-gray-700' : ''">
                   <svg class="w-5 h-5 mr-2 text-gray-500 dark:text-gray-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
                   <span class="flex-1 truncate" x-text="l.title"></span>
                   <span class="ml-2 font-mono text-xs text-gray-600 dark:text-gray-300" x-text="l.entries.length"></span>
@@ -236,7 +236,7 @@
           <ul class="space-y-0.5 font-medium">
             <template x-for="c in collections" :key="c.id">
               <li>
-                <a :href="'#/' + c.id" class="flex items-center p-2 text-sm text-gray-900 rounded-lg hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700" :class="figureKey.split('/')[0] === c.id ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'figures' && figureKey === c.id ? 'page' : null">
+                <a :href="'#/' + c.id" class="nav-link text-sm" :class="figureKey.split('/')[0] === c.id ? 'bg-gray-100 dark:bg-gray-700' : ''" :aria-current="view === 'figures' && figureKey === c.id ? 'page' : null">
                   <svg class="w-5 h-5 mr-2 text-gray-500 dark:text-gray-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"></path></svg>
                   <span class="flex-1 truncate" x-text="c.title"></span>
                 </a>
@@ -259,7 +259,7 @@
         <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
             <li class="inline-flex items-center">
-              <a href="#/" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
+              <a href="#/" class="crumb">
                 <svg class="w-5 h-5 mr-2.5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
                 algoglyph
               </a>
@@ -284,7 +284,7 @@
               <li :aria-current="i === trail.length - 1 ? 'page' : null">
                 <div class="flex items-center">
                   <svg class="w-6 h-6 text-gray-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
-                  <a x-show="i < trail.length - 1" :href="'#/c/' + t.key" class="ml-1 text-sm font-medium text-gray-700 hover:text-gray-900 md:ml-2 dark:text-gray-300 dark:hover:text-white" x-text="t.title"></a>
+                  <a x-show="i < trail.length - 1" :href="'#/c/' + t.key" class="crumb ml-1 md:ml-2" x-text="t.title"></a>
                   <span x-show="i === trail.length - 1" class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400" x-text="t.title"></span>
                 </div>
               </li>
@@ -301,7 +301,7 @@
                  secondary opens the live demo. Every count is derived (src/core/facts.ts). -->
             <section class="card grid gap-8 mb-4 lg:grid-cols-12 lg:gap-10" aria-labelledby="browse-title" data-landing-hero>
               <div class="self-center min-w-0 lg:col-span-6">
-                <a href="#/workflow" data-landing-workflow class="inline-flex flex-wrap items-center gap-2 p-1 pr-4 mb-5 text-sm text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
+                <a href="#/workflow" data-landing-workflow class="inline-flex flex-wrap items-center gap-2 max-sm:min-h-11 p-1 pr-4 mb-5 text-sm text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
                   <span class="px-3 py-1 text-xs font-semibold text-white rounded-full bg-primary-700" x-text="'New · ' + capabilities.length + ' tools for Claude Code'"></span>
                   <span class="hidden font-medium sm:inline">From intent to result</span>
                   <svg class="w-4 h-4" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
@@ -406,7 +406,7 @@
                     </template>
                     <div class="flex flex-col flex-1 min-w-0 p-3 sm:p-4">
                       <div class="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 mb-1">
-                        <h3 class="min-w-0 text-base font-bold leading-tight text-gray-900 sm:text-lg dark:text-white"><a :href="'#/c/' + c.key" data-wing-title class="hover:underline focus:outline-none focus:ring-4 focus:ring-primary-300 rounded dark:focus:ring-primary-800" x-text="c.title"></a></h3>
+                        <h3 class="min-w-0 text-base font-bold leading-tight text-gray-900 sm:text-lg dark:text-white"><a :href="'#/c/' + c.key" data-wing-title class="link-title" x-text="c.title"></a></h3>
                         <span class="shrink-0 whitespace-nowrap bg-gray-100 text-gray-800 text-xs font-medium px-2 py-0.5 rounded-md font-mono dark:bg-gray-700 dark:text-gray-300" :data-wing-count="c.live + '/' + c.total" x-text="c.live + ' / ' + c.total + ' live'"></span>
                       </div>
                       <p class="hidden mb-3 text-sm text-gray-600 sm:block dark:text-gray-300" x-text="c.summary"></p>
@@ -421,7 +421,7 @@
                         <template x-if="c.featured">
                           <a :href="'#/?wing=' + encodeURIComponent(c.key)" data-wing-expand class="btn-secondary btn-sm">Expand<span class="sr-only" x-text="' ' + c.featured.title"></span></a>
                         </template>
-                        <a :href="'#/c/' + c.key" class="inline-flex items-center min-h-[2rem] px-1 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400"><span x-text="'All ' + c.total"></span></a>
+                        <a :href="'#/c/' + c.key" class="link-tap px-1"><span x-text="'All ' + c.total"></span></a>
                       </div>
                     </div>
                   </li>
@@ -447,7 +447,7 @@
                   </div>
                   <label for="install-line" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Install or update</label>
                   <div class="relative">
-                    <input id="install-line" type="text" readonly :value="install.line" data-install-line class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <input id="install-line" type="text" readonly :value="install.line" data-install-line class="field pe-12 font-mono">
                       <button type="button" @click="copyInstall('line')" data-install-copy="line" :aria-label="install.copied === 'line' ? 'Copied' : 'Copy the install line'" class="btn-icon absolute -translate-y-1/2 end-0.5 top-1/2">
                         <svg x-show="install.copied !== 'line'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
                         <svg x-show="install.copied === 'line'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
@@ -457,7 +457,7 @@
                   <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">Needs Node.js <span x-text="install.node"></span> or newer. It downloads the MCP host and the capability runtime, checks each file's SHA-256 against the build's manifest, runs a self-test, then registers <code class="font-mono">algoglyph</code> for your user with <code class="font-mono">claude mcp add -s user</code>. Running it again updates it.</p>
                   <label for="install-uninstall" class="block mt-4 mb-2 text-sm font-medium text-gray-900 dark:text-white">Uninstall</label>
                   <div class="relative">
-                    <input id="install-uninstall" type="text" readonly :value="install.uninstall" data-install-uninstall class="block w-full p-2.5 font-mono text-sm text-gray-900 border border-gray-300 rounded-lg pe-12 bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <input id="install-uninstall" type="text" readonly :value="install.uninstall" data-install-uninstall class="field pe-12 font-mono">
                     <button type="button" @click="copyInstall('uninstall')" data-install-copy="uninstall" :aria-label="install.copied === 'uninstall' ? 'Copied' : 'Copy the uninstall line'" class="btn-icon absolute -translate-y-1/2 end-0.5 top-1/2">
                       <svg x-show="install.copied !== 'uninstall'" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"></path></svg>
                       <svg x-show="install.copied === 'uninstall'" x-cloak class="w-4 h-4 text-primary-700 dark:text-primary-400" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5L20 7"></path></svg>
@@ -470,7 +470,7 @@
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white">Restart Claude Code</h3>
                   </div>
                   <p class="mb-3 text-sm text-gray-600 dark:text-gray-300">Claude Code reads its MCP servers when it starts. Check the server with:</p>
-                  <pre class="p-3 mb-3 overflow-x-auto font-mono text-sm text-gray-100 bg-gray-900 rounded-lg dark:bg-gray-950"><code>claude mcp get algoglyph</code></pre>
+                  <figure class="ag-shell ag-shell-block" data-shell-block data-shell-theme="auto" data-code-lang="shell"><figcaption class="ag-shell-bar"><span class="ag-shell-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ag-shell-label">Terminal</span><span class="ag-shell-said" role="status" data-shell-said></span><button type="button" class="ag-shell-copy" data-shell-copy title="Copy the code">Copy</button></figcaption><pre class="ag-shell-code" tabindex="0" data-code-lang="shell"><code><span class="ag-shell-line"><span class="tok-variableName tok-function">claude</span> mcp get algoglyph</span></code></pre></figure>
                   <p class="text-sm text-gray-600 dark:text-gray-300">It says <strong class="font-semibold text-gray-900 dark:text-white">Connected</strong>. The line refuses to register a server that fails a check, so a broken download never reaches Claude.</p>
                 </li>
                 <li class="min-w-0" data-step="3" data-landing-demo>
@@ -522,7 +522,7 @@
                 </details>
               </div>
               <p class="mt-3 text-sm text-gray-600 dark:text-gray-300" data-landing-json-help>Every JSON on the site opens in the same view: <strong class="font-semibold text-gray-900 dark:text-white">Compact</strong> (one line; the answer above is then the server's bytes), <strong class="font-semibold text-gray-900 dark:text-white">Pretty</strong> (folds) or <strong class="font-semibold text-gray-900 dark:text-white">Tree</strong> (arrows move, Enter shows the node in Pretty, search finds keys and values). The status line names the path, JSON inside a string opens as a subtree, and Maximize fills the screen. The <em>JSON</em> switch in the top bar sets every view at once and is remembered; a view's own switch wins.</p>
-              <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the architecture</a></p>
+              <p class="mt-4 text-sm text-gray-600 dark:text-gray-300">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md" class="link">Read the architecture</a></p>
             </section>
 
             <!-- The certified labs (ADR 0027, src/landing/labs): one component for every certified tool,
@@ -563,11 +563,11 @@
                 </div>
                 <div>
                   <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Tested</h3>
-                  <p class="text-gray-600 dark:text-gray-300">Every kernel is checked by one harness against independent references, on many input shapes and sizes; every tool answers its reference request with the committed fixture, byte for byte. <a href="https://github.com/korczis/algoglyph/tree/main/test" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the tests</a></p>
+                  <p class="text-gray-600 dark:text-gray-300">Every kernel is checked by one harness against independent references, on many input shapes and sizes; every tool answers its reference request with the committed fixture, byte for byte. <a href="https://github.com/korczis/algoglyph/tree/main/test" class="link">Read the tests</a></p>
                 </div>
                 <div>
                   <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Gated and verified</h3>
-                  <p class="text-gray-600 dark:text-gray-300">Before Pages deploys, a real browser mounts every plate and lab, runs axe-core for WCAG 2.2 AA and allows no console error or overflow, in light and dark, on phone and desktop; after it deploys, production is checked to serve the commit. <a href="https://github.com/korczis/algoglyph/blob/main/scripts/audit-ui.mjs" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the gate</a></p>
+                  <p class="text-gray-600 dark:text-gray-300">Before Pages deploys, a real browser mounts every plate and lab, runs axe-core for WCAG 2.2 AA and allows no console error or overflow, in light and dark, on phone and desktop; after it deploys, production is checked to serve the commit. <a href="https://github.com/korczis/algoglyph/blob/main/scripts/audit-ui.mjs" class="link">Read the gate</a></p>
                 </div>
               </div>
             </section>
@@ -618,7 +618,7 @@
                   </li>
                 </template>
               </ol>
-              <p class="text-gray-600 dark:text-gray-300">A browser agent finds the tools through <a :href="webmcpDocs" data-chain-webmcp class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">WebMCP</a>, Chrome's proposed web standard for pages that offer tools to agents. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how the chain works</a></p>
+              <p class="text-gray-600 dark:text-gray-300">A browser agent finds the tools through <a :href="webmcpDocs" data-chain-webmcp class="link">WebMCP</a>, Chrome's proposed web standard for pages that offer tools to agents. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain" class="link">Read how the chain works</a></p>
             </section>
 
             <!-- WebMCP (ADR 0016): this page is an MCP server for browser agents; adapted from the
@@ -633,15 +633,16 @@
                   <span x-show="!webmcp">Your browser does not offer WebMCP. It is an origin trial in <span translate="no">@WEBMCP_TRIAL@</span>; on your own machine, turn on chrome://flags/#enable-webmcp-testing.</span>
                 </p>
               </div>
-              <h3 class="mb-2 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white"><span x-text="capabilities.length"></span> tools, one per capability of <a :href="capabilitiesUrl" class="font-medium underline normal-case text-primary-700 hover:no-underline dark:text-primary-400">capabilities.json</a></h3>
+              <h3 class="mb-2 text-sm font-semibold tracking-wide text-gray-900 uppercase dark:text-white"><span x-text="capabilities.length"></span> tools, one per capability of <a :href="capabilitiesUrl" class="link normal-case">capabilities.json</a></h3>
               <ul class="flex flex-wrap gap-2 mb-4" data-webmcp-tools>
                 <template x-for="c in capabilities" :key="c.id">
-                  <li><a :href="c.catalogue.length ? '#/p/' + c.catalogue[0] : capabilitiesUrl" :title="c.title + ' (' + c.id + ' v' + c.contract_version + ')'" data-webmcp-tool :data-tool="c.id.replaceAll('.', '_')" class="inline-block bg-gray-100 text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600" x-text="c.id.replaceAll('.', '_')"></a></li>
+                  <li class="max-sm:nth-of-type-[n+7]:hidden"><a :href="c.catalogue.length ? '#/p/' + c.catalogue[0] : capabilitiesUrl" :title="c.title + ' (' + c.id + ' v' + c.contract_version + ')'" data-webmcp-tool :data-tool="c.id.replaceAll('.', '_')" class="chip font-mono" x-text="c.id.replaceAll('.', '_')"></a></li>
                 </template>
+                <li class="sm:hidden"><a href="#/mcp" data-webmcp-rest class="chip">All tools</a></li>
               </ul>
-              <p class="mb-4 text-gray-600 dark:text-gray-300">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a>, or see <a href="#/coverage?kind=capability" data-coverage-link class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">what each capability is tested, documented and served with</a>.</p>
+              <p class="mb-4 text-gray-600 dark:text-gray-300">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="link">Read how it works</a>, or see <a href="#/coverage?kind=capability" data-coverage-link class="link">what each capability is tested, documented and served with</a>.</p>
               <div class="card-inset flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-mcp-routes-teaser>
-                <p class="text-sm text-gray-600 dark:text-gray-300">Any browser, no flag: the site answers MCP at <code class="font-mono">POST mcp</code> from its service worker, and publishes its <a :href="mcpRoutes.card" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">server card</a> and <a :href="mcpRoutes.tools" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">tools</a> as files.</p>
+                <p class="text-sm text-gray-600 dark:text-gray-300">Any browser, no flag: the site answers MCP at <code class="font-mono">POST mcp</code> from its service worker, and publishes its <a :href="mcpRoutes.card" class="link">server card</a> and <a :href="mcpRoutes.tools" class="link">tools</a> as files.</p>
                 <a href="#/mcp" data-mcp-link class="btn-primary shrink-0">Call a tool live</a>
               </div>
             </section>
@@ -694,12 +695,12 @@
               <div class="grid gap-4 lg:grid-cols-2">
                 <template x-for="w in sourcesHome" :key="'home-source-' + w.id">
                   <div class="card-inset min-w-0" :data-source-home="w.id">
-                    <h3 class="text-base font-semibold text-gray-900 dark:text-white"><a :href="w.href" class="hover:underline" x-text="w.title"></a></h3>
+                    <h3 class="text-base font-semibold text-gray-900 dark:text-white"><a :href="w.href" class="link-title" x-text="w.title"></a></h3>
                     <p class="text-sm text-gray-600 dark:text-gray-300" x-text="[w.author, w.year].filter(Boolean).join(' · ')"></p>
                     <p class="mt-1 text-sm text-gray-900 dark:text-white" x-text="w.live + ' of ' + w.cited + ' entries live, ' + w.planned + ' planned'"></p>
-                    <div class="grid grid-cols-7 gap-1 mt-3 sm:grid-cols-14" x-show="w.chapters.length">
+                    <div class="grid grid-cols-5 gap-1 mt-3 sm:grid-cols-14" x-show="w.chapters.length">
                       <template x-for="c in w.chapters" :key="'home-ch-' + w.id + c.n">
-                        <a :href="c.href" :data-source-home-chapter="c.n" :title="c.title + ': ' + c.live + ' of ' + c.total + ' live'" :aria-label="'Chapter ' + c.n + ', ' + c.title + ': ' + c.live + ' of ' + c.total + ' live'" class="block p-1 text-center rounded-sm ring-1 ring-gray-200 hover:ring-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:ring-gray-700">
+                        <a :href="c.href" :data-source-home-chapter="c.n" :title="c.title + ': ' + c.live + ' of ' + c.total + ' live'" :aria-label="'Chapter ' + c.n + ', ' + c.title + ': ' + c.live + ' of ' + c.total + ' live'" class="block p-1 text-center rounded-sm ring-1 max-sm:pt-2 max-sm:min-h-11 ring-gray-200 hover:ring-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:ring-gray-700">
                           <span class="block text-xs font-medium text-gray-900 dark:text-white" x-text="c.n"></span>
                           <span class="block h-1.5 mt-0.5 bg-gray-200 rounded-full dark:bg-gray-700"><span class="block h-1.5 rounded-full bg-primary-700 dark:bg-primary-500" :style="'width:' + c.pct + '%'"></span></span>
                         </a>
@@ -725,7 +726,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                   <template x-for="e in f.items" :key="'home-facet-' + f.id + '-' + e.id">
-                    <div class="flex flex-col min-w-0 gap-1" :data-facet-member="e.id">
+                    <div class="flex flex-col min-w-0 gap-1" :class="f.tools ? 'max-sm:nth-of-type-[n+7]:hidden' : ''" :data-facet-member="e.id">
                     <a :href="'#/p/' + e.id" class="card-flush block group">
                       <span class="relative block overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-900" :data-thumb="e.id">
                         <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full transition duration-500 motion-safe:group-hover:scale-[1.03]">
@@ -734,7 +735,7 @@
                     </a>
                       <!-- a served-tools facet links each member's MCP tool beside its plate (catalogue/facets.yaml) -->
                       <template x-for="t in memberTools(e.id, f)" :key="t.name">
-                        <a :href="t.href" :data-facet-tool="t.name" :title="'Call the MCP tool ' + t.name + ' on #/mcp'" class="inline-flex items-center min-w-0 gap-1 px-2 min-h-6 font-mono text-xs font-medium rounded-md text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-300 dark:text-primary-500 dark:focus:ring-primary-800"><span class="shrink-0">MCP</span><span class="sr-only"> tool </span><span class="truncate" x-text="t.name"></span></a>
+                        <a :href="t.href" :data-facet-tool="t.name" :title="'Call the MCP tool ' + t.name + ' on #/mcp'" class="chip-tool"><span class="shrink-0">MCP</span><span class="sr-only"> tool </span><span class="truncate" x-text="t.name"></span></a>
                       </template>
                     </div>
                   </template>
@@ -782,7 +783,7 @@
                 </div>
                 <div>
                   <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">What exactly does the install line do?</h3>
-                  <p class="text-gray-600 dark:text-gray-300">It downloads <code class="font-mono text-sm">install.sh</code> from this site, which fetches the MCP host and the WebAssembly runtime named in the build's manifest, refuses any file whose SHA-256 differs, runs a self-test against a committed reference answer, and only then registers the server with <code class="font-mono text-sm">claude mcp add -s user</code>. <a :href="install.script" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read install.sh</a></p>
+                  <p class="text-gray-600 dark:text-gray-300">It downloads <code class="font-mono text-sm">install.sh</code> from this site, which fetches the MCP host and the WebAssembly runtime named in the build's manifest, refuses any file whose SHA-256 differs, runs a self-test against a committed reference answer, and only then registers the server with <code class="font-mono text-sm">claude mcp add -s user</code>. <a :href="install.script" class="link">Read install.sh</a></p>
                 </div>
                 <div>
                   <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">Does any of my data leave my machine?</h3>
@@ -798,7 +799,7 @@
                 </div>
                 <div>
                   <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">What does it cost?</h3>
-                  <p class="text-gray-600 dark:text-gray-300">Nothing. algoglyph is open source under the MIT licence; the site, the tools and the code are free. <a href="https://github.com/korczis/algoglyph/blob/main/LICENSE" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the licence</a></p>
+                  <p class="text-gray-600 dark:text-gray-300">Nothing. algoglyph is open source under the MIT licence; the site, the tools and the code are free. <a href="https://github.com/korczis/algoglyph/blob/main/LICENSE" class="link">Read the licence</a></p>
                 </div>
                 <div>
                   <h3 class="mb-3 text-lg font-medium text-gray-900 dark:text-white">Does it work offline?</h3>
@@ -913,7 +914,7 @@
               <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <div class="w-full md:hidden sm:w-64">
                   <label for="browse-search" class="sr-only">Search the catalogue</label>
-                  <input type="search" id="browse-search" x-model="query" @input="onSearch()" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white" placeholder="Search, e.g. heap, Dijkstra">
+                  <input type="search" id="browse-search" x-model="query" @input="onSearch()" class="field" placeholder="Search, e.g. heap, Dijkstra">
                 </div>
                 <!-- The cards as pictures, or each running its plate live (src/core/wall.ts) -->
                 <div x-show="(nodeKey || facetId) && scopeCount('live')" class="btn-group w-full sm:w-auto" role="group" aria-label="Show the plates as">
@@ -959,7 +960,7 @@
                     <div class="flex flex-col flex-1 min-w-0 p-4">
                       <p x-show="showShelf(e)" class="mb-1 text-xs font-semibold tracking-wide uppercase truncate text-primary-700 dark:text-primary-400" x-text="showShelf(e) ? shelfOf(e).title : ''"></p>
                       <h3 class="mb-1 text-lg font-bold leading-tight text-gray-900 dark:text-white">
-                        <a :href="'#/p/' + e.id" class="rounded hover:underline focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800" x-text="e.title"></a>
+                        <a :href="'#/p/' + e.id" class="link-title" x-text="e.title"></a>
                       </h3>
                       <p class="mb-3 text-sm text-gray-600 line-clamp-3 dark:text-gray-300" :title="e.summary" x-text="e.summary"></p>
                       <ul x-show="e.complexity" class="flex flex-wrap gap-1.5 mb-3" aria-label="Complexity" data-complexity>
@@ -976,17 +977,17 @@
                           <a :href="'#/p/' + e.id" data-card-open class="btn-secondary btn-sm">Open<span class="sr-only" x-text="' ' + e.title"></span></a>
                         </template>
                         <template x-if="labsOf(e.id).length">
-                          <a :href="'#/lab/' + labsOf(e.id)[0].id" data-card-lab class="inline-flex items-center min-h-[2rem] px-1 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400">In the lab<span class="sr-only" x-text="' ' + labsOf(e.id)[0].title"></span></a>
+                          <a :href="'#/lab/' + labsOf(e.id)[0].id" data-card-lab class="link-tap px-1">In the lab<span class="sr-only" x-text="' ' + labsOf(e.id)[0].title"></span></a>
                         </template>
                         <template x-if="e.status !== 'live'">
-                          <a :href="'#/p/' + e.id" class="inline-flex items-center min-h-[2rem] px-1 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400">Read the entry<span class="sr-only" x-text="' ' + e.title"></span></a>
+                          <a :href="'#/p/' + e.id" class="link-tap px-1">Read the entry<span class="sr-only" x-text="' ' + e.title"></span></a>
                         </template>
                       </div>
                     </div>
                   </article>
                   <!-- on a served-tools facet's page (#/try-mcp) each card also links its MCP tool -->
                   <template x-for="t in memberTools(e.id)" :key="t.name">
-                        <a :href="t.href" :data-facet-tool="t.name" :title="'Call the MCP tool ' + t.name + ' on #/mcp'" class="inline-flex items-center min-w-0 gap-1 px-2 min-h-6 font-mono text-sm font-medium rounded-md text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-300 dark:text-primary-500 dark:focus:ring-primary-800"><span class="shrink-0">MCP</span><span class="sr-only"> tool </span><span class="truncate" x-text="t.name"></span></a>
+                        <a :href="t.href" :data-facet-tool="t.name" :title="'Call the MCP tool ' + t.name + ' on #/mcp'" class="chip-tool sm:text-sm"><span class="shrink-0">MCP</span><span class="sr-only"> tool </span><span class="truncate" x-text="t.name"></span></a>
                       </template>
                 </div>
               </template>
@@ -1015,7 +1016,7 @@
       <section x-show="view === 'workflow'" x-cloak aria-labelledby="workflow-title">
         <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
-            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li class="inline-flex items-center"><a href="#/collection" class="crumb">Collection</a></li>
             <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">From intent to result</span></div></li>
           </ol>
         </nav>
@@ -1028,12 +1029,12 @@
       <section x-show="view === 'mcp'" x-cloak aria-labelledby="mcp-title" data-mcp-page>
         <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
-            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li class="inline-flex items-center"><a href="#/collection" class="crumb">Collection</a></li>
             <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">MCP connection</span></div></li>
           </ol>
         </nav>
         <h1 id="mcp-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">MCP connection</h1>
-        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">The site is an MCP server at <code class="font-mono">mcp</code>: its server card, its tools and an example call of each are files derived from the capability registry when the site is built, and a JSON-RPC request POSTed there is answered in this browser by the service worker, with the native server's code compiled to wasm. Claude Code and other clients outside the browser install the same server with the line below. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read how it works</a></p>
+        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">The site is an MCP server at <code class="font-mono">mcp</code>: its server card, its tools and an example call of each are files derived from the capability registry when the site is built, and a JSON-RPC request POSTed there is answered in this browser by the service worker, with the native server's code compiled to wasm. Claude Code and other clients outside the browser install the same server with the line below. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes" class="link">Read how it works</a></p>
         <div id="mcp-host" data-mcp-host></div>
       </section>
 
@@ -1046,7 +1047,7 @@
       <section x-show="view === 'coverage'" x-cloak aria-labelledby="coverage-title" data-coverage-page>
         <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
-            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li class="inline-flex items-center"><a href="#/collection" class="crumb">Collection</a></li>
             <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">Capability coverage</span></div></li>
           </ol>
         </nav>
@@ -1058,12 +1059,12 @@
       <section x-show="view === 'graph'" x-cloak aria-labelledby="graph-title" data-graph-page>
         <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
           <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
-            <li class="inline-flex items-center"><a href="#/collection" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white">Collection</a></li>
+            <li class="inline-flex items-center"><a href="#/collection" class="crumb">Collection</a></li>
             <li aria-current="page"><div class="flex items-center"><svg class="w-3 h-3 mx-1 text-gray-400 rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 6 10"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"></path></svg><span class="ml-1 text-gray-500 md:ml-2 dark:text-gray-400">Algorithm graph</span></div></li>
           </ol>
         </nav>
         <h1 id="graph-title" class="mb-2 text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">Algorithm graph</h1>
-        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">A graph of typed algorithm nodes, opened from the code a link carries. Each node is derived from a package's capability and compiled contract; the graph is checked before it runs, and Run executes each package, unedited, in this browser. It is separate from the <a href="#/flow" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">flow editor</a>, whose nodes are catalogue kernels.</p>
+        <p class="mb-4 max-w-3xl text-sm text-gray-700 dark:text-gray-300">A graph of typed algorithm nodes, opened from the code a link carries. Each node is derived from a package's capability and compiled contract; the graph is checked before it runs, and Run executes each package, unedited, in this browser. It is separate from the <a href="#/flow" class="link">flow editor</a>, whose nodes are catalogue kernels.</p>
         <div id="graph-host" data-graph-host></div>
       </section>
 
@@ -1083,8 +1084,8 @@
             <template x-for="ch in figureChapters()" :key="ch.collection + ch.key">
               <div class="card mb-4">
                 <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-                  <h2 class="text-lg font-bold text-gray-900 dark:text-white"><span x-text="'Volume ' + ch.volume + ', chapter ' + ch.chapter + ': '"></span><a :href="'#/' + ch.collection + '/' + ch.key" class="hover:underline" x-text="ch.title"></a></h2>
-                  <a :href="ch.url" target="_blank" rel="noopener" class="text-sm font-medium underline text-primary-700 hover:no-underline dark:text-primary-400">Read the chapter in the online edition</a>
+                  <h2 class="text-lg font-bold text-gray-900 dark:text-white"><span x-text="'Volume ' + ch.volume + ', chapter ' + ch.chapter + ': '"></span><a :href="'#/' + ch.collection + '/' + ch.key" class="link-title" x-text="ch.title"></a></h2>
+                  <a :href="ch.url" target="_blank" rel="noopener" class="text-sm link">Read the chapter in the online edition</a>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   <template x-for="f in ch.figures" :key="f.id">
@@ -1106,7 +1107,7 @@
           <nav class="flex mb-5 overflow-x-auto" aria-label="Breadcrumb">
             <ol class="inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap">
               <li class="inline-flex items-center">
-                <a href="#/" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
+                <a href="#/" class="crumb">
                   <svg class="w-5 h-5 mr-2.5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
                   algoglyph
                 </a>
@@ -1115,9 +1116,9 @@
                 <li>
                   <div class="flex items-center">
                     <svg class="w-6 h-6 text-gray-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
-                    <a :href="'#/' + currentFigure.chapter.collection" class="ml-1 text-sm font-medium text-gray-700 hover:text-gray-900 md:ml-2 dark:text-gray-300 dark:hover:text-white" x-text="currentCollection ? currentCollection.title : ''"></a>
+                    <a :href="'#/' + currentFigure.chapter.collection" class="crumb ml-1 md:ml-2" x-text="currentCollection ? currentCollection.title : ''"></a>
                     <svg class="w-6 h-6 text-gray-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
-                    <a :href="'#/' + currentFigure.chapter.collection + '/' + currentFigure.chapter.key" class="ml-1 text-sm font-medium text-gray-700 hover:text-gray-900 md:ml-2 dark:text-gray-300 dark:hover:text-white" x-text="currentFigure.chapter.volume + '/' + currentFigure.chapter.chapter + ' ' + currentFigure.chapter.title"></a>
+                    <a :href="'#/' + currentFigure.chapter.collection + '/' + currentFigure.chapter.key" class="crumb ml-1 md:ml-2" x-text="currentFigure.chapter.volume + '/' + currentFigure.chapter.chapter + ' ' + currentFigure.chapter.title"></a>
                   </div>
                 </li>
               </template>
@@ -1125,7 +1126,7 @@
                 <li>
                   <div class="flex items-center">
                     <svg class="w-6 h-6 text-gray-400" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
-                    <a :href="'#/c/' + t.key" class="ml-1 text-sm font-medium text-gray-700 hover:text-gray-900 md:ml-2 dark:text-gray-300 dark:hover:text-white" x-text="t.title"></a>
+                    <a :href="'#/c/' + t.key" class="crumb ml-1 md:ml-2" x-text="t.title"></a>
                   </div>
                 </li>
               </template>
@@ -1203,7 +1204,7 @@
           <p x-show="(view === 'plate' ? certForPlate(currentId) : view === 'lab' ? certForLab(currentId) : []).length" x-cloak class="flex flex-wrap items-center gap-2 mt-3 text-sm text-gray-700 dark:text-gray-300" data-certified-links>
             <span class="font-medium text-gray-900 dark:text-white">Certified answers:</span>
             <template x-for="l in (view === 'plate' ? certForPlate(currentId) : view === 'lab' ? certForLab(currentId) : [])" :key="'cert-' + l.id">
-              <a :href="certHref(l.id)" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400" :data-certified-link="l.id" x-text="l.title + ' (' + l.tool + ')'"></a>
+              <a :href="certHref(l.id)" class="link link-tap" :data-certified-link="l.id" x-text="l.title + ' (' + l.tool + ')'"></a>
             </template>
           </p>
         </div>
@@ -1217,7 +1218,7 @@
             <div class="grid gap-6 lg:grid-cols-3">
               <div class="space-y-3 text-base text-gray-500 lg:col-span-2 dark:text-gray-400">
                 <p class="text-lg text-gray-900 dark:text-white" x-text="current.summary"></p>
-                <template x-for="(n, i) in current.notes" :key="'pn' + i"><p><template x-for="(s, j) in prose(n)" :key="j"><span><template x-if="s.href"><a :href="s.href" x-text="s.text" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"></a></template><template x-if="!s.href"><span x-text="s.text"></span></template></span></template></p></template>
+                <template x-for="(n, i) in current.notes" :key="'pn' + i"><p><template x-for="(s, j) in prose(n)" :key="j"><span><template x-if="s.href"><a :href="s.href" x-text="s.text" class="link"></a></template><template x-if="!s.href"><span x-text="s.text"></span></template></span></template></p></template>
                 <p x-show="current.motivation"><span class="font-semibold text-gray-900 dark:text-white">Why it is here:</span> <span x-text="current.motivation"></span></p>
               </div>
               <dl class="space-y-4 text-sm">
@@ -1228,7 +1229,7 @@
                 <div x-show="current.sources.length">
                   <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
                   <template x-for="s in current.sources" :key="'ps' + s.id + (s.ref || '')">
-                    <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="inline-block py-1 font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                    <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="link link-tap"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                   </template>
                 </div>
                 <div>
@@ -1494,7 +1495,7 @@
                   <button type="button" x-show="cameraOn(armState)" @click="stopArm()" class="btn-secondary btn-lg" data-arm-stop>Stop the camera</button>
                   <div>
                     <label for="arm-choice" class="block mb-1 text-sm font-medium text-gray-900 dark:text-white">Arm to read</label>
-                    <select id="arm-choice" x-model="armChoice" class="min-h-11 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full py-2.5 ps-2.5 pe-8 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                    <select id="arm-choice" x-model="armChoice" class="field min-h-11">
                       <option value="auto">The one seen better</option>
                       <option value="left">My left arm</option>
                       <option value="right">My right arm</option>
@@ -1527,8 +1528,8 @@
                           </label>
                           <span class="font-mono text-xs text-gray-500 dark:text-gray-400" x-text="fmt(params[d.key], d)"></span>
                         </div>
-                        <input x-show="!d.log" type="range" :id="d.log ? null : 'param-' + d.key" :disabled="ignoredNow(d.key)" :aria-describedby="ignoredNow(d.key) ? 'ignored-' + d.key : null" :min="d.min" :max="d.max" :step="d.step" x-model.number="params[d.key]" @change="changed(d)" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
-                        <input x-show="d.log" type="range" :id="d.log ? 'param-' + d.key : null" :disabled="ignoredNow(d.key)" min="0" :max="LOG_STEPS" step="1" :value="logPos(d)" @input="setLog(d, $event.target.value)" @change="changed(d)" :aria-valuetext="fmt(params[d.key], d)" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
+                        <input x-show="!d.log" type="range" :id="d.log ? null : 'param-' + d.key" :disabled="ignoredNow(d.key)" :aria-describedby="ignoredNow(d.key) ? 'ignored-' + d.key : null" :min="d.min" :max="d.max" :step="d.step" x-model.number="params[d.key]" @change="changed(d)" class="range">
+                        <input x-show="d.log" type="range" :id="d.log ? 'param-' + d.key : null" :disabled="ignoredNow(d.key)" min="0" :max="LOG_STEPS" step="1" :value="logPos(d)" @input="setLog(d, $event.target.value)" @change="changed(d)" :aria-valuetext="fmt(params[d.key], d)" class="range">
                       </div>
                     </template>
                     <template x-if="d.kind === 'select'">
@@ -1537,7 +1538,7 @@
                           <span x-text="d.label"></span>
                           <span x-show="d.rebuild" class="ml-1 bg-gray-100 text-gray-800 text-[10px] font-medium px-1.5 py-0.5 rounded dark:bg-gray-700 dark:text-gray-300">restarts</span>
                         </label>
-                        <select :id="'param-' + d.key" x-model="params[d.key]" @change="changed(d)" :disabled="ignoredNow(d.key)" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                        <select :id="'param-' + d.key" x-model="params[d.key]" @change="changed(d)" :disabled="ignoredNow(d.key)" class="field">
                           <template x-for="o in d.options" :key="o.value">
                             <option :value="o.value" x-text="o.label" :selected="o.value === params[d.key]"></option>
                           </template>
@@ -1545,7 +1546,7 @@
                       </div>
                     </template>
                     <template x-if="d.kind === 'toggle'">
-                      <label class="inline-flex items-center cursor-pointer">
+                      <label class="choice">
                         <input type="checkbox" :id="'param-' + d.key" class="sr-only peer" x-model="params[d.key]" @change="changed(d)" :disabled="ignoredNow(d.key)">
                         <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary-600 dark:peer-checked:bg-primary-600"></div>
                         <span class="text-sm font-medium text-gray-900 ms-3 dark:text-white" x-text="d.label"></span>
@@ -1585,7 +1586,7 @@
                   <input :id="'data-file-' + s.id" type="file" class="sr-only" :accept="s.formats" @change="attachFile(s.id, $event)">
                 </label>
                 <label :for="'data-paste-' + s.id" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Or paste it</label>
-                <textarea :id="'data-paste-' + s.id" rows="4" x-model="pasted[s.id]" spellcheck="false" class="block p-2.5 w-full font-mono text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="x,y&#10;0,1.2&#10;1,2.9"></textarea>
+                <textarea :id="'data-paste-' + s.id" rows="4" x-model="pasted[s.id]" spellcheck="false" class="field font-mono" placeholder="x,y&#10;0,1.2&#10;1,2.9"></textarea>
                 <div class="flex flex-wrap gap-2 mt-3">
                   <button type="button" @click="usePasted(s.id)" class="btn-primary">Use pasted data</button>
                   <button type="button" x-show="s.loaded || s.marker" @click="clearData(s.id)" class="btn-secondary">Remove your data</button>
@@ -1623,7 +1624,7 @@
                 <div class="lg:col-span-2">
                   <h2 class="mb-4 text-xl font-bold leading-none text-gray-900 dark:text-white">How to read it</h2>
                   <div class="space-y-3 text-base text-gray-500 dark:text-gray-400">
-                    <template x-for="(n, i) in current.notes" :key="'n' + i"><p><template x-for="(s, j) in prose(n)" :key="j"><span><template x-if="s.href"><a :href="s.href" x-text="s.text" class="font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"></a></template><template x-if="!s.href"><span x-text="s.text"></span></template></span></template></p></template>
+                    <template x-for="(n, i) in current.notes" :key="'n' + i"><p><template x-for="(s, j) in prose(n)" :key="j"><span><template x-if="s.href"><a :href="s.href" x-text="s.text" class="link"></a></template><template x-if="!s.href"><span x-text="s.text"></span></template></span></template></p></template>
                   </div>
                   <div x-show="current.figures.some((f) => f.routed)" class="flex flex-wrap gap-2 mt-5">
                     <template x-for="f in current.figures.filter((x) => x.routed)" :key="'cf' + f.route">
@@ -1754,7 +1755,7 @@
                   <div x-show="current.sources.length">
                     <dt class="mb-1 text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">Sources</dt>
                     <template x-for="s in current.sources" :key="'s' + s.id + (s.ref || '')">
-                      <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="inline-block py-1 font-medium underline text-primary-700 hover:no-underline dark:text-primary-400"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
+                      <dd class="text-gray-900 dark:text-white" data-citation><span x-text="sourceAuthor(s.id) ? sourceAuthor(s.id) + ', ' : ''"></span><a :href="sourceHref(s.id, s.ref)" data-citation-link class="link link-tap"><cite x-text="sourceTitle(s.id)"></cite></a><span x-show="s.ref" x-text="s.ref ? ' — ' + s.ref : ''"></span></dd>
                     </template>
                   </div>
                   <div>
@@ -1790,8 +1791,8 @@
       </p>
       <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
         <li>p5.js · Alpine.js · Flowbite</li>
-        <li><a href="https://github.com/korczis/algoglyph" class="hover:underline hover:text-gray-900 dark:hover:text-white">Source</a></li>
-        <li><a href="https://majordomus.dev" class="hover:underline hover:text-gray-900 dark:hover:text-white">Supervised by Majordomus</a></li>
+        <li><a href="https://github.com/korczis/algoglyph" class="link-title hover:text-gray-900 dark:hover:text-white">Source</a></li>
+        <li><a href="https://majordomus.dev" class="link-title hover:text-gray-900 dark:hover:text-white">Supervised by Majordomus</a></li>
       </ul>
     </footer>
   </div>

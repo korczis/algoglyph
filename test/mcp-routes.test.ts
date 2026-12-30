@@ -15,6 +15,8 @@ import {
   serverFacts, toolDocument, toolFile,
 } from '../src/mcp-routes/routes';
 import { answerPost, bodyLine, mcpRoute, serveMcp, type McpServe } from '../src/mcp-routes/serve';
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { commandBlock } from '../scripts/lib/highlight.mjs';
 import { labExamples, mcpRouteFiles, mcpRoutes } from '../scripts/lib/vite-mcp-routes.mjs';
 
 const LAB = readFileSync('src/wasm/algoglyph_lab.wasm');
@@ -22,7 +24,7 @@ const host = () => new CapabilityHost(new WebAssembly.Instance(new WebAssembly.M
 const manifest = JSON.parse(readFileSync('public/capabilities.json', 'utf8'));
 const SITE = 'https://korczis.github.io/algoglyph/';
 const SCOPE = SITE;
-const INPUT = { revision: 'abc123', site: SITE, lab: 'assets/algoglyph_lab-x.wasm', install: `curl -fsSL ${SITE}install.sh | sh`, examples: {}, css: 'assets/index-y.css' };
+const INPUT = { revision: 'abc123', site: SITE, lab: 'assets/algoglyph_lab-x.wasm', install: `curl -fsSL ${SITE}install.sh | sh`, examples: {}, css: 'assets/index-y.css', code: commandBlock };
 
 describe('static routes', () => {
   const files = mcpRouteFiles({ lab: LAB, labUrl: 'assets/algoglyph_lab-x.wasm', revision: 'abc123', css: 'assets/index-y.css' });
@@ -68,9 +70,12 @@ describe('static routes', () => {
 
   it('the index lists every tool, escaped, with the page\'s stylesheet', () => {
     expect(files[INDEX_FILE]).toContain('href="../assets/index-y.css"');
+    // the install command is the site's code block, and its Copy is answered on this page
+    expect(files[INDEX_FILE]).toContain(commandBlock(INPUT.install));
+    expect(files[INDEX_FILE]).toContain('copyOnClick');
     for (const c of manifest.capabilities) expect(files[INDEX_FILE]).toContain(`href="tools/${c.id.replaceAll('.', '_')}.json"`);
     const card = serverCard(serverFacts(server), INPUT);
-    const page = indexPage(card, [{ name: '<x>', title: 'a & b', description: '"q"', inputSchema: {}, outputSchema: {}, annotations: {} }], '');
+    const page = indexPage(card, [{ name: '<x>', title: 'a & b', description: '"q"', inputSchema: {}, outputSchema: {}, annotations: {} }], { code: commandBlock });
     expect(page).toContain('&#60;x&#62;');
     expect(page).toContain('a &#38; b');
     expect(page).not.toContain('rel="stylesheet"');

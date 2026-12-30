@@ -9,7 +9,8 @@
 // "try it" shell for every plate with a Rhai package) and the MCP page (#/mcp); the static
 // `codeBlock` is the same frame for the livebooks and the workflow screen. Text from a file or a
 // reply is set as text or through the highlighter's escaped HTML, never parsed as markup.
-import { h } from '../core/dom';
+import { h, LINK } from '../core/dom';
+import { BTN, BTN_PRIMARY } from '../ide/ui';
 import { rhaiDriver } from '../ide/model';
 import { renderDiagrams } from '../ide/diagrams';
 import { renderMarkdown, type Rendered, type RenderOptions } from '../ide/markdown';
@@ -22,9 +23,6 @@ import {
   type ShellTheme,
 } from './shell-model';
 
-const BTN = 'inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
-const BTN_PRIMARY = 'inline-flex items-center px-3 py-1.5 text-xs font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:opacity-50 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
-const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
 const MUTED = 'text-gray-600 dark:text-gray-400';
 
 /** The terminal's tab: always there when the shell has a runner. */
@@ -99,12 +97,8 @@ const fromHtml = (html: string): HTMLElement => {
   return t.content.firstElementChild as HTMLElement;
 };
 
-/** A static code block in the shell's frame (src/ui/shell-model.ts codeBlockHtml), with Copy. */
-export function codeBlock(text: string, lang: Lang, opts: BlockOptions = {}): HTMLElement {
-  const fig = fromHtml(codeBlockHtml(text, lang, opts));
-  addCopy(fig);
-  return fig;
-}
+/** A static code block in the shell's frame, with Copy (src/ui/shell-model.ts codeBlockHtml). */
+export const codeBlock = (text: string, lang: Lang, opts: BlockOptions = {}): HTMLElement => fromHtml(codeBlockHtml(text, lang, opts));
 
 /** Replace a block's code (a sample that changes with a choice), highlighted again. */
 export function setCode(block: HTMLElement, text: string): void {
@@ -113,24 +107,7 @@ export function setCode(block: HTMLElement, text: string): void {
   code.innerHTML = codeLinesHtml(text, (pre.dataset.codeLang ?? 'text') as Lang);
 }
 
-function addCopy(fig: Element): void {
-  const bar = fig.querySelector('.ag-shell-bar');
-  const pre = fig.querySelector<HTMLElement>('pre.ag-shell-code');
-  if (!bar || !pre) return;
-  const btn = h('button', { type: 'button', class: 'ag-shell-copy', 'data-shell-copy': '', title: 'Copy the code' }, 'Copy');
-  btn.addEventListener('click', () => void copy(pre.textContent ?? '', btn));
-  bar.append(btn);
-}
-
-/**
- * Give every static block under `root` (the rendered Markdown's fences) its Copy button, and draw
- * its Mermaid diagrams (src/ide/diagrams.ts).
- */
-export function enhanceBlocks(root: ParentNode): void {
-  for (const fig of root.querySelectorAll('[data-shell-block]')) if (!fig.querySelector('[data-shell-copy]')) addCopy(fig);
-  void renderDiagrams(root);
-}
-
+/** A file tab's Copy: the whole file, said on the button. */
 async function copy(text: string, btn: HTMLElement): Promise<void> {
   const label = btn.textContent;
   try {
@@ -221,7 +198,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     const f = opts.files.find((x) => x.id === id);
     const btn = h('button', {
       type: 'button', role: 'tab', id: `${uid}-tab-${id}`, 'aria-controls': `${uid}-panel-${id}`, 'data-shell-tab': id,
-      class: 'inline-flex items-center gap-1.5 px-3 py-2 font-mono border-b-2 border-transparent rounded-t-lg whitespace-nowrap hover:text-gray-900 hover:border-gray-300 dark:hover:text-gray-100',
+      class: 'inline-flex items-center gap-1.5 px-3 py-2 font-mono border-b-2 max-sm:min-h-11 border-transparent rounded-t-lg whitespace-nowrap hover:text-gray-900 hover:border-gray-300 dark:hover:text-gray-100',
       onclick: () => show(id, true),
     }, id === TERMINAL ? '❯_ terminal' : f!.label, f?.provenance ? h('span', { class: `${BADGE} ${PROVENANCE[f.provenance].cls}`, 'data-provenance': f.provenance }, PROVENANCE[f.provenance].label) : null);
     tabBtn.set(id, btn);
@@ -268,7 +245,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     } else if (f.render && f.lang === 'markdown') {
       const art = h('article', { class: 'ag-markdown px-4 py-3 text-sm', 'data-shell-doc': f.id });
       art.innerHTML = renderDoc(text, f.render).html;
-      enhanceBlocks(art);
+      void renderDiagrams(art);
       content.append(art);
     } else if (f.lang === 'json') {
       // a JSON file is the JSON view: Compact, Pretty or Tree, its paths, Maximize

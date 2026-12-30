@@ -8,6 +8,7 @@
 // derived figure (a plate's relations, relationsDiagram). Pure: test/ide-links.test.ts.
 import { Marked, type Tokens } from 'marked';
 import { codeBlockHtml } from '../ui/shell-model';
+import { markAlone } from './alone';
 import { escapeHtml, fenceLang } from './languages';
 import { anchor, resolveDocLink, type Linker } from './links';
 
@@ -122,7 +123,7 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
       },
     },
   });
-  const html = marked.parse(body) as string;
+  const html = markAlone(marked.parse(body) as string);
   return { html, headings, front };
 }
 

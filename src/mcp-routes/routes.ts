@@ -79,6 +79,8 @@ export interface RoutesInput {
   install: string;
   /** Each tool's examples, by tool name. */
   examples: Readonly<Record<string, readonly Example[]>>;
+  /** The site's code block with what answers its Copy, for the human index (scripts/lib/highlight.mjs). */
+  code: (text: string) => string;
   /** The stylesheet the page uses, relative to the base, for the human index; '' for none. */
   css?: string;
 }
@@ -152,11 +154,10 @@ export function toolDocument(server: LineServer, tool: McpTool, examples: readon
 const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** The routes for a person: the card's facts and every tool, linked to its file. */
-export function indexPage(card: ServerCard, tools: readonly McpTool[], css: string): string {
+export function indexPage(card: ServerCard, tools: readonly McpTool[], { css = '', code }: Pick<RoutesInput, 'css' | 'code'>): string {
   const rows = tools.map((t) => `<tr class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">`
-    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-gray-900 whitespace-nowrap dark:text-white"><a class="underline hover:no-underline" href="tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
+    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-gray-900 whitespace-nowrap dark:text-white"><a class="link-tap underline" href="tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
     + `<td class="px-4 py-3">${esc(t.title)}</td><td class="px-4 py-3">${esc(t.description)}</td></tr>`).join('\n');
-  const link = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
   return `<!doctype html>
 <html lang="en" class="dark">
 <head>
@@ -171,13 +172,13 @@ ${css ? `<link rel="stylesheet" href="../${esc(css)}">` : ''}
 </head>
 <body class="bg-gray-50 dark:bg-gray-900">
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
-<nav class="flex mb-5" aria-label="Breadcrumb"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white" href="../">algoglyph</a></li><li aria-current="page" class="text-gray-500 dark:text-gray-400">/ MCP routes</li></ol></nav>
+<nav class="flex mb-5" aria-label="Breadcrumb"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="crumb" href="../">algoglyph</a></li><li aria-current="page" class="text-gray-500 dark:text-gray-400">/ MCP routes</li></ol></nav>
 <h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">MCP routes</h1>
-<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, built from <code class="font-mono text-sm">${esc(card.revision)}</code>: ${card.tools.count} tools, each the native server's own answer. In a page of this site, <code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code> is answered by the service worker with the lab module; nothing leaves the browser. <a class="${link}" href="../${PAGE_ROUTE}">Call a tool live</a> · <a class="${link}" href="../${CARD_FILE}">server card</a> · <a class="${link}" href="tools.json">tools.json</a> · <a class="${link}" href="${esc(card.links.docs)}">how it works</a></p>
+<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, built from <code class="font-mono text-sm">${esc(card.revision)}</code>: ${card.tools.count} tools, each the native server's own answer. In a page of this site, <code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code> is answered by the service worker with the lab module; nothing leaves the browser. <a class="link" href="../${PAGE_ROUTE}">Call a tool live</a> · <a class="link" href="../${CARD_FILE}">server card</a> · <a class="link" href="tools.json">tools.json</a> · <a class="link" href="${esc(card.links.docs)}">how it works</a></p>
 <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="install-title">
 <h2 id="install-title" class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">Outside the browser</h2>
 <p class="mb-2 text-sm text-gray-600 dark:text-gray-300">GitHub Pages runs no server. Claude Code and other stdio clients install the same server, which answers the same bytes:</p>
-<pre class="p-3 overflow-x-auto font-mono text-sm text-gray-900 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-white">${esc(card.transports.stdio.install)}</pre>
+${code(card.transports.stdio.install)}
 </section>
 <div class="relative overflow-x-auto bg-white rounded-lg shadow dark:bg-gray-800">
 <table class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
@@ -203,7 +204,7 @@ export function routeFiles(server: LineServer, input: RoutesInput): Record<strin
     [CARD_FILE]: cardText,
     [SERVER_FILE]: cardText,
     [TOOLS_FILE]: `${facts.toolsRaw}\n`,
-    [INDEX_FILE]: indexPage(card, facts.tools, input.css ?? ''),
+    [INDEX_FILE]: indexPage(card, facts.tools, input),
   };
   for (const t of facts.tools) files[toolFile(t.name)] = toolDocument(server, t, input.examples[t.name] ?? []);
   return files;

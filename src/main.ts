@@ -27,6 +27,7 @@ import { ARM_OFF, type ArmChoice, type ArmInput } from './core/pose/arm';
 import { downloadText, POSE_DIR } from './core/pose/files';
 import { ArmCamera, armNote, cameraOn, isTrouble, type ArmState } from './core/pose/session';
 import { ThumbQueue } from './core/thumbs';
+import { copyOnClick } from './ui/copy';
 import type { Stage } from './core/stage';
 import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
@@ -58,6 +59,8 @@ import { registerOffline, reloadOnStaleChunk } from './core/offline';
 // before the first lazy import: a tab of an older build whose chunk is gone reloads once into the
 // new build (src/core/offline.ts, issue #108)
 reloadOnStaleChunk();
+// every code block's Copy, the landing's and those the lazy pages bring (ADR 0055)
+copyOnClick(document);
 
 const LOG_STEPS = 1000;
 

@@ -19,7 +19,7 @@ import type { LabClient } from '../livebook/client';
 import { paperHref } from './links';
 import { mountHooks } from './hooks-panel';
 import { BADGE } from '../ui/shell-model';
-import { BTN, BTN_PRIMARY, h, MUTED, PANEL_H } from './ui';
+import { BTN, BTN_PRIMARY, FIELD, h, MUTED, PANEL_H } from './ui';
 import { fieldText, fieldValue, typedAsNumbers } from './input-field';
 
 export type Mode = 'run' | 'live' | 'step';
@@ -63,7 +63,6 @@ const GOOD = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
 const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
 const WARN = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
 const NEUTRAL = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
-const INPUT = 'block w-full p-1.5 text-xs font-mono text-gray-900 bg-gray-50 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white';
 
 /** A badge here can hold a sentence, so it wraps on a phone instead of running past the panel. */
 const WRAPPING = BADGE.replace('whitespace-nowrap', 'max-w-full');
@@ -96,7 +95,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
 
   // ---------- structure ----------
   const modeBtns = (['run', 'live', 'step'] as Mode[]).map((m) => h('button', {
-    type: 'button', class: `px-3 py-1.5 text-xs font-medium border border-gray-200 first:rounded-s-lg last:rounded-e-lg aria-pressed:bg-primary-700 aria-pressed:text-white aria-pressed:border-primary-700 bg-white text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700`,
+    type: 'button', class: 'btn-segment btn-xs',
     'data-contract-mode-button': m, 'aria-pressed': 'false', disabled: m === 'live' && c.runtime.mode !== 'live',
     onclick: () => setMode(m),
   }, m === 'run' ? 'Run' : m === 'live' ? 'Live' : 'Step'));
@@ -160,7 +159,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     pedagogy, evidence);
   const right = h('div', { class: 'min-w-0 space-y-2' }, svgHost, stepRow, cap);
   const el = h('section', {
-    class: 'ag-ide-contract min-h-0 max-h-72 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700',
+    class: 'ag-ide-contract min-h-0 max-h-56 sm:max-h-72 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700',
     'aria-label': 'Algorithm contract', 'data-ide-contract': contract.id, 'data-contract-version': String(contract.version), 'data-contract-mode': state.mode,
   }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right), h('div', { class: 'p-3 border-t border-gray-200 dark:border-gray-700' }, hooks.el));
 
@@ -173,7 +172,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
       const isList = typedAsNumbers(v);
       const id = `contract-in-${name}`;
       const field = h('input', {
-        id, class: INPUT, 'data-contract-input': name, type: typeof v === 'number' ? 'number' : 'text',
+        id, class: FIELD, 'data-contract-input': name, type: typeof v === 'number' ? 'number' : 'text',
         'aria-label': `${name}${isList ? ' (comma separated)' : ''}`,
       }) as HTMLInputElement;
       const read = (): unknown => fieldValue(v, field.value);
@@ -331,7 +330,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     el.classList.toggle('z-[70]', state.max);
     // open hooks need room for the editor and its report side by side; the section gives way before
     // the algorithm's own source does, which keeps its least height
-    el.classList.toggle('max-h-72', !state.max && !state.hooks);
+    for (const c of ['max-h-56', 'sm:max-h-72']) el.classList.toggle(c, !state.max && !state.hooks);
     el.classList.toggle('max-h-[60vh]', !state.max && Boolean(state.hooks));
     el.classList.toggle('max-h-none', state.max);
     maxBtn.setAttribute('aria-pressed', String(state.max));

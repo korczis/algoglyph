@@ -4,7 +4,7 @@
 // URL (src/capability-coverage/model.ts); a cell opens its evidence in a modal that Escape closes. Text is only
 // ever set as text. Built like the Sources page (src/sources/page.ts) from the shared DOM helpers.
 import { BASE } from '../core/base';
-import { h, CARD } from '../core/dom';
+import { CARD, CHIP, h, LINK } from '../core/dom';
 import data from '../../public/capability-coverage.json';
 import {
   cellText, columnsOf, coverageHref, evidenceHref, HEADINGS, kindsOf, parseCoverage, rowHref, summary, visibleRows,
@@ -12,14 +12,11 @@ import {
 } from './model';
 
 const COVERAGE = data as unknown as Coverage;
-const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const HOLD = `${BADGE} bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900 dark:text-green-300`;
 const GAP = `${BADGE} bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900 dark:text-red-300`;
 const NA = `${BADGE} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`;
 const STATE = `${BADGE} bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300`;
-const CHIP = 'inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-lg text-primary-700 bg-primary-50 hover:bg-primary-100 dark:bg-gray-700 dark:text-primary-300 dark:hover:bg-gray-600 dark:hover:text-white';
-const CHIP_ON = 'inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-lg text-white bg-primary-700 hover:bg-primary-800 dark:bg-primary-700 dark:hover:bg-primary-800';
 const TH = 'px-4 py-3';
 const TD = 'px-4 py-2 text-sm text-gray-700 dark:text-gray-300';
 const MUTED = 'text-sm text-gray-600 dark:text-gray-300';
@@ -31,7 +28,7 @@ function bar(held: number, of: number, label: string): HTMLElement {
 }
 
 function chip(text: string, s: CoverageState, on: boolean, attr: string): HTMLElement {
-  return h('a', { href: coverageHref({ ...s, row: '', col: '' }), class: on ? CHIP_ON : CHIP, 'aria-current': on ? 'true' : undefined, [attr]: '' }, text);
+  return h('a', { href: coverageHref({ ...s, row: '', col: '' }), class: CHIP, 'aria-current': on ? 'true' : undefined, [attr]: '' }, text);
 }
 
 function columns(c: Coverage, s: CoverageState): HTMLElement {
@@ -48,7 +45,7 @@ function columns(c: Coverage, s: CoverageState): HTMLElement {
           h('td', { class: TD }, h('span', { class: STATE }, m.state)),
           h('td', { class: `${TD} min-w-40` }, h('p', { class: 'mb-1', 'data-coverage-held': m.col }, `${m.held} of ${m.applicable}`), bar(m.held, m.applicable, m.col)),
           // a column without gaps has nothing to filter by, so its count is plain text
-          h('td', { class: TD }, m.gaps ? h('a', { href: coverageHref({ ...s, gaps: m.col, row: '', col: '' }), class: LINK, 'data-coverage-gaps': m.col }, String(m.gaps)) : h('span', { 'data-coverage-gaps': m.col }, '0')),
+          h('td', { class: TD }, m.gaps ? h('a', { href: coverageHref({ ...s, gaps: m.col, row: '', col: '' }), class: `${LINK} link-tap`, 'data-coverage-gaps': m.col }, String(m.gaps)) : h('span', { 'data-coverage-gaps': m.col }, '0')),
           h('td', { class: TD, title: m.reason }, String(m.max)),
           h('td', { class: TD }, m.holds)))))));
 }
@@ -58,7 +55,7 @@ function cell(r: Row, col: string, s: CoverageState): HTMLElement {
   if (v.ok === null) return h('td', { class: TD }, h('span', { class: NA }, 'n/a'));
   return h('td', { class: TD },
     h('a', {
-      href: coverageHref({ ...s, row: r.id, col }), class: v.ok ? HOLD : GAP, 'data-coverage-cell': `${r.id} ${col}`,
+      href: coverageHref({ ...s, row: r.id, col }), class: `${v.ok ? HOLD : GAP} max-sm:justify-center max-sm:min-w-11 max-sm:min-h-11`, 'data-coverage-cell': `${r.id} ${col}`,
       'aria-label': `${r.id} ${col}: ${v.ok ? 'holds' : 'gap'}, ${cellText(v, col)}`,
     }, v.ok ? cellText(v, col) : `gap ${cellText(v, col)}`));
 }
@@ -75,7 +72,7 @@ function table(c: Coverage, kind: Kind, rows: Row[], s: CoverageState): HTMLElem
         h('thead', { class: 'text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-300' },
           h('tr', {}, h('th', { scope: 'col', class: TH }, 'Row'), ...cols.map((col) => h('th', { scope: 'col', class: TH }, col)))),
         h('tbody', {}, ...rows.map((r) => h('tr', { class: 'border-b dark:border-gray-700', 'data-coverage-row': r.id },
-          h('th', { scope: 'row', class: `${TD} font-mono whitespace-nowrap` }, h('a', { href: rowHref(r), class: LINK, title: r.title }, r.id)),
+          h('th', { scope: 'row', class: `${TD} font-mono whitespace-nowrap` }, h('a', { href: rowHref(r), class: `${LINK} link-tap`, title: r.title }, r.id)),
           ...cols.map((col) => cell(r, col, s))))))));
 }
 
@@ -87,14 +84,14 @@ function modal(c: Coverage, s: CoverageState): HTMLElement {
     h('div', { class: 'relative w-full max-w-2xl bg-white rounded-lg shadow dark:bg-gray-800', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'coverage-modal-title' },
       h('div', { class: 'flex items-center justify-between p-4 border-b rounded-t md:p-5 dark:border-gray-600' },
         h('h3', { id: 'coverage-modal-title', class: 'text-lg font-semibold text-gray-900 dark:text-white' }, `${r.id}: ${s.col}`),
-        h('a', { href: close, class: 'inline-flex items-center justify-center w-8 h-8 text-sm text-gray-400 bg-transparent rounded-lg hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-white', 'aria-label': 'Close', 'data-coverage-close': '' }, '✕')),
+        h('a', { href: close, class: 'btn-icon', 'aria-label': 'Close', 'data-coverage-close': '' }, '✕')),
       h('div', { class: 'p-4 space-y-3 md:p-5' },
         h('p', { class: MUTED }, r.title),
         h('p', { class: 'text-sm text-gray-900 dark:text-white', 'data-coverage-verdict': v.ok ? 'holds' : 'gap' },
           h('span', { class: v.ok ? HOLD : GAP }, v.ok ? 'holds' : 'gap'), ' ', cellText(v, s.col), ', proving ', c.columns[s.col].state, ': ', c.columns[s.col].holds, '.'),
         v.note ? h('p', { class: MUTED, 'data-coverage-note': '' }, v.note) : null,
         h('ul', { class: 'space-y-1 list-disc list-inside', 'data-coverage-evidence': '' },
-          ...(v.evidence ?? []).map((p) => h('li', { class: TD }, h('a', { href: evidenceHref(p), class: LINK, rel: 'noopener' }, p)))),
+          ...(v.evidence ?? []).map((p) => h('li', { class: TD }, h('a', { href: evidenceHref(p), class: `${LINK} link-tap`, rel: 'noopener' }, p)))),
         v.ok ? null : h('p', { class: MUTED }, `Why the column still has gaps: ${c.ceilings[s.col].reason}.`))));
 }
 

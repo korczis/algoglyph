@@ -6,6 +6,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { blockFor, COPY_SCRIPT } from '../scripts/lib/highlight.mjs';
 
 interface Finding { path: string; line: number; what: string; text: string }
 
@@ -35,16 +37,15 @@ const RULES: { what: keyof typeof ALLOWED | 'library'; re: RegExp; label: string
  * Exemptions: a path, how many findings of one kind it may hold (a new one still fails), and why.
  * Each is printed on every run.
  */
-export const EXEMPT: { path: string; what: string; count: number; because: string }[] = [
+const EXEMPT: { path: string; what: string; count: number; because: string }[] = [
   {
-    path: 'src/mcp-routes/routes.ts', what: 'pre', count: 1,
-    because: 'the static tool index page (mcp/index.html) is written at build time by Node without the bundle and runs no script; its one <pre> is the install command as text',
-  },
-  {
-    path: 'index.html', what: 'pre', count: 1,
-    because: 'the landing\'s install card (the command `claude mcp get algoglyph` as text, read before any script runs); the live demo\'s call and answer are JSON views (src/ui/json-view.ts)',
+    path: 'scripts/lib/papers-html.mjs', what: 'marked', count: 1,
+    because: 'the papers and the blog are pages without the bundle whose links lead out of papers/ to the site and the repository; the renderer differs from the app\'s in links, tables and raw HTML, and its code is the one block',
   },
 ];
+
+/** The landing's install command, read before any script runs: the component's own HTML, byte for byte. */
+const INSTALL = blockFor('en')('claude mcp get algoglyph', 'shell', { label: 'Terminal', numbers: false }).trim();
 
 /** Every finding in `files` (path to text), exemptions not yet applied. */
 export function scan(files: Record<string, string>): Finding[] {
@@ -77,11 +78,18 @@ const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }
 });
 
 const page = (): Record<string, string> => Object.fromEntries(
-  [...walk('src'), 'index.html'].map((p) => [p.split('\\').join('/'), readFileSync(p, 'utf8')]),
+  // the build's own pages too: scripts/lib writes the papers, the blog and the static pages; its
+  // audits (audit-*.mjs) read such markup and plant defects of it, and write no page
+  [...walk('src'), ...walk('scripts/lib').filter((p) => !/[\\/]audit-[^\\/]*$/.test(p)), 'index.html'].map((p) => [p.split('\\').join('/'), readFileSync(p, 'utf8').replace(p === 'index.html' ? INSTALL : '\0', '')]),
 );
 
 describe('every code or Markdown surface uses the terminal shell', () => {
-  it('finds no second implementation in src/ or index.html', () => {
+  it('writes the landing\'s install command as the component writes it', () => {
+    expect(readFileSync('index.html', 'utf8')).toContain(INSTALL);
+    expect(COPY_SCRIPT).toMatch(/^<script>\(function copyOnClick\(doc\)/);
+  });
+
+  it('finds no second implementation in src/, scripts/lib or index.html', () => {
     for (const e of EXEMPT) console.log(`code-surfaces: exempt ${e.path} (${e.count} ${e.what}): ${e.because}`);
     const bad = refused(scan(page()));
     expect(bad.map((f) => `${f.path}:${f.line} ${f.text}`)).toEqual([]);
@@ -136,7 +144,7 @@ describe('every code or Markdown surface uses the terminal shell', () => {
       'src/x/c.ts:1:library',
       'src/x/d.ts:1:json',
       'src/x/e.ts:1:parser',
-      // the exemption covers one; a second makes both count
+      // the landing holds none of its own
       'index.html:1:pre', 'index.html:2:pre',
     ]);
   });

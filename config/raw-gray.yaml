@@ -1,0 +1,33 @@
+# raw-gray of config/doctrine.yaml, per file; it only falls. Written by node scripts/check-doctrine.mjs --write-counts.
+files:
+  index.html: 723
+  src/capability-coverage/page.ts: 31
+  src/contract/_rows-view.ts: 2
+  src/contract/graph-page.ts: 16
+  src/contract/graph-view.ts: 10
+  src/contract/probe-view.ts: 2
+  src/contract/search-view.ts: 7
+  src/contract/views.ts: 8
+  src/core/dom.ts: 4
+  src/flow/function-panel.ts: 2
+  src/flow/studio.ts: 107
+  src/ide/contract-panel.ts: 24
+  src/ide/hooks-panel.ts: 4
+  src/ide/page.ts: 93
+  src/ide/try.ts: 2
+  src/ide/ui.ts: 4
+  src/livebook/editor.ts: 2
+  src/livebook/smart.ts: 7
+  src/livebook/view.ts: 112
+  src/livebook/views.ts: 26
+  src/main.ts: 4
+  src/mcp-routes/page.ts: 24
+  src/mcp-routes/routes.ts: 23
+  src/sources/page.ts: 33
+  src/ui/json-view.ts: 26
+  src/ui/schema-editor.ts: 3
+  src/ui/schema-field.ts: 2
+  src/ui/shell-model.ts: 4
+  src/ui/shell.ts: 30
+  src/ui/wing-viewer.ts: 32
+  src/workflow/screen.ts: 80

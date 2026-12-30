@@ -24,8 +24,8 @@ import {
 import { pathAt, rangeOfPath } from './json-paths';
 
 export const MODE_LABEL: Record<JsonMode, string> = { compact: 'Compact', pretty: 'Pretty', tree: 'Tree' };
-const SEG = 'px-2.5 py-1 text-xs font-medium text-gray-900 bg-white border border-gray-200 hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-primary-300 dark:bg-gray-800 dark:border-gray-600 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-primary-800 aria-pressed:bg-primary-700 aria-pressed:text-white aria-pressed:border-primary-700 dark:aria-pressed:bg-primary-700';
-const TOOL = 'inline-flex items-center px-2 py-1 text-xs font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-2 focus:ring-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700 aria-pressed:bg-gray-200 dark:aria-pressed:bg-gray-600';
+const SEG = 'btn-segment btn-xs';
+const TOOL = 'btn-secondary btn-xs';
 /** How many children of one node the tree renders before it offers the next page. */
 export const PAGE = 100;
 /** The longest value the root's data-json carries (the gate reads it; a larger value is not copied). */
@@ -94,7 +94,7 @@ export class JsonView {
     this.own = Boolean(o.mode);
     const tool = (act: string, label: string, extra: Record<string, string> = {}) => h('button', { type: 'button', class: TOOL, 'data-json-act': act, ...extra }, label);
     const group = h('div', { class: 'inline-flex rounded-lg shadow-xs', role: 'group', 'aria-label': `${title}: show as` },
-      ...MODES.map((m, i) => h('button', { type: 'button', class: `${SEG} ${i === 0 ? 'rounded-s-lg' : 'border-s-0'} ${i === MODES.length - 1 ? 'rounded-e-lg' : ''}`, 'data-json-mode-btn': m, 'aria-pressed': 'false' }, MODE_LABEL[m])));
+      ...MODES.map((m) => h('button', { type: 'button', class: SEG, 'data-json-mode-btn': m, 'aria-pressed': 'false' }, MODE_LABEL[m])));
     this.forPretty = h('span', { class: 'inline-flex gap-1' }, tool('fold', 'Fold all'), tool('unfold', 'Unfold all'));
     const search = h('input', {
       type: 'search', class: 'min-w-0 w-36 px-2 py-1 text-xs text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-300',

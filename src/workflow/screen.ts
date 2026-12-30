@@ -7,6 +7,7 @@
 // supplies is only ever set as textContent or a value, never parsed as markup. Nothing here
 // names an algorithm: a node is drawn from the plan, a result by its type's renderer.
 import type { Envelope } from '../core/capability';
+import { BTN, BTN_PRIMARY, h, INPUT } from '../core/dom';
 import { toolOf, type Catalogue, type InputSource, type Interpretation, type Mode, type Plan, type Requests, type RunResult, type SearchResult } from './api';
 import { createClient, type Client } from './client';
 import { copyText, installCard, siteBase } from '../mcp/card';
@@ -20,25 +21,7 @@ import {
   Tickets, typeLabel, type ResultView, type RunMeta,
 } from './model';
 
-type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
-
-/** Create an element; strings become text nodes, never markup. */
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = {}, ...kids: (Node | string | null | undefined | false)[]): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === false) continue;
-    if (typeof v === 'function') el.addEventListener(k.replace(/^on/, ''), v as EventListener);
-    else if (k === 'class') el.className = String(v);
-    else el.setAttribute(k, v === true ? '' : String(v));
-  }
-  for (const c of kids) if (c !== null && c !== undefined && c !== false) el.append(c);
-  return el;
-}
-
 const SVG = 'http://www.w3.org/2000/svg';
-const BTN = 'inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
-const BTN_PRIMARY = 'inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
-const INPUT = 'bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500';
 const LABEL = 'block mb-2 text-sm font-medium text-gray-900 dark:text-white';
 const CARD = 'p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 dark:border-gray-700';
 const H2 = 'mb-3 text-lg font-semibold text-gray-900 dark:text-white';
@@ -171,7 +154,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     h('div', { class: 'flex flex-wrap items-center gap-4 mt-4' }, exportBtn, embedBox),
     h('div', { class: 'mt-3' }, where),
     h('p', { class: `${MUTED} mt-2` }, 'The same plan and run over MCP, from Claude Code: paste this line into a terminal, restart Claude Code, and the tools are there (',
-      h('a', { href: MCP_DOC, class: 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400', 'data-wf-mcp': true }, 'how it works'), ').'),
+      h('a', { href: MCP_DOC, class: 'link', 'data-wf-mcp': true }, 'how it works'), ').'),
     mcpLine);
 
   const root = h('div', { 'data-workflow': true, 'data-wf-phase': 'loading', class: 'grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' },
@@ -205,7 +188,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     inputSel.append(h('option', { value: REQUEST_INPUT, disabled: true }, 'Written in the request (JSON)'));
     metric.textContent = cat.metrics.map((m) => `${m.label} (${m.unit}): ${m.definition}`).join(' ');
     for (const m of [{ id: 'auto', label: 'From the text' }, ...cat.goals.map((g) => ({ id: g.id === 'compare_expansions' ? 'compare_expansions' : 'shortest_path', label: g.label }))]) {
-      modes.append(h('button', { type: 'button', class: `${BTN} rounded-none first:rounded-s-lg last:rounded-e-lg`, 'data-wf-mode': m.id, 'aria-pressed': 'false', onclick: () => { mode = m.id as Mode; schedule(0); } }, m.label));
+      modes.append(h('button', { type: 'button', class: 'btn-segment', 'data-wf-mode': m.id, 'aria-pressed': 'false', onclick: () => { mode = m.id as Mode; schedule(0); } }, m.label));
     }
     const f0 = cat.fixtures[0];
     examples = await Promise.all(cat.examples.map(async (x) => {
@@ -216,7 +199,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     for (const x of cat.examples) {
       chips.append(h('button', {
         type: 'button', lang: x.lang, 'data-wf-example': x.id, 'aria-pressed': 'false',
-        class: 'px-3 py-1.5 text-sm font-medium rounded-full border focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800',
+        class: 'btn-pill',
         onclick: () => chooseExample(x.id),
       }, x.label));
     }
@@ -369,7 +352,6 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     chips.querySelectorAll<HTMLElement>('[data-wf-example]').forEach((c) => {
       const on = c.dataset.wfExample === active && inputSel.value === cat?.examples.find((x) => x.id === active)?.fixture;
       c.setAttribute('aria-pressed', String(on));
-      c.className = `px-3 py-1.5 text-sm font-medium rounded-full border focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800 ${on ? 'text-white bg-primary-700 border-primary-700 dark:bg-primary-700 dark:border-primary-700' : 'text-gray-900 bg-white border-gray-300 hover:bg-gray-100 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700'}`;
     });
     modes.querySelectorAll<HTMLElement>('[data-wf-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wfMode === mode)));
     opt.writeLink(linkQuery({ text: text.value, mode, start: start.value, target: target.value, input: inputSel.value }));
@@ -516,7 +498,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
       kids.push(
         h('h3', { class: 'text-base font-semibold text-gray-900 dark:text-white' }, x.node?.label ?? id),
         h('p', { class: MUTED }, `${step?.id} v${step?.version}: ${step?.summary}`),
-        ...(step?.plate ? [h('a', { href: `#/p/${step.plate}`, class: 'text-sm font-medium underline text-primary-700 hover:no-underline dark:text-primary-400', 'data-wf-plate': step.plate }, 'See it drawn on its plate')] : []),
+        ...(step?.plate ? [h('a', { href: `#/p/${step.plate}`, class: 'text-sm link', 'data-wf-plate': step.plate }, 'See it drawn on its plate')] : []),
         h('p', { class: 'mt-2 text-sm text-gray-700 dark:text-gray-300' }, `Preconditions: ${step?.preconditions.join(', ') || 'none'}. Guarantees: ${step?.guarantees.join(', ')}.`),
         h('h4', { class: 'mt-3 text-sm font-semibold text-gray-900 dark:text-white' }, 'Parameters'),
         jsonOf(x.params, 'params', 'Parameters'),

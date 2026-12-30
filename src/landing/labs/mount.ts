@@ -6,7 +6,7 @@
 // certificate visibly refuses. State lives in the link (#/?cert=…). Text is only ever set as text.
 import { request } from '../../../scripts/lib/mcp.mjs';
 import { disposeChart, renderChart, renderGraph } from '../../core/charts';
-import { h } from '../../core/dom';
+import { BTN, BTN_PRIMARY, h, INPUT, LINK } from '../../core/dom';
 import { entry } from '../../core/catalogue';
 import type { Theme } from '../../core/plate';
 import { siteBase } from '../../mcp/card';
@@ -23,10 +23,6 @@ import {
 
 const REPO = 'https://github.com/korczis/algoglyph';
 const CARD = 'min-w-0 p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 dark:border-gray-700';
-const INPUT = 'bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white';
-const BTN = 'inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
-const BTN_PRIMARY = 'inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
-const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
 const MUTED = 'text-sm text-gray-600 dark:text-gray-300';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const OK = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';

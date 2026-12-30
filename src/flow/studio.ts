@@ -47,16 +47,16 @@ const titleOf = (id: string) => entry(id)?.title;
 
 // ---- the studio's look: Flowbite Pro class lists on the theme's studio tokens (src/styles/app.css)
 const PANEL = 'bg-white border-gray-200 dark:bg-studio-panel dark:border-studio-line';
-const IBTN = 'inline-flex items-center justify-center shrink-0 w-9 h-9 text-gray-600 rounded-lg hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:opacity-40 disabled:pointer-events-none dark:text-gray-300 dark:hover:text-white dark:hover:bg-studio-raised';
-const SBTN = 'inline-flex items-center justify-center shrink-0 w-8 h-8 text-gray-600 rounded-md hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:text-gray-300 dark:hover:text-white dark:hover:bg-studio-raised';
-const RUN = 'inline-flex items-center justify-center gap-1.5 shrink-0 h-9 px-3 text-sm font-semibold rounded-lg text-white bg-cyan-700 hover:bg-cyan-800 focus:outline-none focus:ring-4 focus:ring-cyan-300 dark:text-studio-ground dark:bg-cyan-400 dark:hover:bg-cyan-300 dark:focus:ring-cyan-800';
-const GHOST = 'inline-flex items-center justify-center gap-1.5 shrink-0 h-9 px-3 text-sm font-medium rounded-lg border border-gray-300 text-gray-900 bg-white hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-100 disabled:opacity-40 dark:bg-transparent dark:text-gray-100 dark:border-studio-line dark:hover:bg-studio-raised dark:focus:ring-studio-line';
-const SINPUT = 'block w-full p-2 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500 dark:bg-studio-ground dark:border-studio-line dark:text-white dark:placeholder-gray-400 dark:focus:ring-violet-500 dark:focus:border-violet-500';
+const IBTN = 'btn-tool';
+const SBTN = 'btn-tool btn-tool-sm';
+const RUN = 'btn-run';
+const GHOST = 'btn-ghost';
+const SINPUT = 'field field-studio';
 const MUTED = 'text-gray-600 dark:text-gray-400';
 const H2 = 'text-sm font-semibold text-gray-900 dark:text-white';
 const TAB_ON = 'text-violet-700 border-violet-600 dark:text-violet-300 dark:border-violet-400';
 const TAB_OFF = 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:border-studio-line';
-const TAB = 'inline-block px-3 py-2 text-sm font-medium border-b-2 rounded-t-lg focus:outline-none focus:ring-2 focus:ring-violet-500';
+const TAB = 'inline-block px-3 py-2 max-sm:min-w-11 max-sm:min-h-11 text-sm font-medium border-b-2 rounded-t-lg focus:outline-none focus:ring-2 focus:ring-violet-500';
 const SELECTED = 'border-violet-500 ring-2 ring-violet-500/60';
 const UNSELECTED = 'border-gray-300 dark:border-studio-line';
 
@@ -257,10 +257,10 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   const inspToggle = paneToggle('inspector', 'Inspector', 'inspector');
 
   // Restore: a pasted link decoded by the link's own decoder, previewed, opened only on request
-  const restoreUrl = h('input', { id: 'flow-restore-url', type: 'url', class: `${SINPUT} font-mono text-xs`, placeholder: '…#/flow?g=ag2…', autocomplete: 'off' });
+  const restoreUrl = h('input', { id: 'flow-restore-url', type: 'url', class: `${SINPUT} font-mono sm:text-xs`, placeholder: '…#/flow?g=ag2…', autocomplete: 'off' });
   const restorePreview = h('div', { class: 'space-y-2', 'data-flow-restore-preview': true });
   // the Share menu (a Flowbite dropdown): the link, copied whole or refused; the document as JSON
-  const shareUrl = h('input', { id: 'flow-share-url', type: 'text', readonly: true, class: `${SINPUT} font-mono text-xs`, 'aria-label': 'The link of this graph' });
+  const shareUrl = h('input', { id: 'flow-share-url', type: 'text', readonly: true, class: `${SINPUT} font-mono sm:text-xs`, 'aria-label': 'The link of this graph' });
   const shareMenu = h('div', {
     id: 'flow-share-menu', class: `hidden z-50 w-80 max-w-[calc(100vw-1rem)] p-3 space-y-3 rounded-lg border shadow-lg ${PANEL}`, 'data-flow-share-menu': true,
   },
@@ -271,6 +271,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   h('div', { class: 'flex flex-wrap gap-2' },
     h('button', { type: 'button', class: GHOST, 'data-flow-export': true, onclick: () => exportJson() }, icon('download'), h('span', {}, 'Export JSON')),
     h('label', { for: 'flow-import', class: `${GHOST} cursor-pointer`, 'data-flow-import': true }, icon('upload'), h('span', {}, 'Import JSON'))),
+  // on a phone the bar has no room for it
+  h('button', { type: 'button', class: `${GHOST} w-full sm:hidden`, 'data-flow-theme-menu': true, onclick: () => opt.toggleTheme?.() }, icon('theme'), h('span', {}, 'Light or dark')),
   h('div', { class: 'pt-3 space-y-2 border-t border-gray-200 dark:border-studio-line' },
     h('p', { class: H2 }, 'Restore a workflow'),
     h('label', { for: 'flow-restore-url', class: `block text-xs ${MUTED}` }, 'Paste a link; it is checked and previewed before it opens.'),
@@ -281,13 +283,13 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     icon('share'), h('span', { class: 'hidden md:inline' }, 'Share'));
 
   // narrow: the brand, the title and Run on the first row, the workflow and its tools on the second
-  const tools = h('div', { class: 'flex items-center order-last w-full gap-2 lg:order-none lg:w-auto lg:flex-1' },
+  const tools = h('div', { class: 'flex items-center order-last w-full gap-1 sm:gap-2 lg:order-none lg:w-auto lg:flex-1' },
     h('span', { class: 'hidden h-6 border-l lg:block border-gray-200 dark:border-studio-line', 'aria-hidden': 'true' }),
     h('label', { for: 'flow-preset', class: 'sr-only' }, 'Workflow'), presetSel,
     undoBtn, redoBtn,
     h('span', { class: 'flex-1 hidden lg:block' }),
     libToggle, inspToggle,
-    h('button', { type: 'button', class: IBTN, 'aria-label': 'Switch the theme', title: 'Light or dark (T)', 'data-flow-theme': true, onclick: () => opt.toggleTheme?.() }, icon('theme')),
+    h('button', { type: 'button', class: `${IBTN} max-sm:hidden`, 'aria-label': 'Switch the theme', title: 'Light or dark (T)', 'data-flow-theme': true, onclick: () => opt.toggleTheme?.() }, icon('theme')),
     shareBtn);
   const topbar = h('header', { class: `relative flex flex-wrap items-center gap-x-2 gap-y-1.5 px-2 py-1.5 border-b ${PANEL}`, 'data-flow-topbar': true },
     h('a', { href: '#/', class: `${IBTN} text-primary-600 dark:text-primary-400`, 'aria-label': 'algoglyph collection', title: 'The collection' }, logo()),
@@ -339,7 +341,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   }, inner);
   const zoomOut = h('output', { class: `w-12 text-center text-xs font-mono tabular-nums ${MUTED}`, 'data-flow-zoom': true, 'aria-label': 'Zoom' }, '100%');
   const stats = h('span', { class: `hidden sm:inline text-xs ${MUTED}`, 'data-flow-stats': true });
-  const docTab = h('span', { class: 'inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-md truncate max-w-[14rem] bg-gray-100 text-gray-900 dark:bg-studio-raised dark:text-white', 'data-flow-doc': true });
+  // on a phone the graph's name stands in the picker above, and the five tools need the whole row
+  const docTab = h('span', { class: 'max-sm:hidden inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-md truncate max-w-[14rem] bg-gray-100 text-gray-900 dark:bg-studio-raised dark:text-white', 'data-flow-doc': true });
   const canvasHead = h('div', { class: `flex flex-wrap items-center gap-2 px-2 py-1 border-b ${PANEL}` },
     docTab, h('span', { class: `hidden sm:inline text-xs ${MUTED}` }, 'Typed DAG'), stats,
     h('span', { class: 'flex-1' }),
@@ -678,7 +681,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       const listId = `flow-group-${g.category}`;
       return h('section', { 'data-flow-group': g.category },
         h('h3', {}, h('button', {
-          type: 'button', class: 'flex items-center w-full gap-1.5 px-1 py-1 text-xs font-semibold tracking-wide text-gray-700 uppercase rounded hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-violet-500',
+          type: 'button', class: 'flex items-center w-full gap-1.5 px-1 py-1 max-sm:min-h-11 text-xs font-semibold tracking-wide text-gray-700 uppercase rounded hover:text-gray-900 dark:text-gray-300 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-violet-500',
           'aria-expanded': String(open), 'aria-controls': listId,
           onclick: () => { if (collapsed.has(g.category)) collapsed.delete(g.category); else collapsed.add(g.category); renderPalette(); },
         }, icon('chevron', `w-3 h-3 transition-transform ${open ? 'rotate-90' : ''}`), `${g.title} (${g.items.length})`)),
@@ -701,7 +704,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
             const d = reg.get(t) as AnyNodeDef;
             return h('li', {}, h('button', {
               type: 'button', 'data-flow-kind-add': t, onclick: () => addNode(d),
-              class: 'flex items-center w-full gap-2 px-1.5 py-1 text-sm text-left rounded hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:hover:bg-studio-raised',
+              class: 'flex items-center w-full gap-2 px-1.5 py-1 text-sm text-left rounded max-sm:min-h-11 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:hover:bg-studio-raised',
             }, tile(glyphOf(d), 'w-6 h-6'), h('span', { class: 'truncate' }, h('span', { class: 'sr-only' }, 'Add '), d.title)));
           })) : h('p', { class: `px-1 text-xs ${MUTED}` }, 'None.'));
         return h('section', { class: `rounded-lg border ${on ? SELECTED : UNSELECTED}`, 'data-flow-kind-row': r.kind },
@@ -812,6 +815,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     zoom = Math.min(1.6, Math.max(0.4, z));
     const [w, hgt] = bounds();
     inner.style.transform = `scale(${zoom})`;
+    inner.style.setProperty('--flow-zoom', String(zoom));
     inner.style.width = `${w}px`;
     inner.style.height = `${hgt}px`;
     // the scroll area follows the scaled size
@@ -851,8 +855,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     });
     return h('button', {
       type: 'button',
-      class: `absolute flex items-center gap-1 h-7 text-[11px] text-gray-700 dark:text-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-violet-500 ${ring} ${dir === 'in' ? 'left-0 -translate-x-1.5 pr-2' : 'right-0 translate-x-1.5 pl-2 flex-row-reverse'}`,
-      style: `top:${i * ROW}px`,
+      class: `flow-port absolute flex items-center gap-1 h-7 text-[11px] text-gray-700 dark:text-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-violet-500 ${ring} ${dir === 'in' ? 'left-0 -translate-x-1.5 pr-2' : 'right-0 translate-x-1.5 pl-2 flex-row-reverse'}`,
+      style: `top:${i * ROW}px;--hit-up:${i === 0 ? 1 : 0};--hit-down:${i === (dir === 'in' ? d.inputs : d.outputs).length - 1 ? 1 : 0}`,
       'aria-label': label, title: `${dir}:${p.id} ${show(t)}${why ? ` — ${why}` : ''}`,
       'aria-pressed': dir === 'out' ? String(Boolean(isArmed)) : undefined,
       'data-port': `${n.id}.${p.id}`, 'data-dir': dir, 'data-compat': compat || undefined, 'data-kind': t.kind, 'data-marked': marked ? 'true' : undefined,
@@ -1079,7 +1083,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       },
       h('header', { class: 'flex items-center gap-2' }, tile(glyphOf(d), 'w-6 h-6'),
         h('h3', { class: `${H2} flex-1 truncate` }, d.title),
-        h('button', { type: 'button', class: `text-xs font-mono ${MUTED} hover:underline`, 'aria-label': `Select ${n.id} on the canvas`, onclick: () => select(n.id) }, n.id)),
+        h('button', { type: 'button', class: `text-xs font-mono max-sm:min-w-11 max-sm:min-h-11 ${MUTED} hover:underline`, 'aria-label': `Select ${n.id} on the canvas`, onclick: () => select(n.id) }, n.id)),
       pv);
     }), views.length ? '' : h('p', { class: `p-2 text-sm ${MUTED}` }, 'This graph has no view yet: add one from Views in the library to see its result here.'));
   }
@@ -1375,7 +1379,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       return wrap(h('label', { for: id, class: LABEL }, f.label), sel, hint);
     }
     const box = h('input', { id, type: 'checkbox', checked: f.value === true, class: 'sr-only peer', onchange: (e: Event) => set((e.target as HTMLInputElement).checked) });
-    return wrap(h('label', { for: id, class: 'inline-flex items-center gap-3 cursor-pointer' }, box,
+    return wrap(h('label', { for: id, class: 'choice gap-3' }, box,
       h('span', { class: "relative w-9 h-5 shrink-0 bg-gray-200 rounded-full peer-focus:ring-4 peer-focus:ring-violet-300 dark:peer-focus:ring-violet-800 dark:bg-studio-line peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-violet-600", 'aria-hidden': 'true' }),
       h('span', { class: 'text-sm font-medium text-gray-900 dark:text-white' }, f.label)), hint);
   }

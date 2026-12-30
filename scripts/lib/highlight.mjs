@@ -1,5 +1,5 @@
-// The IDE's own highlighter for pages written by the build (ADR 0040): one grammar per language, so
-// a listing in a paper has the colours the same file has in the editor.
+// The site's code block (src/ui/shell-model.ts) for pages written by the build (ADR 0040, ADR 0055):
+// the block a listing has in the app, with the grammar the same file has in the editor.
 import { existsSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,13 @@ registerHooks?.({
     return next(specifier, context);
   },
 });
-const { fenceLang, highlightToHtml } = await import('../../src/ide/languages.ts');
+const { fenceLang } = await import('../../src/ide/languages.ts');
+const { codeBlockHtml } = await import('../../src/ui/shell-model.ts');
+const { copyOnClick } = await import('../../src/ui/copy.ts');
 
-/** A block of code: highlighted, scrolling on its own, reachable by keyboard (WCAG 2.1.1). */
-export const codeBlock = (text, lang) => `<div class="ag-editor"><pre tabindex="0" data-lang="${fenceLang(lang ?? '')}"><code>${highlightToHtml(text, fenceLang(lang ?? ''))}</code></pre></div>\n`;
+/** The site's one code block (ADR 0055), for a page written by the build in the language `ui`. */
+export const blockFor = (ui) => (text, lang, opts = {}) => codeBlockHtml(text, fenceLang(lang ?? ''), { ui, ...opts });
+/** What answers the blocks' Copy on a page without the bundle. */
+export const COPY_SCRIPT = `<script>(${copyOnClick})(document)</script>`;
+/** A command on such a page: one line, its numbers left out. */
+export const commandBlock = (text) => `${blockFor('en')(text, 'shell', { numbers: false })}${COPY_SCRIPT}`;

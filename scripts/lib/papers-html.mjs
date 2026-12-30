@@ -4,7 +4,8 @@
 // Markdown rendered with raw HTML shown as text.
 import { Marked } from 'marked';
 import { SITE } from '../../src/core/site.ts';
-import { codeBlock } from './highlight.mjs';
+import { markAlone } from '../../src/ide/alone.ts';
+import { blockFor, COPY_SCRIPT } from './highlight.mjs';
 import { PAPERS_DIR, SECTIONS } from './papers.mjs';
 
 export const BLOG_DIR = 'blog';
@@ -21,12 +22,12 @@ const line = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
 /** Markdown whose links stay inside the site or open the repository, and whose HTML is text. */
-export function markdown(md, { up, from }) {
+export function markdown(md, { up, from, lang: ui = 'en' }) {
   const m = new Marked({ gfm: true });
   m.use({ renderer: {
     html: ({ text }) => esc(text),
     // a block wider than a phone scrolls on its own, and a keyboard can reach it (WCAG 2.1.1)
-    code: ({ text, lang }) => codeBlock(text, lang),
+    code: ({ text, lang }) => blockFor(ui)(text, lang),
     link({ href, tokens }) {
       const to = /^[a-z]+:/i.test(href) ? href : href.startsWith('#/') ? `${up}${href}` : href.startsWith('#') || href.startsWith(up) ? href : new URL(href, `${REPO}${from}`).href;
       return `<a href="${esc(to)}">${this.parser.parseInline(tokens)}</a>`;
@@ -36,7 +37,7 @@ export function markdown(md, { up, from }) {
       return `<div class="ag-table" tabindex="0"><table><thead>${row(t.header, 'th')}</thead><tbody>${t.rows.map((r) => row(r, 'td')).join('')}</tbody></table></div>`;
     },
   } });
-  return m.parse(md);
+  return markAlone(m.parse(md));
 }
 
 const BADGE = 'inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-sm';
@@ -85,6 +86,7 @@ ${alternates ? Object.keys(alternates).filter((l) => l !== lang).map((l) => `<me
 ${ld ? jsonLd({ '@context': 'https://schema.org', url, ...ld }) : ''}
 ${jsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) })}
 ${script}
+${body.includes('data-shell-copy') ? COPY_SCRIPT : ''}
 </head>
 <body class="antialiased bg-gray-50 dark:bg-gray-900">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-gray-900 focus:rounded-lg">${w.skip}</a>
@@ -139,7 +141,7 @@ function theorem(p, t, n) {
   const says = t.says ? markdown(t.says, { up: '../../', from: p.proofs.file }) : '';
   return `<div class="p-4 my-4 border border-gray-200 rounded-lg dark:border-gray-700" id="${esc(t.name)}" data-theorem="${esc(t.name)}">
 <p class="flex flex-wrap items-center gap-2 !mt-0"><strong>Theorem ${n}</strong> <a href="${REPO}${p.proofs.file}#L${t.line}"><code>${esc(t.name)}</code></a> <span class="${t.open ? YELLOW : GREEN}">${t.open ? 'open goal' : 'proved in Lean'}</span></p>
-${says}${codeBlock(t.statement, 'lean')}
+${says}${blockFor('en')(t.statement, 'lean', { numbers: false })}
 </div>`;
 }
 
@@ -157,8 +159,8 @@ export function paperSections(p, lacks) {
       + `<h3>Output</h3>${rows(['Name', 'Type'], p.definitions.outputs.map((x) => [`\`${x.name}\``, x.type]))}`
       + (p.definitions.assumptions.length ? `<h3>Assumptions</h3>${list(p.definitions.assumptions)}` : ''),
     method: `${md(p.method.explanation)}<h3>Steps</h3>${md(p.method.steps)}`
-      + `<h3>Listing</h3><p>The script that runs on the site, on the command line and as an MCP tool is one file, <a href="${REPO}algorithms/${p.id}/algorithm.rhai"><code>algorithm.rhai</code></a>.</p><details><summary>Show its ${p.listing.split('\n').length - 1} lines</summary>${codeBlock(p.listing, 'rhai')}</details>`
-      + (p.hooks.length ? `<h3>Extend it</h3><p>These functions are called on a run's own events, without a rebuild. The oracle judges the answer they cannot change.</p>${p.hooks.map((k) => `<details><summary><code>${esc(k.file)}</code></summary>${codeBlock(k.source, 'rhai')}<p><a href="../../#/ide/${p.id}?hooks=${k.name}">Run ${esc(k.name)} on ${esc(p.title)}</a></p></details>`).join('')}` : ''),
+      + `<h3>Listing</h3><p>The script that runs on the site, on the command line and as an MCP tool is one file, <a href="${REPO}algorithms/${p.id}/algorithm.rhai"><code>algorithm.rhai</code></a>.</p><details><summary>Show its ${p.listing.split('\n').length - 1} lines</summary>${blockFor('en')(p.listing, 'rhai')}</details>`
+      + (p.hooks.length ? `<h3>Extend it</h3><p>These functions are called on a run's own events, without a rebuild. The oracle judges the answer they cannot change.</p>${p.hooks.map((k) => `<details><summary><code>${esc(k.file)}</code></summary>${blockFor('en')(k.source, 'rhai')}<p><a href="../../#/ide/${p.id}?hooks=${k.name}">Run ${esc(k.name)} on ${esc(p.title)}</a></p></details>`).join('')}` : ''),
     complexity: `<p><strong>${esc(p.complexity.bound)}</strong></p>${md(p.complexity.reading)}`,
     theorems: pr ? `<p>Stated and proved in <a href="${REPO}${pr.file}"><code>${esc(pr.file)}</code></a>, compiled by the pinned Lean 4 in every build. The theorems are about a model of the algorithm; the limitations below say what that leaves open.</p>`
       + pr.main.map((t, i) => theorem(p, t, i + 1)).join('')
