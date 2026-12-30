@@ -36,8 +36,9 @@ allows only one.
    constant may name a role (`BTN = 'btn-secondary'`), never hold a class list
    (`config/doctrine.yaml`, `one-control`).
 2. **Where 44 px do not fit, fewer controls show.** On a phone the two lists of tools on the home page
-   show their first six and a way to the rest, and the flow studio's theme switch moves into its Share
-   menu. A port of the studio keeps its drawing and gets a larger hit area.
+   show their first six and a way to the rest, the flow studio's theme switch moves into its Share
+   menu, and a plate's toolbar is one row above the picture: Pause, Step, full screen, the neighbours and
+   More, whose menu holds the rest and says whether the plate is an MCP tool. A port of the studio keeps its drawing and gets a larger hit area.
 3. **One code block.** `codeBlockHtml` (`src/ui/shell-model.ts`) writes every block: the app's, the
    rendered Markdown's, the papers', the blog's, the tools' index and the landing's install command.
    Copy is part of it, in the page's language, and says what came of it in a `role="status"`. One

@@ -72,7 +72,8 @@ ratchets:
     component: btn-
     not_component: [btn-group]
     # a code block's Copy: codeBlockHtml writes it, byte for byte (test/ui-shell-boundary.test.ts)
-    written_by_a_component: [ag-shell-copy]
+    # menu-item: a line of an open menu, a role of its own in app.css; the row it stands in is not a button's look
+    written_by_a_component: [ag-shell-copy, menu-item]
     lookalike:
       - { element: a, has: [rounded-lg, font-medium] }
       - { element: a, has: [rounded-s-lg] }

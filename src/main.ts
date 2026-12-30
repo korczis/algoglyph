@@ -35,6 +35,7 @@ import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
 import { heroCards, wingCards } from './landing/wings';
 import { type Badge, type Case, complexityBadges } from './ui/complexity';
+import { moreMenu } from './ui/more-menu';
 import { WingGallery } from './ui/wing-gallery';
 import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
@@ -1710,6 +1711,9 @@ Alpine.data('app', () => ({
 declare global {
   interface Window { Alpine: typeof Alpine }
 }
+
+// what a plate's toolbar leaves out on a phone
+Alpine.data('moreMenu', moreMenu);
 
 // the hero's stage of one card (index.html data-hero-stage), a WingGallery of its own
 Alpine.data('heroStage', () => ({

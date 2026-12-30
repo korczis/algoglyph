@@ -122,6 +122,7 @@ import { auditFlowCells, auditLeave, auditLock, auditProse, auditReach, auditShi
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditCharts, rest } from './lib/audit-charts.mjs';
+import { auditPlatePage, plateLink } from './lib/audit-plate-page.mjs';
 import { auditContract, contractSample } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
@@ -1184,13 +1185,13 @@ try {
         await overflow(p, where);
         if (i === 0) await axe(p, where);
         // the lab says how to call it: its tool, through the bar the plates use, or that it has none
-        const bar = await p.locator('[data-code-docs] [data-code-docs-link]:visible').evaluateAll((els) => els.map((x) => ({ kind: x.dataset.codeDocsLink, href: x.getAttribute('href'), title: x.title })));
+        const bar = await p.locator('[data-code-docs] [data-code-docs-link]').evaluateAll((els) => els.map((x) => ({ kind: x.dataset.codeDocsLink, href: x.getAttribute('href'), title: x.title })));
         const tool = labToolOf.get(l.id);
         const want = tool ? { kind: 'mcp', href: `#/mcp?tool=${tool}` } : { kind: 'mcp-none', href: null };
         if (bar.length !== 1 || bar[0].kind !== want.kind || bar[0].href !== want.href) fail(where, `the bar is ${JSON.stringify(bar)}, not ${JSON.stringify(want)}`);
         else if (!tool && !bar[0].title.startsWith('TypeScript only: ')) fail(where, `the lab gives no reason: ${bar[0].title}`);
         else if (tool) {
-          await p.click('[data-code-docs] [data-code-docs-link="mcp"]');
+          await (await plateLink(p, 'mcp')).click();
           // no worker answers in this context, so the tool's choice is judged by the ide section
           const opened = await p.waitForFunction((h) => location.hash === h && document.querySelector('[data-mcp-tool]'), want.href, { timeout: READOUT_MS }).then(() => true, () => false);
           if (!opened) fail(where, `its MCP link did not open ${tool}`);
@@ -1726,6 +1727,8 @@ try {
           if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
         }
         // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
+        // the plate's page itself: one row of controls on a phone, no reserved column without a chart
+        await guarded(`${label} plate page`, () => auditPlatePage({ context: lc, base, label, page, fail, log, axe, desktop }));
         await guarded(`${label} charts`, () => auditCharts({ context: lc, base, label, page, fail, log }));
         await lc.close();
       }

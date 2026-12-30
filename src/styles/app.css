@@ -153,6 +153,7 @@
      field-studio in the flow studio
    chip           a link to a related thing, or one of a set of filters (aria-current says which)
    chip-tool      a tool's name under a card
+   menu-item      a line of a menu that opens
    link           a link in a line of text                 link-tap       a link that stands alone
    link-title     a heading that is a link                crumb          a step of a breadcrumb
    nav-link       a line of the drawer
@@ -210,6 +211,7 @@
   .link-tap { @apply inline-flex items-center min-h-8 text-sm font-medium text-primary-700 max-sm:min-w-11 max-sm:min-h-11 hover:underline dark:text-primary-400; }
   .link-title { @apply rounded hover:underline max-sm:inline-flex max-sm:items-center max-sm:min-w-11 max-sm:min-h-11 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800; }
   .crumb { @apply inline-flex items-center text-sm font-medium text-gray-700 max-sm:min-w-11 max-sm:min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white; }
+  .menu-item { @apply flex items-center w-full min-h-11 px-4 py-2 text-sm font-medium text-left text-heading hover:bg-neutral-tertiary-medium focus:outline-none focus:bg-neutral-tertiary-medium; }
   .nav-link { @apply flex items-center p-2 text-base text-gray-900 rounded-lg max-sm:min-h-11 hover:bg-neutral-tertiary-medium dark:text-gray-200; }
   .nav-link[aria-current='page'] { @apply bg-neutral-tertiary-medium; }
 
