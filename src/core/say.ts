@@ -13,6 +13,8 @@ const ONE_NUMBER = /^[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?$
 /** A number that stands alone, with a sign before it or a unit after it. */
 const READOUT = /^([^\p{L}\d]{0,3})([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?)(\s?(?:[\p{L}%°µ/²³·]{0,3}|dBFS))$/iu;
 const MARKED = /^([✓✗✔✘●○•▶▸→:]+ )(.+)$/su;
+/** A title with a tool's name after it: "Shortest path (algoglyph_graph_dijkstra)". */
+const NAMED = /^(.+)( \([a-z]+_[\w-]+\))$/su;
 const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
 /** Fewer letters of its own than this, and a key's values must be numbers: "{0} of {1}" is no pattern for prose. */
 const OWN_LETTERS = 8;
@@ -138,6 +140,11 @@ export class Say {
     if (mark) {
       const to = this.say(mark[2], where, context);
       return to === undefined ? undefined : this.note(mark[1] + to);
+    }
+    const named = NAMED.exec(text); // nor is a tool's name, which no language translates
+    if (named) {
+      const to = this.say(named[1], where, context);
+      return to === undefined ? undefined : this.note(to + named[2]);
     }
     // badges and titles are joined with a dot between: each part is a text of its own
     if (text.includes(' · ')) {

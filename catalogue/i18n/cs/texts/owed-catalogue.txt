@@ -356,7 +356,6 @@ boids-3d.bounds 4
 boids-3d.claims 5
 boids-3d.complexity 1
 boids-3d.controls 1
-boids-3d.interaction 1
 boids-3d.links 1
 boids-3d.misconceptions 1
 boids-3d.notes 3
@@ -1326,17 +1325,12 @@ forward-kinematics-of-a-limb.motivation 1
 forward-kinematics-of-a-limb.notes 5
 forward-kinematics-of-a-limb.objectives 3
 forward-kinematics-of-a-limb.questions 3
-foucault-pendulum.bounds 2
-foucault-pendulum.claims 11
+foucault-pendulum.claims 8
 foucault-pendulum.conditions 1
-foucault-pendulum.controls 4
-foucault-pendulum.experiments 10
-foucault-pendulum.interaction 1
+foucault-pendulum.experiments 1
 foucault-pendulum.invariants 1
-foucault-pendulum.limitations 2
 foucault-pendulum.links 5
-foucault-pendulum.notes 5
-foucault-pendulum.questions 3
+foucault-pendulum.notes 3
 four-vectors.claims 12
 four-vectors.complexity 1
 four-vectors.controls 7
@@ -2006,7 +2000,6 @@ lorenz-attractor.claims 3
 lorenz-attractor.complexity 1
 lorenz-attractor.controls 2
 lorenz-attractor.experiments 4
-lorenz-attractor.interaction 1
 lorenz-attractor.limitations 2
 lorenz-attractor.links 1
 lorenz-attractor.misconceptions 1
@@ -2254,7 +2247,6 @@ n-body.complexity 1
 n-body.conditions 1
 n-body.controls 1
 n-body.experiments 8
-n-body.interaction 1
 n-body.invariants 2
 n-body.limitations 2
 n-body.links 3
@@ -3243,7 +3235,6 @@ soft-body-3d.claims 8
 soft-body-3d.complexity 1
 soft-body-3d.controls 10
 soft-body-3d.experiments 10
-soft-body-3d.interaction 1
 soft-body-3d.links 4
 soft-body-3d.motivation 1
 soft-body-3d.notes 6
@@ -3757,7 +3748,6 @@ verlet-cloth.claims 7
 verlet-cloth.complexity 1
 verlet-cloth.controls 6
 verlet-cloth.experiments 10
-verlet-cloth.interaction 1
 verlet-cloth.links 6
 verlet-cloth.motivation 1
 verlet-cloth.notes 7

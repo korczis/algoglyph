@@ -180,7 +180,6 @@ Altitude decoded vs sent
 Altitude of the ionosphere (km)
 Ambient occlusion
 Amplitude (m)
-Amplitude (rope lengths)
 Amplitude a tone alone would give
 Amplitude at the asked frequency
 Amplitude of source 2 over source 1
@@ -615,7 +614,6 @@ Each item holds up with a reliability from this value to 0.4 above it, at most 1
 Each number against the next
 Each of the two barriers in the double barrier.
 Each step adds one unknown. The top is what finding a path by shooting affords when a rebuild must stay quick.
-Earth spun up
 Eccentricity e
 Echoes in the first tenth of a second
 Edge of the analog filter (share of the rate)
@@ -1017,7 +1015,6 @@ Latest pairs (z1, z2)
 Latest {0} intervals against the population mean (tick)
 Latest {0} samples of each
 Latest {0} samples of your data
-Latitude (°)
 Lattice
 Launch speed over the circular speed
 Layer of the reciprocal lattice shown, l
@@ -1906,7 +1903,6 @@ Throws
 Tilt of ω from that axis (degrees)
 Time between the ends T (in 1/ω)
 Time constant (µs)
-Time per frame (×)
 Time shown
 Time step t
 Time steps per drive period
@@ -2751,7 +2747,6 @@ half a circle
 half-period of the tunnelling, π/(E₁ − E₀)
 half-periods measured, after the first 40% of the run
 half-swing π/√(ω₀² + Ωz²) of the rotating-frame equations (s)
-half-swing, measured between turning points (s)
 half-width of a principal maximum λ/(Nd)
 harmonic n
 harmonics K
@@ -3337,7 +3332,6 @@ power through a sphere, being measured
 preamble
 prebuilt must list {from, to, mode} legs already built
 precession rate, measured from ⟨J⟩ (rad per unit time)
-precession, measured
 precession, theory Ω·sin φ
 predicted probability
 pressure (kPa)

@@ -27,3 +27,29 @@ texts:
   The same sum of 1/r over every pair of points; there a tree approximates it for gravity, here it is done in full as one of three routes to the energy.: Stejný součet 1/r přes všechny dvojice bodů; tam ho pro gravitaci aproximuje strom, tady se provede celý jako jedna ze tří cest k energii.
   plane turned since the release, clockwise from above: rovina stočená od vypuštění, po směru hodin při pohledu shora
   half-swing π/ω₀ of the same equations without the Coriolis force (s): půlkmit π/ω₀ týchž rovnic bez Coriolisovy síly (s)
+  Drag to orbit, scroll to zoom.: Tažením obíháte, kolečkem přibližujete.
+  In 1851 Léon Foucault hung a 67 m pendulum in the Panthéon in Paris and showed that its plane of swing turns slowly, clockwise, because the floor rotates with the Earth beneath it. In the Earth's frame the turning is the Coriolis force, which gives the acceleration −2Ω × v.: V roce 1851 zavěsil Léon Foucault v pařížském Panthéonu kyvadlo dlouhé 67 m a ukázal, že se rovina jeho kyvu pomalu stáčí po směru hodin, protože se pod ním podlaha otáčí se Zemí. V soustavě spojené se Zemí způsobuje stáčení Coriolisova síla, která dává zrychlení −2Ω × v.
+  "This is the small-angle pendulum in the rotating frame, integrated with RK4. The plane precesses at Ω·sin(latitude): a full turn takes one sidereal day at a pole, about 32 hours in Paris, and never happens on the equator. The rotation is sped up so it is visible; the readout fits the precession rate from the swing's turning points and compares it with Ω·sin(latitude).": "Je to kyvadlo s malou výchylkou v otáčející se soustavě, integrované metodou RK4. Rovina se stáčí rychlostí Ω·sin(zeměpisné šířky): celá otočka trvá na pólu jeden hvězdný den, v Paříži asi 32 hodin a na rovníku nenastane nikdy. Otáčení je zrychlené, aby bylo vidět; údaj určuje rychlost stáčení z bodů obratu a porovnává ji s Ω·sin(zeměpisné šířky)."
+  Why does a pendulum on the equator not turn, and one at the pole turn once a sidereal day?: Proč se kyvadlo na rovníku nestáčí a na pólu se otočí jednou za hvězdný den?
+  What does the Coriolis force alone do to the time between turning points, and what would the centrifugal force, which these equations leave out, do to it at a pole?: Co dělá s dobou mezi body obratu samotná Coriolisova síla a co by s ní na pólu udělala odstředivá síla, kterou tyto rovnice vynechávají?
+  Why is J, and not the bob's angular momentum in the floor's frame, kept?: Proč se zachovává J, a ne moment hybnosti závaží v soustavě podlahy?
+  RK4 steps of 1/240 s, four derivative evaluations each: kroky RK4 po 1/240 s, v každém čtyři vyčíslení derivace
+  Θ(trail) for the drawn track, O(1) for the state: Θ(stopa) pro kreslenou stopu, O(1) pro stav
+  The Earth is spun up a thousand to ten thousand times so the turning shows in seconds.: Země se točí tisíckrát až desettisíckrát rychleji, aby bylo stáčení vidět během sekund.
+  The turning points are found from 240 samples a second; their times are refined by a parabola through three samples.: Body obratu se hledají z 240 vzorků za sekundu; jejich časy zpřesňuje parabola vedená třemi vzorky.
+  At the pole: Na pólu
+  The plane turns at the Earth's own rate, once a sidereal day on the real Earth.: Rovina se stáčí rychlostí samotné Země, na skutečné Zemi jednou za hvězdný den.
+  On the equator: Na rovníku
+  The plane does not turn at all; the vertical component of the Earth's rotation is zero.: Rovina se nestáčí vůbec; svislá složka otáčení Země je nulová.
+  In the southern hemisphere: Na jižní polokouli
+  The plane turns the other way, anticlockwise seen from above.: Rovina se stáčí opačně, při pohledu shora proti směru hodin.
+  A small swing in Paris: Malý kyv v Paříži
+  An Earth spun ten thousand times: Země desettisíckrát rychlejší
+  The plane turns at 0.549 rad/s, the half-swing of these equations is 1.174 s instead of π/ω₀ = 1.2 s, and the energy is still kept within 1e−9.: Rovina se stáčí rychlostí 0,549 rad/s, půlkmit těchto rovnic trvá 1,174 s místo π/ω₀ = 1,2 s a energie se stále zachovává s přesností 1e−9.
+  Latitude (°): Zeměpisná šířka (°)
+  Earth spun up: Zrychlení Země
+  Amplitude (rope lengths): Amplituda (délky závěsu)
+  Time per frame (×): Čas na snímek (×)
+  At the pole the plane turns at the full Ω, again within 0.5 %.: Na pólu se rovina stáčí plnou rychlostí Ω, opět s přesností 0,5 %.
+  precession, measured: naměřené stáčení
+  half-swing, measured between turning points (s): půlkmit měřený mezi body obratu (s)

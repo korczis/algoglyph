@@ -83,6 +83,10 @@ describe('the lookup', () => {
     const near = new Say({ '{0} above {1}': '{0} nad {1}' });
     const between = new Say({ '{0} between {1} and {2}': '{0} mezi {1} a {2}' });
     expect(between.say('A ray trapped between two mirrors is not traced forever: it is cut, and what it adds is missing')).toBeUndefined();
+    const tool = new Say({ 'Shortest path, the Rhai package': 'Nejkratší cesta, balíček Rhai' });
+    expect(tool.say('Shortest path, the Rhai package (algoglyph_dijkstra)')).toBe('Nejkratší cesta, balíček Rhai (algoglyph_dijkstra)');
+    expect(tool.say('Another path (algoglyph_dijkstra)')).toBeUndefined();
+    expect([...tool.missing.keys()]).toEqual(['Another path']);
     expect(near.say('Rank-biased sampling above 16 keys with a linear scan')).toBeUndefined();
     expect(claim.say('Settled minus Graph within ±0.5')).toBe('Uzavřené minus Graf s odchylkou do ±0,5');
     const wide = new Say({ 'every answer checked by a proof certificate on every commit{0}; more tools have one named': 'každou odpověď ověřuje certifikát{0}' });
