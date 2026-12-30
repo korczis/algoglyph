@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -63,7 +64,7 @@ tool = "algoglyph_overlap-add-convolution"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/overlap-add-convolution/algorithm.rhai"
-digest = "sha256:5604786794506d961e0e7aee40668ac7149cf5258b360beb1e73da9bbf39b603"
+digest = "sha256:68e060525daf8a56c27a6972ad4558ec49c2c572455667a86f5ef52c29484ad3"
 contract_digest = "sha256:ee899c27dc0c70b72e0fa4b85630d1d4f94391e4bcb6cac7fd192975bb81c2ad"
 check = true
 

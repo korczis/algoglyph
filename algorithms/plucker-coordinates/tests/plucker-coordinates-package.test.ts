@@ -6,7 +6,7 @@ import { rng } from '../../../scripts/lib/mcp-certificates-core.mjs';
 import { alongOnGrid, cross, dot, GRID, project, screen, type V3 } from '../../../src/core/space3';
 import { CUBE, makeInput } from '../../../src/engines/geometry/input';
 import { record } from '../../../src/engines/geometry/trace';
-import { kernel, type LinePair } from '../../../src/kernels/geometry/plucker-coordinates';
+import { kernel, type LinePair } from '../plate/geometry';
 import { checkFile, runFile } from '../../../test/support/package';
 
 const ID = 'plucker-coordinates';

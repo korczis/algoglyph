@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -32,7 +33,7 @@ tool = "algoglyph_zero-phase-filtfilt"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/zero-phase-filtfilt/algorithm.rhai"
-digest = "sha256:b022bb81c3584ee6f61e00bd68ee0684b179462700f0971ee3a2a979c0126654"
+digest = "sha256:4f3ffc7da410f66e30b6e61e51cdd3b43dbe506eb5237a51bb5cdca7bfdb1ec4"
 contract_digest = "sha256:35f42f16484745f1cbb91f3d52ab5607a7d80faf26947bac0d8edb01adca80d4"
 check = true
 

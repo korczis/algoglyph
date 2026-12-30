@@ -1,5 +1,5 @@
-import { alongOnGrid, project, type V3 } from '../../core/space3';
-import { line, type GeometryKernel, type Line3, type Mark } from '../../engines/geometry/trace';
+import { alongOnGrid, project, type V3 } from '../../../src/core/space3';
+import { line, type GeometryKernel, type Line3, type Mark } from '../../../src/engines/geometry/trace';
 
 export type Relation = 'counterclockwise' | 'clockwise' | 'meet' | 'parallel' | 'same';
 export interface LinePair { i: number; j: number; side: number; relation: Relation }

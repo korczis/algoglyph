@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -72,7 +73,7 @@ tool = "algoglyph_comb-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/comb-filter/algorithm.rhai"
-digest = "sha256:c71cb46750df210199e88864d1e2b8d1f9c83e05071f02091b918ea23536609f"
+digest = "sha256:cba1b616e0f9c71293ad185e3b33fee07720093db8d7608d8a5a9d4f3bb13d6a"
 contract_digest = "sha256:730580011e5d7b876125f0b9bd52c1ae27635e4f55d991dacc2f3c3fee4e6097"
 check = true
 

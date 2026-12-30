@@ -4,13 +4,11 @@
 // build's committed outputs (crates/algoglyph-kernels/fixtures/maze) and a breadth-first search
 // written here. The WebGL path and real keys are played in a browser by scripts/audit-ui.mjs.
 import { readFileSync } from 'node:fs';
-import { Mesh, type Material } from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { GROUNDS, palette as lookupPalette } from '../../../src/core/palette';
 import type { Params, PlateContext, Stat } from '../../../src/core/plate';
-import { LOOK_MS, LOST_MS, OwedFrame, type Fences } from '../../../src/core/owed-frame';
-import { LEVELS, Quality, type Level } from '../../../src/core/quality';
-import { drawnBySoftware, ThreeView } from '../../../src/core/three-view';
+import { LEVELS, Quality, SLOW_MS, WINDOW } from '../../../src/core/quality';
+import { ThreeView } from '../../../src/core/three-view';
 import { mulberry32 } from '../../../src/core/random';
 import { carve, CONTRACT_VERSION, respond, type Algorithm, type Maze } from '../plate/engine';
 import { BODY, collide, DT, Game, HINT_S, layout, opens, POST, rightHand, wayOut, WALL, type Options } from '../plate/game';
@@ -316,194 +314,41 @@ describe('maze-runner: the garden', () => {
     }
     expect(playerColour(0)).not.toEqual(playerColour(1));
   });
-
-  it('is made of physical materials, and of simple ones where no graphics card draws', () => {
-    const kinds = (simple: boolean) => {
-      const s = new MazeScene(1, lookupPalette('ember'), 'dark', GROUNDS.dark.bg, GROUNDS.dark.fg, simple);
-      s.build(new Game(options({})).maze, true);
-      const seen = new Set<string>();
-      s.scene.traverse((o) => { if (o instanceof Mesh) seen.add((o.material as Material).type); });
-      s.dispose();
-      return seen;
-    };
-    expect(kinds(false)).toContain('MeshStandardMaterial');
-    expect(kinds(false)).not.toContain('MeshLambertMaterial');
-    expect(kinds(true)).toContain('MeshLambertMaterial');
-    expect(kinds(true)).not.toContain('MeshStandardMaterial');
-  });
 });
 
 describe('maze-runner: drawing quality', () => {
-  /**
-   * A plate on a 60 Hz display with a virtual clock: a frame begins on a tick, never while the last one
-   * is unfinished, and takes `cost` milliseconds at that moment and level. What Quality made of it.
-   */
-  function play(seconds: number, cost: (level: Level, at: number) => number, q = new Quality()) {
-    const tick = 1000 / 60;
-    const changes: { at: number; level: number }[] = [];
-    let level = LEVELS.indexOf(q.level);
-    let frames = 0;
-    let lastSecond = 0;
-    for (let now = 0; now < seconds * 1000;) {
-      const took = cost(q.level, now);
-      const ticks = Math.max(1, Math.ceil(took / tick - 1e-9));
-      const next = now + ticks * tick;
-      q.frame(took, ticks > 1 ? next - now : took);
-      if (LEVELS.indexOf(q.level) !== level) changes.push({ at: now / 1000, level: level = LEVELS.indexOf(q.level) });
-      frames++;
-      if (now >= (seconds - 1) * 1000) lastSecond++;
-      now = next;
-    }
-    return { changes: changes.map((c) => c.level), at: changes.map((c) => c.at), level, frames, lastSecond };
-  }
-  /** Pixels cost, and the bloom a fifth of them. */
-  const drawnIn = (ms: number) => (l: Level) => ms * l.scale ** 2 * (l.bloom ? 1 : 0.8);
-
-  it('leaves a card that keeps up with the display alone', () => {
-    expect(play(600, drawnIn(8))).toMatchObject({ changes: [], lastSecond: 60 });
-  });
-
-  it('lowers the level of a card that misses every second tick, tries once more, and stays', () => {
-    for (const ms of [17, 20, 24, 30]) {
-      const seen = play(600, drawnIn(ms));
-      expect(seen, `${ms} ms`).toMatchObject({ changes: [1, 0, 1], lastSecond: 60 });
-    }
-  });
-
-  it('is not moved by one stall, whenever it comes', () => {
-    for (const from of [0, 50, 100, 1000, 5000, 5050, 5100, 5390]) {
-      let stalled = false;
-      const cost = (l: Level, at: number) => (at >= from && !stalled ? (stalled = true, 2500) : drawnIn(8)(l));
-      expect(play(60, cost).changes, `a stall at ${from} ms`).toEqual([]);
-    }
-  });
-
-  it('comes back once what else held the card is over', () => {
-    const seen = play(300, (l, at) => drawnIn(8)(l) * (at > 20000 && at < 60000 ? 6 : 1));
-    expect(Math.max(...seen.changes)).toBeGreaterThan(0);
-    expect(seen.level).toBe(0);
-    expect(seen.at.filter((s) => s > 100)).toEqual([]);
-  });
-
-  it('draws finely where coarser is no faster: the processor sets the pace', () => {
-    // asked again now and then, each time after twice as long, for one window
-    const { changes, at } = play(600, () => 40);
-    expect(changes.slice(0, 2)).toEqual([1, 0]);
-    expect(changes).toEqual(changes.map((_, i) => (i + 1) % 2));
-    const fine = at.flatMap((s, i) => (i > 1 && !(i % 2) ? [s - at[i - 1]] : []));
-    expect(fine.length).toBeGreaterThan(2);
-    for (let i = 1; i < fine.length; i++) expect(fine[i]).toBeGreaterThan(1.8 * fine[i - 1]);
-    for (let i = 1; i < at.length; i += 2) expect(at[i] - at[i - 1]).toBeLessThan(2);
-  });
-
-  it('is not left slow by a load that rises just after it was lowered', () => {
-    let rose = false;
-    const seen = play(600, (l) => {
-      rose ||= l.scale < 1;
-      return drawnIn(20)(l) * (rose ? 3 : 1);
-    });
-    // the coarser level looks no faster under the new load: fine again, and slow for a while only
-    expect(seen.changes.slice(0, 3)).toEqual([1, 0, 1]);
-    expect(seen.lastSecond).toBe(60);
-  });
-
-  it('waits twice as long after every finer level that failed, however late it did', () => {
-    // a card that slows down once it has drawn finely for 15 s, which is more windows than PATIENCE
-    let cool = 0;
-    const { changes, at } = play(900, (l, now) => {
-      if (l.scale < 1) cool = now;
-      return drawnIn(now - cool > 15000 ? 20 : 8)(l);
-    });
-    expect(changes).toEqual(changes.map((_, i) => (i + 1) % 2));
-    const coarse = at.flatMap((s, i) => (i % 2 ? [s - at[i - 1]] : []));
-    expect(coarse.length).toBeGreaterThan(3);
-    for (let i = 1; i < coarse.length; i++) expect(coarse[i]).toBeGreaterThan(1.8 * coarse[i - 1]);
-  });
-
-  it('lowers a slow renderer nobody named within seconds, and never leaves the last level where told', () => {
-    const seen = play(120, drawnIn(700));
-    expect(seen.level).toBe(LEVELS.length - 1);
-    expect(seen.at[0]).toBeLessThan(8);
-    expect(seen.at[3]).toBeLessThan(20);
-    const told: boolean[] = [];
-    const q = new Quality((l) => told.push(l.bloom), true);
-    expect(told).toEqual([false]);
-    expect(play(120, drawnIn(20), q)).toMatchObject({ changes: [], level: LEVELS.length - 1 });
+  it('lowers the level while frames are slow, and goes back when coarser was no faster', () => {
+    const seen: number[] = [];
+    const q = new Quality((l) => seen.push(LEVELS.indexOf(l)));
+    for (let k = 0; k < 12 + WINDOW; k++) q.frame(SLOW_MS * 2);
+    expect(q.level).toBe(LEVELS[1]);
+    q.frame(5000);
+    for (let k = 0; k < WINDOW; k++) q.frame(SLOW_MS + 1);
+    expect(q.level).toBe(LEVELS[2]);
+    for (let k = 0; k < WINDOW; k++) q.frame(SLOW_MS + 1);
+    expect(q.level).toBe(LEVELS[1]);
+    for (let k = 0; k < 4 * WINDOW; k++) q.frame(SLOW_MS * 4);
+    expect(seen).toEqual([1, 2, 1]);
+    const fast = new Quality();
+    for (let k = 0; k < 12 + 3 * WINDOW; k++) fast.frame(10);
+    expect(fast.level).toBe(LEVELS[0]);
   });
 
   it('has no view without WebGL 2, as in node, nor where the renderer cannot start', () => {
-    expect(ThreeView.open({ strength: 1, radius: 1, threshold: 1 }, () => {}, false)).toBeNull();
+    expect(ThreeView.open({ strength: 1, radius: 1, threshold: 1 })).toBeNull();
     const g = globalThis as Record<string, unknown>;
     g.WebGL2RenderingContext = class {};
     try {
-      expect(ThreeView.open({ strength: 1, radius: 1, threshold: 1 }, () => {}, false)).toBeNull();
+      expect(ThreeView.open({ strength: 1, radius: 1, threshold: 1 })).toBeNull();
     } finally {
       delete g.WebGL2RenderingContext;
     }
   });
 
-  it('owes a frame until its fence is signalled, and times it only while the page is seen', () => {
-    vi.useFakeTimers();
-    try {
-      let signalled = false;
-      let hidden = false;
-      const made: object[] = [];
-      let lost = false;
-      const gl = { SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, UNSIGNALED: 3, flush() {},
-        fenceSync: () => { if (lost) return null; made.push({}); return made.at(-1); },
-        getSyncParameter: () => (signalled ? 4 : 3), deleteSync: () => { made.pop(); } } as unknown as Fences;
-      const took: (number | null)[] = [];
-      const given: boolean[] = [];
-      const owed = new OwedFrame(gl, (ms, up) => { took.push(ms); given.push(up); }, () => hidden);
-      expect(owed.busy).toBe(false);
-      owed.sent(performance.now());
-      vi.advanceTimersByTime(20 * LOOK_MS);
-      expect(owed.busy).toBe(true);
-      expect(took).toEqual([]);
-      signalled = true;
-      vi.advanceTimersByTime(LOOK_MS);
-      expect(owed.busy).toBe(false);
-      expect(took).toEqual([21 * LOOK_MS]);
-      hidden = true;
-      owed.sent(performance.now());
-      hidden = false;
-      vi.advanceTimersByTime(LOOK_MS);
-      expect(took.at(-1)).toBeNull();
-      // let go of: nothing is heard later; a lost context owes nothing
-      owed.sent(performance.now());
-      owed.drop();
-      vi.advanceTimersByTime(10 * LOOK_MS);
-      lost = true;
-      owed.sent(performance.now());
-      expect(owed.busy).toBe(false);
-      expect(took).toHaveLength(2);
-      lost = false;
-      // asked before the timer looks: the answer is the fence's, not the timer's
-      signalled = true;
-      owed.sent(performance.now());
-      expect(owed.busy).toBe(false);
-      expect(took).toEqual([21 * LOOK_MS, null, 0]);
-      // a fence that never signals is given up, and says nothing of the time
-      signalled = false;
-      owed.sent(performance.now());
-      vi.advanceTimersByTime(LOST_MS);
-      expect(owed.busy).toBe(true);
-      vi.advanceTimersByTime(2 * LOOK_MS);
-      expect(owed.busy).toBe(false);
-      expect(took.at(-1)).toBeNull();
-      // and only that one was not finished: the hidden page's was
-      expect(given).toEqual([false, false, false, true]);
-      expect(made).toHaveLength(0);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('knows a renderer without a graphics card by its name', () => {
-    for (const n of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)',
-      'llvmpipe (LLVM 15.0.7, 256 bits)', 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0)', 'Apple Software Renderer']) expect(drawnBySoftware(n)).toBe(true);
-    for (const n of ['ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)', 'Mali-G715', 'WebKit WebGL',
-      'ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0)']) expect(drawnBySoftware(n)).toBe(false);
+  it('needs no listener to lower its level', () => {
+    const q = new Quality();
+    for (let k = 0; k < 12 + WINDOW; k++) q.frame(SLOW_MS * 2);
+    expect(q.level).toBe(LEVELS[1]);
   });
 });
 

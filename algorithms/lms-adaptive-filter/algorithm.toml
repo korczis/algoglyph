@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -78,7 +79,7 @@ tool = "algoglyph_lms-adaptive-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/lms-adaptive-filter/algorithm.rhai"
-digest = "sha256:74a350fa4bcea40cf50ef72ecb36f148cd58eacafac43a0d8635fb17b93ab4fd"
+digest = "sha256:114e0eeb8842b7cb50662ebed3f2f840566c4bf02577e9ff569606bac7687862"
 contract_digest = "sha256:0347232458f296129b257a12909278ed88d826ba30f710a51c59ca77ec912765"
 check = true
 

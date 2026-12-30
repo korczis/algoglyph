@@ -16,9 +16,12 @@ import { krovak, krovakInverse, krovakSW } from '../src/kernels/geometry/_projec
 import { fromPoints, makeInput } from '../src/engines/geometry/input';
 import { record, type GeometryKernel, type Input, type Pt, type Seg, type Task, type Warehouse } from '../src/engines/geometry/trace';
 
-const modules = import.meta.glob<GeometryKernel>('../src/kernels/geometry/[!_]*.ts', { import: 'kernel', eager: true });
+const modules = {
+  ...import.meta.glob<GeometryKernel>('../src/kernels/geometry/[!_]*.ts', { import: 'kernel', eager: true }),
+  ...import.meta.glob<GeometryKernel>('../algorithms/*/plate/geometry.ts', { import: 'kernel', eager: true }),
+};
 const live = ENTRIES.filter((e) => e.engine === 'geometry' && e.status === 'live');
-const kernelOf = (id: string) => modules[`../src/kernels/geometry/${id}.ts`];
+const kernelOf = (id: string) => modules[`../algorithms/${id}/plate/geometry.ts`] ?? modules[`../src/kernels/geometry/${id}.ts`];
 const SEEDS = [1, 2, 3];
 
 const key = (p: Pt) => `${p.x},${p.y}`;
@@ -524,7 +527,7 @@ const CHECKS: Partial<Record<Task, Check>> = {
 
 describe('geometry kernels', () => {
   it('every live geometry entry has its kernel and every kernel its entry', () => {
-    const files = Object.keys(modules).map((f) => f.replace(/^.*\/(.*)\.ts$/, '$1')).sort();
+    const files = Object.keys(modules).map((f) => f.replace(/^.*\/algorithms\/(.*)\/plate\/geometry\.ts$|^.*\/(.*)\.ts$/, '$1$2')).sort();
     expect(files).toEqual(live.map((e) => e.id).sort());
   });
 

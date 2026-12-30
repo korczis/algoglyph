@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -81,7 +82,7 @@ tool = "algoglyph_nlms-adaptive-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/nlms-adaptive-filter/algorithm.rhai"
-digest = "sha256:470dec911d1b6e5a5b7ce534c2f6d989b63d3815ffd14014bab08743edb964e5"
+digest = "sha256:4aabf7c83b6a6a08a317abc3dc3a9833cb0bbcfcb06bf19f06f5fbb84e023e56"
 contract_digest = "sha256:1ce9fc868dfa867b3144396841c8bead5832d8961530249f275b8db0ba3f3f9c"
 check = true
 
