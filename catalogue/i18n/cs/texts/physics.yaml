@@ -410,6 +410,357 @@ texts:
   "{0} against {1}, holds": "{0} proti {1}, drží"
   "{0} against {1}, slides": "{0} proti {1}, klouže"
   "{0} of {1}, {2} RATTLE steps each": "{0} z {1}, každý po {2} krocích RATTLE"
+  "(h, k, {0}); hollow: absent": "(h, k, {0}); prázdné: chybí"
+  ", {0} snapped to the nearest eighth of the cell": ", {0} přichyceno k nejbližší osmině buňky"
+  Bragg angle of the first line, 2θ = 2 asin(λ√(h² + k² + l²)/2a) (degrees): Braggův úhel první čáry, 2θ = 2 asin(λ√(h² + k² + l²)/2a) (stupně)
+  Cu Kα is 1.54 Å; a line with λ√(h² + k² + l²) > 2a is beyond any angle.: Cu Kα má 1,54 Å; čára s λ√(h² + k² + l²) > 2a leží za jakýmkoli úhlem.
+  "none: beyond the wavelength’s reach": "žádná: mimo dosah vlnové délky"
+  powder lines present, h² + k² + l² up to {0}: přítomné práškové čáry, h² + k² + l² až do {0}
+  powder lines, 2θ 0°–180°: práškové čáry, 2θ 0°–180°
+  reflections measured, |h|, |k|, |l| ≤ {0}: naměřené reflexe, |h|, |k|, |l| ≤ {0}
+  scan 2θ (degrees): projížděné 2θ (stupně)
+  scan steps: kroky průchodu
+  "seeded: {0}, {1} atoms in the cell": "ze semínka: {0}, atomů v buňce: {1}"
+  the cubic cell (drag to turn): krychlová buňka (tažením otočíte)
+  your data, {0} atoms in the cell{1}: "vaše data, atomů v buňce: {0}{1}"
+  "your data: none attached; attach a table of u, v, w, f (the simple cubic cell is shown)": "vaše data: nic nepřipojeno; připojte tabulku u, v, w, f (zobrazena je prostá krychlová buňka)"
+  "|F({0})|² by the rule": "|F({0})|² podle pravidla"
+  "|F({0})|², measured on the transform": "|F({0})|², naměřené v transformaci"
+  "a diagram of the controls: the neighbours are enumerated once when a control changes, and nothing in it moves": "schéma ovládacích prvků: sousedé se vyčíslí jednou, když se změní ovládací prvek, a nic se nehýbe"
+  atoms per cubic a: atomů na krychli a
+  body-centred cubic: prostorově centrovaná krychlová
+  diamond: diamant
+  face-centred cubic: plošně centrovaná krychlová
+  hexagonal close-packed: hexagonální těsně uspořádaná
+  packing against its closed form: zaplnění proti uzavřenému tvaru
+  packing fraction in closed form, {0}: podíl zaplnění v uzavřeném tvaru, {0}
+  second shell: druhá slupka
+  "shell {0}: {1} at {2} a": "slupka {0}: {1} ve vzdálenosti {2} a"
+  simple cubic: prostá krychlová
+  "{0}: an atom and its first {1} shell": "{0}: atom a jeho první slupka (počet: {1})"
+  "{0}: an atom and its first {1} shells": "{0}: atom a jeho první slupky (počet: {1})"
+  A circular loop: Kruhová smyčka
+  A long straight wire, and a circuit around it (Ampère): Dlouhý přímý drát a obvod kolem něj (Ampère)
+  "A loop moving through a loop’s field: induction": "Smyčka pohybující se polem jiné smyčky: indukce"
+  "A solenoid: a helix of many turns": "Solenoid: šroubovice o mnoha závitech"
+  B at distance 1 from the wire, Biot–Savart, against μ₀I/2πr: B ve vzdálenosti 1 od drátu, Biotův–Savartův zákon, proti μ₀I/2πr
+  B at the centre of a finite current sheet μ₀nI(L/2)/√((L/2)² + R²): B ve středu konečné proudové vrstvy μ₀nI(L/2)/√((L/2)² + R²)
+  B at the centre, Biot–Savart: B ve středu, Biotův–Savartův zákon
+  B at the end of the coil, over B at the centre (about ½): B na konci cívky dělené B ve středu (asi ½)
+  B at the origin: B v počátku
+  B on the axis μ₀IR²/2(R² + z²)^(3/2), the circle’s closed form: B na ose μ₀IR²/2(R² + z²)^(3/2), uzavřený tvar pro kružnici
+  EMF ∮(v × B)·dl, the force on its charges: elektromotorické napětí ∮(v × B)·dl, síla na její náboje
+  "Two coaxial loops: their mutual inductance": "Dvě souosé smyčky: jejich vzájemná indukčnost"
+  closed: uzavřený
+  encloses the wire: uzavírá drát
+  field map: mapa pole
+  length of the wire: délka drátu
+  loop moving away along the axis at speed: smyčka se vzdaluje podél osy rychlostí
+  magnetic moment (I/2)∮r × dl: magnetický moment (I/2)∮r × dl
+  magnetic moment (I/2)∮r × dl, z component, against πR²I: magnetický moment (I/2)∮r × dl, složka z, proti πR²I
+  mutual inductance μ₀√(R₁R₂)((2/k − k)K − (2/k)E), elliptic integrals by the AGM: vzájemná indukčnost μ₀√(R₁R₂)((2/k − k)K − (2/k)E), eliptické integrály pomocí AGM
+  no wire: žádný drát
+  "no: the ends are open, and Biot–Savart alone is not a real circuit": "ne: konce jsou otevřené a samotný Biotův–Savartův zákon není skutečný obvod"
+  the long solenoid’s μ₀nI: μ₀nI dlouhého solenoidu
+  your data, a wire of {0} points carrying 1 unit of current: "vaše data, drát s jednotkovým proudem 1, bodů: {0}"
+  "your data: none attached; attach x, y, z points of a wire": "vaše data: nic nepřipojeno; připojte body drátu x, y, z"
+  "{0} against {1}": "{0} proti {1}"
+  "{0} of {1} rows, {2} straight segments": "{0} z {1} řádků, přímých úseků: {2}"
+  "|B| just outside the middle, over B inside": "|B| těsně vně středu dělené B uvnitř"
+  μ₀ times the current it encloses: μ₀ krát uzavřený proud
+  "a static star: its metric does not change in time, so it is solved once when the controls change and drawn as it stands": "statická hvězda: její metrika se v čase nemění, takže se vyřeší jednou, když se změní ovládací prvky, a nakreslí se tak, jak je"
+  centre: střed
+  "clock rate (rings: closed form) and pressure, a share of the centre's": "chod hodin (kroužky: uzavřený tvar) a tlak jako podíl tlaku ve středu"
+  clock rate at the centre, solved: chod hodin ve středu, řešení
+  clock rate at the surface, √(1 − r_s/R): chod hodin na povrchu, √(1 − r_s/R)
+  compactness r_s/R: kompaktnost r_s/R
+  excess radius at the measuring sphere, solved: přebytek poloměru na měřené kouli, řešení
+  measured along the surface, the radius is longer than circumference/2π: měřený podél plochy je poloměr delší než obvod/2π
+  pressure at the centre, solved: tlak ve středu, řešení
+  surface: povrch
+  "the equatorial slice, embedded: the star (bright), outside it (grey), the measuring sphere": "rovníkový řez, vnořený: hvězda (světle), okolí (šedě), měřená koule"
+  "{0} Simpson intervals, {1} RK4 steps on each leg": "Simpsonových intervalů: {0}, kroků RK4 na každém úseku: {1}"
+  A pendulum at large amplitude: Kyvadlo s velkou amplitudou
+  A resonance sweep, and the ring-down: Průchod rezonancí a doznívání
+  "Driven and damped: the steady state": "Buzený a tlumený: ustálený stav"
+  Q from the width, ω₀/Δω: Q ze šířky, ω₀/Δω
+  "Released: under, critically or over damped": "Vypuštěný: tlumení podkritické, kritické nebo nadkritické"
+  Two coupled oscillators: Dva vázané oscilátory
+  absorbed power against ω (dots) and its half maximum: pohlcený výkon proti ω (tečky) a polovina jeho maxima
+  amplitude, closed form (F₀/m)/√((ω₀² − ω²)² + γ²ω²): amplituda, uzavřený tvar (F₀/m)/√((ω₀² − ω²)² + γ²ω²)
+  beat period 2π/(ω₂ − ω₁): perioda rázů 2π/(ω₂ − ω₁)
+  "critical: the fastest return without overshoot": "kritické: nejrychlejší návrat bez překmitu"
+  damping ratio ζ = γ/2ω₀: poměrné tlumení ζ = γ/2ω₀
+  drive ω over ω₀: buzení ω dělené ω₀
+  first undershoot in closed form, −exp(−ζπ/√(1 − ζ²)): první překmit pod nulu v uzavřeném tvaru, −exp(−ζπ/√(1 − ζ²))
+  frequencies swept: projeté frekvence
+  none for ζ ≥ 1: žádný pro ζ ≥ 1
+  normal modes ω₁ = ω₀ and ω₂ = √(ω₀² + 2κ): vlastní módy ω₁ = ω₀ a ω₂ = √(ω₀² + 2κ)
+  "overdamped: slow, no overshoot": "nadkritické: pomalé, bez překmitu"
+  period 4K(sin θ₀/2)/ω₀, K by the arithmetic-geometric mean: perioda 4K(sin θ₀/2)/ω₀, K aritmeticko-geometrickým průměrem
+  phase lag, closed form atan2(γω, ω₀² − ω²): fázové zpoždění, uzavřený tvar atan2(γω, ω₀² − ω²)
+  quality factor Q = ω₀/γ: činitel jakosti Q = ω₀/γ
+  quality factor set, Q = ω₀/γ: nastavený činitel jakosti, Q = ω₀/γ
+  release angle θ₀ (°): úhel vypuštění θ₀ (°)
+  small-angle period 2π/ω₀: perioda pro malé úhly 2π/ω₀
+  the ring-down, released from x = 1: doznívání po vypuštění z x = 1
+  "underdamped: it overshoots": "podkritické: překmitne"
+  x(t) in the steady state (solid) and the drive (dashed): x(t) v ustáleném stavu (plně) a buzení (čárkovaně)
+  x(t) released from x = 1: x(t) po vypuštění z x = 1
+  "x₁ (solid) and x₂ (dashed): the energy beats across": "x₁ (plně) a x₂ (čárkovaně): energie se přelévá tam a zpět"
+  γ, the width in closed form: γ, šířka v uzavřeném tvaru
+  θ(t) released at θ₀: θ(t) po vypuštění z θ₀
+  A kick at the centre: Úder uprostřed
+  One is the longest wave the sheet holds; at twelve on 48 columns, four sites to a wavelength, the lattice’s dispersion shows in the ratio of the speeds. Past half the columns a wave is the same as a longer one.: Jedna je nejdelší vlna, kterou deska unese; při dvanácti na 48 sloupcích, čtyřech uzlech na vlnovou délku, se disperze mřížky ukáže v poměru rychlostí. Nad polovinou počtu sloupců je vlna totožná s delší vlnou.
+  Plane waves on a periodic sheet: Rovinné vlny na periodické desce
+  Poisson’s ratio λ/(λ + 2μ) of the bond sum: Poissonův poměr λ/(λ + 2μ) součtu přes vazby
+  Pull a strip by its ends: Natáhnout pás za konce
+  "The springs are linear: the pull scales every displacement and force, and leaves the ratios alone. Past 5% the bonds’ turning, which the linear springs leave out, would matter.": "Pružiny jsou lineární: tah násobí každé posunutí a sílu a poměry nechává být. Nad 5 % by už záleželo na natočení vazeb, které lineární pružiny vynechávají."
+  "The strip: 20 draws the true displacement. Waves and the kick: the largest displacement is drawn as a fiftieth of this, in sites.": "Pás: 20 kreslí skutečné posunutí. Vlny a úder: největší posunutí se kreslí jako padesátina této hodnoty, v uzlech."
+  Two periods give the zeros a frequency needs; twelve give six times as many, enough to watch the measurement settle.: Dvě periody dají nuly, které frekvence potřebuje; dvanáct jich dá šestkrát tolik, dost na to, aby bylo vidět, jak se měření ustaluje.
+  Young’s modulus 4μ(λ + μ)/(λ + 2μ) of the bond sum: Youngův modul 4μ(λ + μ)/(λ + 2μ) součtu přes vazby
+  "bonds coloured by stretch over the pull: one end of the palette stretched, the other squeezed": "vazby obarvené podle natažení děleného tahem: jeden konec palety natažené, druhý stlačené"
+  c_L/c_T = √((λ + 2μ)/μ) of the bond sum: c_L/c_T = √((λ + 2μ)/μ) součtu přes vazby
+  "dashed: c_L·t and c_T·t of the bond sum; bonds coloured by stretch": "čárkovaně: c_L·t a c_T·t součtu přes vazby; vazby obarvené podle natažení"
+  free residual, relative to the start: volné reziduum, poměrně k počátečnímu
+  grip separation (sites): vzdálenost úchytů (uzly)
+  hold the ends fast: konce pevně sevřít
+  iterations of conjugate gradients: iterace sdružených gradientů
+  "k scales every frequency by √k and every modulus by k, and no ratio: a factor of 16 shows that, and more would show nothing new.": "k násobí každou frekvenci √k a každý modul k, ale žádný poměr: faktor 16 to ukáže a větší by nic nového nepřinesl."
+  longitudinal speed c_L = √((λ + 2μ)/ρ) of the bond sum (sites/s): podélná rychlost c_L = √((λ + 2μ)/ρ) součtu přes vazby (uzly/s)
+  longitudinal ω of the lattice’s dispersion (rad/s): podélné ω z disperze mřížky (rad/s)
+  "none: fewer than two zeros; run longer": "žádná: méně než dvě nuly; nechte běžet déle"
+  "seeded: a periodic sheet of {0} × {1} sites, k = {2}, kicked along x at its centre": "ze semínka: periodická deska o {0} × {1} uzlech, k = {2}, s úderem uprostřed podél x"
+  "seeded: a periodic sheet of {0} × {1} sites, k = {2}, {3} wavelength across, qa = {4}": "ze semínka: periodická deska o {0} × {1} uzlech, k = {2}, vlnových délek na šířku: {3}, qa = {4}"
+  "seeded: a periodic sheet of {0} × {1} sites, k = {2}, {3} wavelengths across, qa = {4}": "ze semínka: periodická deska o {0} × {1} uzlech, k = {2}, vlnových délek na šířku: {3}, qa = {4}"
+  "seeded: a strip of {0} × {1} sites, k = {2}, pulled by {3}% with clamped grips": "ze semínka: pás o {0} × {1} uzlech, k = {2}, natažený o {3} % se sevřenými úchyty"
+  "seeded: a strip of {0} × {1} sites, k = {2}, pulled by {3}% with sliding grips": "ze semínka: pás o {0} × {1} uzlech, k = {2}, natažený o {3} % s posuvnými úchyty"
+  simulated time (s): simulovaný čas (s)
+  slide sideways (the ends narrow freely): posun do stran (konce se volně zúží)
+  the largest displacement drawn as a fiftieth of the exaggeration, in sites; bonds coloured by stretch: největší posunutí nakreslené jako padesátina zvětšení, v uzlech; vazby obarvené podle natažení
+  time step h (s): časový krok h (s)
+  transverse speed c_T = √(μ/ρ) of the bond sum (sites/s): příčná rychlost c_T = √(μ/ρ) součtu přes vazby (uzly/s)
+  transverse ω of the lattice’s dispersion (rad/s): příčné ω z disperze mřížky (rad/s)
+  "x amplitude: longitudinal": "amplituda x: podélná"
+  "y amplitude: transverse": "amplituda y: příčná"
+  ω_L/ω_T of the lattice’s dispersion: ω_L/ω_T z disperze mřížky
+  "−ε_yy/ε_xx along the strip; dashed: λ/(λ + 2μ)": "−ε_yy/ε_xx podél pásu; čárkovaně: λ/(λ + 2μ)"
+  A circular hole: Kruhový otvor
+  A grating of N slits: Mřížka o N štěrbinách
+  A rectangular hole: Obdélníkový otvor
+  Airy ring 1.21967λ/D, D as drawn: Airyho kroužek 1,21967λ/D, D podle kresby
+  Airy ring 1.21967λ/D, D from the disc’s area: Airyho kroužek 1,21967λ/D, D podle plochy disku
+  From 2 µm, where the first zero is still inside the grid’s angles, to half the grid.: Od 2 µm, kde je první nula ještě uvnitř úhlů sítě, do poloviny sítě.
+  Up to 15 µm, one less than the widest pitch.: Až 15 µm, o jeden méně než největší rozteč.
+  Up to 16 µm, so that 16 slits fit the 256 µm grid; a pitch not wider than the slit is widened to a + 1.: Až 16 µm, aby se do sítě 256 µm vešlo 16 štěrbin; rozteč, která není větší než štěrbina, se rozšíří na a + 1.
+  aperture cells open, a square micrometre each: otevřené buňky apertury, každá čtvereční mikrometr
+  diameter from the disc’s area, 2√(n/π) (micrometres): průměr podle plochy disku, 2√(n/π) (mikrometry)
+  first dark ring along the diagonal, sin θ, measured: první tmavý kroužek podél úhlopříčky, sin θ, naměřený
+  first dark ring along x, sin θ, measured: první tmavý kroužek podél x, sin θ, naměřený
+  first minimum of the x cut, sin θ, at the FFT’s bins: první minimum řezu podél x, sin θ, na binech FFT
+  first order λ/d: první řád λ/d
+  first zero along x, λ/w: první nula podél x, λ/w
+  first zero along y, λ/h: první nula podél y, λ/h
+  first zero λ/a: první nula λ/a
+  half-width of a principal maximum λ/(Nd): pološířka hlavního maxima λ/(Nd)
+  log₁₀ I along x: log₁₀ I podél x
+  "log₁₀ I along x; dashed: one slit": "log₁₀ I podél x; čárkovaně: jedna štěrbina"
+  none within the grid: žádná uvnitř sítě
+  "none: the first order lies past the slit’s first zero, d/a ≤ 1 + 1.5/N": "žádný: první řád leží za první nulou štěrbiny, d/a ≤ 1 + 1,5/N"
+  photon batches: dávky fotonů
+  photons landed: dopadlé fotony
+  "photons: {0}": "fotony: {0}"
+  pitch used d (micrometres): použitá rozteč d (mikrometry)
+  second zero 2λ/a: druhá nula 2λ/a
+  sin θ within ±{0}: sin θ v mezích ±{0}
+  the aperture, {0} µm across: apertura, šířka {0} µm
+  your data, a profile of {0} µm: vaše data, profil o {0} µm
+  "your data: none attached; attach a column t of transmissions, one per µm (the default slit is shown)": "vaše data: nic nepřipojeno; připojte sloupec t s propustnostmi, jednu na µm (zobrazena je výchozí štěrbina)"
+  "A collision: invariant mass and threshold": "Srážka: invariantní hmotnost a práh"
+  "A current and a moving charge: magnetism from relativity": "Proud a pohybující se náboj: magnetismus z relativity"
+  An electromagnetic field seen from a moving frame: Elektromagnetické pole viděné z pohybující se soustavy
+  B ({0} along x): B ({0} podél x)
+  B along z only: Jen B podél z
+  B in the lab, B′ seen: B v laboratoři, B′ pozorované
+  Crossed E ⊥ B: Zkřížená pole E ⊥ B
+  E ({0} along x): E ({0} podél x)
+  E along y only: Jen E podél y
+  E in the lab, E′ seen: E v laboratoři, E′ pozorované
+  E² − B², lab and moving: E² − B², laboratoř a pohybující se soustava
+  E·B, lab and moving: E·B, laboratoř a pohybující se soustava
+  Oblique E and B: Šikmá pole E a B
+  "a diagram of the controls: it is redrawn as they change and nothing in it moves": "schéma ovládacích prvků: překreslí se, když se změní, a nic se v něm nehýbe"
+  energy in the centre-of-momentum frame: energie v těžišťové soustavě
+  force from the charge’s frame, electric, transformed back: síla ze soustavy náboje, elektrická, převedená zpět
+  force in the lab, magnetic q u B: síla v laboratoři, magnetická q u B
+  lab: laboratoř
+  momentum left in that frame: hybnost zbylá v této soustavě
+  observer: pozorovatel
+  observer at {0} c: pozorovatel při {0} c
+  p p → p p p p̄ is open (√s ≥ 4m): p p → p p p p̄ je otevřená (√s ≥ 4m)
+  y to the right, z up; the boost is along x, out of the page: y doprava, z nahoru; boost je podél x, ven ze stránky
+  ({0} overlapping rows left out): "(vynechané překrývající se řádky: {0})"
+  Already in Maxwell’s distribution: Už v Maxwellově rozdělení
+  Enskog’s free path for these masses, χ = (1 − 7η/16)/(1 − η)²: Enskogova volná dráha pro tyto hmotnosti, χ = (1 − 7η/16)/(1 − η)²
+  Every disk at one speed: Všechny disky jednou rychlostí
+  Henderson’s equation of state, (1 + η²/8)/(1 − η)²: Hendersonova stavová rovnice, (1 + η²/8)/(1 − η)²
+  KS bound, (0.8687 + 4 × 0.2603)/√N: mez KS, (0,8687 + 4 × 0,2603)/√N
+  Maxwell’s distribution: Maxwellovo rozdělení
+  collisions per disk: srážek na disk
+  disks, diameter, packing fraction η: disky, průměr, podíl zaplnění η
+  every disk at one speed: všechny disky jednou rychlostí
+  mean kinetic energy, light and heavy; kT dashed: střední kinetická energie, lehké a těžké; kT čárkovaně
+  second virial, 1 + 2η: druhý viriál, 1 + 2η
+  "seeded start: Maxwell’s distribution, {0} mass": "začátek ze semínka: Maxwellovo rozdělení, hmotností: {0}"
+  "seeded start: Maxwell’s distribution, {0} masses": "začátek ze semínka: Maxwellovo rozdělení, hmotností: {0}"
+  "seeded start: every disk at one speed, {0} mass": "začátek ze semínka: všechny disky jednou rychlostí, hmotností: {0}"
+  "seeded start: every disk at one speed, {0} masses": "začátek ze semínka: všechny disky jednou rychlostí, hmotností: {0}"
+  speeds s = v√(m/kT), and Rayleigh’s law (dashed): rychlosti s = v√(m/kT) a Rayleighův zákon (čárkovaně)
+  your data, {0} disks{1}: "vaše data, disků: {0}{1}"
+  "your data: none attached; attach a table of x, y, vx, vy, m": "vaše data: nic nepřipojeno; připojte tabulku x, y, vx, vy, m"
+  All up (cold): Vše nahoru (chladný)
+  Held at h: Držené na h
+  Magnetisation against field, last completed cycle: Magnetizace proti poli, poslední dokončený cyklus
+  Random (hot): Náhodný (horký)
+  "Swept: +h₀ to −h₀ and back (hysteresis)": "Projížděné: +h₀ na −h₀ a zpět (hystereze)"
+  Yang m₀(T), h = 0: Yangovo m₀(T), h = 0
+  acceptance (last sweep): přijetí (poslední průchod)
+  coercive field (last cycle): koercitivní pole (poslední cyklus)
+  energy change over the last cycle: změna energie za poslední cyklus
+  energy per spin: energie na spin
+  field h: pole h
+  lattice: mřížka
+  loop area {0} per spin: plocha smyčky {0} na spin
+  magnetisation: magnetizace
+  magnetisation m: magnetizace m
+  mean |m| over the last {0} sweeps: průměr |m| přes poslední průchody ({0})
+  "more sweeps per step: a slower sweep, closer to equilibrium, a narrower loop": "více průchodů na krok: pomalejší průchod, blíž k rovnováze, užší smyčka"
+  sweeps: průchody
+  sweeps this frame: průchodů v tomto snímku
+  temperature: teplota
+  "{0} hundredths of J": "setin J: {0}"
+  "{0} per spin": "{0} na spin"
+  "{0}, swept ±{1} over {2} sweeps": "{0}, projeto ±{1} za {2} průchodů"
+  ", the error is round-off": ", chyba je zaokrouhlení"
+  "; grey: a integrated twice from the start": "; šedě: a dvakrát integrované od začátku"
+  Damped oscillation: Tlumené kmitání
+  Position at t = {0} s (m): Poloha v t = {0} s (m)
+  Simple harmonic: Harmonický pohyb
+  Uniform acceleration: Rovnoměrně zrychlený pohyb
+  "a diagram of the controls: the three graphs are computed once when a control changes, and nothing in them moves": "schéma ovládacích prvků: tři grafy se spočítají jednou, když se změní ovládací prvek, a nic se v nich nehýbe"
+  acceleration a, second difference of x: zrychlení a, druhá diference x
+  position at the end, closed form: poloha na konci, uzavřený tvar
+  position at the end, integrated back: poloha na konci, integrovaná zpět
+  position x: poloha x
+  time (s), 0 to 10; lines are the closed forms, dots the samples and their differences: čas (s), 0 až 10; čáry jsou uzavřené tvary, tečky vzorky a jejich diference
+  velocity v, central difference of x: rychlost v, centrální diference x
+  "{0} ({1}); grey: a integrated twice from the start": "{0} ({1}); šedě: a dvakrát integrované od začátku"
+  "{0} s, {1} intervals": "{0} s, intervalů: {1}"
+  "A channel driven by a body force: Poiseuille": "Kanál poháněný objemovou silou: Poiseuilleovo proudění"
+  "A channel past an obstacle: the wake": "Kanál s překážkou: úplav"
+  "A periodic box of vortices: Taylor–Green": "Periodický box vírů: Taylor–Green"
+  At ±2 the obstacle is 1.5 D from a wall. A small offset, like the default, breaks the symmetry the way a real cylinder never sits exactly centred.: Při ±2 je překážka 1,5 D od stěny. Malý posun, jako ten výchozí, poruší symetrii tak, jako skutečný válec nikdy nesedí přesně na ose.
+  Mach number U·√3 of the inflow: Machovo číslo přítoku U·√3
+  Reynolds number U·D/ν of the controls: Reynoldsovo číslo U·D/ν z ovládacích prvků
+  Strouhal band of the published fits at this Re, the upper edge referred to the gap’s speed U·H/(H − D): Strouhalovo pásmo publikovaných křivek při tomto Re, horní okraj vztažený k rychlosti v mezeře U·H/(H − D)
+  Strouhal number f·D/U, measured from the cross-flow 2D behind the obstacle: Strouhalovo číslo f·D/U, naměřené z příčného proudění 2D za překážkou
+  The inflow speed of the wake, the centreline speed the force is set to drive in the channel. The Mach number is U√3; at 0.1 it is 0.17, and faster flows stop being incompressible.: Rychlost přítoku u úplavu, v kanálu rychlost na ose, na kterou je síla nastavena. Machovo číslo je U√3; při 0,1 je to 0,17 a rychlejší proudění přestává být nestlačitelné.
+  The linearised lattice decays at the same rate whatever the speed; the full lattice departs from it by a part of order U₀² of the rate (a quarter of a percent at 0.1), its error at second order in the Mach number.: Linearizovaná mřížka se tlumí stejně při každé rychlosti; plná mřížka se od ní odchyluje o podíl řádu U₀² (čtvrt procenta při 0,1), což je její chyba druhého řádu v Machově čísle.
+  The populations relax towards equilibrium in τ steps; the viscosity is (τ − ½)/3 in lattice units. τ must stay above ½.: Populace relaxují k rovnováze za τ kroků; viskozita je (τ − ½)/3 v mřížkových jednotkách. τ musí zůstat nad ½.
+  Three diameters leave the inlet room to turn the flow; at ten, ten diameters of wake are left before the outlet.: Tři průměry nechají přítoku místo, aby se proud stočil; při deseti zbude před výstupem deset průměrů úplavu.
+  a Taylor–Green vortex pair on a periodic box, coloured by vorticity: dvojice Taylorových–Greenových vírů v periodickém boxu, obarvená podle vířivosti
+  "a channel driven along its length: coloured by speed; the dye line was straight at the start": "kanál poháněný po délce: obarvený podle rychlosti; barevná čára byla na začátku rovná"
+  a circular cylinder: kruhový válec
+  a flat plate across the flow: plochá deska napříč proudem
+  a periodic channel of width {0} (and of {1}) between no-slip walls, at rest, driven by a uniform force: periodický kanál šířky {0} (a {1}) mezi stěnami s ulpíváním, z klidu, poháněný stejnoměrnou silou
+  a periodic {0} × {1} box, one Taylor–Green vortex pair of speed U₀ = {2}: periodický box {0} × {1}, jedna dvojice Taylorových–Greenových vírů o rychlosti U₀ = {2}
+  a square: čtverec
+  a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a {3} of D = {4} cells: "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, překážka: {3}, D = {4} buněk"
+  blockage D/H: zahrazení D/H
+  cross-flow at the probe, v/U; timed right of the dashes: příčné proudění v sondě, v/U; měří se vpravo od čárkované čáry
+  energy decay rate of the continuum, 2ν|k|² = 4νk₀² (per step): rychlost poklesu energie spojitého prostředí, 2ν|k|² = 4νk₀² (za krok)
+  energy decay rate of the linearised lattice, −2 ln|λ| of its shear mode (per step): rychlost poklesu energie linearizované mřížky, −2 ln|λ| jejího smykového módu (za krok)
+  force density F = 8ρνU/H² set from the controls: hustota síly F = 8ρνU/H² podle ovládacích prvků
+  half-periods measured, after the first 40% of the run: naměřené půlperiody, po prvních 40 % běhu
+  kinetic energy left, E/E₀: zbylá kinetická energie, E/E₀
+  "ln(E/E₀) against steps; dashed: −2ν|k|²t": "ln(E/E₀) proti krokům; čárkovaně: −2ν|k|²t"
+  "none: no band at this Re": "žádné: při tomto Re není pásmo"
+  "none: no published fit covers Re = {0}": "žádné: Re = {0} nepokrývá žádná publikovaná křivka"
+  "none: the error is at round-off (the walls’ slip vanishes at ν² = 1/48)": "žádný: chyba je na úrovni zaokrouhlení (prokluz stěn mizí při ν² = 1/48)"
+  "none: the fits are for a circular cylinder": "žádné: křivky platí pro kruhový válec"
+  "none: the run went unstable": "žádné: běh se stal nestabilním"
+  "none: the wake did not shed": "žádné: v úplavu se nic neodtrhlo"
+  "none: too few samples": "žádné: příliš málo vzorků"
+  relative error of u_max against F H²/(8ρν), at H and at H/2: relativní chyba u_max proti F H²/(8ρν), při H a při H/2
+  speed |u|: rychlost |u|
+  the wake behind a {0}, Re = {1}; coloured by {2}: "úplav, překážka: {0}, Re = {1}; obarvení: {2}"
+  "u/U across the channel, H and H/2; dashed: the parabola": "u/U napříč kanálem, H a H/2; čárkovaně: parabola"
+  u_max = F H²/(8ρν) of the closed form: u_max = F H²/(8ρν) z uzavřeného tvaru
+  "u_max of the lattice’s closed form: the walls’ slip, (48ν² − 1)/H² of it, added": "u_max z uzavřeného tvaru mřížky: s připočteným prokluzem stěn, (48ν² − 1)/H² jeho hodnoty"
+  vorticity ∂v/∂x − ∂u/∂y: vířivost ∂v/∂x − ∂u/∂y
+  ν = (τ − ½)/3 (lattice units): ν = (τ − ½)/3 (mřížkové jednotky)
+  "(bounded at {0}: the settling was cut short)": "(omezeno na {0}: ustalování bylo zkráceno)"
+  (set on the response curve): (nastaveno na křivce odezvy)
+  (the response curve’s peak): (vrchol křivky odezvy)
+  0 below the cutoff: 0 pod mezní frekvencí
+  ; and {0} more: ; a další ({0})
+  A capacitor charged through a resistor: Kondenzátor nabíjený přes odpor
+  A series RLC driven by an AC source: Sériový obvod RLC buzený střídavým zdrojem
+  "An LC ladder: a filter with a cutoff": "Řetězec LC: filtr s mezní frekvencí"
+  Q set, (1/R)√(L/C): nastavené Q, (1/R)√(L/C)
+  "Two coupled coils: a transformer": "Dvě vázané cívky: transformátor"
+  attenuation per section 2 acosh(ω/ω_c), the infinite ladder: útlum na článek 2 acosh(ω/ω_c), nekonečný řetězec
+  average power into L and C, transient (stored, returned each period): průměrný výkon do L a C, časové řešení (uložený, každou periodu vrácený)
+  average power into R, transient: průměrný výkon do R, časové řešení
+  average power into the load, transient: průměrný výkon do zátěže, časové řešení
+  "charging: the capacitor’s voltage (solid) and the resistor’s (dashed), over 6 τ": "nabíjení: napětí kondenzátoru (plně) a odporu (čárkovaně), přes 6 τ"
+  current amplitude, closed form V/|R + j(ωL − 1/ωC)|: amplituda proudu, uzavřený tvar V/|R + j(ωL − 1/ωC)|
+  current amplitude, phasor at the warped frequency (2/h)tan(ωh/2): amplituda proudu, fázor při posunuté frekvenci (2/h)tan(ωh/2)
+  drive over the cutoff ω_c = 2/√(LC): buzení dělené mezní frekvencí ω_c = 2/√(LC)
+  drive ω: buzení ω
+  drive ω (L₁ = 1 H): buzení ω (L₁ = 1 H)
+  energy balance (E_R + E_C)/E_source − 1: bilance energie (E_R + E_C)/E_source − 1
+  energy delivered by the source, ∫V i dt: energie dodaná zdrojem, ∫V i dt
+  energy stored in C at the end, ½CV²: energie uložená v C na konci, ½CV²
+  energy turned to heat in R, ∫i²R dt: energie přeměněná v teplo v R, ∫i²R dt
+  "in the stop band: |V_k| along the ladder, log scale": "v závěrném pásmu: |V_k| podél řetězce, logaritmická stupnice"
+  "no: a node floats, or a loop has no impedance": "ne: některý uzel plove, nebo smyčka nemá impedanci"
+  none measurable in the stop band: v závěrném pásmu žádná měřitelná
+  not solvable: neřešitelný
+  phase of the current against the source, transient (rad): fáze proudu proti zdroji, časové řešení (rad)
+  phase of the current, phasor solve (rad): fáze proudu, fázorové řešení (rad)
+  phase per section 2 asin(ω/ω_c), the infinite ladder (rad): fáze na článek 2 asin(ω/ω_c), nekonečný řetězec (rad)
+  phase per section, measured over the middle half (rad): fáze na článek, měřená přes střední polovinu (rad)
+  "reflection: |V| ripple along the middle half, (max − min)/mean": "odraz: zvlnění |V| ve střední polovině, (max − min)/průměr"
+  refused rows: odmítnuté řádky
+  resonance 1/√(LC), closed form: rezonance 1/√(LC), uzavřený tvar
+  "row {0}: kind {1} is not 1, 2 or 3": "řádek {0}: druh {1} není 1, 2 ani 3"
+  "row {0}: nodes must be two different whole numbers": "řádek {0}: uzly musejí být dvě různá celá čísla"
+  "settling: {0} of {1} steps": "ustalování: {0} z {1} kroků"
+  solvable: řešitelný
+  the current (solid) against the source voltage (dashed), steady state: proud (plně) proti napětí zdroje (čárkovaně), ustálený stav
+  the response against ω (press to drive there): odezva proti ω (stisknutím tam budíte)
+  the secondary’s voltage (solid) against the primary’s (dashed): napětí sekundáru (plně) proti primáru (čárkovaně)
+  the transient matrix is singular at this coupling: matice časového řešení je při této vazbě singulární
+  the wave along the ladder, V_k(t), three periods: vlna podél řetězce, V_k(t), tři periody
+  time constant τ = RC: časová konstanta τ = RC
+  transient: časové řešení
+  transient against the phasor at the warped frequency, relative gap: časové řešení proti fázoru při posunuté frekvenci, relativní rozdíl
+  turns ratio n = √(L₂/L₁), the ideal transformer’s |V₂/V₁|: převod n = √(L₂/L₁), |V₂/V₁| ideálního transformátoru
+  "your circuit: node {0} (solid) against the 1 V source at node 1 (dashed)": "váš obvod: uzel {0} (plně) proti zdroji 1 V v uzlu 1 (čárkovaně)"
+  your data, {0} elements, nodes 0 to {1}; a 1 V source drives node 1: "vaše data, prvků: {0}, uzly 0 až {1}; zdroj 1 V budí uzel 1"
+  "your data: none attached; attach a netlist of kind (1 R, 2 L, 3 C), a, b, value": "vaše data: nic nepřipojeno; připojte netlist s druhem (1 R, 2 L, 3 C), a, b, hodnotou"
+  "{0} (set on the response curve)": "{0} (nastaveno na křivce odezvy)"
+  "{0} (the response curve’s peak)": "{0} (vrchol křivky odezvy)"
+  "{0}: peak {1}": "{0}: vrchol {1}"
+  "|V_N/V_source| at the drive, phasor solve": "|V_N/V_source| na budicí frekvenci, fázorové řešení"
+  "|V{0}| at the drive, phasor solve": "|V{0}| na budicí frekvenci, fázorové řešení"
+  "|V{0}|, trapezoidal transient (lock-in)": "|V{0}|, lichoběžníkové časové řešení (synchronní detektor)"
+  "|V₂/V₁|, closed form ωMR/|jωL₁R − ω²L₁L₂(1 − k²)|": "|V₂/V₁|, uzavřený tvar ωMR/|jωL₁R − ω²L₁L₂(1 − k²)|"
+  "|V₂/V₁|, trapezoidal transient (lock-in)": "|V₂/V₁|, lichoběžníkové časové řešení (synchronní detektor)"
+  π in the stop band: π v závěrném pásmu
 same:
   - Kramers–Kronig
   - "{0} nm"
+  - kT = E/N
+  - "Onsager: Tc ≈ 2.269"
