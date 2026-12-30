@@ -58,7 +58,7 @@ pedagogy:
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [points-on-the-lattice, evenly-spread, chords-are-the-means]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -89,7 +89,7 @@ contract:
     editViolates: placed-breadth-first
     editLabel: the order in which the vertices take their points
     stepWord: Place
-    lieViolates: [placed-breadth-first]
+    lieViolates: [points-on-the-lattice]
 bounds:
   model: "vertex placements and edges examined: every vertex is queued once, placed when it leaves the queue, and scans its whole edge list then"
   best: "n placements and 2m edges examined, one less for each loop, on every input, connected or not: a new search starts from the smallest vertex not yet placed"

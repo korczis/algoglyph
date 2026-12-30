@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "fibonacci-sphere",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -48,7 +48,7 @@
         "editLabel": "the order in which the vertices take their points",
         "stepWord": "Place",
         "lieViolates": [
-          "placed-breadth-first"
+          "points-on-the-lattice"
         ]
       }
     },
@@ -250,12 +250,12 @@
     },
     "complexity": "O(V + E) to place the vertices; the random-assignment baseline adds O(V²), one chord for every pair of points"
   },
-  "declarations_digest": "sha256:1fb56e0955e9c7e7926df1568f5018ac4f6bcbd111518dd3a204a44ecae94b00",
+  "declarations_digest": "sha256:c8e1c53ec00434309bccb35817926256531521a250cf4788b8cde94414b028c7",
   "sources": {
-    "entry": "sha256:5e6d6891f3337d4ef85a82b1d67da008c6b744fcf173eb55021b3059d3901d54",
+    "entry": "sha256:525e2333733172b2305a720c676f5634f886774129203b85c294dab89569a47e",
     "rhai": "sha256:11724bb67292096976e024f3b7bc19fc1a9a3c3c7aa4d731bd0cd706c18ecd32",
     "cases": "sha256:e542d1bae5f89a34f7dbea7f47ec9bc5d027fa2b2e325a9adf3c6fe0dc6ea237",
-    "readme": "sha256:5e6d6891f3337d4ef85a82b1d67da008c6b744fcf173eb55021b3059d3901d54",
+    "readme": "sha256:525e2333733172b2305a720c676f5634f886774129203b85c294dab89569a47e",
     "lean": "sha256:5e5c3fefadb2514f86e160dd3f6626412100e61632d901a1314c611222bfd2b0"
   },
   "versions": {
@@ -309,7 +309,11 @@
     {
       "version": 1,
       "digest": "sha256:1fb56e0955e9c7e7926df1568f5018ac4f6bcbd111518dd3a204a44ecae94b00"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:c8e1c53ec00434309bccb35817926256531521a250cf4788b8cde94414b028c7"
     }
   ],
-  "digest": "sha256:7a8174dac21d111264a98d64fc052135ba9dec4b01e145de76054d19d45fe19f"
+  "digest": "sha256:43715e93d1b85e61ea5c0d0beafc06ac89222245e38eb7aa8e5deb0a7c4be3b1"
 }

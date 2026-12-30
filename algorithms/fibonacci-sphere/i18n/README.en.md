@@ -143,7 +143,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:7a8174dac21d111264a98d64fc052135ba9dec4b01e145de76054d19d45fe19f` |
+| Contract | version 2, `sha256:43715e93d1b85e61ea5c0d0beafc06ac89222245e38eb7aa8e5deb0a7c4be3b1` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/fibonacci-sphere/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

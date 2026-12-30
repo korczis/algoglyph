@@ -149,7 +149,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:7a8174dac21d111264a98d64fc052135ba9dec4b01e145de76054d19d45fe19f` |
+| Kontrakt | verze 2, `sha256:43715e93d1b85e61ea5c0d0beafc06ac89222245e38eb7aa8e5deb0a7c4be3b1` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/fibonacci-sphere/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

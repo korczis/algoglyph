@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "plucker-coordinates",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -194,6 +194,14 @@
                 1,
                 1,
                 0
+              ],
+              [
+                3,
+                1,
+                0,
+                3,
+                1,
+                7
               ]
             ]
           },
@@ -217,12 +225,12 @@
     },
     "complexity": "O(n) to reduce n lines to six numbers each, then one sum of six products for each of the n(n − 1)/2 pairs"
   },
-  "declarations_digest": "sha256:359b76f6444970af0c5a6437a3a30ba76682d75b0dfb5b86961850c1bd19b392",
+  "declarations_digest": "sha256:9d10436363c5e50b679bcff110e68c32e10a0b8ba79fa74e741537cc6d9d4389",
   "sources": {
-    "entry": "sha256:d46960a6a26908368a6f6daef9483ccbf3da783666b7f1745f37968114e2759f",
+    "entry": "sha256:ed890d45a17f23e47d0d9eb8460c27616120b4e94961ea35ce95c5756e6bff51",
     "rhai": "sha256:f1ebd8c42db60b2a76d573aa7bb15753d74f61fa55bbb052b10e29fc6c4fd1d8",
     "cases": "sha256:8f9dfb9e1c3666caed083175256c035ef7d724aaa5bf4fcf1e778c26a380b9a3",
-    "readme": "sha256:d46960a6a26908368a6f6daef9483ccbf3da783666b7f1745f37968114e2759f",
+    "readme": "sha256:ed890d45a17f23e47d0d9eb8460c27616120b4e94961ea35ce95c5756e6bff51",
     "lean": "sha256:83e72ad32d2b055e3810dbc148b2de4713a5ae02e90a922af950c7f66a4670a4"
   },
   "versions": {
@@ -275,7 +283,11 @@
     {
       "version": 1,
       "digest": "sha256:359b76f6444970af0c5a6437a3a30ba76682d75b0dfb5b86961850c1bd19b392"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:9d10436363c5e50b679bcff110e68c32e10a0b8ba79fa74e741537cc6d9d4389"
     }
   ],
-  "digest": "sha256:0f69cf442e6f5e861ddfd5011446c9fc21ddcff30f5bcc73f0513ed12b0b378c"
+  "digest": "sha256:87022e610f0e51b8eb9f438381a72cd8f5429a9c4a70a4bc68dbeb381327c04d"
 }

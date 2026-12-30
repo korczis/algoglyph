@@ -48,13 +48,13 @@ pedagogy:
     violates: [coordinates-hold-both-points, sides-are-volumes, relations-by-rank]
   - id: check-lies
     prompt: The moment taken as b × a again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.
-    input: { lines: [[0, 0, 0, 0, 0, 1], [1, 0, 0, 1, 1, 0]] }
+    input: { lines: [[0, 0, 0, 0, 0, 1], [1, 0, 0, 1, 1, 0], [3, 1, 0, 3, 1, 7]] }
     mutations:
     - { find: 'l[1] * l[5] - l[2] * l[4], l[2] * l[3] - l[0] * l[5], l[0] * l[4] - l[1] * l[3],', replace: 'l[2] * l[4] - l[1] * l[5], l[0] * l[5] - l[2] * l[3], l[1] * l[3] - l[0] * l[4],' }
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [coordinates-hold-both-points, sides-are-volumes, relations-by-rank]
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
