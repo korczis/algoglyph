@@ -88,3 +88,5 @@ browser:
     coverage: [19, 17, 19, 17]
     i18n: [14, 177, 14, 14]
     json: [9, 79, 9, 9]
+    # targets: the phone passes only
+    targets: [120, 0, 120, 0]
