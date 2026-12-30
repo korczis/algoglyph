@@ -1,0 +1,24 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed). An earlier text was
+# read WEAK the same day: it had no theorem about the breadth-first order, and the reader found two
+# false sentences about loops and an answer the script's own check accepted. All were repaired.
+proof: 5e5c3fefadb2514f86e160dd3f6626412100e61632d901a1314c611222bfd2b0
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-30'
+verdict: STRONG
+says: >-
+  The search with its queue gives exactly the order of a rule stated without one, the earliest free
+  neighbour by place and row or else the smallest vertex left; the hypotheses are valid ends and a valid
+  start only. The count in a cap, the distance of k golden turns from a whole number and the bounds on
+  the script's constants are meaningful results.
+open:
+  - point: That the number of searches is the number of connected components has no theorem.
+    why: True. The header says so; it follows from two theorems that are proved, and the oracle counts the pieces for every answer.
+  - point: That the mean over all orders of the vertices is the mean over all pairs is not proved.
+    why: True. The header lists it; tests sum every order of up to 7 vertices.
+  - point: Shortest-path layers have no theorem.
+    why: True. The entry claims the order and not distances in the graph; the order is fixed place by place.
+  - point: The coordinates, distances, spacing and running time are not in the model, and the cap count speaks of exact heights.
+    why: True. The header lists them; the error and the spread are measured on every point of every size allowed.
+  - point: The entry's bound of 2m edges examined did not hold with a loop.
+    why: Right about the text it read. The bound now takes one off for each loop, as examined_twice proves.

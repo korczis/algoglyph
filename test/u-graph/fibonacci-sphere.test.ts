@@ -2,7 +2,7 @@
 // The Fibonacci sphere checked against its definition, written here: point i of n at height
 // 1 − (2i + 1)/n turned by i golden angles π(3 − √5), the vertices taking the points in the order a
 // breadth-first search from the smallest id (its edges in row order, either way round) meets them,
-// a vertex it misses starting a new search in id order; the mean edge chord follows, and the
+// a vertex it misses starting a new search in id order; the mean edge chord over the rows that join two different ids follows, and the
 // random baseline is the mean chord over every pair of points.
 import { describe, expect, it } from 'vitest';
 import { ENTRIES } from '../../src/core/catalogue';
@@ -85,7 +85,7 @@ function sphere(rows: number[][], n: number, s: number): [number, number] {
   for (const [u, v] of rows) sum += chord(at[u], at[v]);
   let all = 0;
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) all += chord(p(i), p(j));
-  return [sum / rows.length, all / ((n * (n - 1)) / 2)];
+  return [sum / rows.filter(([u, v]) => u !== v).length, all / ((n * (n - 1)) / 2)];
 }
 
 describe(`U-graph: ${ID} on a reader's edges`, () => {

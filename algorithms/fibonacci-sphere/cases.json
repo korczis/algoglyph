@@ -1,0 +1,29 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "fibonacci-sphere",
+  "note": "Reference cases written apart from algorithm.rhai: each graph was chosen for what its order or its distances show. The orders are found layer by layer by sorting and the means from the lattice in 160-bit integers (src/contract/fibonacci-sphere.mjs), which shares no step with the script; the means are stated to nine decimals. The contract gate checks the cases against that oracle; the tests run the package on them.",
+  "cases": [
+    {"id":"reference-request","why":"The package example: a square with a tail, a triangle on it, a separate triangle; two searches.","input":{"vertices":12,"start":0,"edges":[[0,1],[1,2],[2,3],[3,0],[0,4],[4,5],[5,6],[6,4],[2,7],[7,8],[9,10],[10,11],[11,9]]},"expect":{"order":[0,1,3,4,2,5,6,7,8,9,10,11],"searches":2,"edges_examined":26,"mean_edge_chord":1.174036589,"mean_pair_chord":1.43165074}},
+    {"id":"two-points","why":"The smallest sphere: heights 1/2 and −1/2, and one distance is both means.","input":{"vertices":2,"start":0,"edges":[[0,1]]},"expect":{"order":[0,1],"searches":1,"edges_examined":2,"mean_edge_chord":1.898961115,"mean_pair_chord":1.898961115}},
+    {"id":"start-in-the-middle","why":"A path started from its middle: the places go out to both sides in turn.","input":{"vertices":7,"start":3,"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]]},"expect":{"order":[3,2,4,1,5,0,6],"searches":1,"edges_examined":12,"mean_edge_chord":1.301480039,"mean_pair_chord":1.498230326}},
+    {"id":"path-from-its-end","why":"The same path from its end: vertex and place agree.","input":{"vertices":7,"start":0,"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]]},"expect":{"order":[0,1,2,3,4,5,6],"searches":1,"edges_examined":12,"mean_edge_chord":1.604277568,"mean_pair_chord":1.498230326}},
+    {"id":"rows-decide-ties","why":"A star whose rows come in falling order: the leaves take their places by row, not by number.","input":{"vertices":6,"start":0,"edges":[[0,5],[4,0],[0,3],[2,0],[0,1]]},"expect":{"order":[0,5,4,3,2,1],"searches":1,"edges_examined":10,"mean_edge_chord":1.510578194,"mean_pair_chord":1.526428981}},
+    {"id":"pieces-from-the-smallest","why":"Three pieces and a start in the last: the next searches start at vertices 0 and 2.","input":{"vertices":7,"start":6,"edges":[[5,6],[4,5],[0,1],[3,2]]},"expect":{"order":[6,5,4,0,1,2,3],"searches":3,"edges_examined":8,"mean_edge_chord":1.523733163,"mean_pair_chord":1.498230326}},
+    {"id":"vertex-without-an-edge","why":"A vertex with no edge is a search of its own.","input":{"vertices":4,"start":1,"edges":[[1,3],[3,0]]},"expect":{"order":[1,3,0,2],"searches":2,"edges_examined":4,"mean_edge_chord":1.737903698,"mean_pair_chord":1.616265342}},
+    {"id":"every-pair-an-edge","why":"All pairs of five vertices: any order gives the same mean, so both means agree.","input":{"vertices":5,"start":2,"edges":[[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]},"expect":{"order":[2,0,1,3,4],"searches":1,"edges_examined":20,"mean_edge_chord":1.564069631,"mean_pair_chord":1.564069631}},
+    {"id":"loop-and-double-edge","why":"A loop is examined once and left out of the mean; an edge given twice counts twice.","input":{"vertices":3,"start":0,"edges":[[0,0],[0,1],[1,0],[1,2]]},"expect":{"order":[0,1,2],"searches":1,"edges_examined":7,"mean_edge_chord":1.7604558,"mean_pair_chord":1.730588145}},
+    {"id":"first-of-two-equal-rows","why":"An edge given again further down: vertex 1 is met by the first of its rows, before vertex 2.","input":{"vertices":3,"start":0,"edges":[[0,1],[0,2],[0,1]]},"expect":{"order":[0,1,2],"searches":1,"edges_examined":6,"mean_edge_chord":1.730588145,"mean_pair_chord":1.730588145}},
+    {"id":"a-ring-of-sixteen","why":"A ring: the search goes around both ways, so the last two places are neighbours.","input":{"vertices":16,"start":0,"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,0]]},"expect":{"order":[0,1,15,2,14,3,13,4,12,5,11,6,10,7,9,8],"searches":1,"edges_examined":32,"mean_edge_chord":1.132264197,"mean_pair_chord":1.408020846}}
+  ],
+  "refused": [
+    {"id":"one-vertex","why":"One point has no distance to measure.","validator":"graph-for-the-sphere","input":{"vertices":1,"start":0,"edges":[[0,0]]}},
+    {"id":"too-many-vertices","why":"401 vertices, one past the bound the error was measured to.","validator":"graph-for-the-sphere","input":{"vertices":401,"start":0,"edges":[[0,1]]}},
+    {"id":"start-outside","why":"The start is no vertex.","validator":"graph-for-the-sphere","input":{"vertices":3,"start":3,"edges":[[0,1]]}},
+    {"id":"no-edge","why":"Without an edge there is no mean over the edges.","validator":"graph-for-the-sphere","input":{"vertices":3,"start":0,"edges":[]}},
+    {"id":"only-loops","why":"A loop joins a vertex with itself: there is no distance to take a mean of.","validator":"graph-for-the-sphere","input":{"vertices":3,"start":2,"edges":[[1,1],[0,0]]}},
+    {"id":"edge-outside","why":"An edge to vertex 3 of 3 vertices.","validator":"graph-for-the-sphere","input":{"vertices":3,"start":0,"edges":[[0,1],[1,3]]}},
+    {"id":"edge-below-zero","why":"There is no vertex −1; a list read from its end must not stand in for it.","validator":"graph-for-the-sphere","input":{"vertices":3,"start":0,"edges":[[0,1],[1,-1]]}},
+    {"id":"edge-between-numbers","why":"Half a vertex.","validator":"graph-for-the-sphere","input":{"vertices":3,"start":0,"edges":[[0,1],[1,0.5]]}},
+    {"id":"edge-of-three","why":"An edge joins two vertices.","validator":"graph-for-the-sphere","input":{"vertices":3,"start":0,"edges":[[0,1,2]]}}
+  ]
+}

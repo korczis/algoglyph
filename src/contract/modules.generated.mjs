@@ -35,6 +35,7 @@ import * as m_dynamic_time_warping from './dynamic-time-warping.mjs';
 import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_euler_tour from './euler-tour.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
+import * as m_fibonacci_sphere from './fibonacci-sphere.mjs';
 import * as m_floyd_warshall from './floyd-warshall.mjs';
 import * as m_geofence_margin from './geofence-margin.mjs';
 import * as m_gift_wrapping from './gift-wrapping.mjs';
@@ -126,6 +127,7 @@ export const MODULES = {
   'euclid-gcd.mjs': m_euclid_gcd,
   'euler-tour.mjs': m_euler_tour,
   'exchange-sort.mjs': m_exchange_sort,
+  'fibonacci-sphere.mjs': m_fibonacci_sphere,
   'floyd-warshall.mjs': m_floyd_warshall,
   'geofence-margin.mjs': m_geofence_margin,
   'gift-wrapping.mjs': m_gift_wrapping,

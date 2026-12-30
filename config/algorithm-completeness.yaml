@@ -115,7 +115,6 @@ owed:
   fellegi-sunter: [tests, rhai, lines, judged, lean, contract, docs]
   fft-butterfly: [tests, rhai, lines, judged, lean, contract, docs]
   fibonacci-memo: [tests, rhai, lines, judged, lean, contract, docs]
-  fibonacci-sphere: [rhai, lines, judged, lean, contract, docs]
   finite-differences: [tests, rhai, lines, judged, lean, contract, docs]
   flashsort: [tests, rhai, lines, judged, lean, contract, docs]
   fluxsort: [tests, rhai, lines, judged, lean, contract, docs]
