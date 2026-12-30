@@ -893,13 +893,14 @@ export function certifyEnvelope(req, ans) {
   return { ok: reasons.length === 0, reasons };
 }
 
-/** The carriers to the last bit, by the package's own recursion. */
+/** The carriers to the last bit, by the package's own recursion: each a mean of the one before and the envelope. */
 export function predictCarriers(req) {
+  const part = 1 / req.average, keep = 1 - part;
   let c = 0;
   return req.i.map((re, n) => {
     const e = Math.sqrt(re * re + req.q[n] * req.q[n]);
     if (c === 0) c = e;
-    return (c += (e - c) / req.average);
+    return (c = keep * c + part * e);
   });
 }
 

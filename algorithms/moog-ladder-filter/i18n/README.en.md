@@ -129,11 +129,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:76b3658ada52acb34d7fe03001bf14fd1bfa33489c6512de6efcd17f7f3f4dbd` |
+| Contract | version 3, `sha256:f2062017126afc90bd3b925da1a62e164d4cc349729011169377ecd022f7e994` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/moog-ladder-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:dde5f81c40d163491d572777ff6d245276e97638c9559f612e70b79e42fa0390` |
+| Package | `sha256:18fa0222222840ea1c60ed2df20c19f4b46a5dddba48bb24c8d3c170d28574a4` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

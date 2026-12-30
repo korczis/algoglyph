@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "moog-ladder-filter",
-  "version": 2,
+  "version": 3,
   "declarations": {
     "contract": {
-      "version": 2,
+      "version": 3,
       "runtime": {
         "mode": "live"
       },
@@ -143,12 +143,12 @@
     },
     "complexity": "O(n) for n samples, with four numbers of memory"
   },
-  "declarations_digest": "sha256:e63326d59b1176637c867a9e4310fb3130ef77a879d8a534f8e3dd7b5439ef90",
+  "declarations_digest": "sha256:bff6f06499a48698b35f509cdd5814229bc75c16a5f2c66ccdac8afd993dcd18",
   "sources": {
-    "entry": "sha256:ce43e356766c54aab4b2cf1187053e1e8c21f24adcfeab0001fb1badbbc60b89",
-    "rhai": "sha256:dde5f81c40d163491d572777ff6d245276e97638c9559f612e70b79e42fa0390",
+    "entry": "sha256:bc0c4fb530f5caf2bdd3a0e68238955d376207301e5ded38e6fa8cfc33ae118d",
+    "rhai": "sha256:18fa0222222840ea1c60ed2df20c19f4b46a5dddba48bb24c8d3c170d28574a4",
     "cases": "sha256:18516078014e749c631c7be3599eded8d95f0dfb70a298ec74cb2168ff186d1b",
-    "readme": "sha256:ce43e356766c54aab4b2cf1187053e1e8c21f24adcfeab0001fb1badbbc60b89",
+    "readme": "sha256:bc0c4fb530f5caf2bdd3a0e68238955d376207301e5ded38e6fa8cfc33ae118d",
     "lean": "sha256:d3d994057c2317a7f32fb2f2b262819f3433cfd0c3e9a34abba7c1c8f37bf5ba"
   },
   "versions": {
@@ -206,7 +206,11 @@
     {
       "version": 2,
       "digest": "sha256:e63326d59b1176637c867a9e4310fb3130ef77a879d8a534f8e3dd7b5439ef90"
+    },
+    {
+      "version": 3,
+      "digest": "sha256:bff6f06499a48698b35f509cdd5814229bc75c16a5f2c66ccdac8afd993dcd18"
     }
   ],
-  "digest": "sha256:76b3658ada52acb34d7fe03001bf14fd1bfa33489c6512de6efcd17f7f3f4dbd"
+  "digest": "sha256:f2062017126afc90bd3b925da1a62e164d4cc349729011169377ecd022f7e994"
 }

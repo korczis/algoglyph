@@ -689,10 +689,14 @@ const CHECKS: Record<string, Check> = {
   sphere(g, run) {
     const r = run();
     expect([...r.slot].sort((a, b) => a - b)).toEqual(Array.from({ length: g.n }, (_, i) => i));
-    for (let v = 0; v < g.n; v++) close(Math.hypot(r.x[v], r.y[v], r.z[v]), 1, 1e-12);
+    expect(r.at).toHaveLength(g.n);
+    for (const [i, [x, y, z]] of r.at.entries()) {
+      close(Math.hypot(x, y, z), 1, 1e-12);
+      close(y, 1 - (2 * i + 1) / g.n, 1e-12);
+    }
     // equal heights hold equal areas (Archimedes): any band of height h holds about n h / 2 points
     for (const [lo, hi] of [[-1, -0.5], [-0.2, 0.3], [0.5, 1]]) {
-      const inBand = r.y.filter((y: number) => y >= lo && y < hi).length;
+      const inBand = r.at.filter(([, y]: number[]) => y >= lo && y < hi).length;
       expect(Math.abs(inBand - (g.n * (hi - lo)) / 2)).toBeLessThanOrEqual(1);
     }
   },
