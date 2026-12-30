@@ -235,7 +235,9 @@ export async function auditTargets({ context, base, label, page, fail, log }) {
       try {
         await p.goto(base + path, { waitUntil: 'load' });
         const kind = kindOf(path.replace(/^cs\/(?=#)/, ''));
-        judged += await judgePage(p, where, kind, { fail, used, full: true, frame: frames[path.startsWith('cs/') ? 'cs' : 'en'] });
+        const here = await judgePage(p, where, kind, { fail, used, full: true, frame: frames[path.startsWith('cs/') ? 'cs' : 'en'] });
+        // added after the wait: `judged += await` would lose what the other workers added meanwhile
+        judged += here;
       } catch (e) {
         fail(where, `not judged: ${e.message.split('\n')[0]}`);
       } finally {
