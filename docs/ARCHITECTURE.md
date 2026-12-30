@@ -360,7 +360,9 @@ enters any receiver, and nothing reports it (`abi.rs` gives the times to recover
   at most `MAX_CALLS` capability calls per script, since operations do not count kernel time).
   A script's sines, logarithms, exponentials and powers (`**`) come from the pinned `libm` crate
   (`portable.rs`), never from the system, so the native server and the page give one text; the
-  check of WebMCP in the page and the MCP proof hold them to it.
+  check of WebMCP in the page and the MCP proof hold them to it. `**=` does not compile, nor does
+  `a ** b ** c` without brackets: Rhai would take the one from the system and read the other from
+  the left.
 - **Derived artefacts**: `public/capabilities.json` (schema `algoglyph.capabilities/v1`) is the
   registry's manifest, published with the site; `just capabilities` writes it and
   `capabilities export --check` refuses a stale one in CI. Without a local cargo build it comes
