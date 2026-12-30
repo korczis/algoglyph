@@ -10,6 +10,7 @@
 // Above them, the connection options (./connection.ts, issue #57): every transport the server card
 // publishes, each with its live state here; no Connect control, since the site runs no session.
 import { discovery, request } from '../../scripts/lib/mcp.mjs';
+import { BTN, BTN_PRIMARY, h, INPUT, LINK } from '../core/dom';
 import { steady } from '../core/offline';
 import { copyText, installCard, siteBase } from '../mcp/card';
 import { MANIFEST_FILE, MCP_DIR } from '../mcp/manifest';
@@ -21,33 +22,15 @@ import { controlled, endpoint, post, ranLocally, type Exchange } from './client'
 import { connectionOptions, type Live, type Tone, type WorkerState } from './connection';
 import { CARD_FILE, INDEX_FILE, SERVER_FILE, TOOLS_FILE, toolFile } from './routes';
 
-type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
-
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = {}, ...kids: (Node | string | null | undefined | false)[]): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === undefined || v === false) continue;
-    if (typeof v === 'function') el.addEventListener(k.replace(/^on/, ''), v as EventListener);
-    else if (k === 'class') el.className = String(v);
-    else el.setAttribute(k, v === true ? '' : String(v));
-  }
-  for (const c of kids) if (c !== null && c !== undefined && c !== false) el.append(c);
-  return el;
-}
-
 const CARD = 'min-w-0 p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 dark:border-gray-700';
 const H2 = 'mb-3 text-lg font-semibold text-gray-900 dark:text-white';
 const MUTED = 'text-sm text-gray-600 dark:text-gray-400';
 const LABEL = 'block mb-2 text-sm font-medium text-gray-900 dark:text-white';
-const INPUT = 'bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500';
-const BTN = 'inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
-const BTN_PRIMARY = 'inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const OK = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
 const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
 const WAIT = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
 const PLAIN = 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
-const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
 const TONE: Record<Tone, string> = { ok: OK, bad: BAD, wait: WAIT, plain: PLAIN };
 
 /** How long the page waits for the service worker to take it over on a first visit. */
@@ -75,7 +58,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   const fact = (term: string, value: Node | string, key: string) => facts.append(h('div', {},
     h('dt', { class: 'font-medium text-gray-900 dark:text-white' }, term),
     h('dd', { class: 'font-mono text-xs break-all text-gray-600 dark:text-gray-300', [`data-mcp-fact`]: key }, value)));
-  const routeLink = (file: string, label: string) => h('a', { href: `${base}${file}`, class: LINK, 'data-mcp-route': file }, label);
+  const routeLink = (file: string, label: string) => h('a', { href: `${base}${file}`, class: `${LINK} link-tap`, 'data-mcp-route': file }, label);
   const select = h('select', { id: 'mcp-tool', class: INPUT, 'data-mcp-tool': '', disabled: true, onchange: () => void choose(select.value, 0) });
   const exampleBar = h('div', { class: 'flex flex-wrap gap-2 mb-3', 'data-mcp-examples': '' });
   // the arguments are an editable JSON view that completes and checks them by the chosen tool's own

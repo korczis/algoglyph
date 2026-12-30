@@ -85,7 +85,23 @@
    btn-soft       a way on to related reading              btn-icon       an icon alone, no frame
    btn-segment    one of a joined set, inside btn-group    btn-pill       one of a set that wraps, so
    btn-link       an action inside a line of text                         its members cannot be joined
-   Sizes of the first two: btn-lg is the landing's call to action, btn-sm sits inside a card.
+   Sizes of the first two: btn-lg is the landing's call to action, btn-sm sits inside a card, btn-xs in
+   a tool's bar (the IDE, a shell, a JSON view).
+   btn-tool       the flow studio's icon button (btn-tool-sm in a pane's head), btn-run its one action
+                  and btn-ghost every other one
+
+   field          a text box, a select, a textarea        choice         the label around a check or a toggle
+     field-xs     in a tool's bar                          range          a slider
+     field-studio in the flow studio
+   chip           a link to a related thing, or one of a set of filters (aria-current says which)
+   chip-tool      a tool's name under a card
+   link           a link in a line of text                 link-tap       a link that stands alone
+   link-title     a heading that is a link                crumb          a step of a breadcrumb
+   nav-link       a line of the drawer
+
+   On a phone (below Tailwind's sm) every one of them is at least 44 px high and a field's text is
+   16 px, so iOS does not zoom the page; only `link` is not, since it is a word of a sentence. The
+   section "targets" of scripts/audit-ui.mjs holds it (rule project.one-control-one-code-block).
 
    card           content on the page's ground             card-link      the whole card leads somewhere
    card-flush     content to the edge: a picture, the      card-planned   card-flush for an entry that has
@@ -97,21 +113,47 @@
   }
   .btn-primary { @apply text-white bg-primary-700 hover:bg-primary-800 focus:ring-primary-300 dark:focus:ring-primary-800; }
   .btn-secondary { @apply text-gray-900 bg-white border-gray-300 hover:bg-gray-100 hover:text-primary-700 focus:ring-gray-200 dark:text-white dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-gray-700; }
+  .btn-secondary[aria-pressed='true'] { @apply text-primary-700 bg-gray-100 dark:text-white dark:bg-gray-700; }
   .btn-soft { @apply text-primary-700 bg-primary-50 hover:bg-primary-100 focus:ring-primary-300 dark:text-primary-300 dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-primary-800; }
   .btn-lg { @apply px-5 py-3 text-base; }
   .btn-sm { @apply py-1 sm:min-h-8; }
+  .btn-xs { @apply gap-1.5 px-2.5 py-1.5 text-xs; }
 
   .btn-icon { @apply inline-flex items-center justify-center p-2.5 text-gray-500 rounded-lg max-sm:min-w-11 max-sm:min-h-11 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600; }
-  .btn-link { @apply min-w-6 min-h-6 font-medium text-left underline text-primary-700 hover:no-underline dark:text-primary-400; }
+  .btn-link { @apply min-w-6 min-h-6 max-sm:min-w-11 max-sm:min-h-11 font-medium text-left underline text-primary-700 hover:no-underline dark:text-primary-400; }
 
   /* the chosen member is the one its own aria-pressed or aria-current says */
   .btn-segment, .btn-pill { @apply inline-flex items-center justify-center px-3 text-sm font-medium text-center text-gray-900 bg-white border border-gray-300 max-sm:min-h-11 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:outline-none focus:ring-2 focus:ring-primary-700 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-white dark:text-gray-300 dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-white dark:disabled:text-gray-400 dark:disabled:hover:bg-gray-800; }
   .btn-segment { @apply py-2 grow sm:grow-0 not-first-of-type:border-l-0 first-of-type:rounded-s-lg last-of-type:rounded-e-lg; }
   .btn-pill { @apply py-1.5 rounded-full; }
   .btn-segment, .btn-pill {
-    &:is([aria-pressed='true'], [aria-current='true']) { @apply text-primary-700 bg-gray-100 dark:text-white dark:bg-gray-700; }
+    &:is([aria-pressed='true'], [aria-current='true']) { @apply text-white bg-primary-700 border-primary-700 hover:text-white hover:bg-primary-800 dark:text-white dark:bg-primary-700 dark:border-primary-700 dark:hover:bg-primary-800; }
   }
   .btn-group { @apply inline-flex rounded-lg shadow-sm; }
+
+  .btn-tool { @apply inline-flex items-center justify-center shrink-0 w-9 h-9 text-gray-600 rounded-lg max-sm:min-w-11 max-sm:min-h-11 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:opacity-40 disabled:pointer-events-none dark:text-gray-300 dark:hover:text-white dark:hover:bg-studio-raised; }
+  .btn-tool-sm { @apply w-8 h-8 rounded-md; }
+  .btn-run, .btn-ghost { @apply inline-flex items-center justify-center gap-1.5 shrink-0 h-9 px-3 text-sm rounded-lg max-sm:min-w-11 max-sm:min-h-11 focus:outline-none focus:ring-4; }
+  .btn-run { @apply font-semibold text-white bg-cyan-700 hover:bg-cyan-800 focus:ring-cyan-300 dark:text-studio-ground dark:bg-cyan-400 dark:hover:bg-cyan-300 dark:focus:ring-cyan-800; }
+  .btn-ghost { @apply font-medium border border-gray-300 text-gray-900 bg-white hover:bg-gray-100 focus:ring-gray-100 disabled:opacity-40 dark:bg-transparent dark:text-gray-100 dark:border-studio-line dark:hover:bg-studio-raised dark:focus:ring-studio-line; }
+
+  .field { @apply block w-full p-2.5 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-lg max-sm:min-h-11 max-sm:text-base focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500; }
+  .field-xs { @apply p-1.5 text-xs max-sm:text-base; }
+  select.field { @apply pe-8; }
+  .field-studio { @apply p-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-studio-ground dark:border-studio-line dark:focus:ring-violet-500 dark:focus:border-violet-500; }
+  .choice { @apply inline-flex items-center cursor-pointer max-sm:min-w-11 max-sm:min-h-11; }
+  .range { @apply w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700; }
+
+  .chip { @apply inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-lg text-primary-700 bg-primary-50 max-sm:min-w-11 max-sm:min-h-11 hover:bg-primary-100 dark:bg-gray-700 dark:text-primary-300 dark:hover:bg-gray-600 dark:hover:text-white; }
+  .chip[aria-current='true'] { @apply text-white bg-primary-700 hover:bg-primary-800 dark:bg-primary-700 dark:hover:bg-primary-800; }
+  .chip-tool { @apply inline-flex items-center min-w-0 gap-1 px-2 min-h-6 font-mono text-xs font-medium rounded-md text-primary-700 max-sm:min-h-11 hover:underline focus:outline-none focus:ring-2 focus:ring-primary-300 dark:text-primary-500 dark:focus:ring-primary-800; }
+
+  .link { @apply font-medium underline text-primary-700 hover:no-underline dark:text-primary-400; }
+  .link-tap { @apply inline-flex items-center min-h-8 text-sm font-medium text-primary-700 max-sm:min-w-11 max-sm:min-h-11 hover:underline dark:text-primary-400; }
+  .link-title { @apply rounded hover:underline max-sm:inline-flex max-sm:items-center max-sm:min-w-11 max-sm:min-h-11 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800; }
+  .crumb { @apply inline-flex items-center text-sm font-medium text-gray-700 max-sm:min-w-11 max-sm:min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white; }
+  .nav-link { @apply flex items-center p-2 text-base text-gray-900 rounded-lg max-sm:min-h-11 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700; }
+  .nav-link[aria-current='page'] { @apply bg-gray-100 dark:bg-gray-700; }
 
   .card { @apply p-4 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800; }
   .card-link { @apply p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-lg focus-within:outline-none focus-within:ring-4 focus-within:ring-primary-300 dark:bg-gray-800 dark:border-gray-700 dark:focus-within:ring-primary-800; }
@@ -327,11 +369,48 @@
 .ag-markdown .ag-mermaid > svg { display: block; margin: 0 auto; height: auto; }
 .ag-markdown .ag-mermaid-caption { font-size: 0.8125rem; text-align: center; color: var(--color-gray-600); }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-mermaid-caption { color: var(--color-gray-400); }
+/* a display formula (src/ui/formula.ts, ADR 0056): ruled, numbered, scrolling on its own. The font has
+   the letters and signs formulas use and is read only by a page that shows one */
+@font-face { font-family: 'STIX Two Math'; src: url('/fonts/stix-two-math.woff2') format('woff2'); font-display: swap; }
+.ag-markdown .ag-formula { margin: 1.25em 0; scroll-margin-top: 1rem; border-block: 1px solid var(--color-gray-200); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula { border-color: var(--color-gray-700); }
+.ag-formula-row { display: flex; align-items: center; gap: 0.5rem; }
+.ag-formula-math { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 0.75rem 0.25rem; }
+.ag-formula-math:focus-visible { outline: none; }
+/* on the row, since the fade below would cover it */
+.ag-formula-row:has(.ag-formula-math:focus-visible) { outline: 2px solid var(--color-primary-500); outline-offset: -2px; }
+/* a formula wider than its block fades at each edge that hides more of it. Without an overflow the
+   timeline is inactive, so nothing fades; a browser without scroll timelines draws a shadow there */
+@property --cue-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --cue-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes ag-cue { 0% { --cue-start: 0px; --cue-end: 2.5rem; } 10% { --cue-start: 2.5rem; } 90% { --cue-end: 2.5rem; } 100% { --cue-start: 2.5rem; --cue-end: 0px; } }
+@supports (animation-timeline: scroll(self inline)) {
+  .ag-formula-math { mask-image: linear-gradient(to right, transparent, #000 var(--cue-start), #000 calc(100% - var(--cue-end)), transparent); animation: ag-cue linear both; animation-timeline: scroll(self inline); }
+}
+@supports not (animation-timeline: scroll(self inline)) {
+  .ag-formula-math { --page: var(--color-white); background: linear-gradient(to right, var(--page) 40%, transparent) left / 3rem 100% no-repeat local, linear-gradient(to left, var(--page) 40%, transparent) right / 3rem 100% no-repeat local, linear-gradient(to right, rgb(107 114 128 / 0.5), transparent) left / 0.75rem 100% no-repeat scroll, linear-gradient(to left, rgb(107 114 128 / 0.5), transparent) right / 0.75rem 100% no-repeat scroll; }
+  .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula-math { --page: var(--color-gray-800); }
+}
+/* centred while it fits; a wider one breaks before a relation, a plus or a minus (scripts/lib/formulas.mjs
+   breakable), and what is still wider starts at its start, which `safe` keeps in reach */
+.ag-formula[data-formula="set"] .ag-formula-math { display: flex; justify-content: safe center; }
+.ag-formula :is(math:has(.ag-formula-line), math:has(.ag-formula-line) > semantics) { display: block; }
+.ag-formula-line { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 0.5rem; }
+.ag-formula math { flex: 0 1 auto; display: block math; font-family: 'STIX Two Math', math; font-size: 1.25rem; font-style: normal; line-height: normal; color: var(--color-gray-900); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula math { color: var(--color-white); }
+.ag-markdown a.ag-formula-number { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; }
+.ag-markdown .ag-formula-number:hover { text-decoration: underline; }
+.ag-formula figcaption { padding-bottom: 0.75rem; font-size: 0.875rem; color: var(--color-gray-600); }
+.ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula figcaption { color: var(--color-gray-300); }
+/* a bound in a line of text, such as O(E log V): Unicode, never broken inside a bracket by the browser */
+.bound { font-weight: 600; font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
+@media print { .ag-markdown .ag-formula { break-inside: avoid; } .ag-formula-math { overflow: visible; mask-image: none; } }
 .ag-markdown ul { list-style: disc; padding-left: 1.5em; }
 .ag-markdown ol { list-style: decimal; padding-left: 1.5em; }
 .ag-markdown a { color: var(--color-primary-700); font-weight: 500; text-decoration: underline; }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) a { color: var(--color-primary-400); }
 .ag-markdown a:hover { text-decoration: none; }
+@media (width < 40rem) { .ag-markdown a.link-alone { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; } }
 .ag-markdown a.ag-anchor { margin-left: 0.4em; color: var(--color-gray-500); text-decoration: none; opacity: 0.7; }
 .ag-markdown :not(pre) > code, .ag-markdown a > code { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 0.375rem; background: var(--color-gray-100); color: var(--color-gray-900); }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) :not(pre) > code, .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) a > code { background: var(--color-gray-800); color: var(--color-gray-100); }
@@ -376,7 +455,15 @@
 .ag-shell-block { margin: 0.75em 0; border: 1px solid var(--sh-border); border-radius: 0.5rem; overflow: hidden; }
 .ag-shell-block .ag-shell-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.75rem; }
 .ag-shell-label { flex: 1 1 auto; min-width: 0; font-family: var(--font-mono); font-size: 0.75rem; color: var(--sh-fg); }
-.ag-shell-copy { font-size: 0.75rem; line-height: 1rem; padding: 0.125rem 0.5rem; border: 1px solid var(--sh-border); border-radius: 0.375rem; background: var(--sh-bg); color: var(--sh-fg); }
+.ag-shell-copy { display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; line-height: 1rem; padding: 0.125rem 0.5rem; border: 1px solid var(--sh-border); border-radius: 0.375rem; background: var(--sh-bg); color: var(--sh-fg); }
+.ag-shell-said { font-size: 0.75rem; color: var(--sh-fg); }
+@media (width < 40rem) { .ag-shell-copy { min-width: 2.75rem; min-height: 2.75rem; padding-inline: 0.75rem; font-size: 0.875rem; } }
+/* nothing answers it: a page read without scripts, or on paper, where a block also shows all its lines */
+@media (scripting: none) { .ag-shell-copy { display: none; } }
+@media print {
+  .ag-shell-copy, .ag-shell-said, .ag-shell-dots { display: none; }
+  .ag-shell-block pre.ag-shell-code, .ag-markdown .ag-shell-block pre.ag-shell-code { max-height: none; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
 .ag-shell-copy:hover { border-color: var(--color-primary-500); }
 .ag-shell-copy:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 1px; }
 .ag-shell-code { margin: 0; padding: 0.75rem 1rem; overflow: auto; white-space: pre; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; background: var(--sh-bg); color: var(--sh-fg); }
@@ -392,6 +479,10 @@
 .ag-shell-promptline { background: var(--sh-bg); }
 .ag-shell-promptline:focus-within { box-shadow: inset 0 0 0 2px var(--color-primary-500); }
 .ag-shell-input:focus { outline: none; }
+@media (width < 40rem) {
+  .ag-shell-input { min-height: 2.75rem; font-size: 1rem; }
+  .cm-editor .cm-content[contenteditable='true'] { font-size: 1rem; min-height: 2.75rem; }
+}
 .ag-shell-pane[data-max] { position: fixed; inset: 0; z-index: 70; border-radius: 0; }
 .ag-shell-pane[data-max] .ag-shell-body { height: auto; flex: 1 1 auto; }
 .ag-shell .tok-keyword, .ag-json .tok-keyword { color: var(--sh-kw); font-weight: 600; }
@@ -481,13 +572,19 @@ body.studio-open [data-flow-shell] { position: fixed; inset: 0; z-index: 40; }
 }
 
 /* WCAG 2.5.8 target size (rule project.doctrine-gate): a link or button is at least 24 px tall, and a
-   range input's 8 px track gets padding so its row is 24 px while the drawn track stays 8 px. The
-   review of 2026-12-10 measured 20 px chips, trails and tool links on every plate page. A btn-*
-   role states its own height; this rule is unlayered and would win over it. */
-a[href]:not(.sr-only, [class*='btn-']),
-button:not(.sr-only, [class*='btn-']),
-.ag-shell-input {
-  min-height: 24px;
+   range input's 8 px track gets padding so its row is 24 px while the drawn track stays 8 px, and
+   44 px on a phone. The review of 2026-12-10 measured 20 px chips, trails and tool links on every
+   plate page. In the base layer, so a role's own height wins over it. */
+@layer base {
+  a[href]:not(.sr-only),
+  button:not(.sr-only),
+  .ag-shell-input {
+    min-height: 24px;
+  }
+  /* what folds open: its own line on a phone, whatever text it holds */
+  @media (width < 40rem) {
+    summary { min-height: 2.75rem; padding-block: 0.75rem; }
+  }
 }
 a.inline-block {
   display: inline-flex;
@@ -498,11 +595,26 @@ input[type='range'] {
   padding-block: 8px;
   background-clip: content-box;
 }
+@media (width < 40rem) {
+  input[type='range'] { padding-block: 18px; }
+}
+/* a port of the flow studio: on a phone its hit area reaches 44 px on the screen at any zoom while the
+   drawing stays as it is. The first port of a column grows up and the last one down (--hit-up and
+   --hit-down, 1 or 0, src/flow/studio.ts), so no port ever answers for its neighbour. */
+@media (width < 40rem) {
+  .flow-port::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    min-width: calc(44px / var(--flow-zoom, 1));
+    top: calc(-1 * var(--hit-up, 0) * (44px / var(--flow-zoom, 1) - 1.75rem));
+    bottom: calc(-1 * var(--hit-down, 0) * (44px / var(--flow-zoom, 1) - 1.75rem));
+  }
+  .flow-port[data-dir='out']::after { inset-inline: auto 0; width: 100%; }
+}
 
 /* a paper (scripts/lib/papers-html.mjs, ADR 0041): a long name or digest breaks on a phone, never the page */
 [data-paper] :not(pre) > code, [data-paper] cite, [data-paper] a { overflow-wrap: anywhere; }
-[data-paper] pre { overflow-x: auto; padding: 0.75rem; font-size: 0.75rem; border-radius: 0.5rem; background: var(--color-gray-100); }
-[data-paper] pre:where(.dark *) { background: var(--color-gray-900); }
 
 /* the Rhai assistance (src/ide/rhai-assist.ts): the first error, and what a function is */
 .ag-editor .ag-fault { text-decoration: underline wavy var(--color-red-600); text-underline-offset: 3px; }

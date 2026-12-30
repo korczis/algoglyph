@@ -10,6 +10,8 @@ import { facts, judgeTwin, parsePost, posts } from '../scripts/lib/blog.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { findings, judge, paper, proofsOf, readBaseline, SECTIONS, shrink, statement } from '../scripts/lib/papers.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
+import { blockFor } from '../scripts/lib/highlight.mjs';
+// @ts-expect-error -- plain ESM shared with the node tooling
 import { blogIndex, markdown, paperPage, papersIndex, postPage, references } from '../scripts/lib/papers-html.mjs';
 
 const root = process.cwd();
@@ -142,7 +144,9 @@ describe('the Markdown of a page', () => {
     expect(markdown('[a](../../papers/x/)', at)).toContain('href="../../papers/x/"');
     expect(markdown('[a](cases.json)', at)).toContain('/blob/main/algorithms/x/cases.json"');
     expect(markdown('[a](https://x.test/)', at)).toContain('href="https://x.test/"');
-    expect(markdown('```rhai\na < b\n```', at)).toContain('<pre tabindex="0" data-lang="rhai"><code><span class="tok-variableName">a</span> <span class="tok-operator">&lt;</span>');
+    expect(markdown('```rhai\na < b\n```', at)).toBe(blockFor('en')('a < b', 'rhai'));
+    // the block's own words are the page's language's
+    expect(markdown('```rhai\na\n```', { ...at, lang: 'cs' })).toContain('title="Zkopírovat kód">Kopírovat</button>');
     expect(markdown('```\n<b>\n```', at)).toContain('&lt;b&gt;');
   });
   it('writes a reference with what is known of it', () => {

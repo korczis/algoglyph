@@ -12,6 +12,8 @@ same:
   - "null"
   - text
   - WASM
+  - TeX
+  - formula
   - Lean 4
   - MCP {0}
   - API {0}
@@ -238,7 +240,6 @@ texts:
   check passed: kontrola prošla
   check FAILED: kontrola SELHALA
   no check: bez kontroly
-  Copy the code: Kopírovat kód
   Front matter (YAML): Úvodní blok (YAML)
   "{0}: tabs": "{0}: karty"
   ❯_ terminal: ❯_ terminál

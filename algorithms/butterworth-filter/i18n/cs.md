@@ -25,8 +25,8 @@ translates:
   param.order: "sha256:10844936b9c5c4eb"
   param.sample_rate: "sha256:ef63bdf555e43d96"
   param.samples: "sha256:640aec9c6ae7bd69"
-  motivation: "sha256:2f3b1a39cb046b12"
-  steps: "sha256:b713651d5367d5c5"
+  motivation: "sha256:cf318b07e6bf3a33"
+  steps: "sha256:e111c360802efaf3"
   complexity-interpretation: "sha256:843f64234dc03738"
   experiment: "sha256:5ca8e3661d7462e6"
   teaching: "sha256:0b2a65b37d13feb3"
@@ -117,12 +117,32 @@ Každý, kdo měří nebo nahrává, chce zahodit, co leží nad nějakou frekve
 jednoduchých filtrů zabarví i to, co nechají. Tenhle to nechá tak rovné, jak jeho počet pólů dovolí, a
 proto je v tolika přístrojích výchozí.
 
+```math
+\lvert H(f) \rvert = \frac{1}{\sqrt{1 + \left( \dfrac{\tan(\pi f / f_s)}{\tan(\pi f_c / f_s)} \right)^{2n}}}
+```
+
+Zesílení na kmitočtu f je jedna lomeno odmocnina z jedné plus mocnina. Podíl obou tangent je pod mezním
+kmitočtem malý a na něm je 1, takže zesílení je tam odmocnina z poloviny pro každý řád n.
+
 ## steps
 
 1. Převeď mezní frekvenci na tangens `k` jejího úhlu, aby ji transformace vrátila na místo.
 2. Pro lichý `order` udělej sekci s jedním pólem.
 3. Pro každou dvojici pólů vezmi tlumení z jejího úhlu na kružnici a udělej sekci se dvěma.
 4. Pošli každý vzorek všemi sekcemi; každá si pro další vzorek nechá dvě čísla.
+
+```math
+k = \tan \frac{\pi f_c}{f_s}, \qquad \delta_i = 2 \sin \frac{\pi (2i + 1)}{2n}
+```
+
+Zde k je tangens úhlu mezního kmitočtu a δ je tlumení dvojice pólů číslo i, vzaté z jejího úhlu
+na kružnici.
+
+```math
+y_t = b_0 x_t + b_1 x_{t-1} + b_2 x_{t-2} - a_1 y_{t-1} - a_2 y_{t-2}
+```
+
+Každý výstup sekce tvoří poslední tři vstupy a poslední dva výstupy, každý vynásobený svým koeficientem.
 
 ## complexity-interpretation
 

@@ -97,7 +97,7 @@ function shell(crumbs: [string, string?][]): { root: HTMLElement; body: HTMLElem
   const nav = h('nav', { class: 'flex mb-5 overflow-x-auto', 'aria-label': 'Breadcrumb' }, h('ol', { class: 'inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap' },
     ...crumbs.map(([text, href], i) => h('li', { ...(i === crumbs.length - 1 ? { 'aria-current': 'page' } : {}), class: 'inline-flex items-center' },
       i ? h('span', { class: 'mx-1 text-gray-400', 'aria-hidden': 'true' }, '/') : null,
-      href ? h('a', { href, class: 'text-sm font-medium text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white' }, text)
+      href ? h('a', { href, class: 'crumb' }, text)
         : h('span', { class: 'text-sm font-medium text-gray-500 dark:text-gray-400' }, text)))));
   const body = h('div', {});
   return { root: h('div', { 'data-book-page': '' }, nav, body), body };
@@ -172,7 +172,7 @@ const FIRST_LESSONS = 6;
 /** A lesson per algorithm package, derived from its contract (lessons.ts), with a search over their texts. */
 function lessonSection(card: (kids: (Node | string | null)[], attrs?: Record<string, string>) => HTMLElement): HTMLElement[] {
   const all = lessons();
-  const link = 'inline-block py-2.5 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400';
+  const link = 'link-tap';
   const list = h('div', { class: 'grid gap-4 mb-3 sm:grid-cols-2 xl:grid-cols-3', 'data-lessons': '' });
   const count = h('p', { class: 'text-sm text-gray-700 dark:text-gray-300', role: 'status', 'data-lesson-count': '' });
   const search = h('input', { id: 'lesson-search', type: 'search', class: INPUT, placeholder: 'heap, invariant, median…', autocomplete: 'off' }) as HTMLInputElement;
@@ -180,7 +180,7 @@ function lessonSection(card: (kids: (Node | string | null)[], attrs?: Record<str
   let open = false;
   const lessonCard = (l: (typeof all)[number]) => card([
     h('p', { class: 'mb-1 text-xs text-gray-600 dark:text-gray-400' }, l.wing),
-    h('h3', { class: 'mb-2 font-semibold text-gray-900 dark:text-white' }, h('a', { href: lessonHref(l.id), class: 'hover:underline', 'data-lesson-link': l.id }, l.title)),
+    h('h3', { class: 'mb-2 font-semibold text-gray-900 dark:text-white' }, h('a', { href: lessonHref(l.id), class: 'link-title', 'data-lesson-link': l.id }, l.title)),
     h('ul', { class: 'mb-3 space-y-1 text-sm list-disc ps-4 text-gray-700 dark:text-gray-300' }, ...l.objectives.map((o) => h('li', {}, o))),
     h('details', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300', 'data-lesson-exercises': l.id },
       h('summary', { class: 'py-1 font-medium cursor-pointer select-none' }, `Exercises (${l.exercises.length})`),
@@ -225,7 +225,7 @@ function mountIndex(host: HTMLElement, opts: BookOptions): BookPage {
     h('div', { class: 'grid gap-4 mb-8 sm:grid-cols-2 xl:grid-cols-3', 'data-academy': '' }, ...ACADEMY.map((x) => card([
       h('h3', { class: 'mb-1 font-semibold text-gray-900 dark:text-white' }, x.title),
       h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' }, x.text),
-      h('a', { href: `#/book/${x.book}${x.section ? `?section=${x.section}` : ''}`, class: 'text-sm font-medium text-primary-700 hover:underline dark:text-primary-400', 'data-academy-link': x.id }, 'See it working'),
+      h('a', { href: `#/book/${x.book}${x.section ? `?section=${x.section}` : ''}`, class: 'link-tap', 'data-academy-link': x.id }, 'See it working'),
     ], { 'data-academy-topic': x.id }))));
   body.append(...lessonSection(card));
   const docs = h('div', { class: 'grid gap-4 mb-8 md:grid-cols-2', 'data-book-list': '' }, ...BOOKS.map((b) => {
@@ -234,7 +234,7 @@ function mountIndex(host: HTMLElement, opts: BookOptions): BookPage {
     return card([
       h('div', { class: 'flex items-center gap-2 mb-2' }, h('span', { class: `${PILL} ${b.doc.kind === 'runbook' ? BADGE.blocked : BADGE.ready}` }, b.doc.kind === 'runbook' ? 'Runbook' : 'Livebook'),
         h('span', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `${cs.length} cells · ${b.doc.sections.length} sections`)),
-      h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, h('a', { href: `#/book/${b.id}`, class: 'hover:underline', 'data-book-link': b.id }, b.doc.title)),
+      h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, h('a', { href: `#/book/${b.id}`, class: 'link-title', 'data-book-link': b.id }, b.doc.title)),
       h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' }, b.doc.intro.split('\n\n')[0].replace(/[*`]/g, '')),
       caps.length ? h('p', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `Capabilities: ${caps.join(', ')}`) : null,
     ]);
@@ -522,7 +522,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, 'Share as a GitHub Gist'),
       h('ol', { class: 'mb-3 space-y-1 text-sm list-decimal ps-5 text-gray-700 dark:text-gray-300' },
         h('li', {}, 'Copy the document (it carries its lock: the contract and source digests it ran with).'),
-        h('li', {}, 'Create a gist with it, file name ', h('code', {}, `${doc().id}.livemd`), ', on ', h('a', { href: 'https://gist.github.com/', class: 'font-medium underline text-primary-700 dark:text-primary-400', rel: 'noopener noreferrer', target: '_blank' }, 'gist.github.com'), '.'),
+        h('li', {}, 'Create a gist with it, file name ', h('code', {}, `${doc().id}.livemd`), ', on ', h('a', { href: 'https://gist.github.com/', class: 'link', rel: 'noopener noreferrer', target: '_blank' }, 'gist.github.com'), '.'),
         h('li', {}, 'Paste its address here: the page reads it back and makes a link pinned to that revision and that text.')),
       h('div', { class: 'flex flex-wrap gap-2 mb-3' }, copyBtn, tb('Download', () => void exported().then((text) => download(`${doc().id}.livemd`, 'text/markdown', text)))),
       h('form', { class: 'flex flex-col gap-2 sm:flex-row sm:items-end', onsubmit: async (e: Event) => {
@@ -566,7 +566,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         flowBox.append(h('div', { class: `${CARD} p-5 mb-4` },
           h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, 'Add a flow workflow'),
           h('p', { class: 'mb-3 max-w-3xl text-sm text-gray-700 dark:text-gray-300' }, 'The cell names the workflow and pins the digest of what it computes. It runs in the engine of the ',
-            h('a', { href: '#/flow', class: 'font-medium underline text-primary-700 dark:text-primary-400' }, 'flow studio'), '. An exported document carries the workflow with it.'),
+            h('a', { href: '#/flow', class: 'link' }, 'flow studio'), '. An exported document carries the workflow with it.'),
           h('form', { class: 'flex flex-col gap-2 mb-4 sm:flex-row sm:items-end', 'data-flow-start': '', onsubmit: (e: Event) => { e.preventDefault(); add(all.find((f) => f.flow === pick.value)!); } },
             h('div', { class: 'flex-1 min-w-0' }, h('label', { for: 'flow-start', class: LABEL }, 'A starting graph'), pick), h('button', { type: 'submit', class: BTN_PRIMARY }, 'Add the graph')),
           h('form', { class: 'flex flex-col gap-2 sm:flex-row sm:items-end', 'data-flow-linked': '', onsubmit: (e: Event) => {
@@ -583,7 +583,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     };
 
     // the whole document as text
-    const srcArea = h('textarea', { rows: 18, spellcheck: 'false', class: `${INPUT} font-mono text-xs`, 'aria-label': 'The document as Live Markdown' }) as HTMLTextAreaElement;
+    const srcArea = h('textarea', { rows: 18, spellcheck: 'false', class: `${INPUT} font-mono sm:text-xs`, 'aria-label': 'The document as Live Markdown' }) as HTMLTextAreaElement;
     const srcMsg = h('p', { class: 'mt-2 text-sm', role: 'status' });
     const fillSource = () => { srcArea.value = serialize(doc()); srcMsg.textContent = ''; };
     sourceBox.append(h('div', { class: `${CARD} p-5 mb-4` },
@@ -632,7 +632,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         parent ? h('span', { class: `${PILL} ${BADGE.blocked}`, title: 'Runs in its own worker; nothing outside it sees its cells' }, `Branch of ${parent.title}`) : null,
         sec.step?.approval ? approvalButton(sec) : null,
         sec.step?.retries ? h('span', { class: `${PILL} ${BADGE.not_evaluated}` }, `retries ${sec.step.retries}`) : null,
-        sec.blocks.some((b) => b.type === 'cell') ? h('button', { type: 'button', class: 'ms-auto text-sm font-medium text-primary-700 hover:underline dark:text-primary-400', 'data-evaluate-section': sec.id, onclick: () => void s.evaluateSection(sec.id) }, 'Evaluate section') : null);
+        sec.blocks.some((b) => b.type === 'cell') ? h('button', { type: 'button', class: 'ms-auto link-tap', 'data-evaluate-section': sec.id, onclick: () => void s.evaluateSection(sec.id) }, 'Evaluate section') : null);
       return h('section', { id: `sec-${sec.id}`, class: sec.branch ? 'ps-4 border-s-4 border-purple-200 dark:border-purple-800' : '', 'data-section': sec.id },
         head, ...sec.blocks.map((b) => (b.type === 'markdown' ? prose(b.text) : cellView(b))));
     };
@@ -653,7 +653,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       if (typeof ref === 'string') return p;
       void import('./flow-run').then(({ studioHref }) => {
         const href = studioHref(ref, doc().flows);
-        p.replaceChildren('Runs the workflow ', href ? h('a', { href, class: 'font-medium underline text-primary-700 dark:text-primary-400', 'data-flow-open': c.id }, ref.flow) : ref.flow,
+        p.replaceChildren('Runs the workflow ', href ? h('a', { href, class: 'link', 'data-flow-open': c.id }, ref.flow) : ref.flow,
           href ? ' in the flow studio\'s engine, on this page.' : ', which is not found here under that digest.');
       });
       return p;
@@ -709,7 +709,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
           h('details', { class: 'mt-3' }, h('summary', { class: 'mb-2 text-sm font-medium text-gray-900 cursor-pointer dark:text-white' }, 'Request as JSON'), json.root));
       } else if (c.kind === 'notebook') {
         const b = book(c.source.trim());
-        parts.push(h('p', { class: 'text-sm text-gray-700 dark:text-gray-300' }, 'Runs the livebook ', b ? h('a', { href: `#/book/${b.id}`, class: 'font-medium underline text-primary-700 dark:text-primary-400' }, b.doc.title) : c.source.trim(), ' whole, in a session of its own.'));
+        parts.push(h('p', { class: 'text-sm text-gray-700 dark:text-gray-300' }, 'Runs the livebook ', b ? h('a', { href: `#/book/${b.id}`, class: 'link' }, b.doc.title) : c.source.trim(), ' whole, in a session of its own.'));
       } else {
         if (c.kind === 'flow') parts.push(flowNote(c));
         let t = 0;

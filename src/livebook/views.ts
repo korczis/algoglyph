@@ -210,7 +210,7 @@ function table(rows: Record<string, unknown>[], columns: string[], key: string):
         h('thead', {}, h('tr', {}, ...columns.map((c) => h('th', { scope: 'col', class: TH }, c)))),
         h('tbody', {}, ...rows.slice(0, limit).map((r) => h('tr', { class: 'border-b border-gray-200 dark:border-gray-700' },
           ...columns.map((c) => h('td', { class: 'px-3 py-1.5 font-mono' }, show(r[c])))))))),
-      more > 0 ? h('button', { type: 'button', class: 'mt-2 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400', onclick: () => { limit = Math.min(rows.length, limit + 200); draw(); } }, `Show ${Math.min(more, 200)} more of ${more}`) : '',
+      more > 0 ? h('button', { type: 'button', class: 'mt-2 link-tap', onclick: () => { limit = Math.min(rows.length, limit + 200); draw(); } }, `Show ${Math.min(more, 200)} more of ${more}`) : '',
     );
   };
   draw();

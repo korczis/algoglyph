@@ -242,6 +242,6 @@ describe('Mermaid diagrams and derived figures (korczis/algoglyph#55)', () => {
     const ide = nameIndex(src).filter((n) => n.text.length > 1).map((n) => ({ text: n.text, href: n.href, ...(n.kind === 'tool' || n.kind === 'rule' ? { code: true } : {}) }));
     expect(docNames(src)).toEqual(ide);
     // every check of the judge has its planted page, so none goes unproven
-    expect([...new Set(PLANTED.map((t) => t.check))].sort()).toEqual(['diagram', 'raw-markdown', 'unlinked-name']);
+    expect([...new Set(PLANTED.map((t) => t.check))].sort()).toEqual(['diagram', 'formula', 'raw-markdown', 'unlinked-name']);
   });
 });

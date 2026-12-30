@@ -9,6 +9,7 @@ import { chainFacts } from './scripts/lib/chain-facts.mjs';
 import { catalogue } from './scripts/lib/vite-catalogue.mjs';
 import { contracts } from './scripts/lib/vite-contracts.mjs';
 import { diagramChunks } from './scripts/lib/vite-diagrams.mjs';
+import { formulasPlugin } from './scripts/lib/formulas.mjs';
 import { installChannel } from './scripts/lib/vite-install.mjs';
 import { mcpRoutes } from './scripts/lib/vite-mcp-routes.mjs';
 import { lessons } from './scripts/lib/vite-lessons.mjs';
@@ -87,7 +88,7 @@ export default defineConfig({
   // whose tool files a plate's sources name (ADR 0019); the papers and the blog (ADR 0041); robots.txt, sitemap.xml, llms.txt and
   // 404.html from the written output, before the worker's list (scripts/lib/site-files.mjs)
   plugins: [
-    tailwindcss(), catalogue(), contracts(), lessons(), pacing(), webmcp(), revision(), certifiedFile(),
+    tailwindcss(), catalogue(), contracts(), lessons(), formulasPlugin(), pacing(), webmcp(), revision(), certifiedFile(),
     installChannel({ revision: gitRevision }), mcpRoutes({ revision: gitRevision }),
     sources({ revision: gitRevision }), papersPlugin(), localesPlugin(), sitePagesPlugin(), siteFilesPlugin({ later: ['revision.txt', PUBLISHED] }),
     offline({ revision: gitRevision }), sourceMaps(),

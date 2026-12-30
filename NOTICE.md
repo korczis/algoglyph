@@ -18,6 +18,10 @@ SHA-256 in `src/core/pose/files.json` and loaded only when a reader starts the c
 | MoveNet SinglePose Thunder (weights) | 4 | Apache-2.0 | https://www.kaggle.com/models/google/movenet |
 | TensorFlow.js (core, converter, WASM back end) | 4.22.0 | Apache-2.0 | https://github.com/tensorflow/tfjs |
 
+The formulas are typeset to MathML by [Temml](https://github.com/ronkok/Temml) (MIT) when the site is
+built, and drawn in STIX Two Math 2.13 (SIL Open Font License 1.1, `public/fonts/OFL.txt`,
+https://github.com/stipub/stixfonts), a subset of its glyphs in `public/fonts/`.
+
 The Apache-2.0 text is `public/pose/LICENSE.txt`; `public/pose/NOTICE.txt` names the authors.
 `src/core/pose/crop.ts` is a port of part of TensorFlow.js's pose-detection library
 (https://github.com/tensorflow/tfjs-models, Apache-2.0, Copyright 2021 Google LLC).

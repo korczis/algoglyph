@@ -165,6 +165,10 @@ describe('the texts the code declares', () => {
   it('takes a class list for code, and a sentence about a grid or a block for a text', () => {
     expect(of("const a = 'flex items-center gap-2'; const b = 'grid hidden'; const c = 'The grid is connected'; const d = 'energy, largest relative change';")).toEqual(['The grid is connected', 'energy, largest relative change']);
   });
+  it('reads no class list, the site\'s own classes included', () => {
+    expect(of("const A = 'btn-tool btn-tool-sm'; const B = 'field field-studio'; const C = 'flex gap-2';")).toEqual([]);
+    expect(of("const A = 'field of view';")).toEqual(['field of view']);
+  });
   it('refuses code it cannot read', () => { expect(() => declared('const = 1', 'bad.ts')).toThrow('bad.ts'); });
   it('ships a text with the wing or the screen that declares it', () => {
     const wing = (id: string) => (id === 'dijkstra' ? 'graphs' : undefined);
@@ -251,6 +255,8 @@ describe('texts that come from data', () => {
     const words = toolWords(process.cwd(), 'cs', new Map([['dijkstra', { title: 'Dijkstrův algoritmus' }]]), model);
     expect(words('Union-find lab')).toBe('Laboratoř union-find');
     expect(words('A title nobody wrote')).toBeUndefined();
+    expect(words('Union-find lab Capability algoglyph.union-find v1.')).toBe('Laboratoř union-find Schopnost algoglyph.union-find v1.');
+    expect(words('A title nobody wrote. Capability algoglyph.x v1.')).toBeUndefined();
     const lessons = lessonTexts(process.cwd(), model, own);
     expect(Object.keys(lessons)).toEqual(expect.arrayContaining([prose.objectives[0]]));
     expect(lessons['O(E log V) with a binary heap']).toBeUndefined();

@@ -79,6 +79,8 @@ export interface RoutesInput {
   install: string;
   /** Each tool's examples, by tool name. */
   examples: Readonly<Record<string, readonly Example[]>>;
+  /** The site's code block with what answers its Copy, for the human index (scripts/lib/highlight.mjs). */
+  code: (text: string, lang?: 'en' | 'cs') => string;
   /** The stylesheet the page uses, relative to the base, for the human index; '' for none. */
   css?: string;
   /** The Czech of a tool's title or description, where it has one. */
@@ -166,20 +168,19 @@ const INDEX_WORDS = {
 } as const;
 
 /** The routes for a person: the card's facts and every tool, linked to its file. */
-export function indexPage(card: ServerCard, tools: readonly McpTool[], css: string, lang: 'en' | 'cs' = 'en', words: (en: string) => string | undefined = () => undefined): string {
+export function indexPage(card: ServerCard, tools: readonly McpTool[], { css = '', code, words = () => undefined }: Pick<RoutesInput, 'css' | 'code' | 'words'>, lang: 'en' | 'cs' = 'en'): string {
   const w = INDEX_WORDS[lang];
   const dir = lang === 'en' ? '' : `${lang}/`;
   const up = lang === 'en' ? '../' : '../../';
   const cell = (en: string) => {
-    const to = words(en);
+    const to = lang === 'en' ? undefined : words(en);
     return `<td class="px-4 py-3"${lang === 'en' || to ? '' : ' lang="en"'}>${esc(to ?? en)}</td>`;
   };
   const alternates = [['en', ''], ['cs', 'cs/'], ['x-default', '']].map(([l, d]) => `<link rel="alternate" hreflang="${l}" href="${esc(card.site)}${d}mcp/">`).join('\n');
   const languages = [['en', ''], ['cs', 'cs/']].map(([l, d]) => `<a class="btn-segment min-h-11" href="${up}${d}mcp/" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('');
   const rows = tools.map((t) => `<tr class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">`
-    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-gray-900 whitespace-nowrap dark:text-white"><a class="underline hover:no-underline" href="${up}mcp/tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
+    + `<th scope="row" class="px-4 py-3 font-mono text-xs font-medium text-gray-900 whitespace-nowrap dark:text-white"><a class="link-tap underline" href="${up}mcp/tools/${esc(t.name)}.json">${esc(t.name)}</a></th>`
     + `${cell(t.title)}${cell(t.description)}</tr>`).join('\n');
-  const link = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
   return `<!doctype html>
 <html lang="${lang}" class="dark">
 <head>
@@ -195,13 +196,13 @@ ${css ? `<link rel="stylesheet" href="${up}${esc(css)}">` : ''}
 </head>
 <body class="bg-gray-50 dark:bg-gray-900">
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
-<nav class="flex flex-wrap items-center justify-between gap-2 mb-5" aria-label="${w.crumbs}"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white" href="${up}${dir}">algoglyph</a></li><li aria-current="page" class="text-gray-500 dark:text-gray-400">/ ${w.title}</li></ol><span class="btn-group" role="group" aria-label="${w.language}" data-lang-switch>${languages}</span></nav>
+<nav class="flex flex-wrap items-center justify-between gap-2 mb-5" aria-label="${w.crumbs}"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="crumb" href="${up}${dir}">algoglyph</a></li><li aria-current="page" class="text-gray-500 dark:text-gray-400">/ ${w.title}</li></ol><span class="btn-group" role="group" aria-label="${w.language}" data-lang-switch>${languages}</span></nav>
 <h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">${w.title}</h1>
-<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, ${w.lead(`<code class="font-mono text-sm">${esc(card.revision)}</code>`, card.tools.count, `<code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code>`, `<a class="${link}" href="${up}${dir}${PAGE_ROUTE}">${w.live}</a>`, `<a class="${link}" href="${up}${CARD_FILE}">${w.card}</a>`)} · <a class="${link}" href="${up}${TOOLS_FILE}">tools.json</a> · <a class="${link}" href="${esc(card.links.docs)}">${w.how}</a></p>
+<p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, ${w.lead(`<code class="font-mono text-sm">${esc(card.revision)}</code>`, card.tools.count, `<code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code>`, `<a class="link" href="${up}${dir}${PAGE_ROUTE}">${w.live}</a>`, `<a class="link" href="${up}${CARD_FILE}">${w.card}</a>`)} · <a class="link" href="${up}${TOOLS_FILE}">tools.json</a> · <a class="link" href="${esc(card.links.docs)}">${w.how}</a></p>
 <section class="p-4 mb-6 bg-white rounded-lg shadow sm:p-6 dark:bg-gray-800" aria-labelledby="install-title">
 <h2 id="install-title" class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">${w.outside}</h2>
 <p class="mb-2 text-sm text-gray-600 dark:text-gray-300">${w.install}</p>
-<pre class="p-3 overflow-x-auto font-mono text-sm text-gray-900 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-white">${esc(card.transports.stdio.install)}</pre>
+${code(card.transports.stdio.install, lang)}
 </section>
 <div class="relative overflow-x-auto bg-white rounded-lg shadow dark:bg-gray-800">
 <table class="w-full text-sm text-left text-gray-600 dark:text-gray-300">
@@ -227,8 +228,8 @@ export function routeFiles(server: LineServer, input: RoutesInput): Record<strin
     [CARD_FILE]: cardText,
     [SERVER_FILE]: cardText,
     [TOOLS_FILE]: `${facts.toolsRaw}\n`,
-    [INDEX_FILE]: indexPage(card, facts.tools, input.css ?? ''),
-    [`cs/${INDEX_FILE}`]: indexPage(card, facts.tools, input.css ?? '', 'cs', input.words),
+    [INDEX_FILE]: indexPage(card, facts.tools, input),
+    [`cs/${INDEX_FILE}`]: indexPage(card, facts.tools, input, 'cs'),
   };
   for (const t of facts.tools) files[toolFile(t.name)] = toolDocument(server, t, input.examples[t.name] ?? []);
   return files;

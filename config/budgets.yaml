@@ -88,3 +88,5 @@ browser:
     coverage: [19, 17, 19, 17]
     i18n: [14, 177, 14, 14]
     json: [9, 79, 9, 9]
+    # targets: the phone passes only, measured at load 110 to 165 on a workstation until a run logs its own
+    targets: [229, 0, 187, 0]

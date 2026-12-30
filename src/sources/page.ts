@@ -3,18 +3,15 @@
 // related entries. Everything is derived (src/core/sources.ts); the state is the URL (the
 // chapter and the lifecycle filter are links), text is only ever set as text. Flowbite Pro cards,
 // badges, tables and breadcrumb, as the MCP page.
-import { h, CARD } from '../core/dom';
+import { CARD, CHIP, h, LINK } from '../core/dom';
 import { sourceView, sourceViews, sourcesHref, type Algorithm, type ChapterView, type SourceView } from '../core/sources';
 import { source } from '../core/catalogue';
 
 /** A work is cited in its own language: the lookup leaves it alone, a screen reader reads it as English. */
 const WORK = { lang: 'en', translate: 'no' };
-const LINK = 'font-medium underline text-primary-700 hover:no-underline dark:text-primary-400';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const LIVE = `${BADGE} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300`;
 const PLANNED = `${BADGE} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`;
-const CHIP = 'inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-lg text-primary-700 bg-primary-50 hover:bg-primary-100 dark:bg-gray-700 dark:text-primary-300 dark:hover:bg-gray-600 dark:hover:text-white';
-const CHIP_ON = 'inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-lg text-white bg-primary-700 hover:bg-primary-800 dark:bg-primary-700 dark:hover:bg-primary-800';
 const MUTED = 'text-sm text-gray-600 dark:text-gray-300';
 
 export interface Filter { chapter: number | null; status: 'live' | 'planned' | 'all' }
@@ -50,7 +47,7 @@ function algoRow(a: Algorithm): HTMLElement {
   return h('tr', { class: 'border-b dark:border-gray-700', 'data-algorithm': a.entry.id },
     h('td', { class: 'px-4 py-3 font-mono text-sm text-gray-900 dark:text-white whitespace-nowrap' }, a.section ? `§${a.section}` : 'chapter'),
     h('td', { class: 'px-4 py-3 text-sm text-gray-700 dark:text-gray-300' }, a.name),
-    h('td', { class: 'px-4 py-3 text-sm' }, h('a', { href: l.entry, class: LINK, 'data-entry-link': a.entry.id }, a.entry.title)),
+    h('td', { class: 'px-4 py-3 text-sm' }, h('a', { href: l.entry, class: 'link-tap min-w-40 underline', 'data-entry-link': a.entry.id }, a.entry.title)),
     h('td', { class: 'px-4 py-3' }, h('span', { class: a.entry.status === 'live' ? LIVE : PLANNED, 'data-status': a.entry.status }, a.entry.status)),
     h('td', { class: 'px-4 py-3' }, h('div', { class: 'flex flex-wrap gap-1.5' }, ...tags)));
 }
@@ -81,7 +78,7 @@ function crumbs(...parts: [string, string?][]): HTMLElement {
     h('ol', { class: 'inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap' },
       ...items.map(([t, href], i) => h('li', { class: 'inline-flex items-center', ...(i === items.length - 1 ? { 'aria-current': 'page' } : {}) },
         i ? h('span', { class: 'mx-1 text-gray-500', 'aria-hidden': 'true' }, '/') : null,
-        href && i < items.length - 1 ? h('a', { href, class: 'text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white' }, t)
+        href && i < items.length - 1 ? h('a', { href, class: 'crumb' }, t)
           : h('span', { class: 'text-gray-600 dark:text-gray-300' }, t)))));
 }
 
@@ -105,7 +102,7 @@ function detail(id: string, f: Filter): HTMLElement {
   const v = sourceView(id) as SourceView;
   const s = v.source;
   const chip = (text: string, next: Filter, on: boolean, attr: string) =>
-    h('a', { href: sourcesHref(id, filterQuery(next)), class: on ? CHIP_ON : CHIP, 'aria-current': on ? 'true' : undefined, [attr]: '' }, text);
+    h('a', { href: sourcesHref(id, filterQuery(next)), class: CHIP, 'aria-current': on ? 'true' : undefined, [attr]: '' }, text);
   const chapters = v.chapters.filter((c) => !f.chapter || c.n === f.chapter);
   return h('div', { class: 'min-w-0 wrap-anywhere', 'data-source-page': id },
     crumbs(['Sources', '#/sources'], [s.title]),

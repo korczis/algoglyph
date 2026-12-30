@@ -28,7 +28,7 @@
 // leaving the page, and axe passes with the shell in either theme.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { docNames, judgeDoc, negativeControl as docsControl, settled } from './audit-docs.mjs';
+import { docNames, judgeCues, judgeDoc, negativeControl as docsControl, settled } from './audit-docs.mjs';
 import { loadCatalogue } from './catalogue.mjs';
 
 export const NO_TOOL = 'Not callable via MCP yet';
@@ -489,6 +489,7 @@ async function plate(p, ctx, id, whole) {
   // no raw Markdown, every Mermaid figure drawn (the plate's relations among them), every name linked
   await settled(p, '[data-ide-preview]');
   for (const f of await p.evaluate(judgeDoc, { sel: '[data-ide-preview]', names: await ctx.names(), self: `#/p/${id}` })) fail(where, `${rec.plate.docs}: ${f.check}: ${f.what}`);
+  for (const f of await p.evaluate(judgeCues, '[data-ide-preview]')) fail(where, `${rec.plate.docs}: ${f}`);
   if (whole && !ctx.diagramsChecked) { ctx.diagramsChecked = true; await diagrams(p, where, fail); }
   if (whole) {
     // every file of the record is in the tree with the provenance the build derived

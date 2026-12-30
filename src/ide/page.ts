@@ -27,13 +27,14 @@ import { workerClient, type LabClient } from '../livebook/client';
 import { siteBase } from '../mcp/card';
 import { mountContractPanel, type ContractPanel } from './contract-panel';
 import { renderDiagrams } from './diagrams';
+import { renderFigures } from './figures';
 import { languageOf } from './languages';
 import { diagramHtml, relationsDiagram } from './markdown';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
 import { docLang, ideQueryString, localeDocs, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
 import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
 import { mountJsonView, type JsonView } from '../ui/json-view';
-import { enhanceBlocks, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
+import { mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
 import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
 
 import { BTN, BTN_PRIMARY, h, LINK, MUTED, PANEL_H, type Attrs } from './ui';
@@ -92,7 +93,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const inspBtn = h('button', { type: 'button', class: `${BTN} lg:hidden`, 'data-ide-toggle': 'inspector', 'aria-expanded': 'false', 'aria-controls': 'ide-inspector', onclick: () => toggleSide('inspector') }, 'Inspect');
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-ide-max': '', 'aria-pressed': 'false', onclick: () => { st.max = !st.max; applyMax(); write(); } }, 'Maximise');
   const themeBtn = h('button', { type: 'button', class: BTN, 'data-ide-theme-toggle': '', onclick: () => { st.theme = st.theme === 'dark' ? 'light' : 'dark'; applyTheme(); write(); void renderDiagrams(preview); } });
-  const fullBtn = h('button', { type: 'button', class: BTN.replace('inline-flex', 'hidden sm:inline-flex'), 'data-ide-fullscreen': '', onclick: () => void fullscreen() }, 'Full screen');
+  const fullBtn = h('button', { type: 'button', class: `${BTN} max-sm:hidden`, 'data-ide-fullscreen': '', onclick: () => void fullscreen() }, 'Full screen');
   // the documents' language (rule project.bilingual-algorithm-docs): shown when the package has its
   // documents in more than one language; switching opens the other document and leaves the run,
   // the input, the mode and the step where they are (nothing is remounted)
@@ -252,7 +253,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   function treeItem(f: SourceFile) {
     const name = f.path.split('/').at(-1)!;
     return h('li', {}, h('button', {
-      type: 'button', class: 'flex items-center w-full gap-2 py-1 pl-5 pr-2 text-left hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:hover:bg-gray-700 aria-[current=true]:bg-primary-50 dark:aria-[current=true]:bg-gray-700',
+      type: 'button', class: 'flex items-center w-full gap-2 py-1 pl-5 pr-2 text-left max-sm:min-h-11 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:hover:bg-gray-700 aria-[current=true]:bg-primary-50 dark:aria-[current=true]:bg-gray-700',
       'data-ide-file': f.path, 'data-provenance': f.provenance, title: `${f.path}: ${f.why}`,
       onclick: () => { void open(f.path); closeSides(); },
     }, h('span', { class: 'flex-1 min-w-0 font-mono text-xs truncate text-gray-900 dark:text-gray-100' }, name), badge(f.provenance)));
@@ -275,9 +276,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       const name = t.path.split('/').at(-1)!;
       const sel = t === active;
       // a tab is two buttons side by side, never one inside the other (WCAG 4.1.2): open, close
-      const close = h('button', { type: 'button', class: 'inline-flex items-center justify-center w-6 h-6 rounded hover:bg-gray-200 dark:hover:bg-gray-600', 'aria-label': `Close ${name}`, 'data-ide-tab-close': t.path, onclick: () => closeTab(t) }, '×');
+      const close = h('button', { type: 'button', class: 'inline-flex items-center justify-center w-6 h-6 rounded max-sm:min-w-11 max-sm:min-h-11 hover:bg-gray-200 dark:hover:bg-gray-600', 'aria-label': `Close ${name}`, 'data-ide-tab-close': t.path, onclick: () => closeTab(t) }, '×');
       const openBtn = h('button', {
-        type: 'button', 'aria-current': sel ? 'true' : 'false', title: t.path, class: 'inline-flex items-center gap-1 py-1.5 pl-3 font-mono text-xs',
+        type: 'button', 'aria-current': sel ? 'true' : 'false', title: t.path, class: 'inline-flex items-center gap-1 py-1.5 pl-3 font-mono text-xs max-sm:min-h-11',
         onclick: () => void open(t.path),
       }, h('span', { 'data-ide-tab-name': '' }, name), h('span', { class: 'text-primary-600', 'data-ide-modified': t.text !== t.original ? 'true' : 'false' }, t.text !== t.original ? '●' : ''));
       return h('div', {
@@ -369,9 +370,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   function renderLang() {
     const docs = localeDocs(data?.plate.files ?? []);
     langGroup.classList.toggle('hidden', docs.length < 2);
-    langGroup.replaceChildren(...docs.map((d, i) => h('button', {
+    langGroup.replaceChildren(...docs.map((d) => h('button', {
       type: 'button', lang: d.lang, 'data-ide-lang': d.lang, 'aria-pressed': 'false',
-      class: `px-3 py-1.5 text-xs font-medium text-gray-900 bg-white border border-gray-200 hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-primary-300 dark:bg-gray-800 dark:border-gray-600 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-primary-800 aria-pressed:bg-primary-700 aria-pressed:text-white aria-pressed:border-primary-700 ${i === 0 ? 'rounded-s-lg' : ''} ${i === docs.length - 1 ? 'rounded-e-lg' : ''}`,
+      class: 'btn-segment btn-xs',
       title: `The documents in ${d.lang === 'cs' ? 'Czech' : d.lang === 'en' ? 'English' : d.lang}`,
       onclick: () => { st.lang = d.lang; st.h = ''; void open(d.path); },
     }, d.lang.toUpperCase())));
@@ -393,12 +394,12 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const f = t.record!;
     const copy = h('button', { type: 'button', class: BTN, 'data-ide-copy-file': '', onclick: () => void copyText(t.text, copy, 'Copy') }, 'Copy');
     const format = t.path === data?.plate.rhai ? h('button', { type: 'button', class: BTN, 'data-ide-format': '', title: 'Format the script (Shift-Alt-F)', onclick: () => void formatEditor(view, askLab) }, 'Format') : null;
-    const raw = f.url ? h('a', { href: new URL(f.url, base).href, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-raw': '' }, 'Raw') : null;
-    const gh = f.url.startsWith('sources/files/') ? h('a', { href: `${REPO}${f.path}`, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-github': '' }, 'GitHub') : null;
+    const raw = f.url ? h('a', { href: new URL(f.url, base).href, class: `${LINK} link-tap`, target: '_blank', rel: 'noopener', 'data-ide-raw': '' }, 'Raw') : null;
+    const gh = f.url.startsWith('sources/files/') ? h('a', { href: `${REPO}${f.path}`, class: `${LINK} link-tap`, target: '_blank', rel: 'noopener', 'data-ide-github': '' }, 'GitHub') : null;
     const toggle = f.lang === 'markdown' || f.lang === 'json' ? h('div', { class: 'inline-flex rounded-lg shadow-sm', role: 'group', 'aria-label': 'Show the document as' },
-      ...(['preview', 'source'] as const).map((v, i) => h('button', {
+      ...(['preview', 'source'] as const).map((v) => h('button', {
         type: 'button', 'data-ide-view': v, 'aria-pressed': String(st.view === v),
-        class: `px-2.5 py-1 text-xs font-medium border border-gray-200 dark:border-gray-600 ${i ? 'rounded-e-lg border-l-0' : 'rounded-s-lg'} ${st.view === v ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300'}`,
+        class: 'btn-segment btn-xs',
         onclick: () => { st.view = v; void open(t.path); write(); },
       }, v === 'source' ? 'Source' : f.lang === 'json' ? 'JSON view' : 'Rendered'))) : null;
     pathBar.replaceChildren(...[
@@ -437,7 +438,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const syms: Symbol[] = outline(active.text, active.record.lang);
     outlineList.replaceChildren(...(syms.length ? syms.map((s) => h('li', {},
       h('button', {
-        type: 'button', 'data-ide-symbol': s.name, class: 'w-full px-2 py-0.5 text-left font-mono truncate rounded hover:bg-gray-100 dark:hover:bg-gray-700',
+        type: 'button', 'data-ide-symbol': s.name, class: 'w-full px-2 py-0.5 max-sm:min-h-11 text-left font-mono truncate rounded hover:bg-gray-100 dark:hover:bg-gray-700',
         style: `padding-left:${0.5 + s.depth * 0.75}rem`, title: `${s.kind} ${s.name}, line ${s.line}`,
         onclick: () => (md && s.kind === 'heading' ? scrollHeading(s.name) : goLine(s.line)),
       }, h('span', { class: 'text-gray-500 dark:text-gray-400' }, `${s.kind} `), s.name))) : [h('li', { class: `${MUTED} px-2` }, 'No symbols in this file')]));
@@ -462,7 +463,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     preview.translate = false;
     preview.innerHTML = renderDoc(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` }).html;
     if (t.path === data?.plate.docs) preview.append(citedSection());
-    enhanceBlocks(preview);
+    void renderFigures(preview);
     preview.querySelectorAll<HTMLAnchorElement>('[data-heading-link]').forEach((a) => a.addEventListener('click', (ev) => {
       ev.preventDefault();
       st.h = a.dataset.headingLink ?? '';

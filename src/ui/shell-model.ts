@@ -3,6 +3,7 @@
 // each provenance's badge, the links a file leads to (its MCP tool, its API route, its docs, the
 // IDE, its Smart Cell, GitHub), the prompt's grammar and history, and the shell's state in a URL.
 // Pure: test/ui-shell-model.test.ts.
+import { LANG as PAGE_LANG } from '../core/base';
 import { escapeHtml, highlightToHtml } from '../ide/languages';
 import { ideHref, NO_TOOL, REPO, toolHref } from '../ide/links';
 import type { Lang, Provenance } from '../ide/sources';
@@ -77,18 +78,28 @@ export interface BlockOptions {
   attrs?: Record<string, string>;
   /** Number the lines (the default); a one-line command reads better without. */
   numbers?: boolean;
+  /** The language of the block's own words; the page's by default (a page written by the build says it). */
+  ui?: 'en' | 'cs';
 }
+
+/** The block's own words in each language of the site (rule project.bilingual-site). */
+const COPY = { en: { copy: 'Copy', title: 'Copy the code' }, cs: { copy: 'Kopírovat', title: 'Zkopírovat kód' } };
 
 /**
  * A static code block in the shell's frame: the traffic-light bar with the language, and the
- * highlighted lines in a focusable `<pre>`. The one HTML every code surface of the site uses.
+ * highlighted lines in a focusable `<pre>`, and Copy with the place that says what came of it
+ * (src/ui/copy.ts answers it). The one HTML every code surface of the site uses: the app, the
+ * rendered Markdown, the papers, the blog and the tools' index.
  */
 export function codeBlockHtml(text: string, lang: Lang, opts: BlockOptions = {}): string {
   const attrs = Object.entries(opts.attrs ?? {}).map(([k, v]) => ` ${k}="${escapeHtml(v)}"`).join('');
+  const w = COPY[opts.ui ?? PAGE_LANG];
   const numbered = opts.numbers === false ? '' : ' data-shell-numbers';
   return `<figure class="ag-shell ag-shell-block" data-shell-block data-shell-theme="auto" data-code-lang="${lang}">`
     + `<figcaption class="ag-shell-bar"><span class="ag-shell-dots" aria-hidden="true"><i></i><i></i><i></i></span>`
-    + `<span class="ag-shell-label">${escapeHtml(opts.label ?? LANG_LABEL[lang])}</span></figcaption>`
+    + `<span class="ag-shell-label">${escapeHtml(opts.label ?? LANG_LABEL[lang])}</span>`
+    + `<span class="ag-shell-said" role="status" data-shell-said></span>`
+    + `<button type="button" class="ag-shell-copy" data-shell-copy title="${w.title}">${w.copy}</button></figcaption>`
     + `<pre class="ag-shell-code" tabindex="0" data-code-lang="${lang}"${numbered}${attrs}><code>${codeLinesHtml(text, lang)}</code></pre></figure>\n`;
 }
 
@@ -198,7 +209,10 @@ export class History {
   private at = 0;
   private draft = '';
 
-  constructor(private readonly max = 100) {}
+  private readonly max: number;
+
+  // a field, not a parameter property: Node reads this file as it is (scripts/lib/highlight.mjs)
+  constructor(max = 100) { this.max = max; }
 
   get list(): readonly string[] { return this.entries; }
 

@@ -51,6 +51,11 @@ describe('the code block every surface uses', () => {
     expect(html.match(/class="ag-shell-line"/g)).toHaveLength(3);
   });
 
+  it('carries Copy and the place that says what came of it, in the language asked for', () => {
+    expect(codeBlockHtml('x', 'text')).toContain('<span class="ag-shell-said" role="status" data-shell-said></span><button type="button" class="ag-shell-copy" data-shell-copy title="Copy the code">Copy</button></figcaption>');
+    expect(codeBlockHtml('x', 'text', { ui: 'cs' })).toContain('title="Zkopírovat kód">Kopírovat</button>');
+  });
+
   it('can leave the numbers out and take its own label', () => {
     const html = codeBlockHtml('$ just build', 'shell', { label: 'run it', numbers: false });
     expect(html).not.toContain('data-shell-numbers');

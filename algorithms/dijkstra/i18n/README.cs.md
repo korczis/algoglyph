@@ -35,6 +35,13 @@ Běh odmítne, na co metoda nemá odpověď: prázdný graf, zápornou nebo neko
 
 Cestu přečteš od cíle zpět po rodičích.
 
+```math
+d(s) = 0, \qquad d(v) = \min_{(u,v) \in E} \bigl( d(u) + c(u,v) \bigr)
+```
+
+Počátek nestojí nic. Každý další vrchol stojí nejmenší ze součtů ceny vrcholu, z něhož do něj hrana vede,
+a ceny té hrany.
+
 ## Předpoklady
 
 - edges je seznam 1 až 2000 orientovaných hran s neprázdnými jmény from a to a konečnou číselnou cenou; start a target jsou jména.
@@ -70,6 +77,13 @@ Cestu přečteš od cíle zpět po rodičích.
 **O(E log V) s binární haldou**
 
 Mez počítá operace s haldou, ne sekundy. Každé zlepšující uvolnění vloží jednu položku, takže fronta drží nejvýše E položek a každé vložení či výběr stojí O(log E) = O(log V) porovnání. Běh hlásí přesně, kolik vrcholů uzavřel (`expansions`), kolik položek vložil (`pushed`) a kolik zastaralých položek zahodil (`stale_skipped`); líné mazání vyměňuje tyto zastaralé výběry za haldu, která nikdy nepotřebuje operaci snížení klíče. Zastavení u cíle často uzavře jen část grafu.
+
+```math
+\log E \le \log V^2 = 2 \log V
+```
+
+Graf bez rovnoběžných hran má nejvýše V² hran, takže logaritmus počtu hran je nejvýše dvojnásobek
+logaritmu počtu vrcholů.
 
 ## Cíle učení
 

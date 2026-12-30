@@ -3,6 +3,7 @@
 // document's prose (its text outside links, code, blocks and diagrams) and refuses:
 //   - raw-markdown: a heading, a fence, a link or a strong span left as Markdown text;
 //   - diagram: a Mermaid figure not drawn (still its source, or one that does not parse);
+//   - formula: a display formula the build did not typeset (ADR 0056);
 //   - unlinked-name: a name that has a page (a plate by its title, an MCP tool, an ADR, a project
 //     rule) in the prose with no link to that page anywhere in the document, or a tool or a rule
 //     alone in a code span that is no link.
@@ -53,6 +54,9 @@ export function judgeDoc({ sel, names, self }) {
   for (const fig of all('[data-mermaid]')) {
     if (fig.dataset.mermaid !== 'drawn' || !fig.querySelector('svg')) out.push({ check: 'diagram', what: `a Mermaid figure is ${fig.dataset.mermaid}, not drawn` });
   }
+  for (const f of all('[data-formula]')) {
+    if (f.dataset.formula !== 'set' || !f.querySelector('math')) out.push({ check: 'formula', what: `${f.id} is ${f.dataset.formula}, not typeset` });
+  }
   const hrefs = new Set(all('a[href]').map((a) => a.getAttribute('href')));
   // matched as the IDE's linker matches (src/ide/links.ts linker): the page itself left out, the
   // longest name first, whole words only, case kept
@@ -76,9 +80,45 @@ export function judgeDoc({ sel, names, self }) {
   return out;
 }
 
-/** Wait until no Mermaid figure under `sel` is still waiting or being drawn. */
+/**
+ * Runs in the page: what is wrong with the formulas' edges under `sel`. A formula wider than its block
+ * fades at the edge that hides more of it, at each end only while there is more, and one that fits fades
+ * nowhere.
+ */
+export async function judgeCues(sel) {
+  const out = [];
+  for (const box of document.querySelectorAll(`${sel} .ag-formula-math`)) {
+    const more = box.scrollWidth - box.clientWidth;
+    const id = box.closest('figure')?.id;
+    for (const [at, start, end] of more > 1 ? [[0, false, true], [more / 2, true, true], [more, true, false]] : [[0, false, false]]) {
+      box.scrollLeft = at;
+      await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
+      const s = getComputedStyle(box);
+      const drawn = s.maskImage !== 'none';
+      const [a, b] = ['--cue-start', '--cue-end'].map((p) => drawn && parseFloat(s.getPropertyValue(p)) >= 1);
+      if (a !== start || b !== end) out.push(`${id}, ${more} px wider than its block and scrolled by ${Math.round(at)}, ${a ? 'fades' : 'does not fade'} at its start and ${b ? 'fades' : 'does not fade'} at its end`);
+    }
+    box.scrollLeft = 0;
+  }
+  return out;
+}
+
+/** The judge of the edges, proved on the page's own first formula: made too wide it fades, and without the fade it is refused. */
+export async function cueControl(p, fail, where) {
+  const set = (css) => p.evaluate((x) => { let e = document.getElementById('cue-control'); if (!e) { e = document.createElement('style'); e.id = 'cue-control'; document.head.append(e); } e.textContent = x; }, css);
+  const wide = '.ag-formula math { min-width: 900px; }';
+  await set(wide);
+  const wider = await p.evaluate(() => [...document.querySelectorAll('.ag-formula-math')].every((e) => e.scrollWidth > e.clientWidth + 1));
+  if (!wider) fail(where, 'the formulas could not be made wider than their blocks, so their edges are not proved');
+  for (const f of await p.evaluate(judgeCues, 'body')) fail(where, `a formula made too wide: ${f}`);
+  await set(`${wide} .ag-formula-math { mask-image: none !important; }`);
+  if (!(await p.evaluate(judgeCues, 'body')).length) fail(where, 'a formula cut without a fade was not refused');
+  await p.evaluate(() => document.getElementById('cue-control').remove());
+}
+
+/** Wait until no Mermaid figure and no formula under `sel` is still waiting or being drawn. */
 export async function settled(p, sel) {
-  await p.waitForFunction((s) => !document.querySelector(`${s} [data-mermaid="pending"], ${s} [data-mermaid="drawing"]`), sel, { timeout: 30000 }).catch(() => {});
+  await p.waitForFunction((s) => !document.querySelector(`${s} [data-mermaid="pending"], ${s} [data-mermaid="drawing"], ${s} [data-formula="pending"]`), sel, { timeout: 30000 }).catch(() => {});
 }
 
 const PAGE = (body) => `<!doctype html><html lang="en"><body><main><article data-doc>${body}</article></main></body></html>`;
@@ -88,13 +128,14 @@ const NAMES = [{ text: 'Heapsort', href: '#/p/heapsort' }, { text: 'ADR 0019', h
 export const PLANTED = [
   { check: 'raw-markdown', body: '# Quicksort\n\nSorts by **partition**, see [the plate](#/p/quicksort).' },
   { check: 'diagram', body: '<figure data-mermaid="unparsed"><pre><code>flowchart LR\n  a --&gt;</code></pre></figure>' },
+  { check: 'formula', body: '<h1>Quicksort</h1><figure id="eq-1" data-formula="pending"><pre>a \\le b</pre></figure>' },
   { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>Faster than Heapsort on average.</p>' },
   { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>Called as <code>algoglyph_heapsort</code>.</p>' },
   // a second block of the same document, as a livebook's prose is
   { check: 'raw-markdown', body: '<h1>Quicksort</h1></article><article data-doc>~~~\nfn run() {}\n~~~' },
 ];
 const CLEAN = '<h1>Quicksort</h1><p>Faster than <a href="#/p/heapsort">Heapsort</a>, as <a href="https://github.com/korczis/algoglyph/blob/main/.ai/repo/adrs/0019.md">ADR 0019</a> asks; <code>**x**</code>, called as <a href="#/mcp?tool=algoglyph_heapsort"><code>algoglyph_heapsort</code></a>.</p>'
-  + '<figure data-mermaid="drawn"><svg></svg></figure>';
+  + '<figure data-mermaid="drawn"><svg></svg></figure><figure id="eq-1" data-formula="set"><math><mi>a</mi></math></figure>';
 
 /** Each planted defect is refused by its check, and the clean page by none. */
 export async function negativeControl(context, fail, where = 'docs negative control') {

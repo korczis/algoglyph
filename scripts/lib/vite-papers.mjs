@@ -1,11 +1,12 @@
 // Writes papers/ and blog/ into the build (ADR 0041): one static page per contracted algorithm and
 // per post, with their indexes, before the sitemap and the offline list are derived from the output.
 // Production builds only. A post or a paper the gate would refuse fails the build.
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { blogIndex, BLOG_DIR, paperPage, papersIndex, postPage } from './papers-html.mjs';
 import { facts, judgeTwin, posts } from './blog.mjs';
 import { loadCatalogue } from './catalogue.mjs';
+import { documents, FONT, fontCovers, formulaFindings } from './formulas.mjs';
 import { findings, judge, papers, PAPERS_DIR, readBaseline } from './papers.mjs';
 import { LOCALE_DIR, LOCALES, localise, PIVOT, readLocale } from './site-i18n.mjs';
 
@@ -14,7 +15,7 @@ export function paperFiles(root, model, css) {
   const all = papers(root, model);
   const hooks = readdirSync(join(root, 'hooks')).filter((f) => f.endsWith('.rhai')).length;
   const blog = posts(root, facts(all, hooks));
-  const errors = [...findings(all, readBaseline(root)), ...blog.errors];
+  const errors = [...findings(all, readBaseline(root)), ...blog.errors, ...formulaFindings(documents(root), fontCovers(readFileSync(join(root, FONT))))];
   // every page in every language (rule project.bilingual-site): a post without its translation is refused
   const others = LOCALES.filter((l) => l !== PIVOT).map((lang) => {
     const said = posts(root, facts(all, hooks), lang);

@@ -16,10 +16,11 @@ export const FALLBACK = 'index.html';
  * diagram reads, and so is the camera's pose model (src/core/pose/files.ts POSE_DIR, ADR 0037), which
  * only a press of a camera button reads, and so are the papers and the blog (ADR 0041), pages of their
  * own that this document never opens, and so are the Czech tables of the wings, screens and packages
- * (ADR 0057), which only a Czech page reads; a visit pays for the files it opens and a file once
- * opened works offline (cache-first).
+ * (ADR 0057), which only a Czech page reads, and the font of the formulas (ADR 0056), which only a page
+ * with a formula reads; a visit pays for the files it opens and a file once opened works offline
+ * (cache-first).
  */
-export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/', 'og/',
+export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/', 'og/', 'fonts/',
   'p/', 'c/', 'lab/', 's/', 'cs/papers/', 'cs/blog/', 'cs/texts/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
 /**
  * The one small file of a LAZY folder that is precached all the same: the names a rendered document

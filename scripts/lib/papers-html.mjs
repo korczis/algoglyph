@@ -4,7 +4,9 @@
 // Markdown rendered with raw HTML shown as text.
 import { Marked } from 'marked';
 import { SITE } from '../../src/core/site.ts';
-import { codeBlock } from './highlight.mjs';
+import { markAlone } from '../../src/ide/alone.ts';
+import { typeset } from './formulas.mjs';
+import { blockFor, COPY_SCRIPT } from './highlight.mjs';
 import { PAPERS_DIR, SECTIONS } from './papers.mjs';
 
 export const BLOG_DIR = 'blog';
@@ -64,13 +66,18 @@ const line = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 /** JSON inside a script element: `<` escaped, so no text can close it. */
 const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
-/** Markdown whose links stay inside the site or open the repository, and whose HTML is text. */
-export function markdown(md, { up, from, app = up }) {
+const { formulas } = await import('../../src/ui/formula.ts');
+
+/**
+ * Markdown whose links stay inside the site or open the repository, and whose HTML is text. `count`
+ * numbers the formulas on through a page made of several texts.
+ */
+export function markdown(md, { up, from, app = up, lang: ui = 'en', count = { n: 0 } }) {
   const m = new Marked({ gfm: true });
   m.use({ renderer: {
     html: ({ text }) => esc(text),
     // a block wider than a phone scrolls on its own, and a keyboard can reach it (WCAG 2.1.1)
-    code: ({ text, lang }) => codeBlock(text, lang),
+    code: ({ text, lang }) => blockFor(ui)(text, lang),
     link({ href, tokens }) {
       const to = /^[a-z]+:/i.test(href) ? href : href.startsWith('#/') ? `${app}${href}` : href.startsWith('#') || href.startsWith(up) || href.startsWith('../../') ? href : new URL(href, `${REPO}${from}`).href;
       return `<a href="${esc(to)}">${this.parser.parseInline(tokens)}</a>`;
@@ -80,7 +87,8 @@ export function markdown(md, { up, from, app = up }) {
       return `<div class="ag-table" tabindex="0"><table><thead>${row(t.header, 'th')}</thead><tbody>${t.rows.map((r) => row(r, 'td')).join('')}</tbody></table></div>`;
     },
   } });
-  return m.parse(md);
+  m.use(formulas({ count, typeset, lang: ui }));
+  return markAlone(m.parse(md));
 }
 
 const BADGE = 'inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-sm';
@@ -129,6 +137,7 @@ ${alternates ? Object.keys(alternates).filter((l) => l !== lang).map((l) => `<me
 ${ld ? jsonLd({ '@context': 'https://schema.org', url, ...ld }) : ''}
 ${jsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) })}
 ${script}
+${body.includes('data-shell-copy') ? COPY_SCRIPT : ''}
 </head>
 <body class="antialiased bg-gray-50 dark:bg-gray-900">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-gray-900 focus:rounded-lg">${w.skip}</a>
@@ -141,12 +150,12 @@ ${script}
 <main id="main" class="max-w-screen-xl px-4 py-6 mx-auto lg:py-10">
 <nav class="mb-5 overflow-x-auto" aria-label="${w.crumbs}"><ol class="inline-flex items-center gap-2 text-sm whitespace-nowrap">
 ${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page" class="text-gray-600 dark:text-gray-300">${esc(c.name)}</li>`
-    : `<li><a class="inline-flex items-center text-gray-700 min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white" href="${up}${esc(c.path)}">${esc(c.name)}</a></li><li aria-hidden="true" class="text-gray-500">/</li>`)).join('\n')}
+    : `<li><a class="inline-flex items-center min-w-11 text-gray-700 min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white" href="${up}${esc(c.path)}">${esc(c.name)}</a></li><li aria-hidden="true" class="text-gray-500">/</li>`)).join('\n')}
 </ol></nav>
 ${body}
 </main>
 <footer class="bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700">
-<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-gray-600 dark:text-gray-300"><span>${w.foot}</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center min-h-11 hover:underline" href="${up}${app}${PAPERS_DIR}/">${w.papers}</a><a class="inline-flex items-center min-h-11 hover:underline" href="${up}${app}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">${w.source}</a></span></div>
+<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-gray-600 dark:text-gray-300"><span>${w.foot}</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${app}${PAPERS_DIR}/">${w.papers}</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${app}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">${w.source}</a></span></div>
 </footer>
 </body>
 </html>
@@ -183,8 +192,8 @@ function theorem(p, t, n, lang, up) {
   const w = PAGE[lang];
   const says = t.says ? foreign(lang, markdown(t.says, { up, from: p.proofs.file })) : '';
   return `<div class="p-4 my-4 border border-gray-200 rounded-lg dark:border-gray-700" id="${esc(t.name)}" data-theorem="${esc(t.name)}">
-<p class="flex flex-wrap items-center gap-2 !mt-0"><strong>${w.theorem(n)}</strong> <a href="${REPO}${p.proofs.file}#L${t.line}"><code>${esc(t.name)}</code></a> <span class="${t.open ? YELLOW : GREEN}">${t.open ? w.open : w.inLean}</span></p>
-${says}${codeBlock(t.statement, 'lean')}
+<p class="flex flex-wrap items-center gap-2 !mt-0"><strong>${w.theorem(n)}</strong> <a class="link-alone" href="${REPO}${p.proofs.file}#L${t.line}"><code>${esc(t.name)}</code></a> <span class="${t.open ? YELLOW : GREEN}">${t.open ? w.open : w.inLean}</span></p>
+${says}${blockFor(lang)(t.statement, 'lean', { numbers: false })}
 </div>`;
 }
 
@@ -194,7 +203,7 @@ export function paperSections(p, lacks, lang = 'en') {
   const up = upOf(pathIn(lang, `${PAPERS_DIR}/${p.id}/`));
   const app = `${up}${pathIn(lang, '')}`;
   const file = (path) => `<a href="${REPO}${path}"><code>${esc(path)}</code></a>`;
-  const at = { up, app, from: `algorithms/${p.id}/README.md` };
+  const at = { up, app, from: `algorithms/${p.id}/README.md`, lang, count: { n: 0 } };
   const md = (s) => (s ? markdown(s, at) : '');
   const rows = (head, body) => markdown(`| ${head.join(' | ')} |\n|${head.map(() => '---').join('|')}|\n${body.map((r) => `| ${r.map((c) => line(c).replaceAll('|', '\\|')).join(' | ')} |`).join('\n')}`, at);
   const list = (xs) => md(xs.map((x) => `- ${line(x)}`).join('\n'));
@@ -206,12 +215,12 @@ export function paperSections(p, lacks, lang = 'en') {
       + `<h3>${w.output}</h3>${rows([w.name, w.type], p.definitions.outputs.map((x) => [`\`${x.name}\``, `\`${x.type}\``]))}`
       + (p.definitions.assumptions.length ? `<h3>${w.assumptions}</h3>${list(p.definitions.assumptions)}` : ''),
     method: `${md(p.method.explanation)}<h3>${w.steps}</h3>${md(p.method.steps)}`
-      + `<h3>${w.listing}</h3><p>${w.script(`<a href="${REPO}algorithms/${p.id}/algorithm.rhai"><code>algorithm.rhai</code></a>`)}</p><details><summary>${w.lines(p.listing.split('\n').length - 1)}</summary>${codeBlock(p.listing, 'rhai')}</details>`
-      + (p.hooks.length ? `<h3>${w.extend}</h3><p>${w.hooks}</p>${p.hooks.map((k) => `<details><summary><code>${esc(k.file)}</code></summary>${codeBlock(k.source, 'rhai')}<p><a href="${app}#/ide/${p.id}?hooks=${k.name}">${w.runHook(esc(k.name), esc(p.title))}</a></p></details>`).join('')}` : ''),
-    complexity: `<p><strong>${esc(p.complexity.bound)}</strong></p>${md(p.complexity.reading)}`,
+      + `<h3>${w.listing}</h3><p>${w.script(`<a href="${REPO}algorithms/${p.id}/algorithm.rhai"><code>algorithm.rhai</code></a>`)}</p><details><summary>${w.lines(p.listing.split('\n').length - 1)}</summary>${blockFor(lang)(p.listing, 'rhai')}</details>`
+      + (p.hooks.length ? `<h3>${w.extend}</h3><p>${w.hooks}</p>${p.hooks.map((k) => `<details><summary><code>${esc(k.file)}</code></summary>${blockFor(lang)(k.source, 'rhai')}<p><a class="link-alone" href="${app}#/ide/${p.id}?hooks=${k.name}">${w.runHook(esc(k.name), esc(p.title))}</a></p></details>`).join('')}` : ''),
+    complexity: `<p><span class="bound" translate="no">${esc(p.complexity.bound)}</span></p>${md(p.complexity.reading)}`,
     theorems: pr ? `<p>${w.proved(file(pr.file))}</p>`
       + pr.main.map((t, i) => theorem(p, t, i + 1, lang, up)).join('')
-      + (pr.lemmas.length ? `<details><summary>${w.lemmas(pr.lemmas.length)}</summary><ul>${pr.lemmas.map((t) => `<li><a href="${REPO}${pr.file}#L${t.line}"><code>${esc(t.name)}</code></a></li>`).join('')}</ul></details>` : '')
+      + (pr.lemmas.length ? `<details><summary>${w.lemmas(pr.lemmas.length)}</summary><ul>${pr.lemmas.map((t) => `<li><a class="link-alone" href="${REPO}${pr.file}#L${t.line}"><code>${esc(t.name)}</code></a></li>`).join('')}</ul></details>` : '')
       + (pr.cases ? `<p>${w.cases(pr.cases, file(pr.caseFile))}</p>` : '') : '',
     evaluation: `<p>${w.oracle(p.evaluation.cases.length, p.evaluation.refused)}</p>`
       + `<h3>${w.checks}</h3>${list(p.evaluation.properties.map((x) => `\`${x.id}\`: ${x.says}`))}`
@@ -270,12 +279,13 @@ export function papersIndex(all, css, lang = 'en') {
 export function postPage(post, css, lang = 'en') {
   const w = PAGE[lang];
   const path = pathIn(lang, `${BLOG_DIR}/${post.slug}/`);
+  const count = { n: 0 };
   return shell({
     path, title: post.title, description: post.description, css, lang, alternates: twins(`${BLOG_DIR}/${post.slug}/`), crumbs: [{ name: w.blog, path: pathIn(lang, `${BLOG_DIR}/`) }],
     ld: { '@type': 'BlogPosting', headline: post.title, abstract: post.description, datePublished: post.date, keywords: post.tags.join(', '), author: { '@type': 'Organization', name: 'algoglyph', url: SITE } },
     body: article({ lang,
       kicker: `<time datetime="${esc(post.date)}">${esc(post.date)}</time>`, title: post.title, byline: w.by(esc(post.authored_by), esc(post.tags.join(', '))),
-      sections: [...post.sections.map((s) => ({ id: s.id, title: s.title, html: markdown(s.md, { up: upOf(path), app: `${upOf(path)}${pathIn(lang, '')}`, from: post.file }) })),
+      sections: [...post.sections.map((s) => ({ id: s.id, title: s.title, html: markdown(s.md, { up: upOf(path), app: `${upOf(path)}${pathIn(lang, '')}`, from: post.file, lang, count }) })),
         { id: 'references', title: w.references, html: references(post.references, lang) }],
     }),
   });
