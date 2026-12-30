@@ -39,7 +39,9 @@ sibling project. A quorum of three votes agreed on what follows.
    ask for it, and a first visit does not install it.
 6. **A bound in a line of text stays Unicode**, such as O(E log V), in the class `bound`.
 
-Formulas move with their packages: nothing is rewritten in bulk, and no list of packages without one is kept.
+The packages that stood before this decision move in batches, by subject. Only what a text already writes or
+spells out as an equation is typeset, checked against the script and the Lean statements; none is added for
+its looks, so a package may have no formula, and no list of those is kept.
 
 ## Consequences
 

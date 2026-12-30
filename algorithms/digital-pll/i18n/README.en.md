@@ -29,10 +29,17 @@ The sample (`i`, `q`) is turned back by the oscillator's phase, and the angle le
 ### Step by step
 
 1. Turn the sample back by the oscillator's phase; the angle left is the `error`, in turns.
-2. Let the frequency take a part of it: `frequency += ki · error`.
-3. Move the phase on by the frequency and turn it by `kp · error`.
+2. Let the frequency take the part `ki` of it.
+3. Move the phase on by the frequency and turn it by the part `kp` of the error.
 4. Keep the phase within half a turn of zero.
 5. After the last sample read off the `frequency` found and how many samples the loop has been `settled`.
+
+```math
+f_n = f_{n-1} + k_i e_n, \qquad \varphi_{n+1} = \varphi_n + f_n + k_p e_n
+```
+
+The frequency f takes the part `ki` of the error e. The phase φ then moves on by the new frequency and
+by the part `kp` of the same error.
 
 ## Assumptions
 

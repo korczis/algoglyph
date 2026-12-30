@@ -28,7 +28,7 @@ translates:
   param.table_bits: "sha256:20e5a445f6a05257"
   param.tuning_word: "sha256:70b02b9cadbb7a08"
   motivation: "sha256:1f07fb7cd436c48a"
-  steps: "sha256:0cabba6eb4d0d899"
+  steps: "sha256:05bbb427713c06bf"
   complexity-interpretation: "sha256:831389c30544ce33"
   experiment: "sha256:47f2654e26a6d0a0"
   teaching: "sha256:b13efae6aee61a58"
@@ -132,10 +132,24 @@ skoku ve vlně.
 ## steps
 
 1. Dej registru `accumulator_bits` bitů, takže jeho rozsah je `2^accumulator_bits`, jeden celý cyklus.
-2. Přečti frekvenci ze slova: `frequency = tuning_word · sample_rate / 2^accumulator_bits`.
+2. Přečti `frequency` ze slova: jakou část rozsahu slovo přidá, takovou část vzorkovací frekvence dá.
 3. Při každém vzorku vezmi horních `table_bits` bitů fáze jako adresu a přečti tam sinus.
 4. Přičti k fázi `tuning_word` a přenos zahoď.
 5. Registr je zpět na začátku po `period` vzorcích, což je rozsah dělený mocninami dvou, které s ním slovo sdílí.
+
+```math
+f = \frac{M f_s}{2^a}, \qquad \varphi_{n+1} = (\varphi_n + M) \bmod 2^a
+```
+
+Frekvence f je slovo M krát vzorkovací frekvence, děleno rozsahem registru o a bitech. S každým vzorkem
+fáze φ vzroste o M a na konci rozsahu přeteče.
+
+```math
+P = \frac{2^a}{\gcd(2^a, M)}
+```
+
+Registr se opakuje po P vzorcích: je to jeho rozsah dělený největším dělitelem, který má společný se
+slovem.
 
 ## complexity-interpretation
 

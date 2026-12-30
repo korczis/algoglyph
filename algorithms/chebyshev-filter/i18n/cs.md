@@ -28,7 +28,7 @@ translates:
   param.sample_rate: "sha256:ef63bdf555e43d96"
   param.samples: "sha256:640aec9c6ae7bd69"
   motivation: "sha256:3e152d7643d87cdd"
-  steps: "sha256:2938d6ecf1e2cc16"
+  steps: "sha256:6a7f7f52f3de5c3c"
   complexity-interpretation: "sha256:8b522611910f3392"
   experiment: "sha256:f9e3e39ebb4f4630"
   teaching: "sha256:d37dc0067b25f5c5"
@@ -134,6 +134,12 @@ jaký jeho póly umějí.
 3. Pro lichý `order` udělej sekci s pólem na ose; pro každou zrcadlenou dvojici sekci se dvěma.
 4. Pro sudý řád ztlum první sekci o zvlnění.
 5. Pošli každý vzorek všemi sekcemi; každá si pro další vzorek nechá dvě čísla.
+
+```math
+k = \tan \frac{\pi f_c}{f_s}
+```
+
+Tady k je tangens úhlu okraje pásma, tedy podílu `cutoff` a `sample_rate` z půl otáčky.
 
 ## complexity-interpretation
 

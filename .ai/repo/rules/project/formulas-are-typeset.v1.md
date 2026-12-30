@@ -25,7 +25,8 @@ vzorecky nejsou stejne hezky vyrenderovane jako v projektu weapon?" (ADR 0056).
   still wider fades at each edge that hides more, only while there is more.
 - **In both languages** the TeX is the same, and only the sentence is translated.
 - **Nothing extra to load:** no typesetter in the browser, and the font only where a formula stands.
-- **No bulk rewrite.** A package gets its formulas with its next change.
+- **No formula for its looks.** Only what the text writes or spells out as an equation is typeset, and the
+  script or a Lean statement holds it. A new package comes with its formulas.
 
 # Failure behaviour
 

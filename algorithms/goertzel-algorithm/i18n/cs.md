@@ -24,7 +24,7 @@ translates:
   param.sample_rate: "sha256:f96f4c9d0b0cd276"
   param.samples: "sha256:0d7650988889e2ba"
   motivation: "sha256:0645bde303cb7429"
-  steps: "sha256:e5e1c4702bf01cbe"
+  steps: "sha256:19bc30deaa30845c"
   complexity-interpretation: "sha256:be71b97e7a6090ba"
   experiment: "sha256:e65b2346bf58c418"
   teaching: "sha256:544d2520fa490a70"
@@ -111,11 +111,31 @@ není místo.
 
 ## steps
 
-1. Převeď dotazovanou frekvenci na radiány na vzorek, `ω = 2π·frequency/sample_rate`, a vezmi `c = 2·cos ω`.
+1. Převeď dotazovanou frekvenci na radiány na vzorek a vezmi dvojnásobek kosinu, c.
 2. Začni z klidu: `s₁ = s₂ = 0`.
-3. Pro každý vzorek spočítej `s = x + c·s₁ − s₂`, pak přesuň `s₁` do `s₂` a `s` do `s₁`.
-4. Po posledním přečti `power = s₁² + s₂² − c·s₁·s₂`, což je `|X(ω)|²`.
-5. Přeškáluj: `amplitude = 2·√power/N` je výška tónu, `share = 2·power/(N·Σx²)` jeho část energie.
+3. Pro každý vzorek spočítej z posledních dvou hodnot další `s`, pak přesuň `s₁` do `s₂` a `s` do `s₁`.
+4. Po posledním přečti z posledních dvou `power`, kvadrát velikosti transformace.
+5. Přeškáluj: `amplitude` je výška tónu, `share` jeho část energie.
+
+```math
+\omega = \frac{2 \pi f}{f_s}, \qquad c = 2 \cos \omega, \qquad s_n = x_n + c\,s_{n-1} - s_{n-2}
+```
+
+Z hledané frekvence f je úhel ω na vzorek a c je dvojnásobek jeho kosinu. Každá nová hodnota rekurze je
+vzorek plus c krát poslední hodnota minus ta před ní.
+
+```math
+\lvert X(\omega) \rvert^2 = s_1^2 + s_2^2 - c\,s_1 s_2
+```
+
+Kvadrát velikosti transformace na ω dají samy poslední dvě hodnoty: jejich druhé mocniny minus c krát
+jejich součin.
+
+```math
+A = \frac{2 \sqrt{P}}{N}, \qquad S = \frac{2 P}{N \sum_n x_n^2}
+```
+
+S výkonem P a N vzorky je A výška tónu (`amplitude`) a S podíl energie bloku, který tón nese (`share`).
 
 ## complexity-interpretation
 

@@ -23,6 +23,19 @@ then, three lines of code now.
 4. For the station's side, set `boost`: the sample and d times its difference from the last one.
 5. Read off `keep`, how much of the past stays each time, and the `corner` in hertz.
 
+```math
+d = \frac{\tau f_s}{10^6}, \qquad y_n = \frac{x_n + d\,y_{n-1}}{1 + d}
+```
+
+The time constant τ, given in microseconds, becomes d samples. The receiver adds d times its last output
+to the sample and divides by one plus d.
+
+```math
+y_n = x_n + d\,(x_n - x_{n-1})
+```
+
+The station does the reverse: it adds to the sample d times its difference from the last one.
+
 ## complexity-interpretation
 
 Two multiplications and one number to remember are as cheap as a filter gets. Even so it is run at the high

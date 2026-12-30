@@ -47,7 +47,8 @@ export function breakable(mathml) {
     const now = statements.at(-1);
     const joins = top && term && /^[+−-]$/.test(sign);
     if (top && /^<mspace[^>]*width="[2-9]/.test(e)) {
-      now[now.length - 1] += e;
+      // a piece of its own: at the end of a line it must not make the line wider
+      now.push(e);
       statements.push(['']);
       term = false;
       continue;
