@@ -122,6 +122,8 @@ import { auditFlowCells, auditLeave, auditLock, auditProse, auditReach, auditShi
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditCharts, rest } from './lib/audit-charts.mjs';
+import { auditChartWords } from './lib/audit-chart-words.mjs';
+import { enterFull, leaveFull, proveDropOut } from './lib/audit-fullscreen.mjs';
 import { auditPlatePage, plateLink } from './lib/audit-plate-page.mjs';
 import { auditContract, contractSample } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
@@ -1666,10 +1668,8 @@ try {
               await lp.click(`[data-layout-choice="${l}"]`);
               await charted();
               await lp.evaluate(() => document.activeElement?.blur());
-              await lp.keyboard.press('f');
-              const full = await lp.waitForFunction(() => document.fullscreenElement?.id === 'plate-view', null, { timeout: 5000 })
-                .then(() => true, () => false);
-              if (!full) { fail(where, `${l}: F did not put the plate and its charts in full screen`); continue; }
+              // a loaded machine took 7.4 s to enter (2026-12-30), and an F pressed then ends it again
+              if (!(await enterFull(lp, 'plate-view', READOUT_MS))) { fail(where, `${l}: F did not put the plate and its charts in full screen`); continue; }
               await lp.waitForTimeout(900);
               await charted();
               const t = await together();
@@ -1680,9 +1680,11 @@ try {
               }
               const hits = await covered();
               if (hits.length) fail(where, `${l} in full screen: the charts cover the side column at ${hits.length} point(s), first ${hits[0]}`);
-              await lp.evaluate(() => document.exitFullscreen());
-              await lp.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
+              const left = await leaveFull(lp);
+              if (left) fail(where, `${l}: ${left}`);
             }
+            const blind = si === 0 && await proveDropOut(lp, 'plate-view', READOUT_MS);
+            if (blind) fail(where, blind);
           if (si > 0) continue;
           // over collapses to its header and opens again
           await lp.click('[data-layout-choice="over"]');
@@ -1730,6 +1732,7 @@ try {
         await guarded(`${label} plate page`, () => auditPlatePage({ context: lc, base, label, page, fail, log, axe, desktop }));
         // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
         await guarded(`${label} charts`, () => auditCharts({ context: lc, base, label, page, fail, log }));
+        await guarded(`${label} chart words`, () => auditChartWords({ context: lc, base, label, page, fail, log, desktop }));
         await lc.close();
       }
 

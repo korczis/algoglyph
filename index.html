@@ -1144,7 +1144,7 @@
               </li>
             </ol>
           </nav>
-          <div class="items-center justify-between gap-4 xl:flex">
+          <div class="flex-wrap items-center justify-between gap-4 xl:flex">
             <h1 id="plate-title" class="text-xl font-semibold text-heading sm:text-2xl">
               <span x-show="current && !currentFigure" class="mr-2 font-mono text-body-subtle plate-no" x-text="current ? 'PL. ' + current.no : ''"></span><span x-show="currentFigure" class="mr-2 font-mono text-body-subtle" x-text="currentFigure ? 'Fig. ' + currentFigure.figure.id : ''"></span><span x-text="currentFigure ? currentFigure.figure.title : (current ? current.title : (currentLab ? currentLab.title : ''))"></span>
               <span x-show="current && current.status === 'planned'" class="ml-2 align-middle bg-neutral-quaternary text-gray-800 text-xs font-semibold px-2 py-0.5 rounded-md dark:text-gray-200">Planned</span>

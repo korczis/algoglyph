@@ -114,12 +114,14 @@ const beside = () => {
   const c = document.querySelector('#stage canvas').getBoundingClientRect();
   const at = (q) => [...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect())
     .some((r) => r.width > 200 && r.height > 60 && r.left >= c.right - 1 && r.top < c.top + 40 && r.bottom > c.top);
-  return { width: Math.round(c.width), chart: at('#charts .chart-panel'), readout: at('.plate-readout'),
+  const title = document.getElementById('plate-title').getBoundingClientRect();
+  const tools = [...document.querySelectorAll('[data-plate-tools] > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+  return { rows: new Set(tools.map((r) => Math.round((r.top + r.bottom) / 8))).size, under: tools.every((r) => r.top >= title.bottom - 1), width: Math.round(c.width), chart: at('#charts .chart-panel'), readout: at('.plate-readout'),
     over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 };
 
-/** At 1280 px: nothing beside the picture is an empty column, and every picture has the one width. */
-async function desk(p, { base, fail }, widths, lang, id) {
+/** At 1280 px: the toolbar is one row, nothing beside the picture is an empty column, and every picture has the one width. */
+async function desk(p, { base, fail }, seen, lang, id) {
   const where = `1280 px ${lang}#/p/${id}`;
   await open(p, base, lang, id);
   // a chart comes with the first readouts it is drawn from
@@ -127,7 +129,9 @@ async function desk(p, { base, fail }, widths, lang, id) {
   const m = await p.evaluate(beside);
   if (!m.chart && !m.readout) fail(where, 'the column beside the picture is empty');
   if (m.over > 1) fail(where, `the page scrolls sideways by ${m.over} px`);
-  widths.set(where, m.width);
+  if (m.rows > 1) fail(where, `the toolbar breaks into ${m.rows} rows`);
+  seen.widths.set(where, m.width);
+  if (lang && m.under) seen.long++;
 }
 
 export async function auditPlatePage({ context, base, label, page, fail, log, axe, desktop }) {
@@ -140,12 +144,14 @@ export async function auditPlatePage({ context, base, label, page, fail, log, ax
     }
   } else {
     await p.setViewportSize({ width: 1280, height: 900 });
-    const widths = new Map();
+    const seen = { widths: new Map(), long: 0 };
     for (const id of PLATES) for (const lang of LANGS) {
       log(`${label} plate page ${lang}${id}`);
-      await desk(p, { base, fail: out }, widths, lang, id);
+      await desk(p, { base, fail: out }, seen, lang, id);
     }
-    if (new Set(widths.values()).size > 1) out('1280 px', `the picture's width depends on the plate: ${[...widths].map(([w, n]) => `${w} ${n}`).join(', ')}`);
+    // the case the toolbar is judged for: a Czech title too long to share its row (Turingova zahrada)
+    if (!seen.long) out('1280 px cs/', 'no title stands above its toolbar: the long title is not judged');
+    if (new Set(seen.widths.values()).size > 1) out('1280 px', `the picture's width depends on the plate: ${[...seen.widths].map(([w, n]) => `${w} ${n}`).join(', ')}`);
   }
   await p.close();
 }
