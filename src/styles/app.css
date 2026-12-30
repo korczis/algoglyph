@@ -376,10 +376,27 @@
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula { border-color: var(--color-gray-700); }
 .ag-formula-row { display: flex; align-items: center; gap: 0.5rem; }
 .ag-formula-math { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 0.75rem 0.25rem; }
-.ag-formula-math:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: -2px; }
-/* centred while it fits; a wider one starts at its start, which `safe` keeps in reach */
+.ag-formula-math:focus-visible { outline: none; }
+/* on the row, since the fade below would cover it */
+.ag-formula-row:has(.ag-formula-math:focus-visible) { outline: 2px solid var(--color-primary-500); outline-offset: -2px; }
+/* a formula wider than its block fades at each edge that hides more of it. Without an overflow the
+   timeline is inactive, so nothing fades; a browser without scroll timelines draws a shadow there */
+@property --cue-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --cue-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes ag-cue { 0% { --cue-start: 0px; --cue-end: 2.5rem; } 10% { --cue-start: 2.5rem; } 90% { --cue-end: 2.5rem; } 100% { --cue-start: 2.5rem; --cue-end: 0px; } }
+@supports (animation-timeline: scroll(self inline)) {
+  .ag-formula-math { mask-image: linear-gradient(to right, transparent, #000 var(--cue-start), #000 calc(100% - var(--cue-end)), transparent); animation: ag-cue linear both; animation-timeline: scroll(self inline); }
+}
+@supports not (animation-timeline: scroll(self inline)) {
+  .ag-formula-math { --page: var(--color-white); background: linear-gradient(to right, var(--page) 40%, transparent) left / 3rem 100% no-repeat local, linear-gradient(to left, var(--page) 40%, transparent) right / 3rem 100% no-repeat local, linear-gradient(to right, rgb(107 114 128 / 0.5), transparent) left / 0.75rem 100% no-repeat scroll, linear-gradient(to left, rgb(107 114 128 / 0.5), transparent) right / 0.75rem 100% no-repeat scroll; }
+  .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula-math { --page: var(--color-gray-800); }
+}
+/* centred while it fits; a wider one breaks before a relation, a plus or a minus (scripts/lib/formulas.mjs
+   breakable), and what is still wider starts at its start, which `safe` keeps in reach */
 .ag-formula[data-formula="set"] .ag-formula-math { display: flex; justify-content: safe center; }
-.ag-formula math { flex: none; display: block math; font-family: 'STIX Two Math', math; font-size: 1.25rem; font-style: normal; line-height: normal; color: var(--color-gray-900); }
+.ag-formula :is(math:has(.ag-formula-line), math:has(.ag-formula-line) > semantics) { display: block; }
+.ag-formula-line { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 0.5rem; }
+.ag-formula math { flex: 0 1 auto; display: block math; font-family: 'STIX Two Math', math; font-size: 1.25rem; font-style: normal; line-height: normal; color: var(--color-gray-900); }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula math { color: var(--color-white); }
 .ag-markdown a.ag-formula-number { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; }
 .ag-markdown .ag-formula-number:hover { text-decoration: underline; }
@@ -387,7 +404,7 @@
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula figcaption { color: var(--color-gray-300); }
 /* a bound in a line of text, such as O(E log V): Unicode, never broken inside a bracket by the browser */
 .bound { font-weight: 600; font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
-@media print { .ag-markdown .ag-formula { break-inside: avoid; } .ag-formula-math { overflow: visible; } }
+@media print { .ag-markdown .ag-formula { break-inside: avoid; } .ag-formula-math { overflow: visible; mask-image: none; } }
 .ag-markdown ul { list-style: disc; padding-left: 1.5em; }
 .ag-markdown ol { list-style: decimal; padding-left: 1.5em; }
 .ag-markdown a { color: var(--color-primary-700); font-weight: 500; text-decoration: underline; }

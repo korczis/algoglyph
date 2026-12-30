@@ -9,10 +9,66 @@ import temml from 'temml';
 
 export const FONT = 'public/fonts/stix-two-math.woff2';
 
+const RELATION = /^[=<>≤≥≠≈≡∼≃∝∈∉⊂⊆→←↔⇒⇐⇔↦≔≪≫]$/u;
+const OPEN = /^[([{⌊⌈⟨]$/u;
+const CLOSE = /^[)\]}⌋⌉⟩]$/u;
+
+/** The elements of a run of MathML, each whole. */
+function elements(xml) {
+  const out = [];
+  let depth = 0;
+  let from = 0;
+  for (const m of xml.matchAll(/<(\/?)[a-z]+[^>]*?(\/?)>/g)) {
+    if (m[1]) depth--;
+    else if (!m[2]) depth++;
+    if (depth === 0) { out.push(xml.slice(from, m.index + m[0].length)); from = m.index + m[0].length; }
+  }
+  return out;
+}
+
+const line = (parts) => `<mrow class="ag-formula-line">${parts.join('')}</mrow>`;
+
+/**
+ * A formula's outer row in pieces that a narrow block may put on lines of their own (.ag-formula-line in
+ * app.css). What a wide space parts are statements, and they part first; in a statement a piece starts at
+ * a relation, and at a plus or a minus between two terms, never inside brackets. It stays one formula for
+ * whoever listens to it.
+ */
+export function breakable(mathml) {
+  const m = /^(<math[^>]*><semantics>)<mrow>([\s\S]*)<\/mrow>(<annotation [\s\S]*)$/.exec(mathml);
+  if (!m) return mathml;
+  const statements = [['']];
+  let depth = 0;
+  let bar = false;
+  let term = false;
+  for (const e of elements(m[2])) {
+    const sign = /^<m[io][^>]*>([^<]*)<\/m[io]>$/.exec(e)?.[1].replace('&lt;', '<').replace('&gt;', '>') ?? '';
+    const top = depth === 0 && !bar;
+    const now = statements.at(-1);
+    const joins = top && term && /^[+−-]$/.test(sign);
+    if (top && /^<mspace[^>]*width="[2-9]/.test(e)) {
+      now[now.length - 1] += e;
+      statements.push(['']);
+      term = false;
+      continue;
+    }
+    if (joins || (top && now.at(-1) && RELATION.test(sign))) now.push('');
+    // the first of a row is taken for a sign, which stands closer
+    now[now.length - 1] += joins ? e.replace('<mo', '<mo form="infix"') : e;
+    if (OPEN.test(sign)) depth++;
+    else if (CLOSE.test(sign)) depth--;
+    else if (/^[|∣‖∥]$/.test(sign)) bar = !bar;
+    term = !e.startsWith('<mo') || CLOSE.test(sign) || (/^[|∣‖∥]$/.test(sign) && !bar);
+  }
+  if (statements.flat().length < 2) return mathml;
+  const rows = statements.map((p) => (p.length > 1 ? line(p.map((x) => `<mrow>${x}</mrow>`)) : `<mrow>${p[0]}</mrow>`));
+  return `${m[1]}${rows.length > 1 ? line(rows) : rows[0]}${m[3]}`;
+}
+
 /** `tex` as MathML, its TeX kept in an annotation; throws on what Temml does not understand. */
-export const typeset = (tex) => temml.renderToString(tex, { displayMode: true, throwOnError: true, strict: true, annotate: true })
+export const typeset = (tex) => breakable(temml.renderToString(tex, { displayMode: true, throwOnError: true, strict: true, annotate: true })
   // Temml's inline `display:block math` is no value of a page that forbids inline styles; app.css says it
-  .replace(/ style="display:block math;"/, '');
+  .replace(/ style="display:block math;"/, ''));
 
 const isMath = (t) => t.type === 'code' && /^math$/i.test((t.lang ?? '').trim());
 const all = (tokens) => tokens.flatMap((t) => [t, ...all([...(t.tokens ?? []), ...(t.items ?? []), ...(t.rows ?? []).flat()])]);

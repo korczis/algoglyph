@@ -31,7 +31,10 @@ sibling project. A quorum of three votes agreed on what follows.
    typesetter. The papers hold the MathML; the app's documents read it from a chunk of its own,
    loaded when a document has a formula.
 4. **One block shows it** (`src/ui/formula.ts`): ruled, numbered through the page, with an anchor. It
-   scrolls on its own, by touch and by keyboard, and the page never does.
+   scrolls on its own, by touch and by keyboard, and the page never does. On a narrow screen it first
+   breaks: between two statements, then before a relation, a plus or a minus, never inside brackets. What
+   is still wider fades at each edge that hides more of it. The build marks the places
+   (`breakable`), since neither MathML in browsers nor Temml in display mode breaks a line.
 5. **The font is STIX Two Math**, a subset served from `public/fonts/`. A page without a formula does not
    ask for it, and a first visit does not install it.
 6. **A bound in a line of text stays Unicode**, such as O(E log V), in the class `bound`.
@@ -42,6 +45,8 @@ Formulas move with their packages: nothing is rewritten in bulk, and no list of 
 
 - A screen reader reads the formula's structure and then the sentence; a copy of the formula is its TeX.
 - A formula in a livebook a reader imports stays its TeX: the build never saw it.
+- Browsers that do not lay out a MathML row as a flex box keep the formula on one line, which scrolls. A
+  browser without scroll timelines draws a shadow at the edge in place of the fade.
 - A new sign may not be in the subset. The gate names it, and the font is cut again:
   `hb-subset` with the code points and the features `ssty`, `dtls` and `flac`, then compressed to WOFF2.
 

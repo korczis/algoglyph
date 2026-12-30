@@ -1,6 +1,7 @@
 import type { Plugin } from 'vite';
 
 export function formulasPlugin(): Plugin;
+export function breakable(mathml: string): string;
 export function typeset(tex: string): string;
 export interface Formula { tex: string; words: string; nested: boolean }
 export function formulasOf(md: string): Formula[];

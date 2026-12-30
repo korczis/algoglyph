@@ -80,6 +80,42 @@ export function judgeDoc({ sel, names, self }) {
   return out;
 }
 
+/**
+ * Runs in the page: what is wrong with the formulas' edges under `sel`. A formula wider than its block
+ * fades at the edge that hides more of it, at each end only while there is more, and one that fits fades
+ * nowhere.
+ */
+export async function judgeCues(sel) {
+  const out = [];
+  for (const box of document.querySelectorAll(`${sel} .ag-formula-math`)) {
+    const more = box.scrollWidth - box.clientWidth;
+    const id = box.closest('figure')?.id;
+    for (const [at, start, end] of more > 1 ? [[0, false, true], [more / 2, true, true], [more, true, false]] : [[0, false, false]]) {
+      box.scrollLeft = at;
+      await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
+      const s = getComputedStyle(box);
+      const drawn = s.maskImage !== 'none';
+      const [a, b] = ['--cue-start', '--cue-end'].map((p) => drawn && parseFloat(s.getPropertyValue(p)) >= 1);
+      if (a !== start || b !== end) out.push(`${id}, ${more} px wider than its block and scrolled by ${Math.round(at)}, ${a ? 'fades' : 'does not fade'} at its start and ${b ? 'fades' : 'does not fade'} at its end`);
+    }
+    box.scrollLeft = 0;
+  }
+  return out;
+}
+
+/** The judge of the edges, proved on the page's own first formula: made too wide it fades, and without the fade it is refused. */
+export async function cueControl(p, fail, where) {
+  const set = (css) => p.evaluate((x) => { let e = document.getElementById('cue-control'); if (!e) { e = document.createElement('style'); e.id = 'cue-control'; document.head.append(e); } e.textContent = x; }, css);
+  const wide = '.ag-formula math { min-width: 900px; }';
+  await set(wide);
+  const wider = await p.evaluate(() => [...document.querySelectorAll('.ag-formula-math')].every((e) => e.scrollWidth > e.clientWidth + 1));
+  if (!wider) fail(where, 'the formulas could not be made wider than their blocks, so their edges are not proved');
+  for (const f of await p.evaluate(judgeCues, 'body')) fail(where, `a formula made too wide: ${f}`);
+  await set(`${wide} .ag-formula-math { mask-image: none !important; }`);
+  if (!(await p.evaluate(judgeCues, 'body')).length) fail(where, 'a formula cut without a fade was not refused');
+  await p.evaluate(() => document.getElementById('cue-control').remove());
+}
+
 /** Wait until no Mermaid figure and no formula under `sel` is still waiting or being drawn. */
 export async function settled(p, sel) {
   await p.waitForFunction((s) => !document.querySelector(`${s} [data-mermaid="pending"], ${s} [data-mermaid="drawing"], ${s} [data-formula="pending"]`), sel, { timeout: 30000 }).catch(() => {});

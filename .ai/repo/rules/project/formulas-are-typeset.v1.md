@@ -14,14 +14,15 @@ tags: [formulas, papers, i18n, accessibility]
 # Rationale
 
 The owner, on 2026-12-30, verbatim: "jaktoze matematicke vzorecky nemaji komponentu a matematicke
-vzorecky nejsou stejne hezky vyrenderovane jako v projektu [a sibling project]?" (ADR 0056).
+vzorecky nejsou stejne hezky vyrenderovane jako v projektu weapon?" (ADR 0056).
 
 # Required behaviour
 
 - **In the source:** a ` ```math ` fence at the top level of the text, then one paragraph in words. A bound in a
   line of text stays Unicode, in the class `bound` where the page writes it.
 - **On the page:** one block, numbered through the page, with an anchor, that scrolls on its own; the page
-  never scrolls sideways.
+  never scrolls sideways. A formula wider than its block breaks where the build allows it, and what is
+  still wider fades at each edge that hides more, only while there is more.
 - **In both languages** the TeX is the same, and only the sentence is translated.
 - **Nothing extra to load:** no typesetter in the browser, and the font only where a formula stands.
 - **No bulk rewrite.** A package gets its formulas with its next change.
@@ -31,7 +32,8 @@ vzorecky nejsou stejne hezky vyrenderovane jako v projektu [a sibling project]?"
 The build and `scripts/papers.mjs` refuse a formula without words, one Temml does not understand, one inside
 a list, one with a sign the font does not draw, and one that differs between the languages. The browser run
 refuses a formula that is not typeset or has no height, one more or less than the sources hold, and the font
-loaded on a page without a formula. A second typesetter fails the unit suite.
+loaded on a page without a formula, and a formula cut at an edge without a fade; it widens a formula on
+purpose to prove that. A second typesetter fails the unit suite.
 
 # Verification
 

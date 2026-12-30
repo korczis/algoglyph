@@ -14,6 +14,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, resolve } from 'node:path';
 import { stringify } from 'yaml';
 import { parsePost } from './lib/blog.mjs';
+import { cueControl, judgeCues } from './lib/audit-docs.mjs';
 import { judge as judgeTargets, sizes } from './lib/audit-targets.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { documents, FONT, fontCovers, formulaFindings, formulasOf } from './lib/formulas.mjs';
@@ -117,6 +118,7 @@ async function inBrowser(dist, files) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, colorScheme });
       const page = await context.newPage();
       let at = '';
+      let proved = false;
       page.on('response', (r) => { if (r.status() >= 400) out.push(`${at}: ${r.url()} answered ${r.status()}`); });
       page.on('pageerror', (e) => out.push(`${at}: threw ${e.message}`));
       for (const f of files) {
@@ -140,6 +142,8 @@ async function inBrowser(dist, files) {
         if (seen.dark !== (colorScheme === 'dark')) out.push(`${at}: does not follow the theme`);
         for (const id of seen.formulas) out.push(`${at}: ${id} is not typeset, or says nothing in words`);
         if (seen.font !== seen.shown > 0) out.push(`${at}: ${seen.shown} formula(s), and the font for them was ${seen.font ? '' : 'not '}loaded`);
+        if (seen.shown) for (const x of await page.evaluate(judgeCues, 'body')) out.push(`${at}: ${x}`);
+        if (seen.shown && !proved) { proved = true; await cueControl(page, (w, x) => out.push(`${w}: ${x}`), at); }
         if (width === 390 && colorScheme === 'light') set += seen.shown;
         for (const v of seen.axe) out.push(`${at}: axe ${v}`);
         for (const h of seen.dead) out.push(`${at}: ${h} leads nowhere on the page`);

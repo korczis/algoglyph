@@ -1,7 +1,7 @@
 // The display formulas (ADR 0056): the block, the typesetting, the font and what the gate refuses.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { documents, FONT, fontCovers, formulaFindings, formulasOf, formulaTable, typeset } from '../scripts/lib/formulas.mjs';
+import { breakable, documents, FONT, fontCovers, formulaFindings, formulasOf, formulaTable, typeset } from '../scripts/lib/formulas.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { markdown } from '../scripts/lib/papers-html.mjs';
 import { renderFigures, renderFormulas } from '../src/ide/figures';
@@ -70,6 +70,30 @@ describe('the app puts in what the build typeset', () => {
     const f = block('nothing the build saw');
     await renderFigures(root([f]));
     expect(f.dataset.formula).toBe('unknown');
+  });
+});
+
+describe('a formula too wide for its block', () => {
+  const pieces = (tex: string) => [...typeset(tex).matchAll(/<mrow>(.*?)<\/mrow>(?=<mrow>|<\/mrow>|<annotation)/g)].length;
+  const starts = (tex: string) => typeset(tex).split('<annotation')[0];
+  it('may break at a relation, and at a plus or a minus between two terms', () => {
+    const html = starts('a - b = -c + (d + e) - |x - y|');
+    expect(html).toContain('<semantics><mrow class="ag-formula-line"><mrow><mi>a</mi></mrow>');
+    expect(html.match(/<mrow><mo form="infix">[+−]<\/mo>/g)).toHaveLength(3);
+    expect(html).toMatch(/<mrow><mo>=<\/mo><mo form="prefix" stretchy="false">−<\/mo><mi>c<\/mi><\/mrow>/);
+    expect(pieces('f(a + b)')).toBeLessThan(2);
+    expect(starts('f(a = b)')).not.toContain('ag-formula-line');
+    expect(starts('x')).not.toContain('ag-formula-line');
+    expect(starts('a < b')).toContain('<mrow><mo>&lt;</mo>');
+  });
+  it('breaks between two statements before it breaks inside one', () => {
+    const html = starts('a = 1, \\qquad b');
+    expect(html.match(/class="ag-formula-line"/g)).toHaveLength(2);
+    expect(html).toMatch(/<mspace[^>]*>(<\/mspace>)?<\/mrow><\/mrow><mrow><mi>b<\/mi><\/mrow><\/mrow>/);
+    expect(starts('a \\qquad b').match(/class="ag-formula-line"/g)).toHaveLength(1);
+  });
+  it('leaves what it does not know as it is', () => {
+    expect(breakable('<math><mi>x</mi></math>')).toBe('<math><mi>x</mi></math>');
   });
 });
 

@@ -930,7 +930,8 @@ ADR 0055, rule `project.one-control-one-code-block`.
 ADR 0056, rule `project.formulas-are-typeset`. A display formula is TeX in a `math` fence, followed by
 one paragraph that says it in words. The build typesets it to MathML with Temml
 (`scripts/lib/formulas.mjs`), and `src/ui/formula.ts` writes the block: ruled, numbered, with an
-anchor, scrolling on its own. The papers hold the MathML. The app's documents wait for it, and
+anchor, scrolling on its own. On a narrow screen a formula breaks before a relation, a plus or a minus,
+and what is still wider fades at the edge that hides more. The papers hold the MathML. The app's documents wait for it, and
 `src/ide/figures.ts` puts it in from `virtual:formulas`, a chunk read only when a document has a
 formula. The font is a subset of STIX Two Math in `public/fonts/`, read only where a formula stands.
 
