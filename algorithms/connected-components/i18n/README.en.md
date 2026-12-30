@@ -22,6 +22,11 @@ network, an image program about the pixels of one shape, and an investigator abo
 an address. The answer splits the graph into pieces: inside a piece every vertex can be reached from
 every other, and between two pieces there is no way at all.
 
+[weapon](https://github.com/korczis/weapon) asks it which hosts of a network scan answered alike: a
+host and what it shares with others are vertices, and the answer's pieces are the groups.
+[ARCHITECTURE.md](../../../docs/ARCHITECTURE.md#runtime-capabilities) says what weapon relies on, so
+read it before you change the request, the answer or the limits.
+
 ## How it works
 
 Each search takes a vertex off a stack, labels its unlabelled neighbours and stacks them, each vertex's edges in the order they are listed, so every vertex is labelled once and every edge examined from both ends. `comp` is the label of each vertex, 0 for the piece holding vertex 0 and counting up in the order the pieces are first met; `sizes` is the number of vertices of each label, `largest` the biggest of them. `scans` counts the edges examined. Each row of `events` is one step: a piece met at its first vertex (`seed`), a vertex taken off the stack (`take`), or a neighbour given the label (`label`), with the vertex it came from as `other`.

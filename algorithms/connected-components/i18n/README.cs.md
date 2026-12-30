@@ -22,6 +22,11 @@ Souvisí tu všechno se vším? Síťař se na to ptá u kabelů, biolog u sít�
 bodů jednoho tvaru a vyšetřovatel u lidí se společnou adresou. Odpověď rozdělí graf na kusy: uvnitř
 kusu se dá z každého vrcholu dojít do každého jiného a mezi dvěma kusy nevede žádná cesta.
 
+[weapon](https://github.com/korczis/weapon) se ho ptá, kteří hostitelé při skenu sítě odpověděli
+stejně: vrcholem je hostitel i to, co má s jinými společné, a kusy odpovědi jsou skupiny. Na co
+weapon spoléhá, říká [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md#runtime-capabilities); přečti si
+to, než změníš požadavek, odpověď nebo meze.
+
 ## Jak to funguje
 
 Každé hledání vezme vrchol ze zásobníku, označí jeho neoznačené sousedy a položí je na zásobník,
