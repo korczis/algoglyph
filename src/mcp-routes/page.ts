@@ -246,13 +246,15 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     args.setSchema(t.inputSchema, name);
     toolRoute.replaceChildren(routeLink(toolFile(name), `${name}.json`));
     link();
+    // the last tool's examples are not this one's, and a reply that comes after another choice is dropped
+    exampleBar.replaceChildren();
+    let found: ToolFile['examples'] = [];
     try {
       const res = await fetch(`${base}${toolFile(name)}`, { signal: alive.signal });
-      examples = res.ok ? ((await res.json()) as ToolFile).examples : [];
-    } catch {
-      if (alive.signal.aborted) return;
-      examples = [];
-    }
+      if (res.ok) found = ((await res.json()) as ToolFile).examples;
+    } catch { /* no examples: the page says none */ }
+    if (alive.signal.aborted || select.value !== name) return;
+    examples = found;
     exampleBar.replaceChildren(...examples.map((ex) => h('button', {
       type: 'button', class: BTN, 'data-mcp-example': ex.name, onclick: () => args.set(ex.request.params.arguments),
     }, ex.name)));
