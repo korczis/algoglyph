@@ -207,6 +207,11 @@ export interface PlateCode {
    * the camera, and sets `param` to `value` while it is on.
    */
   arm?: ArmInput;
+  /**
+   * A press does something of its own beside the drag, on a target too small for the search of
+   * `npm run inputs` to find: the plate says so, and its record has the press.
+   */
+  press?: true;
   create(p: p5, ctx: PlateContext): Sim;
 }
 

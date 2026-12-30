@@ -93,6 +93,8 @@ describe('the derivation reads behaviour, not handlers', () => {
     let drawn = 0;
     const drag = deriveInputs({ ...plate(() => ({})), create(p) { let x = 0; return { setup() {}, draw() { drawn++; p.rect(x, 0, 1, 1); }, pressed() {}, dragged(at) { x = at; } }; } });
     expect(drag.takes).toEqual(['drag']);
+    // a plate that says it takes a press is believed
+    expect(deriveInputs({ ...plate((at) => ({ pressed() {}, dragged(x) { at.x = x; } })), press: true }).takes).toEqual(['press', 'drag']);
     expect(none.takes).toEqual([]);
     expect(drawn).toBeLessThan(none.frames / 10);
   });
