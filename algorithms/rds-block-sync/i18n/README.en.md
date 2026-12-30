@@ -34,6 +34,13 @@ A station sends its name in blocks of 26 bits: 16 of data and 10 that check them
 4. Where another syndrome comes, look for one burst of up to `repair` bits that explains it and turn those bits back.
 5. Read the `station` from block A, and from groups of type 0 two letters of the `name` at a time.
 
+```math
+s(x) = w(x) \bmod g(x), \qquad g(x) = x^{10} + x^8 + x^7 + x^5 + x^4 + x^3 + 1
+```
+
+The 26 bits are the coefficients of the polynomial w, and the syndrome s is what is left when w is
+divided by the generator g, in arithmetic where one and one make nothing.
+
 ## Assumptions
 
 - bits is a text of 26 to 4096 characters, every one 0 or 1.

@@ -35,11 +35,25 @@ Aritmetika je táž jako u schopnosti algoglyph.filter.one-euro, jen celá v 64b
 
 1. První vzorek projde beze změny a spustí hodiny. Chybějící první vzorek se čte jako 0.
 2. Když čas nepostoupil, zopakuj poslední výstup. Když vzorek chybí, zopakuj ho také, ale posuň hodiny.
-3. Odhadni rychlost jako `(x − y) / dt` od posledního výstupu `y` a vyhlaď ji dolní propustí s mezní frekvencí `d_cutoff`.
-4. Zvyš mezní frekvenci: `min_cutoff + beta · |rychlost|`.
-5. Převeď mezní frekvenci na váhu `α = dt / (dt + τ)`, kde `τ = 1 / (2π · mezní frekvence)`, a posuň výstup o tento podíl: `y + α · (x − y)`.
+3. Odhadni rychlost od posledního výstupu a vyhlaď ji dolní propustí s mezní frekvencí `d_cutoff`.
+4. Zvyš mezní frekvenci o velikost té rychlosti krát `beta`.
+5. Převeď mezní frekvenci na váhu a posuň výstup ke vzorku o tento podíl.
 
 Váha je vždy větší než 0 a menší než 1, takže výstup leží mezi svou poslední hodnotou a vzorkem.
+
+```math
+v = \frac{x - y}{\Delta t}, \qquad f_c = f_{\min} + \beta\,\lvert \hat{v} \rvert
+```
+
+Rychlost v je vzdálenost vzorku x od posledního výstupu y dělená časem mezi nimi. Mezní frekvence je
+`min_cutoff` plus `beta` krát velikost vyhlazené rychlosti.
+
+```math
+\tau = \frac{1}{2 \pi f_c}, \qquad \alpha = \frac{\Delta t}{\Delta t + \tau}, \qquad y \leftarrow y + \alpha\,(x - y)
+```
+
+Z mezní frekvence je časová konstanta τ a čas od minulého vzorku dělený sebou samým plus τ je váha α.
+Výstup se posune o podíl α cesty ke vzorku.
 
 ## Předpoklady
 

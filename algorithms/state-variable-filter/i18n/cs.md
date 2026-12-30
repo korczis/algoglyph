@@ -22,7 +22,7 @@ translates:
   param.pulls: "sha256:7d5f4f5aa2df7aa4"
   param.samples: "sha256:28b578b9150312f6"
   motivation: "sha256:a2409b5ce337b204"
-  steps: "sha256:4dc5cc60c9349ab6"
+  steps: "sha256:778c4ba817d9b03f"
   complexity-interpretation: "sha256:58cfc5f21e299380"
   experiment: "sha256:e0dde854d913e83e"
   teaching: "sha256:f2f3442b1febf27a"
@@ -102,6 +102,19 @@ rovnováhu, i když se na něm mění všechno. Dva integrátory ve smyčce to d
 2. Půl kroku prvního integrátoru s high dá band.
 3. Půl kroku druhého integrátoru s band dá low.
 4. Dej oběma integrátorům druhou polovinu kroku.
+
+```math
+h = \frac{x - (g + R)\,s_1 - s_2}{1 + g\,(g + R)}, \qquad b = s_1 + g\,h, \qquad l = s_2 + g\,b
+```
+
+High, h, je vzorek minus to, co přinášejí integrátory s₁ a s₂, děleno tím, co smyčka vrátí hned; g je
+pull a R tlumení. Band, b, a low, l, jsou vždy integrátor a půl kroku.
+
+```math
+s_1 \leftarrow b + g\,h, \qquad s_2 \leftarrow l + g\,b
+```
+
+Druhá polovina kroku přivede každý integrátor na hodnotu pro další vzorek.
 
 ## complexity-interpretation
 

@@ -31,6 +31,13 @@ Signál se čte po rámcích délky `frame`, každý o půl rámce později než
 3. Zeslab každou frekvenci každého rámce o tento průměr, nikdy však pod spodní mez, a fázi nech být.
 4. Transformuj zpět a sečti překrývající se poloviny.
 
+```math
+G_k = \max \left( \beta, 1 - \gamma\,\frac{N_k}{\lvert X_k \rvert} \right)
+```
+
+Zisk G frekvence je jedna minus podíl šumu na její velikosti, vzatý γ-krát (`over`), nikdy však pod
+spodní mezí β. N je tu průměrná velikost šumu.
+
 ## Předpoklady
 
 - samples je 4 až 2048 čísel v rozsahu ±1e6 a prvních quiet z nich, aspoň jeden rámec, je samotný šum.

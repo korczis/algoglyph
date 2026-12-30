@@ -22,7 +22,7 @@ translates:
   param.half: "sha256:e59629925a600b84"
   param.samples: "sha256:5dcc5a7b1c7d3884"
   motivation: "sha256:612c5a2a5ae47649"
-  steps: "sha256:971e582685a85b5b"
+  steps: "sha256:eb4cfa7425973cb9"
   complexity-interpretation: "sha256:6c434503cfece04e"
   experiment: "sha256:7f725bc862cbde70"
   teaching: "sha256:6b99a9d02ea8d7e5"
@@ -102,6 +102,12 @@ sníží a vrchol s ním, takže odpověď je hladce špatně. Když se jde po k
 2. Z nich vezmi váhy, které dají proloženou hodnotu v každém místě okna.
 3. Pro každý vzorek uvnitř signálu vynásob jeho okno vahami prostředku a sečti.
 4. U konce použij poslední celé okno a váhy místa, kde v něm vzorek stojí.
+
+```math
+y_n = \sum_{i=-h}^{h} w_i x_{n+i}
+```
+
+Uvnitř signálu je každá hodnota součtem okna, h vzorků na každé straně, krát váhy prostředku.
 
 ## complexity-interpretation
 

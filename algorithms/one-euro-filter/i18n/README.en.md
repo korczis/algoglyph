@@ -35,11 +35,25 @@ The arithmetic is that of the capability algoglyph.filter.one-euro, in 64-bit fl
 
 1. The first sample passes through and starts the clock. A missing first sample reads as 0.
 2. If time does not advance, repeat the last output. If the sample is missing, repeat it too, but move the clock.
-3. Estimate the speed as `(x − y) / dt`, from the last output `y`, and smooth it with a low-pass at `d_cutoff`.
-4. Open the cutoff: `min_cutoff + beta · |speed|`.
-5. Turn the cutoff into a weight, `α = dt / (dt + τ)` with `τ = 1 / (2π · cutoff)`, and move the output by that share: `y + α · (x − y)`.
+3. Estimate the speed from the last output and smooth it with a low-pass at `d_cutoff`.
+4. Open the cutoff by the size of that speed, `beta` times.
+5. Turn the cutoff into a weight and move the output towards the sample by that share.
 
 The weight is always above 0 and below 1, so the output lies between its last value and the sample.
+
+```math
+v = \frac{x - y}{\Delta t}, \qquad f_c = f_{\min} + \beta\,\lvert \hat{v} \rvert
+```
+
+The speed v is the way from the last output y to the sample x over the time between them. The cutoff is
+`min_cutoff` plus `beta` times the size of the smoothed speed.
+
+```math
+\tau = \frac{1}{2 \pi f_c}, \qquad \alpha = \frac{\Delta t}{\Delta t + \tau}, \qquad y \leftarrow y + \alpha\,(x - y)
+```
+
+The cutoff gives the time constant τ, and the time since the last sample over itself plus τ is the
+weight α. The output moves by the share α of the way to the sample.
 
 ## Assumptions
 

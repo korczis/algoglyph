@@ -20,6 +20,13 @@ of reach by the definition. Cut into blocks and sent through the frequencies the
 3. Multiply the two frequency by frequency and transform back.
 4. Add the result to what is there already: the block's start falls on the tail of the one before.
 
+```math
+Y_k = X_k H_k
+```
+
+At every frequency k the transform of the block's result is the transform of the block times that of the
+filter.
+
 ## complexity-interpretation
 
 A transform of N costs about N times its logarithm, and a block of N less the taps shares that price. With N a

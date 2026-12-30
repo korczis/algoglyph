@@ -22,7 +22,7 @@ translates:
   param.pulse: "sha256:86cb18ace48b0621"
   param.samples: "sha256:0f8cce4e5a6af56a"
   motivation: "sha256:bcbbfcf71e7906c3"
-  steps: "sha256:470648ed2e4e3464"
+  steps: "sha256:6079857c2bc0b432"
   complexity-interpretation: "sha256:8a28d04296d0084a"
   experiment: "sha256:99be900e19dd40e4"
   teaching: "sha256:e51737f2204e58be"
@@ -101,6 +101,13 @@ Kdo ví, na co čeká, uslyší to i ve větším šumu. Tohle je to rčení jak
 2. Přilož pulz k signálu, násob vzorek po vzorku a sčítej: skóre místa.
 3. Je-li skóre co do velikosti větší než dosud nejlepší, místo si zapamatuj, a posuň se o vzorek.
 4. Nejlepší skóre vyděl energií. To je síla pulzu, pod nulou, když stojí vzhůru nohama.
+
+```math
+E = \sum_i p_i^2, \qquad s_k = \sum_i p_i x_{k+i}, \qquad a = \frac{s_b}{E}
+```
+
+Energie E sčítá čtverce pulzu. Skóre s místa k je součet pulzu krát signál pod ním. Síla a je skóre
+nejlepšího místa b dělené energií.
 
 ## complexity-interpretation
 

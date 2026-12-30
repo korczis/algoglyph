@@ -31,6 +31,13 @@ Rounding to whole steps leaves an error that depends on where the sample lies be
 3. Put the noise on the sample, counted in steps.
 4. Round to the nearest level.
 
+```math
+d = u_1 + u_2 - 1, \qquad y = \Delta \left\lfloor \frac{x}{\Delta} + d + \frac{1}{2} \right\rfloor
+```
+
+The noise d is the sum of two random numbers less one. The sample x is counted in steps of the size Δ,
+takes the noise, and goes to the nearest level.
+
 ## Assumptions
 
 - step is a number from 1e-9 to 1e6, and kind is none, even or triangle.

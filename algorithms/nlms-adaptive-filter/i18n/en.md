@@ -21,6 +21,20 @@ the power, which the filter can sum up from the samples it holds anyway, does th
 3. Sum up the squares of the samples held, and add the small number.
 4. Move every weight by the rate times the error times its sample, over that sum.
 
+```math
+y_n = \sum_i w_i x_{n-i}, \qquad e_n = d_n - y_n
+```
+
+The guess y is every weight times its sample, added up; the error e is the wanted value d less the
+guess.
+
+```math
+w_i \leftarrow w_i + \frac{\mu\,e_n x_{n-i}}{\varepsilon + \sum_j x_{n-j}^2}
+```
+
+Every weight moves by the rate μ times the error times its sample, over the small number ε plus the
+squares of the samples held.
+
 ## complexity-interpretation
 
 One product for each weight to guess, one to learn and one for the power, and a single division. The power can
