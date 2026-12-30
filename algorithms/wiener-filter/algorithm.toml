@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -63,7 +64,7 @@ tool = "algoglyph_wiener-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/wiener-filter/algorithm.rhai"
-digest = "sha256:706af4eaa1d20700e30342438069d4b37f5ca710d0370969938fbe427713da81"
+digest = "sha256:c8b1624b58e0a1b65f561dc518e10d4f7f296b318559155c99acea35fddcd36c"
 contract_digest = "sha256:010f816f89dbdffa1bccd98dd07438eeefef6540aa6cd8dc1dcf8f8624152e7b"
 check = true
 

@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -80,7 +81,7 @@ tool = "algoglyph_raised-cosine-pulse-shaping"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/raised-cosine-pulse-shaping/algorithm.rhai"
-digest = "sha256:c944d3ba6240e3886a2ab5664ceae020a01bc442ccfe65ed4ab29f09eeb0432f"
+digest = "sha256:84b65173bf6bfb5bd69d3291676ac76ecf7e2923ea40be4b276552024334a0f5"
 contract_digest = "sha256:d87c75daddeddcf7862e7931ff2c509ee96b7456f41f4a2b976b865d3fe1d68d"
 check = true
 

@@ -4,10 +4,9 @@
 import {
   AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, ConeGeometry,
   CylinderGeometry, DataTexture, DirectionalLight, DoubleSide, FogExp2, Group, HemisphereLight, InstancedMesh,
-  LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial,
-  MeshStandardMaterial, PerspectiveCamera,
+  LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera,
   PointLight, Points, PointsMaterial, RepeatWrapping, RGBAFormat, Scene, SphereGeometry, SRGBColorSpace, TorusGeometry,
-  Vector3, type BufferGeometry as Geometry, type Material, type MeshStandardMaterialParameters,
+  Vector3, type BufferGeometry as Geometry, type Material,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mix, palette as lookup, ramp, type Palette, type RGB } from '../../../src/core/palette';
@@ -82,8 +81,7 @@ export class MazeScene {
   private readonly stone: RGB;
   private readonly grainMap = grain(77);
 
-  constructor(players: number, private readonly pal: Palette, private readonly theme: Theme, bg: RGB, fg: RGB,
-    private readonly simple = false) {
+  constructor(players: number, private readonly pal: Palette, private readonly theme: Theme, bg: RGB, fg: RGB) {
     const night = theme === 'dark';
     this.stone = mix(mix([214, 200, 178], ramp(pal, 0.75), 0.16), fg, night ? 0.1 : 0);
     const low = night ? mix(bg, ramp(pal, 0.42), 0.5) : mix(bg, ramp(pal, 0.75), 0.35);
@@ -147,7 +145,7 @@ export class MazeScene {
   private lantern(c: RGB, light: number, opacity: number): Group {
     const g = new Group();
     const see = { transparent: opacity < 1, opacity };
-    const body = new Mesh(this.own(new SphereGeometry(0.13, 24, 18)), this.own(this.surface({ color: colour(c), roughness: 0.35, ...see })));
+    const body = new Mesh(this.own(new SphereGeometry(0.13, 24, 18)), this.own(new MeshStandardMaterial({ color: colour(c), roughness: 0.35, ...see })));
     body.scale.y = 1.25;
     body.position.y = 0.18;
     const head = new Mesh(this.own(new SphereGeometry(0.062, 18, 14)),
@@ -155,7 +153,7 @@ export class MazeScene {
     head.position.y = 0.41;
     // two eyes tell which way it faces
     const eye = this.own(new SphereGeometry(0.022, 10, 8));
-    const dark = this.own(this.surface({ color: 0x14151a, roughness: 0.2, ...see }));
+    const dark = this.own(new MeshStandardMaterial({ color: 0x14151a, roughness: 0.2, ...see }));
     for (const side of [-1, 1]) {
       const e = new Mesh(eye, dark);
       e.position.set(0.115, 0.235, 0.045 * side);
@@ -182,7 +180,7 @@ export class MazeScene {
     const own = <T extends { dispose(): void }>(x: T): T => { this.gardenOwned.push(x); return x; };
     const { width: w, height: h } = m;
     const night = this.theme === 'dark';
-    const stone = own(this.surface({ color: colour(this.stone), roughness: 0.92, map: this.grainMap, bumpMap: this.grainMap, bumpScale: 1.2 }));
+    const stone = own(new MeshStandardMaterial({ color: colour(this.stone), roughness: 0.92, map: this.grainMap, bumpMap: this.grainMap, bumpScale: 1.2 }));
     const solid = (geo: Geometry, mat: Material, n: number): InstancedMesh => {
       const x = own(new InstancedMesh(own(geo), mat, n));
       x.castShadow = x.receiveShadow = true;
@@ -208,12 +206,12 @@ export class MazeScene {
     for (let i = 0; i < (w + 1) * (h + 1); i++) {
       posts.setMatrixAt(i, new Matrix4().makeTranslation(i % (w + 1), (WALL_H + 0.09) / 2, Math.floor(i / (w + 1))));
     }
-    this.tiles = solid(new RoundedBoxGeometry(0.97, 0.1, 0.97, 2, 0.02), own(this.surface({ roughness: 0.62, map: this.grainMap })), w * h);
+    this.tiles = solid(new RoundedBoxGeometry(0.97, 0.1, 0.97, 2, 0.02), own(new MeshStandardMaterial({ roughness: 0.62, map: this.grainMap })), w * h);
     this.tiles.castShadow = false;
     for (let c = 0; c < w * h; c++) this.tiles.setMatrixAt(c, new Matrix4().makeTranslation((c % w) + 0.5, -0.05, Math.floor(c / w) + 0.5));
     this.painted = new Uint8Array(w * h);
 
-    const lawn = new Mesh(own(new CircleGeometry(170, 48)), own(this.surface({ color: colour(night ? [40, 58, 50] : [128, 150, 96]), roughness: 1 })));
+    const lawn = new Mesh(own(new CircleGeometry(170, 48)), own(new MeshStandardMaterial({ color: colour(night ? [40, 58, 50] : [128, 150, 96]), roughness: 1 })));
     lawn.rotation.x = -Math.PI / 2;
     lawn.position.set(w / 2, -0.07, h / 2);
     lawn.receiveShadow = true;
@@ -239,7 +237,7 @@ export class MazeScene {
   private cypresses(solid: (g: Geometry, m: Material, n: number) => InstancedMesh, own: <T extends { dispose(): void }>(x: T) => T, w: number, h: number, night: boolean): void {
     const rnd = mulberry32(31);
     const n = 90;
-    const trees = solid(new ConeGeometry(0.5, 1, 9), own(this.surface({ color: colour(night ? [52, 92, 74] : [70, 112, 70]), roughness: 0.9, flatShading: true })), n);
+    const trees = solid(new ConeGeometry(0.5, 1, 9), own(new MeshStandardMaterial({ color: colour(night ? [52, 92, 74] : [70, 112, 70]), roughness: 0.9, flatShading: true })), n);
     for (let i = 0; i < n; i++) {
       // in a ring outside the terrace, more of them near it
       const turn = rnd() * 2 * Math.PI;
@@ -344,15 +342,6 @@ export class MazeScene {
       this.ghost.rotation.y = -r.heading;
     }
     this.gate.children[0].rotation.y = seconds * 0.9;
-  }
-
-  /**
-   * What something solid is made of. The physical material's shaders are what a renderer without a
-   * graphics card compiles for seconds, holding a reader who leaves (issue #217): `simple` does
-   * without them, and without the roughness and the grain's relief that they are for.
-   */
-  private surface({ roughness, bumpMap, bumpScale, ...of }: MeshStandardMaterialParameters): Material {
-    return this.simple ? new MeshLambertMaterial(of) : new MeshStandardMaterial({ roughness, ...(bumpMap ? { bumpMap, bumpScale } : {}), ...of });
   }
 
   /** Circle the whole maze, as while it is carved and after a race. */

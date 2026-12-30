@@ -90,6 +90,15 @@ bounds:
   best: 'n(n − 1)/2, one for each pair of n lines, whatever the input'
   average: 'n(n − 1)/2'
   worst: 'n(n − 1)/2'
+experiments:
+  - id: lattice
+    title: Lines on a lattice
+    params: { shape: lattice-lines, n: 20 }
+    observe: About a quarter of the pairs share a plane. Most of those meet, some run parallel, and now and then a line comes twice.
+  - id: crowd
+    title: Sixty random lines
+    params: { shape: skew-lines, n: 60 }
+    observe: The pairs split about evenly between the two sides, and two random lines hardly ever share a plane.
 claims:
   - id: one-side-product-a-pair
     statement: >-

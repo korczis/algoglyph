@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -63,7 +64,7 @@ tool = "algoglyph_allpass-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/allpass-filter/algorithm.rhai"
-digest = "sha256:b45afda1e82920502ef0978081f21a57c6eec031f6ddb88ced442835a67d3ee9"
+digest = "sha256:c382e64eb30a79590c5b6e3a5c36dc4722f2cf1c55dcec99697df24a3aa6e621"
 contract_digest = "sha256:e2a5ce5aadacbfc422611a476212d780905e8e395b49c6ca06b47e1726b31601"
 check = true
 

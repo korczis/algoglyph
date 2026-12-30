@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -32,7 +33,7 @@ tool = "algoglyph_state-variable-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/state-variable-filter/algorithm.rhai"
-digest = "sha256:423e9e11574debadf1195f23c758d41710c996d0b6609f193933771b28daccaa"
+digest = "sha256:5a3230514fc85f6b23548f6c6ebe4c9689dbb66006b5cffaa07bbc6392825e2d"
 contract_digest = "sha256:70b16da22a18c2c0733914564a9daa7c7e615226fb20f49500a157d645c19fa6"
 check = true
 

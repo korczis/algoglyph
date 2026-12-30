@@ -143,7 +143,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:87022e610f0e51b8eb9f438381a72cd8f5429a9c4a70a4bc68dbeb381327c04d` |
+| Contract | version 2, `sha256:71dd2f50406edb2d90152dcd76274ab9b3ac06ae4b308c5e500ed148749f07fd` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/plucker-coordinates/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

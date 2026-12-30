@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -54,8 +55,8 @@ tool = "algoglyph_matched-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/matched-filter/algorithm.rhai"
-digest = "sha256:b0db70c024547a6fbcb1d345d9a03e31a180dad801762dafe581967c4c443f57"
-contract_digest = "sha256:c0fc85b8f27c0e022f12358c930d382b7d93e00e8ee6d8163255ed61186d3374"
+digest = "sha256:14480bea49bdf2862c5b6e84e4b1e7077371ec5b2d73d0819b17c001217e8013"
+contract_digest = "sha256:d1a65e81de32460088898a59614ccf667674a4e572c54ccd9b53cd3878b6bff8"
 check = true
 
 [[capability.params]]

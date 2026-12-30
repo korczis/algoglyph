@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -32,7 +33,7 @@ tool = "algoglyph_dynamic-range-compressor"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/dynamic-range-compressor/algorithm.rhai"
-digest = "sha256:04337d28379e69aae403443c6e213cc69165f1b431f37d7fe0de878bf7429dbe"
+digest = "sha256:4872ee605dfe95b2293f5df1b2f6df50b5d34eb8047d196341e921d2c5ddcf82"
 contract_digest = "sha256:5030e17b02cadc03f7fd2779b3430363dd63feb31c790ca2d444fcf4af97d289"
 check = true
 

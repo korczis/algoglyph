@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -32,7 +33,7 @@ tool = "algoglyph_gibbs-sampling"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/gibbs-sampling/algorithm.rhai"
-digest = "sha256:062e699afaf725d356647a347207f482c4a746bd359e2d44951cda480c422ada"
+digest = "sha256:3549b4f6254990d145b74eaa544b3f63a2d99a6a2ef0515552221b5024b59728"
 contract_digest = "sha256:ea18638479ab0f70f69180d306309d2ba5e753110d82a7397421410f33d62b6e"
 check = true
 
