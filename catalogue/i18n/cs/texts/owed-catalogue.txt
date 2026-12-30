@@ -1366,7 +1366,7 @@ funnel-sort.interaction 1
 funnel-sort.misconceptions 1
 funnel-sort.notes 3
 funnel-sort.objectives 3
-gaussian-elimination.claims 6
+gaussian-elimination.claims 5
 gaussian-elimination.complexity 1
 gaussian-elimination.controls 2
 gaussian-elimination.interaction 1
@@ -1756,7 +1756,7 @@ kahn-waves.interaction 1
 kahn-waves.limitations 1
 kahn-waves.motivation 1
 kahn-waves.notes 4
-karatsuba.claims 6
+karatsuba.claims 5
 karatsuba.controls 1
 karatsuba.interaction 1
 karatsuba.links 1
@@ -2567,12 +2567,6 @@ pigeonhole-sort.interaction 1
 pigeonhole-sort.misconceptions 1
 pigeonhole-sort.notes 3
 pigeonhole-sort.objectives 3
-plucker-coordinates.bounds 2
-plucker-coordinates.claims 4
-plucker-coordinates.experiments 4
-plucker-coordinates.interaction 1
-plucker-coordinates.motivation 1
-plucker-coordinates.notes 3
 poincare-section.claims 7
 poincare-section.complexity 1
 poincare-section.interaction 1
@@ -3426,7 +3420,7 @@ strand-sort.interaction 1
 strand-sort.misconceptions 1
 strand-sort.notes 3
 strand-sort.objectives 3
-strassen.claims 8
+strassen.claims 7
 strassen.controls 1
 strassen.interaction 1
 strassen.notes 2

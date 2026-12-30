@@ -659,7 +659,7 @@ texts:
   are parallel: jsou rovnoběžné
   are the same line: jsou tatáž přímka
   The lines in space, and the second line of the pair as seen along the first: Přímky v prostoru a druhá přímka dvojice při pohledu podél první
-  "Pair {0} of {1}: lines {2} and {3} {4}, side product {5}": "Dvojice {0} z {1}: přímky {2} a {3} {4}, stranový součin {5}"
+  "Pair {0} of {1}: lines {2} and {3} {4}, side product {5}": "Dvojice {0} z {1}: přímky {2} a {3} {4}, smíšený součin {5}"
   The bob's track on the floor seen from above, north up: Stopa závaží na podlaze při pohledu shora, sever nahoře
   "{0} state in the trace the script emitted.": Ve stopě, kterou skript vydal, je {0} stav.
   "{0} states in the trace the script emitted.": Ve stopě, kterou skript vydal, {0?je|jsou|je} {0} {0?stav|stavy|stavů}.

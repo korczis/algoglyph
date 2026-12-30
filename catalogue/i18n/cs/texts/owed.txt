@@ -1180,7 +1180,6 @@ Motion
 Move the pointer over the picture
 Moving source (Mach cone)
 Moving source speed (Mach number v / c)
-Multiplications
 Multiplications a sample
 Multiplications against size
 Multiplications against unknowns
