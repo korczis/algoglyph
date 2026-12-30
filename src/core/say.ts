@@ -93,6 +93,11 @@ export class Say {
     return text;
   }
 
+  /** The text's own translation, where a table that came later has one: a pattern was only a guess. */
+  own(text: string, context?: string): string | undefined {
+    return (context && this.exact.get(`${text}@${context}`)) || this.exact.get(text);
+  }
+
   /** The value of a hole: a number in the page's notation, a declared word translated, data as it is. */
   private value(v: string): string {
     if (ONE_NUMBER.test(v)) return czechNumber(v);
@@ -131,7 +136,7 @@ export class Say {
     if (!worded(text) || READOUT.test(text)) {
       const m = READOUT.exec(text);
       if (!m) return undefined;
-      const to = `${m[1]}${czechNumber(m[2])}${m[3]}`;
+      const to = `${m[1]}${czechNumber(m[2])}${m[3] === '%' ? '\u00a0%' : m[3]}`; // 90 %: ninety per cent
       return to === text ? undefined : this.note(to);
     }
     const whole = this.find(text, context);

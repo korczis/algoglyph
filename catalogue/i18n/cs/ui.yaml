@@ -50,7 +50,7 @@ texts:
   Coverage: Pokrytí
   Papers: Články
   Wings: Křídla
-  "% live": "% živých"
+  "% live": " % živých"
   Collapse: Sbalit
   Expand: Rozbalit
   Labs: Laboratoře
@@ -93,7 +93,7 @@ texts:
   wing. Space runs it, arrow keys move between wings.: (křídlo). Mezerník ji spustí, šipky přecházejí mezi křídly.
   "Planned: no plate runs yet": "V plánu: zatím žádná tabule neběží"
   live: živých
-  "% of the": "% křídla"
+  "% of the": " % křídla"
   wing is live: je živých
   All: Všech
   Claude Code, in three steps: Claude Code ve třech krocích
@@ -242,7 +242,7 @@ texts:
   Live plates: Živé tabule
   Planned: V plánu
   Shelves: Police
-  "% of these entries are live": "% těchto položek je živých"
+  "% of these entries are live": " % těchto položek je živých"
   Open,: Otevřít,
   compared: k porovnání
   Showing: Zobrazeno

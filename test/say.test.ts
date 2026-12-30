@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../src/core/catalogue';
 import { areasOf, cut, czechNumber, english, form, holdP5, said, Say, setPage } from '../src/core/say';
-import { holdCanvas } from '../src/core/say-page';
+import { holdCanvas, turned } from '../src/core/say-page';
 import { wrapLines } from '../src/core/wrap';
 // @ts-expect-error a plain module without types
 import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, judgeDebt, judgeShown, judgeTexts, packageTexts, readDebt, readTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords } from '../scripts/lib/say.mjs';
@@ -22,6 +22,26 @@ describe('the lookup', () => {
     expect(say.missing.size).toBe(0);
     expect(say.say('Pick a start', 'canvas')).toBeUndefined();
     expect([...say.missing]).toEqual([['Pick a start', 'canvas']]);
+  });
+  it('gives up what a pattern made of a text for the text\'s own translation, when its table comes later', () => {
+    const say = new Say({ '{0} for {1} points': '{0} pro {1} bodů', 'Heap size': 'Velikost haldy' });
+    const en = ' B n draws for B resamples of n points ';
+    const guess = turned(say, en)!;
+    expect(guess).toEqual({ en, out: ' B n draws pro B resamples of n bodů ', hit: true });
+    expect(turned(say, guess.out, guess)).toBe(guess);
+    say.add({ 'B n draws for B resamples of n points': 'B n losování' });
+    const own = turned(say, guess.out, guess)!;
+    expect(own).toEqual({ en, out: ' B n losování ', hit: true });
+    expect(turned(say, own.out, own)).toEqual(own);
+    expect(turned(say, own.out)).toBeUndefined(); // its own output, seen in another place
+    expect(turned(say, ' ')).toBeUndefined();
+    expect(turned(say, 'Pick a start')).toEqual({ en: 'Pick a start', out: 'Pick a start', hit: false });
+  });
+  it('puts the space of a per cent into a reading that stands alone', () => {
+    const say = new Say({ 'the {0} interval': '{0} interval' });
+    expect(say.say('23.5%')).toBe(`23,5${hard}%`);
+    expect(say.say(`23,5${hard}%`)).toBeUndefined();
+    expect(say.say('the 95% interval')).toBe('95% interval'); // the adjective
   });
   it('takes the context where a word has two translations', () => {
     const say = new Say({ Light: 'Světlý', 'Light@physics': 'Světlo' });

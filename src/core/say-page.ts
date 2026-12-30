@@ -13,21 +13,24 @@ interface Kept { en: string; out: string; hit: boolean }
 
 const contextOf = (el: Element | null) => el?.closest<HTMLElement>('[data-say]')?.dataset.say;
 
+/** What `now` becomes; `kept` is what this place held before, so its own output is never read again. */
+export function turned(say: Say, now: string, kept?: Kept, context?: string): Kept | undefined {
+  const mine = kept?.out === now ? kept : undefined;
+  const en = mine?.en ?? now;
+  const key = tidy(en);
+  // a pattern's guess gives way to the text's own translation once the table that has it is here
+  if (!mine?.hit && (!key || say.wrote(key))) return undefined;
+  const to = mine?.hit ? say.own(key, context) : say.say(key, 'dom', context);
+  if (to === undefined) return mine?.hit ? mine : { en, out: now, hit: false };
+  return { en, out: `${/^\s*/.exec(en)![0]}${to}${/\s*$/.exec(en)![0]}`, hit: true };
+}
+
 /** The document's side: translates what is there and what comes, until `stop`. */
 export function holdPage(say: Say, root: HTMLElement): { again: () => void; stop: () => void } {
   const texts = new WeakMap<Text, Kept>();
   const attributes = new WeakMap<Element, Map<string, Kept>>();
 
-  /** What `now` becomes; `kept` is what this place held before, so its own output is never read again. */
-  const turn = (now: string, kept: Kept | undefined, el: Element | null): Kept | undefined => {
-    const en = kept?.out === now ? kept.en : now;
-    if (kept?.out === now && kept.hit) return kept;
-    const key = tidy(en);
-    if (!key || say.wrote(key)) return undefined;
-    const to = say.say(key, 'dom', contextOf(el));
-    return to === undefined ? { en, out: now, hit: false }
-      : { en, out: `${/^\s*/.exec(en)![0]}${to}${/\s*$/.exec(en)![0]}`, hit: true };
-  };
+  const turn = (now: string, kept: Kept | undefined, el: Element | null) => turned(say, now, kept, contextOf(el));
   const text = (node: Text) => {
     const el = node.parentElement;
     const kept = turn(node.data, texts.get(node), el);
