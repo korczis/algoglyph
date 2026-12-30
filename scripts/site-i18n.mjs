@@ -14,6 +14,7 @@ import { mapHtml, texts } from './lib/html-i18n.mjs';
 import { CODES, DIR, fingerprint, format, judge, LOCALE_DIR, LOCALES, localise, packageTitle, PIVOT, readLocale, readUi, UI_FILE, units } from './lib/site-i18n.mjs';
 import { areaFile, CATALOGUE_FILE, catalogueDebt, catalogueTexts, declared, judgeDebt, judgeFigures, judgeTexts, OWED_FILE, packageTexts, readDebt, readOwed, readTexts, SHOWN_FILE, tables, TEXT_CODES, TEXTS_DIR } from './lib/say.mjs';
 import { judgeHeads, pagesOf, routePage } from './lib/site-pages.mjs';
+import { unfilled, unfilledIn } from './lib/unfilled.mjs';
 import { wings } from './lib/vite-locales.mjs';
 
 const root = process.cwd();
@@ -86,6 +87,8 @@ function check() {
     if (!out.length) { const h = heads(model, map); found.push(...judgeHeads(h).map((e) => `[head] ${e}`)); console.log(`site-i18n: ${l}: ${map.size} units, ${texts(html).size} page texts, ${h.size} page heads`); }
   }
   found.push(...checkTexts(model).map(format));
+  // a text whose template was never filled shows the template to the reader, in either language
+  found.push(...unfilledIn(root).map((u) => `[unfilled] ${u.file}:${u.line}: ${u.piece} was left for a template to fill; write what it stands for`));
   return found;
 }
 
@@ -110,6 +113,8 @@ function controls() {
   if (judgeUi(`${page}<p translate="no">Chrome 149+</p>`, ui, 'cs').length) bad.push('an element marked translate="no" is read');
   if (mapHtml(page, () => undefined) !== page) bad.push('reading a page changes it');
   bad.push(...textControls());
+  if (unfilled('at most {verts(300)} of them').join() !== '{verts(300)}' || unfilled('at most ${n} of them').length !== 1) bad.push('a template left unfilled in a text is not found');
+  if (unfilled('e^{exp(t)} is \\frac{p(x)}{q(x)}, `${HOME}`').length) bad.push('a formula or quoted code is read as an unfilled template');
   const h = heads(model, good());
   if (judgeHeads(h).length) bad.push(`clean heads are refused: ${judgeHeads(h)[0]}`);
   const [file, text] = [...h][0];

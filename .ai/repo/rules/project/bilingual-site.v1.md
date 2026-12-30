@@ -52,6 +52,9 @@ every route was a fragment: a shared link to any plate showed the home page's ti
 - **Figures survive.** Every number with its sign and unit, every mathematical sign and every name of the
   code in the English text stands in its Czech one (`scripts/lib/kept-figures.mjs`); the static gate
   refuses a text that lost one. Recurring terms and the way numbers are written: `docs/CZECH-GLOSSARY.md`.
+- **No template is left unfilled.** A `{verts(300)}` or `${n}` in a README, the catalogue, the blog or the
+  docs is refused in either language, by file and line (`scripts/lib/unfilled.mjs`); braces of a formula
+  and quoted code are not one.
 - **What is owed is on a list that only shrinks**: `owed.txt` by text, `owed-catalogue.txt` by entry and
   field (the catalogue's prose; a package's own Czech is taken by its fingerprint), `owed-shown.txt` by
   shape (what a page shows and nothing declares). After a translation run
@@ -78,4 +81,5 @@ untranslated text of the page and a head that is not whole, so neither can be de
 
 `node scripts/site-i18n.mjs`, `node scripts/site-i18n.mjs --negative-control`,
 `node scripts/site-i18n.mjs --dist dist`, `node scripts/site-i18n-browser.mjs --dist dist` (and `--url`
-on production), `test/site-i18n.test.ts`, `test/say.test.ts`, `test/kept-figures.test.ts`, `cargo test -p algoglyph-cards`.
+on production), `test/site-i18n.test.ts`, `test/say.test.ts`, `test/kept-figures.test.ts`,
+`test/unfilled.test.ts`, `cargo test -p algoglyph-cards`.
