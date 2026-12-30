@@ -1925,6 +1925,11 @@ sources:
     year: 1968
     kind: paper
     url: https://doi.org/10.1145/1468075.1468082
+  - id: shoemake-1998-plucker
+    title: "Plücker coordinate tutorial (Ray Tracing News 11(1))"
+    author: Ken Shoemake
+    year: 1998
+    kind: report
   - id: moller-trumbore-1997
     title: 'Fast, minimum storage ray-triangle intersection (Journal of Graphics Tools 2(1), 21–28)'
     author: T. Möller, B. Trumbore

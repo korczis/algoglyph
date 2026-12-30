@@ -4,7 +4,7 @@
 import type { DataTable } from '../../core/data';
 import type { Params } from '../../core/plate';
 import { gaussian, mulberry32 } from '../../core/random';
-import type { Box, Firm, Input, InputKind, Pt, Seg, Warehouse } from './trace';
+import type { Box, Firm, Input, InputKind, Line3, Pt, Seg, Warehouse } from './trace';
 
 export const W = 1600;
 export const H = 1000;
@@ -25,6 +25,8 @@ export const SHAPE_LABELS: Record<string, string> = {
   comb: 'Comb polygon',
   warehouse: 'Single-block warehouse',
   firms: 'Synthetic competitors',
+  'skew-lines': 'Random lines',
+  'lattice-lines': 'Lattice (meeting, parallel)',
   none: 'Fixed graticule',
 };
 
@@ -35,6 +37,7 @@ export const DEFAULT_SHAPES: Record<InputKind, string[]> = {
   polygon: ['star', 'comb'],
   warehouse: ['warehouse'],
   firms: ['firms'],
+  lines3: ['skew-lines', 'lattice-lines'],
   none: ['none'],
 };
 
@@ -221,6 +224,31 @@ export function polygon(shape: string, m: number, rnd: () => number): Pt[] {
   });
 }
 
+/** Half the side of the cube that holds the lines in space. */
+export const CUBE = 400;
+
+/** n lines in space through two integer points of the cube each. On the lattice the points are a
+ * quarter of the cube's side apart and the directions few, so lines meet, are parallel and repeat. */
+export function lines3(shape: string, n: number, rnd: () => number): Line3[] {
+  const out: Line3[] = [];
+  const lattice = shape === 'lattice-lines';
+  const step = lattice ? CUBE / 2 : 1;
+  const at = () => step * (Math.floor(rnd() * ((2 * CUBE) / step + 1)) - CUBE / step);
+  while (out.length < n) {
+    const [ax, ay, az] = [at(), at(), at()];
+    if (lattice) {
+      const [dx, dy, dz] = [0, 0, 0].map(() => step * (Math.floor(rnd() * 3) - 1));
+      const [bx, by, bz] = [ax + 2 * dx, ay + 2 * dy, az + 2 * dz];
+      if ((dx || dy || dz) && Math.max(...[bx, by, bz].map(Math.abs)) <= CUBE) out.push([ax, ay, az, bx, by, bz]);
+      continue;
+    }
+    const [bx, by, bz] = [at(), at(), at()];
+    // two points close together would show as a dot, not as a line
+    if ((bx - ax) ** 2 + (by - ay) ** 2 + (bz - az) ** 2 >= CUBE ** 2) out.push([ax, ay, az, bx, by, bz]);
+  }
+  return out;
+}
+
 export function warehouse(picks: number, aisles: number, rnd: () => number): Warehouse {
   const gap = 150;
   const xs = Array.from({ length: aisles }, (_, i) => 120 + i * gap);
@@ -262,7 +290,7 @@ export function firms(n: number, centre: { lat: number; lon: number }, rnd: () =
 export const CENTRE = { lat: 50.0875, lon: 14.4214 };
 
 const empty = (kind: InputKind, shape: string, n: number): Input => ({
-  kind, shape, n, box: BOX, points: [], segments: [], polygon: [],
+  kind, shape, n, box: BOX, points: [], segments: [], polygon: [], lines: [],
   rect: { x0: 0, y0: 0, x1: 0, y1: 0 }, point: { x: 0, y: 0 }, warehouse: null, firms: [], centre: CENTRE,
 });
 
@@ -319,6 +347,7 @@ export function makeInput(kind: InputKind, shape: string, n: number, seed: numbe
   if (kind === 'points') inp.points = given ? given.map((q) => ({ ...q })) : points(shape, n, rnd);
   else if (kind === 'segments') inp.segments = segments(shape, n, rnd);
   else if (kind === 'orthogonal') inp.segments = orthogonal(n, rnd, Number(params.horiz ?? 50));
+  else if (kind === 'lines3') inp.lines = lines3(shape, n, rnd);
   else if (kind === 'polygon') {
     inp.polygon = polygon(shape, Number(params.m ?? 24), rnd);
     inp.points = points('uniform', n, rnd);

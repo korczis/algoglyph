@@ -64,6 +64,7 @@ import * as m_ownership_cycles from './ownership-cycles.mjs';
 import * as m_pair_insertion_sort from './pair-insertion-sort.mjs';
 import * as m_path_compression from './path-compression.mjs';
 import * as m_pcg_random from './pcg-random.mjs';
+import * as m_plucker_coordinates from './plucker-coordinates.mjs';
 import * as m_point_in_polygon from './point-in-polygon.mjs';
 import * as m_poisson_grid from './poisson-grid.mjs';
 import * as m_quick_find from './quick-find.mjs';
@@ -154,6 +155,7 @@ export const MODULES = {
   'pair-insertion-sort.mjs': m_pair_insertion_sort,
   'path-compression.mjs': m_path_compression,
   'pcg-random.mjs': m_pcg_random,
+  'plucker-coordinates.mjs': m_plucker_coordinates,
   'point-in-polygon.mjs': m_point_in_polygon,
   'poisson-grid.mjs': m_poisson_grid,
   'quick-find.mjs': m_quick_find,

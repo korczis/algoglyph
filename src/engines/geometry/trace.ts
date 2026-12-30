@@ -8,6 +8,8 @@ import { pack, type Packed } from './track';
 
 export interface Pt { x: number; y: number }
 export interface Seg { a: Pt; b: Pt }
+/** A line in space through two points, x1 y1 z1 x2 y2 z2, directed from the first to the second. */
+export type Line3 = readonly [number, number, number, number, number, number];
 export interface Box { x0: number; y0: number; x1: number; y1: number }
 
 /**
@@ -27,7 +29,7 @@ export type Counts = Record<string, number>;
 
 export interface Frame { marks: Mark[]; counts: Counts; note: string }
 
-export type InputKind = 'points' | 'segments' | 'orthogonal' | 'polygon' | 'warehouse' | 'firms' | 'none';
+export type InputKind = 'points' | 'segments' | 'orthogonal' | 'polygon' | 'warehouse' | 'firms' | 'lines3' | 'none';
 
 export interface Warehouse {
   /** x of each aisle's centre line; picks are walked to along it. */
@@ -50,6 +52,8 @@ export interface Input {
   points: Pt[];
   segments: Seg[];
   polygon: Pt[];
+  /** Lines in space on integer coordinates. */
+  lines: Line3[];
   /** A query rectangle and a query point for range and nearest-neighbour kernels. */
   rect: Box;
   point: Pt;
@@ -86,7 +90,7 @@ export interface Geo {
 }
 
 export type Task = 'intersections' | 'inclusion' | 'simple-polygon' | 'hull' | 'range' | 'hexbin'
-  | 'closest-pair' | 'geofence' | 'delaunay' | 'dbscan' | 'kmeans' | 'rings' | 'projections' | 'pick-path';
+  | 'closest-pair' | 'geofence' | 'delaunay' | 'dbscan' | 'kmeans' | 'rings' | 'projections' | 'pick-path' | 'line-sides';
 
 export interface Outcome {
   /** The kernel's answer, in the shape its task declares; the tests check it. */
