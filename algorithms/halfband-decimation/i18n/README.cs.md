@@ -34,6 +34,13 @@ dvou.
 4. Polovina a dvojice (`pairs`) dají hodnotu; vzorky v sudých vzdálenostech se nikdy nečtou.
 5. Přečti `passes` a `stops`: konstanta má dát jedničku a nejrychlejší střídání nic.
 
+```math
+y = \frac{x_c}{2} + \sum_{k=0}^{K-1} h_k \bigl( x_{c-d_k} + x_{c+d_k} \bigr), \qquad d_k = 2k + 1
+```
+
+Hodnota je polovina prostředního vzorku a k tomu každý z K koeficientů v `side` krát dva vzorky v jeho
+liché vzdálenosti d.
+
 ## Předpoklady
 
 - samples drží 1 až 1024 čísel v mezích ±1e6.

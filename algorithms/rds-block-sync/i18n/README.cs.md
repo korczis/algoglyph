@@ -33,6 +33,13 @@ Stanice posílá své jméno v blocích po 26 bitech: 16 datových a 10, které 
 4. Kde přijde jiný syndrom, najdi jeden shluk do `repair` bitů, který ho vysvětlí, a ty bity obrať zpátky.
 5. Přečti `station` z bloku A a ze skupin typu 0 po dvou písmenech `name`.
 
+```math
+s(x) = w(x) \bmod g(x), \qquad g(x) = x^{10} + x^8 + x^7 + x^5 + x^4 + x^3 + 1
+```
+
+Těch 26 bitů jsou koeficienty mnohočlenu w a syndrom s je to, co zbude po dělení generátorem g, v
+aritmetice, kde jedna a jedna je nula.
+
 ## Předpoklady
 
 - bits je text o 26 až 4096 znacích, každý 0 nebo 1.

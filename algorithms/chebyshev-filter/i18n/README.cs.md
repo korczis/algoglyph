@@ -33,6 +33,12 @@ Zesílení na frekvenci w, je-li okraj pásma 1, je 1/√(1 + e²·T(w)²), kde 
 4. Pro sudý řád ztlum první sekci o zvlnění.
 5. Pošli každý vzorek všemi sekcemi; každá si pro další vzorek nechá dvě čísla.
 
+```math
+k = \tan \frac{\pi f_c}{f_s}
+```
+
+Tady k je tangens úhlu okraje pásma, tedy podílu `cutoff` a `sample_rate` z půl otáčky.
+
 ## Předpoklady
 
 - samples je 1 až 1024 čísel v rozsahu ±1e6 a highpass je true nebo false.

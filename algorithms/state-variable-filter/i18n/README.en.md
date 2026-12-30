@@ -31,6 +31,19 @@ The first integrator is driven by what is left of the sample when `low` and `dam
 3. Half a step of the second integrator with band gives low.
 4. Give both integrators the second half of their step.
 
+```math
+h = \frac{x - (g + R)\,s_1 - s_2}{1 + g\,(g + R)}, \qquad b = s_1 + g\,h, \qquad l = s_2 + g\,b
+```
+
+High, h, is the sample less what the integrators s₁ and s₂ bring, divided by what the ring gives back at
+once; g is the pull and R the damping. Band, b, and low, l, are each an integrator and half a step.
+
+```math
+s_1 \leftarrow b + g\,h, \qquad s_2 \leftarrow l + g\,b
+```
+
+The second half of the step brings each integrator to its value for the next sample.
+
 ## Assumptions
 
 - samples holds 1 to 4096 numbers within ±1e6.

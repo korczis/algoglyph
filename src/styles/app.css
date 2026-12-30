@@ -395,7 +395,9 @@
    breakable), and what is still wider starts at its start, which `safe` keeps in reach */
 .ag-formula[data-formula="set"] .ag-formula-math { display: flex; justify-content: safe center; }
 .ag-formula :is(math:has(.ag-formula-line), math:has(.ag-formula-line) > semantics) { display: block; }
-.ag-formula-line { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 0.5rem; }
+.ag-formula-line { display: flex; flex-wrap: wrap; align-items: baseline; }
+/* the room between two lines; the wide space after a statement may stand on a line of its own, which has no height */
+.ag-formula-line > mrow:not(.ag-formula-line, :has(> mspace:only-child)) { padding-block: 0.25rem; }
 .ag-formula math { flex: 0 1 auto; display: block math; font-family: 'STIX Two Math', math; font-size: 1.25rem; font-style: normal; line-height: normal; color: var(--color-gray-900); }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) .ag-formula math { color: var(--color-white); }
 .ag-markdown a.ag-formula-number { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; color: inherit; text-decoration: none; }

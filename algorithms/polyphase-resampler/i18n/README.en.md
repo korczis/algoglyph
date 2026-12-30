@@ -34,6 +34,14 @@ In principle `up` − 1 zeros go after every sample, the filter runs over the lo
 4. The sum is the output; move on by `down` places.
 5. The `gains` of the phases tell whether a constant stays constant.
 
+```math
+n = \left\lfloor \frac{mM}{L} \right\rfloor, \qquad \varphi = mM \bmod L, \qquad y_m = \sum_j h_{\varphi + jL}\,x_{n-j}
+```
+
+With L for `up` and M for `down`, the place of the output m gives the newest sample n as a quotient and
+the phase φ as a remainder. The output adds up every L-th coefficient from φ on, times the samples from
+n back.
+
 ## Assumptions
 
 - samples holds 1 to 512 numbers and filter 1 to 1024 numbers, all within ±1e6.

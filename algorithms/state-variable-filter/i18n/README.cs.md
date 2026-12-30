@@ -31,6 +31,19 @@ První integrátor pohání to, co ze vzorku zbude po odečtení `low` a `dampin
 3. Půl kroku druhého integrátoru s band dá low.
 4. Dej oběma integrátorům druhou polovinu kroku.
 
+```math
+h = \frac{x - (g + R)\,s_1 - s_2}{1 + g\,(g + R)}, \qquad b = s_1 + g\,h, \qquad l = s_2 + g\,b
+```
+
+High, h, je vzorek minus to, co přinášejí integrátory s₁ a s₂, děleno tím, co smyčka vrátí hned; g je
+pull a R tlumení. Band, b, a low, l, jsou vždy integrátor a půl kroku.
+
+```math
+s_1 \leftarrow b + g\,h, \qquad s_2 \leftarrow l + g\,b
+```
+
+Druhá polovina kroku přivede každý integrátor na hodnotu pro další vzorek.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1e6.

@@ -32,6 +32,12 @@ Každý stupeň nechá svůj výstup běžet za vstupem, tím rychleji, čím vy
 4. Projdi čtyři stupně; každý dá svůj díl vstupu a toho, co drží.
 5. Dej každému stupni druhou polovinu kroku.
 
+```math
+g = \tan \frac{\pi f_c}{f_s}
+```
+
+Pull g je tangens úhlu mezní frekvence, tedy pí krát mezní frekvence děleno vzorkovací.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1e6.

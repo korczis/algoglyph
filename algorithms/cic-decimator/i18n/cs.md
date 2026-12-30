@@ -27,7 +27,7 @@ translates:
   param.samples: "sha256:3ea99cbea8db7095"
   param.stages: "sha256:213670230f378119"
   motivation: "sha256:53c46a0908e70656"
-  steps: "sha256:b1fe997f7001134e"
+  steps: "sha256:e22e7e4656d710ed"
   complexity-interpretation: "sha256:5885482d639dc2c8"
   experiment: "sha256:c01d4cc76d09d676"
   teaching: "sha256:bab04236c228c1a4"
@@ -130,6 +130,13 @@ registry přetékají.
 3. Odečti od ponechané hodnoty tu, která byla ponechaná o `delay` dřív; udělej to jednou za každý stupeň.
 4. Nech každý registr přetočit se na jeho konci; počítej to do `wraps`, ale neopravuj.
 5. Vyděl číslem `gain`, pokud chceš velikost vzorků.
+
+```math
+s_n = s_{n-1} + x_n, \qquad y_m = c_m - c_{m-M}
+```
+
+Průběžný součet přičte každý vzorek k součtu před ním. Rozdíl odečte od ponechané hodnoty c tu, která
+byla ponechaná o M míst dřív, kde M je `delay`.
 
 ## complexity-interpretation
 

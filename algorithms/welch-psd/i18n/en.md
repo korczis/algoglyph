@@ -20,6 +20,14 @@ of something noisy. The hill can only be seen when the ground around it lies sti
 3. Average the squared sizes of all the transforms.
 4. Divide by the rate and by the window's energy, and count the mirror image below zero.
 
+```math
+P_k = \frac{2}{f_s \sum_n w_n^2} \cdot \frac{1}{K} \sum_{j=1}^{K} \lvert X_k^{(j)} \rvert^2
+```
+
+The density at the frequency k is the mean of the squared sizes over the K segments, over the rate and
+the energy of the window w. The 2 counts the mirror image below zero, which the frequency zero and the
+last one do not have.
+
 ## complexity-interpretation
 
 Each segment costs its length times the logarithm of its length. Halving the hop doubles the segments and so

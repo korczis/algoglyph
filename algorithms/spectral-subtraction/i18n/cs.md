@@ -25,7 +25,7 @@ translates:
   param.quiet: "sha256:2d0ea304246fab1d"
   param.samples: "sha256:a5612760a65546b4"
   motivation: "sha256:4b36fec36c8162c6"
-  steps: "sha256:277657109b8c01aa"
+  steps: "sha256:1a0e891e73ff6dd2"
   complexity-interpretation: "sha256:7c8ebb3e999f5028"
   experiment: "sha256:9aacc31fc1d96ff4"
   teaching: "sha256:fca2e81e22e5b74b"
@@ -117,6 +117,13 @@ odečíst ze všeho, co následuje.
 2. Zprůměruj velikost každé frekvence přes rámce, ve kterých nikdo nemluví.
 3. Zeslab každou frekvenci každého rámce o tento průměr, nikdy však pod spodní mez, a fázi nech být.
 4. Transformuj zpět a sečti překrývající se poloviny.
+
+```math
+G_k = \max \left( \beta, 1 - \gamma\,\frac{N_k}{\lvert X_k \rvert} \right)
+```
+
+Zisk G frekvence je jedna minus podíl šumu na její velikosti, vzatý γ-krát (`over`), nikdy však pod
+spodní mezí β. N je tu průměrná velikost šumu.
 
 ## complexity-interpretation
 

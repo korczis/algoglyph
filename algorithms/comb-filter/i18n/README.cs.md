@@ -30,6 +30,13 @@ Linka o `delay` vzorcích drží, co se do ní vložilo. U každého vzorku se v
 2. Vlož vzorek a zisk back krát ten konec.
 3. Vydej to, co se vložilo, a zisk forward krát týž konec.
 
+```math
+u_n = x_n + b\,u_{n-D}, \qquad y_n = u_n + f\,u_{n-D}
+```
+
+Vkládá se u, tedy vzorek plus zisk back b krát konec linky, který se vložil před D vzorky. Ven jde y,
+tedy u plus zisk forward f krát týž konec.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1e6.

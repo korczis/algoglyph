@@ -23,7 +23,7 @@ translates:
   param.forward: "sha256:50151ee63d5cba75"
   param.samples: "sha256:1766ac95c34aad1a"
   motivation: "sha256:a20655116ba2bbc9"
-  steps: "sha256:114eeaf416968f6a"
+  steps: "sha256:f28d1323c03c77be"
   complexity-interpretation: "sha256:4e5cb02f65009975"
   experiment: "sha256:e77caa080228aeb3"
   teaching: "sha256:7c25110a0c82e0ae"
@@ -106,6 +106,13 @@ zná zpoždění, může ho využít: vzít brum i se všemi násobky, rozeznít
 1. Vezmi, co stojí na konci linky.
 2. Vlož vzorek a zisk back krát ten konec.
 3. Vydej to, co se vložilo, a zisk forward krát týž konec.
+
+```math
+u_n = x_n + b\,u_{n-D}, \qquad y_n = u_n + f\,u_{n-D}
+```
+
+Vkládá se u, tedy vzorek plus zisk back b krát konec linky, který se vložil před D vzorky. Ven jde y,
+tedy u plus zisk forward f krát týž konec.
 
 ## complexity-interpretation
 

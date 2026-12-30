@@ -18,11 +18,32 @@ runs where there is room for nothing more.
 
 ## steps
 
-1. Turn the asked frequency into radians a sample, `ω = 2π·frequency/sample_rate`, and take `c = 2·cos ω`.
+1. Turn the asked frequency into radians a sample and take twice the cosine, c.
 2. Start from rest: `s₁ = s₂ = 0`.
-3. For every sample compute `s = x + c·s₁ − s₂`, then move `s₁` into `s₂` and `s` into `s₁`.
-4. After the last one read `power = s₁² + s₂² − c·s₁·s₂`, which is `|X(ω)|²`.
-5. Scale it: `amplitude = 2·√power/N` for the height of a tone, `share = 2·power/(N·Σx²)` for its part of the energy.
+3. For every sample compute the next value `s` from the last two, then move `s₁` into `s₂` and `s` into `s₁`.
+4. After the last one read `power`, the squared magnitude of the transform, off the last two.
+5. Scale it: `amplitude` for the height of a tone, `share` for its part of the energy.
+
+```math
+\omega = \frac{2 \pi f}{f_s}, \qquad c = 2 \cos \omega, \qquad s_n = x_n + c\,s_{n-1} - s_{n-2}
+```
+
+The asked frequency f becomes the angle ω a sample, and c is twice its cosine. Every new value of the
+recursion is the sample plus c times the last value less the one before it.
+
+```math
+\lvert X(\omega) \rvert^2 = s_1^2 + s_2^2 - c\,s_1 s_2
+```
+
+The squared magnitude of the transform at ω comes from the last two values alone: their squares, less c
+times their product.
+
+```math
+A = \frac{2 \sqrt{P}}{N}, \qquad S = \frac{2 P}{N \sum_n x_n^2}
+```
+
+With P for the power and N samples, A is the `amplitude` of the tone, and S is the `share` of the energy
+of the block that it carries.
 
 ## complexity-interpretation
 

@@ -31,6 +31,13 @@ The signal is read in frames of `frame` samples, each half a frame after the las
 3. Weaken every frequency of every frame by that mean, but never below the floor, and keep its phase.
 4. Transform back and add the halves that overlap.
 
+```math
+G_k = \max \left( \beta, 1 - \gamma\,\frac{N_k}{\lvert X_k \rvert} \right)
+```
+
+The gain G of a frequency is one less the share of its magnitude that is noise, taken γ times (`over`),
+but never below the floor β. Here N is the mean magnitude of the noise.
+
 ## Assumptions
 
 - samples holds 4 to 2048 numbers within ±1e6, and the first quiet of them, at least one frame, are noise alone.

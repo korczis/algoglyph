@@ -31,6 +31,19 @@ Each sample passes `stages` allpass stages in a row. A stage keeps one value: `g
 3. Pass on the old value less the gain times the new one.
 4. Give out the sample and the mix times what leaves the last stage.
 
+```math
+u_n = v_n + g_n u_{n-1}, \qquad w_n = u_{n-1} - g_n u_n
+```
+
+In one stage the new value u is what comes in, v, plus the gain of this moment times the old value. What
+it passes on, w, is the old value less the gain times the new one.
+
+```math
+y_n = x_n + m\,c_n
+```
+
+What goes out is the sample plus the mix m times c, which leaves the last stage.
+
 ## Assumptions
 
 - samples holds 1 to 4096 numbers within ±1e6.

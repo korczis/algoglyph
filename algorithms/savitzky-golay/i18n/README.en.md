@@ -32,6 +32,13 @@ Around each sample lies a window of `half` samples to either side. The polynomia
 3. For each sample inside the signal multiply its window by the weights of the middle and add up.
 4. Near an end use the last whole window, and the weights of the place where the sample stands in it.
 
+```math
+y_n = \sum_{i=-h}^{h} w_i x_{n+i}
+```
+
+Inside the signal every value is its window of h samples on either side times the weights of the middle,
+added up.
+
 ## Assumptions
 
 - samples holds 3 to 1024 numbers within ±1e6, half is from 1 to 25, and the window of 2 half + 1 fits the signal.

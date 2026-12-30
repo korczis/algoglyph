@@ -17,11 +17,19 @@ voice is there.
 
 ## steps
 
-1. Take the length of the sample, `envelope = √(i² + q²)`.
+1. Take the length of the sample, the `envelope`.
 2. If there is no carrier yet, start it at this envelope.
 3. Move the carrier towards the envelope by `1/average` of the difference.
-4. The sound is `audio = (envelope − carrier)/carrier`, or nothing where there is no carrier.
+4. The sound, `audio`, is the difference left as a share of the carrier, or nothing where there is no carrier.
 5. At the end read the `depth` off the largest and the smallest envelope.
+
+```math
+e_n = \sqrt{i_n^2 + q_n^2}, \qquad c_n = c_{n-1} + \frac{e_n - c_{n-1}}{N}, \qquad a_n = \frac{e_n - c_n}{c_n}
+```
+
+The envelope e is the length of the sample. The carrier c moves towards it by one part in N of the
+difference, where N is `average`. The sound a is how far the envelope stands above the carrier, as a
+share of the carrier.
 
 ## complexity-interpretation
 

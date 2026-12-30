@@ -28,7 +28,7 @@ translates:
   param.sample_rate: "sha256:f96f4c9d0b0cd276"
   param.start: "sha256:5b02bb588d50f2f3"
   motivation: "sha256:75afc2378a42243d"
-  steps: "sha256:c6d76a392744234e"
+  steps: "sha256:fd9d0e64832c1495"
   complexity-interpretation: "sha256:2f43e7a3539969e4"
   experiment: "sha256:ba0110e0fe835a4a"
   teaching: "sha256:35ce0fb126f90800"
@@ -131,10 +131,16 @@ drží v kroku vlastní oscilátor, šum zprůměruje a krátkou mezeru překlen
 ## steps
 
 1. Otoč vzorek zpět o fázi oscilátoru; úhel, který zbude, je `error` v otáčkách.
-2. Nech frekvenci vzít jeho část: `frequency += ki · error`.
-3. Posuň fázi o frekvenci a pootoč ji o `kp · error`.
+2. Nech frekvenci vzít jeho díl `ki`.
+3. Posuň fázi o frekvenci a pootoč ji o díl `kp` té chyby.
 4. Drž fázi do půl otáčky od nuly.
 5. Po posledním vzorku přečti nalezenou `frequency` a kolik vzorků už je smyčka ustálená (`settled`).
+
+```math
+f_n = f_{n-1} + k_i e_n, \qquad \varphi_{n+1} = \varphi_n + f_n + k_p e_n
+```
+
+Frekvence f vezme z chyby e díl `ki`. Fáze φ se pak posune o novou frekvenci a o díl `kp` téže chyby.
 
 ## complexity-interpretation
 

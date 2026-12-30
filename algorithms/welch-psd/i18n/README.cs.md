@@ -31,6 +31,13 @@ Signál se rozřeže na úseky po `segment` vzorcích, další začíná vždy o
 3. Zprůměruj čtverce velikostí všech převodů.
 4. Vyděl vzorkovací frekvencí a energií okna a započti zrcadlový obraz pod nulou.
 
+```math
+P_k = \frac{2}{f_s \sum_n w_n^2} \cdot \frac{1}{K} \sum_{j=1}^{K} \lvert X_k^{(j)} \rvert^2
+```
+
+Hustota na frekvenci k je průměr čtverců velikostí přes K úseků, dělený vzorkovací frekvencí a energií
+okna w. Dvojka započítává zrcadlový obraz pod nulou, který nulová a poslední frekvence nemají.
+
 ## Předpoklady
 
 - samples je 2 až 4096 čísel v rozsahu ±1e6, aspoň jeden úsek, a rate je od 0,001 do 1e10.

@@ -31,6 +31,12 @@ Kolem každého vzorku leží okno o `half` vzorcích na každou stranu. Prolož
 3. Pro každý vzorek uvnitř signálu vynásob jeho okno vahami prostředku a sečti.
 4. U konce použij poslední celé okno a váhy místa, kde v něm vzorek stojí.
 
+```math
+y_n = \sum_{i=-h}^{h} w_i x_{n+i}
+```
+
+Uvnitř signálu je každá hodnota součtem okna, h vzorků na každé straně, krát váhy prostředku.
+
 ## Předpoklady
 
 - samples je 3 až 1024 čísel v rozsahu ±1e6, half je od 1 do 25 a okno 2 half + 1 se do signálu vejde.

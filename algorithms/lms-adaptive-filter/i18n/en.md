@@ -21,6 +21,14 @@ from these two alone keeps up with the change.
 3. The error is the wanted value less the guess.
 4. Move every weight by the rate times the error times its sample; normalised, over the power of the samples.
 
+```math
+y_n = \sum_i w_i x_{n-i}, \qquad e_n = d_n - y_n, \qquad w_i \leftarrow w_i + \mu\,e_n x_{n-i}
+```
+
+The guess y is every weight times its sample, added up; the error e is the wanted value d less the
+guess. Every weight then moves by the rate μ times the error times its sample. Normalised, μ is divided
+by the sum of the squares of the samples held.
+
 ## complexity-interpretation
 
 One product for each weight to guess and one to learn, so learning doubles the work of the filter and no more.

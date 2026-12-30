@@ -21,6 +21,13 @@ smooth way. Following the peak's own curve leaves it standing.
 3. For each sample inside the signal multiply its window by the weights of the middle and add up.
 4. Near an end use the last whole window, and the weights of the place where the sample stands in it.
 
+```math
+y_n = \sum_{i=-h}^{h} w_i x_{n+i}
+```
+
+Inside the signal every value is its window of h samples on either side times the weights of the middle,
+added up.
+
 ## complexity-interpretation
 
 The fit is paid for once. After it every sample costs one multiplication for each sample of the window, the
