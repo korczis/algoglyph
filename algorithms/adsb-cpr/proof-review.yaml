@@ -1,0 +1,39 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: da10ca807cfe75851091f42267048519f985b1ff84fe8b2f18f0c71595fe353f
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-30'
+verdict: STRONG
+says: >-
+  Over any history of frames an address is believed only after a whole frame of its own within a minute,
+  and a pair is made of the latest two reports at most ten seconds apart. One wrong bit is found and
+  turned back, and two are never taken for one. Gillham's code, the zones of a position report and,
+  under its stated bounds, the mean error of the decoded fixes are proved besides.
+open:
+  - point: >-
+      The four-second theorem asks that the lost report be refused by every table. The plate loses a report
+      when its repair finds no bit to turn, which is another condition.
+    why: >-
+      True. A frame with one wrong bit is refused by the model before it is mended, and the plate mends it.
+      The theorem is about a report that is lost; when the plate loses one is not in it, and the plate's
+      test over forty seeds with frames dropped measures that.
+  - point: >-
+      The receiver tries several readings of one place on the air, takes the first that is accepted and
+      leaves repair for the last. The model judges one reading.
+    why: True. What is proved of a frame that is taken holds for whichever reading that was; the order has no theorem.
+  - point: >-
+      `reply_damaged` keeps the length of the data. Damage to the format can change the length, as from 20
+      to 4, and then other bits are read as the parity.
+    why: >-
+      True, the receiver takes the length from the format it reads. Such a frame still has to pass the rule
+      for replies, which is proved for every frame, short or long.
+  - point: >-
+      The published pair is read by `field`, on numbers, and the receiver's frames by `cut`, on lists of
+      bits. That the two agree is not proved.
+    why: True. Both are the plain reading of bits from the highest; the Rust tests read the same published frames.
+  - point: That the checker's `same_place` holds a result to the newest report has no theorem.
+    why: True. The equivalence proved for `near` is about the zones alone.
+  - point: No theorem leads from the pair a history gives to the fix whose error is bounded.
+    why: >-
+      True, found by the reading before this one. The pairing and the bound are proved apart. That they hold
+      together on the plate's track is measured by its test over forty seeds; the README says so.

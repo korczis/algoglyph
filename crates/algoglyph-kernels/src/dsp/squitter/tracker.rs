@@ -21,6 +21,8 @@ struct Track {
     heard: f64,
     /// When a frame last proved its address by a parity of its own.
     proven: f64,
+    /// When a frame that says the address in the clear last came whole, whoever sent it.
+    whole: f64,
     /// The last even and the last odd report, each with its time.
     reports: [Option<(Cpr, f64)>; 2],
     /// The same from the ground.
@@ -100,6 +102,13 @@ impl Tracker {
         self.tracks.iter().any(|t| t.icao == icao && at - t.proven <= KNOWN_S)
     }
 
+    /// Whether a frame that says this address in the clear came whole within [`KNOWN_S`] before `at`,
+    /// from the aircraft itself or from a ground station that tells of it. Neither a repaired frame
+    /// nor a reply counts.
+    pub fn whole(&self, icao: u32, at: f64) -> bool {
+        self.tracks.iter().any(|t| t.icao == icao && at - t.whole <= KNOWN_S)
+    }
+
     /// Take a message received `at` seconds, a clock that never runs back; the position it
     /// completes: its own report with the newest of the other parity, at most [`PAIRING_S`] old.
     ///
@@ -107,12 +116,23 @@ impl Tracker {
     /// placed in the air is taken; where the receiver's own place is known
     /// ([`Tracker::set_reference`]), each report gives a position by it. With neither there is none.
     pub fn take(&mut self, m: &Message, at: f64) -> Option<(f64, f64)> {
+        if matches!(m.df, 11 | 17 | 18) && m.interrogator == 0 {
+            let i = self.slot(m.icao, at);
+            self.tracks[i].whole = at;
+            if m.proves_address() {
+                self.tracks[i].proven = at;
+            }
+        }
+        self.take_repaired(m, at)
+    }
+
+    /// The same for a message of which a bit was turned to make its parity hold: that is a guess, and
+    /// proves no address. Noise is repaired into some address more often than it holds by itself, and
+    /// each address believed lets in the replies noise makes of it.
+    pub fn take_repaired(&mut self, m: &Message, at: f64) -> Option<(f64, f64)> {
         let i = self.slot(m.icao, at);
         let t = &mut self.tracks[i];
         t.heard = at;
-        if matches!(m.df, 11 | 17 | 18) && m.interrogator == 0 {
-            t.proven = at;
-        }
         if let Some(s) = m.surface {
             t.surface[usize::from(s.report.odd)] = Some((s.report, at));
             if let Some(Here(here)) = self.here {
@@ -141,6 +161,7 @@ impl Tracker {
             icao,
             heard: at,
             proven: f64::NEG_INFINITY,
+            whole: f64::NEG_INFINITY,
             reports: [None; 2],
             surface: [None; 2],
         };
@@ -228,6 +249,25 @@ mod tests {
         t.take(&at(0, false), 1.0);
         assert_eq!(t.take(&at(65_536, true), 1.0), None);
         assert_eq!(t.aloft, last);
+    }
+
+    #[test]
+    fn a_repaired_message_places_an_aircraft_and_proves_no_address() {
+        let (even, odd) = (read("8D40621D58C382D690C8AC2863A7"), read("8D40621D58C386435CC412692AD6"));
+        let mut t = Tracker::new();
+        assert_eq!(t.take_repaired(&even, 0.0), None);
+        assert!(t.take_repaired(&odd, 1.0).is_some());
+        assert!(t.knows(odd.icao) && !t.proven(odd.icao, 1.0) && !t.whole(odd.icao, 1.0));
+        // nor does it take back what a whole one proved, or make it last longer
+        t.take(&even, 2.0);
+        t.take_repaired(&odd, 50.0);
+        assert!(t.proven(odd.icao, 2.0 + KNOWN_S) && !t.proven(odd.icao, 2.1 + KNOWN_S));
+        assert!(t.whole(odd.icao, 2.0 + KNOWN_S) && !t.whole(odd.icao, 2.1 + KNOWN_S));
+        // a ground station's word of an aircraft is whole too, and proves nothing of what it sends itself
+        let mut told = even;
+        (told.df, told.icao, told.control) = (18, 7, Some(crate::dsp::squitter::Control::Tisb));
+        t.take(&told, 3.0);
+        assert!(t.whole(7, 3.0) && !t.proven(7, 3.0) && !t.whole(8, 3.0));
     }
 
     #[test]

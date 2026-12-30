@@ -150,7 +150,11 @@
 //!                                               one's last 7 are 0), then the callsign's 8
 //!                                               characters (0 without one)
 //!   ag_dsp_mode_s_count(h, what) -> f64         since new: 0 places like a preamble, 1 frames,
-//!                                               2 frames with a repaired bit; NaN otherwise
+//!                                               2 frames with a repaired bit, and those let go:
+//!                                               3 replies too unsure, 4 replies of an address nobody
+//!                                               proved, 5 answers to one interrogator of an aircraft
+//!                                               not heard before, 6 frames too unsure for a
+//!                                               repair; NaN otherwise
 //!   ag_dsp_mode_s_latency(h) -> u32             the samples after a frame's last until it is out
 //!
 //!   ag_dsp_modem_new(rate, offset)              a live receiver of any modulation, offset Hz from
@@ -959,6 +963,10 @@ pub extern "C" fn ag_dsp_mode_s_count(h: u32, what: u32) -> f64 {
             0 => c.preambles as f64,
             1 => c.frames as f64,
             2 => c.repaired as f64,
+            3 => c.doubtful as f64,
+            4 => c.unproven as f64,
+            5 => c.interrogated as f64,
+            6 => c.unmended as f64,
             _ => f64::NAN,
         }
     })
@@ -1564,7 +1572,8 @@ mod tests {
         assert_eq!((rows[speed][15], rows[speed][16]), (640.0, 0.0));
         assert!(ag_dsp_mode_s_count(rx, 0) >= rows.len() as f64);
         assert!(ag_dsp_mode_s_count(rx, 2) <= rows.len() as f64);
-        assert!(ag_dsp_mode_s_count(rx, 3).is_nan() && ag_dsp_mode_s_latency(rx) > 4096);
+        assert!((3..7).all(|what| ag_dsp_mode_s_count(rx, what) >= 0.0));
+        assert!(ag_dsp_mode_s_count(rx, 7).is_nan() && ag_dsp_mode_s_latency(rx) > 4096);
         assert!(ag_dsp_output(rx).is_null() && ag_dsp_level(rx).is_nan());
 
         for other in [sky, 9_999] {

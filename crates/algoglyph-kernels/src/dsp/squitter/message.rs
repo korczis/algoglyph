@@ -67,7 +67,8 @@ pub fn length(df: u8) -> Option<usize> {
 
 impl Message {
     /// Read a frame of format 11 (7 bytes), 17 or 18 (14 bytes). `None` for another format or
-    /// length, or where the parity does not hold.
+    /// length, where the parity does not hold, and for a format 18 of control field 4 or 7: what
+    /// stands there in the place of the address is not known here, nor to dump1090 (mode_s.c).
     pub fn read(frame: &[u8]) -> Option<Self> {
         let df = frame.first()? >> 3;
         let long = matches!(df, 17 | 18);
@@ -82,17 +83,32 @@ impl Message {
         m.interrogator = left as u8;
         let code = field(frame, 5, 3);
         if df == 18 {
-            m.control = Some(Control::read(code));
+            let control = Control::read(code);
+            if matches!(control, Control::Management | Control::Reserved) {
+                return None;
+            }
+            m.control = Some(control);
         } else {
             let capability = Capability::read(code);
             m.capability = Some(capability);
             m.on_ground = capability.on_ground();
         }
-        // three kinds of format 18 lay their bits out another way
-        if long && !matches!(m.control, Some(Control::TisbCoarse | Control::Management | Control::Reserved)) {
+        // a coarse position lays its bits out another way
+        if long && m.control != Some(Control::TisbCoarse) {
             m.squitter(frame);
         }
         Some(m)
+    }
+
+    /// Whether its parity proves that an aircraft of this address is there: it is sent by the
+    /// aircraft itself, under its ICAO address, and to no single interrogator. Of format 18 that is
+    /// control field 0 alone; the others tell of somebody else or may give another number.
+    pub fn proves_address(&self) -> bool {
+        match self.df {
+            11 | 17 => self.interrogator == 0,
+            18 => self.control == Some(Control::Adsb),
+            _ => false,
+        }
     }
 
     fn empty(df: u8, icao: u32) -> Self {
@@ -306,11 +322,15 @@ mod tests {
     }
 
     /// The same frame in a format 18 of this control field.
-    fn from_the_ground(mut f: [u8; LONG], control: u8) -> Message {
+    fn from_the_ground(f: [u8; LONG], control: u8) -> Message {
+        under(f, control).unwrap()
+    }
+
+    fn under(mut f: [u8; LONG], control: u8) -> Option<Message> {
         f[0] = 18 << 3 | control;
         let parity = crc24(&f[..11]);
         f[11..].copy_from_slice(&parity.to_be_bytes()[1..]);
-        Message::read(&f).unwrap()
+        Message::read(&f)
     }
 
     #[test]
@@ -392,9 +412,17 @@ mod tests {
             let m = from_the_ground(f, code);
             assert_eq!((m.control, m.capability, m.on_ground, m.utc), (Some(control), None, Some(true), utc));
         }
-        for code in [3, 4, 7] {
-            let m = from_the_ground(f, code);
-            assert_eq!((m.control, m.surface, m.type_code), (Some(Control::read(u32::from(code))), None, 0));
-        }
+        let coarse = from_the_ground(f, 3);
+        assert_eq!((coarse.control, coarse.surface, coarse.type_code), (Some(Control::TisbCoarse), None, 0));
+    }
+
+    #[test]
+    fn only_an_aircraft_that_speaks_for_itself_proves_its_address() {
+        let f = sent(6, &[(7, 0), (1, 0), (7, 0), (1, 1), (35, 0)]);
+        assert!(Message::read(&f).unwrap().proves_address() && read("5D484FDEA248F5").interrogator == 22);
+        assert!(!read("5D484FDEA248F5").proves_address() && !Message::reply(&[0; SHORT], |_| true).unwrap().proves_address());
+        let said: Vec<Option<bool>> = (0..8).map(|c| under(f, c).map(|m| m.proves_address())).collect();
+        let (yes, no) = (Some(true), Some(false));
+        assert_eq!(said, [yes, no, no, no, None, no, no, None], "4 and 7 hold no address that is known of");
     }
 }

@@ -60,6 +60,9 @@ node scripts/lean-review.mjs --negative-control
 step "Rust kernels (native tests, wasm32 build)"
 scripts/wasm.sh
 
+step "Mode S against noise (five minutes with 512 aircraft known, a bound reckoned beforehand)"
+cargo test --quiet --release -p algoglyph-kernels --no-default-features --features dsp-capability --locked --lib -- --ignored --nocapture --test-threads=1 long_noise
+
 step "Rust runtime and CLI (every capability on every interface; the manifest current)"
 scripts/kernel-alone.sh
 cargo test -p algoglyph-cli -p algoglyph-runtime -p algoglyph-lab --locked
