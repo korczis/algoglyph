@@ -213,10 +213,12 @@ impl Channelizer {
         &self.plan
     }
 
-    /// Append the channel at [`COMPOSITE_RATE`] to `out`.
+    /// Append the channel at [`COMPOSITE_RATE`] to `out`. A sample that is no number, or past
+    /// [`super::MAX_SAMPLE`], counts as silence: this is the one way into every receiver of a
+    /// channel, and what follows it averages.
     pub fn process(&mut self, iq: &[C32], out: &mut Vec<C32>) {
         self.a.clear();
-        self.a.extend_from_slice(iq);
+        self.a.extend(iq.iter().map(|x| x.or_silence()));
         self.nco.mix(&mut self.a);
         for st in &mut self.stages {
             self.b.clear();

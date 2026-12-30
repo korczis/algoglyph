@@ -43,8 +43,6 @@ const MISFIT: f32 = 0.25;
 const TRIES: usize = 4;
 /// A bit is repaired only when no more than this many were as doubtful.
 const DOUBTFUL: usize = 6;
-/// A sample past this, or not a number, counts as silence.
-const MAX_SAMPLE: f32 = 1e15;
 
 /// A frame received.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -314,9 +312,7 @@ impl ModeSReceiver {
             let (now, later) = iq.split_at(iq.len().min(HOP - self.filled));
             let at = self.len - 1 + self.filled;
             for (to, x) in self.raw[at..].iter_mut().zip(now) {
-                // false for NaN too
-                let good = (x.re.abs() <= MAX_SAMPLE) & (x.im.abs() <= MAX_SAMPLE);
-                *to = if good { *x } else { C32::default() };
+                *to = x.or_silence();
             }
             self.filled += now.len();
             if self.filled == HOP {

@@ -1058,6 +1058,39 @@ mod tests {
         unsafe { core::ptr::copy_nonoverlapping(iq.as_ptr() as *const f32, p, 2 * iq.len()) };
     }
 
+    /// The host's samples come through this door unread, so the door is where it has to hold.
+    #[test]
+    fn a_bad_sample_from_the_host_silences_no_receiver() {
+        let station = |m, deviation| {
+            let mut iq = Vec::new();
+            synth::Transmitter::new(400_000.0, m, 0.0, -20.0, 1_000.0, deviation).process(400_000, &mut iq);
+            iq
+        };
+        use synth::Modulation::{Am, Nfm, Wfm};
+        let receivers = [
+            (ag_dsp_wfm_new(400_000, 0.0, 50.0, fm::CHANNEL_PASS, fm::CHANNEL_STOP), station(Wfm, 40_000.0)),
+            (ag_dsp_nfm_new(400_000, 0.0, 6_000.0, 5_000.0, 3_000.0), station(Nfm, 2_500.0)),
+            (ag_dsp_am_new(400_000, 0.0, 9_000.0), station(Am, 0.5)),
+        ];
+        for (k, (h, mut iq)) in receivers.into_iter().enumerate() {
+            assert_ne!(h, 0);
+            iq[100_000] = C32::new(f32::NAN, 0.0);
+            iq[100_001] = C32::new(0.0, f32::INFINITY);
+            let mut last = 0.0;
+            for block in iq.chunks(40_000) {
+                write_f32(h, block);
+                let n = ag_dsp_run(h, block.len()) as usize;
+                assert!(n > 0);
+                // SAFETY: the output holds the n samples the run just gave.
+                let out = unsafe { core::slice::from_raw_parts(ag_dsp_output(h), n) };
+                assert!(out.iter().all(|v| v.is_finite()), "{k}");
+                last = out.iter().fold(0f32, |a, v| a.max(v.abs()));
+            }
+            assert!(last > 0.1 && ag_dsp_level(h).is_finite(), "{k}: {last}");
+            ag_dsp_free(h);
+        }
+    }
+
     #[test]
     fn the_abi_gives_what_the_receiver_gives() {
         let iq = scene();
