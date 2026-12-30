@@ -1,0 +1,192 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "crc-division",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "crc-message-bytes",
+          "statement": "message is a list of at most 256 bytes, each an integer from 0 to 255."
+        },
+        {
+          "id": "crc-model-fits-width",
+          "statement": "width is an integer from 3 to 32, and poly, init and final_xor are integers below 2^width, with poly at least 1."
+        }
+      ],
+      "oracle": "crc-division-reference",
+      "properties": [
+        "crc-matches-table-method",
+        "crc-quotient-multiplies-back",
+        "crc-check-from-remainder",
+        "crc-work-counted"
+      ],
+      "trace": {
+        "path": "quotient",
+        "adapter": "crc-quotient-bits"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that the quotient times the generator plus the remainder is the dividend, that only one pair of quotient and remainder is, and that an error goes unseen exactly when it leaves no remainder, and states each reference case to Lean; nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.CrcDivision",
+          "title": "CRC as polynomial division, the reference cases stated to Lean",
+          "statement": "crc {width} {poly} {init} {reflect} {final_xor} {message} = {check}",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "window ^= generator;",
+          "replace": "window ^= generator ^ 1;"
+        },
+        "editViolates": "crc-quotient-multiplies-back",
+        "editLabel": "the product with the generator",
+        "stepWord": "Step",
+        "lieViolates": [
+          "crc-matches-table-method",
+          "crc-quotient-multiplies-back"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Divide the message bits followed by w zero bits by the generator x^w plus the model's polynomial over GF(2).",
+        "XOR the generator in wherever the leading bit is 1, and move on where it is 0.",
+        "Check the published check values of CRC-8, CRC-16/CCITT-FALSE, CRC-24/OpenPGP and CRC-32 on 123456789."
+      ],
+      "misconceptions": [
+        "A CRC protects against tampering; it is linear, so anyone can change a message and correct its check value.",
+        "A matching check value proves the message arrived intact; every error that the generator divides goes unseen."
+      ],
+      "exercises": [
+        {
+          "id": "forget-the-start",
+          "prompt": "Leave the register's start out of the dividend, then run it and read which properties the independent oracle names. With a start of zero nobody would notice.",
+          "input": {
+            "message": [
+              49,
+              50,
+              51
+            ],
+            "width": 16,
+            "poly": 4129,
+            "init": 65535,
+            "reflect": false,
+            "final_xor": 0
+          },
+          "mutations": [
+            {
+              "find": "bits[k] ^= (input.init >> (w - 1 - k)) & 1;",
+              "replace": "bits[k] ^= 0;"
+            }
+          ],
+          "violates": [
+            "crc-matches-table-method",
+            "crc-quotient-multiplies-back"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same omission with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "message": [
+              49,
+              50,
+              51
+            ],
+            "width": 16,
+            "poly": 4129,
+            "init": 65535,
+            "reflect": false,
+            "final_xor": 0
+          },
+          "mutations": [
+            {
+              "find": "bits[k] ^= (input.init >> (w - 1 - k)) & 1;",
+              "replace": "bits[k] ^= 0;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "crc-matches-table-method",
+            "crc-quotient-multiplies-back"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n w) bit operations for n message bits and a w-bit generator"
+  },
+  "declarations_digest": "sha256:ac60c3f0a5855ecd119ad8a4b76c981e468d451163f84fe80bd127c7d04ce032",
+  "sources": {
+    "entry": "sha256:c8e5580cea9cd2f48929e77639c6476e83c731f5ebad7e50b08038504bbbc637",
+    "rhai": "sha256:47c3a88f18232370a258956f6ed80c5b29eeeb773da5b8498a2cf1271c42b6ec",
+    "cases": "sha256:1cc30b1e49e36bc888f0326810f4fb76e75e234bbc6bdd4bbf89db7c2bbc45aa",
+    "readme": "sha256:c8e5580cea9cd2f48929e77639c6476e83c731f5ebad7e50b08038504bbbc637",
+    "lean": "sha256:dbf1138a4967b4cb9b651d0216f1621f8525c41438ed4bdf54f6e1fa83e94e48"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:cfb459644786548f85b21e68ea04e0dcd512d222aee0874ea700f4408de02a4f"
+    }
+  },
+  "registry": {
+    "validators": [
+      "crc-message-bytes",
+      "crc-model-fits-width"
+    ],
+    "oracle": "crc-division-reference",
+    "properties": [
+      "crc-matches-table-method",
+      "crc-quotient-multiplies-back",
+      "crc-check-from-remainder",
+      "crc-work-counted"
+    ],
+    "adapter": "crc-quotient-bits"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/crc-division/algorithm.lean",
+      "digest": "sha256:dbf1138a4967b4cb9b651d0216f1621f8525c41438ed4bdf54f6e1fa83e94e48",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:ac60c3f0a5855ecd119ad8a4b76c981e468d451163f84fe80bd127c7d04ce032"
+    }
+  ],
+  "digest": "sha256:a2074c5563e8df9c013e5f3c85d96f2b521f1555754ab4d9811483c50bca989a"
+}

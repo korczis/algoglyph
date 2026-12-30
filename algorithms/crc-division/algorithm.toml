@@ -11,17 +11,147 @@ taxonomy = "strings/cryptology"
 [parts]
 readme = true
 manifest = true
-rhai = false
-lean = false
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+rhai = true
+lean = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
-tests = false
+tests = true
 benches = true
 
 [flow]
-block = false
-reason = "no capability computes it"
+block = true
+
+[[flow.inputs]]
+id = "message"
+label = "Message"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["check", "remainder", "steps", "xors"]
+
+[[flow.outputs]]
+id = "quotient"
+label = "Quotient"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "final_xor"
+label = "Final xor"
+kind = "range"
+min = 0
+max = 4294967295
+step = 1
+value = 0
+
+[[flow.params]]
+key = "init"
+label = "Init"
+kind = "range"
+min = 0
+max = 4294967295
+step = 1
+value = 0
+
+[[flow.params]]
+key = "poly"
+label = "Poly"
+kind = "range"
+min = 1
+max = 4294967295
+step = 1
+value = 7
+
+[[flow.params]]
+key = "reflect"
+label = "Reflect"
+kind = "toggle"
+value = false
+
+[[flow.params]]
+key = "width"
+label = "Width w"
+kind = "range"
+min = 3
+max = 32
+step = 1
+value = 8
+
+[capability]
+id = "algoglyph.crc-division"
+tool = "algoglyph_crc-division"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/crc-division/algorithm.rhai"
+digest = "sha256:47c3a88f18232370a258956f6ed80c5b29eeeb773da5b8498a2cf1271c42b6ec"
+contract_digest = "sha256:cfb459644786548f85b21e68ea04e0dcd512d222aee0874ea700f4408de02a4f"
+check = true
+
+[[capability.params]]
+default = 0
+help = "XORed into the result, below 2^w"
+label = "Final xor"
+max = 4294967295
+min = 0
+path = "final_xor"
+type = "integer"
+
+[[capability.params]]
+default = 0
+help = "the register's start, below 2^w"
+label = "Init"
+max = 4294967295
+min = 0
+path = "init"
+type = "integer"
+
+[[capability.params]]
+default = [49, 50, 51, 52, 53, 54, 55, 56, 57]
+help = "the message's bytes, each 0 to 255"
+label = "Message"
+max_items = 256
+path = "message"
+type = "json"
+
+[[capability.params]]
+default = 7
+help = "the generator without its leading x^w, below 2^w"
+label = "Poly"
+max = 4294967295
+min = 1
+path = "poly"
+type = "integer"
+
+[[capability.params]]
+default = false
+help = "take each byte least significant bit first, and reverse the remainder"
+label = "Reflect"
+path = "reflect"
+type = "boolean"
+
+[[capability.params]]
+default = 8
+label = "Width w"
+max = 32
+min = 3
+path = "width"
+type = "integer"
+
+[[capability.views]]
+keys = ["check", "remainder", "steps", "xors"]
+kind = "readouts"
+
+[[capability.views]]
+key = "quotient"
+kind = "chart"

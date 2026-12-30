@@ -1,0 +1,19 @@
+{
+  "requests": [
+    {"id":"empty-message","input":{"message":[],"width":8,"poly":7,"init":165,"reflect":false,"final_xor":0}},
+    {"id":"narrow-reflected","input":{"message":[49,50],"width":5,"poly":5,"init":31,"reflect":true,"final_xor":31}},
+    {"id":"wide-init-over-a-short-message","input":{"message":[255],"width":32,"poly":79764919,"init":4294967295,"reflect":true,"final_xor":4294967295}},
+    {"id":"refused-poly-too-wide","input":{"message":[1],"width":8,"poly":256,"init":0,"reflect":false,"final_xor":0},"refused":"poly, init and final_xor are below 2^width"},
+    {"id":"refused-not-a-byte","input":{"message":[256],"width":8,"poly":7,"init":0,"reflect":false,"final_xor":0},"refused":"a byte is 0 to 255"}
+  ],
+  "lies": [
+    {"id":"wrong-check","input":{"message":[1],"width":8,"poly":7,"init":0,"reflect":false,"final_xor":0},"set":{"/check":6}},
+    {"id":"check-too-wide","input":{"message":[1],"width":8,"poly":7,"init":0,"reflect":false,"final_xor":0},"set":{"/check":263}},
+    {"id":"wrong-remainder","input":{"message":[1],"width":8,"poly":7,"init":0,"reflect":false,"final_xor":0},"set":{"/remainder":6}},
+    {"id":"remainder-too-wide","input":{"message":[1],"width":8,"poly":7,"init":0,"reflect":false,"final_xor":0},"set":{"/remainder":263}},
+    {"id":"wrong-steps","input":{"message":[1],"width":8,"poly":7,"init":0,"reflect":false,"final_xor":0},"set":{"/steps":9}},
+    {"id":"wrong-xors","input":{"message":[1],"width":8,"poly":7,"init":0,"reflect":false,"final_xor":0},"set":{"/xors":8}},
+    {"id":"wrong-quotient","input":{"message":[1],"width":8,"poly":7,"init":0,"reflect":false,"final_xor":0},"set":{"/quotient/0":1}},
+    {"id":"quotient-not-a-bit","input":{"message":[1],"width":8,"poly":7,"init":0,"reflect":false,"final_xor":0},"set":{"/quotient/0":2}}
+  ]
+}

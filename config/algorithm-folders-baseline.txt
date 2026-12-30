@@ -167,7 +167,6 @@ ips4o
 ising-model
 isotonic-calibration
 jaro-winkler
-josephus-circle
 k-means-plus-plus
 k-way-merge-sort
 kahn-waves

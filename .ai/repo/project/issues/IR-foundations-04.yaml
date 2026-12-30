@@ -6,13 +6,11 @@ title: "Foundations: Rhai and Lean, batch 4"
 slug: foundations-rhai-packages-batch-4
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: circular-queue, josephus-circle, ruler-drawing."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: circular-queue, ruler-drawing."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/circular-queue
   - algorithms/circular-queue/README.md
-  - algorithms/josephus-circle
-  - algorithms/josephus-circle/README.md
   - algorithms/ruler-drawing
   - algorithms/ruler-drawing/README.md
 depends_on: []

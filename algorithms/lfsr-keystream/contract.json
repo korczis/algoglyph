@@ -1,0 +1,201 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "lfsr-keystream",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "lfsr-register-valid",
+          "statement": "width is an integer from 3 to 16, the taps are distinct integers from 1 to the width with the width among them, and the state is an integer from 1 to 2^width - 1."
+        },
+        {
+          "id": "lfsr-message-bytes",
+          "statement": "message is a list of at most 256 bytes, each an integer from 0 to 255."
+        }
+      ],
+      "oracle": "lfsr-keystream-reference",
+      "properties": [
+        "lfsr-keystream-matches-cells",
+        "lfsr-cipher-decrypts",
+        "lfsr-period-is-first-return",
+        "lfsr-period-bound"
+      ],
+      "trace": {
+        "path": "keystream",
+        "adapter": "lfsr-keystream-bits"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves that a period the check accepts is the least one, for any step function, and that encrypting twice gives the message back, and states the keystream and the least period of each reference case to Lean; nothing proves that algorithm.rhai computes that model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.LfsrKeystream",
+          "title": "Linear-feedback shift register, the reference cases stated to Lean",
+          "statement": "keystream {width} {taps} (8 * ({message} : List Nat).length) {state} = {keystream} ∧ isPeriod (step {width} {taps}) {state} {period} = true",
+          "proof": "by decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "x ^= x >> 1;",
+          "replace": "x ^= 0;"
+        },
+        "editViolates": "lfsr-keystream-matches-cells",
+        "editLabel": "the bits that leave",
+        "stepWord": "Shift",
+        "lieViolates": [
+          "lfsr-keystream-matches-cells",
+          "lfsr-cipher-decrypts",
+          "lfsr-period-is-first-return"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Shift the register once per step, the leaving bit the keystream and the entering bit the XOR of the taps.",
+        "XOR the keystream with the message bits to encrypt, and again to decrypt.",
+        "See a primitive feedback polynomial visit every non-zero state once, period 2^w − 1."
+      ],
+      "misconceptions": [
+        "A long period is not secrecy; being linear, the keystream is predictable from 2w of its bits.",
+        "Any set of taps gives the full period; only a primitive feedback polynomial does."
+      ],
+      "exercises": [
+        {
+          "id": "forget-one-fold",
+          "prompt": "Drop one of the four folds, so that some taps no longer reach the feedback bit, then run it and read which properties the independent oracle names.",
+          "input": {
+            "width": 8,
+            "taps": [
+              8,
+              6,
+              5,
+              4
+            ],
+            "state": 103,
+            "message": [
+              107,
+              101,
+              121
+            ]
+          },
+          "mutations": [
+            {
+              "find": "x ^= x >> 1;",
+              "replace": "x ^= 0;"
+            }
+          ],
+          "violates": [
+            "lfsr-keystream-matches-cells",
+            "lfsr-cipher-decrypts",
+            "lfsr-period-is-first-return"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same missing fold with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "width": 8,
+            "taps": [
+              8,
+              6,
+              5,
+              4
+            ],
+            "state": 103,
+            "message": [
+              107,
+              101,
+              121
+            ]
+          },
+          "mutations": [
+            {
+              "find": "x ^= x >> 1;",
+              "replace": "x ^= 0;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "lfsr-keystream-matches-cells",
+            "lfsr-cipher-decrypts",
+            "lfsr-period-is-first-return"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) per keystream bit; period 2^w − 1 for a primitive feedback polynomial"
+  },
+  "declarations_digest": "sha256:38f5aa74c3f7529966b25eb65f232e9fdacfeafce02803f85d24da8321b1fedb",
+  "sources": {
+    "entry": "sha256:da8a61750ad931722b3e8e33aca20e473ff0d2a9afde4b986dd200b9851d734a",
+    "rhai": "sha256:60df9e70aeaf31a8dc734edc0cd89235d50faaa8a4686c8754e999a3699d09df",
+    "cases": "sha256:8e394decb8562d6e1bb213b203db0e3f05cc97c83219878139175b5b33fc3a29",
+    "readme": "sha256:da8a61750ad931722b3e8e33aca20e473ff0d2a9afde4b986dd200b9851d734a",
+    "lean": "sha256:c704bdff0b723e8d7c7459e94afef430913e2ec6309a61d3ea29cd2e87aff8c7"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:d9ab9b0910b7c6592e9ab6c676e6d5872d737ae922d6c9499edd98c5b3f52624"
+    }
+  },
+  "registry": {
+    "validators": [
+      "lfsr-register-valid",
+      "lfsr-message-bytes"
+    ],
+    "oracle": "lfsr-keystream-reference",
+    "properties": [
+      "lfsr-keystream-matches-cells",
+      "lfsr-cipher-decrypts",
+      "lfsr-period-is-first-return",
+      "lfsr-period-bound"
+    ],
+    "adapter": "lfsr-keystream-bits"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/lfsr-keystream/algorithm.lean",
+      "digest": "sha256:c704bdff0b723e8d7c7459e94afef430913e2ec6309a61d3ea29cd2e87aff8c7",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:38f5aa74c3f7529966b25eb65f232e9fdacfeafce02803f85d24da8321b1fedb"
+    }
+  ],
+  "digest": "sha256:6acecbee8dcedeb77e9ef7e08ad1bcb64f11c93e5c580bdca4209af45664a564"
+}

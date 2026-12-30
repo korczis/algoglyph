@@ -1,0 +1,22 @@
+{
+  "requests": [
+    {"id":"empty-message","input":{"width":5,"taps":[5,3],"state":17,"message":[]}},
+    {"id":"longest-register","input":{"width":16,"taps":[16,15,13,4],"state":65535,"message":[104,105]}},
+    {"id":"all-ones-stay","input":{"width":3,"taps":[3],"state":7,"message":[85]}},
+    {"id":"refused-tap-twice","input":{"width":4,"taps":[4,4],"state":1,"message":[0]},"refused":"the taps are distinct numbers from 1 to the width"},
+    {"id":"refused-tap-outside","input":{"width":4,"taps":[4,5],"state":1,"message":[0]},"refused":"the taps are distinct numbers from 1 to the width"},
+    {"id":"refused-no-tap-at-the-width","input":{"width":4,"taps":[3],"state":1,"message":[0]},"refused":"the width is one of the taps"},
+    {"id":"refused-state-too-wide","input":{"width":4,"taps":[4,3],"state":16,"message":[0]},"refused":"the starting state is below 2^width"},
+    {"id":"refused-not-a-byte","input":{"width":4,"taps":[4,3],"state":1,"message":[256]},"refused":"a byte is 0 to 255"}
+  ],
+  "lies": [
+    {"id":"wrong-bit-of-the-state","input":{"width":4,"taps":[4,3],"state":1,"message":[0,0]},"set":{"/keystream/0":0}},
+    {"id":"wrong-bit-of-the-recurrence","input":{"width":4,"taps":[4,3],"state":1,"message":[0,0]},"set":{"/keystream/9":1}},
+    {"id":"keystream-too-short","input":{"width":4,"taps":[4,3],"state":1,"message":[0,0]},"set":{"/keystream":[1]}},
+    {"id":"wrong-cipher","input":{"width":4,"taps":[4,3],"state":1,"message":[0,0]},"set":{"/cipher/0":0}},
+    {"id":"not-a-return","input":{"width":4,"taps":[4,3],"state":1,"message":[0,0]},"set":{"/period":14}},
+    {"id":"twice-the-period","input":{"width":4,"taps":[4,2],"state":1,"message":[0]},"set":{"/period":12}},
+    {"id":"period-zero","input":{"width":4,"taps":[4,3],"state":1,"message":[0,0]},"set":{"/period":0}},
+    {"id":"period-too-long","input":{"width":4,"taps":[4,3],"state":1,"message":[0,0]},"set":{"/period":30}}
+  ]
+}

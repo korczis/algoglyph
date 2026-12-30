@@ -1,0 +1,219 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "lfsr-keystream",
+  "note": "Reference cases written apart from algorithm.rhai: keystream and period come from an array of cells moved one by one. The contract gate checks them against the oracle; the tests run the package on them; cases.lean states each keystream and each least period to Lean.",
+  "cases": [
+    {
+      "id": "four-bit-primitive",
+      "why": "taps 4 and 3: all 15 non-zero states before the start returns",
+      "input": {
+        "width": 4,
+        "taps": [
+          4,
+          3
+        ],
+        "state": 1,
+        "message": [
+          0,
+          0
+        ]
+      },
+      "expect": {
+        "period": 15,
+        "keystream": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "eight-bit-key",
+      "why": "the 8-bit register of the plate, period 255",
+      "input": {
+        "width": 8,
+        "taps": [
+          8,
+          6,
+          5,
+          4
+        ],
+        "state": 103,
+        "message": [
+          107,
+          101,
+          121
+        ]
+      },
+      "expect": {
+        "period": 255,
+        "keystream": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "not-primitive",
+      "why": "x^4 + x^2 + 1 is not primitive: the start returns after 6 steps",
+      "input": {
+        "width": 4,
+        "taps": [
+          4,
+          2
+        ],
+        "state": 1,
+        "message": [
+          255
+        ]
+      },
+      "expect": {
+        "period": 6,
+        "keystream": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "same-taps-another-start",
+      "why": "the same register from another state, in a cycle of its own of 3 steps",
+      "input": {
+        "width": 4,
+        "taps": [
+          4,
+          2
+        ],
+        "state": 6,
+        "message": [
+          0
+        ]
+      },
+      "expect": {
+        "period": 3,
+        "keystream": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "ring-counter",
+      "why": "tap w alone only turns the register round, period 5",
+      "input": {
+        "width": 5,
+        "taps": [
+          5
+        ],
+        "state": 1,
+        "message": [
+          0
+        ]
+      },
+      "expect": {
+        "period": 5,
+        "keystream": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "all-ones-stay",
+      "why": "a register of ones under tap w alone never changes, period 1",
+      "input": {
+        "width": 3,
+        "taps": [
+          3
+        ],
+        "state": 7,
+        "message": [
+          85
+        ]
+      },
+      "expect": {
+        "period": 1,
+        "keystream": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "empty-message",
+      "why": "no keystream, and the period all the same",
+      "input": {
+        "width": 5,
+        "taps": [
+          5,
+          3
+        ],
+        "state": 17,
+        "message": []
+      },
+      "expect": {
+        "period": 31,
+        "keystream": []
+      }
+    }
+  ]
+}

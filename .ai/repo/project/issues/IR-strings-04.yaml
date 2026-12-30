@@ -6,11 +6,9 @@ title: "Strings and text: Rhai and Lean, batch 4"
 slug: strings-and-text-rhai-packages-batch-4
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: lfsr-keystream, vigenere-cipher, blocking-sorted-neighbourhood, double-metaphone, fellegi-sunter, jaro-winkler, levenshtein-matrix, minhash-lsh, name-normalisation."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: vigenere-cipher, blocking-sorted-neighbourhood, double-metaphone, fellegi-sunter, jaro-winkler, levenshtein-matrix, minhash-lsh, name-normalisation."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/lfsr-keystream
-  - algorithms/lfsr-keystream/README.md
   - algorithms/vigenere-cipher
   - algorithms/vigenere-cipher/README.md
   - algorithms/blocking-sorted-neighbourhood
