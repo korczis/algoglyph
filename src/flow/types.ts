@@ -18,7 +18,9 @@ export type PortType =
    */
   | { kind: 'table'; columns?: readonly { key: string; unit: Unit }[] }
   /** Measured readouts: label, value, unit. */
-  | { kind: 'record' };
+  | { kind: 'record' }
+  /** One number in `unit`. */
+  | { kind: 'scalar'; unit: Unit };
 
 /**
  * What each kind holds, in a reader's words: the studio's Types pane (docs/design/flow/README.md,
@@ -29,6 +31,7 @@ export const KINDS: Readonly<Record<PortType['kind'], { title: string; holds: st
   points: { title: 'Points', holds: 'Points in the plane, x and y each in its own unit.' },
   table: { title: 'Table', holds: 'Named numeric columns, each with its unit; known once a schema is approved.' },
   record: { title: 'Readouts', holds: 'Measured readouts, each a label, a value and its unit.' },
+  scalar: { title: 'Number', holds: 'One number in one unit.' },
 };
 
 export type Bindings = Readonly<Record<string, Unit>>;
@@ -42,6 +45,7 @@ function fields(t: PortType): [string, Unit][] {
   switch (t.kind) {
     case 'series': return [['values', t.unit], ['axis', t.index]];
     case 'points': return [['x', t.x], ['y', t.y]];
+    case 'scalar': return [['value', t.unit]];
     default: return [];
   }
 }
@@ -51,6 +55,7 @@ export function show(t: PortType): string {
   switch (t.kind) {
     case 'series': return `${title}<${t.unit}, axis ${t.index}>`;
     case 'points': return `${title}<${t.x}, ${t.y}>`;
+    case 'scalar': return `${title}<${t.unit}>`;
     default: return title;
   }
 }
@@ -90,6 +95,7 @@ export function substitute(t: PortType, b: Bindings): PortType {
   switch (t.kind) {
     case 'series': return { kind: 'series', unit: s(t.unit), index: s(t.index) };
     case 'points': return { kind: 'points', x: s(t.x), y: s(t.y) };
+    case 'scalar': return { kind: 'scalar', unit: s(t.unit) };
     default: return t;
   }
 }
@@ -137,7 +143,14 @@ export interface RecordValue {
   rows: { label: string; value: number; unit: Unit }[];
 }
 
-export type Value = SeriesValue | PointsValue | TableValue | RecordValue;
+export interface ScalarValue {
+  kind: 'scalar';
+  value: number;
+  unit: Unit;
+  label: string;
+}
+
+export type Value = SeriesValue | PointsValue | TableValue | RecordValue | ScalarValue;
 
 /** The type a value has, for the runtime's own check that a node produced what it declared. */
 export function typeOf(v: Value): PortType {
@@ -146,5 +159,6 @@ export function typeOf(v: Value): PortType {
     case 'points': return { kind: 'points', x: v.x, y: v.y };
     case 'table': return { kind: 'table', columns: v.keys.map((key, i) => ({ key, unit: v.units[i] })) };
     case 'record': return { kind: 'record' };
+    case 'scalar': return { kind: 'scalar', unit: v.unit };
   }
 }

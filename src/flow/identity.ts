@@ -6,7 +6,7 @@
 import { sha256Hex } from '../core/data';
 import { canonicalConfiguration, canonicalExecution, canonicalJson, canonicalPresentation, canonicalTopology } from './canon';
 import type { GraphDoc, NodeInstance } from './graph';
-import type { AnyNodeDef, Registry } from './node';
+import { defOf, type AnyNodeDef, type Registry } from './node';
 import type { Execution } from './runtime';
 import type { Value } from './types';
 
@@ -75,7 +75,7 @@ function surface(n: NodeInstance, d: AnyNodeDef) {
 /** The capability identity of every node, by node id. */
 export function capabilities(doc: GraphDoc, reg: Registry): Capability[] {
   return [...doc.nodes].sort((a, b) => (a.id < b.id ? -1 : 1)).map((n) => {
-    const d = reg.get(n.type);
+    const d = defOf(reg, n);
     if (!d) throw new Error(`flow: ${n.id}: no node type ${n.type}`);
     const s = surface(n, d);
     return {
@@ -123,6 +123,7 @@ function valueText(v: Value): unknown {
     case 'series': return { kind: v.kind, unit: v.unit, index: { unit: v.index.unit, at: bits([v.index.start, v.index.step]) }, values: sha256Hex(bits(v.values)) };
     case 'points': return { kind: v.kind, x: v.x, y: v.y, xs: sha256Hex(bits(v.xs)), ys: sha256Hex(bits(v.ys)) };
     case 'table': return { kind: v.kind, keys: v.keys, units: v.units, rows: v.rows, columns: v.columns.map((c) => sha256Hex(bits(c))) };
+    case 'scalar': return { kind: v.kind, unit: v.unit, value: bits([v.value]) };
     case 'record': return { kind: v.kind, rows: v.rows.map((r) => ({ label: r.label, unit: r.unit, value: bits([r.value]) })) };
   }
 }

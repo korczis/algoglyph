@@ -219,14 +219,14 @@ describe('the origin-trial token (config/webmcp.yaml)', () => {
   it('names the trial browsers once, and the page says them from there', () => {
     const { trial } = loadWebmcp('.');
     const text = trialText(trial);
-    expect(text).toBe(trial.map((t: { browser: string; from: number }) => `${t.browser} ${t.from} and later`).join(' and '));
+    expect(text).toBe(trial.map((t: { browser: string; from: number }) => `${t.browser} ${t.from}+`).join(', '));
     const page = readFileSync('index.html', 'utf8');
     expect(page).toContain(TRIAL_PLACEHOLDER);
     expect(page).not.toContain(text);
     const plugin = webmcp() as unknown as Plugin;
     plugin.configResolved({ root: process.cwd() });
     const out = plugin.transformIndexHtml(page).html;
-    expect(out).toContain(`origin trial in ${text};`);
+    expect(out).toContain(`origin trial in <span translate="no">${text}</span>;`);
     expect(out).not.toContain(TRIAL_PLACEHOLDER);
   });
 
@@ -246,7 +246,7 @@ describe('the origin-trial token (config/webmcp.yaml)', () => {
       ]);
       const plugin = webmcp() as unknown as Plugin;
       plugin.configResolved({ root });
-      expect(plugin.transformIndexHtml('in @WEBMCP_TRIAL@.')).toMatchObject({ html: 'in Chrome 1 and later.', tags: [{ tag: 'meta' }] });
+      expect(plugin.transformIndexHtml('in @WEBMCP_TRIAL@.')).toMatchObject({ html: 'in Chrome 1+.', tags: [{ tag: 'meta' }] });
       expect(at('version: 2\norigin_trial_token: 3\n').errors).toEqual([
         'config/webmcp.yaml: version must be 1', 'config/webmcp.yaml: origin_trial_token must be a string',
         'config/webmcp.yaml: trial must list at least one browser',

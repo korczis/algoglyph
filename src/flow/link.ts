@@ -25,7 +25,7 @@ import {
 import { b64url, decodeGraph, depth, LIMITS, paramValue, type GraphDoc } from './graph';
 import { short, type InputDigests } from './identity';
 import type { RunReference } from './repro';
-import type { Registry } from './node';
+import { defOf, type Registry } from './node';
 
 export const LINK_VERSION = 2;
 export const CORE_SCHEMA = 'algoglyph.flowlink-core/v2';
@@ -163,8 +163,10 @@ function wireConfiguration(doc: GraphDoc, reg: Registry, pinned: boolean): { nod
   const nodes: Record<string, Partial<NodeConfig>> = Object.create(null);
   for (const n of doc.nodes) {
     const c = full.nodes[n.id];
-    const d = reg.get(n.type)!;
-    const keep = d.params.filter((p) => {
+    const d = defOf(reg, n)!;
+    // the digest of a pinned link names the defaults of types; a block whose state decides its
+    // parameters has none by type, so each of its values is written
+    const keep = d.surface ? d.params : d.params.filter((p) => {
       const v = paramValue(p, p.value);
       return !pinned || 'error' in v || c.params[p.key] !== v.value;
     });

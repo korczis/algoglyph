@@ -3,6 +3,7 @@
 // the noise. The families, their rows and the controls each needs come from the kernel's list
 // (./engine), so a new row of the kernel is a new choice here with nothing written for it.
 import { mix, paletteParam, ramp, type RGB } from '../../../src/core/palette';
+import { LEADING, wrapLines } from '../../../src/core/wrap';
 import { num, type ParamDef, type Params, type PlateCode, type Stat } from '../../../src/core/plate';
 import { begun, Calls, eye, FAMILIES, SPECTRUM, spectrumOf, toolOf, type SpectrumRequest, type SpectrumResult, type Answers, type AudioResult, type EchoResult, type Pair, type Request, type Row, type SymbolsResult } from './engine';
 
@@ -175,7 +176,8 @@ export const modulation: PlateCode = {
         const ink: RGB = ctx.theme === 'dark' ? ramp(pal, 0.8) : ramp(pal, 0.25);
         p.background(...ctx.bg);
         const pad = size * 1.2; const narrow = W < NARROW;
-        const title = (text: string, x: number, y: number) => { p.noStroke(); p.fill(...ctx.fg); p.textSize(size); p.textAlign(p.LEFT, p.TOP); p.text(text, x, y); };
+        const title = (text: string, x: number, y: number) => { p.noStroke(); p.fill(...ctx.fg); p.textSize(size); p.textAlign(p.LEFT, p.TOP);
+          wrapLines(text, W - x - pad, (s) => p.textWidth(s)).forEach((line, i) => p.text(line, x, y + i * size * LEADING)); };
         const wave = (xs: number[], x0: number, y0: number, w: number, h: number, color: RGB) => {
           const most = Math.max(1e-9, ...xs.map(Math.abs));
           p.stroke(...faint); p.strokeWeight(1); p.line(x0, y0 + h / 2, x0 + w, y0 + h / 2);

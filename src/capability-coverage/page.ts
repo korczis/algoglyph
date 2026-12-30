@@ -3,6 +3,7 @@
 // row kind, with each column's count against its ceiling. Every filter and the open cell are in the
 // URL (src/capability-coverage/model.ts); a cell opens its evidence in a modal that Escape closes. Text is only
 // ever set as text. Built like the Sources page (src/sources/page.ts) from the shared DOM helpers.
+import { BASE } from '../core/base';
 import { h, CARD } from '../core/dom';
 import data from '../../public/capability-coverage.json';
 import {
@@ -107,7 +108,7 @@ export function render(c: Coverage, query: string): HTMLElement {
       + `Each column proves one state (${c.states.join(', ')}); a cell holds, is a gap, or does not apply to its row's kind for a written reason, and a column's gaps never exceed its ceiling. `
       + 'Every cell is derived from the repository when the site is built; open one to see its evidence. ',
       h('a', { href: DOC, class: LINK }, 'The matrix as Markdown'), ' · ',
-      h('a', { href: `${import.meta.env.BASE_URL}capability-coverage.json`, class: LINK, 'data-coverage-json': '' }, 'as JSON')),
+      h('a', { href: `${BASE}capability-coverage.json`, class: LINK, 'data-coverage-json': '' }, 'as JSON')),
     columns(c, s),
     h('div', { class: 'mb-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': 'Row kind' },
       chip('All rows', { ...s, kind: 'all' }, s.kind === 'all', 'data-coverage-kind-filter'),

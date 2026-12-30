@@ -104,6 +104,8 @@ export interface SessionOptions {
   trusted: boolean;
   /** The livebooks a notebook cell may run: their text, by id (shipped ones only). */
   books?: (id: string) => string | undefined;
+  /** Digests of the function blocks' code this reader wrote or allowed in the flow studio. */
+  flowAllowed?: () => string[];
   now?: () => string;
 }
 
@@ -504,7 +506,7 @@ export class Session {
         }
         ran.input_digest = digestOf(bound);
         const { flowRuntime, runFlow } = await import('./flow-run');
-        const runtime = flowRuntime();
+        const runtime = flowRuntime(this.opts.flowAllowed?.());
         this.flows.add(runtime);
         // a source that is no reference is a diagnostic of the graph: this cell never got here with one
         const r = await runFlow(flowRef(c.source) as FlowRef, this.doc.flows, bound, runtime).finally(() => this.flows.delete(runtime));

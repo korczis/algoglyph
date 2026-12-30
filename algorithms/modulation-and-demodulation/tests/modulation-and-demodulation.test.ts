@@ -9,7 +9,9 @@ import { mulberry32 } from '../../../src/core/random';
 import { CapabilityHost } from '../../../src/core/capability-host';
 import { begun, Calls, envelope, eye, FAMILIES, ROWS, SPECTRUM, spectrumOf, toolOf, type Pair, type SpectrumResult, type AudioResult, type EchoResult, type Request, type Row, type SymbolsResult } from '../plate/engine';
 import plate, { ANALYSED, chosen, figure, R, readouts, request, SWEEP } from '../plate/plate';
+import { putPanel } from '../../../src/core/chart-panels';
 import { installBrowserStubs, p5Stub } from '../../../test/support/p5-stub';
+import { textRecorder } from '../../../test/support/text-recorder';
 
 installBrowserStubs();
 
@@ -35,7 +37,7 @@ const direct = new CapabilityHost((await WebAssembly.instantiate(readFileSync('s
 const defaults: Params = Object.fromEntries(plate.params.map((d) => [d.key, d.value]));
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-function mount(params: Params = {}, opts: { theme?: Theme; thumbnail?: boolean; width?: number } = {}) {
+function mount(params: Params = {}, opts: { theme?: Theme; thumbnail?: boolean; width?: number; p?: never } = {}) {
   let rows: Stat[] = []; const charts: Chart[] = [];
   const theme = opts.theme ?? 'dark';
   const ctx: PlateContext = {
@@ -43,7 +45,7 @@ function mount(params: Params = {}, opts: { theme?: Theme; thumbnail?: boolean; 
     seed: 3, rnd: mulberry32(3), theme, ...GROUNDS[theme], thumbnail: opts.thumbnail ?? false,
     palette: () => lookupPalette('ember'), stats: (r) => { rows = r; }, chart: (c) => { charts.push(c); },
   };
-  const sim = plate.create(p5Stub(), ctx);
+  const sim = plate.create(opts.p ?? p5Stub(), ctx);
   sim.setup();
   return {
     params: ctx.params, charts, draw: () => sim.draw(),
@@ -197,6 +199,28 @@ describe('modulation-and-demodulation: the plate', () => {
     expect(m.charts.at(-1)!.y.label).toBe('SINAD, dB');
     expect(m.charts.at(-1)!.series).toHaveLength(1);
     expect(m.read(R.below)).toBeDefined();
+    // the page shows one chart, of the row that is chosen: the modulation is in its title only
+    const panels: Chart[] = [];
+    for (const c of m.charts) putPanel(panels, c);
+    expect(new Set(m.charts.map((c) => c.title)).size).toBe(2);
+    expect(panels).toEqual([m.charts.at(-1)]);
+  });
+
+  it('writes nothing past the edge of a phone\'s canvas, for a row of each kind of answer', async () => {
+    for (const id of ['qam-16', 'am', 'chirp', 'fmcw', 'pulse-train']) {
+      const { p, written } = textRecorder();
+      const m = mount(pick(ROWS.find((r) => r.id === id)!), { width: 358, p });
+      await m.frames(2);
+      written.length = 0;
+      m.draw();
+      expect(written.length, id).toBeGreaterThan(1);
+      for (const t of written) expect(t.right, `${id}: "${t.text}"`).toBeLessThanOrEqual(358);
+      if (id === 'chirp') {
+        const caption = written.slice(written.findIndex((t) => t.text.startsWith('Distance')));
+        expect(caption.map((t) => t.text).join(' ')).toMatch(/^Distance, 0 to \d+ m: the target below the line, what the radar saw above it$/);
+        expect(caption.length).toBeGreaterThan(1);
+      }
+    }
   });
 
   it('says a refusal, a missing worker and that a card sends nothing', async () => {

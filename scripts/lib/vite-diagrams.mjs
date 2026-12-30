@@ -5,7 +5,7 @@
 // packages are Mermaid's dependency closure as Node resolves it from the installed tree, never a
 // list kept here; a package the site itself depends on is refused, since a chunk of it could be
 // imported by the page and must stay precached.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
 
 /** Where the diagram chunks go; src/core/offline.ts LAZY names the same folder. */
@@ -38,7 +38,8 @@ export function diagramPackages(root, top = 'mermaid') {
 
 /** The chunk file name: under DIAGRAMS_DIR when every module of the chunk is one of the packages. */
 export function diagramChunks(root, top = 'mermaid') {
-  const dirs = diagramPackages(root, top).map((d) => d + sep);
+  // a linked worktree's node_modules is a link, and the bundler names a module by its real path
+  const dirs = diagramPackages(root, top).flatMap((d) => [d, realpathSync(d)]).map((d) => d + sep);
   const inside = (id) => dirs.some((d) => id.startsWith(d));
   return (chunk) => (chunk.moduleIds.length && chunk.moduleIds.every(inside) ? `${DIAGRAMS_DIR}[name]-[hash].js` : 'assets/[name]-[hash].js');
 }

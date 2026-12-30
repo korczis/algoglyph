@@ -118,3 +118,17 @@ export function parseJson(text: string): { ok: true; value: unknown } | { ok: fa
   if (!text.trim()) return { ok: false, error: EMPTY };
   try { return { ok: true, value: JSON.parse(text) }; } catch (e) { return { ok: false, error: (e as Error).message }; }
 }
+
+/** Whether two documents hold the same value, so that one is only the other laid out anew. */
+export function sameValue(a: string, b: string): boolean {
+  const [p, q] = [parseJson(a), parseJson(b)];
+  return p.ok && q.ok && JSON.stringify(p.value) === JSON.stringify(q.value);
+}
+
+/**
+ * The mode an editable view opens a document in, when it is not the reader's own (undefined): the
+ * tree has no caret, so a reader already typing keeps a text, and it shows no document that does
+ * not parse, so what is written so far stays where it can be corrected.
+ */
+export const openingMode = (text: string, typing: boolean, stored: JsonMode = storedMode()): JsonMode | undefined =>
+  (stored === 'tree' && (typing || !parseJson(text).ok) ? 'pretty' : undefined);

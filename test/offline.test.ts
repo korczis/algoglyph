@@ -3,11 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
-  adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, FILL, fill, FILL_WIDTH, installTooHeavy, LAZY, NETWORK_FIRST, NETWORK_TIMEOUT_MS,
+  adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, FILL, fill, FILL_WIDTH, installTooHeavy, KEPT, LAZY, NETWORK_FIRST, NETWORK_TIMEOUT_MS,
   precache, precacheList, prune, registerOffline, reloadOnStaleChunk, respond, shellList, SKIP_WAITING,
   STALE_CHUNK_GUARD_MS, STALE_CHUNK_KEY, staleCaches, steady, strategy, SW_FILE, TRIES,
   type CacheLike, type Container, type Offline, type Registration, type StorageLike,
 } from '../src/core/offline';
+import { NAMES_FILE_PATH } from '../src/ide/model';
 import { DIAGRAMS_DIR } from '../scripts/lib/vite-diagrams.mjs';
 import { distFiles, documentFiles } from '../scripts/lib/vite-offline.mjs';
 
@@ -81,6 +82,11 @@ describe('the precache list is derived from the build output', () => {
     expect(LAZY).toContain('sources/');
     expect(precacheList([FALLBACK, 'sources/manifest.json', 'sources/files/src/core/plate.ts', 'mcp/tools/x.json']))
       .toEqual([FALLBACK, 'mcp/tools/x.json']);
+  });
+
+  it('keeps the names every livebook links, though they lie in a lazy folder', () => {
+    expect(KEPT).toEqual([NAMES_FILE_PATH]);
+    expect(precacheList([FALLBACK, 'sources/manifest.json', NAMES_FILE_PATH])).toEqual([FALLBACK, NAMES_FILE_PATH]);
   });
 
   it('leaves Mermaid\'s chunks (scripts/lib/vite-diagrams.mjs) to be cached when first read', () => {
@@ -229,6 +235,28 @@ describe('the cache policy', () => {
     expect(await text(respond(o, get(at('#/book'), 'navigate')))).toBe('fresh page');
     const off = offline(down, o.caches as ReturnType<typeof memory>).o;
     expect(await text(respond(off, get(at('index.html?seed=3'), 'navigate')))).toBe(`cached ${at('index.html')}`);
+  });
+
+  it('answers the Czech app from its own page, and before the fill brought it leads to the English one', async () => {
+    const { o } = offline(down);
+    await installed(o, ['index.html']);
+    const early = await respond(o, get(at('cs/'), 'navigate'));
+    expect([early?.status, early?.headers.get('location')]).toEqual([302, at('')]);
+    await installed(o, ['cs/index.html']);
+    expect(await text(respond(o, get(at('cs/'), 'navigate')))).toBe(`cached ${at('cs/index.html')}`);
+    expect(await text(respond(o, get(at('cs/index.html?seed=3'), 'navigate')))).toBe(`cached ${at('cs/index.html')}`);
+  });
+
+  it('leads the page of a route to that route of the app, whose files are found from its own address', async () => {
+    const { o } = offline(down);
+    await installed(o, ['index.html']);
+    const to = async (p: string) => (await respond(o, get(at(p), 'navigate')))?.headers.get('location');
+    expect(await to('p/quicksort/')).toBe(at('#/p/quicksort'));
+    expect(await to('c/graphs/search/index.html?seed=3')).toBe(at('#/c/graphs/search?seed=3'));
+    expect(await to('cs/p/quicksort/')).toBe(at('#/p/quicksort'));
+    expect(await to('papers/some-paper/')).toBe(at(''));
+    await installed(o, ['cs/index.html']);
+    expect(await to('cs/p/quicksort/')).toBe(at('cs/#/p/quicksort'));
   });
 
   it('fails a navigation offline when nothing was installed', async () => {

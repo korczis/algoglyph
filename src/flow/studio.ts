@@ -19,7 +19,9 @@ import {
 import { BUILD } from './build';
 import { decodeLink, encodeLink, URL_BUDGET, type LinkResult } from './link';
 import { assess } from './repro';
-import type { AnyNodeDef, Category, PortDecl } from './node';
+import { defOf, type AnyNodeDef, type Category, type PortDecl } from './node';
+import { trust, type FunctionState } from './function';
+import type { Draft, FunctionPanel } from './function-panel';
 import { coverage, tally, type Level } from './derive';
 import { ADAPTERS, DECLARED, inferSchema, POINT_BOX, REGISTRY, seriesCsv, type PointSet, type Schema } from './nodes';
 import { cardHeight, HEAD_H, layout, NODE_W, PORT_H, PRESETS, instance } from './presets';
@@ -39,6 +41,8 @@ const ROW = PORT_H;
 /** The smallest zoom Fit chooses: port rows stay 24 px apart (WCAG 2.5.8 target size). */
 const MIN_FIT = 24 / PORT_H + 0.01;
 const chartModule = () => import('../core/charts');
+/** The code editor, loaded with the first function block opened. */
+const codeModule = () => import('./function-panel');
 const titleOf = (id: string) => entry(id)?.title;
 
 // ---- the studio's look: Flowbite Pro class lists on the theme's studio tokens (src/styles/app.css)
@@ -76,15 +80,17 @@ const LEVEL_TEXT: Record<Level, string> = {
   inferred: 'not runnable yet: the reason, read from the code',
 };
 /** Cable dash by kind of value, so a cable's type does not rest on colour alone. */
-const DASH: Record<PortType['kind'], string> = { series: '', points: '6 4', table: '2 4', record: '10 3 2 3' };
+const DASH: Record<PortType['kind'], string> = { series: '', points: '6 4', table: '2 4', record: '10 3 2 3', scalar: '1 5' };
 /** Cable and port colour by kind of value; the dash and the port's shape say the same. */
 const STROKE: Record<PortType['kind'], string> = {
   series: 'stroke-cyan-600 dark:stroke-cyan-400', points: 'stroke-violet-600 dark:stroke-violet-400',
   table: 'stroke-amber-600 dark:stroke-amber-400', record: 'stroke-emerald-600 dark:stroke-emerald-400',
+  scalar: 'stroke-rose-600 dark:stroke-rose-400',
 };
 const DOT: Record<PortType['kind'], string> = {
   series: 'rounded-full border-cyan-600 dark:border-cyan-400', points: 'rotate-45 border-violet-600 dark:border-violet-400',
   table: 'border-amber-600 dark:border-amber-400', record: 'rounded-sm border-emerald-600 dark:border-emerald-400',
+  scalar: 'rounded-full border-rose-600 dark:border-rose-400',
 };
 const LOG_DOT: Record<LogLine['level'], string> = {
   ok: 'bg-green-500', reused: 'bg-cyan-500', wait: 'bg-yellow-400', error: 'bg-red-500', info: 'bg-violet-400',
@@ -121,6 +127,7 @@ const PATHS = {
   points: 'M6 17h.01M9.5 10h.01M14 14h.01M18 7h.01',
   table: 'M4 5h16v14H4zm0 5h16M4 15h16M10 5v14',
   record: 'M5 7h.01M9 7h10M5 12h.01M9 12h10M5 17h.01M9 17h10',
+  scalar: 'M9 7l3-2v14m-3 0h6',
   chart: 'M4 4v16h16M7 15l4-4 3 3 5-6',
   scatter: 'M4 4v16h16M8 15h.01M11 9h.01M15 12h.01M18 7h.01',
   readout: 'M5 4h14v16H5zm3 4h8m-8 4h8m-8 4h5',
@@ -143,7 +150,7 @@ function icon(name: IconName, cls = 'w-4 h-4'): Node {
 }
 /** Every glyph a tile can carry has its icon: the record is exhaustive over the derived glyphs. */
 const GLYPH: Record<Glyph, IconName> = {
-  series: 'series', points: 'points', table: 'table', record: 'record',
+  series: 'series', points: 'points', table: 'table', record: 'record', scalar: 'scalar',
   chart: 'chart', scatter: 'scatter', readout: 'readout', export: 'export', node: 'node',
 };
 const tile = (g: Glyph, size = 'w-8 h-8') => h('span', {
@@ -168,6 +175,8 @@ export interface StudioOptions {
   toggleTheme?(): void;
   /** The reader's favourite blocks (node types), kept by the page (src/main.ts), never by the flow. */
   favorites?: { read(): string[]; write(types: string[]): void };
+  /** Digests of function blocks' code the reader wrote or allowed, kept by the page. */
+  allowed?: { read(): string[]; add(key: string, instead?: string): void };
 }
 
 export interface Studio { unmount(): void }
@@ -205,6 +214,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     const p = PRESETS.find((x) => x.id === q.get('preset'));
     if (p) initial = p.build(reg);
   }
+  trust(...(opt.allowed?.read() ?? []));
   const store = new FlowStore(reg, initial);
   // a reader's attached text: this tab's memory only, never in the document, a link or storage
   const sides = new Map<string, Side>();
@@ -217,6 +227,12 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   let disposed = false;
   let proposal: Record<string, Schema> = {};
   let inspectorTab = 'params';
+  /** The open Code tab and the node it edits. */
+  let code: { node: string; panel: FunctionPanel } | null = null;
+  /** Text left unfinished in a function block's editor, by node: another selection does not lose it. */
+  const drafts = new Map<string, Draft>();
+  /** Rebuilds the inspector's other tabs, so a contract that changes under the editor leaves it be. */
+  let refill: (() => void) | null = null;
   const collapsed = new Set<Category>();
   let favorites = (opt.favorites?.read() ?? []).filter((t) => reg.has(t));
   const wide = window.matchMedia('(min-width: 1024px)');
@@ -535,6 +551,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     if (store.computeRevision === c.revision) void execute();
     // a field the reader is editing is synced in place, never rebuilt under them
     if (c.intent === 'param.set') syncInspector();
+    else if (code && code.node === selected && store.graph.nodes.some((n) => n.id === selected) && refill) { refill(); code.panel.sync(); }
     else renderInspector();
     window.clearTimeout(linkTimer);
     linkTimer = window.setTimeout(() => opt.writeLink(encodeLink(store.graph, reg).query), 300);
@@ -628,7 +645,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       h('li', { class: `flex justify-between ${MUTED}`, 'data-flow-timeline-total': tl.total.toFixed(3) },
         h('span', {}, `Revision ${rev}: ${tl.rows.length} node(s), one after another`), h('span', { class: 'font-mono' }, `${tl.total.toFixed(2)} ms`)),
       ...tl.rows.map((r) => {
-        const d = reg.get(store.graph.nodes.find((n) => n.id === r.id)?.type ?? '');
+        const at = store.graph.nodes.find((n) => n.id === r.id);
+        const d = at && defOf(reg, at);
         return h('li', {
           class: 'grid items-center grid-cols-[minmax(7rem,12rem)_1fr_4.5rem] gap-2 px-1 py-0.5 rounded cursor-pointer hover:bg-gray-100 dark:hover:bg-studio-raised',
           'data-flow-timeline-row': r.id, 'data-status': r.status, 'data-start': r.start.toFixed(3), 'data-ms': r.ms.toFixed(3), ...(r.cached ? { 'data-reused': 'true' } : {}),
@@ -786,7 +804,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   function bounds(): [number, number] {
     const w = Math.max(800, ...store.graph.nodes.map((n) => n.at[0] + NODE_W + 48));
-    const hgt = Math.max(480, ...store.graph.nodes.map((n) => n.at[1] + cardHeight(reg, n.type) + 48));
+    const hgt = Math.max(480, ...store.graph.nodes.map((n) => n.at[1] + cardHeight(reg, n) + 48));
     return [w, hgt];
   }
 
@@ -866,7 +884,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
 
   function showRefusal(edge: Edge, reason: string) {
     const to = store.graph.nodes.find((n) => n.id === edge.to.node);
-    const want = to ? reg.get(to.type)?.inputs.find((p) => p.id === edge.to.port)?.type : undefined;
+    const want = to ? defOf(reg, to)?.inputs.find((p) => p.id === edge.to.port)?.type : undefined;
     const got = typeOfOut(edge.from.node, edge.from.port);
     refusalBox.replaceChildren(h('div', {
       role: 'alert', 'data-flow-connect-refused': edgeKey(edge),
@@ -899,7 +917,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     badges.clear(); reasons.clear(); subtitles.clear();
     stats.textContent = `Nodes: ${g.nodes.length} · Edges: ${g.edges.length}`;
     nodeLayer.replaceChildren(...g.nodes.map((n) => {
-      const d = reg.get(n.type) as AnyNodeDef;
+      const d = defOf(reg, n) as AnyNodeDef;
       const rows = Math.max(d.inputs.length, d.outputs.length);
       const badge = h('span', { class: `shrink-0 whitespace-nowrap text-[10px] font-medium px-1.5 py-0.5 rounded ${BADGE.idle}`, 'data-flow-badge': true }, 'not run');
       const reason = h('p', { class: 'px-2.5 pb-2 text-[11px] leading-snug text-gray-700 dark:text-gray-300 break-words' });
@@ -951,7 +969,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   function renderSubtitles() {
     for (const n of store.graph.nodes) {
       const el = subtitles.get(n.id);
-      if (el) el.textContent = subtitle(reg.get(n.type) as AnyNodeDef, n.params, titleOf);
+      if (el) el.textContent = subtitle(defOf(reg, n) as AnyNodeDef, n.params, titleOf);
     }
   }
 
@@ -965,8 +983,8 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     edgesSvg.replaceChildren(...g.edges.map((e) => {
       const a = byId.get(e.from.node) as NodeInstance;
       const b = byId.get(e.to.node) as NodeInstance;
-      const da = reg.get(a.type) as AnyNodeDef;
-      const db = reg.get(b.type) as AnyNodeDef;
+      const da = defOf(reg, a) as AnyNodeDef;
+      const db = defOf(reg, b) as AnyNodeDef;
       const x1 = a.at[0] + NODE_W + 4; const y1 = portY(a, outIndex(da, e.from.port));
       const x2 = b.at[0] - 4; const y2 = portY(b, inIndex(db, e.to.port));
       const dx = Math.max(40, Math.abs(x2 - x1) / 2);
@@ -984,7 +1002,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   // the minimap: every card as a rectangle and the visible part of the canvas, in graph units
   function renderMinimap() {
     if (disposed || !minimap.isConnected) return;
-    const nodes = store.graph.nodes.map((n) => ({ id: n.id, at: n.at, w: NODE_W, h: cardHeight(reg, n.type) }));
+    const nodes = store.graph.nodes.map((n) => ({ id: n.id, at: n.at, w: NODE_W, h: cardHeight(reg, n) }));
     const view = { x: canvas.scrollLeft / zoom, y: canvas.scrollTop / zoom, w: canvas.clientWidth / zoom, h: canvas.clientHeight / zoom };
     const box = minimapBox(nodes, view);
     const pad = 24;
@@ -1050,9 +1068,9 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   function renderDock() {
     unmaximise();
     previews.clear();
-    const views = store.graph.nodes.filter((n) => reg.get(n.type)?.view);
+    const views = store.graph.nodes.filter((n) => defOf(reg, n)?.view);
     resultsRow.replaceChildren(...views.map((n) => {
-      const d = reg.get(n.type) as AnyNodeDef;
+      const d = defOf(reg, n) as AnyNodeDef;
       const pv = h('div', { class: 'mt-2' });
       previews.set(n.id, pv);
       return h('article', {
@@ -1082,7 +1100,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
         badge.dataset.status = st;
       }
       if (reason) reason.textContent = t?.reason ?? '';
-      const d = reg.get(n.type) as AnyNodeDef;
+      const d = defOf(reg, n) as AnyNodeDef;
       const pv = previews.get(n.id);
       if (!pv || !d.view) continue;
       if (t?.status !== 'done') { pv.replaceChildren(h('p', { class: `text-xs ${MUTED}`, 'data-flow-pending': true }, t ? `${t.status}: ${t.reason}` : 'Not run yet.')); continue; }
@@ -1366,7 +1384,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   function syncInspector() {
     const n = store.graph.nodes.find((x) => x.id === selected);
     if (!n) return;
-    const d = reg.get(n.type) as AnyNodeDef;
+    const d = defOf(reg, n) as AnyNodeDef;
     // a derived node's kernel decides the entry it links: the header and Info follow it
     const linked = entryOf(d, n.params);
     const a = inspector.querySelector<HTMLAnchorElement>('[data-flow-entry-link]');
@@ -1391,7 +1409,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
     const out: { edge: Edge; ok: boolean; reason: string }[] = [];
     for (const m of g.nodes) {
       if (m.id === node) continue;
-      for (const p of (reg.get(m.type) as AnyNodeDef).outputs) {
+      for (const p of (defOf(reg, m) as AnyNodeDef).outputs) {
         const edge = { from: { node: m.id, port: p.id }, to: { node, port } };
         const r = canConnect(base, edge, reg);
         out.push({ edge, ok: r.ok, reason: r.ok ? '' : r.reason });
@@ -1520,8 +1538,32 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
         h('p', { 'data-flow-trace-text': true }, traceText(n.id, t))));
   }
 
+  function closeCode() {
+    code?.panel.destroy();
+    code = null;
+  }
+
+  /** The Code tab of a function block: its editor is loaded, then stays while the node is open. */
+  async function openCode(n: NodeInstance, tab: HTMLElement) {
+    const { mountFunctionPanel } = await codeModule();
+    if (disposed || !tab.isConnected) return;
+    const panel = mountFunctionPanel({
+      state: () => store.graph.nodes.find((x) => x.id === n.id)!.state as FunctionState,
+      redefine: (state, session) => dispatch({ type: 'node.redefine', id: n.id, state }, 'editor', `${n.id}-${session}`),
+      allowed: (key, instead) => opt.allowed?.add(key, instead),
+      run: () => void execute(),
+      draft: { read: () => drafts.get(n.id), write: (d) => { if (d) drafts.set(n.id, d); else drafts.delete(n.id); } },
+      classes: { button: GHOST, primary: BTN_PRIMARY, muted: MUTED, surface: 'bg-white dark:bg-studio-panel' },
+    });
+    code = { node: n.id, panel };
+    tab.replaceChildren(panel.el, expandButton(panel.el, `code ${n.id}`));
+  }
+
   function renderInspector() {
     if (disposed) return;
+    closeCode();
+    refill = null;
+    inspectorPane.classList.remove('xl:w-[30rem]');
     const focusId = inspector.contains(document.activeElement) ? (document.activeElement as HTMLElement).id : '';
     const n = store.graph.nodes.find((x) => x.id === selected);
     if (!n) {
@@ -1538,19 +1580,24 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
           ...log.map((c) => h('li', {}, `#${c.revision} ${c.intent} (${c.origin})`))) : h('p', { class: `text-xs ${MUTED}` }, 'None yet.'));
       return;
     }
-    const d = reg.get(n.type) as AnyNodeDef;
+    const d = defOf(reg, n) as AnyNodeDef;
     const linked = entryOf(d, n.params);
     const e = linked ? entry(linked) : undefined;
-    const fs = fields(d, n.params);
-    const ids = ['params', 'io', 'info'];
-    const tabs = [['params', 'Parameters'], ['io', 'I/O'], ['info', 'Info']].map(([id, label]) =>
+    const coded = Boolean(d.surface);
+    // code is read in lines: its pane is wider where the screen has the room
+    if (coded) inspectorPane.classList.add('xl:w-[30rem]');
+    const named = [...(coded ? [['code', 'Code']] : []), ['params', 'Parameters'], ['io', 'I/O'], ['info', 'Info']];
+    const ids = named.map(([id]) => id);
+    const tabs = named.map(([id, label]) =>
       h('button', { type: 'button', role: 'tab', id: `flow-insp-${id}-tab`, 'aria-controls': `flow-insp-${id}`, class: TAB, 'data-flow-tab': id }, label));
     const panel = (id: string, ...kids: (Node | string)[]) => h('div', { id: `flow-insp-${id}`, role: 'tabpanel', 'aria-labelledby': `flow-insp-${id}-tab`, class: 'hidden pt-3', 'data-flow-panel': id }, ...kids);
-    const params = panel('params', h('div', { class: 'space-y-4', 'data-flow-fields': n.id },
-      ...fs.map((f) => fieldControl(n, f)),
+    const paramFields = (at: NodeInstance, fs = fields(defOf(reg, at) as AnyNodeDef, at.params)) => h('div', { class: 'space-y-4', 'data-flow-fields': n.id },
+      ...fs.map((f) => fieldControl(at, f)),
       fs.length ? '' : h('p', { class: `text-sm ${MUTED}` }, 'No parameters: what feeds this node decides what it computes.'),
       n.type === 'csv' ? csvPanel(n) : '',
-      n.type === 'points' ? pointsPanel(n) : ''));
+      n.type === 'points' ? pointsPanel(n) : '');
+    const params = panel('params', paramFields(n));
+    const codeTab = coded ? panel('code', h('p', { class: `text-sm ${MUTED}` }, 'Opening the editor…')) : null;
     const io = panel('io', connections(n, d));
     const info = panel('info', infoPanel(n, d));
     const tablist = h('div', { role: 'tablist', 'aria-label': 'Inspector', class: 'flex gap-1 border-b border-gray-200 dark:border-studio-line' }, ...tabs);
@@ -1563,17 +1610,28 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
         h('button', { type: 'button', class: SBTN, 'aria-label': 'Close the inspector', title: 'Deselect', onclick: () => { select(null); closeDrawers(); } }, icon('close'))),
       h('p', { class: 'mb-2 text-sm text-gray-700 dark:text-gray-300' }, d.summary),
       e ? h('p', { class: 'mb-3 text-sm' }, 'Runs the code of ', h('a', { href: `#/p/${e.id}`, class: 'font-medium text-violet-700 hover:underline dark:text-violet-300', 'data-flow-entry-link': true }, e.title), '.') : '',
-      tablist, params, io, info,
+      tablist, codeTab ?? '', params, io, info,
       h('div', { class: 'pt-4 mt-4 border-t border-gray-200 dark:border-studio-line' },
         h('button', {
           type: 'button', class: `${GHOST} text-red-700 dark:text-red-400`, 'data-flow-remove': true,
           onclick: () => { if (dispatch({ type: 'node.remove', id: n.id }, 'editor', undefined, `${n.id} removed.`).ok) select(null); },
         }, icon('trash'), h('span', {}, 'Remove node'))));
-    const t = new Tabs(tablist, ids.map((id, i) => ({ id, triggerEl: tabs[i], targetEl: [params, io, info][i] })), {
-      defaultTabId: inspectorTab, activeClasses: TAB_ON, inactiveClasses: TAB_OFF,
+    const t = new Tabs(tablist, ids.map((id, i) => ({ id, triggerEl: tabs[i], targetEl: [...(codeTab ? [codeTab] : []), params, io, info][i] })), {
+      defaultTabId: codeTab && inspectorTab === 'params' ? 'code' : !codeTab && inspectorTab === 'code' ? 'params' : inspectorTab, activeClasses: TAB_ON, inactiveClasses: TAB_OFF,
       onShow: (x) => { const tl = x as unknown as TabsLike; inspectorTab = tl.getActiveTab().id; roving(tl); },
     }, { id: 'flow-inspector-tabs', override: true });
     arrowKeys(tablist, t as unknown as TabsLike);
+    if (codeTab) {
+      refill = () => {
+        const now = store.graph.nodes.find((x) => x.id === n.id) as NodeInstance;
+        const def = defOf(reg, now) as AnyNodeDef;
+        params.replaceChildren(paramFields(now));
+        io.replaceChildren(connections(now, def));
+        info.replaceChildren(infoPanel(now, def));
+        (inspector.querySelector('#flow-inspector-title') as HTMLElement).textContent = def.title;
+      };
+      void openCode(n, codeTab);
+    }
     if (focusId) document.getElementById(focusId)?.focus();
   }
 
@@ -1725,6 +1783,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
   return {
     unmount() {
       disposed = true;
+      closeCode();
       runtime.cancel();
       unsubscribe();
       window.clearTimeout(linkTimer);

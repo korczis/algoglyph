@@ -5,7 +5,8 @@ import { INSTALL_SCRIPT, installLine, NODE_MAJOR, uninstallLine } from './manife
 
 /** The site's base URL as the page sees it: the directory of index.html, with a slash. */
 export function siteBase(doc: Pick<Document, 'baseURI'> = document): string {
-  return new URL('.', doc.baseURI).href;
+  const up = (doc as Partial<Document>).documentElement?.dataset?.root ?? '';
+  return new URL(`./${up}`, doc.baseURI).href;
 }
 
 export interface InstallCard {
