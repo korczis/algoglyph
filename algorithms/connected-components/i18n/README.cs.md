@@ -24,7 +24,7 @@ kusu se dá z každého vrcholu dojít do každého jiného a mezi dvěma kusy n
 
 [weapon](https://github.com/korczis/weapon) se ho ptá, kteří hostitelé při skenu sítě odpověděli
 stejně: vrcholem je hostitel i to, co má s jinými společné, a kusy odpovědi jsou skupiny. Na co
-weapon spoléhá, říká [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md#runtime-capabilities); přečti si
+weapon spoléhá, říká [ARCHITECTURE.md](https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#runtime-capabilities); přečti si
 to, než změníš požadavek, odpověď nebo meze.
 
 ## Jak to funguje
