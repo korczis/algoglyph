@@ -19562,6 +19562,348 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:04d741e6b0f5f69f1fdd3be57ea1ee492358eb32d79d596a15bb32a6d0007798",
+        "origin": {
+          "check": true,
+          "digest": "sha256:9a66670b00194fe39a42fb1c491a6f74df2a2c1fca5ca6933dc4ab7be7982c7b",
+          "entry": "foucault-pendulum",
+          "kind": "rhai",
+          "package": "foucault-pendulum",
+          "path": "algorithms/foucault-pendulum/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": 0.1,
+            "help": "the length of one step in seconds",
+            "label": "H",
+            "max": 0.1,
+            "min": 0.0001,
+            "path": "h",
+            "type": "number"
+          },
+          {
+            "default": 2.6,
+            "help": "ω₀, the rate of the swing in these equations when Ωz is 0, in radians a second",
+            "label": "Omega0",
+            "max": 10,
+            "min": 0.1,
+            "path": "omega0",
+            "type": "number"
+          },
+          {
+            "default": 0.165,
+            "help": "Ωz = Ω·sin(latitude), the Earth's turning about the vertical there, in radians a second",
+            "label": "Omega z",
+            "max": 10,
+            "min": -10,
+            "path": "omega_z",
+            "type": "number"
+          },
+          {
+            "default": [
+              0.2,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "help": "the bob's place and velocity [x, y, x′, y′] on the floor, x and y at most 1 rope length, x′ and y′ at most 10 a second",
+            "label": "Start",
+            "max_items": 4,
+            "path": "start",
+            "type": "json"
+          },
+          {
+            "default": 40,
+            "help": "how many steps are taken",
+            "label": "Steps",
+            "max": 400,
+            "min": 1,
+            "path": "steps",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "derivatives"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "columns": [
+              "energy",
+              "j",
+              "k",
+              "t",
+              "vx",
+              "vy",
+              "x",
+              "y"
+            ],
+            "key": "states",
+            "kind": "table"
+          },
+          {
+            "key": "turning_points",
+            "kind": "chart"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "h": 0.1,
+            "omega0": 2.6,
+            "omega_z": 0.165,
+            "start": [
+              0.2,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "steps": 40
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "h": 0.1,
+            "omega0": 2.6,
+            "omega_z": 0.0,
+            "start": [
+              0.2,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "steps": 30
+          },
+          "name": "equator"
+        },
+        {
+          "input": {
+            "h": 0.05,
+            "omega0": 2.6,
+            "omega_z": 0.165,
+            "start": [
+              0.2,
+              0.0,
+              0.0,
+              -0.033
+            ],
+            "steps": 60
+          },
+          "name": "through_the_middle"
+        }
+      ],
+      "id": "algoglyph.foucault-pendulum",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "h": {
+            "description": "the length of one step in seconds",
+            "maximum": 0.1,
+            "minimum": 0.0001,
+            "type": "number"
+          },
+          "omega0": {
+            "description": "ω₀, the rate of the swing in these equations when Ωz is 0, in radians a second",
+            "maximum": 10,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "omega_z": {
+            "description": "Ωz = Ω·sin(latitude), the Earth's turning about the vertical there, in radians a second",
+            "maximum": 10,
+            "minimum": -10,
+            "type": "number"
+          },
+          "start": {
+            "description": "the bob's place and velocity [x, y, x′, y′] on the floor, x and y at most 1 rope length, x′ and y′ at most 10 a second",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "type": "array"
+          },
+          "steps": {
+            "description": "how many steps are taken",
+            "maximum": 400,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "h",
+          "omega0",
+          "omega_z",
+          "start",
+          "steps"
+        ],
+        "title": "Foucault's Rosette request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "derivatives": {
+            "type": "integer"
+          },
+          "states": {
+            "items": {
+              "properties": {
+                "energy": {
+                  "type": "number"
+                },
+                "j": {
+                  "type": "number"
+                },
+                "k": {
+                  "type": "integer"
+                },
+                "t": {
+                  "type": "number"
+                },
+                "vx": {
+                  "type": "number"
+                },
+                "vy": {
+                  "type": "number"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "energy",
+                "j",
+                "k",
+                "t",
+                "vx",
+                "vy",
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "turning_points": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "derivatives",
+          "states",
+          "turning_points"
+        ],
+        "title": "Foucault's Rosette result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "A small swing on the turning Earth, in the floor's own frame, by the classical fourth-order Runge–Kutta method, with every state it computes in the answer.",
+      "title": "Foucault's Rosette"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:66ed3c7fc6a81914402d91dd36ab72b6e39e2a3e7890fdfdb2759edb420aa8d1",
         "origin": {
           "check": true,

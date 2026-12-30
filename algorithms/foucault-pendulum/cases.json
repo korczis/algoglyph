@@ -1,0 +1,31 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "foucault-pendulum",
+  "note": "Reference cases computed apart from algorithm.rhai: each end is the exact run of the Runge–Kutta polynomial in whole numbers over powers of 24 and 2, rounded once to 15 decimals; the three single steps are also done by hand as their notes say. The contract gate checks them against the oracle, Lean proves them in exact fractions, and the tests run the package on them.",
+  "cases": [
+    {"id":"reference-request","why":"The package example: 0.2 rope lengths, released from rest, 40 steps of a tenth of a second.","input":{"start":[0.2,0,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":40},"expect":{"end":[-0.092452288738313,0.058274704606828,0.34402742955367,-0.266945204233909],"tolerance":1e-12,"turning_points":[12,24,36]}},
+    {"id":"one-step-by-hand","why":"ω₀ = 1, no turning, h = 0.1: x = 1 − h²/2 + h⁴/24 and x′ = −h + h³/6, the cosine and sine cut after h⁴.","input":{"start":[1,0,0,0],"omega0":1,"omega_z":0,"h":0.1,"steps":1},"expect":{"end":[0.995004166666667,0,-0.099833333333333,0],"tolerance":1e-12,"turning_points":[]}},
+    {"id":"circle-against-the-turning","why":"ω₀ = 4 and Ωz = 3 give circles turning at −3 ± 5. This one turns at 2, so a step multiplies x + iy by 1 + iz − z²/2 − iz³/6 + z⁴/24 with z = 0.2.","input":{"start":[1,0,0,2],"omega0":4,"omega_z":3,"h":0.1,"steps":1},"expect":{"end":[0.980066666666667,0.198666666666667,-0.397333333333333,1.960133333333333],"tolerance":1e-12,"turning_points":[]}},
+    {"id":"circle-with-the-turning","why":"The other circle of the same swing, turning at −8: the same polynomial at z = −0.8, where one step already loses energy one can see.","input":{"start":[1,0,0,-8],"omega0":4,"omega_z":3,"h":0.1,"steps":1},"expect":{"end":[0.697066666666667,-0.714666666666667,-5.717333333333334,-5.576533333333333],"tolerance":1e-12,"turning_points":[]}},
+    {"id":"standing-still","why":"A bob at rest in the middle stays there, and no state is farther out than another.","input":{"start":[0,0,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":5},"expect":{"end":[0,0,0,0],"tolerance":1e-12,"turning_points":[]}},
+    {"id":"equator","why":"No turning about the vertical: a swing along the line y = x/2 stays on it.","input":{"start":[0.2,0.1,0,0],"omega0":2.6,"omega_z":0,"h":0.1,"steps":25},"expect":{"end":[0.195317526252867,0.097658763126433,-0.111733768462795,-0.055866884231397],"tolerance":1e-12,"turning_points":[12,24]}},
+    {"id":"southern-hemisphere","why":"The reference swing at the opposite latitude ends at the mirror image of the reference end.","input":{"start":[0.2,0,0,0],"omega0":2.6,"omega_z":-0.165,"h":0.1,"steps":40},"expect":{"end":[-0.092452288738313,-0.058274704606828,0.34402742955367,0.266945204233909],"tolerance":1e-12,"turning_points":[12,24,36]}},
+    {"id":"pushed-off-sideways","why":"Pushed off with y′ = −Ωz·x, J is 0: the swing goes through the middle instead of past it.","input":{"start":[0.2,0,0,-0.033],"omega0":2.6,"omega_z":0.165,"h":0.05,"steps":50},"expect":{"end":[0.17840465663042,-0.078069990220259,-0.121646173311617,0.018159080564934],"tolerance":1e-12,"turning_points":[24,48]}},
+    {"id":"fastest-and-coarsest","why":"ω₀, Ωz and h at their upper bounds: the step is too coarse for the motion, and the exact run still loses energy at every step.","input":{"start":[1,1,10,10],"omega0":10,"omega_z":10,"h":0.1,"steps":12},"expect":{"end":[0.789977031218802,-1.039986146949514,4.30591364942292,3.27581295844184],"tolerance":1e-12,"turning_points":[2,4,6,8,10]}},
+    {"id":"shortest-step","why":"h at its lower bound.","input":{"start":[-1,0.5,0,-10],"omega0":0.1,"omega_z":-10,"h":0.0001,"steps":20},"expect":{"end":[-0.999600033202499,0.480005323307966,0.399913531174102,-9.992010464076587],"tolerance":1e-12,"turning_points":[]}}
+  ],
+  "refused": [
+    {"id":"three-numbers","why":"A start needs a place and a velocity.","validator":"swing-in-range","input":{"start":[0.2,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":10}},
+    {"id":"five-numbers","why":"One number too many.","validator":"swing-in-range","input":{"start":[0.2,0,0,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":10}},
+    {"id":"too-far-north","why":"The bound holds for y as well.","validator":"swing-in-range","input":{"start":[0,-1.5,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":10}},
+    {"id":"too-wide","why":"A swing wider than the rope is long.","validator":"swing-in-range","input":{"start":[1.01,0,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":10}},
+    {"id":"too-fast","why":"A velocity past 10.","validator":"swing-in-range","input":{"start":[0,0,0,-10.5],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":10}},
+    {"id":"not-a-number","why":"A place given as a word.","validator":"swing-in-range","input":{"start":["a",0,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":10}},
+    {"id":"no-swing","why":"ω₀ below its bound: nothing pulls the bob back.","validator":"swing-in-range","input":{"start":[0.2,0,0,0],"omega0":0,"omega_z":0.165,"h":0.1,"steps":10}},
+    {"id":"turning-too-fast","why":"Ωz past its bound.","validator":"swing-in-range","input":{"start":[0.2,0,0,0],"omega0":2.6,"omega_z":-10.1,"h":0.1,"steps":10}},
+    {"id":"step-too-long","why":"h past its bound, where a step could add energy.","validator":"swing-in-range","input":{"start":[0.2,0,0,0],"omega0":2.6,"omega_z":0.165,"h":0.2,"steps":10}},
+    {"id":"no-steps","why":"A run of no steps.","validator":"swing-in-range","input":{"start":[0.2,0,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":0}},
+    {"id":"half-a-step","why":"Steps are counted in whole numbers.","validator":"swing-in-range","input":{"start":[0.2,0,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":2.5}},
+    {"id":"too-many-steps","why":"One step past the bound.","validator":"swing-in-range","input":{"start":[0.2,0,0,0],"omega0":2.6,"omega_z":0.165,"h":0.1,"steps":401}}
+  ]
+}

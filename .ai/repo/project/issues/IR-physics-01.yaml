@@ -6,7 +6,7 @@ title: "Physics: Rhai and Lean, batch 1"
 slug: physics-rhai-packages-batch-1
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: beam, collisions, constrained-motion, driven-oscillator, elastic-lattice, foucault-pendulum, kinematics-graphs, least-action, scales-atlas, shape-moments, soft-body-3d, spinning-bodies, symmetry-mirror, vector-algebra, verlet-cloth, barnes-hut."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: beam, collisions, constrained-motion, driven-oscillator, elastic-lattice, kinematics-graphs, least-action, scales-atlas, shape-moments, soft-body-3d, spinning-bodies, symmetry-mirror, vector-algebra, verlet-cloth, barnes-hut."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/beam
@@ -19,8 +19,6 @@ scope:
   - algorithms/driven-oscillator/README.md
   - algorithms/elastic-lattice
   - algorithms/elastic-lattice/README.md
-  - algorithms/foucault-pendulum
-  - algorithms/foucault-pendulum/README.md
   - algorithms/kinematics-graphs
   - algorithms/kinematics-graphs/README.md
   - algorithms/least-action

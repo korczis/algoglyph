@@ -51,6 +51,7 @@ import * as m_farrow_interpolator from './farrow-interpolator.mjs';
 import * as m_fibonacci_sphere from './fibonacci-sphere.mjs';
 import * as m_flanger_chorus from './flanger-chorus.mjs';
 import * as m_floyd_warshall from './floyd-warshall.mjs';
+import * as m_foucault_pendulum from './foucault-pendulum.mjs';
 import * as m_geofence_margin from './geofence-margin.mjs';
 import * as m_gibbs_sampling from './gibbs-sampling.mjs';
 import * as m_gift_wrapping from './gift-wrapping.mjs';
@@ -181,6 +182,7 @@ export const MODULES = {
   'fibonacci-sphere.mjs': m_fibonacci_sphere,
   'flanger-chorus.mjs': m_flanger_chorus,
   'floyd-warshall.mjs': m_floyd_warshall,
+  'foucault-pendulum.mjs': m_foucault_pendulum,
   'geofence-margin.mjs': m_geofence_margin,
   'gibbs-sampling.mjs': m_gibbs_sampling,
   'gift-wrapping.mjs': m_gift_wrapping,

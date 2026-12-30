@@ -209,8 +209,8 @@ units:
     of: sha256:07b015c0b679f3cf
   foucault-pendulum:
     title: Foucaultova rozeta
-    summary: "Kyvadlo v Panthéonu, se Zemí roztočenou několikatisíckrát rychleji: rovina kyvu se pod ním stáčí a jeho stín kreslí na podlahu rozetu. Tažením se pohled otáčí."
-    of: sha256:814ed0cd79becb42
+    summary: "Kyvadlo v Panthéonu, se Zemí roztočenou několikatisíckrát rychleji: rovina kyvu se stáčí a stopa závaží kreslí na podlahu rozetu. Tažením se pohled otáčí."
+    of: sha256:90524cd185c13eef
   four-vectors:
     title: Pole a čtyřvektory v pohybující se soustavě
     summary: Elektrické a magnetické pole, které pozorovatel naměří, závisí na tom, jak se pohybuje, kdežto dvě jejich kombinace na tom nezávisí.
