@@ -5,7 +5,7 @@
 const SIGNS = /[=≠≤≥<>±√Σ∏∞≈·×→−∈∑∫∂|²³⁴⁵⁶⁷⁸⁹⁰¹⁻ⁿ₀₁₂α-ωΑ-Ω]/gu;
 const UNIT = '%|°C|°|dB|[kMG]?Hz|[mµn]?s|[mkcnµ]?m|kg|K|Pa|eV|px|W|V|J|N|B|kB|MB|KiB|MiB';
 const NUMBER = {
-  en: '\\d{1,3}(?:,\\d{3})+(?!\\d)(?:\\.\\d+)?|\\d(?: \\d{3}){3,}(?!\\d)|\\d{2,3}(?: \\d{3})+(?!\\d)|\\d+(?:\\.\\d+)?',
+  en: '\\d{1,3}(?:,\\d{3})+(?!\\d)(?:\\.\\d+)?|\\d(?: 0\\d{2})(?: \\d{3})*(?!\\d)|\\d(?: \\d{3}){3,}(?!\\d)|\\d{2,3}(?: \\d{3})+(?!\\d)|\\d+(?:\\.\\d+)?',
   cs: '\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+(?!\\d)(?:,\\d+)?|\\d+(?:[.,]\\d+)?',
 };
 const plain = {
@@ -35,7 +35,9 @@ export function figures(text, locale = 'en') {
     return ' ; ';
   }).replace(/(?<=\s)-(?=\s)/g, '−')
     // the 1850s are "50. léta 19. století" in Czech: the decade and the century
-    .replace(/\b(\d\d)(\d0)s\b/g, (_, century, decade) => `${decade} ${+century + 1}`);
+    .replace(/\b(\d\d)(\d0)s\b/g, (_, century, decade) => `${decade} ${+century + 1}`)
+    // "two 1s" are digits, not seconds
+    .replace(/(?<![\w.,])([01])s\b/g, '$1');
   const number = new RegExp(`(?<![\\w.,)\\]])([−-]?)(${NUMBER[locale]})(?:[\\s\\u00a0\\u202f]?(${UNIT})(?![\\p{L}\\d]))?|(${NUMBER[locale]})`, 'gu');
   for (const [, sign, a, unit, b] of rest.matchAll(number)) found.push(`${sign ? '−' : ''}${plain[locale](a ?? b)}${unit ?? ''}`);
   return [...found, ...rest.match(SIGNS) ?? []];
