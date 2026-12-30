@@ -59,6 +59,74 @@ pub struct LinearReceiver {
     error: f64,
     /// Under this mean square error the points are called held.
     held: f64,
+    clock: Clock,
+}
+
+/// Whether the instants looked at are the sender's: what stands at the symbols against what stands at
+/// the middles between them. Only at the sender's rate do the two differ for long. At another rate
+/// both kinds of instant wander over the sender's symbols alike.
+#[derive(Clone, Copy, Debug)]
+struct Clock {
+    /// Mean square distance to the nearest point at the symbols, and at the middles.
+    error: [f64; 2],
+    /// Mean power at the symbols, and at the middles.
+    power: [f64; 2],
+    /// The least `contrast` that shows the sender's rate.
+    least: f64,
+}
+
+impl Clock {
+    /// The weight of a symbol in the means: twice as slow as the error's, since two means are compared.
+    const WEIGHT: f64 = 0.005;
+    /// The error at the symbols has to be under this share of the error at the middles. At a wrong rate
+    /// the two are the same mean, so their ratio is 1 but for chance. A running mean of weight w varies
+    /// by sqrt(w / 2) of what one value varies by, here 0.05, and the square of an error varies by about
+    /// its own size, which leaves 8 times that below 1. Measured over the live rows (the sweep in the
+    /// tests), the ratio was 0.70 or more at a wrong rate, but for the blind spot `holds` names, and 0.51
+    /// or less at the right one, down to the noise at which the error itself gives up.
+    const SHARE: f64 = 1.0 - 8.0 * 0.05;
+    /// The share of the pulse's own contrast that is asked for. Noise and a short mean take from it, and
+    /// where it decides (see `holds`) a wrong rate leaves none.
+    const PART: f64 = 0.1;
+
+    fn new(taps: &[f64], sps: f64) -> Self {
+        Self { error: [0.0; 2], power: [0.0; 2], least: Self::PART * own_contrast(taps, sps) }
+    }
+
+    /// All four means start at 0 with one weight, so their ratios are right from the first symbol on.
+    fn see(&mut self, error: [f64; 2], power: [f64; 2]) {
+        for k in 0..2 {
+            self.error[k] += Self::WEIGHT * (error[k] - self.error[k]);
+            self.power[k] += Self::WEIGHT * (power[k] - self.power[k]);
+        }
+    }
+
+    /// How much stronger the symbols are than the middles, as a share of the mean of both.
+    fn contrast(&self) -> f64 {
+        2.0 * (self.power[0] - self.power[1]) / (self.power[0] + self.power[1])
+    }
+
+    /// Two questions, since each has a blind spot. A sender at a half, a third of the rate and so on
+    /// puts every second, every third instant on a symbol, for good: the errors differ there. The powers
+    /// do not: what a symbol adds to them swings once a symbol, and that swing cancels over the instants.
+    /// With a small roll-off the powers hardly differ even at the right rate, but there the errors do.
+    fn holds(&self) -> bool {
+        self.error[0] < Self::SHARE * self.error[1] && self.contrast() > self.least
+    }
+}
+
+/// The contrast of a signal of independent symbols after the matched filter, without noise: the pulse's
+/// correlation with itself, squared and added up over the symbols' instants and over the middles.
+fn own_contrast(taps: &[f64], sps: f64) -> f64 {
+    let n = taps.len() as isize;
+    let whole = |d: isize| -> f64 { (0..n).filter(|i| (0..n).contains(&(i + d))).map(|i| taps[i as usize] * taps[(i + d) as usize]).sum() };
+    // an odd number of samples a symbol puts the middle between two of them
+    let at = |t: f64| if t.fract() == 0.0 { whole(t as isize) } else { (whole(t.floor() as isize) + whole(t.ceil() as isize)) / 2.0 };
+    let sum = |from: f64| -> f64 {
+        (0..).map(|k| (f64::from(k) + from) * sps).take_while(|t| *t < n as f64).map(|t| if t == 0.0 { at(t).powi(2) } else { 2.0 * at(t).powi(2) }).sum()
+    };
+    let (symbols, middles) = (sum(0.0), sum(0.5));
+    2.0 * (symbols - middles) / (symbols + middles)
 }
 
 /// The mean square distance to the nearest point of a table whose carrier turns freely, without noise.
@@ -97,7 +165,8 @@ impl LinearReceiver {
             return Err(SyncError::Loops);
         }
         let sps = f64::from(spec.sps);
-        let taps: Vec<f32> = spec.pulse.taps(spec.sps).iter().map(|v| (v / sps) as f32).collect();
+        let pulse = spec.pulse.taps(spec.sps);
+        let taps: Vec<f32> = pulse.iter().map(|v| (v / sps) as f32).collect();
         Ok(Self {
             table: spec.constellation.clone(),
             filter: Decimator::new(&taps, 1),
@@ -119,6 +188,7 @@ impl LinearReceiver {
             // half of what a freely turning table shows, and for a dense one a third of what a point
             // anywhere between its neighbours has
             held: (0.5 * unheld(&spec.constellation)).min(0.35 / (spec.constellation.points().len() as f64 - 1.0).max(2.0)),
+            clock: Clock::new(&pulse, sps),
         })
     }
 
@@ -137,12 +207,23 @@ impl LinearReceiver {
         self.error.sqrt()
     }
 
-    /// Whether the points lie by the table much closer than chance would put them. It rather says no:
-    /// in noise that makes a symbol in a hundred wrong, a receiver that holds may be told it does not.
-    /// Nor is it a proof: a wrong turn by the table's own symmetry looks the same. A known word in the
-    /// message settles both.
+    /// Whether the points lie by the table much closer than chance would put them, and closer than
+    /// what stands between them: the second is what shows that the symbol rate is the sender's. The
+    /// points of a table of two lie near it at any rate, on the line through both.
+    ///
+    /// A carrier without symbols is not locked: its points lie by the table at every instant alike, so
+    /// nothing in it shows a symbol. The same goes for one symbol sent over and over.
+    ///
+    /// Two limits. A flat symbol (`Pulse::Rect`) sent at a half or a third of the rate cannot be told
+    /// from two or three equal ones, so it is called locked, and at other wrong rates a flat pulse may
+    /// be for a moment. With a root raised cosine under a roll-off of 0.1 the clock itself is hard to
+    /// follow, and a right lock is seen later.
+    ///
+    /// It rather says no: in noise that makes a symbol in a hundred wrong, a receiver that holds may be
+    /// told it does not. Nor is it a proof: a wrong turn by the table's own symmetry looks the same. A
+    /// known word in the message settles both.
     pub fn locked(&self) -> bool {
-        self.error < self.held
+        self.error < self.held && self.clock.holds()
     }
 
     /// Append a point for each symbol, at the level and turn of the table.
@@ -195,7 +276,12 @@ impl LinearReceiver {
         let e = f64::from(d.im / near.norm_sqr().max(0.05)).clamp(-1.0, 1.0) / TAU;
         self.step = (self.step + self.carrier.1 * e).clamp(-0.25, 0.25);
         self.phase = (self.phase + self.step + self.turn + self.carrier.0 * e).rem_euclid(1.0);
-        self.error += 0.01 * (f64::from((z - near).norm_sqr()) - self.error);
+        let error = f64::from((z - near).norm_sqr());
+        self.error += 0.01 * (error - self.error);
+        // the middle before it, turned as the symbol is: how far from the table chance puts a point
+        let m = C32::new((k * c) as f32, (-k * s) as f32) * self.middle;
+        let astray = f64::from((m - self.table.point(self.table.nearest(m))).norm_sqr());
+        self.clock.see([error, astray], [now, f64::from(self.middle.norm_sqr())]);
         out.push(z);
     }
 }
@@ -352,6 +438,210 @@ mod tests {
         assert!(out.is_empty() && !rx.locked());
         rx.process(&[C32::new(f32::NAN, 1.0); 400], &mut out);
         assert!(!rx.locked());
+    }
+
+    #[test]
+    fn a_wrong_symbol_rate_is_not_called_locked() {
+        for (table, m) in [(Constellation::psk(2, 0.0), 2), (Constellation::qam(4), 4)] {
+            let table = table.unwrap();
+            let x = received(&Linear::new(table.clone(), RRC, 8), &labels(8000, m), 0.0, 1.0, 0.0, 1.0, 40.0);
+            for sps in [4, 5, 6, 7] {
+                let mut rx = LinearReceiver::new(&Linear::new(table.clone(), RRC, sps), Loops::default()).unwrap();
+                let mut held = 0;
+                for (i, c) in x.chunks(800).enumerate() {
+                    rx.process(c, &mut Vec::new());
+                    held += u32::from(i > 10 && rx.locked());
+                }
+                assert_eq!(held, 0, "{m} places, {sps} samples a symbol for 8");
+            }
+        }
+    }
+
+    /// The rows with a live receiver, as `dsp::modem::stream` builds them.
+    fn live(roll: f64) -> impl Iterator<Item = (&'static str, Linear)> {
+        use super::super::live::LIVE;
+        use super::super::variants::{find, Map, Recipe};
+        LIVE.iter().filter_map(move |l| {
+            let (map, turn) = match find(l.id)?.recipe {
+                Recipe::Linear { map, turn, offset: false } => (map, turn),
+                Recipe::Steps { m, turn } => (Map::Psk(m, 0.0), turn),
+                _ => return None,
+            };
+            Some((l.id, Linear { turn, ..Linear::new(map.points().unwrap(), Pulse::RootRaisedCosine { roll, span: 8 }, 8) }))
+        })
+    }
+
+    /// One signal: its sender at `times` the receiver's symbol rate, the carrier's `offset` in turns a
+    /// symbol of the receiver, the noise, and what tells one from another.
+    #[derive(Clone, Copy)]
+    struct Air {
+        times: f64,
+        offset: f64,
+        es_n0: f64,
+        seed: u64,
+    }
+
+    /// What a receiver says of it.
+    #[derive(Clone, Copy, Default)]
+    struct Says {
+        /// Of the readings once settled, one in a hundred symbols: those whose error is small enough,
+        /// and those of them that are locked.
+        close: u32,
+        locked: u32,
+        /// The first symbol after which the error is small enough, and the first that is locked.
+        since: [Option<usize>; 2],
+        /// Of the readings after symbol 3000, when every loop has settled: those whose error is small
+        /// enough and that are not locked.
+        dropped: u32,
+    }
+
+    fn listen(spec: &Linear, air: Air, symbols: usize) -> Says {
+        let m = spec.constellation.points().len() as u32;
+        let mut s = air.seed;
+        let sent: Vec<u32> = (0..(symbols as f64 * air.times) as usize).map(|_| {
+            s = s.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            (s >> 40) as u32 % m
+        }).collect();
+        let late = 0.7 * (air.seed % 11) as f64;
+        let mut x = received(spec, &sent, air.offset, late, (air.times - 1.0) * 1e6, 1.0, 300.0);
+        add_noise(&mut x, 10.0 * f64::from(spec.sps).log10() - air.es_n0, air.seed);
+        let mut rx = LinearReceiver::new(spec, Loops { timing: 0.002, carrier: 0.01 }).unwrap();
+        let mut says = Says::default();
+        for (n, c) in x.chunks(spec.sps as usize).enumerate() {
+            rx.process(c, &mut Vec::new());
+            let now = [rx.error < rx.held, rx.locked()];
+            for (since, now) in says.since.iter_mut().zip(now) {
+                *since = since.or(now.then_some(n));
+            }
+            if n > 1100 && n % 100 == 0 {
+                says.close += u32::from(now[0]);
+                says.locked += u32::from(now[1]);
+                says.dropped += u32::from(n > 3000 && now[0] && !now[1]);
+            }
+        }
+        says
+    }
+
+    /// The bounds judged on what did not choose them. Prints what `a_wrong_rate_of_every_row_is_refused`
+    /// holds a small part of: every row, roll-offs down to 0, and noise down to where nothing holds.
+    #[test]
+    #[ignore = "a measurement of minutes: cargo test -p algoglyph-kernels --lib every_rate_and_roll -- --ignored --nocapture"]
+    fn every_rate_and_roll() {
+        let rolls = [0.0, 0.05, 0.1, 0.12, 0.17, 0.25, 0.3, 0.35, 0.42, 0.5];
+        let rates = [0.25, 1.0 / 3.0, 0.5, 0.55, 2.0 / 3.0, 0.75, 0.8, 0.95, 0.98, 0.987, 1.013, 1.02, 1.05, 1.2, 4.0 / 3.0, 1.5, 2.0, 3.0];
+        let mut jobs = Vec::new();
+        for (r, roll) in rolls.into_iter().enumerate() {
+            for (id, spec) in live(roll) {
+                for (k, times) in rates.into_iter().enumerate() {
+                    for es_n0 in [50.0, 14.0] {
+                        let offset = [0.0, 0.001, -0.004][k % 3];
+                        jobs.push((r, id, spec.clone(), Air { times, offset, es_n0, seed: 7_001 + jobs.len() as u64 }));
+                    }
+                }
+                for es_n0 in [50.0, 30.0, 25.0, 20.0, 16.0, 13.0, 10.0, 8.0, 6.0, 4.0] {
+                    for offset in [0.0, 0.0015, -0.003] {
+                        jobs.push((r, id, spec.clone(), Air { times: 1.0, offset, es_n0, seed: 7_001 + jobs.len() as u64 }));
+                    }
+                }
+            }
+        }
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let said = std::sync::Mutex::new(vec![Says::default(); jobs.len()]);
+        std::thread::scope(|s| {
+            for _ in 0..5 {
+                s.spawn(|| while let Some((i, j)) = Some(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)).and_then(|i| Some((i, jobs.get(i)?))) {
+                    let says = listen(&j.2, j.3, 6_000);
+                    said.lock().unwrap()[i] = says;
+                });
+            }
+        });
+        let said = said.into_inner().unwrap();
+        println!("roll-off | wrong rate: close, locked | right rate: close, locked | symbols to a lock, by the error alone and now: median, 90 %, longest");
+        for (r, roll) in rolls.into_iter().enumerate() {
+            let of = |right: bool| said.iter().zip(&jobs).filter(move |(_, j)| j.0 == r && (j.3.times == 1.0) == right).map(|(s, _)| s);
+            let sum = |right: bool| of(right).fold((0, 0), |a, s| (a.0 + s.close, a.1 + s.locked));
+            let since = |k: usize| {
+                let mut v: Vec<usize> = of(true).filter(|s| s.close > 40).map(|s| s.since[k].unwrap_or(usize::MAX)).collect();
+                v.sort_unstable();
+                [v[v.len() / 2], v[v.len() * 9 / 10], v[v.len() - 1]]
+            };
+            println!("{roll} | {:?} | {:?} | {:?} {:?}", sum(false), sum(true), since(0), since(1));
+        }
+        for (s, j) in said.iter().zip(&jobs) {
+            let (right, a) = (j.3.times == 1.0, j.3);
+            if (!right && s.locked > 0) || (right && s.locked < s.close) {
+                println!("{} {} at {:.3} of the rate, offset {}, {} dB: close {}, locked {}, dropped {}", j.1, rolls[j.0], a.times, a.offset, a.es_n0, s.close, s.locked, s.dropped);
+            }
+        }
+    }
+
+    #[test]
+    fn a_wrong_rate_of_every_row_is_refused_and_the_right_one_held() {
+        // the narrowest roll-off a listener can choose, the usual one and the widest
+        for (r, roll) in [0.1, 0.35, 0.5].into_iter().enumerate() {
+            let mut readings = 0;
+            for (k, (id, spec)) in live(roll).enumerate() {
+                let air = |times: f64| Air { times, offset: 0.001, es_n0: 40.0, seed: 40 + (r * 16 + k) as u64 };
+                for times in [0.5, 0.75, 1.02, 2.0] {
+                    assert_eq!(listen(&spec, air(times), 3_000).locked, 0, "{id}, roll-off {roll}, a sender at {times} of the rate");
+                }
+                let right = listen(&spec, air(1.0), 5_000);
+                // no lock is lost that the error alone would have called
+                assert_eq!(right.locked, right.close, "{id}, roll-off {roll}");
+                readings += right.locked;
+            }
+            // of 38 readings for each of 15 rows. A dense row settles late, or at the narrowest never,
+            // since the cut of the pulse alone keeps its error too large
+            assert!(readings > 300, "roll-off {roll}: {readings}");
+        }
+    }
+
+    #[test]
+    fn a_carrier_without_symbols_is_not_called_locked() {
+        for (table, m) in [(Constellation::psk(2, 0.0), 2), (Constellation::qam(4), 4), (Constellation::qam(16), 16)] {
+            let spec = Linear::new(table.unwrap(), RRC, 8);
+            // one symbol over and over, which is a bare carrier, with noise and without
+            for es_n0 in [300.0, 20.0] {
+                let x = received(&spec, &vec![m - 1; 6000], 0.001, 0.0, 0.0, 1.0, es_n0);
+                let (mut close, mut rx) = (0, LinearReceiver::new(&spec, Loops::default()).unwrap());
+                for c in x.chunks(800).skip(10) {
+                    rx.process(c, &mut Vec::new());
+                    close += u32::from(rx.error < rx.held);
+                    assert!(!rx.locked(), "{m} points, {es_n0} dB");
+                }
+                // the points themselves lie by the table: it is the clock that is not there
+                assert!(m == 16 || close > 40, "{m} points: {close}");
+            }
+        }
+        // the other idle signal, a turn to the other point each symbol, does show its symbols
+        let spec = Linear::new(Constellation::psk(2, 0.0).unwrap(), RRC, 8);
+        let turns: Vec<u32> = (0..4000).map(|i| i % 2).collect();
+        let mut rx = LinearReceiver::new(&spec, Loops::default()).unwrap();
+        rx.process(&received(&spec, &turns, 0.001, 1.0, 0.0, 1.0, 20.0), &mut Vec::new());
+        assert!(rx.locked(), "{:?}", rx.clock);
+    }
+
+    /// A raised cosine's power swings by a quarter of its roll-off to each side of 1 less that quarter.
+    #[test]
+    fn a_pulse_says_how_much_its_symbols_stand_out() {
+        for sps in [5u32, 8] {
+            for roll in [0.1, 0.35, 0.5, 1.0] {
+                let pulse = Pulse::RootRaisedCosine { roll, span: 64 };
+                let (got, want) = (own_contrast(&pulse.taps(sps), f64::from(sps)), 0.5 * roll / (1.0 - roll / 4.0));
+                assert!((got - want).abs() < 0.03, "{sps} samples, roll-off {roll}: {got} for {want}");
+            }
+        }
+        // a flat symbol: 1 at its instant, and half the time nothing between two
+        assert!((own_contrast(&Pulse::Rect.taps(8), 8.0) - 2.0 / 3.0).abs() < 1e-9);
+        // and the bound taken from it serves the pulses that are not a raised cosine
+        for pulse in [Pulse::Rect, Pulse::HalfSine] {
+            let spec = Linear::new(Constellation::psk(2, 0.0).unwrap(), pulse, 8);
+            let air = |times: f64| Air { times, offset: 0.001, es_n0: 30.0, seed: 3 };
+            assert_eq!([0.6, 0.9, 1.02, 1.5].map(|times| listen(&spec, air(times), 3_000).locked), [0; 4], "{pulse:?}");
+            assert_eq!(listen(&spec, air(1.0), 3_000).locked, 18, "{pulse:?}");
+            // the limit `locked` names: a flat symbol twice as long is two flat symbols alike
+            assert_eq!(listen(&spec, air(0.5), 3_000).locked, if pulse == Pulse::Rect { 18 } else { 0 }, "{pulse:?}");
+        }
     }
 
     #[test]

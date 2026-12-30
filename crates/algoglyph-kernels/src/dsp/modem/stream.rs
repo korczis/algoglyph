@@ -59,7 +59,8 @@ pub struct Status {
     pub width: f64,
     /// Moments a second: sound samples, or symbols as the loop has them.
     pub rate: f64,
-    /// 1 when the pilot, or the points, are held; 0 when not.
+    /// 1 when the pilot, or the points and the instants of their symbols, are held; 0 when not. A
+    /// carrier without symbols is not held, nor points read at another symbol rate than the sender's.
     pub locked: f64,
     /// The error vector's magnitude, a share of the points' level.
     pub evm: f64,
@@ -565,6 +566,15 @@ mod tests {
             assert!(st.evm < 0.1, "{}: {st:?}", l.id);
             assert!((st.carrier - 12.0).abs() < 3.0, "{}: {st:?}", l.id);
             assert!((st.rate / 4_800.0 - 1.0).abs() < 0.002, "{}: {st:?}", l.id);
+        }
+        // told another symbol rate it says so, also where the points still lie on a line
+        for (id, sent, told) in [("bpsk", 4_800, 7_000.0), ("dbpsk", 2_400, 4_800.0), ("qpsk", 4_800, 9_600.0)] {
+            let mut s = new(id);
+            s.set("symbol-rate", told).unwrap();
+            for part in symbols(id, sent, 0.0, 8_000).chunks(50_000).enumerate() {
+                hear(&mut s, part.1);
+                assert_eq!(s.status().locked, 0.0, "{id} sent at {sent}, read at {told}, part {}: {:?}", part.0, s.status());
+            }
         }
         // and in noise nothing is
         let mut noise = vec![C32::default(); 1_000_000];

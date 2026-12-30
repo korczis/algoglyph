@@ -139,7 +139,8 @@
 //!                                                1 values a moment of ag_dsp_output holds: 1 sound,
 //!                                                  2 left and right, or a point's two axes
 //!                                                2 moments a second: sound samples, or symbols
-//!                                                3 1 when a pilot or the points are held, else 0;
+//!                                                3 1 when a pilot, or the points at the sender's
+//!                                                  symbol rate, are held, else 0;
 //!                                                  NaN where there is nothing to hold
 //!                                                4 the error vector's magnitude, or NaN
 //!                                                5 the carrier's distance from offset, Hz, or NaN
