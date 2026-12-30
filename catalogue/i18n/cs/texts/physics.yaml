@@ -1040,6 +1040,326 @@ texts:
   principal moments about the centroid: hlavní momenty kolem těžiště
   the centroid, its principal axes as long as the radii of gyration, and the pivot d away: těžiště, jeho hlavní osy dlouhé jako poloměry setrvačnosti a osa otáčení ve vzdálenosti d
   "{0} and {1} m⁴": "{0} a {1} m⁴"
+  (in flight): (za letu)
+  (until it landed): (do dopadu)
+  ": slow motion, {0} % of full speed (frame budget)": ": zpomaleně, {0} % plné rychlosti (rozpočet snímku)"
+  A step that would pass the k-th second is cut to the time left, so it stops on it; while it is set, a body at rest is not dropped again.: Krok, který by přešel k-tou sekundu, se zkrátí na zbývající čas, takže na ní zastaví; dokud je nastaveno, těleso v klidu se znovu nepouští.
+  Drop a ball with pressure: Pustit natlakovaný míč
+  Drop a jelly cube: Pustit želatinovou krychli
+  Energy since release or last control change: Energie od puštění nebo poslední změny ovládání
+  Springs and gas: Pružiny a plyn
+  Verlet bound at release (dt²/4)·vᵀKv/vᵀMv: Verletova mez při puštění (dt²/4)·vᵀKv/vᵀMv
+  Wobbling column (pinned base): Kývající se sloupek (upevněná základna)
+  energy (J): energie (J)
+  energy change since release or last control change: změna energie od puštění nebo poslední změny ovládání
+  ground contacts: dotyky s podlahou
+  mean | max strain: deformace, průměr | nejvyšší
+  simulated per frame: simulováno na snímek
+  steps per frame: kroků na snímek
+  total energy: celková energie
+  volume / rest volume: objem / klidový objem
+  "{0} of {1} masses": "{0} z {1} hmot"
+  "{0} s (drop {1})": "{0} s (puštění {1})"
+  – (a control changed since the release): – (od puštění se změnilo ovládání)
+  – (no gravity): – (bez gravitace)
+  – (the base is pinned): – (základna je upevněná)
+  – (the undamped column in zero gravity only): – (jen netlumený sloupek ve stavu beztíže)
+  Doppler width, λ√(8 ln 2 · kT/Mc²): Dopplerova šířka, λ√(8 ln 2 · kT/Mc²)
+  Recorded spectrum across the pair: Zaznamenané spektrum přes dvojici
+  "a diagram of the controls: the lines and their recording are computed once when a control changes, and nothing in it moves": "schéma ovládacích prvků: čáry a jejich záznam se spočítají jednou, když se změní ovládací prvek, a nic se v něm nehýbe"
+  line width (FWHM), measured on the profile: šířka čáry (FWHM), měřená na profilu
+  lines of no width: čáry bez šířky
+  mercury yellow pair: žlutá dvojice rtuti
+  recorded by the spectrometer (thick), and for lines of no width (thin): záznam spektrometru (tlustě) a pro čáry bez šířky (tence)
+  recorded, a line of no width peaks at its strength: záznam, čára bez šířky má vrchol ve své síle
+  resolving power mN: rozlišovací schopnost mN
+  sodium D lines: sodíkové čáry D
+  the instrument's width λ̄/mN: šířka přístroje λ̄/mN
+  the pair needs λ̄/Δλ (Rayleigh): dvojice potřebuje λ̄/Δλ (Rayleigh)
+  the same for lines of no width, closed form: totéž pro čáry bez šířky, uzavřený tvar
+  "{0} nm, ±{1} pm shown": "{0} nm, zobrazeno ±{1} pm"
+  A rotation by whole turns: Otočení o celé otáčky
+  Larmor rate γB₀: Larmorova rychlost γB₀
+  Rabi frequency Ω = √(Ω₁² + Δ²): Rabiho frekvence Ω = √(Ω₁² + Δ²)
+  Resonance with a rotating field (Rabi): Rezonance s otáčejícím se polem (Rabi)
+  at mid-run: uprostřed běhu
+  flip probability (solid), Rabi’s formula (dashed): pravděpodobnost překlopení (plně), Rabiho vzorec (čárkovaně)
+  flip probability at t = π/Ω, Rabi’s formula Ω₁²/Ω²: pravděpodobnost překlopení v t = π/Ω, Rabiho vzorec Ω₁²/Ω²
+  flip probability at the end of one Rabi cycle: pravděpodobnost překlopení na konci jednoho Rabiho cyklu
+  overlap ⟨ψ₀|ψ⟩ (solid), cos²ʲ(γBt/2) (dashed): překryv ⟨ψ₀|ψ⟩ (plně), cos²ʲ(γBt/2) (čárkovaně)
+  overlap, closed form cos²ʲ(α/2): překryv, uzavřený tvar cos²ʲ(α/2)
+  overlap, imaginary part: překryv, imaginární část
+  rotation angle, in turns of 2π: úhel otočení, v otáčkách 2π
+  sense of precession about +z: smysl precese kolem +z
+  "{0} of {1}, {2} Crank–Nicolson steps each": "{0} z {1}, po {2} Crankových–Nicolsonových krocích"
+  ⟨Jx⟩/j (solid), sin θ cos γB₀t (dashed): ⟨Jx⟩/j (plně), sin θ cos γB₀t (čárkovaně)
+  A box with three unequal moments (free): Kvádr se třemi nestejnými momenty (volný)
+  A heavy top on a pivot: Těžký setrvačník na čepu
+  A thin disc, the wobbling plate (free): Tenký disk, kolébající se talíř (volný)
+  At 0° and 180° the axis has no azimuth to precess in.: Při 0° a 180° nemá osa azimut, v němž by konala precesi.
+  "Below 2: a body pivoted at a distance from its centre always has I₃ < 2I⊥.": "Pod 2: těleso uložené v jisté vzdálenosti od těžiště má vždy I₃ < 2I⊥."
+  From a ten-thousandth of a degree, where the growth near the middle axis can be fitted over four decades, to 89°, short of the next axis.: Od desetitisíciny stupně, kde se dá růst u střední osy proložit přes čtyři dekády, po 89°, těsně před další osou.
+  already precessing steadily: už v ustálené precesi
+  drag to turn the view: tažením otáčíte pohled
+  fast-top nutation period 2πI⊥/(I₃ω₃) (s): perioda nutace rychlého setrvačníku 2πI⊥/(I₃ω₃) (s)
+  growth rate of the tilt from the middle axis, fitted from {0} to {1} rad (1/s): rychlost růstu odklonu od střední osy, proložená od {0} do {1} rad (1/s)
+  growth rate λ = ω√((I₃ − I₂)(I₂ − I₁)/(I₁I₃)) (1/s): rychlost růstu λ = ω√((I₃ − I₂)(I₂ − I₁)/(I₁I₃)) (1/s)
+  gyroscope approximation Mgl/(I₃ω₃) (rad/s): gyroskopická aproximace Mgl/(I₃ω₃) (rad/s)
+  its orbit circles the axis of the: její dráha krouží kolem osy, kterou má
+  "lean θ (down) against azimuth φ: the nutation": "náklon θ (dolů) proti azimutu φ: nutace"
+  mean precession of the reduced top, by quadrature (rad/s): průměrná precese redukovaného setrvačníku, kvadraturou (rad/s)
+  "none: fewer than two nutations; run longer": "žádná: méně než dvě nutace; nechte běžet déle"
+  "none: fewer than two periods; run longer": "žádná: méně než dvě periody; nechte běžet déle"
+  "none: no spin about the symmetry axis": "žádná: kolem osy symetrie se netočí"
+  "none: on the separatrix": "žádná: na separatrix"
+  "none: start within {0} rad of the axis": "žádná: začněte do {0} rad od osy"
+  "none: the spin is too slow, I₃²ω₃² < 4I⊥Mgl cos θ; released at rest instead": "žádná: rotace je příliš pomalá, I₃²ω₃² < 4I⊥Mgl cos θ; místo toho puštěn z klidu"
+  "none: the tilt did not grow through the window; run longer": "žádná: odklon neprorostl celým oknem; nechte běžet déle"
+  nutation period 4K(k)/√(β(u₃ − u₁)) (s): perioda nutace 4K(k)/√(β(u₃ − u₁)) (s)
+  period of the body’s motion 4K(k)·√(I₁I₂I₃/((I₃ − I₂)(L² − 2EI₁))) (s): perioda pohybu tělesa 4K(k)·√(I₁I₂I₃/((I₃ − I₂)(L² − 2EI₁))) (s)
+  principal moments I₁ ≤ I₂ ≤ I₃: hlavní momenty I₁ ≤ I₂ ≤ I₃
+  range of the lean over the run, measured (degrees): rozsah náklonu za běh, naměřený (stupně)
+  roots of the reduced top f(u), u = cos θ: kořeny f(u) redukovaného setrvačníku, u = cos θ
+  "seeded: a box {0} × {1} × {2} of unit mass": "ze semínka: kvádr {0} × {1} × {2} jednotkové hmotnosti"
+  "seeded: a thin disc of radius 1 and unit mass, I = ¼, ¼, ½": "ze semínka: tenký disk o poloměru 1 a jednotkové hmotnosti, I = ¼, ¼, ½"
+  "seeded: a top, I⊥ = 1, I₃ = {0}, Mgl = {1}, leaning {2}°, spinning at ω₃ = {3} rad/s": "ze semínka: setrvačník, I⊥ = 1, I₃ = {0}, Mgl = {1}, náklon {2}°, rotace ω₃ = {3} rad/s"
+  small-wobble period 2π/Ω about that axis (s): perioda malého kolébání 2π/Ω kolem této osy (s)
+  spin L_s(1/I_s − 1/I⊥) (rad/s): rotace L_s(1/I_s − 1/I⊥) (rad/s)
+  spin about the symmetry axis, measured (rad/s): rotace kolem osy symetrie, naměřená (rad/s)
+  steady precession, slow root of I⊥ cos θ Ω² − I₃ω₃Ω + Mgl = 0 (rad/s): ustálená precese, pomalý kořen I⊥ cos θ Ω² − I₃ω₃Ω + Mgl = 0 (rad/s)
+  the body; the dashed line is L, fixed in space: těleso; čárkovaná přímka je L, v prostoru pevné
+  the largest moment (stable): největší moment (stabilní)
+  the middle moment (it flips): střední moment (překlápí se)
+  the smallest moment (stable): nejmenší moment (stabilní)
+  the top; its axis’s tip leaves the trail: setrvačník; stopu nechává hrot jeho osy
+  their masses add up to zero, so the body is not run: jejich hmotnosti dávají součet nula, takže se těleso nespustí
+  they lie on a line, which has no moment about itself, so the body is not run: leží na přímce, která kolem sebe nemá žádný moment, takže se těleso nespustí
+  with its axis at rest (it nutates): s osou v klidu (kývá, tedy koná nutaci)
+  wobble |L|/I⊥ (rad/s): kolébání |L|/I⊥ (rad/s)
+  your data, {0} points, mass {1}: "vaše data, bodů: {0}, hmotnost {1}"
+  "your data, {0} points: their masses add up to zero, so the body is not run": "vaše data, bodů: {0}, jejich hmotnosti dávají součet nula, takže se těleso nespustí"
+  "your data, {0} points: they lie on a line, which has no moment about itself, so the body is not run": "vaše data, bodů: {0}, leží na přímce, která kolem sebe nemá žádný moment, takže se těleso nespustí"
+  "your data: none attached; attach a table of x, y, z, m": "vaše data: nic nepřipojeno; připojte tabulku x, y, z, m"
+  "|wobble/spin| = I_s/(|I⊥ − I_s| cos θ)": "|kolébání/rotace| = I_s/(|I⊥ − I_s| cos θ)"
+  "ω in the body against time: I₁ ≤ I₂ ≤ I₃": "ω v tělese v čase: I₁ ≤ I₂ ≤ I₃"
+  After projection: Po projekci
+  Before projection: Před projekcí
+  Divergence left by projection: Divergence, která zbyla po projekci
+  Dye in the box: Barvivo v poli
+  "Fewer sweeps leave more divergence after projection: watch the readout.": "Méně průchodů nechá po projekci větší divergenci: sledujte údaj."
+  Kinetic energy: Kinetická energie
+  Max divergence before projection: Největší divergence před projekcí
+  One step a frame.: Jeden krok na snímek.
+  Solver step (wasm): Krok řešiče (wasm)
+  "The dashed square: the circulation around it, and the vorticity flux through it.": "Čárkovaný čtverec: cirkulace kolem něj a tok vířivosti skrz něj."
+  "a fluid solver: one time step per frame of simulated flow": "řešič tekutiny: jeden časový krok simulovaného proudění na snímek"
+  circulation ∮v·dl around the loop: cirkulace ∮v·dl kolem smyčky
+  max |divergence|: největší |divergence|
+  vorticity flux ∬ω dA through it: tok vířivosti ∬ω dA skrz ni
+  "{0} ms for {1}² cells": "{0} ms pro {1}² buněk"
+  "At most 20 000: fifty frames at the fastest pace; more would only narrow the binomial errors further.": "Nejvýš 20 000: padesát snímků při nejrychlejším tempu; víc by jen dál zúžilo binomické chyby."
+  every channel (open): všechny kanály (otevřený)
+  last analyser, counts by channel from the top: poslední analyzátor, počty podle kanálu odshora
+  last analyser, probabilities by channel from the top: poslední analyzátor, pravděpodobnosti podle kanálu odshora
+  "last analyser: counts (bars), Born’s rule (dashed)": "poslední analyzátor: počty (sloupce), Bornovo pravidlo (čárkovaně)"
+  middle analyser passes, probability |d_{m j}(θ)|²: prostřední analyzátor propustí, pravděpodobnost |d_{m j}(θ)|²
+  "one channel: nothing to test": "jeden kanál: není co testovat"
+  particles sent: vyslané částice
+  passed the first analyser: prošlo prvním analyzátorem
+  share passing the middle analyser, measured: podíl, který projde prostředním analyzátorem, naměřený
+  the fourth channel only (j = 3/2): jen čtvrtý kanál (j = 3/2)
+  the second channel only: jen druhý kanál
+  the third channel only: jen třetí kanál
+  the top channel only: jen horní kanál
+  χ² 99.9 % point for the channels reached less one: 99,9% bod χ² pro počet dosažených kanálů minus jedna
+  B inside the slab, solved (line) and closed form (rings); applied fields outside: B uvnitř desky, řešení (čára) a uzavřený tvar (kroužky); vně vnější pole
+  London depth at this temperature: Londonova hloubka při této teplotě
+  London depth at zero temperature: Londonova hloubka při nulové teplotě
+  "a steady field in a steady supercurrent: the London equation has no time in it, so the slab is solved once when the controls change and drawn as it stands": "ustálené pole v ustáleném supravodivém proudu: Londonova rovnice v sobě nemá čas, takže se deska vyřeší jednou, když se změní ovládací prvky, a nakreslí se tak, jak je"
+  decay length at the left face, solved: délka poklesu u levé stěny, řešení
+  field at the middle, solved: pole uprostřed, řešení
+  flux let in, solved: vpuštěný tok, řešení
+  no field at the left face: u levé stěny není pole
+  no field to compare: není pole k porovnání
+  slab {0} nm, λ = {1} nm: deska {0} nm, λ = {1} nm
+  supercurrent density J = −(1/μ₀) dB/dx, a share of its largest: hustota supravodivého proudu J = −(1/μ₀) dB/dx, podíl největší hodnoty
+  supercurrent density at the left face: hustota supravodivého proudu u levé stěny
+  "{0} Wb per metre of width": "{0} Wb na metr šířky"
+  "{0} nodes, {1} nm apart": "uzlů: {0}, rozteč {1} nm"
+  "a diagram of the controls: the image is reflected and measured once when they change, and nothing in it moves": "schéma ovládacích prvků: obraz se odrazí a změří jednou, když se změní, a nic se v něm nehýbe"
+  bond triple product, helix and image: smíšený součin vazeb, šroubovice a obraz
+  helicity P·L, helix and image: helicita P·L, šroubovice a obraz
+  the helix, its image, momentum P (pale), angular momentum L and the field B at a probe: šroubovice, její obraz, hybnost P (světle), moment hybnosti L a pole B v sondě
+  "{0} radii": "poloměry: {0}"
+  Carnot's bound between its extreme temperatures: Carnotova mez mezi krajními teplotami cyklu
+  Carnot's work R(Th − Tc) ln r: Carnotova práce R(Th − Tc) ln r
+  "Carnot: two isotherms, two adiabats": "Carnot: dvě izotermy, dvě adiabaty"
+  "Diesel: two adiabats, an isobar, an isochore": "Diesel: dvě adiabaty, izobara, izochora"
+  "Otto: two adiabats, two isochores": "Otto: dvě adiabaty, dvě izochory"
+  "Stirling: two isotherms, two isochores": "Stirling: dvě izotermy, dvě izochory"
+  The cycle on the p–V plane: Cyklus v rovině p–V
+  "T–S: the area is the heat turned into work": "T–S: plocha je teplo přeměněné v práci"
+  "a diagram of the controls: the cycle is integrated once when a control changes, and nothing in it moves": "schéma ovládacích prvků: cyklus se integruje jednou, když se změní ovládací prvek, a nic se v něm nehýbe"
+  cutoff held at 0.9 of the ratio: plnicí poměr držen na 0,9 poměru objemů
+  cycle: cyklus
+  diatomic, γ = 7/5: dvouatomový, γ = 7/5
+  efficiency in closed form: účinnost v uzavřeném tvaru
+  first law, ∮p dV against heat in − out: první zákon, ∮p dV proti rozdílu tepla přijatého − odevzdaného
+  heat given out: odevzdané teplo
+  heat taken in: přijaté teplo
+  monatomic, γ = 5/3: jednoatomový, γ = 5/3
+  pressure (kPa): tlak (kPa)
+  "p–V: the area is the work": "p–V: plocha je práce"
+  volume (litres): objem (litry)
+  A packet meeting an impurity: Balík, který narazí na příměs
+  A wave packet moving along it: Vlnový balík, který se po něm pohybuje
+  Eₙ against n/(N + 1) (dots); −2A cos(nπ/(N + 1)) (dashed): Eₙ proti n/(N + 1) (tečky); −2A cos(nπ/(N + 1)) (čárkovaně)
+  The energies of a chain (the band): Energie řetězce (pás)
+  The spectrum is found by bisection, a cost that grows as the square of the sites; 800 is what a rebuild affords.: Spektrum se hledá půlením, jehož cena roste s druhou mocninou počtu uzlů; 800 je tolik, kolik si přestavba může dovolit.
+  Up to 40 sites, so that the packet stays a fifth of the chain wide.: Nejvýš 40 uzlů, aby balík zůstal široký pětinu řetězce.
+  bound state of one impurity, sign(ε)√(ε² + 4A²): vázaný stav jedné příměsi, sign(ε)√(ε² + 4A²)
+  decay, closed form asinh(|ε|/2A): pokles, uzavřený tvar asinh(|ε|/2A)
+  energies of the chain: energie řetězce
+  energies shown: zobrazené energie
+  group velocity 2Ab sin k₀ · e^(−1/8σ²), the packet’s mean: grupová rychlost 2Ab sin k₀ · e^(−1/8σ²), průměr balíku
+  the lowest mode: nejnižší mód
+  the state outside the band, bound to the impurity: stav mimo pás, vázaný na příměs
+  transmission at k₀ alone: propustnost při samotném k₀
+  transmission |t(k)|² = 1/(1 + (ε/2A sin k)²), averaged over the packet: propustnost |t(k)|² = 1/(1 + (ε/2A sin k)²), zprůměrovaná přes balík
+  "{0}, from {1} to {2}": "{0}, od {1} do {2}"
+  "|ψₙ|² along the chain": "|ψₙ|² podél řetězce"
+  "|ψₙ|² along the chain; the line is the impurity": "|ψₙ|² podél řetězce; čára je příměs"
+  0 (below the smallest double): 0 (pod nejmenším číslem dvojité přesnosti)
+  A magnetic flux between the slits (Aharonov–Bohm): Magnetický tok mezi štěrbinami (Aharonov–Bohm)
+  A slit wall free to recoil: Stěna se štěrbinami volná pro zpětný ráz
+  Aharonov–Bohm shift Φ/Φ₀, wrapped to ±½: Aharonovův–Bohmův posun Φ/Φ₀, zabalený do ±½
+  Box (a bin), width w: Obdélník (interval), šířka w
+  Chirped Gaussian, σₓσₚ = (ħ/2)√5: Gaussova s čirpem, σₓσₚ = (ħ/2)√5
+  D of the optimal measurement, √(1 − V²): D optimálního měření, √(1 − V²)
+  D, closed form erf(Δq/2√2σₚ): D, uzavřený tvar erf(Δq/2√2σₚ)
+  D² + V², closed form: D² + V², uzavřený tvar
+  Electrons through two slits: Elektrony skrz dvě štěrbiny
+  Fine fringes and a coarse detector: Jemné proužky a hrubý detektor
+  Gaussian, width σ: Gaussova, šířka σ
+  Gaussian, σₓσₚ = ħ/2: Gaussova, σₓσₚ = ħ/2
+  "Isotropic in space: γ = sin(kd)/kd": "Izotropně v prostoru: γ = sin(kd)/kd"
+  N₁₂ both slits: N₁₂ obě štěrbiny
+  "One slit alone: its own diffraction": "Jedna štěrbina sama: její vlastní ohyb"
+  "Uniform in the plane: γ = J₀(kd)": "Rovnoměrně v rovině: γ = J₀(kd)"
+  Watched by a light behind the slits: Pozorováno světlem za štěrbinami
+  after the runs: po bězích
+  after two hits: po dvou zásazích
+  all hits: všechny zásahy
+  at most {0} in size: velikost nejvýš {0}
+  beyond the grid (width over Λ above {0}): mimo síť (šířka dělená Λ nad {0})
+  centre bin ratio expected, 1 + sinc(πw/Λ) on the envelope: očekávaný poměr v prostředním intervalu, 1 + sinc(πw/Λ) na obálce
+  contrast as the particles arrive, read on the grid: kontrast, s nímž částice dopadají, čtený na síti
+  contrast factor, closed form: činitel kontrastu, uzavřený tvar
+  counter: počítadlo
+  de Broglie wavelength h/mv: de Broglieho vlnová délka h/mv
+  detector width over Λ: šířka detektoru dělená Λ
+  electron gun: elektronové dělo
+  emitted, each run: vysláno, každý běh
+  expected, γ_eff: očekáváno, γ_eff
+  first diffraction zeros ±λL/a: první ohybové nuly ±λL/a
+  flux {0} Φ₀: tok {0} Φ₀
+  fringe period Λ = 2πħ/Δq: perioda proužků Λ = 2πħ/Δq
+  fringe period Λ = λL/d: perioda proužků Λ = λL/d
+  hits: zásahy
+  hits in the window, both slits: zásahy v okně, obě štěrbiny
+  hits over four fringe periods: zásahy přes čtyři periody proužků
+  hits through one slit, and the expected counts: zásahy skrz jednu štěrbinu a očekávané počty
+  hits with a photon: zásahy s fotonem
+  hits with a photon / all hits: zásahy s fotonem / všechny zásahy
+  hits with none: zásahy bez fotonu
+  hits without the flux and with it, and the expected counts: zásahy bez toku a s ním a očekávané počty
+  light: světlo
+  momentum kick between the paths Δq = pd/L: kopnutí hybnosti mezi cestami Δq = pd/L
+  no flux: bez toku
+  not on a grid: ne na síti
+  one slit: jedna štěrbina
+  photon overlap γ, closed form: překryv fotonu γ, uzavřený tvar
+  photon wavelength and kd: vlnová délka fotonu a kd
+  readings: čtení
+  share of sinc² within its first zeros, by Simpson: podíl sinc² mezi prvními nulami, Simpsonovým pravidlem
+  slits: štěrbiny
+  visibility, closed form exp(−Δq²σₓ²/2ħ²): viditelnost, uzavřený tvar exp(−Δq²σₓ²/2ħ²)
+  visibility, fitted to the smeared pattern, numerics: viditelnost, proložená rozmazaným obrazcem, numerika
+  visibility, hits with a scattered photon: viditelnost, zásahy s rozptýleným fotonem
+  wall momentum, as left and as kicked by Δq: hybnost stěny, jak zůstala a jak ji kopnulo Δq
+  wall position |φ(X)|², ±4σₓ: poloha stěny |φ(X)|², ±4σₓ
+  wall spreads σₓ and σₚ: rozptyly stěny σₓ a σₚ
+  what the detector reads, and its readings as bars: co čte detektor a jeho čtení jako sloupce
+  "where the particles arrive: {0} fringe periods of {1}": "kam částice dopadají: {0} period proužků po {1}"
+  "{0} for a bin of {1}": "{0} pro interval {1}"
+  A modelled deflection at the hole, normal with this standard deviation.: Modelovaná odchylka v otvoru, normální s touto směrodatnou odchylkou.
+  N₁₂ both holes: N₁₂ oba otvory
+  backstop: lapač
+  "both holes: blocked / detected / missed": "oba otvory: zastavené / zaznamenané / minuté"
+  bullets fired, each run: vystřelené střely, každý běh
+  gun: zbraň
+  not given for k below {0}: pro k pod {0} se neuvádí
+  smallest fringe visibility this run rejects, {0}-bin period: nejmenší viditelnost proužků, kterou tento běh zamítne, perioda {0} intervalů
+  wall: stěna
+  χ²/k against full-contrast fringes, {0}-bin period: χ²/k proti proužkům s plným kontrastem, perioda {0} intervalů
+  χ²ₖ/k band, 0.1 % to 99.9 %: pásmo χ²ₖ/k, od 0,1 % do 99,9 %
+  "a diagram of the controls: the products are computed once when a control changes, and nothing in it moves": "schéma ovládacích prvků: součiny se spočítají jednou, když se změní ovládací prvek, a nic se v něm nehýbe"
+  angle between a and b: úhel mezi a a b
+  determinant of the new axes: determinant nových os
+  "new axes turned and mirrored: a left-handed frame": "nové osy otočené a zrcadlené: levotočivá soustava"
+  "new axes turned: a right-handed frame": "nové osy otočené: pravotočivá soustava"
+  A saddle, −∇(x² − y²): Sedlo, −∇(x² − y²)
+  A shear flow (y, 0): Smykové proudění (y, 0)
+  A smoothed source (a line charge): Rozmazané zřídlo (přímkový náboj)
+  A smoothed vortex: Rozmazaný vír
+  A source, a vortex and a drift: Zřídlo, vír a unášení
+  A uniform field: Homogenní pole
+  Curl: Rotace
+  "a diagram of the controls: every integral is computed once when they change, and nothing in it moves": "schéma ovládacích prvků: každý integrál se spočítá jednou, když se změní, a nic se v něm nehýbe"
+  area integral of curl F, inside: plošný integrál rot F, uvnitř
+  area integral of div F, inside: plošný integrál div F, uvnitř
+  circulation, closed form: cirkulace, uzavřený tvar
+  flux, closed form: tok, uzavřený tvar
+  "seeded: a {0} about ({1}, {2})": "ze semínka: {0}, střed ({1}, {2})"
+  work from A to B under the bottom: práce z A do B spodem
+  your data, a loop of {0} corners: "vaše data, smyčka, rohů: {0}"
+  "your data: none attached; attach a table of x, y, the loop’s corners in order": "vaše data: nic nepřipojeno; připojte tabulku x, y, rohy smyčky v pořadí"
+  φ(A) − φ(B), the potential drop: φ(A) − φ(B), spád potenciálu
+  Curtain (top edge pinned): Závěs (upevněný horní okraj)
+  Drop over a sphere: Pád na kouli
+  Hammock (two corners): Houpací síť (dva rohy)
+  "Two steps a frame: 20000 steps are nearly three minutes, past which a reader wants the cloth to run on.": "Dva kroky na snímek: 20000 kroků jsou téměř tři minuty a po nich už čtenář chce, aby látka běžela dál."
+  "a Verlet integrator: the cloth moves in simulated time, one step per frame": "Verletův integrátor: látka se pohybuje v simulovaném čase, jeden krok na snímek"
+  free fall a(1 − γⁿ)/(1 − γ): volný pád a(1 − γⁿ)/(1 − γ)
+  links: vazby
+  mean strain: průměrná deformace
+  particles: částice
+  pinned: upevněné
+  "{0} per step": "{0} na krok"
+  A pulse in a closed box (energy): Pulz v uzavřené krabici (energie)
+  Its running intensity: Její průběžná intenzita
+  "Refused: C = {0} is above 1/√2 ≈ 0.707.": "Odmítnuto: C = {0} je nad 1/√2 ≈ 0,707."
+  The leapfrog scheme would blow up; lower the Courant number.: Schéma leapfrog by se rozletělo; snižte Courantovo číslo.
+  The scheme is stable only up to 1/√2 ≈ 0.707; above it the tank refuses to step.: Schéma je stabilní jen do 1/√2 ≈ 0,707; nad tím vana odmítne krokovat.
+  The surface: Hladina
+  after the average: po zprůměrování
+  amplitude ripple on the line, one source alone: zvlnění amplitudy na přímce, jeden zdroj sám
+  averaging, {0} steps to go: "průměruje se, zbývá kroků: {0}"
+  central maximum, predicted: prostřední maximum, předpovězené
+  damping γ (per 1000 steps): tlumení γ (na 1000 kroků)
+  done at step {0}: hotovo v kroku {0}
+  energy now over energy at the start: energie teď dělená energií na začátku
+  fringe spacing, far field λ₀L/d: rozestup proužků, vzdálené pole λ₀L/d
+  fringe spacing, the grid’s dispersion and the exact paths: rozestup proužků, disperze sítě a přesné dráhy
+  "intensity on the line: both (solid), I₁ + I₂ (dashed)": "intenzita na přímce: oba (plně), I₁ + I₂ (čárkovaně)"
+  maxima on the detector line, cells from the axis: maxima na detekční přímce, buňky od osy
+  measurement: měření
+  measuring the line…: přímka se měří…
+  visibility from I₁ and I₂ measured alone, 2√(I₁I₂)/(I₁ + I₂): viditelnost z I₁ a I₂ změřených samostatně, 2√(I₁I₂)/(I₁ + I₂)
+  warming up, {0} steps to go: "rozběh, zbývá kroků: {0}"
+  wavelength along the axis, from the scheme’s dispersion: vlnová délka podél osy, z disperze schématu
+  wavelength λ₀, continuum: vlnová délka λ₀, spojité prostředí
+  "{0}, refused: above the 2-D limit 1/√2 = {1}": "{0}, odmítnuto: nad dvourozměrnou (2-D) mezí 1/√2 = {1}"
 same:
   - Kramers–Kronig
   - "{0} nm"
@@ -1049,3 +1369,8 @@ same:
   - Rp, Tp
   - atan(n₂/n₁), °
   - synchrotron (2/3)γ⁴a², a = β²/ρ
+  - "{0}, dt {1} ms"
+  - "{0} moment, k² = {1}"
+  - "{0} nm, kd = {1}"
+  - γ_eff = (1 − η) + η·γ
+  - Divergence
