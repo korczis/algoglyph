@@ -58,8 +58,7 @@ Each sample's level is read in decibels. Up to `threshold` nothing is done; abov
 **O(n) for n samples, in constant memory**
 
 One logarithm, one power and a few products for every sample, and one number remembered. The logarithm and
-the power are the dear part, so real devices read both from tables. The script works both out from short
-series of its own, so that its digits are the same on every machine.
+the power are the dear part, so real devices read both from tables.
 
 ## Learning objectives
 
@@ -130,11 +129,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 3, `sha256:febfad880bddab2f82742fd541170eed8ffae26269eaa63c0a633b50ab7e207a` |
+| Contract | version 2, `sha256:a066f80792ac7e841a61d1d7b298cfcae8e6e2aa79b3078c0d2ddf171e1046e1` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/dynamic-range-compressor/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:40d064cfe1b719d98efb9528de95cf5a4fbcbea892ad159a4231efc7dc06e56b` |
+| Package | `sha256:4872ee605dfe95b2293f5df1b2f6df50b5d34eb8047d196341e921d2c5ddcf82` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

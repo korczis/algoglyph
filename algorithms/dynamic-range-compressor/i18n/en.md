@@ -24,8 +24,7 @@ ends together, and do it without being heard.
 ## complexity-interpretation
 
 One logarithm, one power and a few products for every sample, and one number remembered. The logarithm and
-the power are the dear part, so real devices read both from tables. The script works both out from short
-series of its own, so that its digits are the same on every machine.
+the power are the dear part, so real devices read both from tables.
 
 ## experiment
 

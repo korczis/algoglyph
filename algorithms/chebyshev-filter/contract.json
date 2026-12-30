@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "chebyshev-filter",
-  "version": 3,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 3,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -94,7 +94,7 @@
           },
           "mutations": [
             {
-              "find": "let far = width * width + at[1] * at[1];",
+              "find": "let far = width * width + cos(angle) ** 2;",
               "replace": "let far = width * width;"
             }
           ],
@@ -139,12 +139,12 @@
     },
     "complexity": "O(n · order) for n samples, five multiplications for each section of two poles"
   },
-  "declarations_digest": "sha256:01bd7477977aef4a45c4a2cad4a2f029c7c34ee3d894a6f03fac08ec4e86b6be",
+  "declarations_digest": "sha256:f292228bc09a8682aefdab8630526c33cdd3353fd54dcde51801eb60ef44302d",
   "sources": {
-    "entry": "sha256:212ad21e8a60d52303fd57ac7109188e0a7876de0efde23dfd8796a245c9024e",
-    "rhai": "sha256:9d4b268407a9ecc8c8db8fa5614c199e88a767ed24373fd93950e718068a1d7b",
+    "entry": "sha256:abfe31378c1426b03e31bfed1b77cf888e61fef33ea59e2a69d8136d1c37a517",
+    "rhai": "sha256:4a309d8a864f679ba86918ccbbd4c0ed05b0f742dc10dd1de94c94c240a5cfdb",
     "cases": "sha256:a101a09cd51cd16aca5e7381eda6e138cd9b9d6816429954268920a6db9b7181",
-    "readme": "sha256:212ad21e8a60d52303fd57ac7109188e0a7876de0efde23dfd8796a245c9024e",
+    "readme": "sha256:abfe31378c1426b03e31bfed1b77cf888e61fef33ea59e2a69d8136d1c37a517",
     "lean": "sha256:fde2d90d60730a311f221486b7303579b7fea372d0f3cd63df2cf38472557d71"
   },
   "versions": {
@@ -203,11 +203,7 @@
     {
       "version": 2,
       "digest": "sha256:f292228bc09a8682aefdab8630526c33cdd3353fd54dcde51801eb60ef44302d"
-    },
-    {
-      "version": 3,
-      "digest": "sha256:01bd7477977aef4a45c4a2cad4a2f029c7c34ee3d894a6f03fac08ec4e86b6be"
     }
   ],
-  "digest": "sha256:742fc830d0f7d37bd36f200e1eafb3705ebdbbd37c257552b2124eb671396adf"
+  "digest": "sha256:d5121f53f9ac139a0921dcce06f6c83aabf6739890d8d2ba8720365e1ee16ed3"
 }

@@ -70,12 +70,9 @@ describe(`${ID} (algorithm.rhai)`, () => {
     const mute = { find: 'fn check(input, output) {', replace: 'fn check(input, output) {\n    return true;' };
     const planted: [string, string, string][] = [
       ['if held < asked { input.attack } else { input.release }', 'if held < asked { input.release } else { input.attack }', 'reduction-from-the-past'],
-      ['gain_of(-held)', 'gain_of(held)', 'gain-of-the-reduction'],
-      // the exponential's series and the logarithm's with a wrong divisor
-      ['sum * r / (14 - m)', 'sum * r / (15 - m)', 'gain-of-the-reduction'],
-      ['1.0 / (23 - 2 * k)', '1.0 / (24 - 2 * k)', 'reduction-from-the-past'],
+      ['10.0 ** (-held / 20.0)', '10.0 ** (held / 20.0)', 'gain-of-the-reduction'],
       ['(1.0 - 1.0 / input.ratio)', '(1.0 / input.ratio)', 'reduction-from-the-past'],
-      ['20.0 * ln(size)', '10.0 * ln(size)', 'reduction-from-the-past'],
+      ['20.0 * size.log(10.0)', '10.0 * size.log(10.0)', 'reduction-from-the-past'],
       ['if level <= input.threshold { 0.0 } else { (level', 'if false { 0.0 } else { (level', 'reduction-from-the-past'],
     ];
     for (const [find, replace, property] of planted) {

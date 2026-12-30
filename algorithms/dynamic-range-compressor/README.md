@@ -45,7 +45,7 @@ pedagogy:
     prompt: Raise the gain where it should fall, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
     input: { samples: [0.1, 1, -1, 1, 0.1, -0.1], threshold: -20, ratio: 4, attack: 0.5, release: 0.75 }
     mutations:
-    - { find: 'gain_of(-held)', replace: 'gain_of(held)' }
+    - { find: '10.0 ** (-held / 20.0)', replace: '10.0 ** (held / 20.0)' }
     - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
     violates: [gain-of-the-reduction]
 algorithm:
@@ -83,7 +83,7 @@ claims:
     readout: 63 % of the way after (measured)
     expect: { value: 10, tolerance: 0.2 }
 contract:
-  version: 3
+  version: 2
   runtime:
     mode: live
   preconditions:

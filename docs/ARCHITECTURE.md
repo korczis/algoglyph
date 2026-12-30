@@ -358,6 +358,9 @@ enters any receiver, and nothing reports it (`abi.rs` gives the times to recover
   (`rhai_host.rs`, `invoke(id, map)` and one function per capability, sandboxed: no modules,
   operation limits, collection limits derived from the largest result the contract allows, and
   at most `MAX_CALLS` capability calls per script, since operations do not count kernel time).
+  A script's sines, logarithms, exponentials and powers (`**`) come from the pinned `libm` crate
+  (`portable.rs`), never from the system, so the native server and the page give one text; the
+  check of WebMCP in the page and the MCP proof hold them to it.
 - **Derived artefacts**: `public/capabilities.json` (schema `algoglyph.capabilities/v1`) is the
   registry's manifest, published with the site; `just capabilities` writes it and
   `capabilities export --check` refuses a stale one in CI. Without a local cargo build it comes

@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "butterworth-filter",
-  "version": 3,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 3,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -89,7 +89,7 @@
           },
           "mutations": [
             {
-              "find": "let damping = 2.0 * sin_cos(PI() * (2 * i + 1) / (2 * input.order))[0];",
+              "find": "let damping = 2.0 * sin(PI() * (2 * i + 1) / (2 * input.order));",
               "replace": "let damping = sqrt(2.0);"
             }
           ],
@@ -133,12 +133,12 @@
     },
     "complexity": "O(n · order) for n samples, five multiplications for each section of two poles"
   },
-  "declarations_digest": "sha256:e339512762e637fb2d0b86ba069d9fde2da1db02a56738b63af8b042a11282b5",
+  "declarations_digest": "sha256:2757734b6f0d7613d5634f7e0d88de4e47730112f6e38f4cd4f90f97cc97e4d8",
   "sources": {
-    "entry": "sha256:cf8f583942117381532851864ef9718474fc508e6f61b5db82f8fb3b84ed2d40",
-    "rhai": "sha256:57e10f2f29c320db4c14ad770eec4776f51268f51dda6ac87360ee6ae01761eb",
+    "entry": "sha256:1c667478d50c58c8f273eb0c542c7de761c302e942e17eef81ebb65563880dbe",
+    "rhai": "sha256:182b89ed4f9231e9c3430620ba6631fc308ade56b2bbcfde754721e39da3f533",
     "cases": "sha256:b1dce14fa49a969afddbf68fc5567c45ba848276b4be0056a0a56976f0544158",
-    "readme": "sha256:cf8f583942117381532851864ef9718474fc508e6f61b5db82f8fb3b84ed2d40",
+    "readme": "sha256:1c667478d50c58c8f273eb0c542c7de761c302e942e17eef81ebb65563880dbe",
     "lean": "sha256:c91b3f253eceee37f54e98ed355f3a155360018a746243fe507cfa9ed1c8fa9a"
   },
   "versions": {
@@ -196,11 +196,7 @@
     {
       "version": 2,
       "digest": "sha256:2757734b6f0d7613d5634f7e0d88de4e47730112f6e38f4cd4f90f97cc97e4d8"
-    },
-    {
-      "version": 3,
-      "digest": "sha256:e339512762e637fb2d0b86ba069d9fde2da1db02a56738b63af8b042a11282b5"
     }
   ],
-  "digest": "sha256:0412a5690eab9629f6e5b034ee87ccb1e5096bea7aba0e032abb1e9aa6ebfdda"
+  "digest": "sha256:30b9280839d9cdf061d19e7c49c6e1067ed988d740b36e7440f890eef7788268"
 }

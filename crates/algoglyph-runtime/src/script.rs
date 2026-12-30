@@ -101,6 +101,7 @@ pub fn engine() -> Engine {
     BasicArrayPackage::new().register_into_engine(&mut e);
     BasicBlobPackage::new().register_into_engine(&mut e);
     BasicMapPackage::new().register_into_engine(&mut e);
+    crate::portable::register(&mut e);
     e.set_max_operations(MAX_OPERATIONS);
     e.set_max_call_levels(64);
     e.set_max_expr_depths(128, 64);

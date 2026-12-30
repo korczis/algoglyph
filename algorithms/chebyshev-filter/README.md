@@ -45,7 +45,7 @@ pedagogy:
     prompt: Put the pair of poles at the distance they would have on a circle of the ellipse's width, run it and read which property the independent oracle names.
     input: { samples: [1, 0, 0, 0, 0, 0], sample_rate: 48000, cutoff: 6000, order: 4, ripple: 1, highpass: false }
     mutations:
-    - { find: 'let far = width * width + at[1] * at[1];', replace: 'let far = width * width;' }
+    - { find: 'let far = width * width + cos(angle) ** 2;', replace: 'let far = width * width;' }
     violates: [waves-within-the-ripple, poles-from-the-ellipse]
   - id: check-lies
     prompt: The first number kept left out of the second one's sum, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
@@ -87,7 +87,7 @@ claims:
     readout: Noise off the law within the band, at most
     expect: { value: 0, tolerance: 0.99 }
 contract:
-  version: 3
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -153,7 +153,7 @@ Inferred from the reference request (`fn example()`), bounded by `fn meta()`.
 | Field | Value |
 |---|---|
 | `sections` | [{ 5 fields }, { 5 fields }] |
-| `steps` | [{"first":0.3333333333333333,"n":0,"value":0.1333333333333333}, {"first":0.7777777777777777,"n":1,"value":0.5777777777777777}, {"first":0.9259259259259258,"n":2,"value":1.0459259259259257}, {"first":0.9753086419753085,"n":3,"value":1.0953086419753086}, … 8 items] |
+| `steps` | [{"first":0.3333333333333333,"n":0,"value":0.1333333333333333}, {"first":0.7777777777777777,"n":1,"value":0.5777777777777776}, {"first":0.9259259259259258,"n":2,"value":1.0459259259259257}, {"first":0.9753086419753085,"n":3,"value":1.0953086419753084}, … 8 items] |
 | `width` | 0.5 |
 
 The package's own `fn check(input, output)`, computed apart from `run`, holds on every example; the build refuses the package otherwise.
