@@ -13,6 +13,14 @@ const plain = {
   cs: (n) => n.replace(/[ \u00a0\u202f]/g, '').replace(',', '.'),
 };
 
+/**
+ * "90 %" is ninety per cent; "90% interval" is the adjective, and a noun follows it. So a tight sign
+ * before the end, a full stop, a bracket or a word that is no noun lacks its space. Conjunctions
+ * and commas are left alone ("80% a 90% interval").
+ */
+const TIGHT = /\d%(?=$|[.;:)]|\s+(?:je|jsou|byl[aoiy]?|bude|z|ze|v|ve|na|od|do|pro|při|po|s|se|u|k|za|než)(?!\p{L}))/gu;
+export const tightPercents = (to) => to.replace(/`[^`]*`/g, ' ').match(TIGHT) ?? [];
+
 /** How a small number begins when it is written as a word, in any case and gender. */
 const WORDS = {
   cs: { 0: 'nul', 1: 'jed(?:n|en|in|ič)|poprvé', 2: 'dv(?:a|ě|ou|oj)|druh', 3: 'tř[ie]|troj', 4: 'čty[řr]|čtv', 5: 'pět|pát', 6: 'šest', 7: 'sedm', 8: 'osm', 9: 'devět|devít', 10: 'deset|desít', 12: 'dvanáct', 20: 'dvac', 100: 'sto' },

@@ -1,6 +1,5 @@
 # Texts the code declares that have no Czech yet, one per line (rule project.bilingual-site, ADR 0057).
 # The list only shrinks: translate a text in this folder, then run node scripts/site-i18n.mjs --pay
-% of its mean
 (bit-reversed input)
 (bounded at {0}: the settling was cut short)
 (capped at {0}, at t = {1})
@@ -21,7 +20,6 @@
 , the first {0}
 , zero-padded to {0}
 , {0} snapped to the nearest eighth of the cell
-, {0} symbols
 // fn on_event(event) { … }
 // fn run(input) { … }
 // the IDE's driver: run the package on `input` and apply its own check, as the registry does
@@ -45,7 +43,6 @@
 : vehicle}, overhead_periods, min_leg?, max_leg?, length_factor?}], hubs?: [ids], prebuilt?: [{from, to, mode}], params?: {payback_months, load_factor, transfer_periods, transfer_cost_per_unit, max_legs, k, budget?}}
 ; and {0} more
 ; grey: a integrated twice from the start
-; the curve is being measured
 ; the other report is {0} s old, past the {1} s pairing limit
 ;; scripts/lib/vite-sources.mjs (src/ide/wasm-abi.ts) when the site was built.
 ;; {0}: the exports named ag_{1}_*, read from the module's bytes by
@@ -54,8 +51,6 @@ A bench: polariser, a plate, an analyser
 A block on an incline, with friction
 A box with hard walls
 A box with three unequal moments (free)
-A bump comes late after both
-A bump comes late after one pass
 A capacitor charged through a resistor
 A channel driven by a body force: Poiseuille
 A channel past an obstacle: the wake
@@ -65,7 +60,6 @@ A circular binary
 A circular hole
 A circular loop
 A collision: invariant mass and threshold
-A constant (measured)
 A current and a moving charge: magnetism from relativity
 A decay chain A → B → C
 A double well (tunnelling)
@@ -97,7 +91,6 @@ A pulse meets a slab of glass
 A quarter-wave plate
 A ray has hit once the distance bound falls below ε.
 A ray that has neither hit nor left the scene after this many steps is cut.
-A recorded pointer
 A rectangular hole
 A resonance sweep, and the ring-down
 A rod at rest in S, measured in S′
@@ -123,11 +116,9 @@ A straight column under P above Euler’s load is in equilibrium but not stable;
 A surface of two bands, lit by illuminant A
 A thin disc, the wobbling plate (free)
 A third polariser
-A tone at the cut-off (measured)
 A tone sliding off its bin, and a weak tone
 A uniform field
 A uniform tilt (a force)
-A value strays by (measured)
 A wave enters a conductor: the skin depth
 A wave in a medium of bound electrons
 A wave packet
@@ -169,7 +160,6 @@ Amplitude of source 2 over source 1
 An LC ladder: a filter with a cutoff
 An asymmetric ratchet
 An electromagnetic field seen from a moving frame
-An octave above the cut-off
 Analyser axis, °
 Analysis window W
 Angle of incidence, °
@@ -188,7 +178,6 @@ Applied field at the right face (mT)
 Approximation a{0}, rebuilt to full length
 Arrows drawn
 As integers
-Asked for
 At 0° and 180° the axis has no azimuth to precess in.
 At 4 the tip has leaned past 150°: the elastica is nearly a loop.
 At b = d the disks only graze; 0.95 keeps a measurable turn.
@@ -200,7 +189,6 @@ At ±2 the obstacle is 1.5 D from a wall. A small offset, like the default, brea
 Atoms of A at the start
 Audio SNR, the receiver's estimate
 Augmented matrix [A | b], signed log scale
-Away from 0 the receiver must find the carrier itself. Those that cannot say so.
 Axial load over Euler’s, P/P_E
 B ({0} along x)
 B along z only
@@ -218,8 +206,6 @@ B on the axis μ₀IR²/2(R² + z²)^(3/2), the circle’s closed form
 Backstop bins
 Balls in the row
 Balls swung in
-Band at its frequency (measured)
-Band taken
 Barrier between the wells
 Barrier height V₀
 Barrier width a
@@ -249,25 +235,17 @@ Best held-out degree
 Best value found
 Best vertex by enumeration
 Between them
-Beyond what the waveform tells, the target shows nearer than it is.
 Bezout
 Biconvex
 Binormal scores, rare positives
 Bisection
 Bisection, correct digits
 Bisection, digits per step over {0} steps
-Bit errors
 Bits alone, correct digits
-Bits turned (%)
 Bits, fields and parity
 Bland
 Bland's rule (first improving)
 Blobs: spheres merged by a smooth minimum
-Blocks lost
-Blocks passed with wrong data
-Blocks repaired
-Blocks right (measured)
-Blocks that come through right
 Blue primary, centre (nm)
 Blue weight
 Blur measured as
@@ -290,13 +268,7 @@ Brier score (held out)
 Brown noise leak a
 Bullets fired per run
 Burst received
-Bursts repaired, up to (bits)
 Butterflies, stage {0} of {1}
-By Welch’s formula
-By the binomial law
-By the law of white noise
-By the squared weights
-By the table of bursts
 C assembled from M1 … M7
 C from the products so far
 CODATA 2018 rₑ, fm
@@ -311,8 +283,6 @@ Carnot's work R(Th − Tc) ln r
 Carnot: two isotherms, two adiabats
 Carried along x at V/c
 Carrier (Hz)
-Carrier and clock
-Carrier off (thousandths of a turn a symbol)
 Carrier on a whole bin
 Carrier wavenumber k₀
 Carrier {0} Hz, modulator {1} Hz, β = {2} (first {3} ms)
@@ -352,9 +322,6 @@ Classical, any direction (Langevin)
 Clausius ∮dQ/T
 Clebsch–Gordan coefficients of j₁ ⊗ j₂
 Click
-Clicks left (measured)
-Clicks that survive the median
-Clock off (parts in a million)
 Close to the jump
 Close up: true track and decoded fixes
 Closed form Beta mean
@@ -422,7 +389,6 @@ Curl
 Currents
 Curtain (top edge pinned)
 Curvature at the ends
-Cutoff at rest, min_cutoff (Hz)
 Cutoff ratio ρ
 Cutoff, midway between the edges
 Cycloid (the tautochrone)
@@ -445,7 +411,6 @@ Damping γ (per 1000 steps)
 Damping γ over ω₀
 Dantzig
 Dantzig's rule (largest improvement)
-Decision points
 Decoded position
 Decoding error
 Decoding error per fix
@@ -453,7 +418,6 @@ Deconvolved: harmonic and linear responses
 Deeper zooms need more.
 Deepest split
 Degree
-Degree of the polynomial
 Degrees of freedom
 Dendrite (c = i)
 Dense: correct for the neighbours’ field (Clausius–Mossotti)
@@ -473,15 +437,12 @@ Direct path: measured vs true delay
 Disc, as a regular polygon
 Disks N
 Dispersion of the leapfrog line, C² = {0}
-Distance (m)
 Distance between the loops
 Distance field
 Distance from the normal
 Distance to the detector line L (cells)
-Distance, 0 to {0} m: the target below the line, what the radar saw above it
 Distances to both
 Distinguishable: arrivals at a constant rate
-Dither
 Divergence
 Divergence left by projection
 Divided by each column’s norm
@@ -496,7 +457,6 @@ Double barrier (resonant)
 Double slit (Young)
 Double spiral
 Doublings k, up to n = 2ᵏ
-Down by M
 Drag the dashed floor; more attenuation, a larger beta and more taps.
 Draw a closed curve for the epicycles: drag with a pointer or a finger, or with the keys, the arrows move the pen (Shift: farther), Enter or Space adds a point, Backspace removes the last, Home centres the pen, Delete or Escape returns to the chosen curve.
 Drawn displacement, exaggerated
@@ -527,8 +487,6 @@ Each item holds up with a reliability from this value to 0.4 above it, at most 1
 Each number against the next
 Each of the two barriers in the double barrier.
 Each step adds one unknown. The top is what finding a path by shooting affords when a rebuild must stay quick.
-Echoes in the first tenth of a second
-Edge of the filter (share of the rate)
 Edges drawn thick
 Einstein’s atoms and one mode of light
 Electric field E (across B)
@@ -537,7 +495,6 @@ Electron energy (eV)
 Electrons through two slits
 Elephant valley
 End q(T)
-Energy beyond the band
 Energy by octave
 Energy in a{0}
 Energy in d{0}
@@ -559,13 +516,7 @@ Error f − p
 Error now
 Error of each run (µs)
 Error of each run (µs): nothing to compare
-Error of the mean
-Error of the median
 Error of the sampled values
-Error on a new recording
-Error where it was computed
-Error without a filter
-Es/N0, dB
 Estimates against log10 orderings
 Euler’s load of the chain, by bisection on its Hessian’s pivots (EI/L²)
 Euler’s load π²EI/(2L)² of the column (EI/L²)
@@ -585,7 +536,6 @@ Experiments
 Exponential
 Exponential sweep, 20 Hz to 3.9 kHz
 External field h
-Eye diagram
 Eye radius R (mm)
 E² − B², lab and moving
 E·B, lab and moving
@@ -594,21 +544,16 @@ FM deviation (Hz)
 FM output
 Face-centred cubic
 Factors
-Family
 Feasible region and the path of vertices
 Fermat: the path of least time across an interface
 Fermions: no second one
-Fewer by
 Fewer sweeps leave more divergence after projection: watch the readout.
 Fibonacci pairs
 Field
 Field B (T)
 Field in the lab
 Field lines per unit charge
-Figure
 Filter
-Filter: slow samples each side
-Filter: stopband asked for (dB)
 Final estimate
 Final reach
 Final temperature (fraction of the first)
@@ -630,7 +575,6 @@ Flat, in a plane (diffusion)
 Flow speed U (cells per step)
 Flux between the slits, in flux quanta h/e
 Follow the pointer
-For symbols the energy of one over the density of the noise, Es/N0; for audio and radar the powers in the whole band.
 Forward
 Found under the conclusion
 Fraction of heavy disks
@@ -645,7 +589,6 @@ Frames over the opening level
 Frames: passed CRC, of them repaired, dropped
 Free electrons: a plasma or a metal
 Free surface
-Frequency (share of the rate)
 Frequency now: measured vs true
 Frequency ω (the resonance is at 0.3)
 Frequency ω(k₀) of the scheme, sin(ω/2) = C sin(k/2)
@@ -663,11 +606,8 @@ Fundamental c / 2L, closed form
 Fundamental of the scheme, ω(π/L) / 2π
 Fundamental, measured (cycles per step)
 Furnace test: a sphere in uniform light
-Furthest a reading is off
 GLYPH FM
 Gain at f0 (measured from h)
-Gain of the allpass filters
-Gains of the combs
 Gallium arsenide
 Gas
 Gas pressure (ball)
@@ -703,7 +643,6 @@ Gun spread, half-angle (°)
 Gyration in a uniform B
 H(z) evaluated
 Haar (db1)
-Half the window
 Half-life of A (s)
 Half-life of B (s)
 Hall of mirrors (two facing mirrors)
@@ -714,12 +653,10 @@ Harmonics heard at the pickup, relative to the fundamental
 Harmonics measured
 Harmonics summed
 Harmonics, at most
-Heard: {0} Hz
 Heart
 Heaviside’s flattening (1 − β²)^(3/2)
 Heavy over light mass
 Height (m)
-Height of the quiet tone, in steps
 Held at h
 Held out
 Henderson’s equation of state, (1 + η²/8)/(1 − η)²
@@ -741,15 +678,11 @@ Horner {0} +, running powers {1} +, powers from scratch {2} +
 Horner {0} ×, running powers {1} ×, powers from scratch {2} ×
 Hot reservoir (K)
 How each present cause raises P(effect)
-How far a value strays, by the overlap
-How late one pass is, by the edge of the filter
 How many claims the conclusion draws its support from, per claim in the row below it.
 How many times a ray may be reflected or refracted; 0 is ray casting with shadows.
-How much speed raises the cutoff; 0 is a plain low-pass.
 How steeply the true probability rises with the score; 1 would be calibrated.
 Hydrogen, the radial equation
 Hyperfine levels in a field (Breit–Rabi)
-Hz from the carrier
 Ideal and anti-ideal
 Im z
 Im χ at the probe (absorption), locked in
@@ -786,11 +719,8 @@ Items: log-likelihood ratio ± 2 sd × noise; label shows reliability
 Iteration
 Its own weight, spread evenly
 Its running intensity
-Its speed
 J0..J3 against β; dots: measured sidebands
 Jeffreys, Beta(½, ½)
-Jitter at rest, filtered
-Jitter kept
 Joint Monte Carlo output, P10 to P90 shaded
 Joint Monte Carlo runs
 Joint runs
@@ -822,7 +752,6 @@ L_z in space, largest change over |L|, numerics
 Labels (top, bottom), PAV fit so far, true curve dashed
 Ladder sections N
 Lag now
-Lag on moves
 Lamp
 Lamé bound 5d
 Lanczos σ factors
@@ -830,18 +759,13 @@ Landé g factor
 Largest Newton coefficient
 Largest attribution {0}
 Largest difference from the direct DFT
-Largest difference of a value
 Largest disagreement with the folded series
 Largest error
 Largest error against analytic
 Largest field, x = b / A(I + ½)
 Largest gap
-Largest growth of the energy, frequency thrown about
 Largest lag searched
 Largest loss
-Largest mean error at any place
-Largest mean error, in steps
-Largest miss at an end
 Largest modulation index β
 Largest move this step
 Largest slope jump at a knot
@@ -863,21 +787,15 @@ Leading hypothesis {0}
 Leak (effect with no cause)
 Leakage 10 bins from the peak
 Lean of the axis from vertical (degrees)
-Least for any linear filter
 Least item reliability
 Least mass on Θ per source
-Least power, in steps squared
 Left tone (Hz)
-Length of a frame
-Length of the echo (taps)
-Length of the filter (pulses)
 Lens
 Level at the carrier and the level that opens (dBFS)
 Levels shown
 Light in
 Light up flips
 Light’s frequency ω over ω₀
-Live: move over the picture, or press “Use your camera”. Click the picture (or Tab to it), then the arrows nudge min_cutoff (up, down) and beta (left, right).
 Liénard’s (2/3)⟨γ⁶(a² − (v × a)²)⟩
 Liénard’s (2/3)⟨γ⁶a²⟩, Larmor’s (2/3)⟨a²⟩ at low speed
 Load resistance (Ω)
@@ -892,9 +810,6 @@ Loop centre y
 Lorentzian width, decay and collisions (FWHM, pm)
 Loss model
 Losses read
-Low and high there
-Low, band and high
-Lower is steadier at rest and slower to arrive.
 Lowest bit = XOR of its two taps
 Lowest bits, row by row
 Lyman α, infinite nuclear mass
@@ -935,11 +850,9 @@ Max error as nodes are added
 Max error on [-1, 1]
 Max iterations
 Maxwell’s distribution
-Mean density of the noise
 Mean error of the runs
 Mean error over decoded fixes
 Mean length
-Mean of many runs, normalised
 Mean of z1·z2 (0 when uncorrelated)
 Mean ridge error so far
 Mean {0} width
@@ -974,29 +887,22 @@ Missing harmonic’s amplitude over the fundamental’s
 Mixture of the primaries
 Mode frequencies, measured and in closed form (cycles per step)
 Model: polynomial degree
-Modulation
 Modulation index β
 Modulator (Hz)
 Molecular field λ (T per Bohr magneton; 0: none)
 Moment about the axis over the moment about the pivot, I₃/I⊥
 Moments
 Momentum k₀ (E ≈ k₀²/2)
-More symbols, a narrower interval around the measured rate.
 Morning Ledger
 Most bounces a path
 Most critical: {0}
 Most influential: {0}
-Most power, in steps squared
 Motion
-Move the pointer over the picture
 Moving source (Mach cone)
 Moving source speed (Mach number v / c)
 Multiplications against size
 Multiplications against unknowns
 Multiplications for one evaluation
-Name complete after
-Name received
-Narrowest peak, without noise
 Natural cubic spline
 Near the peak: samples, sinc interpolation, estimates
 Nested values b_n … b_0
@@ -1010,21 +916,13 @@ Newton’s last iterate against the reference, digits
 Next event estimation (shadow rays to the light)
 No block matches “{0}”.
 No error: the numbers of runs differ
-No filter gets more than
-Noise (times the pulse)
 Noise bandwidth of the window, measured
-Noise beside the hum
-Noise in the recording
-Noise left in the pauses
-Noise left in the pauses (measured)
 Noise over the IQ band (dBFS)
-Noise power left (measured)
 Noise σ
 Noisy-OR P(effect)
 Normal
 Normal N(0, 1)
 Normal losses with rare jumps
-Normalised, within a tenth after
 Northern Herald
 Notch
 Nothing
@@ -1041,7 +939,6 @@ Obstacle off the centreline (D)
 Obstacle size D (cells; the channel is 20D × 8D)
 Obstacle’s distance from the inlet (D)
 Odd turn (rad)
-Of the quiet tone is left
 Off, the record ends part-way through a carrier cycle
 On a circle (a synchrotron)
 On the front so far
@@ -1052,8 +949,6 @@ One is the longest wave the sheet holds; at twelve on 48 columns, four sites to 
 One kind of bound electron: a resonance
 One level and a reservoir of particles
 One new case per experiment against its {0} interval
-One over 1 and the resonance
-One over 4 less the resonance
 One polynomial through the same knots
 One polynomial, equal spacing
 One slit alone: its own diffraction
@@ -1078,7 +973,6 @@ Otto: two adiabats, two isochores
 Outcome
 Output variance
 Overconfident scores
-Overlap
 Overshoot (measured, share of the jump)
 Overshoot as harmonics are added
 Overshoot beyond (px)
@@ -1137,15 +1031,12 @@ Picks
 Pitch track
 Pitch track (Hz), detected
 Pitch track (Hz): detected and true
-Pitch, cycles a sample
 Pivot
 Pivot bearing (°)
 Pivot distance d from the centroid (m)
 Pivots, this rule / the other
-Places apart
 Places opened in the band
 Plain Dealer Weekly
-Plain rule, within a tenth after
 Planck length
 Planck time
 Planck’s occupancy 1/(e^(hν/kT) − 1)
@@ -1189,16 +1080,10 @@ Probe altitude (km)
 Probe height z on the axis
 Probes at cells
 Process
-Products a sample
-Products a sample by the definition
-Products a sample in blocks (counted)
-Products by the definition
 Project
 Proper acceleration a (1/time)
 Pull a strip by its ends
 Pull, as a strain (%)
-Pulse
-Pulse over noise in one sample
 Pulse over the whole band's noise (dB)
 Pulse unit (µs)
 Pulses and gaps sent
@@ -1249,7 +1134,6 @@ Re χ at the probe by Kramers–Kronig from the measured Im χ
 Re χ at the probe, measured on the grid
 Re χ at the probe, the Lorentz sum Σfω_p²/(ω_j² − ω² − iγω)
 Re χ at the probe, the electrons driven and locked in
-Read late by (share of a symbol)
 Real part of z
 Rebuilt from the kept coefficients
 Received and measured by the kernel
@@ -1281,11 +1165,8 @@ Residuals
 Resistance R (Ω), with C = 1 F
 Resolution
 Resolution (masses per side)
-Resonance
 Resonance with a rotating field (Rabi)
 Restitution
-Rests at a distance of (expected)
-Rests at a distance of (measured)
 Reynolds number U·D/ν of the controls
 Ricochet at the hole, σ (°)
 Right tone (Hz; 0 leaves the right channel silent)
@@ -1297,7 +1178,6 @@ Rotating field B₁
 Rotation
 Rotation about the origin (°)
 Rotation, in whole turns of 2π
-Roundings at every place
 Route length as the pick list grows
 Row swaps
 Rp + Tp
@@ -1316,10 +1196,8 @@ R·C against ε₀/σ₀, relative
 S(q + εηⱼ) − S(q), ε from −0.5 to 0.5; ηⱼ = sin(jπt/T), j = 1, 2
 SINAD left
 SINAD right
-SINAD, dB
 SINAD, left
 SINAD, left tone
-SINAD, lower sideband
 SINAD, right
 SINAD, right tone
 SNR (dB)
@@ -1328,14 +1206,7 @@ Sample size
 Sampled Shapley values ± 2 SE; ticks are the exact values
 Sampled orderings
 Samples generated
-Samples in a pulse
-Samples in a segment
 Samples of the path
-Samples struck
-Samples struck (%)
-Samples the answer may wait
-Samples to either side
-Samples to learn the path, by volume
 Sawtooth
 Scalar operations against size
 Scalloping loss now
@@ -1363,8 +1234,6 @@ Seeded evidence items
 Seeded links, about 60% present
 Seeded ranges around a base case
 Seeded sources on two or three sets
-Segments averaged
-Sensor noise (px)
 Sent in stereo only; at least 200 Hz from the left tone, or the kernel refuses the request.
 Sent: the stereo multiplex (its layout, from the controls)
 Sent; no burst was received
@@ -1375,9 +1244,7 @@ Sequence
 Serial correlation as numbers are drawn
 Set
 Set the weights by hand
-Settled at both ends
 Shade
-Share always left
 Sheet size (columns)
 Shells drawn
 Shortest walks computed
@@ -1385,15 +1252,12 @@ Show Re ψ and Im ψ
 Show circles
 Show the c-plane map
 Show the target curve
-Show your wrist to the camera
-Shown now
 Sideband amplitudes
 Sides of the polygon n
 Sideways nudge at the tip, over P
 Sidewinder
 Siegel disc
 Signal length (samples)
-Signal over noise (dB)
 Signal-to-noise ratio (dB)
 Silicon
 Simple cubic
@@ -1419,7 +1283,6 @@ Single barrier
 Single slit
 Singular values at convergence
 Sites in the chain
-Size of the hall (times)
 Skew (log-normal σ)
 Slab thickness (nm)
 Slab’s permittivity ε
@@ -1445,12 +1308,8 @@ Spectrogram, {0}-sample {1} frames, hop {2}
 Spectrum (1 Hz bins)
 Spectrum: {0} DFT bins (stems) on the {1}× zero-padded transform
 Speed
-Speed away (m/s)
-Speed coefficient, beta (Hz per px/s)
-Speed of a move (px/s)
 Speed v
 Speed v/c (peak, steady or final)
-Speed's own cutoff, d_cutoff (Hz)
 Spider plot: output as each input moves alone
 Spin about its own axis ω₃ (rad/s)
 Spin it about the axis of
@@ -1463,7 +1322,6 @@ Spring, ½ω²q²
 Springs (tension wireframe)
 Springs and gas
 Square
-Square of its strength after one
 Square root: Newton, secant, bisection
 Square wave
 Stability
@@ -1518,17 +1376,13 @@ Sweeps to converge
 Swept
 Swept: +h₀ to −h₀ and back (hysteresis)
 Swing of {0}
-Symbol errors
-Symbols to either side
 S′ moves at
 Tableau [A | I | b], objective row last
 Tail estimates as runs accumulate
 Tank
 Target and mixture spectra
-Target seen at
 Target spectrum
 Target width (px)
-Tells apart
 Temperature
 Temperature (K)
 Temperature T
@@ -1546,16 +1400,8 @@ The collisions count the first k + 1 digits of π. Each k multiplies the run by 
 The cycle on the p–V plane
 The dashed square: the circulation around it, and the vorticity flux through it.
 The energies of a chain (the band)
-The energy still to come
-The eye is open
-The eye lays every two symbols over each other as they arrive, before the receiver filters them: noise closes it, a wrong clock smears it.
-The eye: two symbols, laid over each other
-The filter’s response at the fast rate, and the copies of the tone
 The first bits, edge by edge
-The first samples that came back, I
-The first {0} symbols, the wrong ones full
 The function and the stencil
-The gain for more and more resonance
 The grips
 The harmonic oscillator
 The inflow speed of the wake, the centreline speed the force is set to drive in the channel. The Mach number is U√3; at 0.1 it is 0.17, and faster flows stop being incompressible.
@@ -1566,21 +1412,10 @@ The line u(x), a packet at k₀
 The line u(x), two carriers k₀ ∓ δ beating
 The linearised lattice decays at the same rate whatever the speed; the full lattice departs from it by a part of order U₀² of the rate (a quarter of a percent at 0.1), its error at second order in the Mach number.
 The midpoint
-The noise is taken (times)
-The plate filters the wrist the model reports, jitter and all. Nobody knows where the wrist truly was, so lag is counted behind the reported wrist, not behind the hand.
 The populations relax towards equilibrium in τ steps; the viscosity is (τ − ½)/3 in lattice units. τ must stay above ½.
-The pulse for three roll-offs
-The receiver samples too slowly or too fast and must follow the symbols.
 The rendered picture
-The same after a mean
-The same without the allpass filters
 The scheme is stable only up to 1/√2 ≈ 0.707; above it the tank refuses to step.
-The signal in the plane, I across, Q up
-The signal received, I
-The signal, I
 The spectrum is found by bisection, a cost that grows as the square of the sites; 800 is what a rebuild affords.
-The spectrum of what came back
-The spectrum received
 The springs are linear: the pull scales every displacement and force, and leaves the ratios alone. Past 5% the bonds’ turning, which the linear springs leave out, would matter.
 The step is the run time over 600 samples of this many steps; the error is second order in it. A frame takes at most 4000 bead steps, so a finer step shows fewer samples a frame at the fastest pace; the top keeps that run of eight beads under three seconds.
 The string, plucked at {0} L, over two periods
@@ -1589,8 +1424,6 @@ The surface
 The table (outlined: the two taps)
 The taps
 The twins: out and back at proper acceleration a
-The weak tone (dB against the noise)
-The weak tone stands out by
 The whole record
 The worse of the two
 The {0} taps (the impulse response), symmetric about tap {1}
@@ -1602,18 +1435,12 @@ Time between the ends T (in 1/ω)
 Time shown
 Time step t
 Time steps per drive period
-Time to lose 60 dB (measured)
-Time to lose 60 dB (s)
 Time-averaged intensity
 Tiny first pivot
 Tip force FL²/EI
 Tolerance 10^-k, k
-Tone (Hz)
 Tone and its truth
-Tone at the edge after both
 Tone offset from its bin
-Tone, of half the slower rate
-Tone’s height in the output
 Tornado: output from each input’s low to high; tick is the base case
 Total power (Parseval, ideal 1)
 Training
@@ -1621,7 +1448,6 @@ Training / calibration / test cases
 Training cases
 Training samples
 Transform size N
-Transform, over the taps
 Transmission beta
 Transmitted
 Trapezoid
@@ -1670,7 +1496,6 @@ Uniform motion
 Uniform on [0, 1]
 Unknowns
 Unpolarised
-Up by L
 Up to 15 µm, one less than the widest pitch.
 Up to 16 µm, so that 16 slits fit the 256 µm grid; a pitch not wider than the slit is widened to a + 1.
 Up to 20 000, whose 40 000 decays a rebuild affords at once.
@@ -1684,8 +1509,6 @@ V(x), the levels and states; the lowest two superposed: exact phases (filled), s
 VaR
 Valley Post
 Value at risk {0}%
-Values put in place
-Values shifted
 Variance
 Variance on the leading column
 Variance share
@@ -1700,10 +1523,6 @@ Vibrato depth (cents)
 View, tilted (°)
 View, turned about the vertical (°)
 Viscosity (×10⁻⁵)
-Voice above the noise (dB)
-Voice over error after
-Voice over error before
-Volume of the recording, dB
 Volume ratio
 Vortex speed U₀ (cells per step)
 Voss–McCartney rows
@@ -1711,7 +1530,6 @@ Walkers
 Wall momentum spread σₚ/Δq, log₁₀
 Watched by a light behind the slits
 Water 1.33, window glass about 1.5, diamond 2.42.
-Waveform
 Wavelength (cells)
 Wavelength (nm)
 Wavelength λ (nm)
@@ -1731,14 +1549,8 @@ Welch average of {0} frames each (log frequency)
 Welch average peak
 Welch noise floor (median bin)
 Well depth V₀
-What a filter of another length loses
-What a wider window costs the narrowest peak
-What carries the message: amplitude, frequency, phase, or a waveform made of them.
-What one weight more is worth
 What stands this far out of its own noise is followed: too low follows noise, too high hears nothing.
 What the alarms are
-What the filter passes of it
-What the receiver decides on, and the table
 Where the passband ends; drag its line on the response.
 Where the probability went, this run
 Where the stopband starts, above the pass edge; a narrower transition needs more taps.
@@ -1752,8 +1564,6 @@ Wire Service B
 Wireframe
 With every task at its mean
 With the correction, correct digits
-With the zeros written
-Without any repair
 Wobbling column (pinned base)
 Work by stage
 Worst error of a run
@@ -1770,13 +1580,11 @@ Your facet diameter D (µm)
 Your first {0} samples{1}, and the {2} window
 Your labels (top, bottom) and the PAV fit so far
 Your losses; the worst {0}% shaded
-Your pointer, live
 Your points ({0}): x in {1} mapped onto [−1, 1], y in {2}
 Your rows, x mapped onto [0, 1]: fit (line), training (faint) and test rows; the band is ± the conformal radius
 Your runs of this burst: the error against the noise
 Your runs of this station: the measures against the noise
 Your tasks, one after another: every one is critical
-Your wrist, by camera
 Zoom in ×3
 Zoom out ×3
 Zoomed to the stencil, x₀ ± 2.5h
@@ -1808,13 +1616,11 @@ a fifth, L/5
 a flat plate across the flow
 a fluid solver: one time step per frame of simulated flow
 a function block carries its source and contract
-a half
 a non-negative integer
 a periodic channel of width {0} (and of {1}) between no-slip walls, at rest, driven by a uniform force
 a periodic {0} × {1} box, one Taylor–Green vortex pair of speed U₀ = {2}
 a quarter, L/4
 a ruler of the controls: the scales are computed once from the constants, and nothing in it moves
-a sawtooth as the cut-off falls
 a slice |z| < 0.2R of the points
 a square
 a static star: its metric does not change in time, so it is solved once when the controls change and drawn as it stands
@@ -1849,7 +1655,6 @@ after back substitution ({0})
 after the average
 after the distances
 after the first particle
-after the median (strong), and after a mean of the same width
 after the run
 after the runs
 after three sizes
@@ -1883,14 +1688,9 @@ area integral of div F, inside
 arrows against Airy
 arrows summed
 as given
-as it came: noise alone, then a voice in it
 as sent
-asked for
-at least {0} times as long
 at mid-run
-at most
 at most {0} in size
-at rest
 at {0} ms, {1} kHz from the centre, {2} dBFS
 atan 4x at x₀ = 0.3
 atan(n₂/n₁), °
@@ -1932,17 +1732,11 @@ bin (Hz)
 bin {0}, {1} dB
 binomial standard deviation of that share, √(p(1 − p)/N₀)
 bins judged (tails merged to ≥ 5 expected)
-biphase bit
-biphase bit (RDS)
 bits alone
-bits turned (%)
-block D, C, B, A
 blockage D/H
 blocked must list [x, y] tiles
 blocked[{0}] must be [x, y] inside the map
-blocks (%)
 blocks of 100 steps
-blocks through and right, so far, against what the code promises
 blur against spacing at the best facet, relative
 bodies
 body 1 after, closed form (m₁u₁ + m₂u₂ + m₂e(u₂ − u₁))/(m₁ + m₂)
@@ -1962,7 +1756,6 @@ browse {0} {1} {2}
 built-in potential from neutrality
 bullets fired, each run
 buried in leakage
-by the definition
 c must be 1 to {0} finite numbers
 c_L/c_T = √((λ + 2μ)/μ) of the bond sum
 c_L/c_T, measured as ω_L/ω_T
@@ -1995,7 +1788,6 @@ circulation ∮v·dl around the loop
 circulation, closed form
 classical electron radius
 classical electron radius e²/4πε₀mₑc², fm (CODATA 2018 e, ε₀, mₑ, c)
-clicks left (%)
 clock rate (rings: closed form) and pressure, a share of the centre's
 clock rate at the centre against (3√(1 − r_s/R) − 1)/2, relative
 clock rate at the centre, solved
@@ -2023,7 +1815,6 @@ collisions counted, disks and wall
 collisions per disk
 combined
 compactness r_s/R
-computed
 conduction band, intrinsic level, valence band; the Fermi level flat at 0
 conductivity, log scale
 contrast as the detector reads it, read on the grid
@@ -2054,10 +1845,8 @@ current amplitude, phasor solve at ω
 current amplitude, trapezoidal transient (lock-in)
 cutoff held at 0.9 of the ratio
 cycle
-cycles a sample
 cycling: pivot {0} returned to a basis already visited, with no optimum
 d'(τ), the cumulative mean normalised difference
-dB against a steady pulse
 damping ratio ζ = γ/2ω₀
 damping γ (per 1000 steps)
 dashed: c_L·t and c_T·t of the bond sum; bonds coloured by stretch
@@ -2077,7 +1866,6 @@ deflection of the first disk, measured (°)
 deflection, closed form atan(sin χ/(m₁/m₂ + cos χ)), χ = π − 2 asin(b/d) (°)
 degree
 degree n
-degree {0}
 demands must list 1 to {0} demands
 demands[{0}] must be an object
 demands[{0}] needs an id and a cargo
@@ -2103,7 +1891,6 @@ distance evaluations
 distance of the last to the limit
 distance slid
 distance slid s(t) (solid), ½at² closed form (dashed)
-distance to the path: normalised strong, plain thin
 distance walked
 distinguishability D, reading the wall’s momentum
 division steps
@@ -2129,7 +1916,6 @@ drum, recorded steps
 each column divided by its Euclidean norm
 echo {0} | just capabilities invoke algoglyph.{1} -
 echo {0} | just capabilities rhai {1} --input -
-edge, share of the rate
 effective focal length by ABCD, −1/C
 efficiency in closed form
 efficiency, work over heat taken in
@@ -2173,13 +1959,10 @@ equal energy, 1 per nm from 300 to 900 nm
 error (m)
 error ratio of the last two partial sums, measured
 error ratio, as the remainder predicts
-error, dB
-error, magnified (±{0} px, clipped)
 escaped
 escaping share, measured
 evaluations a pixel sample
 evaluations of √(1 − v²)
-even, one step wide
 events in S′ (t′, x′)
 every channel (open)
 every disk at one speed
@@ -2221,8 +2004,6 @@ field of the image at the mirrored probe against −M·B, relative
 field steps shown
 field, log scale
 field, solved against the closed form, largest share
-filter
-filtered
 finest angle against facet size: spacing D/R, blur cλ/D and their sum
 finest angle against its closed form, relative
 finest angle, from the sweep
@@ -2256,7 +2037,6 @@ flip probability at t = π/Ω, measured
 flip probability at the end of one Rabi cycle
 flips of ω₂, the middle axis, counted
 flips {0} percentage points more often when it fails
-floor {0}
 flow-insp-{0}-tab
 flowchart LR
 flux let in against λ(B₁ + B₂)·tanh(d/2λ), relative
@@ -2272,8 +2052,6 @@ force error {0} % over {1} bodies
 force from the charge’s frame, electric, transformed back
 force in the lab, magnetic q u B
 forward {0}, central {1}, five-point {2}
-found and held
-four
 fraction of the source’s energy turned to heat in R
 frame
 frame dropped
@@ -2303,7 +2081,6 @@ from,to,cost A,B,4
 function evaluations
 gcd
 give either map (openttd://map) or heights, not both
-given to the receiver
 glass, n = {0}, {1} nm
 global current, over the Earth's area
 global resistance, solved
@@ -2314,7 +2091,6 @@ ground contacts
 ground field against the closed form, relative
 ground state ΔxΔp, from the state
 ground; the ionosphere at {0} km
-group
 group velocity 2Ab sin k₀ · e^(−1/8σ²), the packet’s mean
 group velocity dω/dk
 groups (gaps above 0.001)
@@ -2329,12 +2105,9 @@ half-periods measured, after the first 40% of the run
 half-width of a principal maximum λ/(Nd)
 harmonic n
 harmonics K
-heard
-heard faint, hum grey, filtered strong
 heat given out
 heat taken in
 heat to the bath (last cycle)
-height of the peak
 height of the post-buckled elastica 2E(k)/λ − L (L)
 height of the tip, measured (L)
 heights must list the map's rows
@@ -2351,10 +2124,8 @@ hits with a photon / all hits
 hits with none
 hits without the flux and with it, and the expected counts
 hold the ends fast
-how strongly a tone passes: once, and both ways
 how the path was found
 hubs must list up to {0} place ids
-hum
 hyperfine interval A(I + ½)
 hν/kT (Einstein) or (ε − μ)/kT (the level)
 id from label kind unit index fields
@@ -2367,7 +2138,6 @@ image charge −q
 image charge −qR/a
 image position R²/a
 impulse at n = {0}
-in blocks, the best transform
 in the stop band: |V_k| along the ladder, log scale
 index inside, measured from the phase across two wavelengths
 index n = Re √(1 + χ) of the bound-electron model
@@ -2439,11 +2209,9 @@ last two rows: ideal (best per column), anti-ideal (worst)
 lattice
 leak
 lean θ (down) against azimuth φ: the nutation
-least
 least weight
 least x after release from x = 1, measured
 least-time crossing x, by golden-section search
-length of the filter, pulses
 length of the wire
 lengths (m)
 lensmaker focal length, 1/f = (n − 1)(1/R₁ − 1/R₂ + (n − 1)t/nR₁R₂)
@@ -2454,7 +2222,6 @@ light-year, in whole metres
 lights at {0} nm (σ {1}) and {2} nm (σ {3}) at {4} of its power
 limit
 limit, closed form
-line
 line width (FWHM), measured on the profile
 linear
 lines of no width
@@ -2485,7 +2252,6 @@ loop moving away along the axis at speed
 loss
 loss rate
 lost: it misses a surface or is totally reflected
-low, band and high: the curves and the tones as measured
 lowest levels, exact eigenvalues of the grid’s Hamiltonian
 magnetic moment (I/2)∮r × dl
 magnetic moment (I/2)∮r × dl, z component, against πR²I
@@ -2504,7 +2270,6 @@ max |f - p|
 max |f - s|
 max_loan must be a non-negative number
 maxima on the detector line, cells from the axis
-mean
 mean bounces a path
 mean error
 mean escape count ν
@@ -2514,7 +2279,6 @@ mean kinetic energy, heavy over light
 mean kinetic energy, light and heavy; kT dashed
 mean occupancy of the level, time average, measured
 mean occupancy, {0}
-mean of the error
 mean precession of the reduced top, by quadrature (rad/s)
 mean precession rate, measured over the run (rad/s)
 mean precession rate, measured over whole nutations (rad/s)
@@ -2535,7 +2299,6 @@ mercury yellow pair
 metamer pair
 middle analyser passes, probability |d_{m j}(θ)|²
 middle analyser, measured share in binomial standard errors from |d|²
-min_cutoff {0} Hz (up, down) · beta {1} (left, right)
 minus {0}
 mirror ratio B_max/B₀ at the walls
 mixture XYZ
@@ -2570,7 +2333,6 @@ more sweeps per step: a slower sweep, closer to equilibrium, a narrower loop
 more than {0}
 most steps a primary ray
 moves
-moving
 multiplications
 mutual inductance μ₀√(R₁R₂)((2/k − k)K − (2/k)E), elliptic integrals by the AGM
 mutual inductance, Neumann’s double integral ∮∮dl₁·dl₂/4π|r₁ − r₂|
@@ -2603,7 +2365,6 @@ no flux
 no harmonic has a node at this pluck
 no light
 no mixture: two primaries are alike, the solve is singular
-no overlap
 no pair of lights: a negative weight means that primary is added to the target's side instead
 no pair within {0} s
 no reference: your data has no known pitch
@@ -2657,20 +2418,16 @@ norm, grid + absorbed
 normal force per unit mass, from the multiplier
 normal incidence ((n₁ − n₂)/(n₁ + n₂))²
 normal modes ω₁ = ω₀ and ω₂ = √(ω₀² + 2κ)
-normalised
 not applied: a conductor’s Im χ grows as 1/ω towards ω = 0
 not as sent
 not available here
 not converged
 not given for k below {0}
-not held to the end: what was read cannot be trusted
 not locked, level {0} of 75 kHz
 not measured
 not on a grid
 not paired
 not paired: the numbers of runs differ
-not seen
-not seen in this noise
 not sent
 not shown: a batch's tail holds only {0} losses (fewer than {1})
 not solvable
@@ -2684,15 +2441,12 @@ observations
 observed frequency
 observer
 observer at {0} c
-octaves from the cut-off
 of rate 1
 of them, a last bounce on the wall still to come
 offline: a first visit would install {0} (config/offline.yaml)
 offline: {0} answered HTTP {1}
 offset (bins)
 on the critical path in {0}% of runs
-on-off burst
-on-off burst (433 MHz)
 one Bohr orbit, ground state
 one burst received per setting: the kernel answers what it saw and the plate draws it; nothing in it moves
 one channel: nothing to test
@@ -2702,14 +2456,12 @@ one period
 one reception measured per setting: the kernel receives two seconds of the station in the worker and the plate draws what it measured; nothing in it moves
 one slit
 one static field: its lines are traced once, and readouts are computed from the charges
-one transmission per setting: the kernel sends, disturbs and receives it in the worker and the plate draws what came of it; nothing in it moves
 only for (1 + z/n)ⁿ
 only for a series
 only for the disc and the annulus
 only for the geometric series
 open the plate to design it
 open the plate to receive it
-open the plate to send it
 operating point
 operations
 optical path of the least-time route
@@ -2813,7 +2565,6 @@ pixel noise (relative standard error)
 places must list 1 to {0} places
 places: an id appears twice
 places[{0}] must be {id, x, y} with integer tile coordinates
-plain
 plane-wave T at ⟨H⟩₀
 plasma edge √(ω_p² − γ²), closed form
 plasma edge: where Re ε = 1 + Re χ crosses zero, measured
@@ -2837,7 +2588,6 @@ potential drop, solved
 potential, 0 to V
 powder lines present, h² + k² + l² up to {0}
 powder lines, 2θ 0°–180°
-power of the error
 power per nm
 power through a sphere of radius 12, averaged over a turn
 power through a sphere of radius {0}, averaged over a period
@@ -2861,9 +2611,7 @@ probability
 probability past the impurity at the end, measured
 probe potential against the closed form, relative
 product verified against BigInt
-products
 project length
-pulse
 pulse over the whole band's noise (dB)
 pupil against Bessel's series, relative
 p–V: the area is the work
@@ -2925,7 +2673,6 @@ renders one still picture progressively, finer each frame, until it is complete
 resolved (a local peak)
 resolving power mN
 resonance 1/√(LC), closed form
-resonance {0}
 rest length / γ
 ring-2 ring-cyan-400
 ring-2 ring-green-500
@@ -2937,7 +2684,6 @@ roots of the reduced top f(u), u = cos θ
 rotation
 rotation angle, in turns of 2π
 round-trip turn of each later arrow, 4πnd/λ
-roundings at a place
 row {0} −= f · row {1}
 row {0}: kind {1} is not 1, 2 or 3
 row {0}: nodes must be two different whole numbers
@@ -2950,18 +2696,12 @@ rules.{0} must be a non-negative integer
 rules: {0}
 run [json]
 rung k
-runs away
 runs must be an integer 1..{0} with runs × tasks at most {1}
 runtime/{0}.plate.json
 s, normal to the plane of incidence
 sample mean
-samples from the middle
-samples in a segment
 samples of the run
 samples per pixel
-samples struck (%)
-samples to either side
-samples to learn it by volume, powers of ten
 scale height kT/mg
 scan 2θ (degrees)
 scan steps
@@ -2972,7 +2712,6 @@ second variation, continuous (T/2)((π/T)² − ω²)
 second virial, 1 + 2η
 second zero 2λ/a
 second zero, sin θ, measured
-seconds
 seed must be a non-negative integer
 seed must be an integer
 seeded photons, {0} light
@@ -2999,7 +2738,6 @@ seeded: air above, index {0} below
 seeded: an even ball
 seeded: {0}
 seeded: {0}, {1} atoms in the cell
-sending and receiving in the capability worker
 sense of precession about +z
 separation
 series Σ J_m(β), folded into each bin
@@ -3010,7 +2748,6 @@ share of A after one half-life, e^(−ln 2)
 share of A left after one half-life of A, measured
 share of B at the peak time, measured
 share of energy (%)
-share of its energy (%)
 share of runs agreeing
 share of sinc² within its first zeros, by Simpson
 share of the energy outside the ball
@@ -3024,8 +2761,6 @@ shot and
 sideband order n
 sideways tip of the post-buckled elastica 2k/λ (L)
 sideways tip, measured (L)
-signal
-signal over noise in the band, dB
 simple cubic
 simulated cases
 simulated frequency
@@ -3079,8 +2814,6 @@ stereo, left {0} Hz{1}, RDS; noise {2} dBFS against a carrier at {3} dBFS
 stereo, left {0} Hz{1}; noise {2} dBFS against a carrier at {3} dBFS
 stopped at the pivot limit ({0}) without an optimum
 strain energy against half the grips’ work, |U − ½Σf·u|/U, numerics
-strength
-struck once, the frequency thrown about in every sample: the energy held
 successes and failures must be non-negative integers, at most {0} in all
 supercurrent density J = −(1/μ₀) dB/dx, a share of its largest
 supercurrent density at the left face
@@ -3091,16 +2824,10 @@ sweep against the closed form, relative
 sweep n^{0}, every pair n^{1}
 sweeps
 sweeps this frame
-symbol
-symbol error rate
-symbol rates from the carrier
-symbols from the instant
-symbols from the middle
 synced; PI {0}, name {1}; {2} groups, {3} of {4} blocks failed
 synchrotron (2/3)γ⁴a², a = β²/ρ
 syndrome {0}: bit {1} repaired
 tanh(φᵤ + φᵥ)
-taps
 target (thick) and the mixture of the primaries (thin)
 target XYZ
 target XYZ against the closed form (erf)
@@ -3127,8 +2854,6 @@ the aperture, {0} µm across
 the block carries no contract
 the block has no source
 the block slides: tan θ against μ
-the blocks as they come in; the name so far: {0}
-the blocks convolved and added, with the last tail
 the body; the dashed line is L, fixed in space
 the camera sent an empty frame
 the cantilever, clamped at the wall; dots: the joints
@@ -3138,19 +2863,14 @@ the colour lies outside the bands' triangle: no spectrum of light has it
 the column, clamped at the ground; dashed: straight
 the cubic cell (drag to turn)
 the current (solid) against the source voltage (dashed), steady state
-the dry sound, cut into blocks
 the edge from {0} to {1} carries {2} entr{3} of paths by labels
-the energy still to come, and the fall asked for
 the epicycles turn in continuous time: its speed scales simulated time
 the equatorial slice, embedded: the star (bright), outside it (grey), the measuring sphere
-the eye: two symbols of the line at a time
-the filter, and phase {0} of {1}, which this output takes
 the first disk stops
 the first {0} of {1} arrows, and their sum
 the fit's white point, from its lobes' areas
 the fourth channel only (j = 3/2)
 the frame is too dark to have a colour: point the camera at a lit surface
-the gain, and without resonance
 the grid’s own (1 − cos kπ/(N + 1))/h² (numerics)
 the half-wave plate mirrors θ₁ to 2θ₂ − θ₁: cos²(θ₃ − 2θ₂ + θ₁)
 the helix, its image, momentum P (pale), angular momentum L and the field B at a probe
@@ -3165,7 +2885,6 @@ the instrument's width λ̄/mN
 the kink: between the light fronts from the kick’s start and end
 the largest displacement drawn as a fiftieth of the exaggeration, in sites; bonds coloured by stretch
 the largest moment (stable)
-the line, the last pulse (pale), the readings
 the long solenoid’s μ₀nI
 the lowest mode
 the marginal ray is lost
@@ -3179,26 +2898,18 @@ the orbit across B (B out of the page), drawn as it is pushed
 the pair needs λ̄/Δλ (Rayleigh)
 the plan would take more than {0} presses
 the polarisation along the beam (Jones); the last photons, absorbed or through
-the recording (pale), after the pass from its start, and after the pass from its end
 the response against ω (press to drive there)
 the ring-down, released from x = 1
 the same for lines of no width, closed form
 the same slope for a single charge
 the same spread in closed form, γ v Δx
-the samples, and the outputs in their places between them
 the scheme, sin(ω/2) = C sin(k/2)
 the second channel only
 the secondary’s voltage (solid) against the primary’s (dashed)
 the sequence in the plane, first to last along the palette; the ring is the limit
-the signal (pale), the pulses in it, the filter
-the signal as it came, with its clicks
-the signal is too short for a spectrum
 the smallest moment (stable)
 the spectra differ by, of the target's power
-the spectrum is being computed
-the spectrum of the whole signal at once (faint), and the mean over its segments (strong)
 the state outside the band, bound to the impurity
-the strength read at every place
 the third channel only
 the top channel only
 the top; its axis’s tip leaves the trail
@@ -3208,18 +2919,13 @@ the two, relative difference
 the wake behind a {0}, Re = {1}; coloured by {2}
 the wave along the ladder, V_k(t), three periods
 the wave at the probe: vacuum | medium
-the weights of the window
 their masses add up to zero, so the body is not run
 theme [dark|light]
-theory
 thermal equilibrium: nothing in it moves, so the junction is solved once when the controls change and drawn as it stands
 thermal equilibrium: the moments' mean is computed once when the controls change and drawn as it stands
 they lie on a line, which has no moment about itself, so the body is not run
 thickness (nm)
 thinnest plate that reflects nothing, λ/2n
-this waveform tells none
-three peaks under noise, smoothed by the polynomial (strong) and by a mean of the same width
-three quarters
 three routes through the same list
 thumbnail cut
 time (s)
@@ -3227,14 +2933,12 @@ time (s), 0 to 10; lines are the closed forms, dots the samples and their differ
 time (ħ = m = 1)
 time at 0 … {0}; dots: closed form
 time constant τ = RC
-time in samples of the old rate
 time shown (s)
 time step h (s)
 time steps taken
 time to the bottom, each bead, from the lowest
 time,value 0,1.5 1,2.25
 times (s)
-times the noise is taken
 tip across, measured (L)
 tip deflection of the linear beam FL³/3EI (L)
 tip deflection of the linear beam qL⁴/8EI (L)
@@ -3245,7 +2949,6 @@ title summary inputs outputs params
 to 10^…
 to must be [x, y], integers within ±{0}
 tolerance 1e-2 to 1e-10
-tone and copies
 tones at {0} and {1}
 total J found, each with 2J + 1 states
 total energy
@@ -3267,13 +2970,11 @@ traveller ages, 4 asinh(aT/4)/a
 traveller ages, by quadrature
 tree
 trial paths (faint) and the path of least time
-triangular, two steps wide
 true
 true envelope
 true positive rate
 true rate
 turns ratio n = √(L₂/L₁), the ideal transformer’s |V₂/V₁|
-two
 u/U across the channel, H and H/2; dashed: the parabola
 u_max = F H²/(8ρν) of the closed form
 u_max of the lattice’s closed form: the walls’ slip, (48ν² − 1)/H² of it, added
@@ -3314,12 +3015,10 @@ visibility, hits with no photon
 visibility, overlap of the kicked wall states |γ|
 volume (litres)
 volume / rest volume
-volume, dB
 vorticity flux ∬ω dA through it
 vorticity ∂v/∂x − ∂u/∂y
 waiting for an even/odd pair
 waiting for the field
-waiting for the pointer
 wall
 wall momentum, as left and as kicked by Δq
 wall position |φ(X)|², ±4σₓ
@@ -3337,14 +3036,10 @@ weak
 weight of {0}
 weight on the pins
 weight on the sphere and floor
-weights
 weights against Cramer's rule on the closed forms
 weights of the three primaries
 weights {0}
 weights' signs against the triangle test, disagreements
-what comes out: the tone, and what the filter let through
-what one click leaves in the hall
-what passes, and the best response
 what the detector reads, and its readings as bars
 where the particles arrive: {0} fringe periods of {1}
 white
@@ -3354,10 +3049,7 @@ width of the absorbed power at half maximum, measured
 window
 windowed
 with its axis at rest (it nutates)
-with the noise taken from every frequency
-with this repair
 with δ / ln 10
-without
 wobble of the symmetry axis about L, measured (rad/s)
 wobble |L|/I⊥ (rad/s)
 work from A to B over the top
@@ -3422,12 +3114,8 @@ your data: none attached; attach a table of x, y, vx, vy, m
 your data: none attached; attach a table of x, y, z, m
 your data: none attached; attach x, y, z points of a wire
 your facet resolves
-your pointer
-your pointer, live
 your points, {0}: add {1} more for a curve
 your readings and the fitted A cos²(θ − θ₀) + B, θ from 0° to 360°
-your wrist, as read
-your wrist, live
 your {0}
 yours
 z component of a × b
@@ -3490,7 +3178,6 @@ zero-field splitting, measured (units of A)
 {0} credible interval
 {0} dB
 {0} dB (analogue prototype {1})
-{0} dB at {1} Hz
 {0} dB/octave (ideal {1})
 {0} dB/octave (no reference)
 {0} dBFS
@@ -3504,7 +3191,6 @@ zero-field splitting, measured (units of A)
 {0} facet sizes, {1} pupil far fields
 {0} for Beta({1}, {2})
 {0} for a bin of {1}
-{0} groups
 {0} harmonic, one period
 {0} harmonic, σ-weighted, one period
 {0} harmonics, one period
@@ -3524,7 +3210,6 @@ zero-field splitting, measured (units of A)
 {0} must be {x, y, dir?}
 {0} must be {x, y, dir}
 {0} must have {1} rows, one per row of heights
-{0} m{1}; beyond it a target shows elsewhere
 {0} nm
 {0} nm, kd = {1}
 {0} nm, ±{1} pm shown
@@ -3532,8 +3217,6 @@ zero-field splitting, measured (units of A)
 {0} nodes, {1} nm apart
 {0} nodes, {1} nm apart, {2} Newton steps
 {0} of an event
-{0} of the symbol rate
-{0} of the symbols
 {0} of the {1} lengths lie between 10^{2} and 10^{3}
 {0} of the {1} times lie between 10^{2} and 10^{3}
 {0} of {1} (Lamé bound {2})
@@ -3548,10 +3231,8 @@ zero-field splitting, measured (units of A)
 {0} of {1} outputs
 {0} of {1} recorded
 {0} of {1} rows, {2} straight segments
-{0} of {1} samples
 {0} of {1} steps, t = {2}
 {0} of {1} times of a period
-{0} of {1} weights
 {0} of {1}, Courant number {2}
 {0} of {1}, up to {2} ω₀; {3} of {4} far below
 {0} of {1}, {2} Crank–Nicolson steps each
@@ -3571,7 +3252,6 @@ zero-field splitting, measured (units of A)
 {0} per spin
 {0} per step
 {0} percentile interval
-{0} poles
 {0} primes up to {1}
 {0} rad/cell, wavelength {1} cells
 {0} radii
@@ -3590,7 +3270,6 @@ zero-field splitting, measured (units of A)
 {0} step{1} in the trace the script emitted.
 {0} tasks, one after another
 {0} terms
-{0} times the highest level
 {0} vs {1} Hz
 {0} vs {1} ft
 {0} vs {1} ms early
@@ -3620,7 +3299,6 @@ zero-field splitting, measured (units of A)
 {0}. The block still runs its last working version.
 {0}.dir must be one of {1}
 {0}/blob/main/catalogue/entries/{1}.md
-{0}: SINAD over the noise
 {0}: a {1} action needs its step or the game's loan_step to know what one press moves
 {0}: amount {1} is not a whole number of steps of {2}
 {0}: an atom and its first {1} shell
@@ -3630,7 +3308,6 @@ zero-field splitting, measured (units of A)
 {0}: peak {1}
 {0}: repeat must be a positive integer
 {0}: step must be positive
-{0}: symbol error rate over the noise
 {0}: the walk, and its best point
 {0}: total conflict
 {0}: training (filled) and held-out samples
@@ -3641,7 +3318,6 @@ zero-field splitting, measured (units of A)
 {0}: {1} real, {2} false
 {0}: {1} walked
 {0}; largest holds {1} agents
-{0}; the curve is being measured
 {0}; uphill moves taken {1}
 {0}; {1} at or beyond VaR averaged
 {0}; {1} flipped

@@ -49,6 +49,7 @@ permutace" and "on Already sorted" is "na vstupu Už seřazeno".
 ## Numbers
 
 - A decimal comma and a no-break space between thousands: 1,770 is 1 770 and 0.5 % is 0,5 %.
+- A space stands before % (na úrovni 99 %); without it the figure is an adjective (90% kvantil).
 - Every number, sign, unit and name from the code stands in the Czech text; `scripts/lib/kept-figures.mjs`
   compares them and the static gate refuses a text that lost one. A small number may be a word.
 - Names of algorithms' authors take Czech endings; titles of works, names of tools and code do not.

@@ -12,7 +12,7 @@ import { parseSync } from 'vite';
 import { parse as parseYaml } from 'yaml';
 import { PROPERTIES } from '../../src/contract/registry.mjs';
 import { fp, parseLocale } from './i18n.mjs';
-import { lostFigures } from './kept-figures.mjs';
+import { lostFigures, tightPercents } from './kept-figures.mjs';
 import { english, Say, tidy, worded } from '../../src/core/say.ts';
 
 export const TEXTS_DIR = (locale) => `catalogue/i18n/${locale}/texts`;
@@ -205,7 +205,9 @@ export const shownArea = (file) => /(?:^|\/)shown-([a-z]+)\.yaml$/.exec(file)?.[
 /** The finding of a translation that lost a number, a sign or a name of the code (scripts/lib/kept-figures.mjs). */
 export function judgeFigures(text, to, where, locale = 'cs') {
   const lost = lostFigures(context(text), to, locale);
-  return lost.length ? [{ code: 'figures', where, message: `the translation of ${JSON.stringify(text)} does not hold ${lost.join(', ')}` }] : [];
+  const out = lost.length ? [{ code: 'figures', where, message: `the translation of ${JSON.stringify(text)} does not hold ${lost.join(', ')}` }] : [];
+  if (locale === 'cs' && tightPercents(to).length) out.push({ code: 'figures', where, message: `the translation of ${JSON.stringify(text)} lacks the space of a per cent ("90 %")` });
+  return out;
 }
 
 /** The findings: every declared text has its translation or is owed by name, and what is owed only shrinks. */

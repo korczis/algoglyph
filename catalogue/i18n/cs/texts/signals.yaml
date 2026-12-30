@@ -197,7 +197,246 @@ texts:
   the error power as it learns, and the level it should settle at: výkon chyby při učení a úroveň, na které se má ustálit
   the weights (strong) on the path to be found: váhy (silně) na cestě, která se má najít
   "{0} weights": "počet vah: {0}"
+  No filter gets more than: Žádný filtr nezíská víc než
+  Pulse over noise in one sample: Pulz nad šumem v jednom vzorku
+  What a filter of another length loses: Co ztratí filtr jiné délky
+  biphase bit: dvoufázový bit
+  biphase bit (RDS): dvoufázový bit (RDS)
+  dB against a steady pulse: dB proti stálému pulzu
+  length of the filter, pulses: délka filtru, pulzy
+  on-off burst: zapnutá a vypnutá dávka
+  on-off burst (433 MHz): zapnutá a vypnutá dávka (433 MHz)
+  signal: signál
+  strength: síla
+  the signal (pale), the pulses in it, the filter: signál (bledě), pulzy v něm, filtr
+  the strength read at every place: síla přečtená na každém místě
+  ", {0} symbols": ", symbolů: {0}"
+  ; the curve is being measured: ; křivka se měří
+  Away from 0 the receiver must find the carrier itself. Those that cannot say so.: Mimo 0 musí přijímač najít nosnou sám. Ty, které to neumějí, to řeknou.
+  Beyond what the waveform tells, the target shows nearer than it is.: Za hranicí toho, co průběh rozliší, se cíl ukáže blíž, než je.
+  Bit errors: Bitové chyby
+  Carrier and clock: Nosná a hodiny
+  Decision points: Rozhodovací body
+  "Distance, 0 to {0} m: the target below the line, what the radar saw above it": "Vzdálenost, 0 až {0} m: pod čarou cíl, nad ní co viděl radar"
+  Eye diagram: Diagram oka
+  For symbols the energy of one over the density of the noise, Es/N0; for audio and radar the powers in the whole band.: U symbolů energie jednoho lomeno hustotou šumu, Es/N0; u zvuku a radaru výkony v celém pásmu.
+  "Heard: {0} Hz": "Slyšeno: {0} Hz"
+  Hz from the carrier: Hz od nosné
+  Its speed: Jeho rychlost
+  More symbols, a narrower interval around the measured rate.: Víc symbolů, užší interval kolem naměřené chybovosti.
+  SINAD, lower sideband: SINAD, dolní postranní pásmo
+  Symbol errors: Symbolové chyby
+  Target seen at: Cíl viděný v
+  Tells apart: Rozliší
+  "The eye lays every two symbols over each other as they arrive, before the receiver filters them: noise closes it, a wrong clock smears it.": "Oko klade každé dva symboly přes sebe tak, jak přicházejí, dřív než je přijímač filtruje: šum ho zavírá, špatné hodiny rozmazávají."
+  "The eye: two symbols, laid over each other": "Oko: dva symboly, položené přes sebe"
+  The first samples that came back, I: První vzorky, které se vrátily, I
+  The first {0} symbols, the wrong ones full: První symboly ({0}), špatné plně
+  The receiver samples too slowly or too fast and must follow the symbols.: Přijímač vzorkuje příliš pomalu nebo rychle a musí symboly sledovat.
+  The signal in the plane, I across, Q up: Signál v rovině, I vodorovně, Q svisle
+  The signal received, I: Přijatý signál, I
+  The signal, I: Signál, I
+  The spectrum of what came back: Spektrum toho, co se vrátilo
+  The spectrum received: Přijaté spektrum
+  "What carries the message: amplitude, frequency, phase, or a waveform made of them.": "Co nese zprávu: amplituda, frekvence, fáze, nebo průběh z nich složený."
+  What the receiver decides on, and the table: O čem přijímač rozhoduje a tabulka
+  at most: nejvýš
+  found and held: nalezeno a udrženo
+  given to the receiver: přijímač je dostal
+  "not held to the end: what was read cannot be trusted": "neudrženo do konce: přečtenému nelze věřit"
+  not seen: neviděn
+  not seen in this noise: v tomto šumu neviděn
+  "one transmission per setting: the kernel sends, disturbs and receives it in the worker and the plate draws what came of it; nothing in it moves": "jedno vysílání na nastavení: jádro ho ve workeru vyšle, naruší a přijme a tabule nakreslí, co z toho vyšlo; nic se v ní nehýbe"
+  open the plate to send it: otevřete tabuli a vyšlete to
+  sending and receiving in the capability worker: vysílá se a přijímá ve workeru schopností
+  signal over noise in the band, dB: signál nad šumem v pásmu, dB
+  symbol error rate: symbolová chybovost
+  symbol rates from the carrier: symbolové rychlosti od nosné
+  the signal is too short for a spectrum: signál je na spektrum příliš krátký
+  the spectrum is being computed: spektrum se počítá
+  theory: teorie
+  this waveform tells none: tento průběh nerozliší žádnou
+  "{0} dB at {1} Hz": "{0} dB na {1} Hz"
+  "{0} m{1}; beyond it a target shows elsewhere": "{0} m{1}; za tím se cíl ukáže jinde"
+  "{0} of the symbols": "{0} symbolů"
+  "{0}: SINAD over the noise": "{0}: SINAD podle šumu"
+  "{0}: symbol error rate over the noise": "{0}: symbolová chybovost podle šumu"
+  "{0}; the curve is being measured": "{0}; křivka se měří"
+  An octave above the cut-off: O oktávu nad mezní frekvencí
+  One over 1 and the resonance: Jedna lomeno 1 plus rezonance
+  One over 4 less the resonance: Jedna lomeno 4 minus rezonance
+  The gain for more and more resonance: Zisk pro stále větší rezonanci
+  a sawtooth as the cut-off falls: pila, když mezní frekvence klesá
+  octaves from the cut-off: oktávy od mezní frekvence
+  resonance {0}: rezonance {0}
+  the gain, and without resonance: zisk, a bez rezonance
+  Mean of many runs, normalised: Průměr mnoha běhů, normalizovaný
+  Rests at a distance of (expected): Ustálí se ve vzdálenosti (očekáváno)
+  Samples to learn the path, by volume: Vzorky k naučení cesty podle hlasitosti
+  "distance to the path: normalised strong, plain thin": "vzdálenost od cesty: normalizovaný silně, prostý tence"
+  normalised: normalizovaný
+  plain: prostý
+  runs away: rozběhne se
+  samples to learn it by volume, powers of ten: vzorky k naučení podle hlasitosti, mocniny deseti
+  volume, dB: hlasitost, dB
+  A recorded pointer: Nahraný ukazatel
+  How much speed raises the cutoff; 0 is a plain low-pass.: Jak moc rychlost zvedá mezní frekvenci; 0 je obyčejná dolní propust.
+  Jitter at rest, filtered: Chvění v klidu, po filtru
+  "Live: move over the picture, or press “Use your camera”. Click the picture (or Tab to it), then the arrows nudge min_cutoff (up, down) and beta (left, right).": "Naživo: pohybujte se nad obrázkem, nebo stiskněte „Použít kameru“. Klikněte na obrázek (nebo se na něj dostaňte klávesou Tab) a šipky posouvají min_cutoff (nahoru, dolů) a beta (doleva, doprava)."
+  Lower is steadier at rest and slower to arrive.: Nižší je v klidu stálejší a dorazí pomaleji.
+  Move the pointer over the picture: Pohybujte ukazatelem nad obrázkem
+  Show your wrist to the camera: Ukažte kameře zápěstí
+  The plate filters the wrist the model reports, jitter and all. Nobody knows where the wrist truly was, so lag is counted behind the reported wrist, not behind the hand.: Tabule filtruje zápěstí, které hlásí model, i s chvěním. Kde zápěstí doopravdy bylo, nikdo neví, takže se zpoždění počítá za hlášeným zápěstím, ne za rukou.
+  Your pointer, live: Váš ukazatel, naživo
+  Your wrist, by camera: Vaše zápěstí, kamerou
+  at rest: v klidu
+  error, magnified (±{0} px, clipped): chyba, zvětšená (±{0} px, oříznutá)
+  min_cutoff {0} Hz (up, down) · beta {1} (left, right): min_cutoff {0} Hz (nahoru, dolů) · beta {1} (doleva, doprava)
+  moving: v pohybu
+  waiting for the pointer: čeká se na ukazatel
+  your pointer: váš ukazatel
+  your pointer, live: váš ukazatel, naživo
+  your wrist, as read: vaše zápěstí, jak bylo přečteno
+  your wrist, live: vaše zápěstí, naživo
+  Fewer by: Méně o
+  Products a sample: Součiny na vzorek
+  Products a sample by the definition: Součinů na vzorek podle definice
+  Products by the definition: Součinů podle definice
+  at least {0} times as long: aspoň {0}krát delší
+  by the definition: podle definice
+  in blocks, the best transform: po blocích, nejlepší transformace
+  products: součiny
+  taps: koeficienty
+  the blocks convolved and added, with the last tail: zkonvolvované a sečtené bloky, s posledním chvostem
+  the dry sound, cut into blocks: suchý zvuk rozřezaný na bloky
+  "{0} of {1} samples": "{0} z {1} vzorků"
+  The filter’s response at the fast rate, and the copies of the tone: Odezva filtru v rychlé frekvenci a kopie tónu
+  Tone’s height in the output: Výška tónu na výstupu
+  What the filter passes of it: Co z něj filtr propustí
+  With the zeros written: S vepsanými nulami
+  filter: filtr
+  the filter, and phase {0} of {1}, which this output takes: filtr a fáze {0} z {1}, kterou si tento výstup bere
+  the samples, and the outputs in their places between them: vzorky a výstupy na svých místech mezi nimi
+  time in samples of the old rate: čas ve vzorcích staré vzorkovací frekvence
+  tone and copies: tón a kopie
+  "what comes out: the tone, and what the filter let through": "co vyjde: tón a to, co filtr propustil"
+  Band taken: Zabrané pásmo
+  The eye is open: Oko je otevřené
+  The pulse for three roll-offs: Pulz pro tři hodnoty roll-offu
+  four: čtyři
+  line: linka
+  pulse: pulz
+  symbols from the instant: symboly od okamžiku
+  symbols from the middle: symboly od středu
+  "the eye: two symbols of the line at a time": "oko: vždy dva symboly linky"
+  the line, the last pulse (pale), the readings: linka, poslední pulz (bledě), čtení
+  two: dvě
+  "{0} of the symbol rate": "{0} symbolové rychlosti"
+  "{0} times the highest level": "{0}násobek nejvyšší úrovně"
+  Blocks lost: Ztracené bloky
+  Blocks passed with wrong data: Bloky propuštěné se špatnými daty
+  Blocks repaired: Opravené bloky
+  Blocks that come through right: Bloky, které projdou správně
+  Name complete after: Jméno úplné po
+  Name received: Přijaté jméno
+  Without any repair: Bez jakékoli opravy
+  bits turned (%): obrácené bity (%)
+  block D, C, B, A: blok D, C, B, A
+  blocks (%): bloky (%)
+  blocks through and right, so far, against what the code promises: bloky, které prošly správně, zatím, proti tomu, co slibuje kód
+  group: skupina
+  "the blocks as they come in; the name so far: {0}": "bloky, jak přicházejí; jméno zatím: {0}"
+  with this repair: s touto opravou
+  without: bez ní
+  "{0} groups": "{0} skupin"
+  By the binomial law: Podle binomického zákona
+  Clicks that survive the median: Lupnutí, která medián přežijí
+  Error of the mean: Chyba průměru
+  Error of the median: Chyba mediánu
+  Samples struck: Zasažené vzorky
+  Values put in place: Hodnoty vložené na místo
+  Values shifted: Posunuté hodnoty
+  after the median (strong), and after a mean of the same width: po mediánu (silně) a po stejně širokém průměru
+  clicks left (%): zbylá lupnutí (%)
+  samples struck (%): zasažené vzorky (%)
+  the signal as it came, with its clicks: signál, jak přišel, i s lupnutími
+  By the squared weights: Podle druhých mocnin vah
+  The same after a mean: Totéž po průměru
+  What a wider window costs the narrowest peak: Co stojí širší okno nejužší vrchol
+  degree {0}: stupeň {0}
+  height of the peak: výška vrcholu
+  mean: průměr
+  samples from the middle: vzorky od středu
+  samples to either side: vzorků na každou stranu
+  the weights of the window: váhy okna
+  three peaks under noise, smoothed by the polynomial (strong) and by a mean of the same width: tři vrcholy v šumu, vyhlazené polynomem (silně) a stejně širokým průměrem
+  Asked for: Žádáno
+  Echoes in the first tenth of a second: Ozvěny v první desetině sekundy
+  Gains of the combs: Zisky hřebenů
+  The energy still to come: Energie, která ještě přijde
+  The same without the allpass filters: Totéž bez fázovacích článků
+  asked for: žádáno
+  seconds: sekundy
+  the energy still to come, and the fall asked for: energie, která ještě přijde, a žádaný pokles
+  what one click leaves in the hall: co v sále zanechá jedno cvaknutí
+  By the law of white noise: Podle zákona bílého šumu
+  Noise left in the pauses: Šum zbylý v pauzách
+  Voice over error after: Hlas nad chybou potom
+  Voice over error before: Hlas nad chybou předtím
+  "as it came: noise alone, then a voice in it": "jak přišel: samotný šum, pak v něm hlas"
+  floor {0}: podlaha {0}
+  share of its energy (%): podíl jeho energie (%)
+  times the noise is taken: kolikrát se šum odečte
+  with the noise taken from every frequency: se šumem odečteným od každé frekvence
+  Low and high there: Dolní a horní tam
+  Low, band and high: Dolní, pásmový a horní
+  "low, band and high: the curves and the tones as measured": "dolní, pásmový a horní: křivky a tóny, jak byly naměřeny"
+  "struck once, the frequency thrown about in every sample: the energy held": "jedno ťuknutí, frekvence přehazovaná v každém vzorku: držená energie"
+  Largest mean error at any place: Největší střední chyba na kterémkoli místě
+  Of the quiet tone is left: Z tichého tónu zbude
+  even, one step wide: rovnoměrný, o šířce jednoho kroku
+  mean of the error: průměr chyby
+  power of the error: výkon chyby
+  roundings at a place: zaokrouhlení na místo
+  triangular, two steps wide: trojúhelníkový, o šířce dvou kroků
+  "% of its mean": "% průměru"
+  By Welch’s formula: Podle Welchova vzorce
+  How far a value strays, by the overlap: Jak hodnota kolísá, podle překryvu
+  Places apart: Rozteč míst
+  Segments averaged: Zprůměrované úseky
+  The weak tone stands out by: Slabý tón vyčnívá o
+  a half: polovina
+  no overlap: bez překryvu
+  samples in a segment: vzorků v úseku
+  the spectrum of the whole signal at once (faint), and the mean over its segments (strong): spektrum celého signálu najednou (slabě) a průměr přes jeho úseky (silně)
+  three quarters: tři čtvrtiny
+  Error where it was computed: Chyba tam, kde byl spočítán
+  Least for any linear filter: Nejmenší pro libovolný lineární filtr
+  Shown now: Právě ukázáno
+  What one weight more is worth: Jakou cenu má jedna váha navíc
+  computed: spočítáno
+  cycles a sample: cykly na vzorek
+  error, dB: chyba, dB
+  filtered: filtrované
+  heard: slyšené
+  heard faint, hum grey, filtered strong: slyšené slabě, hukot šedě, filtrované silně
+  hum: hukot
+  least: nejmenší
+  weights: váhy
+  what passes, and the best response: co projde a nejlepší odezva
+  "{0} of {1} weights": "{0} z {1} vah"
+  A bump comes late after one pass: Opoždění hrbolu po jednom průchodu
+  How late one pass is, by the edge of the filter: Jak se jeden průchod opozdí podle okraje filtru
+  Largest miss at an end: Největší odchylka na konci
+  Square of its strength after one: Druhá mocnina jeho síly po jednom
+  edge, share of the rate: okraj, podíl vzorkovací frekvence
+  "how strongly a tone passes: once, and both ways": "jak silně tón projde: jednou a oběma směry"
+  the recording (pale), after the pass from its start, and after the pass from its end: nahrávka (bledě), po průchodu od začátku a po průchodu od konce
+  "{0} poles": "{0} pólů"
 same:
   - dB
   - kHz
   - ms
+  - Es/N0, dB
+  - SINAD, dB
+  - symbol

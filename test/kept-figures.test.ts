@@ -2,7 +2,7 @@
 // mathematical signs and the names of the code. Each accepted difference is one Czech writes by rule.
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error a plain module without types
-import { figures, lostFigures } from '../scripts/lib/kept-figures.mjs';
+import { figures, lostFigures, tightPercents } from '../scripts/lib/kept-figures.mjs';
 // @ts-expect-error a plain module without types
 import { judgeFigures } from '../scripts/lib/say.mjs';
 
@@ -41,5 +41,12 @@ describe('a translation', () => {
   it('that lost one is named with its file, without the context of the key', () => {
     expect(judgeFigures('12 keys@plates', '12 klíčů', 'x.yaml')).toEqual([]);
     expect(judgeFigures('12 keys', '21 klíčů', 'x.yaml')).toEqual([{ code: 'figures', where: 'x.yaml', message: 'the translation of "12 keys" does not hold 12' }]);
+  });
+
+  it('asks for the space of a per cent, and leaves the adjective alone', () => {
+    for (const t of ['na úrovni 99% je konec', 'výchozí (90%)', 'zbude 0,5%', '90% z něj']) expect(tightPercents(t), t).toHaveLength(1);
+    for (const t of ['na úrovni 99 % je konec', 'od 0,5% kvantilu', '80% a 90% interval', '`50%`', `${5}${hard}%`]) expect(tightPercents(t), t).toEqual([]);
+    expect(judgeFigures('at 90% it is', 'na 90% je', 'x.yaml')).toEqual([{ code: 'figures', where: 'x.yaml', message: 'the translation of "at 90% it is" lacks the space of a per cent ("90 %")' }]);
+    expect(judgeFigures('at 90% it is', 'na 90 % je', 'x.yaml')).toEqual([]);
   });
 });
