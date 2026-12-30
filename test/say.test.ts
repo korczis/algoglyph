@@ -192,6 +192,8 @@ describe('the texts the code declares', () => {
   it('reads no class list, the site\'s own classes included', () => {
     expect(of("const A = 'btn-tool btn-tool-sm'; const B = 'field field-studio'; const C = 'flex gap-2';")).toEqual([]);
     // the theme's own colours (src/styles/app.css), and markup that carries a class
+    expect(of("const A = { label: 'none yet', cls: 'bg-neutral-primary-medium text-body-strong border border-gray' };")).toEqual(['none yet']);
+    expect(of("const A = { label: 'border by border' };")).toEqual(['border by border']);
     expect(of("const A = 'fill-none stroke-body-subtle'; const B = 'fill-neutral-tertiary-medium stroke-gray'; const C = 'fill=\"none\" class=\"stroke-body-subtle\"';")).toEqual([]);
     expect(of("const A = 'field of view';")).toEqual(['field of view']);
   });

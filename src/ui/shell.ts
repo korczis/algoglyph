@@ -23,7 +23,7 @@ import {
   type ShellTheme,
 } from './shell-model';
 
-const MUTED = 'text-gray-600 dark:text-gray-400';
+const MUTED = 'text-body-muted';
 
 /** The terminal's tab: always there when the shell has a runner. */
 export const TERMINAL = 'terminal';
@@ -230,7 +230,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
       h('span', { class: 'flex-1' }),
       ...(f.links ?? []).map((l) => (l.href
         ? h('a', { href: l.href, class: LINK, title: l.title, 'data-shell-link': l.kind, ...(/^https?:/.test(l.href) ? { target: '_blank', rel: 'noopener' } : {}) }, l.label)
-        : h('span', { class: `${BADGE} bg-neutral-primary-medium text-gray-700 border border-dashed border-gray dark:text-gray-300`, title: l.title, 'data-shell-link': l.kind }, l.label))),
+        : h('span', { class: `${BADGE} bg-neutral-primary-medium text-body-strong border border-dashed border-gray`, title: l.title, 'data-shell-link': l.kind }, l.label))),
       copyBtn);
   }
   function renderFile(f: ShellFile): void {

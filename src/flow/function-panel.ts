@@ -47,7 +47,7 @@ export function mountFunctionPanel(host: FunctionPanelHost): FunctionPanel {
   let kept: string | undefined;
   /** The source the editor was opened on, or made: only another one replaces the reader's text. */
   let known = '';
-  const says = h('p', { class: 'text-xs break-words text-gray-700 dark:text-gray-300', role: 'status', 'data-flow-code-status': 'idle' });
+  const says = h('p', { class: 'text-xs break-words text-body-strong', role: 'status', 'data-flow-code-status': 'idle' });
   const say = (kind: 'ok' | 'error' | 'busy' | 'ask', text: string) => { says.dataset.flowCodeStatus = kind; says.textContent = text; };
   const box = h('div', { class: 'min-w-0' });
   const bar = h('div', { class: 'flex flex-wrap items-center gap-2' });

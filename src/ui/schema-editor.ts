@@ -81,7 +81,7 @@ export class SchemaEditor {
   private name = '';
   private writing = false;
   private shown = '';
-  private readonly status = h('p', { id: `schema-status-${++ids}`, class: 'min-w-0 text-sm text-gray-600 dark:text-gray-400', role: 'status', 'data-schema-status': 'plain' });
+  private readonly status = h('p', { id: `schema-status-${++ids}`, class: 'min-w-0 text-sm text-body-muted', role: 'status', 'data-schema-status': 'plain' });
   // Tab indents here, as in every code editor: a reader on the keyboard is told how to leave
   private readonly keys = h('p', { id: `schema-keys-${ids}`, class: 'sr-only' }, 'Ctrl-Space suggests names and values. Tab indents: press Escape, then Tab, to leave the editor.');
   private readonly list = h('ul', { class: 'mt-2 space-y-1', 'data-schema-problems': '' });

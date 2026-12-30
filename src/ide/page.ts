@@ -39,7 +39,7 @@ import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
 
 import { BTN, BTN_PRIMARY, h, LINK, MUTED, PANEL_H, type Attrs } from './ui';
 
-const NO_PROOF = { label: 'no proof yet', cls: 'bg-neutral-primary-medium text-gray-700 border border-gray dark:text-gray-300' };
+const NO_PROOF = { label: 'no proof yet', cls: 'bg-neutral-primary-medium text-body-strong border border-gray' };
 
 const badge = (p: Provenance, extra: Attrs = {}) => h('span', { class: `${BADGE} ${PROVENANCE[p].cls}`, 'data-provenance': p, ...extra }, PROVENANCE[p].label);
 
@@ -117,10 +117,10 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const contractHost = h('div', { class: 'contents', 'data-ide-contract-host': '' });
   const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, tablist, pathBar, notice, editorHost, preview, jsonPane, contractHost, runPanel);
   const outlineList = h('ul', { class: 'px-2 pb-2 space-y-0.5 text-xs', 'data-ide-outline': '' });
-  const inspector = h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-gray-700 dark:text-gray-300', 'data-ide-inspector-body': '' });
+  const inspector = h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-body-strong', 'data-ide-inspector-body': '' });
   const aside = h('aside', { id: 'ide-inspector', class: 'ag-ide-side ag-ide-right flex-col w-72 shrink-0 overflow-y-auto bg-neutral-primary-medium border-l border-default-medium', 'aria-label': 'Outline and inspector', 'data-ide-inspector': '' },
     h('h2', { class: PANEL_H }, 'Inspector'), inspector, h('h2', { class: PANEL_H }, 'Outline'), outlineList);
-  const status = h('footer', { class: 'flex items-center gap-3 px-3 py-1 font-mono text-xs text-gray-600 bg-neutral-tertiary-soft border-t border-default-medium dark:text-gray-400', 'data-ide-status': '', 'aria-live': 'polite' });
+  const status = h('footer', { class: 'flex items-center gap-3 px-3 py-1 font-mono text-xs text-body-muted bg-neutral-tertiary-soft border-t border-default-medium', 'data-ide-status': '', 'aria-live': 'polite' });
   const body = h('div', { class: 'relative flex flex-1 min-h-0' }, tree, centre, aside);
   const root = h('div', { class: 'ag-ide fixed inset-0 z-[60] flex flex-col bg-neutral-secondary-soft text-gray-900 dark:text-gray-100', 'data-ide': '', 'data-ide-plate': opts.id, role: 'application', 'aria-label': `Code and docs of ${e?.title ?? opts.id}` }, toolbar, body, status);
   host.replaceChildren(root);
@@ -233,20 +233,20 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       const items = h('ul', { class: 'mb-1' });
       for (const f of files) items.append(treeItem(f));
       list.append(h('li', {}, h('details', { open: true, class: 'group' },
-        h('summary', { class: 'px-3 py-1 font-mono text-xs text-gray-600 truncate cursor-pointer select-none hover:bg-neutral-tertiary-medium dark:text-gray-400', title: dir }, `${dir}/`),
+        h('summary', { class: 'px-3 py-1 font-mono text-xs text-body-muted truncate cursor-pointer select-none hover:bg-neutral-tertiary-medium', title: dir }, `${dir}/`),
         items)));
     }
     // the plate as it runs, computed when its tab opens
     const rt = runtimePath(opts.id);
     list.append(h('li', {}, h('details', { open: true },
-      h('summary', { class: 'px-3 py-1 font-mono text-xs text-gray-600 cursor-pointer select-none hover:bg-neutral-tertiary-medium dark:text-gray-400' }, 'runtime/'),
+      h('summary', { class: 'px-3 py-1 font-mono text-xs text-body-muted cursor-pointer select-none hover:bg-neutral-tertiary-medium' }, 'runtime/'),
       h('ul', {}, treeItem({ path: rt, url: '', lang: 'json', provenance: 'dynamic', role: 'plate', why: 'computed in this tab: the plate module loaded, its parameters and declarations as the page runs them', plates: 1 })))));
     // a proof, or the honest absence of one
     const proof = data.plate.lean4;
     list.append(h('li', { class: 'px-3 pt-2' }, proof
       ? h('span', { class: MUTED }, 'Lean 4 proof listed above')
       : h('div', { class: 'flex items-center justify-between gap-2', 'data-ide-lean4': 'none' },
-        h('span', { class: 'font-mono text-xs text-gray-600 dark:text-gray-400' }, 'proofs/ (Lean 4)'),
+        h('span', { class: 'font-mono text-xs text-body-muted' }, 'proofs/ (Lean 4)'),
         h('span', { class: `${BADGE} ${NO_PROOF.cls}`, 'data-provenance': 'lean4' }, NO_PROOF.label))));
     tree.replaceChildren(h('h2', { class: PANEL_H }, 'Files'), list, legend());
   }
@@ -283,7 +283,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       }, h('span', { 'data-ide-tab-name': '' }, name), h('span', { class: 'text-primary-600', 'data-ide-modified': t.text !== t.original ? 'true' : 'false' }, t.text !== t.original ? '●' : ''));
       return h('div', {
         'data-ide-tab': t.path,
-        class: `flex items-center shrink-0 gap-1 pr-1.5 border-r border-default-medium ${sel ? 'bg-neutral-primary-medium text-heading' : 'text-gray-600 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-800'}`,
+        class: `flex items-center shrink-0 gap-1 pr-1.5 border-r border-default-medium ${sel ? 'bg-neutral-primary-medium text-heading' : 'text-body-muted hover:bg-gray-200 dark:hover:bg-gray-800'}`,
       }, openBtn, close);
     }));
   }
@@ -528,7 +528,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const rhaiPath = data?.plate.rhai;
     if (!active || !data) return;
     if (!rhaiPath || active.path !== rhaiPath) {
-      runPanel.replaceChildren(h('h2', { class: PANEL_H }, 'Run'), h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-gray-700 dark:text-gray-300', 'data-ide-run-help': '' }, ...runHelp()));
+      runPanel.replaceChildren(h('h2', { class: PANEL_H }, 'Run'), h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-body-strong', 'data-ide-run-help': '' }, ...runHelp()));
       return;
     }
     const cmds = runCommands(opts.id, rhaiPath, input || '{}');
@@ -546,7 +546,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const copyCli = h('button', { type: 'button', class: BTN, 'data-ide-copy-cli': '', onclick: () => void copyText(runCommands(opts.id, rhaiPath, input).native, copyCli, 'Copy command') }, 'Copy command');
     const copyScript = h('button', { type: 'button', class: BTN, 'data-ide-copy-script': '', onclick: () => void copyText(`${active!.text}\n${rhaiDriver(hasCheck)}`, copyScript, 'Copy script') }, 'Copy script');
     runPanel.replaceChildren(
-      h('div', { class: 'flex flex-wrap items-center gap-2 px-3 pt-2' }, h('h2', { class: 'text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400' }, 'Run'), runBtn, resetBtn, runState),
+      h('div', { class: 'flex flex-wrap items-center gap-2 px-3 pt-2' }, h('h2', { class: 'text-xs font-semibold tracking-wide text-body-muted uppercase' }, 'Run'), runBtn, resetBtn, runState),
       h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' },
         h('div', { class: 'min-w-0 space-y-2' },
           h('div', { class: 'flex flex-wrap items-center gap-1.5' }, h('span', { class: MUTED }, 'Input'), ...exBtns), inputHost,

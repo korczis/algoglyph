@@ -150,7 +150,7 @@ ${body.includes('data-shell-copy') ? COPY_SCRIPT : ''}
 <main id="main" class="max-w-screen-xl px-4 py-6 mx-auto lg:py-10">
 <nav class="mb-5 overflow-x-auto" aria-label="${w.crumbs}"><ol class="inline-flex items-center gap-2 text-sm whitespace-nowrap">
 ${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page" class="text-body">${esc(c.name)}</li>`
-    : `<li><a class="inline-flex items-center min-w-11 text-gray-700 min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white" href="${up}${esc(c.path)}">${esc(c.name)}</a></li><li aria-hidden="true" class="text-gray-500">/</li>`)).join('\n')}
+    : `<li><a class="inline-flex items-center min-w-11 text-body-strong min-h-11 hover:text-primary-700 dark:hover:text-white" href="${up}${esc(c.path)}">${esc(c.name)}</a></li><li aria-hidden="true" class="text-gray-500">/</li>`)).join('\n')}
 </ol></nav>
 ${body}
 </main>
@@ -164,7 +164,7 @@ ${body}
 
 /** The article's frame: a numbered table of contents beside the text from lg up, above it on a phone. */
 export function article({ kicker, title, byline, actions = '', sections, lang = 'en' }) {
-  const toc = sections.map((s, i) => `<li><a class="inline-flex items-center min-h-11 lg:min-h-0 lg:py-1 text-gray-700 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white" href="#${s.id}">${i ? `${i}. ` : ''}${esc(s.title)}</a></li>`).join('');
+  const toc = sections.map((s, i) => `<li><a class="inline-flex items-center min-h-11 lg:min-h-0 lg:py-1 text-body-strong hover:text-primary-700 dark:hover:text-white" href="#${s.id}">${i ? `${i}. ` : ''}${esc(s.title)}</a></li>`).join('');
   return `<div class="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
 <nav aria-label="${PAGE[lang].contents}" class="text-sm lg:sticky lg:top-6 lg:self-start"><details open class="card"><summary class="font-semibold text-heading cursor-pointer">${PAGE[lang].contents}</summary><ol class="mt-2">${toc}</ol></details></nav>
 <article class="min-w-0 card" data-paper>

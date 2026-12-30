@@ -57,7 +57,7 @@ export const view: ContractView = {
     const label = on(vertices <= 40, 'fill-heading', 'hidden');
     const dots = [...place].map(([v, p]) => `<circle class="${fill[state(v)]}" data-vertex="${v}" data-state="${state(v)}" cx="${n(p.x)}" cy="${n(p.y)}" r="${n(R)}"><title>vertex ${v}: ${state(v)}${on(wave.has(v), `, wave ${n(wave.get(v))}`, '')}</title></circle>`
       + `<text class="${label}" font-size="11" x="${n(p.x + R + 3)}" y="${n(p.y + 4)}">${v}</text>`);
-    const heads = columns.map((_, c) => `<text class="${on(waves <= 16, 'fill-gray-700 dark:fill-gray-300', 'hidden')}" font-size="11" text-anchor="middle" x="${n(((c + 0.5) * W) / (waves + 1))}" y="14">${on(c === waves, 'held back', on(waves <= 8, `wave ${c}`, `${c}`))}</text>`);
+    const heads = columns.map((_, c) => `<text class="${on(waves <= 16, 'fill-body-strong', 'hidden')}" font-size="11" text-anchor="middle" x="${n(((c + 0.5) * W) / (waves + 1))}" y="14">${on(c === waves, 'held back', on(waves <= 8, `wave ${c}`, `${c}`))}</text>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Waves of ${vertices} vertices and ${edges.length} dependencies: ${shown} of ${frames.length} events shown, ${taken.size} vertices taken, ${wave.size - taken.size} free, ${vertices - wave.size} held back" viewBox="0 0 ${W} ${n(H)}" class="w-full h-auto" data-contract-svg data-contract-frames="${frames.length}" data-contract-shown="${shown}">`
       + '<defs><marker id="ag-wave-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-gray-400 dark:fill-gray-500"/></marker></defs>'
       + `${heads.join('')}${lines.join('')}${dots.join('')}</svg>`;

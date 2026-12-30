@@ -117,13 +117,13 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   const stepNext = h('button', { type: 'button', class: BTN, 'data-contract-step-next': '', onclick: () => setStep(state.step + 1) }, 'Next ▶');
   const playBtn = h('button', { type: 'button', class: BTN, 'data-contract-play': '', onclick: () => togglePlay() }, 'Replay');
   const stepRow = h('div', { class: 'flex flex-wrap items-center gap-2', 'data-contract-step-row': '' }, stepBack, slider, stepNext, playBtn);
-  const cap = h('p', { class: 'text-xs text-gray-700 dark:text-gray-300', 'data-contract-caption': '' });
+  const cap = h('p', { class: 'text-xs text-body-strong', 'data-contract-caption': '' });
   const draftNote = h('span', { class: MUTED, 'data-contract-draft': 'none' });
   const discardBtn = h('button', { type: 'button', class: BTN, 'data-contract-discard': '', onclick: () => discardDraft() }, 'Discard draft');
   const resetBtn = h('button', { type: 'button', class: BTN, 'data-contract-reset': '', onclick: () => { host.setSource(host.original()); } }, 'Reset to the repository');
 
   const lean = contract.evidence.lean;
-  const evidence = h('details', { class: 'text-xs text-gray-700 dark:text-gray-300', 'data-contract-evidence': '' },
+  const evidence = h('details', { class: 'text-xs text-body-strong', 'data-contract-evidence': '' },
     h('summary', { class: 'cursor-pointer select-none' }, 'Evidence and honesty'),
     h('ul', { class: 'mt-1 space-y-1 list-disc ps-4' },
       h('li', { 'data-contract-lean': c.formal.relation_to_rhai }, lean
@@ -135,7 +135,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
       h('li', { 'data-contract-digest': contract.digest }, `Contract v${contract.version} ${contract.digest.slice(0, 19)}…, runtime crate ${contract.versions.runtime_crate ?? '?'}, entry schema ${contract.versions.entry_schema}.`),
       h('li', {}, 'Tests: ', contract.evidence.tests.join(', '), '; browser audit ', contract.evidence.e2e, '; gate ', contract.evidence.gate, '.'),
       h('li', {}, 'Your draft stays in this browser (localStorage); nothing is uploaded.')));
-  const pedagogy = h('details', { class: 'text-xs text-gray-700 dark:text-gray-300', 'data-contract-pedagogy': '' },
+  const pedagogy = h('details', { class: 'text-xs text-body-strong', 'data-contract-pedagogy': '' },
     h('summary', { class: 'cursor-pointer select-none' }, 'What to learn and what goes wrong'),
     h('p', { class: 'mt-1 font-medium' }, 'Objectives'),
     h('ul', { class: 'list-disc ps-4' }, ...decl.pedagogy.objectives.map((o) => h('li', {}, o))),
@@ -180,7 +180,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
       set(v);
       field.addEventListener('input', () => { input = readInput(); onInputChanged(); });
       fields.push({ name, read, set });
-      controls.append(h('label', { class: `${Array.isArray(v) ? 'col-span-2' : ''} text-xs text-gray-600 dark:text-gray-400`, for: id }, name, field));
+      controls.append(h('label', { class: `${Array.isArray(v) ? 'col-span-2' : ''} text-xs text-body-muted`, for: id }, name, field));
     }
     input = readInput();
     inputText = JSON.stringify(input);
@@ -348,7 +348,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     const failing = new Map((current?.failures ?? []).map((f) => [f.validator, f.message]));
     pre.replaceChildren(...c.preconditions.map((p) => {
       const bad = failing.get(p.id);
-      return h('li', { 'data-precondition': p.id, 'data-state': bad ? 'fail' : 'ok', class: bad ? 'text-red-700 dark:text-red-400' : 'text-gray-700 dark:text-gray-300' },
+      return h('li', { 'data-precondition': p.id, 'data-state': bad ? 'fail' : 'ok', class: bad ? 'text-red-700 dark:text-red-400' : 'text-body-strong' },
         `${bad ? '✗' : '✓'} ${p.statement}${bad ? ` Refused: ${bad}.` : ''}`);
     }));
 

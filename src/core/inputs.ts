@@ -14,6 +14,8 @@ export interface Control { key: string; label: string; kind: ControlKind }
 export interface Setting { set: Record<string, string | number | boolean>; says: string }
 
 export interface Inputs {
+  /** Its run publishes a chart, or its own code can: the page keeps the charts' column free. */
+  chart?: true;
   /** The controls beside the picture; left out of the page's bundle, where the plate's code has them. */
   controls?: Control[];
   /** The inputs the plate answers. */

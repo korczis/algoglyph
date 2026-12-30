@@ -36,6 +36,7 @@ import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
 import { heroCards, wingCards } from './landing/wings';
 import { type Badge, type Case, complexityBadges } from './ui/complexity';
+import { moreMenu } from './ui/more-menu';
 import { WingGallery } from './ui/wing-gallery';
 import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
@@ -756,6 +757,8 @@ Alpine.data('app', () => ({
   linkGroups(e: Entry) { return linkGroups(e); },
   prose(text: string) { return prose(text); },
   entryOf(id: string): Entry | undefined { return entry(id); },
+  /** Whether a chart can come: a comparison always measures, a plate says it by its record (catalogue/inputs.json). */
+  mayChart(): boolean { return this.charts.length > 0 || !this.current?.inputs || !!this.current.inputs.chart; },
   /** What the plate's picture takes, in a reader's words (src/core/inputs.ts, #69). */
   inputsOf(e: Entry): Said[] { return e.inputs ? saidInputs(e.inputs, e.data.map((d) => d.title)) : []; },
   /** True keys of a properties map, as badge labels. */
@@ -1715,6 +1718,9 @@ Alpine.data('app', () => ({
 declare global {
   interface Window { Alpine: typeof Alpine }
 }
+
+// what a plate's toolbar leaves out on a phone
+Alpine.data('moreMenu', moreMenu);
 
 // the hero's stage of one card (index.html data-hero-stage), a WingGallery of its own
 Alpine.data('heroStage', () => ({

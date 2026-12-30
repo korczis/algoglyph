@@ -25,7 +25,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const LABEL = 'block mb-2 text-sm font-medium text-heading';
 const CARD = 'p-4 bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm sm:p-6';
 const H2 = 'mb-3 text-lg font-semibold text-heading';
-const MUTED = 'text-sm text-gray-600 dark:text-gray-400';
+const MUTED = 'text-sm text-body-muted';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const STATE: Record<string, string> = {
   planned: 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300',
@@ -124,8 +124,8 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
   // ---- the plan and result column ----------------------------------------------------------
   const identity = h('p', { class: `${MUTED} font-mono break-all`, 'data-wf-identity': true });
   const dag = h('div', { class: 'relative', 'data-wf-dag': true });
-  const steps = h('ol', { class: 'space-y-2 text-sm text-gray-700 list-decimal list-inside dark:text-gray-300', 'data-wf-steps': true });
-  const decisions = h('ul', { class: 'space-y-1 text-sm text-gray-700 list-disc list-inside dark:text-gray-300', 'data-wf-decisions': true });
+  const steps = h('ol', { class: 'space-y-2 text-sm text-body-strong list-decimal list-inside', 'data-wf-steps': true });
+  const decisions = h('ul', { class: 'space-y-1 text-sm text-body-strong list-disc list-inside', 'data-wf-decisions': true });
   const inspector = h('div', { class: 'hidden mt-4 p-4 rounded-lg border border-default-medium', 'data-wf-inspector': true, tabindex: -1, 'aria-live': 'polite' });
   const planCard = h('section', { class: CARD, 'aria-labelledby': 'wf-plan-title', 'data-wf-plan': true },
     h('h2', { id: 'wf-plan-title', class: H2 }, 'Derived plan'),
@@ -395,9 +395,9 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
     }, o.label));
     understood.replaceChildren(
       h('h3', { id: 'wf-understood-title', class: 'mb-2 text-sm font-semibold text-heading' }, 'How the intent was read'),
-      h('p', { class: 'text-sm text-gray-700 dark:text-gray-300', 'data-wf-interpret-status': interp?.status ?? 'error' }, interp?.message ?? envError(ir)),
+      h('p', { class: 'text-sm text-body-strong', 'data-wf-interpret-status': interp?.status ?? 'error' }, interp?.message ?? envError(ir)),
       ...(rows.length ? [h('dl', { class: 'grid grid-cols-2 gap-x-4 gap-y-1 mt-2 text-sm' },
-        ...rows.flatMap(([k, l, v]) => [h('dt', { class: 'text-gray-600 dark:text-gray-400' }, l), h('dd', { class: 'font-medium text-heading', 'data-wf-intent-field': k }, v)]))] : []),
+        ...rows.flatMap(([k, l, v]) => [h('dt', { class: 'text-body-muted' }, l), h('dd', { class: 'font-medium text-heading', 'data-wf-intent-field': k }, v)]))] : []),
       ...((interp?.matched.length ?? 0) ? [h('p', { class: `${MUTED} mt-2` }, 'Read from: ', ...(interp?.matched ?? []).flatMap((m, k) => [k ? '; ' : '', h('q', {}, m.text), ` → ${m.means}`]))] : []),
       ...(options.length ? [h('div', {}, ...options)] : []));
   }
@@ -438,10 +438,10 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
             onclick: () => showInspector(n.id),
           },
           h('span', { class: 'block text-sm font-semibold text-heading', 'data-wf-label': true }, n.label),
-          h('span', { class: 'block text-xs text-gray-600 dark:text-gray-400 truncate' }, n.step ? `${n.step.id} v${n.step.version}` : typeLabel(cat as Catalogue, p.input.type)),
+          h('span', { class: 'block text-xs text-body-muted truncate' }, n.step ? `${n.step.id} v${n.step.version}` : typeLabel(cat as Catalogue, p.input.type)),
           n.step ? h('span', { class: `${BADGE} mt-1 ${STATE.planned}`, 'data-wf-badge': true }, 'planned') : null,
           h('span', { class: 'sr-only' }, ' (inspect)')),
-          ...notes.map((d) => h('p', { class: 'relative z-10 mt-1 text-xs text-gray-600 bg-neutral-primary-medium dark:text-gray-400', 'data-wf-node-note': d.code }, d.text)));
+          ...notes.map((d) => h('p', { class: 'relative z-10 mt-1 text-xs text-body-muted bg-neutral-primary-medium', 'data-wf-node-note': d.code }, d.text)));
       })));
     const svg = document.createElementNS(SVG, 'svg');
     svg.setAttribute('aria-hidden', 'true');
@@ -499,7 +499,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
         h('h3', { class: 'text-base font-semibold text-heading' }, x.node?.label ?? id),
         h('p', { class: MUTED }, `${step?.id} v${step?.version}: ${step?.summary}`),
         ...(step?.plate ? [h('a', { href: `#/p/${step.plate}`, class: 'text-sm link', 'data-wf-plate': step.plate }, 'See it drawn on its plate')] : []),
-        h('p', { class: 'mt-2 text-sm text-gray-700 dark:text-gray-300' }, `Preconditions: ${step?.preconditions.join(', ') || 'none'}. Guarantees: ${step?.guarantees.join(', ')}.`),
+        h('p', { class: 'mt-2 text-sm text-body-strong' }, `Preconditions: ${step?.preconditions.join(', ') || 'none'}. Guarantees: ${step?.guarantees.join(', ')}.`),
         h('h4', { class: 'mt-3 text-sm font-semibold text-heading' }, 'Parameters'),
         jsonOf(x.params, 'params', 'Parameters'),
         h('h4', { class: 'mt-3 text-sm font-semibold text-heading' }, 'Inputs'),
@@ -507,7 +507,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
         h('h4', { class: 'mt-3 text-sm font-semibold text-heading' }, 'Outputs'),
         x.outputs ? jsonOf(x.outputs, 'outputs', 'Outputs') : h('p', { class: MUTED, 'data-wf-inspect': 'outputs' }, 'Not run yet.'),
         h('h4', { class: 'mt-3 text-sm font-semibold text-heading' }, 'Why'),
-        h('ul', { class: 'text-sm list-disc list-inside text-gray-700 dark:text-gray-300' }, ...x.reasons.map((r) => h('li', {}, r.text))));
+        h('ul', { class: 'text-sm list-disc list-inside text-body-strong' }, ...x.reasons.map((r) => h('li', {}, r.text))));
     }
     kids.push(h('button', { type: 'button', class: `${BTN} mt-3`, onclick: () => { inspector.classList.add('hidden'); selected = ''; } }, 'Close'));
     inspector.replaceChildren(...kids);
@@ -556,14 +556,14 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
         h('span', { class: 'inline-flex items-center px-3 py-1 text-base font-semibold rounded-full bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300', 'data-wf-path': v.path.join('>') },
           v.path.length ? v.path.join(' → ') : 'No path')),
       h('dl', { class: 'grid grid-cols-2 gap-2 mt-3 text-sm sm:grid-cols-3' }, ...v.fields.flatMap((f) => [
-        h('div', {}, h('dt', { class: 'text-gray-600 dark:text-gray-400' }, f.label + (f.unit ? ` (${f.unit})` : '')),
+        h('div', {}, h('dt', { class: 'text-body-muted' }, f.label + (f.unit ? ` (${f.unit})` : '')),
           h('dd', { class: 'text-lg font-semibold text-heading', 'data-wf-field': f.key }, f.value))]))),
     comparison: (v: Extract<ResultView, { renderer: 'comparison' }>) => h('div', {},
       h('span', { class: 'inline-flex items-center px-3 py-1 text-base font-semibold rounded-full bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300', 'data-wf-path': v.path.join('>') },
         v.path.length ? v.path.join(' → ') : 'No path'),
       h('div', { class: 'relative mt-3 overflow-x-auto', tabindex: 0, role: 'region', 'aria-label': `${v.label}: table` },
-        h('table', { class: 'w-full text-sm text-left text-gray-600 dark:text-gray-400', 'data-wf-table': true },
-          h('thead', { class: 'text-xs text-gray-700 uppercase bg-neutral-secondary-strong dark:text-gray-300' },
+        h('table', { class: 'w-full text-sm text-left text-body-muted', 'data-wf-table': true },
+          h('thead', { class: 'text-xs text-body-strong uppercase bg-neutral-secondary-strong' },
             h('tr', {}, ...v.columns.map((c) => h('th', { scope: 'col', class: 'px-4 py-3' }, c.label + (c.unit ? ` (${c.unit})` : ''))),
               h('th', { scope: 'col', class: 'px-4 py-3' }, 'Path valid'))),
           h('tbody', {}, ...v.rows.map((r) => h('tr', { class: 'bg-neutral-primary-medium border-b dark:border-gray-700', 'data-wf-row': r.node },
@@ -572,7 +572,7 @@ export function mountScreen(host: HTMLElement, opt: ScreenOptions): Screen {
             h('td', { class: 'px-4 py-3' }, r.valid ? 'yes' : 'no')))))),
       h('p', { class: `${MUTED} mt-2`, 'data-wf-summary': true }, v.summary)),
     generic: (v: Extract<ResultView, { renderer: 'generic' }>) => h('dl', { class: 'grid grid-cols-2 gap-2 text-sm' },
-      ...v.fields.flatMap((f) => [h('dt', { class: 'text-gray-600 dark:text-gray-400' }, f.label), h('dd', { class: 'font-medium text-heading', 'data-wf-field': f.key }, f.value)])),
+      ...v.fields.flatMap((f) => [h('dt', { class: 'text-body-muted' }, f.label), h('dd', { class: 'font-medium text-heading', 'data-wf-field': f.key }, f.value)])),
   } as never;
 
   function drawResult(): void {

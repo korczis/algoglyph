@@ -93,7 +93,7 @@ Every further paragraph is a reading note on the plate's page.
 What a plate takes (its controls, a press, a drag, an orbit, the keys, a gamepad, the microphone, a
 camera frame) is never written in its entry: `npm run inputs` runs every live plate headless
 (`test/support/inputs.ts`), once untouched and once given each input, and writes
-`catalogue/inputs.json`. The page shows it under the picture, `catalogue.json` serves it and the
+`catalogue/inputs.json`, with whether the plate publishes a chart. The page shows it under the picture, `catalogue.json` serves it and the
 README lists it. `interaction` is the part no run can say, what a reader sees change; a sentence
 that names an input or a control the plate does not have, or leaves out one on its picture, is refused.
 
@@ -213,7 +213,9 @@ view and scrolling on their own, the readouts under the canvas), over it (a tran
 folds to its header) or below it (the default on a narrower screen). `#plate-view` in
 `index.html` is one CSS grid whose areas `src/styles/app.css` arranges by `data-layout`; the
 canvas's width depends on the layout and the viewport only, never on whether a chart has arrived,
-so a plate's first chart never remounts it, and a change of layout remounts the stage once, when
+so a plate's first chart never remounts it. A plate that publishes no chart (its record in
+`catalogue/inputs.json`, derived by running it) reserves no column for one: beside, its readouts
+take that column and its controls stand under the canvas. A change of layout remounts the stage once, when
 it changes the canvas's width. A sticky box is bounded by its parent, not by its grid area, so the
 sticky box beside is `#charts-body` inside `#charts`, which stretches over its column and nothing
 else: the charts never slide over the readouts or the article. Over measures the canvas's top from
@@ -226,7 +228,8 @@ browser gate's `layout` section proves, in both themes and both widths, every la
 axe and without overflow, the charts never covering the side column or the article at any scroll
 offset, and at 1440 px the canvas and the first chart in view at once in beside and over, in full
 screen too (plate and lab), the overlay inside the canvas, the choice surviving a reload, `C`
-cycling it, and `C` doing nothing on a plate that publishes no chart.
+cycling it, `C` doing nothing on a plate that publishes no chart, and at 1280 px a chart or the
+readouts beside every picture.
 
 ### WebAssembly
 

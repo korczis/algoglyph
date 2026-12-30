@@ -9,7 +9,7 @@ import { ENTRIES } from '../src/core/catalogue';
 import { INPUT_KINDS, keyNames, saidInputs, shortInputs, type Inputs } from '../src/core/inputs';
 import type { ParamDef, PlateCode, Sim } from '../src/core/plate';
 import { loadPlate } from '../src/registry';
-import { deriveInputs, unreadControls } from './support/inputs';
+import { deriveInputs, publishesChart, unreadControls } from './support/inputs';
 // @ts-expect-error -- plain ESM shared with scripts/catalogue.mjs
 import { inputErrors, INPUTS_FILE, inputsText, namedControls, readInputs, sentenceErrors, silent } from '../scripts/lib/inputs.mjs';
 
@@ -21,13 +21,16 @@ const LIVE = ENTRIES.filter((e) => e.status === 'live');
 const codeOf = (id: string, engine: string): string => [`algorithms/${id}/plate/plate.ts`, `src/plates/${id}/plate.ts`, `src/kernels/${engine}/${id}.ts`]
   .find((f) => existsSync(f)) ?? `src/engines/${engine}/index.ts (${id})`;
 
+/** A chart that takes longer than a probe runs is still in the plate's own code. */
+const chartsIn = (file: string): boolean => existsSync(file) && /\bctx\.chart\(/.test(readFileSync(file, 'utf8'));
+
 describe('every live plate takes what its record says', () => {
   const derived: Record<string, Inputs> = {};
   it.each(LIVE.map((e) => [e.id, e.engine] as const))('%s', async (id, engine) => {
     const plate = (await loadPlate(id))!;
     const unanswered = new Set<string>();
-    derived[id] = deriveInputs(plate, unanswered);
     const file = codeOf(id, engine);
+    derived[id] = { ...(chartsIn(file) || publishesChart(plate) ? { chart: true as const } : {}), ...deriveInputs(plate, unanswered) };
     expect([...unanswered], `${file} handles a gesture that changes nothing anywhere: a dead handler, or one this probe cannot reach`).toEqual([]);
     if (!WRITE) expect(derived[id], `${file} takes otherwise than ${INPUTS_FILE} says; run \`npm run inputs\``).toEqual(records[id]);
     // a three.js scene needs WebGL to draw, which no headless run has, so what it alone reads is not seen here

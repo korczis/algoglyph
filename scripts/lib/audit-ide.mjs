@@ -28,6 +28,7 @@
 // leaving the page, and axe passes with the shell in either theme.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { plateLink } from './audit-plate-page.mjs';
 import { docNames, judgeCues, judgeDoc, negativeControl as docsControl, settled } from './audit-docs.mjs';
 import { loadCatalogue } from './catalogue.mjs';
 
@@ -68,7 +69,7 @@ const ready = (p, path) => p.waitForFunction((f) => document.querySelector('[dat
 /** The plate page's bar against the plate's record. */
 async function bar(p, base, id, rec, where, fail) {
   await p.goto(`${base}#/p/${id}`, { waitUntil: 'load' });
-  await p.locator('[data-code-docs] [data-code-docs-link="ide"]').waitFor({ state: 'visible', timeout: 60000 });
+  await p.waitForFunction((i) => document.querySelector('[data-code-docs] [data-code-docs-link="ide"]')?.getAttribute('href') === `#/ide/${i}`, id, { timeout: 60000 });
   const links = await p.locator('[data-code-docs] [data-code-docs-link]').evaluateAll((ls) => ls.map((l) => ({ kind: l.dataset.codeDocsLink, href: l.getAttribute('href'), text: l.textContent.trim() })));
   const tools = rec.plate.tools.map((t) => t.name);
   const mcp = links.filter((l) => l.kind === 'mcp').map((l) => l.href);
@@ -481,7 +482,7 @@ async function plate(p, ctx, id, whole) {
     await p.locator('[data-code-docs] [data-code-docs-link="docs"]').waitFor({ state: 'visible' });
   }
   // the docs, rendered
-  await p.click('[data-code-docs] [data-code-docs-link="docs"]');
+  await (await plateLink(p, 'docs')).click();
   await ready(p, rec.plate.docs);
   await openFile(p, base, id, rec.plate.docs, theme);
   const doc = await p.evaluate(() => ({ headings: document.querySelectorAll('[data-ide-preview] :is(h1, h2)').length }));

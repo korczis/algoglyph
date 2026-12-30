@@ -27,7 +27,7 @@ export const view: ContractView = {
       + rows.join('')
       + `<path class="stroke-heading" d="M${target} 0V${height}"`
       + ' stroke-width="3" stroke-dasharray="6 4"/></svg>'
-      + `<p class="text-xs text-gray-700 dark:text-gray-300">${label}</p>`
+      + `<p class="text-xs text-body-strong">${label}</p>`
       + '<div class="mt-2 overflow-x-auto tabular-nums [&_table]:w-full [&_th]:text-start '
       + '[&_td]:px-1 [&_th]:px-1 [&_td]:py-0.5 [&_th]:py-1 '
       + '[&_thead]:bg-neutral-tertiary-medium">'

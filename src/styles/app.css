@@ -37,10 +37,12 @@
 
   /* Flowbite 4's semantic neutrals (ADR 0055): one name for a shade in the light and its twin in the
      dark, so the markup names no gray. The values are Flowbite's own, except body, which is a step
-     lighter in the dark. Their other halves are in the base layer below. */
+     lighter in the dark; body-strong and body-muted are this site's, a step to either side of it. Their other halves are in the base layer below. */
   --color-heading: var(--color-gray-900);
   --color-body: var(--color-gray-600);
   --color-body-subtle: var(--color-gray-500);
+  --color-body-strong: var(--color-gray-700);
+  --color-body-muted: var(--color-gray-600);
   --color-neutral-primary-soft: var(--color-white);
   --color-neutral-primary-medium: var(--color-white);
   --color-neutral-secondary-soft: var(--color-gray-50);
@@ -78,6 +80,8 @@
     --color-heading: var(--color-white);
     --color-body: var(--color-gray-300);
     --color-body-subtle: var(--color-gray-400);
+    --color-body-strong: var(--color-gray-300);
+    --color-body-muted: var(--color-gray-400);
     --color-neutral-primary-soft: var(--color-gray-900);
     --color-neutral-primary-medium: var(--color-gray-800);
     --color-neutral-secondary-soft: var(--color-gray-900);
@@ -95,6 +99,8 @@
     --color-heading: var(--color-gray-900);
     --color-body: var(--color-gray-600);
     --color-body-subtle: var(--color-gray-500);
+    --color-body-strong: var(--color-gray-700);
+    --color-body-muted: var(--color-gray-600);
     --color-neutral-primary-soft: var(--color-white);
     --color-neutral-primary-medium: var(--color-white);
     --color-neutral-secondary-soft: var(--color-gray-50);
@@ -153,6 +159,7 @@
      field-studio in the flow studio
    chip           a link to a related thing, or one of a set of filters (aria-current says which)
    chip-tool      a tool's name under a card
+   menu-item      a line of a menu that opens
    link           a link in a line of text                 link-tap       a link that stands alone
    link-title     a heading that is a link                crumb          a step of a breadcrumb
    nav-link       a line of the drawer
@@ -209,7 +216,8 @@
   .link { @apply font-medium underline text-primary-700 hover:no-underline dark:text-primary-400; }
   .link-tap { @apply inline-flex items-center min-h-8 text-sm font-medium text-primary-700 max-sm:min-w-11 max-sm:min-h-11 hover:underline dark:text-primary-400; }
   .link-title { @apply rounded hover:underline max-sm:inline-flex max-sm:items-center max-sm:min-w-11 max-sm:min-h-11 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800; }
-  .crumb { @apply inline-flex items-center text-sm font-medium text-gray-700 max-sm:min-w-11 max-sm:min-h-11 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white; }
+  .crumb { @apply inline-flex items-center text-sm font-medium text-body-strong max-sm:min-w-11 max-sm:min-h-11 hover:text-primary-700 dark:hover:text-white; }
+  .menu-item { @apply flex items-center w-full min-h-11 px-4 py-2 text-sm font-medium text-left text-heading hover:bg-neutral-tertiary-medium focus:outline-none focus:bg-neutral-tertiary-medium; }
   .nav-link { @apply flex items-center p-2 text-base text-gray-900 rounded-lg max-sm:min-h-11 hover:bg-neutral-tertiary-medium dark:text-gray-200; }
   .nav-link[aria-current='page'] { @apply bg-neutral-tertiary-medium; }
 
@@ -243,6 +251,7 @@
 .plate-main { grid-area: main; }
 .plate-charts { grid-area: charts; }
 .plate-side { grid-area: side; }
+.plate-controls { grid-area: controls; }
 /* the article and the lab's list span the row, whatever the columns */
 .plate-view > :not(.plate-main):not(.plate-charts):not(.plate-side) { grid-column: 1 / -1; }
 .plate-charts .chart-panel:first-of-type { margin-top: 0; }
@@ -250,7 +259,7 @@
 /* one column, a camera input and no chart: the charts' empty row would take the article, and a
    phone's reader would lose the readouts and the camera under it */
 @media (max-width: 1279px) {
-  .plate-view.plate-no-charts { grid-template-areas: 'main' 'side'; }
+  .plate-view:is(.plate-no-charts, .plate-chartless) { grid-template-areas: 'main' 'side'; }
 }
 
 /* narrow beside: the charts come straight under the canvas, compact */
@@ -274,6 +283,11 @@
     grid-template-rows: auto 1fr;
     grid-template-areas: 'main main charts' 'side side charts';
   }
+  /* a plate that never charts: the readouts take that column and the controls stand under the canvas,
+     which keeps its width */
+  .plate-view.plate-chartless[data-layout='beside'] { grid-template-areas: 'main main side' 'controls controls side'; }
+  .plate-chartless[data-layout='beside'] .plate-side { display: contents; }
+  .plate-chartless[data-layout='beside'] .plate-readout { grid-area: side; align-self: start; margin: 0; }
   .plate-view[data-layout='beside'] #charts-body {
     position: sticky;
     top: 4.5rem;

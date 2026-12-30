@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const css = readFileSync(join(ROOT, 'src/styles/app.css'), 'utf8');
-const NAME = '(?:heading|body(?:-subtle)?|neutral-[a-z-]+|default-[a-z]+|gray(?!-))';
+const NAME = '(?:heading|body(?:-(?:strong|muted|subtle))?|neutral-[a-z-]+|default-[a-z]+|gray(?!-))';
 
 /** The semantic colours a block declares, by name. */
 function block(opening: string): Record<string, string> {

@@ -101,7 +101,7 @@ export class JsonView {
       placeholder: 'Search keys, values', 'aria-label': `${title}: search keys and values`, 'data-json-search': '',
     });
     search.addEventListener('input', () => { this.query = search.value; this.renderTree(); });
-    this.forTree = h('span', { class: 'inline-flex flex-wrap items-center gap-1' }, h('span', { class: 'text-xs text-gray-700 dark:text-gray-300' }, 'Depth'),
+    this.forTree = h('span', { class: 'inline-flex flex-wrap items-center gap-1' }, h('span', { class: 'text-xs text-body-strong' }, 'Depth'),
       ...[1, 2, 3, 0].map((d) => tool('depth', d ? String(d) : 'all', { 'data-depth': String(d), 'aria-label': d ? `Open ${d} level${d > 1 ? 's' : ''}` : 'Open all levels', 'aria-pressed': 'false' })), search);
     const bar = h('div', { class: 'ag-json-bar flex flex-wrap items-center gap-1.5 px-2 py-1.5' }, group, this.forPretty, this.forTree,
       h('span', { class: 'inline-flex flex-wrap gap-1 ms-auto' }, tool('copypath', 'Copy path'), tool('copyjson', 'Copy JSON'), o.maximize === false ? null : tool('max', 'Maximize', { title: 'Open full screen (Escape closes)' })));
@@ -245,11 +245,11 @@ export class JsonView {
     const item = h('div', { role: 'treeitem', 'aria-level': String(level), 'aria-selected': 'false', tabindex: '-1', 'data-k': k, ...(branch ? { 'aria-expanded': String(open) } : {}) });
     (item as HTMLElement & { segs?: Seg[] }).segs = segs;
     const label = key === EMBED ? h('span', { class: 'px-1 rounded bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200', 'data-json-embedded': '' }, 'JSON in a string')
-      : key === null ? h('span', { class: 'text-gray-700 dark:text-gray-300' }, '$') : typeof key === 'number' ? h('span', { class: 'text-gray-700 dark:text-gray-300' }, String(key))
+      : key === null ? h('span', { class: 'text-body-strong' }, '$') : typeof key === 'number' ? h('span', { class: 'text-body-strong' }, String(key))
         : h('span', { class: 'text-sky-800 dark:text-sky-300' }, key);
     item.append(h('div', { class: `jv-row flex items-baseline gap-1 px-1 rounded cursor-pointer whitespace-nowrap ${this.matches.has(k) ? 'jv-hit' : ''}`, style: `padding-inline-start:${(level - 1) * 14 + 4}px` },
-      h('span', { class: 'jv-caret inline-block w-3 text-center shrink-0 text-gray-700 dark:text-gray-300', 'aria-hidden': 'true' }, branch ? (open ? '▾' : '▸') : ''),
-      label, key === EMBED ? '' : h('span', { class: 'text-gray-700 dark:text-gray-300' }, ':'), this.preview(v, open)));
+      h('span', { class: 'jv-caret inline-block w-3 text-center shrink-0 text-body-strong', 'aria-hidden': 'true' }, branch ? (open ? '▾' : '▸') : ''),
+      label, key === EMBED ? '' : h('span', { class: 'text-body-strong' }, ':'), this.preview(v, open)));
     parent.append(item);
     if (!open) return;
     const group = h('div', { role: 'group' });
@@ -264,8 +264,8 @@ export class JsonView {
   private preview(v: unknown, open: boolean): HTMLElement {
     const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
     if (embedded(v) !== undefined || typeof v === 'string') return h('span', { class: 'min-w-0 truncate text-green-800 dark:text-green-300' }, JSON.stringify(cut(v as string, embedded(v) ? 60 : 200)));
-    if (Array.isArray(v)) return h('span', { class: 'text-gray-700 dark:text-gray-300' }, open ? '[' : `[${v.length}]`);
-    if (v !== null && typeof v === 'object') { const ks = Object.keys(v); return h('span', { class: 'min-w-0 truncate text-gray-700 dark:text-gray-300' }, open ? '{' : `{${cut(ks.join(', '), 60)}}`); }
+    if (Array.isArray(v)) return h('span', { class: 'text-body-strong' }, open ? '[' : `[${v.length}]`);
+    if (v !== null && typeof v === 'object') { const ks = Object.keys(v); return h('span', { class: 'min-w-0 truncate text-body-strong' }, open ? '{' : `{${cut(ks.join(', '), 60)}}`); }
     return h('span', { class: typeof v === 'number' ? 'text-blue-700 dark:text-blue-300' : 'text-red-700 dark:text-red-300' }, JSON.stringify(v) ?? 'null');
   }
   private toggle(item: HTMLElement, want?: boolean): void {

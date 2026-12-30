@@ -76,7 +76,7 @@ export function mountGraphPage(host: HTMLElement, opts: GraphPageOptions): Graph
     body.replaceChildren(
       h('div', { class: 'mt-4 overflow-x-auto' }, h('table', { class: 'w-full text-sm text-gray-900 dark:text-gray-200' },
         h('caption', { class: 'sr-only' }, 'Nodes of the graph'),
-        h('thead', {}, h('tr', {}, ...['Node', 'Type', 'Parameters', 'Verification'].map((t) => h('th', { scope: 'col', class: 'px-3 py-2 text-left text-xs uppercase text-gray-700 dark:text-gray-300' }, t)))),
+        h('thead', {}, h('tr', {}, ...['Node', 'Type', 'Parameters', 'Verification'].map((t) => h('th', { scope: 'col', class: 'px-3 py-2 text-left text-xs uppercase text-body-strong' }, t)))),
         h('tbody', {}, ...rows))),
       h('ul', { class: 'mt-2 list-disc ps-5' }, ...edges));
     if (errors.length) {
