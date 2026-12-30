@@ -1732,7 +1732,18 @@ try {
           const assets = readdirSync(join(DIST, 'assets'), { withFileTypes: true })
             .filter((f) => f.isFile() && !f.name.endsWith('.map')).map((f) => `assets/${f.name}`);
           const missing = [...assets, 'index.html', 'revision.txt', 'capabilities.json'].filter((f) => !cached.includes(f));
-          if (missing.length) fail(where, `${missing.length} file(s) not precached: ${missing.slice(0, 5).join(', ')}`);
+          // the install holds the shell only; the active worker fetches the rest by itself, and the
+          // reader may lose the network once it has: every listed file must arrive with no further visit
+          const late = missing.length ? await op.evaluate(async ({ name, want, ms }) => {
+            const end = Date.now() + ms;
+            for (;;) {
+              const held = new Set((await (await caches.open(name)).keys()).map((q) => new URL(q.url).pathname.slice(1)));
+              const left = want.filter((f) => !held.has(f));
+              if (!left.length || Date.now() > end) return left;
+              await new Promise((r) => setTimeout(r, 250));
+            }
+          }, { name: own, want: missing, ms: 120000 }) : [];
+          if (late.length) fail(where, `${late.length} file(s) not cached: ${late.slice(0, 5).join(', ')}`);
           if (cached.includes('sw.js')) fail(where, 'the worker precached itself');
           await new Promise((r) => { srv.close(r); srv.closeAllConnections(); });
           await oc.setOffline(true);

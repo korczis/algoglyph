@@ -10,6 +10,7 @@
 // Above them, the connection options (./connection.ts, issue #57): every transport the server card
 // publishes, each with its live state here; no Connect control, since the site runs no session.
 import { discovery, request } from '../../scripts/lib/mcp.mjs';
+import { steady } from '../core/offline';
 import { copyText, installCard, siteBase } from '../mcp/card';
 import { MANIFEST_FILE, MCP_DIR } from '../mcp/manifest';
 import { modelContext, registered } from '../webmcp';
@@ -120,7 +121,8 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     h('dd', { class: 'font-mono text-xs break-all text-gray-600 dark:text-gray-300', 'data-conn-fact': f.key }, f.value)))))));
   window.addEventListener('webmcp', (e) => { live.webmcp.registered = (e as CustomEvent<number>).detail; renderOptions(); }, { signal: alive.signal });
   void (async () => {
-    const get = (file: string) => fetch(`${base}${file}`, { signal: alive.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // both decide whether the screen is drawn at all, so a busy host is asked again
+    const get = (file: string) => steady((s) => fetch(`${base}${file}`, { signal: AbortSignal.any([s, alive.signal]) })).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [card, manifest] = await Promise.all([get(SERVER_FILE), get(`${MCP_DIR}/${MANIFEST_FILE}`)]);
     if (alive.signal.aborted) return;
     transports = card?.transports ?? null;

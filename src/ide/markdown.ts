@@ -54,6 +54,8 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
   const { front, body } = splitFront(md);
   const headings: Heading[] = [];
   const slug = slugger();
+  // the text of a link is the author's link: a name in it is not linked again
+  let inLink = false;
   const marked = new Marked({ gfm: true, async: false });
   marked.use({
     renderer: {
@@ -71,7 +73,7 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
       codespan({ text }: Tokens.Codespan) {
         // marked hands the span over with its entities escaped; the name is the raw text
         const raw = text.replace(/&(amp|lt|gt|quot|#39);/g, (_, e: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]!);
-        const n = opts.linker?.code(raw);
+        const n = inLink ? null : opts.linker?.code(raw);
         const code = `<code>${escapeHtml(raw)}</code>`;
         return n ? anchor(n, code) : code;
       },
@@ -79,12 +81,15 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
         const to = resolveDocLink(href, opts.path);
         const t = title ? ` title="${escapeHtml(title)}"` : '';
         const ext = to.external ? ' target="_blank" rel="noopener"' : '';
-        return `<a href="${escapeHtml(to.href)}"${t}${ext} data-doc-link>${this.parser.parseInline(tokens)}</a>`;
+        inLink = true;
+        const inner = this.parser.parseInline(tokens);
+        inLink = false;
+        return `<a href="${escapeHtml(to.href)}"${t}${ext} data-doc-link>${inner}</a>`;
       },
       text(this: { parser: { parseInline(t: unknown[]): string } }, token: Tokens.Text | Tokens.Escape) {
         if ('tokens' in token && token.tokens) return this.parser.parseInline(token.tokens);
         if (token.type === 'escape' || ('escaped' in token && token.escaped)) return escapeHtml(token.text);
-        return opts.linker ? opts.linker.text(token.text) : escapeHtml(token.text);
+        return opts.linker && !inLink ? opts.linker.text(token.text) : escapeHtml(token.text);
       },
       html({ text }: Tokens.HTML | Tokens.Tag) {
         // a comment is a note to the tools (a derived region's markers, ADR 0021), not text

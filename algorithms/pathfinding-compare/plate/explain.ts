@@ -40,8 +40,8 @@ export function outcome(r: CompareResult): Outcome {
     lines.push('Neither search found a path: no route through the free cells joins the start to the goal.');
   } else if (length === 'same') {
     lines.push(`Both paths cost ${d.cost} moves. Every move costs 1, and both searches return a `
-      + 'shortest path: Dijkstra always, A* because its estimate never says the goal is further than '
-      + 'it really is.');
+      + 'shortest path: Dijkstra always, A* because one move never lowers its estimate by more than '
+      + 'the move costs, so a cell it has processed never needs a second look.');
     lines.push(same(d.path, a.path) ? 'Here they even took the same cells.'
       : 'Their paths are not the same cells: several different paths can share the shortest length.');
   } else {
@@ -67,7 +67,8 @@ export function outcome(r: CompareResult): Outcome {
     lines.push(`Both processed ${d.processed} cells: on this map the estimate let A* skip nothing.`);
   } else {
     lines.push(`Dijkstra processed ${diff} fewer cells here (${d.processed} against ${a.processed}): `
-      + 'the cells in question tie on priority, and which tied cell each search takes first decides it.');
+      + 'on this grid the proof in algorithm.lean rules that out, so this result is a fault of the '
+      + 'engine and worth reporting.');
   }
   lines.push('This is one map. How many cells an estimate saves depends on the walls, the goal and '
     + 'the estimate itself; change one and run again. The replay speed is a pace for watching, not '

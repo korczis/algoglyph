@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { describe as group, expect, it } from 'vitest';
 import {
   ALLOWED_AXIOMS, algorithmOf, auditFindings, checkOpenGoals, code, describe, discover, enclosing,
-  moduleDoc, moduleOf, OPEN_GOAL_MARKER, parseOpenGoals, pinnedVersion, PROOF_ROOTS, proofs, readOpenGoals,
+  modelErrors, moduleDoc, moduleOf, OPEN_GOAL_MARKER, parseOpenGoals, pinnedVersion, PROOF_ROOTS, proofs, readOpenGoals,
   runningVersion, scan, theorems, TOOLCHAIN_FILE,
   // @ts-expect-error -- plain ESM shared with the node tooling
 } from '../scripts/lib/lean.mjs';
@@ -214,6 +214,21 @@ group('names and pins', () => {
   });
 });
 
+group('a proof with no Rhai package beside it', () => {
+  const at = 'algorithms/pathfinding-none/algorithm.lean';
+  const says = (engine: string) => `/-!\n# Demo\n\nNot proved:\n- That ${engine} is this model.\n-/\n`;
+  it('names an engine file that is there', () => {
+    expect(modelErrors(ROOT, at, says('`scripts/lean.mjs`'))).toEqual([expect.stringContaining('names no engine file')]);
+    expect(modelErrors(ROOT, at, 'theorem t : True := trivial')).toEqual([expect.stringContaining('names no engine file')]);
+    expect(modelErrors(ROOT, at, says('`crates/nowhere/src/lib.rs`'))).toEqual([expect.stringContaining('which is not there')]);
+    expect(modelErrors(ROOT, at, says('`crates/algoglyph-kernels/src/pathfinding/mod.rs`'))).toEqual([]);
+  });
+  it('is asked of no proof that has its package, and of none about the runtime', () => {
+    expect(modelErrors(ROOT, 'algorithms/heapsort/algorithm.lean', '')).toEqual([]);
+    expect(modelErrors(ROOT, 'proofs/rhai-format.lean', '')).toEqual([]);
+  });
+});
+
 group('the repository', () => {
   it('pins one Lean release', () => {
     expect(pinnedVersion(readFileSync(join(ROOT, TOOLCHAIN_FILE), 'utf8'))).toMatch(/^\d+\.\d+\.\d+$/);
@@ -250,7 +265,9 @@ group('the repository', () => {
       }
       // algorithm.lean, or the case theorems a contract derives from cases.json (ADR 0032)
       expect([`algorithms/${p.id}/algorithm.lean`, `algorithms/${p.id}/cases.lean`]).toContain(p.path);
-      expect(readFileSync(join(ROOT, 'algorithms', p.id, 'algorithm.rhai'), 'utf8')).toContain(`entry: "${p.id}"`);
+      const rhai = join(ROOT, 'algorithms', p.id, 'algorithm.rhai');
+      // an algorithm that still owes its package names the engine instead (modelErrors, in p.errors)
+      if (existsSync(rhai)) expect(readFileSync(rhai, 'utf8')).toContain(`entry: "${p.id}"`);
     }
   });
 });

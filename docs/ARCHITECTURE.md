@@ -1410,8 +1410,17 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   kilobytes together. Online, a wrong address keeps the network's 404 page (a navigation keeps a
   4xx); offline it gets the shell, as every navigation does.
 - **One cache per build.** The cache is `algoglyph-offline-<revision>`, the commit
-  `revision.txt` names. Install fetches every listed file past the HTTP cache; activation
+  `revision.txt` names. Install fetches the shell past the HTTP cache; activation
   deletes every other `algoglyph-offline-*` cache and claims the open pages.
+- **The shell first, the rest after.** The shell (`shellList`) is the document, the chunks it
+  imports statically with their styles and fonts, `revision.txt`, `capabilities.json`, the lab
+  module and the server card that `POST /mcp` answers from; the build derives it from the bundle.
+  Once the worker is active the page posts `fill`, and the worker fetches the other listed files,
+  a few at a time and at low priority, skipping those it holds, so a visit cut short goes on at the
+  next one. A download that fails, stalls or meets a busy host is tried again (`steady`): one refused
+  file used to fail the whole install without a word. A plate opened before its turn is fetched and kept as any miss is. `config/offline.yaml`
+  bounds the files and bytes of the shell, and the build refuses a heavier one: when the install held
+  the whole build, a first visit had no worker, and `#/mcp` no route, until all of it had arrived.
 - **The policy.** A navigation goes to the network and falls back to the cached `index.html`
   (every route is a hash of that one document). `revision.txt` and `capabilities.json` go to the
   network first and to the cache only when it fails. Everything else in scope, the hashed
@@ -1435,7 +1444,7 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   Pages) only when `import.meta.env.PROD`; `npm run dev` never registers or builds it.
 - **Proved in a browser.** The gate's `offline` section (`node scripts/audit-ui.mjs --only
   offline`) loads the built site once, checks the worker controls the page and every hashed
-  asset is in this revision's cache, then stops the server and sets the context offline: a cold
+  asset reaches this revision's cache with no second visit, then stops the server and sets the context offline: a cold
   reload of the landing page, a plate (the maze runner once catalogued, else `#/p/pathfinding-compare`) and
   `#/book` renders with readouts, and the Pathfinding Laboratory evaluates, with no console
   error. Its `update` section serves the build, then the same build under another revision

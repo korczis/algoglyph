@@ -1,0 +1,23 @@
+# An independent reading of proof.lean (rule project.lean-proofs-are-reviewed). WEAK: a change to the
+# proof has to strengthen it and have it read again.
+proof: f2fa532a3a72701f275269f0f85a4a8e2f9f078929719a2a2b8522cb17669666
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: WEAK
+says: >-
+  If equal digests mean equal sources, a package found in the export is described as computing its
+  schema would describe it, and a package with no matching record is computed.
+open:
+  - point: >-
+      The hypothesis asks that no two sources at all share a digest, which SHA-256 cannot meet; unique names would do for a current export.
+    why: >-
+      True. The header says that the hypothesis is one, not that a weaker one is enough.
+  - point: >-
+      The build compares the digest and the runtime then looks up by name alone; the model does both at once.
+    why: >-
+      True, and the header does not say it. The registry pairs each name with its own source.
+  - point: >-
+      Listing a recorded package still compiles it and reads its example; what is skipped is running the examples.
+    why: >-
+      True. The header says more than its theorem there.

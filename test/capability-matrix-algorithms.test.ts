@@ -109,6 +109,12 @@ describe('algorithm folders: the repository', () => {
     expect(overCeilings(['mcp-tool'], gaps, { 'mcp-tool': { max: ceiling } })).toEqual([]);
   });
 
+  it('ends by itself, so a slow pipe gets the whole list', () => {
+    // process.exit() drops what the pipe has not taken; a loaded runner lost the reasons after the letter i
+    const code = readFileSync('scripts/capability-matrix.mjs', 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    expect(code).not.toMatch(/process\.exit\(/);
+  });
+
   it('passes --check, prints every reason, and its negative control refuses each planted defect', () => {
     const check = spawnSync('node', ['scripts/capability-matrix.mjs', '--check'], { encoding: 'utf8' });
     expect(check.status, check.stderr).toBe(0);

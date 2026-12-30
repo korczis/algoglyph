@@ -17,9 +17,10 @@ export const REGION_END = '<!-- algorithms readme: end -->';
 
 export function loadFolderSchema(root) {
   const doc = parseYaml(readFileSync(join(root, SCHEMA_FILE), 'utf8'));
-  // the manifest's parts map has one boolean per declared part: derived here, never listed twice
+  // the manifest's parts map has one boolean per declared part: derived here, never listed twice;
+  // a part declared `manifest: when_present` may be left out
   doc.fields.parts.fields = Object.fromEntries(Object.keys(doc.parts)
-    .map((p) => [p, { type: 'boolean', required: true, doc: doc.parts[p].doc }]));
+    .map((p) => [p, { type: 'boolean', required: doc.parts[p].manifest !== 'when_present', doc: doc.parts[p].doc }]));
   return doc;
 }
 
@@ -75,6 +76,12 @@ export function hasPart(root, id, spec) {
 /** The parts of one folder: { <part>: boolean } in the schema's order. */
 export function partsOf(root, id, schema) {
   return Object.fromEntries(Object.entries(schema.parts).map(([p, spec]) => [p, hasPart(root, id, spec)]));
+}
+
+/** The parts as a manifest names them: one declared `manifest: when_present` only when it is there. */
+export function manifestParts(root, id, schema) {
+  return Object.fromEntries(Object.entries(partsOf(root, id, schema))
+    .filter(([p, has]) => has || schema.parts[p].manifest !== 'when_present'));
 }
 
 /** Folders whose plate is a custom plate: algorithms/<id>/plate/plate.ts. */
