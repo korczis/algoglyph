@@ -1726,9 +1726,9 @@ try {
           await lp.keyboard.press('c');
           if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
         }
-        // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
         // the plate's page itself: one row of controls on a phone, no reserved column without a chart
         await guarded(`${label} plate page`, () => auditPlatePage({ context: lc, base, label, page, fail, log, axe, desktop }));
+        // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
         await guarded(`${label} charts`, () => auditCharts({ context: lc, base, label, page, fail, log }));
         await lc.close();
       }

@@ -245,6 +245,7 @@
 .plate-main { grid-area: main; }
 .plate-charts { grid-area: charts; }
 .plate-side { grid-area: side; }
+.plate-controls { grid-area: controls; }
 /* the article and the lab's list span the row, whatever the columns */
 .plate-view > :not(.plate-main):not(.plate-charts):not(.plate-side) { grid-column: 1 / -1; }
 .plate-charts .chart-panel:first-of-type { margin-top: 0; }
@@ -252,7 +253,7 @@
 /* one column, a camera input and no chart: the charts' empty row would take the article, and a
    phone's reader would lose the readouts and the camera under it */
 @media (max-width: 1279px) {
-  .plate-view.plate-no-charts { grid-template-areas: 'main' 'side'; }
+  .plate-view:is(.plate-no-charts, .plate-chartless) { grid-template-areas: 'main' 'side'; }
 }
 
 /* narrow beside: the charts come straight under the canvas, compact */
@@ -276,6 +277,11 @@
     grid-template-rows: auto 1fr;
     grid-template-areas: 'main main charts' 'side side charts';
   }
+  /* a plate that never charts: the readouts take that column and the controls stand under the canvas,
+     which keeps its width */
+  .plate-view.plate-chartless[data-layout='beside'] { grid-template-areas: 'main main side' 'controls controls side'; }
+  .plate-chartless[data-layout='beside'] .plate-side { display: contents; }
+  .plate-chartless[data-layout='beside'] .plate-readout { grid-area: side; align-self: start; margin: 0; }
   .plate-view[data-layout='beside'] #charts-body {
     position: sticky;
     top: 4.5rem;

@@ -1323,7 +1323,7 @@
 
         <!-- A running plate or lab -->
         <!-- The plate's grid: canvas, charts and readouts; where the charts sit is the reader's choice (layout, src/core/layout.ts) -->
-        <div x-show="!(current && current.status === 'planned')" id="plate-view" class="grid grid-cols-1 gap-4 plate-view" :class="armInput && !charts.length && 'plate-no-charts'" :data-layout="layout">
+        <div x-show="!(current && current.status === 'planned')" id="plate-view" class="grid grid-cols-1 gap-4 plate-view" :class="!mayChart() ? 'plate-chartless' : armInput && !charts.length && 'plate-no-charts'" :data-layout="layout">
           <div id="plate-main" class="min-w-0 plate-main">
             <!-- A plate that asks for a guess (its predict): guess, run, compare, change; guesses stay in this tab -->
             <section x-show="view === 'plate' && predictQs.length" x-cloak data-predict class="card mb-4" aria-labelledby="predict-title">
@@ -1481,7 +1481,7 @@
           </div>
 
           <div class="space-y-4 plate-side">
-            <div class="card">
+            <div class="card plate-readout">
               <div class="flex items-center justify-between mb-4">
                 <h2 class="text-xl font-bold leading-none text-heading">Readout</h2>
                 <span class="font-mono text-xs text-body-subtle" x-text="'seed ' + seed"></span>
@@ -1502,6 +1502,7 @@
               <p x-show="dataTravels" x-cloak data-data-travels class="mt-2 text-sm font-medium text-yellow-800 dark:text-yellow-300">A copied link carries your data.</p>
             </div>
 
+            <div class="space-y-4 plate-controls">
             <!-- The reader's arm by the live camera (ADR 0037): only on this press; on until stopped, nothing kept or sent -->
             <template x-if="view === 'plate' && armInput">
               <section class="card" aria-labelledby="arm-title" data-arm>
@@ -1629,6 +1630,7 @@
                 </div>
               </section>
             </template>
+            </div>
           </div>
 
           <!-- Try it (ADR 0024): the plate's Rhai package in the terminal shell (src/ui/shell.ts), its source, its docs and a prompt that runs it in this tab -->

@@ -753,6 +753,8 @@ Alpine.data('app', () => ({
   linkGroups(e: Entry) { return linkGroups(e); },
   prose(text: string) { return prose(text); },
   entryOf(id: string): Entry | undefined { return entry(id); },
+  /** Whether a chart can come: a comparison always measures, a plate says it by its record (catalogue/inputs.json). */
+  mayChart(): boolean { return this.charts.length > 0 || !this.current?.inputs || !!this.current.inputs.chart; },
   /** What the plate's picture takes, in a reader's words (src/core/inputs.ts, #69). */
   inputsOf(e: Entry): Said[] { return e.inputs ? saidInputs(e.inputs, e.data.map((d) => d.title)) : []; },
   /** True keys of a properties map, as badge labels. */

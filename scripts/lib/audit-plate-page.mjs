@@ -1,5 +1,6 @@
 // A plate's page in a real browser (ADR 0055, rule project.one-control-one-code-block). On a phone one
-// row of controls stands above the picture and its More menu holds the rest, by touch and by keys.
+// row of controls stands above the picture and its More menu holds the rest, by touch and by keys; on
+// a desktop something always stands beside the picture: its chart, or the readouts of a plate without one.
 // Plates of different kinds, in both languages; the sections of scripts/audit-ui.mjs run it in
 // both themes.
 const WAIT = 60000;
@@ -108,6 +109,27 @@ async function phone(p, { base, fail, axe }, lang, id) {
   if (!(await focused(p)).more) fail(where, 'Reseed in More did not return the focus to its button');
 }
 
+/** What stands right of the picture at its height, and the picture's own width. */
+const beside = () => {
+  const c = document.querySelector('#stage canvas').getBoundingClientRect();
+  const at = (q) => [...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect())
+    .some((r) => r.width > 200 && r.height > 60 && r.left >= c.right - 1 && r.top < c.top + 40 && r.bottom > c.top);
+  return { width: Math.round(c.width), chart: at('#charts .chart-panel'), readout: at('.plate-readout'),
+    over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+};
+
+/** At 1280 px: nothing beside the picture is an empty column, and every picture has the one width. */
+async function desk(p, { base, fail }, widths, lang, id) {
+  const where = `1280 px ${lang}#/p/${id}`;
+  await open(p, base, lang, id);
+  // a chart comes with the first readouts it is drawn from
+  await p.waitForFunction(`(() => { const m = (${beside})(); return m.chart || m.readout; })()`, null, { timeout: 15000 }).catch(() => {});
+  const m = await p.evaluate(beside);
+  if (!m.chart && !m.readout) fail(where, 'the column beside the picture is empty');
+  if (m.over > 1) fail(where, `the page scrolls sideways by ${m.over} px`);
+  widths.set(where, m.width);
+}
+
 export async function auditPlatePage({ context, base, label, page, fail, log, axe, desktop }) {
   const out = (where, what) => fail(`${label} ${where}`, what);
   const p = await page(context, `${label} plate page`);
@@ -116,6 +138,14 @@ export async function auditPlatePage({ context, base, label, page, fail, log, ax
       log(`${label} plate page ${lang}${id}`);
       await phone(p, { base, fail: out, axe: i ? async () => {} : axe }, lang, id);
     }
+  } else {
+    await p.setViewportSize({ width: 1280, height: 900 });
+    const widths = new Map();
+    for (const id of PLATES) for (const lang of LANGS) {
+      log(`${label} plate page ${lang}${id}`);
+      await desk(p, { base, fail: out }, widths, lang, id);
+    }
+    if (new Set(widths.values()).size > 1) out('1280 px', `the picture's width depends on the plate: ${[...widths].map(([w, n]) => `${w} ${n}`).join(', ')}`);
   }
   await p.close();
 }
