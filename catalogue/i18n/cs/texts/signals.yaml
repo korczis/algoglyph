@@ -1,0 +1,203 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  How late every frequency is: Jak se která frekvence opozdí
+  Latest and earliest frequency: Nejpozdější a nejdřívější frekvence
+  gain {0}: zisk {0}
+  how late every frequency is, and the burst as measured: jak se která frekvence opozdí a dávka, jak byla naměřena
+  share of the rate: podíl vzorkovací frekvence
+  what one click becomes: co se stane z jednoho cvaknutí
+  "{0} and {1} samples": "{0} a {1} vzorků"
+  By the phase, at the start: Podle fáze, na začátku
+  By the phase, in the middle: Podle fáze, uprostřed
+  Energy out of the moving chain: Energie ven z pohyblivého řetězu
+  How strong every tone comes out: Jak silný každý tón vyjde
+  Notches: Zářezy
+  What is left there: Co tam zbude
+  all of it: celý
+  how strong every tone comes out now, and tones as measured: jak silný každý tón teď vyjde a tóny, jak byly naměřeny
+  times: krát
+  where the notches are through one sweep: kde jsou zářezy během jednoho přejetí
+  "{0} of the rate": "{0} vzorkovací frekvence"
+  "{0} times": "{0}krát"
+  Depth read off the envelope: Hloubka přečtená z obálky
+  Distortion of a folded envelope: Zkreslení přeložené obálky
+  Message: Zpráva
+  Message above noise and distortion against the carrier’s strength: Zpráva nad šumem a zkreslením proti síle nosné
+  Message if only noise spoiled it: Zpráva, kdyby ji kazil jen šum
+  Square roots: Odmocniny
+  audio: zvuk
+  carrier: nosná
+  carrier above the noise (dB): nosná nad šumem (dB)
+  envelope: obálka
+  message: zpráva
+  message above the rest (dB): zpráva nad zbytkem (dB)
+  only the noise along the sample: jen šum podél vzorku
+  the audio, and the message that was sent: zvuk a zpráva, která byla vyslána
+  the envelope, and the carrier averaged from it: obálka a nosná z ní zprůměrovaná
+  the samples in the plane, and the length of the last one: vzorky v rovině a délka posledního z nich
+  An octave above it: O oktávu výš
+  Strength of the analog filter there: Síla analogového filtru tam
+  The edge ends up at: Okraj skončí na
+  Where every analog frequency ends up, the edge matched: Kde skončí která analogová frekvence, s přizpůsobeným okrajem
+  analog, share of the rate: analogová, podíl vzorkovací frekvence
+  digital: digitální
+  edge at {0}: okraj na {0}
+  the analog filter (pale), the digital one, and tones sent through it: analogový filtr (bledě), digitální a tóny jím poslané
+  where every analog frequency ends up: kde skončí která analogová frekvence
+  Gain an octave above: Zisk o oktávu výš
+  Gain an octave below: Zisk o oktávu níž
+  Overshoot of a low-pass at an edge: Překmit dolní propusti na hraně
+  The gain for every order: Zisk pro každý řád
+  a square wave through the filter: obdélníkový průběh po průchodu filtrem
+  frequency (kHz): frekvence (kHz)
+  gain (dB): zisk (dB)
+  order {0}: řád {0}
+  the gain measured on noise, over the law: zisk naměřený na šumu, přes zákon
+  Edge of the band: Okraj pásma
+  The same without a ripple: Totéž bez zvlnění
+  the gain measured on noise, the law, and an unrippled filter of as many poles: zisk naměřený na šumu, zákon a filtr bez zvlnění se stejně mnoha póly
+  Additions a sample coming in: Sčítání na příchozí vzorek
+  Additions that overflowed: Sčítání, která přetekla
+  Bits needed: Potřebné bity
+  Folding tone by the response: Překládaný tón podle odezvy
+  Rates: Vzorkovací frekvence
+  Tone by the response: Tón podle odezvy
+  What the filter passes: Co filtr propustí
+  of full scale: plného rozsahu
+  of the register: registru
+  response: odezva
+  the last running sum in its register of {0} bits, wrapping: poslední průběžný součet v registru o {0} bitech, přetáčí se
+  the samples coming in: příchozí vzorky
+  time in samples of the new rate: čas ve vzorcích nové vzorkovací frekvence
+  tone, and the one that folds onto it: tón a ten, který se na něj překládá
+  what comes out after the differences, by the gain: co vyjde po rozdílech, děleno ziskem
+  By the two gains: Podle obou zisků
+  From tooth to tooth: Od zubu k zubu
+  Weakest by the two gains: Nejslabší podle obou zisků
+  fed back: zpětná vazba
+  fed back, turned round: zpětná vazba, obráceně
+  how strong every tone comes out, and the tones as measured: jak silný každý tón vyjde a tóny, jak byly naměřeny
+  one echo: jedna ozvěna
+  And by the analogue one: A podle analogového
+  By the filter’s response: Podle odezvy filtru
+  Corner: Zlomová frekvence
+  Largest change to the music: Největší změna hudby
+  Raised at 15 kHz by the station: O kolik stanice zvedá 15 kHz
+  Share kept of the output before: Podíl ponechaný z předchozího výstupu
+  The receiver’s response: Odezva přijímače
+  no noise: bez šumu
+  power (dB): výkon (dB)
+  the analogue network: analogový obvod
+  "the music through the link: as it is, and raised before and brought down after": "hudba přes spoj: jak je a předem zvednutá a potom stažená"
+  the noise by frequency, before and after: šum podle frekvence, před a po
+  this filter: tento filtr
+  time (ms): čas (ms)
+  Frequency held while the loop catches the tone: Držená frekvence, zatímco smyčka tón chytá
+  Gains kp and ki: Zisky kp a ki
+  Locked after: Zavěšeno po
+  Phase jitter of the linear loop: Chvění fáze lineární smyčky
+  Tone: Tón
+  a quarter ahead: o čtvrt otáčky napřed
+  frequency (Hz): frekvence (Hz)
+  in phase: ve fázi
+  loop: smyčka
+  not locked: nezavěšeno
+  the frequency it holds, and the tone’s (Hz): držená frekvence a frekvence tónu (Hz)
+  the last samples, turned back by the oscillator: poslední vzorky, otočené oscilátorem zpět
+  the phase error, in turns: chyba fáze, v otáčkách
+  tone: tón
+  Frequency: Frekvence
+  One more in the word: Slovo o jednu větší
+  "Spectrum of {0} samples: the wave and its false tones": "Spektrum ze vzorků ({0}): vlna a její falešné tóny"
+  Strongest any word can make: Nejsilnější, jaký může slovo udělat
+  Strongest false tone against the table’s address bits: Nejsilnější falešný tón proti adresovým bitům tabulky
+  Table entries read: Přečtené položky tabulky
+  Table look-ups: Pohledy do tabulky
+  address bits: adresové bity
+  below the wave (dB): pod vlnou (dB)
+  entry read: přečtená položka
+  "none: no bit is cut off": "žádný: žádný bit se neořezává"
+  sine: sinus
+  the register, in turns, and the entry its top {0} bits read: registr v otáčkách a položka, kterou čtou jeho horní bity ({0})
+  the worst word: nejhorší slovo
+  this word: toto slovo
+  wave: vlna
+  what comes out, and the sine it stands for: co vyjde a sinus, který to zastupuje
+  By the curve: Podle křivky
+  Loud over soft, in and out: Hlasité nad tichým, dovnitř a ven
+  What goes out for what comes in: Co vyjde na to, co přijde
+  level in, dB: úroveň na vstupu, dB
+  level out, dB: úroveň na výstupu, dB
+  nothing to turn down: není co ztlumit
+  the gain in force: platný zisk
+  the level coming in, going out (strong), and the threshold: úroveň na vstupu, na výstupu (silně) a práh
+  "{0} and {1} dB": "{0} a {1} dB"
+  "{0} to 1": "{0} ku 1"
+  Largest it can be, half-way: Největší možná, v půli cesty
+  Largest miss of a straight line: Největší chyba přímky
+  Largest miss, by the pitch of the tone: Největší chyba podle výšky tónu
+  Multiplications a sample: Násobení na vzorek
+  Pitch bent by up to: Výška ohnutá až o
+  miss: chyba
+  pitch, share of the rate: výška, podíl vzorkovací frekvence
+  straight line: přímka
+  the delay: zpoždění
+  "the miss: straight line, cubic (bright)": "chyba: přímka, kubika (jasně)"
+  the tone (pale) and what comes out: tón (bledě) a co vyjde
+  By the slope of the delay: Podle sklonu zpoždění
+  How strong every tone comes out, by the delay: Jak silný každý tón vyjde, podle zpoždění
+  Largest miss of a moment: Největší odchylka okamžiku
+  The lowest notch sweeps between: Nejnižší zářez přejíždí mezi
+  Weakest and strongest: Nejslabší a nejsilnější
+  "how strong the tone comes out: by the delay, and as measured": "jak silný tón vyjde: podle zpoždění a naměřeno"
+  no notch: žádný zářez
+  samples late: vzorků pozdě
+  the delay, and the delays at which this tone is weakest: zpoždění a ta zpoždění, při nichž je tento tón nejslabší
+  "{0} and {1} of the rate": "{0} a {1} vzorkovací frekvence"
+  "{0} and {1} times": "{0}krát a {1}krát"
+  "{0} samples late": o {0} vzorků později
+  A tone in noise: Tón v šumu
+  Amplitude a tone alone would give: Amplituda, jakou by dal samotný tón
+  Amplitude the recursion answers around the tone: Amplituda, kterou rekurze odpovídá kolem tónu
+  Asked frequency: Dotazovaná frekvence
+  DFT bins: Přihrádky DFT
+  Every bin of the block, by an FFT; the recursion answers one frequency: Každá přihrádka bloku, pomocí FFT; rekurze odpovídá na jednu frekvenci
+  Multiplications of an FFT of the block: Násobení FFT celého bloku
+  Power by the definition: Výkon podle definice
+  Power by the recursion: Výkon podle rekurze
+  Samples read: Přečtené vzorky
+  Share of the block’s energy: Podíl na energii bloku
+  a tone alone: samotný tón
+  amplitude: amplituda
+  asked: dotaz
+  asked frequency (bins from the tone): dotazovaná frekvence (přihrádek od tónu)
+  fs/8 holds {0} % of the energy: fs/8 nese {0} % energie
+  no reference on your data: na vašich datech bez reference
+  "{0} samples at {1}": "{0} vzorků při {1}"
+  "{0}, bin {1}": "{0}, přihrádka {1}"
+  By the response: Podle odezvy
+  Length of the filter: Délka filtru
+  The gain, and what it leaves to one: Zisk a co mu chybí do jedné
+  Tone passes (measured): Tón projde (naměřeno)
+  Tone that folds onto it: Tón, který se na něj překládá
+  coefficients: koeficienty
+  gain: zisk
+  one less the gain: jedna minus zisk
+  "the filter: a half in the middle, and nothing at every second place": "filtr: uprostřed polovina a na každém druhém místě nic"
+  the samples of both tones, and every second value of the filtered signal: vzorky obou tónů a každá druhá hodnota filtrovaného signálu
+  Noise and what the steps stir up: Šum a co rozvíří kroky
+  The noise alone: Samotný šum
+  What a faster rate costs: Co stojí větší rychlost
+  samples ago: před kolika vzorky
+  settled error, dB: ustálená chyba, dB
+  the error power as it learns, and the level it should settle at: výkon chyby při učení a úroveň, na které se má ustálit
+  the weights (strong) on the path to be found: váhy (silně) na cestě, která se má najít
+  "{0} weights": "počet vah: {0}"
+same:
+  - dB
+  - kHz
+  - ms
