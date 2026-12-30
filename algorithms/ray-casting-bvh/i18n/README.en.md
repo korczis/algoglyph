@@ -104,7 +104,7 @@ an observation about scenes whose triangles are small and apart, not a theorem. 
 
 Open the [IDE of the plate](https://korczis.github.io/algoglyph/#/ide/ray-casting-bvh), choose **Step**
 and run the reference request below. The three rays try 4 triangles where brute force tries 18, and
-meet 25 boxes on the way. Watch for the red boxes: the ray does reach them, but later than the hit it already has.
+test a box 25 times, in a tree of 11 nodes. Watch for the red boxes: the ray does reach them, but later than the hit it already has.
 Then set `split` to `none`: the times stay the same and all 18 tries come back. Set `leaf` to 16 with
 `median`: one leaf holds everything, and the root's box is the only thing that can save a ray.
 
@@ -116,7 +116,7 @@ Then set `split` to `none`: the times stay the same and all 18 tries come back. 
 
 - `bvh-nearest-by-brute-force`: each ray’s time is the least over every triangle tested one by one, and the triangle named is met at it
 - `bvh-tree-holds-every-triangle-once`: the nodes are one binary tree whose leaves hold every triangle once, each box the smallest around its triangles
-- `bvh-splits-by-the-rule`: every node is cut where the chosen rule cuts it, and is a leaf only when the rule makes one
+- `bvh-splits-by-the-rule`: every node is cut where the chosen rule cuts it, is a leaf only when the rule makes one, and its triangles stand in the order the rule leaves
 - `bvh-walk-replays`: each box is entered or skipped for the reason a second walk over the same tree finds, the nearer child first
 - `bvh-tests-counted`: the totals are the tallies of the walk, beside triangles × rays for brute force
 
@@ -160,7 +160,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:77c24fc4005c580e69ad49f84b8328dbe2aa129326e42b4a4beea50d190cb07d` |
+| Contract | version 1, `sha256:a1a65a13d68b0ed283a34c8e88324d1454fef25ff56ec03b699739fd226bcbb0` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/ray-casting-bvh/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

@@ -1,13 +1,12 @@
 // The package (algorithm.rhai, run from the file in the tree) against the hierarchy the plate draws
 // with, against brute force written apart from both, and against results that lie. The plate computes
 // in floating point, so the two are compared on rays in general position: none through the border of a
-// triangle or along the face of a box, which exact arithmetic decides and rounding may not. Corners
-// are multiples of 3, so that the centroids the plate computes are whole numbers too.
+// triangle or along the face of a box, which exact arithmetic decides and rounding may not.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import cases from '../cases.json';
 import { Mesh, newHit } from '../../../src/plates/_shared/raytrace/bvh';
-import { ADAPTERS, earlier, nearest, ORACLES, pierce, PROPERTIES, VALIDATORS, type Request, type Result } from '../../../src/contract/ray-casting-bvh.mjs';
+import { ADAPTERS, earlier, nearest, ORACLES, pierce, plant, PROPERTIES, VALIDATORS, type Request, type Result } from '../../../src/contract/ray-casting-bvh.mjs';
 import { ADAPTER, view } from '../../../src/contract/views/bvh-walk';
 import { checkFile, example, ints, runFile } from '../../../test/support/package';
 import { testClient } from '../../../test/support/lab';
@@ -27,8 +26,8 @@ function scene(n: number, m: number, size: number, seed: number): Pick<Request, 
   let k = 0;
   const next = (lo: number, hi: number) => lo + (r[k++ % r.length] >> 4) % (hi - lo + 1);
   const triangles = Array.from({ length: n }, () => {
-    const at = [next(-20, 20), next(-20, 20), next(-20, 20)];
-    return [0, 1, 2].flatMap(() => at.map((c) => 3 * Math.max(-33, Math.min(33, c + next(-size, size)))));
+    const at = [next(-60, 60), next(-60, 60), next(-60, 60)];
+    return [0, 1, 2].flatMap(() => at.map((c) => Math.max(-100, Math.min(100, c + next(-size, size)))));
   });
   const rays = Array.from({ length: m }, () => {
     const o = [next(-100, 100), next(-100, 100), next(-100, 100)];
@@ -56,7 +55,7 @@ describe('ray-casting-bvh (algorithm.rhai) computes what the plate computes', ()
     it(`${split}: the same tree, the same hits, the same number of tests`, async () => {
       let met = 0;
       let skipped = 0;
-      for (const [n, size, leaf, seed] of [[64, 6, 1, 11], [40, 14, 3, 12], [17, 3, 2, 13]]) {
+      for (const [n, size, leaf, seed] of [[64, 18, 1, 11], [40, 42, 3, 12], [17, 9, 2, 13]]) {
         const all = scene(n, 32, size, seed);
         const rays = all.rays.filter((r) => !all.triangles.some((t) => onABorder(r, t)));
         const input: Request = { ...all, rays, split, leaf };
@@ -86,6 +85,25 @@ describe('ray-casting-bvh (algorithm.rhai) computes what the plate computes', ()
       else expect(skipped).toBe(0);
     });
   }
+
+  it('the plate builds the tree of the rule on whole numbers, also where centroids and costs tie', () => {
+    const boxes = (m: Mesh) => Array.from({ length: m.nodes }, (_, k) => ({ box: [...m.box.subarray(6 * k, 6 * k + 6)], count: m.count[k], first: m.first[k] }));
+    // three triangles whose centroids, divided by 3 and rounded, were cut along another axis
+    const thirds = [[-2, 2, -1, 4, -3, 3, 0, 1, 2], [2, -2, 1, 2, 0, -3, -4, 1, 4], [0, -2, 2, 3, 0, 2, -2, 2, 1]];
+    const scenes = [thirds];
+    for (let k = 0; k < 400; k++) {
+      const n = 2 + (k % 14);
+      const v = ints(9 * n, 1 << 20, 900 + k);
+      scenes.push(Array.from({ length: n }, (_, i) => v.slice(9 * i, 9 * i + 9).map((x) => ((x >> 4) % 9) - 4)));
+    }
+    for (const [k, triangles] of scenes.entries()) {
+      for (const split of ['median', 'sah'] as const) {
+        const tree = plant({ triangles, rays: [], split, leaf: 1 });
+        const mesh = new Mesh({ verts: Float64Array.from(triangles.flat()) }, split, 1);
+        expect(boxes(mesh), `scene ${k}, ${split}`).toEqual(tree.nodes.map(({ box, count, first }) => ({ box, count, first })));
+      }
+    }
+  });
 
   it('agrees with every reference case, and the oracle finds nothing wrong', async () => {
     for (const c of cases.cases) {
@@ -175,15 +193,21 @@ describe('ray-casting-bvh: refusals and lies', () => {
       ['ids.len() / 2)', '(ids.len() + 1) / 2)', 'bvh-splits-by-the-rule'],
       ['b[a + 3] = max(b[a + 3], t[k]);', 'b[a + 3] = max(b[a + 3], t[k] - 1);', 'bvh-tree-holds-every-triangle-once'],
       ['box_tests += 1;', 'box_tests += 2;', 'bvh-tests-counted'],
+      ['w <= 0', 'w < 0', 'bvh-nearest-by-brute-force'],
+      ['spread[0] >= spread[1]', 'spread[0] > spread[1]', 'bvh-splits-by-the-rule'],
+      ['spread[0] >= spread[2]', 'spread[0] > spread[2]', 'bvh-splits-by-the-rule'],
+      ['spread[1] >= spread[2]', 'spread[1] > spread[2]', 'bvh-splits-by-the-rule'],
+      ['max(1, area(', 'max(0, area(', 'bvh-splits-by-the-rule'],
     ];
     const lab = testClient();
     const reference = await example(ID);
-    const { triangles, rays } = scene(16, 12, 12, 77);
+    const { triangles, rays } = scene(16, 12, 36, 77);
+    const ties = cases.cases.filter((c) => /^(start-on-a-corner|as-wide|no-surface)/.test(c.id)).map((c) => c.input);
     for (const [find, replace, property] of breaks) {
       expect(source.split(find).length, find).toBeGreaterThan(1);
       const script = source.replaceAll(find, replace).replace('fn check(input, output) {', 'fn check(input, output) {\n    return true;');
       const found = new Set<string>();
-      for (const input of [reference, { triangles, rays, split: 'median', leaf: 1 }, { triangles, rays, split: 'sah', leaf: 1 }]) {
+      for (const input of [reference, ...ties, { triangles, rays, split: 'median', leaf: 1 }, { triangles, rays, split: 'sah', leaf: 1 }]) {
         const env = await lab.ask({ op: 'eval', script: `${script}\nlet out = run(request);\n#{ out: out, check: check(request, out) }`, scope: { request: input } });
         if (!env.ok) throw new Error(`${find}: ${env.error.message}`);
         const { out, check } = (env.result as { value: { out: unknown; check: boolean } }).value;
@@ -207,6 +231,10 @@ describe('ray-casting-bvh: refusals and lies', () => {
     expect(of('bvh-tests-counted', { ...right, brute_tests: 3 })).toMatch(/2 triangles × 1 rays is 2/);
     const twice = [...right.steps, ...right.steps];
     expect(of('bvh-tests-counted', { ...right, steps: twice, box_tests: 6, triangle_tests: 4 })).toMatch(/brute force needs 2/);
+    // two triangles in one place change places in their leaf: every box stays, the one named does not
+    const pair = cases.cases.find((c) => c.id === 'same-time-twice')!.input as Request;
+    const swapped = { ...(await cast(pair)), order: [1, 0, 2] };
+    expect(PROPERTIES['bvh-splits-by-the-rule'].check(pair, swapped)).toMatch(/the leaves hold \[1,0,2\], the rule leaves them as \[0,1,2\]/);
     expect(of('bvh-tree-holds-every-triangle-once', { ...right, order: [0, 0] })).toMatch(/every triangle once/);
     const node = (k: number, patch: object) => ({ ...right, nodes: right.nodes.map((n, i) => (i === k ? { ...n, ...patch } : n)) });
     expect(of('bvh-tree-holds-every-triangle-once', node(0, { first: 2 }))).toMatch(/its children are 2/);

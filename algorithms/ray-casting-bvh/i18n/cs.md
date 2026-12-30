@@ -18,7 +18,7 @@ translates:
   precondition.bvh-split-and-leaf: "sha256:3c3016c30ab97216"
   property.bvh-nearest-by-brute-force: "sha256:b1c27131d13ce51a"
   property.bvh-tree-holds-every-triangle-once: "sha256:27859f5f2bc0dcc1"
-  property.bvh-splits-by-the-rule: "sha256:bd8ff8454f53ea77"
+  property.bvh-splits-by-the-rule: "sha256:ba026d8cc7c8031b"
   property.bvh-walk-replays: "sha256:1ed33162eab9a3df"
   property.bvh-tests-counted: "sha256:2a084349ac8b5ccb"
   formal.scope: "sha256:599b597e632321b1"
@@ -29,7 +29,7 @@ translates:
   motivation: "sha256:86f89e8d398eb5f8"
   steps: "sha256:bd363b03458b2c14"
   complexity-interpretation: "sha256:bab44e0f1a667af4"
-  experiment: "sha256:8eb79c9de4dc0c16"
+  experiment: "sha256:67df7334bede514a"
   teaching: "sha256:e2311b1138d6cc4f"
   accessibility: "sha256:bc74baa8623168f0"
   objective.count-the-tests: "sha256:ab5db29c90afd37d"
@@ -88,7 +88,7 @@ uzly tvoří jeden binární strom, jehož listy drží každý trojúhelník je
 
 ## property.bvh-splits-by-the-rule
 
-každý uzel je rozříznutý tam, kde ho řeže zvolené pravidlo, a je listem jen tehdy, když ho listem dělá pravidlo
+každý uzel je rozříznutý tam, kde ho řeže zvolené pravidlo, je listem jen tehdy, když ho listem dělá pravidlo, a jeho trojúhelníky stojí v pořadí, v jakém je pravidlo nechá
 
 ## property.bvh-walk-replays
 
@@ -152,7 +152,7 @@ co požadavek doopravdy stál, vedle `brute_tests`, což je N krát počet paprs
 
 Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/ray-casting-bvh), zvol **Step** a spusť
 referenční požadavek níže. Tři paprsky vyzkoušejí 4 trojúhelníky tam, kde hrubá síla 18, a
-cestou narazí na 25 kvádrů. Sleduj červené kvádry: paprsek k nim dorazí, ale později než k zásahu, který už má.
+kvádr testují 25krát, ve stromu o 11 uzlech. Sleduj červené kvádry: paprsek k nim dorazí, ale později než k zásahu, který už má.
 Pak nastav `split` na `none`: časy zůstanou stejné a všech 18 pokusů je zpátky. Nastav `leaf` na 16 s `median`:
 jeden list drží všechno a ušetřit paprsku práci může jen kvádr kořene.
 

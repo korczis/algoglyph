@@ -368,6 +368,119 @@
         ],
         "counts": [0, 24]
       }
+    },
+    {
+      "id": "start-on-a-corner-without-a-tree",
+      "why": "no box stands before the triangle test, which itself must refuse a time of zero",
+      "input": {
+        "triangles": [
+          [0, 0, 0, 6, 0, 3, 0, 6, 3]
+        ],
+        "rays": [
+          [0, 0, 0, 0, 0, 1]
+        ],
+        "split": "none",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [-1, 1, 0]
+        ],
+        "counts": [0, 1]
+      }
+    },
+    {
+      "id": "as-wide-in-x-as-in-y",
+      "why": "two axes equally long: the median is taken along the first",
+      "input": {
+        "triangles": [
+          [0, 9, 0, 6, 9, 0, 0, 15, 0],
+          [9, 0, 0, 15, 0, 0, 9, 6, 0],
+          [4, 5, 0, 10, 5, 0, 4, 11, 0]
+        ],
+        "rays": [
+          [1, 10, -5, 0, 0, 1],
+          [10, 1, -5, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 5, 1],
+          [1, 5, 1]
+        ],
+        "counts": [8, 2]
+      }
+    },
+    {
+      "id": "as-wide-in-x-as-in-z",
+      "why": "the same between x and z",
+      "input": {
+        "triangles": [
+          [0, 0, 9, 6, 0, 9, 0, 6, 9],
+          [9, 0, 0, 15, 0, 0, 9, 6, 0],
+          [4, 0, 5, 10, 0, 5, 4, 6, 5]
+        ],
+        "rays": [
+          [1, 1, -5, 0, 0, 1],
+          [10, 1, -5, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 14, 1],
+          [1, 5, 1]
+        ],
+        "counts": [8, 3]
+      }
+    },
+    {
+      "id": "as-wide-in-y-as-in-z",
+      "why": "the same between y and z",
+      "input": {
+        "triangles": [
+          [0, 0, 9, 6, 0, 9, 0, 6, 9],
+          [0, 9, 0, 6, 9, 0, 0, 15, 0],
+          [0, 4, 5, 6, 4, 5, 0, 10, 5]
+        ],
+        "rays": [
+          [1, 1, -5, 0, 0, 1],
+          [1, 10, -5, 0, 0, 1]
+        ],
+        "split": "median",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [0, 14, 1],
+          [1, 5, 1]
+        ],
+        "counts": [8, 3]
+      }
+    },
+    {
+      "id": "no-surface-at-all",
+      "why": "two triangles drawn out to one line: a box without surface is priced as 1, so it is still cut",
+      "input": {
+        "triangles": [
+          [0, 0, 0, 3, 0, 0, 6, 0, 0],
+          [9, 0, 0, 12, 0, 0, 15, 0, 0]
+        ],
+        "rays": [
+          [1, 0, -5, 0, 0, 1]
+        ],
+        "split": "sah",
+        "leaf": 1
+      },
+      "expect": {
+        "hits": [
+          [-1, 1, 0]
+        ],
+        "counts": [3, 1]
+      }
     }
   ],
   "refused": [

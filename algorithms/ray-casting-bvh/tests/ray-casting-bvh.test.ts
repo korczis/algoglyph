@@ -363,14 +363,14 @@ describe('raytrace camera and film', () => {
   });
 });
 
-/** The plate mounted headless at 400 × 250, run until its passes are done. */
-async function run(over: Params, frames = 4000): Promise<Record<string, string>> {
+/** The plate mounted headless, 400 × 250 unless another width is asked for, run until its passes are done. */
+async function run(over: Params, width = 400, frames = 4000): Promise<Record<string, string>> {
   const plate = (await loadPlate('ray-casting-bvh')) as Plate;
   const params: Params = { ...defaults(plate), ...over };
   let rows: Stat[] = [];
   const ground = GROUNDS.dark;
   const ctx: PlateContext = {
-    width: 400, height: 250, params, seed: 4242, rnd: mulberry32(4242), theme: 'dark',
+    width, height: 250, params, seed: 4242, rnd: mulberry32(4242), theme: 'dark',
     bg: ground.bg, fg: ground.fg, thumbnail: false, palette: () => lookupPalette(String(params.palette)),
     stats(r) { rows = r; }, chart() {},
   };
@@ -412,10 +412,11 @@ describe('ray-casting-bvh', () => {
     expect(r['BVH leaves']).toBe('960');
   });
 
+  // 101 columns: the middle one looks straight along an axis, its rays run in the planes of box faces
   it('the split changes the cost of the picture, never what it shows, also from azimuth 0', async () => {
     const hits: string[] = [];
     for (const split of ['none', 'median', 'sah']) {
-      const r = await run({ model: 'terrain', split, leaf: 1, detail: 1, shadows: false, spp: 1, res: 4, azimuth: 0, elevation: 22 });
+      const r = await run({ model: 'terrain', split, leaf: 1, detail: 1, shadows: false, spp: 1, res: 4, azimuth: 0, elevation: 22 }, 404);
       hits.push(r['primary rays that hit the model']);
     }
     expect(hits[1]).toBe(hits[0]);

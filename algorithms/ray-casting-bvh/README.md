@@ -136,7 +136,7 @@ experiments:
 
 A ray from the eye through every pixel finds the nearest triangle of a mesh, and a second ray
 asks whether the sun can see that point. A bounding volume hierarchy lets each ray skip almost
-every triangle; switch it off and watch the same picture cost hundreds of times more.
+every triangle; switch it off and watch the plate's opening scene cost hundreds of times more.
 
 Ray casting is the oldest way to make a picture of a 3D scene by computer: Appel described in
 1968 how to shoot a ray from the eye through each point of the picture, find the first surface
@@ -146,9 +146,10 @@ barycentric coordinates at once, with no plane equation stored.
 
 The cost is in finding the nearest of N triangles. Testing all of them is N tests a ray. A
 bounding volume hierarchy wraps the triangles in a binary tree of axis-aligned boxes; a ray that
-misses a box skips everything inside it, and a ray that has already hit something at distance t
-skips every box that starts beyond t. The walk opens the nearer child first, so it finds a near
-hit early and prunes more.
+misses a box skips everything inside it, and so does a ray that already has a hit at distance t
+when it tests a box that starts at t or later. The walk tests both children of a node, opens the
+nearer first, so that it finds a near hit early, and keeps the other for later. The one kept is not
+tested again: it is opened even when a nearer hit has been found meanwhile.
 
 How the triangles are split decides how good the tree is. The object median cuts each set in
 half along its longest axis, which balances the tree but ignores where rays go. The surface area
@@ -157,9 +158,11 @@ proportional to its surface area, times the triangles inside, and keeps the chea
 bins the centroids into 12 slabs an axis, the binned form Wald describes, and stops splitting
 when no split is cheaper than a leaf.
 
-The script behind this page is the same algorithm on a small scene: the build, the walk and both
-counts are the plate's, on whole-number coordinates, where every comparison is exact. A test casts
-the same rays through both and compares the trees, the hits and the counts. An oracle written
+The script behind this page is the same algorithm on a small scene of whole numbers, where every
+comparison is exact. On such a scene the plate builds the same tree, box for box, but its times are
+rounded: where a ray enters two boxes, or meets two triangles, at one moment, the plate may take
+them the other way round. A test compares the trees on random scenes, and the hits and the counts on
+rays that meet no border of a triangle. An oracle written
 apart from both tests every triangle against every ray. A skipped box can hide no nearer hit: a
 ray that meets a triangle at time t is inside its box at time t, so it entered the box no later.
 Lean proves that for every tree, so the choice of a split changes the cost of a ray and never the

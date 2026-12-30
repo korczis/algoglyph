@@ -246,10 +246,10 @@
   },
   "declarations_digest": "sha256:d5dd3ac0dee1efe80d90285596307ea76355ecb97f6ddbe2c7a89ce3f47ec085",
   "sources": {
-    "entry": "sha256:5413e534aaed305534087ecdd27fed3e1f115196189981b8bce8404e957813bb",
+    "entry": "sha256:79c715404901ac785ac03f6068a37a4ddeb46a5d439ac975e6bd686441f531d4",
     "rhai": "sha256:f22b69e5c6d043d45e92169a861c459091693bb2c86224c91d72cac7c60628c1",
-    "cases": "sha256:b6eb80a0c564f1d0a829d1762c1e7424a25b359859b4ef3b1e1c717a49b6cdea",
-    "readme": "sha256:5413e534aaed305534087ecdd27fed3e1f115196189981b8bce8404e957813bb",
+    "cases": "sha256:971274ab80a58be05a03ac46e8a97af1f38c6bcc31fc23fd6b6302a39ce2a9e1",
+    "readme": "sha256:79c715404901ac785ac03f6068a37a4ddeb46a5d439ac975e6bd686441f531d4",
     "lean": "sha256:41cd73106a18b03016ffc0b9544a895356b704c87122acf680a3fb3207d96ce0"
   },
   "versions": {
@@ -295,7 +295,7 @@
     "lean_level": {
       "level": 4,
       "name": "output-correspondence",
-      "domain": "the 15 reference cases of cases.json",
+      "domain": "the 20 reference cases of cases.json",
       "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
     },
     "relation_to_rhai": "model-only",
@@ -307,5 +307,5 @@
       "digest": "sha256:d5dd3ac0dee1efe80d90285596307ea76355ecb97f6ddbe2c7a89ce3f47ec085"
     }
   ],
-  "digest": "sha256:77c24fc4005c580e69ad49f84b8328dbe2aa129326e42b4a4beea50d190cb07d"
+  "digest": "sha256:a1a65a13d68b0ed283a34c8e88324d1454fef25ff56ec03b699739fd226bcbb0"
 }

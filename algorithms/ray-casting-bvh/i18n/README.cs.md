@@ -103,7 +103,7 @@ co požadavek doopravdy stál, vedle `brute_tests`, což je N krát počet paprs
 
 Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/ray-casting-bvh), zvol **Step** a spusť
 referenční požadavek níže. Tři paprsky vyzkoušejí 4 trojúhelníky tam, kde hrubá síla 18, a
-cestou narazí na 25 kvádrů. Sleduj červené kvádry: paprsek k nim dorazí, ale později než k zásahu, který už má.
+kvádr testují 25krát, ve stromu o 11 uzlech. Sleduj červené kvádry: paprsek k nim dorazí, ale později než k zásahu, který už má.
 Pak nastav `split` na `none`: časy zůstanou stejné a všech 18 pokusů je zpátky. Nastav `leaf` na 16 s `median`:
 jeden list drží všechno a ušetřit paprsku práci může jen kvádr kořene.
 
@@ -115,7 +115,7 @@ jeden list drží všechno a ušetřit paprsku práci může jen kvádr kořene.
 
 - `bvh-nearest-by-brute-force`: čas každého paprsku je nejmenší ze všech trojúhelníků otestovaných jeden po druhém a jmenovaný trojúhelník je v něm zasažen
 - `bvh-tree-holds-every-triangle-once`: uzly tvoří jeden binární strom, jehož listy drží každý trojúhelník jednou, a každý kvádr je nejmenší kolem svých trojúhelníků
-- `bvh-splits-by-the-rule`: každý uzel je rozříznutý tam, kde ho řeže zvolené pravidlo, a je listem jen tehdy, když ho listem dělá pravidlo
+- `bvh-splits-by-the-rule`: každý uzel je rozříznutý tam, kde ho řeže zvolené pravidlo, je listem jen tehdy, když ho listem dělá pravidlo, a jeho trojúhelníky stojí v pořadí, v jakém je pravidlo nechá
 - `bvh-walk-replays`: do každého kvádru se vstoupí nebo se přeskočí z důvodu, který najde druhý průchod týmž stromem, bližší potomek první
 - `bvh-tests-counted`: součty jsou sečtené z průchodu a vedle stojí trojúhelníky × paprsky pro hrubou sílu
 
@@ -158,7 +158,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:77c24fc4005c580e69ad49f84b8328dbe2aa129326e42b4a4beea50d190cb07d` |
+| Kontrakt | verze 1, `sha256:a1a65a13d68b0ed283a34c8e88324d1454fef25ff56ec03b699739fd226bcbb0` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/ray-casting-bvh/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

@@ -254,7 +254,7 @@ export const PROPERTIES = {
     },
   },
   'bvh-splits-by-the-rule': {
-    title: 'every node is cut where the chosen rule cuts it, and is a leaf only when the rule makes one',
+    title: 'every node is cut where the chosen rule cuts it, is a leaf only when the rule makes one, and its triangles stand in the order the rule leaves',
     check(input, out) {
       const under = read(input, out);
       if (typeof under === 'string') return under;
@@ -265,7 +265,9 @@ export const PROPERTIES = {
         const say = (ids) => (ids ? `[${set(ids)}] on the left` : 'a leaf here');
         if (say(want) !== say(got)) return `node ${k}: the rule puts ${say(want)}, the tree ${say(got)}`;
       }
-      return null;
+      // the order inside a leaf decides which of two triangles met at one time is named
+      const { order } = plant(input);
+      return same(out.order, order) ? null : `the leaves hold [${out.order}], the rule leaves them as [${order}]`;
     },
   },
   'bvh-walk-replays': {

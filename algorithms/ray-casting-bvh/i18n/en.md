@@ -43,7 +43,7 @@ an observation about scenes whose triangles are small and apart, not a theorem. 
 
 Open the [IDE of the plate](https://korczis.github.io/algoglyph/#/ide/ray-casting-bvh), choose **Step**
 and run the reference request below. The three rays try 4 triangles where brute force tries 18, and
-meet 25 boxes on the way. Watch for the red boxes: the ray does reach them, but later than the hit it already has.
+test a box 25 times, in a tree of 11 nodes. Watch for the red boxes: the ray does reach them, but later than the hit it already has.
 Then set `split` to `none`: the times stay the same and all 18 tries come back. Set `leaf` to 16 with
 `median`: one leaf holds everything, and the root's box is the only thing that can save a ray.
 

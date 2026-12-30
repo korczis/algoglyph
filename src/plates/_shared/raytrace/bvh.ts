@@ -3,7 +3,7 @@
 // triangles' centroids, split either by the surface area heuristic (binned, MacDonald and Booth's
 // cost model as used by Wald 2007) or at the object median of the longest axis; `none` keeps one
 // leaf, so every ray tests every triangle (brute force). A ray walks it nearer child first and
-// skips any box it misses or reaches beyond its nearest hit so far.
+// skips any box that it misses, or that begins no nearer than the hit it has when the box is tested.
 //
 // Every ray-box slab test and every ray-triangle test (Möller and Trumbore 1997) is counted in
 // `boxTests` and `triTests`: the plates' readouts and their per-frame budgets are those counts.
@@ -101,6 +101,7 @@ export class Mesh {
     this.axis = new Uint8Array(cap);
     const index = new Int32Array(n);
     for (let i = 0; i < n; i++) index[i] = i;
+    // three times each centroid: undivided, whole-number corners are cut without rounding
     const cen = new Float64Array(3 * n);
     const tb = new Float64Array(6 * n);
     const src = input.verts;
@@ -111,7 +112,7 @@ export class Mesh {
         const r = src[9 * i + 6 + a];
         tb[6 * i + a] = Math.min(p, q, r);
         tb[6 * i + 3 + a] = Math.max(p, q, r);
-        cen[3 * i + a] = (p + q + r) / 3;
+        cen[3 * i + a] = p + q + r;
       }
     }
     this.build(index, cen, tb, split, Math.max(1, Math.floor(leafSize)));

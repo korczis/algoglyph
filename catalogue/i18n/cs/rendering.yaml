@@ -417,8 +417,8 @@ units:
     of: sha256:1cc70090e285b651
   ray-casting-bvh:
     title: Vrhání paprsků s hierarchií obalových těles
-    summary: Paprsek vedený z oka každým pixelem najde nejbližší trojúhelník sítě a druhý paprsek zjistí, zda na daný bod vidí slunce. Hierarchie obalových těles dovolí každému paprsku přeskočit téměř všechny trojúhelníky; po jejím vypnutí stojí stejný obraz stokrát i víckrát tolik.
-    of: sha256:cc2e37339e0dceec
+    summary: Paprsek vedený z oka každým pixelem najde nejbližší trojúhelník sítě a druhý paprsek zjistí, zda na daný bod vidí slunce. Hierarchie obalových těles dovolí každému paprsku přeskočit téměř všechny trojúhelníky; po jejím vypnutí stojí úvodní scéna plochy několiksetkrát víc.
+    of: sha256:b80dcf28271d469a
   ray-casting-csg:
     title: Vrhání paprsků na tělesa CSG
     summary: Kombinuje intervaly průchodu paprsku jednotlivými primitivy podle sjednocení, průniku a rozdílu ve stromu CSG.
