@@ -98,7 +98,7 @@ nechává jeho vlastní položka, a vylosuje položku 3.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad celými čísly, že naplnění sloupce váhu mezi tabulkou a položkami přesouvá a žádnou nevytvoří, že položka, která má aspoň na sloupec, ho vždy zaplatí a nepřečerpá se, že mezi položkami, které mají v průměru na sloupec, jedna tolik má, že průměr po kroku zůstane a že v každém referenčním případě má každá položka z tabulky přesně svůj díl. Nic nedokazuje cokoli o zaokrouhlování, o zdroji náhodných čísel ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, který plní sloupce ze dvou zásobníků a losuje stejně jako skript, a pro libovolné váhy od 0 výš, které nejsou všechny 0: že krok smyčky žádnou váhu nevytvoří ani neztratí, že se smyčka nikdy nezasekne a skončí nejvýš po tolika krocích, kolik je položek, že hotová tabulka má pro každou položku právě jeden sloupec s vlastní částí od 0 do 1 a s některou položkou seznamu nad ní a že dává každé položce přesně její přepočtenou váhu; že číslo od 0 do 1 padne do jednoho sloupce a v jeho první části dá vlastní položku a ve zbytku tu druhou; že délky úseků, které dávají jednu položku, se sečtou na její podíl na vahách, takže položka bez váhy nikdy nepadne; a že v každém referenčním případu má každá položka z tabulky přesně svůj díl. Tabulky případů vznikly odděleně a mohou položky párovat jinak. Nic nedokazuje cokoli o zaokrouhlování, že jsou zadaná čísla rovnoměrná a nezávislá, ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -129,11 +129,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:491474b78ce5a6fe80da7d7eceeaf6e9ba56896426dcbee1320f0410d735326e` |
+| Kontrakt | verze 2, `sha256:e693edead9d83aad68b59dd47eab43204dc568c5f78a0881240e2b69d4bb3b07` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/alias-method/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:4a682020962dc536e3c5fee77cb14460da19d5181315f7adc1f7988673fd339d` |
+| Balíček | `sha256:45d1de88116b316439e3f73430a2ba23c80317f52425b3e7bea6c27e421c6a72` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

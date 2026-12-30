@@ -98,7 +98,7 @@ is that of the plain segments.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions, that a transform by butterflies whose turning factors have length one gives as many numbers as went in and exactly their count times the energy, for every depth and all values, and that every reference case, with segments of two or four samples, has the density stated. Nothing proves that the script's turning factors are the right ones for longer segments, that a tone ends up in its place, how much averaging calms the estimate, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over any field, so for the real numbers too: that the script's reordering of the samples and its stages of butterflies give the plain sum over the samples at every frequency, for every segment length that is a power of two; that for real samples a frequency and its mirror image have the same size; that the first half with both ends, all but the ends counted twice, therefore holds the whole energy; and that for every hop, window and count of segments the density, summed over the frequencies, is the mean of the segments' energies under the window, each divided by the window's own. The segments start one hop apart, as many as fit. The sine and the cosine are not computed: it is assumed that the turning factors have length one, that each squared is the one before, and that the first two are 1 and -1. Every reference case, with segments of two or four samples, has the density stated. Nothing proves that the script's sines and cosines are such factors but for rounding, how much averaging calms the estimate, which frequency is called the strongest, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -131,11 +131,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:0d677fdf2d93ef6e85e6347fd7db52f3d5bba32568aec9ad10c91d2cb752ffc1` |
+| Contract | version 2, `sha256:7f660cdd6684f11ecd5d20ed5c190f79caa3805764097d3f15ed691d337ea9cb` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/welch-psd/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:045be99964ecf5dbd62a8a335838bde537fb5de1ded48ee7b1a311824f0fb36b` |
+| Package | `sha256:af6fac65f68be83cba11fab6868f2719d2795a03c705ff26d4532927a89f2d3a` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

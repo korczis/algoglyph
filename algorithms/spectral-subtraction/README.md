@@ -84,7 +84,7 @@ claims:
     readout: Noise left in the pauses (measured)
     expect: { against: By the law of white noise, tolerance: 3 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

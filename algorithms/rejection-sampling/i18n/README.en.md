@@ -70,7 +70,7 @@ average it is the area of the box over the area under the curve.
 
 ## Common misconceptions
 
-- The tries thrown away are not a mistake that spoils the result; the values kept are drawn exactly from the curve.
+- The tries thrown away are not a mistake that spoils the result; under a box that covers the curve, and with even and independent numbers, the values kept follow it exactly.
 - The curve need not have an area of 1; only its form counts.
 - A higher box is not safer once it covers the curve; it only costs more tries.
 
@@ -101,7 +101,7 @@ is kept.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for a box cut into columns of equally likely cells, that of each column exactly as many cells are kept as the curve is high there when the bound holds, that over all columns as many are kept as lie under the curve, that fewer are kept than the curve asks for where it rises above the box, and, for curves of straight pieces over fractions, that every reference case keeps the tries and has the values stated. Nothing proves the step from cells to a continuous curve, anything about the source of the numbers or about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions that tries, notes and draws as the script does: that every pair of numbers makes one step and what is drawn are the places of the steps kept, in order; that the curve runs straight between its heights and stays from 0 to the bound when they do; that a try at a place is kept for exactly the second numbers below the curve over the bound; that chance is the area of the pieces over that of the box, the average chance over the middles of any number of equal parts, above 0 and at most 1; that of a place cut into equal cells exactly as many tries are kept as lie under the curve and never more than there are cells, so that tries are missing where the curve stands above the box; that for whole heights an even grid over the whole box draws exactly chance of all its tries; and that every reference case keeps the tries, draws the values and has the chance stated. Nothing proves the integral over all places, how values from even and independent numbers spread, how many tries a value costs, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -133,11 +133,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:4c22e4f5248d4f106b0baf63d23ed360f9a87b3d45a9e9cbfc8b9a49f71a4c3b` |
+| Contract | version 2, `sha256:a5dc0cd4ad0925275cb66aa5d35ff41f499f1aecb51deec14e34e757284700c6` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/rejection-sampling/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:fce0452d1ff15469c8cb4cebe8826d3772df9e459867a9867c6b0229fc1023fc` |
+| Package | `sha256:2f8b787dc3d6cc47b56842308f2e714a5fb146458a16b6c17710b5819bd46078` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

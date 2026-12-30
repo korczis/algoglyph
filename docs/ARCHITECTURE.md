@@ -873,7 +873,8 @@ the algorithm and theorems about it, under a header that lists what is proved an
   `proofs/recorded-output/proof.lean`: a package described from its record is described as its
   examples would describe it, and a changed source is always computed anew.
   `proofs/flow-function/proof.lean`: a flow whose function block took another contract is a valid
-  graph, holds no connection it did not have, and lost none that could stay.
+  graph, holds no connection it did not have, keeps all of a graph that is still valid, and refuses
+  each connection it left out, put back alone.
 - **What a proof is about.** A Lean definition models the Rhai script; nothing proves the two
   equal, and every header says so. The README's list of proofs and their theorems is a derived
   region from the same reading.
@@ -1464,7 +1465,9 @@ kernels, the lab module and the livebooks. `src/sw.ts` is a service worker; its 
   build open, puts the new worker in control of both, the route answering with the new
   revision and card from the new build's cache, the tab reloading itself once and `tools/list`
   answering 200; a planted new worker that ignores the page must stay
-  waiting; and a page whose lazy chunks fail reloads exactly once.
+  waiting; and a page whose lazy chunks fail reloads exactly once. Its `ways` section
+  (`scripts/lib/audit-ways.mjs`) takes the ways no other section does: a copied link, a chart as a
+  table, a diagram and a plate's code whose first request failed, and a graph file that is refused.
 - **The MCP route.** Before the offline policy sees a request, the worker answers `<base>/mcp`
   with the lab module ([MCP routes](#mcp-routes)); the policy itself is unchanged, and a POST
   anywhere else still passes through.

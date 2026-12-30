@@ -99,7 +99,7 @@ half again, and then nothing. Change `order` to 3 and the click rings on, with i
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over any commutative ring, that the squared sizes of the sections' denominators multiply to 1 + w^(2 order) for the orders two, three and four, that the transposed form gives what the equation gives and that only the output satisfies it, that outputs of weighted sums are weighted sums of outputs, that a steady constant passes a low-pass section unchanged, and that the filters of order one and three in the reference cases give exactly the fractions stated. Nothing proves flatness above order four, that a section is stable, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model of the script's design and loop over any ordered field, that for every order n, low-pass and high-pass, the designed chain divides the square of a tone's strength by 1 + w^(2n), where w is the tangent of the tone's half angle over the cut-off or for a high-pass that turned over, so that at the cut-off half the power is left; that every pole of every section of the design lies inside the unit circle; that a tone times the number a section's two polynomials give for it satisfies the section's equation; that a constant that comes out of a low-pass section as a constant comes out unchanged; that the loop, sample by sample through all sections in the transposed form, gives what each section's equation gives over the whole signal, one after another; that only the output satisfies the equation and that outputs of weighted sums are weighted sums of outputs; and that the filters of order one and three in the reference cases give exactly the fractions stated. The sines are a parameter with one stated property: the turn they belong to has size one, points up, leans to the right in all powers below the n-th and stands straight up in the n-th. Nothing proves that the real sine has this property, that the cut-off number is a tangent, that the output of a tone that starts at the first sample comes ever closer to the steady one, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -133,11 +133,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:657d791070055ca06ecb8732f7c22ec70b5b0996ee3034fe61e6bc631beb0299` |
+| Contract | version 2, `sha256:30b9280839d9cdf061d19e7c49c6e1067ed988d740b36e7440f890eef7788268` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/butterworth-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:a8033e2fd6281794978bf77628b6a2efdf7c077ad8c339c7f941f2e4cc5a0c6e` |
+| Package | `sha256:182b89ed4f9231e9c3430620ba6631fc308ade56b2bbcfde754721e39da3f533` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

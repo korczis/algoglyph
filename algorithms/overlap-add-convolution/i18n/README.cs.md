@@ -94,7 +94,7 @@ dvojnásobek pátého vzorku; druhý přidá 7 a hodnota je 17.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad celými čísly, že konvoluce složených kusů je součet jejich konvolucí posunutých na své místo, že proto pro každý filtr a každé rozřezání signálu dají sečtené bloky konvoluci celku a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že FFT počítá konvoluci bloku, že na ni transformace stačí, kolik součinů se ušetří, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad celými čísly, že každá hodnota konvoluce je součet vzorků krát filtr ve vzdálenosti obou míst, že konvoluce složených kusů je součet jejich konvolucí posunutých na své místo, že proto pro každý filtr a každé rozřezání signálu dají sečtené bloky konvoluci celku, že řezání nic nevynechá a žádný blok nepřeroste transformaci a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že FFT počítá konvoluci bloku, kolik součinů se ušetří, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -125,11 +125,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:aa3f94956508b408b14dc05b4055896c4129075f3f5dec27d6cea7d5481b8b39` |
+| Kontrakt | verze 2, `sha256:ed574a24100fe50502c71fff51031514f3f448d2986ba0e5678e25cf710a97f4` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/overlap-add-convolution/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:5604786794506d961e0e7aee40668ac7149cf5258b360beb1e73da9bbf39b603` |
+| Balíček | `sha256:68e060525daf8a56c27a6972ad4558ec49c2c572455667a86f5ef52c29484ad3` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

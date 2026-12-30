@@ -94,7 +94,7 @@ it. After both there is something on both sides. Set `settled` to false and comp
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions, every signal and every row of sections, that from silence the backward pass is the forward pass turned over, that one signal has as much in common with another filtered both ways as the other has with the one, that a signal has with its own filtered self what the forward pass has of energy, never below zero, that taking a value off and giving the gain's share of it back is a section that has held it for ever, that with this start a constant comes out as itself times the squared gain at every sample, and that every reference case has the values stated. Nothing proves which frequencies pass and how strongly, that a section settles, that the ends of a recording that is no constant are right, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions, every signal and every row of sections, that from silence each section gives the recursion it is known by, that from silence the way back of the whole row is the way there of the signal read from its end, that one signal has as much in common with another filtered there and back as the other with the one, that a signal has in common with its filtered self what the first pass has of energy, never below zero, that taking a value off and giving back its share by the gain is the same as sections that have each held their first value for ever, that with this start a constant comes out at every sample as itself times the squared gain, and that every reference case has the values stated. Nothing proves that an event keeps its place or its sign, which frequencies pass and how strongly, that a section settles, that the ends of a recording that is not constant are right, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -125,11 +125,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:8d7f27d44b5d569a373c2ce7171903e33aedc684ab6e914faceeae8f09f8cbe5` |
+| Contract | version 2, `sha256:74386471b1fee1c5745438ddc74ec0e183ae0fec6efb8dfebc97d0c708bd32f4` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/zero-phase-filtfilt/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:b022bb81c3584ee6f61e00bd68ee0684b179462700f0971ee3a2a979c0126654` |
+| Package | `sha256:4f3ffc7da410f66e30b6e61e51cdd3b43dbe506eb5237a51bb5cdca7bfdb1ec4` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

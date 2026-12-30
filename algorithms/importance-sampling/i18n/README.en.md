@@ -101,7 +101,7 @@ eight draws are worth 5.36 of equal weight.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions and finitely many entries, that if every entry the target can give can be drawn, the average of weight times value over the proposal is the average of the value over the target, that the weights average to the sum of the target's chances, that a proposal in proportion to chance times value gives the same number at every draw, that the effective number of draws is at most their number, and that every reference case has the entries and the figures stated. Nothing proves how far an estimate is from the truth, that the normalised one comes near it, anything about rounding or the source of the random numbers, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions that walks to the entry, adds up the draws and ends in the figures as the script does, for any input the script accepts: that a number from 0 to 1 leads to an entry exactly on one span, as long as the entry's chance in the proposal; that the figures of a run are those of the entries so picked and the effective number is at most that of the draws; that over any number of draws with these chances, each independent of the others, the estimate is on average the average of the values over the target, whatever the proposal, and its squared error on average that of a single draw over the number of draws; that where every draw adds the same, that is the truth, and that a proposal which does so exists exactly when the values the target can give are all 0, all above 0 or all below 0; and that every reference case has the entries and the figures stated. Nothing proves that the numbers given are even and independent, that the normalised estimate comes near the truth, that the standard error is right on average, anything about the running estimates or about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -133,11 +133,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:66b37f3989de012e3bdb577bd44e5e8e4dcc81f10d3329b8799078d3080fe971` |
+| Contract | version 2, `sha256:88050df934b8136d3b5c66ceadc5df55472ba495cd849ea6cffeebc6a7ce1da3` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/importance-sampling/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:b1ba00bf3b4355d462b769118c674f5631d589245ed0a847b837a7beb3c3e968` |
+| Package | `sha256:8a585338aa94d1f8244174621258b954de869564ec7ff2ee3eb830dcb89e1e60` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

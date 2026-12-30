@@ -97,7 +97,7 @@ and the squares themselves are bent.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over whole numbers, that for every window the closed-form weights of the parabola add up to their divisor and times the square of the place to zero, that a filter with them returns every polynomial up to the third degree unchanged, that the sum of two signals gives the sum of their outputs, and that in every reference case each window's polynomial leaves a remainder at right angles to all powers up to the degree and has the values stated. Nothing proves how much noise is taken away, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions that makes the weights as the script does, for every window and every degree below its width: that the polynomials the loop makes are at right angles over the window, that what the values leave of a window is at right angles to every polynomial up to the degree, so that no such polynomial misses the window by less and only one with the same values misses it by as little, at every place of the window, those near an end included; that a window that is such a polynomial comes out as it went in; that in the middle the weights of degree 2 are the closed ones, which over whole numbers keep every polynomial up to the third degree and add over two signals; and that the run gives the values of every reference case. Nothing proves how much noise is taken away, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -130,11 +130,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:2a49f9e12a58a7f4efa2ca020798d0c40296031b54f7dfec21bb41784ad9c1fd` |
+| Contract | version 2, `sha256:065ddb6b00a593c60ce1b8e7a2279ad3bc0d43c983453af7b66c471eac3e5400` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/savitzky-golay/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:84f522e7e096913b76f2048444301f1c27f645e4fe9cafc92455443751d4a3e6` |
+| Package | `sha256:a467a7a79bbec760c34140872496d083bdfb0e7265de2e034bd35d4a20b0741c` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

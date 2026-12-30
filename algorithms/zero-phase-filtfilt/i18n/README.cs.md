@@ -94,7 +94,7 @@ obou stranách. Nastav `settled` na false a porovnej poslední vzorky.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, každý signál a každou řadu sekcí, že z ticha je průchod zpět obrácený průchod tam, že jeden signál má s druhým filtrovaným tam a zpět společného tolik co druhý s prvním, že signál má se svou filtrovanou podobou společné to, co má první průchod energie, nikdy pod nulou, že odečíst hodnotu a vrátit její díl podle zesílení je totéž jako sekce, která ji drží odjakživa, že s tímto začátkem vyjde konstanta v každém vzorku jako ona sama krát čtverec zesílení a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, které frekvence projdou a jak silně, že se sekce ustálí, že jsou správně konce nahrávky, která není konstantní, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, každý signál a každou řadu sekcí, že z ticha dává každá sekce rekurzi, podle které je známa, že z ticha je cesta zpět celou řadou totéž co cesta tam signálem čteným od konce, že jeden signál má s druhým filtrovaným tam a zpět společného tolik co druhý s prvním, že signál má se svou filtrovanou podobou společné to, co má první průchod energie, nikdy pod nulou, že odečíst hodnotu a vrátit její díl podle zesílení je totéž jako sekce, z nichž každá drží svou první hodnotu odjakživa, že s tímto začátkem vyjde konstanta v každém vzorku jako ona sama krát čtverec zesílení a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že událost zůstane na svém místě nebo si nechá znaménko, které frekvence projdou a jak silně, že se sekce ustálí, že jsou správně konce nahrávky, která není konstantní, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -125,11 +125,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:8d7f27d44b5d569a373c2ce7171903e33aedc684ab6e914faceeae8f09f8cbe5` |
+| Kontrakt | verze 2, `sha256:74386471b1fee1c5745438ddc74ec0e183ae0fec6efb8dfebc97d0c708bd32f4` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/zero-phase-filtfilt/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:b022bb81c3584ee6f61e00bd68ee0684b179462700f0971ee3a2a979c0126654` |
+| Balíček | `sha256:4f3ffc7da410f66e30b6e61e51cdd3b43dbe506eb5237a51bb5cdca7bfdb1ec4` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

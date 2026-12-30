@@ -98,7 +98,7 @@ prvních šesti hodnot nezbude nic a hlasité za ním projdou o něco slabší.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že frekvence se nikdy nezeslabí pod spodní mez ani nezesílí, že žádná frekvence rámce nezíská energii, že nad mezí se z velikosti odečte přesně šum, že v rámcích o čtyřech vzorcích, když se nic neodečítá, vrátí okno, transformace tam a zpět a sečtení polovin každý signál a že každý referenční případ má uvedené hodnoty. Nic nedokazuje totéž pro delší rámce, kolik šumu zmizí, že hlas přežije, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model celého běhu nad libovolným uspořádaným tělesem, tedy i pro reálná čísla, že vrátí tolik hodnot, kolik je vzorků; že s over rovným 0 vrátí každý signál přesně, pro každou délku rámce, která je mocninou dvou, a každou délku signálu; že ať najde jakýkoli šum, žádnou frekvenci nezeslabí pod floor ani nezesílí, a kde se na floor nedojde, zbude z velikosti velikost bez over násobku šumu; že signál, který z nalezeného šumu nikde nevyčnívá, vyjde vzorek po vzorku jako svůj floor násobek, třeba jediné lupnutí, které je samo sobě šumem; že šum je průměrná velikost prostých součtů přes rámce tichého začátku; že se frekvence i její zrcadlový obraz násobí jedním číslem, takže jejich fáze zůstane; že to, co rámec vrátí, nemá víc energie, než měl rámec pod oknem; že převod motýlky je prostý součet a zpětný převod jej zruší; že before je energie rámce; a že každý referenční případ, s rámci o čtyřech vzorcích, má uvedený šum i hodnoty. Otáčivé činitele, okno a velikost komplexního čísla dostane model zvenčí s vlastnostmi, které potřebuje. Nic nedokazuje, že sinus, kosinus a odmocnina skriptu jsou až na zaokrouhlení taková čísla, co zbude ze signálu, který z šumu vyčnívá jen na některých frekvencích, že hlas přežije, kolik zbude z náhodného šumu, ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -129,11 +129,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:04206bf28d458123cb484603e6c9c5326e29e575efe277d185020c5b301d68ce` |
+| Kontrakt | verze 2, `sha256:6bdd0a0126a56464ca98233b841619e12c88b569d69917380fd1acf704c83d89` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/spectral-subtraction/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:026e0fc2d7c15ea51898fe3fd80e7604b47e383915337b1fdae87ac5336a99a9` |
+| Balíček | `sha256:cb1bb3d697ce727f40dfcf0e27ded454c39cd180e23bbb8b94c472eacf785acd` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

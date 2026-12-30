@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "inverse-transform-sampling",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,7 +31,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions, that for every row of bars and every number below the whole area the mass to the left of the place drawn is that number, that this mass never falls from left to right, that therefore a place at or before x comes from a number of at most the mass up to x and one after x from at least that, and that every reference case has the values stated. Nothing proves anything about the source of the numbers, about rounding or the search, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model over fractions, that for every row of bars and every number below the whole area the mass to the left of the place drawn is that number, that this mass never falls from left to right, that therefore a place at or before x comes from a number of at most the mass up to x and one after x from at least that, that the bars between rising edges hold exactly the weights given, and that every reference case has the values stated. Nothing proves anything about the source of the numbers, about rounding or the search, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.InverseTransformSampling",
@@ -140,13 +140,13 @@
     },
     "complexity": "O(n) to add up n bars, O(log n) for every value"
   },
-  "declarations_digest": "sha256:ef65980cc1621af39c5bde99c6bd897f590d926f618d6d5a83294d20045d12ec",
+  "declarations_digest": "sha256:b3c3ffa4d6be123247e936a7df4ae920c78f2afb86a00e77b4a4cec8b0efbc69",
   "sources": {
-    "entry": "sha256:bd953f969b5cccf74d147f4c44eada65a9ed1652f8d253e8759a732feafd02b5",
-    "rhai": "sha256:c08610774598c36518e318c5d6755f0d2ec7e700f365ec4923bcb60ea5bfbcab",
+    "entry": "sha256:0a810638fc59571b4eef16f2ac04346e5902adb5b0c3d652b7e486e51f315ad7",
+    "rhai": "sha256:3fc5898799a810e1c8e250a59896c5f81459abeb4f5e7e5a9f18684bc9732707",
     "cases": "sha256:6d90ee79aa94df2b8fc830c80a2cb1b2ec4f634ecafb44abbc41b6071ed0f9cd",
-    "readme": "sha256:bd953f969b5cccf74d147f4c44eada65a9ed1652f8d253e8759a732feafd02b5",
-    "lean": "sha256:46c261dfd434b724f1e77296da40f6783e6e228520f0215dd28d78a18c141b7c"
+    "readme": "sha256:0a810638fc59571b4eef16f2ac04346e5902adb5b0c3d652b7e486e51f315ad7",
+    "lean": "sha256:875a5a5ed910b9beab7e67d515315b09df0e19a8fbc6fa9c35859ba48defd519"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -173,7 +173,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/inverse-transform-sampling/algorithm.lean",
-      "digest": "sha256:46c261dfd434b724f1e77296da40f6783e6e228520f0215dd28d78a18c141b7c",
+      "digest": "sha256:875a5a5ed910b9beab7e67d515315b09df0e19a8fbc6fa9c35859ba48defd519",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -198,7 +198,11 @@
     {
       "version": 1,
       "digest": "sha256:ef65980cc1621af39c5bde99c6bd897f590d926f618d6d5a83294d20045d12ec"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:b3c3ffa4d6be123247e936a7df4ae920c78f2afb86a00e77b4a4cec8b0efbc69"
     }
   ],
-  "digest": "sha256:4f27ef93f67da4b0749f0b799e3ecf9478a2ae877900a18afa59a82e31bb4cb0"
+  "digest": "sha256:55f989b26b8883f457af59740b8753d433b399ad4681cfa8d4711c8cba7e5d61"
 }

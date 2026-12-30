@@ -31,6 +31,25 @@ fn meta() {
     }
 }
 
+// The arc tangent of a ≥ 0, operation by operation, so that every machine gives the same digits: folded at 1,
+// shifted by π/6 past tan(π/12), then 23 terms of the series.
+fn arctan(a) {
+    let inverted = (1.0 - a).sign() < 0;
+    if inverted { a = 1.0 / a; }
+    let shifted = (0.2679491924311227 - a).sign() < 0;
+    if shifted { a = (a * 1.7320508075688772 - 1.0) / (1.7320508075688772 + a); }
+    let z = a * a;
+    let p = 0.0;
+    let k = 22;
+    while k >= 0 {
+        p = p * (-z) + 1.0 / (2 * k + 1).to_float();
+        k -= 1;
+    }
+    let r = a * p;
+    if shifted { r += 0.5235987755982989; }
+    if inverted { 1.5707963267948966 - r } else { r }
+}
+
 fn run(input) {
     let first = 0.0;
     let second = 0.0;
@@ -44,7 +63,7 @@ fn run(input) {
         let low = second + pull * band;
         first = band + pull * high;
         second = low + pull * band;
-        steps.push(#{ n: n, share: atan(pull) / PI(), low: low, band: band, high: high, energy: first * first + second * second });
+        steps.push(#{ n: n, share: arctan(pull) / PI(), low: low, band: band, high: high, energy: first * first + second * second });
     }
     #{ steps: steps }
 }

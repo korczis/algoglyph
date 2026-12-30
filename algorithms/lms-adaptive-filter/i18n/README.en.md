@@ -98,7 +98,7 @@ on. Set it to 2 and it is not, and the last error is 27: the rate times the powe
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions and the plain rule, that asked again at once the filter is wrong by the old error times one less the step times the power, that when the wanted signal is itself such a weighted sum the squared distance to its weights falls by the step times two less the step times the power, times the squared error, that no sample therefore takes the weights further away while step times power is at most two, and that every reference case has the errors and the last weights stated. Nothing proves how fast the weights arrive, what noise does to them, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions and the plain rule, that asked again at once the filter is wrong by the old error times one less the step times the power, that when the wanted signal is itself such a weighted sum the squared distance to its weights falls by the step times two less the step times the power, times the squared error, that over a whole signal the loop itself brings the distance down by exactly the sum of these amounts, that it therefore never ends further away while step times power is at most two, and that every reference case has the errors and the last weights stated. Nothing proves how fast the weights arrive, what noise does to them, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -130,11 +130,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:4745e508e3f8f7039e1b6b90abd80a330430a08a98e7893e41faf17791b8bd1c` |
+| Contract | version 2, `sha256:e52f172fd421003bad581c4119120433a58c7f3925d2c25fff6ebad22c7472d3` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/lms-adaptive-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:74a350fa4bcea40cf50ef72ecb36f148cd58eacafac43a0d8635fb17b93ab4fd` |
+| Package | `sha256:114e0eeb8842b7cb50662ebed3f2f840566c4bf02577e9ff569606bac7687862` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

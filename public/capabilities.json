@@ -2690,7 +2690,7 @@
         "contract_digest": "sha256:1e6f39de354673a64359f7b20560874915feccd9ea149b2f84c8d01b58aa0fea",
         "origin": {
           "check": true,
-          "digest": "sha256:4a682020962dc536e3c5fee77cb14460da19d5181315f7adc1f7988673fd339d",
+          "digest": "sha256:45d1de88116b316439e3f73430a2ba23c80317f52425b3e7bea6c27e421c6a72",
           "entry": "alias-method",
           "kind": "rhai",
           "package": "alias-method",
@@ -2987,7 +2987,7 @@
         "contract_digest": "sha256:e2a5ce5aadacbfc422611a476212d780905e8e395b49c6ca06b47e1726b31601",
         "origin": {
           "check": true,
-          "digest": "sha256:b45afda1e82920502ef0978081f21a57c6eec031f6ddb88ced442835a67d3ee9",
+          "digest": "sha256:c382e64eb30a79590c5b6e3a5c36dc4722f2cf1c55dcec99697df24a3aa6e621",
           "entry": "allpass-filter",
           "kind": "rhai",
           "package": "allpass-filter",
@@ -5423,7 +5423,7 @@
         "contract_digest": "sha256:3b9ea78796b01a2efded192a74f3b9cab84c8825fb9269a871d9bde4fd386e85",
         "origin": {
           "check": true,
-          "digest": "sha256:8986f6b24c2fb4c8ee71cb190caacfbf918d12d14fa5e7bc34ef6d5c47b36c21",
+          "digest": "sha256:c224612dd68edadebda48493da1ff3a21f9a0fd8601ea9b9a294f90624945250",
           "entry": "bilinear-transform",
           "kind": "rhai",
           "package": "bilinear-transform",
@@ -8009,7 +8009,7 @@
         "contract_digest": "sha256:c10f52ca6badbc98f86a07b8f02147f0df3fc71474878c34b47fe2eccb6def3a",
         "origin": {
           "check": true,
-          "digest": "sha256:a8033e2fd6281794978bf77628b6a2efdf7c077ad8c339c7f941f2e4cc5a0c6e",
+          "digest": "sha256:182b89ed4f9231e9c3430620ba6631fc308ade56b2bbcfde754721e39da3f533",
           "entry": "butterworth-filter",
           "kind": "rhai",
           "package": "butterworth-filter",
@@ -8358,323 +8358,6 @@
       },
       "summary": "A low-pass or high-pass filter whose gain stays as level as an order allows, and falls without a ripple.",
       "title": "Butterworth filter"
-    },
-    {
-      "catalogue": [],
-      "cell": {
-        "contract_digest": "sha256:aa04ec4623a50979eb101857d1ef948f8ddf235aa582c65540fdeae34278751e",
-        "origin": {
-          "check": true,
-          "digest": "sha256:caf9a4aea68f3ae459b957dbd1dc051ef702dc0b8de94182b09b59a5e8a7d02c",
-          "entry": "ca-cfar",
-          "kind": "rhai",
-          "package": "ca-cfar",
-          "path": "algorithms/ca-cfar/algorithm.rhai"
-        },
-        "params": [
-          {
-            "default": 0.05,
-            "help": "the share of quiet cells that may pass, 1e-9 to 0.5",
-            "label": "False alarm",
-            "max": 0.5,
-            "min": 1e-9,
-            "path": "false_alarm",
-            "type": "number"
-          },
-          {
-            "default": 1,
-            "help": "cells left out to either side, 0 to 64; there must be at least twice as many powers and two more",
-            "label": "Guard",
-            "max": 64,
-            "min": 0,
-            "path": "guard",
-            "type": "integer"
-          },
-          {
-            "default": [
-              1.0,
-              2.0,
-              1.0,
-              1.0,
-              40.0,
-              3.0,
-              1.0,
-              2.0,
-              1.0,
-              1.0
-            ],
-            "help": "the power in every cell, 2 to 4096 values from 0 to 1e12, not in decibels",
-            "label": "Powers",
-            "max_items": 4096,
-            "path": "powers",
-            "type": "json"
-          },
-          {
-            "default": 2,
-            "help": "cells averaged to either side beyond the guard, 1 to 32",
-            "label": "Train",
-            "max": 32,
-            "min": 1,
-            "path": "train",
-            "type": "integer"
-          }
-        ],
-        "views": [
-          {
-            "columns": [
-              "cells",
-              "hit",
-              "n",
-              "noise",
-              "threshold"
-            ],
-            "key": "steps",
-            "kind": "table"
-          }
-        ]
-      },
-      "contract_version": 1,
-      "error_schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "field": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "message": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "reason",
-          "message"
-        ],
-        "title": "ContractError",
-        "type": "object"
-      },
-      "errors": [
-        {
-          "code": "invalid_input",
-          "reason": "malformed_request"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "wrong_type"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "missing_field"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "unknown_field"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "out_of_range"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "not_an_option"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "refused_by_algorithm"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "script_error"
-        },
-        {
-          "code": "limit_exceeded",
-          "reason": "request_too_large"
-        },
-        {
-          "code": "limit_exceeded",
-          "reason": "too_many_items"
-        },
-        {
-          "code": "limit_exceeded",
-          "reason": "operation_limit"
-        },
-        {
-          "code": "unsupported_version",
-          "reason": "unsupported_version"
-        }
-      ],
-      "examples": [
-        {
-          "input": {
-            "false_alarm": 0.05,
-            "guard": 1,
-            "powers": [
-              1.0,
-              2.0,
-              1.0,
-              1.0,
-              40.0,
-              3.0,
-              1.0,
-              2.0,
-              1.0,
-              1.0
-            ],
-            "train": 2
-          },
-          "name": "reference"
-        },
-        {
-          "input": {
-            "false_alarm": 0.05,
-            "guard": 1,
-            "powers": [
-              100.0,
-              200.0,
-              100.0,
-              100.0,
-              4000.0,
-              300.0,
-              100.0,
-              200.0,
-              100.0,
-              100.0
-            ],
-            "train": 2
-          },
-          "name": "loud"
-        },
-        {
-          "input": {
-            "false_alarm": 0.05,
-            "guard": 0,
-            "powers": [
-              1.0,
-              1.0,
-              1.0,
-              12.0,
-              40.0,
-              12.0,
-              1.0,
-              1.0,
-              1.0
-            ],
-            "train": 2
-          },
-          "name": "no_guard"
-        }
-      ],
-      "id": "algoglyph.ca-cfar",
-      "input_schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "additionalProperties": false,
-        "properties": {
-          "false_alarm": {
-            "description": "the share of quiet cells that may pass, 1e-9 to 0.5",
-            "maximum": 0.5,
-            "minimum": 1e-9,
-            "type": "number"
-          },
-          "guard": {
-            "description": "cells left out to either side, 0 to 64; there must be at least twice as many powers and two more",
-            "maximum": 64,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "powers": {
-            "description": "the power in every cell, 2 to 4096 values from 0 to 1e12, not in decibels",
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 4096,
-            "type": "array"
-          },
-          "train": {
-            "description": "cells averaged to either side beyond the guard, 1 to 32",
-            "maximum": 32,
-            "minimum": 1,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "false_alarm",
-          "guard",
-          "powers",
-          "train"
-        ],
-        "title": "Cell-averaging CFAR detection request",
-        "type": "object"
-      },
-      "limits": {
-        "max_items": 65536,
-        "max_operations": 200000000,
-        "max_request_bytes": 1048576
-      },
-      "output_schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "hits": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array"
-          },
-          "steps": {
-            "items": {
-              "properties": {
-                "cells": {
-                  "type": "integer"
-                },
-                "hit": {
-                  "type": "boolean"
-                },
-                "n": {
-                  "type": "integer"
-                },
-                "noise": {
-                  "type": "number"
-                },
-                "threshold": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "cells",
-                "hit",
-                "n",
-                "noise",
-                "threshold"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "hits",
-          "steps"
-        ],
-        "title": "Cell-averaging CFAR detection result",
-        "type": "object"
-      },
-      "rules": {
-        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
-        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
-        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
-        "fields": "every field of the example is required and no other field is read, except contract_version",
-        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
-      },
-      "summary": "Finds what stands out of noise of unknown and changing strength, with the rate of false alarms chosen beforehand.",
-      "title": "Cell-averaging CFAR detection"
     },
     {
       "catalogue": [],
@@ -9211,7 +8894,7 @@
         "contract_digest": "sha256:fb2958dd4eca4edb57860b366c2814b1d8b31482caae38c29c0d18e015829a93",
         "origin": {
           "check": true,
-          "digest": "sha256:dbac5ee827090d1d97df2cc0f7bc022e4887d54e3b2e7edc98b4b6727d9a0eb8",
+          "digest": "sha256:4a309d8a864f679ba86918ccbbd4c0ed05b0f742dc10dd1de94c94c240a5cfdb",
           "entry": "chebyshev-filter",
           "kind": "rhai",
           "package": "chebyshev-filter",
@@ -10504,7 +10187,7 @@
         "contract_digest": "sha256:730580011e5d7b876125f0b9bd52c1ae27635e4f55d991dacc2f3c3fee4e6097",
         "origin": {
           "check": true,
-          "digest": "sha256:c71cb46750df210199e88864d1e2b8d1f9c83e05071f02091b918ea23536609f",
+          "digest": "sha256:cba1b616e0f9c71293ad185e3b33fee07720093db8d7608d8a5a9d4f3bb13d6a",
           "entry": "comb-filter",
           "kind": "rhai",
           "package": "comb-filter",
@@ -16684,7 +16367,7 @@
         "contract_digest": "sha256:5030e17b02cadc03f7fd2779b3430363dd63feb31c790ca2d444fcf4af97d289",
         "origin": {
           "check": true,
-          "digest": "sha256:04337d28379e69aae403443c6e213cc69165f1b431f37d7fe0de878bf7429dbe",
+          "digest": "sha256:4872ee605dfe95b2293f5df1b2f6df50b5d34eb8047d196341e921d2c5ddcf82",
           "entry": "dynamic-range-compressor",
           "kind": "rhai",
           "package": "dynamic-range-compressor",
@@ -19673,7 +19356,7 @@
         "contract_digest": "sha256:ea18638479ab0f70f69180d306309d2ba5e753110d82a7397421410f33d62b6e",
         "origin": {
           "check": true,
-          "digest": "sha256:062e699afaf725d356647a347207f482c4a746bd359e2d44951cda480c422ada",
+          "digest": "sha256:3549b4f6254990d145b74eaa544b3f63a2d99a6a2ef0515552221b5024b59728",
           "entry": "gibbs-sampling",
           "kind": "rhai",
           "package": "gibbs-sampling",
@@ -23152,7 +22835,7 @@
         "contract_digest": "sha256:f27bb3453fa94632e5508811eb7376a5d083cd302e7514aed44be3705f9a7bec",
         "origin": {
           "check": true,
-          "digest": "sha256:b1ba00bf3b4355d462b769118c674f5631d589245ed0a847b837a7beb3c3e968",
+          "digest": "sha256:8a585338aa94d1f8244174621258b954de869564ec7ff2ee3eb830dcb89e1e60",
           "entry": "importance-sampling",
           "kind": "rhai",
           "package": "importance-sampling",
@@ -24496,7 +24179,7 @@
         "contract_digest": "sha256:adfcf0786f11b0e4e07ea804cfcb6056e2d5e8316cf414417e913fae9b32dc0c",
         "origin": {
           "check": true,
-          "digest": "sha256:c08610774598c36518e318c5d6755f0d2ec7e700f365ec4923bcb60ea5bfbcab",
+          "digest": "sha256:3fc5898799a810e1c8e250a59896c5f81459abeb4f5e7e5a9f18684bc9732707",
           "entry": "inverse-transform-sampling",
           "kind": "rhai",
           "package": "inverse-transform-sampling",
@@ -27160,7 +26843,7 @@
         "contract_digest": "sha256:0347232458f296129b257a12909278ed88d826ba30f710a51c59ca77ec912765",
         "origin": {
           "check": true,
-          "digest": "sha256:74a350fa4bcea40cf50ef72ecb36f148cd58eacafac43a0d8635fb17b93ab4fd",
+          "digest": "sha256:114e0eeb8842b7cb50662ebed3f2f840566c4bf02577e9ff569606bac7687862",
           "entry": "lms-adaptive-filter",
           "kind": "rhai",
           "package": "lms-adaptive-filter",
@@ -28749,7 +28432,7 @@
         "contract_digest": "sha256:4ae322f31f087737caa98121aa269961eeceaa579535ee56edab672546e24bbe",
         "origin": {
           "check": true,
-          "digest": "sha256:eea14cf55fec0841c48ee97a0015e2a494678aec43d83797996c3b39dbb44346",
+          "digest": "sha256:56370a2f4cf8cf3e00d21e09301940772ea31eff6a5c1b7afdc883d2d510a8ed",
           "entry": "metropolis-hastings",
           "kind": "rhai",
           "package": "metropolis-hastings",
@@ -30439,7 +30122,7 @@
         "contract_digest": "sha256:ee899c27dc0c70b72e0fa4b85630d1d4f94391e4bcb6cac7fd192975bb81c2ad",
         "origin": {
           "check": true,
-          "digest": "sha256:5604786794506d961e0e7aee40668ac7149cf5258b360beb1e73da9bbf39b603",
+          "digest": "sha256:68e060525daf8a56c27a6972ad4558ec49c2c572455667a86f5ef52c29484ad3",
           "entry": "overlap-add-convolution",
           "kind": "rhai",
           "package": "overlap-add-convolution",
@@ -35138,7 +34821,7 @@
         "contract_digest": "sha256:8b48bf19cdb3bc9905291c2492618a40972a86853f921dc85c9f57fd87099034",
         "origin": {
           "check": true,
-          "digest": "sha256:fce0452d1ff15469c8cb4cebe8826d3772df9e459867a9867c6b0229fc1023fc",
+          "digest": "sha256:2f8b787dc3d6cc47b56842308f2e714a5fb146458a16b6c17710b5819bd46078",
           "entry": "rejection-sampling",
           "kind": "rhai",
           "package": "rejection-sampling",
@@ -35980,7 +35663,7 @@
         "contract_digest": "sha256:c57c72a7b6db90db11cde65235cdde52182703f232d0ee0cc9787f65bb0ce810",
         "origin": {
           "check": true,
-          "digest": "sha256:bf29da227c4fbf0b56fe5115996807427050f37e9566b1d77a0ff9133c7e5d3a",
+          "digest": "sha256:bc6b0fdcdf473651b232b71be3394033dfb49b2473bfd78a498582f2ee2fb939",
           "entry": "running-median-filter",
           "kind": "rhai",
           "package": "running-median-filter",
@@ -36267,7 +35950,7 @@
         "contract_digest": "sha256:5d4dc0bddec3efef37923a2a740860546f667f30cda62bf53e5073551bd7d0fc",
         "origin": {
           "check": true,
-          "digest": "sha256:84f522e7e096913b76f2048444301f1c27f645e4fe9cafc92455443751d4a3e6",
+          "digest": "sha256:a467a7a79bbec760c34140872496d083bdfb0e7265de2e034bd35d4a20b0741c",
           "entry": "savitzky-golay",
           "kind": "rhai",
           "package": "savitzky-golay",
@@ -36567,7 +36250,7 @@
         "contract_digest": "sha256:da0f9030f9f1bb37a8c8ae99a06fbfa34ae64da0c988bc755accc04efb449640",
         "origin": {
           "check": true,
-          "digest": "sha256:274c5efdc7928b669c8b94a9ebae7ff4f6d9b494235f11dc41bdff45daa4f0e6",
+          "digest": "sha256:3c520080351b4099e6b3cd82274a68cc74128c2d4c077d6d1a8134f22e2fef2c",
           "entry": "schroeder-reverb",
           "kind": "rhai",
           "package": "schroeder-reverb",
@@ -38774,7 +38457,7 @@
         "contract_digest": "sha256:fe443879ebbe54fa1a807c6b0921106b0d4db57c7806d702213f11b077ccc53a",
         "origin": {
           "check": true,
-          "digest": "sha256:026e0fc2d7c15ea51898fe3fd80e7604b47e383915337b1fdae87ac5336a99a9",
+          "digest": "sha256:cb1bb3d697ce727f40dfcf0e27ded454c39cd180e23bbb8b94c472eacf785acd",
           "entry": "spectral-subtraction",
           "kind": "rhai",
           "package": "spectral-subtraction",
@@ -39129,7 +38812,7 @@
         "contract_digest": "sha256:70b16da22a18c2c0733914564a9daa7c7e615226fb20f49500a157d645c19fa6",
         "origin": {
           "check": true,
-          "digest": "sha256:423e9e11574debadf1195f23c758d41710c996d0b6609f193933771b28daccaa",
+          "digest": "sha256:5a3230514fc85f6b23548f6c6ebe4c9689dbb66006b5cffaa07bbc6392825e2d",
           "entry": "state-variable-filter",
           "kind": "rhai",
           "package": "state-variable-filter",
@@ -43103,7 +42786,7 @@
         "contract_digest": "sha256:90891d622ee8715cd177f31ee1def17d8671fe712a3e1a1ae76108fb38e0daef",
         "origin": {
           "check": true,
-          "digest": "sha256:045be99964ecf5dbd62a8a335838bde537fb5de1ded48ee7b1a311824f0fb36b",
+          "digest": "sha256:af6fac65f68be83cba11fab6868f2719d2795a03c705ff26d4532927a89f2d3a",
           "entry": "welch-psd",
           "kind": "rhai",
           "package": "welch-psd",
@@ -43433,7 +43116,7 @@
         "contract_digest": "sha256:35f42f16484745f1cbb91f3d52ab5607a7d80faf26947bac0d8edb01adca80d4",
         "origin": {
           "check": true,
-          "digest": "sha256:b022bb81c3584ee6f61e00bd68ee0684b179462700f0971ee3a2a979c0126654",
+          "digest": "sha256:4f3ffc7da410f66e30b6e61e51cdd3b43dbe506eb5237a51bb5cdca7bfdb1ec4",
           "entry": "zero-phase-filtfilt",
           "kind": "rhai",
           "package": "zero-phase-filtfilt",
@@ -43733,324 +43416,6 @@
       },
       "summary": "A recording filtered once from its start and once from its end, so that nothing in it comes late.",
       "title": "Forward-backward zero-phase filtering"
-    },
-    {
-      "catalogue": [],
-      "cell": {
-        "contract_digest": "sha256:46d51659f9fc6308ad0df210c93ef729ae6f955fb290bc7734d0f24f8f0155d8",
-        "origin": {
-          "check": true,
-          "digest": "sha256:1e62ccee0d2d28fd6c99a501c391a8184bb98503b5f2e631c5eb56abc32ce372",
-          "entry": "ziggurat",
-          "kind": "rhai",
-          "package": "ziggurat",
-          "path": "algorithms/ziggurat/algorithm.rhai"
-        },
-        "params": [
-          {
-            "default": 8,
-            "help": "how many layers of one area, 4 to 256",
-            "label": "Layers",
-            "max": 256,
-            "min": 4,
-            "path": "layers",
-            "type": "integer"
-          },
-          {
-            "default": "normal",
-            "help": "the curve: normal, e^(-x²/2) on both sides, or exponential, e^(-x) from 0 on",
-            "label": "Shape",
-            "options": [
-              "normal",
-              "exponential"
-            ],
-            "path": "shape",
-            "type": "string"
-          },
-          {
-            "default": [
-              0.3,
-              0.5,
-              0.95,
-              0.2,
-              0.3,
-              0.95,
-              0.6,
-              0.9,
-              0.03,
-              0.99,
-              0.4,
-              0.3,
-              0.65,
-              0.1
-            ],
-            "help": "the even numbers the draws are made of, from 0 to just under 1, at most 4096; most draws take two",
-            "label": "Uniforms",
-            "max_items": 4096,
-            "path": "uniforms",
-            "type": "json"
-          }
-        ],
-        "views": [
-          {
-            "keys": [
-              "area"
-            ],
-            "kind": "readouts"
-          },
-          {
-            "key": "drawn",
-            "kind": "chart"
-          },
-          {
-            "key": "edges",
-            "kind": "chart"
-          },
-          {
-            "columns": [
-              "how",
-              "layer",
-              "used",
-              "x"
-            ],
-            "key": "steps",
-            "kind": "table"
-          }
-        ]
-      },
-      "contract_version": 1,
-      "error_schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "field": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "message": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "reason",
-          "message"
-        ],
-        "title": "ContractError",
-        "type": "object"
-      },
-      "errors": [
-        {
-          "code": "invalid_input",
-          "reason": "malformed_request"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "wrong_type"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "missing_field"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "unknown_field"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "out_of_range"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "not_an_option"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "refused_by_algorithm"
-        },
-        {
-          "code": "invalid_input",
-          "reason": "script_error"
-        },
-        {
-          "code": "limit_exceeded",
-          "reason": "request_too_large"
-        },
-        {
-          "code": "limit_exceeded",
-          "reason": "too_many_items"
-        },
-        {
-          "code": "limit_exceeded",
-          "reason": "operation_limit"
-        },
-        {
-          "code": "unsupported_version",
-          "reason": "unsupported_version"
-        }
-      ],
-      "examples": [
-        {
-          "input": {
-            "layers": 8,
-            "shape": "normal",
-            "uniforms": [
-              0.3,
-              0.5,
-              0.95,
-              0.2,
-              0.3,
-              0.95,
-              0.6,
-              0.9,
-              0.03,
-              0.99,
-              0.4,
-              0.3,
-              0.65,
-              0.1
-            ]
-          },
-          "name": "reference"
-        },
-        {
-          "input": {
-            "layers": 8,
-            "shape": "exponential",
-            "uniforms": [
-              0.0,
-              0.99,
-              0.5,
-              0.4,
-              0.3,
-              0.9,
-              0.98,
-              0.5
-            ]
-          },
-          "name": "exponential"
-        },
-        {
-          "input": {
-            "layers": 128,
-            "shape": "normal",
-            "uniforms": []
-          },
-          "name": "table"
-        }
-      ],
-      "id": "algoglyph.ziggurat",
-      "input_schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "additionalProperties": false,
-        "properties": {
-          "layers": {
-            "description": "how many layers of one area, 4 to 256",
-            "maximum": 256,
-            "minimum": 4,
-            "type": "integer"
-          },
-          "shape": {
-            "description": "the curve: normal, e^(-x²/2) on both sides, or exponential, e^(-x) from 0 on",
-            "enum": [
-              "normal",
-              "exponential"
-            ],
-            "type": "string"
-          },
-          "uniforms": {
-            "description": "the even numbers the draws are made of, from 0 to just under 1, at most 4096; most draws take two",
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 4096,
-            "type": "array"
-          }
-        },
-        "required": [
-          "layers",
-          "shape",
-          "uniforms"
-        ],
-        "title": "Ziggurat algorithm request",
-        "type": "object"
-      },
-      "limits": {
-        "max_items": 65536,
-        "max_operations": 200000000,
-        "max_request_bytes": 1048576
-      },
-      "output_schema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "properties": {
-          "area": {
-            "type": "number"
-          },
-          "drawn": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array"
-          },
-          "edges": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array"
-          },
-          "steps": {
-            "items": {
-              "properties": {
-                "how": {
-                  "type": "string"
-                },
-                "layer": {
-                  "type": "integer"
-                },
-                "used": {
-                  "type": "integer"
-                },
-                "x": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "how",
-                "layer",
-                "used",
-                "x"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "area",
-          "drawn",
-          "edges",
-          "steps"
-        ],
-        "title": "Ziggurat algorithm result",
-        "type": "object"
-      },
-      "rules": {
-        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
-        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
-        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
-        "fields": "every field of the example is required and no other field is read, except contract_version",
-        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
-      },
-      "summary": "Normal or exponential numbers for the price of one product: the curve is covered by layers of one area.",
-      "title": "Ziggurat algorithm"
     },
     {
       "catalogue": [],

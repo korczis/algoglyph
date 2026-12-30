@@ -104,7 +104,7 @@ towards 1.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over any commutative ring, that the squared sizes of the sections' denominators multiply to a constant times 1 + e²T(w)² for the orders two and three, that T is 1 at the edge for every order, that T(w)² and (1 - w²)U(w)² add to 1 for every order so that no wave in the band is higher than another, that the transposed form gives what the equation gives and only the output satisfies it, that outputs of weighted sums are weighted sums of outputs, and that the filters of order one and three in the reference cases give exactly the fractions stated. Nothing proves the sizes above order three, that a section is stable, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model of the script's design and loop over any ordered field, that for every order n, low-pass and high-pass, the designed chain divides the square of a tone's strength by 1 + e²T(w)², the lowering of an even order included, where T is the Chebyshev polynomial of the order and w the tangent of the tone's half angle over the edge or for a high-pass that turned over; that this law stays between 1 / (1 + e²) and one within the band; that T is one and minus one in turn at n + 1 points running down from one to minus one and is one at the edge, so that all waves reach one height; that every pole of every section of the design lies inside the unit circle; that a tone times the number a section's two polynomials give for it satisfies the section's equation; that the loop, sample by sample through all sections in the transposed form, gives what each section's equation gives over the whole signal, one after another; that only the output satisfies the equation and that outputs of weighted sums are weighted sums of outputs; and that the filters of order one and three in the reference cases give exactly the fractions stated. The sines, the roots and the powers with a fraction in the exponent are numbers with stated properties: a turn of size one whose powers lean to the right until the n-th stands straight up, a number above one whose n-th power is 1/e plus the root of 1/e² + 1, and a lowering whose square times 1 + e² is one. Nothing proves that the real functions have these properties, that the edge number is a tangent, that the output of a tone that starts at the first sample comes ever closer to the steady one, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -137,11 +137,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:b7a5317fe40876435b0f3d4c0ed8ef33c04ebcf4bb3f473875ba7aca48c48e62` |
+| Contract | version 2, `sha256:d5121f53f9ac139a0921dcce06f6c83aabf6739890d8d2ba8720365e1ee16ed3` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/chebyshev-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:dbac5ee827090d1d97df2cc0f7bc022e4887d54e3b2e7edc98b4b6727d9a0eb8` |
+| Package | `sha256:4a309d8a864f679ba86918ccbbd4c0ed05b0f742dc10dd1de94c94c240a5cfdb` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

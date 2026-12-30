@@ -92,7 +92,7 @@ jedno lupnutí o síle 16 linkou dvou vzorků s gain jedna polovina. Hodnoty jso
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že pro každý signál, gain a délku linky je energie, která přišla, a energie linky na začátku totéž co energie, která odešla, a energie linky na konci, přičemž energie linky se počítá krát jedna minus čtverec gain, že výstup splňuje rekurenci mezi vstupem a výstupem a že každý referenční případ má uvedené hodnoty. Nic nedokazuje sílu ani zpoždění jedné frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že pro každý signál, gain a délku linky je energie, která přišla, a energie linky na začátku totéž co energie, která odešla, a energie linky na konci, přičemž energie linky se počítá krát jedna minus čtverec gain, že sama smyčka od prázdné linky splňuje v každém vzorku rekurenci mezi vstupem a výstupem, že cvaknutí vyjde hned a pak jednou za každou délku linky v uvedené velikosti, že ticho zeslabí linku za každou její délku o gain a že každý referenční případ má uvedené hodnoty. Nic nedokazuje sílu ani zpoždění jedné frekvence, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -123,11 +123,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:5020e239e87ecad5ffb78ea8871449e6d877ff125d802bf8c9db46d4d1f4850d` |
+| Kontrakt | verze 2, `sha256:7115b18ac5d8fa7e10d2e5ee105716eb2cdb08524836a1d461199dbe5f962f57` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/allpass-filter/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:b45afda1e82920502ef0978081f21a57c6eec031f6ddb88ced442835a67d3ee9` |
+| Balíček | `sha256:c382e64eb30a79590c5b6e3a5c36dc4722f2cf1c55dcec99697df24a3aa6e621` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

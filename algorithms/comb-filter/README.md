@@ -88,7 +88,7 @@ claims:
     readout: Weakest tone (measured)
     expect: { against: Weakest by the two gains, tolerance: 0.001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

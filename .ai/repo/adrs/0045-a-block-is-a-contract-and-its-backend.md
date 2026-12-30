@@ -65,7 +65,7 @@ it can be, and for design by contract.
 7. **A new contract keeps what still fits.** `node.redefine` keeps each parameter the new contract
    accepts and each connection its types accept, names what it removed, and is one undo step for one
    sitting at the editor. `proofs/flow-function/proof.lean` proves that the result is valid, invents
-   no connection, loses nothing that fits, and is maximal.
+   no connection, loses nothing of a graph that is still valid, and refuses each connection it left out.
 8. **A number is a kind of value.** Ports carry a `scalar` with its unit, so a function's single
    result wires into another's single input.
 

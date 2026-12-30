@@ -96,7 +96,7 @@ it was. Set `width` to 1 and nothing changes at all.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over whole numbers, that a window has one median only, that the median lies in any range that holds all but at most half of the window whatever the others are, that it goes along with any rising function, that a window which only rises has its middle value as its median, how the count below a bound changes when one value leaves and one comes, and that every value of the reference cases is the median of its window. Nothing proves that the script's sorted window holds the samples it should, or that the Rhai script computes this model.
+Lean proves, for its own model over whole numbers that keeps the sorted window as the script does, by halving, taking out and putting in, for every signal and every odd width: that the halving ends at the first place whose value is not below the one sought, that the window stays sorted and always holds exactly the samples around the current one, the first and the last repeated beyond the ends, and that every step names the value that left, the one that came, the lowest, the highest and the median of that window; that `changed` counts the samples that are not their median and `moved` is at most the width less one for each sample; that a window has one median only; that the output lies in any range that holds all but at most half of the places of the window, whatever the others hold, an end sample counting once for every place it fills; that the median goes along with any rising function, and is the middle value of a window that only rises; and that the run gives the values of every reference case. Nothing proves that a sample beside a click gets back the value it would have had without it, anything about the values as floats, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -129,11 +129,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:154ccbaa59a39d9060b5f3e64d75974c4116aafd15b8e05c5f3a42a8c535a887` |
+| Contract | version 2, `sha256:19655644519292391c5c2602a41032343b59cd726b2cdc06ea3bb3f98dcd8e08` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/running-median-filter/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:bf29da227c4fbf0b56fe5115996807427050f37e9566b1d77a0ff9133c7e5d3a` |
+| Package | `sha256:bc6b0fdcdf473651b232b71be3394033dfb49b2473bfd78a498582f2ee2fb939` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

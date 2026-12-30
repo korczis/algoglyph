@@ -85,7 +85,7 @@ claims:
     readout: On the left hill (measured)
     expect: { against: Of the area on the left, tolerance: 3 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

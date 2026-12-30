@@ -86,7 +86,7 @@ claims:
     readout: Largest growth of the energy, frequency thrown about
     expect: { below: 1.000001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

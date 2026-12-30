@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "state-variable-filter",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -30,7 +30,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions and for every pull and damping not below zero, that high, the damping times band and low add up to the sample, that the energy in the two integrators changes in a sample by four times the pull times what the input brings less what the damping takes, that it therefore never grows in silence however the pull jumps from sample to sample, that with an input and a damping above zero it grows by at most the pull times the squared sample over the damping, and that every reference case has the outputs stated. Nothing proves which frequencies pass and how strongly, that the pull is the tangent of the frequency, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model over fractions and for every pull and damping not below zero, that high, the damping times band and low add up to the sample, that the three relations have no other solution, that the loop gives these outputs at every sample of a signal, that the energy in the two integrators changes in a sample by four times the pull times what the input brings less what the damping takes, that it therefore never grows in silence however the pull jumps from sample to sample, that with an input and a damping above zero it grows by at most the pull times the squared sample over the damping, and that every reference case has the outputs stated. Nothing proves which frequencies pass and how strongly, that the pull is the tangent of the frequency, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.StateVariableFilter",
@@ -128,13 +128,13 @@
     },
     "complexity": "O(n) for n samples, with two numbers of memory"
   },
-  "declarations_digest": "sha256:61aa0c8d1f0b2ace6a4e2c8f55248c38a2299ef0c60d0ecea7f7a52ae16d0c0c",
+  "declarations_digest": "sha256:aefa87b72fcfb137d587184314ad804f3d92cabb4b74468312d5651d27202bcb",
   "sources": {
-    "entry": "sha256:699cb8a95189f74b131a24f20ac44f7f4fb7e9c978a7348236f221abfbceca35",
-    "rhai": "sha256:423e9e11574debadf1195f23c758d41710c996d0b6609f193933771b28daccaa",
+    "entry": "sha256:862d4bdc7c24e6da51e688026f15a300b1ae82887c6fe5da656b55ed2b3d54f8",
+    "rhai": "sha256:5a3230514fc85f6b23548f6c6ebe4c9689dbb66006b5cffaa07bbc6392825e2d",
     "cases": "sha256:7602843c82669a2a8551a09a72724b399590cc1ab665a55b286551ab04b15751",
-    "readme": "sha256:699cb8a95189f74b131a24f20ac44f7f4fb7e9c978a7348236f221abfbceca35",
-    "lean": "sha256:2af21098521c52ea64ea7c46bd594acef0a182a74866c12a3e4d6d200bb4dea8"
+    "readme": "sha256:862d4bdc7c24e6da51e688026f15a300b1ae82887c6fe5da656b55ed2b3d54f8",
+    "lean": "sha256:6de5df9901ad49c176fbb79ba3fabbefc89950d4d319d7fb6148e202cfd7448d"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -160,7 +160,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/state-variable-filter/algorithm.lean",
-      "digest": "sha256:2af21098521c52ea64ea7c46bd594acef0a182a74866c12a3e4d6d200bb4dea8",
+      "digest": "sha256:6de5df9901ad49c176fbb79ba3fabbefc89950d4d319d7fb6148e202cfd7448d",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -185,7 +185,11 @@
     {
       "version": 1,
       "digest": "sha256:61aa0c8d1f0b2ace6a4e2c8f55248c38a2299ef0c60d0ecea7f7a52ae16d0c0c"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:aefa87b72fcfb137d587184314ad804f3d92cabb4b74468312d5651d27202bcb"
     }
   ],
-  "digest": "sha256:567c7a80d4d7fe3b707f828ae871e8c2c710984facaffee0ec84801774d75d35"
+  "digest": "sha256:909911db1bbd5fb3ba24dbc9fbaad66c93fd289f05caea6d1f0331bc22db1046"
 }

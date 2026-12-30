@@ -88,7 +88,7 @@ claims:
     readout: Largest miss of a tone
     expect: { below: 0.0001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

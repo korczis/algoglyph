@@ -184,8 +184,8 @@ const control = (p: ContractParam): ParamDef => (p.kind === 'select'
 /** What is connected, as the lab reads it: plain numbers. */
 export function toWire(v: Value): Wire {
   if (v.kind === 'series') return { values: Array.from(v.values), start: v.index.start, step: v.index.step };
-  if (v.kind === 'scalar') return v.value;
-  throw new Error(`a ${v.kind} has no wire`);
+  if (v.kind !== 'scalar') throw new Error(`a ${v.kind} has no wire`);
+  return v.value;
 }
 
 /** A port's value from the lab's answer, in the port's own units. */

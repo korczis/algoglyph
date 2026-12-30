@@ -103,7 +103,7 @@ sudý řád začíná na dně vlny. Změň `order` na 3 a ustálí se u 1.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad libovolným komutativním okruhem, že čtverce velikostí jmenovatelů sekcí se pro řády dva a tři vynásobí na konstantu krát 1 + e²T(w)², že T je na okraji pro každý řád 1, že T(w)² a (1 - w²)U(w)² dají pro každý řád v součtu 1, takže žádná vlna v pásmu není vyšší než jiná, že transponovaný tvar dává totéž co rovnice a splňuje ji jen výstup, že výstup váženého součtu je vážený součet výstupů a že filtry prvního a třetího řádu v referenčních případech dají přesně uvedené zlomky. Nic nedokazuje velikosti nad třetím řádem, stabilitu sekce, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model návrhu a smyčky skriptu nad libovolným uspořádaným tělesem, že pro každý řád n, u dolní i horní propusti, navržený řetězec vydělí druhou mocninu síly tónu číslem 1 + e²T(w)², a to i se snížením u sudého řádu, kde T je Čebyševův polynom daného řádu a w tangens polovičního úhlu tónu děleno okrajem pásma, u horní propusti obráceně; že tento zákon zůstává v pásmu mezi 1 / (1 + e²) a jedničkou; že T je střídavě jedna a minus jedna v n + 1 bodech, které klesají od jedné k minus jedné, a na okraji je jedna, takže všechny vlny dosáhnou stejné výšky; že každý pól každé sekce návrhu leží uvnitř jednotkové kružnice; že tón vynásobený číslem, které pro něj dávají oba polynomy sekce, splňuje její rovnici; že smyčka, která vede vzorek po vzorku všemi sekcemi v transponovaném tvaru, dává totéž co rovnice jednotlivých sekcí použité po řadě na celý signál; že rovnici splňuje jen výstup a že výstupy vážených součtů jsou vážené součty výstupů; a že filtry řádu jedna a tři v referenčních případech dávají přesně uvedené zlomky. Siny, odmocniny a mocniny se zlomkem v exponentu jsou čísla s uvedenými vlastnostmi: otočení o velikosti jedna, jehož mocniny se kloní doprava, dokud n-tá nestojí svisle, číslo větší než jedna, jehož n-tá mocnina je 1/e plus odmocnina z 1/e² + 1, a snížení, jehož druhá mocnina krát 1 + e² je jedna. Nic nedokazuje, že skutečné funkce tyto vlastnosti mají, že číslo okraje je tangens, že se výstup tónu, který začíná prvním vzorkem, blíží ustálenému, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -135,11 +135,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:b7a5317fe40876435b0f3d4c0ed8ef33c04ebcf4bb3f473875ba7aca48c48e62` |
+| Kontrakt | verze 2, `sha256:d5121f53f9ac139a0921dcce06f6c83aabf6739890d8d2ba8720365e1ee16ed3` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/chebyshev-filter/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:dbac5ee827090d1d97df2cc0f7bc022e4887d54e3b2e7edc98b4b6727d9a0eb8` |
+| Balíček | `sha256:4a309d8a864f679ba86918ccbbd4c0ed05b0f742dc10dd1de94c94c240a5cfdb` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

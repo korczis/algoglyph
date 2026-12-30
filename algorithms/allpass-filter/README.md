@@ -85,7 +85,7 @@ claims:
     readout: Energy out for energy in
     expect: { value: 100, tolerance: 0.001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

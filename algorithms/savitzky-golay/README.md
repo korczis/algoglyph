@@ -85,7 +85,7 @@ claims:
     readout: Narrowest peak, without noise
     expect: { value: 0.896, tolerance: 0.001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

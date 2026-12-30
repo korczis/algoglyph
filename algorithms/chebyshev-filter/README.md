@@ -87,7 +87,7 @@ claims:
     readout: Noise off the law within the band, at most
     expect: { value: 0, tolerance: 0.99 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

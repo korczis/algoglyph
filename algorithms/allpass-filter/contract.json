@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "allpass-filter",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -30,7 +30,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions, that for every signal, gain and length of the line the energy that came in and that of the line at the start are the energy that went out and that of the line at the end, the line's counted one less the squared gain times, that the output obeys the recursion between input and output, and that every reference case has the values stated. Nothing proves the strength or the delay of a single frequency, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model over fractions, that for every signal, gain and length of the line the energy that came in and that of the line at the start are the energy that went out and that of the line at the end, the line's counted one less the squared gain times, that the loop itself, from an empty line, obeys the recursion between input and output at every sample, that a click comes out at once and then once in every length of the line with the sizes stated, that silence weakens the line by the gain in every length, and that every reference case has the values stated. Nothing proves the strength or the delay of a single frequency, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.AllpassFilter",
@@ -124,13 +124,13 @@
     },
     "complexity": "O(n) for n samples, in memory for one line of delay"
   },
-  "declarations_digest": "sha256:b8a69172fa04a7080fe6666bae4e12d86e2f92e7a6d55f501cf8d4cb88c289eb",
+  "declarations_digest": "sha256:fb9a5149ccf769d9e6a3d6757f42d7bf60c3391d813f5c4bff515ef46bd12304",
   "sources": {
-    "entry": "sha256:20abbdd1e97001a72422e88184ab58a72dba4a9b39e806ee4fc8e6933df1408c",
-    "rhai": "sha256:b45afda1e82920502ef0978081f21a57c6eec031f6ddb88ced442835a67d3ee9",
+    "entry": "sha256:f4d20481655075f2a3e681082b4f9e570fc9e28104e20e643cb027eeb2b627fe",
+    "rhai": "sha256:c382e64eb30a79590c5b6e3a5c36dc4722f2cf1c55dcec99697df24a3aa6e621",
     "cases": "sha256:ce35537adba8b575beb81513fab9a6351ed4798eceeb789b418b5915cae19061",
-    "readme": "sha256:20abbdd1e97001a72422e88184ab58a72dba4a9b39e806ee4fc8e6933df1408c",
-    "lean": "sha256:c62e5bff291d77b3df660eb80c11f654f74800890fccab41a9a6c851f48bfbd2"
+    "readme": "sha256:f4d20481655075f2a3e681082b4f9e570fc9e28104e20e643cb027eeb2b627fe",
+    "lean": "sha256:9f6b9824a6911a33d04374066246810319a6b6672d89d9e24906af198546e95a"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -156,7 +156,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/allpass-filter/algorithm.lean",
-      "digest": "sha256:c62e5bff291d77b3df660eb80c11f654f74800890fccab41a9a6c851f48bfbd2",
+      "digest": "sha256:9f6b9824a6911a33d04374066246810319a6b6672d89d9e24906af198546e95a",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -181,7 +181,11 @@
     {
       "version": 1,
       "digest": "sha256:b8a69172fa04a7080fe6666bae4e12d86e2f92e7a6d55f501cf8d4cb88c289eb"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:fb9a5149ccf769d9e6a3d6757f42d7bf60c3391d813f5c4bff515ef46bd12304"
     }
   ],
-  "digest": "sha256:5020e239e87ecad5ffb78ea8871449e6d877ff125d802bf8c9db46d4d1f4850d"
+  "digest": "sha256:7115b18ac5d8fa7e10d2e5ee105716eb2cdb08524836a1d461199dbe5f962f57"
 }

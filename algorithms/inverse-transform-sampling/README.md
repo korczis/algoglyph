@@ -88,7 +88,7 @@ claims:
     readout: Gap times the root of the numbers
     expect: { value: 1, tolerance: 1 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

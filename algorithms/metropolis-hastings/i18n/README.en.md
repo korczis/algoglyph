@@ -100,7 +100,7 @@ and 0. Set `right` to 0.75 and see how the chances change though the weights do 
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions, that of two flows let through by the chance exactly as much goes one way as the other, namely the smaller of the two, that walkers standing on a ring as the weights say stand on it in the same way after a step of all of them, for every ring, all weights not below 0 and every chance to propose the right neighbour, and that every reference case goes through the states stated with the chances stated. Nothing proves that a walk from one start comes to the weights or how long it takes, anything about the source of the numbers or about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions, every ring, all weights not below 0 and every chance to propose the right neighbour, that of two flows let through by the chance exactly as much goes one way as the other, namely the smaller of the two, that one step of the walk itself, counted over all pairs of evenly spread numbers of a grid that every chance divides, keeps walkers standing on the ring as the weights say, that every ring has such grids, that a walk with both proposals possible never comes to a state of weight 0, and that every reference case goes through the states stated with the chances stated. Nothing proves that a walk from one start comes to the weights or how long it takes, that the weights are kept by numbers drawn otherwise, anything about the counts of visits, about rounding or about the walk of the picture, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -132,11 +132,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:48f3d4d3cf31e0baf58ef302e5f80e7f00d6a5aceefe8d0b4cf1d6c105703600` |
+| Contract | version 2, `sha256:ec23e1f6260b05438a30f14eab825df8b091d63807722650290f8cf98a3d4e82` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/metropolis-hastings/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:eea14cf55fec0841c48ee97a0015e2a494678aec43d83797996c3b39dbb44346` |
+| Package | `sha256:56370a2f4cf8cf3e00d21e09301940772ea31eff6a5c1b7afdc883d2d510a8ed` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

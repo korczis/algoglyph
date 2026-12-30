@@ -96,7 +96,7 @@ níže, schod z 1 na 9 s jedním lupancem 30 a jedním -20. Oba zmizí a schod j
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad celými čísly, že okno má jen jeden medián, že medián leží v každém rozsahu, který drží okno až na nejvýš polovinu, ať jsou ostatní hodnoty jakékoli, že jde s každou rostoucí funkcí, že okno, které jen roste, má za medián svou prostřední hodnotu, jak se změní počet hodnot pod mezí, když jedna odejde a jedna přijde, a že každá hodnota referenčních případů je mediánem svého okna. Nic nedokazuje, že seřazené okno skriptu drží vzorky, které má, ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad celými čísly, který udržuje seřazené okno stejně jako skript, tedy půlením, vyjmutím a vložením, a pro každý signál a každou lichou šířku: že půlení skončí na prvním místě, jehož hodnota není menší než hledaná, že okno zůstává seřazené a drží vždy právě vzorky kolem toho současného, přičemž za okraji se opakuje první a poslední, a že každý krok uvádí hodnotu, která odešla, tu, která přišla, a nejnižší hodnotu, nejvyšší hodnotu a medián tohoto okna; že `changed` počítá vzorky, které se od svého mediánu liší, a `moved` je na každý vzorek nejvýš šířka bez jedné; že okno má jen jeden medián; že výstup leží v každém rozsahu, do kterého padnou všechna místa okna až na nejvýš polovinu, ať je na těch ostatních cokoli, přičemž krajní vzorek se počítá za každé místo, které zaplní; že medián jde s každou rostoucí funkcí a v okně, které jen roste, je to prostřední hodnota; a že běh dá hodnoty každého referenčního případu. Nic nedokazuje, že vzorek vedle lupnutí dostane zpět hodnotu, kterou by měl bez něj, cokoli o hodnotách v plovoucí čárce ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -129,11 +129,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:154ccbaa59a39d9060b5f3e64d75974c4116aafd15b8e05c5f3a42a8c535a887` |
+| Kontrakt | verze 2, `sha256:19655644519292391c5c2602a41032343b59cd726b2cdc06ea3bb3f98dcd8e08` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/running-median-filter/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:bf29da227c4fbf0b56fe5115996807427050f37e9566b1d77a0ff9133c7e5d3a` |
+| Balíček | `sha256:bc6b0fdcdf473651b232b71be3394033dfb49b2473bfd78a498582f2ee2fb939` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

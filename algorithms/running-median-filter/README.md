@@ -88,7 +88,7 @@ claims:
     setup:
       params: { clicks: 0 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

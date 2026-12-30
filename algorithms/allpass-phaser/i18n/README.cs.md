@@ -99,7 +99,7 @@ jedno lupnutí o síle 8 dvěma články, zatímco gain jde z 0 na polovinu a zp
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že u každého vzorku a pro jakýkoli počet článků je energie, která do řetězu přišla, minus energie, která odešla, rovna jedné minus čtverec gain, krát to, co články získaly, že řetěz se stálým gain proto žádnému signálu nic neubere ani nepřidá, že pohyblivý gain zůstane mezi low a high a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že se energie zachová i za pohybu gain, což neplatí, kde stojí zářezy, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že u každého vzorku a pro jakýkoli počet článků je energie, která do řetězu přišla, minus energie, která odešla, rovna jedné minus čtverec gain, krát to, co články získaly, že řetěz se stálým gain proto žádnému signálu nic neubere ani nepřidá, že celý phaser i s pohyblivým gain je vzorek a mix krát to, co ze signálu udělají články jeden po druhém, že pohyblivý gain zůstane mezi low a high a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, že se energie zachová i za pohybu gain, což neplatí, kde stojí zářezy, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -130,7 +130,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:83111e136177bc4b062022148f1723fa5d9f39a696ca0ca5bb16a360a8c99c50` |
+| Kontrakt | verze 2, `sha256:064d9d4bb61ffa8f907428fe03cc332f819347f84b08be26ad96fa3fcd47be5d` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/allpass-phaser/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

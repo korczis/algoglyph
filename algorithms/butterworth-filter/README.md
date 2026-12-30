@@ -88,7 +88,7 @@ claims:
     setup:
       params: { order: 8 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

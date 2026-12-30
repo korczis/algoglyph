@@ -93,7 +93,7 @@ claims:
     readout: Kept from round to round (measured)
     expect: { against: Square of the bond, tolerance: 0.02 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

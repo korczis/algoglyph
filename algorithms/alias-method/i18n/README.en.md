@@ -99,7 +99,7 @@ beyond the 0.4 its own entry keeps, and draws entry 3.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over whole numbers, that filling a column moves weight between the table and the entries and makes none, that an entry with a column's worth or more can always pay for one and is not overdrawn, that among entries with a column's worth each on average one has that much, that the average stays so after a step, and that in every reference case each entry has exactly its share of the table. Nothing proves anything about rounding, about the source of the random numbers, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions that fills the columns from two stacks and draws as the script does, for any weights from 0 on that are not all 0: that a round of the loop makes no weight and loses none, that the loop never gets stuck and ends within as many rounds as there are entries, that the finished table has exactly one column for every entry, each with a part of its own from 0 to 1 and an entry of the list on top, and gives every entry exactly its scaled weight; that a number from 0 to 1 falls in one column and gives its own entry on the first part of it and the other on the rest; that the lengths that give an entry add up to its share of the weights, so that an entry without weight is never drawn; and that in every reference case each entry has exactly its share of the table. The tables of the cases were written apart and may pair the entries in another way. Nothing proves anything about rounding, that the numbers given are even and independent, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -132,11 +132,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:491474b78ce5a6fe80da7d7eceeaf6e9ba56896426dcbee1320f0410d735326e` |
+| Contract | version 2, `sha256:e693edead9d83aad68b59dd47eab43204dc568c5f78a0881240e2b69d4bb3b07` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/alias-method/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:4a682020962dc536e3c5fee77cb14460da19d5181315f7adc1f7988673fd339d` |
+| Package | `sha256:45d1de88116b316439e3f73430a2ba23c80317f52425b3e7bea6c27e421c6a72` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

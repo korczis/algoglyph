@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "bilinear-transform",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -31,7 +31,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions, that for every polynomial, every pull but nothing and every q but -1 the transformed polynomial at q is the first one at the s that belongs to it, times one factor that is the same above and below the line, that the number of coefficients stays, that every point to the left of the axis of the s plane goes inside the unit circle and the axis onto it, and that every reference case has the coefficients stated. Nothing proves that the pull is the tangent of a frequency's angle, how the other frequencies are squeezed, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model of the script's loop over any ordered field, that after every power taken both polynomials are the part taken so far with s replaced, cleared of one common factor, with a short polynomial above the line filled up with zeros by the loop; that for a pull above zero and coefficients below the line that are not negative and not all zero the number divided by is above zero; that at every q of the complex plane but -1 the two polynomials returned are the analog ones at the s that belongs to q, times one common number that is not zero, so that for real q the fraction of the two is the same; that the tone with the half angle's tangent t lies on the unit circle and belongs to the analog tone t over pull; that when every pole of the analog filter lies to the left of the axis and the last coefficient below the line is above zero every pole of the digital filter lies inside the unit circle; that both lists returned are as long as the polynomial below the line; and that every reference case has the coefficients stated. Nothing proves that the pull is the tangent of the wanted frequency's angle, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.BilinearTransform",
@@ -124,13 +124,13 @@
     },
     "complexity": "O(m²) for a filter of order m"
   },
-  "declarations_digest": "sha256:e8d50f765d61beac27c88cc75c5211f3ce61f10b55a9024551580d8e3a1cef66",
+  "declarations_digest": "sha256:d80417c6d9f754305b728b54930126246a4a9493eb9c9dd61b50101ea9c566a9",
   "sources": {
-    "entry": "sha256:c7abdf9b3fba997c5cba47e927f0ced3da4588e27c91cc33e27e26ed4f173227",
-    "rhai": "sha256:8986f6b24c2fb4c8ee71cb190caacfbf918d12d14fa5e7bc34ef6d5c47b36c21",
+    "entry": "sha256:64b0a519bc6d59ad7c035aee7fec0cf5a78f33af7295aae39b87d0bda7a15e75",
+    "rhai": "sha256:c224612dd68edadebda48493da1ff3a21f9a0fd8601ea9b9a294f90624945250",
     "cases": "sha256:15bc1abc4fadce8ccd711907ee190cad61aa822736abdc86dfde0e26c374ce96",
-    "readme": "sha256:c7abdf9b3fba997c5cba47e927f0ced3da4588e27c91cc33e27e26ed4f173227",
-    "lean": "sha256:c1967f586f622e501cf21f53d5230b7922cf2e14fc1817b35c4f1c848cbc6c9b"
+    "readme": "sha256:64b0a519bc6d59ad7c035aee7fec0cf5a78f33af7295aae39b87d0bda7a15e75",
+    "lean": "sha256:023ba34f191b6e57d7e5fd04ba6d37544f76f85debbce318dab11e05119f7977"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -157,7 +157,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/bilinear-transform/algorithm.lean",
-      "digest": "sha256:c1967f586f622e501cf21f53d5230b7922cf2e14fc1817b35c4f1c848cbc6c9b",
+      "digest": "sha256:023ba34f191b6e57d7e5fd04ba6d37544f76f85debbce318dab11e05119f7977",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -182,7 +182,11 @@
     {
       "version": 1,
       "digest": "sha256:e8d50f765d61beac27c88cc75c5211f3ce61f10b55a9024551580d8e3a1cef66"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:d80417c6d9f754305b728b54930126246a4a9493eb9c9dd61b50101ea9c566a9"
     }
   ],
-  "digest": "sha256:2938db39dbe34ad7f4b0a54807baba5b881d6bbf59e62b21f8076624ddc446e1"
+  "digest": "sha256:36a9e074f1584ee86e363f54c0c41768f37b8e8f670b72121853cf9208eab90d"
 }

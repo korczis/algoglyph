@@ -83,7 +83,7 @@ claims:
     readout: Within a tenth of the way after
     expect: { value: 123, tolerance: 30 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

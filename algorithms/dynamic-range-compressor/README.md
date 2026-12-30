@@ -83,7 +83,7 @@ claims:
     readout: 63 % of the way after (measured)
     expect: { value: 10, tolerance: 0.2 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

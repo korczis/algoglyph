@@ -88,7 +88,7 @@ claims:
     readout: Tone at the edge after both
     expect: { against: Square of its strength after one, tolerance: 0.001 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

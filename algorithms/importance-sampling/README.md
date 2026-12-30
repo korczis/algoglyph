@@ -91,7 +91,7 @@ claims:
     readout: Plain draws that one is worth
     expect: { against: By the formula, tolerance: 700 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

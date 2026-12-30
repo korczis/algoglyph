@@ -86,7 +86,7 @@ claims:
     readout: Misfit of the places kept
     expect: { value: 1, tolerance: 1.2 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

@@ -97,7 +97,7 @@ shares to 0 and the two columns are the same.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions with levels in decibels, that a level up to the threshold is not turned down, that above it a ratio's worth more coming in is one decibel more going out, that what comes in louder never goes out softer for a ratio of one or more, that the reduction in force never leaves the range between where it was and where it is going, that under one level its distance from the goal shrinks by the share kept at every sample, and that every reference case has the reductions stated. Nothing proves the script's logarithm, how times relate to shares, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions with levels in decibels: of the curve, that a level up to the threshold is not turned down, that above it a ratio's worth more coming in is one decibel more, and that a louder level is not given a softer one for a ratio of one or more; of the loop over the samples, that the reduction in force moves towards its goal and never past it, is never negative and never above the largest asked for, that on a level that stays its distance from the goal shrinks at every sample by the share chosen at the first, attack or release, so that with shares below one it comes as near to the curve as one likes, and that of two signals the one with the higher levels never has the smaller reduction. If the gain of a reduction lies from 0 to 1, no sample goes out larger than it came in or with the other sign. Every reference case has the reductions stated. A quiet sample after a loud one is still turned down; what is proved of quiet levels is about the curve. Nothing proves the script's logarithm and power, how times relate to shares, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -129,11 +129,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:9095f5e8dd6c14d7b00750f4a58f0afc4edb8ee5f9ea8053fe1510d789e9ed84` |
+| Contract | version 2, `sha256:a066f80792ac7e841a61d1d7b298cfcae8e6e2aa79b3078c0d2ddf171e1046e1` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/dynamic-range-compressor/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:04337d28379e69aae403443c6e213cc69165f1b431f37d7fe0de878bf7429dbe` |
+| Package | `sha256:4872ee605dfe95b2293f5df1b2f6df50b5d34eb8047d196341e921d2c5ddcf82` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

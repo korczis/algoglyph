@@ -98,7 +98,7 @@ po čtyřech vzorcích při 8 vzorcích za sekundu. Hustota je 0,458, 0,806 a 0,
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že převod motýlky, jejichž otáčivé činitele mají délku jedna, vydá tolik čísel, kolik jich dostal, a přesně jejich počet krát energii, pro každou hloubku a všechny hodnoty, a že každý referenční případ, s úseky o dvou nebo čtyřech vzorcích, má uvedenou hustotu. Nic nedokazuje, že otáčivé činitele skriptu jsou pro delší úseky ty správné, že tón skončí na svém místě, jak moc průměr odhad uklidní, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad jakýmkoli tělesem, tedy i pro reálná čísla: že přerovnání vzorků a stupně motýlků, jak je má skript, dají na každé frekvenci prostý součet přes vzorky, a to pro každou délku úseku, která je mocninou dvou; že u reálných vzorků mají frekvence a její zrcadlový obraz stejnou velikost; že první polovina s oběma kraji, v níž se vše kromě krajů počítá dvakrát, proto nese celou energii; a že pro každý posun, každé okno a každý počet úseků je hustota sečtená přes frekvence průměrem energií úseků pod oknem, z nichž každá je vydělená energií okna. Úseky začínají vždy o posun dál a je jich tolik, kolik se vejde. Sinus a kosinus se nepočítají: předpokládá se, že otáčivé činitele mají délku jedna, že druhá mocnina každého je ten předchozí a že první dva jsou 1 a -1. Každý referenční případ, s úseky o dvou nebo čtyřech vzorcích, má uvedenou hustotu. Nic nedokazuje, že sinus a kosinus skriptu jsou až na zaokrouhlení takové činitele, jak moc průměr odhad uklidní, která frekvence se označí za nejsilnější, ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -129,11 +129,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:0d677fdf2d93ef6e85e6347fd7db52f3d5bba32568aec9ad10c91d2cb752ffc1` |
+| Kontrakt | verze 2, `sha256:7f660cdd6684f11ecd5d20ed5c190f79caa3805764097d3f15ed691d337ea9cb` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/welch-psd/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:045be99964ecf5dbd62a8a335838bde537fb5de1ded48ee7b1a311824f0fb36b` |
+| Balíček | `sha256:af6fac65f68be83cba11fab6868f2719d2795a03c705ff26d4532927a89f2d3a` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

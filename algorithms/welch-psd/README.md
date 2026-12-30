@@ -91,7 +91,7 @@ claims:
     readout: Mean density of the noise
     expect: { value: 2, tolerance: 0.02 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

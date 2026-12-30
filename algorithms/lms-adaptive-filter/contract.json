@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "lms-adaptive-filter",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -30,7 +30,7 @@
       "formal": {
         "lean": "algorithm.lean",
         "relation_to_rhai": "model-only",
-        "scope": "Lean proves, for its own model over fractions and the plain rule, that asked again at once the filter is wrong by the old error times one less the step times the power, that when the wanted signal is itself such a weighted sum the squared distance to its weights falls by the step times two less the step times the power, times the squared error, that no sample therefore takes the weights further away while step times power is at most two, and that every reference case has the errors and the last weights stated. Nothing proves how fast the weights arrive, what noise does to them, anything about rounding, or that the Rhai script computes this model.",
+        "scope": "Lean proves, for its own model over fractions and the plain rule, that asked again at once the filter is wrong by the old error times one less the step times the power, that when the wanted signal is itself such a weighted sum the squared distance to its weights falls by the step times two less the step times the power, times the squared error, that over a whole signal the loop itself brings the distance down by exactly the sum of these amounts, that it therefore never ends further away while step times power is at most two, and that every reference case has the errors and the last weights stated. Nothing proves how fast the weights arrive, what noise does to them, anything about rounding, or that the Rhai script computes this model.",
         "case_theorems": {
           "file": "cases.lean",
           "namespace": "Algoglyph.LmsAdaptiveFilter",
@@ -138,13 +138,13 @@
     },
     "complexity": "O(n · t) for n samples and t weights"
   },
-  "declarations_digest": "sha256:1738b02aa5759c896488c4c4b5549b6839cbe06d1f6d9693070e3cc874fdd8f5",
+  "declarations_digest": "sha256:87c14c182225996c2273ccdc10c87a83c3b0dc5d381aa63170806d4b56ff3020",
   "sources": {
-    "entry": "sha256:3c42ca72fec6dffa208d63061123d638d11b708249787556136fb41a4ea52334",
-    "rhai": "sha256:74a350fa4bcea40cf50ef72ecb36f148cd58eacafac43a0d8635fb17b93ab4fd",
+    "entry": "sha256:c5d9298b1675f6e2f541963d57e07ce523be8d88ad99b4924de1cced1d9c0374",
+    "rhai": "sha256:114e0eeb8842b7cb50662ebed3f2f840566c4bf02577e9ff569606bac7687862",
     "cases": "sha256:9b50eb617428a779b7c50e961ac8171f5afb0fcadac0c203ddf4cb6e6f5a82ae",
-    "readme": "sha256:3c42ca72fec6dffa208d63061123d638d11b708249787556136fb41a4ea52334",
-    "lean": "sha256:22b54350373cc0cec336ae72cb018f9a589b3775ed8a8d3385fb9843cfc1cf8e"
+    "readme": "sha256:c5d9298b1675f6e2f541963d57e07ce523be8d88ad99b4924de1cced1d9c0374",
+    "lean": "sha256:2e73caea257364d0b42a613d01c1ab34e437a0140d065962ece493d5927e5c12"
   },
   "versions": {
     "entry_schema": "algoglyph.entry/v2",
@@ -170,7 +170,7 @@
   "evidence": {
     "lean": {
       "file": "algorithms/lms-adaptive-filter/algorithm.lean",
-      "digest": "sha256:22b54350373cc0cec336ae72cb018f9a589b3775ed8a8d3385fb9843cfc1cf8e",
+      "digest": "sha256:2e73caea257364d0b42a613d01c1ab34e437a0140d065962ece493d5927e5c12",
       "sorry_free": true,
       "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
     },
@@ -195,7 +195,11 @@
     {
       "version": 1,
       "digest": "sha256:1738b02aa5759c896488c4c4b5549b6839cbe06d1f6d9693070e3cc874fdd8f5"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:87c14c182225996c2273ccdc10c87a83c3b0dc5d381aa63170806d4b56ff3020"
     }
   ],
-  "digest": "sha256:4745e508e3f8f7039e1b6b90abd80a330430a08a98e7893e41faf17791b8bd1c"
+  "digest": "sha256:e52f172fd421003bad581c4119120433a58c7f3925d2c25fff6ebad22c7472d3"
 }

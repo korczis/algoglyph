@@ -99,7 +99,7 @@ below, one click of 8 through two stages while the gain goes from 0 to a half an
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions, that for every sample and any number of stages the energy that came into the chain less the energy that went out is one less the squared gain times what the stages gained, that a chain whose gain stands still therefore loses nothing and makes nothing over any signal, that the moving gain stays between low and high, and that every reference case has the values stated. Nothing proves that energy is kept while the gain moves, which is not so, where the notches stand, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model over fractions, that for every sample and any number of stages the energy that came into the chain less the energy that went out is one less the squared gain times what the stages gained, that a chain whose gain stands still therefore loses nothing and makes nothing over any signal, that the whole phaser, its gain moving, is the sample and the mix of what the stages make of the signal one after the other, that the moving gain stays between low and high, and that every reference case has the values stated. Nothing proves that energy is kept while the gain moves, which is not so, where the notches stand, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -130,7 +130,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:83111e136177bc4b062022148f1723fa5d9f39a696ca0ca5bb16a360a8c99c50` |
+| Contract | version 2, `sha256:064d9d4bb61ffa8f907428fe03cc332f819347f84b08be26ad96fa3fcd47be5d` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/allpass-phaser/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

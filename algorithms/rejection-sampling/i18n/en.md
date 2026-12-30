@@ -61,7 +61,7 @@ Say what happens when the curve rises above the box.
 
 ## misconception.thrown-away-spoils
 
-The tries thrown away are not a mistake that spoils the result; the values kept are drawn exactly from the curve.
+The tries thrown away are not a mistake that spoils the result; under a box that covers the curve, and with even and independent numbers, the values kept follow it exactly.
 
 ## misconception.area-of-one
 

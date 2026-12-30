@@ -57,10 +57,10 @@ Co se vložilo, zůstává v lince. U každého vzorku se linka čte `late` vzor
 
 ## Složitost
 
-**O(n) pro n vzorků, v paměti na nejdelší zpoždění**
+**O(n) pro n vzorků; skript drží vše, co vložil do linky, a stačilo by nejdelší zpoždění**
 
 Čtyři součiny na vzorek, ať je zpoždění jakékoli: dva na čtení mezi vzorky a jeden na každý zisk. Hledání
-místa na trojúhelníku se nepočítá. Paměť roste s nejdelším zpožděním.
+místa na trojúhelníku se nepočítá. Potřebná paměť roste s nejdelším zpožděním; skript drží všechny vzorky.
 
 ## Cíle učení
 
@@ -129,7 +129,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:858cc1f72b62b4cdba179d4f651821f0e4df7c479c9e38b0bcd1b5a6ecbccb6e` |
+| Kontrakt | verze 2, `sha256:ec0f9b66405f3b4923ea7dd39131cdbf78e7ee64c3262c22c81400092809f168` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/flanger-chorus/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

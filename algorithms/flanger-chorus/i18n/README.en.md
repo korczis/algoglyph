@@ -57,10 +57,10 @@ What was fed in is kept in a line. For every sample the line is read `late` samp
 
 ## Complexity
 
-**O(n) for n samples, in memory for the longest delay**
+**O(n) for n samples; the script keeps all it has fed in, and the longest delay would do**
 
 Four products for each sample, whatever the delay: two to read between the samples and one for each gain.
-Finding the place on the triangle is not counted. The memory grows with the longest delay.
+Finding the place on the triangle is not counted. The memory needed grows with the longest delay; the script keeps every sample.
 
 ## Learning objectives
 
@@ -129,7 +129,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:858cc1f72b62b4cdba179d4f651821f0e4df7c479c9e38b0bcd1b5a6ecbccb6e` |
+| Contract | version 2, `sha256:ec0f9b66405f3b4923ea7dd39131cdbf78e7ee64c3262c22c81400092809f168` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/flanger-chorus/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

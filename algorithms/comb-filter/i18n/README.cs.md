@@ -93,7 +93,7 @@ Nastav `forward` na -0,5 a lupnutí vyjde samotné.
 
 Lean dokazuje model algoritmu, ne tento skript v Rhai; skript je otestován na shodu s nezávislým orákulem a referenčními případy.
 
-Lean dokazuje pro vlastní model nad zlomky, že pro každý signál, oba zisky a každou linku druhý hřeben s prohozenými zisky opačného znaménka vrátí signál přesně, že za každou hodnotu dovnitř jde jedna ven, že výstup splňuje rekurenci mezi vstupem a výstupem a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, kde zuby leží a jak jsou vysoké, že výstup zůstane omezený, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
+Lean dokazuje pro vlastní model nad zlomky, že pro každý signál, oba zisky a každou linku druhý hřeben s prohozenými zisky opačného znaménka vrátí signál přesně, když obě začnou se stejnou linkou, že za každou hodnotu dovnitř jde jedna ven, že sama smyčka od prázdné linky splňuje v každém vzorku rekurenci mezi vstupem a výstupem, že výstup je tedy vstup a jeho ozvěny s uvedenými vahami a že každý referenční případ má uvedené hodnoty. Nic nedokazuje, kde zuby leží a jak jsou vysoké, že výstup zůstane omezený, cokoli o zaokrouhlování ani to, že skript v Rhai počítá tento model.
 
 ## Poznámky pro výuku
 
@@ -124,11 +124,11 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 1, `sha256:2004756c9ec195698f89968867d9d9f633c7e76a4be3ce2aa2961d4f07b91bea` |
+| Kontrakt | verze 2, `sha256:f794c16c4b16df126179ff9b0d98fe362ed6fc7556930bda599c20b6e73e9e92` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/comb-filter/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Audit v prohlížeči | `scripts/lib/audit-contract.mjs` |
 | Brána | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Balíček | `sha256:c71cb46750df210199e88864d1e2b8d1f9c83e05071f02091b918ea23536609f` |
+| Balíček | `sha256:cba1b616e0f9c71293ad185e3b33fee07720093db8d7608d8a5a9d4f3bb13d6a` |
 | Text tohoto dokumentu | Koncept: napsal agent (Claude Opus 5.6) |

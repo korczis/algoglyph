@@ -97,7 +97,7 @@ value is fed back.
 
 Lean proves a model of the algorithm, not this Rhai script; the script is conformance-tested against the independent oracle and the reference cases.
 
-Lean proves, for its own model over fractions, that for every polynomial, every pull but nothing and every q but -1 the transformed polynomial at q is the first one at the s that belongs to it, times one factor that is the same above and below the line, that the number of coefficients stays, that every point to the left of the axis of the s plane goes inside the unit circle and the axis onto it, and that every reference case has the coefficients stated. Nothing proves that the pull is the tangent of a frequency's angle, how the other frequencies are squeezed, anything about rounding, or that the Rhai script computes this model.
+Lean proves, for its own model of the script's loop over any ordered field, that after every power taken both polynomials are the part taken so far with s replaced, cleared of one common factor, with a short polynomial above the line filled up with zeros by the loop; that for a pull above zero and coefficients below the line that are not negative and not all zero the number divided by is above zero; that at every q of the complex plane but -1 the two polynomials returned are the analog ones at the s that belongs to q, times one common number that is not zero, so that for real q the fraction of the two is the same; that the tone with the half angle's tangent t lies on the unit circle and belongs to the analog tone t over pull; that when every pole of the analog filter lies to the left of the axis and the last coefficient below the line is above zero every pole of the digital filter lies inside the unit circle; that both lists returned are as long as the polynomial below the line; and that every reference case has the coefficients stated. Nothing proves that the pull is the tangent of the wanted frequency's angle, anything about rounding, or that the Rhai script computes this model.
 
 ## Teaching notes
 
@@ -128,11 +128,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:2938db39dbe34ad7f4b0a54807baba5b881d6bbf59e62b21f8076624ddc446e1` |
+| Contract | version 2, `sha256:36a9e074f1584ee86e363f54c0c41768f37b8e8f670b72121853cf9208eab90d` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/bilinear-transform/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:8986f6b24c2fb4c8ee71cb190caacfbf918d12d14fa5e7bc34ef6d5c47b36c21` |
+| Package | `sha256:c224612dd68edadebda48493da1ff3a21f9a0fd8601ea9b9a294f90624945250` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

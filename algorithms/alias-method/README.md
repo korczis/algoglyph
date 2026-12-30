@@ -86,7 +86,7 @@ claims:
     readout: By a walk along the running sums
     expect: { value: 6, tolerance: 0.1 }
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
