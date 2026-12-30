@@ -4,7 +4,8 @@
 import * as echarts from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import { describe, expect, it } from 'vitest';
-import { chartOption, drawChart } from '../src/core/charts';
+import { axisStep } from '../src/core/axis-step';
+import { chartOption, drawChart, resizeChart } from '../src/core/charts';
 import type { Chart } from '../src/core/plate';
 
 const option = (points: [number, number][], more: Partial<Chart['series'][number]> = {}, log = false) => chartOption({
@@ -62,5 +63,54 @@ describe('the names at the ends of the lines', () => {
   it('keep the order of their lines when these end close together', () => {
     const [at] = heights(310, [100, 99, 98, 0]);
     expect(at).toEqual([40, 54, 68, BOTTOM]);
+  });
+});
+
+describe('the numbers under the x axis', () => {
+  /** The numbers drawn on the axis: where each stands and how wide it is. */
+  const numbers = (chart: echarts.ECharts) => [...chart.renderToSVGString().matchAll(/<text[^>]*translate\(([\d.]+) ([\d.]+)\)[^>]*>([\d.,−-]+)</g)]
+    .filter((t) => Number(t[2]) > 216).map((t) => ({ x: Number(t[1]), text: t[3], width: echarts.format.getTextRect(t[3]).width }));
+  const gaps = (chart: echarts.ECharts) => numbers(chart).slice(1)
+    .map((n, i, all) => { const before = i ? all[i - 1] : numbers(chart)[0]; return n.x - n.width / 2 - (before.x + before.width / 2); });
+  const draw = (width: number, max: number, log = false) => {
+    const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height: 260 });
+    drawChart(chart, { title: 't', x: { label: 'x', log }, y: { label: 'y' }, series: [{ name: 's', points: [[log ? 1 : 0, 0], [max, 5]] }] }, 'light');
+    return chart;
+  };
+
+  it.each([[250, 180], [250, 205], [250, 12_000], [310, 98_000], [250, 0.9], [900, 205]])('keep clear of one another at %i px up to %d', (width, max) => {
+    const chart = draw(width, max);
+    expect(numbers(chart).length).toBeGreaterThan(1);
+    expect(Math.min(...gaps(chart))).toBeGreaterThan(4);
+    chart.dispose();
+  });
+
+  it('are spaced again when the chart changes its size', () => {
+    const chart = draw(900, 205);
+    const wide = numbers(chart).length;
+    resizeChart(chart, { width: 250, height: 260 });
+    expect(numbers(chart).length).toBeLessThan(wide);
+    expect(Math.min(...gaps(chart))).toBeGreaterThan(4);
+    chart.dispose();
+  });
+
+  it('leave a logarithmic axis and a chart nothing was drawn on alone', () => {
+    const chart = draw(250, 1000, true);
+    expect(numbers(chart).map((n) => n.text)).toContain('1,000');
+    chart.dispose();
+    const empty = echarts.init(null, null, { renderer: 'svg', ssr: true, width: 250, height: 260 });
+    expect(() => resizeChart(empty, { width: 300, height: 260 })).not.toThrow();
+    empty.dispose();
+  });
+
+  it('take the smallest round step with room for its numbers', () => {
+    const ten = () => 10;
+    expect(axisStep(0, 200, 98, ten)).toBe(50);
+    expect(axisStep(0, 200, 98, () => 30)).toBe(100);
+    expect(axisStep(0, 200, 10, ten)).toBe(200);
+    expect(axisStep(0, 6, 600, ten)).toBe(1);
+    expect(axisStep(3, 3, 98, ten)).toBeUndefined();
+    expect(axisStep(Infinity, -Infinity, 98, ten)).toBeUndefined();
+    expect(axisStep(0, 1, 0, ten)).toBeUndefined();
   });
 });

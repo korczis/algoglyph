@@ -8,6 +8,7 @@ import { AriaComponent, GridComponent, LegendComponent, TooltipComponent } from 
 import * as echarts from 'echarts/core';
 import { LabelLayout } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
+import { axisStep } from './axis-step';
 import { spread } from './end-labels';
 import { INK, SERIES } from './ink';
 import type { Chart, Theme } from './plate';
@@ -91,13 +92,36 @@ export function drawChart(chart: echarts.ECharts, c: Chart, theme: Theme): void 
     return at < 0 ? {} : { y: ends[at].y + moved[at] };
   };
   chart.setOption({ ...option, series: option.series.map((s) => (s.endLabel ? { ...s, labelLayout } : s)) }, { notMerge: true });
+  drawn.set(chart, option);
+  spaceNumbers(chart);
+}
+
+/** What each instance shows, for a change of its size. */
+const drawn = new WeakMap<echarts.ECharts, ReturnType<typeof chartOption>>();
+
+/** The numbers under the x axis as far apart as they need to be at the chart's width now. */
+function spaceNumbers(chart: echarts.ECharts): void {
+  const option = drawn.get(chart);
+  if (option?.xAxis.type !== 'value') return;
+  const xs = option.series.flatMap((s) => s.data.map(([x]) => x));
+  const px = chart.getWidth() - option.grid.left - option.grid.right;
+  const min = xs.reduce((a, b) => Math.min(a, b), Infinity), max = xs.reduce((a, b) => Math.max(a, b), -Infinity);
+  const minInterval = axisStep(min, max, px, (v) => echarts.format.getTextRect(fmt(v)).width);
+  chart.setOption({ xAxis: { minInterval } });
+}
+
+/** Give a chart the size of its element: its numbers are spaced again for the new width. */
+export function resizeChart(chart: echarts.ECharts, size?: { width: number; height: number }): void {
+  chart.resize(size);
+  spaceNumbers(chart);
 }
 
 export function renderChart(el: HTMLElement, c: Chart, theme: Theme): void {
   let chart = echarts.getInstanceByDom(el);
   if (!chart) {
     chart = echarts.init(el, undefined, { renderer: 'canvas' });
-    new ResizeObserver(() => chart?.resize()).observe(el);
+    const mine = chart;
+    new ResizeObserver(() => resizeChart(mine)).observe(el);
   }
   drawChart(chart, c, theme);
 }
