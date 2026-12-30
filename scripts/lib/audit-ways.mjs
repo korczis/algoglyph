@@ -27,7 +27,9 @@ export async function auditShare({ p, base, id, where, fail }) {
   const copied = await p.evaluate(() => navigator.clipboard.readText());
   if (!copied.startsWith(`${base}p/${id}/?`) || !/[?&]seed=7(&|$)/.test(copied)) { fail(where, `Copy link copied ${copied.slice(0, 160)}, not the plate's own page with its seed`); return; }
   await p.goto(copied, { waitUntil: 'load' });
-  if (!(await until(p, (want) => location.hash.startsWith(want) && /[?&]seed=7(&|$)/.test(location.hash), `#/p/${id}`))) fail(where, `the copied address opened ${p.url()}`);
+  if (!(await until(p, (want) => location.hash.startsWith(want) && /[?&]seed=7(&|$)/.test(location.hash), `#/p/${id}`))) { fail(where, `the copied address opened ${p.url()}`); return; }
+  // the address is written by the page's own redirect: the plate itself has to be there too
+  if (!(await button.first().waitFor({ timeout: WAIT }).then(() => true, () => false))) fail(where, `the copied address ${p.url()} shows no plate`);
 }
 
 export async function auditCharts({ p, base, id, lab, where, fail }) {
@@ -56,24 +58,32 @@ export async function auditCharts({ p, base, id, lab, where, fail }) {
 }
 
 export async function auditDiagrams({ p, base, id, where, fail }) {
-  const LIBRARY = /\/assets\/mermaid[^/]*\.js/;
+  // the build may keep it in a folder of its own (assets/diagrams/)
+  const LIBRARY = /\/assets\/(?:[^/]+\/)*mermaid\.core[^/]*\.js/;
   let refused = 0;
   await p.route(LIBRARY, (r) => { refused++; return r.abort(); });
   // a figure is pending before it is first drawn as well: what it was in between tells the two apart
-  await p.addInitScript(() => {
+  await p.addInitScript((key) => {
+    // a lost chunk reloads the page once (src/core/offline.ts; audit-update.mjs holds that): here one
+    // document has to see the failure and the second asking, so the reload counts as just done
+    sessionStorage.setItem(key, String(Date.now()));
     window.__tried = false;
     new MutationObserver((ms) => { for (const m of ms) if (m.target.dataset.mermaid === 'drawing') window.__tried = true; })
       .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-mermaid'] });
-  });
+  }, 'algoglyph-stale-chunk-reload');
   await p.goto(`${base}#/ide/${id}?file=algorithms/${id}/README.md`, { waitUntil: 'load' });
   const drawing = '[data-ide-preview] [data-mermaid]';
   if (!(await until(p, (s) => document.querySelector(s), drawing))) { fail(where, 'the document shows no diagram'); return; }
-  if (!(await until(p, (s) => window.__tried && [...document.querySelectorAll(s)].every((f) => f.dataset.mermaid === 'pending' && f.textContent.trim()), drawing)) || !refused) {
+  if (!(await until(p, (s) => {
+    const figs = [...document.querySelectorAll(s)];
+    const words = (x) => (x ?? '').replace(/\s+/g, '');
+    return window.__tried && figs.length > 0 && figs.every((f) => f.dataset.mermaid === 'pending' && words(f.dataset.mermaidSource) && words(f.querySelector('pre code')?.textContent) === words(f.dataset.mermaidSource));
+  }, drawing)) || !refused) {
     fail(where, `without its library (${refused} request(s) refused) a diagram does not keep its source`);
   }
   await p.unroute(LIBRARY);
   await p.click('[data-ide-theme-toggle]');
-  if (!(await until(p, (s) => [...document.querySelectorAll(s)].every((f) => f.dataset.mermaid === 'drawn' && f.querySelector('svg')), drawing))) fail(where, 'a diagram is not drawn once its library arrives');
+  if (!(await until(p, (s) => { const figs = [...document.querySelectorAll(s)]; return figs.length > 0 && figs.every((f) => f.dataset.mermaid === 'drawn' && f.querySelector('svg')); }, drawing))) fail(where, 'a diagram is not drawn once its library arrives');
   // a document of the repository may show a picture; one from anyone may not (auditProse, audit-book.mjs)
   const file = `algorithms/${id}/i18n/README.en.md`;
   await p.route(`**/${file}`, async (r) => {
