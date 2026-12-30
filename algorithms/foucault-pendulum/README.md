@@ -28,7 +28,7 @@ pedagogy:
   difficulty: intermediate
   objectives:
     - Measure the swing plane's turning and compare it with Ω sin φ at several latitudes.
-    - See the half-swing shortened by the Earth's turning, from π/ω₀ to π/√(ω₀² + Ωz²).
+    - See the Coriolis force alone shorten the half-swing of these equations, from π/ω₀ to π/√(ω₀² + Ωz²), a change of the same order as that of the centrifugal force they leave out.
     - Find the two quantities the rotating-frame equations keep, the energy and J = xy′ − yx′ + Ωz r², and watch them held.
   misconceptions:
     - No force pushes the plane of swing round. At a pole the plane stays put in space while the floor turns, and in the floor's frame the same turning is ascribed to the Coriolis force.
@@ -36,7 +36,7 @@ pedagogy:
     - The Coriolis force does not change the bob's energy, since it is always at right angles to its velocity.
   questions:
     - Why does a pendulum on the equator not turn, and one at the pole turn once a sidereal day?
-    - What does the Earth's turning do to the time between turning points, and why so little?
+    - What does the Coriolis force alone do to the time between turning points, and what would the centrifugal force, which these equations leave out, do to it at a pole?
     - Why is J, and not the bob's angular momentum in the floor's frame, kept?
   exercises:
   - id: one-derivative
@@ -82,7 +82,7 @@ algorithm:
     - The Earth is spun up a thousand to ten thousand times so the turning shows in seconds.
     - The turning points are found from 240 samples a second; their times are refined by a parabola through three samples.
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:
@@ -137,11 +137,11 @@ experiments:
   - id: small-swing
     title: A small swing in Paris
     params: { amp: 0.05 }
-    observe: At 0.05 rope lengths the plane turns at Ω sin φ to within a hundredth of a per cent, and so it does at 0.3, because the equations of the small swing are linear; a real wide swing would turn a little more.
+    observe: At 0.05 rope lengths the plane turns at Ω sin φ to within a hundredth of a per cent, and so it does at 0.3, because the equations of the small swing are linear; a real wide swing turns a little less, by a factor of about 1 − (3/8)a², which is 0.966 at 0.3.
   - id: fast-earth
     title: An Earth spun ten thousand times
     params: { boost: '10000', amp: 0.3 }
-    observe: The plane turns at 0.549 rad/s, the half-swing is 1.174 s instead of 1.2 s, and the energy is still kept within 1e−9.
+    observe: The plane turns at 0.549 rad/s, the half-swing of these equations is 1.174 s instead of π/ω₀ = 1.2 s, and the energy is still kept within 1e−9.
 claims:
   - id: half-swing
     statement: >-
@@ -153,9 +153,11 @@ claims:
       params: { runs: 1 }
   - id: half-swing-shortened
     statement: >-
-      That is shorter than the half-swing π/ω₀ of a pendulum on a still Earth by more than 2e−3 s.
+      That is shorter by more than 2e−3 s than π/ω₀, which the same equations give without the Coriolis force. This is
+      a property of the equations and not of a real pendulum: the centrifugal force they leave out changes the
+      half-swing by a like amount, and at a pole it brings it back to exactly π/ω₀.
     readout: half-swing, measured between turning points (s)
-    expect: { against: half-swing π/ω₀ without the Earth’s turning (s), below: -0.002 }
+    expect: { against: half-swing π/ω₀ of the same equations without the Coriolis force (s), below: -0.002 }
     setup:
       params: { runs: 1 }
   - id: pole-half-swing
@@ -183,7 +185,8 @@ claims:
   - id: precession-rate
     statement: >-
       Swinging at 0.05 rope lengths in Paris, its plane turns at Ω sin φ within 0.5 %, fitted over twenty
-      swings; the equations are linear, so the turning that a real swing adds with its width is not in them.
+      swings; the equations are linear, so what the width of a real swing takes off the turning, 0.1 % at this width,
+      is not in them.
     readout: precession, measured
     expect: { against: 'precession, theory Ω·sin φ', tolerance: 0.8 }
     setup:
@@ -205,9 +208,9 @@ This is the small-angle pendulum in the rotating frame, integrated with RK4. The
 
 Released from rest relative to the floor, the bob stands still for a moment at every turning point, so its track is a rosette with sharp cusps. It does not pass through the middle: it misses it by Ωz/√(ω₀² + Ωz²) of the amplitude, 6 % in Paris with the Earth 3,000 times faster. Move to the southern hemisphere and it turns the other way.
 
-The equations keep two quantities, and the plate reads both. One is the energy ½|v|² + ½ω₀²r², kept because the Coriolis force is at right angles to the velocity. The other is J = xy′ − yx′ + Ωz r², the bob's angular momentum in a frame that does not turn, kept because the equations are the same after any turn about the vertical. Written for x + iy, the equations have two circular solutions turning at −Ωz ± √(ω₀² + Ωz²). Their sum, for a bob released from rest, is a narrow ellipse whose axes turn at −Ωz, with its turning points π/√(ω₀² + Ωz²) apart. That spacing is slightly shorter than a still pendulum's π/ω₀, and the plate times it between turning points, each refined by a parabola through three samples. The plate takes no reader's data: its inputs are a latitude and a swing.
+The equations keep two quantities, and the plate reads both. One is the energy ½|v|² + ½ω₀²r², kept because the Coriolis force is at right angles to the velocity. The other is J = xy′ − yx′ + Ωz r², the bob's angular momentum in a frame that does not turn, kept because the equations are the same after any turn about the vertical. Written for x + iy, the equations have two circular solutions turning at −Ωz ± √(ω₀² + Ωz²). Their sum, for a bob released from rest, is a narrow ellipse whose axes turn at −Ωz, with its turning points π/√(ω₀² + Ωz²) apart. The plate times that spacing between turning points, each refined by a parabola through three samples. It is slightly shorter than the π/ω₀ of the same equations without the Coriolis force, and that difference belongs to the equations, not to a real pendulum: the centrifugal force, left out here, changes the half-swing by a like amount, and at a pole it brings it back to exactly π/ω₀. The plate takes no reader's data: its inputs are a latitude and a swing.
 
-The package runs the same steps on a start of your own and lists every state. Each state is held to one exact Runge–Kutta step from the state before it, computed in whole numbers, and may miss it by no more than 19 roundings can cause. That certifies the steps that were computed. It does not say how near they are to the motion in continuous time, and a change of the last few digits, smaller than those roundings, would pass. In exact arithmetic the energy of an accepted request never grows from one step to the next, and errors of single steps add up without being magnified; both are proved in algorithm.lean.
+The package runs the same steps on a start of your own and lists every state. Each state is held to one exact Runge–Kutta step from the state before it, computed in whole numbers, and may miss it by no more than 19 roundings can cause. That certifies the steps that were computed. It does not say how near they are to the motion in continuous time, and a change of the last few digits, smaller than those roundings, would pass, even one that leans the same way at every step. In the 40 steps of the reference request such changes can add up to at most 2.1e−14 rope lengths, and in 400 steps at the limits of the request to less than 1e−9. In exact arithmetic the energy of an accepted request never grows from one step to the next, and errors of single steps add up without being magnified; both are proved in algorithm.lean.
 
 <!-- algorithms readme: begin; derived from algorithm.rhai, edit the script -->
 

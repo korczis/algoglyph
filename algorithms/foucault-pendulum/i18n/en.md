@@ -35,7 +35,7 @@ twice as many steps.
 
 1. Run the reference request. The turning points are states 12, 24 and 36, at 1.2, 2.4 and 3.6 s. Read x and y there: the direction has turned clockwise by about 11.4° each time.
 2. Compare the energy of the first and the last state. It fell by 0.018 %. Halve `h` and double `steps`: the loss is about 32 times smaller.
-3. Run `pushed-off-sideways`. J is 0 at the start, and the swing now goes through the middle, where the reference run misses it by 0.0126 of a rope length. The nearest listed state still lies 0.0015 away, because the states are 0.05 s apart.
+3. Run `pushed-off-sideways`. J is 0 at the start, and the swing now goes through the middle, where the reference run misses it by 0.0127 of a rope length. The nearest listed state still lies 0.0015 away, because the states are 0.05 s apart.
 4. Run `southern-hemisphere` and compare its end with the reference end: only y and y′ change their sign.
 5. Run `fastest-and-coarsest`. Twelve steps that are too long for this motion lose half of the energy, yet every step is a right Runge–Kutta step. The oracle accepts the run, since it judges the steps and not how well they follow the pendulum.
 6. Run the broken variants and read what the independent oracle says about each state.
@@ -62,7 +62,7 @@ Measure the swing plane's turning and compare it with Ω sin φ at several latit
 
 ## objective.half-swing-shortened
 
-See the half-swing shortened by the Earth's turning, from π/ω₀ to π/√(ω₀² + Ωz²).
+See the Coriolis force alone shorten the half-swing of these equations, from π/ω₀ to π/√(ω₀² + Ωz²), a change of the same order as that of the centrifugal force they leave out.
 
 ## objective.two-kept-quantities
 

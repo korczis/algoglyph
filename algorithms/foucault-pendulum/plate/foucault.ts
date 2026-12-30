@@ -37,7 +37,9 @@ export function invariants([x, y, vx, vy]: State, w0: number, wz: number): { E: 
 /**
  * Measures the precession of the swing plane: at every turning point (a local maximum of the
  * distance from rest) it reads the swing line's angle, unwraps it modulo π and fits the rate
- * by least squares over all turning points seen.
+ * by least squares over all turning points seen. The angle is counted anticlockwise from the
+ * direction of the release, which the caller gives: the release is no turning point the meter
+ * can see, and half a swing later the bob is at the far end of the same line.
  */
 export class PrecessionMeter {
   private prevR2 = -1;
@@ -49,13 +51,15 @@ export class PrecessionMeter {
   private firstAt = NaN;
   private lastAt = NaN;
   private refined = 0;
-  private last = NaN;
   private unwrapped = 0;
   private n = 0;
   private st = 0;
   private sa = 0;
   private stt = 0;
   private sta = 0;
+
+  /** `last` is the line's last known direction: at first, the direction of the release. */
+  constructor(private last = 0) {}
 
   /** Feed one sample; returns true when it was a turning point. */
   sample(t: number, x: number, y: number, dt = NaN): boolean {
@@ -78,13 +82,9 @@ export class PrecessionMeter {
       this.refined++;
     }
     const a = Math.atan2(fy, fx);
-    if (Number.isNaN(this.last)) this.unwrapped = a;
-    else {
-      // a swing line has no direction: compare modulo π
-      let d = a - this.last;
-      d -= Math.PI * Math.round(d / Math.PI);
-      this.unwrapped += d;
-    }
+    // a swing line has no direction: compare modulo π
+    const d = a - this.last;
+    this.unwrapped += d - Math.PI * Math.round(d / Math.PI);
     this.last = a;
     this.n++;
     this.st += ft;
@@ -105,6 +105,7 @@ export class PrecessionMeter {
     return den === 0 ? NaN : (this.n * this.sta - this.st * this.sa) / den;
   }
 
+  /** How far the line has turned since the release, in radians, anticlockwise positive. */
   angle(): number {
     return this.unwrapped;
   }

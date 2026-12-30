@@ -23,18 +23,18 @@ translates:
   property.turning-points-are-farthest: "sha256:331f35d01f4e98ec"
   formal.scope: "sha256:cf3edfaca7730dc6"
   param.h: "sha256:b85df7da3d766be9"
-  param.omega0: "sha256:8dc232b391af6367"
+  param.omega0: "sha256:5dbd31301949ade4"
   param.omega_z: "sha256:c35141ce0eb1feeb"
   param.start: "sha256:ab822805573aad75"
   param.steps: "sha256:0f3ccf4f4c1edd2b"
   motivation: "sha256:f8ad737cdee94a98"
   steps: "sha256:93e3d8fd3db5079b"
   complexity-interpretation: "sha256:e41cd86b66612dbd"
-  experiment: "sha256:d0baf826209df6d7"
+  experiment: "sha256:9122e58c50f6fb7d"
   teaching: "sha256:f1105bac63be71de"
   accessibility: "sha256:f0acb37d4288a424"
   objective.plane-turns: "sha256:8b64fec4446d4a99"
-  objective.half-swing-shortened: "sha256:4fbaf6a92bd690ae"
+  objective.half-swing-shortened: "sha256:dc192c96438fa785"
   objective.two-kept-quantities: "sha256:77d6936ea8abae3f"
   misconception.a-force-in-space: "sha256:60c0fecce8e95bf0"
   misconception.full-rate-everywhere: "sha256:1cc61870740c35b2"
@@ -118,7 +118,7 @@ poloha a rychlost závaží [x, y, x′, y′] na podlaze, x a y nejvýš 1 dél
 
 ## param.omega0
 
-ω₀, úhlová rychlost kyvu na Zemi, která by se neotáčela, v radiánech za sekundu
+ω₀, úhlová rychlost kyvu v těchto rovnicích, když je Ωz nula, v radiánech za sekundu
 
 ## param.omega_z
 
@@ -158,7 +158,7 @@ protože podíl ztracený v jednom kroku klesá se šestou mocninou jeho délky 
 
 1. Spusť referenční zadání. Body obratu jsou stavy 12, 24 a 36, v časech 1,2, 2,4 a 3,6 s. Přečti si v nich x a y: směr se pokaždé stočil po směru hodinových ručiček asi o 11,4°.
 2. Porovnej energii prvního a posledního stavu. Klesla o 0,018 %. Zmenši `h` na polovinu a zdvojnásob `steps`: ztráta je asi 32krát menší.
-3. Spusť `pushed-off-sideways`. J je na začátku 0 a kyv teď prochází středem, který referenční běh míjí o 0,0126 délky závěsu. Nejbližší vypsaný stav leží přesto 0,0015 daleko, protože stavy jsou od sebe 0,05 s.
+3. Spusť `pushed-off-sideways`. J je na začátku 0 a kyv teď prochází středem, který referenční běh míjí o 0,0127 délky závěsu. Nejbližší vypsaný stav leží přesto 0,0015 daleko, protože stavy jsou od sebe 0,05 s.
 4. Spusť `southern-hemisphere` a porovnej jeho konec s koncem referenčního běhu: znaménko změní jen y a y′.
 5. Spusť `fastest-and-coarsest`. Dvanáct kroků, které jsou na tento pohyb příliš dlouhé, ztratí polovinu energie, a přece je každý z nich správný Rungeův–Kuttův krok. Soudce běh přijme, protože posuzuje kroky, a ne to, jak dobře sledují kyvadlo.
 6. Spusť rozbité varianty a přečti si, co o každém stavu říká nezávislý soudce.
@@ -183,7 +183,7 @@ Změřit, jak rychle se rovina kyvu stáčí, a porovnat to s Ω sin φ v někol
 
 ## objective.half-swing-shortened
 
-Vidět, jak otáčení Země zkracuje půlkyv, z π/ω₀ na π/√(ω₀² + Ωz²).
+Vidět, jak v těchto rovnicích samotná Coriolisova síla zkracuje dobu kyvu z π/ω₀ na π/√(ω₀² + Ωz²), tedy o hodnotu stejného řádu, o jakou by ji změnila odstředivá síla, kterou vynechávají.
 
 ## objective.two-kept-quantities
 

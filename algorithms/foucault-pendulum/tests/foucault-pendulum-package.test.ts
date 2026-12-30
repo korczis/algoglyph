@@ -10,6 +10,7 @@ import { ADAPTERS, ORACLES, preconditionFailures } from '../../../src/contract/r
 import { view } from '../../../src/contract/views/pendulum-states';
 import { evaluate, mutate, type Contract } from '../../../src/contract/run';
 import { testClient } from '../../../test/support/lab';
+import { counting, exact, fraction, stepsOf, type Fraction, type Rounded } from '../../../test/support/rhai-steps';
 import { checkFile, runFile } from '../../../test/support/package';
 
 type Out = Record<string, any>;
@@ -137,15 +138,31 @@ describe('the oracle', () => {
     }
   });
 
-  it('allows as many roundings as the longest way through the script’s step has', () => {
-    // each number carries the most roundings behind it: a sum adds one to the larger, a product one to both
-    const plus = (a: number, b: number) => Math.max(a, b) + 1, times = (a: number, b: number) => a + b + 1;
-    // ω₀·ω₀ is rounded; 2·Ωz, h/2 and doubling are exact; h/6 is rounded
-    const der = (s: number[]) => [s[2], s[3], plus(times(1, s[0]), times(0, s[3])), plus(times(1, s[1]), times(0, s[2]))];
-    const go = (k: number[]) => k.map((v) => plus(0, times(v, 0)));
-    const k1 = der([0, 0, 0, 0]), k2 = der(go(k1)), k3 = der(go(k2)), k4 = der(go(k3));
-    const next = k1.map((v, i) => plus(0, times(1, plus(plus(plus(v, k2[i]), k3[i]), k4[i]))));
-    expect(Math.max(...next)).toBe(ROUNDINGS);
+  it('takes the exact step that the script’s own text gives when nothing is rounded', () => {
+    const step = stepsOf(source, exact);
+    for (let seed = 1; seed <= 20; seed++) {
+      const q = seeded(seed, 1), args = [q.h, q.omega0, q.omega_z].map(fraction), s = q.start.map(fraction);
+      const { value } = exactStep(q.start.map(dyadic), q);
+      for (const form of ['rk4', 'taylor']) step(form, s, ...args).forEach(({ top, bottom }: Fraction, i: number) => {
+        const { m, e } = value[i];
+        // top/bottom = m·2^e/24
+        expect(24n * top * (e < 0 ? 1n << BigInt(-e) : 1n) === m * (e < 0 ? 1n : 1n << BigInt(e)) * bottom, `${form}, seed ${seed}, coordinate ${i}`).toBe(true);
+      });
+    }
+  });
+
+  it('allows as many roundings as the text of the script has on its longest way, for the step, the energy, J and its own check', () => {
+    const n = { roundings: 0 }, s = [n, n, n, n], count = stepsOf(source, counting);
+    const most = (v: Rounded[]) => Math.max(...v.map((x) => x.roundings));
+    const { energy, j, t } = count('row', n, n, s, n, n);
+    expect([most(count('rk4', s, n, n, n)), energy.roundings, j.roundings, count('square_distance', s).roundings, t.roundings]).toEqual([19, 5, 4, 2, 1]);
+    expect(ROUNDINGS).toBe(19);
+    // what the comment on `near` says of the other side
+    expect([most(count('taylor', s, n, n, n)), most(count('taylor_size', s, n, n, n))]).toEqual([18, 18]);
+    expect(source).toContain('the two sides of a step do at most 19 and 18');
+    // a script that rounds once more is counted once more
+    const more = mutate(source, [{ find: 'h / 6.0 * (', replace: 'h / 3.0 * 0.3 * (' }]);
+    expect(most(stepsOf(more, counting)('rk4', s, n, n, n))).toBe(20);
   });
 
   it('says which kept quantity left the law, and to which side', async () => {
@@ -165,8 +182,10 @@ describe('the oracle', () => {
     const { input } = cases[0], good = (await run(input)).output as Out;
     for (const s of good.states.slice(1)) {
       const size = Math.abs(s.x * s.vy) + Math.abs(s.y * s.vx) + input.omega_z * (s.x * s.x + s.y * s.y);
-      const states = good.states.map((q: Out) => (q.k === s.k ? { ...q, j: q.j + 10 * 2 ** -53 * size } : q));
-      expect(named(input, { ...good, states }), `state ${s.k}`).toEqual([SUMS]);
+      for (const by of [10, -10]) {
+        const states = good.states.map((q: Out) => (q.k === s.k ? { ...q, j: q.j + by * 2 ** -53 * size } : q));
+        expect(named(input, { ...good, states }), `state ${s.k}`).toEqual([SUMS]);
+      }
     }
   });
 
@@ -188,19 +207,51 @@ describe('the oracle', () => {
     expect(quiet.verdict!.ok).toBe(true);
   });
 
-  it('allows no more than the bound it states: twice γ of the terms is refused everywhere', async () => {
+  it('allows no more than the bound it states: 38 roundings’ worth, twice 19, is refused in every coordinate, to both sides', async () => {
     const u = 2 ** -53;
+    let steps = 0, energies = 0;
     for (let seed = 1; seed <= 12; seed++) {
-      const input = seeded(seed, 6), good = (await run(input)).output as Out;
-      const { sizes } = exactStep(['x', 'y', 'vx', 'vy'].map((f) => dyadic(good.states[2][f])), input);
-      ['x', 'y', 'vx', 'vy'].forEach((f, i) => {
-        const by = 2 * ROUNDINGS * u * (approx(sizes[i]) / 24);
-        const states = good.states.slice(0, 4).map((s: Out) => (s.k === 3 ? { ...s, [f]: s[f] + by } : s));
-        if (by > 1e-300) expect(oracle.judge({ ...input, steps: 3 }, { ...good, states }, [STEPS]).ok, `${f}, seed ${seed}`).toBe(false);
-      });
-      const energy = good.states[3].energy * (1 + 12 * u);
-      if (energy > 1e-300) expect(named(input, { ...good, states: good.states.map((s: Out) => (s.k === 3 ? { ...s, energy } : s)) }), `energy, seed ${seed}`).toEqual([SUMS]);
+      // no numbers near the smallest doubles, whose own term of the bound is wider than twice γ
+      const input = seeded(seed % 6 ? seed : seed + 100, 6), good = (await run(input)).output as Out;
+      for (const k of [1, 3, 6]) for (const sign of [1, -1]) {
+        const { sizes } = exactStep(['x', 'y', 'vx', 'vy'].map((f) => dyadic(good.states[k - 1][f])), input);
+        const last = { ...input, steps: k }, states = good.states.slice(0, k + 1) as Out[];
+        for (const [i, f] of ['x', 'y', 'vx', 'vy'].entries()) {
+          const by = sign * 2 * 19 * u * (approx(sizes[i]) / 24);
+          const moved = states.map((s) => (s.k === k ? { ...s, [f]: s[f] + by } : s));
+          expect(oracle.judge(last, { ...good, states: moved }, [STEPS]).ok, `${f} of state ${k}, seed ${seed}, by ${by}`).toBe(false);
+          steps++;
+        }
+        const energy = states[k].energy * (1 + sign * 12 * u);
+        expect(named(last, { ...good, derivatives: 4 * k, states: states.map((s) => (s.k === k ? { ...s, energy } : s)) }), `energy of state ${k}, seed ${seed}`).toContain(SUMS);
+        energies++;
+      }
     }
+    expect([steps, energies]).toEqual([288, 72]);
+  });
+
+  it('lets a change that leans one way at every step pass, and the page says how far it can go', async () => {
+    const add = (s: number[], input: Swing) => {
+      // each step may miss by its bound, and no step magnifies a miss (algorithm.lean, run_near): the bounds add up
+      const { value, sizes } = exactStep(s.map(dyadic), input), miss = sizes.map((v) => (19 * 2 ** -53 * approx(v)) / 24);
+      return { next: value.map((v) => approx(v) / 24), miss: Math.hypot(miss[0], miss[1], miss[2] / input.omega0, miss[3] / input.omega0) };
+    };
+    const reach = (input: Swing) => {
+      let s = input.start, sum = 0;
+      for (let k = 0; k < input.steps; k++) { const { next, miss } = add(s, input); s = next; sum += miss; }
+      return sum;
+    };
+    expect(reach(cases[0].input)).toBeLessThan(2.1e-14);
+    expect(reach(cases[0].input)).toBeGreaterThan(2e-14);
+    for (const omega0 of [0.1, 10]) for (const omega_z of [0, 3, 10]) for (const h of [0.0001, 0.1]) expect(reach({ start: [1, 1, 10, -10], omega0, omega_z, h, steps: 400 })).toBeLessThan(1e-9);
+    // a script that adds 3e-17 to x at every step is one of them
+    const input = cases[0].input, leaning = await run(input, mutate(source, [{ find: 'let next = square_distance(s);', replace: 's[0] += 0.00000000000000003;\n        let next = square_distance(s);' }]));
+    const end = (leaning.output as Out).states.at(-1), { state, scale } = exactRun(input);
+    const gone = Math.hypot(...['x', 'y', 'vx', 'vy'].map((f, i) => approx(sub(mul(scale, dyadic(end[f])), state[i])) / approx(scale) / (i < 2 ? 1 : input.omega0)));
+    expect(leaning.verdict!.ok).toBe(true);
+    expect(gone).toBeGreaterThan(0);
+    expect(gone).toBeLessThan(2.1e-14);
+    expect(text('README.md')).toMatch(/at most 2\.1e−14 rope lengths, and in 400 steps at the limits of the request to less than 1e−9/);
   });
 
   it('names the property each corrupted field breaks', async () => {

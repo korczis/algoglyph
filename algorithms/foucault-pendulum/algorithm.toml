@@ -90,8 +90,8 @@ tool = "algoglyph_foucault-pendulum"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/foucault-pendulum/algorithm.rhai"
-digest = "sha256:e66b3667bdc3dce299919e6557cb2a12996564c848686c9f92895f971dc655bd"
-contract_digest = "sha256:28a9e5e07a7445561e711ae1c37f2e4a2822f252e152357dd3d1afdf8e50b92c"
+digest = "sha256:9a66670b00194fe39a42fb1c491a6f74df2a2c1fca5ca6933dc4ab7be7982c7b"
+contract_digest = "sha256:04d741e6b0f5f69f1fdd3be57ea1ee492358eb32d79d596a15bb32a6d0007798"
 check = true
 
 [[capability.params]]
@@ -105,7 +105,7 @@ type = "number"
 
 [[capability.params]]
 default = 2.6
-help = "ω₀, the rate of the swing on an Earth that stands still, in radians a second"
+help = "ω₀, the rate of the swing in these equations when Ωz is 0, in radians a second"
 label = "Omega0"
 max = 10
 min = 0.1

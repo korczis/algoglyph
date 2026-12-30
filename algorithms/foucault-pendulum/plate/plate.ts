@@ -13,6 +13,9 @@ function hours(seconds: number): string {
   return Number.isFinite(seconds) ? `${(seconds / 3600).toFixed(1)} h` : '∞';
 }
 
+/** In degrees to a tenth; an angle that rounds to nothing has no sign. */
+const degrees = (angle: number): string => ((angle * 180) / Math.PI).toFixed(1).replace(/^-0\.0$/, '0.0');
+
 export const foucaultPendulum: PlateCode = {
   id: 'foucault-pendulum',
   mode: 'webgl',
@@ -60,7 +63,8 @@ export const foucaultPendulum: PlateCode = {
         s = [a, 0, 0, 0];
         s0a2 = a * a;
         t = 0;
-        meter = new PrecessionMeter();
+        // it lies in the east, the direction the plane's turning is counted from
+        meter = new PrecessionMeter(Math.atan2(s[1], s[0]));
         trail = [];
         angle = 0.5;
         counter = new RunCounter(params);
@@ -150,10 +154,10 @@ export const foucaultPendulum: PlateCode = {
           { label: 'precession, theory Ω·sin φ', value: theory > 0 ? `${(theory * 1000).toFixed(2)} mrad/s` : '0' },
           { label: 'precession, measured', value: Number.isNaN(measured) ? 'measuring…'
             : `${(measured * 1000).toFixed(2)} mrad/s${theory > 0 ? ` (${((100 * (measured - theory)) / theory).toFixed(2)} %)` : ''}` },
-          { label: 'plane turned', value: `${((-meter.angle() * 180) / Math.PI).toFixed(1)}°` },
+          { label: 'plane turned since the release, clockwise from above', value: `${degrees(-meter.angle())}°` },
           { label: 'full turn on the real Earth', value: hours(realPeriod) },
           { label: 'half-swing π/√(ω₀² + Ωz²) of the rotating-frame equations (s)', value: (Math.PI / Math.sqrt(W0 * W0 + wz * wz)).toFixed(9) },
-          { label: 'half-swing π/ω₀ without the Earth’s turning (s)', value: (Math.PI / W0).toFixed(9) },
+          { label: 'half-swing π/ω₀ of the same equations without the Coriolis force (s)', value: (Math.PI / W0).toFixed(9) },
           { label: 'half-swing, measured between turning points (s)', value: Number.isNaN(meter.halfSwing()) ? 'measuring…' : meter.halfSwing().toFixed(9) },
           { label: 'energy ½|v|² + ½ω₀²r², largest relative change, numerics', value: dE.toExponential(2) },
           { label: 'J = xy′ − yx′ + Ωz r², largest change over ω₀a², numerics', value: dJ.toExponential(2) },

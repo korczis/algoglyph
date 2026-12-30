@@ -21,7 +21,7 @@ fn meta() {
         entry: "foucault-pendulum",
         params: #{
             start: #{ max_items: 4, help: "the bob's place and velocity [x, y, x′, y′] on the floor, x and y at most 1 rope length, x′ and y′ at most 10 a second" },
-            omega0: #{ min: 0.1, max: 10, help: "ω₀, the rate of the swing on an Earth that stands still, in radians a second" },
+            omega0: #{ min: 0.1, max: 10, help: "ω₀, the rate of the swing in these equations when Ωz is 0, in radians a second" },
             omega_z: #{ min: -10, max: 10, help: "Ωz = Ω·sin(latitude), the Earth's turning about the vertical there, in radians a second" },
             h: #{ min: 0.0001, max: 0.1, help: "the length of one step in seconds" },
             steps: #{ min: 1, max: 400, help: "how many steps are taken" },
@@ -195,7 +195,7 @@ fn taylor_size(s, h, w0, wz) {
 }
 
 // Whether two numbers differ by no more than rounding leaves of numbers of this size: 1e-14 is 90
-// roundings of 1.1e-16, and the two sides of a step do at most 19 and 24; the last term is for
+// roundings of 1.1e-16, and the two sides of a step do at most 19 and 18; the last term is for
 // numbers too small to have all their digits.
 fn near(a, b, size) {
     !below(0.00000000000001 * size + 1e-300, (a - b).abs())

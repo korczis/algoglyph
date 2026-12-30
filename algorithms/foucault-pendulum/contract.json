@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "foucault-pendulum",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -55,7 +55,7 @@
     "pedagogy": {
       "objectives": [
         "Measure the swing plane's turning and compare it with Ω sin φ at several latitudes.",
-        "See the half-swing shortened by the Earth's turning, from π/ω₀ to π/√(ω₀² + Ωz²).",
+        "See the Coriolis force alone shorten the half-swing of these equations, from π/ω₀ to π/√(ω₀² + Ωz²), a change of the same order as that of the centrifugal force they leave out.",
         "Find the two quantities the rotating-frame equations keep, the energy and J = xy′ − yx′ + Ωz r², and watch them held."
       ],
       "misconceptions": [
@@ -200,12 +200,12 @@
     },
     "complexity": "RK4, constant per step"
   },
-  "declarations_digest": "sha256:2aaf8e03c3fed243d1f32d62ea19a8ec50f1af15f44b67963f288379fa784b69",
+  "declarations_digest": "sha256:bf5da87e887de13e540e276aa2a491f2874d66e51c5e587e2d16825ebd34ce91",
   "sources": {
-    "entry": "sha256:c18b3055a5e1719784c3be546f3f02b84527c7c7721e7a2b974456ffc7dd2876",
-    "rhai": "sha256:e66b3667bdc3dce299919e6557cb2a12996564c848686c9f92895f971dc655bd",
+    "entry": "sha256:d80245352a69c7b562aa363368046eee379b0252c7e4e9dba76dedd339f4565d",
+    "rhai": "sha256:9a66670b00194fe39a42fb1c491a6f74df2a2c1fca5ca6933dc4ab7be7982c7b",
     "cases": "sha256:af434a0453669e8036c79522c829cb376019178d4c2e387ba91fc8ac591739fa",
-    "readme": "sha256:c18b3055a5e1719784c3be546f3f02b84527c7c7721e7a2b974456ffc7dd2876",
+    "readme": "sha256:d80245352a69c7b562aa363368046eee379b0252c7e4e9dba76dedd339f4565d",
     "lean": "sha256:6f59ec88d4facb11c1d9a24f71909b5d7f78e8d756027cd63651cb5f80871f80"
   },
   "versions": {
@@ -214,7 +214,7 @@
     "runtime_crate": "0.1.0",
     "package_contract": {
       "version": 1,
-      "digest": "sha256:28a9e5e07a7445561e711ae1c37f2e4a2822f252e152357dd3d1afdf8e50b92c"
+      "digest": "sha256:04d741e6b0f5f69f1fdd3be57ea1ee492358eb32d79d596a15bb32a6d0007798"
     }
   },
   "registry": {
@@ -259,7 +259,11 @@
     {
       "version": 1,
       "digest": "sha256:2aaf8e03c3fed243d1f32d62ea19a8ec50f1af15f44b67963f288379fa784b69"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:bf5da87e887de13e540e276aa2a491f2874d66e51c5e587e2d16825ebd34ce91"
     }
   ],
-  "digest": "sha256:f56ded5c7431651ad620bb37cca6e8ba9dd71cda40c14d6f20d1856c3da1e61a"
+  "digest": "sha256:3c8216ae88add376e82110a38c61e6ba37438ab7d0d8ddf3a4e6b698ec77ee32"
 }

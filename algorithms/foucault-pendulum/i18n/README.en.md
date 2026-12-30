@@ -44,7 +44,7 @@ With x east, y north, ω₀ the swing's rate and Ωz the vertical part of the Ea
 | Parameter | Type | Default | Range | Meaning |
 |---|---|---|---|---|
 | `h` | number | `0.1` | from 0.0001, to 0.1 | the length of one step in seconds |
-| `omega0` | number | `2.6` | from 0.1, to 10 | ω₀, the rate of the swing on an Earth that stands still, in radians a second |
+| `omega0` | number | `2.6` | from 0.1, to 10 | ω₀, the rate of the swing in these equations when Ωz is 0, in radians a second |
 | `omega_z` | number | `0.165` | from -10, to 10 | Ωz = Ω·sin(latitude), the Earth's turning about the vertical there, in radians a second |
 | `start` | list of numbers | `[0.2, 0, 0, 0]` | at most 4 items | the bob's place and velocity [x, y, x′, y′] on the floor, x and y at most 1 rope length, x′ and y′ at most 10 a second |
 | `steps` | integer | `40` | from 1, to 400 | how many steps are taken |
@@ -69,7 +69,7 @@ twice as many steps.
 ## Learning objectives
 
 - Measure the swing plane's turning and compare it with Ω sin φ at several latitudes.
-- See the half-swing shortened by the Earth's turning, from π/ω₀ to π/√(ω₀² + Ωz²).
+- See the Coriolis force alone shorten the half-swing of these equations, from π/ω₀ to π/√(ω₀² + Ωz²), a change of the same order as that of the centrifugal force they leave out.
 - Find the two quantities the rotating-frame equations keep, the energy and J = xy′ − yx′ + Ωz r², and watch them held.
 
 ## Common misconceptions
@@ -90,7 +90,7 @@ twice as many steps.
 
 1. Run the reference request. The turning points are states 12, 24 and 36, at 1.2, 2.4 and 3.6 s. Read x and y there: the direction has turned clockwise by about 11.4° each time.
 2. Compare the energy of the first and the last state. It fell by 0.018 %. Halve `h` and double `steps`: the loss is about 32 times smaller.
-3. Run `pushed-off-sideways`. J is 0 at the start, and the swing now goes through the middle, where the reference run misses it by 0.0126 of a rope length. The nearest listed state still lies 0.0015 away, because the states are 0.05 s apart.
+3. Run `pushed-off-sideways`. J is 0 at the start, and the swing now goes through the middle, where the reference run misses it by 0.0127 of a rope length. The nearest listed state still lies 0.0015 away, because the states are 0.05 s apart.
 4. Run `southern-hemisphere` and compare its end with the reference end: only y and y′ change their sign.
 5. Run `fastest-and-coarsest`. Twelve steps that are too long for this motion lose half of the energy, yet every step is a right Runge–Kutta step. The oracle accepts the run, since it judges the steps and not how well they follow the pendulum.
 6. Run the broken variants and read what the independent oracle says about each state.
@@ -144,11 +144,11 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:f56ded5c7431651ad620bb37cca6e8ba9dd71cda40c14d6f20d1856c3da1e61a` |
+| Contract | version 2, `sha256:3c8216ae88add376e82110a38c61e6ba37438ab7d0d8ddf3a4e6b698ec77ee32` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/foucault-pendulum/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
 | Browser audit | `scripts/lib/audit-contract.mjs` |
 | Gate | `scripts/contract.mjs`, `scripts/i18n.mjs` |
-| Package | `sha256:e66b3667bdc3dce299919e6557cb2a12996564c848686c9f92895f971dc655bd` |
+| Package | `sha256:9a66670b00194fe39a42fb1c491a6f74df2a2c1fca5ca6933dc4ab7be7982c7b` |
 | The prose of this document | Draft: written by agent (Claude Opus 5.6) |

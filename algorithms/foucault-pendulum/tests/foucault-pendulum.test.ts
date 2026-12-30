@@ -2,8 +2,15 @@
 // package: both take the same steps, digit for digit.
 import { describe, expect, it } from 'vitest';
 import { rng } from '../../../scripts/lib/mcp-certificates-core.mjs';
+import { loadPlate } from '../../../src/registry';
+import { GROUNDS, palette as lookupPalette } from '../../../src/core/palette';
+import { defaults, type Params, type PlateContext, type Stat } from '../../../src/core/plate';
+import { mulberry32 } from '../../../src/core/random';
+import { installBrowserStubs, p5Stub } from '../../../test/support/p5-stub';
 import { runFile } from '../../../test/support/package';
 import { EARTH_OMEGA, invariants, PrecessionMeter, rk4, type State } from '../plate/foucault';
+
+installBrowserStubs();
 
 const W0 = (2 * Math.PI) / 2.4;
 const DT = 1 / 240;
@@ -77,13 +84,30 @@ describe('foucault pendulum', () => {
     expect(meter.rate()).toBeCloseTo(-wz, 3);
   });
 
+  it('counts the angle from the direction of the release, whichever way that is and whichever side the first turning point is on', () => {
+    for (const lat of [48.85, 0, -33.9]) for (const release of [0, 1, 3, -2]) {
+      const wz = EARTH_OMEGA * 3000 * Math.sin((lat * Math.PI) / 180), half = Math.PI / Math.hypot(W0, wz);
+      let s: State = [0.2 * Math.cos(release), 0.2 * Math.sin(release), 0, 0];
+      const meter = new PrecessionMeter(release), read: number[] = [];
+      expect(meter.angle()).toBe(0);
+      for (let k = 1; read.length < 25; k++) {
+        s = rk4(s, DT, W0, wz);
+        if (meter.sample(k * DT, s[0], s[1], DT)) read.push(meter.angle());
+      }
+      // anticlockwise is positive, so the north turns by −Ωz·half a half-swing; a sample is at most half a step from the peak
+      read.forEach((a, i) => expect(Math.abs(a + (i + 1) * wz * half), `latitude ${lat}, release ${release}, turning point ${i + 1}`).toBeLessThan(1e-4));
+    }
+  });
+
   it('counts only samples farther out than both neighbours, and reads the angle there', () => {
     const meter = new PrecessionMeter();
     // coming in from the first sample on: nothing has turned yet
     expect([[3, 0], [2, 0], [1, 0]].map(([x, y], t) => meter.sample(t, x, y))).toEqual([false, false, false]);
-    // out to (0, 2) and back through a point in another direction
-    expect([[0, 2], [1, 1]].map(([x, y], t) => meter.sample(3 + t, x, y))).toEqual([false, true]);
-    expect([meter.turns, meter.angle()]).toEqual([1, Math.PI / 2]);
+    // out to a far point 1/4 of a radian on from the release line, on its other side, and back through a point in another direction
+    const far = [-2 * Math.cos(0.25), -2 * Math.sin(0.25)];
+    expect([far, [1, 1]].map(([x, y], t) => meter.sample(3 + t, x, y))).toEqual([false, true]);
+    expect(meter.turns).toBe(1);
+    expect(meter.angle()).toBeCloseTo(0.25, 14);
   });
 
   it('released from rest it stands still at every turning point and misses the middle by Ωz/√(ω₀² + Ωz²) of its amplitude', () => {
@@ -127,5 +151,87 @@ describe('foucault pendulum', () => {
       }
       expect(states).toHaveLength(q.steps + 1);
     }
+  });
+});
+
+describe('every number the plate reads out', () => {
+  const plate = loadPlate('foucault-pendulum');
+  async function mount(over: Params) {
+    let rows: Stat[] = [];
+    const params: Params = { ...defaults((await plate)!), ...over }, ground = GROUNDS.dark;
+    const ctx: PlateContext = {
+      width: 800, height: 500, params, seed: 3, rnd: mulberry32(3), theme: 'dark', bg: ground.bg, fg: ground.fg,
+      thumbnail: false, palette: () => lookupPalette('ember'), stats(r) { rows = r; }, chart() {}, data: () => null,
+    };
+    const sim = (await plate)!.create(p5Stub(), ctx);
+    sim.setup();
+    return { params, sim, draw(frames: number) { for (let i = 0; i < frames; i++) sim.draw(); return Object.fromEntries(rows.map((r) => [r.label, r.value])); } };
+  }
+
+  /** The readouts after so many frames of 1/30 s at a latitude, against the closed forms. */
+  function expectRight(rows: Record<string, string>, frames: number, lat: number, boost: number): void {
+    const at = `${frames} frames at ${lat}°, ${boost}×`;
+    const sin = Math.sin((lat * Math.PI) / 180), wz = EARTH_OMEGA * boost * sin, half = Math.PI / Math.hypot(W0, wz);
+    // a turning point is seen one sample after it
+    const seen = Math.floor((frames / 30 - 1.5 * DT) / half);
+    const turned = Number(rows['plane turned since the release, clockwise from above'].replace('°', ''));
+    expect(Math.abs(turned - (seen * wz * half * 180) / Math.PI), `${at}: turned ${turned}`).toBeLessThan(0.06);
+    expect(rows['plane turned since the release, clockwise from above'], at).not.toBe('-0.0°');
+    expect(rows['precession, theory Ω·sin φ'], at).toBe(lat ? `${(Math.abs(wz) * 1000).toFixed(2)} mrad/s` : '0');
+    const measured = rows['precession, measured'];
+    if (seen < 3) expect(measured, at).toBe('measuring…');
+    else expect(Math.abs(parseFloat(measured) - Math.abs(wz) * 1000), `${at}: ${measured}`).toBeLessThan(0.05 + Math.abs(wz) * 5);
+    if (seen >= 3 && lat) expect(Math.abs(Number(/\((-?[\d.]+) %\)/.exec(measured)![1])), `${at}: ${measured}`).toBeLessThan(0.5);
+    expect(rows['full turn on the real Earth'], at).toBe(lat ? `${(23.93447 / Math.abs(sin)).toFixed(1)} h` : '∞');
+    expect(Number(rows['half-swing π/√(ω₀² + Ωz²) of the rotating-frame equations (s)']), at).toBeCloseTo(half, 9);
+    expect(rows['half-swing π/ω₀ of the same equations without the Coriolis force (s)'], at).toBe('1.200000000');
+    const timed = rows['half-swing, measured between turning points (s)'];
+    if (seen < 2) expect(timed, at).toBe('measuring…');
+    else expect(Math.abs(Number(timed) - half), `${at}: ${timed}`).toBeLessThan(1e-6);
+    for (const kept of ['energy ½|v|² + ½ω₀²r², largest relative change, numerics', 'J = xy′ − yx′ + Ωz r², largest change over ω₀a², numerics']) expect(Number(rows[kept]), `${at}: ${kept}`).toBeLessThan(1e-8);
+  }
+
+  it.each([48.85, 0, -33.9, 90, -0.05])('is right at %s° from the first frame on, after a reset and after a rebuild', async (lat) => {
+    const m = await mount({ lat });
+    // before the first turning point, just after it, and after many
+    for (const [more, frames] of [[1, 1], [39, 40], [360, 400]]) expectRight(m.draw(more), frames, lat, 3000);
+    m.sim.setup();
+    expectRight(m.draw(40), 40, lat, 3000);
+    m.params.lat = -lat;
+    m.params.boost = '10000';
+    m.sim.setup();
+    expectRight(m.draw(40), 40, -lat, 10000);
+    expectRight(m.draw(200), 240, -lat, 10000);
+    // back again, nothing of the runs before is left: every row is that of a plate just opened
+    m.params.lat = lat;
+    m.params.boost = '1000';
+    m.sim.setup();
+    expect(m.draw(60)).toEqual((await mount({ lat, boost: '1000' })).draw(60));
+  });
+
+  it('gives the drift of the energy as a share of its start and that of J as a share of ω₀a², at two amplitudes', async () => {
+    for (const amp of [0.05, 0.3]) {
+      const wz = EARTH_OMEGA * 3000 * Math.sin((48.85 * Math.PI) / 180), rows = (await mount({ amp })).draw(60);
+      let s: State = [amp, 0, 0, 0], dE = 0, dJ = 0;
+      const start = invariants(s, W0, wz);
+      for (let k = 0; k < 480; k++) {
+        s = rk4(s, DT, W0, wz);
+        const now = invariants(s, W0, wz);
+        dE = Math.max(dE, Math.abs(now.E / start.E - 1));
+        dJ = Math.max(dJ, Math.abs(now.J - start.J) / (W0 * amp * amp));
+      }
+      expect(Number(rows['energy ½|v|² + ½ω₀²r², largest relative change, numerics']) / dE).toBeCloseTo(1, 1);
+      expect(Number(rows['J = xy′ − yx′ + Ωz r², largest change over ω₀a², numerics']) / dJ).toBeCloseTo(1, 1);
+    }
+  });
+
+  it('starts a new count after a run that was held, with the new amplitude in every row', async () => {
+    const held = await mount({ runs: 1, speed: 6, amp: 0.3 });
+    const rows = held.draw(500);
+    // forty turning points, then nothing moves
+    expect(held.draw(50)).toEqual(rows);
+    held.params.amp = 0.05;
+    held.sim.setup();
+    expect(held.draw(60)).toEqual((await mount({ runs: 1, speed: 6, amp: 0.05 })).draw(60));
   });
 });

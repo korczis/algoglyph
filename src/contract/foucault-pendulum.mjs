@@ -15,7 +15,7 @@ export const LIMITS = { place: 1, speed: 10, omega0: [0.1, 10], omega_z: [-10, 1
  * times a place adds 2 and the sum 1, so 3 (doubling is exact); going to the next stage adds 2, times
  * the step and plus the state. Places wait one stage for their velocities, so the fourth derivative
  * carries at most 15, the sum of the four 16, and h/6 (1), its product and the state bring it to 19.
- * The package's test counts them again by carrying the number through the step.
+ * The package's test counts them from the text of the script.
  */
 export const ROUNDINGS = 19;
 /** Energy: ω₀² (1), r² (2), their product (1) and the last sum (1). J: Ωz·r² (3) and the last sum (1). */
@@ -118,8 +118,10 @@ export const PROPERTIES = {
       return null;
     },
   },
-  // This follows from the steps and their bounds, so it refuses nothing that they let pass; it says
-  // what a wrong step does to the two kept quantities, over the whole run and not one step.
+  // This follows from the steps and their bounds, so it refuses nothing that they let pass, a bias to
+  // one side inside those bounds included. It is kept as an explanation: it says what a wrong step does
+  // to the two kept quantities over the whole run. It can be stated only because this discrete step
+  // changes them by an exact law; a method without one has no such property.
   'energy-and-j-keep-the-law': {
     title: 'from the start to every state the energy and J have changed by the exact law, −h⁶/72 of the third derivative’s plus h⁸/576 of the fourth’s at each step, within what the roundings of all the steps so far can add up to',
     check(input, out) {
