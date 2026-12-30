@@ -48,6 +48,22 @@ describe('plucker-coordinates (algorithm.rhai)', () => {
     }
   });
 
+  it('gives the same pairs and counts as the plate’s kernel on lines no input of the plate draws', async () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      // from a cube of 3 steps, where most pairs share a plane, to the bound of the package
+      const r = rng(seed), size = [3, 6, 100_001][seed % 3], at = () => Math.floor(r() * size) - Math.floor(size / 2);
+      const lines = Array.from({ length: 2 + (seed % 12) }, () => [at(), at(), at(), at(), at(), at()]).filter((l) => [0, 1, 2].some((k) => l[k] !== l[k + 3]));
+      if (lines.length < 2) continue;
+      const { output } = await runFile(ID, { lines });
+      const t = traced(lines);
+      expect(t.outcome.result, `seed ${seed}`).toEqual(output.pairs);
+      expect(t.counts, `seed ${seed}`).toEqual({ side: output.side_products, mul: output.multiplications, passing: output.passing, coplanar: output.coplanar });
+      for (const p of output.pairs as LinePair[]) seen.add(p.relation);
+    }
+    expect([...seen].sort()).toEqual(['clockwise', 'counterclockwise', 'meet', 'parallel', 'same']);
+  });
+
   it('keeps the side when lines are exchanged or shifted, and turns it when one is reversed or mirrored', async () => {
     const r = rng(11), at = () => Math.floor(r() * 2001) - 1000;
     const lines = Array.from({ length: 12 }, () => [at(), at(), at(), at(), at(), at()]);
@@ -81,6 +97,7 @@ describe('plucker-coordinates (algorithm.rhai)', () => {
     await expect(runFile(ID, { lines: [ok] })).rejects.toThrow(/two lines/);
     await expect(runFile(ID, { lines: [ok, [0, 0, 1]] })).rejects.toThrow(/x1, y1, z1, x2, y2, z2/);
     await expect(runFile(ID, { lines: [ok, 7] })).rejects.toThrow();
+    await expect(runFile(ID, { lines: [ok, [0, 1, 0, 1, 1, 1, 9]] })).rejects.toThrow(/x1, y1, z1, x2, y2, z2/);
     await expect(runFile(ID, { lines: [ok, [0, 0, 0.5, 1, 1, 1]] })).rejects.toThrow(/integer/);
     await expect(runFile(ID, { lines: [ok, [0, 0, 50_001, 1, 1, 1]] })).rejects.toThrow(/50 000/);
     await expect(runFile(ID, { lines: [ok, [3, 3, 3, 3, 3, 3]] })).rejects.toThrow(/distinct points/);

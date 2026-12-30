@@ -25,6 +25,7 @@
     {"id":"one-point","why":"The two points are the same: no line is given.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[4,5,6,4,5,6]]}},
     {"id":"past-the-bound","why":"A coordinate one unit past 50 000.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[0,0,50001,1,1,1]]}},
     {"id":"not-an-integer","why":"Half a unit: the sign would be a rounded one.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[0,0,0.5,1,1,1]]}},
+    {"id":"seven-numbers","why":"A seventh number would be ignored in silence: the request is not a list of lines.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[0,1,0,1,1,1,9]]}},
     {"id":"five-numbers","why":"A line needs two points of three coordinates.","validator":"lines-on-the-grid","input":{"lines":[[0,0,0,1,0,0],[0,0,0,1,1]]}}
   ]
 }
