@@ -1,0 +1,43 @@
+// What a translation may not lose (scripts/lib/kept-figures.mjs): numbers with their signs and units,
+// mathematical signs and the names of the code. Each accepted difference is one Czech writes by rule.
+import { describe, expect, it } from 'vitest';
+// @ts-expect-error a plain module without types
+import { figures, lostFigures } from '../scripts/lib/kept-figures.mjs';
+// @ts-expect-error a plain module without types
+import { judgeFigures } from '../scripts/lib/say.mjs';
+
+const hard = '\u00a0';
+
+describe('the figures of a text', () => {
+  it('are its numbers with sign and unit, its signs and its code', () => {
+    expect(figures('at 1,770 keys, 0.5 % and −89 dB')).toEqual(['1770', '0.5%', '−89dB', '−']);
+    expect(figures('`x = 1` in test/a-claims.test.ts gives n − 1 ≤ 2²')).toEqual(['`x = 1`', 'test/a-claims.test.ts', '1', '2', '−', '≤', '²']);
+  });
+
+  it('leave out the holes a page fills in', () => {
+    expect(figures('{0} of {1?key|keys} in 3 rows')).toEqual(['3']);
+  });
+});
+
+describe('a translation', () => {
+  it.each([
+    ['1,770 keys', `1${hard}770 klíčů`], ['0.5 % off', `o 0,5${hard}% vedle`], ['10 000 steps', '10 000 kroků'],
+    ['n - 1 keys', 'n − 1 klíčů'], ['the 1 at the end', 'jednička na konci'], ['up to 8 channels', 'až osm kanálů'],
+    ['the ratio is 2 within 0.05', 'poměr je 2 s odchylkou do 0,05'], ['Light@physics 3', 'Světlo 3'],
+  ])('keeps %s in %s', (en, cs) => {
+    expect(lostFigures(en, cs)).toEqual([]);
+  });
+
+  it.each([
+    ['1,770 keys', '1,770 klíčů', ['1770']], ['at −89 dB', 'při 89 dB', ['−89dB', '−']], ['5 ms late', '5 s pozdě', ['5ms']],
+    ['7 of 7 rows', '7 řádků', ['7']], ['n ≤ 40', 'n < 40', ['≤']], ['see `gcd` first', 'nejdřív viz dělitel', ['`gcd`']],
+    ['0.05 apart', '0,5 od sebe', ['0.05']],
+  ])('of %s as %s loses %j', (en, cs, lost) => {
+    expect(lostFigures(en, cs)).toEqual(lost);
+  });
+
+  it('that lost one is named with its file, without the context of the key', () => {
+    expect(judgeFigures('12 keys@plates', '12 klíčů', 'x.yaml')).toEqual([]);
+    expect(judgeFigures('12 keys', '21 klíčů', 'x.yaml')).toEqual([{ code: 'figures', where: 'x.yaml', message: 'the translation of "12 keys" does not hold 12' }]);
+  });
+});

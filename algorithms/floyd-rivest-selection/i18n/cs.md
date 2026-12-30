@@ -97,8 +97,10 @@ celý úsek. Tato varianta má jeden pivot a celočíselnou velikost vzorku.
 
 ## complexity-interpretation
 
-Okno má nejvýše dolní celou část n na dvě třetiny buněk. Jeho poloha závisí na požadovaném
-pořadí. Souvislý vzorek na již uspořádaných datech může být zkreslený.
+Tato varianta algoritmu SELECT s jedním pivotem používá celočíselné okno nejvýš o
+floor(n^(2/3)) buňkách. Pořadí ve vzorku se posune ke středu zhruba o polovinu druhé odmocniny
+ze součinu velikosti vzorku a bitové délky čísla n − 1. Mez pro vzorkování je nízká, aby bylo
+vidět. Konstanty počtu porovnání z článku pro toto dělení na tři části neplatí.
 
 ## experiment
 

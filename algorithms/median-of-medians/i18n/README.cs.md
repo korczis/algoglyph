@@ -53,9 +53,10 @@ prostřední z těchto mediánů a rozděl podle něj pole.
 
 **V nejhorším případě O(n) při skupinách po pěti.**
 
-Zhruba polovina úplných skupin zaručí na každé straně alespoň tři klíče ze skupiny. Velikosti
-rekurzivních úloh proto dávají dohromady přibližně nejvýše devět desetin původní délky plus
-konstantu.
+Alespoň polovina úplných skupin na každé straně přispěje na tuto stranu třemi klíči, až na
+zaokrouhlení a jednu neúplnou skupinu. Velikosti rekurzivních úloh jsou nejvýš n/5 a 7n/10 plus
+konstanty. Jejich součet je menší než celek, takže lineární práce na každé úrovni dává
+dohromady lineární čas.
 
 ## Cíle učení
 

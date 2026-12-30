@@ -47,7 +47,7 @@ translates:
 
 ## summary
 
-Dolní nebo horní propust, která nechá své zesílení vlnit v mezích daného zvlnění, a za to padá strměji.
+Dolní nebo horní propust, která nechá své zesílení vlnit v mezích zadaného zvlnění (`ripple`), a za to padá strměji.
 
 ## explanation
 

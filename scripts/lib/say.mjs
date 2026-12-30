@@ -12,6 +12,7 @@ import { parseSync } from 'vite';
 import { parse as parseYaml } from 'yaml';
 import { PROPERTIES } from '../../src/contract/registry.mjs';
 import { fp, parseLocale } from './i18n.mjs';
+import { lostFigures } from './kept-figures.mjs';
 import { english, Say, tidy, worded } from '../../src/core/say.ts';
 
 export const TEXTS_DIR = (locale) => `catalogue/i18n/${locale}/texts`;
@@ -189,12 +190,18 @@ export function readTexts(root, locale) {
 }
 export const readOwed = (s) => s.split('\n').filter((l) => l && !l.startsWith('#'));
 
-export const TEXT_CODES = ['missing', 'orphan', 'untranslated', 'holes', 'owed-paid', 'owed-orphan', 'owed-grew'];
+export const TEXT_CODES = ['missing', 'orphan', 'untranslated', 'holes', 'owed-paid', 'owed-orphan', 'owed-grew', 'figures'];
 const holes = (s) => new Set([...s.matchAll(/\{(\d+)(?:\?[^}]*)?\}/g)].map((m) => m[1]));
 const context = (key) => key.replace(/@[a-z]+$/, '');
 
 /** The area a file of texts nobody declares ships in (shown-<area>.yaml), or null for a declared text's. */
 export const shownArea = (file) => /(?:^|\/)shown-([a-z]+)\.yaml$/.exec(file)?.[1] ?? null;
+
+/** The finding of a translation that lost a number, a sign or a name of the code (scripts/lib/kept-figures.mjs). */
+export function judgeFigures(text, to, where, locale = 'cs') {
+  const lost = lostFigures(context(text), to, locale);
+  return lost.length ? [{ code: 'figures', where, message: `the translation of ${JSON.stringify(text)} does not hold ${lost.join(', ')}` }] : [];
+}
 
 /** The findings: every declared text has its translation or is owed by name, and what is owed only shrinks. */
 export function judgeTexts(want, { texts, same, owed, also = new Map() }, { locale = 'cs', before = null, seen = new Set() } = {}) {
@@ -208,6 +215,7 @@ export function judgeTexts(want, { texts, same, owed, also = new Map() }, { loca
     if (to === k) out.push({ code: 'untranslated', where: file, message: `${JSON.stringify(k)} is the English text; list it under same if it is the same word` });
     const a = holes(k); const b = holes(to);
     if ([...a].some((x) => !b.has(x)) || [...b].some((x) => !a.has(x))) out.push({ code: 'holes', where: file, message: `${JSON.stringify(k)} and its translation fill in different values` });
+    out.push(...judgeFigures(k, to, file, locale));
   }
   for (const k of also.keys()) if (!has(k)) out.push({ code: 'orphan', where: TEXTS_DIR(locale), message: `${JSON.stringify(k)} is listed under also and has no translation` });
   for (const k of debt) {

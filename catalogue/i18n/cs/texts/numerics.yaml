@@ -1,0 +1,53 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  Comparisons a throw, by the table: Porovnání na hod, tabulkou
+  Largest error of the table itself: Největší chyba samotné tabulky
+  Largest gap between a side’s share and its weight: Největší rozdíl mezi podílem strany a její vahou
+  Largest gap in the throws: Největší odchylka v hodech
+  at random: náhodně
+  counts, weight as tick: počty, váha jako značka
+  one over the rank: jedna lomeno pořadím
+  one standard error of the heaviest side: jedna směrodatná chyba nejtěžší strany
+  own part, alias above: vlastní část, náhradník nad ní
+  the sum of two dice: součet dvou kostek
+  throws: hody
+  ", so {0} belongs to the year before": ", takže {0} patří do předchozího roku"
+  "Back: date": "Zpět: datum"
+  "Back: year of era": "Zpět: rok éry"
+  Date: Datum
+  Day of era: Den éry
+  Day of the March year: Den březnového roku
+  Days from a civil date and back: Dny z občanského data a zpět
+  Days since 1970-01-01: Dní od 1970-01-01
+  Era: Éra
+  Number theory: Teorie čísel
+  "One era: 400 March years, 146097 days (leap years taller)": "Jedna éra: 400 březnových let, 146097 dní (přestupné roky vyšší)"
+  Shifted year: Posunutý rok
+  "The March year: months from March, February last": "Březnový rok: měsíce od března, únor poslední"
+  The leap rule against the mean year: Pravidlo přestupných let proti střednímu roku
+  Year of era: Rok éry
+  days ahead of 365.2425 per year: dní napřed proti 365,2425 na rok
+  start of each March year: začátek každého březnového roku
+  year of era: rok éry
+  year {0} of era {1}: rok {0} éry {1}
+  "{0}, from day {1} of era {2}": "{0}, ode dne {1} éry {2}"
+  "{0}-{1}-{2}, the same date": "{0}-{1}-{2}, totéž datum"
+  "{0}: the year begins on 1 March{1}": "{0}: rok začíná 1. března{1}"
+  Folded: Přeloženo
+  How often a bit repeats after the state's own period: Jak často se bit opakuje po vlastní periodě stavu
+  Lowest bit, 2 words on: Nejnižší bit, o 2 slova dál
+  PCG random number generator: Generátor náhodných čísel PCG
+  Random numbers: Náhodná čísla
+  The state, its 8 lowest bits: Stav, jeho 8 nejnižších bitů
+  The word, its 8 lowest bits: Slovo, jeho 8 nejnižších bitů
+  Turned right by: Otočeno doprava o
+  Word: Slovo
+  Words read: Přečtená slova
+  bit, 0 is the lowest: bit, 0 je nejnižší
+  share of equal pairs: podíl shodných dvojic
+  the same in {0} % of the states, {1} % of the words: stejný v {0} % stavů, {1} % slov
+  "{0}, the top five bits": "{0}, horních pět bitů"

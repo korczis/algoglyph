@@ -1,0 +1,27 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  BVH, object median: BVH, medián objektů
+  BVH, surface area heuristic: BVH, heuristika plochy povrchu
+  "More triangles: 960 to 18,432 for the knot, 288 to 18,432 for the terrain, 400 to 3,200 in the soup.": "Víc trojúhelníků: u uzlu 960 až 18 432, u terénu 288 až 18 432, u změti 400 až 3 200."
+  "None: every ray tests every triangle": "Žádné: každý paprsek zkouší každý trojúhelník"
+  "Passes over the picture, each at another point inside every pixel: anti-aliasing.": "Průchody obrazem, každý v jiném bodě uvnitř každého pixelu: vyhlazování hran."
+  Terrain (a value-noise heightfield): Terén (výškové pole z hodnotového šumu)
+  Tests per primary ray (heat map): Testy na primární paprsek (tepelná mapa)
+  The median build splits until a leaf holds at most this many; the heuristic may stop earlier.: Mediánová stavba dělí, dokud list nedrží nejvýš tolik; heuristika může skončit dřív.
+  The shaded picture: Stínovaný obraz
+  Torus knot (a smooth tube): Toroidní uzel (hladká trubice)
+  Triangle soup (random, overlapping): Změť trojúhelníků (náhodné, překrývající se)
+  box tests / primary ray: testy kvádrů / primární paprsek
+  none (brute force): žádná (hrubá síla)
+  primary rays: primární paprsky
+  primary rays that hit the model: primární paprsky, které zasáhly model
+  shadow rays: stínové paprsky
+  shadow rays blocked: zastavené stínové paprsky
+  tests against brute force: testy proti hrubé síle
+  triangle tests / shadow ray: testy trojúhelníků / stínový paprsek
+  "{0} % of N per ray": "{0} % z N na paprsek"
+  "{0} ({1} leaves, depth {2})": "{0} ({1} listů, hloubka {2})"

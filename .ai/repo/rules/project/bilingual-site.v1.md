@@ -45,6 +45,9 @@ every route was a fragment: a shared link to any plate showed the home page's ti
 - **The tables** are `catalogue/i18n/cs/texts/*.yaml`; the build derives from the code which wing or
   screen a text ships with, and only the open one's table is loaded. A text that data brings, and no
   code declares, is in `shown-<area>.yaml`.
+- **Figures survive.** Every number with its sign and unit, every mathematical sign and every name of the
+  code in the English text stands in its Czech one (`scripts/lib/kept-figures.mjs`); the static gate
+  refuses a text that lost one. Recurring terms and the way numbers are written: `docs/CZECH-GLOSSARY.md`.
 - **What is owed is on a list that only shrinks**: `owed.txt` by text, `owed-catalogue.txt` by entry and
   field (the catalogue's prose; a package's own Czech is taken by its fingerprint), `owed-shown.txt` by
   shape (what a page shows and nothing declares). After a translation run
@@ -71,4 +74,4 @@ untranslated text of the page and a head that is not whole, so neither can be de
 
 `node scripts/site-i18n.mjs`, `node scripts/site-i18n.mjs --negative-control`,
 `node scripts/site-i18n.mjs --dist dist`, `node scripts/site-i18n-browser.mjs --dist dist` (and `--url`
-on production), `test/site-i18n.test.ts`, `test/say.test.ts`, `cargo test -p algoglyph-cards`.
+on production), `test/site-i18n.test.ts`, `test/say.test.ts`, `test/kept-figures.test.ts`, `cargo test -p algoglyph-cards`.

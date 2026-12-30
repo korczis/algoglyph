@@ -13,7 +13,7 @@ authored_by: "agent (Claude Opus 5.5)"
 
 > **Koncept.** Napsal agent (Claude Opus 5.5); zatím jej nezkontroloval žádný člověk.
 
-Spočítá cesty ze zdroje do každého vrcholu orientovaného grafu, roztříděné podle toho, kterými štítky prošly.
+Spočítá cesty ze zdroje do každého vrcholu orientovaného grafu, roztříděné podle toho, kterými štítky prošly. Každá hrana nese štítek: množinu až osmi příznaků zapsanou jako číslo od 0 do 255. Štítky cesty jsou sjednocením štítků jejích hran, takže pro každý vrchol je odpovědí krátký seznam dvojic [štítky, cesty]: kolik cest ze zdroje dorazí tak, že prošlo právě těmito příznaky. Otázka „prochází každá cesta do v příznakem 1?“ je pak otázkou, zda má každá položka seznamu u v nastavený bit 1.
 
 ## Proč na tom záleží
 

@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { mapHtml, texts } from './lib/html-i18n.mjs';
 import { CODES, DIR, fingerprint, format, judge, LOCALE_DIR, LOCALES, localise, packageTitle, PIVOT, readLocale, readUi, UI_FILE, units } from './lib/site-i18n.mjs';
-import { areaFile, CATALOGUE_FILE, catalogueDebt, catalogueTexts, declared, judgeDebt, judgeTexts, OWED_FILE, packageTexts, readDebt, readOwed, readTexts, SHOWN_FILE, tables, TEXT_CODES, TEXTS_DIR } from './lib/say.mjs';
+import { areaFile, CATALOGUE_FILE, catalogueDebt, catalogueTexts, declared, judgeDebt, judgeFigures, judgeTexts, OWED_FILE, packageTexts, readDebt, readOwed, readTexts, SHOWN_FILE, tables, TEXT_CODES, TEXTS_DIR } from './lib/say.mjs';
 import { judgeHeads, pagesOf, routePage } from './lib/site-pages.mjs';
 import { wings } from './lib/vite-locales.mjs';
 
@@ -66,7 +66,8 @@ function checkTexts(model) {
     const shown = join(root, TEXTS_DIR(l), SHOWN_FILE);
     const seen = owedBefore(l, SHOWN_FILE, (s) => new Set(readOwed(s)));
     const grew = seen && existsSync(shown) ? readOwed(readFileSync(shown, 'utf8')).filter((k) => !seen.has(k)) : [];
-    return [...t.errors, ...judgeTexts(want, t, { locale: l, before }), ...judgeDebt(now, listed, owedBefore(l, CATALOGUE_FILE, readDebt)),
+    const kept = Object.entries(own).flatMap(([id, texts]) => Object.entries(texts).flatMap(([en, to]) => judgeFigures(en, to, `algorithms/${id}/i18n/${l}.md`, l)));
+    return [...t.errors, ...kept, ...judgeTexts(want, t, { locale: l, before }), ...judgeDebt(now, listed, owedBefore(l, CATALOGUE_FILE, readDebt)),
       ...grew.map((k) => ({ code: 'owed-grew', where: `${TEXTS_DIR(l)}/${SHOWN_FILE}`, message: `${JSON.stringify(k)} is new on the list, which may only shrink` }))];
   });
 }
@@ -128,7 +129,8 @@ function textControls() {
   const clean = () => ({ texts: new Map([['Heap size', { to: 'Velikost haldy', file: 'x' }], ['{0} step', { to: '{0} krok', file: 'x' }], ['{0} steps', { to: '{0} {0?krok|kroky|kroků}', file: 'x' }]]), same: new Map(), owed: ['Pick a start'] });
   if (judgeTexts(want, clean()).length) bad.push('clean texts are refused');
   const plant = { missing: (t) => { t.owed = []; }, orphan: (t) => t.texts.set('Gone now', { to: 'Pryč', file: 'x' }), untranslated: (t) => { t.texts.get('Heap size').to = 'Heap size'; },
-    holes: (t) => { t.texts.get('{0} step').to = 'krok'; }, 'owed-paid': (t) => t.owed.push('Heap size'), 'owed-orphan': (t) => t.owed.push('Gone now'), 'owed-grew': () => {} };
+    holes: (t) => { t.texts.get('{0} step').to = 'krok'; }, 'owed-paid': (t) => t.owed.push('Heap size'), 'owed-orphan': (t) => t.owed.push('Gone now'), 'owed-grew': () => {},
+    figures: (t) => t.texts.set('Heap of 8 keys', { to: 'Halda klíčů', file: 'x' }) };
   for (const c of TEXT_CODES) {
     const t = clean();
     plant[c]?.(t);
