@@ -8,10 +8,13 @@
 //                  asked for again; a picture in a document of the repository is shown
 //   auditRetry     the code of a plate opens although the first request after the network came back
 //                  fails: a browser says "online" a moment before a request gets through
+//   auditOfflineCode (audit-offline-code.mjs) without a network, code and files never read here say so
+//                  in the reader's language, ask for nothing and open by themselves once it is back
 //   auditBlocks    a block with a choice and a number as input computes from another block's number;
 //                  the editor offers the block's own names; a graph whose block declares an unknown
 //                  control or a choice it does not offer, or that runs in a circle, is refused by name
 import { spawnSync } from 'node:child_process';
+import { auditOfflineCode } from './audit-offline-code.mjs';
 
 const WAIT = 60000;
 const until = (p, fn, arg, timeout = WAIT) => p.waitForFunction(fn, arg, { timeout, polling: 100 }).then(() => true, () => false);
@@ -172,7 +175,7 @@ export async function auditBlocks({ p, base, where, fail }) {
 export async function auditWays({ browser, base, label, fail, cover, log, plate, rounds, lab }) {
   const ways = [
     ['share', auditShare, { id: plate }], ['charts', auditCharts, { id: rounds, lab }], ['diagrams', auditDiagrams, { id: plate }],
-    ['retry', auditRetry, { id: plate }], ['blocks', auditBlocks, {}],
+    ['retry', auditRetry, { id: plate }], ['offline code', auditOfflineCode, { id: plate }], ['blocks', auditBlocks, {}],
   ];
   for (const [name, way, more] of ways) {
     const where = `${label} ways ${name}`;
