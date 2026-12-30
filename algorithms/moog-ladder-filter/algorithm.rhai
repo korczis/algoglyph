@@ -45,24 +45,22 @@ fn kernel_cos(r) {
             + z * (-2.7557314351390663e-7 + z * (2.087572321298175e-9 + z * -1.1359647557788195e-11)))))
 }
 
-// [k mod 4, r] with x = k·π/2 + r: the nearest k, half away from zero, and π/2 in two parts.
+// [k, r] with x = k·π/2 + r: the nearest k, and π/2 in two parts. An angle here lies between 0 and π/2, so k is 0 or 1.
 fn reduce(x) {
     let k = x * 0.6366197723675814;
-    k = if k.sign() >= 0 { (k + 0.5).floor() } else { -((-k + 0.5).floor()) };
+    k = (k + 0.5).floor();
     let r = (x - k * 1.5707963267341256) - k * 6.077100506506192e-11;
-    [((k.to_int() % 4) + 4) % 4, r]
+    [k.to_int(), r]
 }
 
 fn sine(x) {
     let t = reduce(x);
-    if t[0] == 0 { kernel_sin(t[1]) } else if t[0] == 1 { kernel_cos(t[1]) }
-    else if t[0] == 2 { -kernel_sin(t[1]) } else { -kernel_cos(t[1]) }
+    if t[0] == 0 { kernel_sin(t[1]) } else { kernel_cos(t[1]) }
 }
 
 fn cosine(x) {
     let t = reduce(x);
-    if t[0] == 0 { kernel_cos(t[1]) } else if t[0] == 1 { -kernel_sin(t[1]) }
-    else if t[0] == 2 { -kernel_cos(t[1]) } else { kernel_sin(t[1]) }
+    if t[0] == 0 { kernel_cos(t[1]) } else { -kernel_sin(t[1]) }
 }
 
 fn run(input) {

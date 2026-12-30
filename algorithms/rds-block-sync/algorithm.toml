@@ -33,7 +33,7 @@ tool = "algoglyph_rds-block-sync"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/rds-block-sync/algorithm.rhai"
-digest = "sha256:0d605f163fa46ce8154f1b920463fcacf30c698f19d244b9522677700eb2cb73"
+digest = "sha256:5824e0cb46103f96bf99fee4ab8bb02d4f760164a2ff1c98d9cb17f22822622d"
 contract_digest = "sha256:85ae3078807c47feb77a11855e949846df6dfa8aba717517e99d9b1a9fbae3d9"
 check = true
 

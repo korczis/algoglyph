@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -70,7 +71,7 @@ tool = "algoglyph_importance-sampling"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/importance-sampling/algorithm.rhai"
-digest = "sha256:b1ba00bf3b4355d462b769118c674f5631d589245ed0a847b837a7beb3c3e968"
+digest = "sha256:8a585338aa94d1f8244174621258b954de869564ec7ff2ee3eb830dcb89e1e60"
 contract_digest = "sha256:f27bb3453fa94632e5508811eb7376a5d083cd302e7514aed44be3705f9a7bec"
 check = true
 

@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -70,7 +71,7 @@ tool = "algoglyph_bilinear-transform"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/bilinear-transform/algorithm.rhai"
-digest = "sha256:8986f6b24c2fb4c8ee71cb190caacfbf918d12d14fa5e7bc34ef6d5c47b36c21"
+digest = "sha256:c224612dd68edadebda48493da1ff3a21f9a0fd8601ea9b9a294f90624945250"
 contract_digest = "sha256:3b9ea78796b01a2efded192a74f3b9cab84c8825fb9269a871d9bde4fd386e85"
 check = true
 

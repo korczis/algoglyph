@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -69,7 +70,7 @@ tool = "algoglyph_alias-method"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/alias-method/algorithm.rhai"
-digest = "sha256:4a682020962dc536e3c5fee77cb14460da19d5181315f7adc1f7988673fd339d"
+digest = "sha256:45d1de88116b316439e3f73430a2ba23c80317f52425b3e7bea6c27e421c6a72"
 contract_digest = "sha256:1e6f39de354673a64359f7b20560874915feccd9ea149b2f84c8d01b58aa0fea"
 check = true
 

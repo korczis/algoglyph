@@ -199,3 +199,15 @@ texts:
   Delaunay triangulation and Voronoi diagram: Delaunayova triangulace a Voroného diagram
   Triangles: Trojúhelníky
   Voronoi vertices: Voroného vrcholy
+  they meet: protínají se
+  one line: jedna přímka
+  Side products: Stranové součiny
+  Passing pairs: Mimoběžné dvojice
+  Coplanar pairs: Dvojice v jedné rovině
+  Along the first line: Pohled podél první přímky
+  lines {0} and {1}: přímky {0} a {1}
+  Counterclockwise: Proti směru hodin
+  Clockwise: Po směru hodin
+  Meet, parallel, same: Protínají se, rovnoběžné, totožné
+  Random lines: Náhodné přímky
+  Lattice (meeting, parallel): Mřížka (protínající se, rovnoběžné)

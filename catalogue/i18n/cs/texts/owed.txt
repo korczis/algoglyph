@@ -2751,7 +2751,6 @@ h = 2^−{0} … 2^−{1}, where truncation sets the error
 half a circle
 half-period of the tunnelling, π/(E₁ − E₀)
 half-periods measured, after the first 40% of the run
-half-swing π/ω₀ without the Earth’s turning (s)
 half-swing π/√(ω₀² + Ωz²) of the rotating-frame equations (s)
 half-swing, measured between turning points (s)
 half-width of a principal maximum λ/(Nd)
@@ -3307,7 +3306,6 @@ places: an id appears twice
 places[{0}] must be {id, x, y} with integer tile coordinates
 plain
 plain, by the formula
-plane turned
 plane-wave T at ⟨H⟩₀
 plasma edge √(ω_p² − γ²), closed form
 plasma edge: where Re ε = 1 + Re χ crosses zero, measured

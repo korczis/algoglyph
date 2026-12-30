@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "ray-casting-bvh",
-  "version": 1,
+  "version": 2,
   "declarations": {
     "contract": {
-      "version": 1,
+      "version": 2,
       "runtime": {
         "mode": "live"
       },
@@ -190,34 +190,94 @@
           "input": {
             "triangles": [
               [
-                0,
-                0,
-                0,
-                12,
-                0,
-                24,
-                0,
-                12,
-                24
+                3,
+                3,
+                6,
+                9,
+                3,
+                9,
+                3,
+                9,
+                6
               ],
               [
                 0,
                 0,
                 6,
-                12,
+                6,
                 0,
                 6,
                 0,
-                12,
+                6,
                 6
+              ],
+              [
+                3,
+                3,
+                15,
+                9,
+                3,
+                21,
+                3,
+                9,
+                18
+              ],
+              [
+                9,
+                0,
+                12,
+                15,
+                0,
+                15,
+                9,
+                6,
+                18
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                12,
+                6,
+                6,
+                15
+              ],
+              [
+                6,
+                0,
+                12,
+                12,
+                0,
+                15,
+                6,
+                6,
+                12
               ]
             ],
             "rays": [
               [
-                4,
-                4,
-                -6,
+                1,
+                1,
+                -3,
                 0,
+                0,
+                1
+              ],
+              [
+                7,
+                4,
+                20,
+                0,
+                0,
+                -2
+              ],
+              [
+                2,
+                2,
+                8,
+                1,
                 0,
                 1
               ]
@@ -244,12 +304,12 @@
     },
     "complexity": "O(N) triangle tests a ray without a hierarchy; about O(log N) with a good one"
   },
-  "declarations_digest": "sha256:d5dd3ac0dee1efe80d90285596307ea76355ecb97f6ddbe2c7a89ce3f47ec085",
+  "declarations_digest": "sha256:b77eea6149de1c888c3a4724c8dc2c75b0caf4fc3c735a9f8cdebafbd3f16227",
   "sources": {
-    "entry": "sha256:79c715404901ac785ac03f6068a37a4ddeb46a5d439ac975e6bd686441f531d4",
+    "entry": "sha256:28f227593ffd882f3a15777a783c19e61d5e07dce769913ab401d8473c9bc3a5",
     "rhai": "sha256:f22b69e5c6d043d45e92169a861c459091693bb2c86224c91d72cac7c60628c1",
     "cases": "sha256:971274ab80a58be05a03ac46e8a97af1f38c6bcc31fc23fd6b6302a39ce2a9e1",
-    "readme": "sha256:79c715404901ac785ac03f6068a37a4ddeb46a5d439ac975e6bd686441f531d4",
+    "readme": "sha256:28f227593ffd882f3a15777a783c19e61d5e07dce769913ab401d8473c9bc3a5",
     "lean": "sha256:41cd73106a18b03016ffc0b9544a895356b704c87122acf680a3fb3207d96ce0"
   },
   "versions": {
@@ -305,7 +365,11 @@
     {
       "version": 1,
       "digest": "sha256:d5dd3ac0dee1efe80d90285596307ea76355ecb97f6ddbe2c7a89ce3f47ec085"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:b77eea6149de1c888c3a4724c8dc2c75b0caf4fc3c735a9f8cdebafbd3f16227"
     }
   ],
-  "digest": "sha256:a1a65a13d68b0ed283a34c8e88324d1454fef25ff56ec03b699739fd226bcbb0"
+  "digest": "sha256:e2341faad9626d95b891a1b803c876aa774f55b2eac90c805277e66f1bd46eca"
 }

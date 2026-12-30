@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -63,7 +64,7 @@ tool = "algoglyph_inverse-transform-sampling"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/inverse-transform-sampling/algorithm.rhai"
-digest = "sha256:c08610774598c36518e318c5d6755f0d2ec7e700f365ec4923bcb60ea5bfbcab"
+digest = "sha256:3fc5898799a810e1c8e250a59896c5f81459abeb4f5e7e5a9f18684bc9732707"
 contract_digest = "sha256:adfcf0786f11b0e4e07ea804cfcb6056e2d5e8316cf414417e913fae9b32dc0c"
 check = true
 

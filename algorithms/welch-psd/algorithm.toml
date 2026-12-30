@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -32,7 +33,7 @@ tool = "algoglyph_welch-psd"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/welch-psd/algorithm.rhai"
-digest = "sha256:045be99964ecf5dbd62a8a335838bde537fb5de1ded48ee7b1a311824f0fb36b"
+digest = "sha256:af6fac65f68be83cba11fab6868f2719d2795a03c705ff26d4532927a89f2d3a"
 contract_digest = "sha256:90891d622ee8715cd177f31ee1def17d8671fe712a3e1a1ae76108fb38e0daef"
 check = true
 

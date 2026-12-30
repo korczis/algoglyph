@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -89,7 +90,7 @@ tool = "algoglyph_spectral-subtraction"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/spectral-subtraction/algorithm.rhai"
-digest = "sha256:026e0fc2d7c15ea51898fe3fd80e7604b47e383915337b1fdae87ac5336a99a9"
+digest = "sha256:cb1bb3d697ce727f40dfcf0e27ded454c39cd180e23bbb8b94c472eacf785acd"
 contract_digest = "sha256:fe443879ebbe54fa1a807c6b0921106b0d4db57c7806d702213f11b077ccc53a"
 check = true
 

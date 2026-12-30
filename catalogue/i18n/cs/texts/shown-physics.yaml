@@ -25,3 +25,5 @@ texts:
   The same inverse-square sum over sources, there approximated by a tree to make it fast.: Stejný součet s převrácenou druhou mocninou přes zdroje, tam kvůli rychlosti aproximovaný stromem.
   ForceAtlas2 cuts its all-pairs repulsion to O(V log V) with a Barnes–Hut tree; this plate computes every pair exactly.: ForceAtlas2 snižuje odpuzování všech dvojic na O(V log V) stromem Barnes–Hut; tato tabule počítá každou dvojici přesně.
   The same sum of 1/r over every pair of points; there a tree approximates it for gravity, here it is done in full as one of three routes to the energy.: Stejný součet 1/r přes všechny dvojice bodů; tam ho pro gravitaci aproximuje strom, tady se provede celý jako jedna ze tří cest k energii.
+  plane turned since the release, clockwise from above: rovina stočená od vypuštění, po směru hodin při pohledu shora
+  half-swing π/ω₀ of the same equations without the Coriolis force (s): půlkmit π/ω₀ týchž rovnic bez Coriolisovy síly (s)

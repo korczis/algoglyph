@@ -893,13 +893,14 @@ export function certifyEnvelope(req, ans) {
   return { ok: reasons.length === 0, reasons };
 }
 
-/** The carriers to the last bit, by the package's own recursion. */
+/** The carriers to the last bit, by the package's own recursion: each a mean of the one before and the envelope. */
 export function predictCarriers(req) {
+  const part = 1 / req.average, keep = 1 - part;
   let c = 0;
   return req.i.map((re, n) => {
     const e = Math.sqrt(re * re + req.q[n] * req.q[n]);
     if (c === 0) c = e;
-    return (c += (e - c) / req.average);
+    return (c = keep * c + part * e);
   });
 }
 
@@ -2353,11 +2354,64 @@ export function randomPcgRequest(seed) {
   return { seed: size(), stream: size(), skip: size(), bound, count: 1 + Math.floor(r() * 40) };
 }
 
+/** 2 to 14 lines: on a small lattice, where they meet, run parallel and repeat, or anywhere on the whole grid. */
+export function randomLines(seed) {
+  const r = rng(seed), size = r() < 0.7 ? 1 + Math.floor(r() * 3) : 50_000, lines = [], n = 2 + Math.floor(r() * 13);
+  const at = () => Math.floor(r() * (2 * size + 1)) - size;
+  while (lines.length < n) {
+    const l = Array.from({ length: 6 }, at);
+    if (l[0] !== l[3] || l[1] !== l[4] || l[2] !== l[5]) lines.push(l);
+  }
+  return { lines };
+}
+
+/**
+ * Every pair decided again from its four points in whole numbers: the volume of their tetrahedron, taken from
+ * the second line's last point, and when it is zero the turn between the directions and the way from line to
+ * line. Every moment is taken again at the other point. Certifies algoglyph.plucker-coordinates.
+ */
+export function certifyLines({ lines }, ans) {
+  const reasons = [], n = lines.length, P = lines.map((l) => [l.slice(0, 3).map(BigInt), l.slice(3).map(BigInt)]);
+  const minus = (p, q) => p.map((v, k) => v - q[k]), dot = (u, v) => u.reduce((t, x, k) => t + x * v[k], 0n);
+  const cross = (u, v) => [0, 1, 2].map((k) => u[(k + 1) % 3] * v[(k + 2) % 3] - u[(k + 2) % 3] * v[(k + 1) % 3]);
+  const none = (u) => u.every((x) => x === 0n), exact = (v, w) => Number.isSafeInteger(v) && BigInt(v) === w;
+  if (ans.coordinates?.length !== n || ans.pairs?.length !== (n * (n - 1)) / 2) return { ok: false, reasons: [`${ans.coordinates?.length} lines and ${ans.pairs?.length} pairs for ${n} lines`] };
+  P.forEach(([a, b], i) => {
+    const u = minus(b, a), want = [...u, ...cross(b, u)];
+    if (ans.coordinates[i]?.length !== 6 || !want.every((w, k) => exact(ans.coordinates[i][k], w))) reasons.push(`line ${i} has the coordinates ${want}, not ${ans.coordinates[i]}`);
+  });
+  let at = 0, flat = 0, aligned = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const [a, b] = P[i], [c, d] = P[j], got = ans.pairs[at++], volume = dot(minus(b, d), cross(minus(a, d), minus(c, d)));
+    let want = volume > 0n ? 'counterclockwise' : 'clockwise';
+    if (volume === 0n) {
+      flat++;
+      want = 'meet';
+      if (none(cross(minus(b, a), minus(d, c)))) { aligned++; want = none(cross(minus(d, a), minus(b, a))) ? 'same' : 'parallel'; }
+    }
+    if (got.i !== i || got.j !== j || !exact(got.side, volume) || got.relation !== want) reasons.push(`lines ${i} and ${j}: ${volume}, ${want}; the answer has ${got.i}, ${got.j}, ${got.side}, ${got.relation}`);
+  }
+  for (const [k, want] of Object.entries({ side_products: at, passing: at - flat, coplanar: flat, multiplications: 6 * (n + at + flat + aligned) })) if (ans[k] !== want) reasons.push(`${k} is ${ans[k]}, not ${want}`);
+  return { ok: !reasons.length, reasons: reasons.slice(0, 5) };
+}
+
 /**
  * Every tool whose answers are certified: its name, a seeded generator, the certificate, the
  * exact prediction of its documented strategy, and the lies each checker must reject.
  */
 export const CERTIFIED = {
+  'algoglyph_plucker-coordinates': {
+    gen: randomLines,
+    certify: certifyLines,
+    predict: (req, a) => a.side_products === (req.lines.length * (req.lines.length - 1)) / 2 && a.passing + a.coplanar === a.side_products,
+    mutants: (a) => ({
+      'the first side one more': { ...a, pairs: a.pairs.map((p, k) => (k ? p : { ...p, side: p.side + 1 })) },
+      'a relation renamed': { ...a, pairs: a.pairs.map((p, k) => (k ? p : { ...p, relation: p.relation === 'meet' ? 'parallel' : 'meet' })) },
+      'the last pair left out': { ...a, pairs: a.pairs.slice(0, -1) },
+      'a moment off by one': { ...a, coordinates: a.coordinates.map((c, k) => (k ? c : c.with(5, c[5] + 1))) },
+      'one multiplication saved': { ...a, multiplications: a.multiplications - 1 },
+    }),
+  },
   'algoglyph_floyd-rivest-selection': selectionTool('sample'),
   'algoglyph_introselect': selectionTool('quick'),
   'algoglyph_median-of-medians': selectionTool('groups'),
@@ -3109,6 +3163,7 @@ export const CERTIFIED = {
  * cannot be certified. A new tool fails test/mcp-certificates.test.ts until it is in one of the two.
  */
 export const UNCERTIFIED = {
+  'algoglyph_foucault-pendulum': { status: 'candidate', certificate: 'every listed state is one exact Runge–Kutta step from the state before it, within what 19 roundings can do, computed in whole numbers; the contract oracle already judges them so' },
   'algoglyph_bellman-ford': { status: 'candidate', certificate: 'distances that satisfy every edge and are attained by the parent tree; a negative cycle given as real edges with negative sum' },
   'algoglyph_floyd-warshall': { status: 'candidate', certificate: 'per source, potentials that satisfy every edge and are attained by a path; a negative cycle given as real edges' },
   'algoglyph_breadth-first-search': { status: 'candidate', certificate: 'a path of unit steps through open cells whose length equals the BFS layer of the goal, layers differing by at most one across every open edge' },
@@ -3128,6 +3183,7 @@ export const UNCERTIFIED = {
   'algoglyph_huffman-coding': { status: 'candidate', certificate: 'no code is a prefix of another, Kraft’s sum is exactly 1, the bits decode to the message, and the encoded length equals the sum of merge weights taken from two sorted queues, the least of any prefix code by Huffman’s theorem' },
   'algoglyph_merkle-tree': { status: 'candidate', certificate: 'the root recomputed by recursion from the blocks, every inclusion proof climbed to it, the blocks sent exactly those that differ word by word, and each audit stopping at the entry tampered with' },
   'algoglyph_ccw-intersection': { status: 'candidate', certificate: 'every pair decided again by solving for the meeting point in exact integer fractions; the listed pairs are exactly the meeting ones' },
+  'algoglyph_fibonacci-sphere': { status: 'candidate', certificate: 'every point found again from powers of one rotation, every distance from two heights and the turn between them, and the order judged by its keys: the place of the first neighbour and the row of the edge, rising within each search' },
   'algoglyph_point-in-polygon': { status: 'candidate', certificate: 'each point off the boundary gets the parity of an upward ray, a ray in another direction; each count’s parity is its answer' },
   'algoglyph_simple-closed-path': { status: 'candidate', certificate: 'the path visits every point once, and no two edges share a point but neighbours at their common vertex, each pair solved exactly' },
   'algoglyph_gift-wrapping': { status: 'candidate', certificate: 'distinct input corners from the lowest point, every point on or left of every edge, every corner a strict left turn; h(n − 2) tests' },

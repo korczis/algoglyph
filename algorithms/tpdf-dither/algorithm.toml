@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -32,7 +33,7 @@ tool = "algoglyph_tpdf-dither"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/tpdf-dither/algorithm.rhai"
-digest = "sha256:d73d7f4d03a8391240aa260a2f45ee4f7bdc4889056b3deda30748307dc614cb"
+digest = "sha256:2d39b1610ad5be149cc1e8cae1181806da6cfdf62b354ccc577fdeeb7e3cfc1e"
 contract_digest = "sha256:c2c0f2ab091dbdd7ea9f963a2b605e9b7ebb0bd535af80bc93444089e389b38b"
 check = true
 

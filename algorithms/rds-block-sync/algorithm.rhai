@@ -165,8 +165,8 @@ fn check(input, output) {
         row = if (row & 0x200) != 0 { (row << 1) ^ generator() } else { row << 1 };
     }
     // the start: every syndrome from the one before, the new bit in and the oldest out, and the first two that follow
+    // (x^26 leaves a remainder below x^10 without another division)
     let gone = rows[25] << 1;
-    gone = if (gone & 0x400) != 0 { gone ^ generator() } else { gone };
     let follows = #{ A: ["B"], B: ["C", "C2"], C: ["D"], C2: ["D"], D: ["A"] };
     let named = [];
     let left = 0;

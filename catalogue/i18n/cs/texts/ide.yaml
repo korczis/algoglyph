@@ -653,3 +653,21 @@ texts:
   "{0} tries in the trace the script emitted.": "Pokusů v záznamu, který vydal skript: {0}."
   "{0} update in the trace the script emitted.": "{0} aktualizace v záznamu, který vydal skript."
   "{0} updates in the trace the script emitted.": "Aktualizací v záznamu, který vydal skript: {0}."
+  pass, the second counterclockwise around the first: se míjejí, druhá obchází první proti směru hodin
+  pass, the second clockwise around the first: se míjejí, druhá obchází první po směru hodin
+  meet in one point: se protínají v jednom bodě
+  are parallel: jsou rovnoběžné
+  are the same line: jsou tatáž přímka
+  The lines in space, and the second line of the pair as seen along the first: Přímky v prostoru a druhá přímka dvojice při pohledu podél první
+  "Pair {0} of {1}: lines {2} and {3} {4}, side product {5}": "Dvojice {0} z {1}: přímky {2} a {3} {4}, stranový součin {5}"
+  The bob's track on the floor seen from above, north up: Stopa závaží na podlaze při pohledu shora, sever nahoře
+  "{0} state in the trace the script emitted.": Ve stopě, kterou skript vydal, je {0} stav.
+  "{0} states in the trace the script emitted.": Ve stopě, kterou skript vydal, {0?je|jsou|je} {0} {0?stav|stavy|stavů}.
+  No state yet.: Zatím žádný stav.
+  "State {0} of {1}: after {2} steps, {3} s, the bob is at x {4}, y {5}; energy {6}, J {7}": "Stav {0} z {1}: po {2} {2?kroku|krocích|krocích}, v čase {3} s, je závaží na x {4}, y {5}; energie {6}, J {7}"
+  vertex {0}, place {1}: vrchol {0}, místo {1}
+  "A graph of {0} vertices on the sphere: {1} have taken their point": "Graf na kouli (vrcholů: {0}); svůj bod už {1?má|mají|má} {1}"
+  "{0} vertices placed in the trace the script emitted.": "Umístěné vrcholy ve stopě, kterou skript vydal: {0}."
+  No vertex has a point yet.: Žádný vrchol zatím nemá svůj bod.
+  was met from vertex {0}: byl potkán z vrcholu {0}
+  Vertex {0} {1} and takes place {2} of {3}, at height {4}: Vrchol {0} {1} a dostává místo {2} z {3} ve výšce {4}

@@ -41,7 +41,7 @@ pedagogy:
       violates: [bvh-nearest-by-brute-force, bvh-walk-replays]
     - id: check-lies
       prompt: The walk goes down the nearer child only and forgets the other, and check() is rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.
-      input: { triangles: [[0, 0, 0, 12, 0, 24, 0, 12, 24], [0, 0, 6, 12, 0, 6, 0, 12, 6]], rays: [[4, 4, -6, 0, 0, 1]], split: median, leaf: 1 }
+      input: { triangles: [[3, 3, 6, 9, 3, 9, 3, 9, 6], [0, 0, 6, 6, 0, 6, 0, 6, 6], [3, 3, 15, 9, 3, 21, 3, 9, 18], [9, 0, 12, 15, 0, 15, 9, 6, 18], [6, 0, 12, 12, 0, 12, 6, 6, 15], [6, 0, 12, 12, 0, 15, 6, 6, 12]], rays: [[1, 1, -3, 0, 0, 1], [7, 4, 20, 0, 0, -2], [2, 2, 8, 1, 0, 1]], split: median, leaf: 1 }
       mutations:
         - { find: 'stack.push(c[0]);', replace: 'stack = [c[0]];' }
         - { find: 'fn check(input, output) {', replace: "fn check(input, output) {\n    return true;" }
@@ -54,7 +54,7 @@ algorithm:
     - "Pixels are computed on the main thread a row at a time, within a budget of ray tests a frame, so a large picture without a hierarchy takes minutes to finish."
     - "The plate computes in floating point: a ray through the border of a triangle may be decided otherwise than in exact arithmetic. The script works in whole numbers and has no such case, but takes at most 64 triangles and 32 rays."
 contract:
-  version: 1
+  version: 2
   runtime:
     mode: live
   preconditions:

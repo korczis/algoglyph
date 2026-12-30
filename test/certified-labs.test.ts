@@ -224,7 +224,7 @@ describe('the published data', () => {
       'algoglyph_gibbs-sampling', 'algoglyph_goertzel-algorithm', 'algoglyph_halfband-decimation', 'algoglyph_importance-sampling', 'algoglyph_introselect',
       'algoglyph_inverse-transform-sampling', 'algoglyph_kahn-waves', 'algoglyph_kepler-orbits', 'algoglyph_lms-adaptive-filter', 'algoglyph_matched-filter',
       'algoglyph_median-of-medians', 'algoglyph_metropolis-hastings', 'algoglyph_modulation-and-demodulation', 'algoglyph_moog-ladder-filter', 'algoglyph_nlms-adaptive-filter',
-      'algoglyph_overlap-add-convolution', 'algoglyph_partial-quicksort', 'algoglyph_pcg-random', 'algoglyph_poisson-grid', 'algoglyph_polyphase-resampler',
+      'algoglyph_overlap-add-convolution', 'algoglyph_partial-quicksort', 'algoglyph_pcg-random', 'algoglyph_plucker-coordinates', 'algoglyph_poisson-grid', 'algoglyph_polyphase-resampler',
       'algoglyph_raised-cosine-pulse-shaping', 'algoglyph_rds-block-sync', 'algoglyph_rejection-sampling', 'algoglyph_running-median-filter', 'algoglyph_savitzky-golay',
       'algoglyph_schroeder-reverb', 'algoglyph_spectral-subtraction', 'algoglyph_state-variable-filter', 'algoglyph_tarjan-scc', 'algoglyph_tpdf-dither', 'algoglyph_welch-psd',
       'algoglyph_wiener-filter', 'algoglyph_zero-phase-filtfilt',

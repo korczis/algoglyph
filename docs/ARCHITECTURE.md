@@ -317,6 +317,8 @@ whether the C ABI receives it from a stream (`live`) and what that receiver may 
 wideband IQ in, sound (AM, SSB, narrow and wide FM) or symbols (PSK, differential PSK, QAM to 64,
 APSK to 32) out. A setting is told by its id and a number, a refusal has a code and changes nothing,
 and a test holds every setting to changing what comes out. A new live row is a line in `live.rs`.
+A float sample that is not a number, or is past 1e15 (`dsp::MAX_SAMPLE`), counts as silence where it
+enters any receiver, and nothing reports it (`abi.rs` gives the times to recover).
 `just dsp-bench` times each direction, every row and the live receivers.
 
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and

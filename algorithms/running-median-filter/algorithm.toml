@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -54,7 +55,7 @@ tool = "algoglyph_running-median-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/running-median-filter/algorithm.rhai"
-digest = "sha256:bf29da227c4fbf0b56fe5115996807427050f37e9566b1d77a0ff9133c7e5d3a"
+digest = "sha256:bc6b0fdcdf473651b232b71be3394033dfb49b2473bfd78a498582f2ee2fb939"
 contract_digest = "sha256:c57c72a7b6db90db11cde65235cdde52182703f232d0ee0cc9787f65bb0ce810"
 check = true
 

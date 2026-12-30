@@ -160,7 +160,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:a1a65a13d68b0ed283a34c8e88324d1454fef25ff56ec03b699739fd226bcbb0` |
+| Contract | version 2, `sha256:e2341faad9626d95b891a1b803c876aa774f55b2eac90c805277e66f1bd46eca` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/ray-casting-bvh/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

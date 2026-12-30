@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -70,7 +71,7 @@ tool = "algoglyph_savitzky-golay"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/savitzky-golay/algorithm.rhai"
-digest = "sha256:84f522e7e096913b76f2048444301f1c27f645e4fe9cafc92455443751d4a3e6"
+digest = "sha256:a467a7a79bbec760c34140872496d083bdfb0e7265de2e034bd35d4a20b0741c"
 contract_digest = "sha256:5d4dc0bddec3efef37923a2a740860546f667f30cda62bf53e5073551bd7d0fc"
 check = true
 

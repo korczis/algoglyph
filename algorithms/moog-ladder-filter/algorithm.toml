@@ -13,6 +13,7 @@ readme = true
 manifest = true
 rhai = true
 lean = true
+proof_review = true
 cases = true
 contract = true
 case_theorems = true
@@ -32,7 +33,7 @@ tool = "algoglyph_moog-ladder-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/moog-ladder-filter/algorithm.rhai"
-digest = "sha256:67fdddb1468ba2048432fa2a324ba4f40a36bcb33a1f7550e47ab3720d2d9033"
+digest = "sha256:18fa0222222840ea1c60ed2df20c19f4b46a5dddba48bb24c8d3c170d28574a4"
 contract_digest = "sha256:90d48e7ab5879b8e41505282158d02a1076d9a0f48283a06d5a3cb7e1aade6c4"
 check = true
 

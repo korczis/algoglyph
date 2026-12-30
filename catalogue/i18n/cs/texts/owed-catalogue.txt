@@ -1219,13 +1219,10 @@ fibonacci-memo.notes 3
 fibonacci-memo.objectives 2
 fibonacci-sphere.bounds 3
 fibonacci-sphere.claims 10
-fibonacci-sphere.complexity 1
 fibonacci-sphere.data 1
 fibonacci-sphere.interaction 1
-fibonacci-sphere.misconceptions 1
 fibonacci-sphere.motivation 1
-fibonacci-sphere.notes 2
-fibonacci-sphere.objectives 3
+fibonacci-sphere.notes 3
 finite-differences.claims 12
 finite-differences.complexity 1
 finite-differences.conditions 1
@@ -1331,7 +1328,6 @@ forward-kinematics-of-a-limb.objectives 3
 forward-kinematics-of-a-limb.questions 3
 foucault-pendulum.bounds 2
 foucault-pendulum.claims 11
-foucault-pendulum.complexity 1
 foucault-pendulum.conditions 1
 foucault-pendulum.controls 4
 foucault-pendulum.experiments 10
@@ -1339,9 +1335,7 @@ foucault-pendulum.interaction 1
 foucault-pendulum.invariants 1
 foucault-pendulum.limitations 2
 foucault-pendulum.links 5
-foucault-pendulum.misconceptions 3
-foucault-pendulum.notes 4
-foucault-pendulum.objectives 3
+foucault-pendulum.notes 5
 foucault-pendulum.questions 3
 four-vectors.claims 12
 four-vectors.complexity 1
@@ -2168,7 +2162,7 @@ merkle-tree.notes 3
 metropolis-hastings.bounds 1
 metropolis-hastings.claims 2
 metropolis-hastings.conditions 1
-metropolis-hastings.controls 3
+metropolis-hastings.controls 4
 metropolis-hastings.experiments 6
 metropolis-hastings.interaction 1
 metropolis-hastings.invariants 1
@@ -2573,6 +2567,12 @@ pigeonhole-sort.interaction 1
 pigeonhole-sort.misconceptions 1
 pigeonhole-sort.notes 3
 pigeonhole-sort.objectives 3
+plucker-coordinates.bounds 2
+plucker-coordinates.claims 4
+plucker-coordinates.experiments 4
+plucker-coordinates.interaction 1
+plucker-coordinates.motivation 1
+plucker-coordinates.notes 3
 poincare-section.claims 7
 poincare-section.complexity 1
 poincare-section.interaction 1

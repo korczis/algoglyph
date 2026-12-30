@@ -76,8 +76,7 @@ const sameDocument = (from, to) => {
     return false;
   }
 };
-/** Takes what the page ran so far, for a check that times the navigation itself and so makes it unwrapped. */
-export async function flush(p) {
+async function flush(p) {
   if (!open.has(p)) return;
   if (!(await take(p))) { open.delete(p); return; }
   await p.coverage.startJSCoverage({ resetOnNavigation: false });
