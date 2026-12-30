@@ -1,0 +1,27 @@
+# An independent reading of rhai-format.lean (rule project.lean-proofs-are-reviewed). WEAK: a change to the
+# proof has to strengthen it and have it read again.
+proof: 1df5f008703687ef6e6d236ab59d6f748c94ea93c0d1c0bee279bc051285333a
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: WEAK
+says: >-
+  In a model without strings and comments, for every rule of indentation, formatting keeps every
+  character that is not white space, and the lines that hold code stay the same lines, cut at their edges.
+open:
+  - point: >-
+      Formatting changed the value of a script: a string continued over a line, and a carriage return in a raw string.
+    why: >-
+      True, run and confirmed. Repaired in format.rs, with tests that compare values before and after. The model has no strings, so no theorem says it.
+  - point: >-
+      That formatting twice is formatting once has no theorem, of the model or of the Rust.
+    why: >-
+      True. Tests hold it on every script here and on made ones.
+  - point: >-
+      White space in the model is a space, a tab and a carriage return; the Rust trims all that Unicode calls so.
+    why: >-
+      True, and the header does not say it.
+  - point: >-
+      format_no_blank_first excludes an empty first line, not one of white space alone.
+    why: >-
+      True.
