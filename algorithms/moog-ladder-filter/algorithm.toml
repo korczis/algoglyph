@@ -33,7 +33,7 @@ tool = "algoglyph_moog-ladder-filter"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/moog-ladder-filter/algorithm.rhai"
-digest = "sha256:dde5f81c40d163491d572777ff6d245276e97638c9559f612e70b79e42fa0390"
+digest = "sha256:18fa0222222840ea1c60ed2df20c19f4b46a5dddba48bb24c8d3c170d28574a4"
 contract_digest = "sha256:90d48e7ab5879b8e41505282158d02a1076d9a0f48283a06d5a3cb7e1aade6c4"
 check = true
 
