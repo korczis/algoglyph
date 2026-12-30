@@ -4,7 +4,6 @@
 (not yet decoded)
 (row {0} of {1})
 , fractional ones counted as part events
-, outside the radius of convergence: the sums diverge
 , right {0} Hz
 , the first {0}
 , zero-padded to {0}
@@ -14,8 +13,6 @@
 200px 0px
 2nd harmonic
 2nd-harmonic response: measured vs L·ln 2
-2ᵏ(10^(1/2ᵏ) − 1), toward ln 10
-5% critical value 1.36/√n
 50% intervals covering
 99 % power bandwidth (measured)
 ; the other report is {0} s old, past the {1} s pairing limit
@@ -23,7 +20,6 @@
 ;; {0}: the exports named ag_{1}_*, read from the module's bytes by
 A glass ball as a lens
 A lit box with a mirror and a glass ball
-A must have 1 to {0} rows
 A one is a pulse of three units and a gap of one, a zero the other way round.
 A ray has hit once the distance bound falls below ε.
 A ray that has neither hit nor left the scene after this many steps is cut.
@@ -34,14 +30,8 @@ ALT {0} ft even LAT-CPR {1} LON-CPR {2}
 ALT {0} ft odd LAT-CPR {1} LON-CPR {2}
 AM depth
 AUC
-A[{0}] must have {1} finite numbers, one per entry of c
-Acceptance rate
-Accepted area so far
-Accepted intervals by depth
-Adaptive Simpson
 Additive linear
 Agents
-Aisles
 Alarm threshold
 Albedo ρ
 Altitude decoded vs sent
@@ -50,32 +40,18 @@ Analysis window W
 Anti-correlated (a trade-off)
 Aperiodicity d'(τ)
 Approximation a{0}, rebuilt to full length
-As integers
 Audio SNR, the receiver's estimate
-Augmented matrix [A | b], signed log scale
 Base case output
 Base rate (measured)
 Base rate of positives
 Base samples N
-Basilica (c = −1)
-Basis
 Bel {0}, Pl {1}
 Belief and plausibility of H1
 Belief to plausibility, {0} source combined
 Belief to plausibility, {0} sources combined
 Best
-Best held-out degree
-Best value found
-Best vertex by enumeration
-Bezout
 Binormal scores, rare positives
-Bisection
-Bisection, correct digits
-Bisection, digits per step over {0} steps
-Bits alone, correct digits
 Bits, fields and parity
-Bland
-Bland's rule (first improving)
 Blobs: spheres merged by a smooth minimum
 Bootstrap standard error
 Bow of the path
@@ -83,8 +59,6 @@ Brier score (held out)
 Brown noise leak a
 Burst received
 Butterflies, stage {0} of {1}
-C assembled from M1 … M7
-C from the products so far
 CPR zones near the aircraft: even and odd; track and decoded fixes
 CRC failed (syndrome {0}), frame dropped
 CRC remainder 0
@@ -99,16 +73,9 @@ Carrier: measured vs |J0(β)|
 Carson's rule 2(β+1)fm
 Cases pooled
 Causes
-Cells tested
-Central
-Central differences, best step, log₂
-Central differences, predicted best step (3ε|f|/|f‴|)^⅓, log₂
-Central error at the smallest step, over its smallest
-Chebyshev
 Chirp
 Chirp frequency at that time
 City Courier
-Click
 Close to the jump
 Close up: true track and decoded fixes
 Closed form Beta mean
@@ -121,36 +88,21 @@ Coefficients after {0} level
 Coefficients after {0} levels
 Coefficients kept
 Coefficients kept for compression (%)
-Coefficients of the product just finished
-Colour cycle density
 Combination
 Compare Dijkstra and A* on a {0} × {1} grid with a wall down the middle.
 Comparisons (sort and sweep)
 Comparisons to find the front
-Composites
-Composites crossed out
 Compression SNR (measured)
-Computing
 Conclusion’s draws per claim below
 Confidence bound ε
 Conflict K of the last combination
-Consecutive Fibonacci numbers
 Constant
-Constraints
-Continued fraction a / b
 Corner or centre (Hz)
-Correct digits against iterations
-Correct digits of log₁₀ a against rungs
-Correct digits of log₁₀ a, rung by rung
-Correct digits of √{0}, iteration by iteration
 Correlated
-Count the steps from
 Criteria
 Criterion to weigh
 Critical path
 Cross-correlation r[lag]
-Crossed again (repeats)
-Curvature at the ends
 Cutoff, midway between the edges
 D+ against D− (lines: closeness ¼, ½, ¾)
 D+ to the ideal, D− to the anti-ideal
@@ -160,65 +112,38 @@ D6 (db3)
 D8 (db4)
 DF {0} CA {1} ICAO {2} TC {3}
 Daily Lantern
-Dantzig
-Dantzig's rule (largest improvement)
 Decoded position
 Decoding error
 Decoding error per fix
 Deconvolved: harmonic and linear responses
-Deeper zooms need more.
-Deepest split
-Degree
 Degrees of freedom
-Dendrite (c = i)
 Detected
 Detected vs true
-Digits carried
-Dimensions
 Direct path: measured vs true delay
 Distance field
-Distance from the normal
 Distances to both
 Divided by each column’s norm
-Division
-Division steps against input size
-Done
-Douady rabbit
-Double spiral
-Doublings k, up to n = 2ᵏ
 Drag the dashed floor; more attenuation, a larger beta and more taps.
 Draw a closed curve for the epicycles: drag with a pointer or a finger, or with the keys, the arrows move the pen (Shift: farther), Enter or Space adds a point, Backspace removes the last, Home centres the pen, Delete or Escape returns to the chosen curve.
-Dynamic-programme states
 ES
 Each item holds up with a reliability from this value to 0.4 above it, at most 1.
-Each number against the next
 Edges drawn thick
-Elephant valley
 Energy by octave
 Energy in a{0}
 Energy in d{0}
-Entering variable
 Envelope RMS error
 Envelope now: measured vs true
 Envelope, and the cut at half its height
-Equally spaced
-Error against evaluations
-Error against the planted solution
-Error against the step, halved each step
-Error f − p
 Error now
 Error of each run (µs)
 Error of each run (µs): nothing to compare
 Error of the sampled values
 Estimates against log10 orderings
-Even turn (rad)
 Evening Signal
 Every pair, both ways
 Evidence items
 Evidence on a line
 Evidence under the conclusion
-Exact derivative f′(x₀), closed form
-Exact integral
 Exact stability (no strength noise)
 Expected calibration error
 Expected shortfall
@@ -227,15 +152,9 @@ Exponential
 Exponential sweep, 20 Hz to 3.9 kHz
 FM deviation (Hz)
 FM output
-Factors
-Feasible region and the path of vertices
-Fibonacci pairs
 Filter
-Final estimate
 Final reach
-Final temperature (fraction of the first)
 First sideband: measured vs |J1(β)|
-First two coordinates, current axes
 First-order (upper) and total (lower) indices; ticks are analytic
 First-order indices as samples grow
 Fit (line), training (faint) and test cases; the band is ± the conformal radius
@@ -244,8 +163,6 @@ Fitts' slope
 Fitts' slope (s per bit)
 Five positions, heavy tails, one common factor
 Flat, Beta(1, 1)
-Follow the pointer
-Forward
 Found under the conclusion
 Frame at {0} s
 Frame length
@@ -266,10 +183,8 @@ Gibbs limit Si(π)/π − 1/2
 Glass, mirror and a glass cube on a checkerboard
 Glide (semitones)
 Gliding harmonic tone with vibrato
-Golden ratio (1 + √5)/2, the secant’s order
 Gross errors (> 50 cents)
 Growing with x
-Growth of entries
 H(z) evaluated
 Haar (db1)
 Hall of mirrors (two facing mirrors)
@@ -278,23 +193,16 @@ Harmonic amplitudes |b_k|
 Harmonics summed
 Harmonics, at most
 Heart
-Held out
 Highest side lobe (measured)
 Hill Country News
-Histogram of z and the N(0, 1) density
 Hit threshold ε
-Home
 Hopeful, Beta(8, 2)
-Horner
-Horner {0} +, running powers {1} +, powers from scratch {2} +
-Horner {0} ×, running powers {1} ×, powers from scratch {2} ×
 How each present cause raises P(effect)
 How many claims the conclusion draws its support from, per claim in the row below it.
 How many times a ray may be reflected or refracted; 0 is ray casting with shadows.
 How steeply the true probability rises with the score; 1 would be calibrated.
 Ideal and anti-ideal
 Im z
-Imaginary part of z, in units of π
 Impulse response length
 Impulse response, first {0} samples
 Independent
@@ -307,52 +215,36 @@ Inside a glowing sphere (closed form)
 Instantaneous frequency
 Instantaneous frequency (Hz)
 Integer peak
-Integrand and the nodes evaluated
-Intervals examined
 Ishigami (interaction)
 Ishigami a
 Ishigami b
 Items: log-likelihood ratio ± 2 sd × noise; label shows reliability
-Iteration
 J0..J3 against β; dots: measured sidebands
 Jeffreys, Beta(½, ½)
 Joint Monte Carlo output, P10 to P90 shaded
 Joint Monte Carlo runs
 Joint runs
-Julia (fix c)
-Julia parameter c
 Jump probability
-KS distance
-KS distance D
 Kaiser beta
-Karatsuba
 Kept: the largest {0} of {1} coefficients
-Knots
 Křovák
 Křovák scale k
 Křovák, EPSG:5514 (on Bessel 1841)
 Labels (top, bottom), PAV fit so far, true curve dashed
 Lag now
-Lamé bound 5d
 Lanczos σ factors
-Largest Newton coefficient
 Largest attribution {0}
 Largest difference from the direct DFT
 Largest disagreement with the folded series
 Largest error
 Largest error against analytic
-Largest gap
 Largest lag searched
 Largest loss
 Largest modulation index β
 Largest move this step
-Largest slope jump at a knot
-Largest |Horner − naive| so far
-Largest |cos| between columns
 Largest |h/k − 1|, Mercator / Křovák
 Last observation
 Latest frame
-Latest pairs (z1, z2)
 Latest {0} intervals against the population mean (tick)
 Latest {0} samples of each
 Latest {0} samples of your data
@@ -365,42 +257,28 @@ Least mass on Θ per source
 Left tone (Hz)
 Level at the carrier and the level that opens (dBFS)
 Log-normal (skewed)
-Logarithm: Feynman’s ladder of square roots
 Longitude zones NL(lat)
 Loss model
 Losses read
-Lowest bit = XOR of its two taps
-Lowest bits, row by row
 M4 5h6v14H4zm10 0h6v5h-6zm0 9h6v5h-6z
 M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h2.5a1.5 1.5 0 0 1 1.5 1.5v6.5
 M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z
 Magnitude response
 Magnitude response (dB) inside the specification
 Main lobe −3 dB width
-Mandelbrot (vary c)
-Mandelbrot starting views; choosing one resets the zoom.
 Mandelbulb (power n)
 Market Observer
 Mass left on Θ
 Masses of source {0}
 Masses of source {0}, in total conflict with the rest
-Max error as knots are added
-Max error as nodes are added
-Max error on [-1, 1]
-Max iterations
 Mean error of the runs
 Mean error over decoded fixes
 Mean length
-Mean of z1·z2 (0 when uncorrelated)
 Mean ridge error so far
 Mean {0} width
 Means of the resamples of your sample; the {0} percentile interval shaded
 Means of the resamples; the {0} percentile interval shaded
 Measured against evaluated, worst
-Measured growth of multiplications
-Measured order so far
-Measured order, last halving of h
-Measured over
 Median error so far
 Median frequency error
 Meets the attenuation
@@ -408,8 +286,6 @@ Menger sponge
 Menger: levels of holes (up to 6). Mandelbulb: iterations of the map.
 Microphone
 Microphone (live)
-Mini-brot on the antenna
-Minimal standard: a = 16807, m = 2^31 − 1
 Miscalibration
 Model: polynomial degree
 Modulation index β
@@ -418,43 +294,25 @@ Morning Ledger
 Most bounces a path
 Most critical: {0}
 Most influential: {0}
-Multiplications against size
-Multiplications against unknowns
-Multiplications for one evaluation
-Natural cubic spline
 Near the peak: samples, sinc interpolation, estimates
-Nested values b_n … b_0
 Network; brighter tasks are critical more often
 New targets when done
-Newton
-Newton, correct digits
-Newton’s last iterate against the reference, digits
 Next event estimation (shadow rays to the light)
 No block matches “{0}”.
 No error: the numbers of runs differ
 Noise bandwidth of the window, measured
 Noise over the IQ band (dBFS)
-Noise σ
 Noisy-OR P(effect)
 Normal
 Normal N(0, 1)
 Normal losses with rare jumps
 Northern Herald
 Notch
-Numbers drawn
-Objective
-Objective at each pivot
-Odd turn (rad)
 Off, the record ends part-way through a carrier cycle
 On the front so far
-One bit in decimal digits, log₁₀ 2
 One held-out row per split against its {0} interval
 One new case per experiment against its {0} interval
-One polynomial through the same knots
-One polynomial, equal spacing
 One sphere, square to the camera
-One start value whose orbit the readout counts; the drawing is unchanged.
-One-sided Jacobi
 Opening threshold over a bin's noise (dB)
 Opinion groups over time
 Opinion range
@@ -464,8 +322,6 @@ Option {0}: D+ {1}, D− {2}
 Options
 Options: criterion 1 → , criterion 2 ↑ (both better higher)
 Orderings sampled
-Other spacing, same n
-Outcome
 Output variance
 Overconfident scores
 Overshoot (measured, share of the jump)
@@ -473,11 +329,8 @@ Overshoot as harmonics are added
 Overshoot beyond (px)
 PERT weight λ
 Pairwise interactions
-Panels n
 Parabolic estimate
 Parseval: Σ|x|² vs Σ|X|²/N
-Partial pivoting
-Particle swarm
 Pass edge (kHz)
 Passband ripple
 Path length (heat map)
@@ -493,12 +346,9 @@ Perfect reconstruction, largest error
 Perturbed runs
 Phase portrait: Re z against Im z
 Phase-step frequency error (largest)
-Picks
 Pitch track
 Pitch track (Hz), detected
 Pitch track (Hz): detected and true
-Pivot
-Pivots, this rule / the other
 Places opened in the band
 Plain Dealer Weekly
 Pole angle as a frequency
@@ -510,11 +360,9 @@ Posterior as evidence arrives
 Posterior log-odds over perturbed runs; verdict flips left of 0
 Power in third-octave bands
 Power n
-Powers from scratch
 Precision (alarms that are real)
 Present causes
 Press Agency C
-Primes
 Prior (faint) and posterior density of the rate
 Prior (faint) and posterior density of the rate, on your outcomes
 Prior log-odds
@@ -525,54 +373,32 @@ Pulses and gaps sent
 Pulses and gaps, sent and received
 Pulses over gaps, in the envelope
 Quadrature error, Im z − e·sin φ (RMS)
-Quotients (log₂(1 + q))
-RANDU: a = 65539, c = 0, m = 2^31
 RDS
 RDS name: {0}
 RDS not sent
 RDS: the name GLYPH FM on 57 kHz
-RMS error
 RMS error / size
-RMS error against degree
 RMS error against the ideal
-RMS on held-out samples
 ROC curve
 ROC: the swept threshold
-Random
-Random pair
-Random pair with a common factor
-Random pairs, mean
-Random search
-Rank-2 reconstruction error ‖X − X₂‖²
 Ranked by closeness
 Ranking
 Raw scores
 Rays per pixel (heat map)
 Re z
-Real part of z
 Rebuilt from the kept coefficients
 Received and measured by the kernel
 Receiver SNR (dB)
 Recording SNR (dB)
 Recovery gamma
-Recursion: three products per call
-Reference {0} (pencil method)
 Reflection ratios, worst error
 Reliability diagram (held-out cases)
 Reliability on held-out cases
 Resamples
-Residual max |Ax − b|
-Residual sum of squares
-Residuals
 Resolution
 Right tone (Hz; 0 leaves the right channel silent)
 River Gazette
 Room response
-Rotation
-Route length as the pick list grows
-Row swaps
-Rung k
-Running powers
 Runs received
 Russian roulette
 SINAD left
@@ -589,20 +415,13 @@ Sampled orderings
 Samples generated
 Samples of the path
 Sawtooth
-Scalar operations against size
 Scalloping loss now
 Sceptical, Beta(2, 8)
 Schedule quantiles as runs accumulate
-Schoolbook
 Scores
 Scores too high
 Scores within each class: negatives (bars), positives (outline)
-Seahorse dust
-Seahorse valley
 Search, then lines of support
-Secant
-Secant, correct digits
-Second derivative s″ (piecewise linear)
 Second harmonic strength
 Second-order distortion
 Seconds between even and odd
@@ -615,21 +434,11 @@ Sent in stereo only; at least 200 Hz from the left tone, or the kernel refuses t
 Sent: the stereo multiplex (its layout, from the controls)
 Sent; no burst was received
 Separation d'
-Sequence
-Serial correlation as numbers are drawn
-Set
-Shortest walks computed
 Show circles
-Show the c-plane map
 Show the target curve
 Sideband amplitudes
-Siegel disc
 Signal length (samples)
 Signal-to-noise ratio (dB)
-Simpson
-Simpson error
-Simpson parabolas
-Simulated annealing
 Simulated cases
 Simulated frequency
 Simulated frequency against the noisy-OR value
@@ -640,31 +449,24 @@ Simulated project lengths; P50 to P90 shaded
 Simulated projects
 Sinc-interpolated estimate
 Sine with a step and a burst
-Singular values at convergence
 Skew (log-normal σ)
 Smooth-minimum radius k
 Soft shadows
 Sort and sweep
 Sources combined
 Sources of evidence
-Spectral test, pairs
 Spectrogram, {0}-sample {1} frames, hop {2}
 Spectrum (1 Hz bins)
 Spectrum: {0} DFT bins (stems) on the {1}× zero-padded transform
 Speed
 Spider plot: output as each input moves alone
-Spiral dust
 Spread across the diagonal
 Square
-Square root: Newton, secant, bisection
 Square wave
 Stability
 Standard errors
 Star
-Start values up to
 Starting pitch (Hz)
-Step h
-Step length (px)
 Step limit
 Steps per primary ray (heat map)
 Stereo separation
@@ -672,83 +474,53 @@ Stereo share
 Stereo: the 19 kHz pilot and L−R on 38 kHz
 Stop edge (kHz)
 Stopband attenuation (dB)
-Strassen additions
-Strassen multiplications
 Strength noise (× each item’s sd)
 Sum of estimates
 Sum of first-order indices
 Susceptible, spreading, recovered
-Swarm spread
 Sweep and the recorded response
 Sweep length (s)
-Sweeps to converge
 Swept
 Swing of {0}
-Tableau [A | I | b], objective row last
 Tail estimates as runs accumulate
 Target width (px)
-Temperature
 Terms
-Terms N of the series
 Test cases covered
 Test rows covered
 The band is 1 MHz wide and the filter keeps a small part of its noise, so a pulse below 0 dB may still be read.
 The carrier sits at −10 dBFS; raise the noise towards it and watch the measures fall.
 The first bits, edge by edge
-The function and the stencil
-The iterates, first 48 decimals
-The ladder: 10^(1/2ᵏ), and the bit of log₁₀ a it decides
 The rendered picture
-The table (outlined: the two taps)
 The taps
 The whole record
 The {0} taps (the impulse response), symmetric about tap {1}
 This frame and the running average
-This halving, log₂ of the error ratio
 Time shown
-Tiny first pivot
-Tolerance 10^-k, k
 Tone and its truth
 Tone offset from its bin
 Tornado: output from each input’s low to high; tick is the base case
 Total power (Parseval, ideal 1)
-Training
 Training / calibration / test cases
 Training cases
-Training samples
 Transform size N
 Transmission beta
-Trapezoid
-Trapezoids
 Trefoil
 Tremor (px)
 Trials drawn at the true rate
 Triangle (no jump)
-Triple loop multiplications
-Triples, projected
-Triples, viewed along the planes
 True / false positive rate
 True delay
 True pitch
 True position
 True-probability slope
-Two longest rotated columns
 Two tones on bins
 Underconfident scores
-Uniform Simpson
-Uniform Simpson to the tolerance
 Uniform on [0, 1]
-Unknowns
-Used in Julia mode.
 VaR
 Valley Post
 Value at risk {0}%
-Variance
-Variance on the leading column
-Variance share
 Verdict as given
 Verdict stability as runs accumulate
-Vertex
 Vibrato depth (cents)
 Voss–McCartney rows
 Water 1.33, window glass about 1.5, diamond 2.42.
@@ -773,7 +545,6 @@ Window length N
 Wire Service A
 Wire Service B
 With every task at its mean
-With the correction, correct digits
 Work by stage
 Worst error of a run
 Worst stopband
@@ -783,15 +554,10 @@ Your data's DFT bins under every window
 Your first {0} samples{1}, and the {2} window
 Your labels (top, bottom) and the PAV fit so far
 Your losses; the worst {0}% shaded
-Your points ({0}): x in {1} mapped onto [−1, 1], y in {2}
 Your rows, x mapped onto [0, 1]: fit (line), training (faint) and test rows; the band is ± the conformal radius
 Your runs of this burst: the error against the noise
 Your runs of this station: the measures against the noise
 Your tasks, one after another: every one is critical
-Zoom in ×3
-Zoom out ×3
-Zoomed to the stencil, x₀ ± 2.5h
-a diagram of the controls: the whole sequence is computed once when a control changes and drawn as it stands
 a function block carries its source and contract
 action id {0} appears twice
 actions must list 1 to {0} actions
@@ -803,9 +569,7 @@ actions[{0}].params must be an object of the action's arguments
 actions[{0}].repeat must be a positive integer
 actions[{0}].{1} must be a number
 actions[{0}]: give repeat or amount, not both
-after back substitution ({0})
 after the distances
-after three sizes
 akciová společnost
 alarms that are false
 alarms that are real
@@ -815,25 +579,19 @@ all tasks at their mean
 amplitude (dB)
 amplitude spectrum
 anti
-area inside (pixel count)
 as given
 as sent
 at {0} ms, {1} kHz from the centre, {2} dBFS
-atan 4x at x₀ = 0.3
 audio SNR
 axis_{0},value_{1}
-b must list one non-negative number per row of A (the origin must be feasible)
 b[n + lag]
 backend source contract
 base
-best objective
 bin (Hz)
 bin {0}, {1} dB
-bits alone
 brown
 browse {0} {1} {2}
 buried in leakage
-c must be 1 to {0} finite numbers
 cash must be a number (the money in hand before the first step)
 catalogue/entries/{0}.md
 cells must be one of {0}
@@ -841,49 +599,31 @@ check(input, ide_output)
 chirp
 chirp sweeping 0 to 0.4 fs
 closeness to the ideal
-coefficients n
 combined
 converged: counter {0} (sum of writes {1}), set {{2}}
-correct digits
 coverage-{0}-title
 crates/algoglyph-kernels/src/sorting/algorithms/{0}.rs
 crates/{0}/src
 credible must be one of {0}
-cycling: pivot {0} returned to a basis already visited, with no optimum
 d'(τ), the cumulative mean normalised difference
 data
-decimal digits
-degree
-degree n
 designing in the capability worker
 designing the new setting; the readouts are of the last design
 designing the new setting…
 designing…
 detail energy
-distance against the leading term |e^z|·|z|²/2n
-distance against |z|^(N+1)/|1 − z|, relative
 distance evaluations
-distance of the last to the limit
-distance walked
-division steps
-doublings k, n = 2ᵏ
 drag must be a boolean
-draws every orbit once, progressively, into one still picture
 each column divided by its Euclidean norm
 echo {0} | just capabilities invoke algoglyph.{1} -
 echo {0} | just capabilities rhai {1} --input -
 end error
 envelope |z|
-equal
 error (m)
-error ratio of the last two partial sums, measured
-error ratio, as the remainder predicts
-escaped
 evaluations a pixel sample
 every task, in every run: your tasks run one after another
 exp(σ²/2) at σ {0}
 expected shortfall
-eˣ at x₀ = 0.5
 false positive rate
 fc
 first-order {0}, total {1}
@@ -893,18 +633,14 @@ flips {0} percentage points more often when it fails
 flow-insp-{0}-tab
 flowchart LR
 for a node of the graph
-forward {0}, central {1}, five-point {2}
 frame
 frame dropped
 from must be [x, y], integers within ±{0}
 from {0} batches of about {1} losses, as if they were independent
 from {0} batches of {1} runs
 from,to,cost A,B,4
-function evaluations
-gcd
 great-circle error
 groups (gaps above 0.001)
-h = 2^−{0} … 2^−{1}, where truncation sets the error
 harmonics K
 id from label kind unit index fields
 ide-{0}.rhai
@@ -912,7 +648,6 @@ ies cite
 impulse at n = {0}
 input position, low (0) to high (1)
 input.{0}
-k = {0} 10^(1/2^{1}) = {2} bit {3}
 key label kind min max step value
 key label kind options value
 key label kind value
@@ -921,33 +656,19 @@ lambda must be a number 0..100
 largest circle
 largest error
 largest |estimate − exact|
-last of the sequence
 last two rows: ideal (best per column), anti-ideal (worst)
 leak
 level
-limit
-limit, closed form
 linear
 loan must be a non-negative number
 loan_step must be a positive amount (openttd://companies loan_step)
 locked, level {0} of 75 kHz
-log₁₀ a by the atanh series (reference)
-log₁₀ a from the bits so far
-log₁₀ a with the correction δ / ln 10
-log₁₀ distance to the limit
-longer than {0} steps (not exhausted)
-longest orbit
 longitude (°)
 loss
 loss rate
-max iterations
-max |Xᵀr| (normal equations)
-max |f - p|
-max |f - s|
 max_loan must be a non-negative number
 mean bounces a path
 mean error
-mean escape count ν
 mean radiance (luminance)
 mean steps a primary ray
 mean time
@@ -961,18 +682,11 @@ mono, left {0} Hz{1}, RDS; noise {2} dBFS against a carrier at {3} dBFS
 mono, left {0} Hz{1}; noise {2} dBFS against a carrier at {3} dBFS
 mono: no right channel
 mono: none
-more than {0}
 most steps a primary ray
 moves
-multiplications
-n^{0} (triple loop n^{1})
-natural
 negatives alarmed
 no answer from the worker: {0}
 no answer: {0}
-no error left
-no error left to fit
-no error to fit
 no event
 no pair within {0} s
 no reference: your data has no known pitch
@@ -982,7 +696,6 @@ no stage "{0}" after "{1}"
 no sync
 no sync; PI {0}, name {1}; {2} groups, {3} of {4} blocks failed
 no, {0} dB short
-nodes n
 noise over the IQ band (dBFS)
 noisy-OR value
 none on your data: no reference to compare with
@@ -998,7 +711,6 @@ not sent
 not shown: a batch's tail holds only {0} losses (fewer than {1})
 not supported
 not supported (log-odds {0})
-numbers drawn
 observations
 observed frequency
 of rate 1
@@ -1010,22 +722,13 @@ one burst received per setting: the kernel answers what it saw and the plate dra
 one design per setting: the kernel designs and measures the filter in the worker and the plate draws its response and taps; nothing in it moves
 one period
 one reception measured per setting: the kernel receives two seconds of the station in the worker and the plate draws what it measured; nothing in it moves
-only for (1 + z/n)ⁿ
-only for a series
-only for the geometric series
 open the plate to design it
 open the plate to receive it
 operating point
-operations
-optimal after {0} pivots: no reduced cost improves
 options
-orbits drawn
-order in 1/n, measured from the last two
 orderings sampled
 overshoot (% of jump)
 overshoots
-p(x) by Horner
-p(x) of degree {0}, evaluated left to right
 parabola
 partial sum
 pass to {0} Hz, stop from {1} Hz at {2} dB, at {3} samples a second
@@ -1037,12 +740,10 @@ paths that escaped
 peak
 peak (dB)
 perfect calibration
-picks on the list
 pilot
 pilot locked
 pilot not locked
 pink
-pivot
 pixel noise (relative standard error)
 player {0}
 playing the sweep
@@ -1055,7 +756,6 @@ primary rays cut at the step limit
 primary rays that escaped
 primary rays that hit
 prior must be one of {0} or [a, b] with a, b > 0
-product verified against BigInt
 project length
 pulse over the whole band's noise (dB)
 r[lag]
@@ -1075,17 +775,11 @@ receiving…
 recording the room
 refused: {0}
 renders one picture progressively, a pass of samples at a time, until it has the samples asked for
-renders one still picture progressively, finer each frame, until it is complete
 resolved (a local peak)
 ring-2 ring-cyan-400
 ring-2 ring-green-500
-rotation
-row {0} −= f · row {1}
-rows rendered
 rows reordered best first
-rule must be "bland" or "dantzig"
 run [json]
-rung k
 runs must be an integer 1..{0} with runs × tasks at most {1}
 runtime/{0}.plate.json
 sample mean
@@ -1103,7 +797,6 @@ sideband order n
 simulated cases
 simulated frequency
 simulated losses
-sin x at x₀ = 1
 sinc
 sources combined
 sources/plates/{0}.json
@@ -1113,16 +806,11 @@ square, period {0} samples
 src/engines/{0}/index.ts
 src/kernels/{0}/index.ts
 stage
-start at the origin (slack basis)
 start point
-steps drawn
-steps from the chosen start
 stereo, left {0} Hz{1}, RDS; noise {2} dBFS against a carrier at {3} dBFS
 stereo, left {0} Hz{1}; noise {2} dBFS against a carrier at {3} dBFS
-stopped at the pivot limit ({0}) without an optimum
 successes and failures must be non-negative integers, at most {0} in all
 supported (log-odds {0})
-swap rows {0} and pivot row
 sweep n^{0}, every pair n^{1}
 synced; PI {0}, name {1}; {2} groups, {3} of {4} blocks failed
 syndrome {0}: bit {1} repaired
@@ -1134,12 +822,10 @@ tasks[{0}] must be an object {name?, a, m, b, after}
 tasks[{0}].after must name earlier tasks only, by index 0..{1}
 tasks[{0}]: durations must be finite with 0 <= a <= m <= b and a < b
 terms
-terms N
 the block carries no contract
 the block has no source
 the edge from {0} to {1} carries {2} entr{3} of paths by labels
 the epicycles turn in continuous time: its speed scales simulated time
-the input must be an object {A, b, c, rule?}
 the input must be an object {actions, cash, loan?, max_loan?}
 the input must be an object {from, to, width, seed, model?, drag?}
 the input must be an object {successes, failures, prior?, credible?, cells?}
@@ -1149,30 +835,22 @@ the microphone, silent until it answers
 the move would take more than {0} samples; lower rate_hz or the distance
 the of and to in a is that for it as was with be by on not he this are or his from at which but have an they you were her she there one all we their been has would when if more can will no who its so up out said what them about into than then only other some time could these two may first new over such any after most also made like did many before must well through back where much even our way down should because each just those people state how world year still between own never under last might while house both same another found place three during without again small every great water night point light number market report river village letter garden window station morning evening system signal pattern string search record table answer reason question common simple second thing course order
 the plan would take more than {0} presses
-the sequence in the plane, first to last along the palette; the ring is the limit
 theme [dark|light]
-three routes through the same list
 thumbnail cut
 time (s)
 time,value 0,1.5 1,2.25
 title summary inputs outputs params
 to must be [x, y], integers within ±{0}
-tolerance 1e-2 to 1e-10
 tones at {0} and {1}
-trapezoid
-trapezoid {0}, Simpson {1}
 true
 true envelope
 true positive rate
 true rate
-unbounded after {0} pivots: the entering column has no positive entry
 undefined: Dempster's rule cannot renormalise by 1 − K = 0
 unit cost
 unreadable: a run is lost or split
 value at risk
 vertex {0}: {1} {2}
-view centre
-view width
 waiting for an even/odd pair
 weak
 weight of {0}
@@ -1181,52 +859,32 @@ white
 width must be a positive number of pixels, at most 10000
 window
 windowed
-with δ / ln 10
 worst error
 x [{0}, {1}] {2}, y [{3}, {4}] {5}; {6} grid units each
 x mapped onto [0, 1] from
-x mapped onto [−1, 1] from
 x(t), the measured envelope |z| and the true one
 xMidYMid meet
 x{0} first
 x{0} total
-x³ at x₀ = 1
 your data slope (measured)
 your data, the first {0} samples
 your data, {0} points
-your data, {0} rows: {1} train, {2} held out
 your data, {0} samples{1}
 your points, {0}: add {1} more for a curve
 your {0}
 yours
 {0} % (no jump)
 {0} % of L−R mixed in
-{0} % of {1} px
 {0} (1 when additive)
-{0} (5% critical {1})
-{0} (RMS {1})
 {0} (at most {1} for {2} tasks)
-{0} (columns {1} and {2})
-{0} (degree {1})
-{0} (discarded σ² sum {1})
-{0} (error {1} against tolerance {2})
 {0} (error {1})
-{0} (error {1}, {2} evaluations)
-{0} (estimate {1})
-{0} (first {1})
 {0} (guarantee: at least {1} on rows split at random)
 {0} (guarantee: at least {1})
-{0} (mean distance to the centroid)
 {0} (nothing merges in a chain, so no merge bias)
 {0} (residual {1} of {2})
-{0} (start {1}, highest value {2})
 {0} (the merge bias is the gap to the mean)
 {0} (tone at {1})
-{0} (with pivoting: {1})
-{0} (without pivoting: {1})
-{0} ({1} accepted)
 {0} after {1} merges
-{0} and its interpolant
 {0} bin
 {0} bins
 {0} bins (closed form {1})
@@ -1244,11 +902,6 @@ yours
 {0} dB/octave (ideal {1})
 {0} dB/octave (no reference)
 {0} dBFS
-{0} difference, error
-{0} differences, measured order
-{0} differences, smallest error
-{0} digits each
-{0} evaluations (to this run's error {1}: {2})
 {0} event{1} in the trace the script emitted.
 {0} evidence items
 {0} for Beta({1}, {2})
@@ -1256,7 +909,6 @@ yours
 {0} harmonic, σ-weighted, one period
 {0} harmonics, one period
 {0} harmonics, σ-weighted, one period
-{0} in all (measured n^{1})
 {0} in {1} runs of {2} µs units, {3} dB over the band's noise
 {0} intervals covering
 {0} is not in.
@@ -1265,29 +917,22 @@ yours
 {0} losses, in their order
 {0} ms per bit
 {0} of an event
-{0} of {1} (Lamé bound {2})
 {0} of {1} (bit-reversed input)
-{0} of {1} (schoolbook {2})
-{0} of {1} (triple loop {2})
 {0} of {1} ({2} %) after {3} steps
 {0} of {1} frames
 {0} of {1} options
 {0} of {1} options, by the first criterion
-{0} of {1} outputs
 {0} of {1}, {2} resamples each
 {0} of {1}, {2} test cases each
 {0} of {1}, {2} test rows each
 {0} of {1}; source {2} could not be
 {0} of {1}; {2} at or beyond VaR averaged
-{0} on {1} panels
 {0} opinions, one agent each
 {0} outcomes
 {0} outcomes, fractional ones counted as part events
-{0} over {1} vertices
 {0} p={1} (absent)
 {0} per bin, {1} ms per hop
 {0} percentile interval
-{0} primes up to {1}
 {0} radius
 {0} rows, split anew each experiment: {1} train, {2} calibration, {3} test
 {0} samples, r = {1}
@@ -1298,26 +943,15 @@ yours
 {0} sources
 {0} step{1} in the trace the script emitted.
 {0} tasks, one after another
-{0} terms
 {0} vs {1} Hz
 {0} vs {1} ft
 {0} vs {1} ms early
 {0} vs {1} samples
-{0} walked{1}
-{0} words, taps at lags {1} and {2}
-{0} {1} ({2} digits)
 {0} {1}, MCP {2}, {3} ·
-{0} ± {1} (binomial standard error of the count)
-{0} ± {1} (h^p fitted over n = {2}…{3})
 {0} ± {1} (standard error)
-{0} × {1}, cut into squares
 {0} – {1} (to the cell width {2})
-{0} → {1} steps
 {0}, as sent
 {0}, not as sent
-{0}, one cubic per interval
-{0}, outside the radius of convergence: the sums diverge
-{0}, the side of the last square
 {0}, the {1} quantile
 {0}, {1} and {2} Hz
 {0}. The block still runs its last working version.
@@ -1325,24 +959,17 @@ yours
 {0}: a {1} action needs its step or the game's loan_step to know what one press moves
 {0}: amount {1} is not a whole number of steps of {2}
 {0}: measured at {1} frequencies
-{0}: particles, their bests and the swarm's best
 {0}: repeat must be a positive integer
 {0}: step must be positive
-{0}: the walk, and its best point
 {0}: total conflict
-{0}: training (filled) and held-out samples
 {0}: {1} IQ samples in, {2} audio samples per channel out
-{0}: {1} enters, row {2} leaves
 {0}: {1} events, {2} none
 {0}: {1} ms of the band
 {0}: {1} real, {2} false
-{0}: {1} walked
 {0}; largest holds {1} agents
-{0}; uphill moves taken {1}
 {0}; {1} at or beyond VaR averaged
 {0}; {1} flipped
 {0}|cap{1}|seed{2}|o{3}|t{4}|e{5}|{6}
-{A: number[][], b: number[] (each >= 0), c: number[], rule?: "bland" | "dantzig"}: maximise c·x, A x <= b, x >= 0
 {actions: [{id, kind, label?, cost?, income?, loan?, repeat? | amount?+step?, after?: [ids], params?: {the executor's arguments, carried onto each step}}], cash, loan?, max_loan?, loan_step? (openttd://companies loan_step: the step of repay/repay_loan/borrow actions that give none)}
 {from: [x, y], to: [x, y], width (target px), seed (integer >= 0), model?: {fitts_a, fitts_b, rate_hz, curvature, overshoot_from, tremor, speed}, drag?: boolean}
 {successes, failures, prior?: "flat" | "jeffreys" | "sceptical" | "hopeful" | [a, b], credible?: 0.8 | 0.9 | 0.95 | 0.99, cells?: 100 | 200 | 400}
@@ -1350,19 +977,10 @@ yours
 |H(e^{jω})|: from the impulse response, and evaluated
 |H| error, 100 Hz to 3 kHz, within 20 dB of the peak
 |H|: true room and measured
-|error|
-|lag-one correlation|
 |values| after stage {0}, in memory order
 |z| measured
 µs
-· {0}% over optimal
 České Budějovice
-Σ (−1)ᵏ⁺¹ zᵏ/k → log(1 + z)
-Σ zᵏ → 1/(1 − z)
-Σ zᵏ/k! → e^z
-ν₂ = {0}: lines {1} apart
-ν₃ = {0}: planes {1} apart, normal ({2})
-ν₃ > 40 (search bound)
 – (one circle)
 …#/flow?g=ag2…
 −3 dB
