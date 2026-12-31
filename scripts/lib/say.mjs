@@ -464,6 +464,14 @@ export function lessonTexts(root, model, own) {
   }));
 }
 
+/** What the smart cells of the livebooks show of every served capability: its title, what it does, and the name, the unit and the help of each control. */
+export function cellTexts(root, own, texts) {
+  const say = new Say({ ...Object.fromEntries([...texts].map(([k, { to }]) => [k, to])), ...Object.assign({}, ...Object.values(own)) });
+  const { capabilities } = JSON.parse(readFileSync(join(root, 'public/capabilities.json'), 'utf8'));
+  const shown = capabilities.flatMap((c) => [[c, c.title], [c, c.summary], ...(c.cell?.params ?? []).flatMap((p) => [[c, p.label], [c, p.help]])]);
+  return Object.fromEntries(shown.map(([c, t]) => [c, tidy(t ?? '')]).filter(([, t]) => t).map(([c, t]) => [t, own[c.cell?.origin?.package]?.[t] ?? say.say(t)]).filter(([, to]) => to));
+}
+
 /** A tool is shown by its capability's title: the Czech of the entry it runs, for the screens that list tools. */
 export function toolTitles(root, map) {
   const manifest = join(root, 'public/capabilities.json');

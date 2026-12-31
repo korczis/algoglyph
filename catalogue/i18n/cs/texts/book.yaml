@@ -248,8 +248,6 @@ texts:
   read from this browser's cache: přečteno z mezipaměti prohlížeče
   computed in this tab: vypočteno v této záložce
   "{0} of {1} cells evaluated ({2} computed, {3} cached){4}; assertions {5} hold, {6} fail.": "Vyhodnoceno {0} z {1} buněk ({2} vypočteno, {3} z mezipaměti){4}; tvrzení: {5} platí, {6} neplatí."
-  ", {0} stale": ", {0} zastaralých"
-  ", {0} blocked": ", {0} blokovaných"
   lab {0}: laboratoř {0}
   installs as: instaluje se jako
   "{0}, version {1}": "{0}, verze {1}"

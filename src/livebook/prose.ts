@@ -6,6 +6,7 @@
 import codeDocs from 'virtual:code-docs';
 import { CATALOGUE } from '../core/catalogue';
 import { h } from '../core/dom';
+import { paragraphs } from '../core/say';
 import { linker, nameIndex, type Name } from '../ide/links';
 import { NAMES_FILE_PATH } from '../ide/model';
 import { siteBase } from '../mcp/card';
@@ -26,7 +27,7 @@ export function prose(md: string): HTMLElement {
   const box = h('div', { class: 'ag-markdown', 'data-book-prose': 'first' });
   const idPrefix = `prose-${++blocks}-`;
   const render = () => {
-    box.innerHTML = renderDoc(md, { path: '', untrusted: true, fragment: true, idPrefix, linker: linker(names, { ids }) }).html;
+    box.innerHTML = renderDoc(paragraphs(md), { path: '', untrusted: true, fragment: true, idPrefix, linker: linker(names, { ids }) }).html;
     void renderFigures(box);
     if (whole) box.dataset.bookProse = 'linked';
   };

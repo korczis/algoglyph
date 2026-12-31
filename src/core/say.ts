@@ -23,7 +23,7 @@ const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
 const OWN_LETTERS = 8;
 /** Short keys whose holes hold words all the same: a label with a colon ("Used in: {0}") and a claim ("{0} minus {1}"). */
 /** Forms the pages write around a name, too short to be a pattern for prose: their holes hold any name, a work's title too. */
-const FORMS = new Set(['Star {0}', 'add wins: {0}', 'refused, {0}', 'refused, {0}: {1}', 'Close {0}', 'Block {0} ({1})', 'in:{0}', 'out:{0}', 'insert {0}', 'search {0}', 'leaf {0} ({1})', '{0}, every seed of {1}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
+const FORMS = new Set(['{0}: show as', '{0}: search keys and values', 'Star {0}', 'add wins: {0}', 'refused, {0}', 'refused, {0}: {1}', 'Close {0}', 'Block {0} ({1})', 'in:{0}', 'out:{0}', 'insert {0}', 'search {0}', 'leaf {0} ({1})', '{0}, every seed of {1}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
   '{0}: {1} against {2}.', '{0} {1}, line {2}', 'Input {0} of {1} ({2}), {3}', 'Output {0} of {1} ({2}), {3}']);
 const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$|^\{0\} engine$/u;
 /** Two names and a word between them: a claim (src/core/claims.ts), a step of a run, a series. It is split only where each name in it is known. */
@@ -172,7 +172,7 @@ export class Say {
 
   /**
    * `text` in the page's language, or undefined where there is none and it stays as it is. A number
-   * alone gets the language's notation. `where` names the place for the record of what is missing.
+   * alone gets the language's notation. `where` names the place for the record of what is missing, '' for no record.
    */
   say(text: string, where = 'dom', context?: string): string | undefined {
     if (this.outputs.has(text)) return undefined;
@@ -207,7 +207,7 @@ export class Say {
       const to = parts.map((p) => this.say(p, where, context) ?? p).join(' · ');
       return to === text ? undefined : this.note(to, text);
     }
-    if (this.missing.size < CACHE && !CZECH.test(text) && !this.parts.has(text)) this.missing.set(text, where);
+    if (where && this.missing.size < CACHE && !CZECH.test(text) && !this.parts.has(text)) this.missing.set(text, where);
     return undefined;
   }
 }
@@ -244,6 +244,8 @@ export const said = (text: string): string => {
   const to = page?.say(text, 'canvas');
   return to === undefined || page?.unsure(text, to) ? text : to;
 };
+/** Markdown, paragraph by paragraph, before it is drawn: inline code would break a paragraph into pieces. One nobody translated is left to the page's own lookup, piece by piece. */
+export const paragraphs = (md: string): string => md.split(/(\n{2,})/).map((p) => page?.say(tidy(p), '') ?? p).join('');
 /** A line or a beginning of a text that was looked up as a whole: measured and drawn, it is no text that is missing. */
 export const part = (text: string): string => page?.part(text) ?? text;
 

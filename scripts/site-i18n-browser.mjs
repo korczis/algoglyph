@@ -12,7 +12,7 @@
 // that both show letter for letter is refused unless a table, its form or shown-names.txt says why. The switch is clicked on each and must reach its twin with the route kept.
 // The tables are then served late: no text may stand in English while they load, on a first page or
 // after a link (src/main.ts wordsOf); one served later than the page waits is the control.
-//   --plates opens every live plate, not one of every wing
+//   --plates opens every live plate, not one of every wing, and a livebook cell of every served capability, not of one
 // AUDIT_COVERAGE=<folder> records what the pages ran (scripts/coverage.mjs).
 //   --waits tries only what happens while the words load
 //   --shown judges the texts only: with --url it reads a dev server, which has the app and no static page
@@ -109,7 +109,10 @@ function pagesToRead(model) {
     const key = args.includes('--plates') ? e.id : e.taxonomy.split('/')[0];
     if (e.status === 'live' && !plates.has(key)) plates.set(key, e.id);
   }
-  const app = [...new Set([...mainRoutes(readFileSync('index.html', 'utf8')).map((r) => r.route), ...[...plates.values()].map((id) => `#/p/${id}?seed=7`), '#/ide/dijkstra'])];
+  // a livebook opens on any served capability: one of them, or each with --plates
+  const served = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities.map((c) => `#/book/cell/${c.id}`);
+  const cells = args.includes('--plates') ? served : served.filter((r) => r.endsWith('.articulation-points'));
+  const app = [...new Set([...mainRoutes(readFileSync('index.html', 'utf8')).map((r) => r.route), ...[...plates.values()].map((id) => `#/p/${id}?seed=7`), ...cells, '#/ide/dijkstra'])];
   const kinds = [];
   if (existsSync(DIST)) {
     const cs = join(DIST, 'cs');

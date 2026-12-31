@@ -4,6 +4,7 @@
 // not as a control. Every change rewrites the cell's request (its JSON source) canonically, so
 // the document stays the one truth and the form only a view of it.
 import { h, INPUT, LABEL } from '../core/dom';
+import { part, said } from '../core/say';
 import { parseJson } from '../ui/json-model';
 import { JsonView } from '../ui/json-view';
 import { pretty, type Cell } from './format';
@@ -23,7 +24,7 @@ function control(p: Param, value: unknown, id: string, write: (v: unknown) => vo
     return c;
   }
   if (p.options?.length) {
-    const sel = h('select', { ...common, class: INPUT }, ...p.options.map((o) => h('option', { value: JSON.stringify(o), selected: JSON.stringify(o) === JSON.stringify(value) }, String(o)))) as HTMLSelectElement;
+    const sel = h('select', { ...common, class: INPUT }, ...p.options.map((o) => h('option', { translate: 'no', value: JSON.stringify(o), selected: JSON.stringify(o) === JSON.stringify(value) }, String(o)))) as HTMLSelectElement;
     sel.addEventListener('change', () => write(JSON.parse(sel.value)));
     return sel;
   }
@@ -43,7 +44,7 @@ function control(p: Param, value: unknown, id: string, write: (v: unknown) => vo
   }
   if (p.type === 'point') {
     const pt = Array.isArray(value) ? value as number[] : [0, 0];
-    const xs = [0, 1].map((i) => h('input', { type: 'number', step: 1, class: INPUT, value: pt[i] ?? 0, 'aria-label': `${p.label} ${'xy'[i]}`, 'data-param': `${p.path}.${i}` }) as HTMLInputElement);
+    const xs = [0, 1].map((i) => h('input', { type: 'number', step: 1, class: INPUT, value: pt[i] ?? 0, 'aria-label': part(`${said(p.label)} ${'xy'[i]}`), 'data-param': `${p.path}.${i}` }) as HTMLInputElement);
     for (const x of xs) x.addEventListener('change', () => write(xs.map((y) => Number(y.value))));
     return h('div', { id, class: 'grid grid-cols-2 gap-2', role: 'group' }, ...xs);
   }
@@ -57,7 +58,7 @@ function control(p: Param, value: unknown, id: string, write: (v: unknown) => vo
     });
     return v.root;
   }
-  const s = h('input', { ...common, type: 'text', class: INPUT, value: typeof value === 'string' ? value : '', placeholder: String(p.default ?? '') }) as HTMLInputElement;
+  const s = h('input', { ...common, translate: 'no', type: 'text', class: INPUT, value: typeof value === 'string' ? value : '', placeholder: String(p.default ?? '') }) as HTMLInputElement;
   s.addEventListener('change', () => write(s.value));
   return s;
 }

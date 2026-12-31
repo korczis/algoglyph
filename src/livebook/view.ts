@@ -11,6 +11,7 @@
 // are redrawn when the session says so, so an editor keeps its focus while evaluations land.
 import { BTN, BTN_PRIMARY, CARD, h, INPUT, LABEL } from '../core/dom';
 import type { Theme } from '../core/plate';
+import { said } from '../core/say';
 import { BOOKS, book } from './books';
 import { workerClient, type LabClient, type LabState } from './client';
 import { renderDiagrams } from '../ide/diagrams';
@@ -774,7 +775,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     const summarize = () => {
       const e = s.evidence().summary;
       status.textContent = `${e.evaluated} of ${e.cells} cells evaluated (${e.computed} computed, ${e.cached} cached)`
-        + `${e.stale ? `, ${e.stale} stale` : ''}${e.failed ? `, ${e.failed} failed` : ''}${e.blocked ? `, ${e.blocked} blocked` : ''}`
+        + `${e.stale ? `, ${said(`${e.stale} stale`)}` : ''}${e.failed ? `, ${said(`${e.failed} failed`)}` : ''}${e.blocked ? `, ${said(`${e.blocked} blocked`)}` : ''}`
         + `; assertions ${e.assertions_passed} hold, ${e.assertions_failed} fail.`;
     };
     const redrawAll = (force: boolean) => {

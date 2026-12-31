@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { SITE } from '../../src/core/site.ts';
 import { mapHtml } from './html-i18n.mjs';
 import { loadCatalogue } from './catalogue.mjs';
-import { areaFile, catalogueTexts, costs, joined, lessonTexts, packageTexts, readTags, readTexts, tables, TAGS_FILE, tagTexts, TEXTS_DIR, toolTitles } from './say.mjs';
+import { areaFile, catalogueTexts, cellTexts, costs, joined, lessonTexts, packageTexts, readTags, readTexts, tables, TAGS_FILE, tagTexts, TEXTS_DIR, toolTitles } from './say.mjs';
 import { owners, plateTables } from './plate-texts.mjs';
 import { LOCALE_DIR, LOCALES, OG_LOCALE, overlay, PIVOT, readLocale, readUi } from './site-i18n.mjs';
 
@@ -67,7 +67,7 @@ export function localeFiles(root, locale) {
   areas.flow = { ...Object.fromEntries(model.entries.filter((e) => e.status === 'live' && map.get(e.id)?.title).map((e) => [e.title, map.get(e.id).title])), ...areas.flow };
   areas.coverage = { ...titles, ...Object.fromEntries(model.entries.filter((e) => map.get(e.id)?.title && map.get(e.id).title !== e.title).map((e) => [e.title, map.get(e.id).title])), ...Object.fromEntries(model.labs.filter((l) => map.get(`lab:${l.id}`)?.title).map((l) => [l.title, map.get(`lab:${l.id}`).title])), ...areas.coverage }; // a row carries its algorithm's or its lab's title
   areas.browse = { ...costs(model, own, said.texts, locale), ...areas.browse }; // a card says what its algorithm costs
-  areas.book = { ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
+  areas.book = { ...cellTexts(root, own, said.texts), ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
   // a list of algorithms loads every summary, a plate's page its own (src/core/say-page.ts take)
   const summaries = Object.fromEntries(model.entries.filter((e) => map.get(e.id)?.summary).map((e) => [e.id, overlay(new Map([[e.id, map.get(e.id)]]))[e.id][1]]));
   return new Map([[overlayFile(locale), overlayScript(map, shared)], [areaFile(locale, 'summaries'), JSON.stringify(summaries)],

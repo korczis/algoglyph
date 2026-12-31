@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CATALOGUE, ENTRIES, entry, search, tellSummaries } from '../src/core/catalogue';
 import { type Inputs, saidInputs } from '../src/core/inputs';
-import { areasOf, cut, czechNumber, english, form, holdP5, said, Say, setPage, verbatim } from '../src/core/say';
+import { areasOf, cut, czechNumber, english, form, holdP5, paragraphs, said, Say, setPage, verbatim } from '../src/core/say';
 import { holdCanvas, loadTexts, take, turned } from '../src/core/say-page';
 import { wrapLines } from '../src/core/wrap';
 import { Board, drawBoard } from '../src/engines/string/board';
@@ -722,12 +722,31 @@ describe('texts that come from data', () => {
     expect(codes({}, { a: 1 })).toEqual(['owed-paid']);
     expect(codes({ a: 1, b: 1 }, { a: 1, b: 1 }, { a: 1 })).toEqual(['owed-grew']);
   });
-  it('say in Czech what every served capability does, with a package in Czech or without one', () => {
+  it('say in Czech what every served capability does and takes, with a package in Czech or without one', () => {
     const { model: all } = loadCatalogue('.', { code: false });
     const { texts, same } = readTexts('.', 'cs');
     const say = new Say({ ...Object.fromEntries([...texts].map(([k, v]: [string, { to: string }]) => [k, v.to])), ...Object.assign({}, ...Object.values(packageTexts('.', 'cs', all))) });
-    const caps: { id: string; summary: string }[] = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities;
-    expect(caps.filter((c) => !same.has(c.summary) && say.say(c.summary.replace(/\s+/g, ' ').trim()) === undefined).map((c) => c.id)).toEqual([]);
+    const caps: { id: string; summary: string; cell?: { params?: { path: string; label?: string; help?: string }[] } }[] = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities;
+    const shown = caps.flatMap((c) => [[c.id, c.summary], ...(c.cell?.params ?? []).flatMap((p) => [[`${c.id} ${p.path}`, p.label ?? ''], [`${c.id} ${p.path}`, p.help ?? '']])]);
+    const english = shown.map(([where, t]) => [where, t.replace(/\s+/g, ' ').trim()]).filter(([, t]) => t && !same.has(t) && say.say(t) === undefined);
+    expect(shown.length).toBeGreaterThan(caps.length); // the controls are read, not only the descriptions
+    expect(english).toEqual([]);
+  });
+  it('reach the livebooks whole: a cell opens for any capability, and its page loads no plate', async () => {
+    const V: { localeFiles: (r: string, l: string) => Map<string, string> } = await import(String('../scripts/lib/vite-locales.mjs'));
+    const book = new Say(JSON.parse(V.localeFiles('.', 'cs').get('cs/texts/book.json')!));
+    const { same } = readTexts('.', 'cs');
+    const caps: { summary: string; cell?: { params?: { label?: string; help?: string }[] } }[] = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities;
+    const shown = caps.flatMap((c) => [c.summary, ...(c.cell?.params ?? []).flatMap((p) => [p.label ?? '', p.help ?? ''])]).map((t) => t.replace(/\s+/g, ' ').trim());
+    expect(shown.filter((t) => t && !same.has(t) && book.say(t) === undefined)).toEqual([]);
+  });
+  it('look a paragraph up before inline code breaks it, and leave one without a translation alone', () => {
+    const say = new Say({ 'Search from `start`.': 'Hledá od `start`.', '{0}: show as': '{0}: zobrazit jako', Keys: 'Klíče' });
+    expect(paragraphs('Search from `start`.')).toBe('Search from `start`.');
+    setPage(say);
+    expect(paragraphs('Search from\n`start`.\n\nAnother one.')).toBe('Hledá od `start`.\n\nAnother one.');
+    expect([...say.missing.keys()]).toEqual([]);
+    expect(say.say('Keys: show as')).toBe('Klíče: zobrazit jako');
   });
   it('show a tool by the Czech title of the entry it runs', () => {
     const titles = toolTitles(process.cwd(), new Map([['dijkstra', { title: 'Dijkstrův algoritmus' }]]));

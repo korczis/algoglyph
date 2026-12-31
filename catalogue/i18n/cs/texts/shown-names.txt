@@ -40,3 +40,7 @@ id = the name of a table's column, as the exported file has it
 noisy-OR = the name of a model
 weapon = the name of a repository
 flowchart-v2 = the kind of a diagram, as the diagram library names it
+(Hz) = the unit of a control
+(m) = the unit of a control
+(dB) = the unit of a control
+(µs) = the unit of a control
