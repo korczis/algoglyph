@@ -14,7 +14,7 @@ const ONE_NUMBER = /^[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?$
 const READOUT = /^([^\p{L}\d]{0,3})([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?)(\s?(?:[\p{L}%°µ/²³·]{0,3}|dBFS))$/iu;
 const MARKED = /^([✓✗✔✘●○•▶▸→:]+ )(.+)$/su;
 /** A title with a tool's name after it, "Shortest path (algoglyph_graph_dijkstra)", or an arrow: "Quality ↑". */
-const NAMED = /^(.+)( \([a-z]+_[\w-]+\)| [↑↓])$/su;
+const NAMED = /^(.+)( \([a-z]+_[\w-]+\)| \(algoglyph\.[\w.-]+(?: v\d+)?\)| [↑↓])$/su;
 /** A number and another in brackets: "16,814,752 (5,248,094)". */
 const PAIR = /^(\d[\d,.]*) \((\d[\d,.]*)( %)?\)$/;
 /** One part of a list of values by name: "Quality 0.400, Coverage 0.200". */
@@ -23,6 +23,9 @@ const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
 /** Fewer letters of its own than this, and a key's values must be numbers: "{0} of {1}" is no pattern for prose. */
 const OWN_LETTERS = 8;
 /** Short keys whose holes hold words all the same: a label with a colon ("Used in: {0}") and a claim ("{0} minus {1}"). */
+/** Forms the pages write around a name, too short to be a pattern for prose: their holes hold any name, a work's title too. */
+const FORMS = new Set(['Star {0}', 'Close {0}', 'in:{0}', 'out:{0}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
+  '{0}: {1} against {2}.', '{0} {1}, line {2}', 'Input {0} of {1} ({2}), {3}', 'Output {0} of {1} ({2}), {3}']);
 const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$/u;
 /** A key that names a source: its hole holds a citation, whose title stays in its own language and is as long as it is. */
 const CITING = /^Reference[\p{L} ]*: \{0\}$/u;
@@ -71,13 +74,14 @@ export class Say {
     for (const [key, to] of Object.entries(texts)) {
       if (/\{\d+\}/.test(key)) {
         const own = letters(key);
-        const labelled = LABELLED.test(key);
+        const named = FORMS.has(key);
+        const labelled = named || LABELLED.test(key);
         const numbers = own < OWN_LETTERS && !labelled;
         const holes: string[] = [];
         const source = escape(key).replace(/\\\{(\d+)\\\}/g, (_, i: string) => { holes.push(i); return `(?<v${holes.length - 1}>.+?)`; });
         // the holes of a key are numbered as they come (scripts/lib/say.mjs), so the group's place is its number
         const cited = CITING.test(key);
-        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own, room: cited ? Infinity : labelled ? SENTENCE : 2 * own, cited });
+        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own, room: cited || named ? Infinity : labelled ? SENTENCE : 2 * own, cited });
       } else {
         this.exact.set(key, to);
         this.outputs.add(to);

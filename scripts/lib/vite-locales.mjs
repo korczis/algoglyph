@@ -57,6 +57,7 @@ export function localeFiles(root, locale) {
   for (const area of ['home', 'ide']) areas[area] = { ...titles, ...areas[area] };
   // a block that shows an algorithm carries its title
   areas.flow = { ...Object.fromEntries(model.entries.filter((e) => e.status === 'live' && map.get(e.id)?.title).map((e) => [e.title, map.get(e.id).title])), ...areas.flow };
+  areas.coverage = { ...titles, ...Object.fromEntries(model.entries.filter((e) => map.get(e.id)?.title && map.get(e.id).title !== e.title).map((e) => [e.title, map.get(e.id).title])), ...areas.coverage }; // a row carries its algorithm's title
   areas.browse = { ...costs(model, own, said.texts, locale), ...areas.browse }; // a card says what its algorithm costs
   areas.book = { ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
   return new Map([[overlayFile(locale), overlayScript(map, shared, Object.keys(own))],

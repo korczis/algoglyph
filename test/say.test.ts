@@ -128,6 +128,13 @@ describe('the lookup', () => {
     const short = new Say({ 'Used in: {0}': 'Použito v: {0}', 'minus {0}': 'bez {0}', Maze: 'Bludiště' });
     expect(short.say('Used in: Maze')).toBe('Použito v: Bludiště');
     expect(short.say('minus Maze')).toBeUndefined();
+    // forms around a name take a name of any length; joined words of prose do not
+    const forms = new Say({ 'Star {0}': 'Přidat {0} do oblíbených', '{0}: {1} of {2} live': '{0}: živých {1} z {2}', '{0} {1}: holds, {2}': '{0} {1}: platí, {2}', '{0} of {1}': '{0} z {1}', Points: 'Body', tests: 'testy' });
+    expect(forms.say('Star Points')).toBe('Přidat Body do oblíbených');
+    expect(forms.say('The coordination of arm movements, an experimentally confirmed model: 4 of 5 live')).toBe('The coordination of arm movements, an experimentally confirmed model: živých 4 z 5');
+    expect(forms.say('algoglyph.a tests: holds, 3 of 4')).toBe('algoglyph.a testy: platí, 3 z 4');
+    expect(forms.say('Points of tests')).toBeUndefined();
+    expect(forms.say('Points (algoglyph.dsp.points v1)')).toBe('Body (algoglyph.dsp.points v1)');
     const claim = new Say({ '{0} within ±{1}': '{0} s odchylkou do ±{1}', '{0} minus {1}': '{0} minus {1}', Settled: 'Uzavřené', Graph: 'Graf' });
     const near = new Say({ '{0} above {1}': '{0} nad {1}' });
     const between = new Say({ '{0} between {1} and {2}': '{0} mezi {1} a {2}' });
