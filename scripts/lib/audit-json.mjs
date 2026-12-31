@@ -15,7 +15,7 @@
 // and Copy JSON, Maximize with Escape (focus returned), the tree's pages past 100 children, and the
 // views of the workflow inspector, a livebook's input cell, value and Smart Cell JSON parameter,
 // and the IDE's JSON file (JSON view and Source) and Run input (Escape closing only the dialog).
-import { globalJsonMode, jsonAct } from './audit-hands.mjs';
+import { globalJsonMode, jsonAct, jsonMore } from './audit-hands.mjs';
 import { join } from 'node:path';
 import { auditArguments, plant } from './audit-schema-editor.mjs';
 
@@ -310,6 +310,7 @@ async function mcp({ browser, base, page, where, fail, axe, overflow, theme, wid
       await p.click('[data-shell="mcp"] [data-shell-tab="response"]');
       if ((await mode(p, res)) !== 'tree') fail(where, `the response is ${await mode(p, res)}, not the global tree`);
       const k = Object.keys(inner)[0];
+      await jsonMore(p, res);
       await p.fill(`${res} [data-json-search]`, k);
       const row = `${res} [data-k='${JSON.stringify(['result', 'content', 0, 'text', '⟨JSON⟩', k])}'] > .jv-row`;
       await p.click(row);

@@ -15,6 +15,7 @@
 //     so a light page never draws a dark scrollbar;
 //   - axe and overflow on the page and on its running view.
 
+import { showAll } from './audit-hands.mjs';
 /** The shelf the audit opens: the leaf with the most live entries that a lab compares. */
 export function browseShelf(model) {
   const live = new Set(model.entries.filter((e) => e.status === 'live').map((e) => e.id));
@@ -147,5 +148,4 @@ export async function auditBrowse({ page, context, base, label, fail, axe, overf
   if (!back) fail(running, `Show pictures opened ${await p.evaluate(() => location.hash)}`);
   log(`${where}: ${shelf.key}, ${cards.length} card(s), ${labsN} lab(s); ${id} ran on its card; the running view drew`);
   await p.close();
-}import { showAll } from './audit-hands.mjs';
-
+}

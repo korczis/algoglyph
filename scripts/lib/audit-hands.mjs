@@ -23,9 +23,12 @@ export async function globalJsonMode(p, mode) {
   await p.waitForFunction(() => document.querySelector('#sidebar').getBoundingClientRect().right <= 0, null, { timeout: 5000 });
 }
 
-/** One of a JSON view's own actions; on a phone they open under More. */
+/** A JSON view's second row (its search, folds and copies), which a phone keeps under More. */
+export const jsonMore = (p, view) => pressed(p.locator(`${view} [data-json-act="more"][aria-expanded="false"]`));
+
+/** One of a JSON view's own actions. */
 export async function jsonAct(p, view, act) {
-  await pressed(p.locator(`${view} [data-json-act="more"][aria-expanded="false"]`));
+  await jsonMore(p, view);
   await p.click(`${view} [data-json-act="${act}"]`);
 }
 

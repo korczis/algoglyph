@@ -6,6 +6,7 @@
 // a reader opens it.
 // axe and overflow on #/collection.
 
+import { showAll } from './audit-hands.mjs';
 /** The sidebar's links in order, with the one marked current. */
 const sidebar = (p) => p.locator('#sidebar a[href]').evaluateAll((els) => els.map((a) => ({
   href: a.getAttribute('href'), home: a.hasAttribute('data-nav-home'), current: a.getAttribute('aria-current'),
@@ -71,5 +72,4 @@ export async function auditHome({ context, base, label, page, fail, axe, overflo
     fail(where, `stopped: ${e.message.split('\n')[0]}`);
   }
   await p.close();
-}import { showAll } from './audit-hands.mjs';
-
+}

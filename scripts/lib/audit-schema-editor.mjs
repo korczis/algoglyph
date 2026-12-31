@@ -127,7 +127,7 @@ export const sizes = (p, root) => p.evaluate((r) => {
 /** `sizes` finds nothing here, and finds both kinds once the phone's rules are undone (the control). */
 async function phone(p, root, where, fail) {
   for (const x of await sizes(p, root)) fail(where, `on a phone ${x}`);
-  const style = await p.addStyleTag({ content: `${root} button { min-height: 0 !important; height: 28px !important } ${root} .cm-editor { font-size: 13px !important }` });
+  const style = await p.addStyleTag({ content: `${root} button { min-height: 0 !important; height: 28px !important } ${root} .cm-editor .cm-content { font-size: 13px !important }` });
   const undone = await sizes(p, root);
   if (!undone.some((x) => /x28 px$/.test(x)) || !undone.some((x) => /is 13px$/.test(x))) fail(where, `the control: 28 px buttons and a 13 px text pass on a phone: ${undone}`);
   await style.evaluate((e) => e.remove());

@@ -208,7 +208,7 @@ export class JsonView {
     this.cmBox.hidden = tree; this.treeBox.hidden = !tree;
     this.forPretty.hidden = this.mode !== 'pretty'; this.forTree.hidden = !tree;
     // indented lines scroll sideways on a phone: wrapped, a long string left its line number beside nothing
-    this.view.dispatch({ effects: this.wrap.reconfigure(this.mode === 'pretty' && NARROW.matches ? [] : EditorView.lineWrapping) });
+    this.view.dispatch({ effects: this.wrap.reconfigure(this.mode === 'pretty' && NARROW.matches && !this.o.editable ? [] : EditorView.lineWrapping) });
     if (tree) this.renderTree(); else { this.view.requestMeasure(); this.cursorPath(); }
     this.note();
   }
