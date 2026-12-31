@@ -81,6 +81,8 @@ export function judge(obs, want) {
   need(obs.step?.shown === at && tells(obs.step?.caption, want.stepWord, at), `Step at ${at} shows ${obs.step?.shown} steps (${obs.step?.caption})`);
   const mute = (obs.captions ?? []).filter((c) => c.shown !== c.step || !tells(c.text, want.stepWord, c.step) || /undefined|NaN/.test(c.text));
   need(obs.captions?.length > 0 && mute.length === 0, `${mute.length} of ${obs.captions?.length ?? 0} steps are not told by their caption (step ${mute[0]?.step} shows ${mute[0]?.shown}: ${mute[0]?.text})`);
+  need(obs.before?.shown === 0 && obs.before.text !== '' && obs.before.text !== obs.captions?.[0]?.text, `before the first step the caption tells step 1 (${obs.before?.text})`);
+  need(obs.requestEdit?.stale === true && obs.requestEdit?.same === true, `an edited request redrew the old result (stale ${obs.requestEdit?.stale}, same picture ${obs.requestEdit?.same})`);
   need(obs.step?.hash?.includes('mode=step') && obs.step?.hash?.includes(`step=${at}`), `the URL does not hold the mode and the probe (${obs.step?.hash})`);
   need(obs.draft?.keptOnLeave === true, 'an edit made just before the page was left is not in the draft');
   need(obs.early?.early === true && obs.early.fresh === 'true' && obs.early.verdict === 'violated', `Run pressed before the panel was ready did not run the draft on its input (early ${obs.early?.early}, ${obs.early?.fresh}/${obs.early?.verdict})`);
@@ -183,6 +185,27 @@ async function everyCaption(p) {
   }, STEPS);
 }
 
+/** What the panel shows before the first step: the slider's left end. */
+const beforeFirst = (p) => p.evaluate(() => {
+  const slider = document.querySelector('[data-contract-step]'), back = slider.value;
+  const seek = (v) => { slider.value = v; slider.dispatchEvent(new Event('input', { bubbles: true })); };
+  seek('0');
+  const at = { shown: Number(document.querySelector('[data-contract-preview]').dataset.contractShown), text: document.querySelector('[data-contract-caption]').textContent };
+  seek(back);
+  return at;
+});
+
+/** Empty the first field of the request, look, and put it back: the picture is still the old run's. */
+const editRequest = (p) => p.evaluate(() => {
+  const field = document.querySelector('[data-contract-input]'), host = document.querySelector('[data-contract-preview]');
+  const back = field.value, drawn = host.innerHTML;
+  const type = (v) => { field.value = v; field.dispatchEvent(new Event('input', { bubbles: true })); };
+  type('');
+  const seen = { stale: host.dataset.fresh === 'false', same: host.innerHTML === drawn };
+  type(back);
+  return seen;
+});
+
 async function walk(p, ctx, id) {
   const { base, fail } = ctx;
   const where = `${ctx.label} contract ${id}`;
@@ -270,6 +293,8 @@ async function walk(p, ctx, id) {
   const st = await snap(p);
   obs.step = { shown: st.shown, caption: st.caption, hash: await p.evaluate(() => location.hash) };
   obs.captions = await everyCaption(p);
+  obs.before = await beforeFirst(p);
+  obs.requestEdit = await editRequest(p);
   await ctx.axe(p, `${where} step`);
   await ctx.overflow(p, `${where} step`);
 
