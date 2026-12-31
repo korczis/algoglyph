@@ -16,6 +16,9 @@ same:
   - POST /mcp · tools/call
   - Smart Cell
   - "{0} · algoglyph"
+  - "{0} · {1} ms"
+  - "{0}.json"
+  - Server
 texts:
   Replay when done: Po skončení přehrát znovu
   "Refused: {0}": "Odmítnuto: {0}"
@@ -262,3 +265,41 @@ texts:
   Install line: Instalační řádek
   Select and copy: Vybrat a kopírovat
   how it works: jak to funguje
+  Cut-off: Mezní frekvence
+  Stopped.: Zastaveno.
+  None.: Žádné.
+  Block: Blok
+  Edges: Hrany
+  Ports: Porty
+  running…: běží…
+  Five-point: Pětibodová
+  Low-pass: Dolní propust
+  High-pass: Horní propust
+  Band-pass: Pásmová propust
+  Cross-correlation: Vzájemná korelace
+  Seed: Semínko
+  request: požadavek
+  Cancel: Zrušit
+  Reset: Obnovit výchozí
+  Export: Exportovat
+  Add a flow: Přidat tok
+  Download: Stáhnout
+  Apply: Použít
+  Re-evaluate: Vyhodnotit znovu
+  fingerprint: otisk
+  reads: čte
+  capability: schopnost
+  contract: kontrakt
+  source: zdroj
+  ran: běželo
+  parameters: parametry
+  views: pohledy
+  Protocol: Protokol
+  Tools: Nástroje
+  All: Vše
+  Empty.: Prázdné.
+  all: vše
+  "{0}+ matches": "{0}+ shod"
+  restored: obnoveno
+  Defaults: Výchozí hodnoty
+  refused: odmítnuto

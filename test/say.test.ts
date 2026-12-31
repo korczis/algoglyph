@@ -273,6 +273,13 @@ describe('the texts the code declares', () => {
     // the repository's own sources hold none
     expect([...catalogueTexts(process.cwd(), () => 'w')].filter(([, at]) => (at as { raw?: unknown }).raw)).toEqual([]);
   });
+  it('follows a name to the place a reader sees it', () => {
+    expect(of("const l = x ? 'Open' : 'Shut'; b.textContent = l;")).toEqual(['Open', 'Shut']);
+    expect(of("const tb = (t, id) => h('button', { id }, t); tb('Cancel', 'nope'); const y = 'Unseen';")).toEqual(['Cancel']);
+    expect(of("function row(k) { return h('dt', {}, k); } const two = (k) => row(k || 'Nothing'); two('Edges');")).toEqual(['Edges', 'Nothing']);
+    expect(of("let t = 'First'; t = t; t = 'Then'; h('p', { title: t }, ['Listed', ...[t]]); b.setAttribute('aria-label', t);")).toEqual(['First', 'Listed', 'Then']);
+    expect(of("h('p', {}, 'Stopped.', 'Re-evaluate', 'runtime/', 'tools.json', 'link-tap');")).toEqual(['Re-evaluate', 'Stopped.']);
+  });
   it('refuses code it cannot read', () => { expect(() => declared('const = 1', 'bad.ts')).toThrow('bad.ts'); });
   it('ships a text with the wing or the screen that declares it', () => {
     const wing = (id: string) => (id === 'dijkstra' ? 'graphs' : undefined);

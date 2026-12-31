@@ -13,6 +13,7 @@ import { parse as parseYaml } from 'yaml';
 import { PROPERTIES } from '../../src/contract/registry.mjs';
 import { fp, parseLocale } from './i18n.mjs';
 import { lostFigures, tightPercents } from './kept-figures.mjs';
+import { reached } from './reached.mjs';
 import { english, Say, tidy, worded } from '../../src/core/say.ts';
 
 export const TEXTS_DIR = (locale) => `catalogue/i18n/${locale}/texts`;
@@ -27,7 +28,7 @@ const SHOWN = new Set(['label', 'title', 'hint', 'name', 'aria-label', 'aria-des
 const MACHINE = new Set(['class', 'className', 'style', 'cssText', 'd', 'viewBox', 'font', 'transform', 'accept', 'rel', 'href', 'src', 'signature', 'code', 'example', 'sql', 'fragmentShader', 'vertexShader', 'content', 'pattern']);
 const MACHINE_CALLS = /^(querySelector(All)?|closest|matches|log|warn|error|debug|importScripts|RegExp|fetch|getItem|setItem|test|exec|match|replace(All)?|split|join|startsWith|endsWith|includes|indexOf|localeCompare|createElement|addEventListener|getContext|createShader|matchMedia|getPropertyValue|setProperty|.*Error)$/;
 /** Tailwind classes, paths and code: strings with spaces that are no sentence. */
-const CODE = /^(?=\S+-)(?:(?:(?:fill|stroke|text|bg|border)-(?:none|gray|heading|body(?:-subtle|-strong|-muted)?|(?:neutral|default)-[a-z-]+)|border)(?:\s+|$))+$|\bclass="|^(?:btn|field)\S*(?: (?:btn|field)-\S+)+$|^(?:(?:flex|grid|block|hidden|absolute|relative|fixed|sticky|static|truncate|uppercase|underline|italic)(?:\s+|$))+$|(?:^|\s)(?:inline-flex|sr-only|rounded(?:-\S+)?|(?:dark|hover|focus|sm|md|lg|xl|group-\w+|disabled):\S+|-?(?:p|m|w|h|z|text|bg|border|gap|px|py|pt|pb|pl|pr|mt|mb|ml|mr|mx|my|min-w|max-w|min-h|max-h|items|justify|overflow|font|leading|tracking|shrink|grow|whitespace|pointer-events|inset|top|left|right|bottom|space-[xy]|divide|opacity|cursor|select|object|self|grid-cols|col-span)-(?:\d[\w./]*|\[[^\]]+\]|px|full|auto|none|xs|sm|md|lg|xl|center|start|end|between|stretch|baseline|hidden|scroll|nowrap|pre|mono|sans|medium|semibold|bold|tight|snug|relaxed|wide|screen|pointer|cover|contain|left|right|default|[a-z]+-\d{2,3}(?:\/\d+)?|x-auto|y-auto))(?:\s|$)|[{};]\s*\n|=>|^\s*(?:let|const|fn|SELECT|precision|uniform)\s|^\w+\(\S*\)$|[=({,]\s*$.*=|\b\w+-width=|marker-end=|data-\w+=|\$\{|===|&&|\breturn \w+;|^[\w./-]+$(?<=[/_.].*)/;
+const CODE = /^(?=\S+-)(?:(?:(?:fill|stroke|text|bg|border)-(?:none|gray|heading|body(?:-subtle|-strong|-muted)?|(?:neutral|default)-[a-z-]+)|border)(?:\s+|$))+$|\bclass="|^(?:btn|field)\S*(?: (?:btn|field)-\S+)+$|^(?:(?:flex|grid|block|hidden|absolute|relative|fixed|sticky|static|truncate|uppercase|underline|italic)(?:\s+|$))+$|(?:^|\s)(?:inline-flex|sr-only|rounded(?:-\S+)?|(?:dark|hover|focus|sm|md|lg|xl|group-\w+|disabled):\S+|-?(?:p|m|w|h|z|text|bg|border|gap|px|py|pt|pb|pl|pr|mt|mb|ml|mr|mx|my|min-w|max-w|min-h|max-h|items|justify|overflow|font|leading|tracking|shrink|grow|whitespace|pointer-events|inset|top|left|right|bottom|space-[xy]|divide|opacity|cursor|select|object|self|grid-cols|col-span)-(?:\d[\w./]*|\[[^\]]+\]|px|full|auto|none|xs|sm|md|lg|xl|center|start|end|between|stretch|baseline|hidden|scroll|nowrap|pre|mono|sans|medium|semibold|bold|tight|snug|relaxed|wide|screen|pointer|cover|contain|left|right|default|[a-z]+-\d{2,3}(?:\/\d+)?|x-auto|y-auto))(?:\s|$)|[{};]\s*\n|=>|^\s*(?:let|const|fn|SELECT|precision|uniform)\s|^\w+\(\S*\)$|[=({,]\s*$.*=|\b\w+-width=|marker-end=|data-\w+=|\$\{|===|&&|\breturn \w+;|^(?!\p{Lu}\p{Ll}+\.$)[\w./-]+$(?<=[/_.].*)/u;
 
 const text = (n) => (n?.type === 'Literal' && typeof n.value === 'string' ? n.value : null);
 const strip = (n) => (n && /^(TSAsExpression|TSNonNullExpression|ParenthesizedExpression|TSSatisfiesExpression)$/.test(n.type) ? strip(n.expression) : n);
@@ -158,7 +159,8 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
       const own = bare(key);
       if (!worded(own) || CODE.test(key) || (!shown && !/\p{L}{2,}\S* \S*\p{L}{2,}/u.test(own) && !/\{\d+\} \p{L}{3,}|\p{L}{3,}:? \{\d+\}/u.test(key))) continue;
       if (/^#|^\.{0,2}\/\S+$|^\{"|^#\{|^curl |\bfor \w+ in \w+\[|^\w+(?:_\{\d+\}|\{\d+\}_)\w*$|sans-serif|^\w+\.\w+\(/.test(key)) continue;
-      if (/^[a-z]+(?:[-:/._][a-z0-9]+)+$/i.test(own)) continue; // an id, a file, a data key
+      if (/^[a-z]+(?:[-:/._][a-z0-9]+)+$/i.test(own) && !(shown && /^\p{Lu}\p{Ll}+-\p{Ll}+$/u.test(own))) continue; // an id, a file, a data key
+      if (/^[\w.-]+\/$/.test(key)) continue; // a folder
       found.add(key);
       const c = /\{\d+\}/.test(key) ? filled(node).map(control).find(Boolean) : undefined;
       if (c) raw.set(key, c);
@@ -230,6 +232,7 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
   if (/\bstr\(/.test(source)) control = controlValues(program.body, file);
   if (/\.map\(/.test(source)) lists = labelLists(program.body);
   walk(program.body, false);
+  for (const n of reached(program.body)) put(n, true);
   return found;
 }
 

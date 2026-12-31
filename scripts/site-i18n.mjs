@@ -130,6 +130,8 @@ function textControls() {
   const keys = declared(code);
   const bad = [];
   if ([...keys].sort().join('|') !== 'Heap size|Pick a start|{0} step|{0} steps') bad.push(`the code's texts are read as ${[...keys].join('|')}`);
+  const led = [...declared("const l = open ? 'Close' : 'Open'; b.textContent = l; const tb = (t) => h('button', {}, t); tb('Cancel');")].sort().join('|');
+  if (led !== 'Cancel|Close|Open') bad.push(`words that a name leads to the page are read as ${led}`);
   const want = new Map([...keys].map((k) => [k, { areas: new Set(['a']), files: ['x.ts'] }]));
   const clean = () => ({ texts: new Map([['Heap size', { to: 'Velikost haldy', file: 'x' }], ['{0} step', { to: '{0} krok', file: 'x' }], ['{0} steps', { to: '{0} {0?krok|kroky|kroků}', file: 'x' }]]), same: new Map(), owed: ['Pick a start'] });
   if (judgeTexts(want, clean()).length) bad.push('clean texts are refused');
