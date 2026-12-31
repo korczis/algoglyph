@@ -40,7 +40,7 @@ export const view: ContractView = {
     for (const [v, p] of [...at].sort((a, b) => a[1].depth - b[1].depth)) {
       const now = v === last?.vertex;
       const tone = now ? 'fill-green-600 dark:fill-green-500' : 'fill-primary-600 dark:fill-primary-500';
-      out.push(`<circle data-vertex="${num(v)}" class="${tone}" fill-opacity="${now ? 1 : fade(p.depth)}" cx="${num(p.x)}" cy="${num(p.y)}" r="${num(now ? size + 2 : size)}"><title>vertex ${num(v)}, place ${num(p.r.step - 1)}</title></circle>`);
+      out.push(`<circle data-vertex="${num(v)}" class="${tone}" fill-opacity="${now ? 1 : fade(p.depth)}" cx="${num(p.x)}" cy="${num(p.y)}" r="${num(now ? size + 2 : size)}"><title>vertex ${num(v)}, place ${num(p.r.step)}</title></circle>`);
       // more numbers than this lie over each other
       if (vertices <= 30) names.push(`<text class="fill-gray-900 dark:fill-white" font-size="18" x="${num(p.x + size + 3)}" y="${num(p.y - 5)}">${num(v)}</text>`);
     }
@@ -51,6 +51,6 @@ export const view: ContractView = {
     const r = (frames as Row[])[Math.max(0, Math.min(at, frames.length) - 1)];
     if (!r) return 'No vertex has a point yet.';
     const how = r.from < 0 ? 'starts a search' : `was met from vertex ${num(r.from)}`;
-    return `Vertex ${num(r.vertex)} ${how} and takes place ${r.step - 1} of ${frames.length}, at height ${r.y.toFixed(3)}`;
+    return `Place ${r.step} of ${frames.length}: vertex ${num(r.vertex)} ${how}, at height ${r.y.toFixed(3)}`;
   },
 };

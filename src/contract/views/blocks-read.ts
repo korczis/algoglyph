@@ -34,9 +34,10 @@ export const view: ContractView = {
   },
   caption(frames, at, mode) {
     if (mode !== 'step') return `${frames.length} blocks in the trace the script emitted.`;
-    const u = (frames as Step[])[Math.max(0, Math.min(at, frames.length) - 1)];
+    const k = Math.max(1, Math.min(at, frames.length));
+    const u = (frames as Step[])[k - 1];
     if (!u) return 'No block read yet.';
     const what = u.state === 'lost' ? 'lost' : `${u.state === 'good' ? 'good' : 'repaired'}, data ${Math.round(u.data).toString(16).toUpperCase().padStart(4, '0')}`;
-    return `Block ${NAMES[u.block] ?? ''} at bit ${Math.round(u.at)}: syndrome ${Math.round(u.syndrome).toString(16).toUpperCase().padStart(3, '0')}, ${what}.`;
+    return `Block ${k} of ${frames.length}, type ${NAMES[u.block] ?? ''} at bit ${Math.round(u.at)}: syndrome ${Math.round(u.syndrome).toString(16).toUpperCase().padStart(3, '0')}, ${what}.`;
   },
 };

@@ -35,7 +35,7 @@ const FILE = (id) => `algorithms/${id}/algorithm.rhai`;
 export const contractSample = (root = process.cwd()) => contractedIds(root);
 
 /** Whether a caption tells step `k`: "Probe 2 of 4", or "Start 1 (2 of 11)" where the word counts places. */
-const tells = (text = '', word = '', k = 0) => {
+export const tells = (text = '', word = '', k = 0) => {
   const place = /(\d[\d,]*) of [\d,]+/.exec(text)?.[1].replaceAll(',', '');
   return text.includes(word) && (place === undefined ? text.includes(`${word} ${k}`) : Number(place) === k);
 };

@@ -32,7 +32,8 @@ export const view: ContractView = {
   },
   caption(frames, at, mode) {
     if (mode !== 'step') return `${frames.length} steps in the trace the script emitted, one weight more in each.`;
-    const u = (frames as Step[])[Math.max(0, Math.min(at, frames.length) - 1)];
-    return u ? `Step ${Math.round(u.n) + 1} of ${frames.length}: the best ${u.weights.length === 1 ? 'single weight leaves' : `${u.weights.length} weights leave`} a squared error of ${short(u.left)}.` : 'No weight computed yet.';
+    const k = Math.max(1, Math.min(at, frames.length));
+    const u = (frames as Step[])[k - 1];
+    return u ? `Weight ${k} of ${frames.length}: the best ${u.weights.length === 1 ? 'single weight leaves' : `${u.weights.length} weights leave`} a squared error of ${short(u.left)}.` : 'No weight computed yet.';
   },
 };

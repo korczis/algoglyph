@@ -135,7 +135,7 @@ describe(`${ID}: the trace`, () => {
     expect(counts(9)).toEqual([3, 2, 2]);
     expect(view.svg(input, frames, 2).match(/fill-green-600/g)).toHaveLength(1);
     for (const nothing of [null, {}, { samples: [0], pulse: 'x' }]) expect(view.svg(nothing, [], 0)).not.toMatch(/NaN|Infinity/);
-    expect(view.caption(frames, 2, 'step')).toBe('Pulse at sample 1: score -3.5000. Best so far at 1.');
+    expect(view.caption(frames, 2, 'step')).toBe('Place 2 of 2: the pulse at sample 1 has the score -3.5000. Best so far at 1.');
     expect(view.caption([], 0, 'step')).toBe('No place yet.');
     expect(view.caption(frames, 0, 'run')).toBe('2 places in the trace the script emitted.');
   });

@@ -33,7 +33,8 @@ export const view: ContractView = {
   },
   caption(frames, at, mode) {
     if (mode !== 'step') return `${frames.length} coefficients in the trace the script emitted.`;
-    const u = (frames as Step[])[Math.max(0, Math.min(at, frames.length) - 1)];
-    return u ? `Down to power ${Math.round(u.power)} of s, delay ${Math.round(u.place)}: ${u.top.toFixed(4)} above the line, ${u.low.toFixed(4)} below.` : 'No coefficient yet.';
+    const k = Math.max(1, Math.min(at, frames.length));
+    const u = (frames as Step[])[k - 1];
+    return u ? `Coefficient ${k} of ${frames.length}, down to power ${Math.round(u.power)} of s, delay ${Math.round(u.place)}: ${u.top.toFixed(4)} above the line, ${u.low.toFixed(4)} below.` : 'No coefficient yet.';
   },
 };

@@ -30,9 +30,11 @@ export const view: ContractView = {
   },
   caption(frames, at, mode) {
     if (mode !== 'step') return `${frames.length} columns in the trace the script emitted.`;
-    const u = (frames as Step[])[Math.max(0, Math.min(at, frames.length) - 1)];
+    const k = Math.max(1, Math.min(at, frames.length));
+    const u = (frames as Step[])[k - 1];
     if (!u) return 'No column filled yet.';
     const own = Math.round(u.column) + 1;
-    return Math.round(u.alias) === Math.round(u.column) ? `Column ${own}: entry ${own} fills it alone.` : `Column ${own}: entry ${own} fills ${u.keep.toFixed(3)} of it, entry ${Math.round(u.alias) + 1} the rest and has ${u.left.toFixed(3)} left.`;
+    const which = `Column ${k} of ${frames.length} to be filled, number ${own}`;
+    return Math.round(u.alias) === Math.round(u.column) ? `${which}: entry ${own} fills it alone.` : `${which}: entry ${own} fills ${u.keep.toFixed(3)} of it, entry ${Math.round(u.alias) + 1} the rest and has ${u.left.toFixed(3)} left.`;
   },
 };

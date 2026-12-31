@@ -189,8 +189,8 @@ describe('the picture', () => {
     const tenth = view.svg(input, frames!, 10);
     expect([drawn(tenth, /data-vertex/g), drawn(tenth, /data-met/g)]).toEqual([10, 0]);
     expect(drawn(view.svg(input, frames!, 12), /data-edge/g)).toBe(13);
-    expect(view.caption(frames!, 1, 'step')).toBe('Vertex 0 starts a search and takes place 0 of 12, at height 0.917');
-    expect(view.caption(frames!, 5, 'step')).toBe('Vertex 2 was met from vertex 1 and takes place 4 of 12, at height 0.250');
+    expect(view.caption(frames!, 1, 'step')).toBe('Place 1 of 12: vertex 0 starts a search, at height 0.917');
+    expect(view.caption(frames!, 5, 'step')).toBe('Place 5 of 12: vertex 2 was met from vertex 1, at height 0.250');
     expect(view.caption(frames!, 12, 'run')).toBe('12 vertices placed in the trace the script emitted.');
     expect(view.caption([], 1, 'step')).toBe('No vertex has a point yet.');
   });
