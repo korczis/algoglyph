@@ -203,10 +203,12 @@ export function holdP5(proto: { text: unknown; textWidth: unknown }): void {
 /** For code that must know the words before it draws them, to break or to measure a line. */
 export const said = (text: string): string => page?.say(text, 'canvas') ?? text;
 
+/** A part of a text already in the page's language: drawn as it is, and no text the catalogue lacks. */
+export const hush = (part: string): string => page?.hush(part) ?? part;
+
 /** `text` in the page's language, cut from its end until `fits` holds, with `tail` where it was cut; `least` letters stay. */
 export function cut(text: string, fits: (s: string) => boolean, tail = '', least = 1): string {
   const whole = said(text);
-  const hush = (s: string) => page?.hush(s) ?? s;
   if (whole.length <= least || fits(whole)) return whole;
   let t = whole.slice(0, -1);
   while (t.length > least && !fits(hush(`${t}${tail}`))) t = t.slice(0, -1);

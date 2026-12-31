@@ -56,7 +56,7 @@ export const LANG_LABEL: Record<Lang, string> = {
 
 /** Each provenance's badge: its label and its Flowbite badge colours, light and dark. */
 export const PROVENANCE: Record<Provenance, { label: string; cls: string }> = {
-  'hand-written': { label: 'hand-written', cls: 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-200' },
+  'hand-written': { label: 'hand-written', cls: 'bg-neutral-tertiary-medium text-body-strong' },
   derived: { label: 'derived', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' },
   dynamic: { label: 'dynamic', cls: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' },
   generic: { label: 'generic', cls: 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200' },

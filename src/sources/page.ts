@@ -11,8 +11,8 @@ import { fold, source } from '../core/catalogue';
 const WORK = { lang: 'en', translate: 'no' };
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const LIVE = `${BADGE} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300`;
-const PLANNED = `${BADGE} bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300`;
-const MUTED = 'text-sm text-body';
+const PLANNED = `bg-neutral-tertiary-medium text-body-strong ${BADGE}`;
+const MUTED = 'text-body sentence';
 
 export interface Filter { chapter: number | null; status: 'live' | 'planned' | 'all' }
 
@@ -44,7 +44,7 @@ function algoRow(a: Algorithm): HTMLElement {
   for (const x of l.labs) tags.push(h('a', { href: x.href, class: CHIP, 'data-lab-link': x.id }, `Lab: ${x.title}`));
   if (l.tool) tags.push(h('a', { href: l.tool.href, class: CHIP, 'data-tool-link': l.tool.name }, `MCP: ${l.tool.name}`));
   for (const r of l.related.slice(0, 4)) tags.push(h('a', { href: r.href, class: CHIP, 'data-related-link': r.id, title: r.type }, r.title));
-  return h('tr', { class: 'border-b dark:border-gray-700', 'data-algorithm': a.entry.id },
+  return h('tr', { class: 'border-b border-default-medium', 'data-algorithm': a.entry.id },
     h('td', { class: 'px-4 py-3 font-mono text-sm text-heading whitespace-nowrap' }, a.section ? `§${a.section}` : 'chapter'),
     h('td', { class: 'px-4 py-3 text-sm text-body-strong' }, a.name),
     h('td', { class: 'px-4 py-3 text-sm' }, h('a', { href: l.entry, class: 'link-tap min-w-40 underline', 'data-entry-link': a.entry.id }, a.entry.title)),
@@ -74,12 +74,9 @@ function chapterCard(v: SourceView, ch: ChapterView, f: Filter): HTMLElement {
 
 function crumbs(...parts: [string, string?][]): HTMLElement {
   const items = [['Collection', '#/collection'], ...parts] as [string, string?][];
-  return h('nav', { class: 'flex mb-5 overflow-x-auto', 'aria-label': 'Breadcrumb' },
-    h('ol', { class: 'inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap' },
-      ...items.map(([t, href], i) => h('li', { class: 'inline-flex items-center', ...(i === items.length - 1 ? { 'aria-current': 'page' } : {}) },
-        i ? h('span', { class: 'mx-1 text-gray-500', 'aria-hidden': 'true' }, '/') : null,
-        href && i < items.length - 1 ? h('a', { href, class: 'crumb' }, t)
-          : h('span', { class: 'text-body' }, t)))));
+  return h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' },
+    h('ol', {}, ...items.map(([t, href], i) => h('li', i === items.length - 1 ? { 'aria-current': 'page' } : {},
+      href && i < items.length - 1 ? h('a', { href, class: 'crumb' }, t) : t))));
 }
 
 /** The works drawn before the reader asks for the rest. */
@@ -106,8 +103,8 @@ function list(): HTMLElement {
   draw();
   return h('div', { class: 'min-w-0 wrap-anywhere', 'data-sources-list': '' },
     crumbs(['Sources']),
-    h('h1', { class: 'mb-2 text-xl font-semibold text-heading sm:text-2xl' }, 'Sources'),
-    h('p', { class: 'mb-4 max-w-3xl text-sm text-body-strong' },
+    h('h1', { class: 'mb-2 page-title' }, 'Sources'),
+    h('p', { class: 'mb-4 max-w-3xl sentence text-body-strong' },
       `The ${views.length} works the catalogue cites, from its own citations. A work whose algorithms are inventoried chapter by chapter shows its chapters and how much of each is live; the others list what cites them.`),
     search, none, h('div', { class: 'grid gap-4 md:grid-cols-2 xl:grid-cols-3' }, ...cards), all);
 }
@@ -117,7 +114,7 @@ function card(v: SourceView): HTMLElement {
       href: v.href, class: `${CARD} block p-4 hover:bg-neutral-secondary-strong`, 'data-source-card': v.source.id },
       h('h2', { class: 'mb-1 text-base font-semibold text-heading', ...WORK }, v.source.title),
       h('p', { class: MUTED, ...WORK }, [v.source.author, v.source.publisher, v.source.year].filter(Boolean).join(' · ')),
-      h('p', { class: 'mt-2 text-sm text-heading' }, `${v.cited} entr${v.cited === 1 ? 'y' : 'ies'}: ${v.live} live, ${v.planned} planned`),
+      h('p', { class: 'mt-2 sentence text-heading' }, `${v.cited} entr${v.cited === 1 ? 'y' : 'ies'}: ${v.live} live, ${v.planned} planned`),
       v.inventoried ? h('p', { class: MUTED }, `${v.chapters.length} chapters inventoried, ${v.coveredChapters} with a live algorithm`) : null,
       h('div', { class: 'mt-2' }, bar(v.live, v.cited, v.source.title)));
 }
@@ -130,13 +127,13 @@ function detail(id: string, f: Filter): HTMLElement {
   const chapters = v.chapters.filter((c) => !f.chapter || c.n === f.chapter);
   return h('div', { class: 'min-w-0 wrap-anywhere', 'data-source-page': id },
     crumbs(['Sources', '#/sources'], [s.title]),
-    h('h1', { class: 'mb-1 text-xl font-semibold text-heading sm:text-2xl', ...WORK }, s.title),
-    h('p', { class: 'mb-2 text-sm text-body-strong' },
+    h('h1', { class: 'mb-1 page-title', ...WORK }, s.title),
+    h('p', { class: 'mb-2 sentence text-body-strong' },
       h('span', WORK, [s.author, s.publisher, s.year, s.kind].filter(Boolean).join(' · ')), ' ',
       s.url ? h('a', { href: s.url, class: LINK, rel: 'noopener' }, 'Publisher page') : null),
-    v.inventoried ? h('p', { class: 'mb-2 text-sm text-body', 'data-inventory-note': '' },
+    v.inventoried ? h('p', { class: 'mb-2 sentence text-body', 'data-inventory-note': '' },
       'An inventory lists the work\'s algorithms by chapter and section, each one a catalogue entry; the citations, counts and links here are derived from it.') : null,
-    h('p', { class: 'mb-4 text-sm text-heading', 'data-source-totals': '' },
+    h('p', { class: 'mb-4 sentence text-heading', 'data-source-totals': '' },
       `${v.cited} catalogue entr${v.cited === 1 ? 'y cites' : 'ies cite'} it: ${v.live} live, ${v.planned} planned.`,
       v.inventoried ? ` ${v.chapters.length} chapters are inventoried; ${v.coveredChapters} have a live algorithm.` : ''),
     h('div', { class: 'mb-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': 'Lifecycle' },

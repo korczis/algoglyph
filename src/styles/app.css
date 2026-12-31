@@ -164,7 +164,9 @@
    menu-item      a line of a menu that opens
    link           a link in a line of text                 link-tap       a link that stands alone
    link-title     a heading that is a link                crumb          a step of a breadcrumb
-   nav-link       a line of the drawer
+   nav-link       a line of the drawer                    crumbs         the breadcrumb itself
+   page-title     the h1 of a page (the landing's own is a headline)
+   sentence       text that is read, 16 px on a phone
 
    On a phone (below Tailwind's sm) every one of them is at least 44 px high and a field's text is
    16 px, so iOS does not zoom the page; only `link` is not, since it is a word of a sentence. The
@@ -183,7 +185,7 @@
   .btn-secondary[aria-pressed='true'] { @apply text-primary-700 bg-neutral-tertiary-medium dark:text-white; }
   .btn-soft { @apply text-primary-700 bg-primary-50 hover:bg-primary-100 focus:ring-primary-300 dark:text-primary-300 dark:bg-gray-700 dark:hover:bg-gray-600 dark:focus:ring-primary-800; }
   .btn-lg { @apply px-5 py-3 text-base; }
-  .btn-sm { @apply py-1 sm:min-h-8; }
+  .btn-sm { @apply py-1 min-h-8 touch:min-h-11; }
   .btn-xs { @apply gap-1.5 px-2.5 py-1.5 text-xs; }
 
   .plate-bar button { @apply min-w-11 min-h-11; }
@@ -219,7 +221,17 @@
   .link { @apply font-medium underline text-primary-700 hover:no-underline dark:text-primary-400; }
   .link-tap { @apply inline-flex items-center min-h-8 text-sm font-medium text-primary-700 touch:min-w-11 touch:min-h-11 hover:underline dark:text-primary-400; }
   .link-title { @apply rounded hover:underline touch:inline-flex touch:items-center touch:min-w-11 touch:min-h-11 focus:outline-none focus:ring-4 focus:ring-primary-300 dark:focus:ring-primary-800; }
+  /* one breadcrumb: the row wraps between its steps, and the steps are parted here, not in the markup */
+  .crumbs { @apply mb-5 text-sm font-medium text-body; }
+  .crumbs > ol { @apply flex flex-wrap items-center gap-x-2; }
+  .crumbs li { @apply inline-flex items-center min-w-0 touch:min-h-11; }
+  .crumbs li ~ li::before { content: '/' / ''; @apply me-2 text-body-subtle; }
+  /* on a phone the page's own title says the last step, right below */
+  .crumbs li[aria-current='page'] { @apply max-sm:sr-only; }
   .crumb { @apply inline-flex items-center text-sm font-medium text-body-strong touch:min-w-11 touch:min-h-11 hover:text-primary-700 dark:hover:text-white; }
+  .page-title { @apply text-2xl font-extrabold tracking-tight text-heading break-words sm:text-3xl; }
+  /* text that is read: 16 px where the page is held in a hand; labels, badges and numbers stay small */
+  .sentence { @apply text-base sm:text-sm; }
   .menu-item { @apply flex items-center w-full min-h-11 px-4 py-2 text-sm font-medium text-left text-heading hover:bg-neutral-tertiary-medium focus:outline-none focus:bg-neutral-tertiary-medium; }
   .bar-search { @apply absolute inset-x-0 top-full p-3 bg-neutral-primary-medium border-b border-default-medium md:static md:block md:min-w-0 md:p-0 md:pl-2 md:border-0; }
   .nav-link { @apply flex items-center p-2 text-base text-gray-900 rounded-lg touch:min-h-11 hover:bg-neutral-tertiary-medium dark:text-gray-200; }
@@ -459,7 +471,7 @@
 .ag-ide[data-max] .ag-ide-side, .ag-ide[data-max] .ag-ide-run { display: none !important; }
 
 /* a rendered document (src/ide/markdown.ts): Flowbite Pro's type scale on the page's own tokens */
-.ag-markdown { font-size: 0.9375rem; line-height: 1.7; color: var(--color-gray-800); }
+.ag-markdown { font-size: 1rem; line-height: 1.7; color: var(--color-gray-800); }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) { color: var(--color-gray-200); }
 .ag-markdown > * { max-width: 72rem; }
 .ag-markdown h1, .ag-markdown h2, .ag-markdown h3, .ag-markdown h4 { color: var(--color-gray-900); font-weight: 700; line-height: 1.3; margin: 1.4em 0 0.5em; scroll-margin-top: 1rem; }
@@ -529,6 +541,7 @@
 /* a name in the first column is one word: the table scrolls rather than breaking it */
 .ag-markdown td:first-child code { overflow-wrap: normal; white-space: nowrap; }
 .ag-markdown table { border-collapse: collapse; font-size: 0.875rem; }
+@media (width < 40rem) { .ag-shell-code { font-size: 0.875rem; } }
 .ag-markdown th, .ag-markdown td { border: 1px solid var(--color-gray-200); padding: 0.35em 0.75em; text-align: left; vertical-align: top; }
 .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) th, .ag-markdown:where(.dark *):not(:where([data-shell-theme="light"] *)) td { border-color: var(--color-gray-700); }
 .ag-markdown th { background: var(--color-gray-50); font-weight: 600; }
@@ -568,7 +581,7 @@
 .ag-shell-label { flex: 1 1 auto; min-width: 0; font-family: var(--font-mono); font-size: 0.75rem; color: var(--sh-fg); }
 .ag-shell-copy { display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; line-height: 1rem; padding: 0.125rem 0.5rem; border: 1px solid var(--sh-border); border-radius: 0.375rem; background: var(--sh-bg); color: var(--sh-fg); }
 .ag-shell-said { font-size: 0.75rem; color: var(--sh-fg); }
-@media (width < 40rem) { .ag-shell-copy { min-width: 2.75rem; min-height: 2.75rem; padding-inline: 0.75rem; font-size: 0.875rem; } }
+@media (width < 40rem), (pointer: coarse) { .ag-shell-copy { min-width: 2.75rem; min-height: 2.75rem; padding-inline: 0.75rem; font-size: 0.875rem; } }
 /* nothing answers it: a page read without scripts, or on paper, where a block also shows all its lines */
 @media (scripting: none) { .ag-shell-copy { display: none; } }
 @media print {
@@ -592,7 +605,7 @@
 .ag-shell-promptline { background: var(--sh-bg); }
 .ag-shell-promptline:focus-within { box-shadow: inset 0 0 0 2px var(--color-primary-500); }
 .ag-shell-input:focus { outline: none; }
-@media (width < 40rem) {
+@media (width < 40rem), (pointer: coarse) {
   .ag-shell-input { min-height: 2.75rem; font-size: 1rem; }
   .cm-editor .cm-content[contenteditable='true'] { font-size: 1rem; min-height: 2.75rem; }
 }
@@ -696,7 +709,7 @@ body.studio-open [data-flow-shell] { position: fixed; inset: 0; z-index: 40; }
     min-height: 24px;
   }
   /* what folds open: its own line on a phone, whatever text it holds */
-  @media (width < 40rem) {
+  @media (width < 40rem), (pointer: coarse) {
     summary { min-height: 2.75rem; padding-block: 0.75rem; }
   }
 }
@@ -709,13 +722,13 @@ input[type='range'] {
   padding-block: 8px;
   background-clip: content-box;
 }
-@media (width < 40rem) {
+@media (width < 40rem), (pointer: coarse) {
   input[type='range'] { padding-block: 18px; }
 }
 /* a port of the flow studio: on a phone its hit area reaches 44 px on the screen at any zoom while the
    drawing stays as it is. The first port of a column grows up and the last one down (--hit-up and
    --hit-down, 1 or 0, src/flow/studio.ts), so no port ever answers for its neighbour. */
-@media (width < 40rem) {
+@media (width < 40rem), (pointer: coarse) {
   .flow-port::after {
     content: '';
     position: absolute;

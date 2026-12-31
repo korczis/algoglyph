@@ -177,7 +177,7 @@ export function notFound({ files, model, html, site = SITE }) {
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
 <section class="card">
 <p class="mb-2 font-mono text-sm text-body">404</p>
-<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">There is no page at this address</h1>
+<h1 class="mb-2 page-title">There is no page at this address</h1>
 <p class="mb-6 max-w-3xl text-body">The link may be mistyped or old. The home page has the search and every wing of the collection.</p>
 <p class="mb-6 max-w-3xl text-gray-600 dark:text-gray-300" lang="cs">Na této adrese nic není: odkaz může mít překlep nebo být starý. <a class="inline-flex items-center min-h-11 underline" href="${base}cs/${esc(home.route)}">Úvod v češtině</a> má hledání i všechna křídla sbírky.</p>
 <a class="btn-primary btn-lg" href="${base}${esc(home.route)}">${esc(home.title)}</a>

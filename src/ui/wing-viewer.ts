@@ -47,14 +47,14 @@ function control(d: ParamDef, params: Params, change: () => void): HTMLElement {
     label.append(value);
     wrap.append(label, input);
   } else if (d.kind === 'select') {
-    const sel = el('select', 'bg-neutral-secondary-strong border border-gray-300 text-heading text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:border-gray-600', { id });
+    const sel = el('select', 'field', { id });
     for (const o of d.options) sel.append(el('option', '', { value: o.value }, o.label));
     sel.value = String(params[d.key]);
     sel.addEventListener('change', () => { params[d.key] = sel.value; change(); });
     wrap.append(label, sel);
   } else {
-    const row = el('label', 'inline-flex items-center gap-2 text-sm font-medium text-heading cursor-pointer', { for: id });
-    const box = el('input', 'w-4 h-4 border-gray rounded text-primary-600 focus:ring-primary-500 dark:bg-gray-700', { id, type: 'checkbox' });
+    const row = el('label', 'choice gap-2 text-sm font-medium text-heading', { for: id });
+    const box = el('input', 'w-4 h-4 border-gray rounded text-primary-600 focus:ring-primary-500 dark:bg-neutral-secondary-strong', { id, type: 'checkbox' });
     box.checked = Boolean(params[d.key]);
     box.addEventListener('change', () => { params[d.key] = box.checked; change(); });
     row.append(box, d.label);
@@ -163,7 +163,7 @@ export class WingViewer {
     const wing = el('a', 'text-sm font-semibold text-primary-700 hover:underline dark:text-primary-400', { href: `#/c/${card.key}`, 'data-wing-link': 'wing' }, `${card.title} wing`);
     const title = el('h2', 'text-xl font-bold text-heading sm:text-2xl', { id: 'wing-dialog-title' }, plate.title);
     titles.append(wing, title);
-    const x = el('button', 'inline-flex items-center justify-center w-10 h-10 text-body rounded-lg shrink-0 hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-default-strong', { type: 'button', 'aria-label': 'Close (Escape)', 'data-wing-close': '' });
+    const x = el('button', 'btn-icon shrink-0', { type: 'button', 'aria-label': 'Close (Escape)', 'data-wing-close': '' });
     x.innerHTML = '<svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"></path></svg>';
     x.addEventListener('click', () => d.close());
     head.append(titles, x);

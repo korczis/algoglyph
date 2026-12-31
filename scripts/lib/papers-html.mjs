@@ -12,8 +12,8 @@ import { PAPERS_DIR, SECTIONS } from './papers.mjs';
 export const BLOG_DIR = 'blog';
 /** The frame's own words in each language of the site (rule project.bilingual-site). */
 const WORDS = {
-  en: { skip: 'Skip to content', main: 'Main', collection: 'Collection', papers: 'Papers', blog: 'Blog', source: 'Source', crumbs: 'Breadcrumb', language: 'Language', foot: 'algoglyph: algorithms drawn, tested and proved in the open.' },
-  cs: { skip: 'Přeskočit na obsah', main: 'Hlavní navigace', collection: 'Sbírka', papers: 'Články', blog: 'Blog', source: 'Zdrojový kód', crumbs: 'Drobečková navigace', language: 'Jazyk', foot: 'algoglyph: algoritmy kreslené, testované a dokazované veřejně.' },
+  en: { skip: 'Skip to content', main: 'Main', collection: 'Collection', papers: 'Papers', blog: 'Blog', source: 'Source', crumbs: 'Breadcrumb', language: 'Language', theme: 'Dark theme', foot: 'algoglyph: algorithms drawn, tested and proved in the open.' },
+  cs: { skip: 'Přeskočit na obsah', main: 'Hlavní navigace', collection: 'Sbírka', papers: 'Články', blog: 'Blog', source: 'Zdrojový kód', crumbs: 'Drobečková navigace', language: 'Jazyk', theme: 'Tmavý motiv', foot: 'algoglyph: algoritmy kreslené, testované a dokazované veřejně.' },
 };
 /** The words of a paper, a post and their indexes; what a value needs is a function of it. */
 const PAGE = {
@@ -97,6 +97,9 @@ const YELLOW = `${BADGE} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:t
 const GRAY = `${BADGE} bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300`;
 const NAV = 'inline-flex items-center min-h-11 px-3 text-base font-medium text-heading rounded-lg hover:bg-neutral-tertiary-medium';
 
+/** The app's own switch on a page without the app: the same key in the browser's store, so both keep one choice. */
+const themeSwitch = (name) => `<button type="button" class="btn-icon" data-theme-switch aria-label="${name}" aria-pressed="true"><svg class="w-5 h-5 dark:hidden" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg><svg class="hidden w-5 h-5 dark:block" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button><script>{const b=document.querySelector('[data-theme-switch]'),r=document.documentElement,say=()=>b.setAttribute('aria-pressed',r.classList.contains('dark'));say();b.onclick=()=>{const d=r.classList.toggle('dark');try{localStorage.setItem('color-theme',d?'dark':'light')}catch(e){}say()}}</script>`;
+
 /** One page: the head a crawler reads, the navbar, the breadcrumb, the article and the footer. */
 // `lang` and `alternates` ({ en: path, cs: path }) name the page's language and its twin; `image` is its own card.
 export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '' }) {
@@ -144,13 +147,12 @@ ${body.includes('data-shell-copy') ? COPY_SCRIPT : ''}
 <header class="bg-neutral-primary-medium border-b border-default-medium">
 <nav class="flex flex-wrap items-center justify-between max-w-screen-xl px-4 py-2 mx-auto" aria-label="${w.main}">
 <a href="${up}${app}" class="inline-flex items-center text-xl font-semibold text-heading min-h-11"><img src="${up}favicon.svg" class="w-8 h-8 mr-3" alt="" width="32" height="32">algoglyph</a>
-<div class="flex flex-wrap items-center"><a class="${NAV}" href="${up}${app}#/collection">${w.collection}</a><a class="${NAV}" href="${up}${app}${PAPERS_DIR}/">${w.papers}</a><a class="${NAV}" href="${up}${app}${BLOG_DIR}/">${w.blog}</a>${alternates ? `<span class="btn-group ms-2" role="group" aria-label="${w.language}" data-lang-switch>${Object.entries(alternates).map(([l, p]) => `<a class="btn-segment min-h-11" href="${up}${esc(p)}" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</span>` : ''}</div>
+<div class="flex flex-wrap items-center"><a class="${NAV}" href="${up}${app}#/collection">${w.collection}</a><a class="${NAV}" href="${up}${app}${PAPERS_DIR}/">${w.papers}</a><a class="${NAV}" href="${up}${app}${BLOG_DIR}/">${w.blog}</a>${alternates ? `<span class="btn-group ms-2" role="group" aria-label="${w.language}" data-lang-switch>${Object.entries(alternates).map(([l, p]) => `<a class="btn-segment min-h-11" href="${up}${esc(p)}" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</span>` : ''}${themeSwitch(w.theme)}</div>
 </nav>
 </header>
 <main id="main" class="max-w-screen-xl px-4 py-6 mx-auto lg:py-10">
-<nav class="mb-5 overflow-x-auto" aria-label="${w.crumbs}"><ol class="inline-flex items-center gap-2 text-sm whitespace-nowrap">
-${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page" class="text-body">${esc(c.name)}</li>`
-    : `<li><a class="inline-flex items-center min-w-11 text-body-strong min-h-11 hover:text-primary-700 dark:hover:text-white" href="${up}${esc(c.path)}">${esc(c.name)}</a></li><li aria-hidden="true" class="text-gray-500">/</li>`)).join('\n')}
+<nav class="crumbs" aria-label="${w.crumbs}"><ol>
+${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page">${esc(c.name)}</li>` : `<li><a class="crumb" href="${up}${esc(c.path)}">${esc(c.name)}</a></li>`)).join('\n')}
 </ol></nav>
 ${body}
 </main>
@@ -170,8 +172,8 @@ export function article({ kicker, title, byline, actions = '', sections, lang = 
 <article class="min-w-0 card" data-paper>
 <header class="pb-6 mb-6 border-b border-default-medium">
 <p class="mb-2 text-sm text-body">${kicker}</p>
-<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">${esc(title)}</h1>
-<p class="text-sm text-body">${byline}</p>
+<h1 class="mb-3 page-title">${esc(title)}</h1>
+<p class="sentence text-body">${byline}</p>
 ${actions}</header>
 <div class="ag-markdown">
 ${sections.map((s, i) => `<section id="${s.id}" data-paper-section="${s.id}" class="scroll-mt-6"><h2>${i ? `${i}. ` : ''}${esc(s.title)}</h2>\n${s.html}\n</section>`).join('\n')}
@@ -262,8 +264,8 @@ export function paperPage(p, lacks, css, lang = 'en') {
   });
 }
 
-const cards = (items) => `<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">${items.map((x) => `<li class="flex flex-col card"><h2 class="mb-2 text-lg font-semibold"><a class="inline-flex items-center text-heading min-h-11 hover:underline" href="${esc(x.href)}">${esc(x.title)}</a></h2><p class="mb-3 text-sm text-body">${esc(line(x.text))}</p><p class="mt-auto">${x.foot}</p></li>`).join('')}</ul>`;
-const lead = (title, text) => `<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">${esc(title)}</h1><p class="max-w-3xl mb-6 text-lg text-body">${esc(text)}</p>`;
+const cards = (items) => `<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">${items.map((x) => `<li class="flex flex-col card"><h2 class="mb-2 text-lg font-semibold"><a class="inline-flex items-center text-heading min-h-11 hover:underline" href="${esc(x.href)}">${esc(x.title)}</a></h2><p class="mb-3 sentence text-body">${esc(line(x.text))}</p><p class="mt-auto">${x.foot}</p></li>`).join('')}</ul>`;
+const lead = (title, text) => `<h1 class="mb-3 page-title">${esc(title)}</h1><p class="max-w-3xl mb-6 text-lg text-body">${esc(text)}</p>`;
 
 /** papers/: every paper, with what is proved in each. */
 export function papersIndex(all, css, lang = 'en') {

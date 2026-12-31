@@ -1578,7 +1578,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
           h('button', { type: 'button', class: `${SBTN} lg:hidden`, 'aria-label': 'Close the inspector', onclick: () => closeDrawers() }, icon('close'))),
         h('p', { class: 'text-sm text-body-strong' }, 'Compose the collection\'s kernels into a typed graph. Every connection is checked, units included: seconds never meet hertz without a conversion. Select a node to set its parameters; choose an output port, then an input port, to connect them; incompatible inputs dim and say why.'),
         h('h3', { class: `mt-4 mb-2 ${H2}` }, 'Order of execution'),
-        h('ol', { class: 'text-sm text-body-strong list-decimal list-inside' }, ...(exec?.order ?? []).map((id) => h('li', {}, id))),
+        h('ol', { class: 'text-sm text-body-strong list-decimal list-outside ps-6' }, ...(exec?.order ?? []).map((id) => h('li', {}, id))),
         h('h3', { class: `mt-4 mb-2 ${H2}` }, 'Recent changes'),
         log.length ? h('ul', { class: 'space-y-1 text-xs text-body-strong', 'data-flow-log': true },
           ...log.map((c) => h('li', {}, `#${c.revision} ${c.intent} (${c.origin})`))) : h('p', { class: `text-xs ${MUTED}` }, 'None yet.'));

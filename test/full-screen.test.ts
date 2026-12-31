@@ -1,7 +1,7 @@
 // The plate in full screen (src/core/full-screen.ts): the browser's own, and the page's where that is
 // missing or refused; and what the browser gate's thumb section refuses (scripts/lib/audit-phone.mjs).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { judgeFull, judgePages, judgePlate, overlaps } from '../scripts/lib/audit-phone.mjs';
+import { judgeFull, judgePages, judgePlate, judgeRead, judgeWords, overlaps } from '../scripts/lib/audit-phone.mjs';
 import { fullScreen, inFullScreen } from '../src/core/full-screen';
 
 class El {
@@ -103,6 +103,14 @@ describe('what the thumb section refuses', () => {
     expect(judgePages(good)).toEqual([]);
     expect(judgePages({ search: { focused: false }, list: { height: 1_054_784, field: 6530 }, json: 39, ide: 160, paper: { title: 786, broken: ['edges'] }, view: 844 })).toHaveLength(7);
     expect(judgePages({ ...good, search: { focused: true, found: false } })).toEqual(['the search in the top bar finds nothing']);
+  });
+  it('of the words in a picture and beside it', () => {
+    const word = (name: string, left: number, right: number, top = 10) => ({ name, left, right, top, bottom: top + 10 });
+    expect(judgeWords({ words: [word('the cubic cell', 7, 190), word('(h, k, 0)', 206, 350)], w: 356, h: 200 })).toEqual([]);
+    expect(judgeWords({ words: [word('the cubic cell', 7, 198), word('(h, k, 0)', 110, 276), word('512', 340, 362, 195)], w: 356, h: 200 })).toEqual([
+      '"512" is cut at the edge of the picture', 'the picture writes "the cubic cell" and "(h, k, 0)" by 88 px']);
+    expect(judgeRead([{ words: 12, px: 16, text: 'A mismatch' }, { words: 3, px: 12, text: 'a short label' }])).toEqual([]);
+    expect(judgeRead([{ words: 12, px: 14, text: 'A mismatch tells' }])).toEqual(['"A mismatch tells" is read at 14 px, less than 16']);
   });
   it('of a bar', () => {
     const box = (name: string, left: number, right: number) => ({ name, left, right, top: 0, bottom: 44 });

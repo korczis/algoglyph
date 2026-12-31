@@ -11,7 +11,7 @@ import { factCards, facts, pick, spread } from './core/facts';
 import {
   defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
 } from './core/plate';
-import { saidInputs, type Said } from './core/inputs';
+import { saidInputs, spoken, type Said } from './core/inputs';
 import { dropPanels, panelOf, putPanel } from './core/chart-panels';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
 import { fullScreen } from './core/full-screen';
@@ -404,7 +404,7 @@ const BADGE: Record<Case, string> = {
   worst: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
   every: 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300',
   space: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
-  note: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
+  note: 'bg-neutral-tertiary-medium text-body-strong',
 };
 // the hero's own gallery of one card (index.html data-hero-stage): the plate the reader picks
 let heroGallery: WingGallery | null = null;
@@ -790,7 +790,9 @@ Alpine.data('app', () => ({
   /** Whether a chart can come: a comparison always measures, a plate says it by its record (catalogue/inputs.json). */
   mayChart(): boolean { return this.charts.length > 0 || !this.current?.inputs || !!this.current.inputs.chart; },
   /** What the plate's picture takes, in a reader's words (src/core/inputs.ts, #69). */
-  inputsOf(e: Entry): Said[] { return e.inputs ? saidInputs(e.inputs, e.data.map((d) => d.title)) : []; },
+  inputsOf(e: Entry): Said[] { return e.inputs ? saidInputs(e.inputs, e.data.map((d) => d.title), this.byTouch) : []; },
+  /** The pointer is a finger: what the picture takes is said in its words. */
+  byTouch: matchMedia('(pointer: coarse)').matches, spoken,
   /** True keys of a properties map, as badge labels. */
   traits(e: Entry): { label: string; on: boolean }[] {
     const p = e.algorithm?.properties ?? {};

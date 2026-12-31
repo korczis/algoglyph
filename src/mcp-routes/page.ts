@@ -24,7 +24,7 @@ import { CARD_FILE, INDEX_FILE, SERVER_FILE, TOOLS_FILE, toolFile } from './rout
 
 const CARD = 'min-w-0 p-4 bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm sm:p-6';
 const H2 = 'mb-3 text-lg font-semibold text-heading';
-const MUTED = 'text-sm text-body-muted';
+const MUTED = 'text-body-muted sentence';
 const LABEL = 'block mb-2 text-sm font-medium text-heading';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const OK = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
@@ -97,7 +97,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     h('h3', { id: `mcp-conn-${o.id}`, class: 'text-base font-semibold text-heading' }, o.title),
     h('span', { class: `${BADGE} ${TONE[o.tone]}`, 'data-conn-badge': '' }, o.badge)),
   h('p', { class: `${MUTED} mb-3` }, o.client),
-  h('p', { class: 'mb-3 text-sm text-body-strong', 'data-conn-how': '' }, o.how),
+  h('p', { class: 'mb-3 sentence text-body-strong', 'data-conn-how': '' }, o.how),
   o.line ? lineBox : null,
   h('dl', { class: 'grid gap-2 mt-auto text-sm' }, ...o.facts.map((f) => h('div', {},
     h('dt', { class: 'font-medium text-heading' }, f.term),
@@ -139,7 +139,7 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
           status),
         h('p', { class: `${MUTED} mb-4` }, 'This tab sends JSON-RPC to the route; the site\'s service worker answers it with the lab module, the native server\'s code compiled to wasm. GitHub Pages runs no server, so nothing leaves the browser. Every file below is derived from the same server when the site is built.'),
         facts,
-        h('p', { class: 'flex flex-wrap gap-x-4 gap-y-1 mt-4 text-sm', 'data-mcp-routes': '' },
+        h('p', { class: 'flex flex-wrap gap-x-4 gap-y-1 mt-4 sentence', 'data-mcp-routes': '' },
           routeLink(CARD_FILE, 'Server card'), routeLink(TOOLS_FILE, 'tools.json'), routeLink(INDEX_FILE.replace(/index\.html$/, ''), 'Every tool'), toolRoute)),
       h('section', { class: CARD, 'aria-labelledby': 'mcp-call-title' },
         h('h2', { id: 'mcp-call-title', class: H2 }, 'Call a tool'),

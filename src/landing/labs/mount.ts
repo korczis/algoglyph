@@ -23,11 +23,11 @@ import {
 
 const REPO = 'https://github.com/korczis/algoglyph';
 const CARD = 'min-w-0 p-4 bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm sm:p-6';
-const MUTED = 'text-sm text-body';
+const MUTED = 'text-body sentence';
 const BADGE = 'inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-sm';
 const OK = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
 const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
-const PLAIN = 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300';
+const PLAIN = 'bg-neutral-tertiary-medium text-body-strong';
 const ROW = { ok: '', tight: 'bg-green-50 dark:bg-green-950', bad: 'bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-300' } as const;
 
 const theme = (): Theme => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
@@ -111,8 +111,8 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   const nextSeed = h('button', { type: 'button', class: BTN, 'data-lab-next-seed': '', onclick: () => set({ seed: (Number(seedIn.value) || 1) + 1, step: -1 }) }, 'Next seed');
   const lie = h('input', { id: 'lab-lie', type: 'checkbox', class: 'sr-only peer', 'data-lab-lie': '', onchange: () => set({ lie: lie.checked }) });
   const lieLabel = h('label', { for: 'lab-lie', class: 'relative choice', 'data-lab-lie-label': '' }, lie,
-    h('div', { class: "relative w-11 h-6 bg-neutral-quaternary rounded-full peer peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-red-600" }),
-    h('span', { class: 'text-sm font-medium text-gray-900 ms-3 dark:text-gray-300' }, 'Lie'));
+    h('div', { class: "relative w-11 h-6 bg-neutral-quaternary rounded-full peer peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600" }),
+    h('span', { class: 'text-sm font-medium text-heading ms-3' }, 'Lie'));
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-lab-max': '', 'aria-pressed': 'false', onclick: () => set({ max: !state.max }) }, 'Maximize');
   const copyBtn = h('button', { type: 'button', class: BTN, 'data-lab-copy': '', onclick: () => { void navigator.clipboard?.writeText(location.href); copyBtn.textContent = 'Link copied'; setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 1500); } }, 'Copy link');
   const field = (label: string, id: string, el: HTMLElement) => h('div', { class: 'min-w-0' }, h('label', { for: id, class: 'block mb-2 text-sm font-medium text-heading' }, label), el);
@@ -154,11 +154,11 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   const chartEl = h('div', { class: 'w-full h-72 min-w-0', 'data-lab-chart': '', role: 'img', 'aria-label': 'Evidence chart' });
   const chartTitle = h('h3', { class: 'mb-2 text-lg font-semibold text-heading' });
   const api = h('p', { class: `${MUTED} break-words`, 'data-lab-api': '' });
-  const links = h('ul', { class: 'flex flex-wrap gap-x-4 gap-y-2 text-sm', 'data-lab-links': '' });
+  const links = h('ul', { class: 'flex flex-wrap gap-x-4 gap-y-2 sentence', 'data-lab-links': '' });
 
   // ---- the property test: seeds 1..N in this browser, one SHA-256 against the committed evidence ----
   const propBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-lab-property': '', onclick: () => void property() }, `Run seeds 1..${evidence?.seeds ?? SEEDS} in this browser`);
-  const propOut = h('div', { class: 'mt-3 space-y-1 font-mono text-xs text-gray-900 dark:text-gray-100', 'data-lab-property-out': '', 'aria-live': 'polite' });
+  const propOut = h('div', { class: 'mt-3 space-y-1 font-mono text-xs text-heading', 'data-lab-property-out': '', 'aria-live': 'polite' });
   async function property(): Promise<void> {
     const l = lab(), want = evidence?.tools[l.id];
     if (!call || !want) return;
@@ -194,7 +194,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     h('p', { class: 'mb-2 text-base font-medium text-heading', 'data-labs-explain': '' },
       'Certified means a short checker, sound by a theorem, verifies the answer without trusting the kernel, the transport or this page; a forged answer is refused.'),
     summary,
-    h('p', { class: 'mt-2 text-sm text-body' }, 'Every figure is published as ',
+    h('p', { class: 'mt-2 sentence text-body' }, 'Every figure is published as ',
       h('a', { href: `${base}certified.json`, class: LINK, 'data-labs-data': '' }, 'certified.json'),
       ', with the decision for every served tool.'));
   root.append(head, tabs, panel);
@@ -310,7 +310,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
       h('table', { class: 'w-full text-sm text-left text-body-strong' },
         h('caption', { class: 'mb-1 text-left text-xs text-body' }, t.caption),
         h('thead', { class: 'text-xs uppercase bg-neutral-secondary-strong' }, h('tr', {}, ...t.head.map((c) => h('th', { scope: 'col', class: 'px-2 py-1' }, c)))),
-        h('tbody', {}, ...t.rows.map((r) => h('tr', { class: `border-b dark:border-gray-700 ${ROW[r.state]}`, 'data-row': r.state }, ...r.cells.map((c) => h('td', { class: 'px-2 py-1 font-mono' }, c)))),
+        h('tbody', {}, ...t.rows.map((r) => h('tr', { class: `border-b border-default-medium ${ROW[r.state]}`, 'data-row': r.state }, ...r.cells.map((c) => h('td', { class: 'px-2 py-1 font-mono' }, c)))),
           t.more ? h('tr', {}, h('td', { class: 'px-2 py-1 text-xs', colspan: t.head.length }, `… and ${t.more} more`)) : null)))));
     // the stepper
     stepper.hidden = !view || view.events === 0;

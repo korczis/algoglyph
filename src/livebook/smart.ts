@@ -70,7 +70,7 @@ export function smartForm(cell: Cell, card: CapabilityCard, onSource: (source: s
   } catch {
     input = {};
   }
-  const error = h('p', { class: 'hidden text-sm text-red-700 dark:text-red-400', role: 'alert' });
+  const error = h('p', { class: 'hidden sentence text-red-700 dark:text-red-400', role: 'alert' });
   const fields = card.cell.params.map((p) => {
     const id = `p-${cell.id}-${p.path.replace(/\W/g, '-')}`;
     const bound = boundBy(cell, p.path);
@@ -90,7 +90,7 @@ export function smartForm(cell: Cell, card: CapabilityCard, onSource: (source: s
     }, readonly);
     if (readonly) for (const el of [c, ...c.querySelectorAll('input,select,textarea')]) el.setAttribute('disabled', '');
     return h('div', { class: p.type === 'json' ? 'sm:col-span-2' : '' }, label, c,
-      p.help ? h('p', { class: 'mt-1 text-xs text-body-muted' }, p.help) : null);
+      p.help ? h('p', { class: 'mt-1 sentence text-body-muted' }, p.help) : null);
   });
   return h('div', { class: 'space-y-2', 'data-smart-form': card.id },
     h('div', { class: 'grid gap-3 sm:grid-cols-2' }, ...fields), error);

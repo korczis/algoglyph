@@ -19,7 +19,7 @@ import type { LabClient } from '../livebook/client';
 import { paperHref } from './links';
 import { mountHooks } from './hooks-panel';
 import { BADGE } from '../ui/shell-model';
-import { BTN, BTN_PRIMARY, FIELD, h, MUTED, PANEL_H } from './ui';
+import { BTN, BTN_PRIMARY, FIELD, h, MUTED, NOTE, PANEL_H } from './ui';
 import { fieldText, fieldValue, typedAsNumbers } from './input-field';
 
 export type Mode = 'run' | 'live' | 'step';
@@ -62,7 +62,7 @@ const draftKey = (c: Contract) => `algoglyph:draft:${c.id}:v${c.version}`;
 const GOOD = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
 const BAD = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
 const WARN = 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
-const NEUTRAL = 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300';
+const NEUTRAL = 'bg-neutral-tertiary-medium text-body-strong';
 
 /** A badge here can hold a sentence, so it wraps on a phone instead of running past the panel. */
 const WRAPPING = BADGE.replace('whitespace-nowrap', 'max-w-full');
@@ -100,15 +100,15 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     onclick: () => setMode(m),
   }, m === 'run' ? 'On demand' : m === 'live' ? 'Live' : 'Step'));
   const runBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-contract-run': '', title: 'Run the edited Rhai (Ctrl/Cmd-Enter)', onclick: () => void run() }, '▶ Run');
-  const maxBtn = h('button', { type: 'button', class: BTN, 'data-contract-max': '', 'aria-pressed': 'false', onclick: () => setMax(!state.max) }, 'Maximise');
+  const maxBtn = h('button', { type: 'button', class: BTN, 'data-contract-max': '', 'aria-pressed': 'false', onclick: () => setMax(!state.max) }, 'Maximize');
   const freshBadge = h('span', { 'data-contract-fresh': 'none' });
   const epistemic = h('span', { 'data-epistemic': 'not-verified' });
   const controls = h('div', { class: 'grid grid-cols-2 gap-2', 'data-contract-controls': '' });
-  const pre = h('ul', { class: 'space-y-0.5 text-xs', 'data-contract-preconditions': '' });
+  const pre = h('ul', { class: 'space-y-0.5 sentence', 'data-contract-preconditions': '' });
   const verdict = h('div', { class: 'space-y-1 text-xs', 'data-contract-verdict': 'none', 'aria-live': 'polite' });
-  const own = h('p', { class: MUTED, 'data-contract-own-check': 'none' });
+  const own = h('p', { class: NOTE, 'data-contract-own-check': 'none' });
   const exercises = h('div', { class: 'flex flex-wrap gap-1.5', 'data-contract-exercises': '' });
-  const task = h('p', { class: 'p-2 text-sm text-heading rounded-lg bg-primary-50 dark:bg-gray-700', role: 'status', 'data-contract-exercise-task': 'none', hidden: true });
+  const task = h('p', { class: 'p-2 sentence text-heading rounded-lg bg-primary-50 dark:bg-neutral-secondary-strong', role: 'status', 'data-contract-exercise-task': 'none', hidden: true });
   const cases$ = h('div', { class: 'space-y-0.5 text-xs', 'data-contract-cases-result': '' });
   const svgHost = h('div', { class: 'p-2 bg-neutral-primary-medium border border-default-medium rounded-lg', 'data-contract-preview': '', 'data-contract-svg': '', 'data-fresh': 'false' });
   const slider = h('input', { type: 'range', min: '0', max: '0', value: '0', class: 'w-full', 'data-contract-step': '', 'aria-label': 'Probe to show' }) as HTMLInputElement;
@@ -117,7 +117,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
   const stepNext = h('button', { type: 'button', class: BTN, 'data-contract-step-next': '', onclick: () => setStep(state.step + 1) }, 'Next ▶');
   const playBtn = h('button', { type: 'button', class: BTN, 'data-contract-play': '', onclick: () => togglePlay() }, 'Replay');
   const stepRow = h('div', { class: 'flex flex-wrap items-center gap-2', 'data-contract-step-row': '' }, stepBack, slider, stepNext, playBtn);
-  const cap = h('p', { class: 'text-xs text-body-strong', 'data-contract-caption': '' });
+  const cap = h('p', { class: 'sentence text-body-strong', 'data-contract-caption': '' });
   const draftNote = h('span', { class: MUTED, 'data-contract-draft': 'none' });
   const discardBtn = h('button', { type: 'button', class: BTN, 'data-contract-discard': '', onclick: () => discardDraft() }, 'Discard draft');
   const resetBtn = h('button', { type: 'button', class: BTN, 'data-contract-reset': '', onclick: () => { host.setSource(host.original()); } }, 'Reset to the repository');
@@ -334,7 +334,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     el.classList.toggle('lg:max-h-[60vh]', !state.max && Boolean(state.hooks));
     el.classList.toggle('max-h-none', state.max);
     maxBtn.setAttribute('aria-pressed', String(state.max));
-    maxBtn.textContent = state.max ? 'Restore (Esc)' : 'Maximise';
+    maxBtn.textContent = state.max ? 'Restore (Esc)' : 'Maximize';
     modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.contractModeButton === state.mode)));
     stepRow.classList.toggle('hidden', state.mode !== 'step');
     const isFresh = fresh();
@@ -357,7 +357,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     verdict.dataset.contractVerdict = !current ? 'none' : current.status === 'ok' ? (v!.ok ? 'ok' : 'violated') : current.status;
     verdict.dataset.fresh = String(isFresh);
     verdict.replaceChildren();
-    if (!current) verdict.append(h('p', { class: MUTED }, 'Run the script to be judged by the independent oracle.'));
+    if (!current) verdict.append(h('p', { class: NOTE }, 'Run the script to be judged by the independent oracle.'));
     else if (current.status !== 'ok') verdict.append(h('p', { class: 'text-red-700 dark:text-red-400', role: 'alert', 'data-contract-error': current.status }, current.status === 'precondition' ? `Not run: ${current.message}` : `The script did not run: ${current.message}`));
     else if (v!.ok) verdict.append(badgeFor(GOOD, `Oracle: all ${c.properties.length} properties hold`), h('span', { class: MUTED }, ` ${isFresh ? '' : '(for the previous run)'}`));
     else {
@@ -391,9 +391,9 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     svgHost.dataset.contractShown = String(Math.min(upto, frames.length));
     const picture = current?.status === 'ok' ? drawn(viewFor(contract.registry.adapter), current, upto, state.step, state.mode, c.walk?.stepWord) : null;
     if (!picture) {
-      svgHost.replaceChildren(h('p', { class: MUTED, 'data-contract-empty': '' }, current ? 'Nothing to draw: the run was refused.' : 'Run the script: the picture is drawn from the trace it emits.'));
+      svgHost.replaceChildren(h('p', { class: NOTE, 'data-contract-empty': '' }, current ? 'Nothing to draw: the run was refused.' : 'Run the script: the picture is drawn from the trace it emits.'));
     } else if ('error' in picture) {
-      svgHost.replaceChildren(h('p', { class: 'text-xs text-red-700 dark:text-red-400', role: 'alert', 'data-contract-trace-error': '' }, `The trace cannot be drawn: ${picture.error}`));
+      svgHost.replaceChildren(h('p', { class: 'sentence text-red-700 dark:text-red-400', role: 'alert', 'data-contract-trace-error': '' }, `The trace cannot be drawn: ${picture.error}`));
     } else {
       svgHost.innerHTML = picture.svg;
     }

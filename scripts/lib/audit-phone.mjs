@@ -6,11 +6,25 @@
 // nothing in the top bar lies under another. Then the pages a phone reads (`PAGES`): the search is one
 // press away and finds, a list is a few screens long, an answer in JSON and a document in the IDE have
 // room, a paper starts with its title and breaks no name, and at 768 px every control still takes a
-// finger. Each judge is pure and refused a planted defect first.
+// finger. What a picture writes stands inside it and not on itself (`DRAWN`), and what is read is 16 px.
+// Each judge is pure and refused a planted defect first.
 import { config as targets, judge as judgeTargets, sizes } from './audit-targets.mjs';
 
 /** The plates that move under the finger by design: their pointer draws or plays. */
 export const DRAWS = ['fourier-epicycles', 'one-euro-filter'];
+
+/** The pictures whose captions ran into one another or off the edge of a phone. */
+export const DRAWN = ['#/p/crystal-diffraction', '#/p/knuth-morris-pratt', '#/lab/sorting', '#/lab/string-search'];
+
+/** The words of one frame of a canvas `w` by `h` that are cut at its edge or lie on others. */
+export function judgeWords({ words, w, h }) {
+  const out = words.filter((t) => t.left < -1 || t.top < -1 || t.right > w + 1 || t.bottom > h + 1).map((t) => `"${t.name}" is cut at the edge of the picture`);
+  return [...out, ...overlaps(words).map((o) => `the picture writes ${o}`)];
+}
+
+/** What is read, not scanned: at least this many words in one run, and the least size it has on a phone. */
+export const READ = { words: 8, px: 16 };
+export const judgeRead = (texts) => texts.filter((t) => t.words >= READ.words && t.px < READ.px).map((t) => `"${t.text}" is read at ${t.px} px, less than ${READ.px}`);
 
 /** What is wrong with one plate's measurements on a phone, one line a finding. */
 export function judgePlate(m, view = m.view) {
@@ -102,6 +116,34 @@ async function fullOnce(p, ms) {
   return { entered, before, full, exit, reached, left };
 }
 
+/** Before a page's own scripts: what the stage's canvas writes, with the frame it was written in. */
+const listen = () => {
+  const kept = []; let frame = 0;
+  const tick = () => { frame++; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  const was = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...rest) {
+    if (this.canvas.closest('#stage') && String(t).trim()) {
+      const m = this.measureText(t); const at = this.getTransform(); const k = this.canvas.width / this.canvas.clientWidth;
+      const put = (X, Y) => [(at.a * X + at.c * Y + at.e) / k, (at.b * X + at.d * Y + at.f) / k];
+      const [left, top] = put(x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent);
+      const [right, bottom] = put(x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent);
+      kept.push({ frame, name: String(t).slice(0, 40), left, top, right, bottom });
+      if (kept.length > 4000) kept.splice(0, 2000);
+    }
+    return was.call(this, t, x, y, ...rest);
+  };
+  // the last frame that is whole: the one before the newest
+  window.__drawn = () => { const last = kept.findLast((t) => t.frame < frame)?.frame; return kept.filter((t) => t.frame === last); };
+};
+
+/** Every run of text a reader is meant to read: no label, badge, code, button, table head or cut line. */
+const readable = (p) => p.evaluate(() => [...document.querySelectorAll('main :is(p, li, dd, span, div, td)')].flatMap((e) => {
+  const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' ').trim();
+  if (!own || !e.checkVisibility({ visibilityProperty: true }) || e.closest('.sr-only, .font-mono, .uppercase, .truncate, pre, code, button, a, select, svg, .katex, .cm-editor, .ag-shell, [class*="rounded-full"], [class*="rounded-sm"], [class*="rounded-md"]')) return [];
+  return [{ words: own.split(/\s+/).length, px: parseFloat(getComputedStyle(e).fontSize), text: own.slice(0, 50) }];
+}));
+
 /** The pages of a phone, measured as a reader opens them. */
 async function reading({ context, base, label, page, fail, first }) {
   const p = await page(context, `${label} phone pages`);
@@ -132,6 +174,13 @@ async function reading({ context, base, label, page, fail, first }) {
   m.paper = await p.evaluate(() => ({ title: Math.round(document.querySelector('[data-paper] h1').getBoundingClientRect().top),
     broken: [...document.querySelectorAll('.ag-markdown td:first-child code')].filter((c) => c.getClientRects().length > 1).map((c) => c.textContent) }));
   for (const f of judgePages(m)) fail(`${label} phone pages`, f);
+  // the paper has the app's own switch of light and dark, and the app keeps the choice
+  const dark = () => p.evaluate(() => [document.documentElement.classList.contains('dark'), localStorage.getItem('color-theme'), document.querySelector('[data-theme-switch]')?.getAttribute('aria-pressed')]);
+  const [was] = await dark();
+  await p.locator('[data-theme-switch]').tap({ timeout: 5000 }).catch(() => {});
+  const now = await dark();
+  if (now.join() !== [!was, was ? 'light' : 'dark', String(!was)].join()) fail(`${label} phone papers/dijkstra/`, `the theme switch left ${now.join(', ')}`);
+  else await p.locator('[data-theme-switch]').tap();
   await p.close();
 }
 
@@ -195,6 +244,21 @@ export async function auditPhone({ browser, base, theme, label, page, fail, axe,
     }
     await c.close();
   }
+  const drawn = await open(390, 844, listen);
+  const d = await page(drawn, `${label} words`);
+  for (const route of DRAWN) {
+    await d.goto(`${base}${route}?seed=4242`, { waitUntil: 'load' });
+    await readout(d, `${label} phone ${route}`, d.url());
+    await d.waitForFunction(() => window.__drawn().length > 2, null, { timeout: 30000 });
+    const seen = await d.evaluate(() => { const c = document.querySelector('#stage canvas'); return { words: window.__drawn(), w: c.clientWidth, h: c.clientHeight }; });
+    for (const f of judgeWords(seen)) fail(`${label} phone ${route}`, f);
+  }
+  for (const route of ['#/', `#/p/${first}`, '#/collection', '#/sources', '#/mcp', '#/workflow', '#/book', `#/ide/${first}`, 'papers/', 'papers/quicksort/', 'blog/']) {
+    await d.goto(`${base}${route}`, { waitUntil: 'load' });
+    await d.waitForTimeout(2500);
+    for (const f of judgeRead(await readable(d))) fail(`${label} phone ${route}`, f);
+  }
+  await drawn.close();
   await reading({ context, base, label, page, fail, first });
   await context.close();
   const tablet = await open(768, 1024);

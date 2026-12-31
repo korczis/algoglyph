@@ -145,7 +145,7 @@ export function writeCounts(files, cfg, baselines, write) {
 
 function load(root) {
   const files = {};
-  for (const p of walk(root)) if (/\.(html|ts|css|json)$/.test(p) && !p.startsWith('.ai/')) {
+  for (const p of walk(root)) if (/\.(html|ts|css|json|mjs)$/.test(p) && !p.startsWith('.ai/')) {
     files[p] = readFileSync(join(root, p), 'utf8');
   }
   return files;
@@ -161,6 +161,9 @@ function negativeControl() {
     'no-other-ui-kit': { 'package.json': '{"dependencies":{"flowbite":"1","bootstrap":"5"}}' },
     requires: { 'package.json': '{"dependencies":{}}' },
     'one-control': { 'src/ui/w.ts': "const BTN_BIG = 'px-3 py-2 bg-white border';" },
+    'one-title': { 'src/ui/t.ts': "h('h1', { class: 'text-xl' }, 'x');" },
+    'one-breadcrumb': { 'scripts/lib/papers-html.mjs': '<nav class="mb-5" aria-label="${w.crumbs}">' },
+    'one-word': { 'src/ui/m.ts': "b.textContent = 'Maximise';" },
     'count:raw-gray': { 'src/ui/deep/er/v.ts': "const c = 'text-gray-500';" },
     'ratchet:button-variants': { 'index.html': '<div class="bg-neutral-primary-medium text-gray-700"></div>'
       + Array.from({ length: config.ratchets[0].max + 1 }, (_, i) => `<button class="px-${i} rounded">x</button>`).join('') },
