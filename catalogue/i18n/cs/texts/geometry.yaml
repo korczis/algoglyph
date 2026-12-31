@@ -11,6 +11,7 @@ same:
   - Web Mercator
   - Křovák
 texts:
+  "{0} of {1}: [{2}, {3}]": "{0} z {1}: [{2}, {3}]"
   Uniform: Rovnoměrně
   Clustered: Ve shlucích
   Circle + noise: Kružnice + šum

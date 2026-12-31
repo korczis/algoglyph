@@ -4,6 +4,17 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "yes: a circuit": "ano: obvod"
+  "{0} of {1}, ω₀ ± 3γ": "{0} z {1}, ω₀ ± 3γ"
+  "{0} of {1}, t = {2}": "{0} z {1}, t = {2}"
+  "0 of {0}": "0 z {0}"
+  "none: n₂ ≥ n₁": "žádný: n₂ ≥ n₁"
+  "lost": "ztracen"
+  "recording": "nahrává se"
+  "clockwise": "po směru hodinových ručiček"
+  "anticlockwise": "proti směru hodinových ručiček"
+  "{0}, done": "{0}, hotovo"
+  "after a step": "po prvním kroku"
   "an integrator: its time factor sets simulated time per frame": "integrátor: jeho časový činitel určuje simulovaný čas na snímek"
   full turn on the real Earth: celá otočka na skutečné Zemi
   half-swing π/√(ω₀² + Ωz²) of the rotating-frame equations (s): půlkmit π/√(ω₀² + Ωz²) rovnic otáčející se soustavy (s)

@@ -4,6 +4,8 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "{0} and {1}: Jaccard {2}": "{0} a {1}: Jaccard {2}"
+  "{0} and {1}: same credit and headline": "{0} a {1}: stejný zdroj a titulek"
   "expr at token {0}": "expr u tokenu {0}"
   "term at token {0}": "term u tokenu {0}"
   "factor at token {0}": "factor u tokenu {0}"

@@ -43,7 +43,8 @@ name a control or a readout by its English label, so a plate that declared Czech
    algorithm has one small file (`scripts/lib/plate-texts.mjs`): what its modules and the ones they
    import declare, what its entry says, the phases of its kernel and its package's own Czech. A route
    is shown once its words are here, so no text stands in English first; after 10 s it is shown
-   without them. A whole wing's table was 62 to 664 kB on one page; the limit is `PLATE_TEXTS_MAX`.
+   without them. The names of all algorithms come at the start; their summaries only with a page that
+   lists or searches them (`summaries.json`), and a plate's own with its file. A whole wing's table was 62 to 664 kB on one page; the limit is `PLATE_TEXTS_MAX`.
 5. **What is owed is listed and only shrinks**: by text for the code, by entry and field for the
    catalogue's prose, by shape for what a page shows and nothing declares. The lists are compared with
    the merge base, so a branch cannot add to them.

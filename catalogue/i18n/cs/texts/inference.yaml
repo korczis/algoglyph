@@ -4,6 +4,8 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "{0} (above 0.1: watch)": "{0} (nad 0,1: sledovat)"
+  "{0} (frozen)": "{0} (ustálené)"
   Cells changed by hand: Ručně změněná políčka
   Chance that an item contradicts the hypothesis that is true.: Pravděpodobnost, že položka odporuje pravdivé hypotéze.
   Chance that an item is rated alike (all N or all C) for every hypothesis.: Pravděpodobnost, že je položka hodnocená u všech hypotéz stejně (samé N nebo samé C).

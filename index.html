@@ -955,7 +955,7 @@
                       <h3 class="mb-1 text-lg font-bold leading-tight text-heading">
                         <a :href="'#/p/' + e.id" class="link-title" x-text="e.title"></a>
                       </h3>
-                      <p class="mb-3 text-sm text-body line-clamp-3" :title="e.summary" x-text="e.summary"></p>
+                      <p class="mb-3 text-sm text-body line-clamp-3" :title="about(e)" x-text="about(e)"></p>
                       <ul x-show="e.complexity" class="flex flex-wrap gap-1.5 mb-3" aria-label="Complexity" data-complexity>
                         <template x-for="(b, i) in badges(e)" :key="i">
                           <li :data-case="b.case" class="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-md" :class="badgeClass(b.case)"><span x-show="b.label" class="font-medium" x-text="b.label"></span><span class="font-mono" x-text="b.bound"></span></li>
@@ -1222,7 +1222,7 @@
             </div>
             <div class="grid gap-6 lg:grid-cols-3">
               <div class="space-y-3 text-base text-body-subtle lg:col-span-2">
-                <p class="text-lg text-heading" x-text="current.summary"></p>
+                <p class="text-lg text-heading" x-text="about(current)"></p>
                 <template x-for="(n, i) in current.notes" :key="'pn' + i"><p><template x-for="(s, j) in prose(n)" :key="j"><span><template x-if="s.href"><a :href="s.href" x-text="s.text" class="link"></a></template><template x-if="!s.href"><span x-text="s.text"></span></template></span></template></p></template>
                 <p x-show="current.motivation"><span class="font-semibold text-heading">Why it is here:</span> <span x-text="current.motivation"></span></p>
               </div>
@@ -1377,7 +1377,7 @@
                 </section>
               </template>
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-default-medium">
-                <p class="text-sm text-body-subtle" x-text="current ? current.summary : (currentLab ? currentLab.summary : '')"></p>
+                <p class="text-sm text-body-subtle" x-text="about(current ?? currentLab)"></p>
                 <template x-for="(l, i) in codeBar.filter((x) => x.kind === 'mcp')" :key="'call' + l.href">
                   <a :href="l.href" :title="l.title" class="link link-tap md:hidden" data-page-mcp><span>Try it over MCP</span><span x-show="i || codeBar.filter((x) => x.kind === 'mcp').length > 1" translate="no" x-text="': ' + l.href.split('=').pop()"></span></a>
                 </template>

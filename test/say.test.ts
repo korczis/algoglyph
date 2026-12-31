@@ -4,10 +4,10 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CATALOGUE } from '../src/core/catalogue';
+import { CATALOGUE, ENTRIES, entry, search, tellSummaries } from '../src/core/catalogue';
 import { type Inputs, saidInputs } from '../src/core/inputs';
 import { areasOf, cut, czechNumber, english, form, holdP5, said, Say, setPage } from '../src/core/say';
-import { holdCanvas, turned } from '../src/core/say-page';
+import { holdCanvas, take, turned } from '../src/core/say-page';
 import { wrapLines } from '../src/core/wrap';
 import { expectationText, setupText } from '../src/core/claims';
 // @ts-expect-error a plain module without types
@@ -192,6 +192,14 @@ describe('the lookup', () => {
   });
 });
 
+describe('short forms round a word', () => {
+  it('says a refusal with its reason, and two names with what joins them', () => {
+    const say = new Say({ 'refused, {0}': 'odmítnuto, {0}', 'too few frames': 'málo snímků', '{0} and {1}: {2}': '{0} a {1}: {2}', '{0} and {1}: Jaccard {2}': '{0} a {1}: Jaccard {2}' });
+    expect(say.say('refused, too few frames')).toBe('odmítnuto, málo snímků');
+    expect(say.say('City Courier and Valley Post: Jaccard 0.96')).toBe('City Courier a Valley Post: Jaccard 0,96');
+  });
+});
+
 describe('text on a canvas', () => {
   it('draws and measures the same words, and breaks a line in its own language', () => {
     const say = new Say({ 'Merge sort': 'Řazení sléváním' });
@@ -272,6 +280,36 @@ describe('the tables a plate loads', () => {
   }, 120_000);
 });
 
+describe('the summaries of the algorithms', () => {
+  it('come with a table: all by id, or one with its algorithm\'s own words', () => {
+    const got: Record<string, string>[] = [];
+    const say = new Say({});
+    take('summaries', { a: 'Jedna.', b: 'Dvě.' }, say, (x) => got.push(x));
+    take('p/a', { '@summary': 'Jedna.', Heap: 'Halda' }, say, (x) => got.push(x));
+    take('ide', { Trace: 'Stopa' }, say, (x) => got.push(x));
+    expect(got).toEqual([{ a: 'Jedna.', b: 'Dvě.' }, { a: 'Jedna.' }]);
+    expect([say.say('Heap'), say.say('Trace'), say.say('@summary')]).toEqual(['Halda', 'Stopa', undefined]);
+  });
+  it('are shown and searched from then on', () => {
+    const e = entry('dijkstra')!; const was = e.summary;
+    expect(search(ENTRIES, 'žlutoučký kůň')).toEqual([]);
+    tellSummaries({ dijkstra: 'Žlutoučký kůň hledá cestu.', nobody: 'Nikdo.' });
+    expect(e.summary).toBe('Žlutoučký kůň hledá cestu.');
+    expect(search(ENTRIES, 'zlutoucky kun').map((x) => x.id)).toEqual(['dijkstra']);
+    tellSummaries({ dijkstra: was });
+    expect(search(ENTRIES, 'žlutoučký kůň')).toEqual([]);
+  });
+  it('are in the build whole, each in the list and with its page, and not at the start', async () => {
+    const V: { localeFiles: (r: string, l: string) => Map<string, string> } = await import(String('../scripts/lib/vite-locales.mjs'));
+    const F = V.localeFiles('.', 'cs');
+    const all = JSON.parse(F.get('cs/texts/summaries.json')!);
+    const start = JSON.parse(/__ALGOGLYPH_OVERLAY__=(.*);\n/.exec(F.get('assets/catalogue-cs.js')!)![1]);
+    expect(ENTRIES.filter((e) => !all[e.id]).map((e) => e.id)).toEqual([]);
+    expect(ENTRIES.filter((e) => start[e.id]?.length !== 1 || JSON.parse(F.get(`cs/texts/p/${e.id}.json`)!)['@summary'] !== all[e.id]).map((e) => e.id)).toEqual([]);
+    expect(CATALOGUE.nodes.filter((n) => !start[`node:${n.key}`]?.[1]).map((n) => n.key)).toEqual([]);
+  }, 60_000);
+});
+
 describe('the words of one plate', () => {
   const root = mkdtempSync(join(tmpdir(), 'plate-'));
   const put = (f: string, text: string) => { mkdirSync(join(root, f, '..'), { recursive: true }); writeFileSync(join(root, f), text); };
@@ -349,6 +387,11 @@ describe('the texts the code declares', () => {
     expect(of("const k = { counters: [['iter', 'Bearings']], names: { done: 'Matched' } }; meter?.add('Turns', n); set.add('left'); const R = { level: 'S-meter' };")).toEqual(['Bearings', 'Matched', 'S-meter', 'Turns']);
   });
   const of = (code: string) => [...declared(code)].sort();
+  it('reads the names a run counts under and the values of a readout, and no code of a choice', () => {
+    expect(of("export const FRAME = 'Frames'; const TOP = 'x1'; const Low = 'Lower';")).toEqual(['Frames']);
+    expect(of("const r = [{ label: 'Outcome', value: done ? end(lp) : 'pivoting' }, { label: 'Envelope', value: `${a} vs ${b}` }];")).toEqual(['Envelope', 'Outcome', 'pivoting', '{0} vs {1}']);
+    expect(of("const p = { options: [{ value: 'fast', label: 'Fast' }] }; const q = { value: done ? 'on' : 'off' };")).toEqual(['Fast']);
+  });
   it('reads labels, sentences, templates and children, and no class, id, path or error', () => {
     expect(of(`import x from 'some words here';
       const p = { label: 'Speed', key: 'speed', class: 'mt-2 flex words' };
@@ -433,8 +476,9 @@ describe('the texts the code declares', () => {
     expect(['src/kernels/graph/dijkstra.ts', 'algorithms/dijkstra/plate/plate.ts', 'algorithms/none/plate/plate.ts', 'src/kernels/graph/_heap.ts', 'src/flow/studio.ts', 'src/core/arm.ts'].map((f) => areaOf(f, wing)))
       .toEqual(['graphs', 'graphs', 'plates', 'plates', 'flow', 'shared']);
     for (const view of ['flow', 'book', 'mcp', 'plate', 'coverage']) expect(areasOf(view).length).toBeGreaterThan(0);
-    expect(areasOf('browse', true)).toEqual(['home', 'browse']);
-    expect(areasOf('browse')).toEqual(['browse']);
+    expect(areasOf('browse', true)).toEqual(['home', 'browse', 'summaries']);
+    expect(areasOf('browse')).toEqual(['browse', 'summaries']);
+    expect(areasOf('plate')).not.toContain('summaries');
     expect(areasOf('nowhere')).toEqual([]);
     expect(areasOf('plate', false, 'dijkstra').at(-1)).toBe('p/dijkstra');
   });

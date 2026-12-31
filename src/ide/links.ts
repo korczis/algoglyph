@@ -99,7 +99,7 @@ export interface NameSources {
 export function nameIndex(src: NameSources): Name[] {
   const out: Name[] = [];
   for (const e of src.entries) {
-    out.push({ text: e.title, href: `#/p/${e.id}`, title: e.summary ?? e.title, kind: 'plate' });
+    out.push({ text: e.title, href: `#/p/${e.id}`, title: e.summary || e.title, kind: 'plate' });
   }
   for (const t of src.tools) {
     out.push({ text: t, href: toolHref(t), title: `The MCP tool ${t}`, kind: 'tool' });

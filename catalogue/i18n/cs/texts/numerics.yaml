@@ -4,6 +4,10 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "MISMATCH": "NESHODA"
+  "pivoting": "pivotuje se"
+  "0 (fails)": "0 (neplatí)"
+  "{0} of {1} (m {2}, τ {3}, ε {4})": "{0} z {1} (m {2}, τ {3}, ε {4})"
   Comparisons a throw, by the table: Porovnání na hod, tabulkou
   Largest error of the table itself: Největší chyba samotné tabulky
   Largest gap between a side’s share and its weight: Největší rozdíl mezi podílem strany a její vahou

@@ -4,6 +4,9 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "refused, {0}: {1}": "odmítnuto, {0}: {1}"
+  "never": "nikdy"
+  "nothing": "žádné"
   How late every frequency is: Jak se která frekvence opozdí
   Latest and earliest frequency: Nejpozdější a nejdřívější frekvence
   gain {0}: zisk {0}

@@ -278,9 +278,20 @@ export function linkGroups(e: Entry): { why: string; entries: Entry[] }[] {
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const HAY = new Map(ENTRIES.map((e) => [e.id, fold([e.title, e.summary, e.complexity,
+const hay = (e: Entry) => fold([e.title, e.summary, e.complexity,
   ...e.tags, ...e.path.map((_, i) => NODES.get(e.path.slice(0, i + 1).join('/'))?.title ?? '')]
-  .join(' '))]));
+  .join(' '));
+const HAY = new Map(ENTRIES.map((e) => [e.id, hay(e)]));
+
+/** The summaries of algorithms in the page's language, by id, when their table is here: shown and searched. */
+export function tellSummaries(of: Record<string, string>): void {
+  for (const [id, summary] of Object.entries(of)) {
+    const e = BY_ID.get(id);
+    if (!e) continue;
+    e.summary = summary;
+    HAY.set(id, hay(e));
+  }
+}
 
 /** Entries matching every word of the query (diacritics and case folded), in catalogue order. */
 export function search(entries: Entry[], query: string): Entry[] {

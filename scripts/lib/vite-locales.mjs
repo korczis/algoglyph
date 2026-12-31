@@ -13,7 +13,9 @@ import { owners, plateTables } from './plate-texts.mjs';
 import { LOCALE_DIR, LOCALES, OG_LOCALE, overlay, PIVOT, readLocale, readUi } from './site-i18n.mjs';
 
 export const overlayFile = (locale) => `assets/catalogue-${locale}.js`;
-export const overlayScript = (map, texts = {}) => `globalThis.__ALGOGLYPH_OVERLAY__=${JSON.stringify(overlay(map))};\nglobalThis.__ALGOGLYPH_TEXTS__=${JSON.stringify(texts)};\n`;
+/** What a page starts with: every name; of the summaries only those of sections, labs and shelves. */
+const names = (map) => Object.fromEntries(Object.entries(overlay(map)).map(([k, [title, summary]]) => [k, !k.includes(':') && summary ? [title] : [title, summary]]));
+export const overlayScript = (map, texts = {}) => `globalThis.__ALGOGLYPH_OVERLAY__=${JSON.stringify(names(map))};\nglobalThis.__ALGOGLYPH_TEXTS__=${JSON.stringify(texts)};\n`;
 
 /** The built page in `locale`; throws on a text without a translation, so no build ships a mix. */
 export function localePage(html, locale, ui, site = SITE) {
@@ -66,8 +68,10 @@ export function localeFiles(root, locale) {
   areas.coverage = { ...titles, ...Object.fromEntries(model.entries.filter((e) => map.get(e.id)?.title && map.get(e.id).title !== e.title).map((e) => [e.title, map.get(e.id).title])), ...Object.fromEntries(model.labs.filter((l) => map.get(`lab:${l.id}`)?.title).map((l) => [l.title, map.get(`lab:${l.id}`).title])), ...areas.coverage }; // a row carries its algorithm's or its lab's title
   areas.browse = { ...costs(model, own, said.texts, locale), ...areas.browse }; // a card says what its algorithm costs
   areas.book = { ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
-  return new Map([[overlayFile(locale), overlayScript(map, shared)],
-    ...Object.entries(plates).map(([id, texts]) => [areaFile(locale, `p/${id}`), JSON.stringify(texts)]),
+  // a list of algorithms loads every summary, a plate's page its own (src/core/say-page.ts take)
+  const summaries = Object.fromEntries(model.entries.filter((e) => map.get(e.id)?.summary).map((e) => [e.id, overlay(new Map([[e.id, map.get(e.id)]]))[e.id][1]]));
+  return new Map([[overlayFile(locale), overlayScript(map, shared)], [areaFile(locale, 'summaries'), JSON.stringify(summaries)],
+    ...Object.entries(plates).map(([id, texts]) => [areaFile(locale, `p/${id}`), JSON.stringify(summaries[id] ? { '@summary': summaries[id], ...texts } : texts)]),
     ...Object.entries(areas).map(([area, texts]) => [areaFile(locale, area), JSON.stringify(texts)])]);
 }
 

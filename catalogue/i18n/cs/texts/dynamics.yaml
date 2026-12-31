@@ -4,6 +4,10 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "{0} of {1} ({2} %)": "{0} z {1} ({2} %)"
+  "dragged": "tažením"
+  "dragged: v = ({0}, {1})": "tažením: v = ({0}, {1})"
+  "0 (incoherent)": "0 (nesynchronní)"
   (above the customary 0.25 alarm): (nad obvyklou hranicí poplachu 0,25)
   "A block is {0} steps of dt {1}: k = 180 stops at time 108.": "Blok má {0} kroků po dt {1}: k = 180 skončí v čase 108."
   A generation is one new row below the first.: Generace je jeden nový řádek pod prvním.

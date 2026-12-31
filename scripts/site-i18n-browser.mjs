@@ -154,6 +154,7 @@ const settled = async (page, read) => {
   return seen;
 };
 
+const SEARCH = 'input[type="search"]:visible';
 const LATE_MS = 2500;
 const OVER_MS = 14_000; // longer than src/main.ts TEXTS_WAIT_MS
 /** Opens `from`, and `to` after it, with the tables `late` ms late: what stood in English though the lookup knows its Czech. */
@@ -180,6 +181,17 @@ async function flash() {
     looks += seen.looks;
     for (const [text, where] of seen.texts) failures.push(`${from || 'home'} then ${to}: stood in English while its words loaded (${where}): "${text.slice(0, 160)}"`);
   }
+  // a word that only a summary says finds its algorithm, from a page that had not loaded the summaries
+  const found = await browser.newPage();
+  await cover(found);
+  const summaries = await (await fetch(`${site}cs/texts/summaries.json`)).json();
+  const words = summaries.heapsort.split(' ').slice(0, 6).join(' ').replace(/[,.:;]/g, '');
+  await found.goto(`${site}cs/#/p/dijkstra?seed=7`, { timeout: 120000 });
+  await found.waitForFunction(() => document.querySelector('h1'), undefined, { timeout: 120000 });
+  await found.locator(SEARCH).first().fill(words);
+  await found.locator('a[href*="#/p/heapsort"]').first().waitFor({ timeout: 60000 }).catch(() => failures.push(`the search for ${JSON.stringify(words)}, words of a Czech summary, does not find its algorithm`));
+  await flush(found);
+  await found.close();
   if (!(await early('#/p/dijkstra?seed=7', '', OVER_MS)).texts.length) failures.push('the negative control was not refused: words later than the page waits, and no English was seen');
   console.log(`site-i18n-browser: ${pages.length * 2} pages watched while their words were late, ${looks} looks`);
 }

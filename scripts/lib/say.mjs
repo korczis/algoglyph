@@ -169,9 +169,11 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
     }
   };
   const bilingual = (n) => n?.type === 'ObjectExpression' && ['en', 'cs'].every((l) => n.properties.some((p) => p.key?.name === l));
+  const readouts = new WeakSet();
   const walk = (node, shown) => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) { for (const x of node) walk(x, shown); return; }
+    if (node.type === 'ObjectExpression' && node.properties.some((p) => p.key?.name === 'label')) for (const p of node.properties) if (p.key?.name === 'value') readouts.add(p);
     if (/^(Import|Export(All|Named)|TS(Type|Interface|Literal|Union))/.test(node.type) && !node.declaration) return;
     const isText = text(node) !== null || node.type === 'TemplateLiteral' || (node.type === 'BinaryExpression' && node.operator === '+');
     if (isText) {
@@ -189,6 +191,8 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
       for (const p of strip(node.init).properties) { const v = strip(p.value ?? p); for (const x of v.type === 'ArrayExpression' ? v.elements : [v]) walk(x, true); }
       return;
     }
+    // so does a name a run counts under: export const FRAME = 'Frames'
+    if (node.type === 'VariableDeclarator' && /^[A-Z_]+$/.test(node.id.name ?? '') && /^\p{Lu}\p{Ll}{2,}$/u.test(text(strip(node.init)) ?? '')) { walk(node.init, true); return; }
     // so does a list a map makes labels of
     if (node.type === 'VariableDeclarator' && lists.has(node.id.name) && strip(node.init)?.type === 'ArrayExpression') {
       const read = lists.get(node.id.name);
@@ -202,6 +206,8 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
     if (node.type === 'Property') {
       const k = node.key.name ?? node.key.value;
       if (node.computed) walk(node.key, false);
+      // a readout, { label: 'Outcome', value: done ? outcome(lp) : 'pivoting' }: its value is shown too, where it is not a choice's code
+      if (k === 'value' && readouts.has(node) && !text(strip(node.value))) { walk(node.value, true); return; }
       if (MACHINE.has(k)) return;
       // the readouts of a plate's counts, { cmp: 'Comparisons' } or [['cmp', 'Comparisons']], and what a kernel calls its sets
       if (k === 'counters' && strip(node.value)?.type === 'ArrayExpression') {

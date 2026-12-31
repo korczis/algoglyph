@@ -28,6 +28,7 @@ same:
   - time,value 0,1.5 1,2.25
   - xMidYMid meet
 texts:
+  "Preview of {0} ({1})": "Náhled: {0} ({1})"
   Instance size: Velikost úlohy
   Smallest the kernel allows: Nejmenší, jakou jádro dovolí
   As its plate opens: Jak se otevírá jeho tabule

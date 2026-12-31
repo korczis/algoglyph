@@ -24,7 +24,7 @@ const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
 const OWN_LETTERS = 8;
 /** Short keys whose holes hold words all the same: a label with a colon ("Used in: {0}") and a claim ("{0} minus {1}"). */
 /** Forms the pages write around a name, too short to be a pattern for prose: their holes hold any name, a work's title too. */
-const FORMS = new Set(['Star {0}', 'Close {0}', 'Block {0} ({1})', 'in:{0}', 'out:{0}', 'insert {0}', 'search {0}', 'leaf {0} ({1})', '{0}, every seed of {1}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
+const FORMS = new Set(['Star {0}', 'refused, {0}', 'refused, {0}: {1}', 'Close {0}', 'Block {0} ({1})', 'in:{0}', 'out:{0}', 'insert {0}', 'search {0}', 'leaf {0} ({1})', '{0}, every seed of {1}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
   '{0}: {1} against {2}.', '{0} {1}, line {2}', 'Input {0} of {1} ({2}), {3}', 'Output {0} of {1} ({2}), {3}']);
 const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$|^\{0\} engine$/u;
 /** Two names and a word between them: a claim (src/core/claims.ts), a step of a run, a series. It is split only where each name in it is known. */
@@ -214,10 +214,10 @@ export function cut(text: string, fits: (s: string) => boolean, tail = '', least
 }
 
 const SCREEN: Record<string, string[]> = {
-  browse: ['browse'],
-  flow: ['flow', 'ide', 'plates'], book: ['book', 'flow', 'ide', 'plates'], workflow: ['workflow'], mcp: ['mcp', 'ide'],
-  ide: ['ide', 'plates'], graph: ['ide'], sources: ['sources'], coverage: ['coverage'], plate: ['plates', 'ide'], lab: ['plates'], figure: ['plates'],
+  browse: ['browse', 'summaries'],
+  flow: ['flow', 'ide', 'plates', 'summaries'], book: ['book', 'flow', 'ide', 'plates', 'summaries'], workflow: ['workflow'], mcp: ['mcp', 'ide'],
+  ide: ['ide', 'plates', 'summaries'], graph: ['ide'], sources: ['sources'], coverage: ['coverage'], plate: ['plates', 'ide'], lab: ['plates'], figure: ['plates'],
 };
 /** The tables a route needs (scripts/lib/say.mjs areaOf names them): its screen's, and its algorithm's own (`p/<id>`, scripts/lib/plate-texts.mjs). */
 export const areasOf = (view: string, home = false, id = ''): string[] =>
-  [...(view === 'browse' && home ? ['home', 'browse'] : SCREEN[view] ?? []), ...(id ? [`p/${id}`] : [])];
+  [...(view === 'browse' && home ? ['home', 'browse', 'summaries'] : SCREEN[view] ?? []), ...(id ? [`p/${id}`] : [])];

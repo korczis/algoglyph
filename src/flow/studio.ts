@@ -1079,7 +1079,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       previews.set(n.id, pv);
       return h('article', {
         class: `shrink-0 ${d.view === 'chart' ? 'w-80' : 'w-64'} p-3 rounded-lg border ${PANEL} dark:bg-studio-raised`,
-        'aria-label': `${d.title} (${n.id})`, 'data-flow-preview': n.id,
+        'aria-label': `Preview of ${d.title} (${n.id})`, 'data-flow-preview': n.id,
       },
       h('header', { class: 'flex items-center gap-2' }, tile(glyphOf(d), 'w-6 h-6'),
         h('h3', { class: `${H2} flex-1 truncate` }, d.title),

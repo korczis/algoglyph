@@ -91,9 +91,19 @@ export function holdCanvas(say: Say, proto: Draws): void {
 const page = globalThis as { __ALGOGLYPH_TEXTS__?: Texts; __ALGOGLYPH_SAY__?: Say };
 let held: { say: Say; again: () => void } | null = null;
 const asked = new Map<string, Promise<void>>();
+let tell: (summaries: Record<string, string>) => void = () => undefined;
+
+/** What one file of texts holds: all summaries by id, or a table; an algorithm's own brings its summary under `@summary`. */
+export function take(area: string, table: Texts, say: Say, give: (summaries: Record<string, string>) => void): void {
+  if (area === 'summaries') { give(table); return; }
+  const { '@summary': own, ...texts } = table;
+  say.add(texts);
+  if (own) give({ [area.slice(2)]: own });
+}
 
 /** Set up the page's lookup with the shared table, which the page loaded before the app. */
-export function holdAll(texts: Texts = page.__ALGOGLYPH_TEXTS__ ?? {}): Say {
+export function holdAll(texts: Texts = page.__ALGOGLYPH_TEXTS__ ?? {}, summaries = tell): Say {
+  tell = summaries;
   const say = new Say(texts);
   setPage(say);
   page.__ALGOGLYPH_SAY__ = say; // the browser gate reads what is missing
@@ -108,8 +118,8 @@ export function loadTexts(area: string): Promise<void> {
   if (!job) {
     job = fetch(`${BASE}${LANG}/texts/${area}.json`).then(async (r) => {
       if (!r.ok) return; // an area without a table of its own
-      held?.say.add(await r.json() as Texts);
-      held?.again();
+      const table = await r.json() as Texts;
+      if (held) { take(area, table, held.say, tell); held.again(); }
     }).catch(() => { asked.delete(area); }); // offline: English, and asked for again with the next visit
     asked.set(area, job);
   }

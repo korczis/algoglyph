@@ -89,6 +89,7 @@ describe('the catalogue in a second language', () => {
     expect(localise(model, map).entries.map((e: { title: string }) => e.title)).toEqual(['Řazení', 'Later']);
     const app = applyOverlay(structuredClone(model), { ...overlay(map), 'node:w': ['Křídlo', ''], 'lab:l': ['Laboratoř', 'Vedle sebe.'] });
     expect([app.entries[0].title, app.nodes[0].title, app.nodes[0].summary, app.labs[0].summary]).toEqual(['Řazení', 'Křídlo', 'All of it.', 'Vedle sebe.']);
+    expect(applyOverlay(structuredClone(model), { a: ['Řazení'] }).entries[0].summary).toBe(''); // it comes later, and is not English till then
     expect(applyOverlay(model, undefined)).toBe(model);
     expect(overlayScript(map)).toMatch(/^globalThis\.__ALGOGLYPH_OVERLAY__=\{"a":/);
     file('ui.yaml', 'schema: other\n');

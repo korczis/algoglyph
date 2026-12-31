@@ -7,6 +7,9 @@ provenance:
   review: draft
 same: []
 texts:
+  "CHANGED": "ZMĚNĚNO"
+  "checking": "kontroluje se"
+  "measuring": "měří se"
   Records in the file: Záznamy v souboru
   Records that fit in memory (M): Záznamy, které se vejdou do paměti (M)
   Ways (P), on 2P tapes: Cest (P), na 2P páskách

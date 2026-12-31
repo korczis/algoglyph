@@ -4,7 +4,7 @@ import 'flowbite';
 import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, facet as findFacet, facetEntries, facetTools,
   figure as findFigure, lab as findLab,
   labsUnder, linkGroups, liveCollections, node, prose, roots, routedChapters, search, source, trail, under,
-  type Chapter, type Collection, type Entry, type Facet, type Figure, type Lab, type Status, type TaxNode,
+  tellSummaries, type Chapter, type Collection, type Entry, type Facet, type Figure, type Lab, type Status, type TaxNode,
 } from './core/catalogue';
 import { type Claim, expectationText, setupText } from './core/claims';
 import { factCards, facts, pick, spread } from './core/facts';
@@ -772,6 +772,8 @@ Alpine.data('app', () => ({
   tables: 0,
   /** A note in the page's language, whole before its links are cut out of it: a piece of a sentence has no translation. */
   /** Texts the page joins into one line, each said by itself. */
+  /** What an algorithm, a section or a lab is about, in the page's language once its table is here. */
+  about(x?: { summary?: string } | null) { return this.tables < 0 ? '' : x?.summary ?? ''; },
   told(texts: string[] = [], between = ' ') { return this.tables < 0 ? '' : texts.map(said).join(between); },
   prose(text: string) { return this.tables < 0 ? [] : prose(said(text)); },
   entryOf(id: string): Entry | undefined { return entry(id); },
@@ -812,7 +814,7 @@ Alpine.data('app', () => ({
   /** The entries the browse view lists: the node's subtree, or every match of a search. */
   shown(): Entry[] {
     const q = this.query.trim();
-    if (!this.nodeKey && !this.facetId && !this.collection && !q) return [];
+    if (this.tables < 0 || (!this.nodeKey && !this.facetId && !this.collection && !q)) return []; // a table brings words to search
     return search(this.scope(), q).filter((e) => this.status === 'all' || e.status === this.status);
   },
   /** What the browse view lists before search and status: a facet's entries, or a node's subtree. */
@@ -1784,7 +1786,7 @@ window.Alpine = Alpine;
 if (LANG === 'en') Alpine.start();
 else {
   // the first page's words come before the app starts: until then its markup is cloaked
-  void import('./core/say-page').then((m) => { m.holdAll(); loadTexts = m.loadTexts; return wordsOf(routeAreas(parseRoute(location.hash))); })
+  void import('./core/say-page').then((m) => { m.holdAll(undefined, tellSummaries); loadTexts = m.loadTexts; return wordsOf(routeAreas(parseRoute(location.hash))); })
     .catch(console.warn).then(() => Alpine.start());
 }
 // the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only

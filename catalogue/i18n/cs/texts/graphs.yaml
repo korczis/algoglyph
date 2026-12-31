@@ -21,6 +21,7 @@ same:
   - "params: {0}"
   - "{places: [{id, x, y}], demands: [{id, from, to, cargo, volume, payment, td1, td2, two_way?, production_cost?}], modes: [{mode, build_per_tile, terminal, vehicle?: {name, price, running_per_year, capacity, speed_kmh}, vehicles?: {"
 texts:
+  "acyclic": "bez cyklů"
   Flags: Příznaky
   Every third edge carries one flag, the flags taken in turn; a path's labels are the flags of all its edges.: Každá třetí hrana nese jeden příznak, příznaky se střídají; označení cesty tvoří příznaky všech jejích hran.
   Search tree edges: Hrany prohledávacího stromu
