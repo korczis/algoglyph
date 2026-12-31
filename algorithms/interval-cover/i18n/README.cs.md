@@ -89,7 +89,7 @@ uspořádaná mapa, třeba ta v jádru v Rustu. Řádky stopy jsou příchody, k
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/interval-cover), zvol **Step** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/interval-cover), zvol **Krok** a
 spusť referenční požadavek níže: první interval čeká, další dva prodlouží prefix a třetí ho
 pohltí, a poslední pokryje okno. Pak zkus tytéž čtyři intervaly v opačném pořadí a požadavek s
 mezerou mezi 4 a 5.
@@ -127,7 +127,7 @@ samotný skript kontrolují testy a orákulum.
 Každý řádek stopy je text: interval, co udělal (behind, extends nebo waits), dosah před a po,
 pohlcené intervaly a kolik jich ještě čeká. Nic není řečeno jen barvou: čekající interval je
 nakreslený světleji a v textu kroku pod obrázkem je také pojmenovaný jako čekající, a pokrytý
-prefix nese svůj dosah jako popisek. Posuvník Step se ovládá šipkami.
+prefix nese svůj dosah jako popisek. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

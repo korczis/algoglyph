@@ -157,7 +157,7 @@ pro svůj vlastní model metody první vhodný a že nic nedokazuje, že skript 
 IDE ukazuje stopu jako tabulku, jeden řádek na umístění v pořadí, v jakém byly předměty vkládány:
 předmět, jeho velikost, koš, do kterého šel, zda otevřel nový koš, a jeho testy vejití. Nic nezávisí
 na barvě. `assignment` a `loads` ve výsledku jsou obyčejné seznamy, které čtečka obrazovky přečte,
-a posuvník Step prochází umístěními pomocí šipek.
+a posuvník Krok prochází umístěními pomocí šipek.
 
 ## objective.three-heuristics
 

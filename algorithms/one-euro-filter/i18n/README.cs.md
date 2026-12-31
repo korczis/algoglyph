@@ -107,7 +107,7 @@ kanálů; jádro vrací jen výstupy.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/one-euro-filter), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/one-euro-filter), zvol **Krok** a spusť
 požadavek níže, polohu zhruba každých 15 sekund: nejdřív klid, potom chůze. Čti váhu každého kroku.
 Pak nastav `beta` na 0 a spusť to znovu: jak daleko je teď poslední výstup pozadu?
 
@@ -141,7 +141,7 @@ kdo váhy přepočítá, jako vlastní kontrola balíčku a nezávislé orákulu
 Obrázek má jeden pás na kanál: tečky jsou vzorky a čára je výstup. Vzorek, který se jen podržel, je
 prázdná tečka, takže nic není řečeno jen barvou. Popisek pod obrázkem podává krok jako text: kanál,
 vzorek, co se stalo, mezní frekvence, váha a výstup. `steps` drží tytéž řádky jako data pro čtečku
-obrazovky nebo tabulku. Posuvník Step se ovládá šipkami.
+obrazovky nebo tabulku. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

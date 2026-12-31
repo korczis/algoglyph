@@ -137,7 +137,7 @@ každý stroj dostal tytéž bity.
 
 IDE ukazuje stopu jako tabulku, jeden řádek na iteraci s excentrickou anomálií a f(E), takže
 konvergence se čte jako čísla, nikdy jen jako obrázek. `eccentric_anomaly`, `true_anomaly`, `radius`
-a `iterations` ve výsledku jsou jednotlivé hodnoty, které čtečka obrazovky oznámí. Posuvník Step
+a `iterations` ve výsledku jsou jednotlivé hodnoty, které čtečka obrazovky oznámí. Posuvník Krok
 prochází iteracemi pomocí šipek.
 
 ## Spuštění

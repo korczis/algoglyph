@@ -144,7 +144,7 @@ Mez roku, milion oběma směry, jen drží každý mezivýsledek hluboko uvnitř
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/civil-days), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/civil-days), zvol **Krok** a spusť
 referenční požadavek níže, 29. února 2000: den 11016, úterý, a cesta zpět dá totéž datum. Pak zkus
 1. března 1900, den po 28. únoru ve stoletém roce, a 24. listopadu roku -4713, den 0 juliánského
 data, před rokem 0.
@@ -167,7 +167,7 @@ proti Date z JavaScriptu a orákulum.
 Stopa jsou dva řádky čísel, jeden na každý směr, a každý jmenuje své části: éru, rok éry, den
 březnového roku a den éry. Nic není řečeno jen barvou. Plocha ukazuje éru jako 400 sloupců,
 přestupný rok vyšší než ostatní, a březnový rok jako dvanáct sloupců, s vyznačeným rokem a dnem
-data; každý krok navíc píše tutéž část jako řádek textu pod obrázkem. Posuvník Step se ovládá
+data; každý krok navíc píše tutéž část jako řádek textu pod obrázkem. Posuvník Krok se ovládá
 šipkami.
 
 ## objective.march-year

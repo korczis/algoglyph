@@ -119,7 +119,7 @@ dvanáct cifer, stojí 57 dělení.
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/euclid-gcd), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/euclid-gcd), zvol **Krok** a spusť
 referenční požadavek níže: tři dělení. Pak čísla prohoď a uvidíš, jak první řádek prohodí zpět
 (podíl 0). Nakonec zkus Fibonacciho dvojici 956722026041 a 591286729879 a spočítej 57 řádků.
 
@@ -140,7 +140,7 @@ referenčních případů; samotný skript kontrolují testy a orákulum a ten r
 Obrázek vypisuje jeden řádek na dělení jako text, a = q × b + r, a sloupec pro zbytek proti děliteli,
 zelený, když je zbytek nula. Nic není řečeno jen barvou: každý řádek je řádek čísel a popisek pod obrázkem
 jmenuje dělení, na kterém je posuvník. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka
-obrazovky může algoritmus sledovat dělení po dělení. Posuvník Step se ovládá šipkami.
+obrazovky může algoritmus sledovat dělení po dělení. Posuvník Krok se ovládá šipkami.
 
 ## objective.replace-pair
 

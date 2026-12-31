@@ -128,7 +128,7 @@ proto kontrakt deklaruje tuto toleranci místo žádosti o rovnost.
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/bayes-update), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/bayes-update), zvol **Krok** a spusť
 referenční požadavek níže, pak sleduj, jak se střední hodnota s každým pozorováním posouvá. Potom
 nastav apriorní a=20, b=5 a dodej tři minutí: silné apriorní se hýbe pomalu. Nakonec pozorování
 prodluž a uvidíš, že každé apriorní skončí poblíž téže křivky.
@@ -150,7 +150,7 @@ ověřen jen shodou s uzavřeným tvarem s deklarovanou tolerancí, a to je slab
 Obrázek je jedna lomená čára střední hodnoty po každém pozorování ve škále od 0 do 1 a popisek pod ní
 uvádí číslo pozorování a střední hodnotu jako číslo na čtyři desetinná místa. Nic není řečeno jen
 barvou. `mean_by_step` ve výsledku drží tytéž hodnoty jako data, takže čtečka obrazovky může
-přesvědčení sledovat pozorování po pozorování. Posuvník Step se ovládá šipkami.
+přesvědčení sledovat pozorování po pozorování. Posuvník Krok se ovládá šipkami.
 
 ## objective.bayes-rule
 

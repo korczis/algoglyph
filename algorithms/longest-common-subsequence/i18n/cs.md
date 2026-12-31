@@ -138,7 +138,7 @@ vlastní check balíčku, je exponenciální, a proto končí u dvanácti znaků
 ## experiment
 
 Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/longest-common-subsequence), zvol
-**Step** a spusť referenční požadavek níže, pak sleduj zpětný průchod buňku po buňce od rohu: každý
+**Krok** a spusť referenční požadavek níže, pak sleduj zpětný průchod buňku po buňce od rohu: každý
 zelený, diagonální krok bere znak. Potom oba řetězce prohoď a spusť znovu: délka zůstane 4, ale svědek
 se může změnit, protože pravidlo pro rovnost se teď dívá nejdřív na druhý řetězec.
 
@@ -162,7 +162,7 @@ Obrázek kreslí tabulku jako mřížku buněk a označí každou buňku, do kte
 diagonální krok, který bere znak, jantarově krok k většímu sousedovi. Nic není řečeno jen barvou,
 protože popisek pod obrázkem uvádí číslo kroku, jeho řádek a sloupec a to, zda vzal znak, slovy a
 čísly. `path` ve výsledku drží tytéž buňky jako data, takže čtečka obrazovky může zpětný průchod
-sledovat buňku po buňce. Posuvník Step se ovládá šipkami.
+sledovat buňku po buňce. Posuvník Krok se ovládá šipkami.
 
 ## objective.fill-the-table
 

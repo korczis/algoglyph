@@ -94,7 +94,7 @@ může skončit cestou.
 ## experiment
 
 Otevřete [IDE této tabule](https://korczis.github.io/algoglyph/#/ide/binary-search?lang=cs),
-zvolte **Step** a spusťte níže uvedený referenční požadavek. Posouvejte jezdcem a sledujte, jak se
+zvolte **Krok** a spusťte níže uvedený referenční požadavek. Posouvejte jezdcem a sledujte, jak se
 interval kolem klíče uzavírá. Potom nastavte `key` na hodnotu, která v seznamu není (třeba 30), a
 spočítejte dotazy: neúspěšné hledání vyčerpá celou mez. Nakonec seznam prodlužte na víc než 15 klíčů
 a ověřte, že počet dotazů vzroste o jeden pokaždé, když se délka zdvojnásobí.

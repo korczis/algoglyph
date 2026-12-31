@@ -97,7 +97,7 @@ klíčích.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/binary-insertion-sort), zvol **Step**
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/binary-insertion-sort), zvol **Krok**
 a spusť referenční požadavek níže, pak čti každé vložení: klíč, pozici, kterou jeho hledání našlo,
 dotazy a klíče, které posunulo. Potom seznam obrať a spusť znovu: dotazů přibude jen málo, zatímco
 posuny vyskočí na n(n − 1)/2. Nakonec spusť `[2, 2, 1]` a sleduj, jak druhá dvojka dopadne za
@@ -140,7 +140,7 @@ Obrázek kreslí jeden řádek na vložení: šedé pásmo nad seřazeným zač�
 jantarové pásmo nad klíči, které posunulo, a zelenou značku na pozici, kterou našlo. Nic není řečeno
 jen barvou, protože popisek pod obrázkem uvádí číslo vložení, jeho klíč, pozici a počty dotazů a
 posunů slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může
-řazení sledovat vložení po vložení. Posuvník Step se ovládá šipkami.
+řazení sledovat vložení po vložení. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

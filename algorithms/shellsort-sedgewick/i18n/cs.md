@@ -151,7 +151,7 @@ měření přes mnoho vstupů.
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shellsort-sedgewick), zvol **Step**
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shellsort-sedgewick), zvol **Krok**
 a spusť referenční požadavek níže, pak čti každý průchod: jeho přírůstek, srovnání, klíče posunuté
 o h míst a zápisy. Potom spusť stejný seznam ve
 [Shellově řazení 3h + 1](https://korczis.github.io/algoglyph/#/ide/shellsort-knuth) a porovnej
@@ -179,7 +179,7 @@ Obrázek kreslí jeden řádek na průchod: přírůstek zapsaný jako h = …, 
 h-řazení a tenčí jantarový pruh pro klíče, které posunul, oba v měřítku nejpracovitějšího
 průchodu. Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí číslo průchodu, jeho
 přírůstek a počty srovnání, posunů a zápisů slovy a čísly. `steps` ve výsledku drží tytéž řádky
-jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Step se
+jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Krok se
 ovládá šipkami.
 
 ## objective.compare-sequences

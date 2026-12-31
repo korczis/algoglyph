@@ -134,7 +134,7 @@ dokazuje, co malé reziduum znamená, ne že ho řešení dosáhne; certifikáte
 IDE ukazuje stopu jako tabulku, jeden řádek na iteraci s jejím relativním reziduem, takže konvergence
 se čte jako čísla, nikdy jen jako křivka. `phi` ve výsledku je mřížka obyčejných čísel, řádek po
 řádku, a `iterations`, `residual` a `converged` jsou jednotlivé hodnoty, které čtečka obrazovky
-oznámí. Posuvník Step prochází iteracemi pomocí šipek.
+oznámí. Posuvník Krok prochází iteracemi pomocí šipek.
 
 ## Spuštění
 

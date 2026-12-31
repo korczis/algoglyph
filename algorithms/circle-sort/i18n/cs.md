@@ -133,7 +133,7 @@ Mez počítá tahy, srovnání a zápisy do pole. Jeden tah porovná ⌈len/2⌉
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/circle-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každý tah: jeho srovnání, vždy stejná, a jeho výměny, ubývající k nule. Potom spusť osm klíčů v obráceném pořadí a sleduj, jak je první tah otočí.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/circle-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každý tah: jeho srovnání, vždy stejná, a jeho výměny, ubývající k nule. Potom spusť osm klíčů v obráceném pořadí a sleduj, jak je první tah otočí.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -145,7 +145,7 @@ Nech žáky spočítat srovnání jednoho tahu ručně, ⌈len/2⌉ pro celý ro
 
 ## accessibility
 
-Obrázek kreslí jeden řádek na tah: šedé pásmo nad každou pozicí, kterou tah navštívil, a tmavší jantarový pruh tak dlouhý, kolik výměn tah udělal. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo tahu, jeho srovnání a jeho výměny slovy a čísly a říká, kdy tah našel klíče seřazené. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat tah po tahu. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na tah: šedé pásmo nad každou pozicí, kterou tah navštívil, a tmavší jantarový pruh tak dlouhý, kolik výměn tah udělal. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo tahu, jeho srovnání a jeho výměny slovy a čísly a říká, kdy tah našel klíče seřazené. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat tah po tahu. Posuvník Krok se ovládá šipkami.
 
 ## objective.sweeps
 

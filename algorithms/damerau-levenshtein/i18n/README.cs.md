@@ -114,7 +114,7 @@ délky; řetězce, jejichž délky se liší víc, než dovoluješ, tabulku nepo
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/damerau-levenshtein), zvol **Step** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/damerau-levenshtein), zvol **Krok** a
 spusť referenční požadavek níže. Postup ponechá tři písmena, prohodí `ie` na `ei` a poslední dvě zase
 ponechá: vzdálenost 1. Pak nastav řetězce na `ca` a `abc` a změň variantu; vzdálenost přejde ze 2 na 3.
 

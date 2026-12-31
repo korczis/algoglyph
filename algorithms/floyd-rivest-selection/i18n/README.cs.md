@@ -97,7 +97,7 @@ krok. I když vyjde správný klíč, nezávislá kontrola odhalí neúplný zá
 
 ## Přístupnost
 
-V IDE vyber režim Step a šipkami posouvej záznam po jednom rozdělení. Sloupce lo a hi vymezují
+V IDE vyber režim Krok a šipkami posouvej záznam po jednom rozdělení. Sloupce lo a hi vymezují
 zpracovaný úsek, lt a gt skupinu klíčů rovných pivotu. Obě meze do intervalu patří.
 
 ## Spuštění

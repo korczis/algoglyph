@@ -146,7 +146,7 @@ O(n m).
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/rabin-karp), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/rabin-karp), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každý zásah: okno, jeho otisk, porovnané znaky a zda se shodl.
 Potom zvyš modul na 1000003 a spusť znovu: falešný zásah zmizí a tři výskyty zůstanou. Nakonec nastav
 základ na 2 a ověř, že výskyty jsou stále tytéž tři.
@@ -170,7 +170,7 @@ Obrázek kreslí jeden řádek na zásah otisku: tenkou šedou čáru za text a 
 zelený, když se jeho znaky shodovaly, a jantarový, když byl zásah falešný. Nic není řečeno jen barvou,
 protože popisek pod obrázkem uvádí číslo zásahu, jeho okno, otisk, porovnání a zda šlo o výskyt, nebo
 falešný zásah, slovy a čísly. `hits` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky
-může hledání sledovat zásah po zásahu. Posuvník Step se ovládá šipkami.
+může hledání sledovat zásah po zásahu. Posuvník Krok se ovládá šipkami.
 
 ## objective.roll-the-window
 

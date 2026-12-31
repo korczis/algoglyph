@@ -95,7 +95,7 @@ větší než n, tabulka převáží, a proto radix sort dělí dlouhý klíč n
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/counting-sort), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/counting-sort), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každé umístění: pozici ve vstupu, klíč a pozici v pomocném poli,
 kam se zapíše. Porovnej pozice čtyř klíčů rovných 3: rostou v pořadí vstupu. Potom klíče nejdřív
 seřaď a spusť znovu: počítadla se nezmění.
@@ -137,7 +137,7 @@ Obrázek kreslí jeden řádek na každý klíč vstupu: šedou značku na jeho 
 na pozici v pomocném poli, kam se zapíše, a čáru mezi nimi. Nic není řečeno jen barvou, protože
 popisek pod obrázkem uvádí číslo umístění, klíč, jeho pozici ve vstupu a jeho cílovou pozici slovy a
 čísly. `placed` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může rozdělování
-sledovat klíč po klíči. Posuvník Step se ovládá šipkami.
+sledovat klíč po klíči. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

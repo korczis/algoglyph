@@ -136,7 +136,7 @@ napsaným odděleně od něj a každá odpověď MCP nese certifikát dolní mez
 IDE ukazuje stopu jako tabulku, jeden řádek na dvojici cesty se snímkem z `a`, snímkem z `b`, cenou
 a průběžným součtem, takže nic nezávisí na barvě ani na čtení obrázku. `path` ve výsledku drží tytéž
 řádky jako data pro čtečku obrazovky a `distance`, `steps`, `per_step` a `cells` jsou obyčejná čísla.
-Posuvník Step prochází dvojicemi pomocí šipek.
+Posuvník Krok prochází dvojicemi pomocí šipek.
 
 ## Spuštění
 

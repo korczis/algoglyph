@@ -95,7 +95,7 @@ porovnat n·m krát; KMP zůstane pod 2n + 2m na každém vstupu.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/knuth-morris-pratt), zvol **Step** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/knuth-morris-pratt), zvol **Krok** a
 spusť referenční požadavek níže, pak čti každý posun: pozici neshody v textu, znaky shodné před ní a
 znaky, které zůstanou. Potom změň vzor na aabaab a porovnej pi s hranicemi, které najdeš ručně.
 Nakonec hledej aaab v řadě písmen a zakončené b a ověř, že hledání porovná méně než 2n krát.
@@ -134,7 +134,7 @@ Obrázek kreslí jeden řádek na posun: šedý úsek nad znaky shodnými před 
 částí, kterou prefixová funkce ponechá, a jantarovou značku na pozici neshody v textu. Nic není řečeno
 jen barvou, protože popisek pod obrázkem uvádí číslo posunu, pozici v textu, počet shodných a
 ponechaných znaků slovy a čísly. `slides` ve výsledku drží tytéž řádky jako data, takže čtečka
-obrazovky může hledání sledovat posun po posunu. Posuvník Step se ovládá šipkami.
+obrazovky může hledání sledovat posun po posunu. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 
