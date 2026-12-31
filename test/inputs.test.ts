@@ -73,6 +73,26 @@ describe('the derivation reads behaviour, not handlers', () => {
     // a press that only takes hold is part of the drag, not an input of its own
     expect([...unanswered]).toEqual([]);
   });
+  it('finds such a handle too where only a readout tells', () => {
+    const got = deriveInputs({ ...plate(() => ({})), create(p, ctx) {
+      let held = false;
+      let pulled = 0;
+      return { setup() {}, draw() { p.rect(0, 0, 9, 9); ctx.stats([{ label: 'pulled', value: String(pulled) }]); },
+        pressed(x, y) { held = Math.hypot(x - 77, y - 77) < 7; }, dragged() { if (held) pulled++; } };
+    } });
+    const [x, y] = got.handle!.drag!;
+    expect(Math.hypot(x * 320 - 77, y * (320 / 1.5) - 77)).toBeLessThan(7);
+  });
+  it('looks no closer for a press that nothing answered once a drag is found', () => {
+    let frames = 0;
+    const count = (over: Parameters<typeof plate>[0]) => { frames = 0; const got = deriveInputs(plate((at, hand) => ({ draw() { frames++; }, ...over(at, hand) }))); return { takes: got.takes, frames }; };
+    const none = count(() => ({ pressed() {} }));
+    let drawn = 0;
+    const drag = deriveInputs({ ...plate(() => ({})), create(p) { let x = 0; return { setup() {}, draw() { drawn++; p.rect(x, 0, 1, 1); }, pressed() {}, dragged(at) { x = at; } }; } });
+    expect(drag.takes).toEqual(['drag']);
+    expect(none.takes).toEqual([]);
+    expect(drawn).toBeLessThan(none.frames / 10);
+  });
   it('tells a press from a drag, and a press that only starts a drag from one that acts', () => {
     expect(deriveInputs(plate((at) => ({ pressed(x) { at.x = x; } }))).takes).toEqual(['press']);
     expect(deriveInputs(plate((at) => ({ pressed(x) { at.x = x; }, dragged(x) { at.x = x; } }))).takes).toEqual(['press', 'drag']);

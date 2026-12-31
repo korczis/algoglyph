@@ -168,7 +168,9 @@ export interface Mounted {
   /** The parameters its code has read. */
   read: Set<string>;
   frames: (n: number) => void;
-  /** Everything the run did until now, as one number. */
+  /** Everything the run drew until now, as one number. */
+  drawn: () => number;
+  /** Everything the run did, with its readouts and its parameters; read once, at the end. */
   mark: () => number;
   close: () => void;
 }
@@ -201,6 +203,7 @@ function mountRecorded(plate: PlateCode, over: Params): Mounted {
   return {
     sim, read, canvas, page, media, orbit: () => rec.orbit,
     frames(n) { for (let i = 0; i < n; i++) { clock = Math.ceil(clock) + 16; sim.draw(); } },
+    drawn: () => trace.h,
     mark() { trace.add(JSON.stringify([values, rows.map((r) => [r.label, r.value])])); return trace.h; },
     close() { sim.dispose?.(); now = null; },
   };
@@ -242,25 +245,36 @@ const GESTURES: Record<'press' | 'drag' | 'move', Gesture> = {
 
 type Gestured = keyof typeof GESTURES;
 
-/** The run's mark after `gesture` at every point of the grid; without one, after the same frames. */
-function gestured(plate: PlateCode, over: Params, gesture: Gesture | null, before = BEFORE, points = GRID): number {
+/** A run given a gesture: what it had drawn after each point, and its mark; or the point where it left `against`. */
+interface Run { drawn: number[]; mark: number; left?: number }
+
+/**
+ * The run with `gesture` at every point of the grid; without one, over the same frames. Two traces that
+ * differ once differ to the end, so a run held `against` another ends at the first point that tells them apart.
+ */
+function gestured(plate: PlateCode, over: Params, gesture: Gesture | null, before = BEFORE, points = GRID, against?: Run): Run {
   const m = mountRecorded(plate, over);
   try {
     m.frames(before);
     const h = Math.round(WIDTH / (plate.aspectAt?.(WIDTH) ?? plate.aspect));
-    for (const [fx, fy] of points) if (gesture) gesture(m, fx * WIDTH, fy * h, WIDTH, h); else m.frames(1);
+    const drawn: number[] = [];
+    for (const [i, [fx, fy]] of points.entries()) {
+      if (gesture) gesture(m, fx * WIDTH, fy * h, WIDTH, h); else m.frames(1);
+      drawn.push(m.drawn());
+      if (against && drawn[i] !== against.drawn[i]) return { drawn, mark: NaN, left: i };
+    }
     m.frames(AFTER);
-    return m.mark();
+    return { drawn, mark: m.mark() };
   } finally { m.close(); }
 }
 
-/** One of the fine points where `kind` acts: the half that holds one, halved until it is one point. */
+/** One of the fine points where `kind` acts and only a readout tells: the half that holds one, halved until it is one point. */
 function caught(plate: PlateCode, over: Params, kind: Gestured, before: number): [number, number] {
   let points = FINE;
   while (points.length > 1) {
     const half = points.slice(0, points.length >> 1);
     const without = gestured(plate, over, kind === 'drag' ? GESTURES.press : null, before, half);
-    points = gestured(plate, over, GESTURES[kind], before, half) !== without ? half : points.slice(half.length);
+    points = gestured(plate, over, GESTURES[kind], before, half, without).mark !== without.mark ? half : points.slice(half.length);
   }
   return points[0];
 }
@@ -309,16 +323,18 @@ export function deriveInputs(plate: PlateCode, unanswered: Set<string> = new Set
     const prove = (over: Params, kinds: Gestured[], before = BEFORE, points = FEW) => {
       if (!kinds.length) return;
       const none = gestured(plate, over, null, before, points);
-      if (none !== gestured(plate, over, null, before, points)) throw new Error(`${plate.id}: two runs of seed ${SEED} differ, so no input can be judged`);
-      const press = gestured(plate, over, GESTURES.press, before, points);
+      if (points === FEW && none.mark !== gestured(plate, over, null, before, points).mark) throw new Error(`${plate.id}: two runs of seed ${SEED} differ, so no input can be judged`);
+      const drags = kinds.includes('drag');
+      const press = drags || kinds.includes('press') ? gestured(plate, over, GESTURES.press, before, points, drags ? undefined : none) : none;
       for (const k of kinds) {
-        const ran = k === 'press' ? press : gestured(plate, over, GESTURES[k], before, points);
         // a drag begins with a press, so it counts only for what it adds to one
-        if (ran === (k === 'drag' ? press : none)) { open.add(k); continue; }
+        const base = k === 'drag' ? press : none;
+        const ran = k === 'press' ? press : gestured(plate, over, GESTURES[k], before, points, base);
+        if (ran.mark === base.mark) { open.add(k); continue; }
         open.delete(k);
         take(k, over);
         if (before !== BEFORE) later.push(k);
-        if (points === FINE) handle[k] = caught(plate, over, k, before);
+        if (points === FINE) handle[k] = ran.left === undefined ? caught(plate, over, k, before) : FINE[ran.left];
       }
     };
     for (const over of settings(plate.params)) {
@@ -339,11 +355,14 @@ export function deriveInputs(plate: PlateCode, unanswered: Set<string> = new Set
       // at the defaults a miss is looked at again all over the picture, before another setting is
       if (!Object.keys(over).length) prove(over, [...open], BEFORE, GRID);
     }
+    // a press that nothing on the picture answered is, on a plate that takes a drag, how the drag begins,
+    // and its pointermove listener is the drag's: neither is looked for any closer
+    const left = () => [...open].filter((k) => k === 'drag' || !taken.has('drag'));
     // a handler nothing has answered yet: later in the run, then two selects at once
-    prove({}, [...open], LATER, GRID);
-    for (const over of open.size ? pairs(plate.params) : []) prove(over, [...open]);
+    prove({}, left(), LATER, GRID);
+    for (const over of left().length ? pairs(plate.params) : []) prove(over, left());
     // then a small handle, in each setting in turn
-    for (const over of settings(plate.params)) prove(over, [...open], BEFORE, FINE);
+    for (const over of settings(plate.params)) prove(over, left(), BEFORE, FINE);
     // one pointermove listener serves a drag and a passing pointer: answered by either, it is alive
     const pointer = taken.has('drag') || taken.has('move');
     for (const k of open) if (k === 'press' ? !taken.has('drag') : !pointer) unanswered.add(k);
