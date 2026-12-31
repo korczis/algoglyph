@@ -98,7 +98,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     type: 'button', class: 'btn-segment btn-xs',
     'data-contract-mode-button': m, 'aria-pressed': 'false', disabled: m === 'live' && c.runtime.mode !== 'live',
     onclick: () => setMode(m),
-  }, m === 'run' ? 'Run' : m === 'live' ? 'Live' : 'Step'));
+  }, m === 'run' ? 'On demand' : m === 'live' ? 'Live' : 'Step'));
   const runBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-contract-run': '', title: 'Run the edited Rhai (Ctrl/Cmd-Enter)', onclick: () => void run() }, '▶ Run');
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-contract-max': '', 'aria-pressed': 'false', onclick: () => setMax(!state.max) }, 'Maximise');
   const freshBadge = h('span', { 'data-contract-fresh': 'none' });
@@ -159,7 +159,7 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     pedagogy, evidence);
   const right = h('div', { class: 'min-w-0 space-y-2' }, svgHost, stepRow, cap);
   const el = h('section', {
-    class: 'ag-ide-contract min-h-0 max-h-56 sm:max-h-72 overflow-y-auto bg-neutral-primary-medium border-t border-default-medium',
+    class: 'ag-ide-contract min-h-0 max-lg:flex-1 lg:max-h-72 overflow-y-auto bg-neutral-primary-medium border-t border-default-medium',
     'aria-label': 'Algorithm contract', 'data-ide-contract': contract.id, 'data-contract-version': String(contract.version), 'data-contract-mode': state.mode,
   }, h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' }, left, right), h('div', { class: 'p-3 border-t border-default-medium' }, hooks.el));
 
@@ -330,8 +330,8 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     el.classList.toggle('z-[70]', state.max);
     // open hooks need room for the editor and its report side by side; the section gives way before
     // the algorithm's own source does, which keeps its least height
-    for (const c of ['max-h-56', 'sm:max-h-72']) el.classList.toggle(c, !state.max && !state.hooks);
-    el.classList.toggle('max-h-[60vh]', !state.max && Boolean(state.hooks));
+    el.classList.toggle('lg:max-h-72', !state.max && !state.hooks);
+    el.classList.toggle('lg:max-h-[60vh]', !state.max && Boolean(state.hooks));
     el.classList.toggle('max-h-none', state.max);
     maxBtn.setAttribute('aria-pressed', String(state.max));
     maxBtn.textContent = state.max ? 'Restore (Esc)' : 'Maximise';

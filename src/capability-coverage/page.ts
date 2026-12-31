@@ -55,7 +55,7 @@ function cell(r: Row, col: string, s: CoverageState): HTMLElement {
   if (v.ok === null) return h('td', { class: TD }, h('span', { class: NA }, 'n/a'));
   return h('td', { class: TD },
     h('a', {
-      href: coverageHref({ ...s, row: r.id, col }), class: `${v.ok ? HOLD : GAP} max-sm:justify-center max-sm:min-w-11 max-sm:min-h-11`, 'data-coverage-cell': `${r.id} ${col}`,
+      href: coverageHref({ ...s, row: r.id, col }), class: `${v.ok ? HOLD : GAP} max-sm:justify-center touch:min-w-11 touch:min-h-11`, 'data-coverage-cell': `${r.id} ${col}`,
       'aria-label': `${r.id} ${col}: ${v.ok ? 'holds' : 'gap'}, ${cellText(v, col)}`,
     }, v.ok ? cellText(v, col) : `gap ${cellText(v, col)}`));
 }

@@ -58,7 +58,7 @@
             <span class="sr-only">Open the catalogue</span>
             <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 10.5a.75.75 0 01.75-.75h7.5a.75.75 0 010 1.5h-7.5a.75.75 0 01-.75-.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10z"></path></svg>
           </button>
-          <a href="#/" class="flex items-center mr-2 max-sm:min-h-11 sm:mr-4 lg:mr-14" aria-label="algoglyph">
+          <a href="#/" class="flex items-center mr-2 touch:min-h-11 sm:mr-4 lg:mr-14" aria-label="algoglyph">
             <svg class="h-8 w-8 mr-3" viewBox="0 0 32 32" aria-hidden="true">
               <rect width="32" height="32" rx="7" class="fill-gray-900 dark:fill-gray-950"></rect>
               <rect x="6" y="18" width="3" height="8" rx="1" fill="#fe9f6d"></rect>
@@ -69,9 +69,9 @@
             </svg>
             <span class="hidden self-center text-xl font-semibold tracking-tight whitespace-nowrap text-heading sm:inline">algo<span class="text-primary-700 dark:text-primary-500">glyph</span></span>
           </a>
-          <form class="hidden min-w-0 md:block md:pl-2" role="search" @submit.prevent="onSearch()">
+          <form id="bar-search" class="bar-search" :class="searching ? '' : 'max-md:hidden'" role="search" @submit.prevent="onSearch(); searching = false" @keydown.escape="searching = false">
             <label for="topbar-search" class="sr-only">Search the catalogue</label>
-            <div class="relative w-64 max-w-full lg:w-96">
+            <div class="relative max-w-full md:w-64 lg:w-96">
               <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg class="w-5 h-5 text-body-subtle" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"></path></svg>
               </div>
@@ -80,6 +80,10 @@
           </form>
         </div>
         <div class="flex items-center gap-1">
+          <button type="button" data-search-open @click="searching ? searching = false : openSearch()" :aria-expanded="searching" aria-controls="bar-search" class="btn-icon md:hidden">
+            <span class="sr-only">Search the catalogue</span>
+            <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"></path></svg>
+          </button>
           <!-- EN | CS: links, so the other language has an address; the open route stays (src/core/base.ts) -->
           <div class="btn-group" role="group" aria-label="Language" data-lang-switch>
             <a :href="langHref('en')" @click="$el.href = langHref('en')" hreflang="en" lang="en" :aria-current="lang === 'en' ? 'true' : null" data-lang="en" class="btn-segment">EN</a>
@@ -90,7 +94,7 @@
             <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><path stroke-linecap="round" d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg>
           </button>
           <label for="json-mode" class="hidden text-xs font-medium text-body-strong sm:inline">JSON</label>
-          <select id="json-mode" x-model="jsonMode" @change="setJsonMode(jsonMode)" aria-label="Show every JSON view as" title="Every JSON view on the site: Compact, Pretty or Tree (a view's own switch wins); remembered" class="field field-xs w-[5.5rem] ps-2 pe-7" data-json-global>
+          <select id="json-mode" x-model="jsonMode" @change="setJsonMode(jsonMode)" aria-label="Show every JSON view as" title="Every JSON view on the site: Compact, Pretty or Tree (a view's own switch wins); remembered" class="field field-xs w-[5.5rem] ps-2 pe-7 max-sm:hidden" data-json-global>
             <option value="compact">Compact</option>
             <option value="pretty">Pretty</option>
             <option value="tree">Tree</option>
@@ -113,6 +117,14 @@
   <aside id="sidebar" class="fixed top-0 left-0 z-40 w-72 lg:w-80 h-screen pt-16 transition-transform -translate-x-full bg-neutral-primary-medium border-r border-default-medium lg:translate-x-0" aria-label="Sidebar">
     <div class="h-full px-3 pt-5 pb-4 overflow-y-auto bg-neutral-primary-medium sidebar-scroll">
       <div class="space-y-2 divide-y divide-default-medium">
+        <div class="flex items-center justify-between gap-3 px-2 pb-2 sm:hidden">
+          <label for="json-mode-menu" class="text-base text-heading">Show every JSON view as</label>
+          <select id="json-mode-menu" x-model="jsonMode" @change="setJsonMode(jsonMode)" class="field w-28" data-json-global>
+            <option value="compact">Compact</option>
+            <option value="pretty">Pretty</option>
+            <option value="tree">Tree</option>
+          </select>
+        </div>
         <ul class="pb-2 space-y-1 font-medium">
           <li>
             <a href="#/" data-nav-home class="nav-link group" :aria-current="home ? 'page' : null">
@@ -301,7 +313,7 @@
                  secondary opens the live demo. Every count is derived (src/core/facts.ts). -->
             <section class="card grid gap-8 mb-4 lg:grid-cols-12 lg:gap-10" aria-labelledby="browse-title" data-landing-hero>
               <div class="self-center min-w-0 lg:col-span-6">
-                <a href="#/workflow" data-landing-workflow class="inline-flex flex-wrap items-center gap-2 max-sm:min-h-11 p-1 pr-4 mb-5 text-sm text-gray-700 bg-neutral-tertiary-medium rounded-full hover:bg-neutral-quaternary-medium dark:text-gray-200">
+                <a href="#/workflow" data-landing-workflow class="inline-flex flex-wrap items-center gap-2 touch:min-h-11 p-1 pr-4 mb-5 text-sm text-gray-700 bg-neutral-tertiary-medium rounded-full hover:bg-neutral-quaternary-medium dark:text-gray-200">
                   <span class="px-3 py-1 text-xs font-semibold text-white rounded-full bg-primary-700" x-text="'New · ' + capabilities.length + ' tools for Claude Code'"></span>
                   <span class="hidden font-medium sm:inline">From intent to result</span>
                   <svg class="w-4 h-4" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
@@ -693,7 +705,7 @@
                     <p class="mt-1 text-sm text-heading" x-text="w.live + ' of ' + w.cited + ' entries live, ' + w.planned + ' planned'"></p>
                     <div class="grid grid-cols-5 gap-1 mt-3 sm:grid-cols-14" x-show="w.chapters.length">
                       <template x-for="c in w.chapters" :key="'home-ch-' + w.id + c.n">
-                        <a :href="c.href" :data-source-home-chapter="c.n" :title="c.title + ': ' + c.live + ' of ' + c.total + ' live'" :aria-label="'Chapter ' + c.n + ', ' + c.title + ': ' + c.live + ' of ' + c.total + ' live'" class="block p-1 text-center rounded-sm ring-1 max-sm:pt-2 max-sm:min-h-11 ring-gray-200 hover:ring-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:ring-gray-700">
+                        <a :href="c.href" :data-source-home-chapter="c.n" :title="c.title + ': ' + c.live + ' of ' + c.total + ' live'" :aria-label="'Chapter ' + c.n + ', ' + c.title + ': ' + c.live + ' of ' + c.total + ' live'" class="block p-1 text-center rounded-sm ring-1 max-sm:pt-2 touch:min-h-11 ring-gray-200 hover:ring-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:ring-gray-700">
                           <span class="block text-xs font-medium text-heading" x-text="c.n"></span>
                           <span class="block h-1.5 mt-0.5 bg-neutral-quaternary rounded-full"><span class="block h-1.5 rounded-full bg-primary-700 dark:bg-primary-500" :style="'width:' + c.pct + '%'"></span></span>
                         </a>
@@ -719,7 +731,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                   <template x-for="e in f.items" :key="'home-facet-' + f.id + '-' + e.id">
-                    <div class="flex flex-col min-w-0 gap-1" :class="f.tools ? 'max-sm:nth-of-type-[n+7]:hidden' : ''" :data-facet-member="e.id">
+                    <div class="flex flex-col min-w-0 gap-1 max-sm:nth-of-type-[n+7]:hidden" :data-facet-member="e.id">
                     <a :href="'#/p/' + e.id" class="card-flush block group">
                       <span class="relative block overflow-hidden aspect-[8/5] bg-neutral-tertiary-soft" :data-thumb="e.id">
                         <img x-show="thumbs[e.id]" :src="thumbs[e.id]" alt="" width="400" height="250" loading="lazy" class="object-cover w-full h-full transition duration-500 motion-safe:group-hover:scale-[1.03]">
@@ -882,9 +894,15 @@
               </template>
             </div>
 
+            <!-- On a phone the list's own search stands over everything it lists -->
+            <div x-show="!searching" class="mb-4 md:hidden">
+              <label for="browse-search" class="sr-only">Search the catalogue</label>
+              <input type="search" id="browse-search" x-model="query" @input="onSearch()" class="field" placeholder="Search, e.g. heap, Dijkstra">
+            </div>
+
             <!-- Labs that compare entries of this node: one spans the row, more share it -->
-            <div x-show="labsHere().length" class="grid grid-cols-1 gap-4 mb-4" :class="labsHere().length > 1 ? 'md:grid-cols-2' : ''" data-browse-labs>
-              <template x-for="l in labsHere()" :key="'labcard-' + l.id">
+            <div x-show="labsHere().length && !query.trim()" class="grid grid-cols-1 gap-4 mb-4" :class="labsHere().length > 1 ? 'md:grid-cols-2' : ''" data-browse-labs>
+              <template x-for="l in labsHere().slice(0, limit < Infinity ? 4 : undefined)" :key="'labcard-' + l.id">
                 <a :href="'#/lab/' + l.id" data-browse-labcard class="card-link flex flex-col gap-4 sm:flex-row">
                   <span class="flex items-center justify-center w-12 h-12 rounded-lg shrink-0 bg-primary-100 dark:bg-primary-900">
                     <svg class="w-6 h-6 text-primary-700 dark:text-primary-300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"></path></svg>
@@ -903,12 +921,8 @@
 
             <!-- Toolbar, adapted from the Pro table header: count, search on phones, status, pictures or running -->
             <div class="card flex flex-col gap-3 mb-4 sm:flex-row sm:items-center sm:justify-between" data-browse-toolbar>
-              <p class="text-sm text-body" aria-live="polite">Showing <span class="font-semibold text-heading" x-text="shown().length"></span> of <span class="font-semibold text-heading" x-text="scopeCount('all')"></span><span x-show="query.trim()">, matching “<span x-text="query.trim()"></span>”</span></p>
+              <p class="text-sm text-body" aria-live="polite">Showing <span class="font-semibold text-heading" x-text="cards().length + rows().length"></span> of <span class="font-semibold text-heading" x-text="scopeCount('all')"></span><span x-show="query.trim()">, matching “<span x-text="query.trim()"></span>”</span></p>
               <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div class="w-full md:hidden sm:w-64">
-                  <label for="browse-search" class="sr-only">Search the catalogue</label>
-                  <input type="search" id="browse-search" x-model="query" @input="onSearch()" class="field" placeholder="Search, e.g. heap, Dijkstra">
-                </div>
                 <!-- The cards as pictures, or each running its plate live (src/core/wall.ts) -->
                 <div x-show="(nodeKey || facetId) && scopeCount('live')" class="btn-group w-full sm:w-auto" role="group" aria-label="Show the plates as">
                   <a :href="browseHref(false)" data-wall-toggle="pictures" :aria-current="!wallOn ? 'true' : null" class="btn-segment">Pictures</a>
@@ -916,7 +930,7 @@
                 </div>
                 <div class="btn-group w-full sm:w-auto" role="group" aria-label="Filter by status">
                   <template x-for="(s, i) in ['all', 'live', 'planned']" :key="s">
-                    <button type="button" @click="status = s; $nextTick(() => observeThumbs())" :aria-pressed="status === s" :disabled="s !== 'all' && status !== s && !scopeCount(s)" class="btn-segment" x-text="(s === 'all' ? 'All' : s === 'live' ? 'Live' : 'Planned') + ' · ' + scopeCount(s)"></button>
+                    <button type="button" @click="setStatus(s)" :data-status-choice="s" :aria-pressed="statusShown() === s" :disabled="s !== 'all' && statusShown() !== s && !scopeCount(s)" class="btn-segment" x-text="(s === 'all' ? 'All' : s === 'live' ? 'Live' : 'Planned') + ' · ' + scopeCount(s)"></button>
                   </template>
                 </div>
               </div>
@@ -925,9 +939,9 @@
             <!-- The cards: the landing's wing card (ADR 0029) per entry; a live card's picture is its
                  plate's thumbnail and runs the plate on pointer, focus, Space or Run -->
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" x-data="wingGallery" data-browse-grid>
-              <template x-for="e in shown()" :key="e.id">
+              <template x-for="e in cards()" :key="e.id">
                 <div class="flex flex-col min-w-0 gap-1">
-                  <article :data-gallery-card="e.id" :data-wing-card="e.status === 'live' && !wallOn ? e.id : null" class="flex flex-col flex-1" :class="e.status === 'live' ? 'card-flush' : 'card-planned'">
+                  <article :data-gallery-card="e.id" :data-wing-card="wallOn ? null : e.id" class="flex flex-col flex-1 card-flush">
                     <template x-if="e.status === 'live'">
                       <div class="relative overflow-hidden aspect-[8/5] bg-gray-100 dark:bg-gray-950">
                         <span x-show="!thumbs[e.id]" data-thumb-wait class="absolute inset-0 flex items-center justify-center font-mono text-xs text-body-muted" x-text="wallOn ? 'starting…' : 'rendering…'"></span>
@@ -941,13 +955,6 @@
                         </template>
                         <span x-show="wallOn && wallStats[e.id]" class="absolute bottom-2 inset-x-2 px-2 py-0.5 font-mono text-xs truncate rounded-md pointer-events-none bg-gray-900/75 text-white backdrop-blur" :data-wall-stat="e.id" x-text="wallStats[e.id]"></span>
                         <span class="absolute top-3 left-3 px-2 py-0.5 font-mono text-xs font-medium rounded-md pointer-events-none plate-no bg-gray-900/70 text-white backdrop-blur" x-text="'PL. ' + e.no"></span>
-                      </div>
-                    </template>
-                    <template x-if="e.status !== 'live'">
-                      <div class="relative flex flex-col items-center justify-center gap-1 p-4 text-center aspect-[8/5] border-b border-dashed border-gray">
-                        <span class="font-mono text-xs text-body-muted" x-text="e.engine === 'custom' ? 'bespoke plate' : e.engine + ' engine'"></span>
-                        <span class="absolute top-3 left-3 px-2 py-0.5 font-mono text-xs font-medium rounded-md plate-no bg-gray-900/70 text-white" x-text="'PL. ' + e.no"></span>
-                        <span class="absolute top-3 right-3 bg-neutral-quaternary text-gray-800 text-xs font-semibold px-2 py-0.5 rounded-md dark:text-gray-200">Planned</span>
                       </div>
                     </template>
                     <div class="flex flex-col flex-1 min-w-0 p-4">
@@ -972,9 +979,6 @@
                         <template x-if="labsOf(e.id).length">
                           <a :href="'#/lab/' + labsOf(e.id)[0].id" data-card-lab class="link-tap px-1">In the lab<span class="sr-only" x-text="' ' + labsOf(e.id)[0].title"></span></a>
                         </template>
-                        <template x-if="e.status !== 'live'">
-                          <a :href="'#/p/' + e.id" class="link-tap px-1">Read the entry<span class="sr-only" x-text="' ' + e.title"></span></a>
-                        </template>
                       </div>
                     </div>
                   </article>
@@ -985,10 +989,29 @@
                 </div>
               </template>
             </div>
+            <!-- What has no plate yet: a line each, its page one press away -->
+            <ul x-show="rows().length" class="card-planned divide-y divide-default-medium" :class="cards().length ? 'mt-4' : ''" aria-label="Planned entries" data-browse-rows>
+              <template x-for="e in rows()" :key="e.id">
+                <li :data-gallery-card="e.id">
+                  <a :href="'#/p/' + e.id" class="menu-item gap-3">
+                    <span class="font-mono text-xs text-body plate-no shrink-0" x-text="'PL. ' + e.no"></span>
+                    <span class="min-w-0 grow">
+                      <span class="block text-base sm:text-sm" x-text="e.title"></span>
+                      <span x-show="showShelf(e)" class="block text-xs font-normal text-body" x-text="showShelf(e) ? shelfOf(e).title : ''"></span>
+                    </span>
+                    <span class="px-2 py-0.5 text-xs font-medium rounded-md shrink-0 bg-neutral-tertiary-medium text-body-strong">Planned</span>
+                  </a>
+                </li>
+              </template>
+            </ul>
+            <div x-show="left()" class="flex flex-wrap justify-center gap-2 mt-4" data-browse-more>
+              <button type="button" @click="more(false)" class="btn-primary" data-more="next">Show more</button>
+              <button type="button" @click="more(true)" class="btn-secondary" data-more="all" x-text="'Show all ' + shown().length"></button>
+            </div>
             <div x-show="shown().length === 0" x-cloak class="card mt-4 text-center">
               <h2 class="mb-2 text-xl font-bold text-heading">Nothing here matches</h2>
               <p class="mb-4 text-body">Search looks in titles, summaries, tags and shelf names, with accents and case ignored.</p>
-              <button type="button" @click="query = ''; status = 'all'" class="btn-primary">Clear the filters</button>
+              <button type="button" @click="query = ''; setStatus('all')" class="btn-primary">Clear the filters</button>
             </div>
           </div>
         </template>
@@ -1159,7 +1182,7 @@
                 <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"></path></svg>
                 PNG
               </button>
-              <button type="button" @click="fullscreen()" class="btn-secondary max-sm:min-w-11 max-sm:px-2" data-full-enter>
+              <button type="button" @click="fullscreen()" class="btn-secondary touch:min-w-11 max-sm:px-2" data-full-enter>
                 <span class="sr-only">Full screen</span>
                 <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>
               </button>
@@ -1335,7 +1358,7 @@
                     <template x-for="o in q.options.concat([{ value: '', label: 'Not sure' }])" :key="q.id + ':' + (o.value || 'unsure')">
                       <div class="flex items-center min-h-6">
                         <input type="radio" :id="'guess-' + q.id + '-' + (o.value || 'unsure')" :name="'guess-' + q.id" :value="o.value" :checked="guesses[q.id] === o.value" @change="guesses[q.id] = o.value" :disabled="guessLocked()" class="w-6 h-6 shrink-0 text-primary-600 bg-neutral-tertiary-medium border-gray focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2">
-                        <label :for="'guess-' + q.id + '-' + (o.value || 'unsure')" class="inline-flex items-center grow text-sm font-medium text-gray-900 ms-2 max-sm:min-w-11 max-sm:min-h-11 dark:text-gray-300" x-text="o.label"></label>
+                        <label :for="'guess-' + q.id + '-' + (o.value || 'unsure')" class="inline-flex items-center grow text-sm font-medium text-gray-900 ms-2 touch:min-w-11 touch:min-h-11 dark:text-gray-300" x-text="o.label"></label>
                       </div>
                     </template>
                     </div>
@@ -1357,8 +1380,8 @@
             </section>
             <!-- In full screen the page's toolbar is behind the picture: these two go with it -->
             <div class="plate-bar" data-full-bar>
-              <button type="button" x-show="!guided()" @click="togglePause()" class="btn-secondary min-w-11 min-h-11" x-text="paused ? 'Play' : 'Pause'"></button>
-              <button type="button" @click="fullscreen()" class="btn-secondary min-w-11 min-h-11 ms-auto" data-full-exit>
+              <button type="button" x-show="!guided()" @click="togglePause()" class="btn-secondary" x-text="paused ? 'Play' : 'Pause'"></button>
+              <button type="button" @click="fullscreen()" class="btn-secondary ms-auto" data-full-exit>
                 <svg class="w-4 h-4 me-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"></path></svg>
                 Exit full screen
               </button>
@@ -1389,7 +1412,7 @@
                 <template x-for="(l, i) in codeBar.filter((x) => x.kind === 'mcp')" :key="'call' + l.href">
                   <a :href="l.href" :title="l.title" class="link link-tap md:hidden" data-page-mcp><span>Try it over MCP</span><span x-show="i || codeBar.filter((x) => x.kind === 'mcp').length > 1" translate="no" x-text="': ' + l.href.split('=').pop()"></span></a>
                 </template>
-                <a x-show="capabilityOf(current)" x-cloak data-capability :href="capabilitiesUrl" class="inline-flex items-center max-sm:min-h-11 bg-neutral-tertiary-medium text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-neutral-quaternary-medium dark:text-gray-200" :title="'Computed by the runtime capability ' + (capabilityOf(current) ? capabilityOf(current).id : '') + '; its contract is in capabilities.json'" x-text="capabilityOf(current) ? capabilityOf(current).id + ' v' + capabilityOf(current).contract_version : ''"></a>
+                <a x-show="capabilityOf(current)" x-cloak data-capability :href="capabilitiesUrl" class="inline-flex items-center touch:min-h-11 bg-neutral-tertiary-medium text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-neutral-quaternary-medium dark:text-gray-200" :title="'Computed by the runtime capability ' + (capabilityOf(current) ? capabilityOf(current).id : '') + '; its contract is in capabilities.json'" x-text="capabilityOf(current) ? capabilityOf(current).id + ' v' + capabilityOf(current).contract_version : ''"></a>
                 <div x-show="charts.length" x-cloak class="btn-group" role="group" aria-label="Where the charts sit (C)">
                   <button type="button" data-layout-choice="beside" @click="setLayout('beside')" :aria-pressed="layout === 'beside'" class="btn-segment">Beside</button>
                   <button type="button" data-layout-choice="over" @click="setLayout('over')" :aria-pressed="layout === 'over'" class="btn-segment">Over</button>
@@ -1761,12 +1784,13 @@
                   </section>
                   <!-- Links derived from the catalogue: typed relations (declared or inverse), lab mates, shelf siblings -->
                   <template x-for="g in linkGroups(current)" :key="'lg' + g.why">
-                    <div class="mt-6">
+                    <div class="mt-6" x-data="{ all: false }" :data-link-group="g.why">
                       <h3 class="mb-3 text-sm font-semibold tracking-wide text-heading uppercase" x-text="g.why"></h3>
                       <ul class="flex flex-wrap gap-2">
-                        <template x-for="e in g.entries" :key="'rl' + g.why + e.id">
+                        <template x-for="e in all ? g.entries : g.entries.slice(0, 8)" :key="'rl' + g.why + e.id">
                           <li><a :href="'#/p/' + e.id" class="btn-secondary btn-sm gap-2"><span x-text="e.title"></span><span x-show="e.status === 'planned'" class="text-xs text-body">planned</span></a></li>
                         </template>
+                        <li x-show="!all && g.entries.length > 8"><button type="button" @click="all = true" class="btn-secondary btn-sm" x-text="'Show all ' + g.entries.length"></button></li>
                       </ul>
                     </div>
                   </template>

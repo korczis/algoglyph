@@ -8,6 +8,7 @@
 //   dead-link         no link goes to '#', '' or javascript:
 //   finger-target     on a phone, 44 px controls and 16 px fields (scripts/lib/audit-targets.mjs)
 //   axe               zero WCAG 2.2 A/AA violations (target-size included)
+import { showAll } from './audit-hands.mjs';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -115,6 +116,7 @@ export async function derive(p, base, model) {
     for (const r of frontier) {
       await p.goto(base + r, { waitUntil: 'load' });
       await p.waitForTimeout(800);
+      await showAll(p, { planned: true });
       const hrefs = await p.evaluate(() => [...document.querySelectorAll('a[href^="#/"]')].map((a) => a.getAttribute('href')));
       for (const h of hrefs) {
         const k = h.split('?')[0];

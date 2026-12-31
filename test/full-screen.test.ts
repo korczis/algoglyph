@@ -1,7 +1,7 @@
 // The plate in full screen (src/core/full-screen.ts): the browser's own, and the page's where that is
 // missing or refused; and what the browser gate's thumb section refuses (scripts/lib/audit-phone.mjs).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { judgeFull, judgePlate, overlaps } from '../scripts/lib/audit-phone.mjs';
+import { judgeFull, judgePages, judgePlate, overlaps } from '../scripts/lib/audit-phone.mjs';
 import { fullScreen, inFullScreen } from '../src/core/full-screen';
 
 class El {
@@ -97,6 +97,12 @@ describe('what the thumb section refuses', () => {
     expect(judgeFull({ entered: false }, 'it')).toEqual(['it: the button did not lead to full screen']);
     expect(judgeFull({ ...good, full: 200, exit: undefined, left: false }, 'it')).toHaveLength(3);
     expect(judgeFull({ ...good, reached: false }, 'it')).toEqual(['it: something lies over the way out']);
+  });
+  it('of the pages of a phone', () => {
+    const good = { search: { focused: true, found: true }, list: { height: 15_000, field: 416 }, json: 267, ide: 500, paper: { title: 330, broken: [] }, view: 844 };
+    expect(judgePages(good)).toEqual([]);
+    expect(judgePages({ search: { focused: false }, list: { height: 1_054_784, field: 6530 }, json: 39, ide: 160, paper: { title: 786, broken: ['edges'] }, view: 844 })).toHaveLength(7);
+    expect(judgePages({ ...good, search: { focused: true, found: false } })).toEqual(['the search in the top bar finds nothing']);
   });
   it('of a bar', () => {
     const box = (name: string, left: number, right: number) => ({ name, left, right, top: 0, bottom: 44 });

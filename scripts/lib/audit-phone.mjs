@@ -3,7 +3,11 @@
 // changes the picture stands within a screen of it; a reading note shows no mark of its Markdown; the
 // picture grows in full screen and the way out is in it, in the browser's own and, where that is
 // missing, in the page's; at 360 px the stage is as high as its picture; and from 360 to 1024 px
-// nothing in the top bar lies under another. Each judge is pure and refused a planted defect first.
+// nothing in the top bar lies under another. Then the pages a phone reads (`PAGES`): the search is one
+// press away and finds, a list is a few screens long, an answer in JSON and a document in the IDE have
+// room, a paper starts with its title and breaks no name, and at 768 px every control still takes a
+// finger. Each judge is pure and refused a planted defect first.
+import { config as targets, judge as judgeTargets, sizes } from './audit-targets.mjs';
 
 /** The plates that move under the finger by design: their pointer draws or plays. */
 export const DRAWS = ['fourier-epicycles', 'one-euro-filter'];
@@ -27,6 +31,23 @@ export function judgeFull(m, way) {
   if (!(m.exit?.width >= 43.5 && m.exit.height >= 43.5)) out.push(`${way}: no control of 44 px leads out`);
   else if (!m.reached) out.push(`${way}: something lies over the way out`);
   if (!m.left) out.push(`${way}: the way out did not lead out`);
+  return out;
+}
+
+/** The least room a reader gets: px of a JSON answer, the share of the screen of the IDE's document. */
+export const ROOM = { json: 224, document: 0.5, screens: 30, title: 0.6 };
+
+/** What is wrong with the pages of a phone, by what was measured on each. */
+export function judgePages({ search, list, json, ide, paper, view }) {
+  const out = [];
+  if (!search.focused) out.push('the search in the top bar does not open to the caret');
+  else if (!search.found) out.push('the search in the top bar finds nothing');
+  if (list.height > ROOM.screens * view) out.push(`the collection is ${list.height} px long, more than ${ROOM.screens} screens`);
+  if (list.field > view) out.push(`the collection's own search is ${list.field} px down, past the first screen`);
+  if (json < ROOM.json) out.push(`the answer in JSON has ${json} px, less than ${ROOM.json}`);
+  if (ide < ROOM.document * view) out.push(`the IDE's document has ${ide} px of ${view}`);
+  if (paper.title > ROOM.title * view) out.push(`a paper's title is ${paper.title} px down`);
+  if (paper.broken.length) out.push(`a paper breaks the name ${paper.broken.join(', ')}`);
   return out;
 }
 
@@ -79,6 +100,39 @@ async function fullOnce(p, ms) {
   await p.locator('[data-full-exit]').tap({ timeout: ms }).catch(() => {});
   const left = await p.waitForFunction(() => !document.fullscreenElement && !document.querySelector('.plate-full, main[inert]'), null, { timeout: ms }).then(() => true, () => false);
   return { entered, before, full, exit, reached, left };
+}
+
+/** The pages of a phone, measured as a reader opens them. */
+async function reading({ context, base, label, page, fail, first }) {
+  const p = await page(context, `${label} phone pages`);
+  const go = async (route, sel) => { await p.goto(`${base}${route}`, { waitUntil: 'load' }); await p.locator(sel).first().waitFor({ state: 'visible', timeout: 60000 }); };
+  const high = (sel) => p.locator(sel).first().evaluate((e) => Math.round(e.getBoundingClientRect().height));
+  const m = { view: 844 };
+  await go(`#/p/${first}`, '[data-search-open]');
+  await p.locator('[data-search-open]').tap();
+  m.search = { focused: await p.waitForFunction(() => document.activeElement?.id === 'topbar-search', null, { timeout: 5000 }).then(() => true, () => false) };
+  if (m.search.focused) {
+    await p.keyboard.type('dijkstra');
+    m.search.found = await p.locator('main [data-gallery-card="dijkstra"]').waitFor({ timeout: 10000 }).then(() => true, () => false);
+    await p.keyboard.press('Enter');
+    await p.fill('#browse-search', '');
+  }
+  await go('#/collection', '[data-gallery-card]');
+  m.list = await p.evaluate(() => ({ height: document.documentElement.scrollHeight, field: Math.round(document.querySelector('#browse-search').getBoundingClientRect().top + scrollY) }));
+  await go('#/', '[data-landing-hero]');
+  await p.locator('#certified-labs').scrollIntoViewIfNeeded();
+  const answer = p.locator('[data-lab-wire] .cm-scroller:visible').first();
+  await answer.waitFor({ timeout: 60000 });
+  m.json = await high('[data-lab-wire] .cm-scroller:visible');
+  await p.locator('[data-lab-links]').scrollIntoViewIfNeeded();
+  for (const f of judgeTargets(await sizes(p), '#/', targets.allowed)) fail(`${label} phone #/ with its labs`, f);
+  await go(`#/ide/${first}`, '[data-ide-loaded] .ag-ide-document');
+  m.ide = await p.evaluate(() => Math.max(...['[data-ide-preview]', '[data-ide-editor]'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().height))));
+  await go('papers/dijkstra/', '[data-paper] h1');
+  m.paper = await p.evaluate(() => ({ title: Math.round(document.querySelector('[data-paper] h1').getBoundingClientRect().top),
+    broken: [...document.querySelectorAll('.ag-markdown td:first-child code')].filter((c) => c.getClientRects().length > 1).map((c) => c.textContent) }));
+  for (const f of judgePages(m)) fail(`${label} phone pages`, f);
+  await p.close();
 }
 
 export async function auditPhone({ browser, base, theme, label, page, fail, axe, entries, readout, log }) {
@@ -141,6 +195,15 @@ export async function auditPhone({ browser, base, theme, label, page, fail, axe,
     }
     await c.close();
   }
+  await reading({ context, base, label, page, fail, first });
   await context.close();
+  const tablet = await open(768, 1024);
+  const t = await page(tablet, `${label} tablet`);
+  for (const route of ['#/', `#/p/${first}`, '#/collection', '#/sources', `#/ide/${first}`, '#/mcp', 'papers/', 'papers/quicksort/']) {
+    await t.goto(`${base}${route}`, { waitUntil: 'load' });
+    await t.waitForTimeout(2500);
+    for (const f of judgeTargets(await sizes(t), route, targets.allowed)) fail(`${label} 768px ${route}`, f);
+  }
+  await tablet.close();
   log(`${label} phone: ${entries.length} plates under a finger, two full screens and four widths in ${((Date.now() - began) / 1000).toFixed(0)} s`);
 }

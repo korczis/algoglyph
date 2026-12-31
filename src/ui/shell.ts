@@ -198,7 +198,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     const f = opts.files.find((x) => x.id === id);
     const btn = h('button', {
       type: 'button', role: 'tab', id: `${uid}-tab-${id}`, 'aria-controls': `${uid}-panel-${id}`, 'data-shell-tab': id,
-      class: 'inline-flex items-center gap-1.5 px-3 py-2 font-mono border-b-2 max-sm:min-h-11 border-transparent rounded-t-lg whitespace-nowrap hover:text-gray-900 hover:border-gray-300 dark:hover:text-gray-100',
+      class: 'inline-flex items-center gap-1.5 px-3 py-2 font-mono border-b-2 touch:min-h-11 border-transparent rounded-t-lg whitespace-nowrap hover:text-gray-900 hover:border-gray-300 dark:hover:text-gray-100',
       onclick: () => show(id, true),
     }, id === TERMINAL ? '❯_ terminal' : f!.label, f?.provenance ? h('span', { class: `${BADGE} ${PROVENANCE[f.provenance].cls}`, 'data-provenance': f.provenance }, PROVENANCE[f.provenance].label) : null);
     tabBtn.set(id, btn);

@@ -133,6 +133,7 @@ import { auditI18n } from './lib/audit-i18n.mjs';
 import { optedIn } from './lib/i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
+import { showAll } from './lib/audit-hands.mjs';
 import { auditPhone } from './lib/audit-phone.mjs';
 import { auditTargets } from './lib/audit-targets.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
@@ -657,6 +658,7 @@ try {
           .some((el) => el.checkVisibility() && el.textContent === t), f.title, { timeout: READOUT_MS })
           .catch(() => fail(where, `the page is not titled ${f.title}`));
         const want = f.entries.filter((id) => live.some((e) => e.id === id)).sort();
+        await showAll(p);
         const shown = (await p.locator('main [data-thumb]').evaluateAll((els) => els
           .filter((el) => el.checkVisibility()).map((el) => el.getAttribute('data-thumb')))).sort();
         if (JSON.stringify(shown) !== JSON.stringify(want)) {

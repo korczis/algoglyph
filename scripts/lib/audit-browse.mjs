@@ -67,6 +67,12 @@ export async function auditBrowse({ page, context, base, label, fail, axe, overf
   }).filter((c) => c.words < 0.6 * c.card));
   for (const c of narrow) fail(where, `the lab card ${c.id} gives its words ${Math.round(c.words)}px of ${Math.round(c.card)}px`);
 
+  // the list opens on what runs; All brings the planned entries, a line each
+  const opens = await p.locator('main [data-gallery-card]').evaluateAll((els) => els.map((el) => el.dataset.galleryCard));
+  const strays = opens.filter((id) => entries.find((e) => e.id === id)?.status !== 'live');
+  if (strays.length || !opens.length) fail(where, `the list opens with ${opens.length} entries, ${strays.length} of them not live`);
+  await showAll(p, { planned: true });
+
   // every card's complexity badges keep every word of its line
   const cards = await p.locator('[data-gallery-card]').evaluateAll((els) => els.map((el) => ({
     id: el.dataset.galleryCard,
@@ -75,11 +81,15 @@ export async function auditBrowse({ page, context, base, label, fail, axe, overf
   if (cards.length !== entries.length) fail(where, `${cards.length} card(s) for ${entries.length} entries`);
   for (const c of cards) {
     const e = entries.find((x) => x.id === c.id);
-    if (!e?.complexity) continue;
+    if (!e?.complexity || e.status !== 'live') continue;
     const shown = new Set(words(c.badges));
     const lost = words(e.complexity).filter((w) => !FILLER.has(w) && !shown.has(w));
     if (lost.length) fail(where, `${c.id}'s badges drop "${lost.join(' ')}" of "${e.complexity}"`);
   }
+
+  await p.goto(`${base}#/`, { waitUntil: 'load' });
+  await p.goto(`${base}#/c/${shelf.key}`, { waitUntil: 'load' });
+  await p.waitForSelector('[data-browse-header] #browse-title');
 
   // a live card runs on its picture under the pointer and stops when the pointer leaves (desktop);
   // Run starts it and Run again pauses it (every width)
@@ -137,4 +147,5 @@ export async function auditBrowse({ page, context, base, label, fail, axe, overf
   if (!back) fail(running, `Show pictures opened ${await p.evaluate(() => location.hash)}`);
   log(`${where}: ${shelf.key}, ${cards.length} card(s), ${labsN} lab(s); ${id} ran on its card; the running view drew`);
   await p.close();
-}
+}import { showAll } from './audit-hands.mjs';
+

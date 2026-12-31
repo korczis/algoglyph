@@ -166,7 +166,7 @@ ${body}
 export function article({ kicker, title, byline, actions = '', sections, lang = 'en' }) {
   const toc = sections.map((s, i) => `<li><a class="inline-flex items-center min-h-11 lg:min-h-0 lg:py-1 text-body-strong hover:text-primary-700 dark:hover:text-white" href="#${s.id}">${i ? `${i}. ` : ''}${esc(s.title)}</a></li>`).join('');
   return `<div class="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-<nav aria-label="${PAGE[lang].contents}" class="text-sm lg:sticky lg:top-6 lg:self-start"><details open class="card"><summary class="font-semibold text-heading cursor-pointer">${PAGE[lang].contents}</summary><ol class="mt-2">${toc}</ol></details></nav>
+<nav aria-label="${PAGE[lang].contents}" class="text-sm lg:sticky lg:top-6 lg:self-start"><details open class="card" data-contents><summary class="font-semibold text-heading cursor-pointer">${PAGE[lang].contents}</summary><ol class="mt-2">${toc}</ol></details><script>if(matchMedia('(width < 64rem)').matches)document.querySelector('[data-contents]').open=false</script></nav>
 <article class="min-w-0 card" data-paper>
 <header class="pb-6 mb-6 border-b border-default-medium">
 <p class="mb-2 text-sm text-body">${kicker}</p>

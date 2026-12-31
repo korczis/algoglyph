@@ -113,16 +113,21 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const jsonPane = h('div', { class: 'flex flex-col flex-1 min-h-0 p-2 bg-neutral-primary-soft hidden', 'data-ide-json': '' });
   let jsonView: JsonView | null = null;
   const notice = h('div', { class: 'hidden p-3 m-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400', role: 'alert', 'data-ide-error-notice': '' });
-  const runPanel = h('section', { class: 'ag-ide-run flex flex-col h-48 lg:h-60 shrink-0 overflow-y-auto bg-neutral-primary-medium border-t border-default-medium', 'aria-label': 'Run', 'data-ide-run': '' });
+  const runPanel = h('section', { class: 'ag-ide-run flex flex-col max-lg:flex-1 max-lg:min-h-0 lg:h-60 lg:shrink-0 overflow-y-auto bg-neutral-primary-medium border-t border-default-medium', 'aria-label': 'Run', 'data-ide-run': '' });
   const contractHost = h('div', { class: 'contents', 'data-ide-contract-host': '' });
-  const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, tablist, pathBar, notice, editorHost, preview, jsonPane, contractHost, runPanel);
+  // below lg one area has the screen: the document, its contract or its run (app.css reads data-area)
+  const areaBtns = ([['document', 'Document'], ['contract', 'Contract'], ['run', 'Run']] as const).map(([area, label]) =>
+    h('button', { type: 'button', class: 'btn-segment flex-1', 'data-ide-area': area, 'aria-pressed': String(area === 'document'), ...(area === 'contract' ? { hidden: true } : {}), onclick: () => showArea(area) }, label));
+  const areas = h('div', { class: 'btn-group p-2 lg:hidden bg-neutral-primary-medium border-b border-default-medium', role: 'group', 'aria-label': 'Area' }, ...areaBtns);
+  const documentArea = h('div', { class: 'ag-ide-document flex flex-col flex-1 min-h-0 lg:min-h-52' }, tablist, pathBar, notice, editorHost, preview, jsonPane);
+  const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, areas, documentArea, contractHost, runPanel);
   const outlineList = h('ul', { class: 'px-2 pb-2 space-y-0.5 text-xs', 'data-ide-outline': '' });
   const inspector = h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-body-strong', 'data-ide-inspector-body': '' });
   const aside = h('aside', { id: 'ide-inspector', class: 'ag-ide-side ag-ide-right flex-col w-72 shrink-0 overflow-y-auto bg-neutral-primary-medium border-l border-default-medium', 'aria-label': 'Outline and inspector', 'data-ide-inspector': '' },
     h('h2', { class: PANEL_H }, 'Inspector'), inspector, h('h2', { class: PANEL_H }, 'Outline'), outlineList);
   const status = h('footer', { class: 'flex items-center gap-3 px-3 py-1 font-mono text-xs text-body-muted bg-neutral-tertiary-soft border-t border-default-medium', 'data-ide-status': '', 'aria-live': 'polite' });
   const body = h('div', { class: 'relative flex flex-1 min-h-0' }, tree, centre, aside);
-  const root = h('div', { class: 'ag-ide fixed inset-0 z-[60] flex flex-col bg-neutral-secondary-soft text-gray-900 dark:text-gray-100', 'data-ide': '', 'data-ide-plate': opts.id, role: 'application', 'aria-label': `Code and docs of ${e?.title ?? opts.id}` }, toolbar, body, status);
+  const root = h('div', { class: 'ag-ide fixed inset-0 z-[60] flex flex-col bg-neutral-secondary-soft text-gray-900 dark:text-gray-100', 'data-ide': '', 'data-area': 'document', 'data-ide-plate': opts.id, role: 'application', 'aria-label': `Code and docs of ${e?.title ?? opts.id}` }, toolbar, body, status);
   host.replaceChildren(root);
   applyTheme();
 
@@ -131,6 +136,11 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   // the editor scrolls inside its pane: its scroller takes the focus too, so keys can scroll it
   view.scrollDOM.tabIndex = 0;
 
+  function showArea(area: string) {
+    root.dataset.area = area;
+    for (const b of areaBtns) b.setAttribute('aria-pressed', String(b.dataset.ideArea === area));
+    view.requestMeasure();
+  }
   function toggleSide(which: 'tree' | 'inspector') {
     const el = which === 'tree' ? tree : aside;
     const btn = which === 'tree' ? treeBtn : inspBtn;
@@ -187,6 +197,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     statusFault.hidden = !a;
     statusFault.onclick = () => {
       if (!fault) return;
+      showArea('document');
       view.dispatch({ selection: { anchor: faultRange(view.state.doc.toString(), fault).from }, scrollIntoView: true });
       view.focus();
     };
@@ -253,7 +264,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   function treeItem(f: SourceFile) {
     const name = f.path.split('/').at(-1)!;
     return h('li', {}, h('button', {
-      type: 'button', class: 'flex items-center w-full gap-2 py-1 pl-5 pr-2 text-left max-sm:min-h-11 hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-2 focus:ring-primary-500 aria-[current=true]:bg-primary-50 dark:aria-[current=true]:bg-gray-700',
+      type: 'button', class: 'flex items-center w-full gap-2 py-1 pl-5 pr-2 text-left touch:min-h-11 hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-2 focus:ring-primary-500 aria-[current=true]:bg-primary-50 dark:aria-[current=true]:bg-gray-700',
       'data-ide-file': f.path, 'data-provenance': f.provenance, title: `${f.path}: ${f.why}`,
       onclick: () => { void open(f.path); closeSides(); },
     }, h('span', { class: 'flex-1 min-w-0 font-mono text-xs truncate text-gray-900 dark:text-gray-100' }, name), badge(f.provenance)));
@@ -276,9 +287,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       const name = t.path.split('/').at(-1)!;
       const sel = t === active;
       // a tab is two buttons side by side, never one inside the other (WCAG 4.1.2): open, close
-      const close = h('button', { type: 'button', class: 'inline-flex items-center justify-center w-6 h-6 rounded max-sm:min-w-11 max-sm:min-h-11 hover:bg-neutral-quaternary-medium', 'aria-label': `Close ${name}`, 'data-ide-tab-close': t.path, onclick: () => closeTab(t) }, '×');
+      const close = h('button', { type: 'button', class: 'inline-flex items-center justify-center w-6 h-6 rounded touch:min-w-11 touch:min-h-11 hover:bg-neutral-quaternary-medium', 'aria-label': `Close ${name}`, 'data-ide-tab-close': t.path, onclick: () => closeTab(t) }, '×');
       const openBtn = h('button', {
-        type: 'button', 'aria-current': sel ? 'true' : 'false', title: t.path, class: 'inline-flex items-center gap-1 py-1.5 pl-3 font-mono text-xs max-sm:min-h-11',
+        type: 'button', 'aria-current': sel ? 'true' : 'false', title: t.path, class: 'inline-flex items-center gap-1 py-1.5 pl-3 font-mono text-xs touch:min-h-11',
         onclick: () => void open(t.path),
       }, h('span', { 'data-ide-tab-name': '' }, name), h('span', { class: 'text-primary-600', 'data-ide-modified': t.text !== t.original ? 'true' : 'false' }, t.text !== t.original ? '●' : ''));
       return h('div', {
@@ -325,6 +336,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       tabs.push(t);
     }
     active = t;
+    showArea('document');
     st.file = path;
     const lang = docLang(path);
     if (lang) { st.lang = lang; markLang(); }
@@ -438,13 +450,14 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const syms: Symbol[] = outline(active.text, active.record.lang);
     outlineList.replaceChildren(...(syms.length ? syms.map((s) => h('li', {},
       h('button', {
-        type: 'button', 'data-ide-symbol': s.name, class: 'w-full px-2 py-0.5 max-sm:min-h-11 text-left font-mono truncate rounded hover:bg-neutral-tertiary-medium',
+        type: 'button', 'data-ide-symbol': s.name, class: 'w-full px-2 py-0.5 touch:min-h-11 text-left font-mono truncate rounded hover:bg-neutral-tertiary-medium',
         style: `padding-left:${0.5 + s.depth * 0.75}rem`, title: `${s.kind} ${s.name}, line ${s.line}`,
         onclick: () => (md && s.kind === 'heading' ? scrollHeading(s.name) : goLine(s.line)),
       }, h('span', { class: 'text-body-subtle' }, `${s.kind} `), s.name))) : [h('li', { class: `${MUTED} px-2` }, 'No symbols in this file')]));
   }
   function goLine(n: number) {
     if (!view.state.doc.lines) return;
+    showArea('document');
     const line = view.state.doc.line(Math.min(Math.max(1, n), view.state.doc.lines));
     view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: 'center' }) });
     view.focus();
@@ -723,6 +736,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       onSource: (f) => sourceListeners.push(f),
     });
     contractHost.replaceChildren(contract.el);
+    areaBtns[1].hidden = false;
+    // a link to an exercise or to hooks is a link to the contract
+    if (st.ex || st.hooks) showArea('contract');
     void rhaiPath;
   }
   void load();

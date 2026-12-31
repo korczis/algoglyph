@@ -106,6 +106,9 @@ let plateCode: Plate | null = null;
 let pendingQuery = '';
 /** The list the browse view shows ('' on another page), undefined before the first route. */
 let browseList: string | undefined;
+/** A list draws this many entries, and as many more on request; how far each was opened is kept for the visit. */
+const PAGE = 24;
+const limits = new Map<string, number>();
 /** Where the reader stood in each list of this visit, by its history entry. The browser restores a
  *  place before the list is drawn, so coming back from a short page would land at the top. */
 const places = new Map<string, number>();
@@ -600,7 +603,12 @@ Alpine.data('app', () => ({
   wallStats: {} as Record<string, string>,
   open: Object.fromEntries(CATALOGUE.roots.map((k) => [k, false])) as Record<string, boolean>,
   query: '',
-  status: 'all' as Status | 'all',
+  /** The reader's choice of status; none yet opens a list on what runs (`statusShown`). */
+  status: '' as Status | 'all' | '',
+  /** How many entries of the list are drawn. */
+  limit: PAGE,
+  /** The search under a phone's top bar is open. */
+  searching: false,
   view: 'browse' as View,
   /** The shipped livebooks and runbooks (livebooks/*.livemd), for the sidebar and the journeys. */
   books: BOOKS.map((b) => ({ id: b.id, title: b.doc.title, kind: b.doc.kind })),
@@ -817,7 +825,24 @@ Alpine.data('app', () => ({
   shown(): Entry[] {
     const q = this.query.trim();
     if (this.tables < 0 || (!this.nodeKey && !this.facetId && !this.collection && !q)) return []; // a table brings words to search
-    return search(this.scope(), q).filter((e) => this.status === 'all' || e.status === this.status);
+    const status = this.statusShown();
+    return search(this.scope(), q).filter((e) => status === 'all' || e.status === status);
+  },
+  /** The status listed: the reader's, or what runs where something does; a search looks everywhere. */
+  statusShown(): Status | 'all' { return this.status || (!this.query.trim() && this.scopeCount('live') ? 'live' : 'all'); },
+  setStatus(s: Status | 'all') { this.status = s; this.limit = PAGE; this.$nextTick(() => this.observeThumbs()); },
+  /** The entries drawn as cards, those with a plate, and the lines after them, three to a card's place. */
+  cards(): Entry[] { return this.shown().filter((e) => e.status === 'live').slice(0, this.limit); },
+  rows(): Entry[] {
+    const all = this.shown();
+    const live = all.filter((e) => e.status === 'live').length;
+    return all.filter((e) => e.status !== 'live').slice(0, Math.max(0, this.limit - live) * 3);
+  },
+  left(): number { return this.shown().length - this.cards().length - this.rows().length; },
+  more(all: boolean) {
+    this.limit = all ? Infinity : this.limit + PAGE;
+    limits.set(browseList ?? '', this.limit);
+    this.$nextTick(() => this.observeThumbs());
   },
   /** What the browse view lists before search and status: a facet's entries, or a node's subtree. */
   scope(): Entry[] { return this.facetId ? facetEntries(this.facetId) : under(this.nodeKey); },
@@ -883,7 +908,14 @@ Alpine.data('app', () => ({
     const p = pick(LIVE.filter((x) => x.id !== this.currentId));
     if (p) this.go(`#/p/${p.id}`);
   },
+  /** The search that is on the page: the top bar's, which a phone opens. */
+  openSearch() {
+    this.searching = true;
+    this.$nextTick(() => document.getElementById('topbar-search')?.focus());
+  },
   onSearch() {
+    this.limit = PAGE;
+    if (this.searching) window.scrollTo({ top: 0 });
     if (this.view !== 'browse') this.go(this.nodeKey ? `#/c/${this.nodeKey}` : '#/');
     this.$nextTick(() => this.observeThumbs());
   },
@@ -906,6 +938,8 @@ Alpine.data('app', () => ({
     const list = r.view === 'browse' ? `browse ${r.key} ${r.facet ?? ''} ${!!r.collection}` : '';
     const moved = browseList !== undefined && list !== browseList;
     browseList = list;
+    if (moved) this.limit = limits.get(list) ?? PAGE;
+    if (moved && !this.query.trim()) this.searching = false;
     placeKey = '';
     // a facet is a browse view of its own; every other route leaves it
     this.facetId = r.facet ?? '';
@@ -1124,7 +1158,7 @@ Alpine.data('app', () => ({
       thumbs?.resume();
       this.nodeKey = r.key;
       this.currentId = '';
-      this.status = r.status ?? 'all';
+      this.status = r.status ?? '';
       if (r.key) this.open[r.key.split('/')[0]] = true;
       document.title = r.key ? `${node(r.key)?.title} · algoglyph`
         : r.facet ? `${findFacet(r.facet)?.title} · algoglyph` : r.collection ? 'Collection · algoglyph' : 'algoglyph';
@@ -1660,7 +1694,7 @@ Alpine.data('app', () => ({
   /** The address of the facet's or node's page with its status filter kept, running or as pictures. */
   browseHref(running: boolean): string {
     const q = new URLSearchParams();
-    if (this.status !== 'all') q.set('status', this.status);
+    if (this.status) q.set('status', this.status);
     if (running) q.set('view', 'running');
     const s = q.toString();
     return `#/${this.facetId || `c/${this.nodeKey}`}${s ? `?${s}` : ''}`;
@@ -1723,8 +1757,7 @@ Alpine.data('app', () => ({
     else if (k === 'g') this.go('#/collection');
     else if (k === '/') {
       e.preventDefault();
-      const id = window.innerWidth >= 768 ? 'topbar-search' : 'browse-search';
-      document.getElementById(id)?.focus();
+      this.openSearch();
     }
     if (this.view === 'browse' || !plateCode) return;
     if (k === ' ') { e.preventDefault(); this.togglePause(); } else if (k === '.') this.step();

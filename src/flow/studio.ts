@@ -56,7 +56,7 @@ const MUTED = 'text-body-muted';
 const H2 = 'text-sm font-semibold text-heading';
 const TAB_ON = 'text-violet-700 border-violet-600 dark:text-violet-300 dark:border-violet-400';
 const TAB_OFF = 'border-transparent text-body-muted hover:text-gray-900 hover:border-gray-300 dark:hover:text-gray-200 dark:hover:border-studio-line';
-const TAB = 'inline-block px-3 py-2 max-sm:min-w-11 max-sm:min-h-11 text-sm font-medium border-b-2 rounded-t-lg focus:outline-none focus:ring-2 focus:ring-violet-500';
+const TAB = 'inline-block px-3 py-2 touch:min-w-11 touch:min-h-11 text-sm font-medium border-b-2 rounded-t-lg focus:outline-none focus:ring-2 focus:ring-violet-500';
 const SELECTED = 'border-violet-500 ring-2 ring-violet-500/60';
 const UNSELECTED = 'border-gray-300 dark:border-studio-line';
 
@@ -681,7 +681,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       const listId = `flow-group-${g.category}`;
       return h('section', { 'data-flow-group': g.category },
         h('h3', {}, h('button', {
-          type: 'button', class: 'flex items-center w-full gap-1.5 px-1 py-1 max-sm:min-h-11 text-xs font-semibold tracking-wide text-body-strong uppercase rounded hover:text-heading focus:outline-none focus:ring-2 focus:ring-violet-500',
+          type: 'button', class: 'flex items-center w-full gap-1.5 px-1 py-1 touch:min-h-11 text-xs font-semibold tracking-wide text-body-strong uppercase rounded hover:text-heading focus:outline-none focus:ring-2 focus:ring-violet-500',
           'aria-expanded': String(open), 'aria-controls': listId,
           onclick: () => { if (collapsed.has(g.category)) collapsed.delete(g.category); else collapsed.add(g.category); renderPalette(); },
         }, icon('chevron', `w-3 h-3 transition-transform ${open ? 'rotate-90' : ''}`), `${g.title} (${g.items.length})`)),
@@ -704,7 +704,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
             const d = reg.get(t) as AnyNodeDef;
             return h('li', {}, h('button', {
               type: 'button', 'data-flow-kind-add': t, onclick: () => addNode(d),
-              class: 'flex items-center w-full gap-2 px-1.5 py-1 text-sm text-left rounded max-sm:min-h-11 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:hover:bg-studio-raised',
+              class: 'flex items-center w-full gap-2 px-1.5 py-1 text-sm text-left rounded touch:min-h-11 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-violet-500 dark:hover:bg-studio-raised',
             }, tile(glyphOf(d), 'w-6 h-6'), h('span', { class: 'truncate' }, h('span', { class: 'sr-only' }, 'Add '), d.title)));
           })) : h('p', { class: `px-1 text-xs ${MUTED}` }, 'None.'));
         return h('section', { class: `rounded-lg border ${on ? SELECTED : UNSELECTED}`, 'data-flow-kind-row': r.kind },
@@ -1083,7 +1083,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       },
       h('header', { class: 'flex items-center gap-2' }, tile(glyphOf(d), 'w-6 h-6'),
         h('h3', { class: `${H2} flex-1 truncate` }, d.title),
-        h('button', { type: 'button', class: `text-xs font-mono max-sm:min-w-11 max-sm:min-h-11 ${MUTED} hover:underline`, 'aria-label': `Select ${n.id} on the canvas`, onclick: () => select(n.id) }, n.id)),
+        h('button', { type: 'button', class: `text-xs font-mono touch:min-w-11 touch:min-h-11 ${MUTED} hover:underline`, 'aria-label': `Select ${n.id} on the canvas`, onclick: () => select(n.id) }, n.id)),
       pv);
     }), views.length ? '' : h('p', { class: `p-2 text-sm ${MUTED}` }, 'This graph has no view yet: add one from Views in the library to see its result here.'));
   }

@@ -110,7 +110,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     onchange: () => set({ seed: Math.max(1, Math.floor(Number(seedIn.value) || 1)), step: -1 }) });
   const nextSeed = h('button', { type: 'button', class: BTN, 'data-lab-next-seed': '', onclick: () => set({ seed: (Number(seedIn.value) || 1) + 1, step: -1 }) }, 'Next seed');
   const lie = h('input', { id: 'lab-lie', type: 'checkbox', class: 'sr-only peer', 'data-lab-lie': '', onchange: () => set({ lie: lie.checked }) });
-  const lieLabel = h('label', { for: 'lab-lie', class: 'relative inline-flex items-center cursor-pointer', 'data-lab-lie-label': '' }, lie,
+  const lieLabel = h('label', { for: 'lab-lie', class: 'relative choice', 'data-lab-lie-label': '' }, lie,
     h('div', { class: "relative w-11 h-6 bg-neutral-quaternary rounded-full peer peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-red-600" }),
     h('span', { class: 'text-sm font-medium text-gray-900 ms-3 dark:text-gray-300' }, 'Lie'));
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-lab-max': '', 'aria-pressed': 'false', onclick: () => set({ max: !state.max }) }, 'Maximize');
@@ -248,7 +248,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
   function showLinks(): void {
     const l = lab(), e = entry(l.plate);
     api.textContent = `Reuse it: POST ${base}mcp with {"method":"tools/call","params":{"name":"${l.tool}","arguments":…}} (answered by this page's service worker), or call the WebMCP tool ${l.tool} on document.modelContext, or install the same server in Claude Code from the home page.`;
-    const a = (href: string, text: string, key: string) => h('li', {}, h('a', { href, class: LINK, 'data-lab-link': key }, text));
+    const a = (href: string, text: string, key: string) => h('li', {}, h('a', { href, class: 'link-tap underline', 'data-lab-link': key }, text));
     links.replaceChildren(
       a(`#/p/${l.plate}`, `The ${e?.title ?? l.plate} plate`, 'plate'),
       a(`#/ide/${l.plate}`, 'Its code and docs', 'ide'),
@@ -267,7 +267,7 @@ export function mountLabs(host: HTMLElement, opts: LabsOptions): LabsPage {
     if (!shell || shellLab !== l.id) {
       shell?.destroy();
       shell = mountShell(wireHost, {
-        id: 'cert-lab', title: 'POST /mcp · tools/call', tab: 'response', height: 'h-72',
+        id: 'cert-lab', title: 'POST /mcp · tools/call', tab: 'response', height: 'h-[26rem] sm:h-72',
         files: [
           { id: 'request', label: 'request.json', lang: 'json', text: '', attrs: { 'data-lab-request': '', 'aria-label': 'JSON-RPC request' } },
           { id: 'response', label: 'response.json', lang: 'json', text: '', attrs: { 'data-lab-response': '', 'aria-label': 'JSON-RPC response' } },

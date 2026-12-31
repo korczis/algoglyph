@@ -5,7 +5,7 @@
 // badges, tables and breadcrumb, as the MCP page.
 import { CARD, CHIP, h, LINK } from '../core/dom';
 import { sourceView, sourceViews, sourcesHref, type Algorithm, type ChapterView, type SourceView } from '../core/sources';
-import { source } from '../core/catalogue';
+import { fold, source } from '../core/catalogue';
 
 /** A work is cited in its own language: the lookup leaves it alone, a screen reader reads it as English. */
 const WORK = { lang: 'en', translate: 'no' };
@@ -82,20 +82,44 @@ function crumbs(...parts: [string, string?][]): HTMLElement {
           : h('span', { class: 'text-body' }, t)))));
 }
 
+/** The works drawn before the reader asks for the rest. */
+const FIRST = 24;
+
 function list(): HTMLElement {
   const views = sourceViews();
+  const cards = views.map(card);
+  const hay = views.map(({ source: s }) => fold([s.title, s.author, s.publisher, s.year].filter(Boolean).join(' ')));
+  const search = h('input', { type: 'search', class: 'field mb-4 sm:max-w-md', placeholder: 'Title, author or year', 'aria-label': 'Search the sources', 'data-sources-search': '' }) as HTMLInputElement;
+  const none = h('p', { class: 'text-body', role: 'status', hidden: true }, 'No source matches');
+  const all = h('button', { type: 'button', class: 'btn-secondary mt-4', 'data-sources-all': '' });
+  const draw = (limit = FIRST) => {
+    const words = fold(search.value).split(/\s+/).filter(Boolean);
+    const found = cards.filter((_, i) => words.every((w) => hay[i].includes(w)));
+    const shown = new Set(found.slice(0, limit));
+    for (const c of cards) c.hidden = !shown.has(c);
+    all.hidden = shown.size === found.length;
+    all.textContent = `Show all ${found.length}`;
+    none.hidden = found.length > 0;
+  };
+  search.addEventListener('input', () => draw());
+  all.addEventListener('click', () => draw(Infinity));
+  draw();
   return h('div', { class: 'min-w-0 wrap-anywhere', 'data-sources-list': '' },
     crumbs(['Sources']),
     h('h1', { class: 'mb-2 text-xl font-semibold text-heading sm:text-2xl' }, 'Sources'),
     h('p', { class: 'mb-4 max-w-3xl text-sm text-body-strong' },
       `The ${views.length} works the catalogue cites, from its own citations. A work whose algorithms are inventoried chapter by chapter shows its chapters and how much of each is live; the others list what cites them.`),
-    h('div', { class: 'grid gap-4 md:grid-cols-2 xl:grid-cols-3' }, ...views.map((v) => h('a', {
+    search, none, h('div', { class: 'grid gap-4 md:grid-cols-2 xl:grid-cols-3' }, ...cards), all);
+}
+
+function card(v: SourceView): HTMLElement {
+  return h('a', {
       href: v.href, class: `${CARD} block p-4 hover:bg-neutral-secondary-strong`, 'data-source-card': v.source.id },
       h('h2', { class: 'mb-1 text-base font-semibold text-heading', ...WORK }, v.source.title),
       h('p', { class: MUTED, ...WORK }, [v.source.author, v.source.publisher, v.source.year].filter(Boolean).join(' · ')),
       h('p', { class: 'mt-2 text-sm text-heading' }, `${v.cited} entr${v.cited === 1 ? 'y' : 'ies'}: ${v.live} live, ${v.planned} planned`),
       v.inventoried ? h('p', { class: MUTED }, `${v.chapters.length} chapters inventoried, ${v.coveredChapters} with a live algorithm`) : null,
-      h('div', { class: 'mt-2' }, bar(v.live, v.cited, v.source.title))))));
+      h('div', { class: 'mt-2' }, bar(v.live, v.cited, v.source.title)));
 }
 
 function detail(id: string, f: Filter): HTMLElement {

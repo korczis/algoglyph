@@ -277,7 +277,8 @@ export function linkGroups(e: Entry): { why: string; entries: Entry[] }[] {
   return [...groups].map(([why, entries]) => ({ why, entries }));
 }
 
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** A text as the searches compare it: accents and case folded. */
+export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const hay = (e: Entry) => fold([e.title, e.summary, e.complexity,
   ...e.tags, ...e.path.map((_, i) => NODES.get(e.path.slice(0, i + 1).join('/'))?.title ?? '')]
   .join(' '));

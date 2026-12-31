@@ -693,3 +693,4 @@ texts:
   "{0} event{1} in the trace the script emitted.": Skript zapsal do záznamu {0} {0?událost|události|událostí}{1?||}.
   "vertex {0}: {1} {2}": "vrchol {0}: {1} {2}"
   the edge from {0} to {1} carries {2} entr{3} of paths by labels: hrana z {0} do {1} přenáší {2} {2?položku|položky|položek}{3?||} cest podle popisků
+  On demand: Na vyžádání

@@ -31,3 +31,7 @@ texts:
   Lifecycle: Životní cyklus
   Chapters: Kapitoly
   All parts: Všechny části
+  "Title, author or year": "Název, autor nebo rok"
+  Search the sources: Hledat ve zdrojích
+  No source matches: Žádný zdroj neodpovídá
+  "Show all {0}": "Zobrazit {0?vše|všechny|všech} {0}"
