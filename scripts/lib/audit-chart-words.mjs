@@ -139,7 +139,7 @@ export async function auditChartWords({ context, base, label, page, fail, log, t
     const where = `${label} chart words ${route}`;
     log(where);
     // a page of its own each time: a new hash alone would leave the last route's chart to be judged
-    await p.goto('about:blank');
+    await p.goto(`${base}robots.txt`);
     await p.goto(`${base}${route}`, { waitUntil: 'load' });
     const words = () => [...window.__chartWords].some(([c, t]) => c.isConnected && c.getClientRects().length && t.length > 3);
     if (bare) await p.waitForSelector('[data-readout]', { timeout: WAIT_MS }).catch(() => fail(where, 'the lab gave no answer'));
