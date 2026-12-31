@@ -4,6 +4,21 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "related": "související"
+  "variant of": "varianta"
+  "variants": "varianty"
+  "improves on": "vylepšuje"
+  "improved by": "vylepšuje ho"
+  "generalizes": "zobecňuje"
+  "special case of": "zvláštní případ"
+  "uses": "používá"
+  "used by": "používá ho"
+  "compare with": "porovnat s"
+  "derived from": "odvozeno z"
+  "leads to": "vede k"
+  "requires": "předpokládá"
+  "needed for": "potřebné pro"
+  "analogue of": "obdoba"
   Press: Stisk
   "try it: tabs": "vyzkoušet: záložky"
   Largest in the queue: Nejvíc ve frontě

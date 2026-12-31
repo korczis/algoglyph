@@ -25,9 +25,13 @@ export function phases(source) {
   return out;
 }
 
-/** [file, algorithm's id, its phases] of every kernel that declares one. */
+/** [file, algorithm's id, its phases and those of the modules it calls] of every kernel that has one: wikisort runs the block merge sort's. */
 export function rustTexts(root) {
   if (!existsSync(join(root, DIR))) return [];
-  return readdirSync(join(root, DIR), { recursive: true }).filter((f) => f.endsWith('.rs')).sort()
-    .map((f) => [`${DIR}/${f}`, f.replace(/^.*\//, '').slice(0, -3).replace(/_/g, '-'), phases(readFileSync(join(root, DIR, f), 'utf8'))]).filter(([, , p]) => p.size);
+  const stem = (f) => f.replace(/^.*\//, '').slice(0, -3);
+  const files = readdirSync(join(root, DIR), { recursive: true }).filter((f) => f.endsWith('.rs')).sort();
+  // a module is known by its name; a second file of the same name keeps its path
+  const at = new Map(files.map((f, i) => [files.findIndex((g) => stem(g) === stem(f)) === i ? stem(f) : f, { file: f, code: readFileSync(join(root, DIR, f), 'utf8').split('#[cfg(test)]')[0] }]));
+  const reach = (name) => { const seen = new Set([name]); for (const n of seen) for (const [, m] of at.get(n).code.matchAll(/\bsuper::(\w+)::/g)) if (at.has(m)) seen.add(m); return [...seen]; };
+  return [...at].map(([name, { file }]) => [`${DIR}/${file}`, stem(`/${file}`).replace(/_/g, '-'), new Set(reach(name).flatMap((n) => [...phases(at.get(n).code)]))]).filter(([, , p]) => p.size);
 }

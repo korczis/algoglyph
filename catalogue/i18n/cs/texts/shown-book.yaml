@@ -4,6 +4,8 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "Two position reports an aircraft sent, one even and one odd, as hexadecimal: their parity, the height, the zones they lie in and the latitude and longitude they give together.": "Dvě hlášení polohy z letadla, jedno sudé a jedno liché, šestnáctkově: jejich parita, výška, pásma, ve kterých leží, a zeměpisná šířka a délka, které dávají dohromady."
+  "ADS-B position decoding": "Dekódování polohy z ADS-B"
   "What waits for what: a plan in waves": "Co čeká na co: plán ve vlnách"
   "Pathfinding Laboratory: Dijkstra vs A*": "Laboratoř hledání cest: Dijkstra proti A*"
   Verify the Pathfinding Laboratory: Ověření Laboratoře hledání cest

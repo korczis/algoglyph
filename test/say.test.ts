@@ -512,6 +512,8 @@ describe('the words of one plate', () => {
     // names its module only holds, though another plate of the wing says or declares them
     for (const k of ['low', 'band', 'high']) expect(keys('p/state-variable-filter').has(k), k).toBe(true);
     expect(keys('p/one-euro-filter').has('filtered')).toBe(true);
+    // a kernel that runs another module says its phases too
+    expect(keys('p/wikisort').has('extract the tag keys and the buffer')).toBe(true);
     expect(heavyPlates(F, 'cs', PLATE_TEXTS_MAX)).toEqual([]);
     expect([...F.keys()].filter((f) => /texts\/(physics|sorting|graphs)\.json/.test(f))).toEqual([]);
   }, 180_000);
@@ -719,6 +721,13 @@ describe('texts that come from data', () => {
     expect(codes({ a: 2 }, { a: 1 })).toEqual(['missing']);
     expect(codes({}, { a: 1 })).toEqual(['owed-paid']);
     expect(codes({ a: 1, b: 1 }, { a: 1, b: 1 }, { a: 1 })).toEqual(['owed-grew']);
+  });
+  it('say in Czech what every served capability does, with a package in Czech or without one', () => {
+    const { model: all } = loadCatalogue('.', { code: false });
+    const { texts, same } = readTexts('.', 'cs');
+    const say = new Say({ ...Object.fromEntries([...texts].map(([k, v]: [string, { to: string }]) => [k, v.to])), ...Object.assign({}, ...Object.values(packageTexts('.', 'cs', all))) });
+    const caps: { id: string; summary: string }[] = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities;
+    expect(caps.filter((c) => !same.has(c.summary) && say.say(c.summary.replace(/\s+/g, ' ').trim()) === undefined).map((c) => c.id)).toEqual([]);
   });
   it('show a tool by the Czech title of the entry it runs', () => {
     const titles = toolTitles(process.cwd(), new Map([['dijkstra', { title: 'Dijkstrův algoritmus' }]]));

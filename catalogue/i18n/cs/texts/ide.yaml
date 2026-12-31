@@ -194,8 +194,7 @@ texts:
   "{0} {1}, line {2}": "{0} {1}, řádek {2}"
   No symbols in this file: V tomto souboru nejsou žádné symboly
   Cited sources and related plates: Citované zdroje a příbuzné tabule
-  Derived from the plate's catalogue entry (algorithms/: Odvozeno ze záznamu tabule v katalogu (algorithms/
-  /README.md or catalogue/entries, and catalogue/sources.yaml).: /README.md nebo catalogue/entries a catalogue/sources.yaml).
+  Derived from the plate's catalogue entry (the README.md of its folder or catalogue/entries, and catalogue/sources.yaml).: Odvozeno ze záznamu tabule v katalogu (README.md její složky nebo catalogue/entries a catalogue/sources.yaml).
   Mermaid · derived from the catalogue: Mermaid · odvozeno z katalogu
   "{0} and its related plates, derived from its catalogue entry": "{0} a příbuzné tabule, odvozeno ze záznamu v katalogu"
   Related plates: Příbuzné tabule

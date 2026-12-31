@@ -38,3 +38,5 @@ NaN = the value of a number that is none, measured by the chart library
 id = the name of a table's column, as the exported file has it
 16-QAM = the name of a modulation
 noisy-OR = the name of a model
+weapon = the name of a repository
+flowchart-v2 = the kind of a diagram, as the diagram library names it
