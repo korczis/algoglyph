@@ -36,6 +36,7 @@ import { COPIED_MS, copyText, installCard } from './mcp/card';
 import { heroCards, wingCards } from './landing/wings';
 import { type Badge, type Case, complexityBadges } from './ui/complexity';
 import { moreMenu } from './ui/more-menu';
+import { pageKey } from './ui/page-keys';
 import { WingGallery } from './ui/wing-gallery';
 import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
@@ -1687,8 +1688,7 @@ Alpine.data('app', () => ({
   },
 
   key(e: KeyboardEvent) {
-    const t = e.target as HTMLElement | null;
-    if (t && (t.closest('input, select, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey)) return;
+    if (!pageKey(e)) return;
     const k = e.key.toLowerCase();
     if (k === 't') this.toggleTheme();
     else if (k === 'g') this.go('#/collection');

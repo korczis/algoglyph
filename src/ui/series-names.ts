@@ -26,8 +26,6 @@ function add(acts: SeriesActs): Item {
     onpointerleave: () => acts.point(item.said.name, false),
     onfocus: () => acts.point(item.said.name, true),
     onblur: () => acts.point(item.said.name, false),
-    // Space presses the button here; the page's own Space pauses the plate and would take the press away
-    onkeydown: (e: Event) => { if ((e as KeyboardEvent).key === ' ') e.stopPropagation(); },
   }, mark, text);
   return item;
 }

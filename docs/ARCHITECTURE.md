@@ -922,6 +922,9 @@ ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authore
 
 ADR 0055, rule `project.one-control-one-code-block`.
 
+- **A key belongs to the focus first.** The page's single-key shortcuts (`key` in `src/main.ts`) ask
+  `src/ui/page-keys.ts`, which leaves a key to the focused element that takes it: Space to a button, the
+  arrows to a slider or a tab, every key to a field.
 - **A control is a class.** The roles are in `src/styles/app.css`, which says what each is for: the
   buttons `btn-*`, `field`, `choice`, `range`, `chip`, `link`, `link-tap`, `link-title`, `crumb` and
   `nav-link`. Each is 44 px high below Tailwind's `sm`. `src/core/dom.ts` names the common ones

@@ -60,6 +60,8 @@ both.
 
 Keyboard: Space play/pause, `.` step, `R` reseed, `D` defaults, `S` PNG, `F` full screen,
 `C` charts beside, over or below, arrows previous/next, `G` collection, `T` theme, `/` search.
+A key that the focused control takes itself (Space on a button, an arrow on a slider) stays with
+the control.
 
 Some plates take input made on them: draw your own curve on the
 [Epicycle Engine](https://korczis.github.io/algoglyph/#/p/fourier-epicycles) with a pointer, a
