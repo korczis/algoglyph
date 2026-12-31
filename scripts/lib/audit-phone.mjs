@@ -48,11 +48,11 @@ export function judgeFull(m, way) {
   return out;
 }
 
-/** The least room a reader gets: px of a JSON answer, the share of the screen of the IDE's document. */
-export const ROOM = { json: 224, document: 0.5, screens: 30, title: 0.6 };
+/** The least room a reader gets: px of a JSON answer and of a diagram's words, the share of the screen of the IDE's document. */
+export const ROOM = { json: 224, document: 0.5, screens: 30, title: 0.6, diagram: 13.5 };
 
 /** What is wrong with the pages of a phone, by what was measured on each. */
-export function judgePages({ search, list, json, ide, paper, view }) {
+export function judgePages({ search, list, json, ide, diagram, paper, view }) {
   const out = [];
   if (!search.focused) out.push('the search in the top bar does not open to the caret');
   else if (!search.found) out.push('the search in the top bar finds nothing');
@@ -60,6 +60,7 @@ export function judgePages({ search, list, json, ide, paper, view }) {
   if (list.field > view) out.push(`the collection's own search is ${list.field} px down, past the first screen`);
   if (json < ROOM.json) out.push(`the answer in JSON has ${json} px, less than ${ROOM.json}`);
   if (ide < ROOM.document * view) out.push(`the IDE's document has ${ide} px of ${view}`);
+  if (!(diagram >= ROOM.diagram)) out.push(`a diagram's words are ${diagram} px high, less than ${ROOM.diagram}`);
   if (paper.title > ROOM.title * view) out.push(`a paper's title is ${paper.title} px down`);
   if (paper.broken.length) out.push(`a paper breaks the name ${paper.broken.join(', ')}`);
   return out;
@@ -170,6 +171,8 @@ async function reading({ context, base, label, page, fail, first }) {
   for (const f of judgeTargets(await sizes(p), '#/', targets.allowed)) fail(`${label} phone #/ with its labs`, f);
   await go(`#/ide/${first}`, '[data-ide-loaded] .ag-ide-document');
   m.ide = await p.evaluate(() => Math.max(...['[data-ide-preview]', '[data-ide-editor]'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().height))));
+  await go('#/ide/quicksort?file=algorithms%2Fquicksort%2FREADME.md', '[data-ide-preview] [data-mermaid="drawn"] svg');
+  m.diagram = await p.locator('[data-ide-preview] [data-mermaid="drawn"] svg').first().evaluate((e) => Math.round(160 * e.getBoundingClientRect().width / e.viewBox.baseVal.width) / 10);
   await go('papers/dijkstra/', '[data-paper] h1');
   m.paper = await p.evaluate(() => ({ title: Math.round(document.querySelector('[data-paper] h1').getBoundingClientRect().top),
     broken: [...document.querySelectorAll('.ag-markdown td:first-child code')].filter((c) => c.getClientRects().length > 1).map((c) => c.textContent) }));

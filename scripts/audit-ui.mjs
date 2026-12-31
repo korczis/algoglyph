@@ -681,6 +681,7 @@ try {
         await p.click('[data-wall-toggle="running"]');
         await p.waitForFunction((x) => location.hash === `#/${x}?view=running`, f.id, { timeout: READOUT_MS })
           .catch(() => fail(run, 'the toggle does not open the running view'));
+        await showAll(p);
         // every change of a card's readout from one value to another, counted in the page for the
         // whole walk: a ray tracer converges on a small card within seconds and a game waits for
         // its players, so the cards left in view at the end may all have stopped, which is a

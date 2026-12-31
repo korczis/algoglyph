@@ -99,9 +99,9 @@ describe('what the thumb section refuses', () => {
     expect(judgeFull({ ...good, reached: false }, 'it')).toEqual(['it: something lies over the way out']);
   });
   it('of the pages of a phone', () => {
-    const good = { search: { focused: true, found: true }, list: { height: 15_000, field: 416 }, json: 267, ide: 500, paper: { title: 330, broken: [] }, view: 844 };
+    const good = { search: { focused: true, found: true }, list: { height: 15_000, field: 416 }, json: 267, ide: 500, diagram: 16, paper: { title: 330, broken: [] }, view: 844 };
     expect(judgePages(good)).toEqual([]);
-    expect(judgePages({ search: { focused: false }, list: { height: 1_054_784, field: 6530 }, json: 39, ide: 160, paper: { title: 786, broken: ['edges'] }, view: 844 })).toHaveLength(7);
+    expect(judgePages({ search: { focused: false }, list: { height: 1_054_784, field: 6530 }, json: 39, ide: 160, diagram: 4.2, paper: { title: 786, broken: ['edges'] }, view: 844 })).toHaveLength(8);
     expect(judgePages({ ...good, search: { focused: true, found: false } })).toEqual(['the search in the top bar finds nothing']);
   });
   it('of the words in a picture and beside it', () => {
