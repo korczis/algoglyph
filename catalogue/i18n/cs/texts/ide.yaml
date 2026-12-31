@@ -203,7 +203,6 @@ texts:
   Runs the package as edited, in the lab module. Type JSON, example or help.: Spouští balíček s vašimi úpravami v modulu laboratoře. Napište JSON, example nebo help.
   Run (Ctrl/Cmd-Enter): Spustit (Ctrl/Cmd-Enter)
   ▶ Run in the browser: ▶ Spustit v prohlížeči
-  Copy command: Kopírovat příkaz
   Copy script: Kopírovat skript
   "Runs here: the edited script in the lab module (the Rust runtime compiled to wasm), op eval with input bound, as the native command below does.": "Běží tady: upravený skript v modulu laboratoře (běhové prostředí v Rustu přeložené do wasm), op eval s navázaným vstupem, stejně jako nativní příkaz níže."
   Save the copied script as: Nejdřív uložte zkopírovaný skript jako

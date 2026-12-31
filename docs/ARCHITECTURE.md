@@ -230,8 +230,10 @@ offset, and at 1440 px the canvas and the first chart in view at once in beside 
 screen too (plate and lab), the overlay inside the canvas, the choice surviving a reload, `C`
 cycling it, `C` doing nothing on a plate that publishes no chart, and at 1280 px a chart or the
 readouts beside every picture. A chart's words stay inside it (`src/core/chart-room.ts`): a name too
-long for the end of its line moves to the legend, an axis's name breaks into lines, and the same
-section refuses a word past the edge at 390 and 1280 px.
+long for the end of its line moves to the legend, an axis's name breaks into lines, and a legend that
+would take the plot's place becomes a list of buttons below the chart (`src/ui/series-names.ts`), one
+per series, which shows or hides it. The same section refuses a word past the edge and a paged legend at
+390 and 1280 px.
 
 ### WebAssembly
 
@@ -779,8 +781,9 @@ A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named s
 points); the page renders it with Apache ECharts, loaded with the first chart, or as a table
 of the same data. Categorical hues come in a fixed order validated against the shell's
 surfaces in both themes; series past eight fold to a muted grey instead of a generated hue; a
-legend appears from two series, direct labels up to four, moved apart where
-their lines end together (`src/core/end-labels.ts`), and a crosshair tooltip always.
+legend appears from two series, as a list of buttons below the chart when they are many, direct
+labels up to four, moved apart where their lines end together (`src/core/end-labels.ts`), and a
+crosshair tooltip always.
 
 ### Three.js
 

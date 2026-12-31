@@ -3,10 +3,11 @@
 // that end together (every count of a sort at its start) printed their names on one another.
 import * as echarts from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axisStep } from '../src/core/axis-step';
-import { chartOption, drawChart, resizeChart } from '../src/core/charts';
+import { chartOption, disposeChart, drawChart, resizeChart } from '../src/core/charts';
 import type { Chart } from '../src/core/plate';
+import { FakeEl, stubPage } from './support/fake-page';
 
 const option = (points: [number, number][], more: Partial<Chart['series'][number]> = {}, log = false) => chartOption({
   title: 't', x: { label: 'x', log }, y: { label: 'y' }, series: [{ name: 's', points, ...more }],
@@ -34,12 +35,12 @@ echarts.use([SVGRenderer]);
 describe('the names at the ends of the lines', () => {
   const NAMES = ['Comparisons', 'Array writes', 'Auxiliary writes', 'Moves'];
   const chartOf = (ends: number[]): Chart => ({ title: 't', x: { label: 'x' }, y: { label: 'y' }, series: ends.map((y, i) => ({ name: NAMES[i], points: [[0, 0], [35, y]] })) });
-  /** One chart drawn with each set of ends in turn, then made larger: the heights of its names, the legend's row left out. */
+  /** One chart drawn with each set of ends in turn, then made larger: the heights of its names, the legend's rows left out. */
   const heights = (width: number, ...draws: number[][]) => {
     const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height: 260 });
     const read = (ends: number[]) => {
       const texts = [...chart.renderToSVGString().matchAll(/<text[^>]*translate\(([\d.]+) ([\d.]+)\)[^>]*>([^<]*)</g)];
-      return ends.flatMap((_, i) => texts.filter((t) => t[3] === NAMES[i] && Number(t[2]) > 30).map((t) => Math.round(Number(t[2]))));
+      return ends.flatMap((_, i) => texts.filter((t) => t[3] === NAMES[i] && Number(t[2]) > 45).map((t) => Math.round(Number(t[2]))));
     };
     const seen = draws.map((ends) => { drawChart(chart, chartOf(ends), 'light'); return read(ends); });
     resizeChart(chart, { width: width + 200, height: 320 });
@@ -56,13 +57,13 @@ describe('the names at the ends of the lines', () => {
 
   it('return to their lines once these part: a picture before leaves no trace', () => {
     const [alone] = heights(310, [90, 60, 30, 0]);
-    expect(alone).toEqual([58, 110, 163, BOTTOM]);
+    expect(alone).toEqual([75, 122, 169, BOTTOM]);
     expect(heights(310, [0, 0, 0, 0], [90, 60, 30, 0], [0, 0, 0, 0], [90, 60, 30, 0]).filter((_, i) => i % 2)).toEqual([alone, alone]);
   });
 
   it('keep the order of their lines when these end close together', () => {
     const [at] = heights(310, [100, 99, 98, 0]);
-    expect(at).toEqual([40, 54, 68, BOTTOM]);
+    expect(at).toEqual([59, 73, 87, BOTTOM]);
   });
 });
 
@@ -151,6 +152,80 @@ describe('the words of a chart', () => {
     expect(ends()).toBe(0);
     resizeChart(chart, { width: 900, height: 260 });
     expect(ends()).toBe(2);
+    chart.dispose();
+    // a size that comes after the chart was given up changes nothing
+    expect(() => resizeChart(chart, { width: 250, height: 260 })).not.toThrow();
+  });
+});
+
+describe('the tooltip of a chart', () => {
+  it('stays within its chart, however long its names are', () => {
+    const { tooltip } = chartOption({ title: 't', x: { label: 'x' }, y: { label: 'y' }, series: [] }, 'light');
+    expect(tooltip).toMatchObject({ confine: true, extraCssText: expect.stringContaining('max-width: 100%') });
+  });
+});
+
+describe('a chart of many series', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const KERNELS = ['Block merge sort', 'Binary insertion sort', 'Cartesian tree sort', 'Double selection sort', 'Exchange sort', 'Insertion sort', 'Library sort', 'Odd-even sort', 'Shellsort, Knuth\'s gaps', 'Strand sort', 'Tournament sort', 'Two-way insertion sort'];
+  const many = (n: number): Chart => ({ title: 't', x: { label: 'x' }, y: { label: 'y' }, series: KERNELS.slice(0, n).map((name, i) => ({ name, points: [[0, 0], [9, i]] })) });
+  /** A chart of 390 px's column with an element of its own on a page. */
+  const mount = (c: Chart, width = 310) => {
+    stubPage();
+    const el = new FakeEl('div'), panel = new FakeEl('div');
+    panel.append(el);
+    const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height: 288 });
+    vi.spyOn(chart, 'getDom').mockReturnValue(el as unknown as HTMLElement);
+    drawChart(chart, c, 'light');
+    const buttons = () => panel.kids[1]?.kids ?? [];
+    return { chart, el, panel, buttons, states: () => buttons().map((b) => b.getAttribute('aria-pressed')), svg: () => chart.renderToSVGString() };
+  };
+  const legend = (n: number, width: number, height: number) => chartOption(many(n), 'light', { width, height }).legend;
+
+  it('has its legend while that leaves the plot its place, on as many rows as it needs, and never pages', () => {
+    expect([legend(5, 900, 320), legend(5, 310, 288), legend(12, 310, 288), legend(12, 900, 320), legend(12, 900, 100)].map((l) => [l?.show, l?.type])).toEqual([[true, 'plain'], [true, 'plain'], [false, 'plain'], [true, 'plain'], [false, 'plain']]);
+    expect(legend(1, 310, 288)).toBeUndefined();
+  });
+
+  it('gives the plot the room of the legend it does not draw', () => {
+    const top = (n: number) => chartOption(many(n), 'light', { width: 310, height: 288 }).grid.top;
+    expect([top(1), top(2) >= 40, top(12)]).toEqual([16, true, 16]);
+  });
+
+  it('lists every name below, and a press hides its series until the next, also when the chart is drawn again', () => {
+    const { chart, buttons, states, svg } = mount(many(12));
+    expect(buttons().map((b) => b.textContent)).toEqual(KERNELS);
+    expect(buttons().map((b) => b.kids[0].style.borderColor).slice(6)).toEqual(['#6250d6', '#e34948', '#9ca3af', '#9ca3af', '#9ca3af', '#9ca3af']);
+    const lines = () => svg().match(/<path[^>]*stroke-width="2"/g)?.length;
+    const [all, second] = [lines()!, buttons()[1]];
+    second.fire('click');
+    expect([states().filter((x) => x === 'false').length, second.getAttribute('aria-pressed'), lines()]).toEqual([1, 'false', all - 1]);
+    drawChart(chart, many(12), 'dark');
+    expect([buttons()[1] === second, second.getAttribute('aria-pressed'), lines()]).toEqual([true, 'false', all - 1]);
+    second.fire('click');
+    expect([second.getAttribute('aria-pressed'), lines()]).toEqual(['true', all]);
+    chart.dispose();
+  });
+
+  it('brings a series forward while its name is pointed at', () => {
+    const { chart, buttons } = mount(many(12));
+    const asked = vi.spyOn(chart, 'dispatchAction');
+    const [seriesName, name] = [KERNELS[2], KERNELS[2]];
+    for (const type of ['pointerenter', 'pointerleave', 'click']) buttons()[2].fire(type);
+    // a press lets go of it first, or the other series would stay faded beside a hidden one
+    expect(asked.mock.calls.map(([a]) => a)).toMatchObject([{ type: 'highlight', seriesName }, { type: 'downplay', seriesName }, { type: 'downplay', seriesName }, { type: 'legendToggleSelect', name }]);
+    chart.dispose();
+  });
+
+  it('has no list once the chart is wide enough, or given up', () => {
+    const { chart, el, panel } = mount(many(12));
+    expect(panel.kids.length).toBe(2);
+    resizeChart(chart, { width: 900, height: 320 });
+    expect(panel.kids).toEqual([el]);
+    resizeChart(chart, { width: 310, height: 288 });
+    expect(panel.kids.length).toBe(2);
+    disposeChart(el as unknown as HTMLElement);
+    expect(panel.kids).toEqual([el]);
     chart.dispose();
   });
 });

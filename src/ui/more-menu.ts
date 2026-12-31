@@ -25,10 +25,14 @@ export const moreMenu = () => ({
   },
   show(this: Menu & { open: boolean; items(): HTMLElement[] }, key = 'Home') {
     this.open = true;
-    this.$nextTick(() => {
+    // the menu appears a frame after it opens, and a plate that draws slowly has few of them: an item
+    // takes no focus before it is seen
+    const enter = () => {
+      if (!this.open) return;
       const all = this.items();
-      all[itemAfter(key, -1, all.length) ?? 0]?.focus();
-    });
+      if (all.length) all[itemAfter(key, -1, all.length) ?? 0]!.focus(); else requestAnimationFrame(enter);
+    };
+    this.$nextTick(enter);
   },
   /** `back`: the focus returns to the button, unless what closed the menu took it elsewhere. */
   close(this: Menu & { open: boolean }, back = true) {
@@ -43,6 +47,9 @@ export const moreMenu = () => ({
     e.stopPropagation();
     if (e.key === 'Escape') { this.close(); return; }
     const all = this.items();
+    // Space activates every item of a menu; a browser does it for a button and scrolls the page for a link
+    const link = e.key === ' ' && all.find((i) => i === document.activeElement && i.tagName === 'A');
+    if (link) { e.preventDefault(); link.click(); return; }
     const to = this.open ? itemAfter(e.key, all.indexOf(document.activeElement as HTMLElement), all.length) : null;
     if (to !== null) { e.preventDefault(); all[to]!.focus(); } else if (!this.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();

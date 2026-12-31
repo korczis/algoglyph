@@ -50,6 +50,10 @@ const EXEMPT: { path: string; what: string; count: number; because: string }[] =
 /** The landing's install command, read before any script runs: the component's own HTML, byte for byte. */
 const INSTALL = blockFor('en')('claude mcp get algoglyph', 'shell', { label: 'Terminal', numbers: false }).trim();
 
+/** The hero's install line: the same block, its one line filled in by the page. */
+const HERO = blockFor('en')('x', 'shell', { label: 'Terminal', numbers: false, wrap: true, attrs: { 'data-landing-install-code': '' } }).trim()
+  .replace(/<code>.*<\/code>/, '<code><span class="ag-shell-line" x-text="install.line"></span></code>');
+
 /** Every finding in `files` (path to text), exemptions not yet applied. */
 export function scan(files: Record<string, string>): Finding[] {
   const out: Finding[] = [];
@@ -83,12 +87,13 @@ const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }
 const page = (): Record<string, string> => Object.fromEntries(
   // the build's own pages too: scripts/lib writes the papers, the blog and the static pages; its
   // audits (audit-*.mjs) read such markup and plant defects of it, and write no page
-  [...walk('src'), ...walk('scripts/lib').filter((p) => !/[\\/]audit-[^\\/]*$/.test(p)), 'index.html'].map((p) => [p.split('\\').join('/'), readFileSync(p, 'utf8').replace(p === 'index.html' ? INSTALL : '\0', '')]),
+  [...walk('src'), ...walk('scripts/lib').filter((p) => !/[\\/]audit-[^\\/]*$/.test(p)), 'index.html'].map((p) => [p.split('\\').join('/'), readFileSync(p, 'utf8').replace(p === 'index.html' ? INSTALL : '\0', '').replace(p === 'index.html' ? HERO : '\0', '')]),
 );
 
 describe('every code or Markdown surface uses the terminal shell', () => {
   it('writes the landing\'s install command as the component writes it', () => {
     expect(readFileSync('index.html', 'utf8')).toContain(INSTALL);
+    expect(readFileSync('index.html', 'utf8')).toContain(HERO);
     expect(COPY_SCRIPT).toMatch(/^<script>\(function copyOnClick\(doc\)/);
   });
 
@@ -109,7 +114,7 @@ describe('every code or Markdown surface uses the terminal shell', () => {
     const mounts = Object.keys(files).filter((p) => !SHELL.includes(p) && /\bmountShell\s*\(/.test(files[p])).sort();
     expect(mounts).toEqual(['src/ide/page.ts', 'src/ide/try.ts', 'src/landing/labs/mount.ts', 'src/mcp-routes/page.ts']);
     const blocks = Object.keys(files).filter((p) => !SHELL.includes(p) && /\bcodeBlock\s*\(/.test(files[p])).sort();
-    expect(blocks).toEqual(['src/flow/studio.ts', 'src/ide/hooks-panel.ts', 'src/livebook/views.ts', 'src/workflow/screen.ts']);
+    expect(blocks).toEqual(['src/flow/studio.ts', 'src/ide/hooks-panel.ts', 'src/ide/page.ts', 'src/livebook/views.ts', 'src/workflow/screen.ts']);
     const docs = Object.keys(files).filter((p) => !SHELL.includes(p) && /\brenderDoc\s*\(/.test(files[p])).sort();
     expect(docs).toEqual(['src/ide/page.ts', 'src/livebook/prose.ts']);
     expect(files['src/ide/markdown.ts']).toMatch(/codeBlockHtml\(/);

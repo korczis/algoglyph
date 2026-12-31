@@ -78,6 +78,8 @@ export interface BlockOptions {
   attrs?: Record<string, string>;
   /** Number the lines (the default); a one-line command reads better without. */
   numbers?: boolean;
+  /** Break a long line instead of scrolling it: a command is read whole. */
+  wrap?: boolean;
   /** The language of the block's own words; the page's by default (a page written by the build says it). */
   ui?: 'en' | 'cs';
 }
@@ -94,7 +96,7 @@ const COPY = { en: { copy: 'Copy', title: 'Copy the code' }, cs: { copy: 'Kopír
 export function codeBlockHtml(text: string, lang: Lang, opts: BlockOptions = {}): string {
   const attrs = Object.entries(opts.attrs ?? {}).map(([k, v]) => ` ${k}="${escapeHtml(v)}"`).join('');
   const w = COPY[opts.ui ?? PAGE_LANG];
-  const numbered = opts.numbers === false ? '' : ' data-shell-numbers';
+  const numbered = `${opts.numbers === false ? '' : ' data-shell-numbers'}${opts.wrap ? ' data-shell-wrap' : ''}`;
   return `<figure class="ag-shell ag-shell-block" data-shell-block data-shell-theme="auto" data-code-lang="${lang}">`
     + `<figcaption class="ag-shell-bar"><span class="ag-shell-dots" aria-hidden="true"><i></i><i></i><i></i></span>`
     + `<span class="ag-shell-label">${escapeHtml(opts.label ?? LANG_LABEL[lang])}</span>`

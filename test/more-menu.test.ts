@@ -38,6 +38,35 @@ describe('More', () => {
     vi.unstubAllGlobals();
   });
 
+  it('follows a link by Space, which would scroll the page, and leaves a button\'s Space to the browser', () => {
+    const { m, press, page, first, last } = menu();
+    const link = Object.assign(last, { tagName: 'A', click: vi.fn() });
+    m.show();
+    expect([press(' ').preventDefault.mock.calls.length, page.activeElement === first]).toEqual([0, true]);
+    press('End');
+    expect([press(' ').preventDefault.mock.calls.length, link.click.mock.calls.length]).toEqual([1, 1]);
+    vi.unstubAllGlobals();
+  });
+
+  it('gives the focus once the menu is seen, frames after it opened, and not after it closed again', () => {
+    const { m, page, first, last } = menu();
+    const frames: (() => void)[] = [];
+    vi.stubGlobal('requestAnimationFrame', (f: () => void) => frames.push(f));
+    for (const i of [first, last]) i.offsetParent = null;
+    m.show();
+    frames.shift()!();
+    expect([page.activeElement, frames.length]).toEqual([null, 1]);
+    first.offsetParent = {};
+    frames.shift()!();
+    expect([page.activeElement, frames.length]).toEqual([first, 0]);
+    first.offsetParent = null;
+    m.show();
+    m.open = false;
+    frames.shift()!();
+    expect(frames).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+
   it('opens from its button by the arrows, and Tab leaves it closed without taking the focus', () => {
     const { m, press, page, first, last } = menu();
     press('ArrowUp');

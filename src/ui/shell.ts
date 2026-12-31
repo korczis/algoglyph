@@ -253,6 +253,8 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
       jsonViews.get(f.id)?.destroy();
       jsonViews.set(f.id, mountJsonView(content, { text, title: f.path ?? f.label, fill: true, attrs: { 'data-shell-json': f.id, ...(f.attrs ?? {}) } }));
     } else {
+      // not codeBlockHtml: that block brings a bar and a Copy of its own, and a file already stands in the
+      // shell's frame, under fileBar, which names it, links it and copies it; the lines are the same ones
       const pre = h('pre', { class: 'ag-shell-code ag-shell-file', tabindex: 0, 'data-code-lang': f.lang, 'data-shell-numbers': '', 'aria-label': f.path ?? f.label, ...(f.attrs ?? {}) });
       pre.append(h('code'));
       pre.firstElementChild!.innerHTML = codeLinesHtml(text, f.lang);

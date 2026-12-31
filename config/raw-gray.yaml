@@ -1,6 +1,6 @@
 # raw-gray of config/doctrine.yaml, per file; it only falls. Written by node scripts/check-doctrine.mjs --write-counts.
 files:
-  index.html: 93
+  index.html: 88
   src/capability-coverage/page.ts: 7
   src/contract/graph-page.ts: 6
   src/contract/graph-view.ts: 2

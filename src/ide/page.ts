@@ -34,7 +34,7 @@ import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name
 import { docLang, ideQueryString, localeDocs, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
 import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
 import { mountJsonView, type JsonView } from '../ui/json-view';
-import { mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
+import { codeBlock, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
 import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
 
 import { BTN, BTN_PRIMARY, h, LINK, MUTED, PANEL_H, type Attrs } from './ui';
@@ -540,10 +540,10 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     inputView?.destroy();
     inputView = mountJsonView(inputHost, {
       text: input, editable: true, title: 'Input', maxHeight: '12rem', onRun: () => void run(),
-      onChange: (text) => { input = text; cliLine.textContent = runCommands(opts.id, rhaiPath, input).native; },
+      onChange: (text) => { input = text; cliHost.replaceChildren(command(runCommands(opts.id, rhaiPath, input).native, 'data-ide-cli')); },
     });
-    const cliLine = h('code', { class: 'block p-2 font-mono text-xs break-all bg-neutral-tertiary-soft rounded-lg', 'data-ide-cli': '' }, cmds.native);
-    const copyCli = h('button', { type: 'button', class: BTN, 'data-ide-copy-cli': '', onclick: () => void copyText(runCommands(opts.id, rhaiPath, input).native, copyCli, 'Copy command') }, 'Copy command');
+    const command = (text: string, hook: string) => codeBlock(text, 'shell', { label: 'Terminal', numbers: false, wrap: true, attrs: { [hook]: '' } });
+    const cliHost = h('div', {}, command(cmds.native, 'data-ide-cli'));
     const copyScript = h('button', { type: 'button', class: BTN, 'data-ide-copy-script': '', onclick: () => void copyText(`${active!.text}\n${rhaiDriver(hasCheck)}`, copyScript, 'Copy script') }, 'Copy script');
     runPanel.replaceChildren(
       h('div', { class: 'flex flex-wrap items-center gap-2 px-3 pt-2' }, h('h2', { class: 'text-xs font-semibold tracking-wide text-body-muted uppercase' }, 'Run'), runBtn, resetBtn, runState),
@@ -551,9 +551,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
         h('div', { class: 'min-w-0 space-y-2' },
           h('div', { class: 'flex flex-wrap items-center gap-1.5' }, h('span', { class: MUTED }, 'Input'), ...exBtns), inputHost,
           h('p', { class: MUTED }, 'Runs here: the edited script in the lab module (the Rust runtime compiled to wasm), op eval with input bound, as the native command below does.'),
-          cliLine, h('div', { class: 'flex flex-wrap gap-2' }, copyCli, copyScript),
+          cliHost, h('div', { class: 'flex flex-wrap gap-2' }, copyScript),
           h('p', { class: MUTED }, 'Save the copied script as ', h('code', {}, cmds.file), ' first. The registered package, unedited: '),
-          h('code', { class: 'block p-2 font-mono text-xs break-all bg-neutral-tertiary-soft rounded-lg', 'data-ide-cli-invoke': '' }, cmds.invoke)),
+          command(cmds.invoke, 'data-ide-cli-invoke')),
         h('div', { class: 'min-w-0 space-y-2' }, h('span', { class: MUTED }, 'Output'), errorBox, termHost)));
     terminal();
   }

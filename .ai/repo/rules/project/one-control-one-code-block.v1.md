@@ -30,6 +30,8 @@ not: twelve modules kept copies of the class lists, and nothing measured the pag
   and a toolbar never wraps over the canvas.
 - **One code block**, its words in the page's language, its Copy answered on every page that shows one
   and hidden in print and where scripts do not run.
+- **A file in the shell is not a block.** `mountShell` shows a file's lines (`codeLinesHtml`, the block's
+  own) in its tab, without the block's bar: the tab has one already, with the path, the links and Copy.
 - **What is judged** is defined in `scripts/lib/audit-targets.mjs`: what a control is, which box is its
   target and when a link is a word of a sentence. Pages are derived from the site's own links and its
   sitemap, never typed.

@@ -25,7 +25,7 @@ export const areaFile = (locale, area) => `${locale}/texts/${area}.json`;
 const SHOWN = new Set(['label', 'title', 'hint', 'name', 'aria-label', 'aria-description', 'aria-roledescription', 'alt', 'placeholder',
   'summary', 'note', 'detail', 'caption', 'prompt', 'xLabel', 'yLabel', 'text', 'why', 'reason', 'heading', 'description']);
 /** Properties and calls whose string is for the machine. */
-const MACHINE = new Set(['class', 'className', 'style', 'cssText', 'd', 'viewBox', 'font', 'transform', 'accept', 'rel', 'href', 'src', 'signature', 'code', 'example', 'sql', 'fragmentShader', 'vertexShader', 'content', 'pattern']);
+const MACHINE = new Set(['class', 'className', 'style', 'cssText', 'extraCssText', 'd', 'viewBox', 'font', 'transform', 'accept', 'rel', 'href', 'src', 'signature', 'code', 'example', 'sql', 'fragmentShader', 'vertexShader', 'content', 'pattern']);
 const MACHINE_CALLS = /^(querySelector(All)?|closest|matches|log|warn|error|debug|importScripts|RegExp|fetch|getItem|setItem|test|exec|match|replace(All)?|split|join|startsWith|endsWith|includes|indexOf|localeCompare|createElement|addEventListener|getContext|createShader|matchMedia|getPropertyValue|setProperty|.*Error)$/;
 /** Tailwind classes, paths and code: strings with spaces that are no sentence. */
 const CODE = /^(?=\S+-)(?:(?:(?:fill|stroke|text|bg|border)-(?:none|gray|heading|body(?:-subtle|-strong|-muted)?|(?:neutral|default)-[a-z-]+)|border)(?:\s+|$))+$|\bclass="|^(?:btn|field)\S*(?: (?:btn|field)-\S+)+$|^(?:(?:flex|grid|block|hidden|absolute|relative|fixed|sticky|static|truncate|uppercase|underline|italic)(?:\s+|$))+$|(?:^|\s)(?:inline-flex|sr-only|rounded(?:-\S+)?|(?:dark|hover|focus|sm|md|lg|xl|group-\w+|disabled):\S+|-?(?:p|m|w|h|z|text|bg|border|gap|px|py|pt|pb|pl|pr|mt|mb|ml|mr|mx|my|min-w|max-w|min-h|max-h|items|justify|overflow|font|leading|tracking|shrink|grow|whitespace|pointer-events|inset|top|left|right|bottom|space-[xy]|divide|opacity|cursor|select|object|self|grid-cols|col-span)-(?:\d[\w./]*|\[[^\]]+\]|px|full|auto|none|xs|sm|md|lg|xl|center|start|end|between|stretch|baseline|hidden|scroll|nowrap|pre|mono|sans|medium|semibold|bold|tight|snug|relaxed|wide|screen|pointer|cover|contain|left|right|default|[a-z]+-\d{2,3}(?:\/\d+)?|x-auto|y-auto))(?:\s|$)|[{};]\s*\n|=>|^\s*(?:let|const|fn|SELECT|precision|uniform)\s|^\w+\(\S*\)$|[=({,]\s*$.*=|\b\w+-width=|marker-end=|data-\w+=|\$\{|===|&&|\breturn \w+;|^(?!\p{Lu}\p{Ll}+\.$)[\w./-]+$(?<=[/_.].*)/u;
@@ -160,12 +160,13 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
       if (!worded(own) || CODE.test(key) || (!shown && !/\p{L}{2,}\S* \S*\p{L}{2,}/u.test(own) && !/\{\d+\} \p{L}{3,}|\p{L}{3,}:? \{\d+\}/u.test(key))) continue;
       if (/^#|^\.{0,2}\/\S+$|^\{"|^#\{|^curl |\bfor \w+ in \w+\[|^\w+(?:_\{\d+\}|\{\d+\}_)\w*$|sans-serif|^\w+\.\w+\(/.test(key)) continue;
       if (/^[a-z]+(?:[-:/._][a-z0-9]+)+$/i.test(own) && !(shown && /^\p{Lu}\p{Ll}+-\p{Ll}+$/u.test(own))) continue; // an id, a file, a data key
-      if (/^[\w.-]+\/$/.test(key)) continue; // a folder
+      if (/^[\w.-]+\/$|^data-[\w-]+(?: data-[\w-]+)*$/.test(key)) continue; // a folder, attributes of the markup
       found.add(key);
       const c = /\{\d+\}/.test(key) ? filled(node).map(control).find(Boolean) : undefined;
       if (c) raw.set(key, c);
     }
   };
+  const bilingual = (n) => n?.type === 'ObjectExpression' && ['en', 'cs'].every((l) => n.properties.some((p) => p.key?.name === l));
   const walk = (node, shown) => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) { for (const x of node) walk(x, shown); return; }
@@ -179,9 +180,9 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
     }
     if (node.type === 'TaggedTemplateExpression') return;
     // words written in both languages side by side ({ en: …, cs: … }) are no debt
-    if (node.type === 'ObjectExpression' && ['en', 'cs'].every((l) => node.properties.some((p) => p.key?.name === l))) return;
+    if (bilingual(node)) return;
     // a table of labels (SHAPE_LABELS, KEY_NAMES) says each of its words
-    if (node.type === 'VariableDeclarator' && /(?:LABELS?|_NAMES)$/.test(node.id.name ?? '') && strip(node.init)?.type === 'ObjectExpression') {
+    if (node.type === 'VariableDeclarator' && /(?:LABELS?|_NAMES)$/.test(node.id.name ?? '') && strip(node.init)?.type === 'ObjectExpression' && !bilingual(strip(node.init))) {
       // a value of several words, drag: ['Drag', 'drag across the picture'], says each
       for (const p of strip(node.init).properties) { const v = strip(p.value ?? p); for (const x of v.type === 'ArrayExpression' ? v.elements : [v]) walk(x, true); }
       return;

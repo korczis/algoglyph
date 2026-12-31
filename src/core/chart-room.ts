@@ -1,6 +1,7 @@
 // The room a chart's words take: the names at the ends of its lines, its legend and its axes' names. A
 // name that would run past the chart's edge is given its room or, where that would leave the plot too
-// little, moves into the legend; an axis's name longer than its side is broken into lines.
+// little, moves into the legend; an axis's name longer than its side is broken into lines. A legend that
+// would take the plot's place becomes a list below the chart (src/ui/series-names.ts).
 import { wrapLines } from './wrap';
 
 type Measure = (s: string) => number;
@@ -12,6 +13,8 @@ const NAMES = 96;
 const BARE = 24;
 /** The most of a chart's width its lines' names may take; past it they go to the legend. */
 const SHARE = 0.42;
+/** The most of a chart's height its legend may take; past it the names go below the chart. */
+const LEGEND_SHARE = 0.3;
 /** From a line's end to its name, and from the name to the edge. */
 const AIR = 8;
 /** ECharts' own padding round a legend, its mark with the gap to the text, and the gap between two items. */
@@ -25,8 +28,8 @@ export interface Room {
   grid: { left: number; right: number; top: number; bottom: number };
   /** Whether the names stand at the ends of the lines. */
   ends: boolean;
-  /** The legend: none, one row that is paged, or as many rows as its names take, each name in its lines. */
-  legend: 'none' | 'paged' | 'rows';
+  /** The legend: none, the rows its names take, each name in its lines, or a list below the chart. */
+  legend: 'none' | 'rows' | 'list';
   names: string[];
   x: string;
   y: string;
@@ -51,10 +54,11 @@ export function chartRoom(c: { names: string[]; ending: string[]; x: string; y: 
   const few = c.names.length <= 4;
   const ends = c.ending.length > 0 && need <= size.width * SHARE;
   const moved = c.ending.length > 0 && !ends;
-  const legend = moved ? 'rows' : c.names.length >= 2 ? 'paged' : 'none';
   const inside = size.width - 2 * PAD;
-  const names = moved ? c.names.map((n) => wrapLines(n, inside - MARK - PAD, measure).join('\n')) : c.names;
-  const top = moved ? PAD + legendHeight(names, inside, measure) + 16 : legend === 'paged' ? 40 : 16;
+  const names = c.names.map((n) => wrapLines(n, inside - MARK - PAD, measure).join('\n'));
+  const rows = legendHeight(names, inside, measure);
+  const legend = !moved && names.length < 2 ? 'none' : rows > size.height * LEGEND_SHARE ? 'list' : 'rows';
+  const top = legend === 'rows' ? Math.max(moved ? 0 : 40, PAD + rows + 16) : 16;
   const right = moved ? BARE : ends ? Math.max(NAMES, need) : few ? NAMES : 16;
   // an axis's name stands at the middle of its side, so it may pass the plot by the nearer edge on both
   const yLines = wrapLines(c.y, size.height - top - BOTTOM + 2 * Math.min(top, BOTTOM) - AIR, measure);
