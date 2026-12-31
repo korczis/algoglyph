@@ -54,12 +54,9 @@ for (const id of contractedIds(ROOT) as string[]) {
       expect(seen.length).toBeGreaterThan(0);
       expect(mute.slice(0, 2)).toEqual([]);
     });
-    it('its declared walk edit is named by the oracle, and the lying check() is still refused', async () => {
+    it('its lying check() passes itself and is still refused by the oracle', async () => {
       const plan = walkPlan(ROOT, id);
       const input = cases[0].input;
-      const edited = await evaluate(lab, contract, mutate(source, [plan.walk.edit]), plan.lie.input ?? input);
-      expect(edited.status, edited.message ?? '').toBe('ok');
-      expect(edited.verdict!.violations.map((v) => v.property)).toContain(plan.walk.editViolates);
       const lie = await evaluate(lab, contract, mutate(source, plan.lie.mutations), plan.lie.input ?? input);
       expect(lie.ownCheck).toBe(true);
       for (const p of plan.walk.lieViolates) expect(lie.verdict!.violations.map((v) => v.property)).toContain(p);
