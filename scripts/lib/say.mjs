@@ -14,6 +14,7 @@ import { PROPERTIES } from '../../src/contract/registry.mjs';
 import { fp, parseLocale } from './i18n.mjs';
 import { lostFigures, tightPercents } from './kept-figures.mjs';
 import { reached } from './reached.mjs';
+import { rustTexts } from './rust-texts.mjs';
 import { english, Say, tidy, worded } from '../../src/core/say.ts';
 
 export const TEXTS_DIR = (locale) => `catalogue/i18n/${locale}/texts`;
@@ -157,9 +158,10 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
   const put = (node, shown) => {
     for (const key of says(node).map(keyOf).flatMap(segments)) {
       const own = bare(key);
-      if (!worded(own) || CODE.test(key) || (!shown && !/\p{L}{2,}\S* \S*\p{L}{2,}/u.test(own) && !/\{\d+\} \p{L}{3,}|\p{L}{3,}:? \{\d+\}/u.test(key))) continue;
+      if (!worded(own) || (CODE.test(key) && !(shown && /^[a-z]+$/.test(key))) || // a label 'grid' is a word, a class 'grid' is not shown
+        (!shown && !/\p{L}{2,}\S* \S*\p{L}{2,}/u.test(own) && !/\{\d+\} \p{L}{3,}|\p{L}{3,}:? \{\d+\}/u.test(key))) continue;
       if (/^#|^\.{0,2}\/\S+$|^\{"|^#\{|^curl |\bfor \w+ in \w+\[|^\w+(?:_\{\d+\}|\{\d+\}_)\w*$|sans-serif|^\w+\.\w+\(/.test(key)) continue;
-      if (/^[a-z]+(?:[-:/._][a-z0-9]+)+$/i.test(own) && !(shown && /^\p{Lu}\p{Ll}+-\p{Ll}+$/u.test(own))) continue; // an id, a file, a data key
+      if (/^[a-z]+(?:[-:/._][a-z0-9]+)+$/i.test(own) && !(shown && /^\p{Lu}\p{Ll}*-\p{Ll}+$/u.test(own))) continue; // an id, a file, a data key
       if (/^[\w.-]+\/$|^data-[\w-]+(?: data-[\w-]+)*$/.test(key)) continue; // a folder, attributes of the markup
       found.add(key);
       const c = /\{\d+\}/.test(key) ? filled(node).map(control).find(Boolean) : undefined;
@@ -182,7 +184,7 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
     // words written in both languages side by side ({ en: …, cs: … }) are no debt
     if (bilingual(node)) return;
     // a table of labels (SHAPE_LABELS, KEY_NAMES) says each of its words
-    if (node.type === 'VariableDeclarator' && /(?:LABELS?|_NAMES)$/.test(node.id.name ?? '') && strip(node.init)?.type === 'ObjectExpression' && !bilingual(strip(node.init))) {
+    if (node.type === 'VariableDeclarator' && /(?:LABELS?|_NAMES)$|^R$/.test(node.id.name ?? '') && strip(node.init)?.type === 'ObjectExpression' && !bilingual(strip(node.init))) {
       // a value of several words, drag: ['Drag', 'drag across the picture'], says each
       for (const p of strip(node.init).properties) { const v = strip(p.value ?? p); for (const x of v.type === 'ArrayExpression' ? v.elements : [v]) walk(x, true); }
       return;
@@ -201,8 +203,12 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
       const k = node.key.name ?? node.key.value;
       if (node.computed) walk(node.key, false);
       if (MACHINE.has(k)) return;
-      // the readouts of a plate's counts: { cmp: 'Comparisons' }
-      if (k === 'counters' && strip(node.value)?.type === 'ObjectExpression') {
+      // the readouts of a plate's counts, { cmp: 'Comparisons' } or [['cmp', 'Comparisons']], and what a kernel calls its sets
+      if (k === 'counters' && strip(node.value)?.type === 'ArrayExpression') {
+        for (const x of strip(node.value).elements) { const e = strip(x); if (e?.type === 'ArrayExpression') e.elements.slice(1).forEach((y) => walk(y, true)); else walk(e, false); }
+        return;
+      }
+      if (/^(?:counters|names)$/.test(k) && strip(node.value)?.type === 'ObjectExpression') {
         for (const p of strip(node.value).properties) walk(p.value ?? p, true);
         return;
       }
@@ -214,7 +220,7 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
       const name = c?.name ?? c?.property?.name ?? '';
       walk(node.callee, false);
       if (MACHINE_CALLS.test(name)) { for (const a of node.arguments) if (/Function/.test(strip(a)?.type ?? '')) walk(a, false); return; }
-      node.arguments.forEach((a, i) => walk(a, (name === 'h' && i >= 2) || (/^(fillText|text)$/.test(name) && i === 0) || (name === 'setAttribute' && i === 1 && SHOWN.has(text(node.arguments[0]))) || (name === 'stat' && i === 0)));
+      node.arguments.forEach((a, i) => walk(a, (name === 'h' && i >= 2) || (/^(fillText|text)$/.test(name) && i === 0) || (name === 'setAttribute' && i === 1 && SHOWN.has(text(node.arguments[0]))) || (name === 'stat' && i === 0) || (name === 'add' && i === 0 && /meter/i.test(strip(c.object)?.name ?? strip(c.object)?.property?.name ?? ''))));
       return;
     }
     if (node.type === 'AssignmentExpression') {
@@ -262,6 +268,13 @@ export function catalogueTexts(root, wingOf) {
       if (raw.has(key)) (at.raw ??= []).push([file, raw.get(key)]);
       all.set(key, at);
     }
+  }
+  for (const [file, id, said] of rustTexts(root)) for (const key of said) {
+    if (!worded(bare(key))) continue;
+    const at = all.get(key) ?? { areas: new Set(), files: [] };
+    at.areas.add(wingOf(id) ?? 'sorting');
+    at.files.push(file);
+    all.set(key, at);
   }
   return all;
 }
@@ -481,6 +494,56 @@ export function judgeShown(seen, { owed, shown, prose = '' }) {
   // a caption may name what it shows first, "Zkusit: <title>"
   const ofProse = (t) => prose.includes(plain(t)) || (t.includes(': ') && prose.includes(plain(t.slice(t.indexOf(': ') + 2))));
   return seen.filter(({ text }) => !text.replace(/^[✓✗●•▶→:] /u, '').split(' · ').every((t) => !english(t) || (prose && ofProse(t)) || names.say(t) !== undefined || shapes.has(shape(t))));
+}
+
+export const NAMES_FILE = 'shown-names.txt';
+/** Texts that read alike in both languages by their form, each with its reason. */
+const ALIKE = [
+  [/^\(?(?=\S*[\w$][._/:@]\w)[^\s()]+\)?(?: v\d+\)?)?$/, 'a file, an address or an id'],
+  [/^[a-z]+(?:_[a-z0-9]+)+$|^[0-9a-f]{12,}$/, 'an identifier or a digest'],
+  [/^[\w.-]+ ❯$/, 'a prompt'],
+  [/^(?:[a-zA-Z]\w* [\w./-]+, )*seed \d+$/, 'the parameters of a run, as its link names them'],
+  [/^[^\p{L}\d]{0,3}\d[\d.,\s]*(?:[\p{L}%°µ/²³·]{0,3}|dBFS)$/u, 'a number and its unit'],
+  [/^\w+<.*>$|^\S+ ← \S+ \(\w+\)$/, 'a type or a binding of the flow'],
+  [/^(?:log|max|min|(?<!\p{L})\p{L}(?!\p{L})|[^\p{L}])+$/u, 'a formula'],
+];
+export const TAGS_FILE = 'tags.txt';
+/** The tags in a locale: tag -> its words, one "tag = words" a line. */
+export const readTags = (s) => new Map(readOwed(s).map((l) => { const at = l.indexOf(' = '); return at < 1 ? [l, ''] : [l.slice(0, at), l.slice(at + 3)]; }));
+const liveTags = (model) => new Set(model.entries.filter((e) => e.status === 'live').flatMap((e) => e.tags ?? []));
+/** Every tag a live entry carries has its words, and no line is left of a tag that went. */
+export function judgeTags(model, tags) {
+  const live = liveTags(model);
+  return [...[...live.keys()].filter((t) => !tags.get(t)).map((t) => ({ code: 'missing', where: TAGS_FILE, message: `the tag ${JSON.stringify(t)} has no words` })),
+    ...[...tags.keys()].filter((t) => !live.has(t)).map((t) => ({ code: 'orphan', where: TAGS_FILE, message: `no live entry carries the tag ${JSON.stringify(t)}` }))];
+}
+/** wing -> its entries' tags in the locale. */
+export function tagTexts(model, tags) {
+  const out = {};
+  for (const e of model.entries) if (e.status === 'live') for (const t of e.tags ?? []) if (tags.get(t)) (out[e.taxonomy.split('/')[0]] ??= {})[t] = tags.get(t);
+  return out;
+}
+
+/** The names file: one "text = reason" a line; a line without a reason is refused. */
+export function readNames(s) {
+  const out = new Map();
+  for (const l of readOwed(s)) {
+    const at = l.lastIndexOf(' = ');
+    if (at < 1 || l.length < at + 8) throw new Error(`${NAMES_FILE}: ${JSON.stringify(l)} gives no reason`);
+    out.set(l.slice(0, at), l.slice(at + 3));
+  }
+  return out;
+}
+/**
+ * The texts and accessible names of a page that its English twin shows letter for letter, and that
+ * nobody says are alike: neither a table (`same`), nor their form, nor the names file. A single word
+ * counts, so "Copy" on a Czech page is found where no function word gives it away.
+ */
+export function judgeAlike(seen, twin, { same, names }) {
+  const there = new Set(twin.map((x) => x.text));
+  const known = new Say(Object.fromEntries(same.map((k) => [k, `${k}\u200b`])));
+  const alike = (t) => !worded(t) || names.has(t) || ALIKE.some(([form]) => form.test(t)) || known.say(t) !== undefined;
+  return seen.filter(({ text }) => there.has(text) && !names.has(text) && !text.split(' · ').every(alike));
 }
 
 /** The tables the site ships: area -> { English: translation }, `same` texts included so they are known. */

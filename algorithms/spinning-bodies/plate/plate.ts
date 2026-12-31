@@ -54,7 +54,7 @@ export const spinningBodies: PlateCode = {
   aspect: 16 / 10,
   params: [
     {
-      kind: 'select', key: 'body', label: 'Body', value: 'box', rebuild: true,
+      kind: 'select', key: 'body', label: 'Rigid body', value: 'box', rebuild: true,
       options: [
         { value: 'box', label: 'A box with three unequal moments (free)' },
         { value: 'disc', label: 'A thin disc, the wobbling plate (free)' },

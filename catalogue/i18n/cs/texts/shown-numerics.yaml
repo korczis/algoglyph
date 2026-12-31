@@ -4,6 +4,11 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "{0} at h = {1}": "{0} při h = {1}"
+  "Karatsuba n^{0}, schoolbook n^{1}": "Karacuba n^{0}, školní násobení n^{1}"
+  "integers 2 .. {0}": "celá čísla 2 .. {0}"
+  "Swarm best": "Nejlepší z hejna"
+  "Annealing best": "Nejlepší z žíhání"
   The seed reseeds the 55-word table; the run draws its numbers step by step, the table's two taps outlined as they walk, each number against the next, and the lowest bits row by row.: Semínko znovu naplní tabulku 55 slov; běh losuje čísla krok po kroku, dva odběry tabulky jsou při postupu orámované, každé číslo se kreslí proti dalšímu a nejnižší bity řádek po řádku.
   The table holds the last 55 outputs; each new number is the sum of the words 24 and 55 places back, modulo 2^30, written over the oldest. The outlined cells are the two taps as they walk around the table.: Tabulka drží posledních 55 výstupů; každé nové číslo je součet slov o 24 a 55 míst zpět modulo 2^30 a zapíše se přes nejstarší. Orámovaná políčka jsou oba odběry, jak tabulkou obcházejí.
   The lowest bits do not depend on carries, so they obey b_n = b_{n−24} ⊕ b_{n−55}, a linear feedback shift register whose trinomial x^55 + x^24 + 1 is primitive; the readout checks that relation on every output. The pairs panel shows no lattice of the kind a linear congruential generator draws.: Nejnižší bity nezávisejí na přenosech, takže splňují b_n = b_{n−24} ⊕ b_{n−55}, tedy posuvný registr s lineární zpětnou vazbou, jehož trojčlen x^55 + x^24 + 1 je primitivní; údaj tento vztah ověřuje na každém výstupu. Panel dvojic neukazuje žádnou mřížku, jakou kreslí lineární kongruentní generátor.

@@ -9,8 +9,11 @@ import { type Inputs, saidInputs } from '../src/core/inputs';
 import { areasOf, cut, czechNumber, english, form, holdP5, said, Say, setPage } from '../src/core/say';
 import { holdCanvas, turned } from '../src/core/say-page';
 import { wrapLines } from '../src/core/wrap';
+import { expectationText, setupText } from '../src/core/claims';
 // @ts-expect-error a plain module without types
-import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, judgeDebt, judgeShown, judgeTexts, packageTexts, readDebt, readTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords } from '../scripts/lib/say.mjs';
+import { phases, rustTexts } from '../scripts/lib/rust-texts.mjs';
+// @ts-expect-error a plain module without types
+import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, judgeAlike, judgeDebt, judgeShown, judgeTexts, packageTexts, readDebt, readNames, readTags, readTexts, tagTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords } from '../scripts/lib/say.mjs';
 
 afterEach(() => setPage(null));
 const hard = '\u00a0';
@@ -37,6 +40,29 @@ describe('the lookup', () => {
     expect(turned(say, own.out)).toBeUndefined(); // its own output, seen in another place
     expect(turned(say, ' ')).toBeUndefined();
     expect(turned(say, 'Pick a start')).toEqual({ en: 'Pick a start', out: 'Pick a start', hit: false });
+  });
+  it('says a text again once a later table knows more of its words', () => {
+    const say = new Say({ '{0} for every vertex': '{0} pro každý vrchol' });
+    const en = 'mean swaps for every vertex';
+    const half = turned(say, en)!;
+    expect(half.out).toBe('mean swaps pro každý vrchol');
+    say.add({ 'mean swaps': 'průměr výměn' });
+    expect(turned(say, half.out, half)!.out).toBe('průměr výměn pro každý vrchol');
+  });
+  it('splits a claim, a step or a series only where each name in it is known', () => {
+    const say = new Say({ '{0} within ±{1}': '{0} s odchylkou do ±{1}', '{0} minus {1}': '{0} minus {1}', '{0} of {1}: {2}': '{0} z {1}: {2}', 'insert {0}': 'vložit {0}', 'expected {0}': 'očekáváno {0}',
+      '{0} steps/s': '{0} {0?krok|kroky|kroků|kroku}/s', 'mean swaps per run': 'průměr výměn na běh', 'expected swaps (exact Markov chain)': 'očekávané výměny (přesný Markovův řetězec)' });
+    expect(say.say('mean swaps per run minus expected swaps (exact Markov chain) within ±33')).toBe('průměr výměn na běh minus očekávané výměny (přesný Markovův řetězec) s odchylkou do ±33');
+    expect(say.say('mean swaps per run minus something else within ±33')).toBeUndefined();
+    expect(say.say('9 of 62: insert bbee')).toBe('9 z 62: vložit bbee');
+    expect(say.say('9 of 62: a word nobody knows')).toBeUndefined();
+    expect(say.say('×1 · 30.0 steps/s')).toBe('×1 · 30,0 kroků/s'); // the dot joins two texts
+  });
+  it('knows a label that a heading begins with a capital, and writes a number with a compound unit', () => {
+    const say = new Say({ taps: 'koeficienty' });
+    expect(say.say('Taps')).toBe('Koeficienty');
+    expect(say.say('TAPS')).toBeUndefined();
+    expect(say.say('164.73 mrad/s')).toBe('164,73 mrad/s');
   });
   it('puts the space of a per cent into a reading that stands alone', () => {
     const say = new Say({ 'the {0} interval': '{0} interval' });
@@ -211,7 +237,45 @@ describe('a planned entry', () => {
   });
 });
 
+describe('values by the letter of their quantity', () => {
+  const say = new Say({ Quality: 'Kvalita' });
+  it('writes each number the Czech way', () => {
+    expect(say.say('f 0.0545, k 0.0620')).toBe('f 0,0545; k 0,0620');
+    expect(say.say('Quality 0.400, k 0.200')).toBe('Kvalita 0,400; k 0,200');
+    expect(say.say('n 0.5, seed 7')).toBeUndefined();
+  });
+});
+
+describe('the tables a plate loads', () => {
+  // @ts-expect-error a plain module without types
+  const files = async (): Promise<Map<string, string>> => (await import('../scripts/lib/vite-locales.mjs')).localeFiles('.', 'cs');
+  it('tell every claim of every live plate in Czech, and no word of theirs is another text\'s Czech', async () => {
+    const F = await files();
+    const shared = JSON.parse(/__ALGOGLYPH_TEXTS__=(.*);\n/.exec(F.get('assets/catalogue-cs.js')!)![1]);
+    const run = /^(?:[a-zA-Z]\w* [\w./-]+, )*seed \d+$/; // a run's parameters, as its link names them
+    const left: string[] = []; const clash = new Set<string>(); let told = 0;
+    for (const e of CATALOGUE.entries.filter((x) => x.status === 'live')) {
+      const say = new Say(shared); const all: Record<string, string> = { ...shared };
+      for (const a of areasOf('plate', e.path[0], false, e.id)) { const t = F.get(`cs/texts/${a}.json`); if (t) { say.add(JSON.parse(t)); Object.assign(all, JSON.parse(t)); } }
+      const out = new Set(Object.values(all));
+      for (const [k, v] of Object.entries(all)) if (k !== v && out.has(k)) clash.add(k);
+      for (const c of e.claims ?? []) for (const s of [expectationText(c), setupText(c)]) { told += 1; if (/\p{L}{3}/u.test(s) && !run.test(s) && say.say(s) === undefined) left.push(`${e.id}: ${s}`); }
+    }
+    expect(told).toBeGreaterThan(3000);
+    expect(left).toEqual([]);
+    expect([...clash]).toEqual([]);
+  }, 120_000);
+});
+
 describe('the texts the code declares', () => {
+  it('reads the phases a Rust kernel reaches, and none of its tests', () => {
+    expect([...phases('t.phase("merge"); t.phase(&format!("gap {gap}: {} of (n)", x(1))); t.phase(if a { "even" } else { "odd" });\n#[cfg(test)] t.phase("not this");')]).toEqual(['merge', 'gap {0}: {1} of (n)', 'even', 'odd']);
+    expect(rustTexts('.').length).toBeGreaterThan(80);
+    expect(rustTexts('test/none')).toEqual([]);
+  });
+  it('reads the single words of counters, of a kernel\'s sets, of a meter and of a plate\'s readouts', () => {
+    expect(of("const k = { counters: [['iter', 'Bearings']], names: { done: 'Matched' } }; meter?.add('Turns', n); set.add('left'); const R = { level: 'S-meter' };")).toEqual(['Bearings', 'Matched', 'S-meter', 'Turns']);
+  });
   const of = (code: string) => [...declared(code)].sort();
   it('reads labels, sentences, templates and children, and no class, id, path or error', () => {
     expect(of(`import x from 'some words here';
@@ -222,6 +286,9 @@ describe('the texts the code declares', () => {
       const f = 'src/core/say.ts'; const t = \`left \${n} of \${m} rows\` as string; const u = 'joined ' + n + ' words';
       ctx.fillText('Heap', 1, 2); const q = (a && 'both of them') || 'neither of them';`)).toEqual(
       ['Close', 'Done', 'Heap', 'Pick', 'Point at it', 'Speed', 'a start', 'an end', 'both of them', 'joined {0} words', 'left {0} of {1} rows', 'neither of them']);
+  });
+  it('reads a label that is also the name of a class, and not the class', () => {
+    expect(of("const a = { label: 'grid', value: 1 }; h('div', { class: 'grid' }); const m = pick('grid');")).toEqual(['grid']);
   });
   it('gives a text for each word a hole can be, and one hole for neighbouring values', () => {
     expect(of("const a = `${n} ${n === 1 ? 'step' : 'steps'} taken`; const b = `${x}${y} of them left`;")).toEqual(['{0} of them left', '{0} step taken', '{0} steps taken']);
@@ -399,5 +466,17 @@ describe('texts that come from data', () => {
     const titles = toolTitles(process.cwd(), new Map([['dijkstra', { title: 'Dijkstrův algoritmus' }]]));
     expect(titles).toEqual({ "Dijkstra's algorithm": 'Dijkstrův algoritmus' });
     expect(toolTitles('/nowhere', new Map())).toEqual({});
+  });
+  it('holds a Czech page against its English twin, a single word too', () => {
+    const page = (...l: string[]) => l.map((text) => ({ text, where: 'button' }));
+    const known = { same: ['{0} Hz', 'Model'], names: readNames('# why\nDijkstra = a person\'s name\n') };
+    const all = page('Copy', 'Kopírovat', 'Model', '440 Hz', 'Dijkstra', 'src/core/say.ts', 'n log² n', 'mcp ❯', 'Points<1, 1>', 'Model · Dijkstra', 'Model · Copy');
+    expect(judgeAlike(all, all.filter((x) => x.text !== 'Kopírovat'), known).map((x: { text: string }) => x.text)).toEqual(['Copy', 'Model · Copy']);
+    expect(judgeAlike(all, [], known)).toEqual([]);
+    expect(() => readNames('Copy')).toThrow('gives no reason');
+  });
+  it('gives a wing the words of its own tags', () => {
+    const model = { entries: [{ status: 'live', taxonomy: 'sorting/heap', tags: ['heap', 'bfs'] }, { status: 'planned', taxonomy: 'graphs', tags: ['heap'] }] };
+    expect(tagTexts(model, readTags('# tags\nheap = halda\nbfs = bfs'))).toEqual({ sorting: { heap: 'halda', bfs: 'bfs' } });
   });
 });

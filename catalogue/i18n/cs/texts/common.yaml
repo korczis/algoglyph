@@ -85,7 +85,8 @@ texts:
   recursion: rekurze
   Cell size (px): Velikost buňky (px)
   steps this frame: kroky v tomto snímku
-  "{0}×{1} (torus), cells {2}": "{0}×{1} (torus), buněk {2}"
+  "{0}×{1} (torus), cells {2}": "{0}×{1} (torus), buňka {2}"
+  grid: mřížka
   Start: Začátek
   Function: Funkce
   ideal: ideál
@@ -227,6 +228,7 @@ texts:
   Output: Výstup
   Copied: Zkopírováno
   Terminal: Terminál
+  "Block {0} ({1})": Blok {0} ({1})
   Copy refused: Kopírování odmítnuto
   Orientation tests: Testy orientace
   Distance computations: Výpočty vzdálenosti

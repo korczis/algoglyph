@@ -4,6 +4,12 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "hips {0}": "boky {0}"
+  "trunk {0}": "trup {0}"
+  "upper arm {0}": "paže {0}"
+  "forearm {0} ms": "předloktí {0} ms"
+  "{0} ms a bit (true {1})": "{0} ms na bit (skutečnost {1})"
+  "{0} ms (true {1})": "{0} ms (skutečnost {1})"
   Both fill a matrix by dynamic programming over two sequences with steps right, up and diagonally; edit distance counts discrete edits, time warping adds up the distance between the values it pairs.: Obojí vyplňuje matici dynamickým programováním nad dvěma posloupnostmi s kroky doprava, nahoru a po diagonále; editační vzdálenost počítá jednotlivé úpravy, borcení času sčítá vzdálenost hodnot, které spáruje.
   Cross-correlation finds one shift that aligns two signals; time warping finds a shift for every sample, so it can follow a tempo that changes along the way.: Křížová korelace najde jeden posun, který zarovná dva signály; borcení času najde posun pro každý vzorek, takže dokáže sledovat tempo, které se cestou mění.
   The template is the elbow angle of a straight punch, the movement that plate builds from the hips out.: Předlohou je úhel v lokti při přímém úderu, tedy pohyb, který ona tabule staví od boků ven.
@@ -311,3 +317,5 @@ texts:
   A tracker that loses the arm: Sledování, které ztrácí paži
   A fifth of the frames repeat the last angle, in bursts. Which counter cares?: Pětina snímků opakuje poslední úhel, v dávkách. Kterému počítadlu to vadí?
   The punch detector is the same idea as the repetition counter, an on line, an off line and a state, applied to a speed instead of an angle.: Detektor úderu je táž myšlenka jako počítadlo opakování, spínací hranice, vypínací hranice a stav, použitá na rychlost místo úhlu.
+same:
+  - "{0} ms ± {1} ms"

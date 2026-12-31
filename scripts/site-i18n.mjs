@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { mapHtml, texts } from './lib/html-i18n.mjs';
 import { CODES, DIR, fingerprint, format, judge, LOCALE_DIR, LOCALES, localise, packageTitle, PIVOT, readLocale, readUi, UI_FILE, units } from './lib/site-i18n.mjs';
-import { areaFile, CATALOGUE_FILE, catalogueDebt, catalogueTexts, declared, judgeDebt, judgeFigures, judgeTexts, OWED_FILE, packageTexts, readDebt, readOwed, readTexts, SHOWN_FILE, tables, TEXT_CODES, TEXTS_DIR } from './lib/say.mjs';
+import { areaFile, CATALOGUE_FILE, catalogueDebt, catalogueTexts, declared, judgeDebt, judgeFigures, judgeTags, judgeTexts, OWED_FILE, packageTexts, readDebt, readOwed, readTags, readTexts, SHOWN_FILE, tables, TAGS_FILE, TEXT_CODES, TEXTS_DIR } from './lib/say.mjs';
 import { judgeHeads, pagesOf, routePage } from './lib/site-pages.mjs';
 import { unfilled, unfilledIn } from './lib/unfilled.mjs';
 import { wings } from './lib/vite-locales.mjs';
@@ -68,7 +68,7 @@ function checkTexts(model) {
     const seen = owedBefore(l, SHOWN_FILE, (s) => new Set(readOwed(s)));
     const grew = seen && existsSync(shown) ? readOwed(readFileSync(shown, 'utf8')).filter((k) => !seen.has(k)) : [];
     const kept = Object.entries(own).flatMap(([id, texts]) => Object.entries(texts).flatMap(([en, to]) => judgeFigures(en, to, `algorithms/${id}/i18n/${l}.md`, l)));
-    return [...t.errors, ...kept, ...judgeTexts(want, t, { locale: l, before }), ...judgeDebt(now, listed, owedBefore(l, CATALOGUE_FILE, readDebt)),
+    return [...t.errors, ...kept, ...judgeTags(model, readTags(readFileSync(join(root, TEXTS_DIR(l), TAGS_FILE), 'utf8'))), ...judgeTexts(want, t, { locale: l, before }), ...judgeDebt(now, listed, owedBefore(l, CATALOGUE_FILE, readDebt)),
       ...grew.map((k) => ({ code: 'owed-grew', where: `${TEXTS_DIR(l)}/${SHOWN_FILE}`, message: `${JSON.stringify(k)} is new on the list, which may only shrink` }))];
   });
 }
@@ -153,6 +153,8 @@ function textControls() {
   const debt = (now, listed, before) => judgeDebt(now, listed, before).map((e) => e.code).join();
   if (debt({ a: 1 }, { a: 1 }, { a: 1 })) bad.push('a clean list of the catalogue is refused');
   for (const [code, got] of [['missing', debt({ a: 2 }, { a: 1 })], ['owed-paid', debt({}, { a: 1 })], ['owed-grew', debt({ a: 2 }, { a: 2 }, { a: 1 })]]) if (got !== code) bad.push(`${code} planted in the catalogue's list, ${got} found`);
+  const tagged = (s) => judgeTags({ entries: [{ status: 'live', tags: ['heap'] }] }, readTags(s)).map((e) => e.code).join();
+  if (tagged('heap = halda') || tagged('heap') !== 'missing' || tagged('heap = halda\ngone = pryč') !== 'orphan') bad.push('a tag without its words, or a line without its tag, is not found');
   const files = ['index.html', 'cs/index.html', 'papers/x/index.html', 'cs/blog/index.html'];
   if (loneFiles(files, {}).join() !== 'papers/x/index.html,cs/blog/index.html') bad.push(`pages without a counterpart are read as ${loneFiles(files, {})}`);
   if (loneFiles(files, { 'papers/x/index.html': 'a reason', 'cs/blog/index.html': 'a reason' }).length) bad.push('a page with a written reason is refused');
@@ -194,5 +196,6 @@ function dist(dir) {
 const at = args.indexOf('--dist');
 const found = args.includes('--negative-control') ? controls() : at >= 0 ? dist(args[at + 1] ?? 'dist') : check();
 for (const f of found.slice(0, 60)) console.error(f);
+if (found.length > 60) console.error(`and ${found.length - 60} more`);
 console.log(found.length ? `site-i18n: ${found.length} finding(s)` : 'site-i18n: ok');
 process.exit(found.length ? 1 : 0);

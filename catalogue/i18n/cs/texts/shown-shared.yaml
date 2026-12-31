@@ -129,8 +129,30 @@ texts:
   In a disk: V kruhu
   Bipartite: Bipartitní
   average: průměrně
+  above {0}: nad {0}
+  below {0}: pod {0}
 also:
   - "{0} of {1}"
   - Collection
   - Maximize
   - between {0} and {1}
+  - Dijkstra and A* on one grid
+  - The One Euro filter over a recording
+  - The compiled contract of an algorithm
+  - Search the workflow catalogue
+  - Read an intent
+  - Plan a workflow
+  - Run a workflow plan
+  - CSV → graph
+  - A perfect maze and its solution
+  - A broadcast FM station, received and measured
+  - A Kaiser-window low-pass FIR filter, designed and measured
+  - The averaged spectrum of a radio signal, its floor and its peaks
+  - Aircraft on 1090 MHz, received and read (Mode S, ADS-B)
+  - Pulses and gaps of remotes and thermometers, received (OOK)
+  - Every modulation and waveform that can be sent and received
+  - A digital modulation sent, disturbed, received and held against theory
+  - An analogue modulation sent, received and heard
+  - A target seen by a radar waveform
+  - The works the catalogue cites
+  - One cited work, chapter by chapter

@@ -4,6 +4,17 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "{0} at f = {1}": "{0} při f = {1}"
+  "{0} Hz, bin {1}": "{0} Hz, pásmo {1}"
+  "{0} kHz, bin {1}": "{0} kHz, pásmo {1}"
+  "{0} kHz to {1} kHz": "{0} kHz na {1} kHz"
+  "Input, tones at {0} Hz and {1} Hz": "Vstup, tóny na {0} Hz a {1} Hz"
+  "{0} kHz (tone at {1} kHz)": "{0} kHz (tón na {1} kHz)"
+  "{0} Hz (tone at {1} Hz)": "{0} Hz (tón na {1} Hz)"
+  "{0} of {1}, {2} % (95 %: {3} % to {4} %)": "{0} z {1}, {2} % (95 %: {3} % až {4} %)"
+  "{0}-QAM, quadrature amplitude modulation, {0} symbols; ETSI TS 138 211, clause 5.1 (modulation mapper)": "{0}-QAM, kvadraturní amplitudová modulace, symbolů {0}; ETSI TS 138 211, bod 5.1 (modulation mapper)"
+  "units of the drawing, rightwards (1)": "jednotky kresby, doprava (1)"
+  "units of the drawing, downwards (1)": "jednotky kresby, dolů (1)"
   O(N · L) for a filter of length L; each level halves the work: O(N · L) pro filtr délky L; každá úroveň práci zmenší na polovinu
   O(N²) DFT once, O(terms) per frame: O(N²) jednou na DFT, O(členy) na snímek
   "O(N log N): N/2 butterflies in each of log2 N stages": "O(N log N): N/2 motýlků v každém z log2 N stupňů"

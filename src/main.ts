@@ -17,7 +17,7 @@ import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartL
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
 import { BASE, LANG, localeHref, shareHref } from './core/base';
-import { areasOf } from './core/say';
+import { areasOf, said } from './core/say';
 import { citationHref, sourcesHref, sourceViews } from './core/sources';
 import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
@@ -360,7 +360,7 @@ function closeStudio(): void {
 /** What the data card shows of one declared input; a plain snapshot, rebuilt on every change. */
 interface DataView {
   id: string; title: string; note: string; replaces: string; ignores: string[];
-  columns: string; rows: string; accepts: string; formats: string;
+  columns: { key: string; unit: string }[]; rows: string; accepts: string; formats: string;
   selected: boolean;
   loaded: { rows: number; from: string; digest: string } | null;
   travels: boolean;
@@ -755,7 +755,12 @@ Alpine.data('app', () => ({
   sourceAuthor(id: string): string { return source(id)?.author ?? ''; },
   wingOf(e: Entry): TaxNode | undefined { return node(e.path[0]); },
   linkGroups(e: Entry) { return linkGroups(e); },
-  prose(text: string) { return prose(text); },
+  /** Counts the tables of texts that came: a note is said again once its own is here. */
+  tables: 0,
+  /** A note in the page's language, whole before its links are cut out of it: a piece of a sentence has no translation. */
+  /** Texts the page joins into one line, each said by itself. */
+  told(texts: string[] = [], between = ' ') { return this.tables < 0 ? '' : texts.map(said).join(between); },
+  prose(text: string) { return this.tables < 0 ? [] : prose(said(text)); },
   entryOf(id: string): Entry | undefined { return entry(id); },
   /** Whether a chart can come: a comparison always measures, a plate says it by its record (catalogue/inputs.json). */
   mayChart(): boolean { return this.charts.length > 0 || !this.current?.inputs || !!this.current.inputs.chart; },
@@ -872,7 +877,7 @@ Alpine.data('app', () => ({
     const r = parseRoute(location.hash);
     // another list opens at its top, however far down the page the link was; Back and Forward come to
     // an entry this page has already marked, and return to the place the reader left
-    for (const area of areasOf(r.view, entry(r.id)?.path[0], !r.key && !r.facet && !r.collection, r.id)) void loadTexts(area);
+    for (const area of areasOf(r.view, entry(r.id)?.path[0], !r.key && !r.facet && !r.collection, r.id)) void loadTexts(area).then(() => { this.tables += 1; });
     const list = r.view === 'browse' ? `browse ${r.key} ${r.facet ?? ''} ${!!r.collection}` : '';
     const moved = browseList !== undefined && list !== browseList;
     browseList = list;
@@ -1301,7 +1306,7 @@ Alpine.data('app', () => ({
       const selected = this.params[d.replaces] === optionValue(d.id);
       return {
         id: d.id, title: d.title, note: d.note ?? '', replaces: d.replaces, ignores: d.ignores ?? [],
-        columns: d.columns.map((c) => `${c.key} (${c.unit === '1' ? 'a pure number' : c.unit})`).join(', '),
+        columns: d.columns.map((c) => ({ key: c.key, unit: c.unit === '1' ? 'a pure number' : c.unit })),
         rows: `${d.rows.min} to ${d.rows.max} rows`,
         accepts: d.accepts.map((f) => f.toUpperCase()).join(' or '),
         formats: [...d.accepts.flatMap((f) => (f === 'csv' ? ['.csv', '.tsv', '.txt', 'text/csv'] : ['.json', 'application/json']))].join(','),

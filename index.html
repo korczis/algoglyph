@@ -1577,7 +1577,7 @@
               <section class="card" :aria-labelledby="'data-title-' + s.id" data-data-card>
                 <h2 :id="'data-title-' + s.id" class="mb-2 text-xl font-bold leading-none text-heading" x-text="s.title"></h2>
                 <p class="mb-1 text-sm text-body">Read in this tab only: nothing is uploaded or stored.</p>
-                <p class="mb-3 text-sm text-body"><span x-text="s.accepts"></span> with the columns <span class="font-mono" x-text="s.columns"></span>; <span x-text="s.rows"></span>.</p>
+                <p class="mb-3 text-sm text-body"><span x-text="s.accepts"></span> with the columns <span class="font-mono" x-text="s.columns.map((c) => `${c.key} (${told([c.unit])})`).join(', ')"></span>; <span x-text="s.rows"></span>.</p>
                 <p x-show="s.note" class="mb-4 text-sm text-body" x-text="s.note"></p>
                 <div x-show="s.marker" class="p-4 mb-4 text-sm text-blue-800 rounded-lg bg-blue-50 dark:bg-gray-700 dark:text-blue-300" role="status">
                   <span x-show="s.same === null">This link was made with a local file of <span x-text="s.marker && s.marker.rows"></span> rows (digest <span class="font-mono" x-text="s.marker && s.marker.digest"></span>). Attach it to restore it; until then the plate runs its default input.</span>
@@ -1685,7 +1685,7 @@
                         </template>
                       </div>
                       <template x-for="[label, items] in [['Before', current.algorithm.preconditions], ['After', current.algorithm.postconditions], ['Always true', current.algorithm.invariants], ['Limits', current.algorithm.limitations]]" :key="'al' + label">
-                        <div x-show="items && items.length" class="mb-2 text-sm text-body"><span class="font-semibold text-heading" x-text="label + ': '"></span><span x-text="(items || []).join(' ')"></span></div>
+                        <div x-show="items && items.length" class="mb-2 text-sm text-body"><span class="font-semibold text-heading" x-text="label + ': '"></span><span x-text="told(items || [])"></span></div>
                       </template>
                     </section>
                   </template>

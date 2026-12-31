@@ -940,7 +940,7 @@ export function mountStudio(host: HTMLElement, opt: StudioOptions): Studio {
       const card = h('section', {
         class: `absolute rounded-lg border shadow-sm bg-white dark:bg-studio-raised ${selected === n.id ? SELECTED : UNSELECTED}`,
         style: `left:${n.at[0]}px;top:${n.at[1]}px;width:${NODE_W}px`,
-        'aria-label': `${d.title} (${n.id})`, 'data-node': n.id, ...(selected === n.id ? { 'data-selected': 'true' } : {}),
+        'aria-label': `Block ${d.title} (${n.id})`, 'data-node': n.id, ...(selected === n.id ? { 'data-selected': 'true' } : {}),
         onclick: () => select(n.id),
       },
       head,

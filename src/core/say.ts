@@ -11,8 +11,8 @@ export type Texts = Record<string, string>;
 const NUMBER = /[-−+]?\d+(?:,\d{3})*(?:\.\d+)?(?:e[-+]?\d+)?/gi;
 const ONE_NUMBER = /^[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?$/i;
 /** A number that stands alone, with a sign before it or a unit after it. */
-const READOUT = /^([^\p{L}\d]{0,3})([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?)(\s?(?:[\p{L}%°µ/²³·]{0,3}|dBFS))$/iu;
-const MARKED = /^([✓✗✔✘●○•▶▸→:]+ )(.+)$/su;
+const READOUT = /^([^\p{L}\d]{0,3})([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?)(\s?(?:[\p{L}%°µ/²³·]{0,3}|dBFS|m?rad\/s|[pn]A\/m²|V\/cm|J\/mol|cm⁻³))$/iu;
+const MARKED = /^([✓✗✔✘●○•▶▸→:]+ |[\w.-]+(?:\/[\w.-]+)+: )(.+)$/su;
 /** A title with a tool's name after it, "Shortest path (algoglyph_graph_dijkstra)", or an arrow: "Quality ↑". */
 const NAMED = /^(.+)( \([a-z]+_[\w-]+\)| \(algoglyph\.[\w.-]+(?: v\d+)?\)| [↑↓])$/su;
 /** A number and another in brackets: "16,814,752 (5,248,094)". */
@@ -24,9 +24,11 @@ const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
 const OWN_LETTERS = 8;
 /** Short keys whose holes hold words all the same: a label with a colon ("Used in: {0}") and a claim ("{0} minus {1}"). */
 /** Forms the pages write around a name, too short to be a pattern for prose: their holes hold any name, a work's title too. */
-const FORMS = new Set(['Star {0}', 'Close {0}', 'in:{0}', 'out:{0}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
+const FORMS = new Set(['Star {0}', 'Close {0}', 'Block {0} ({1})', 'in:{0}', 'out:{0}', 'insert {0}', 'search {0}', 'leaf {0} ({1})', '{0}, every seed of {1}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
   '{0}: {1} against {2}.', '{0} {1}, line {2}', 'Input {0} of {1} ({2}), {3}', 'Output {0} of {1} ({2}), {3}']);
-const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$/u;
+const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$|^\{0\} engine$/u;
+/** Two names and a word between them: a claim (src/core/claims.ts), a step of a run, a series. It is split only where each name in it is known. */
+const CLAIM = /^\{0\} minus \{1\}(?: (?:below|above) \{2\})?$|^\{0\} within ±\{1\}$|^\{0\} \(number \{1\}\)$|^\{0\} of \{1\}: \{2\}$|^(?:Hit|Miss|Pages|Directory), \{0\}$|^\{0\}, at this load$/u;
 /** A key that names a source: its hole holds a citation, whose title stays in its own language and is as long as it is. */
 const CITING = /^Reference[\p{L} ]*: \{0\}$/u;
 const CACHE = 4000;
@@ -56,7 +58,7 @@ export const english = (s: string): boolean =>
   /\b(the|and|is|are|of|for|with|by|from|each|every|not|its|per|or|as|that|this|when|than|which|your|an|it|in|be|was|were|has|have|at|into|where)\b/i.test(s)
   && !CZECH.test(s);
 
-interface Pattern { match: RegExp; numbers: boolean; to: string; own: number; room: number; cited: boolean }
+interface Pattern { match: RegExp; numbers: boolean; to: string; own: number; room: number; cited: boolean; claim: boolean }
 
 export class Say {
   private readonly exact = new Map<string, string>();
@@ -81,13 +83,13 @@ export class Say {
         const source = escape(key).replace(/\\\{(\d+)\\\}/g, (_, i: string) => { holes.push(i); return `(?<v${holes.length - 1}>.+?)`; });
         // the holes of a key are numbered as they come (scripts/lib/say.mjs), so the group's place is its number
         const cited = CITING.test(key);
-        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own, room: cited || named ? Infinity : labelled ? SENTENCE : 2 * own, cited });
+        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own, room: cited || named ? Infinity : labelled ? SENTENCE : 2 * own, cited, claim: CLAIM.test(key) });
       } else {
         this.exact.set(key, to);
         this.outputs.add(to);
       }
     }
-    this.patterns.sort((a, b) => b.own - a.own);
+    this.patterns.sort((a, b) => Number(b.claim) - Number(a.claim) || b.own - a.own);
     this.shapes.clear();
     this.missing.clear();
   }
@@ -106,7 +108,11 @@ export class Say {
 
   /** The text's own translation, where a table that came later has one: a pattern was only a guess. */
   own(text: string, context?: string): string | undefined {
-    return (context && this.exact.get(`${text}@${context}`)) || this.exact.get(text);
+    const at = (t: string) => (context && this.exact.get(`${t}@${context}`)) || this.exact.get(t);
+    const plain = at(text);
+    if (plain !== undefined || !/^\p{Lu}\p{Ll}{2}/u.test(text)) return plain;
+    const low = at(text[0].toLowerCase() + text.slice(1)); // a label a heading begins with a capital
+    return low && low[0].toUpperCase() + low.slice(1);
   }
 
   /** The value of a hole: a number in the page's notation, a declared word translated, data as it is. */
@@ -117,7 +123,7 @@ export class Say {
   }
 
   private find(text: string, context?: string): string | undefined {
-    const plain = (context && this.exact.get(`${text}@${context}`)) ?? this.exact.get(text);
+    const plain = this.own(text, context);
     if (plain !== undefined) return plain;
     const shape = text.replace(NUMBER, '#');
     let p = this.shapes.get(shape);
@@ -126,7 +132,8 @@ export class Say {
         const m = x.match.exec(text);
         // prose with more letters than the key has room for fits no hole: "between {0} and {1}" is not
         // what a paragraph with both words says
-        return m && m.slice(1).every((v) => (x.numbers ? !worded(v) : v.length < x.room || !english(v)));
+        return m && m.slice(1).every((v) => (x.claim ? !worded(v) || this.find(v) !== undefined : (x.room === Infinity || !v.includes(' · ')) // a dot joins texts of their own
+          && (x.numbers ? !worded(v) : v.length < x.room || !english(v))));
       }) ?? null;
       if (this.shapes.size > CACHE) this.shapes.clear();
       this.shapes.set(shape, p);
@@ -146,6 +153,9 @@ export class Say {
     if (this.outputs.has(text)) return undefined;
     const pair = PAIR.exec(text);
     if (pair) return this.note(`${czechNumber(pair[1])} (${czechNumber(pair[2])}${pair[3] ? '\u00a0%' : ''})`);
+    const list = text.split(', ').map((p) => VALUED.exec(p)); // a semicolon between: the comma is the decimal's
+    const name = (s: string) => this.find(s) ?? (s.length === 1 ? s : undefined); // a quantity's letter is its name
+    if (list.length > 1 && list.every((m) => m && name(m[1]) !== undefined)) return this.note(list.map((m) => `${name(m![1])} ${czechNumber(m![2])}`).join('; '));
     if (!worded(text) || READOUT.test(text)) {
       const m = READOUT.exec(text);
       if (!m) return undefined;
@@ -154,7 +164,7 @@ export class Say {
     }
     const whole = this.find(text, context);
     if (whole !== undefined) return this.note(whole);
-    const mark = MARKED.exec(text); // a tick or a bullet before the text is no part of it
+    const mark = MARKED.exec(text); // a tick, a bullet or a file's path before the text is no part of it
     if (mark) {
       const to = this.say(mark[2], where, context);
       return to === undefined ? undefined : this.note(mark[1] + to);
@@ -164,8 +174,6 @@ export class Say {
       const to = this.say(named[1], where, context);
       return to === undefined ? undefined : this.note(to + named[2]);
     }
-    const list = text.split(', ').map((p) => VALUED.exec(p)); // a semicolon between: the comma is the decimal's
-    if (list.length > 1 && list.every((m) => m && this.find(m[1]) !== undefined)) return this.note(list.map((m) => `${this.find(m![1])} ${czechNumber(m![2])}`).join('; '));
     // badges and titles are joined with a dot between: each part is a text of its own
     if (text.includes(' · ')) {
       const parts = text.split(' · ');

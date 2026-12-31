@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { SITE } from '../../src/core/site.ts';
 import { mapHtml } from './html-i18n.mjs';
 import { loadCatalogue } from './catalogue.mjs';
-import { areaFile, catalogueTexts, costs, joined, lessonTexts, packageTexts, readTexts, tables, toolTitles } from './say.mjs';
+import { areaFile, catalogueTexts, costs, joined, lessonTexts, packageTexts, readTags, readTexts, tables, TAGS_FILE, tagTexts, TEXTS_DIR, toolTitles } from './say.mjs';
 import { LOCALE_DIR, LOCALES, OG_LOCALE, overlay, PIVOT, readLocale, readUi } from './site-i18n.mjs';
 
 export const overlayFile = (locale) => `assets/catalogue-${locale}.js`;
@@ -53,11 +53,12 @@ export function localeFiles(root, locale) {
   const { shared, ...areas } = tables(catalogueTexts(root, wings(root, model)), said);
   const map = readLocale(root, locale);
   for (const [wing, texts] of Object.entries(joined(model, own, said.texts))) areas[wing] = { ...texts, ...areas[wing] };
+  for (const [wing, texts] of Object.entries(tagTexts(model, readTags(readFileSync(join(root, TEXTS_DIR(locale), TAGS_FILE), 'utf8'))))) areas[wing] = { ...texts, ...areas[wing] };
   const titles = toolTitles(root, map);
   for (const area of ['home', 'ide']) areas[area] = { ...titles, ...areas[area] };
   // a block that shows an algorithm carries its title
   areas.flow = { ...Object.fromEntries(model.entries.filter((e) => e.status === 'live' && map.get(e.id)?.title).map((e) => [e.title, map.get(e.id).title])), ...areas.flow };
-  areas.coverage = { ...titles, ...Object.fromEntries(model.entries.filter((e) => map.get(e.id)?.title && map.get(e.id).title !== e.title).map((e) => [e.title, map.get(e.id).title])), ...areas.coverage }; // a row carries its algorithm's title
+  areas.coverage = { ...titles, ...Object.fromEntries(model.entries.filter((e) => map.get(e.id)?.title && map.get(e.id).title !== e.title).map((e) => [e.title, map.get(e.id).title])), ...Object.fromEntries(model.labs.filter((l) => map.get(`lab:${l.id}`)?.title).map((l) => [l.title, map.get(`lab:${l.id}`).title])), ...areas.coverage }; // a row carries its algorithm's or its lab's title
   areas.browse = { ...costs(model, own, said.texts, locale), ...areas.browse }; // a card says what its algorithm costs
   areas.book = { ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
   return new Map([[overlayFile(locale), overlayScript(map, shared, Object.keys(own))],

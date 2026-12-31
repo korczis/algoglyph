@@ -4,6 +4,9 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "{0}° vs {1}°": "{0}° a {1}°"
+  "{0} per unit time": "{0} na jednotku času"
+  "{0} per iteration": "{0} na iteraci"
   RK4, O(pendulums) per step: RK4, O(kyvadla) na krok
   linear in the integration time; the estimate converges slowly, like a mean: lineární v době integrace; odhad konverguje pomalu, jako průměr
   RK4, O(tracers × trail): RK4, O(stopovací body × stopa)
@@ -274,3 +277,5 @@ texts:
   Decide the dimension by false nearest neighbours, a neighbour that flies apart when one more delay is added having been close only because the embedding was too flat.: "Rozhodni o dimenzi podle falešných nejbližších sousedů: soused, který po přidání dalšího zpoždění odletí, byl blízko jen proto, že bylo vnoření příliš ploché."
   Every signal has a dimension to find; white noise has no low-dimensional state to reconstruct, so its false-neighbour fraction never collapses.: Každý signál prý má dimenzi, kterou jde najít; bílý šum nemá nízkorozměrný stav, který by šlo obnovit, takže jeho podíl falešných sousedů nikdy neklesne.
   On white noise the added delay is a coordinate independent of the neighbour search, so the added distance |X − Y| is |N(0, 2σ²)| and exceeds the test's 2·ra, which flags a false neighbour, with probability 2(1 − Φ(√2)) = 15.7% when ra = σ, and at least 13.0% with ra up to three standard errors (1.07σ) above σ over 900 samples. Of the 895 vectors at m = 5 that is a binomial mean of at least 116 with a standard deviation of at most 10.1, so 5% (45) lies 7 standard deviations below it.: Na bílém šumu je přidané zpoždění souřadnice nezávislá na hledání souseda, takže přidaná vzdálenost |X − Y| je |N(0, 2σ²)| a překročí 2·ra z testu, který falešného souseda označí, s pravděpodobností 2(1 − Φ(√2)) = 15,7 %, když je ra = σ, a aspoň 13,0 %, když je ra až o tři směrodatné chyby (1,07σ) nad σ přes 900 vzorků. Z 895 vektorů při m = 5 je to binomický průměr aspoň 116 se směrodatnou odchylkou nejvýš 10,1, takže 5 % (45) leží 7 směrodatných odchylek pod ním.
+also:
+  - Drag to orbit, scroll to zoom.

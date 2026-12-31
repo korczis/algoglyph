@@ -4,6 +4,61 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "T {0} = {1} Tc": "T {0} = {1}násobek Tc"
+  "measuring…": "měří se…"
+  "{0} (in flight)": "{0} (za letu)"
+  "velocity v, central difference of x (m/s)": "rychlost v, centrální diference x (m/s)"
+  "acceleration a, second difference of x (m/s²)": "zrychlení a, druhá diference x (m/s²)"
+  "{0} cells/step": "{0} buňky/krok"
+  "{0} rad/step": "{0} rad/krok"
+  "{0}×{1} cells of {2} px": "{0}×{1} buněk po {2} px"
+  "{0} (limit 1/√2 = {1})": "{0} (mez 1/√2 = {1})"
+  "{0} at ({1}, {2}); {3} at ({4}, {5})": "{0} v ({1}; {2}); {3} v ({4}; {5})"
+  "settling": "ustaluje se"
+  "{0} ({1} states), {2} ({3} states)": "{0} (stavů {1}), {2} (stavů {3})"
+  "v = {0} c, γ = {1}, rapidity φ = {2}": "v = {0} c; γ = {1}; rapidita φ = {2}"
+  "{0} to {1}": "{0} až {1}"
+  "bottom minus top, which is the circulation minus circulation, closed form": "spodek minus vršek, což je cirkulace, minus cirkulace, uzavřený tvar"
+  "Planck length, √(ħG/c³)": "Planckova délka, √(ħG/c³)"
+  "classical electron radius, α ħ/(m_e c)": "klasický poloměr elektronu, α ħ/(m_e c)"
+  "electron's reduced Compton wavelength, ħ/(m_e c)": "redukovaná Comptonova vlnová délka elektronu, ħ/(m_e c)"
+  "Bohr radius, ħ/(α m_e c)": "Bohrův poloměr, ħ/(α m_e c)"
+  "Lyman α, infinite nuclear mass, 4/(3R∞), R∞ = α² m_e c/2h": "Lyman α, nekonečně těžké jádro, 4/(3R∞), R∞ = α² m_e c/2h"
+  "light-second, c × 1 s": "světelná sekunda, c × 1 s"
+  "light-year, c × 365.25 × 86 400 s": "světelný rok, c × 365,25 × 86 400 s"
+  "Planck time, √(ħG/c⁵)": "Planckův čas, √(ħG/c⁵)"
+  "atomic unit of time, ħ/E_h, E_h = α² m_e c²": "atomová jednotka času, ħ/E_h, E_h = α² m_e c²"
+  "one Bohr orbit, ground state, 2π a₀/(α c)": "jeden Bohrův oběh, základní stav, 2π a₀/(α c)"
+  "light across a Bohr radius, a₀/c": "světlo přes Bohrův poloměr, a₀/c"
+  "Julian year, 365.25 × 86 400 s": "juliánský rok, 365,25 × 86 400 s"
+  "length (any unit)": "délka (libovolná jednotka)"
+  "mass (any unit)": "hmotnost (libovolná jednotka)"
+  "length (GM = 1)": "délka (GM = 1)"
+  "speed (GM = 1)": "rychlost (GM = 1)"
+  "degrees, the analyser": "stupně, analyzátor"
+  "intensity (any unit)": "intenzita (libovolná jednotka)"
+  "spectral power, any unit per nm": "spektrální výkon, libovolná jednotka na nm"
+  "fraction of the cube edge (1)": "zlomek hrany krychle (1)"
+  "scattering weight (1)": "rozptylová váha (1)"
+  "amplitude transmission (1)": "propustnost pro amplitudu (1)"
+  "curvature 1/R (0 for a plane)": "křivost 1/R (0 pro rovinu)"
+  "thickness to the next surface": "tloušťka k další ploše"
+  "index after the surface": "index lomu za plochou"
+  "speed (q/m and B₀ = 1)": "rychlost (q/m a B₀ = 1)"
+  "speed along the axis": "rychlost podél osy"
+  "box width": "šířka krabice"
+  "potential": "potenciál"
+  "length (the view is 6.4 wide)": "délka (pohled je široký 6,4)"
+  "length (the view is 4 high)": "délka (pohled je vysoký 4)"
+  "radius (the ball is 1)": "poloměr (koule má 1)"
+  "charge density (any unit; the total is scaled to Q)": "hustota náboje (libovolná jednotka; celek se přepočte na Q)"
+  "node": "uzel"
+  "Ω, H or F": "Ω, H nebo F"
+  "position (ħ = m = 1)": "poloha (ħ = m = 1)"
+  "energy (ħ = m = 1)": "energie (ħ = m = 1)"
+  "box side": "strana krabice"
+  "speed (box sides per time)": "rychlost (stran krabice za čas)"
+  "mass (light disk = 1)": "hmotnost (lehký disk = 1)"
   O(N log N) per step, leapfrog KDK: O(N log N) na krok, metoda leapfrog KDK
   "The Opening angle θ slider acts on the running simulation: at 0 every pair is summed, and as it rises more of the stars count as single masses, so the interactions per body fall and the force error grows. The Show tree toggle draws or hides the quadtree. The Initial condition menu and the Bodies slider start again.": "Posuvník úhlu otevření θ působí na běžící simulaci: při 0 se sčítají všechny dvojice, a jak roste, bere se víc hvězd jako jediná hmota, takže interakcí na těleso ubývá a chyba síly roste. Přepínač stromu kreslí nebo skrývá kvadrantový strom. Nabídka počátečních podmínek a posuvník těles začnou znovu."
   "Every step the plane is split into a quadtree until no leaf holds more than one body, and each cell stores its total mass and centre of mass. To find the pull on a body the tree is walked from the root: a cell of side s at distance d from its centre of mass counts as a single mass when s / d < θ and it does not contain the body; any other cell is opened. Forces are softened Newtonian gravity, integrated with kick-drift-kick leapfrog.": "V každém kroku se rovina dělí na kvadrantový strom, dokud žádný list neobsahuje víc než jedno těleso, a každá buňka si uloží svou celkovou hmotnost a těžiště. Přitažlivost tělesa se hledá průchodem stromu od kořene: buňka o straně s ve vzdálenosti d od svého těžiště se bere jako jediná hmota, když s / d < θ a těleso v ní neleží; každá jiná buňka se otevře. Síly jsou změkčená newtonovská gravitace integrovaná metodou leapfrog, půlkrok rychlosti, krok polohy, půlkrok rychlosti."
@@ -2615,7 +2670,7 @@ texts:
   A slow top loops: Pomalý setrvačník opisuje velké oblouky
   At a tenth of the spin the nutation is wide and slow, and the axis's path shows the cusps of a top released at rest.: Při desetinové rotaci je nutace široká a pomalá a dráha osy ukazuje hroty setrvačníku puštěného z klidu.
   Each row is a point mass; the plate finds the centre of mass, the inertia tensor about it and its principal axes, and spins that body freely about the axis chosen, the moments scaled by the largest so the run depends only on their ratios.: Každý řádek je hmotný bod; tabule najde těžiště, tenzor setrvačnosti kolem něj a jeho hlavní osy a roztočí toto těleso volně kolem zvolené osy, s momenty přeškálovanými největším z nich, takže běh závisí jen na jejich poměrech.
-  Body: Těleso
+  Rigid body: Těleso
   Box side a: Strana kvádru a
   Box side b: Strana kvádru b
   Box side c: Strana kvádru c
@@ -3294,3 +3349,5 @@ same:
   - Rs, Ts
   - Germanium
   - Spin j
+also:
+  - "length"

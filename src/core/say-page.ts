@@ -18,11 +18,12 @@ export function turned(say: Say, now: string, kept?: Kept, context?: string): Ke
   const mine = kept?.out === now ? kept : undefined;
   const en = mine?.en ?? now;
   const key = tidy(en);
-  // a pattern's guess gives way to the text's own translation once the table that has it is here
+  // what a pattern made of a text gives way once a table that knows more of its words is here
   if (!mine?.hit && (!key || say.wrote(key))) return undefined;
-  const to = mine?.hit ? say.own(key, context) : say.say(key, 'dom', context);
+  const to = (mine?.hit ? say.own(key, context) : undefined) ?? say.say(key, 'dom', context);
   if (to === undefined) return mine?.hit ? mine : { en, out: now, hit: false };
-  return { en, out: `${/^\s*/.exec(en)![0]}${to}${/\s*$/.exec(en)![0]}`, hit: true };
+  const out = `${/^\s*/.exec(en)![0]}${to}${/\s*$/.exec(en)![0]}`;
+  return mine?.hit && mine.out === out ? mine : { en, out, hit: true };
 }
 
 /** The document's side: translates what is there and what comes, until `stop`. */

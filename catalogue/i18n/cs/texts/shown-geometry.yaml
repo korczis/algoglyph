@@ -4,6 +4,11 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  in-circle tests: testy v kružnici
+  "insert: x and y alternate": "vložení: střídá se x a y"
+  "{0} and {1}: counterclockwise": "{0} a {1}: proti směru hodinových ručiček"
+  "{0} and {1}: clockwise": "{0} a {1}: po směru hodinových ručiček"
+  "the row's input in its own unit": "vstup řádku v jeho vlastní jednotce"
   The Input menu picks random lines or a lattice on which lines meet, run parallel and repeat, and the slider sets how many lines there are; the run steps through every pair and shows the second line as seen along the first.: Nabídka vstupu volí náhodné přímky, nebo mřížku, na níž se přímky protínají, běží rovnoběžně a opakují, a posuvník určuje, kolik jich je; běh projde každou dvojici a ukáže druhou přímku při pohledu podél první.
   Visibility and ray tests in graphics ask which side of an edge a line passes, and robot arms and cameras describe their axes and rays as lines.: Testy viditelnosti a paprsků v grafice se ptají, na které straně hrany přímka prochází, a robotická ramena i kamery popisují své osy a paprsky jako přímky.
   "A line through a and b is written as its direction b − a and its moment a × b. The moment is the same at every point of the line, so the six numbers describe the line and not the two points. The side product of two lines is the direction of each times the moment of the other: one sum of six products. Its sign says on which side the second line passes, counterclockwise or clockwise around the first, seen with the first pointing at the viewer. Its size is six times the volume of the tetrahedron of the four points.": "Přímka body a a b se zapíše jako směr b − a a moment a × b. Moment je v každém bodě přímky stejný, takže šest čísel popisuje přímku, ne ty dva body. Smíšený součin dvou přímek je směr každé krát moment druhé: jeden součet šesti součinů. Jeho znaménko říká, na které straně druhá přímka prochází, zda proti směru, nebo po směru hodin kolem první, míří-li první na pozorovatele. Jeho velikost je šestinásobek objemu čtyřstěnu ze čtyř bodů."
