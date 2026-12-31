@@ -50,13 +50,6 @@ describe('the names below a chart', () => {
     expect(acts.point.mock.calls).toEqual([['z', true], ['z', false], ['z', true], ['z', false]]);
   });
 
-  it('keep Space for themselves, which pauses the page elsewhere, and leave it every other key', async () => {
-    const { show } = await page();
-    const [a] = show(name('a')).kids;
-    const kept = [' ', 't'].map((key) => { const e = { key, stopPropagation: vi.fn() }; a.fire('keydown', e); return e.stopPropagation.mock.calls.length; });
-    expect(kept).toEqual([1, 0]);
-  });
-
   it('are hidden with their chart, and gone when there are none', async () => {
     const { chart, table, panel, show } = await page();
     chart.seen = false;

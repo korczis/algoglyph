@@ -83,6 +83,45 @@ async function keys(p, where, fail) {
   if (await expanded(p) !== 'false') fail(where, 'a press outside left the menu open');
 }
 
+/**
+ * Space goes to what has the focus: it presses Step and the theme button and leaves the plate's run as it
+ * is, and with the focus on nothing that takes it, after a press on the canvas, it still pauses the plate.
+ */
+async function space(p, where, fail) {
+  const state = () => p.evaluate(() => ({ paused: Alpine.$data(document.body).paused, dark: document.documentElement.classList.contains('dark'), y: scrollY }));
+  const press = async () => { await p.keyboard.press('Space'); await p.waitForTimeout(150); return state(); };
+  await p.evaluate(() => { const d = Alpine.$data(document.body); if (!d.paused) d.togglePause(); });
+  for (const [name, at] of [['Step', p.locator('[data-plate-tools] > button:visible').nth(1)], ['the theme button', p.locator('#theme-toggle')]]) {
+    await at.focus();
+    await at.evaluate((b) => { window.pressed = 0; b.addEventListener('click', () => { window.pressed++; }, { once: true }); });
+    const before = await state();
+    const after = await press();
+    if (await p.evaluate(() => window.pressed) !== 1) fail(where, `Space on ${name} did not press it`);
+    if (!after.paused) fail(where, `Space on ${name} started the plate`);
+    if (name !== 'Step') {
+      if (after.dark === before.dark) fail(where, `Space on ${name} left the theme`);
+      await press();
+    }
+  }
+  // where the canvas is on top: the reader may have put the charts over it
+  const at = await p.evaluate(() => {
+    const c = document.querySelector('#stage canvas');
+    c.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const r = c.getBoundingClientRect();
+    for (const y of [0.5, 0.9, 0.1]) for (const x of [0.5, 0.1, 0.9]) {
+      const q = [r.left + x * r.width, r.top + y * r.height];
+      if (document.elementFromPoint(...q) === c) return q;
+    }
+    return null;
+  });
+  if (!at) { fail(where, 'no part of the canvas can be pressed'); return; }
+  await p.mouse.click(...at);
+  const before = await state();
+  const after = await press();
+  if (after.paused === before.paused) fail(where, 'Space after a press on the canvas did not pause or start the plate');
+  if (after.y !== before.y) fail(where, 'Space after a press on the canvas scrolled the page');
+}
+
 /** From a phone to a tablet, at the widths where the toolbar takes on its words: still one row. */
 async function between(p, fail, lang, id) {
   const from = p.viewportSize();
@@ -118,6 +157,7 @@ async function phone(p, { base, fail, axe }, lang, id) {
   const page = await p.locator('[data-page-mcp]:visible').evaluateAll((ls) => ls.map((l) => l.getAttribute('href')));
   if (JSON.stringify(page) !== JSON.stringify(mcp)) fail(where, `the page links ${page.join(', ') || 'no tool'}, not ${mcp.join(', ') || 'none'}`);
   await keys(p, where, fail);
+  await space(p, where, fail);
   // an item does its work and gives the focus back
   const seed = () => p.evaluate(() => new URLSearchParams(location.hash.split('?')[1]).get('seed'));
   const was = await seed();
@@ -156,6 +196,7 @@ async function desk(p, { base, fail }, seen, lang, id) {
   if (m.rows > 1) fail(where, `the toolbar breaks into ${m.rows} rows`);
   seen.widths.set(where, m.width);
   if (lang && m.under) seen.long++;
+  await space(p, where, fail);
 }
 
 export async function auditPlatePage({ context, base, label, page, fail, log, axe, desktop }) {
