@@ -45,37 +45,71 @@ export function wings(root, model = loadCatalogue(root, { code: false }).model) 
   return (id) => of.get(id);
 }
 
+/** Every file of a locale beside its page: path -> text, the overlay and the tables of its areas. */
+export function localeFiles(root, locale) {
+  const { model } = loadCatalogue(root, { code: false });
+  const own = packageTexts(root, locale, model);
+  const said = readTexts(root, locale);
+  const { shared, ...areas } = tables(catalogueTexts(root, wings(root, model)), said);
+  const map = readLocale(root, locale);
+  for (const [wing, texts] of Object.entries(joined(model, own, said.texts))) areas[wing] = { ...texts, ...areas[wing] };
+  const titles = toolTitles(root, map);
+  for (const area of ['home', 'ide']) areas[area] = { ...titles, ...areas[area] };
+  // a block that shows an algorithm carries its title
+  areas.flow = { ...Object.fromEntries(model.entries.filter((e) => e.status === 'live' && map.get(e.id)?.title).map((e) => [e.title, map.get(e.id).title])), ...areas.flow };
+  areas.browse = { ...costs(model, own, said.texts, locale), ...areas.browse }; // a card says what its algorithm costs
+  areas.book = { ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
+  return new Map([[overlayFile(locale), overlayScript(map, shared, Object.keys(own))],
+    ...Object.entries(own).map(([id, texts]) => [areaFile(locale, `p/${id}`), JSON.stringify(texts)]),
+    ...Object.entries(areas).map(([area, texts]) => [areaFile(locale, area), JSON.stringify(texts)])]);
+}
+
+const OTHERS = LOCALES.filter((l) => l !== PIVOT);
+
+/**
+ * What the dev server answers for `url` in another language, or null for what is not a locale's: the
+ * same page and files as the build's, made on request, so /cs/ is never the English page.
+ */
+export async function devAnswer(root, url, transform, filesOf = (locale) => localeFiles(root, locale)) {
+  const path = decodeURIComponent(url.split(/[?#]/)[0]).replace(/^\//, '');
+  for (const locale of OTHERS) {
+    const dir = LOCALE_DIR[locale];
+    if (path === dir || path === `${dir}index.html`) return { type: 'text/html; charset=utf-8', body: localePage(await transform(readFileSync(join(root, 'index.html'), 'utf8')), locale, readUi(root, locale)) };
+    if (path !== overlayFile(locale) && !path.startsWith(`${dir}texts/`)) continue;
+    const body = filesOf(locale).get(path);
+    // an area without a table has no file, as on Pages
+    return body === undefined ? { status: 404, type: 'text/plain', body: '' } : { type: path.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'application/json', body };
+  }
+  return null;
+}
+
 export function localesPlugin() {
   let root = process.cwd();
   let outDir = 'dist';
   return {
     name: 'algoglyph-locales',
-    apply: 'build',
     configResolved(c) { root = c.root; outDir = resolve(c.root, c.build.outDir); },
+    configureServer(server) {
+      // the tables take seconds to read from the sources: kept until a file changes
+      const kept = new Map();
+      server.watcher.on('all', () => kept.clear());
+      const filesOf = (l) => kept.get(l) ?? kept.set(l, localeFiles(root, l)).get(l);
+      server.middlewares.use((req, res, next) => {
+        devAnswer(root, req.url ?? '/', (html) => server.transformIndexHtml('/index.html', html), filesOf).then((a) => {
+          if (!a) { next(); return; }
+          res.writeHead(a.status ?? 200, { 'content-type': a.type, 'cache-control': 'no-store' }).end(a.body);
+        }).catch(next);
+      });
+    },
     writeBundle: {
       order: 'post',
       sequential: true,
       handler() {
         const html = readFileSync(join(outDir, 'index.html'), 'utf8');
-        let said;
-        const { model } = loadCatalogue(root, { code: false });
-        for (const locale of LOCALES.filter((l) => l !== PIVOT)) {
-          mkdirSync(join(outDir, LOCALE_DIR[locale]), { recursive: true });
-          writeFileSync(join(outDir, LOCALE_DIR[locale], 'index.html'), localePage(html, locale, readUi(root, locale)));
-          const own = packageTexts(root, locale, model);
-          const { shared, ...areas } = tables(said ??= catalogueTexts(root, wings(root)), readTexts(root, locale));
-          const map = readLocale(root, locale);
-          for (const [wing, texts] of Object.entries(joined(model, own, readTexts(root, locale).texts))) areas[wing] = { ...texts, ...areas[wing] };
-          const titles = toolTitles(root, map);
-          for (const area of ['home', 'ide']) areas[area] = { ...titles, ...areas[area] };
-          // a block that shows an algorithm carries its title
-          areas.flow = { ...Object.fromEntries(model.entries.filter((e) => e.status === 'live' && map.get(e.id)?.title).map((e) => [e.title, map.get(e.id).title])), ...areas.flow };
-          areas.browse = { ...costs(model, own, readTexts(root, locale).texts, locale), ...areas.browse }; // a card says what its algorithm costs
-          areas.book = { ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
-          writeFileSync(join(outDir, overlayFile(locale)), overlayScript(map, shared, Object.keys(own)));
+        for (const locale of OTHERS) {
           mkdirSync(join(outDir, LOCALE_DIR[locale], 'texts/p'), { recursive: true });
-          for (const [id, texts] of Object.entries(own)) writeFileSync(join(outDir, areaFile(locale, `p/${id}`)), JSON.stringify(texts));
-          for (const [area, texts] of Object.entries(areas)) writeFileSync(join(outDir, areaFile(locale, area)), JSON.stringify(texts));
+          writeFileSync(join(outDir, LOCALE_DIR[locale], 'index.html'), localePage(html, locale, readUi(root, locale)));
+          for (const [path, text] of localeFiles(root, locale)) writeFileSync(join(outDir, path), text);
         }
       },
     },

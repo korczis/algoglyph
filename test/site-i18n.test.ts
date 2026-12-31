@@ -11,7 +11,7 @@ import { DIR, fingerprint, localise, overlay, readLocale, readUi } from '../scri
 // @ts-expect-error a plain module of the scripts
 import { brief, judgeHeads, pagesOf, routePage } from '../scripts/lib/site-pages.mjs';
 // @ts-expect-error a plain module of the scripts
-import { localePage, overlayScript } from '../scripts/lib/vite-locales.mjs';
+import { localePage, localesPlugin, overlayFile, overlayScript } from '../scripts/lib/vite-locales.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'site-i18n-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
@@ -43,6 +43,21 @@ describe('the page in a second language', () => {
     expect(() => localePage(html.replace('Skip to content', 'A new text'), 'cs', readUi('.', 'cs'))).toThrow(/A new text/);
     expect(() => localePage('<html lang="en"></html>', 'cs', { texts: {}, same: [] })).toThrow(/not once/);
   });
+  it('answers for the Czech page and its texts in development too', async () => {
+    type Use = (req: { url: string }, res: unknown, next: () => void) => void;
+    let use: Use = () => undefined;
+    const plugin = localesPlugin() as unknown as { configureServer(s: unknown): void };
+    plugin.configureServer({ watcher: { on: (_: string, f: () => void) => f() }, middlewares: { use: (f: Use) => { use = f; } }, transformIndexHtml: async (_: string, html: string) => html });
+    // [status, body], or what the server's own files answer
+    const ask = (url: string) => new Promise<[number, string]>((end) => {
+      use({ url }, { writeHead: (code: number) => ({ end: (body: string) => end([code, body]) }) }, () => end([0, 'passed on']));
+    });
+    expect((await ask('/cs/?seed=7'))[1]).toContain('<html lang="cs" data-root="../"');
+    expect((await ask(`/${overlayFile('cs')}`))[1]).toContain('__ALGOGLYPH_TEXTS__');
+    expect(Object.keys(JSON.parse((await ask('/cs/texts/sorting.json'))[1])).length).toBeGreaterThan(0);
+    expect((await ask('/cs/texts/nowhere.json'))[0]).toBe(404);
+    expect(await ask('/src/main.ts')).toEqual([0, 'passed on']);
+  }, 120000);
   it('shares the page a preview can read, and leaves a route without one alone', () => {
     const has = (head: string, key: string) => `${head}/${key}` === 'p/a' || head === 'c';
     expect(shareHref(`https://h/s/cs/#/${'p/a'}?seed=1&n=2`, has)).toBe('https://h/s/cs/p/a/?seed=1&n=2');
