@@ -4,6 +4,7 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+
   "Any kernel of the grid engine on its own seeded instance: dynamic programming, memoisation, backtracking, sieving, counted cell by cell.": "Libovolné jádro mřížkového stroje na vlastní instanci ze semínka: dynamické programování, memoizace, prohledávání s návratem, prosívání, počítané buňku po buňce."
   Kepler Orbits and Their Departures: Keplerovy dráhy a jejich odchylky
   Grading a movement with dynamic time warping: Hodnocení pohybu dynamickým borcením času
@@ -18,3 +19,5 @@ also:
   - Sources
   - Processors
   - Views
+same:
+  - "{0} ({1})"

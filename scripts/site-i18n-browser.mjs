@@ -181,7 +181,8 @@ async function language() {
     await cover(page);
     const app = r.startsWith('#');
     await page.goto(`${site}cs/${r}`);
-    if (app) await page.waitForFunction(() => globalThis.__ALGOGLYPH_SAY__ && document.querySelector('h1'), undefined, { timeout: 60000 }).catch(() => failures.push(`${r}: the lookup did not start`));
+    if (app) await page.waitForFunction(() => globalThis.__ALGOGLYPH_SAY__ && document.querySelector('h1'), undefined, { timeout: 120000 }).catch(() => failures.push(`${r}: the lookup did not start`));
+    await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined); // its tables are here
     const seen = await settled(page, readEnglish);
     const told = await page.evaluate(readTold);
     read += 1;

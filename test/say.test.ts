@@ -62,6 +62,7 @@ describe('the lookup', () => {
     const say = new Say({ taps: 'koeficienty' });
     expect(say.say('Taps')).toBe('Koeficienty');
     expect(say.say('TAPS')).toBeUndefined();
+    expect(judgeShown([{ text: 'algoglyph.union-by-rank ❯' }, { text: 'ax 0, by 1, seed 7' }, { text: 'one of them' }], { owed: [], shown: [] })).toEqual([{ text: 'one of them' }]);
     expect(say.say('164.73 mrad/s')).toBe('164,73 mrad/s');
   });
   it('puts the space of a per cent into a reading that stands alone', () => {

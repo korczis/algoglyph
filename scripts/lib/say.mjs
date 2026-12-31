@@ -493,7 +493,7 @@ export function judgeShown(seen, { owed, shown, prose = '' }) {
   const plain = (t) => t.replace(/[`*]/g, '').trim();
   // a caption may name what it shows first, "Zkusit: <title>"
   const ofProse = (t) => prose.includes(plain(t)) || (t.includes(': ') && prose.includes(plain(t.slice(t.indexOf(': ') + 2))));
-  return seen.filter(({ text }) => !text.replace(/^[✓✗●•▶→:] /u, '').split(' · ').every((t) => !english(t) || (prose && ofProse(t)) || names.say(t) !== undefined || shapes.has(shape(t))));
+  return seen.filter(({ text }) => !text.replace(/^[✓✗●•▶→:] /u, '').split(' · ').every((t) => !english(t) || ALIKE.some(([form]) => form.test(t)) || (prose && ofProse(t)) || names.say(t) !== undefined || shapes.has(shape(t))));
 }
 
 export const NAMES_FILE = 'shown-names.txt';
@@ -504,6 +504,7 @@ const ALIKE = [
   [/^[\w.-]+ ❯$/, 'a prompt'],
   [/^(?:[a-zA-Z]\w* [\w./-]+, )*seed \d+$/, 'the parameters of a run, as its link names them'],
   [/^[^\p{L}\d]{0,3}\d[\d.,\s]*(?:[\p{L}%°µ/²³·]{0,3}|dBFS)$/u, 'a number and its unit'],
+  [/^\w = \w+(?:, \w = \w+)*$/, 'the values of variables'],
   [/^\w+<.*>$|^\S+ ← \S+ \(\w+\)$/, 'a type or a binding of the flow'],
   [/^(?:log|max|min|(?<!\p{L})\p{L}(?!\p{L})|[^\p{L}])+$/u, 'a formula'],
 ];
