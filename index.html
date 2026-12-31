@@ -1156,13 +1156,13 @@
                 <span x-text="paused ? 'Play' : 'Pause'"></span>
               </button>
               <button type="button" x-show="!guided()" @click="step()" class="btn-secondary max-sm:px-2">Step</button>
-              <button type="button" x-show="!guided()" @click="reseed()" class="btn-secondary max-sm:hidden">
+              <button type="button" x-show="!guided()" @click="reseed()" class="btn-secondary max-md:hidden">
                 <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A7 7 0 0018.4 15M18.4 9A7 7 0 005.6 9"></path></svg>
                 Reseed
               </button>
-              <button type="button" x-show="canReset" x-cloak @click="resetView()" class="btn-secondary max-sm:hidden">Reset view</button>
-              <button type="button" x-show="!guided()" @click="resetParams()" class="btn-secondary max-sm:hidden">Defaults</button>
-              <button type="button" @click="save()" class="btn-secondary max-sm:hidden">
+              <button type="button" x-show="canReset" x-cloak @click="resetView()" class="btn-secondary max-md:hidden">Reset view</button>
+              <button type="button" x-show="!guided()" @click="resetParams()" class="btn-secondary max-md:hidden">Defaults</button>
+              <button type="button" @click="save()" class="btn-secondary max-md:hidden">
                 <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"></path></svg>
                 PNG
               </button>
@@ -1180,8 +1180,8 @@
                   <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"></path></svg>
                 </a>
               </div>
-              <!-- on a phone the row stays one row: what it leaves out opens here (src/ui/more-menu.ts) -->
-              <div class="relative sm:hidden" x-data="moreMenu" @keydown="key($event)" @click.outside="close(false)" @hashchange.window="close(false)" data-more>
+              <!-- below 768 px, where Czech words would take a second row, the row stays one row: what it leaves out opens here (src/ui/more-menu.ts) -->
+              <div class="relative md:hidden" x-data="moreMenu" @keydown="key($event)" @click.outside="close(false)" @hashchange.window="close(false)" data-more>
                 <button type="button" @click="open ? close() : show()" aria-haspopup="menu" aria-controls="plate-more" :aria-expanded="open" class="btn-secondary min-w-11 max-sm:px-2" data-more-button>
                   <span class="sr-only">More</span>
                   <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z"></path></svg>
@@ -1201,7 +1201,7 @@
             </div>
           </div>
           <!-- A live plate's code and docs (src/ide, ADR 0019): its MCP tool, its rendered docs and its IDE, derived per plate; a comparison lab's MCP tool (ADR 0038) -->
-          <nav x-show="codeBar.length" x-cloak class="flex flex-wrap items-center gap-2 mt-3 max-sm:hidden" aria-label="Code and docs" data-code-docs>
+          <nav x-show="codeBar.length" x-cloak class="flex flex-wrap items-center gap-2 mt-3 max-md:hidden" aria-label="Code and docs" data-code-docs>
             <!-- not a button: it says that no tool exists, so it is dashed, cannot be pressed and carries no btn-* class -->
             <template x-for="l in codeBar.filter((x) => x.kind === 'mcp-none')" :key="'none'">
               <span :title="l.title" data-code-docs-link="mcp-none" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-body-strong bg-gray-100 border border-dashed border-gray rounded-lg dark:bg-gray-800">
@@ -1386,7 +1386,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-default-medium">
                 <p class="text-sm text-body-subtle" x-text="current ? current.summary : (currentLab ? currentLab.summary : '')"></p>
                 <template x-for="(l, i) in codeBar.filter((x) => x.kind === 'mcp')" :key="'call' + l.href">
-                  <a :href="l.href" :title="l.title" class="link link-tap sm:hidden" data-page-mcp><span>Try it over MCP</span><span x-show="i || codeBar.filter((x) => x.kind === 'mcp').length > 1" translate="no" x-text="': ' + l.href.split('=').pop()"></span></a>
+                  <a :href="l.href" :title="l.title" class="link link-tap md:hidden" data-page-mcp><span>Try it over MCP</span><span x-show="i || codeBar.filter((x) => x.kind === 'mcp').length > 1" translate="no" x-text="': ' + l.href.split('=').pop()"></span></a>
                 </template>
                 <a x-show="capabilityOf(current)" x-cloak data-capability :href="capabilitiesUrl" class="inline-flex items-center max-sm:min-h-11 bg-neutral-tertiary-medium text-gray-800 text-xs font-medium font-mono px-2.5 py-0.5 rounded-md hover:bg-neutral-quaternary-medium dark:text-gray-200" :title="'Computed by the runtime capability ' + (capabilityOf(current) ? capabilityOf(current).id : '') + '; its contract is in capabilities.json'" x-text="capabilityOf(current) ? capabilityOf(current).id + ' v' + capabilityOf(current).contract_version : ''"></a>
                 <div x-show="charts.length" x-cloak class="btn-group" role="group" aria-label="Where the charts sit (C)">

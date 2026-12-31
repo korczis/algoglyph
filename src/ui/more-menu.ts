@@ -47,6 +47,9 @@ export const moreMenu = () => ({
     e.stopPropagation();
     if (e.key === 'Escape') { this.close(); return; }
     const all = this.items();
+    // Space activates every item of a menu; a browser does it for a button and scrolls the page for a link
+    const link = e.key === ' ' && all.find((i) => i === document.activeElement && i.tagName === 'A');
+    if (link) { e.preventDefault(); link.click(); return; }
     const to = this.open ? itemAfter(e.key, all.indexOf(document.activeElement as HTMLElement), all.length) : null;
     if (to !== null) { e.preventDefault(); all[to]!.focus(); } else if (!this.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();

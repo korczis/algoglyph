@@ -83,10 +83,25 @@ async function keys(p, where, fail) {
   if (await expanded(p) !== 'false') fail(where, 'a press outside left the menu open');
 }
 
+/** From a phone to a tablet, at the widths where the toolbar takes on its words: still one row. */
+async function between(p, fail, lang, id) {
+  const from = p.viewportSize();
+  for (const width of [640, 768]) {
+    await p.setViewportSize({ width, height: 900 });
+    await p.waitForTimeout(300);
+    const m = await p.evaluate(beside);
+    if (m.rows > 1) fail(`${width} px ${lang}#/p/${id}`, `the toolbar breaks into ${m.rows} rows`);
+    if (m.over > 1) fail(`${width} px ${lang}#/p/${id}`, `the page scrolls sideways by ${m.over} px`);
+  }
+  await p.setViewportSize(from);
+  await p.waitForTimeout(300);
+}
+
 async function phone(p, { base, fail, axe }, lang, id) {
   const where = `phone ${lang}#/p/${id}`;
   await open(p, base, lang, id);
   for (const f of judgeRows(await p.evaluate(rows))) fail(where, f);
+  await between(p, fail, lang, id);
   if (!(await p.locator('[data-more-button]').isVisible())) { fail(where, 'there is no More menu'); return; }
   const bar = await p.locator('[data-code-docs] [data-code-docs-link]').evaluateAll((ls) => ls.map((l) => [l.dataset.codeDocsLink, l.getAttribute('href')].join(' ')));
   await p.click('[data-more-button]');
@@ -110,6 +125,12 @@ async function phone(p, { base, fail, axe }, lang, id) {
   await p.locator('#plate-more [role="menuitem"]').first().click();
   if (!(await p.waitForFunction((s) => new URLSearchParams(location.hash.split('?')[1]).get('seed') !== s, was, { timeout: 5000 }).then(() => true, () => false))) fail(where, 'Reseed in More left the seed');
   if (!(await focused(p)).more) fail(where, 'Reseed in More did not return the focus to its button');
+  // Space on a link follows it, where a browser alone would scroll the page
+  await p.keyboard.press('Enter');
+  await entered(p, 0);
+  await p.focus('#plate-more [data-more-link="ide"]');
+  await p.keyboard.press('Space');
+  if (!(await p.waitForFunction((h) => location.hash.startsWith(h), `#/ide/${id}`, { timeout: 5000 }).then(() => true, () => false))) fail(where, `Space on the IDE's link in More stayed at ${await p.evaluate(() => location.hash)}`);
 }
 
 /** What stands right of the picture at its height, and the picture's own width. */
