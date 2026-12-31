@@ -52,6 +52,9 @@ const focused = (p) => p.evaluate(() => ({ role: document.activeElement?.getAttr
   at: [...document.querySelectorAll('#plate-more [role="menuitem"]')].filter((e) => e.offsetParent).indexOf(document.activeElement) }));
 const expanded = (p) => p.getAttribute('[data-more-button]', 'aria-expanded');
 
+/** The open menu has given item `at` the focus; it comes with the frame that shows the menu. */
+const entered = (p, at) => p.waitForFunction((i) => [...document.querySelectorAll('#plate-more [role="menuitem"]')].filter((e) => e.offsetParent)[i] === document.activeElement, at, { timeout: 5000 }).catch(() => {});
+
 /** The menu by keys: opened, walked round, closed by Escape with the focus back; the page's own keys stay out. */
 async function keys(p, where, fail) {
   const hash = () => p.evaluate(() => location.hash.split('?')[0]);
@@ -62,7 +65,7 @@ async function keys(p, where, fail) {
   if (await expanded(p) !== 'true') fail(where, 'the open menu is not aria-expanded');
   const n = await p.locator('#plate-more [role="menuitem"]:visible').count();
   for (const [key, want] of [['', 0], ['ArrowDown', 1], ['ArrowUp', 0], ['ArrowUp', n - 1], ['ArrowDown', 0], ['End', n - 1], ['Home', 0], ['ArrowRight', 0]]) {
-    if (key) await p.keyboard.press(key); else await p.waitForTimeout(200);
+    if (key) await p.keyboard.press(key); else await entered(p, 0);
     const f = await focused(p);
     if (f.at !== want) fail(where, `${key || 'opening'} put the focus on item ${f.at}, not ${want}`);
   }
@@ -70,7 +73,7 @@ async function keys(p, where, fail) {
   await p.keyboard.press('Escape');
   if (await expanded(p) !== 'false' || !(await focused(p)).more) fail(where, 'Escape did not close the menu and return the focus to its button');
   await p.keyboard.press('ArrowUp');
-  await p.waitForTimeout(200);
+  await entered(p, n - 1);
   if ((await focused(p)).at !== n - 1) fail(where, 'Up on the button did not open the menu at its last item');
   await p.keyboard.press('Tab');
   if (await expanded(p) !== 'false') fail(where, 'Tab left the menu open');

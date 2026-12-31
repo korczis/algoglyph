@@ -46,19 +46,22 @@ export async function auditChartWords({ context, base, label, page, fail, log, d
     const where = `${label} chart words ${lang}#/p/${id}`;
     log(where);
     await p.goto(`${base}${lang}#/p/${id}?seed=4242`, { waitUntil: 'load' });
-    const drawn = await p.waitForFunction(() => [...window.__chartWords].some(([c, t]) => c.isConnected && t.length > 3), null, { timeout: WAIT_MS, polling: 200 }).then(() => true, () => false);
-    if (!drawn) { fail(where, 'no chart writes anything'); continue; }
+    const drawn = await p.waitForFunction(() => [...window.__chartWords].some(([c, t]) => c.isConnected && c.getClientRects().length && t.length > 3), null, { timeout: WAIT_MS, polling: 200 }).then(() => true, () => false);
+    if (!drawn) { fail(where, 'no chart is seen with its words'); continue; }
     await p.waitForTimeout(1500);
-    const { past } = await read(p);
+    const { count, past } = await read(p);
+    if (!count) fail(where, 'the chart went before its words were judged');
     if (past.length) fail(where, `the chart cuts ${past.length} text(s) at its edge: ${past.join(', ')}`);
   }
   // negative control: a name written across the edge of the last chart must be seen
-  await p.evaluate(() => {
+  const planted = await p.evaluate(() => {
     const c = [...window.__chartWords.keys()].find((x) => x.isConnected && x.getClientRects().length);
+    if (!c) return false;
     const g = c.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillText('planted past the edge', c.width - 20, 40);
+    return true;
   });
-  if (!(await read(p)).past.some((t) => t.includes('planted'))) fail(`${label} chart words`, 'negative control: a name past the edge of a chart was not seen');
+  if (!planted || !(await read(p)).past.some((t) => t.includes('planted'))) fail(`${label} chart words`, 'negative control: a name past the edge of a chart was not seen');
   await p.close();
 }
