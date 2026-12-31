@@ -27,3 +27,10 @@ relax-on-ties = the id of a broken variant in the contract
 no-stop-at-target = the id of a broken variant in the contract
 check-lies = the id of a broken variant in the contract
 MCP: = the name of a protocol
+lean = the name of a proof assistant
+Euler–Maruyama = the name of a numerical method
+leapfrog KDK = the name of a numerical method
+plus = the same word in both languages
+: y = top[0] x + top[1] x' + ... - low[1] y' - ... = a formula of the paper
+= sinh(asinh(1/e)/ = a formula of the paper
+to] = the columns of an edge, as the request names them

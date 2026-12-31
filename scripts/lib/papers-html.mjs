@@ -26,7 +26,7 @@ const PAGE = {
     cases: (n, file) => `<span class="${GREEN}">case by case</span> Lean also proves the model's answer on each of ${n} reference cases, in ${file}.`,
     oracle: (n, refused) => `The script runs on ${n} reference cases, and an oracle that shares no code with it judges every answer${refused ? `; ${refused} more requests must be refused` : ''}.`,
     checks: 'What the oracle checks', caseList: (n) => `Reference cases: ${n}`, case: 'Case', why: 'Why it is there', experiment: 'Experiment', notProved: 'Not proved', misreadings: 'Common misreadings',
-    what: 'What', value: 'Value', contract: 'Contract', version: (v) => `version ${v}`, level: 'Lean level', none: 'none', statement: {}, means: 'What that means', run: 'Run it',
+    what: 'What', value: 'Value', contract: 'Contract', version: (v) => `version ${v}`, level: 'Lean level', none: 'none', levels: {}, statement: {}, means: 'What that means', run: 'Run it',
     runWith: (c) => `\`just capabilities invoke ${c} -\` with a JSON request on standard input`, tests: 'Tests', link: 'link', notYet: 'Not here yet.',
     theorems: (n) => (n ? `${n} theorems proved` : 'no theorem yet'), short: (n) => (n ? `${n} theorems` : 'no theorem yet'), refCases: (n) => `${n} reference cases`, casesProved: (n) => `${n} cases proved`,
     by: (who, tags, reviewed) => `Text by ${who}${reviewed === undefined ? '' : reviewed ? '; reviewed' : '; not yet reviewed by a person'}. Keywords: ${tags}.`, project: 'the algoglyph project',
@@ -43,7 +43,7 @@ const PAGE = {
     cases: (n, file) => `<span class="${GREEN}">případ po případu</span> Lean dokazuje i odpověď modelu na každém referenčním případu (celkem ${n}) v souboru ${file}.`,
     oracle: (n, refused) => `Skript běží na referenčních případech (celkem ${n}) a každou odpověď posuzuje orákulum, které s ním nesdílí žádný kód${refused ? `; požadavků, které musí být odmítnuty, je ${refused}` : ''}.`,
     checks: 'Co orákulum ověřuje', caseList: (n) => `Referenční případy: ${n}`, case: 'Případ', why: 'Proč tu je', experiment: 'Pokus', notProved: 'Co dokázáno není', misreadings: 'Časté omyly',
-    what: 'Co', value: 'Hodnota', contract: 'Kontrakt', version: (v) => `verze ${v}`, level: 'Úroveň v Leanu', none: 'žádná', statement: { 'Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases': 'Lean dokazuje model, ne tento Rhai; Rhai se ověřuje shodou s nezávislým orákulem a s referenčními případy' }, means: 'Co to znamená', run: 'Spuštění',
+    what: 'Co', value: 'Hodnota', contract: 'Kontrakt', version: (v) => `verze ${v}`, level: 'Úroveň v Leanu', none: 'žádná', levels: { none: 'nic', definition: 'definice', 'compiled-properties': 'přeložené vlastnosti', 'output-correspondence': 'shoda výstupu', 'implementation-correspondence': 'shoda implementace' }, statement: { 'Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases': 'Lean dokazuje model, ne tento Rhai; Rhai se ověřuje shodou s nezávislým orákulem a s referenčními případy' }, means: 'Co to znamená', run: 'Spuštění',
     runWith: (c) => `\`just capabilities invoke ${c} -\` s požadavkem JSON na standardním vstupu`, tests: 'Testy', link: 'odkaz', notYet: 'Zatím chybí.',
     theorems: (n) => (n ? `dokázané věty: ${n}` : 'zatím bez věty'), short: (n) => (n ? `věty: ${n}` : 'zatím bez věty'), refCases: (n) => `referenční případy: ${n}`, casesProved: (n) => `dokázané případy: ${n}`,
     by: (who, tags, reviewed) => `Text: ${who}${reviewed === undefined ? '' : reviewed ? '; zkontrolováno' : '; člověk ho zatím nezkontroloval'}. Klíčová slova: ${tags}.`, project: 'projekt algoglyph',
@@ -229,7 +229,7 @@ export function paperSections(p, lacks, lang = 'en') {
     limitations: (pr?.notProved.length ? `<h3>${w.notProved}</h3>${foreign(lang, list(pr.notProved))}` : '') + (p.misconceptions.length ? `<h3>${w.misreadings}</h3>${list(p.misconceptions)}` : ''),
     reproducibility: p.contract ? rows([w.what, w.value], [
       [w.contract, `${w.version(p.contract.version)}, \`${p.contract.digest}\``],
-      [w.level, p.contract.level ? `${p.contract.level.level}: ${p.contract.level.name}` : w.none],
+      [w.level, p.contract.level ? `${p.contract.level.level}: ${w.levels[p.contract.level.name] ?? p.contract.level.name}` : w.none],
       [w.means, w.statement[p.contract.statement] ?? p.contract.statement],
       [w.run, w.runWith(p.capability)],
       [w.tests, p.contract.tests.map((t) => `\`${t}\``).join(', ')],
@@ -294,6 +294,6 @@ export function postPage(post, css, lang = 'en') {
 /** blog/: every post, newest first. */
 export function blogIndex(posts, css, lang = 'en') {
   const w = PAGE[lang];
-  return shell({ path: pathIn(lang, `${BLOG_DIR}/`), lang, alternates: twins(`${BLOG_DIR}/`), title: w.blog, description: w.blogLead, css, crumbs: [], type: 'website', ld: { '@type': 'Blog', name: 'algoglyph blog' },
+  return shell({ path: pathIn(lang, `${BLOG_DIR}/`), lang, alternates: twins(`${BLOG_DIR}/`), title: w.blog, description: w.blogLead, css, crumbs: [], type: 'website', ld: { '@type': 'Blog', name: lang === 'en' ? 'algoglyph blog' : 'blog algoglyph' },
     body: lead(w.blog, w.blogLead) + cards(posts.map((p) => ({ href: `${p.slug}/`, title: p.title, text: p.description, foot: `<time class="text-sm text-body" datetime="${esc(p.date)}">${esc(p.date)}</time>` }))) });
 }

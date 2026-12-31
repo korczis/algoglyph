@@ -38,9 +38,12 @@ name a control or a readout by its English label, so a plate that declared Czech
 3. **What must be translated is read from the syntax tree** (`scripts/lib/say.mjs`), never from a list
    somebody keeps. A new text fails the gate until it has its Czech. What only data says (a capability's
    title, a relation's name) has its Czech in `shown-<area>.yaml` and ships with that area.
-4. **A table travels with what needs it.** The build derives from the declaring file which wing or
-   screen a text belongs to; the shared words come with the page, the rest when a route opens, and a
-   package's own Czech in one small file that only its plate asks for.
+4. **A table travels with what needs it.** The build derives from the declaring file which algorithm or
+   screen a text belongs to; the shared words come with the page, the rest when a route opens. An
+   algorithm has one small file (`scripts/lib/plate-texts.mjs`): what its modules and the ones they
+   import declare, what its entry says, the phases of its kernel and its package's own Czech. A route
+   is shown once its words are here, so no text stands in English first; after 10 s it is shown
+   without them. A whole wing's table was 62 to 664 kB on one page; the limit is `PLATE_TEXTS_MAX`.
 5. **What is owed is listed and only shrinks**: by text for the code, by entry and field for the
    catalogue's prose, by shape for what a page shows and nothing declares. The lists are compared with
    the merge base, so a branch cannot add to them.

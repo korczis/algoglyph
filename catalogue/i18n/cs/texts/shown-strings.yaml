@@ -4,6 +4,10 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "expr at token {0}": "expr u tokenu {0}"
+  "term at token {0}": "term u tokenu {0}"
+  "factor at token {0}": "factor u tokenu {0}"
+  "primary at token {0}": "primary u tokenu {0}"
   The Letters swapped slider sets how many neighbours change places in the second name, beside one mistyped letter; Edits between swapped letters chooses the variant. The Input menu and the Name length at least slider pick the names and so the size of the table. Each swap counts one, and the readouts show what the distance would be without swaps.: Posuvník Prohozená písmena určuje, kolik sousedů si v druhém jméně vymění místo, vedle jednoho překlepu; Úpravy mezi prohozenými písmeny volí variantu. Nabídka Vstup a posuvník Délka jména aspoň vybírají jména, a tím i velikost tabulky. Každé prohození se počítá za jedna a údaje ukazují, jaká by vzdálenost byla bez prohození.
   A typist swaps two letters as easily as they miss one; a search that suggests the word they meant has to count that as one slip, not two.: Kdo píše, prohodí dvě písmena stejně snadno, jako jedno vynechá; hledání, které navrhuje zamýšlené slovo, to musí počítat za jedno uklouznutí, ne za dvě.
   "Damerau looked at misspelt words in 1964 and found that most hold a single slip: a wrong letter, a missing one, an extra one, or two that changed places. The plain edit distance counts the last kind as two. This one adds it to the table: besides its three neighbours, a cell looks at the last place where its two characters stand crosswise and jumps back over it.": "Damerau se v roce 1964 podíval na slova s překlepy a zjistil, že většina má jediné uklouznutí: špatné písmeno, chybějící, přebytečné, nebo dvě, která si vyměnila místo. Prostá editační vzdálenost počítá poslední druh za dvě. Tato ho přidává do tabulky: kromě svých tří sousedů se políčko podívá na poslední místo, kde jeho dva znaky stojí křížem, a skočí zpět přes ně."

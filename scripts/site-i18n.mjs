@@ -12,10 +12,12 @@ import { join } from 'node:path';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { mapHtml, texts } from './lib/html-i18n.mjs';
 import { CODES, DIR, fingerprint, format, judge, LOCALE_DIR, LOCALES, localise, packageTitle, PIVOT, readLocale, readUi, UI_FILE, units } from './lib/site-i18n.mjs';
-import { areaFile, CATALOGUE_FILE, catalogueDebt, catalogueTexts, declared, judgeDebt, judgeFigures, judgeTags, judgeTexts, OWED_FILE, packageTexts, readDebt, readOwed, readTags, readTexts, SHOWN_FILE, tables, TAGS_FILE, TEXT_CODES, TEXTS_DIR } from './lib/say.mjs';
+import { CATALOGUE_FILE, catalogueDebt, catalogueTexts, declared, judgeDebt, judgeFigures, judgeTags, judgeTexts, OWED_FILE, packageTexts, readDebt, readOwed, readTags, readTexts, SHOWN_FILE, TAGS_FILE, TEXT_CODES, TEXTS_DIR } from './lib/say.mjs';
+import { heavyPlates, PLATE_TEXTS_MAX } from './lib/plate-texts.mjs';
 import { judgeHeads, pagesOf, routePage } from './lib/site-pages.mjs';
+import { alikeOf, judgeTwins, sayModel } from './lib/site-twins.mjs';
 import { unfilled, unfilledIn } from './lib/unfilled.mjs';
-import { wings } from './lib/vite-locales.mjs';
+import { localeFiles, wings } from './lib/vite-locales.mjs';
 
 const root = process.cwd();
 const args = process.argv.slice(2);
@@ -36,7 +38,7 @@ export function judgeUi(html, ui, locale) {
   ];
 }
 
-const heads = (model, map) => new Map(LOCALES.flatMap((l) => pagesOf(l === PIVOT ? model : localise(model, map), l).map((p) => [`${LOCALE_DIR[l]}${p.path}`, routePage(p, 'x.css')])));
+const heads = (model, map) => new Map(LOCALES.flatMap((l) => pagesOf(l === PIVOT ? model : sayModel(root, l, model, map), l).map((p) => [`${LOCALE_DIR[l]}${p.path}`, routePage(p, 'x.css')])));
 
 /** What the trunk owed where this branch left it; null where git cannot say, and then growth is not judged. */
 function owedBefore(locale, file, parse) {
@@ -155,6 +157,8 @@ function textControls() {
   for (const [code, got] of [['missing', debt({ a: 2 }, { a: 1 })], ['owed-paid', debt({}, { a: 1 })], ['owed-grew', debt({ a: 2 }, { a: 2 }, { a: 1 })]]) if (got !== code) bad.push(`${code} planted in the catalogue's list, ${got} found`);
   const tagged = (s) => judgeTags({ entries: [{ status: 'live', tags: ['heap'] }] }, readTags(s)).map((e) => e.code).join();
   if (tagged('heap = halda') || tagged('heap') !== 'missing' || tagged('heap = halda\ngone = pryč') !== 'orphan') bad.push('a tag without its words, or a line without its tag, is not found');
+  const left = judgeTwins(new Map([['p/x/index.html', '<dd>worst case, in place</dd>'], ['cs/p/x/index.html', '<dd>worst case, na místě</dd>']]), 'cs/', { same: [], names: new Map() });
+  if (left.met.map((x) => x.text).join() !== 'worst case') bad.push(`an English tag among Czech ones on a built page is read as ${JSON.stringify(left.met)}`);
   const files = ['index.html', 'cs/index.html', 'papers/x/index.html', 'cs/blog/index.html'];
   if (loneFiles(files, {}).join() !== 'papers/x/index.html,cs/blog/index.html') bad.push(`pages without a counterpart are read as ${loneFiles(files, {})}`);
   if (loneFiles(files, { 'papers/x/index.html': 'a reason', 'cs/blog/index.html': 'a reason' }).length) bad.push('a page with a written reason is refused');
@@ -184,11 +188,19 @@ function dist(dir) {
       if (!existsSync(join(dir, p.card)) || statSync(join(dir, p.card)).size < 1000) found.push(`${p.card}: no preview card`);
     }
   }
-  const said = catalogueTexts(root, wings(root, model));
-  for (const l of others) for (const area of Object.keys(tables(said, readTexts(root, l)))) if (area !== 'shared' && !read(areaFile(l, area))) found.push(`${areaFile(l, area)}: not built`);
+  for (const l of others) {
+    const files = localeFiles(root, l);
+    for (const [f, text] of files) if (read(f) !== text) found.push(`${f}: not built from these sources`);
+    found.push(...heavyPlates(files, l, PLATE_TEXTS_MAX).map(([id, n]) => `${l}/texts/p/${id}.json: ${n} bytes of words on its page, over ${PLATE_TEXTS_MAX}`));
+  }
   const files = readdirSync(dir, { recursive: true }).map((f) => String(f).replaceAll('\\', '/'));
   found.push(...loneFiles(files).map((f) => `${f}: no page in the other language, and no reason in ALONE`));
-  for (const l of others) for (const id of Object.keys(packageTexts(root, l, model))) if (!read(areaFile(l, `p/${id}`))) found.push(`${areaFile(l, `p/${id}`)}: not built`);
+  const built = new Map(files.filter((f) => f.endsWith('/index.html') && !/^(cs\/)?index\.html$/.test(f)).map((f) => [f, read(f)]));
+  for (const l of others) {
+    const { held, met } = judgeTwins(built, LOCALE_DIR[l], alikeOf(root, l, model));
+    found.push(...met.map((x) => `${x.file}: reads the same in English (${x.where}${x.pages > 1 ? `, ${x.pages} pages` : ''}): ${JSON.stringify(x.text.slice(0, 160))}`));
+    console.log(`site-i18n: ${held} ${l} pages held against their English twin`);
+  }
   console.log(`site-i18n: ${pages.size} built pages read`);
   return [...found, ...judgeHeads(pages)];
 }

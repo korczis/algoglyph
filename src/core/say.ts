@@ -218,6 +218,6 @@ const SCREEN: Record<string, string[]> = {
   flow: ['flow', 'ide', 'plates'], book: ['book', 'flow', 'ide', 'plates'], workflow: ['workflow'], mcp: ['mcp', 'ide'],
   ide: ['ide', 'plates'], graph: ['ide'], sources: ['sources'], coverage: ['coverage'], plate: ['plates', 'ide'], lab: ['plates'], figure: ['plates'],
 };
-/** The tables a route needs (scripts/lib/say.mjs areaOf names them): its screen's, its plate's wing's and the plate's own (`p/<id>`, from its package's Czech). */
-export const areasOf = (view: string, wing?: string, home = false, id = ''): string[] =>
-  [...(view === 'browse' && home ? ['home', 'browse'] : SCREEN[view] ?? []), ...(wing ? [wing, ...(id ? [`p/${id}`] : [])] : [])];
+/** The tables a route needs (scripts/lib/say.mjs areaOf names them): its screen's, and its algorithm's own (`p/<id>`, scripts/lib/plate-texts.mjs). */
+export const areasOf = (view: string, home = false, id = ''): string[] =>
+  [...(view === 'browse' && home ? ['home', 'browse'] : SCREEN[view] ?? []), ...(id ? [`p/${id}`] : [])];

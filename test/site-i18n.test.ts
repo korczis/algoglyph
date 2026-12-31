@@ -11,6 +11,10 @@ import { DIR, fingerprint, localise, overlay, readLocale, readUi } from '../scri
 // @ts-expect-error a plain module of the scripts
 import { brief, judgeHeads, pagesOf, routePage } from '../scripts/lib/site-pages.mjs';
 // @ts-expect-error a plain module of the scripts
+import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
+// @ts-expect-error a plain module of the scripts
+import { alikeOf, judgeTwins, pageTexts, sayModel, unquoted } from '../scripts/lib/site-twins.mjs';
+// @ts-expect-error a plain module of the scripts
 import { localePage, localesPlugin, overlayFile, overlayScript } from '../scripts/lib/vite-locales.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'site-i18n-'));
@@ -54,7 +58,7 @@ describe('the page in a second language', () => {
     });
     expect((await ask('/cs/?seed=7'))[1]).toContain('<html lang="cs" data-root="../"');
     expect((await ask(`/${overlayFile('cs')}`))[1]).toContain('__ALGOGLYPH_TEXTS__');
-    expect(Object.keys(JSON.parse((await ask('/cs/texts/sorting.json'))[1])).length).toBeGreaterThan(0);
+    expect(Object.keys(JSON.parse((await ask('/cs/texts/p/quicksort.json'))[1])).length).toBeGreaterThan(0);
     expect((await ask('/cs/texts/nowhere.json'))[0]).toBe(404);
     expect(await ask('/src/main.ts')).toEqual([0, 'passed on']);
   }, 120000);
@@ -112,5 +116,34 @@ describe('a page per route and language', () => {
   it('cuts a description between words', () => {
     expect(brief('short')).toBe('short');
     expect(brief('one two, three', 10)).toBe('one two…');
+  });
+});
+
+describe('the built pages beside their English twins', () => {
+  const { model } = loadCatalogue('.', { code: false });
+  const alike = alikeOf('.', 'cs', model);
+  it('say what an algorithm costs and its tags by the tables the app uses, planned ones too', () => {
+    const cs = sayModel('.', 'cs', model, readLocale('.', 'cs'));
+    const of = (id: string) => cs.entries.find((e: { id: string }) => e.id === id);
+    expect(of('heapsort').complexity).toBe('nejhůře 2 n lg n srovnání, na místě');
+    expect(of('heapsort').tags).toEqual(['řazení', 'halda', 'prioritní fronta', 'na místě']);
+    expect(sayModel('.', 'cs', { ...model, entries: [{ id: 'x' }] }, new Map()).entries).toEqual([{ id: 'x' }]);
+    const pages = new Map<string, string>();
+    for (const [l, m] of [['en', model], ['cs', cs]]) for (const p of pagesOf(m, l)) pages.set(`${l === 'cs' ? 'cs/' : ''}${p.path}index.html`, routePage(p, 'x.css'));
+    const { held, met } = judgeTwins(pages, 'cs/', alike);
+    expect(held).toBeGreaterThan(2000);
+    expect(met).toEqual([]);
+  }, 60_000);
+  it('are read with their head, their attributes and their JSON-LD, without a quotation, a list by its names', () => {
+    const page = '<html lang="en"><head><meta name="description" content="What it costs"><script type="application/ld+json">{"@type":"X","name":"Heap","keywords":"heap, sorting","author":{"name":"Somebody"},"url":"https://x.y/z"}</script></head><body><p title="A hint">Cost</p><div lang="en"><div>Quoted</div> words</div><em lang="en">more</em><dd>heap, in-place</dd><code>raw words</code></body></html>';
+    expect(pageTexts(page).map((x: { text: string }) => x.text).sort()).toEqual(['A hint', 'Cost', 'Heap', 'Somebody', 'What it costs', 'heap', 'in-place', 'sorting']);
+    expect(unquoted('<div lang="en">never closed')).toBe('<br>');
+  });
+  it('are refused for one text left in English, once for all the pages that hold it', () => {
+    const en = '<dd>2 n compares worst case</dd><dd>heap, priority queue</dd><p>Same here</p>';
+    const pages = new Map([['p/a/index.html', en], ['cs/p/a/index.html', en.replace('Same here', 'Jinak')], ['p/b/index.html', en], ['cs/p/b/index.html', en.replace('heap, ', 'halda, ')], ['cs/p/c/index.html', en]]);
+    const { held, met } = judgeTwins(pages, 'cs/', { same: [], names: new Map() });
+    expect(held).toBe(2);
+    expect(met.map((x: { text: string; pages: number }) => [x.text, x.pages])).toEqual([['2 n compares worst case', 2], ['heap', 1], ['priority queue', 2], ['Same here', 1]]);
   });
 });

@@ -8,7 +8,8 @@ import { facts, judgeTwin, posts } from './blog.mjs';
 import { loadCatalogue } from './catalogue.mjs';
 import { documents, FONT, fontCovers, formulaFindings } from './formulas.mjs';
 import { findings, judge, papers, PAPERS_DIR, readBaseline } from './papers.mjs';
-import { LOCALE_DIR, LOCALES, localise, PIVOT, readLocale } from './site-i18n.mjs';
+import { LOCALE_DIR, LOCALES, PIVOT, readLocale } from './site-i18n.mjs';
+import { sayModel } from './site-twins.mjs';
 
 /** `{ files, errors }`: every page by its path, and why the build may not have them. */
 export function paperFiles(root, model, css) {
@@ -21,7 +22,7 @@ export function paperFiles(root, model, css) {
     const said = posts(root, facts(all, hooks), lang);
     errors.push(...said.errors, ...blog.posts.flatMap((p) => judgeTwin(p, said.posts.find((x) => x.slug === p.slug && x.date === p.date))),
       ...said.posts.filter((x) => !blog.posts.some((p) => p.slug === x.slug)).map((x) => `${x.file}: translates no post`));
-    return { lang, all: papers(root, localise(model, readLocale(root, lang)), lang), posts: said.posts };
+    return { lang, all: papers(root, sayModel(root, lang, model, readLocale(root, lang)), lang), posts: said.posts };
   });
   if (errors.length) return { files: {}, errors, papers: all, posts: blog.posts };
   const files = {};

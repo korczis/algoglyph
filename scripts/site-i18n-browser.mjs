@@ -10,6 +10,8 @@
 // are read in the document and in the lookup's record of canvas texts; a planted sentence in each
 // must be met. Each page is then held against its English twin: a visible text or an accessible name
 // that both show letter for letter is refused unless a table, its form or shown-names.txt says why. The switch is clicked on each and must reach its twin with the route kept.
+// The tables are then served late: no text may stand in English while they load, on a first page or
+// after a link (src/main.ts wordsOf); one served later than the page waits is the control.
 //   --plates opens every live plate, not one of every wing
 // AUDIT_COVERAGE=<folder> records what the pages ran (scripts/coverage.mjs).
 //   --shown judges the texts only: with --url it reads a dev server, which has the app and no static page
@@ -19,7 +21,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { loadCatalogue } from './lib/catalogue.mjs';
-import { entryProse, judgeAlike, judgeShown, NAMES_FILE, OWED_FILE, packageTexts, readNames, readOwed, readTags, readTexts, shape, SHOWN_FILE, TAGS_FILE, TEXTS_DIR } from './lib/say.mjs';
+import { entryProse, judgeAlike, judgeShown, OWED_FILE, packageTexts, readOwed, shape, SHOWN_FILE, TEXTS_DIR } from './lib/say.mjs';
+import { alikeOf } from './lib/site-twins.mjs';
 import { mainRoutes } from './lib/site-files.mjs';
 import { readLocale, readUi } from './lib/site-i18n.mjs';
 import { cover, flush } from './lib/v8-coverage.mjs';
@@ -151,6 +154,36 @@ const settled = async (page, read) => {
   return seen;
 };
 
+const LATE_MS = 2500;
+const OVER_MS = 14_000; // longer than src/main.ts TEXTS_WAIT_MS
+/** Opens `from`, and `to` after it, with the tables `late` ms late: what stood in English though the lookup knows its Czech. */
+async function early(from, to, late) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await context.route('**/cs/texts/**', async (r) => { await new Promise((done) => { setTimeout(done, late); }); await r.continue().catch(() => undefined); });
+  await context.addInitScript(`{ const read = ${readTold}; globalThis.__EARLY__ = new Map(); let looks = 0; setInterval(() => { if (!document.body) return; globalThis.__LOOKS__ = ++looks; for (const x of read()) if (!globalThis.__EARLY__.has(x.text)) globalThis.__EARLY__.set(x.text, x.where); }, 100); }`);
+  const page = await context.newPage();
+  await cover(page);
+  const rest = async () => { await page.waitForFunction(() => globalThis.__ALGOGLYPH_SAY__ && document.querySelector('h1'), undefined, { timeout: 120000 }); await page.waitForTimeout(late + 1500); await page.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => undefined); await settled(page, readTold); };
+  await page.goto(`${site}cs/${from}`, { timeout: 120000 });
+  await rest();
+  if (to) { await page.evaluate((h) => { location.hash = h; }, to); await rest(); }
+  const out = await page.evaluate(() => ({ looks: globalThis.__LOOKS__, texts: [...globalThis.__EARLY__].filter(([t]) => { const cs = globalThis.__ALGOGLYPH_SAY__.say(t); return cs !== undefined && cs !== t; }) }));
+  await flush(page);
+  await context.close();
+  return out;
+}
+async function flash() {
+  let looks = 0;
+  const pages = [['', '#/p/dijkstra?seed=7'], ['#/p/in-place-merge-sort?seed=7', '#/p/spinning-bodies?seed=7'], ['#/c/sorting', '#/ide/dijkstra']];
+  for (const [from, to] of pages) {
+    const seen = await early(from, to, LATE_MS);
+    looks += seen.looks;
+    for (const [text, where] of seen.texts) failures.push(`${from || 'home'} then ${to}: stood in English while its words loaded (${where}): "${text.slice(0, 160)}"`);
+  }
+  if (!(await early('#/p/dijkstra?seed=7', '', OVER_MS)).texts.length) failures.push('the negative control was not refused: words later than the page waits, and no English was seen');
+  console.log(`site-i18n-browser: ${pages.length * 2} pages watched while their words were late, ${looks} looks`);
+}
+
 const PLANTED = 'This sentence was planted by the gate and is owed by nobody.';
 async function language() {
   const dir = join(process.cwd(), TEXTS_DIR('cs'));
@@ -163,12 +196,7 @@ async function language() {
   const prose = model.entries.filter((e) => e.status === 'live').flatMap((e) => Object.values(entryProse(e)).flatMap((l) => (l.every((t) => own[e.id]?.[t]) ? [] : [...l.filter((t) => !own[e.id]?.[t]), l.join(' ')]))).concat(names).join('\n').replace(/[`*]/g, '');
   const lists = { owed: list(OWED_FILE), shown: list(SHOWN_FILE), prose };
   // a title the locale's catalogue keeps in English is a name
-  const tables = readTexts(process.cwd(), 'cs');
-  const known = readNames(readFileSync(join(dir, NAMES_FILE), 'utf8'));
-  const map = readLocale(process.cwd(), 'cs');
-  for (const x of [...model.entries, ...model.nodes]) if (map.get(x.id ?? x.key)?.title === x.title) known.set(x.title, 'a name');
-  for (const [tag, words] of readTags(readFileSync(join(dir, TAGS_FILE), 'utf8'))) if (tag === words) known.set(tag, 'a tag that keeps its form');
-  const alike = { same: [...tables.same.keys(), ...readUi(process.cwd(), 'cs').same], names: known };
+  const alike = alikeOf(process.cwd(), 'cs', model);
   const both = new Map();
   let twins = 0;
   const todo = pagesToRead(model);
@@ -229,7 +257,7 @@ async function language() {
   console.log(`site-i18n-browser: ${read} Czech pages read, ${met.size} English text(s) beyond the lists`);
 }
 
-try { if (!args.includes('--shown')) await Promise.all([390, 1280].map(at)); await language(); } catch (e) { failures.push(String(e.message).split('\n')[0]); } finally { await browser.close(); server?.close(); server?.closeAllConnections(); }
+try { if (!args.includes('--shown')) await Promise.all([390, 1280].map(at)); await flash(); await language(); } catch (e) { failures.push(String(e.message).split('\n')[0]); } finally { await browser.close(); server?.close(); server?.closeAllConnections(); }
 for (const f of failures) console.error(`FAIL ${f}`);
 console.log(`site-i18n-browser: ${failures.length} finding(s)`);
 process.exit(failures.length ? 1 : 0);

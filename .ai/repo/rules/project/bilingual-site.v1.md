@@ -46,8 +46,9 @@ every route was a fragment: a shared link to any plate showed the home page's ti
   English inside a text, so the static gate refuses a text filled with one (`raw-value`). Give each value its
   own phrase: a `<NAME>_LABELS` table, or a choice the text spells out,
   `a ${shape === 'square' ? 'square' : 'circle'} about`.
-- **The tables** are `catalogue/i18n/cs/texts/*.yaml`; the build derives from the code which wing or
-  screen a text ships with, and only the open one's table is loaded. A text that data brings, and no
+- **The tables** are `catalogue/i18n/cs/texts/*.yaml`; the build derives from the code which algorithm
+  or screen a text ships with (`scripts/lib/plate-texts.mjs`), and only the open one's table is loaded, before the
+  page is shown. The gate of the build refuses a plate whose tables weigh over `PLATE_TEXTS_MAX`. A text that data brings, and no
   code declares, is in `shown-<area>.yaml`.
 - **Figures survive.** Every number with its sign and unit, every mathematical sign and every name of the
   code in the English text stands in its Czech one (`scripts/lib/kept-figures.mjs`); the static gate

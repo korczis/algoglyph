@@ -69,7 +69,19 @@ const LOG_STEPS = 1000;
 const THUMB_CACHE = `algoglyph:thumb:v3${LANG === 'en' ? '' : `:${LANG}`}`;
 // the texts of the code in the page's language (ADR 0057); an English page loads none of it
 let loadTexts: (area: string) => Promise<void> = () => Promise.resolve();
-const wingTexts = (id: string) => Promise.all(areasOf('plate', entry(id)?.path[0]).map(loadTexts));
+const plateTexts = (id: string) => Promise.all(areasOf('plate', false, id).map(loadTexts));
+/** How long a page in another language waits for its words before it shows itself without them. */
+const TEXTS_WAIT_MS = 10_000;
+/** The tables that came, or that this page has given up waiting for. */
+const wordsHere = new Set<string>();
+let routeTurn = 0;
+const routeAreas = (r: ReturnType<typeof parseRoute>): string[] => areasOf(r.view, !r.key && !r.facet && !r.collection, entry(r.id)?.id);
+/** Every table of `areas`, or the end of the wait. */
+const wordsOf = (areas: string[]): Promise<void> => new Promise((done) => {
+  const end = () => { areas.forEach((a) => wordsHere.add(a)); done(); };
+  setTimeout(end, TEXTS_WAIT_MS);
+  void Promise.all(areas.map(loadTexts)).then(end);
+});
 const FACTS = facts(CATALOGUE);
 const LIVE = ENTRIES.filter((e) => e.status === 'live');
 // the home page's wing gallery: every wing, with its featured plate (src/landing/wings.ts)
@@ -871,13 +883,21 @@ Alpine.data('app', () => ({
     this.$nextTick(() => this.observeThumbs());
   },
 
+  /** Shows the page the address names, once its words are here: no text is drawn in English first. */
   route() {
     hashWriter.cancel();
     closeDrawer();
     const r = parseRoute(location.hash);
+    const turn = ++routeTurn;
+    const areas = LANG === 'en' ? [] : routeAreas(r);
+    // a table that comes after the wait still turns the page's texts and the ones Alpine holds
+    for (const area of areas) void loadTexts(area).then(() => { this.tables += 1; });
+    if (areas.every((x) => wordsHere.has(x))) this.show(r);
+    else void wordsOf(areas).then(() => { if (turn === routeTurn) this.show(r); });
+  },
+  show(r: ReturnType<typeof parseRoute>) {
     // another list opens at its top, however far down the page the link was; Back and Forward come to
     // an entry this page has already marked, and return to the place the reader left
-    for (const area of areasOf(r.view, entry(r.id)?.path[0], !r.key && !r.facet && !r.collection, r.id)) void loadTexts(area).then(() => { this.tables += 1; });
     const list = r.view === 'browse' ? `browse ${r.key} ${r.facet ?? ''} ${!!r.collection}` : '';
     const moved = browseList !== undefined && list !== browseList;
     browseList = list;
@@ -1685,7 +1705,7 @@ Alpine.data('app', () => ({
     thumbs?.add(id);
   },
   async renderThumb(id: string, signal: AbortSignal) {
-    const [p] = await Promise.all([loadPlate(id), wingTexts(id)]);
+    const [p] = await Promise.all([loadPlate(id), plateTexts(id)]);
     if (!p || signal.aborted) return;
     const { thumbnail } = await stageModule();
     if (signal.aborted) return;
@@ -1763,7 +1783,8 @@ Alpine.data('wingGallery', () => {
 window.Alpine = Alpine;
 if (LANG === 'en') Alpine.start();
 else {
-  void import('./core/say-page').then((m) => { m.holdAll(); loadTexts = m.loadTexts; })
+  // the first page's words come before the app starts: until then its markup is cloaked
+  void import('./core/say-page').then((m) => { m.holdAll(); loadTexts = m.loadTexts; return wordsOf(routeAreas(parseRoute(location.hash))); })
     .catch(console.warn).then(() => Alpine.start());
 }
 // the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only

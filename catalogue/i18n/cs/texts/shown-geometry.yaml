@@ -4,6 +4,7 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "push": "uložení na zásobník"
   in-circle tests: testy v kružnici
   "insert: x and y alternate": "vložení: střídá se x a y"
   "{0} and {1}: counterclockwise": "{0} a {1}: proti směru hodinových ručiček"

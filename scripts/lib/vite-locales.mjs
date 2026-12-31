@@ -1,17 +1,19 @@
 // Writes the app's page in every other language (rule project.bilingual-site): <locale>/index.html,
 // derived from the built index.html, and assets/catalogue-<locale>.js, the catalogue's titles and
-// summaries in it with the texts every page may show, and <locale>/texts/<area>.json, the
-// texts of one wing or screen (src/core/say-page.ts loads it with that page). Same bundle, same routes: only the texts, the head and the way to the root differ.
+// summaries in it with the texts every page may show, <locale>/texts/<area>.json, the texts of one
+// screen, and <locale>/texts/p/<id>.json, the words of one algorithm (scripts/lib/plate-texts.mjs);
+// src/core/say-page.ts loads them with that page. Same bundle, same routes: only the texts, the head and the way to the root differ.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { SITE } from '../../src/core/site.ts';
 import { mapHtml } from './html-i18n.mjs';
 import { loadCatalogue } from './catalogue.mjs';
 import { areaFile, catalogueTexts, costs, joined, lessonTexts, packageTexts, readTags, readTexts, tables, TAGS_FILE, tagTexts, TEXTS_DIR, toolTitles } from './say.mjs';
+import { owners, plateTables } from './plate-texts.mjs';
 import { LOCALE_DIR, LOCALES, OG_LOCALE, overlay, PIVOT, readLocale, readUi } from './site-i18n.mjs';
 
 export const overlayFile = (locale) => `assets/catalogue-${locale}.js`;
-export const overlayScript = (map, texts = {}, own = []) => `globalThis.__ALGOGLYPH_OVERLAY__=${JSON.stringify(overlay(map))};\nglobalThis.__ALGOGLYPH_TEXTS__=${JSON.stringify(texts)};\nglobalThis.__ALGOGLYPH_OWN__=${JSON.stringify(own)};\n`;
+export const overlayScript = (map, texts = {}) => `globalThis.__ALGOGLYPH_OVERLAY__=${JSON.stringify(overlay(map))};\nglobalThis.__ALGOGLYPH_TEXTS__=${JSON.stringify(texts)};\n`;
 
 /** The built page in `locale`; throws on a text without a translation, so no build ships a mix. */
 export function localePage(html, locale, ui, site = SITE) {
@@ -50,10 +52,13 @@ export function localeFiles(root, locale) {
   const { model } = loadCatalogue(root, { code: false });
   const own = packageTexts(root, locale, model);
   const said = readTexts(root, locale);
-  const { shared, ...areas } = tables(catalogueTexts(root, wings(root, model)), said);
+  const want = catalogueTexts(root, wings(root, model));
+  const { shared, ...areas } = tables(want, said);
   const map = readLocale(root, locale);
   for (const [wing, texts] of Object.entries(joined(model, own, said.texts))) areas[wing] = { ...texts, ...areas[wing] };
   for (const [wing, texts] of Object.entries(tagTexts(model, readTags(readFileSync(join(root, TEXTS_DIR(locale), TAGS_FILE), 'utf8'))))) areas[wing] = { ...texts, ...areas[wing] };
+  const plates = plateTables(model, areas, owners(root, model, want), own);
+  for (const e of model.entries) delete areas[e.taxonomy.split('/')[0]]; // no page loads a wing whole
   const titles = toolTitles(root, map);
   for (const area of ['home', 'ide']) areas[area] = { ...titles, ...areas[area] };
   // a block that shows an algorithm carries its title
@@ -61,8 +66,8 @@ export function localeFiles(root, locale) {
   areas.coverage = { ...titles, ...Object.fromEntries(model.entries.filter((e) => map.get(e.id)?.title && map.get(e.id).title !== e.title).map((e) => [e.title, map.get(e.id).title])), ...Object.fromEntries(model.labs.filter((l) => map.get(`lab:${l.id}`)?.title).map((l) => [l.title, map.get(`lab:${l.id}`).title])), ...areas.coverage }; // a row carries its algorithm's or its lab's title
   areas.browse = { ...costs(model, own, said.texts, locale), ...areas.browse }; // a card says what its algorithm costs
   areas.book = { ...lessonTexts(root, model, own), ...areas.book }; // the lessons are the packages' own prose
-  return new Map([[overlayFile(locale), overlayScript(map, shared, Object.keys(own))],
-    ...Object.entries(own).map(([id, texts]) => [areaFile(locale, `p/${id}`), JSON.stringify(texts)]),
+  return new Map([[overlayFile(locale), overlayScript(map, shared)],
+    ...Object.entries(plates).map(([id, texts]) => [areaFile(locale, `p/${id}`), JSON.stringify(texts)]),
     ...Object.entries(areas).map(([area, texts]) => [areaFile(locale, area), JSON.stringify(texts)])]);
 }
 

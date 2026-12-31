@@ -11,9 +11,13 @@ import { holdCanvas, turned } from '../src/core/say-page';
 import { wrapLines } from '../src/core/wrap';
 import { expectationText, setupText } from '../src/core/claims';
 // @ts-expect-error a plain module without types
+import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
+// @ts-expect-error a plain module without types
+import { heavyPlates, owners, PLATE_TEXTS_MAX, plateTables, plateWeights } from '../scripts/lib/plate-texts.mjs';
+// @ts-expect-error a plain module without types
 import { phases, rustTexts } from '../scripts/lib/rust-texts.mjs';
 // @ts-expect-error a plain module without types
-import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, judgeAlike, judgeDebt, judgeShown, judgeTexts, packageTexts, readDebt, readNames, readTags, readTexts, tagTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords } from '../scripts/lib/say.mjs';
+import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, ownerOf, judgeAlike, judgeDebt, judgeShown, judgeTexts, packageTexts, readDebt, readNames, readTags, readTexts, tagTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords } from '../scripts/lib/say.mjs';
 
 afterEach(() => setPage(null));
 const hard = '\u00a0';
@@ -257,7 +261,7 @@ describe('the tables a plate loads', () => {
     const left: string[] = []; const clash = new Set<string>(); let told = 0;
     for (const e of CATALOGUE.entries.filter((x) => x.status === 'live')) {
       const say = new Say(shared); const all: Record<string, string> = { ...shared };
-      for (const a of areasOf('plate', e.path[0], false, e.id)) { const t = F.get(`cs/texts/${a}.json`); if (t) { say.add(JSON.parse(t)); Object.assign(all, JSON.parse(t)); } }
+      for (const a of areasOf('plate', false, e.id)) { const t = F.get(`cs/texts/${a}.json`); if (t) { say.add(JSON.parse(t)); Object.assign(all, JSON.parse(t)); } }
       const out = new Set(Object.values(all));
       for (const [k, v] of Object.entries(all)) if (k !== v && out.has(k)) clash.add(k);
       for (const c of e.claims ?? []) for (const s of [expectationText(c), setupText(c)]) { told += 1; if (/\p{L}{3}/u.test(s) && !run.test(s) && say.say(s) === undefined) left.push(`${e.id}: ${s}`); }
@@ -266,6 +270,73 @@ describe('the tables a plate loads', () => {
     expect(left).toEqual([]);
     expect([...clash]).toEqual([]);
   }, 120_000);
+});
+
+describe('the words of one plate', () => {
+  const root = mkdtempSync(join(tmpdir(), 'plate-'));
+  const put = (f: string, text: string) => { mkdirSync(join(root, f, '..'), { recursive: true }); writeFileSync(join(root, f), text); };
+  put('algorithms/a/plate/plate.ts', "import { x } from '../../../src/kernels/g/_part';\nconst p = { label: 'Heap size' };");
+  put('algorithms/b/plate/plate.ts', "const p = { label: 'Edge weight' };");
+  put('algorithms/c/plate/plate.ts', "import '../../a/plate/plate';");
+  put('src/kernels/g/_part.ts', "import './b';\nconst p = { label: 'Queue length' };");
+  put('src/kernels/g/b.ts', "const p = { label: 'Root node' };");
+  const live = (id: string, wing: string, more = {}) => ({ id, status: 'live', taxonomy: `${wing}/x`, ...more });
+  const model = { entries: [live('a', 'g', { complexity: 'Linear in the keys' }), live('b', 'g'), live('c', 'h'), { ...live('d', 'g'), status: 'planned' }] };
+  const want = new Map([
+    ['Heap size', { files: ['algorithms/a/plate/plate.ts'] }], ['Edge weight', { files: ['algorithms/b/plate/plate.ts'] }],
+    ['Queue length', { files: ['src/kernels/g/_part.ts'] }], ['Root node', { files: ['src/kernels/g/b.ts'] }]]);
+  const of = owners(root, model, want);
+  it('are those of its modules, of what they import, and of its entry', () => {
+    expect([...of.get('Heap size')]).toEqual(['a', 'c']);
+    expect([...of.get('Edge weight')]).toEqual(['b']);
+    expect([...of.get('Queue length')]).toEqual(['a', 'c']);
+    expect([...of.get('Root node')].sort()).toEqual(['a', 'b', 'c']);
+    expect([...of.get('Linear in the keys')]).toEqual(['a']);
+  });
+  it('leave the neighbours\' out, take one of another wing, and share what nobody claims', () => {
+    const g = { 'Heap size': 'Velikost haldy', 'Heap size@big': 'Velká halda', 'Edge weight': 'Váha hrany', '{0} rounds': '{0} kol' };
+    expect(plateTables(model, { g }, of, { b: { Own: 'Vlastní' }, d: { Plan: 'Plán' } })).toEqual({
+      a: { 'Heap size': 'Velikost haldy', 'Heap size@big': 'Velká halda', '{0} rounds': '{0} kol' },
+      b: { 'Edge weight': 'Váha hrany', '{0} rounds': '{0} kol', Own: 'Vlastní' },
+      c: { 'Heap size': 'Velikost haldy', 'Heap size@big': 'Velká halda' }, d: { Plan: 'Plán' },
+    });
+  });
+  it('weigh what the page loads, and one over the limit is named', () => {
+    const files = new Map([['cs/texts/plates.json', '{}'], ['cs/texts/ide.json', '{}'], ['cs/texts/p/a.json', '{}'], ['cs/texts/p/b.json', JSON.stringify([...Array(400).keys()])], ['assets/catalogue-cs.js', 'x']]);
+    const w = plateWeights(files, 'cs');
+    expect(w.get('b')).toBeGreaterThan(w.get('a')! + 200);
+    expect(heavyPlates(files, 'cs', w.get('a')!).map(([id]: [string]) => id)).toEqual(['b']);
+  });
+  it('are whole for every live algorithm, within the limit, and no wing is shipped', async () => {
+    const V: { localeFiles: (r: string, l: string) => Map<string, string>; wings: (r: string, m: unknown) => (id: string) => string } = await import(String('../scripts/lib/vite-locales.mjs'));
+    const F = V.localeFiles('.', 'cs');
+    const { model: all } = loadCatalogue('.', { code: false });
+    const wingOf = V.wings('.', all);
+    const wants: Map<string, { files: string[] }> = catalogueTexts('.', wingOf);
+    const { texts, same: alike } = readTexts('.', 'cs');
+    const own = packageTexts('.', 'cs', all);
+    const tags = readTags(readFileSync(join(TEXTS_DIR('cs'), 'tags.txt'), 'utf8'));
+    const shared = JSON.parse(/__ALGOGLYPH_TEXTS__=(.*);\n/.exec(F.get('assets/catalogue-cs.js')!)![1]);
+    const ships = new Map<string, Set<string>>();
+    const keys = (a: string) => ships.get(a) ?? ships.set(a, new Set(Object.keys(JSON.parse(F.get(`cs/texts/${a}.json`) ?? '{}')))).get(a)!;
+    // the source, read apart from the module that makes the tables: a plate's own files, its prose, its tags, its kernel's phases
+    const from = new Map<string, string[]>();
+    for (const [k, v] of wants) for (const f of v.files) { const id = ownerOf(f); if (id) from.set(id, [...(from.get(id) ?? []), k]); }
+    for (const [, kernel, said] of rustTexts('.')) for (const id of [kernel, ...Object.entries(all.sidecar ?? {}).filter(([, s]) => (s as { kernel: string }).kernel === kernel).map(([x]) => x)]) from.set(id, [...(from.get(id) ?? []), ...said]);
+    const left: string[] = []; let held = 0;
+    for (const e of all.entries.filter((x: { status: string }) => x.status === 'live')) {
+      const here = areasOf('plate', false, e.id);
+      for (const k of [...(from.get(e.id) ?? []), ...Object.values(entryProse(e)).flat() as string[], ...(e.tags ?? [])]) {
+        if (!texts.has(k) && !alike.has(k) && !own[e.id]?.[k] && !tags.has(k)) continue;
+        held += 1;
+        if (shared[k] === undefined && !here.some((a) => keys(a).has(k))) left.push(`${e.id}: ${k}`);
+      }
+    }
+    expect(held).toBeGreaterThan(15_000);
+    expect(left).toEqual([]);
+    expect(heavyPlates(F, 'cs', PLATE_TEXTS_MAX)).toEqual([]);
+    expect([...F.keys()].filter((f) => /texts\/(physics|sorting|graphs)\.json/.test(f))).toEqual([]);
+  }, 180_000);
 });
 
 describe('the texts the code declares', () => {
@@ -362,11 +433,10 @@ describe('the texts the code declares', () => {
     expect(['src/kernels/graph/dijkstra.ts', 'algorithms/dijkstra/plate/plate.ts', 'algorithms/none/plate/plate.ts', 'src/kernels/graph/_heap.ts', 'src/flow/studio.ts', 'src/core/arm.ts'].map((f) => areaOf(f, wing)))
       .toEqual(['graphs', 'graphs', 'plates', 'plates', 'flow', 'shared']);
     for (const view of ['flow', 'book', 'mcp', 'plate', 'coverage']) expect(areasOf(view).length).toBeGreaterThan(0);
-    expect(areasOf('plate', 'graphs')).toContain('graphs');
-    expect(areasOf('browse', undefined, true)).toEqual(['home', 'browse']);
+    expect(areasOf('browse', true)).toEqual(['home', 'browse']);
     expect(areasOf('browse')).toEqual(['browse']);
     expect(areasOf('nowhere')).toEqual([]);
-    expect(areasOf('plate', 'graphs', false, 'dijkstra').at(-1)).toBe('p/dijkstra');
+    expect(areasOf('plate', false, 'dijkstra').at(-1)).toBe('p/dijkstra');
   });
 });
 
@@ -477,7 +547,7 @@ describe('texts that come from data', () => {
     expect(() => readNames('Copy')).toThrow('gives no reason');
   });
   it('gives a wing the words of its own tags', () => {
-    const model = { entries: [{ status: 'live', taxonomy: 'sorting/heap', tags: ['heap', 'bfs'] }, { status: 'planned', taxonomy: 'graphs', tags: ['heap'] }] };
-    expect(tagTexts(model, readTags('# tags\nheap = halda\nbfs = bfs'))).toEqual({ sorting: { heap: 'halda', bfs: 'bfs' } });
+    const model = { entries: [{ status: 'live', taxonomy: 'sorting/heap', tags: ['heap', 'bfs'] }, { status: 'planned', taxonomy: 'graphs', tags: ['heap'] }] }; // a planned one has its page too
+    expect(tagTexts(model, readTags('# tags\nheap = halda\nbfs = bfs'))).toEqual({ sorting: { heap: 'halda', bfs: 'bfs' }, graphs: { heap: 'halda' } });
   });
 });

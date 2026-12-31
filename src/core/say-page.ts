@@ -88,7 +88,7 @@ export function holdCanvas(say: Say, proto: Draws): void {
     };
   }
 }
-const page = globalThis as { __ALGOGLYPH_TEXTS__?: Texts; __ALGOGLYPH_OWN__?: string[]; __ALGOGLYPH_SAY__?: Say };
+const page = globalThis as { __ALGOGLYPH_TEXTS__?: Texts; __ALGOGLYPH_SAY__?: Say };
 let held: { say: Say; again: () => void } | null = null;
 const asked = new Map<string, Promise<void>>();
 
@@ -102,10 +102,8 @@ export function holdAll(texts: Texts = page.__ALGOGLYPH_TEXTS__ ?? {}): Say {
   return say;
 }
 
-/** The table of a wing or a screen, once; the page shows its words as soon as it is here. */
+/** The table of a screen or of one algorithm, once; the page shows its words as soon as it is here. */
 export function loadTexts(area: string): Promise<void> {
-  const own = area.startsWith('p/') ? area.slice(2) : '';
-  if (own && !page.__ALGOGLYPH_OWN__?.includes(own)) return Promise.resolve();
   let job = asked.get(area);
   if (!job) {
     job = fetch(`${BASE}${LANG}/texts/${area}.json`).then(async (r) => {

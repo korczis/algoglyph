@@ -4,6 +4,10 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  carve: ražení chodeb
+  flood: zaplavování
+  path: cesta
+  hold: výdrž
   "{0} % above": "o {0} % víc"
   "An edge is relaxed only towards a vertex not yet settled, and on a connected undirected input every vertex settles once, so each edge is relaxed exactly once, from whichever end settles first: relaxations equal the Graph readout's edge count on the geometric input, with no tolerance.": "Hrana se relaxuje jen směrem k ještě neuzavřenému vrcholu a na souvislém neorientovaném vstupu se každý vrchol uzavře jednou, takže každá hrana se relaxuje právě jednou, z toho konce, který se uzavře dřív: relaxací je na geometrickém vstupu přesně tolik, kolik hran uvádí údaj Graf, bez tolerance."
   "At largest edge weight 1 every distance is a hop count and Dijkstra settles in breadth-first order: on the 16-by-9 grid the corner source's farthest vertex is the opposite corner, rows + cols − 2 = 23 hops away, exactly.": "Při největší váze hrany 1 je každá vzdálenost počtem kroků a Dijkstra uzavírá vrcholy v pořadí prohledávání do šířky: na mřížce 16 × 9 je od rohového zdroje nejdál protější roh, přesně řádky + sloupce − 2 = 23 kroků."

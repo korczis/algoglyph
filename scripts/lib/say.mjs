@@ -244,10 +244,12 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
 }
 
 const SCREENS = { flow: 'flow', livebook: 'book', workflow: 'workflow', 'mcp-routes': 'mcp', ide: 'ide', contract: 'ide', sources: 'sources', 'capability-coverage': 'coverage', landing: 'home', engines: 'plates' };
+/** The algorithm a file is the plate or the kernel of, by its path. */
+export const ownerOf = (file) => (/^algorithms\/([^/]+)\/plate\//.exec(file) ?? /^src\/kernels\/[^/]+\/([^/_][^/]*)\.ts$/.exec(file))?.[1];
 /** The area whose table holds the texts of `file`: a wing's, a screen's, or the one every page loads. */
 export function areaOf(file, wingOf) {
-  const own = /^algorithms\/([^/]+)\/plate\//.exec(file) ?? /^src\/kernels\/[^/]+\/([^/_][^/]*)\.ts$/.exec(file);
-  if (own) return wingOf(own[1]) ?? 'plates';
+  const own = ownerOf(file);
+  if (own) return wingOf(own) ?? 'plates';
   if (/^src\/(kernels|labs|plates)\//.test(file)) return 'plates';
   return SCREENS[/^src\/([^/]+)\//.exec(file)?.[1]] ?? 'shared';
 }
@@ -500,7 +502,9 @@ export const NAMES_FILE = 'shown-names.txt';
 /** Texts that read alike in both languages by their form, each with its reason. */
 const ALIKE = [
   [/^\(?(?=\S*[\w$][._/:@]\w)[^\s()]+\)?(?: v\d+\)?)?$/, 'a file, an address or an id'],
-  [/^[a-z]+(?:_[a-z0-9]+)+$|^[0-9a-f]{12,}$/, 'an identifier or a digest'],
+  [/^[a-z]+(?:_[a-z0-9]+)+$|^[0-9a-f]{12,}$|^(?=[a-f]*\d)[0-9a-f]{7}$/, 'an identifier, a digest or a commit'],
+  [/^(?:GET|POST) https?:\S+$|^\w+(?:\/\w+)?(?:, \w+(?:\/\w+)?)*, \w+\/\w+$/, 'a request, or the methods of a protocol'],
+  [/^algoglyph \d+(?:\.\d+)+$/, 'the name and the version of the server'],
   [/^[\w.-]+ ❯$/, 'a prompt'],
   [/^(?:[a-zA-Z]\w* [\w./-]+, )*seed \d+$/, 'the parameters of a run, as its link names them'],
   [/^[^\p{L}\d]{0,3}\d[\d.,\s]*(?:[\p{L}%°µ/²³·]{0,3}|dBFS)$/u, 'a number and its unit'],
@@ -511,17 +515,17 @@ const ALIKE = [
 export const TAGS_FILE = 'tags.txt';
 /** The tags in a locale: tag -> its words, one "tag = words" a line. */
 export const readTags = (s) => new Map(readOwed(s).map((l) => { const at = l.indexOf(' = '); return at < 1 ? [l, ''] : [l.slice(0, at), l.slice(at + 3)]; }));
-const liveTags = (model) => new Set(model.entries.filter((e) => e.status === 'live').flatMap((e) => e.tags ?? []));
-/** Every tag a live entry carries has its words, and no line is left of a tag that went. */
+const tagsOf = (model) => new Set(model.entries.flatMap((e) => e.tags ?? [])); // a planned entry has its page too
+/** Every tag an entry carries has its words, and no line is left of a tag that went. */
 export function judgeTags(model, tags) {
-  const live = liveTags(model);
-  return [...[...live.keys()].filter((t) => !tags.get(t)).map((t) => ({ code: 'missing', where: TAGS_FILE, message: `the tag ${JSON.stringify(t)} has no words` })),
-    ...[...tags.keys()].filter((t) => !live.has(t)).map((t) => ({ code: 'orphan', where: TAGS_FILE, message: `no live entry carries the tag ${JSON.stringify(t)}` }))];
+  const used = tagsOf(model);
+  return [...[...used].filter((t) => !tags.get(t)).map((t) => ({ code: 'missing', where: TAGS_FILE, message: `the tag ${JSON.stringify(t)} has no words` })),
+    ...[...tags.keys()].filter((t) => !used.has(t)).map((t) => ({ code: 'orphan', where: TAGS_FILE, message: `no entry carries the tag ${JSON.stringify(t)}` }))];
 }
 /** wing -> its entries' tags in the locale. */
 export function tagTexts(model, tags) {
   const out = {};
-  for (const e of model.entries) if (e.status === 'live') for (const t of e.tags ?? []) if (tags.get(t)) (out[e.taxonomy.split('/')[0]] ??= {})[t] = tags.get(t);
+  for (const e of model.entries) for (const t of e.tags ?? []) if (tags.get(t)) (out[e.taxonomy.split('/')[0]] ??= {})[t] = tags.get(t);
   return out;
 }
 
