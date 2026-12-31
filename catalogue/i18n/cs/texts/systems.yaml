@@ -263,5 +263,28 @@ texts:
   "{0}, total size {1}, bins of {2}": položek {0}, celková velikost {1}, koše po {2}
   "{0}: {1} bins": "{0}: košů {1}"
   · {0} sort comparisons: · řadicích porovnání {0}
+  "converged: counter {0} (sum of writes {1}), set {{2}}": "sjednoceno: čítač {0} (součet zápisů {1}), množina {{2}}"
+  action id {0} appears twice: id akce {0} je tu dvakrát
+  actions must list 1 to {0} actions: actions musí vypsat 1 až {0} akcí
+  actions[{0}] must be an object: actions[{0}] musí být objekt
+  actions[{0}].after must list action ids: actions[{0}].after musí vypsat id akcí
+  actions[{0}].id must be a non-empty string: actions[{0}].id musí být neprázdný řetězec
+  actions[{0}].kind must be a non-empty string: actions[{0}].kind musí být neprázdný řetězec
+  actions[{0}].params must be an object of the action's arguments: actions[{0}].params musí být objekt s argumenty akce
+  actions[{0}].repeat must be a positive integer: actions[{0}].repeat musí být kladné celé číslo
+  actions[{0}].{1} must be a number: actions[{0}].{1} musí být číslo
+  "actions[{0}]: give repeat or amount, not both": "actions[{0}]: zadejte repeat, nebo amount, ne obojí"
+  cash must be a number (the money in hand before the first step): cash musí být číslo (peníze v ruce před prvním krokem)
+  loan must be a non-negative number: loan musí být nezáporné číslo
+  loan_step must be a positive amount (openttd://companies loan_step): loan_step musí být kladná částka (openttd://companies loan_step)
+  max_loan must be a non-negative number: max_loan musí být nezáporné číslo
+  the input must be an object {actions, cash, loan?, max_loan?}: vstup musí být objekt {actions, cash, loan?, max_loan?}
+  the plan would take more than {0} presses: plán by potřeboval víc než {0} stisků
+  "{0} comes after {1}, which is not an action of the plan": "{0} čeká na {1}, což není akce plánu"
+  "{0}: a {1} action needs its step or the game's loan_step to know what one press moves": "{0}: akce {1} potřebuje svůj step nebo loan_step ze hry, aby bylo jasné, kolik jeden stisk přesune"
+  "{0}: amount {1} is not a whole number of steps of {2}": "{0}: amount {1} není celý počet kroků po {2}"
+  "{0}: repeat must be a positive integer": "{0}: repeat musí být kladné celé číslo"
+  "{0}: step must be positive": "{0}: step musí být kladný"
+  "{actions: [{id, kind, label?, cost?, income?, loan?, repeat? | amount?+step?, after?: [ids], params?: {the executor's arguments, carried onto each step}}], cash, loan?, max_loan?, loan_step? (openttd://companies loan_step: the step of repay/repay_loan/borrow actions that give none)}": "{actions: [{id, kind, label?, cost?, income?, loan?, repeat? | amount?+step?, after?: [ids], params?: {argumenty vykonavatele, přenesené na každý krok}}], cash, loan?, max_loan?, loan_step? (openttd://companies loan_step: krok akcí repay/repay_loan/borrow, které žádný neuvádějí)}"
 same:
   - FNV-1a 32

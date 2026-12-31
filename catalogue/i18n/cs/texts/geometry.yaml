@@ -9,6 +9,7 @@ same:
   - HHI
   - "{0} ppm"
   - Web Mercator
+  - Křovák
 texts:
   Uniform: Rovnoměrně
   Clustered: Ve shlucích
@@ -213,3 +214,4 @@ texts:
   Meet, parallel, same: Protínají se, rovnoběžné, totožné
   Random lines: Náhodné přímky
   Lattice (meeting, parallel): Mřížka (protínající se, rovnoběžné)
+  Křovák, EPSG:5514 (on Bessel 1841): Křovák, EPSG:5514 (na Besselově elipsoidu 1841)

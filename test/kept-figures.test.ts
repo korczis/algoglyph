@@ -27,6 +27,7 @@ describe('a translation', () => {
     ['1 500 keys', '1 z 500 klíčů'],
     // but a group that begins with a nought is never a number of its own
     ['2 000 shuffles', '2 000 zamíchání'],
+    ['28 317.9 checks', '28 317,9 kontroly'],
     ['two 1s and a 0', 'dvě 1 a jedna 0'], ['1s apart', '1 s od sebe'],
     ['n - 1 keys', 'n − 1 klíčů'], ['the 1 at the end', 'jednička na konci'], ['up to 8 channels', 'až osm kanálů'],
     ['the ratio is 2 within 0.05', 'poměr je 2 s odchylkou do 0,05'], ['Light@physics 3', 'Světlo 3'],

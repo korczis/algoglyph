@@ -25,3 +25,46 @@ texts:
   triangle tests / shadow ray: testy trojúhelníků / stínový paprsek
   "{0} % of N per ray": "{0} % z N na paprsek"
   "{0} ({1} leaves, depth {2})": "{0} ({1} listů, hloubka {2})"
+  (row {0} of {1}): (řádek {0} z {1})
+  A lit box with a mirror and a glass ball: Osvětlená krabice se zrcadlovou a skleněnou koulí
+  From bounce {0} a path survives with a chance set by its weight, and the survivors are weighted up.: Od odrazu {0} přežije cesta se šancí danou její vahou a přeživší dostanou větší váhu.
+  "Furnace test: a sphere in uniform light": "Test pecí: koule v rovnoměrném světle"
+  Inside a glowing sphere (closed form): Uvnitř svítící koule (uzavřený tvar)
+  Path length (heat map): Délka cesty (tepelná mapa)
+  Paths averaged per pixel; the noise falls as one over the square root.: Cesty zprůměrované na pixel; šum klesá jako jedna lomeno odmocnina.
+  The rendered picture: Vykreslený obraz
+  mean bounces a path: průměr odrazů na cestu
+  paths: cesty
+  paths absorbed (black surface): pohlcené cesty (černý povrch)
+  paths cut at the bounce limit: cesty uťaté na mezi odrazů
+  paths ended by roulette: cesty ukončené ruletou
+  paths that escaped: cesty, které unikly
+  pixel noise (relative standard error): šum pixelů (relativní směrodatná chyba)
+  rays (with shadow rays): paprsky (včetně stínových)
+  renders one picture progressively, a pass of samples at a time, until it has the samples asked for: vykresluje jeden obraz postupně, po průchodech vzorků, dokud jich nemá, kolik je zadáno
+  samples per pixel: vzorky na pixel
+  "{0} ± {1} (standard error)": "{0} ± {1} (směrodatná chyba)"
+  A ray has hit once the distance bound falls below ε.: Paprsek zasáhl, jakmile mez vzdálenosti klesne pod ε.
+  A ray that has neither hit nor left the scene after this many steps is cut.: Paprsek, který po tolika krocích nezasáhl ani neopustil scénu, se utne.
+  "Blobs: spheres merged by a smooth minimum": "Kapky: koule slité hladkým minimem"
+  Mandelbulb (power n): Mandelbulb (mocnina n)
+  Menger sponge: Mengerova houba
+  "Menger: levels of holes (up to 6). Mandelbulb: iterations of the map.": "Menger: úrovně otvorů (až 6). Mandelbulb: iterace zobrazení."
+  One sphere, square to the camera: Jedna koule, přímo proti kameře
+  Steps per primary ray (heat map): Kroky na primární paprsek (tepelná mapa)
+  distance evaluations: vyhodnocení vzdálenosti
+  evaluations a pixel sample: vyhodnocení na vzorek pixelu
+  mean steps a primary ray: průměr kroků na primární paprsek
+  most steps a primary ray: nejvíc kroků na primární paprsek
+  primary rays cut at the step limit: primární paprsky uťaté na limitu kroků
+  primary rays that escaped: primární paprsky, které unikly
+  shadow marches: stínová krokování
+  A glass ball as a lens: Skleněná koule jako čočka
+  Glass, mirror and a glass cube on a checkerboard: Sklo, zrcadlo a skleněná krychle na šachovnici
+  Hall of mirrors (two facing mirrors): Zrcadlová síň (dvě zrcadla proti sobě)
+  How many times a ray may be reflected or refracted; 0 is ray casting with shadows.: Kolikrát se smí paprsek odrazit nebo zlomit; 0 je vrhání paprsků se stíny.
+  Rays per pixel (heat map): Paprsky na pixel (tepelná mapa)
+  Water 1.33, window glass about 1.5, diamond 2.42.: Voda 1,33, okenní sklo asi 1,5, diamant 2,42.
+  ray-object tests / ray: testy paprsek–objekt / paprsek
+  rays cut at the depth limit: paprsky uťaté na mezi hloubky
+  rays per pixel sample: paprsky na vzorek pixelu

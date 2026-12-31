@@ -2,7 +2,6 @@
 # The list only shrinks: translate a text in this folder, then run node scripts/site-i18n.mjs --pay
 (bit-reversed input)
 (not yet decoded)
-(row {0} of {1})
 , fractional ones counted as part events
 , right {0} Hz
 , the first {0}
@@ -18,11 +17,7 @@
 ; the other report is {0} s old, past the {1} s pairing limit
 ;; scripts/lib/vite-sources.mjs (src/ide/wasm-abi.ts) when the site was built.
 ;; {0}: the exports named ag_{1}_*, read from the module's bytes by
-A glass ball as a lens
-A lit box with a mirror and a glass ball
 A one is a pulse of three units and a gap of one, a zero the other way round.
-A ray has hit once the distance bound falls below ε.
-A ray that has neither hit nor left the scene after this many steps is cut.
 A seeded model at an instance and a baseline
 A seeded network of 10 tasks
 A tone sliding off its bin, and a weak tone
@@ -33,9 +28,7 @@ AUC
 Additive linear
 Agents
 Alarm threshold
-Albedo ρ
 Altitude decoded vs sent
-Ambient occlusion
 Analysis window W
 Anti-correlated (a trade-off)
 Aperiodicity d'(τ)
@@ -52,7 +45,6 @@ Belief to plausibility, {0} sources combined
 Best
 Binormal scores, rare positives
 Bits, fields and parity
-Blobs: spheres merged by a smooth minimum
 Bootstrap standard error
 Bow of the path
 Brier score (held out)
@@ -120,7 +112,6 @@ Degrees of freedom
 Detected
 Detected vs true
 Direct path: measured vs true delay
-Distance field
 Distances to both
 Divided by each column’s norm
 Drag the dashed floor; more attenuation, a larger beta and more taps.
@@ -174,20 +165,16 @@ Frames averaged
 Frames over the opening level
 Frames: passed CRC, of them repaired, dropped
 Frequency now: measured vs true
-From bounce {0} a path survives with a chance set by its weight, and the survivors are weighted up.
 Front
-Furnace test: a sphere in uniform light
 GLYPH FM
 Gain at f0 (measured from h)
 Gibbs limit Si(π)/π − 1/2
-Glass, mirror and a glass cube on a checkerboard
 Glide (semitones)
 Gliding harmonic tone with vibrato
 Gross errors (> 50 cents)
 Growing with x
 H(z) evaluated
 Haar (db1)
-Hall of mirrors (two facing mirrors)
 Harbour Times
 Harmonic amplitudes |b_k|
 Harmonics summed
@@ -195,11 +182,9 @@ Harmonics, at most
 Heart
 Highest side lobe (measured)
 Hill Country News
-Hit threshold ε
 Hopeful, Beta(8, 2)
 How each present cause raises P(effect)
 How many claims the conclusion draws its support from, per claim in the row below it.
-How many times a ray may be reflected or refracted; 0 is ray casting with shadows.
 How steeply the true probability rises with the score; 1 would be calibrated.
 Ideal and anti-ideal
 Im z
@@ -211,7 +196,6 @@ Indices of x{0}
 Initial opinions
 Input ranges
 Input, {0}
-Inside a glowing sphere (closed form)
 Instantaneous frequency
 Instantaneous frequency (Hz)
 Integer peak
@@ -227,9 +211,6 @@ Joint runs
 Jump probability
 Kaiser beta
 Kept: the largest {0} of {1} coefficients
-Křovák
-Křovák scale k
-Křovák, EPSG:5514 (on Bessel 1841)
 Labels (top, bottom), PAV fit so far, true curve dashed
 Lag now
 Lanczos σ factors
@@ -242,7 +223,6 @@ Largest lag searched
 Largest loss
 Largest modulation index β
 Largest move this step
-Largest |h/k − 1|, Mercator / Křovák
 Last observation
 Latest frame
 Latest {0} intervals against the population mean (tick)
@@ -266,7 +246,6 @@ M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z
 Magnitude response
 Magnitude response (dB) inside the specification
 Main lobe −3 dB width
-Mandelbulb (power n)
 Market Observer
 Mass left on Θ
 Masses of source {0}
@@ -282,8 +261,6 @@ Measured against evaluated, worst
 Median error so far
 Median frequency error
 Meets the attenuation
-Menger sponge
-Menger: levels of holes (up to 6). Mandelbulb: iterations of the map.
 Microphone
 Microphone (live)
 Miscalibration
@@ -291,13 +268,11 @@ Model: polynomial degree
 Modulation index β
 Modulator (Hz)
 Morning Ledger
-Most bounces a path
 Most critical: {0}
 Most influential: {0}
 Near the peak: samples, sinc interpolation, estimates
 Network; brighter tasks are critical more often
 New targets when done
-Next event estimation (shadow rays to the light)
 No block matches “{0}”.
 No error: the numbers of runs differ
 Noise bandwidth of the window, measured
@@ -312,7 +287,6 @@ Off, the record ends part-way through a carrier cycle
 On the front so far
 One held-out row per split against its {0} interval
 One new case per experiment against its {0} interval
-One sphere, square to the camera
 Opening threshold over a bin's noise (dB)
 Opinion groups over time
 Opinion range
@@ -333,8 +307,6 @@ Parabolic estimate
 Parseval: Σ|x|² vs Σ|X|²/N
 Pass edge (kHz)
 Passband ripple
-Path length (heat map)
-Paths averaged per pixel; the noise falls as one over the square root.
 Peak bin (measured, DC aside)
 Peak bin amplitude as the tone leaves its bin
 Peak frequency (measured)
@@ -359,7 +331,6 @@ Possible causes
 Posterior as evidence arrives
 Posterior log-odds over perturbed runs; verdict flips left of 0
 Power in third-octave bands
-Power n
 Precision (alarms that are real)
 Present causes
 Press Agency C
@@ -384,7 +355,6 @@ ROC: the swept threshold
 Ranked by closeness
 Ranking
 Raw scores
-Rays per pixel (heat map)
 Re z
 Rebuilt from the kept coefficients
 Received and measured by the kernel
@@ -400,7 +370,6 @@ Right tone (Hz; 0 leaves the right channel silent)
 River Gazette
 Room response
 Runs received
-Russian roulette
 SINAD left
 SINAD right
 SINAD, left
@@ -450,8 +419,6 @@ Simulated projects
 Sinc-interpolated estimate
 Sine with a step and a burst
 Skew (log-normal σ)
-Smooth-minimum radius k
-Soft shadows
 Sort and sweep
 Sources combined
 Sources of evidence
@@ -467,8 +434,6 @@ Stability
 Standard errors
 Star
 Starting pitch (Hz)
-Step limit
-Steps per primary ray (heat map)
 Stereo separation
 Stereo share
 Stereo: the 19 kHz pilot and L−R on 38 kHz
@@ -490,7 +455,6 @@ Test rows covered
 The band is 1 MHz wide and the filter keeps a small part of its noise, so a pulse below 0 dB may still be read.
 The carrier sits at −10 dBFS; raise the noise towards it and watch the measures fall.
 The first bits, edge by edge
-The rendered picture
 The taps
 The whole record
 The {0} taps (the impulse response), symmetric about tap {1}
@@ -523,7 +487,6 @@ Verdict as given
 Verdict stability as runs accumulate
 Vibrato depth (cents)
 Voss–McCartney rows
-Water 1.33, window glass about 1.5, diamond 2.42.
 Wavelet
 Weak tone at {0} dB
 Weak tone distance (bins)
@@ -559,16 +522,6 @@ Your runs of this burst: the error against the noise
 Your runs of this station: the measures against the noise
 Your tasks, one after another: every one is critical
 a function block carries its source and contract
-action id {0} appears twice
-actions must list 1 to {0} actions
-actions[{0}] must be an object
-actions[{0}].after must list action ids
-actions[{0}].id must be a non-empty string
-actions[{0}].kind must be a non-empty string
-actions[{0}].params must be an object of the action's arguments
-actions[{0}].repeat must be a positive integer
-actions[{0}].{1} must be a number
-actions[{0}]: give repeat or amount, not both
 after the distances
 akciová společnost
 alarms that are false
@@ -592,7 +545,6 @@ bin {0}, {1} dB
 brown
 browse {0} {1} {2}
 buried in leakage
-cash must be a number (the money in hand before the first step)
 catalogue/entries/{0}.md
 cells must be one of {0}
 check(input, ide_output)
@@ -600,7 +552,6 @@ chirp
 chirp sweeping 0 to 0.4 fs
 closeness to the ideal
 combined
-converged: counter {0} (sum of writes {1}), set {{2}}
 coverage-{0}-title
 crates/algoglyph-kernels/src/sorting/algorithms/{0}.rs
 crates/{0}/src
@@ -612,7 +563,6 @@ designing the new setting; the readouts are of the last design
 designing the new setting…
 designing…
 detail energy
-distance evaluations
 drag must be a boolean
 each column divided by its Euclidean norm
 echo {0} | just capabilities invoke algoglyph.{1} -
@@ -620,7 +570,6 @@ echo {0} | just capabilities rhai {1} --input -
 end error
 envelope |z|
 error (m)
-evaluations a pixel sample
 every task, in every run: your tasks run one after another
 exp(σ²/2) at σ {0}
 expected shortfall
@@ -660,17 +609,11 @@ last two rows: ideal (best per column), anti-ideal (worst)
 leak
 level
 linear
-loan must be a non-negative number
-loan_step must be a positive amount (openttd://companies loan_step)
 locked, level {0} of 75 kHz
 longitude (°)
 loss
 loss rate
-max_loan must be a non-negative number
-mean bounces a path
 mean error
-mean radiance (luminance)
-mean steps a primary ray
 mean time
 minus {0}
 model must be an object
@@ -682,7 +625,6 @@ mono, left {0} Hz{1}, RDS; noise {2} dBFS against a carrier at {3} dBFS
 mono, left {0} Hz{1}; noise {2} dBFS against a carrier at {3} dBFS
 mono: no right channel
 mono: none
-most steps a primary ray
 moves
 negatives alarmed
 no answer from the worker: {0}
@@ -732,11 +674,6 @@ overshoots
 parabola
 partial sum
 pass to {0} Hz, stop from {1} Hz at {2} dB, at {3} samples a second
-paths
-paths absorbed (black surface)
-paths cut at the bounce limit
-paths ended by roulette
-paths that escaped
 peak
 peak (dB)
 perfect calibration
@@ -744,7 +681,6 @@ pilot
 pilot locked
 pilot not locked
 pink
-pixel noise (relative standard error)
 player {0}
 playing the sweep
 population mean
@@ -752,9 +688,6 @@ positives caught
 posterior mean
 preamble
 predicted probability
-primary rays cut at the step limit
-primary rays that escaped
-primary rays that hit
 prior must be one of {0} or [a, b] with a, b > 0
 project length
 pulse over the whole band's noise (dB)
@@ -762,10 +695,6 @@ r[lag]
 radius {0}
 ranges of the {0} inputs
 raw scores, each column shaded on its own range
-ray-object tests / ray
-rays (with shadow rays)
-rays cut at the depth limit
-rays per pixel sample
 rebuilt
 receiving the band in the capability worker
 receiving the new setting; the readouts are of the last run
@@ -774,7 +703,6 @@ receiving {0} s of the station in the capability worker
 receiving…
 recording the room
 refused: {0}
-renders one picture progressively, a pass of samples at a time, until it has the samples asked for
 resolved (a local peak)
 ring-2 ring-cyan-400
 ring-2 ring-green-500
@@ -783,14 +711,12 @@ run [json]
 runs must be an integer 1..{0} with runs × tasks at most {1}
 runtime/{0}.plate.json
 sample mean
-samples per pixel
 second circle / largest
 seed must be a non-negative integer
 seed must be an integer
 separation
 series Σ J_m(β), folded into each bin
 service-worker; lab={0}; revision={1}
-shadow marches
 share of energy (%)
 share of runs agreeing
 sideband order n
@@ -826,7 +752,6 @@ the block carries no contract
 the block has no source
 the edge from {0} to {1} carries {2} entr{3} of paths by labels
 the epicycles turn in continuous time: its speed scales simulated time
-the input must be an object {actions, cash, loan?, max_loan?}
 the input must be an object {from, to, width, seed, model?, drag?}
 the input must be an object {successes, failures, prior?, credible?, cells?}
 the input must be an object {tasks, runs?, lambda?, seed?}
@@ -834,7 +759,6 @@ the microphone, its newest {0} samples at {1}
 the microphone, silent until it answers
 the move would take more than {0} samples; lower rate_hz or the distance
 the of and to in a is that for it as was with be by on not he this are or his from at which but have an they you were her she there one all we their been has would when if more can will no who its so up out said what them about into than then only other some time could these two may first new over such any after most also made like did many before must well through back where much even our way down should because each just those people state how world year still between own never under last might while house both same another found place three during without again small every great water night point light number market report river village letter garden window station morning evening system signal pattern string search record table answer reason question common simple second thing course order
-the plan would take more than {0} presses
 theme [dark|light]
 thumbnail cut
 time (s)
@@ -871,7 +795,6 @@ your data, the first {0} samples
 your data, {0} points
 your data, {0} samples{1}
 your points, {0}: add {1} more for a curve
-your {0}
 yours
 {0} % (no jump)
 {0} % of L−R mixed in
@@ -895,7 +818,6 @@ yours
 {0} causes, {1} present
 {0} cents
 {0} coalition values{1} for {2} players
-{0} comes after {1}, which is not an action of the plan
 {0} credible interval
 {0} dB
 {0} dB (analogue prototype {1})
@@ -948,7 +870,6 @@ yours
 {0} vs {1} ms early
 {0} vs {1} samples
 {0} {1}, MCP {2}, {3} ·
-{0} ± {1} (standard error)
 {0} – {1} (to the cell width {2})
 {0}, as sent
 {0}, not as sent
@@ -956,11 +877,7 @@ yours
 {0}, {1} and {2} Hz
 {0}. The block still runs its last working version.
 {0}/blob/main/catalogue/entries/{1}.md
-{0}: a {1} action needs its step or the game's loan_step to know what one press moves
-{0}: amount {1} is not a whole number of steps of {2}
 {0}: measured at {1} frequencies
-{0}: repeat must be a positive integer
-{0}: step must be positive
 {0}: total conflict
 {0}: {1} IQ samples in, {2} audio samples per channel out
 {0}: {1} events, {2} none
@@ -970,7 +887,6 @@ yours
 {0}; {1} at or beyond VaR averaged
 {0}; {1} flipped
 {0}|cap{1}|seed{2}|o{3}|t{4}|e{5}|{6}
-{actions: [{id, kind, label?, cost?, income?, loan?, repeat? | amount?+step?, after?: [ids], params?: {the executor's arguments, carried onto each step}}], cash, loan?, max_loan?, loan_step? (openttd://companies loan_step: the step of repay/repay_loan/borrow actions that give none)}
 {from: [x, y], to: [x, y], width (target px), seed (integer >= 0), model?: {fitts_a, fitts_b, rate_hz, curvature, overshoot_from, tremor, speed}, drag?: boolean}
 {successes, failures, prior?: "flat" | "jeffreys" | "sceptical" | "hopeful" | [a, b], credible?: 0.8 | 0.9 | 0.95 | 0.99, cells?: 100 | 200 | 400}
 {tasks: [{name?, a, m, b, after: number[]}] in topological order, runs? (default 10000), lambda? (default 4), seed? (default 1)}

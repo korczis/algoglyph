@@ -294,6 +294,7 @@ texts:
   — of peak speed: — největší rychlosti
   ≤ {0}° down · ≥ {1}° up, count: ≤ {0}° dole · ≥ {1}° nahoře, počítá se
   "≥ {0}°: count": "≥ {0}°: počítá se"
+  your {0}: vaše {0}
 same:
   - EMA
   - Kalman
