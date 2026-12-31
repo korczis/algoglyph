@@ -39,6 +39,7 @@ same:
   - ;; scripts/lib/vite-sources.mjs (src/ide/wasm-abi.ts) when the site was built.
   - ";; {0}: the exports named ag_{1}_*, read from the module's bytes by"
 texts:
+  "Column {0} of {1} to be filled, number {2}": "Sloupec {0} z {1} k naplnění, číslo {2}"
   Live: Živě
   Run the edited Rhai (Ctrl/Cmd-Enter): Spustit upravený Rhai (Ctrl/Cmd-Enter)
   ▶ Run: ▶ Spustit
@@ -325,8 +326,8 @@ texts:
   "{0} blocks in the trace the script emitted.": "{0} {0?blok|bloky|bloků} v záznamu, který skript vydal."
   good, data {0}: v pořádku, data {0}
   repaired, data {0}: opraveno, data {0}
-  "Block {0} at bit {1}: syndrome {2}, {3}.": "Blok {0} od bitu {1}: syndrom {2}, {3}."
-  one pass: jeden průchod
+  "Block {0} of {1}, type {2} at bit {3}: syndrome {4}, {5}.": "Blok {0} z {1}, typ {2} od bitu {3}: syndrom {4}, {5}."
+  "one pass": "jeden průchod"
   "Two lanes with a bar for every sample: one pass above, both passes below, before what came in, grey": "Dva pruhy se sloupcem za každý vzorek: nahoře jeden průchod, dole oba, před vstupem, který je šedý"
   "Sample {0} of {1}: {2} after one pass, {3} after both.": "Vzorek {0} z {1}: po jednom průchodu {2}, po obou {3}."
   No sample read yet.: Zatím nepřečten žádný vzorek.
@@ -440,8 +441,8 @@ texts:
   "The columns of the table: below what the column's own entry keeps, above it the entry that has the rest": "Sloupce tabulky: dole, co si nechá vlastní položka sloupce, nad tím položka, která má zbytek"
   "{0} columns in the trace the script emitted.": "{0} {0?sloupec|sloupce|sloupců} v záznamu, který skript vydal."
   No column filled yet.: Zatím není vyplněn žádný sloupec.
-  "Column {0}: entry {1} fills it alone.": "Sloupec {0}: položka {1} ho vyplní sama."
-  "Column {0}: entry {1} fills {2} of it, entry {3} the rest and has {4} left.": "Sloupec {0}: položka {1} vyplní {2}, položka {3} zbytek a zůstane jí {4}."
+  "{0}: entry {1} fills it alone.": "{0}: položka {1} ho vyplní sama."
+  "{0}: entry {1} fills {2} of it, entry {3} the rest and has {4} left.": "{0}: položka {1} vyplní {2}, položka {3} zbytek a zůstane jí {4}."
   The samples as dots, the window of the last value as a pale band and the fitted values as a line: Vzorky jako tečky, okno poslední hodnoty jako světlý pás a proložené hodnoty jako čára
   "Sample {0} of {1}: moved by {2} to {3}, its window from sample {4}.": "Vzorek {0} z {1}: posunut o {2} na {3}, jeho okno začíná vzorkem {4}."
   "For every sample two bars from the middle: what came in, grey, and what went out, green; below them the delay as a line": "Za každý vzorek dva sloupce od středu: vstup šedě, výstup zeleně; pod nimi zpoždění jako čára"
@@ -459,7 +460,7 @@ texts:
   "{0} operations in the trace the script emitted.": "{0} {0?operace|operace|operací} v záznamu, který skript vydal."
   The weights of this step as bars, up or down, with the outline of the last ones; below, the squared error left after every step: Váhy tohoto kroku jako sloupce nahoru nebo dolů, s obrysem předchozích; pod nimi zbylá kvadratická chyba po každém kroku
   "{0} steps in the trace the script emitted, one weight more in each.": "{0} {0?krok|kroky|kroků} v záznamu, který skript vydal, v každém o jednu váhu víc."
-  "Step {0} of {1}: the best {2} a squared error of {3}.": "Krok {0} z {1}: nejlepší {2} kvadratickou chybu {3}."
+  "Weight {0} of {1}: the best {2} a squared error of {3}.": "Váha {0} z {1}: nejlepší {2} kvadratickou chybu {3}."
   single weight leaves: váha nechává
   "{0} weights leave": váhy ({0}) nechávají
   No weight computed yet.: Zatím nespočtena žádná váha.
@@ -504,7 +505,7 @@ texts:
   "Depth-first search on {0} vertices and {1} edges: {2} of {3} events shown, {4} vertices placed, {5} on the search path": "Prohledávání do hloubky, vrcholů {0} a hran {1}: zobrazených událostí {2} z {3}, umístěných vrcholů {4}, na cestě hledání {5}"
   "Distances from vertex {0} over {1} vertices: {2} of {3} steps shown, {4} vertices reached, {5} levels finished, {6} links examined": "Vzdálenosti od vrcholu {0} přes {1} vrcholů: zobrazených kroků {2} z {3}, dosažených vrcholů {4}, dokončených úrovní {5}, prohlédnutých spojení {6}"
   "Dominators of {0} vertices and {1} edges from root {2}: {3} of {4} steps shown, {5} vertices numbered, {6} semidominators found, {7} immediate dominators fixed": "Dominátory {0} vrcholů a {1} hran od kořene {2}: zobrazených kroků {3} z {4}, očíslovaných vrcholů {5}, nalezených semidominátorů {6}, určených bezprostředních dominátorů {7}"
-  "Down to power {0} of s, delay {1}: {2} above the line, {3} below.": "Dolů k mocnině {0} proměnné s, zpoždění {1}: nad čarou {2}, pod ní {3}."
+  "Coefficient {0} of {1}, down to power {2} of s, delay {3}: {4} above the line, {5} below.": "Koeficient {0} z {1}, dolů k mocnině {2} proměnné s, zpoždění {3}: nad čarou {4}, pod ní {5}."
   "Draw {0}: entry {1} with the value {2} counts {3} times; the estimate is {4}.": "Výběr {0}: položka {1} s hodnotou {2} se počítá {3}krát; odhad je {4}."
   "Five lanes with a bar for every sample: what enters the ladder above, then what leaves each of its four stages": "Pět drah se sloupcem za každý vzorek: nahoře vstup do žebříku, pod ním výstup každého ze čtyř stupňů"
   "For every sample two bars from the middle: what came in, grey, and what went out, green; below them the gain as a line": "Za každý vzorek dva sloupce od středu: šedý vstup a zelený výstup; pod nimi zesílení jako čára"
@@ -552,7 +553,7 @@ texts:
   "Paths by labels over {0} vertices and {1} edges from source {2}: {3} of {4} steps shown, {5} vertices placed, {6} edges carried": "Cesty podle značek, vrcholů {0} a hran {1}, od zdroje {2}: zobrazených kroků {3} z {4}, umístěných vrcholů {5}, přenesených hran {6}"
   Posterior mean after each observation: Aposteriorní střední hodnota po každém pozorování
   "Prime {0} of {1}: {2} crosses {3} from {4} on": "Prvočíslo {0} z {1}: {2} vyškrtává {3} od {4} dál"
-  "Pulse at sample {0}: score {1}. Best so far at {2}.": "Pulz na vzorku {0}: skóre {1}. Zatím nejlepší na {2}."
+  "Place {0} of {1}: the pulse at sample {2} has the score {3}. Best so far at {4}.": "Místo {0} z {1}: pulz na vzorku {2} má skóre {3}. Zatím nejlepší na {4}."
   Queens placed per row: Dámy umístěné v řádcích
   Quicksort partitions: Rozdělení quicksortu
   Rabin–Karp hash hits: Shody otisku Rabinova–Karpova algoritmu
@@ -582,7 +583,7 @@ texts:
   "Swap {0} of {1}: call {2} at depth {3} on {4}..{5} puts {6} before {7}": "Výměna {0} z {1}: volání {2} v hloubce {3} na {4}..{5} dá {6} před {7}"
   "Sweep {0} of {1}, pass {2} backward over {3} to {4}: {5}, {6}, that end of the window now at {7}": "Průchod {0} z {1}, krok {2} zpět přes {3} až {4}: {5}, {6}, tento konec okna je teď na {7}"
   "Sweep {0} of {1}, pass {2} forward over {3} to {4}: {5}, {6}, that end of the window now at {7}": "Průchod {0} z {1}, krok {2} vpřed přes {3} až {4}: {5}, {6}, tento konec okna je teď na {7}"
-  "Symbol {0} at sample {1}: {2} stood there before, {3} now.": "Symbol {0} na vzorku {1}: předtím tam bylo {2}, teď {3}."
+  "Symbol {0} of {1} at sample {2}: {3} stood there before, {4} now.": "Symbol {0} z {1} na vzorku {2}: předtím tam bylo {3}, teď {4}."
   "Tarjan's search on {0} vertices and {1} edges: {2} of {3} events shown, {4} vertices waiting, {5} taken off into {6} components": "Tarjanovo hledání, vrcholů {0} a hran {1}: zobrazených událostí {2} z {3}, čekajících vrcholů {4}, odebraných {5} do komponent: {6}"
   The line made of the symbols sent so far, the pulse of the last one, and a dot at the instant of each: Čára složená z dosud vyslaných symbolů, pulz posledního z nich a tečka v okamžiku každého
   The phase error above and the frequency held below: Nahoře fázová chyba, dole držená frekvence
@@ -687,7 +688,7 @@ texts:
   "{0} vertices placed in the trace the script emitted.": "Umístěné vrcholy ve stopě, kterou skript vydal: {0}."
   No vertex has a point yet.: Žádný vrchol zatím nemá svůj bod.
   was met from vertex {0}: byl potkán z vrcholu {0}
-  Vertex {0} {1} and takes place {2} of {3}, at height {4}: Vrchol {0} {1} a dostává místo {2} z {3} ve výšce {4}
+  "Place {0} of {1}: vertex {2} {3}, at height {4}": "Místo {0} z {1}: vrchol {2} {3}, ve výšce {4}"
   "{0} step{1} in the trace the script emitted.": Skript zapsal do záznamu {0} {0?krok|kroky|kroků}{1?||}.
   "{0} event{1} in the trace the script emitted.": Skript zapsal do záznamu {0} {0?událost|události|událostí}{1?||}.
   "vertex {0}: {1} {2}": "vrchol {0}: {1} {2}"

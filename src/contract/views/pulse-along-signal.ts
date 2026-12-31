@@ -36,7 +36,8 @@ export const view: ContractView = {
   },
   caption(frames, at, mode) {
     if (mode !== 'step') return `${frames.length} places in the trace the script emitted.`;
-    const s = (frames as Step[])[Math.max(0, Math.min(at, frames.length) - 1)];
-    return s ? `Pulse at sample ${Math.round(s.at)}: score ${s.score.toFixed(4)}. Best so far at ${Math.round(s.best)}.` : 'No place yet.';
+    const k = Math.max(1, Math.min(at, frames.length));
+    const s = (frames as Step[])[k - 1];
+    return s ? `Place ${k} of ${frames.length}: the pulse at sample ${Math.round(s.at)} has the score ${s.score.toFixed(4)}. Best so far at ${Math.round(s.best)}.` : 'No place yet.';
   },
 };

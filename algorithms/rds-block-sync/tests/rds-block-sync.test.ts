@@ -142,10 +142,10 @@ describe(`${ID}: the trace`, () => {
     expect(view.svg(EX, frames, 9).match(/data-block/g)).toHaveLength(3);
     expect(view.svg(EX, [{ ...frames[0], block: '<b>', state: '<i>' }], 1)).not.toMatch(/<b>|<i>/);
     expect(view.svg(null, [], 0)).not.toMatch(/NaN|Infinity/);
-    expect(view.caption(frames, 1, 'step')).toBe('Block A at bit 0: syndrome 0FC, good, data 232A.');
-    expect(view.caption(frames, 2, 'step')).toBe('Block B at bit 26: syndrome 199, repaired, data 0408.');
-    expect(view.caption(frames, 3, 'step')).toBe('Block C2 at bit 52: syndrome 001, lost.');
-    expect(view.caption([{ ...frames[0], block: '<b>' }], 1, 'step')).toBe('Block  at bit 0: syndrome 0FC, good, data 232A.');
+    expect(view.caption(frames, 1, 'step')).toBe('Block 1 of 3, type A at bit 0: syndrome 0FC, good, data 232A.');
+    expect(view.caption(frames, 2, 'step')).toBe('Block 2 of 3, type B at bit 26: syndrome 199, repaired, data 0408.');
+    expect(view.caption(frames, 3, 'step')).toBe('Block 3 of 3, type C2 at bit 52: syndrome 001, lost.');
+    expect(view.caption([{ ...frames[0], block: '<b>' }], 1, 'step')).toBe('Block 1 of 1, type  at bit 0: syndrome 0FC, good, data 232A.');
     expect(view.caption([], 0, 'step')).toBe('No block read yet.');
     expect(view.caption(frames, 0, 'run')).toBe('3 blocks in the trace the script emitted.');
   });

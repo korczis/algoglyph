@@ -443,7 +443,8 @@ pub fn receive(req: &ModeSRequest) -> Result<ModeSResult, ContractError> {
         for (k, (bytes, at)) in given(&req.frames)?.into_iter().enumerate() {
             match Message::read(&bytes) {
                 Some(m) => {
-                    let position = tracker.take(&m, at);
+                    // version 1 gives no position on the ground
+                    let position = tracker.take(&m, at).filter(|_| m.cpr.is_some());
                     result.frames.push(written(&m, &bytes, at, position));
                 }
                 None => result.unread.push(k as u32),
@@ -509,6 +510,32 @@ mod tests {
         late.frames[2].at_s = late.frames[1].at_s + PAIRING_S + 0.1;
         late.frames.truncate(3);
         assert_eq!(receive(&late).unwrap().frames[2].lat, None);
+    }
+
+    #[test]
+    fn version_1_gives_an_aircraft_on_the_ground_no_position() {
+        let mut r = req(FRAMES);
+        r.frames = ["8D40621D58C382D690C8AC2863A7", "8D40621D58C386435CC412692AD6",
+            "8C4841753AAB238733C8CD4020B1", "8C4841753A8A35323FAEBDAC702D"]
+            .map(|hex| GivenFrame { hex: hex.into(), at_s: 0.0 }).to_vec();
+        let frames = receive(&r).unwrap().frames;
+        assert!(frames[1].lat.is_some());
+        let last = &frames[3];
+        assert_eq!((last.type_code, last.lat, last.odd, last.speed_kt), (7, None, None, None));
+    }
+
+    #[test]
+    fn an_airspeed_says_which_and_what_is_left_out_has_its_default() {
+        let mut r = req(FRAMES);
+        // the published true airspeed, and the same as an indicated one of an invented aircraft
+        let indicated = crate::dsp::synth::extended_squitter(0xABCDEF, 0x9B_06B6_2F18_9400);
+        r.frames = [hex(&[0x8D, 0xA0, 0x5F, 0x21, 0x9B, 0x06, 0xB6, 0xAF, 0x18, 0x94, 0, 0xCB, 0xC3, 0x3F]), hex(&indicated)]
+            .map(|hex| GivenFrame { hex, at_s: 0.0 }).to_vec();
+        let said: Vec<_> = receive(&r).unwrap().frames.iter().map(|f| (f.speed_over, f.speed_kt)).collect();
+        assert_eq!(said, [(Some(SpeedOver::TrueAir), Some(375.0)), (Some(SpeedOver::IndicatedAir), Some(375.0))]);
+        let r = req(r#"{"aircraft":[{"icao":"ABCDEF","lat":50,"lon":14,"altitude_ft":3000}]}"#);
+        let a = &r.aircraft[0];
+        assert_eq!((a.category.as_str(), a.level_dbfs, a.callsign.as_str(), a.speed_kt), ("A3", -20.0, "", 0.0));
     }
 
     #[test]

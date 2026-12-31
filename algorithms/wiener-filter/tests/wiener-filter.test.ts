@@ -139,8 +139,8 @@ describe(`${ID}: the trace`, () => {
     expect(view.svg(null, frames, 9).match(/data-weight="now"/g)).toHaveLength(2);
     expect(view.svg(null, frames, 9).match(/data-left/g)).toHaveLength(2);
     expect(view.svg(null, [], 0)).not.toMatch(/NaN|Infinity/);
-    expect(view.caption(frames, 1, 'step')).toBe('Step 1 of 2: the best single weight leaves a squared error of 7.0000.');
-    expect(view.caption(frames, 2, 'step')).toBe('Step 2 of 2: the best 2 weights leave a squared error of 1.00e-5.');
+    expect(view.caption(frames, 1, 'step')).toBe('Weight 1 of 2: the best single weight leaves a squared error of 7.0000.');
+    expect(view.caption(frames, 2, 'step')).toBe('Weight 2 of 2: the best 2 weights leave a squared error of 1.00e-5.');
     expect(view.caption([], 0, 'step')).toBe('No weight computed yet.');
     expect(view.caption(frames, 0, 'run')).toBe('2 steps in the trace the script emitted, one weight more in each.');
   });

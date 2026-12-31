@@ -118,7 +118,7 @@ describe(`${ID}: the trace`, () => {
     expect(view.svg({}, frames, 2).match(/<rect/g)).toHaveLength(2);
     expect(view.svg({}, frames, 9).match(/<rect/g)).toHaveLength(4);
     expect(view.svg(null, [], 0)).not.toMatch(/NaN|Infinity/);
-    expect(view.caption(frames, 3, 'step')).toBe('Down to power 0 of s, delay 1: 1.0000 above the line, -3.0000 below.');
+    expect(view.caption(frames, 3, 'step')).toBe('Coefficient 3 of 3, down to power 0 of s, delay 1: 1.0000 above the line, -3.0000 below.');
     expect(view.caption([], 0, 'step')).toBe('No coefficient yet.');
     expect(view.caption(frames, 0, 'run')).toBe('3 coefficients in the trace the script emitted.');
   });

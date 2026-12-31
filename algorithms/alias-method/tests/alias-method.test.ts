@@ -114,8 +114,8 @@ describe(`${ID}: the trace`, () => {
     expect(view.svg(null, frames, 9).match(/<text/g)).toHaveLength(3);
     expect(view.svg(null, Array.from({ length: 60 }, () => frames[0]), 60)).not.toMatch(/<text/);
     expect(view.svg(null, [], 0)).not.toMatch(/NaN|Infinity/);
-    expect(view.caption(frames, 1, 'step')).toBe('Column 1: entry 1 fills 0.500 of it, entry 2 the rest and has 1.000 left.');
-    expect(view.caption(frames, 2, 'step')).toBe('Column 2: entry 2 fills it alone.');
+    expect(view.caption(frames, 1, 'step')).toBe('Column 1 of 2 to be filled, number 1: entry 1 fills 0.500 of it, entry 2 the rest and has 1.000 left.');
+    expect(view.caption(frames, 2, 'step')).toBe('Column 2 of 2 to be filled, number 2: entry 2 fills it alone.');
     expect(view.caption([], 0, 'step')).toBe('No column filled yet.');
     expect(view.caption(frames, 0, 'run')).toBe('2 columns in the trace the script emitted.');
   });

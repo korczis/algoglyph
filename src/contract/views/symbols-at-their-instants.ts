@@ -44,8 +44,9 @@ export const view: ContractView = {
   },
   caption(frames, at, mode) {
     if (mode !== 'step') return `${frames.length} symbols in the trace the script emitted.`;
-    const s = (frames as Step[])[Math.max(0, Math.min(at, frames.length) - 1)];
+    const k = Math.max(1, Math.min(at, frames.length));
+    const s = (frames as Step[])[k - 1];
     // what stood there before is nothing but rounding: no sign, no digits
-    return s ? `Symbol ${Math.round(s.symbol)} at sample ${Math.round(s.at)}: ${Math.abs(s.before).toFixed(4)} stood there before, ${s.value.toFixed(4)} now.` : 'No symbol yet.';
+    return s ? `Symbol ${k} of ${frames.length} at sample ${Math.round(s.at)}: ${Math.abs(s.before).toFixed(4)} stood there before, ${s.value.toFixed(4)} now.` : 'No symbol yet.';
   },
 };

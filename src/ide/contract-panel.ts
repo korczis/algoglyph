@@ -12,7 +12,7 @@
 // (rule project.user-data-stays-local); nothing is sent anywhere. Flowbite Pro classes throughout.
 import { caseLine, judgeCases, judgeRefusals, refusalLine, summarise, summaryLine } from '../contract/cases-view';
 import { loadCases, type CasesFile } from '../contract/load';
-import { viewFor } from '../contract/views';
+import { drawn, viewFor } from '../contract/views';
 import { epistemicStatus } from '../contract/registry.mjs';
 import { evaluate, mutate, stamp, type Contract, type Evaluation } from '../contract/run';
 import type { LabClient } from '../livebook/client';
@@ -389,15 +389,15 @@ export function mountContractPanel(host: PanelHost): ContractPanel {
     svgHost.dataset.stamp = current?.stamp ?? '';
     svgHost.dataset.contractFrames = String(frames.length);
     svgHost.dataset.contractShown = String(Math.min(upto, frames.length));
-    if (current?.status === 'ok' && current.frameError) {
-      svgHost.innerHTML = '';
-      svgHost.append(h('p', { class: 'text-xs text-red-700 dark:text-red-400', role: 'alert', 'data-contract-trace-error': '' }, `The trace cannot be drawn: ${current.frameError}`));
-    } else if (current?.status === 'ok') {
-      svgHost.innerHTML = viewFor(contract.registry.adapter).svg(input, frames, upto);
-    } else {
+    const picture = current?.status === 'ok' ? drawn(viewFor(contract.registry.adapter), current, upto, state.step, state.mode, c.walk?.stepWord) : null;
+    if (!picture) {
       svgHost.replaceChildren(h('p', { class: MUTED, 'data-contract-empty': '' }, current ? 'Nothing to draw: the run was refused.' : 'Run the script: the picture is drawn from the trace it emits.'));
+    } else if ('error' in picture) {
+      svgHost.replaceChildren(h('p', { class: 'text-xs text-red-700 dark:text-red-400', role: 'alert', 'data-contract-trace-error': '' }, `The trace cannot be drawn: ${picture.error}`));
+    } else {
+      svgHost.innerHTML = picture.svg;
     }
-    cap.textContent = current?.status === 'ok' && !current.frameError ? viewFor(contract.registry.adapter).caption(frames, state.step, state.mode, c.walk?.stepWord) : '';
+    cap.textContent = picture && 'caption' in picture ? picture.caption : '';
   }
 
   // exercises are derived from the contract's pedagogy

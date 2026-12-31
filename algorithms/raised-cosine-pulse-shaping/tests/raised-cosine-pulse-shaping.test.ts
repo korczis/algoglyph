@@ -132,7 +132,7 @@ describe(`${ID}: the trace`, () => {
     const [, cx, cy] = [...s.matchAll(/cx="([\d.]+)" cy="([\d.]+)"/g)].at(-1)!;
     expect(s.slice(s.indexOf('data-curve="line"'))).toContain(`${cx},${cy}`);
     for (const nothing of [null, { reach: 'x', rolloff: 7 }]) expect(view.svg(nothing, frames, 2) + view.svg(nothing, [], 0)).not.toMatch(/NaN|Infinity/);
-    expect(view.caption(frames, 2, 'step')).toBe('Symbol 1 at sample 6: 0.0000 stood there before, -3.0000 now.');
+    expect(view.caption(frames, 2, 'step')).toBe('Symbol 2 of 2 at sample 6: 0.0000 stood there before, -3.0000 now.');
     expect(view.caption([], 0, 'step')).toBe('No symbol yet.');
     expect(view.caption(frames, 0, 'run')).toBe('2 symbols in the trace the script emitted.');
   });

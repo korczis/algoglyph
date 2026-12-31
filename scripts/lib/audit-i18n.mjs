@@ -143,16 +143,16 @@ async function walk(p, ctx, id, want) {
   for (const m of judge(obs, want)) fail(where, m);
 }
 
-/** The i18n section of the browser gate. */
-export async function auditI18n({ context, base, label, page, fail, axe, overflow, log, shots, theme, width, root = process.cwd() }) {
+/** The i18n section of the browser gate, over the packages of this part (`ids`). Each one has a page
+ *  of its own: one page that walked all 132 packages ran for 25 minutes until its tab crashed, and
+ *  the crash was then counted against every package after it. */
+export async function auditI18n({ context, base, label, page, fail, axe, overflow, log, shots, theme, width, root = process.cwd(), ids = optedIn(root) }) {
   const whole = theme === 'dark' && width >= 1024;
-  const ids = optedIn(root);
-  const p = await page(context, `${label} i18n`);
   const ctx = { base, label, fail, axe, overflow, shots };
   // an editor has its accessible name when it appears, not only once its file has loaded: axe may
   // look in between, and so may a screen reader. A button of the IDE too: the status line's stood empty until
   // the script was analysed, which only a slow machine showed
-  await p.addInitScript(() => {
+  const watchNames = () => {
     window.__unnamed = 0;
     window.__emptyButtons = [];
     new MutationObserver((records) => {
@@ -164,11 +164,14 @@ export async function auditI18n({ context, base, label, page, fail, axe, overflo
         }
       }
     }).observe(document, { childList: true, subtree: true });
-  });
+  };
   for (const id of ids) {
+    let p;
     try {
       const want = expected(root, id);
       if (!want) { fail(`${label} i18n ${id}`, `the model of ${id} is not whole: node scripts/i18n.mjs names the defects`); continue; }
+      p = await page(context, `${label} i18n ${id}`);
+      await p.addInitScript(watchNames);
       if (whole) await walk(p, ctx, id, want);
       else {
         await p.goto(`${base}#/ide/${enc(id)}?lang=cs${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
@@ -183,8 +186,10 @@ export async function auditI18n({ context, base, label, page, fail, axe, overflo
       }
     } catch (e) {
       fail(`${label} i18n ${id}`, `stopped: ${e.message.split('\n')[0]}`);
+    } finally {
+      await p?.close();
     }
   }
   log(`i18n ${label}: ${ids.length} package(s)${whole ? ' walked whole, both languages' : ''}`);
-  await p.close();
+  return ids;
 }
