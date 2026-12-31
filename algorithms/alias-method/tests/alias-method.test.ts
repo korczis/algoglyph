@@ -94,7 +94,7 @@ describe(`${ID} (algorithm.rhai)`, () => {
     expect(judge({ steps: [{ ...right.steps[0], left: -1 }, right.steps[1]] })).toMatch(/is said to have -1 left/);
     expect(judge({ drawn: [1] })).toMatch(/falls on 0, 1 was drawn/);
     expect(judge({ drawn: [] })).toMatch(/0 draws/);
-    expect(drawOf(right, -1)).toBe(-1);
+    expect([0, 0.49, 0.5, 0.999].map((u) => drawOf(right, u))).toEqual([0, 0.49, 0.5, 0.999].map((u) => { const i = Math.floor(2 * u); return 2 * u - i < right.keep[i] ? i : right.alias[i]; }));
     expect(shares(right)).toEqual([0.25, 0.75]);
   });
 });

@@ -15,15 +15,6 @@ export function means({ samples, step }, levels) {
   return { mean: of((e) => e), power: of((e) => e * e) };
 }
 
-/** What every value of one place between two levels gives for certain: the mean error and its power, in steps. */
-export function expected(kind, place) {
-  const f = place - Math.floor(place);
-  if (kind === 'triangle') return { mean: 0, power: 0.25 };
-  if (kind === 'even') return { mean: 0, power: f * (1 - f) };
-  const e = f < 0.5 ? -f : 1 - f;
-  return { mean: e, power: e * e };
-}
-
 /**
  * How far a sample with its noise may lie outside its level: not at all where the sum of the three numbers is exact,
  * and otherwise the rounding of that sum.

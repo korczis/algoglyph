@@ -5,13 +5,22 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { evaluate, mutate, type Contract } from '../../../src/contract/run';
 import { ADAPTERS, ORACLES, preconditionFailures } from '../../../src/contract/registry.mjs';
-import { expected, means, noiseOf, type DitherInput } from '../../../src/contract/tpdf-dither.mjs';
+import { means, noiseOf, type DitherInput } from '../../../src/contract/tpdf-dither.mjs';
 import { view } from '../../../src/contract/views/dithered-samples';
 import { mulberry32 } from '../../../src/core/random';
 import { trace } from '../../../src/engines/stochastic/trace';
 import type { Params } from '../../../src/core/plate';
 import { kernel, theory, toLevel, type Kind } from '../plate/stochastic';
 import { testClient } from '../../../test/support/lab';
+
+/** What every value of one place between two levels gives for certain: the mean error and its power, in steps. */
+function expected(kind: string, place: number) {
+  const f = place - Math.floor(place);
+  if (kind === 'triangle') return { mean: 0, power: 0.25 };
+  if (kind === 'even') return { mean: 0, power: f * (1 - f) };
+  const e = f < 0.5 ? -f : 1 - f;
+  return { mean: e, power: e * e };
+}
 
 const ID = 'tpdf-dither';
 const text = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');

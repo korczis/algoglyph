@@ -13,9 +13,9 @@ export function shares({ keep, alias }) {
 
 /** The entry that the number `u` draws: the line cut at every column and at every keep. */
 export function drawOf({ keep, alias }, u) {
-  const n = keep.length;
-  for (let i = n - 1; i >= 0; i--) if (u * n >= i) return u * n - i < keep[i] ? i : alias[i];
-  return -1;
+  let i = keep.length - 1;
+  while (i > 0 && u * keep.length < i) i--;
+  return u * keep.length - i < keep[i] ? i : alias[i];
 }
 
 const wanted = (weights) => { const sum = weights.reduce((s, w) => s + w, 0); return weights.map((w) => w / sum); };
