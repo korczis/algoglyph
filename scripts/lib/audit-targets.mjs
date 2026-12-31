@@ -128,8 +128,9 @@ const OPENERS = 'button[aria-expanded="false"][aria-controls]:not([data-copy]), 
  * One page: as it arrives, with every fold open, and with each drawer, pane and menu open in turn.
  * `frame` holds what has been opened of the site's own frame (the navbar and the sidebar), which is the
  * same on every page of a language and is opened once.
+ * What it pressed goes to `pressed`; a control it could not press, or that says it stays closed, is a finding.
  */
-export async function judgePage(p, where, kind, { fail, used, full, frame = new Set() }) {
+export async function judgePage(p, where, kind, { fail, used, full, frame = new Set(), pressed = [] }) {
   await settled(p);
   const said = new Set();
   let judged = 0;
@@ -143,18 +144,21 @@ export async function judgePage(p, where, kind, { fail, used, full, frame = new 
   if (!full) return judged;
   await p.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true; });
   await look(' unfolded');
-  const n = await p.locator(OPENERS).count();
-  for (let i = 0; i < n; i++) {
-    const b = p.locator(OPENERS).nth(i);
+  // the elements themselves: a place in the list of what is closed moves on with each one that stays open
+  for (const b of await p.locator(OPENERS).elementHandles()) {
     if (!(await b.isVisible().catch(() => false))) continue;
     const [name, shared, away] = await b.evaluate((e) => [(e.getAttribute('aria-label') || e.textContent).trim(),
-      Boolean(e.closest('nav.fixed, #sidebar')), e.getBoundingClientRect().right <= 0]);
+      Boolean(e.closest('nav.fixed, #sidebar')), Boolean(e.closest('[inert]')) || e.getBoundingClientRect().right <= 0]);
     if (shared && frame.has(name)) continue;
     if (shared) frame.add(name);
-    // what stands in the closed drawer is reached by opening it
-    if (away) { await p.click('[data-drawer-toggle]', { timeout: 5000 }).catch(() => undefined); await p.waitForTimeout(400); }
-    await b.click({ timeout: 5000 }).catch(() => undefined);
-    await p.waitForTimeout(400);
+    const refused = (e) => /element is inert|intercepts pointer events|not visible|outside of the viewport/.exec(e.message)?.[0] ?? e.message.split('\n')[0];
+    const press = (what) => what.click({ timeout: 5000 }).then(() => p.waitForTimeout(400)).then(() => true, (e) => { fail(where, `"${name}" could not be pressed: ${refused(e)}`); return false; });
+    // what stands in the closed drawer is reached by opening it; it is inert from the moment it closes,
+    // while its place still slides
+    if (away && !(await press(p.locator('[data-drawer-toggle]')))) continue;
+    if (!(await press(b))) continue;
+    pressed.push(name);
+    if (await b.evaluate((e) => e.isConnected && e.getAttribute('aria-expanded') === 'false')) fail(where, `"${name}" was pressed and says it is still closed`);
     await look(` with "${name}" open`);
     await p.keyboard.press('Escape');
     await p.waitForTimeout(300);
@@ -173,6 +177,12 @@ const GOOD = `<!doctype html><meta name=viewport content="width=device-width"><b
 <div style="position:relative;height:90px"><a href="#/x" class=cover>card</a></div><style>.cover::after{content:'';position:absolute;inset:0}</style>
 <button hidden>gone</button><a href="#/x" style="position:absolute;left:-300px">drawer</a></body>`;
 
+/** Folds that Escape leaves open, one that nothing can press and one that does not open. */
+const FOLDS = `<!doctype html><meta name=viewport content="width=device-width"><style>button{display:block;width:80px;height:44px}</style><body style="margin:0">
+${['a', 'b', 'c'].map((n) => `<button aria-expanded="false" aria-controls="x" onclick="this.setAttribute('aria-expanded', 'true')">${n}</button>`).join('')}
+<button aria-expanded="false" aria-controls="x">dead</button><div style="position:relative"><button aria-expanded="false" aria-controls="x">covered</button>
+<div style="position:absolute;inset:0"></div></div></body>`;
+
 /** The page with every defect is refused for each, and the sound one for none. */
 export async function targetsControl(context, fail) {
   const p = await context.newPage();
@@ -183,8 +193,15 @@ export async function targetsControl(context, fail) {
     if (!re.test(bad)) fail('targets negative control', `${what} was not refused`);
   }
   await p.setContent(GOOD);
+  const said = [];
+  const pressed = [];
   const good = judge(await sizes(p), 'planted', []);
   if (good.length) fail('targets negative control', `a sound page was refused: ${good.join('; ')}`);
+  await p.setContent(FOLDS);
+  await judgePage(p, 'folds', 'planted', { fail: (_, what) => said.push(what), used: new Set(), full: true, pressed });
+  if (pressed.join() !== 'a,b,c,dead') fail('targets negative control', `of the folds a, b, c and dead it pressed ${pressed.join() || 'none'}`);
+  for (const [what, re] of [['a fold under a cover', /"covered" could not be pressed/], ['a fold that stays closed', /"dead" was pressed and says it is still closed/]]) if (!said.some((s) => re.test(s))) fail('targets negative control', `${what} was not refused`);
+  if (said.length !== 2) fail('targets negative control', `the folds were refused for ${said.join('; ')}`);
   await p.close();
 }
 
@@ -223,6 +240,7 @@ export async function auditTargets({ context, base, label, page, fail, log }) {
   const used = new Set();
   const all = [...app.flatMap((r) => [r, `cs/${r}`]), ...statics];
   let judged = 0;
+  const pressed = [];
   // one frame a language: its words differ, so its widths do
   const frames = { en: new Set(), cs: new Set() };
   const left = [...all];
@@ -235,7 +253,7 @@ export async function auditTargets({ context, base, label, page, fail, log }) {
       try {
         await p.goto(base + path, { waitUntil: 'load' });
         const kind = kindOf(path.replace(/^cs\/(?=#)/, ''));
-        const here = await judgePage(p, where, kind, { fail, used, full: true, frame: frames[path.startsWith('cs/') ? 'cs' : 'en'] });
+        const here = await judgePage(p, where, kind, { fail, used, full: true, frame: frames[path.startsWith('cs/') ? 'cs' : 'en'], pressed });
         // added after the wait: `judged += await` would lose what the other workers added meanwhile
         judged += here;
       } catch (e) {
@@ -248,5 +266,6 @@ export async function auditTargets({ context, base, label, page, fail, log }) {
   };
   await Promise.all(Array.from({ length: config.pages_at_once }, worker));
   for (const a of config.allowed) if (!used.has(a)) fail(label, `the list allows ${a.max} ${a.role} on ${a.kind}, and none is there: remove the entry`);
+  log(`${label} targets: ${pressed.length} openers pressed: ${[...new Set(pressed)].join(', ')}`);
   log(`${label} targets: ${judged} controls on ${all.length} pages of ${app.length + statics.length} kinds, ${config.pages_at_once} at a time, in ${((Date.now() - began) / 1000).toFixed(0)} s; slowest ${slow.sort((a, b) => b[0] - a[0]).slice(0, 4).map(([ms, r]) => `${r} ${(ms / 1000).toFixed(0)} s`).join(', ')}`);
 }
