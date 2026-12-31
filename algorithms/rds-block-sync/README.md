@@ -91,7 +91,7 @@ claims:
     setup:
       params: { repair: 0 }
 contract:
-  version: 2
+  version: 3
   runtime:
     mode: live
   preconditions:
@@ -119,9 +119,9 @@ contract:
       proof: 'by unfold Answers; decide +kernel'
   cases: cases.json
   walk:
-    edit: { find: 'word ^= burst << after;', replace: 'word ^= burst << (after + 1);' }
+    edit: { find: 'let wrong = syndrome ^ words[block];', replace: 'let wrong = syndrome;' }
     editViolates: only-short-bursts-repaired
-    editLabel: the repair
+    editLabel: the offset word
     stepWord: Block
     lieViolates: [only-short-bursts-repaired]
 ---

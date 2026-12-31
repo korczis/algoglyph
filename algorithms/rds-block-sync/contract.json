@@ -1,10 +1,10 @@
 {
   "schema": "algoglyph.contract/v1",
   "id": "rds-block-sync",
-  "version": 2,
+  "version": 3,
   "declarations": {
     "contract": {
-      "version": 2,
+      "version": 3,
       "runtime": {
         "mode": "live"
       },
@@ -44,11 +44,11 @@
       "cases": "cases.json",
       "walk": {
         "edit": {
-          "find": "word ^= burst << after;",
-          "replace": "word ^= burst << (after + 1);"
+          "find": "let wrong = syndrome ^ words[block];",
+          "replace": "let wrong = syndrome;"
         },
         "editViolates": "only-short-bursts-repaired",
-        "editLabel": "the repair",
+        "editLabel": "the offset word",
         "stepWord": "Block",
         "lieViolates": [
           "only-short-bursts-repaired"
@@ -109,12 +109,12 @@
     },
     "complexity": "O(n) divisions of 26 bits for a stream of n bits, and for a block with errors one more for each of up to 367 bursts"
   },
-  "declarations_digest": "sha256:9b2c674711dc1ddf1ae9e3924e12333e4b7731c96f096a76288c263ec3f449d9",
+  "declarations_digest": "sha256:487eee0d6d4beac49a8732e69f96d942df7ae3072a51a1ffe6b9f153da32ca4a",
   "sources": {
-    "entry": "sha256:12dd169da0c6f243cf3e5b91f7eeba549631492b89b9419c0203b8cec7c2632d",
+    "entry": "sha256:2156ee227a16953621569adfe3644ea2c457c4269064ea4e67a2ddb94b578ba8",
     "rhai": "sha256:5824e0cb46103f96bf99fee4ab8bb02d4f760164a2ff1c98d9cb17f22822622d",
     "cases": "sha256:2f9c0e06491e3b8cf00b7b6f1be93f9b2144c7b59d6fd898a232aa3db5d0a52f",
-    "readme": "sha256:12dd169da0c6f243cf3e5b91f7eeba549631492b89b9419c0203b8cec7c2632d",
+    "readme": "sha256:2156ee227a16953621569adfe3644ea2c457c4269064ea4e67a2ddb94b578ba8",
     "lean": "sha256:12bf49ca792647edd655eaa8233dc0e8d2c79636339015164158e30cf93189bf"
   },
   "versions": {
@@ -172,7 +172,11 @@
     {
       "version": 2,
       "digest": "sha256:9b2c674711dc1ddf1ae9e3924e12333e4b7731c96f096a76288c263ec3f449d9"
+    },
+    {
+      "version": 3,
+      "digest": "sha256:487eee0d6d4beac49a8732e69f96d942df7ae3072a51a1ffe6b9f153da32ca4a"
     }
   ],
-  "digest": "sha256:0242eb953a72346b0c9a7c7a2f72c53378f96eb5693d34afa1026fe55c9a73ec"
+  "digest": "sha256:fc78c0f5b09637b869099cac6d354aac3a1bee0ffa8136eeb7b5444fd51ab758"
 }
