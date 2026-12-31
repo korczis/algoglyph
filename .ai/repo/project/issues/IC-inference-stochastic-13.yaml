@@ -6,57 +6,60 @@ title: "Evidence and decisions: batch 13, the stochastic plates"
 slug: evidence-and-decisions-batch-13-stochastic-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: slice-sampling, regret-matching, epsilon-greedy-bandit, exp3, q-learning, reinforce-policy-gradient, sarsa, td-lambda, thompson-sampling, dirichlet-process-mixture, infinite-relational-model, latent-dirichlet-allocation, mrf-maximum-likelihood, deep-belief-network, deep-boltzmann-machine, restricted-boltzmann-machine."
+objective: "Make live, each with its Rhai package: adaptive-metropolis, adaptive-rejection-sampling, ancestral-sampling, annealed-importance-sampling, approximate-bayesian-computation, collapsed-gibbs-sampling, gibbs-sampling, hamiltonian-monte-carlo, importance-sampling, inverse-transform-sampling, metropolis-hastings, nested-sampling, no-u-turn-sampler, parallel-tempering, rejection-sampling, reversible-jump-mcmc, sampling-importance-resampling."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/stochastic/slice-sampling.ts
-  - algorithms/slice-sampling
-  - catalogue/entries/slice-sampling.md
-  - src/kernels/stochastic/regret-matching.ts
-  - algorithms/regret-matching
-  - catalogue/entries/regret-matching.md
-  - src/kernels/stochastic/epsilon-greedy-bandit.ts
-  - algorithms/epsilon-greedy-bandit
-  - catalogue/entries/epsilon-greedy-bandit.md
-  - src/kernels/stochastic/exp3.ts
-  - algorithms/exp3
-  - catalogue/entries/exp3.md
-  - src/kernels/stochastic/q-learning.ts
-  - algorithms/q-learning
-  - catalogue/entries/q-learning.md
-  - src/kernels/stochastic/reinforce-policy-gradient.ts
-  - algorithms/reinforce-policy-gradient
-  - catalogue/entries/reinforce-policy-gradient.md
-  - src/kernels/stochastic/sarsa.ts
-  - algorithms/sarsa
-  - catalogue/entries/sarsa.md
-  - src/kernels/stochastic/td-lambda.ts
-  - algorithms/td-lambda
-  - catalogue/entries/td-lambda.md
-  - src/kernels/stochastic/thompson-sampling.ts
-  - algorithms/thompson-sampling
-  - catalogue/entries/thompson-sampling.md
-  - src/kernels/stochastic/dirichlet-process-mixture.ts
-  - algorithms/dirichlet-process-mixture
-  - catalogue/entries/dirichlet-process-mixture.md
-  - src/kernels/stochastic/infinite-relational-model.ts
-  - algorithms/infinite-relational-model
-  - catalogue/entries/infinite-relational-model.md
-  - src/kernels/stochastic/latent-dirichlet-allocation.ts
-  - algorithms/latent-dirichlet-allocation
-  - catalogue/entries/latent-dirichlet-allocation.md
-  - src/kernels/stochastic/mrf-maximum-likelihood.ts
-  - algorithms/mrf-maximum-likelihood
-  - catalogue/entries/mrf-maximum-likelihood.md
-  - src/kernels/stochastic/deep-belief-network.ts
-  - algorithms/deep-belief-network
-  - catalogue/entries/deep-belief-network.md
-  - src/kernels/stochastic/deep-boltzmann-machine.ts
-  - algorithms/deep-boltzmann-machine
-  - catalogue/entries/deep-boltzmann-machine.md
-  - src/kernels/stochastic/restricted-boltzmann-machine.ts
-  - algorithms/restricted-boltzmann-machine
-  - catalogue/entries/restricted-boltzmann-machine.md
+  - src/kernels/stochastic/adaptive-metropolis.ts
+  - algorithms/adaptive-metropolis
+  - catalogue/entries/adaptive-metropolis.md
+  - src/kernels/stochastic/adaptive-rejection-sampling.ts
+  - algorithms/adaptive-rejection-sampling
+  - catalogue/entries/adaptive-rejection-sampling.md
+  - src/kernels/stochastic/ancestral-sampling.ts
+  - algorithms/ancestral-sampling
+  - catalogue/entries/ancestral-sampling.md
+  - src/kernels/stochastic/annealed-importance-sampling.ts
+  - algorithms/annealed-importance-sampling
+  - catalogue/entries/annealed-importance-sampling.md
+  - src/kernels/stochastic/approximate-bayesian-computation.ts
+  - algorithms/approximate-bayesian-computation
+  - catalogue/entries/approximate-bayesian-computation.md
+  - src/kernels/stochastic/collapsed-gibbs-sampling.ts
+  - algorithms/collapsed-gibbs-sampling
+  - catalogue/entries/collapsed-gibbs-sampling.md
+  - src/kernels/stochastic/gibbs-sampling.ts
+  - algorithms/gibbs-sampling
+  - catalogue/entries/gibbs-sampling.md
+  - src/kernels/stochastic/hamiltonian-monte-carlo.ts
+  - algorithms/hamiltonian-monte-carlo
+  - catalogue/entries/hamiltonian-monte-carlo.md
+  - src/kernels/stochastic/importance-sampling.ts
+  - algorithms/importance-sampling
+  - catalogue/entries/importance-sampling.md
+  - src/kernels/stochastic/inverse-transform-sampling.ts
+  - algorithms/inverse-transform-sampling
+  - catalogue/entries/inverse-transform-sampling.md
+  - src/kernels/stochastic/metropolis-hastings.ts
+  - algorithms/metropolis-hastings
+  - catalogue/entries/metropolis-hastings.md
+  - src/kernels/stochastic/nested-sampling.ts
+  - algorithms/nested-sampling
+  - catalogue/entries/nested-sampling.md
+  - src/kernels/stochastic/no-u-turn-sampler.ts
+  - algorithms/no-u-turn-sampler
+  - catalogue/entries/no-u-turn-sampler.md
+  - src/kernels/stochastic/parallel-tempering.ts
+  - algorithms/parallel-tempering
+  - catalogue/entries/parallel-tempering.md
+  - src/kernels/stochastic/rejection-sampling.ts
+  - algorithms/rejection-sampling
+  - catalogue/entries/rejection-sampling.md
+  - src/kernels/stochastic/reversible-jump-mcmc.ts
+  - algorithms/reversible-jump-mcmc
+  - catalogue/entries/reversible-jump-mcmc.md
+  - src/kernels/stochastic/sampling-importance-resampling.ts
+  - algorithms/sampling-importance-resampling
+  - catalogue/entries/sampling-importance-resampling.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

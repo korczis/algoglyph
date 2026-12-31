@@ -6,9 +6,12 @@ title: "Foundations: batch 3, the array plates"
 slug: foundations-batch-3-array-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: brent-kung-prefix, hillis-steele-scan, kogge-stone-prefix, ladner-fischer-prefix, prefix-sums, segmented-scan, binary-reflected-gray-code, integer-partitions, lexicographic-combinations, lexicographic-permutations, permutation-ranking, revolving-door-combinations, set-partitions."
+objective: "Make live, each with its Rhai package: blelloch-scan, brent-kung-prefix, hillis-steele-scan, kogge-stone-prefix, ladner-fischer-prefix, prefix-sums, segmented-scan, binary-reflected-gray-code, integer-partitions, lexicographic-combinations, lexicographic-permutations, permutation-ranking, revolving-door-combinations, set-partitions."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/array/blelloch-scan.ts
+  - algorithms/blelloch-scan
+  - catalogue/entries/blelloch-scan.md
   - src/kernels/array/brent-kung-prefix.ts
   - algorithms/brent-kung-prefix
   - catalogue/entries/brent-kung-prefix.md

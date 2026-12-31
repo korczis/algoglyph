@@ -6,7 +6,7 @@ title: "Numbers and computation: batch 7, the stochastic plates"
 slug: numbers-and-computation-batch-7-stochastic-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: alias-method, ziggurat, ransac, monte-carlo-integration, vegas-integration, cma-es, differential-evolution, genetic-algorithm, stochastic-gradient-descent, miller-rabin, barnsley-fern, chaos-game, elgamal, pollard-rho-factorisation."
+objective: "Make live, each with its Rhai package: alias-method, ziggurat, ransac, monte-carlo-integration, vegas-integration, cma-es, differential-evolution, genetic-algorithm, mu-plus-lambda-evolution, stochastic-gradient-descent, miller-rabin, barnsley-fern, chaos-game, elgamal, pollard-rho-factorisation, expected-birthday-occupancy."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/stochastic/alias-method.ts
@@ -33,6 +33,9 @@ scope:
   - src/kernels/stochastic/genetic-algorithm.ts
   - algorithms/genetic-algorithm
   - catalogue/entries/genetic-algorithm.md
+  - src/kernels/stochastic/mu-plus-lambda-evolution.ts
+  - algorithms/mu-plus-lambda-evolution
+  - catalogue/entries/mu-plus-lambda-evolution.md
   - src/kernels/stochastic/stochastic-gradient-descent.ts
   - algorithms/stochastic-gradient-descent
   - catalogue/entries/stochastic-gradient-descent.md
@@ -51,6 +54,9 @@ scope:
   - src/kernels/stochastic/pollard-rho-factorisation.ts
   - algorithms/pollard-rho-factorisation
   - catalogue/entries/pollard-rho-factorisation.md
+  - src/kernels/stochastic/expected-birthday-occupancy.ts
+  - algorithms/expected-birthday-occupancy
+  - catalogue/entries/expected-birthday-occupancy.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

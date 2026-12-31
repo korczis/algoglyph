@@ -71,6 +71,10 @@ units:
     title: Binární algoritmus největšího společného dělitele
     summary: Spočítá největší společný dělitel pouze odčítáním, testy parity a posuny.
     of: sha256:be8be4b947104571
+  binary-long-division:
+    title: Podíl a zbytek zdvojováním a půlením
+    summary: "Dělí celá čísla: dělitele zdvojuje, dokud nepřekročí dělence, pak ho půlí zpět a odečte, kdykoli se vejde; přitom stále platí invariant a = q·dd + r."
+    of: sha256:4b9e92636ec16f8c
   bisection-method:
     title: Metoda půlení intervalu
     summary: Půlí interval se změnou znaménka, dokud není užší než tolerance; každým krokem získá jeden bit.
@@ -207,6 +211,10 @@ units:
     title: Eulerova metoda
     summary: Postupuje v řešení ODR podle sklonu na začátku každého kroku; chyba je úměrná délce kroku.
     of: sha256:01790caebc814bb7
+  expected-birthday-occupancy:
+    title: Očekávaný počet dnů, kdy má narozeniny právě k lidí
+    summary: "Spočte, kolik z 365 stejně pravděpodobných dnů bude v průměru dnem narozenin právě k z n lidí: C(n,k)·365^(1−n)·364^(n−k)."
+    of: sha256:dd3748a1b573a644
   fermat-factorisation:
     title: Fermatova faktorizační metoda
     summary: Rozloží liché číslo tak, že hledá jeho vyjádření jako rozdíl dvou čtverců.
@@ -215,6 +223,10 @@ units:
     title: Konečné diference
     summary: Derivace pouze z funkčních hodnot a krok, který je dost malý, ale ne menší, než je třeba.
     of: sha256:57771bf254d3e8ea
+  first-primes-by-multiples:
+    title: Prvních n prvočísel s tabulkou průběžných násobků
+    summary: "Najde prvních n prvočísel: lichého kandidáta porovnává s průběžnými násobky prvočísel až do jeho odmocniny, takže místo dělení stačí sčítání."
+    of: sha256:14a40679918cf886
   forward-mode-autodiff:
     title: Automatické derivování v přímém režimu
     summary: Pomocí duálních čísel šíří programem derivace spolu s hodnotami, přesně až na zaokrouhlení.
@@ -411,6 +423,10 @@ units:
     title: Montgomeryho násobení
     summary: Provádí modulární násobení bez zkusmého dělení tím, že pracuje s posunutou reprezentací zbytků.
     of: sha256:0a03842ebbfe816c
+  mu-plus-lambda-evolution:
+    title: Evoluční strategie (μ+λ) s pevným semínkem
+    summary: "Hledá optimum funkce: z μ rodičů vytvoří mutací a rekombinací λ potomků a z obou skupin ponechá μ nejlepších; s pevným semínkem generátoru lze běh přesně zopakovat."
+    of: sha256:9823a3b4805c43bf
   muller-method:
     title: Mullerova metoda
     summary: Proloží třemi iteracemi parabolu a přejde k jejímu bližšímu kořeni; i z reálného startu dospěje ke komplexním kořenům.
@@ -491,6 +507,10 @@ units:
     title: Prüferův kód
     summary: Zakóduje označený strom na n vrcholech jako posloupnost n-2 značek, čímž dokazuje Cayleyho vzorec.
     of: sha256:4368f805dab85896
+  psd-projection:
+    title: Oprava na platnou korelační matici
+    summary: "Opraví symetrickou matici odhadnutých korelací: záporná vlastní čísla nahradí nulou, matici znovu sestaví a její diagonálu přeškáluje na jedničky."
+    of: sha256:27b58cb712d50843
   quadratic-sieve:
     title: Kvadratické síto
     summary: Rozkládá n tak, že prosíváním hledá hladké hodnoty kvadratického polynomu a skládá je do kongruence čtverců.

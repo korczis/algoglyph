@@ -6,9 +6,15 @@ title: "Numbers and computation: batch 3, the numeric plates"
 slug: numbers-and-computation-batch-3-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: loess, nadaraya-watson-regression, total-least-squares, complex-step-derivative, forward-mode-autodiff, hyper-dual-numbers, richardson-extrapolation, ridders-derivative, spectral-differentiation, clenshaw-curtis-quadrature, gauss-kronrod-quadrature, gauss-legendre-quadrature, quasi-monte-carlo-integration, romberg-integration, tanh-sinh-quadrature, bfgs."
+objective: "Make live, each with its Rhai package: ledoit-wolf-shrinkage, levenberg-marquardt, loess, nadaraya-watson-regression, total-least-squares, complex-step-derivative, forward-mode-autodiff, hyper-dual-numbers, richardson-extrapolation, ridders-derivative, spectral-differentiation, clenshaw-curtis-quadrature, gauss-kronrod-quadrature, gauss-legendre-quadrature, quasi-monte-carlo-integration, romberg-integration."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/ledoit-wolf-shrinkage.ts
+  - algorithms/ledoit-wolf-shrinkage
+  - catalogue/entries/ledoit-wolf-shrinkage.md
+  - src/kernels/numeric/levenberg-marquardt.ts
+  - algorithms/levenberg-marquardt
+  - catalogue/entries/levenberg-marquardt.md
   - src/kernels/numeric/loess.ts
   - algorithms/loess
   - catalogue/entries/loess.md
@@ -51,12 +57,6 @@ scope:
   - src/kernels/numeric/romberg-integration.ts
   - algorithms/romberg-integration
   - catalogue/entries/romberg-integration.md
-  - src/kernels/numeric/tanh-sinh-quadrature.ts
-  - algorithms/tanh-sinh-quadrature
-  - catalogue/entries/tanh-sinh-quadrature.md
-  - src/kernels/numeric/bfgs.ts
-  - algorithms/bfgs
-  - catalogue/entries/bfgs.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

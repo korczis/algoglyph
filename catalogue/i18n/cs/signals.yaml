@@ -391,6 +391,10 @@ units:
     title: Tvarování šumu
     summary: Vrací kvantovací chybu přes filtr zpět, a přesouvá tak její spektrum tam, kde je nejméně slyšet.
     of: sha256:654b1eaf4d7a7b39
+  noise-squelch-above-voice:
+    title: Šumová brána podle šumu nad hlasovým pásmem
+    summary: Měří šum nad hlasovým pásmem za FM demodulátorem a zvuk pustí, když ho nosná vlna stlačí pod práh, takže nezáleží na zesílení přijímače.
+    of: sha256:22b037ba925a7644
   non-local-means:
     title: Odšumění metodou non-local means
     summary: Průměruje pixely, jejichž okolní výřezy vypadají podobně, ať jsou v obrazu kdekoli.
@@ -483,6 +487,10 @@ units:
     title: Tvarování impulsů zvýšeným kosinem
     summary: Tvaruje symboly impulsem, jehož průchody nulou padnou na okamžiky ostatních symbolů, takže nevzniká mezisymbolová interference.
     of: sha256:0c4965804e02dc31
+  rds-syndrome-sync:
+    title: Bloková synchronizace RDS podle syndromu
+    summary: Posouvá 26bitové okno po bitovém toku RDS, dokud syndrom neodpovídá známému ofsetovému slovu, pořadí bloků ověří o 26 bitů dál a pak opraví krátké shluky chyb.
+    of: sha256:6d2f1b6327b06fb7
   reassigned-spectrogram:
     title: Spektrogram s přeřazením
     summary: Přesune každou hodnotu spektrogramu do místního těžiště energie v čase a kmitočtu, čímž obraz zaostří.

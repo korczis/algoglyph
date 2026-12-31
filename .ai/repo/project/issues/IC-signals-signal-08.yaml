@@ -6,7 +6,7 @@ title: "Signals and sound: batch 8, the signal plates"
 slug: signals-and-sound-batch-8-signal-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: adpcm, celp, delta-modulation, linear-predictive-coding, mdct-tdac, mu-law-companding, perceptual-entropy, polyphase-quadrature-filter, qmf-filter-bank, spectral-band-replication, temporal-noise-shaping, adaptive-noise-cancelling, constant-modulus-algorithm, delay-and-sum-beamformer, fast-block-lms, lms-adaptive-filter, nlms-adaptive-filter, wiener-filter."
+objective: "Make live, each with its Rhai package: adpcm, celp, delta-modulation, linear-predictive-coding, mdct-tdac, mu-law-companding, perceptual-entropy, polyphase-quadrature-filter, qmf-filter-bank, rds-syndrome-sync, spectral-band-replication, temporal-noise-shaping, adaptive-noise-cancelling, constant-modulus-algorithm, delay-and-sum-beamformer, fast-block-lms, lms-adaptive-filter, nlms-adaptive-filter, wiener-filter."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/signal/adpcm.ts
@@ -36,6 +36,9 @@ scope:
   - src/kernels/signal/qmf-filter-bank.ts
   - algorithms/qmf-filter-bank
   - catalogue/entries/qmf-filter-bank.md
+  - src/kernels/signal/rds-syndrome-sync.ts
+  - algorithms/rds-syndrome-sync
+  - catalogue/entries/rds-syndrome-sync.md
   - src/kernels/signal/spectral-band-replication.ts
   - algorithms/spectral-band-replication
   - catalogue/entries/spectral-band-replication.md
