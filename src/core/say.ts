@@ -13,13 +13,19 @@ const ONE_NUMBER = /^[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?$
 /** A number that stands alone, with a sign before it or a unit after it. */
 const READOUT = /^([^\p{L}\d]{0,3})([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?)(\s?(?:[\p{L}%°µ/²³·]{0,3}|dBFS))$/iu;
 const MARKED = /^([✓✗✔✘●○•▶▸→:]+ )(.+)$/su;
-/** A title with a tool's name after it: "Shortest path (algoglyph_graph_dijkstra)". */
-const NAMED = /^(.+)( \([a-z]+_[\w-]+\))$/su;
+/** A title with a tool's name after it, "Shortest path (algoglyph_graph_dijkstra)", or an arrow: "Quality ↑". */
+const NAMED = /^(.+)( \([a-z]+_[\w-]+\)| [↑↓])$/su;
+/** A number and another in brackets: "16,814,752 (5,248,094)". */
+const PAIR = /^(\d[\d,.]*) \((\d[\d,.]*)( %)?\)$/;
+/** One part of a list of values by name: "Quality 0.400, Coverage 0.200". */
+const VALUED = /^(\p{L}[\p{L} -]*) ([-−+]?\d+(?:\.\d+)?)$/u;
 const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
 /** Fewer letters of its own than this, and a key's values must be numbers: "{0} of {1}" is no pattern for prose. */
 const OWN_LETTERS = 8;
 /** Short keys whose holes hold words all the same: a label with a colon ("Used in: {0}") and a claim ("{0} minus {1}"). */
 const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$/u;
+/** A key that names a source: its hole holds a citation, whose title stays in its own language and is as long as it is. */
+const CITING = /^Reference[\p{L} ]*: \{0\}$/u;
 const CACHE = 4000;
 /** A value of this many letters with English words in it is prose, not what a label names. */
 const SENTENCE = 60;
@@ -47,7 +53,7 @@ export const english = (s: string): boolean =>
   /\b(the|and|is|are|of|for|with|by|from|each|every|not|its|per|or|as|that|this|when|than|which|your|an|it|in|be|was|were|has|have|at|into|where)\b/i.test(s)
   && !CZECH.test(s);
 
-interface Pattern { match: RegExp; numbers: boolean; to: string; own: number; room: number }
+interface Pattern { match: RegExp; numbers: boolean; to: string; own: number; room: number; cited: boolean }
 
 export class Say {
   private readonly exact = new Map<string, string>();
@@ -70,7 +76,8 @@ export class Say {
         const holes: string[] = [];
         const source = escape(key).replace(/\\\{(\d+)\\\}/g, (_, i: string) => { holes.push(i); return `(?<v${holes.length - 1}>.+?)`; });
         // the holes of a key are numbered as they come (scripts/lib/say.mjs), so the group's place is its number
-        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own, room: labelled ? SENTENCE : 2 * own });
+        const cited = CITING.test(key);
+        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own, room: cited ? Infinity : labelled ? SENTENCE : 2 * own, cited });
       } else {
         this.exact.set(key, to);
         this.outputs.add(to);
@@ -124,7 +131,7 @@ export class Say {
     if (!p || !m) return undefined;
     const values = m.slice(1);
     return p.to.replace(HOLE, (_, i: string, forms?: string) => (forms === undefined
-      ? this.value(values[Number(i)] ?? '') : form(values[Number(i)] ?? '', forms.split('|'))));
+      ? (p.cited ? values[Number(i)] : this.value(values[Number(i)] ?? '')) : form(values[Number(i)] ?? '', forms.split('|'))));
   }
 
   /**
@@ -133,6 +140,8 @@ export class Say {
    */
   say(text: string, where = 'dom', context?: string): string | undefined {
     if (this.outputs.has(text)) return undefined;
+    const pair = PAIR.exec(text);
+    if (pair) return this.note(`${czechNumber(pair[1])} (${czechNumber(pair[2])}${pair[3] ? '\u00a0%' : ''})`);
     if (!worded(text) || READOUT.test(text)) {
       const m = READOUT.exec(text);
       if (!m) return undefined;
@@ -151,6 +160,8 @@ export class Say {
       const to = this.say(named[1], where, context);
       return to === undefined ? undefined : this.note(to + named[2]);
     }
+    const list = text.split(', ').map((p) => VALUED.exec(p)); // a semicolon between: the comma is the decimal's
+    if (list.length > 1 && list.every((m) => m && this.find(m[1]) !== undefined)) return this.note(list.map((m) => `${this.find(m![1])} ${czechNumber(m![2])}`).join('; '));
     // badges and titles are joined with a dot between: each part is a text of its own
     if (text.includes(' · ')) {
       const parts = text.split(' · ');

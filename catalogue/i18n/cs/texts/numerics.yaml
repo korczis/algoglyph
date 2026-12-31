@@ -368,6 +368,7 @@ texts:
   view width: šířka pohledu
   "{0} % of {1} px": "{0} % z {1} px"
   "{0} ± {1} (binomial standard error of the count)": "{0} ± {1} (binomická směrodatná chyba počtu)"
+  Optimal: Optimální
 same:
   - max |f - s|
   - Karatsuba

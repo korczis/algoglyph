@@ -282,6 +282,18 @@ texts:
   "{0} shared of {1} distinct trigrams": společných {0} z {1} různých trigramů
   "{0} → {1} (already seen)": "{0} → {1} (už viděno)"
   "{0}% fewer comparisons": o {0} % méně porovnání
+  Reduction: Úspora
+  Replacements: Náhrady
+  Tokens / characters: Tokeny / znaky
+  Pairs: Dvojice
+  Matches m: Shody m
+  Transpositions t: Transpozice t
+  Similarity 1 − d / (|a| + |b|): Podobnost 1 − d / (|a| + |b|)
+  Shifts: Posuny
+  Codes: Kódy
+  Value: Hodnota
+  Similarity: Podobnost
+  Correct: Správně
 same:
   - 1 (Levenshtein)
   - CRC
@@ -289,3 +301,4 @@ same:
   - CRC-8 (x⁸+x²+x+1)
   - Jaccard {0}
   - Soundex {0}, Double Metaphone {1} / {2}
+  - Jaro

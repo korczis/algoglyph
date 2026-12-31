@@ -26,6 +26,7 @@ same:
   - 200px 0px
   - run [json]
   - theme [dark|light]
+  - Gamepad
 texts:
   "{0} (asked {1}, bounded by the frame budget)": "{0} (požadováno {1}, omezeno časem na snímek)"
   "Asking for the camera: allow it in the browser's prompt.": "Žádá se o kameru: povolte ji ve výzvě prohlížeče."
@@ -280,3 +281,9 @@ texts:
   the capability worker stopped (out of memory, or a trap); call again: pracovní vlákno schopnosti se zastavilo (došla paměť nebo nastala chyba); zavolejte ji znovu
   "offline: a first visit would install {0} (config/offline.yaml)": "offline: první návštěva by nainstalovala {0} (config/offline.yaml)"
   "offline: {0} answered HTTP {1}": "offline: {0} odpovědělo HTTP {1}"
+  Drag: Tažení
+  Orbit: Otáčení
+  Pointer: Ukazatel
+  Microphone: Mikrofon
+  Keys@input: Klávesy
+  Camera@input: Kamera

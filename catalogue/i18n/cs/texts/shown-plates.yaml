@@ -1,0 +1,13 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  "Reference to start from: {0}": "Výchozí zdroj: {0}"
+  the arrows, {0}: šipky, {0}
+  the arrows, Enter, Escape, Backspace, Delete, Home, Space: šipky, Enter, Escape, Backspace, Delete, Home, mezerník
+  "{0}, with Signal: Microphone (live)": "{0}, při volbě Signál: Mikrofon (živě)"
+  "{0}, with Input: Your pointer, live": "{0}, při volbě Vstup: Váš ukazatel, naživo"
+  "{0}, with Set: Julia (fix c), Julia parameter c: Follow the pointer": "{0}, při volbě Množina: Julia (pevné c) a Juliův parametr c: Podle ukazatele"
+  "{0} of {1} (row {2} of {3})": "{0} z {1} (řádek {2} z {3})"

@@ -146,6 +146,8 @@ function textControls() {
   const raw = new Map();
   declared("const s = str(params, 'shape') as Shape; const c = { label: `a ${s} lens` }; const d = { label: `a ${s === 'x' ? 'round' : 'flat'} lens` };", 'x.ts', raw);
   if ([...raw].join() !== 'a {0} lens,shape') bad.push(`a control's value in a text is read as ${[...raw].join()}`);
+  const words = declared("const L = ['Cost']; const o = L.map((c) => ({ label: c })); ops.stat('Codes', n);", 'x.ts');
+  if ([...words].sort().join() !== 'Codes,Cost') bad.push(`the one-word labels of a plate are read as ${[...words].join()}`);
   const debt = (now, listed, before) => judgeDebt(now, listed, before).map((e) => e.code).join();
   if (debt({ a: 1 }, { a: 1 }, { a: 1 })) bad.push('a clean list of the catalogue is refused');
   for (const [code, got] of [['missing', debt({ a: 2 }, { a: 1 })], ['owed-paid', debt({}, { a: 1 })], ['owed-grew', debt({ a: 2 }, { a: 2 }, { a: 1 })]]) if (got !== code) bad.push(`${code} planted in the catalogue's list, ${got} found`);

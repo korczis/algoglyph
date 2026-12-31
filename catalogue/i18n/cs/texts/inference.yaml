@@ -337,6 +337,12 @@ texts:
   "{0} losses, in their order": "{0} {0?ztráta|ztráty|ztrát}, v jejich pořadí"
   "{0} of {1}; {2} at or beyond VaR averaged": "{0} z {1}; průměr z {2} na VaR nebo za ní"
   "{0}; {1} at or beyond VaR averaged": "{0}; průměr z {1} na VaR nebo za ní"
+  Quality: Kvalita
+  Coverage: Pokrytí
+  Cost: Cena
+  Risk: Riziko
+  volume: objem
+  price: cena
 same:
   - anti
   - '{successes, failures, prior?: "flat" | "jeffreys" | "sceptical" | "hopeful" | [a, b], credible?: 0.8 | 0.9 | 0.95 | 0.99, cells?: 100 | 200 | 400}'

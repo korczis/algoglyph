@@ -116,10 +116,43 @@ function filled(node) {
   return [n];
 }
 
+/**
+ * The lists a map makes labels of, CRITERIA.map((c) => ({ value: …, label: c })): each word of such a
+ * list is shown, alone (true) or under the property the label is read from (label: s.name).
+ */
+function labelLists(body) {
+  const lists = new Map();
+  const shownOf = (node, item, put) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const x of node) shownOf(x, item, put); return; }
+    // a completion of the editor is code
+    if (node.type === 'ObjectExpression' && node.properties.some((p) => p.key?.name === 'type' && /^(keyword|function)$/.test(text(p.value) ?? ''))) return;
+    if (node.type === 'Property' && SHOWN.has(node.key.name)) {
+      const v = strip(node.value);
+      if (v?.type === 'Identifier' && v.name === item) put(true);
+      if (v?.type === 'MemberExpression' && !v.computed && v.object.name === item) put(v.property.name);
+    }
+    for (const k in node) if (k !== 'type') shownOf(node[k], item, put);
+  };
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (node.type === 'CallExpression' && node.callee.property?.name === 'map') {
+      const list = strip(node.callee.object);
+      const item = node.arguments[0]?.params?.[0]?.name;
+      if (list?.type === 'Identifier' && item) shownOf(node.arguments[0].body, item, (p) => lists.set(list.name, (lists.get(list.name) ?? new Set()).add(p)));
+    }
+    for (const k in node) if (k !== 'type') walk(node[k]);
+  };
+  walk(body);
+  return lists;
+}
+
 /** The texts one source file declares; `raw` receives those that hold a control's own value. */
 export function declared(source, file = 'x.ts', raw = new Map()) {
   const found = new Set();
   let control = () => undefined;
+  let lists = new Map();
   const put = (node, shown) => {
     for (const key of says(node).map(keyOf).flatMap(segments)) {
       const own = bare(key);
@@ -147,13 +180,29 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
     if (node.type === 'ObjectExpression' && ['en', 'cs'].every((l) => node.properties.some((p) => p.key?.name === l))) return;
     // a table of labels (SHAPE_LABELS, KEY_NAMES) says each of its words
     if (node.type === 'VariableDeclarator' && /(?:LABELS?|_NAMES)$/.test(node.id.name ?? '') && strip(node.init)?.type === 'ObjectExpression') {
-      for (const p of strip(node.init).properties) walk(p.value ?? p, true);
+      // a value of several words, drag: ['Drag', 'drag across the picture'], says each
+      for (const p of strip(node.init).properties) { const v = strip(p.value ?? p); for (const x of v.type === 'ArrayExpression' ? v.elements : [v]) walk(x, true); }
+      return;
+    }
+    // so does a list a map makes labels of
+    if (node.type === 'VariableDeclarator' && lists.has(node.id.name) && strip(node.init)?.type === 'ArrayExpression') {
+      const read = lists.get(node.id.name);
+      for (const x of strip(node.init).elements) {
+        const e = strip(x);
+        if (e?.type !== 'ObjectExpression') { walk(e, read.has(true)); continue; }
+        for (const p of e.properties) if (read.has(p.key?.name)) walk(p.value, true); else walk(p, false);
+      }
       return;
     }
     if (node.type === 'Property') {
       const k = node.key.name ?? node.key.value;
       if (node.computed) walk(node.key, false);
       if (MACHINE.has(k)) return;
+      // the readouts of a plate's counts: { cmp: 'Comparisons' }
+      if (k === 'counters' && strip(node.value)?.type === 'ObjectExpression') {
+        for (const p of strip(node.value).properties) walk(p.value ?? p, true);
+        return;
+      }
       walk(node.value, SHOWN.has(k));
       return;
     }
@@ -162,7 +211,7 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
       const name = c?.name ?? c?.property?.name ?? '';
       walk(node.callee, false);
       if (MACHINE_CALLS.test(name)) { for (const a of node.arguments) if (/Function/.test(strip(a)?.type ?? '')) walk(a, false); return; }
-      node.arguments.forEach((a, i) => walk(a, (name === 'h' && i >= 2) || (/^(fillText|text)$/.test(name) && i === 0) || (name === 'setAttribute' && i === 1 && SHOWN.has(text(node.arguments[0])))));
+      node.arguments.forEach((a, i) => walk(a, (name === 'h' && i >= 2) || (/^(fillText|text)$/.test(name) && i === 0) || (name === 'setAttribute' && i === 1 && SHOWN.has(text(node.arguments[0]))) || (name === 'stat' && i === 0)));
       return;
     }
     if (node.type === 'AssignmentExpression') {
@@ -179,6 +228,7 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
   const { program, errors } = parseSync(file, source);
   if (errors?.length) throw new Error(`${file}: ${errors[0].message}`);
   if (/\bstr\(/.test(source)) control = controlValues(program.body, file);
+  if (/\.map\(/.test(source)) lists = labelLists(program.body);
   walk(program.body, false);
   return found;
 }

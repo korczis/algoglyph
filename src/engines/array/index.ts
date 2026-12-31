@@ -9,6 +9,7 @@ import type { Engine, KernelInfo } from '../types';
 import { apply, EVENT_CAP, input, inversions, OP, SHAPE_LABELS, SHAPES, trace, type ArrayKernel,
   type OptionValues, type Shape, type Trace } from './trace';
 import { count } from '../../core/format';
+import { cut, said } from '../../core/say';
 import { downFrom, fitSize, HOLD_FRAMES, Pacer, paceParam } from '../../core/pace';
 
 const SCALING_N = [16, 32, 64, 128, 256, 512];
@@ -619,6 +620,13 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: ArrayKernel }[]): 
       // a thumbnail is one picture: traced at once; a live lab traces one kernel per frame
       build(ctx.thumbnail);
       let drawn = false;
+      /** A pane's name in the page's language, cut to `room`; kept, since a lab draws up to 18 of them a frame. */
+      const names = new Map<string, string>();
+      const nameIn = (title: string, room: number): string => {
+        const key = `${said(title)} ${Math.round(room)}`;
+        if (!names.has(key)) names.set(key, cut(title, (t) => !(p.textWidth(t) > room), '…', 3));
+        return names.get(key)!;
+      };
       const color = (i: number): RGB => ramp(ctx.palette(), panes.length < 2 ? 0.5 : i / (panes.length - 1));
       return {
         setup() {
@@ -671,7 +679,7 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: ArrayKernel }[]): 
             p.fill(ctx.fg[0], ctx.fg[1], ctx.fg[2]);
             p.textAlign(p.LEFT, p.TOP);
             const tag = pane.finished ? `  #${pane.finished}` : '';
-            p.text(`${pane.info.title}${tag}`, x + 8, y);
+            p.text(`${nameIn(pane.info.title, cw - 8 - (tag ? p.textWidth(tag) : 0))}${tag}`, x + 8, y);
             drawBars(p, ctx, pane.r, x, y + fs + 6, cw, ch - fs - 6);
           });
           // the measured scaling curves, log-log

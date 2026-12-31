@@ -1,10 +1,11 @@
 // The texts of the code in the page's language (src/core/say.ts, scripts/lib/say.mjs, ADR 0057):
 // the lookup itself, how the declared texts are read from the code, and what the tables may hold.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../src/core/catalogue';
+import { type Inputs, saidInputs } from '../src/core/inputs';
 import { areasOf, cut, czechNumber, english, form, holdP5, said, Say, setPage } from '../src/core/say';
 import { holdCanvas, turned } from '../src/core/say-page';
 import { wrapLines } from '../src/core/wrap';
@@ -91,6 +92,34 @@ describe('the lookup', () => {
     say.say('Křídla');
     expect(say.missing.size).toBe(0); // the page's own Czech is not missing
   });
+  it('takes an arrow for no part of the text, and reads a list of values by name', () => {
+    const say = new Say({ Quality: 'Kvalita', Coverage: 'Pokrytí' });
+    expect(say.say('Quality ↑')).toBe('Kvalita ↑');
+    expect(say.say('Quality 0.400, Coverage 0.200')).toBe('Kvalita 0,400; Pokrytí 0,200');
+    expect(say.say('Quality 0.400, Colour 0.200')).toBeUndefined();
+    expect(say.say('Quality, Coverage')).toBeUndefined();
+  });
+  it('writes a number and another in brackets the Czech way', () => {
+    const say = new Say();
+    expect(say.say('16,814,752 (5,248,094)')).toBe(`16${hard}814${hard}752 (5${hard}248${hard}094)`);
+    expect(say.say('1,200 (3.5 %)')).toBe(`1${hard}200 (3,5${hard}%)`);
+  });
+  it('has Czech for every hint of what a picture takes, a key of a keyboard not a key to sort', () => {
+    const { texts, same } = readTexts('.', 'cs');
+    const say = new Say(Object.fromEntries([...texts].map(([k, v]: [string, { to: string }]) => [k, v.to])));
+    const plates = Object.values(JSON.parse(readFileSync('catalogue/inputs.json', 'utf8')) as Record<string, Inputs>);
+    const hints = new Set(plates.flatMap((i) => saidInputs(i)).flatMap((s) => [s.label, s.text]));
+    expect([...hints].filter((t) => !same.has(t) && say.say(t, 'dom', 'input') === undefined)).toEqual([]);
+    expect([say.say('Keys'), say.say('Keys', 'dom', 'input')]).toEqual(['Klíče', 'Klávesy']);
+    expect(say.say('the arrows, with Input: Your pointer, live')).toBe('šipky, při volbě Vstup: Váš ukazatel, naživo');
+    expect(readFileSync('index.html', 'utf8')).toMatch(/data-say="input" data-inputs/);
+  });
+  it('leaves a citation as it is cited, however long its title', () => {
+    const say = new Say({ 'Reference to start from: {0}': 'Výchozí zdroj: {0}', 'Start from: {0}': 'Začít z: {0}', '{0}, {1}': '{0} a {1}' });
+    const cited = 'Lehman and Yao, (1981), Efficient locking for concurrent operations on B-trees, ACM TODS 6(4).';
+    expect(say.say(`Reference to start from: ${cited}`)).toBe(`Výchozí zdroj: ${cited}`);
+    expect(say.say(`Start from: ${cited}`)).toBeUndefined();
+  });
   it('takes a tick for no part of the text, and prose for no value of a hole', () => {
     const say = new Say({ 'the table holds': 'tabulka platí', '{0} between {1} and {2}': '{0} mezi {1} a {2}' });
     expect(say.say('✓ the table holds')).toBe('✓ tabulka platí');
@@ -164,6 +193,17 @@ describe('text on a canvas', () => {
   });
 });
 
+describe('a planned entry', () => {
+  it('has no prose in English on its Czech page', () => {
+    const { texts, same } = readTexts('.', 'cs');
+    const say = new Say(Object.fromEntries([...texts].map(([k, v]: [string, { to: string }]) => [k, v.to])));
+    const planned = CATALOGUE.entries.filter((e) => e.status === 'planned');
+    const left = planned.flatMap((e) => (Object.values(entryProse(e)).flat() as string[]).filter((t) => !same.has(t) && say.say(t) === undefined).map((t) => `${e.id}: ${t}`));
+    expect(planned.length).toBeGreaterThan(1000);
+    expect(left).toEqual([]);
+  });
+});
+
 describe('the texts the code declares', () => {
   const of = (code: string) => [...declared(code)].sort();
   it('reads labels, sentences, templates and children, and no class, id, path or error', () => {
@@ -199,7 +239,18 @@ describe('the texts the code declares', () => {
   });
   it('are every word of a table of labels', () => {
     expect(of("const SHAPE_LABELS: Record<string, string> = { a: 'Reversed', b: 'On a circle' };")).toEqual(['On a circle', 'Reversed']);
+    expect(of("const INPUT_LABELS = { drag: ['Drag', 'drag across the picture'] };")).toEqual(['Drag', 'drag across the picture']);
     expect(of("const SHAPES = { a: 'reversed' };")).toEqual([]);
+  });
+  it('are the counts and the facts of a plate, one word each', () => {
+    expect(of("const k = { counters: { union: 'Unions', find: 'Roots found' }, total: 'none' }; ops.stat('Codes', String(n)); ops.mark('codes');")).toEqual(['Codes', 'Roots found', 'Unions']);
+  });
+  it('are the words of a list a map makes labels of, and no completion of the editor', () => {
+    expect(of(`const CRITERIA = ['Quality', 'Cost'] as const; const KEYS = ['quality', 'cost']; const RHAI = ['let', 'const'];
+      const RULES = [{ id: 'near', name: 'Nearest' }, { id: 'far', name: 'Farthest', note: 'the last one first' }, 'Neither'];
+      const a = { options: CRITERIA.map((c) => ({ value: c.toLowerCase(), label: c })) }; const b = KEYS.map((k) => k.length);
+      const c = RULES.map((r) => ({ value: r.id, label: r.name })); const d = RHAI.map((k) => ({ label: k, type: 'keyword' }));`)).toEqual(
+      ['Cost', 'Farthest', 'Nearest', 'Quality', 'the last one first']);
   });
   it('names the control whose own value a text is filled with, however the value came there', () => {
     const raw = (code: string, file = 'x.ts') => { const m = new Map<string, string>(); declared(code, file, m); return [...m]; };

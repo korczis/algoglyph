@@ -35,7 +35,7 @@ export interface Inputs {
 /** One thing a plate takes, as a reader is told it. */
 export interface Said { kind: InputKind | 'none' | 'data'; label: string; text: string }
 
-const WORDS: Record<InputKind, [string, string]> = {
+const INPUT_LABELS: Record<InputKind, [string, string]> = {
   press: ['Press', 'click or tap the picture'],
   drag: ['Drag', 'drag across the picture'],
   orbit: ['Orbit', 'drag to turn the view, scroll to zoom'],
@@ -66,7 +66,7 @@ export function keyNames(codes: string[]): string {
  */
 export function saidInputs(i: Inputs, data: string[] = []): Said[] {
   const on: Said[] = INPUT_KINDS.filter((k) => i.takes.includes(k)).map((kind) => {
-    const [label, words] = WORDS[kind];
+    const [label, words] = INPUT_LABELS[kind];
     const when = [i.at?.[kind] ? `with ${i.at[kind].says}` : '', i.later?.includes(kind) ? 'once the run has gone on' : ''].filter(Boolean);
     return { kind, label, text: [kind === 'keys' ? keyNames(i.keys ?? []) : words, ...when].join(', ') };
   });

@@ -1371,7 +1371,7 @@
               </div>
               <!-- What the picture takes from its reader, derived by running the plate (catalogue/inputs.json, #69), then the entry's own words on what that does -->
               <template x-if="current && current.inputs">
-                <section class="px-4 py-3 text-sm border-t border-default-medium" aria-label="What the picture takes" data-inputs>
+                <section class="px-4 py-3 text-sm border-t border-default-medium" aria-label="What the picture takes" data-say="input" data-inputs>
                   <dl class="flex flex-wrap gap-x-5 gap-y-1.5">
                     <template x-for="s in inputsOf(current)" :key="current.id + s.kind">
                       <div class="flex flex-wrap items-baseline min-w-0 gap-x-2" :data-input="s.kind">
