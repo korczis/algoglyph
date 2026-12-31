@@ -91,3 +91,5 @@ browser:
     json: [9, 79, 9, 9]
     # targets: the phone passes only, measured at load 110 to 165 on a workstation until a run logs its own
     targets: [229, 0, 187, 0]
+    # phone: the phone passes only, measured on a workstation until a run logs its own
+    phone: [90, 0, 90, 0]

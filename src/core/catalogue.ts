@@ -300,27 +300,6 @@ export function search(entries: Entry[], query: string): Entry[] {
   return entries.filter((e) => words.every((w) => HAY.get(e.id)?.includes(w)));
 }
 
-/** A run of prose: plain text, or a route to a page of the atlas with that page's title. */
-export interface Segment { text: string; href?: string }
-
-const ROUTE = /#\/(p|c|lab)\/([a-z0-9](?:[a-z0-9/-]*[a-z0-9])?)/g;
-
-/**
- * Prose split into text and links. An author writes a route (`#/p/<id>`, `#/c/<path>`,
- * `#/lab/<id>`); the link text is derived from the catalogue, so a renamed entry renames every
- * mention. A route nothing resolves stays text (scripts/check-facts.mjs refuses it at commit).
- */
-export function prose(text: string): Segment[] {
-  const out: Segment[] = [];
-  let at = 0;
-  for (const m of text.matchAll(ROUTE)) {
-    const [route, kind, key] = m;
-    const title = kind === 'p' ? entry(key)?.title : kind === 'c' ? node(key)?.title : lab(key)?.title;
-    if (!title) continue;
-    if (m.index > at) out.push({ text: text.slice(at, m.index) });
-    out.push({ text: title, href: route });
-    at = m.index + route.length;
-  }
-  if (at < text.length) out.push({ text: text.slice(at) });
-  return out;
-}
+/** The title a route's page has: an author writes `#/p/<id>`, `#/c/<path>` or `#/lab/<id>`, so a renamed entry renames every mention. */
+export const titleOf = (kind: string, key: string): string | undefined =>
+  (kind === 'p' ? entry(key) : kind === 'c' ? node(key) : lab(key))?.title;

@@ -52,7 +52,7 @@
 
   <nav class="fixed top-0 z-50 w-full bg-neutral-primary-medium border-b border-default-medium" aria-label="Top">
     <div class="px-3 py-3 lg:px-5 lg:pl-3">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between md:gap-4">
         <div class="flex items-center justify-start min-w-0">
           <button type="button" data-drawer-target="sidebar" data-drawer-toggle="sidebar" aria-controls="sidebar" class="btn-icon mr-1 lg:hidden">
             <span class="sr-only">Open the catalogue</span>
@@ -69,9 +69,9 @@
             </svg>
             <span class="hidden self-center text-xl font-semibold tracking-tight whitespace-nowrap text-heading sm:inline">algo<span class="text-primary-700 dark:text-primary-500">glyph</span></span>
           </a>
-          <form class="hidden md:block md:pl-2" role="search" @submit.prevent="onSearch()">
+          <form class="hidden min-w-0 md:block md:pl-2" role="search" @submit.prevent="onSearch()">
             <label for="topbar-search" class="sr-only">Search the catalogue</label>
-            <div class="relative md:w-64 lg:w-96">
+            <div class="relative w-64 max-w-full lg:w-96">
               <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                 <svg class="w-5 h-5 text-body-subtle" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"></path></svg>
               </div>
@@ -1159,7 +1159,7 @@
                 <svg class="w-4 h-4 mr-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"></path></svg>
                 PNG
               </button>
-              <button type="button" @click="fullscreen()" class="btn-secondary max-sm:min-w-11 max-sm:px-2">
+              <button type="button" @click="fullscreen()" class="btn-secondary max-sm:min-w-11 max-sm:px-2" data-full-enter>
                 <span class="sr-only">Full screen</span>
                 <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>
               </button>
@@ -1223,7 +1223,7 @@
             <div class="grid gap-6 lg:grid-cols-3">
               <div class="space-y-3 text-base text-body-subtle lg:col-span-2">
                 <p class="text-lg text-heading" x-text="about(current)"></p>
-                <template x-for="(n, i) in current.notes" :key="'pn' + i"><p><template x-for="(s, j) in prose(n)" :key="j"><span><template x-if="s.href"><a :href="s.href" x-text="s.text" class="link"></a></template><template x-if="!s.href"><span x-text="s.text"></span></template></span></template></p></template>
+                <template x-for="(n, i) in current.notes" :key="'pn' + i"><p x-html="note(n)" data-note></p></template>
                 <p x-show="current.motivation"><span class="font-semibold text-heading">Why it is here:</span> <span x-text="current.motivation"></span></p>
               </div>
               <dl class="space-y-4 text-sm">
@@ -1355,6 +1355,14 @@
               </div>
               <p class="mt-2 text-xs text-body-subtle">A step is at most one cell per search. Reset run starts this map over; Restore default scenario brings back the first map and clears your guess.</p>
             </section>
+            <!-- In full screen the page's toolbar is behind the picture: these two go with it -->
+            <div class="plate-bar" data-full-bar>
+              <button type="button" x-show="!guided()" @click="togglePause()" class="btn-secondary min-w-11 min-h-11" x-text="paused ? 'Play' : 'Pause'"></button>
+              <button type="button" @click="fullscreen()" class="btn-secondary min-w-11 min-h-11 ms-auto" data-full-exit>
+                <svg class="w-4 h-4 me-2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"></path></svg>
+                Exit full screen
+              </button>
+            </div>
             <div id="stage-card" class="card-flush">
               <div id="stage" class="w-full stage bg-gray-950"></div>
               <!-- the camera's sign, by the picture it draws and in full screen too -->
@@ -1474,61 +1482,8 @@
           </div>
 
           <div class="space-y-4 plate-side">
-            <div class="card plate-readout">
-              <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-bold leading-none text-heading">Readout</h2>
-                <span class="font-mono text-xs text-body-subtle" x-text="'seed ' + seed"></span>
-              </div>
-              <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2" aria-live="off">
-                <template x-for="s in stats" :key="s.label">
-                  <div :data-readout="s.label" tabindex="-1" class="card-inset">
-                    <dt class="mb-1 text-xs font-medium tracking-wide text-body-subtle" :class="caseOf(s.label)" x-text="s.label"></dt>
-                    <dd class="font-mono text-sm text-heading break-words" x-text="s.value"></dd>
-                  </div>
-                </template>
-              </dl>
-              <p x-show="stats.length === 0" class="text-sm text-body-subtle">Readouts appear once the plate runs.</p>
-              <div class="flex items-center justify-between pt-3 mt-4 border-t border-default-medium sm:pt-4">
-                <span class="text-sm text-body-subtle">This picture, reproducibly</span>
-                <button type="button" @click="copyLink()" class="btn-secondary btn-sm" x-text="copied ? 'Copied' : 'Copy link'"></button>
-              </div>
-              <p x-show="dataTravels" x-cloak data-data-travels class="mt-2 text-sm font-medium text-yellow-800 dark:text-yellow-300">A copied link carries your data.</p>
-            </div>
-
             <div class="space-y-4 plate-controls">
-            <!-- The reader's arm by the live camera (ADR 0037): only on this press; on until stopped, nothing kept or sent -->
-            <template x-if="view === 'plate' && armInput">
-              <section class="card" aria-labelledby="arm-title" data-arm>
-                <h2 id="arm-title" class="mb-2 text-xl font-bold leading-none text-heading">Your arm, by camera</h2>
-                <p class="mb-3 text-sm text-body">Show one arm from the side, or your head, trunk and arms. A pose model finds the shoulder, elbow and wrist on this device: no picture is stored or sent, and no point enters a link.</p>
-                <p class="mb-3 text-sm text-body" x-text="armInput && armInput.note" data-arm-note></p>
-                <div class="flex flex-wrap items-end gap-3">
-                  <button type="button" x-show="!cameraOn(armState)" @click="startArm()" :disabled="armState === 'asking'" class="btn-primary btn-lg" data-arm-start>
-                    <svg class="w-4 h-4 me-2 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    <span x-text="'Use your camera (' + armSize + ')'"></span>
-                  </button>
-                  <button type="button" x-show="cameraOn(armState)" @click="stopArm()" class="btn-secondary btn-lg" data-arm-stop>Stop the camera</button>
-                  <div>
-                    <label for="arm-choice" class="block mb-1 text-sm font-medium text-heading">Arm to read</label>
-                    <select id="arm-choice" x-model="armChoice" class="field min-h-11">
-                      <option value="auto">The one seen better</option>
-                      <option value="left">My left arm</option>
-                      <option value="right">My right arm</option>
-                    </select>
-                  </div>
-                </div>
-                <div x-show="armText" class="p-4 mt-3 text-sm rounded-lg" :class="isTrouble(armState) ? 'text-red-800 bg-red-50 dark:bg-gray-700 dark:text-red-300' : armState === 'on' ? 'text-green-800 bg-green-50 dark:bg-gray-700 dark:text-green-300' : 'text-blue-800 bg-blue-50 dark:bg-gray-700 dark:text-blue-300'" :role="isTrouble(armState) ? 'alert' : 'status'" :data-arm-state="armState" x-text="armText"></div>
-                <div x-show="armState === 'loading'" class="mt-3">
-                  <div class="w-full h-2.5 bg-neutral-quaternary rounded-full" role="progressbar" aria-label="Pose model loaded" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="armPart">
-                    <div class="h-2.5 rounded-full bg-primary-600" :style="'width:' + armPart + '%'"></div>
-                  </div>
-                </div>
-                <video x-show="cameraOn(armState)" muted playsinline class="w-full mt-3 bg-gray-900 rounded-lg -scale-x-100" aria-label="Your camera, mirrored; the picture stays on this device" data-arm-video></video>
-                <p class="mt-3 text-xs text-body-subtle">The first press downloads the model: MoveNet SinglePose Thunder by Google, on TensorFlow.js. <a :href="armLicence" target="_blank" rel="noopener" class="font-medium underline text-primary-700 dark:text-primary-400">Apache-2.0</a>, <a :href="armCredits" target="_blank" rel="noopener" class="font-medium underline text-primary-700 dark:text-primary-400">authors and sources</a>.</p>
-              </section>
-            </template>
-
-            <div class="card">
+            <div class="card" data-params>
               <h2 class="mb-4 text-xl font-bold leading-none text-heading">Parameters</h2>
               <div class="space-y-5">
                 <template x-for="d in defs" :key="currentId + d.key">
@@ -1571,6 +1526,38 @@
                 </template>
               </div>
             </div>
+
+            <!-- The reader's arm by the live camera (ADR 0037): only on this press; on until stopped, nothing kept or sent -->
+            <template x-if="view === 'plate' && armInput">
+              <section class="card" aria-labelledby="arm-title" data-arm>
+                <h2 id="arm-title" class="mb-2 text-xl font-bold leading-none text-heading">Your arm, by camera</h2>
+                <p class="mb-3 text-sm text-body">Show one arm from the side, or your head, trunk and arms. A pose model finds the shoulder, elbow and wrist on this device: no picture is stored or sent, and no point enters a link.</p>
+                <p class="mb-3 text-sm text-body" x-text="armInput && armInput.note" data-arm-note></p>
+                <div class="flex flex-wrap items-end gap-3">
+                  <button type="button" x-show="!cameraOn(armState)" @click="startArm()" :disabled="armState === 'asking'" class="btn-primary btn-lg" data-arm-start>
+                    <svg class="w-4 h-4 me-2 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span x-text="'Use your camera (' + armSize + ')'"></span>
+                  </button>
+                  <button type="button" x-show="cameraOn(armState)" @click="stopArm()" class="btn-secondary btn-lg" data-arm-stop>Stop the camera</button>
+                  <div>
+                    <label for="arm-choice" class="block mb-1 text-sm font-medium text-heading">Arm to read</label>
+                    <select id="arm-choice" x-model="armChoice" class="field min-h-11">
+                      <option value="auto">The one seen better</option>
+                      <option value="left">My left arm</option>
+                      <option value="right">My right arm</option>
+                    </select>
+                  </div>
+                </div>
+                <div x-show="armText" class="p-4 mt-3 text-sm rounded-lg" :class="isTrouble(armState) ? 'text-red-800 bg-red-50 dark:bg-gray-700 dark:text-red-300' : armState === 'on' ? 'text-green-800 bg-green-50 dark:bg-gray-700 dark:text-green-300' : 'text-blue-800 bg-blue-50 dark:bg-gray-700 dark:text-blue-300'" :role="isTrouble(armState) ? 'alert' : 'status'" :data-arm-state="armState" x-text="armText"></div>
+                <div x-show="armState === 'loading'" class="mt-3">
+                  <div class="w-full h-2.5 bg-neutral-quaternary rounded-full" role="progressbar" aria-label="Pose model loaded" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="armPart">
+                    <div class="h-2.5 rounded-full bg-primary-600" :style="'width:' + armPart + '%'"></div>
+                  </div>
+                </div>
+                <video x-show="cameraOn(armState)" muted playsinline class="w-full mt-3 bg-gray-900 rounded-lg -scale-x-100" aria-label="Your camera, mirrored; the picture stays on this device" data-arm-video></video>
+                <p class="mt-3 text-xs text-body-subtle">The first press downloads the model: MoveNet SinglePose Thunder by Google, on TensorFlow.js. <a :href="armLicence" target="_blank" rel="noopener" class="font-medium underline text-primary-700 dark:text-primary-400">Apache-2.0</a>, <a :href="armCredits" target="_blank" rel="noopener" class="font-medium underline text-primary-700 dark:text-primary-400">authors and sources</a>.</p>
+              </section>
+            </template>
 
             <!-- A reader's own data (ADR 0010): read in this tab, never sent; the card says when a link carries it -->
             <template x-for="s in (view === 'plate' ? dataSlots : [])" :key="currentId + ':data:' + s.id">
@@ -1624,6 +1611,27 @@
               </section>
             </template>
             </div>
+
+            <div class="card plate-readout">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold leading-none text-heading">Readout</h2>
+                <span class="font-mono text-xs text-body-subtle" x-text="'seed ' + seed"></span>
+              </div>
+              <dl class="grid grid-cols-2 gap-3 xl:grid-cols-1 2xl:grid-cols-2" aria-live="off">
+                <template x-for="s in stats" :key="s.label">
+                  <div :data-readout="s.label" tabindex="-1" class="card-inset">
+                    <dt class="mb-1 text-xs font-medium tracking-wide text-body-subtle" :class="caseOf(s.label)" x-text="s.label"></dt>
+                    <dd class="font-mono text-sm text-heading break-words" x-text="s.value"></dd>
+                  </div>
+                </template>
+              </dl>
+              <p x-show="stats.length === 0" class="text-sm text-body-subtle">Readouts appear once the plate runs.</p>
+              <div class="flex items-center justify-between pt-3 mt-4 border-t border-default-medium sm:pt-4">
+                <span class="text-sm text-body-subtle">This picture, reproducibly</span>
+                <button type="button" @click="copyLink()" class="btn-secondary btn-sm" x-text="copied ? 'Copied' : 'Copy link'"></button>
+              </div>
+              <p x-show="dataTravels" x-cloak data-data-travels class="mt-2 text-sm font-medium text-yellow-800 dark:text-yellow-300">A copied link carries your data.</p>
+            </div>
           </div>
 
           <!-- Try it (ADR 0024): the plate's Rhai package in the terminal shell (src/ui/shell.ts), its source, its docs and a prompt that runs it in this tab -->
@@ -1640,7 +1648,7 @@
                 <div class="lg:col-span-2">
                   <h2 class="mb-4 text-xl font-bold leading-none text-heading">How to read it</h2>
                   <div class="space-y-3 text-base text-body-subtle">
-                    <template x-for="(n, i) in current.notes" :key="'n' + i"><p><template x-for="(s, j) in prose(n)" :key="j"><span><template x-if="s.href"><a :href="s.href" x-text="s.text" class="link"></a></template><template x-if="!s.href"><span x-text="s.text"></span></template></span></template></p></template>
+                    <template x-for="(n, i) in current.notes" :key="'n' + i"><p x-html="note(n)" data-note></p></template>
                   </div>
                   <div x-show="current.figures.some((f) => f.routed)" class="flex flex-wrap gap-2 mt-5">
                     <template x-for="f in current.figures.filter((x) => x.routed)" :key="'cf' + f.route">

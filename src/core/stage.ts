@@ -10,6 +10,8 @@ import type { Chart, Outcome, Params, Plate, PlateContext, Sim, Stat, Theme } fr
 import { RESET_BURST_FRAMES, shouldRun } from './loop';
 import { mulberry32 } from './random';
 import { keyedThrottle } from './throttle';
+import { inFullScreen } from './full-screen';
+import { keepTouch, touchFor } from './touch';
 
 export interface MountOptions {
   params: Params;
@@ -39,6 +41,8 @@ export interface MountOptions {
 
 const MAX_HEIGHT_FRACTION = 0.72;
 const FULLSCREEN_HEIGHT_FRACTION = 0.92;
+/** In full screen a portrait screen's picture is at least this high for its width: its own aspect would leave it as small as it was. */
+const FULLSCREEN_PORTRAIT = 1.25;
 const STATS_EVERY_MS = 200;
 const CHART_EVERY_MS = 600;
 
@@ -132,8 +136,9 @@ export class Stage {
   size(plate: Plate): { width: number; height: number } {
     const width = Math.max(240, Math.floor(this.host.clientWidth));
     let height = Math.round(width / (plate.aspectAt?.(width) ?? plate.aspect));
-    const cap = Math.round(window.innerHeight
-      * (document.fullscreenElement ? FULLSCREEN_HEIGHT_FRACTION : MAX_HEIGHT_FRACTION));
+    const full = inFullScreen(this.host);
+    const cap = Math.round(window.innerHeight * (full ? FULLSCREEN_HEIGHT_FRACTION : MAX_HEIGHT_FRACTION));
+    if (full && window.innerHeight > window.innerWidth) height = Math.max(height, Math.round(width * FULLSCREEN_PORTRAIT));
     if (height > cap) height = cap;
     return { width, height };
   }
@@ -173,8 +178,10 @@ export class Stage {
         c.elt.setAttribute('role', 'img');
         c.elt.setAttribute('aria-label', `${plate.title}: ${plate.summary}`);
         p.pixelDensity(opts.density ?? Math.min(2, window.devicePixelRatio || 1));
+        c.elt.style.touchAction = touchFor(plate, sim, opts.interactive !== false);
         sim.setup();
         this.sync();
+        keepTouch(p);
       };
       p.draw = () => {
         sim.draw();
@@ -294,6 +301,7 @@ export function thumbnail(plate: Plate, params: Params, seed: number, theme: The
         p.createCanvas(width, height, renderer(p, plate));
         p.pixelDensity(1);
         made.setup();
+        keepTouch(p);
       };
       p.draw = () => {
         // cut between chunks: a render left running would take the frames of the page shown now

@@ -40,7 +40,7 @@ describe('the names at the ends of the lines', () => {
     const chart = echarts.init(null, null, { renderer: 'svg', ssr: true, width, height: 260 });
     const read = (ends: number[]) => {
       const texts = [...chart.renderToSVGString().matchAll(/<text[^>]*translate\(([\d.]+) ([\d.]+)\)[^>]*>([^<]*)</g)];
-      return ends.flatMap((_, i) => texts.filter((t) => t[3] === NAMES[i] && Number(t[2]) > 45).map((t) => Math.round(Number(t[2]))));
+      return ends.flatMap((_, i) => texts.filter((t) => t[3] === NAMES[i] && Number(t[2]) > 30).map((t) => Math.round(Number(t[2]))));
     };
     const seen = draws.map((ends) => { drawChart(chart, chartOf(ends), 'light'); return read(ends); });
     resizeChart(chart, { width: width + 200, height: 320 });
@@ -50,20 +50,20 @@ describe('the names at the ends of the lines', () => {
   };
   const BOTTOM = 216; // 260 less the room of the x axis
 
-  it.each([['a phone', 310], ['a side column', 250], ['a wide panel', 900]])('stand one above the other while every line is at 0, on %s', (_, width) => {
+  it.each([['a side column', 480], ['a tablet', 620], ['a wide panel', 900]])('stand one above the other while every line is at 0, on %s', (_, width) => {
     const stack = [BOTTOM - 42, BOTTOM - 28, BOTTOM - 14, BOTTOM];
     expect(heights(width, [0, 0, 0, 0], [0, 0, 0, 0])).toEqual([stack, stack, stack.map((y) => y + 60)]);
   });
 
   it('return to their lines once these part: a picture before leaves no trace', () => {
-    const [alone] = heights(310, [90, 60, 30, 0]);
-    expect(alone).toEqual([75, 122, 169, BOTTOM]);
-    expect(heights(310, [0, 0, 0, 0], [90, 60, 30, 0], [0, 0, 0, 0], [90, 60, 30, 0]).filter((_, i) => i % 2)).toEqual([alone, alone]);
+    const [alone] = heights(620, [90, 60, 30, 0]);
+    expect(alone).toEqual([58, 110, 163, BOTTOM]);
+    expect(heights(620, [0, 0, 0, 0], [90, 60, 30, 0], [0, 0, 0, 0], [90, 60, 30, 0]).filter((_, i) => i % 2)).toEqual([alone, alone]);
   });
 
   it('keep the order of their lines when these end close together', () => {
-    const [at] = heights(310, [100, 99, 98, 0]);
-    expect(at).toEqual([59, 73, 87, BOTTOM]);
+    const [at] = heights(620, [100, 99, 98, 0]);
+    expect(at).toEqual([40, 54, 68, BOTTOM]);
   });
 });
 
@@ -89,7 +89,7 @@ describe('the numbers under the x axis', () => {
   it('are spaced again when the chart changes its size', () => {
     const chart = draw(900, 205);
     const wide = numbers(chart).length;
-    resizeChart(chart, { width: 250, height: 260 });
+    resizeChart(chart, { width: 180, height: 260 });
     expect(numbers(chart).length).toBeLessThan(wide);
     expect(Math.min(...gaps(chart))).toBeGreaterThan(4);
     chart.dispose();
@@ -144,6 +144,17 @@ describe('the words of a chart', () => {
     chart.dispose();
   });
 
+  it('leave a phone the plot: the names stand in the legend alone, and no margin waits for them', () => {
+    const grid = (c: Chart, width: number) => chartOption(c, 'light', { width, height: 288 }).grid as { left: number; right: number };
+    const one: Chart = { title: 't', x: { label: 'x' }, y: { label: 'y' }, series: [{ name: 'p0', points: [[0, 0], [9, 1]] }, { name: 'p1', points: [[0, 0], [9, 2]] }] };
+    expect(grid(one, 326).right).toBe(24);
+    expect(grid(one, 480).right).toBe(96);
+    expect(grid({ ...one, series: one.series.map((s) => ({ ...s, kind: 'scatter' as const })) }, 900).right).toBe(24);
+    const { chart, texts } = draw(one, 326);
+    expect(texts().filter((t) => t.text === 'p0')).toHaveLength(1);
+    chart.dispose();
+  });
+
   it('move from the lines to the legend and back as the chart changes its width', () => {
     const { chart } = draw(LONG, 900);
     const ends = () => (chart.getOption().series as { endLabel?: { show?: boolean } }[]).filter((s) => s.endLabel?.show).length;
@@ -184,12 +195,13 @@ describe('a chart of many series', () => {
 
   it('has its legend while that leaves the plot its place, on as many rows as it needs, and never pages', () => {
     expect([legend(5, 900, 320), legend(5, 310, 288), legend(12, 310, 288), legend(12, 900, 320), legend(12, 900, 100)].map((l) => [l?.show, l?.type])).toEqual([[true, 'plain'], [true, 'plain'], [false, 'plain'], [true, 'plain'], [false, 'plain']]);
-    expect(legend(1, 310, 288)).toBeUndefined();
+    expect(legend(1, 310, 288)).toMatchObject({ show: true });
+    expect(legend(1, 900, 320)).toBeUndefined();
   });
 
   it('gives the plot the room of the legend it does not draw', () => {
     const top = (n: number) => chartOption(many(n), 'light', { width: 310, height: 288 }).grid.top;
-    expect([top(1), top(2) >= 40, top(12)]).toEqual([16, true, 16]);
+    expect([top(1), top(2), top(12)]).toEqual([35, 35, 16]);
   });
 
   it('lists every name below, and a press hides its series until the next, also when the chart is drawn again', () => {

@@ -56,6 +56,9 @@
 //   - on a phone, every control takes a finger (44 px), a field types at 16 px and no page scrolls
 //     sideways, on one page of every kind in both languages with all that opens on it, and on every
 //     route in the doctrine section (scripts/lib/audit-targets.mjs, rule project.one-control-one-code-block)
+//   - under a thumb (scripts/lib/audit-phone.mjs), on a plate of every wing: a finger on the picture
+//     scrolls the page, the controls stand within a screen of it, a note shows no Markdown, full screen
+//     enlarges the picture and carries its way out, and the top bar's controls stay clear of one another
 //   - every game (a live entry tagged `game`) is played, in the dark theme at both widths: drawn
 //     by three.js, started by a key on the desktop and by a press on the canvas on a phone, its keys never taken by
 //     the page's shortcuts (R reseeds, D restores the defaults, arrows change the plate), every
@@ -130,6 +133,7 @@ import { auditI18n } from './lib/audit-i18n.mjs';
 import { optedIn } from './lib/i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
+import { auditPhone } from './lib/audit-phone.mjs';
 import { auditTargets } from './lib/audit-targets.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
 import { toolName } from './lib/algorithm-tools.mjs';
@@ -169,7 +173,7 @@ const PREVIEWS = opt('--previews', '');
 // --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,ways,workflow,games,install,landing,journeys,ide,contract,i18n,targets,doctrine,certified,sources,coverage,json,live,inputs: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'ways', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'targets', 'live', 'inputs'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'ways', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'targets', 'phone', 'live', 'inputs'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -445,7 +449,7 @@ const passLabel = (theme, w) => `${theme} ${w}px`;
 // The sections that run once per pass, not over a list dealt to the parts. Each (section, pass) is
 // placed in the part with the fewest seconds so far, heaviest first, by its measured seconds
 // (config/budgets.yaml browser.solo_s), so no part carries them all.
-const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'json', 'targets'];
+const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'json', 'targets', 'phone'];
 const SOLO_S = BROWSER.solo_s ?? {};
 const PASS_LABELS = PASSES.map(([theme, w]) => passLabel(theme, w));
 const missing = unmeasured({ passes: PASS_LABELS, sections: SOLO, seconds: SOLO_S });
@@ -1944,6 +1948,12 @@ try {
       // project.one-control-one-code-block): one page of every kind, in Czech too, with all that opens
       if (!desktop && alone('targets', label)) {
         await guarded(`${label} targets`, () => auditTargets({ context, base, label, page, fail, log }));
+      }
+      lap(label, 'phone');
+      // a plate of every wing under a thumb, its full screen both ways, the top bar from 360 to 1024 px
+      if (!desktop && alone('phone', label)) {
+        const wings = model.roots.map((r) => live.find((e) => e.path[0] === r)?.id).filter(Boolean);
+        await guarded(`${label} phone`, () => auditPhone({ browser, base, theme, label, page, fail, axe, log, readout, entries: wings }));
       }
       lap(label, 'json');
       // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)

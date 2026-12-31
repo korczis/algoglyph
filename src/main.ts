@@ -3,7 +3,7 @@ import Alpine from 'alpinejs';
 import 'flowbite';
 import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, facet as findFacet, facetEntries, facetTools,
   figure as findFigure, lab as findLab,
-  labsUnder, linkGroups, liveCollections, node, prose, roots, routedChapters, search, source, trail, under,
+  labsUnder, linkGroups, liveCollections, node, roots, routedChapters, search, source, titleOf, trail, under,
   tellSummaries, type Chapter, type Collection, type Entry, type Facet, type Figure, type Lab, type Status, type TaxNode,
 } from './core/catalogue';
 import { type Claim, expectationText, setupText } from './core/claims';
@@ -14,6 +14,8 @@ import {
 import { saidInputs, type Said } from './core/inputs';
 import { dropPanels, panelOf, putPanel } from './core/chart-panels';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
+import { fullScreen } from './core/full-screen';
+import { noteHtml } from './core/notes';
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
 import { BASE, LANG, localeHref, shareHref } from './core/base';
@@ -775,7 +777,7 @@ Alpine.data('app', () => ({
   /** What an algorithm, a section or a lab is about, in the page's language once its table is here. */
   about(x?: { summary?: string } | null) { return this.tables < 0 ? '' : x?.summary ?? ''; },
   told(texts: string[] = [], between = ' ') { return this.tables < 0 ? '' : texts.map(said).join(between); },
-  prose(text: string) { return this.tables < 0 ? [] : prose(said(text)); },
+  note(text: string): string { return this.tables < 0 ? '' : noteHtml(said(text), titleOf); },
   entryOf(id: string): Entry | undefined { return entry(id); },
   /** Whether a chart can come: a comparison always measures, a plate says it by its record (catalogue/inputs.json). */
   mayChart(): boolean { return this.charts.length > 0 || !this.current?.inputs || !!this.current.inputs.chart; },
@@ -1558,13 +1560,8 @@ Alpine.data('app', () => ({
     void this.mount();
   },
   save() { stage?.save(`algoglyph-${this.currentId}-${this.seed}`); },
-  fullscreen() {
-    // the canvas and its charts together, so a full-screen plate still shows what it measures
-    const el = document.getElementById('plate-view');
-    if (!el) return;
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void el.requestFullscreen?.();
-  },
+  // the canvas and its charts together, so a full-screen plate still shows what it measures
+  fullscreen() { fullScreen(document.getElementById('plate-view')); },
   async copyLink() {
     hashWriter.cancel();
     if (plateCode && this.view !== 'browse') this.writeHash();
