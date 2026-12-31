@@ -129,7 +129,7 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
     },
   });
   // the app loads no typesetter: src/ide/figures.ts puts in what the build typeset
-  marked.use(formulas({ count: { n: 0 }, typeset: () => null, idPrefix: opts.idPrefix, lang: LANG, href: opts.anchorHref }));
+  marked.use(formulas({ count: { n: 0 }, typeset: () => null, idPrefix: opts.idPrefix, lang: LANG, href: opts.anchorHref ?? null }));
   const html = markAlone(marked.parse(body) as string);
   return { html, headings, front };
 }

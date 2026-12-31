@@ -16,8 +16,8 @@ export interface FormulaParts {
   /** The sentence in words, as HTML. */
   words: string;
   idPrefix?: string;
-  /** Where the number leads; the block itself unless the page has its own addresses. */
-  href?: string;
+  /** Where the number leads: the block itself, or null where the page has no address for it. */
+  href?: string | null;
   lang?: 'en' | 'cs';
 }
 
@@ -25,9 +25,11 @@ export interface FormulaParts {
 export function formulaHtml({ n, mathml, tex, words, idPrefix = '', href, lang = 'en' }: FormulaParts): string {
   const id = `${idPrefix}eq-${n}`;
   const name = `${WORD[lang]} ${n}`;
+  const number = href === null ? `<span class="ag-formula-number">(${n})</span>`
+    : `<a class="ag-formula-number" href="${escapeHtml(href ?? `#${id}`)}" data-heading-link="${id}" aria-label="${name}">(${n})</a>`;
   return `<figure id="${id}" class="ag-formula" data-formula="${mathml ? 'set' : 'pending'}"${mathml ? '' : ` data-formula-tex="${escapeHtml(tex)}"`}>`
     + `<div class="ag-formula-row"><div class="ag-formula-math" role="group" tabindex="0" aria-label="${name}" translate="no">${mathml ?? codeBlockHtml(tex, 'text', { label: 'TeX', numbers: false, ui: lang })}</div>`
-    + `<a class="ag-formula-number" href="${escapeHtml(href ?? `#${id}`)}" data-heading-link="${id}" aria-label="${name}">(${n})</a></div>`
+    + `${number}</div>`
     + `<figcaption>${words}</figcaption></figure>\n`;
 }
 
@@ -40,7 +42,7 @@ export const isMath = (t: { type: string; lang?: string }): boolean => t.type ==
  * What teaches marked the block: a ```math fence and the paragraph after it are one formula. `count`
  * goes on from one part of a document to the next; `typeset` answers null for what is not typeset yet.
  */
-export function formulas(opts: { count: { n: number }; typeset: (tex: string) => string | null } & Pick<FormulaParts, 'idPrefix' | 'lang'> & { href?: (id: string) => string }): MarkedExtension {
+export function formulas(opts: { count: { n: number }; typeset: (tex: string) => string | null } & Pick<FormulaParts, 'idPrefix' | 'lang'> & { href?: ((id: string) => string) | null }): MarkedExtension {
   return {
     hooks: {
       processAllTokens(tokens) {
@@ -60,7 +62,7 @@ export function formulas(opts: { count: { n: number }; typeset: (tex: string) =>
       renderer(token) {
         const t = token as FormulaToken;
         const id = `${opts.idPrefix ?? ''}eq-${t.n}`;
-        return formulaHtml({ n: t.n, tex: t.tex, mathml: opts.typeset(t.tex), words: this.parser.parseInline(t.tokens), idPrefix: opts.idPrefix, lang: opts.lang, href: opts.href?.(id) });
+        return formulaHtml({ n: t.n, tex: t.tex, mathml: opts.typeset(t.tex), words: this.parser.parseInline(t.tokens), idPrefix: opts.idPrefix, lang: opts.lang, href: opts.href === null ? null : opts.href?.(id) });
       },
     }],
   };

@@ -38,6 +38,11 @@ describe('a document with formulas', () => {
     expect(html).toContain('<p>The end.</p>');
     expect(html).not.toContain('<p>One is less');
   });
+  it('has no link on its number where the page has no address for it, as a livebook\'s prose', () => {
+    const { html } = renderMarkdown(md, { path: '', idPrefix: 'prose-1-' });
+    expect(html).toContain('<span class="ag-formula-number">(1)</span>');
+    expect(html).not.toMatch(/href="#/);
+  });
   it('is typeset on a page of the build, and the numbers go on from text to text', () => {
     const at = { up: '../../', from: 'docs/x.md', count: { n: 0 } };
     expect(markdown(md, at)).toContain('id="eq-2"');

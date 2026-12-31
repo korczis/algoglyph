@@ -56,6 +56,11 @@ describe('the code block every surface uses', () => {
     expect(codeBlockHtml('x', 'text', { ui: 'cs' })).toContain('title="Zkopírovat kód">Kopírovat</button>');
   });
 
+  it('breaks a long line only where it is asked to', () => {
+    expect(codeBlockHtml('x', 'shell', { wrap: true })).toContain(' data-shell-numbers data-shell-wrap><code>');
+    expect(codeBlockHtml('x', 'shell')).not.toContain('data-shell-wrap');
+  });
+
   it('can leave the numbers out and take its own label', () => {
     const html = codeBlockHtml('$ just build', 'shell', { label: 'run it', numbers: false });
     expect(html).not.toContain('data-shell-numbers');
