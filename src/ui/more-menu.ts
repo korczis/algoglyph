@@ -25,10 +25,14 @@ export const moreMenu = () => ({
   },
   show(this: Menu & { open: boolean; items(): HTMLElement[] }, key = 'Home') {
     this.open = true;
-    this.$nextTick(() => {
+    // the menu appears a frame after it opens, and a plate that draws slowly has few of them: an item
+    // takes no focus before it is seen
+    const enter = () => {
+      if (!this.open) return;
       const all = this.items();
-      all[itemAfter(key, -1, all.length) ?? 0]?.focus();
-    });
+      if (all.length) all[itemAfter(key, -1, all.length) ?? 0]!.focus(); else requestAnimationFrame(enter);
+    };
+    this.$nextTick(enter);
   },
   /** `back`: the focus returns to the button, unless what closed the menu took it elsewhere. */
   close(this: Menu & { open: boolean }, back = true) {
