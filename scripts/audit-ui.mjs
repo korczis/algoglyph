@@ -261,8 +261,9 @@ async function facetTools(p, f, want, where, walk) {
   const home = await cardTools(p, `[data-facet-home="${f.id}"]`, 'data-facet-member', true);
   // a phone's landing shows the first cards alone, each with its tools, and the facet's link leads to
   // the rest; every other width shows them all
-  const few = p.viewportSize().width < 640 ? want.filter((id) => home[id]) : want;
-  if (few.length < Math.min(want.length, 4) || JSON.stringify(few) !== JSON.stringify(want.slice(0, few.length))) fail(`${where} landing`, `shows the cards ${few.join(', ')}, not the first of the facet's`);
+  const inOrder = live.map((e) => e.id).filter((id) => want.includes(id)); // the catalogue's order, which the landing keeps
+  const few = p.viewportSize().width < 640 ? inOrder.filter((id) => home[id]) : inOrder;
+  if (few.length < Math.min(want.length, 4) || JSON.stringify(few) !== JSON.stringify(inOrder.slice(0, few.length))) fail(`${where} landing`, `shows the cards ${few.join(', ')}, not the first of the facet's`);
   const plates = await p.locator(`[data-facet-home="${f.id}"] [data-facet-member] > a[href^="#/p/"]`)
     .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   for (const id of few) {
