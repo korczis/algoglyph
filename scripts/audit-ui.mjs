@@ -1732,7 +1732,7 @@ try {
         await guarded(`${label} plate page`, () => auditPlatePage({ context: lc, base, label, page, fail, log, axe, desktop }));
         // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
         await guarded(`${label} charts`, () => auditCharts({ context: lc, base, label, page, fail, log }));
-        await guarded(`${label} chart words`, () => auditChartWords({ context: lc, base, label, page, fail, log, desktop }));
+        await guarded(`${label} chart words`, () => auditChartWords({ context: lc, base, label, page, fail, log, theme, desktop, labs: labs.map((l) => l.id).filter((id) => id !== 'sorting') }));
         await lc.close();
       }
 

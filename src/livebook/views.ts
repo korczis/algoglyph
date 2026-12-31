@@ -220,7 +220,10 @@ function table(rows: Record<string, unknown>[], columns: string[], key: string):
 function chart(values: number[], key: string, theme: Theme): HTMLElement {
   const el = h('div', { class: 'h-56 w-full', 'data-view': 'chart', 'data-key': key, role: 'img', 'aria-label': `${words(key)}: ${values.length} values` });
   const c: Chart = { title: words(key), x: { label: 'index' }, y: { label: words(key) }, series: [{ name: words(key), points: values.map((v, i) => [i, v]) }] };
-  void chartModule().then(({ renderChart }) => renderChart(el, c, theme));
+  void chartModule().then(({ renderChart }) => {
+    // the document may have been left, or run again, while the charts loaded
+    if (el.isConnected) renderChart(el, c, theme);
+  });
   return el;
 }
 
