@@ -12,6 +12,25 @@ same:
   - DNA (ACGT)
   - sin 3x
   - tanh 8x
+  - City Courier
+  - Coast Review
+  - Daily Lantern
+  - Evening Signal
+  - Harbour Times
+  - Hill Country News
+  - Market Observer
+  - Morning Ledger
+  - Northern Herald
+  - Plain Dealer Weekly
+  - Press Agency C
+  - River Gazette
+  - Valley Post
+  - Wire Service A
+  - Wire Service B
+  - akciová společnost
+  - the of and to in a is that for it as was with be by on not he this are or his from at which but have an they you were her she there one all we their been has would when if more can will no who its so up out said what them about into than then only other some time could these two may first new over such any after most also made like did many before must well through back where much even our way down should because each just those people state how world year still between own never under last might while house both same another found place three during without again small every great water night point light number market report river village letter garden window station morning evening system signal pattern string search record table answer reason question common simple second thing course order
+  - České Budějovice
+  - "{0}|cap{1}|seed{2}|o{3}|t{4}|e{5}|{6}"
 texts:
   New input when done: Po skončení nový vstup
   · lane {0} working: · dráha {0} pracuje
@@ -274,16 +293,16 @@ texts:
   Rotations: Rotace
   Recolourings: Přebarvení
   Array reads / writes: Čtení / zápisy pole
-  "Cost per insert": "Cena jednoho vložení"
-  "Cost per search": "Cena jednoho hledání"
-  "Cost per search ({0})": "Cena jednoho hledání ({0})"
-  "Cost per delete": "Cena jednoho smazání"
-  "Cost per remove": "Cena jednoho odebrání"
-  "Cost per traverse": "Cena jednoho průchodu"
-  "Cost per balance": "Cena jednoho vyvážení"
-  "Cost per merge": "Cena jednoho slití"
-  "Cost per replace": "Cena jednoho nahrazení"
-  "Cost per drain": "Cena jednoho vyprázdnění"
+  Cost per insert: Cena jednoho vložení
+  Cost per search: Cena jednoho hledání
+  Cost per search ({0}): Cena jednoho hledání ({0})
+  Cost per delete: Cena jednoho smazání
+  Cost per remove: Cena jednoho odebrání
+  Cost per traverse: Cena jednoho průchodu
+  Cost per balance: Cena jednoho vyvážení
+  Cost per merge: Cena jednoho slití
+  Cost per replace: Cena jednoho nahrazení
+  Cost per drain: Cena jednoho vyprázdnění
   "{0} {1} (max {2})": "{0} {1} (nejvýš {2})"
   Already connected: Už spojené
   Lookups: Dotazy
@@ -297,8 +316,8 @@ texts:
   predicted over: předpověď přes
   measured over: měřeno přes
   "{0} · height {1}": "{0} · výška {1}"
-  "Measured cost per union as n grows": "Naměřená cena jednoho spojení s rostoucím n"
-  "Measured cost per search as n grows": "Naměřená cena jednoho hledání s rostoucím n"
+  Measured cost per union as n grows: Naměřená cena jednoho spojení s rostoucím n
+  Measured cost per search as n grows: Naměřená cena jednoho hledání s rostoucím n
   sites n: prvků n
   "{0} per union": "{0} na jedno spojení"
   "{0} per search": "{0} na jedno hledání"
@@ -451,3 +470,4 @@ texts:
   finished runs: dokončených běhů
   "{0} per run": "{0} na běh"
   "Courant number {0} is outside (0, 1/√2]: the 2-D leapfrog scheme would be unstable": "Courantovo číslo {0} leží mimo (0, 1/√2]: dvourozměrné schéma leapfrog by bylo nestabilní"
+  x [{0}, {1}] {2}, y [{3}, {4}] {5}; {6} grid units each: "x [{0}, {1}] {2}, y [{3}, {4}] {5}; na jednotku připadá dílků mřížky: {6}"

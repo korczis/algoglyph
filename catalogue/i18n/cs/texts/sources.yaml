@@ -5,7 +5,8 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   method: machine-translated
   review: draft
-same: []
+same:
+  - ies cite
 texts:
   "{0}: {1} of {2} live": "{0}: živých {1} z {2}"
   "Lab: {0}": "Laboratoř: {0}"

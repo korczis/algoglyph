@@ -9,6 +9,24 @@ same:
   - Rhai
   - Minimum
   - Maximum
+  - // fn run(input) { … }
+  - input.{0}
+  - backend source contract
+  - id from label kind unit index fields
+  - key label kind min max step value
+  - key label kind options value
+  - key label kind value
+  - title summary inputs outputs params
+  - axis_{0},value_{1}
+  - …#/flow?g=ag2…
+  - M4 5h6v14H4zm10 0h6v5h-6zm0 9h6v5h-6z
+  - M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h2.5a1.5 1.5 0 0 1 1.5 1.5v6.5
+  - M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v6H4zM14 15h6v6h-6z
+  - flow-insp-{0}-tab
+  - ring-2 ring-cyan-400
+  - ring-2 ring-green-500
+  - time,value 0,1.5 1,2.25
+  - xMidYMid meet
 texts:
   Instance size: Velikost úlohy
   Smallest the kernel allows: Nejmenší, jakou jádro dovolí
@@ -486,3 +504,12 @@ texts:
   "{0} cannot feed {1}: a {2} is not a {3}": "{0} nemůže napájet {1}: {2} není {3}"
   "{0} in {1} where {2} is expected: no implicit unit conversion": "{0} v {1}, kde se čeká {2}: jednotky se samy nepřevádějí"
   Inspect node {0}: Prohlédnout uzel {0}
+  "{0}. The block still runs its last working version.": "{0}. Blok dál běží ve své poslední funkční verzi."
+  a function block carries its source and contract: funkční blok nese svůj zdroj a kontrakt
+  the block carries no contract: blok nenese žádný kontrakt
+  the block has no source: blok nemá zdroj
+  for a node of the graph: pro uzel grafu
+  "{0} is not in.": "{0} nemá tvar in."
+  "{0} is not set.": "{0} nemá tvar set."
+  Write a block: Napsat blok
+  No block matches “{0}”.: Hledání „{0}“ neodpovídá žádný blok.

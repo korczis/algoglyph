@@ -20,6 +20,24 @@ same:
   - ADR {0}
   - Mermaid
   - proofs/ (Lean 4)
+  - // fn on_event(event) { … }
+  - target="_blank" rel="noopener"
+  - catalogue/entries/{0}.md
+  - flowchart LR
+  - "// the IDE's driver: run the package on `input` and apply its own check, as the registry does"
+  - check(input, ide_output)
+  - echo {0} | just capabilities invoke algoglyph.{1} -
+  - echo {0} | just capabilities rhai {1} --input -
+  - ide-{0}.rhai
+  - runtime/{0}.plate.json
+  - algorithms/{0}/plate/{1}.ts
+  - crates/algoglyph-kernels/src/sorting/algorithms/{0}.rs
+  - crates/{0}/src
+  - sources/plates/{0}.json
+  - src/engines/{0}/index.ts
+  - src/kernels/{0}/index.ts
+  - ;; scripts/lib/vite-sources.mjs (src/ide/wasm-abi.ts) when the site was built.
+  - ";; {0}: the exports named ag_{1}_*, read from the module's bytes by"
 texts:
   Live: Živě
   Run the edited Rhai (Ctrl/Cmd-Enter): Spustit upravený Rhai (Ctrl/Cmd-Enter)
@@ -671,3 +689,7 @@ texts:
   No vertex has a point yet.: Žádný vrchol zatím nemá svůj bod.
   was met from vertex {0}: byl potkán z vrcholu {0}
   Vertex {0} {1} and takes place {2} of {3}, at height {4}: Vrchol {0} {1} a dostává místo {2} z {3} ve výšce {4}
+  "{0} step{1} in the trace the script emitted.": Skript zapsal do záznamu {0} {0?krok|kroky|kroků}{1?||}.
+  "{0} event{1} in the trace the script emitted.": Skript zapsal do záznamu {0} {0?událost|události|událostí}{1?||}.
+  "vertex {0}: {1} {2}": "vrchol {0}: {1} {2}"
+  the edge from {0} to {1} carries {2} entr{3} of paths by labels: hrana z {0} do {1} přenáší {2} {2?položku|položky|položek}{3?||} cest podle popisků

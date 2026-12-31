@@ -61,3 +61,285 @@ texts:
   tries, bright if kept: pokusy, ponechané světle
   two hills: dva kopce
   under the curve: pod křivkou
+  Susceptible, spreading, recovered: Vnímaví, šířící, zotavení
+  "{0} of {1} ({2} %) after {3} steps": "{0} z {1} ({2} %) po {3} {3?kroku|krocích|krocích}"
+  Edges drawn thick: Tlustě nakreslené hrany
+  Evidence on a line: Důkazy na linii
+  Evidence under the conclusion: Důkazy pod závěrem
+  Found under the conclusion: Nalezeno pod závěrem
+  How many claims the conclusion draws its support from, per claim in the row below it.: Z kolika tvrzení v řadě pod sebou závěr čerpá podporu, na jedno tvrzení té řady.
+  Search, then lines of support: Hledání, pak linie podpory
+  "{0} items, {1} supporting vertices": "{0} {0?položka|položky|položek}, podpůrných vrcholů: {1}"
+  Anti-correlated (a trade-off): Protikladná (něco za něco)
+  Comparisons (sort and sweep): Porovnání (řazení a průchod)
+  Comparisons to find the front: Porovnání k nalezení fronty
+  Correlated: Souhlasná
+  Every pair, both ways: Každá dvojice, oběma směry
+  Independent: Nezávislá
+  On the front so far: Zatím na frontě
+  "Options: criterion 1 → , criterion 2 ↑ (both better higher)": "Možnosti: kritérium 1 → , kritérium 2 ↑ (u obou je víc lépe)"
+  Sort and sweep: Řazení a průchod
+  Swept: Projito
+  options: možnosti
+  sweep n^{0}, every pair n^{1}: průchod n^{0}, každá dvojice n^{1}
+  "{0} of {1} options": "{0} z {1} možností"
+  "{0} of {1} options, by the first criterion": "{0} z {1} možností, podle prvního kritéria"
+  Closeness as the weight of {0} moves: "Blízkost, jak se mění váha: {0}"
+  "D+ against D− (lines: closeness ¼, ½, ¾)": "D+ proti D− (přímky: blízkost ¼, ½, ¾)"
+  D+ to the ideal, D− to the anti-ideal: D+ k ideálu, D− k antiideálu
+  Distances to both: Vzdálenosti k oběma
+  Divided by each column’s norm: Vyděleno normou každého sloupce
+  Ideal and anti-ideal: Ideál a antiideál
+  Option {0}: Možnost {0}
+  "Option {0}: D+ {1}, D− {2}": "Možnost {0}: D+ {1}, D− {2}"
+  Ranked by closeness: Seřazeno podle blízkosti
+  Raw scores: Původní skóre
+  Weighted: Váženo
+  after the distances: po vzdálenostech
+  closeness to the ideal: blízkost k ideálu
+  each column divided by its Euclidean norm: každý sloupec vydělený svou eukleidovskou normou
+  "last two rows: ideal (best per column), anti-ideal (worst)": "poslední dva řádky: ideál (nejlepší v každém sloupci), antiideál (nejhorší)"
+  raw scores, each column shaded on its own range: původní skóre, každý sloupec stínovaný ve vlastním rozsahu
+  rows reordered best first: řádky přeskládané od nejlepšího
+  weight of {0}: "váha: {0}"
+  weights {0}: váhy {0}
+  Base rate (measured): Základní četnost (naměřená)
+  Binormal scores, rare positives: Binormální skóre, vzácné pozitivní případy
+  ROC curve: Křivka ROC
+  "ROC: the swept threshold": "ROC: procházený práh"
+  "Scores within each class: negatives (bars), positives (outline)": "Skóre uvnitř každé třídy: negativní (sloupce), pozitivní (obrys)"
+  What the alarms are: Co poplachy jsou
+  alarms that are false: falešné poplachy
+  alarms that are real: skutečné poplachy
+  false positive rate: podíl falešně pozitivních
+  negatives alarmed: negativní s poplachem
+  "none: your labels hold one class only, so there is no curve to measure": "žádná: vaše označení mají jen jednu třídu, takže není křivka, kterou by šlo měřit"
+  operating point: pracovní bod
+  positives caught: zachycené pozitivní
+  true positive rate: podíl skutečně pozitivních
+  "{0} scores, {1} labelled positive": "{0} skóre, {1} označeno jako pozitivní"
+  "{0}: {1} real, {2} false": "{0}: {1} skutečných, {2} falešných"
+  ", fractional ones counted as part events": ", zlomkové se počítají jako část události"
+  Closed form Beta mean: Průměr Beta v uzavřeném tvaru
+  Closed form lower end: Dolní konec v uzavřeném tvaru
+  Flat, Beta(1, 1): Plochá, Beta(1, 1)
+  Hopeful, Beta(8, 2): Nadějná, Beta(8, 2)
+  Jeffreys, Beta(½, ½): Jeffreysova, Beta(½, ½)
+  Last observation: Poslední pozorování
+  Posterior as evidence arrives: Aposteriorní rozdělení, jak přibývají důkazy
+  Prior (faint) and posterior density of the rate: Apriorní (slabě) a aposteriorní hustota četnosti
+  Prior (faint) and posterior density of the rate, on your outcomes: Apriorní (slabě) a aposteriorní hustota četnosti, z vašich výsledků
+  Sceptical, Beta(2, 8): Skeptická, Beta(2, 8)
+  Trials drawn at the true rate: Pokusy losované se skutečnou četností
+  cells must be one of {0}: cells musí být jedno z {0}
+  credible must be one of {0}: credible musí být jedno z {0}
+  no event: událost nenastala
+  "none: your outcomes have no known rate behind them": "žádná: za vašimi výsledky není známá četnost"
+  observations: pozorování
+  posterior mean: aposteriorní průměr
+  prior must be one of {0} or [a, b] with a, b > 0: prior musí být jedno z {0} nebo [a, b] s a, b > 0
+  successes and failures must be non-negative integers, at most {0} in all: successes a failures musí být nezáporná celá čísla, dohromady nejvýš {0}
+  the input must be an object {successes, failures, prior?, credible?, cells?}: vstup musí být objekt {successes, failures, prior?, credible?, cells?}
+  true rate: skutečná četnost
+  "{0} bound": mez {0}
+  "{0} credible interval": "{0} věrohodnostní interval"
+  "{0} for Beta({1}, {2})": "{0} pro Beta({1}, {2})"
+  "{0} of an event": "{0} události"
+  "{0} outcomes": "{0} {0?výsledek|výsledky|výsledků}"
+  "{0} outcomes, fractional ones counted as part events": "{0} {0?výsledek|výsledky|výsledků}, zlomkové se počítají jako část události"
+  "{0} – {1} (to the cell width {2})": "{0} – {1} (s přesností na šířku buňky {2})"
+  "{0}, the {1} quantile": "{0}, kvantil {1}"
+  "{0}: {1} events, {2} none": "{0}: událost {1}×, bez události {2}×"
+  Experiments: Pokusy
+  Mean {0} width: Průměrná šířka, {0}
+  "{0} intervals covering": "{0} intervaly, které hodnotu pokryly"
+  Bootstrap standard error: Bootstrapová směrodatná chyba
+  Exponential: Exponenciální
+  Latest {0} intervals against the population mean (tick): Poslední {0} intervaly proti průměru populace (značka)
+  Log-normal (skewed): Logaritmicko-normální (zešikmená)
+  Means of the resamples of your sample; the {0} percentile interval shaded: Průměry převzorkování vašeho výběru; {0} percentilový interval je vybarvený
+  Means of the resamples; the {0} percentile interval shaded: Průměry převzorkování; {0} percentilový interval je vybarvený
+  Normal: Normální
+  Sample mean: Průměr výběru
+  exp(σ²/2) at σ {0}: exp(σ²/2) při σ {0}
+  "none: your sample has no population behind it to compare with": "žádná: za vaším výběrem není populace, se kterou by šel porovnat"
+  of rate 1: s intenzitou 1
+  population mean: průměr populace
+  sample mean: průměr výběru
+  "{0} of {1}, {2} resamples each": "{0} z {1}, v každém {2} převzorkování"
+  "{0} percentile interval": "{0} percentilový interval"
+  Calibration residuals |y − ŷ| and the {0} radius: Kalibrační rezidua |y − ŷ| a {0} poloměr
+  Constant: Stálý
+  Fit (line), training (faint) and test cases; the band is ± the conformal radius: Proložení (čára), trénovací (slabě) a testovací případy; pás je ± konformní poloměr
+  Growing with x: Rostoucí s x
+  One held-out row per split against its {0} interval: Jeden odložený řádek na rozdělení proti svému {0} intervalu
+  One new case per experiment against its {0} interval: Jeden nový případ na pokus proti svému {0} intervalu
+  Test cases covered: Pokryté testovací případy
+  Test rows covered: Pokryté testovací řádky
+  Training / calibration / test cases: Trénovací / kalibrační / testovací případy
+  "Your rows, x mapped onto [0, 1]: fit (line), training (faint) and test rows; the band is ± the conformal radius": "Vaše řádky, x převedené na [0, 1]: proložení (čára), trénovací (slabě) a testovací řádky; pás je ± konformní poloměr"
+  radius {0}: poloměr {0}
+  split {0}: rozdělení {0}
+  x mapped onto [0, 1] from: x převedené na [0, 1] z
+  "{0} (guarantee: at least {1} on rows split at random)": "{0} (záruka: aspoň {1} na náhodně rozdělených řádcích)"
+  "{0} (guarantee: at least {1})": "{0} (záruka: aspoň {1})"
+  "{0} (residual {1} of {2})": "{0} (reziduum {1} z {2})"
+  "{0} of {1}, {2} test cases each": "{0} z {1}, v každém testovacích případů: {2}"
+  "{0} of {1}, {2} test rows each": "{0} z {1}, v každém testovacích řádků: {2}"
+  "{0} radius": "{0} poloměr"
+  "{0} rows, split anew each experiment: {1} train, {2} calibration, {3} test": "{0} {0?řádek|řádky|řádků}, v každém pokusu rozdělené znovu: {1} trénovacích, {2} kalibračních, {3} testovacích"
+  Belief and plausibility of H1: Důvěra a věrohodnost H1
+  Belief to plausibility, {0} source combined: Od důvěry k věrohodnosti, sloučen {0} zdroj
+  Belief to plausibility, {0} sources combined: "Od důvěry k věrohodnosti, sloučené zdroje: {0}"
+  Combination: Sloučení
+  Conflict K of the last combination: Konflikt K posledního sloučení
+  Leading hypothesis {0}: Vedoucí hypotéza {0}
+  Mass left on Θ: Hmotnost zbylá na Θ
+  Masses of source {0}: Hmotnosti zdroje {0}
+  Masses of source {0}, in total conflict with the rest: Hmotnosti zdroje {0}, v úplném konfliktu s ostatními
+  Seeded sources on two or three sets: Zdroje ze semínka na dvou nebo třech množinách
+  Sources combined: Sloučené zdroje
+  sources combined: sloučené zdroje
+  "undefined: Dempster's rule cannot renormalise by 1 − K = 0": "nedefinováno: Dempsterovo pravidlo nemůže normovat číslem 1 − K = 0"
+  "{0} of {1}; source {2} could not be": "{0} z {1}; zdroj {2} sloučit nešel"
+  "{0} sources": "{0} {0?zdroj|zdroje|zdrojů}"
+  "{0}: total conflict": "{0}: úplný konflikt"
+  Largest move this step: Největší posun v tomto kroku
+  Opinion groups over time: Názorové skupiny v čase
+  Opinion range: Rozsah názorů
+  Opinions over time, ε = {0}: Názory v čase, ε = {0}
+  Uniform on [0, 1]: Rovnoměrně na [0, 1]
+  groups (gaps above 0.001): skupiny (mezery nad 0,001)
+  "{0} opinions, one agent each": "{0} {0?názor|názory|názorů}, každý jednoho agenta"
+  "{0}; largest holds {1} agents": "{0}; v největší je agentů: {1}"
+  Cases pooled: Sloučené případy
+  How steeply the true probability rises with the score; 1 would be calibrated.: Jak strmě roste skutečná pravděpodobnost se skóre; 1 by bylo kalibrované.
+  Labels (top, bottom), PAV fit so far, true curve dashed: Označení (nahoře, dole), dosavadní proložení PAV, skutečná křivka čárkovaně
+  Overconfident scores: Příliš sebejistá skóre
+  Reliability diagram (held-out cases): Diagram spolehlivosti (odložené případy)
+  Reliability on held-out cases: Spolehlivost na odložených případech
+  Scores too high: Skóre příliš vysoká
+  Underconfident scores: Málo sebejistá skóre
+  Your labels (top, bottom) and the PAV fit so far: Vaše označení (nahoře, dole) a dosavadní proložení PAV
+  observed frequency: pozorovaná četnost
+  perfect calibration: dokonalá kalibrace
+  predicted probability: předpovězená pravděpodobnost
+  "{0} after {1} merges": "{0} po {1} {1?sloučení|sloučeních|sloučeních}"
+  "{0} cases: {1} fitted, {2} held out": "{0} {0?případ|případy|případů}: {1} na proložení, {2} odloženo"
+  Each item holds up with a reliability from this value to 0.4 above it, at most 1.: Každá položka obstojí se spolehlivostí od této hodnoty do hodnoty o 0,4 vyšší, nejvýš 1.
+  Exact stability (no strength noise): Přesná stabilita (bez šumu síly)
+  "Items: log-likelihood ratio ± 2 sd × noise; label shows reliability": "Položky: logaritmus věrohodnostního poměru ± 2 směrodatné odchylky × šum; popisek udává spolehlivost"
+  "Most influential: {0}": "Nejvlivnější: {0}"
+  Posterior log-odds over perturbed runs; verdict flips left of 0: Aposteriorní logaritmická šance přes pozměněné běhy; vlevo od 0 se verdikt obrátí
+  Seeded evidence items: Důkazní položky ze semínka
+  Verdict as given: Verdikt, jak je dán
+  Verdict stability as runs accumulate: Stabilita verdiktu, jak přibývají běhy
+  as given: jak je dán
+  flips {0} percentage points more often when it fails: když selže, verdikt se obrátí o {0} procentních bodů častěji
+  not supported: nepodpořeno
+  not supported (log-odds {0}): nepodpořeno (logaritmická šance {0})
+  share of runs agreeing: podíl běhů, které souhlasí
+  supported (log-odds {0}): podpořeno (logaritmická šance {0})
+  "{0} evidence items": "{0} {0?důkazní položka|důkazní položky|důkazních položek}"
+  "{0}; {1} flipped": "{0}; obrácených {1}"
+  How each present cause raises P(effect): Jak každá přítomná příčina zvedá P(následku)
+  Noisy-OR P(effect): P(následku) podle noisy-OR
+  Present causes: Přítomné příčiny
+  Seeded links, about 60% present: Vazby ze semínka, asi 60 % přítomných
+  Simulated frequency against the noisy-OR value: Simulovaná četnost proti hodnotě noisy-OR
+  "Simulated frequency ± 2 SE (x: log10 cases)": "Simulovaná četnost ± 2 směrodatné chyby (x: log10 případů)"
+  combined: dohromady
+  leak: únik
+  noisy-OR value: hodnota noisy-OR
+  simulated cases: simulované případy
+  simulated frequency: simulovaná četnost
+  "{0} causes, {1} present": "{0} {0?příčina|příčiny|příčin}, přítomných {1}"
+  "{0} p={1} (absent)": "{0} p={1} (nepřítomná)"
+  A seeded network of 10 tasks: Síť 10 úkolů ze semínka
+  Critical path: Kritická cesta
+  "Most critical: {0}": "Nejčastěji kritický: {0}"
+  Network; brighter tasks are critical more often: Síť; jasnější úkoly jsou kritické častěji
+  Schedule quantiles as runs accumulate: Kvantily harmonogramu, jak přibývají běhy
+  Simulated project lengths; P50 to P90 shaded: Simulované délky projektu; P50 až P90 vybarvené
+  With every task at its mean: S každým úkolem na jeho průměru
+  "Your tasks, one after another: every one is critical": "Vaše úkoly, jeden po druhém: každý je kritický"
+  all tasks at their mean: všechny úkoly na průměru
+  "every task, in every run: your tasks run one after another": "každý úkol, v každém běhu: vaše úkoly běží jeden po druhém"
+  lambda must be a number 0..100: lambda musí být číslo 0..100
+  on the critical path in {0}% of runs: na kritické cestě v {0}% běhů
+  project length: délka projektu
+  runs must be an integer 1..{0} with runs × tasks at most {1}: runs musí být celé číslo 1..{0} a runs × tasks nejvýš {1}
+  seed must be an integer: seed musí být celé číslo
+  task {0}: úkol {0}
+  tasks at mean: úkoly na průměru
+  tasks must list 1 to {0} tasks: tasks musí vypisovat 1 až {0} úkolů
+  tasks[{0}] must be an object {name?, a, m, b, after}: tasks[{0}] musí být objekt {name?, a, m, b, after}
+  tasks[{0}].after must name earlier tasks only, by index 0..{1}: tasks[{0}].after musí jmenovat jen dřívější úkoly, indexem 0..{1}
+  "tasks[{0}]: durations must be finite with 0 <= a <= m <= b and a < b": "tasks[{0}]: trvání musí být konečná s 0 <= a <= m <= b a a < b"
+  the input must be an object {tasks, runs?, lambda?, seed?}: vstup musí být objekt {tasks, runs?, lambda?, seed?}
+  "{0} (at most {1} for {2} tasks)": "{0} (nejvýš {1} při počtu úkolů {2})"
+  "{0} (nothing merges in a chain, so no merge bias)": "{0} (v řetězu se nic nespojuje, takže bez vychýlení spojením)"
+  "{0} (the merge bias is the gap to the mean)": "{0} (vychýlení spojením je mezera k průměru)"
+  "{0} tasks, one after another": "{0} {0?úkol|úkoly|úkolů}, jeden po druhém"
+  "{tasks: [{name?, a, m, b, after: number[]}] in topological order, runs? (default 10000), lambda? (default 4), seed? (default 1)}": "{tasks: [{name?, a, m, b, after: number[]}] v topologickém pořadí, runs? (výchozí 10000), lambda? (výchozí 4), seed? (výchozí 1)}"
+  ", the first {0}": ", prvních {0}"
+  A seeded model at an instance and a baseline: Model ze semínka v instanci a základu
+  Error of the sampled values: Chyba vzorkovaných hodnot
+  Estimates against log10 orderings: Odhady proti log10 pořadí
+  Largest attribution {0}: Největší příspěvek {0}
+  Orderings sampled: Vzorkovaná pořadí
+  Sampled Shapley values ± 2 SE; ticks are the exact values: Vzorkované Shapleyho hodnoty ± 2 směrodatné chyby; značky jsou přesné hodnoty
+  largest error: největší chyba
+  largest |estimate − exact|: největší |odhad − přesně|
+  orderings sampled: vzorkovaná pořadí
+  player {0}: hráč {0}
+  "{0} coalition values{1} for {2} players": "{0} {0?hodnota koalice|hodnoty koalic|hodnot koalic}{1}, hráčů: {2}"
+  Additive linear: Aditivní lineární
+  First-order (upper) and total (lower) indices; ticks are analytic: Indexy prvního řádu (nahoře) a celkové (dole); značky jsou analytické
+  First-order indices as samples grow: Indexy prvního řádu, jak přibývají vzorky
+  Indices of x{0}: Indexy x{0}
+  Ishigami (interaction): Ishigamiho (interakce)
+  Output variance: Rozptyl výstupu
+  first-order {0}, total {1}: první řád {0}, celkový {1}
+  x{0} first: x{0} první řád
+  x{0} total: x{0} celkový
+  "{0} (1 when additive)": "{0} (u aditivního 1)"
+  Base case output: Výstup základního případu
+  Joint Monte Carlo output, P10 to P90 shaded: Výstup společného Monte Carla, P10 až P90 vybarvené
+  Joint runs: Společné běhy
+  Seeded ranges around a base case: Rozsahy ze semínka kolem základního případu
+  "Spider plot: output as each input moves alone": "Pavoučí graf: výstup, když se každý vstup mění sám"
+  Swing of {0}: "Výkyv: {0}"
+  "Tornado: output from each input’s low to high; tick is the base case": "Tornádo: výstup od dolní do horní hodnoty každého vstupu; značka je základní případ"
+  base: základ
+  fixed cost: fixní náklady
+  input position, low (0) to high (1): poloha vstupu, dolní (0) až horní (1)
+  loss rate: míra ztrát
+  ranges of the {0} inputs: "rozsahy vstupů: {0}"
+  unit cost: jednotkové náklady
+  Five positions, heavy tails, one common factor: Pět pozic, těžké chvosty, jeden společný faktor
+  Largest loss: Největší ztráta
+  Losses read: Přečtené ztráty
+  Normal N(0, 1): Normální N(0, 1)
+  Normal losses with rare jumps: Normální ztráty se vzácnými skoky
+  Simulated losses; the worst {0}% shaded: Simulované ztráty; nejhorších {0}% vybarvených
+  Standard errors: Směrodatné chyby
+  Tail estimates as runs accumulate: Odhady chvostu, jak přibývají běhy
+  Value at risk {0}%: Hodnota v riziku {0}%
+  Your losses; the worst {0}% shaded: Vaše ztráty; nejhorších {0}% vybarvených
+  expected shortfall: očekávaná ztráta v chvostu
+  from {0} batches of about {1} losses, as if they were independent: z {0} dávek asi po {1} ztrátách, jako by byly nezávislé
+  from {0} batches of {1} runs: z {0} dávek po {1} bězích
+  loss: ztráta
+  "not shown: a batch's tail holds only {0} losses (fewer than {1})": "neukazuje se: chvost dávky drží ztrát jen {0} (méně než {1})"
+  simulated losses: simulované ztráty
+  value at risk: hodnota v riziku
+  "{0} losses, in their order": "{0} {0?ztráta|ztráty|ztrát}, v jejich pořadí"
+  "{0} of {1}; {2} at or beyond VaR averaged": "{0} z {1}; průměr z {2} na VaR nebo za ní"
+  "{0}; {1} at or beyond VaR averaged": "{0}; průměr z {1} na VaR nebo za ní"
+same:
+  - anti
+  - '{successes, failures, prior?: "flat" | "jeffreys" | "sceptical" | "hopeful" | [a, b], credible?: 0.8 | 0.9 | 0.95 | 0.99, cells?: 100 | 200 | 400}'
+  - Bel {0}, Pl {1}
+  - ES
+  - VaR

@@ -8,6 +8,7 @@ provenance:
 same:
   - GitHub Pages
   - service worker
+  - "{0}/blob/main/catalogue/entries/{1}.md"
 texts:
   Derived Pages (MCP): Odvozené stránky (MCP)
   "{0} kernels in Rust and {1} Rhai packages its runtime runs, each one typed contract validated in one place ({2})": "Jader v Rustu: {0}, balíčků Rhai spouštěných jejich běhovým prostředím: {1}; každé má jeden typovaný kontrakt ověřovaný na jednom místě ({2})"
@@ -99,3 +100,6 @@ texts:
   run on every commit before anything deploys: spouštějí se při každém commitu před nasazením
   Built from commit: Sestaveno z commitu
   production serves it in revision.txt, verified after each deploy: produkce ho vydává v revision.txt, ověřeno po každém nasazení
+  no stage "{0}": fáze „{0}“ není
+  no stage "{0}" after "{1}": po fázi „{1}“ není fáze „{0}“
+  Compare Dijkstra and A* on a {0} × {1} grid with a wall down the middle.: Porovnej Dijkstrův algoritmus a A* na mřížce {0} × {1} se zdí uprostřed.

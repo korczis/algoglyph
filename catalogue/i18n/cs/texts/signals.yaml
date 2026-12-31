@@ -433,6 +433,361 @@ texts:
   "how strongly a tone passes: once, and both ways": "jak silně tón projde: jednou a oběma směry"
   the recording (pale), after the pass from its start, and after the pass from its end: nahrávka (bledě), po průchodu od začátku a po průchodu od konce
   "{0} poles": "{0} pólů"
+  Close to the jump: Zblízka u skoku
+  Gibbs limit Si(π)/π − 1/2: Gibbsova mez Si(π)/π − 1/2
+  Harmonic amplitudes |b_k|: Amplitudy harmonických |b_k|
+  Harmonics summed: Sečtené harmonické
+  Overshoot as harmonics are added: Překmit, jak přibývají harmonické
+  RMS error against the ideal: Efektivní chyba proti ideálu
+  Sawtooth: Pila
+  Triangle (no jump): Trojúhelník (bez skoku)
+  harmonics K: harmonické K
+  overshoot (% of jump): překmit (% skoku)
+  partial sum: částečný součet
+  "{0} % (no jump)": "{0} % (bez skoku)"
+  "{0} harmonic, one period": "{0} harmonická, jedna perioda"
+  "{0} harmonic, σ-weighted, one period": "{0} harmonická, vážená σ, jedna perioda"
+  "{0} harmonics, one period": "{0} harmonických, jedna perioda"
+  "{0} harmonics, σ-weighted, one period": "{0} harmonických, vážených σ, jedna perioda"
+  frame: rámec
+  ; the other report is {0} s old, past the {1} s pairing limit: ; druhá zpráva je stará {0} s, za mezí párování {1} s
+  Altitude decoded vs sent: Výška dekódovaná proti vyslané
+  Bits, fields and parity: Bity, pole a parita
+  "CPR zones near the aircraft: even and odd; track and decoded fixes": "Zóny CPR blízko letadla: sudé a liché; dráha a dekódované polohy"
+  CRC failed (syndrome {0}), frame dropped: CRC neprošlo (syndrom {0}), rámec zahozen
+  CRC remainder 0: Zbytek CRC 0
+  "Close up: true track and decoded fixes": "Zblízka: skutečná dráha a dekódované polohy"
+  Decoded position: Dekódovaná poloha
+  Decoding error: Chyba dekódování
+  Decoding error per fix: Chyba dekódování na polohu
+  "Frame {0}: received pulses, preamble at sample {1}": "Rámec {0}: přijaté impulzy, preambule od vzorku {1}"
+  "Frames: passed CRC, of them repaired, dropped": "Rámce: prošlé CRC, z nich opravené, zahozené"
+  Longitude zones NL(lat): Zóny délky NL(lat)
+  True position: Skutečná poloha
+  error (m): chyba (m)
+  frame dropped: rámec zahozen
+  great-circle error: chyba po ortodromě
+  longitude (°): délka (°)
+  no pair within {0} s: žádná dvojice do {0} s
+  preamble: preambule
+  "syndrome {0}: bit {1} repaired": "syndrom {0}: opraven bit {1}"
+  waiting for an even/odd pair: čeká se na dvojici sudá/lichá
+  "{0} bit damaged in reception; {1}": příjmem poškozen {0} bit; {1}
+  "{0} bits damaged in reception; {1}": "příjmem poškozené bity: {0}; {1}"
+  "{0} vs {1} ft": "{0} proti {1} ft"
+  H(z) evaluated: H(z) vyčíslené
+  Impulse response, first {0} samples: Impulzová odezva, prvních {0} vzorků
+  Magnitude response: Amplitudová charakteristika
+  Notch: Pásmová zádrž
+  Peak gain (measured): Zisk na vrcholu (naměřený)
+  Peaking EQ: Špičkový ekvalizér
+  Pole angle as a frequency: Úhel pólu jako frekvence
+  Pole radius (stable below 1): Poloměr pólu (stabilní pod 1)
+  "{0} dB (analogue prototype {1})": "{0} dB (analogový prototyp {1})"
+  "|H(e^{jω})|: from the impulse response, and evaluated": "|H(e^{jω})|: z impulzové odezvy a vyčíslené"
+  −3 dB points of the analogue prototype, warped: Body −3 dB analogového prototypu, po převodu
+  −∞ dB, a zero on the circle: −∞ dB, nula na kružnici
+  Approximation a{0}, rebuilt to full length: Aproximace a{0}, obnovená na plnou délku
+  Coefficients after {0} level: Koeficienty po {0} úrovni
+  Coefficients after {0} levels: Koeficienty po {0} úrovních
+  Coefficients kept: Ponechané koeficienty
+  Compression SNR (measured): SNR komprese (naměřený)
+  D4 coefficients, five octaves: Koeficienty D4, pět oktáv
+  Energy by octave: Energie po oktávách
+  Energy in a{0}: Energie v a{0}
+  Energy in d{0}: Energie v d{0}
+  Haar (db1): Haarova (db1)
+  "Kept: the largest {0} of {1} coefficients": "Ponecháno: největších {0} z {1} koeficientů"
+  Rebuilt from the kept coefficients: Obnoveno z ponechaných koeficientů
+  Sine with a step and a burst: Sinusovka se skokem a dávkou
+  detail energy: energie detailů
+  level: úroveň
+  rebuilt: obnoveno
+  share of energy (%): podíl energie (%)
+  your data, {0} samples{1}: vaše data, {0} {0?vzorek|vzorky|vzorků}{1}
+  (bit-reversed input): (vstup v bitově obráceném pořadí)
+  Butterflies, stage {0} of {1}: Motýlky, stupeň {0} z {1}
+  Chirp: Čirp
+  Input, {0}: Vstup, {0}
+  Microphone: Mikrofon
+  Microphone (live): Mikrofon (živě)
+  Peak frequency (measured): Frekvence vrcholu (naměřená)
+  Square wave: Obdélníkový průběh
+  Two tones on bins: Dva tóny v přihrádkách
+  Work by stage: Práce po stupních
+  amplitude spectrum: amplitudové spektrum
+  chirp sweeping 0 to 0.4 fs: čirp od 0 do 0,4 fs
+  impulse at n = {0}: impulz v n = {0}
+  not available here: tady není k dispozici
+  square, period {0} samples: obdélník, perioda {0} {0?vzorek|vzorky|vzorků}
+  stage: stupeň
+  the microphone, its newest {0} samples at {1}: mikrofon, nejnovějších {0} vzorků při {1}
+  the microphone, silent until it answers: mikrofon, ticho, dokud neodpoví
+  tones at {0} and {1}: tóny na {0} a {1}
+  your data, the first {0} samples: vaše data, prvních {0} vzorků
+  "{0} of {1} (bit-reversed input)": "{0} z {1} (vstup v bitově obráceném pořadí)"
+  "|values| after stage {0}, in memory order": "|hodnoty| po stupni {0}, v pořadí v paměti"
+  Carrier {0} Hz, modulator {1} Hz, β = {2} (first {3} ms): Nosná {0} Hz, modulátor {1} Hz, β = {2} (první {3} ms)
+  "Carrier: measured vs |J0(β)|": "Nosná: naměřená proti |J0(β)|"
+  Carson's rule 2(β+1)fm: Carsonovo pravidlo 2(β+1)fm
+  FM output: Výstup FM
+  "First sideband: measured vs |J1(β)|": "První postranní pásmo: naměřené proti |J1(β)|"
+  "J0..J3 against β; dots: measured sidebands": "J0..J3 proti β; tečky: naměřená postranní pásma"
+  Modulation index β: Modulační index β
+  Sideband amplitudes: Amplitudy postranních pásem
+  Spectrum (1 Hz bins): Spektrum (přihrádky 1 Hz)
+  Total power (Parseval, ideal 1): Celkový výkon (Parseval, ideálně 1)
+  modulator: modulátor
+  series Σ J_m(β), folded into each bin: řada Σ J_m(β), přeložená do každé přihrádky
+  sideband order n: řád postranního pásma n
+  time (s): čas (s)
+  "true": skutečná
+  "{0} vs {1} Hz": "{0} proti {1} Hz"
+  Carrier, AM and FM rates: Frekvence nosné, AM a FM
+  "Envelope now: measured vs true": "Obálka teď: naměřená proti skutečné"
+  "Frequency now: measured vs true": "Frekvence teď: naměřená proti skutečné"
+  Instantaneous frequency: Okamžitá frekvence
+  Instantaneous frequency (Hz): Okamžitá frekvence (Hz)
+  Median frequency error: Medián chyby frekvence
+  Off, the record ends part-way through a carrier cycle: "Vypnuto: záznam končí uprostřed cyklu nosné"
+  "Phase portrait: Re z against Im z": "Fázový portrét: Re z proti Im z"
+  envelope |z|: obálka |z|
+  true envelope: skutečná obálka
+  x(t), the measured envelope |z| and the true one: x(t), naměřená obálka |z| a skutečná
+  "{0}, {1} and {2} Hz": "{0}, {1} a {2} Hz"
+  "|z| measured": "|z| naměřená"
+  Frames averaged: Zprůměrované rámce
+  Latest {0} samples of each: Posledních {0} vzorků od každého
+  Latest {0} samples of your data: Posledních {0} vzorků vašich dat
+  Power in third-octave bands: Výkon v třetinooktávových pásmech
+  Samples generated: Vytvořené vzorky
+  Welch average of {0} frames (log frequency): Welchův průměr, rámců {0} (logaritmická frekvence)
+  Welch average of {0} frames each (log frequency): Welchův průměr, od každého rámců {0} (logaritmická frekvence)
+  White, pink and brown noise: Bílý, růžový a hnědý šum
+  brown: hnědý
+  fit: proložení
+  pink: růžový
+  white: bílý
+  your data slope (measured): sklon vašich dat (naměřený)
+  yours: vaše
+  "{0} dB/octave (ideal {1})": "{0} dB/oktáva (ideálně {1})"
+  "{0} dB/octave (no reference)": "{0} dB/oktáva (bez reference)"
+  "{0} slope (measured)": sklon, {0} (naměřený)
+  2nd harmonic: 2. harmonická
+  "Deconvolved: harmonic and linear responses": "Po dekonvoluci: harmonické a lineární odezvy"
+  Exponential sweep, 20 Hz to 3.9 kHz: Exponenciální rozmítání, 20 Hz až 3,9 kHz
+  Reflection ratios, worst error: Poměry odrazů, nejhorší chyba
+  Room response: Odezva místnosti
+  Sweep and the recorded response: Rozmítaný tón a zaznamenaná odezva
+  linear: lineární
+  playing the sweep: přehrává se rozmítaný tón
+  recording the room: nahrává se místnost
+  "{0} vs {1} ms early": "{0} proti {1} ms dřív"
+  "{0} vs {1} samples": "{0} proti {1} vzorkům"
+  "|H| error, 100 Hz to 3 kHz, within 20 dB of the peak": Chyba |H|, 100 Hz až 3 kHz, do 20 dB od vrcholu
+  "|H|: true room and measured": "|H|: skutečná místnost a naměřená"
+  amplitude (dB): amplituda (dB)
+  Chirp frequency at that time: Frekvence čirpu v tu chvíli
+  Frame peak (measured): Vrchol rámce (naměřený)
+  Frame time: Čas rámce
+  Frame {0}, windowed: Rámec {0}, po okně
+  Latest frame: Poslední rámec
+  Mean ridge error so far: Dosavadní průměrná chyba hřebene
+  Resolution: Rozlišení
+  Spectrogram, {0}-sample {1} frames, hop {2}: Spektrogram, rámce po {0} vzorcích, okno {1}, krok {2}
+  This frame and the running average: Tento rámec a průběžný průměr
+  Welch average: Welchův průměr
+  Welch average and the latest frame: Welchův průměr a poslední rámec
+  Welch noise floor (median bin): Welchovo dno šumu (medián přihrádek)
+  chirp: čirp
+  spectrogram: spektrogram
+  "{0} (tone at {1})": "{0} (tón na {1})"
+  "{0} bins (closed form {1})": "{0} přihrádek (uzavřený tvar {1})"
+  "{0} per bin, {1} ms per hop": "{0} na přihrádku, {1} ms na krok"
+  ", zero-padded to {0}": ", doplněných nulami na {0}"
+  A tone sliding off its bin, and a weak tone: Tón, který sklouzává ze své přihrádky, a slabý tón
+  Leakage 10 bins from the peak: Prosakování 10 přihrádek od vrcholu
+  Peak bin (measured, DC aside): Přihrádka vrcholu (naměřená, bez DC)
+  Peak bin amplitude as the tone leaves its bin: Amplituda přihrádky vrcholu, jak tón svou přihrádku opouští
+  Scalloping loss now: Ztráta mezi přihrádkami teď
+  "Spectrum: {0} DFT bins (stems) on the {1}× zero-padded transform": "Spektrum: {0} přihrádek DFT (stonky) na transformaci {1}× doplněné nulami"
+  Tone and its truth: Tón a jeho skutečnost
+  Tone offset from its bin: Posun tónu od jeho přihrádky
+  Weak tone at {0} dB: Slabý tón na {0} dB
+  Your data's DFT bins under every window: Přihrádky DFT vašich dat pod každým oknem
+  Your first {0} samples{1}, and the {2} window: Vašich prvních {0} vzorků{1} a okno {2}
+  bin (Hz): přihrádka (Hz)
+  bin {0}, {1} dB: přihrádka {0}, {1} dB
+  buried in leakage: utopený v prosakování
+  "none on your data: no reference to compare with": "na vašich datech žádná: není referenční hodnota k porovnání"
+  offset (bins): posun (přihrádky)
+  peak: vrchol
+  peak (dB): vrchol (dB)
+  resolved (a local peak): rozlišený (místní vrchol)
+  weak: slabý
+  window: okno
+  windowed: po okně
+  "{0} bin": "{0} přihrádka"
+  "{0} bins": "{0} {0?přihrádka|přihrádky|přihrádek}"
+  "{0} samples, tone at {1} bins, and its {2} window": "{0} vzorků, tón v {1} přihrádkách, a jeho okno {2}"
+  Capture a and capture b moved back by lag {0}: Záznam a a záznam b posunutý zpět o zpoždění {0}
+  Cross-correlation r[lag]: Vzájemná korelace r[lag]
+  Lag now: Zpoždění teď
+  "Near the peak: samples, sinc interpolation, estimates": "U vrcholu: vzorky, interpolace sinc, odhady"
+  Parabolic estimate: Parabolický odhad
+  True delay: Skutečné zpoždění
+  lag (samples): zpoždění (vzorky)
+  "{0} (error {1})": "{0} (chyba {1})"
+  "{0} samples, r = {1}": "{0} {0?vzorek|vzorky|vzorků}, r = {1}"
+  Aperiodicity d'(τ): Neperiodičnost d'(τ)
+  Detected: Zjištěno
+  Detected vs true: Zjištěná proti skutečné
+  Error now: Chyba teď
+  Frame at {0} s: Rámec v {0} s
+  Gliding harmonic tone with vibrato: Klouzavý harmonický tón s vibratem
+  Gross errors (> 50 cents): Hrubé chyby (> 50 centů)
+  Median error so far: Dosavadní medián chyby
+  Pitch track: Průběh výšky
+  Pitch track (Hz), detected: Průběh výšky (Hz), zjištěný
+  "Pitch track (Hz): detected and true": "Průběh výšky (Hz): zjištěný a skutečný"
+  True pitch: Skutečná výška
+  d'(τ), the cumulative mean normalised difference: d'(τ), rozdíl normovaný kumulativním průměrem
+  "no reference: your data has no known pitch": "bez reference: vaše data nemají známou výšku"
+  one period: jedna perioda
+  "{0} cents": "{0} centů"
+  "{0} of {1} frames": "{0} z {1} rámců"
+  (not yet decoded): (zatím nedekódováno)
+  ", right {0} Hz": ", pravý {0} Hz"
+  Audio SNR, the receiver's estimate: SNR zvuku, odhad přijímače
+  "RDS name: {0}": "Název RDS: {0}"
+  RDS not sent: RDS se nevysílá
+  Received and measured by the kernel: Přijato a změřeno jádrem
+  SINAD left: SINAD vlevo
+  SINAD right: SINAD vpravo
+  SINAD, left: SINAD, vlevo
+  SINAD, left tone: SINAD, levý tón
+  SINAD, right: SINAD, vpravo
+  SINAD, right tone: SINAD, pravý tón
+  Sent in stereo only; at least 200 Hz from the left tone, or the kernel refuses the request.: Vysílá se jen ve stereu; aspoň 200 Hz od levého tónu, jinak jádro požadavek odmítne.
+  "Sent: the stereo multiplex (its layout, from the controls)": "Vysíláno: stereofonní multiplex (jeho rozvržení, z ovladačů)"
+  Stereo separation: Stereofonní oddělení
+  Stereo share: Podíl sterea
+  The carrier sits at −10 dBFS; raise the noise towards it and watch the measures fall.: Nosná leží na −10 dBFS; zvyšujte k ní šum a sledujte, jak míry klesají.
+  "Your runs of this station: the measures against the noise": "Vaše běhy této stanice: míry proti šumu"
+  audio SNR: SNR zvuku
+  locked, level {0} of 75 kHz: zavěšen, úroveň {0} ze 75 kHz
+  mono, left {0} Hz{1}, RDS; noise {2} dBFS against a carrier at {3} dBFS: mono, levý {0} Hz{1}, RDS; šum {2} dBFS proti nosné na {3} dBFS
+  mono, left {0} Hz{1}; noise {2} dBFS against a carrier at {3} dBFS: mono, levý {0} Hz{1}; šum {2} dBFS proti nosné na {3} dBFS
+  "mono: no right channel": "mono: žádný pravý kanál"
+  "mono: none": "mono: žádné"
+  "no answer from the worker: {0}": "worker neodpověděl: {0}"
+  "no answer: {0}": "bez odpovědi: {0}"
+  no right tone sent: pravý tón se nevysílá
+  no sync: bez synchronizace
+  no sync; PI {0}, name {1}; {2} groups, {3} of {4} blocks failed: bez synchronizace; PI {0}, název {1}; skupin {2}, selhalo {3} z {4} bloků
+  noise over the IQ band (dBFS): šum v pásmu IQ (dBFS)
+  not locked, level {0} of 75 kHz: nezavěšen, úroveň {0} ze 75 kHz
+  not sent: nevysílá se
+  "one reception measured per setting: the kernel receives two seconds of the station in the worker and the plate draws what it measured; nothing in it moves": "na každé nastavení se změří jeden příjem: jádro ve workeru přijme dvě sekundy stanice a tabule nakreslí, co změřilo; nic se v ní nehýbe"
+  open the plate to receive it: otevřete tabuli a přijme se
+  pilot locked: pilot zavěšen
+  pilot not locked: pilot nezavěšen
+  receiving the new setting; the readouts are of the last run: přijímá se nové nastavení; údaje jsou z posledního běhu
+  receiving the new setting…: přijímá se nové nastavení…
+  receiving {0} s of the station in the capability worker: přijímá se {0} s stanice ve workeru schopností
+  receiving…: přijímá se…
+  "refused: {0}": "odmítnuto: {0}"
+  separation: oddělení
+  stereo, left {0} Hz{1}, RDS; noise {2} dBFS against a carrier at {3} dBFS: stereo, levý {0} Hz{1}, RDS; šum {2} dBFS proti nosné na {3} dBFS
+  stereo, left {0} Hz{1}; noise {2} dBFS against a carrier at {3} dBFS: stereo, levý {0} Hz{1}; šum {2} dBFS proti nosné na {3} dBFS
+  synced; PI {0}, name {1}; {2} groups, {3} of {4} blocks failed: synchronizováno; PI {0}, název {1}; skupin {2}, selhalo {3} z {4} bloků
+  "{0} % of L−R mixed in": přimíšeno {0} % signálu L−R
+  "{0}: {1} IQ samples in, {2} audio samples per channel out": "{0}: vzorků IQ dovnitř {1}, zvukových vzorků na kanál ven {2}"
+  "Draw a closed curve for the epicycles: drag with a pointer or a finger, or with the keys, the arrows move the pen (Shift: farther), Enter or Space adds a point, Backspace removes the last, Home centres the pen, Delete or Escape returns to the chosen curve.": "Nakreslete uzavřenou křivku pro epicykly: táhněte ukazatelem nebo prstem, nebo klávesami, šipky posouvají pero (Shift: dál), Enter nebo mezerník přidá bod, Backspace odebere poslední, Home pero vystředí, Delete nebo Escape vrátí vybranou křivku."
+  Heart: Srdce
+  Pen: Pero
+  Seeded blob: Kapka ze semínka
+  Square: Čtverec
+  Star: Hvězda
+  Trefoil: Trojlístek
+  largest circle: největší kruh
+  start point: počáteční bod
+  terms: členy
+  "the epicycles turn in continuous time: its speed scales simulated time": "epicykly se otáčejí ve spojitém čase: rychlost tabule mění simulovaný čas"
+  your data, {0} points: vaše data, {0} {0?bod|body|bodů}
+  "your points, {0}: add {1} more for a curve": "vaše body, {0}: do křivky přidejte ještě {1}"
+  – (one circle): – (jeden kruh)
+  Fitts' intercept: Fittsův průsečík
+  drag must be a boolean: drag musí být pravdivostní hodnota
+  from must be [x, y], integers within ±{0}: from musí být [x, y], celá čísla v mezích ±{0}
+  mean time: průměrný čas
+  model must be an object: model musí být objekt
+  model.{0} must be a number {1}..{2}: model.{0} musí být číslo {1}..{2}
+  moves: pohyby
+  seed must be a non-negative integer: seed musí být nezáporné celé číslo
+  the input must be an object {from, to, width, seed, model?, drag?}: vstup musí být objekt {from, to, width, seed, model?, drag?}
+  the move would take more than {0} samples; lower rate_hz or the distance: pohyb by zabral víc než {0} vzorků; snižte rate_hz nebo vzdálenost
+  to must be [x, y], integers within ±{0}: to musí být [x, y], celá čísla v mezích ±{0}
+  width must be a positive number of pixels, at most 10000: width musí být kladný počet pixelů, nejvýš 10000
+  "{0} ms per bit": "{0} ms na bit"
+  "{from: [x, y], to: [x, y], width (target px), seed (integer >= 0), model?: {fitts_a, fitts_b, rate_hz, curvature, overshoot_from, tremor, speed}, drag?: boolean}": "{from: [x, y], to: [x, y], width (cíl v px), seed (celé číslo >= 0), model?: {fitts_a, fitts_b, rate_hz, curvature, overshoot_from, tremor, speed}, drag?: boolean}"
+  A one is a pulse of three units and a gap of one, a zero the other way round.: Jednička je impulz tří jednotek a mezera jedné, nula naopak.
+  Burst received: Přijatá dávka
+  Envelope, and the cut at half its height: Obálka a řez v polovině její výšky
+  Error of each run (µs): Chyba každého běhu (µs)
+  "Error of each run (µs): nothing to compare": "Chyba každého běhu (µs): není co porovnat"
+  Frames over the opening level: Rámce nad úrovní otevření
+  Level at the carrier and the level that opens (dBFS): Úroveň na nosné a úroveň, která otevírá (dBFS)
+  Mean error of the runs: Průměrná chyba běhů
+  "No error: the numbers of runs differ": "Bez chyby: počty běhů se liší"
+  Places opened in the band: Místa otevřená v pásmu
+  Pulses and gaps sent: Vyslané impulzy a mezery
+  Pulses and gaps, sent and received: Impulzy a mezery, vyslané a přijaté
+  Pulses over gaps, in the envelope: Impulzy nad mezerami, v obálce
+  Runs received: Přijaté běhy
+  Sent; no burst was received: Vysláno; žádná dávka se nepřijala
+  The band is 1 MHz wide and the filter keeps a small part of its noise, so a pulse below 0 dB may still be read.: Pásmo je široké 1 MHz a filtr si nechá malou část jeho šumu, takže jde přečíst i impulz pod 0 dB.
+  The first bits, edge by edge: První bity, hranu po hraně
+  The whole record: Celý záznam
+  "What stands this far out of its own noise is followed: too low follows noise, too high hears nothing.": "Sleduje se, co o tolik vyčnívá z vlastního šumu: moc nízko sleduje šum, moc vysoko neslyší nic."
+  Worst error of a run: Nejhorší chyba běhu
+  "Your runs of this burst: the error against the noise": "Vaše běhy této dávky: chyba proti šumu"
+  as sent: jak vysláno
+  at {0} ms, {1} kHz from the centre, {2} dBFS: v {0} ms, {1} kHz od středu, {2} dBFS
+  mean error: průměrná chyba
+  not as sent: jinak, než vysláno
+  not paired: nespárováno
+  "not paired: the numbers of runs differ": "nespárováno: počty běhů se liší"
+  "one burst received per setting: the kernel answers what it saw and the plate draws it; nothing in it moves": "na každé nastavení se přijme jedna dávka: jádro odpoví, co vidělo, a tabule to nakreslí; nic se v ní nehýbe"
+  pulse over the whole band's noise (dB): impulz nad šumem celého pásma (dB)
+  receiving the band in the capability worker: pásmo se přijímá ve workeru schopností
+  "unreadable: a run is lost or split": "nečitelné: běh se ztratil nebo rozdělil"
+  worst error: nejhorší chyba
+  "{0} in {1} runs of {2} µs units, {3} dB over the band's noise": "{0} v {1} bězích s jednotkami {2} µs, {3} dB nad šumem pásma"
+  "{0}, as sent": "{0}, jak vysláno"
+  "{0}, not as sent": "{0}, jinak, než vysláno"
+  "{0}: {1} ms of the band": "{0}: {1} ms pásma"
+  Cutoff, midway between the edges: Mezní frekvence, uprostřed mezi okraji
+  Drag the dashed floor; more attenuation, a larger beta and more taps.: Táhněte čárkované dno; větší útlum, větší beta a víc koeficientů.
+  Kaiser beta: Kaiserovo beta
+  Magnitude response (dB) inside the specification: Amplitudová charakteristika (dB) v mezích zadání
+  Meets the attenuation: Splňuje útlum
+  Passband ripple: Zvlnění propustného pásma
+  The taps: Koeficienty
+  The {0} taps (the impulse response), symmetric about tap {1}: Koeficienty, celkem {0} (impulzová odezva), souměrné kolem koeficientu {1}
+  Where the passband ends; drag its line on the response.: Kde končí propustné pásmo; táhněte jeho čáru na odezvě.
+  Where the stopband starts, above the pass edge; a narrower transition needs more taps.: Kde začíná nepropustné pásmo, nad okrajem propustného; užší přechod potřebuje víc koeficientů.
+  Worst stopband: Nejhorší v nepropustném pásmu
+  designing in the capability worker: navrhuje se ve workeru schopností
+  designing the new setting; the readouts are of the last design: navrhuje se nové nastavení; údaje jsou z posledního návrhu
+  designing the new setting…: navrhuje se nové nastavení…
+  designing…: navrhuje se…
+  no, {0} dB short: ne, chybí {0} dB
+  "one design per setting: the kernel designs and measures the filter in the worker and the plate draws its response and taps; nothing in it moves": "na každé nastavení jeden návrh: jádro ve workeru filtr navrhne a změří a tabule nakreslí jeho odezvu a koeficienty; nic se v ní nehýbe"
+  open the plate to design it: otevřete tabuli a filtr se navrhne
+  pass to {0} Hz, stop from {1} Hz at {2} dB, at {3} samples a second: propouští do {0} Hz, od {1} Hz tlumí o {2} dB, při {3} vzorcích za sekundu
+  "{0} samples, {1} ms": "{0} {0?vzorek|vzorky|vzorků}, {1} ms"
+  "{0}: measured at {1} frequencies": "{0}: změřeno na {1} frekvencích"
 same:
   - dB
   - kHz
@@ -440,3 +795,27 @@ same:
   - Es/N0, dB
   - SINAD, dB
   - symbol
+  - ALT {0} ft even LAT-CPR {1} LON-CPR {2}
+  - ALT {0} ft odd LAT-CPR {1} LON-CPR {2}
+  - DF {0} CA {1} ICAO {2} TC {3}
+  - data
+  - −3 dB
+  - D4 (db2)
+  - D6 (db3)
+  - D8 (db4)
+  - fc
+  - Im z
+  - Re z
+  - b[n + lag]
+  - parabola
+  - r[lag]
+  - sinc
+  - YIN
+  - GLYPH FM
+  - RDS
+  - mono
+  - pilot
+  - "{0} dB"
+  - "{0} dBFS"
+  - "model: {0}"
+  - µs

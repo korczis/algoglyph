@@ -10,6 +10,7 @@ same:
   - POST {0}
   - HTTP {0}
   - GET, HEAD, POST
+  - "{0} {1}, MCP {2}, {3} ·"
 texts:
   "stdio: a terminal client": "stdio: klient v terminálu"
   Claude Code and other MCP clients on your machine: Claude Code a další klienti MCP na vašem počítači
