@@ -4,6 +4,15 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "agree": "shoda"
+  "disagree": "neshoda"
+  "Exact": "Přesně"
+  "Furthest x": "Nejzazší x"
+  "tokens": "tokeny"
+  "similarity": "podobnost"
+  "edits d": "úpravy d"
+  "depth": "hloubka"
+  "bytes": "bajty"
   "'{0}' at {1}: look within ±{2} of it": "'{0}' na místě {1}: hledejte v okruhu ±{2}"
   "'{0}' is only in the first": "'{0}' je jen v prvním"
   "'{0}' is shared": "'{0}' mají oba"
@@ -210,7 +219,7 @@ texts:
   both sides made the same change: obě strany udělaly stejnou změnu
   byte offset: pozice v bajtech
   bytes read: přečtené bajty
-  "bytes {0}..{1}: {2} bits per byte": "bajty {0}..{1}: {2} bitu na bajt"
+  "bytes {0}..{1}: {2} bits per byte": "bajty {0}..{1}: {2} {2?bit|bity|bitů|bitu} na bajt"
   candidate key length: zkoušená délka klíče
   "column {0}: shift {1} fits English best (χ² {2})": "sloupec {0}: angličtině nejlépe odpovídá posun {1} (χ² {2})"
   cosine similarity of word counts: kosinová podobnost počtů slov
@@ -265,16 +274,16 @@ texts:
   "sum {0}, mod 11 = {1}, check digit {2}: {3}": "součet {0}, mod 11 = {1}, kontrolní číslice {2}: {3}"
   symbols read: přečtené symboly
   the attacker sees only the ciphertext: útočník vidí jen šifrový text
-  "threshold {0} bits: posterior one half": "práh {0} bitů: aposteriorní pravděpodobnost jedna polovina"
+  "threshold {0} bits: posterior one half": "práh {0} {0?bit|bity|bitů|bitu}: aposteriorní pravděpodobnost jedna polovina"
   tokens of the old version consumed: zpracované tokeny staré verze
   total weight (bits): celková váha (bity)
   "window at {0}: compare with the next {1}": "okno na {0}: porovnat s dalšími {1}"
   window {0}: okno {0}
-  "{0} / {1} bits": "{0} / {1} bitů"
-  "{0} / {1} bytes ({2}%)": "{0} / {1} bajtů ({2} %)"
+  "{0} / {1} bits": "{0} / {1} {1?bit|bity|bitů|bitu}"
+  "{0} / {1} bytes ({2}%)": "{0} / {1} {1?bajt|bajty|bajtů|bajtu} ({2} %)"
   "{0} and {1}: {2}": "{0} a {1}: {2}"
   "{0} at token {1}": "{0} u tokenu {1}"
-  "{0} bits per byte": "{0} bitu na bajt"
+  "{0} bits per byte": "{0} {0?bit|bity|bitů|bitu} na bajt"
   "{0} bits, {1} codes": bitů {0}, kódů {1}
   "{0} documents collapse to {1} sources": dokumentů {0}, po sloučení zdrojů {1}
   "{0} pairs compared on {1} fields": porovnaných dvojic {0}, v každé polí {1}
@@ -295,6 +304,7 @@ texts:
   Similarity: Podobnost
   Correct: Správně
 same:
+  - "token"
   - 1 (Levenshtein)
   - CRC
   - CRC-32 (zlib, Ethernet)

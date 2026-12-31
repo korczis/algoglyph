@@ -409,7 +409,7 @@ texts:
   "the edge from {0} leads to {1}, which is still open: a back edge, and it closes a cycle": "hrana z {0} vede do {1}, který je ještě otevřený: zpětná hrana, a ta uzavírá cyklus"
   "finish vertex {0}: it has no edge left to follow": "vrchol {0} dokončen: nezbývá mu žádná hrana"
   Levels as lines; every sample as an empty mark, a stroke to where its noise moves it and a full mark on the level taken: Úrovně jako čáry; každý vzorek jako prázdná značka, úsečka tam, kam ho posune šum, a plná značka na zvolené úrovni
-  "Sample {0} of {1}: with a noise of {2} steps it goes to level {3}, an error of {4}.": "Vzorek {0} z {1}: s šumem {2} kroku padne na úroveň {3}, chyba {4}."
+  "Sample {0} of {1}: with a noise of {2} steps it goes to level {3}, an error of {4}.": "Vzorek {0} z {1}: s šumem {2} {2?kroku|kroků|kroků|kroku} padne na úroveň {3}, chyba {4}."
   Euclid division rows: Řádky dělení v Eukleidově algoritmu
   "{0} division in the trace the script emitted.": "{0} dělení v záznamu, který skript vydal."
   "{0} divisions in the trace the script emitted.": "{0} dělení v záznamu, který skript vydal."
@@ -446,7 +446,7 @@ texts:
   The samples as dots, the window of the last value as a pale band and the fitted values as a line: Vzorky jako tečky, okno poslední hodnoty jako světlý pás a proložené hodnoty jako čára
   "Sample {0} of {1}: moved by {2} to {3}, its window from sample {4}.": "Vzorek {0} z {1}: posunut o {2} na {3}, jeho okno začíná vzorkem {4}."
   "For every sample two bars from the middle: what came in, grey, and what went out, green; below them the delay as a line": "Za každý vzorek dva sloupce od středu: vstup šedě, výstup zeleně; pod nimi zpoždění jako čára"
-  "Sample {0} of {1}: the line is read {2} samples back and gives {3}; {4} is fed in, {5} goes out.": "Vzorek {0} z {1}: linka se čte o {2} vzorků zpět a dává {3}; vkládá se {4}, vychází {5}."
+  "Sample {0} of {1}: the line is read {2} samples back and gives {3}; {4} is fed in, {5} goes out.": "Vzorek {0} z {1}: linka se čte o {2} {2?vzorek|vzorky|vzorků|vzorku} zpět a dává {3}; vkládá se {4}, vychází {5}."
   Geofence, its edges and the position: Geografická hranice, její hrany a poloha
   "{0} edge in the trace the script emitted.": "{0} hrana v záznamu, který skript vydal."
   "{0} edges in the trace the script emitted.": "{0} {0?hrana|hrany|hran} v záznamu, který skript vydal."
@@ -503,8 +503,8 @@ texts:
   Cocktail shaker sweeps: Průchody koktejlového řazení
   Dashed line at index {0}. Each bar spans the active interval. The taller block marks keys equal to the pivot.: Přerušovaná čára na indexu {0}. Každý sloupec pokrývá aktivní interval. Vyšší blok značí klíče rovné pivotu.
   "Depth-first search on {0} vertices and {1} edges: {2} of {3} events shown, {4} vertices placed, {5} on the search path": "Prohledávání do hloubky, vrcholů {0} a hran {1}: zobrazených událostí {2} z {3}, umístěných vrcholů {4}, na cestě hledání {5}"
-  "Distances from vertex {0} over {1} vertices: {2} of {3} steps shown, {4} vertices reached, {5} levels finished, {6} links examined": "Vzdálenosti od vrcholu {0} přes {1} vrcholů: zobrazených kroků {2} z {3}, dosažených vrcholů {4}, dokončených úrovní {5}, prohlédnutých spojení {6}"
-  "Dominators of {0} vertices and {1} edges from root {2}: {3} of {4} steps shown, {5} vertices numbered, {6} semidominators found, {7} immediate dominators fixed": "Dominátory {0} vrcholů a {1} hran od kořene {2}: zobrazených kroků {3} z {4}, očíslovaných vrcholů {5}, nalezených semidominátorů {6}, určených bezprostředních dominátorů {7}"
+  "Distances from vertex {0} over {1} vertices: {2} of {3} steps shown, {4} vertices reached, {5} levels finished, {6} links examined": "Vzdálenosti od vrcholu {0} přes {1} {1?vrchol|vrcholy|vrcholů}: zobrazených kroků {2} z {3}, dosažených vrcholů {4}, dokončených úrovní {5}, prohlédnutých spojení {6}"
+  "Dominators of {0} vertices and {1} edges from root {2}: {3} of {4} steps shown, {5} vertices numbered, {6} semidominators found, {7} immediate dominators fixed": "Dominátory {0} {0?vrcholu|vrcholů|vrcholů} a {1} {1?hrany|hran|hran} od kořene {2}: zobrazených kroků {3} z {4}, očíslovaných vrcholů {5}, nalezených semidominátorů {6}, určených bezprostředních dominátorů {7}"
   "Coefficient {0} of {1}, down to power {2} of s, delay {3}: {4} above the line, {5} below.": "Koeficient {0} z {1}, dolů k mocnině {2} proměnné s, zpoždění {3}: nad čarou {4}, pod ní {5}."
   "Draw {0}: entry {1} with the value {2} counts {3} times; the estimate is {4}.": "Výběr {0}: položka {1} s hodnotou {2} se počítá {3}krát; odhad je {4}."
   "Five lanes with a bar for every sample: what enters the ladder above, then what leaves each of its four stages": "Pět drah se sloupcem za každý vzorek: nahoře vstup do žebříku, pod ním výstup každého ze čtyř stupňů"
@@ -563,7 +563,7 @@ texts:
   "Sample {0} of {1}: a delay of {2} reads the cubic at {3}, which gives {4}.": "Vzorek {0} z {1}: zpoždění {2} čte kubiku v {3} a dostane {4}."
   "Sample {0} of {1}: a level of {2} dB asks for {3} dB less, {4} dB are in force.": "Vzorek {0} z {1}: úroveň {2} dB žádá o {3} dB méně, platí {4} dB."
   "Sample {0} of {1}: at a gain of {2} the chain gives {3}; {4} goes out.": "Vzorek {0} z {1}: při zesílení {2} dává řetězec {3}; ven jde {4}."
-  "Sample {0} of {1}: error {2} turns, frequency {3} Hz.": "Vzorek {0} z {1}: chyba {2} otáčky, frekvence {3} Hz."
+  "Sample {0} of {1}: error {2} turns, frequency {3} Hz.": "Vzorek {0} z {1}: chyba {2} {2?otáčka|otáčky|otáček|otáčky}, frekvence {3} Hz."
   "Sample {0} of {1}: guessed {2}, off by {3}.": "Vzorek {0} z {1}: odhad {2}, vedle o {3}."
   "Sample {0} of {1}: high {2}, band {3}, low {4}; the integrators hold an energy of {5}.": "Vzorek {0} z {1}: výšky {2}, pásmo {3}, hloubky {4}; integrátory drží energii {5}."
   "Sample {0} of {1}: off by {2}, and by {3} asked again after the move.": "Vzorek {0} z {1}: vedle o {2}, po kroku při novém dotazu o {3}."

@@ -4,6 +4,23 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "Newton {0} ({1} digits)": "Newton {0} ({1} {1?číslice|číslice|číslic|číslice})"
+  "Secant {0} ({1} digits)": "Sečny {0} ({1} {1?číslice|číslice|číslic|číslice})"
+  "Bisection {0} ({1} digits)": "Půlení {0} ({1} {1?číslice|číslice|číslic|číslice})"
+  "Jan": "Led"
+  "Feb": "Úno"
+  "Mar": "Bře"
+  "Apr": "Dub"
+  "May": "Kvě"
+  "Jun": "Čvn"
+  "Jul": "Čvc"
+  "Aug": "Srp"
+  "Sep": "Zář"
+  "Oct": "Říj"
+  "Nov": "Lis"
+  "Dec": "Pro"
+  "off-orthogonality": "odchylka od kolmosti"
+  "depot": "depo"
   "{0} at h = {1}": "{0} při h = {1}"
   "Karatsuba n^{0}, schoolbook n^{1}": "Karacuba n^{0}, školní násobení n^{1}"
   "integers 2 .. {0}": "celá čísla 2 .. {0}"

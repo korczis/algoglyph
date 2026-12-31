@@ -9,6 +9,10 @@ same:
   - Infix
   - Postfix
 texts:
+  "naive": "naivně"
+  "memo": "s pamětí"
+  "matrices n": "matice n"
+  "row": "řádek"
   Slots in the ring: Míst v kruhu
   Arrival chance per tick: Pravděpodobnost příchodu za takt
   Service chance per tick: Pravděpodobnost obsluhy za takt
@@ -73,7 +77,7 @@ texts:
   Deepest recursion seen: Největší hloubka rekurze
   Height being drawn: Kreslená výška
   Discs: Kotouče
-  "{0} / {1} moves": "{0} / {1} tahů"
+  "{0} / {1} moves": "{0} / {1} {1?tah|tahy|tahů|tahu}"
   Moves made: Provedené tahy
   Disc in the air: Kotouč ve vzduchu
   "{0} (peg {1} → {2})": "{0} (kolík {1} → {2})"
@@ -96,7 +100,7 @@ texts:
   the input must be an object {weights, values, capacity}: vstup musí být objekt {weights, values, capacity}
   weights must be 1 to {0} positive integers: weights musí být 1 až {0} kladných celých čísel
   values must list one non-negative number per weight: values musí mít pro každou váhu jedno nezáporné číslo
-  capacity must be a non-negative integer with (capacity + 1)(items + 1) at most {0} cells: capacity musí být nezáporné celé číslo a (kapacita + 1)(položky + 1) nejvýš {0} buněk
+  "capacity must be a non-negative integer with (capacity + 1)(items + 1) at most {0} cells": "capacity musí být nezáporné celé číslo a (kapacita + 1)(položky + 1) nejvýš {0} {0?buňka|buňky|buněk|buňky}"
   Length of a: Délka a
   string length n: délka řetězce n
   "length {0}: {1}": "délka {0}: {1}"

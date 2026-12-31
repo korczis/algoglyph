@@ -9,7 +9,7 @@ texts:
   "dragged: v = ({0}, {1})": "tažením: v = ({0}, {1})"
   "0 (incoherent)": "0 (nesynchronní)"
   (above the customary 0.25 alarm): (nad obvyklou hranicí poplachu 0,25)
-  "A block is {0} steps of dt {1}: k = 180 stops at time 108.": "Blok má {0} kroků po dt {1}: k = 180 skončí v čase 108."
+  "A block is {0} steps of dt {1}: k = 180 stops at time 108.": "Blok má {0} {0?krok|kroky|kroků|kroku} po dt {1}: k = 180 skončí v čase 108."
   A generation is one new row below the first.: Generace je jeden nový řádek pod prvním.
   A single live cell: Jediná živá buňka
   A step moves every ant once.: Krok pohne každým mravencem jednou.
@@ -196,7 +196,7 @@ texts:
   change: změna
   change not yet detected: změna zatím nezjištěna
   coloured cells: obarvená políčka
-  delay {0} samples: zpoždění {0} vzorků
+  "delay {0} samples": "zpoždění {0} {0?vzorek|vzorky|vzorků|vzorku}"
   effective: efektivní
   embedding dimension m: dimenze vnoření m
   energy drift (pendulum 1): odchylka energie (kyvadlo 1)
@@ -258,10 +258,10 @@ texts:
   "{0} (set {1})": "{0} (nastaveno {1})"
   "{0} ({1} colours), {2} ant": "{0} (barev {1}), {2} mravenec"
   "{0} ({1} colours), {2} ants": "{0} (barev {1}), mravenců {2}"
-  "{0} + {1} = {2} nats": "{0} + {1} = {2} natu"
+  "{0} + {1} = {2} nats": "{0} + {1} = {2} {2?nat|naty|natů|natu}"
   "{0} born, {1} died": narozených {0}, zaniklých {1}
   "{0} cells (ring)": buněk {0} (kruh)
-  "{0} nats": "{0} natu"
+  "{0} nats": "{0} {0?nat|naty|natů|natu}"
   "{0} of {1} asked, capped by the cell budget": "{0} z {1} požadovaných, omezeno rozpočtem políček"
   "{0} phases on the circle, coloured by natural frequency": "fází na kružnici: {0}, obarvené podle vlastní frekvence"
   "{0} points": "{0} {0?bod|body|bodů}"

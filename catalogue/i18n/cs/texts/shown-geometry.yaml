@@ -3,7 +3,10 @@ locale: cs
 provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
+also:
+  - "clockwise"
 texts:
+  "counterclockwise": "proti směru hodin"
   "push": "uložení na zásobník"
   in-circle tests: testy v kružnici
   "insert: x and y alternate": "vložení: střídá se x a y"

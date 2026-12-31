@@ -4,6 +4,16 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "current: peak {0}": "proud: vrchol {0}"
+  "cycloid, g = 1, R = 1": "cykloida, g = 1, R = 1"
+  "circle, g = 1, R = 1": "kružnice, g = 1, R = 1"
+  "V (litres)": "V (litry)"
+  "N₁ hole 2 shut": "N₁, otvor 2 zavřený"
+  "N₂ hole 1 shut": "N₂, otvor 1 zavřený"
+  "N₁ slit 2 shut": "N₁, štěrbina 2 zavřená"
+  "N₂ slit 1 shut": "N₂, štěrbina 1 zavřená"
+  "P₁ + P₂ expected": "P₁ + P₂, očekávané"
+  "expected": "očekávané"
   "{0} (until it landed)": "{0} (než dopadlo)"
   "{0} at {1} a": "{0} ve vzdálenosti {1} a"
   "{0} of {1}, dt {2}": "{0} z {1}; dt {2}"
@@ -12,9 +22,9 @@ texts:
   "{0} (in flight)": "{0} (za letu)"
   "velocity v, central difference of x (m/s)": "rychlost v, centrální diference x (m/s)"
   "acceleration a, second difference of x (m/s²)": "zrychlení a, druhá diference x (m/s²)"
-  "{0} cells/step": "{0} buňky/krok"
+  "{0} cells/step": "{0} {0?buňka|buňky|buněk|buňky}/krok"
   "{0} rad/step": "{0} rad/krok"
-  "{0}×{1} cells of {2} px": "{0}×{1} buněk po {2} px"
+  "{0}×{1} cells of {2} px": "{0}×{1} {1?buňka|buňky|buněk|buňky} po {2} px"
   "{0} (limit 1/√2 = {1})": "{0} (mez 1/√2 = {1})"
   "{0} at ({1}, {2}); {3} at ({4}, {5})": "{0} v ({1}; {2}); {3} v ({4}; {5})"
   "settling": "ustaluje se"
@@ -3345,6 +3355,9 @@ texts:
   The same experiment with bullets, whose curves add; water waves are the bridge between bullets and electrons.: Týž pokus se střelami, jejichž křivky se sčítají; vlny na vodě jsou most mezi střelami a elektrony.
   There the waves are stepped on a grid and the fringes form in the near field of two openings; here the far field of any opening is computed at once.: Tam se vlny krokují na síti a proužky vznikají v blízkém poli dvou otvorů; tady se vzdálené pole libovolného otvoru počítá najednou.
 same:
+  - "parabola, g = 1, R = 1"
+  - "p (kPa)"
+  - "S − S₁ (J/(mol·K))"
   - Re = 150
   - (u + v)/(1 + uv)
   - Rs + Ts

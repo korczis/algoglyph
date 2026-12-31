@@ -93,7 +93,7 @@ texts:
   Lowest bits, row by row: Nejnižší bity po řádcích
   "The table (outlined: the two taps)": "Tabulka (orámované: obě odbočky)"
   "{0} of {1} outputs": "{0} z {1} výstupů"
-  "{0} words, taps at lags {1} and {2}": "{0} slov, odbočky se zpožděním {1} a {2}"
+  "{0} words, taps at lags {1} and {2}": "{0} {0?slovo|slova|slov|slova}, odbočky se zpožděním {1} a {2}"
   nodes n: uzlů n
   Curvature at the ends: Křivost na koncích
   Knots: Uzly splajnu
@@ -144,8 +144,8 @@ texts:
   x³ at x₀ = 1: x³ v x₀ = 1
   "{0} (estimate {1})": "{0} (odhad {1})"
   "{0} difference, error": "{0} diference, chyba"
-  "{0} differences, measured order": "{0} diference, naměřený řád"
-  "{0} differences, smallest error": "{0} diference, nejmenší chyba"
+  "{0} differences, measured order": "{0} {0?diference|diference|diferencí|diference}, naměřený řád"
+  "{0} differences, smallest error": "{0} {0?diference|diference|diferencí|diference}, nejmenší chyba"
   multiplications: násobení
   Augmented matrix [A | b], signed log scale: Rozšířená matice [A | b], logaritmická stupnice se znaménkem
   Growth of entries: Růst prvků
@@ -179,7 +179,7 @@ texts:
   Schoolbook: Školní násobení
   coefficients n: koeficientů n
   product verified against BigInt: součin ověřený přes BigInt
-  "{0} digits each": po {0} číslicích
+  "{0} digits each": "po {0} {0?číslici|číslicích|číslicích}"
   "{0} of {1} (schoolbook {2})": "{0} z {1} (školní násobení {2})"
   Best held-out degree: Nejlepší stupeň na odložených vzorcích
   Degree: Stupeň
@@ -199,7 +199,7 @@ texts:
   Spectral test, pairs: Spektrální test, dvojice
   Triples, projected: Trojice, promítnuté
   Triples, viewed along the planes: Trojice, pohled podél rovin
-  longer than {0} steps (not exhausted): víc než {0} kroků (nevyčerpáno)
+  "longer than {0} steps (not exhausted)": "víc než {0} {0?krok|kroky|kroků|kroku} (nevyčerpáno)"
   "ν₂ = {0}: lines {1} apart": "ν₂ = {0}: přímky {1} od sebe"
   "ν₃ = {0}: planes {1} apart, normal ({2})": "ν₃ = {0}: roviny {1} od sebe, normála ({2})"
   ν₃ > 40 (search bound): ν₃ > 40 (mez hledání)
@@ -228,7 +228,7 @@ texts:
   2ᵏ(10^(1/2ᵏ) − 1), toward ln 10: 2ᵏ(10^(1/2ᵏ) − 1), směrem k ln 10
   Bisection: Půlení
   Bisection, correct digits: Půlení, správné číslice
-  Bisection, digits per step over {0} steps: Půlení, číslic na krok přes {0} kroků
+  "Bisection, digits per step over {0} steps": "Půlení, číslic na krok přes {0} {0?krok|kroky|kroků|kroku}"
   Bits alone, correct digits: Jen bity, správné číslice
   Correct digits against iterations: Správné číslice proti iteracím
   Correct digits of log₁₀ a against rungs: Správné číslice log₁₀ a proti příčkám
@@ -290,7 +290,7 @@ texts:
   trapezoid: lichoběžníky
   trapezoid {0}, Simpson {1}: lichoběžníky {0}, Simpson {1}
   "{0} (error {1}, {2} evaluations)": "{0} (chyba {1}, vyhodnocení {2})"
-  "{0} on {1} panels": "{0} na {1} panelech"
+  "{0} on {1} panels": "{0} na {1} {1?panelu|panelech|panelech}"
   C assembled from M1 … M7: C složená z M1 … M7
   C from the products so far: C z dosavadních součinů
   Computing: Počítá se

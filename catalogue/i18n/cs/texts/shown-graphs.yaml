@@ -4,6 +4,11 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "processed": "zpracované"
+  "S start": "S začátek"
+  "G goal": "G cíl"
+  "rail": "vlak"
+  "air": "letadlo"
   carve: ražení chodeb
   flood: zaplavování
   path: cesta
@@ -855,6 +860,7 @@ texts:
   "On the directed input, where a path must follow the edges' directions, the enumeration in the test gives the costs 603, 679 and 759: the first cost minus the third is −156, exactly.": "Na orientovaném vstupu, kde cesta musí jít po směru hran, dává výčet v testu ceny 603, 679 a 759: první minus třetí je přesně −156."
   Each row is an edge from its from vertex to its to vertex, of length weight; list an edge both ways to make it two-way. No weight may be negative, which the column refuses, since every spur search is Dijkstra's. Vertices are your distinct ids, numbered from 0 in ascending order of id, at most 150 of them; edges to ids past the first 150 are left out and the Input readout says how many. The paths run from your smallest id to your largest; tap a vertex to start from it instead. Paths are loopless and parallel edges make different paths; when fewer than k paths exist the Paths found readout says how many, and a target the source cannot reach gives none. On a large table whose paths are long, the spur searches may reach the plate's event cap before k paths are found, and the Progress readout then says so. Your graph is laid out by a force layout from a circle in id order, the same picture wherever the link is opened.: Každý řádek je hrana z vrcholu from do vrcholu to o délce weight; má-li být obousměrná, uveďte ji v obou směrech. Žádná váha nesmí být záporná, to sloupec odmítne, protože každé odbočné hledání je Dijkstrovo. Vrcholy jsou vaše různé identifikátory číslované vzestupně od 0, nejvýš 150; hrany k identifikátorům za prvními 150 se vynechají a údaj Vstup říká, kolik jich bylo. Cesty vedou od nejmenšího identifikátoru k největšímu; klepnutím na vrchol začnete od něj. Cesty jsou bez smyček a rovnoběžné hrany dávají různé cesty; když jich existuje méně než k, řekne údaj Nalezené cesty kolik, a cíl, kam zdroj nedosáhne, nemá žádnou. Na velké tabulce s dlouhými cestami mohou odbočná hledání dojít na strop událostí tabule dřív, než se najde k cest, a řekne to údaj Průběh. Graf se rozloží silovým rozložením z kružnice v pořadí identifikátorů, takže obrázek je stejný všude, kde se odkaz otevře.
 same:
+  - "A* (Manhattan)"
   - "Dijkstra {0}"
   - "A* {0}"
   - O(VE)

@@ -139,7 +139,7 @@ function textControls() {
   if (judgeTexts(want, clean()).length) bad.push('clean texts are refused');
   const plant = { missing: (t) => { t.owed = []; }, orphan: (t) => t.texts.set('Gone now', { to: 'Pryč', file: 'x' }), untranslated: (t) => { t.texts.get('Heap size').to = 'Heap size'; },
     holes: (t) => { t.texts.get('{0} step').to = 'krok'; }, 'owed-paid': (t) => t.owed.push('Heap size'), 'owed-orphan': (t) => t.owed.push('Gone now'), 'owed-grew': () => {},
-    figures: (t) => t.texts.set('Heap of 8 keys', { to: 'Halda klíčů', file: 'x' }), 'raw-value': () => {} };
+    figures: (t) => t.texts.set('Heap of 8 keys', { to: 'Halda klíčů', file: 'x' }), 'raw-value': () => {}, uncounted: (t) => { t.texts.get('{0} steps').to = '{0} kroků'; } };
   for (const c of TEXT_CODES) {
     const t = clean();
     plant[c]?.(t);

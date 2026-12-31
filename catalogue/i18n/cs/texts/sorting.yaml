@@ -145,7 +145,7 @@ texts:
   levels {0} · {1} · {2} key comparisons: úrovně {0} · {1} · porovnání klíčů {2}
   "{0} items, pass {1}": položek {0}, průchod {1}
   listing permutations: vypisují se permutace
-  "{0} = f(n) (asked {1}: a list of {2} items is beyond reach)": "{0} = f(n) (požadováno {1}: seznam o {2} položkách je nedosažitelný)"
+  "{0} = f(n) (asked {1}: a list of {2} items is beyond reach)": "{0} = f(n) (požadováno {1}: seznam o {2} {2?položce|položkách|položkách} je nedosažitelný)"
   astronomically many: astronomicky mnoho
   items bubble-sorted: položky seřazené bublinkově
   key comparisons, counted live: porovnání klíčů, počítaná za běhu

@@ -4,6 +4,9 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "Kinetic": "Kinetická"
+  "Gravitational": "Tíhová"
+  "Total": "Celková"
   "yes: a circuit": "ano: obvod"
   "{0} of {1}, ω₀ ± 3γ": "{0} z {1}, ω₀ ± 3γ"
   "{0} of {1}, t = {2}": "{0} z {1}, t = {2}"
@@ -19,7 +22,7 @@ texts:
   full turn on the real Earth: celá otočka na skutečné Zemi
   half-swing π/√(ω₀² + Ωz²) of the rotating-frame equations (s): půlkmit π/√(ω₀² + Ωz²) rovnic otáčející se soustavy (s)
   precession, theory Ω·sin φ: precese, teorie Ω·sin φ
-  "{0} mrad/s over {1} turning points": "{0} mrad/s přes {1} bodů obratu"
+  "{0} mrad/s over {1} turning points": "{0} mrad/s přes {1} {1?bod|body|bodů} obratu"
   "A repulsive inverse square: Rutherford scattering": "Odpudivá síla nepřímo úměrná čtverci: Rutherfordův rozptyl"
   "An inverse-square orbit: Kepler’s three laws": "Dráha pod silou nepřímo úměrnou čtverci: tři Keplerovy zákony"
   "Another force law: which orbits close (Bertrand)": "Jiný silový zákon: které dráhy se uzavírají (Bertrand)"
@@ -102,7 +105,7 @@ texts:
   "solving: {0} iterations, residual {1}": "řeší se: iterace {0}, zbytek {1}"
   your data, {0} electrodes in the grounded box: "vaše data, elektrod v uzemněné krabici: {0}"
   "{0} of {1}, residual {2}": "{0} z {1}, zbytek {2}"
-  "{0} × {1} nodes, h = {2}": "{0} × {1} uzlů, h = {2}"
+  "{0} × {1} nodes, h = {2}": "{0} × {1} {1?uzel|uzly|uzlů|uzlu}, h = {2}"
   φ at (0.25, 0.625), the sine series: φ v (0,25, 0,625), sinová řada
   φ at (0.5, 0.75), the grounded box’s sine series: φ v (0,5, 0,75), sinová řada uzemněné krabice
   1 (no dispersion): 1 (bez disperze)
@@ -125,7 +128,7 @@ texts:
   The line u(x), a packet at k₀: Přímka u(x), balík na k₀
   The line u(x), two carriers k₀ ∓ δ beating: Přímka u(x), rázy dvou nosných k₀ ∓ δ
   Time step t: Časový krok t
-  a Gaussian packet of rms width {0} cells: gaussovský balík o efektivní šířce {0} buněk
+  "a Gaussian packet of rms width {0} cells": "gaussovský balík o efektivní šířce {0} {0?buňky|buněk|buněk|buňky}"
   beats, k₀ ∓ δ with δ = {0} rad/cell: rázy, k₀ ∓ δ, kde δ = {0} rad/buňka
   group velocity dω/dk: grupová rychlost dω/dk
   measured group velocity at k₀: naměřená grupová rychlost na k₀
@@ -133,8 +136,8 @@ texts:
   needs more of the run: je třeba delší běh
   phase velocity ω/k: fázová rychlost ω/k
   wavenumber k, rad/cell: vlnové číslo k, rad/buňka
-  "{0} (continuum speed C = {1} cells/step)": "{0} (rychlost v kontinuu C = {1} buňky/krok)"
-  "{0} rad/cell, wavelength {1} cells": "{0} rad/buňka, vlnová délka {1} buněk"
+  "{0} (continuum speed C = {1} cells/step)": "{0} (rychlost v kontinuu C = {1} {1?buňka|buňky|buněk|buňky}/krok)"
+  "{0} rad/cell, wavelength {1} cells": "{0} rad/buňka, vlnová délka {1} {1?buňka|buňky|buněk|buňky}"
   ω (rad/step), velocity (cells/step): ω (rad/krok), rychlost (buňky/krok)
   ω = Ck, continuum: ω = Ck, kontinuum
   "ω(k), scheme: sin(ω/2) = C sin(k/2)": "ω(k), schéma: sin(ω/2) = C sin(k/2)"
@@ -200,7 +203,7 @@ texts:
   Rotating disc: Rotující disk
   Two discs: Dva disky
   force error ({0} bodies): "chyba síly (těles: {0})"
-  force error {0} % over {1} bodies: chyba síly {0} % přes {1} těles
+  "force error {0} % over {1} bodies": "chyba síly {0} % přes {1} {1?těleso|tělesa|těles|tělesa}"
   frames per step: snímků na krok
   interactions per body: interakcí na těleso
   tree: strom
@@ -227,9 +230,9 @@ texts:
   load steps: kroků zatížení
   "none: below Euler’s load": "žádný: pod Eulerovým zatížením"
   "none: below Euler’s load the column stays straight": "žádná: pod Eulerovým zatížením zůstává sloup rovný"
-  "seeded: a cantilever of {0} cells under its weight qL³/EI = {1}": "ze semínka: konzola o {0} buňkách pod vlastní vahou qL³/EI = {1}"
-  "seeded: a cantilever of {0} cells, a tip force FL²/EI = {1}": "ze semínka: konzola o {0} buňkách, síla na konci FL²/EI = {1}"
-  "seeded: a column of {0} cells under P = {1} P_E, nudged sideways by {2} P": "ze semínka: sloup o {0} buňkách pod P = {1} P_E, postrčený do strany o {2} P"
+  "seeded: a cantilever of {0} cells under its weight qL³/EI = {1}": "ze semínka: konzola o {0} {0?buňce|buňkách|buňkách} pod vlastní vahou qL³/EI = {1}"
+  "seeded: a cantilever of {0} cells, a tip force FL²/EI = {1}": "ze semínka: konzola o {0} {0?buňce|buňkách|buňkách}, síla na konci FL²/EI = {1}"
+  "seeded: a column of {0} cells under P = {1} P_E, nudged sideways by {2} P": "ze semínka: sloup o {0} {0?buňce|buňkách|buňkách} pod P = {1} P_E, postrčený do strany o {2} P"
   sideways tip of the post-buckled elastica 2k/λ (L): konec elastiky za vybočením do strany 2k/λ (L)
   "the cantilever, clamped at the wall; dots: the joints": "konzola vetknutá do stěny; tečky: klouby"
   "the column, clamped at the ground; dashed: straight": "sloup vetknutý do země; čárkovaně: rovný"
@@ -282,7 +285,7 @@ texts:
   "seeded: rectangle": "ze semínka: obdélníkový otvor"
   splitting E₁ − E₀: rozdělení E₁ − E₀
   the grid’s own (1 − cos kπ/(N + 1))/h² (numerics): vlastní (1 − cos kπ/(N + 1))/h² sítě (numerika)
-  your data, V(x) through {0} points, ψ = 0 at both ends: vaše data, V(x) přes {0} bodů, ψ = 0 na obou koncích
+  "your data, V(x) through {0} points, ψ = 0 at both ends": "vaše data, V(x) přes {0} {0?bod|body|bodů|bodu}, ψ = 0 na obou koncích"
   "your data: every x is the same": "vaše data: všechna x jsou stejná"
   "your data: none attached; attach a table of x, v": "vaše data: nic nepřipojeno; připojte tabulku x, v"
   "{0} of {1} steps, t = {2}": "{0} z {1} kroků, t = {2}"
@@ -363,7 +366,7 @@ texts:
   Target and mixture spectra: Spektra cíle a směsi
   Two Gaussian lights: Dvě gaussovská světla
   Two box lights: Dvě světla s pravoúhlým pásmem
-  a camera frame of {0}×{1} pixels, mean colour {2}: snímek z kamery {0}×{1} pixelů, střední barva {2}
+  "a camera frame of {0}×{1} pixels, mean colour {2}": "snímek z kamery {0}×{1} {1?pixel|pixely|pixelů|pixelu}, střední barva {2}"
   "a diagram of the controls: both spectra, their XYZ and the weights are computed once when a control changes, and nothing in it moves": "diagram ovládacích prvků: obě spektra, jejich XYZ i váhy se počítají jednou, když se prvek změní, a nic se v něm nehýbe"
   boxes {0}–{1} nm and {2}–{3} nm at {4} of its power: pásy {0}–{1} nm a {2}–{3} nm o {4} jeho výkonu
   "chromaticity (x, y): the locus, the primaries' triangle, the target (dot), the mixture (ring)": "chromatičnost (x, y): křivka spektrálních barev, trojúhelník primárních světel, cíl (tečka), směs (kroužek)"
@@ -390,7 +393,7 @@ texts:
   wavelength (nm): vlnová délka (nm)
   weights of the three primaries: váhy tří primárních světel
   "yes: different spectra, the same XYZ": "ano: různá spektra, totéž XYZ"
-  your data, a spectrum through {0} points from {1} to {2} nm, zero outside: vaše data, spektrum přes {0} bodů od {1} do {2} nm, mimo ně nula
+  "your data, a spectrum through {0} points from {1} to {2} nm, zero outside": "vaše data, spektrum přes {0} {0?bod|body|bodů|bodu} od {1} do {2} nm, mimo ně nula"
   "your data: every wavelength is the same": "vaše data: všechny vlnové délky jsou stejné"
   "your data: none attached; attach a table of nm, power": "vaše data: nic nepřipojeno; připojte tabulku nm, power"
   Added, spacing + blur: Sečtené, rozteč + rozmazání
@@ -666,7 +669,7 @@ texts:
   temperature: teplota
   "{0} hundredths of J": "setin J: {0}"
   "{0} per spin": "{0} na spin"
-  "{0}, swept ±{1} over {2} sweeps": "{0}, projeto ±{1} za {2} průchodů"
+  "{0}, swept ±{1} over {2} sweeps": "{0}, projeto ±{1} za {2} {2?průchod|průchody|průchodů|průchodu}"
   ", the error is round-off": ", chyba je zaokrouhlení"
   "; grey: a integrated twice from the start": "; šedě: a dvakrát integrované od začátku"
   Damped oscillation: Tlumené kmitání
@@ -701,9 +704,9 @@ texts:
   a periodic channel of width {0} (and of {1}) between no-slip walls, at rest, driven by a uniform force: periodický kanál šířky {0} (a {1}) mezi stěnami s ulpíváním, z klidu, poháněný stejnoměrnou silou
   a periodic {0} × {1} box, one Taylor–Green vortex pair of speed U₀ = {2}: periodický box {0} × {1}, jedna dvojice Taylorových–Greenových vírů o rychlosti U₀ = {2}
   a square: čtverec
-  "a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a cylinder of D = {3} cells": "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, válec o D = {3} buněk"
-  "a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a square of D = {3} cells": "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, čtverec o D = {3} buněk"
-  "a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a plate of D = {3} cells": "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, deska o D = {3} buněk"
+  "a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a cylinder of D = {3} cells": "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, válec o D = {3} {3?buňky|buněk|buněk|buňky}"
+  "a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a square of D = {3} cells": "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, čtverec o D = {3} {3?buňky|buněk|buněk|buňky}"
+  "a {0} × {1} channel, free-slip walls, inflow U = {2} at the left, a plate of D = {3} cells": "kanál {0} × {1}, stěny bez tření, přítok zleva U = {2}, deska o D = {3} {3?buňky|buněk|buněk|buňky}"
   blockage D/H: zahrazení D/H
   cross-flow at the probe, v/U; timed right of the dashes: příčné proudění v sondě, v/U; měří se vpravo od čárkované čáry
   energy decay rate of the continuum, 2ν|k|² = 4νk₀² (per step): rychlost poklesu energie spojitého prostředí, 2ν|k|² = 4νk₀² (za krok)
@@ -1017,8 +1020,8 @@ texts:
   period: perioda
   waiting for the field: čeká se na pole
   wave speed: rychlost vln
-  "{0} cells / step": "{0} buňky / krok"
-  "{0}×{1} cells of {2}": "{0}×{1} buněk po {2}"
+  "{0} cells / step": "{0} {0?buňka|buňky|buněk|buňky} / krok"
+  "{0}×{1} cells of {2}": "{0}×{1} {1?buňka|buňky|buněk|buňky} po {2}"
   Bohr radius: Bohrův poloměr
   Julian year: juliánský rok
   Lyman α, infinite nuclear mass: Lyman α, nekonečná hmotnost jádra
@@ -1334,7 +1337,7 @@ texts:
   wall position |φ(X)|², ±4σₓ: poloha stěny |φ(X)|², ±4σₓ
   wall spreads σₓ and σₚ: rozptyly stěny σₓ a σₚ
   what the detector reads, and its readings as bars: co čte detektor a jeho čtení jako sloupce
-  "where the particles arrive: {0} fringe periods of {1}": "kam částice dopadají: {0} period proužků po {1}"
+  "where the particles arrive: {0} fringe periods of {1}": "kam částice dopadají: {0} {0?perioda|periody|period|periody} proužků po {1}"
   "{0} for a bin of {1}": "{0} pro interval {1}"
   A modelled deflection at the hole, normal with this standard deviation.: Modelovaná odchylka v otvoru, normální s touto směrodatnou odchylkou.
   N₁₂ both holes: N₁₂ oba otvory

@@ -4,6 +4,11 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "half-open": "zkušební"
+  "open": "rozpojený"
+  "Next fit: {0} bins": "Next fit: {0} {0?koš|koše|košů|koše}"
+  "First fit: {0} bins": "First fit: {0} {0?koš|koše|košů|koše}"
+  "First fit decreasing: {0} bins": "First fit decreasing: {0} {0?koš|koše|košů|koše}"
   A tournament tree over the free space finds the first bin that fits in O(log n).: Turnajový strom nad volným místem najde první koš, do kterého se věc vejde, v O(log n).
   Warehouse logistics spend most of their time on exactly this.: Skladová logistika tráví většinu času právě tímhle.
   Choose the mix of items and how many to pack (and, for halves and crumbs, the largest crumb); watch next fit, first fit and first fit decreasing fill their bins side by side against the lower bound ⌈Σ size / capacity⌉.: Vyberte směs věcí a kolik jich zabalit (a u polovin a drobků největší drobek); sledujte, jak next fit, first fit a first fit decreasing plní své koše vedle sebe proti dolní mezi ⌈Σ velikost / kapacita⌉.

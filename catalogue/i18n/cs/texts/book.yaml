@@ -261,7 +261,7 @@ texts:
   "{0}: {1} values": "{0}: hodnot {1}"
   index: pořadí
   "{0}: {1} points": "{0}: bodů {1}"
-  "{0}: {1} by {2} values": "{0}: {1} krát {2} hodnot"
+  "{0}: {1} by {2} values": "{0}: {1} krát {2} {2?hodnota|hodnoty|hodnot|hodnoty}"
   "{0}: {1} × {2}, from {3} to {4}": "{0}: {1} × {2}, od {3} do {4}"
   The value: Hodnota
   printed: vypsáno

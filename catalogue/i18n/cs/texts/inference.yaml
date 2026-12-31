@@ -4,6 +4,18 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "walked": "průchod"
+  "kept": "ponechané"
+  "nominal": "jmenovitá"
+  "chance": "náhoda"
+  "conflict K": "konflikt K"
+  "before": "před"
+  "after": "po"
+  "stability": "stabilita"
+  "lower 2 SE": "dolní 2 SE"
+  "upper 2 SE": "horní 2 SE"
+  "statistic": "statistika"
+  "threshold λ": "práh λ"
   "{0} (above 0.1: watch)": "{0} (nad 0,1: sledovat)"
   "{0} (frozen)": "{0} (ustálené)"
   Cells changed by hand: Ručně změněná políčka
@@ -154,10 +166,10 @@ texts:
   "{0}: {1} events, {2} none": "{0}: událost {1}×, bez události {2}×"
   Experiments: Pokusy
   Mean {0} width: Průměrná šířka, {0}
-  "{0} intervals covering": "{0} intervaly, které hodnotu pokryly"
+  "{0} intervals covering": "{0} {0?interval, který hodnotu pokryl|intervaly, které hodnotu pokryly|intervalů, které hodnotu pokryly}"
   Bootstrap standard error: Bootstrapová směrodatná chyba
   Exponential: Exponenciální
-  Latest {0} intervals against the population mean (tick): Poslední {0} intervaly proti průměru populace (značka)
+  "Latest {0} intervals against the population mean (tick)": "{0?Poslední|Poslední|Posledních} {0} {0?interval|intervaly|intervalů} proti průměru populace (značka)"
   Log-normal (skewed): Logaritmicko-normální (zešikmená)
   Means of the resamples of your sample; the {0} percentile interval shaded: Průměry převzorkování vašeho výběru; {0} percentilový interval je vybarvený
   Means of the resamples; the {0} percentile interval shaded: Průměry převzorkování; {0} percentilový interval je vybarvený
@@ -237,7 +249,7 @@ texts:
   Verdict as given: Verdikt, jak je dán
   Verdict stability as runs accumulate: Stabilita verdiktu, jak přibývají běhy
   as given: jak je dán
-  flips {0} percentage points more often when it fails: když selže, verdikt se obrátí o {0} procentních bodů častěji
+  "flips {0} percentage points more often when it fails": "když selže, verdikt se obrátí o {0} {0?procentní bod|procentní body|procentních bodů|procentního bodu} častěji"
   not supported: nepodpořeno
   not supported (log-odds {0}): nepodpořeno (logaritmická šance {0})
   share of runs agreeing: podíl běhů, které souhlasí
@@ -330,8 +342,8 @@ texts:
   Value at risk {0}%: Hodnota v riziku {0}%
   Your losses; the worst {0}% shaded: Vaše ztráty; nejhorších {0}% vybarvených
   expected shortfall: očekávaná ztráta v chvostu
-  from {0} batches of about {1} losses, as if they were independent: z {0} dávek asi po {1} ztrátách, jako by byly nezávislé
-  from {0} batches of {1} runs: z {0} dávek po {1} bězích
+  "from {0} batches of about {1} losses, as if they were independent": "z {0} {0?dávky|dávek|dávek} asi po {1} {1?ztrátě|ztrátách|ztrátách}, jako by byly nezávislé"
+  "from {0} batches of {1} runs": "z {0} {0?dávky|dávek|dávek} po {1} {1?běhu|bězích|bězích}"
   loss: ztráta
   "not shown: a batch's tail holds only {0} losses (fewer than {1})": "neukazuje se: chvost dávky drží ztrát jen {0} (méně než {1})"
   simulated losses: simulované ztráty
@@ -346,6 +358,7 @@ texts:
   volume: objem
   price: cena
 same:
+  - "ROC"
   - anti
   - '{successes, failures, prior?: "flat" | "jeffreys" | "sceptical" | "hopeful" | [a, b], credible?: 0.8 | 0.9 | 0.95 | 0.99, cells?: 100 | 200 | 400}'
   - Bel {0}, Pl {1}

@@ -218,6 +218,15 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
         for (const p of strip(node.value).properties) walk(p.value ?? p, true);
         return;
       }
+      // the axes of a chart, { chart: { x: 'row', y: 'operations' } }, and the names beside a table's rows
+      if (k === 'chart' && strip(node.value)?.type === 'ObjectExpression') {
+        for (const p of strip(node.value).properties) if (/^[xy]$/.test(p.key?.name)) walk(p.value, true); else walk(p, false);
+        return;
+      }
+      if (/^(?:rowLabels|colLabels|rowNames|columns|legend|series|lanes|rowHead|colHead)$/.test(k) && strip(node.value)?.type === 'ArrayExpression') {
+        for (const x of strip(node.value).elements) walk(x, text(strip(x)) !== null);
+        return;
+      }
       walk(node.value, SHOWN.has(k));
       return;
     }
@@ -226,7 +235,7 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
       const name = c?.name ?? c?.property?.name ?? '';
       walk(node.callee, false);
       if (MACHINE_CALLS.test(name)) { for (const a of node.arguments) if (/Function/.test(strip(a)?.type ?? '')) walk(a, false); return; }
-      node.arguments.forEach((a, i) => walk(a, (name === 'h' && i >= 2) || (/^(fillText|text)$/.test(name) && i === 0) || (name === 'setAttribute' && i === 1 && SHOWN.has(text(node.arguments[0]))) || (name === 'stat' && i === 0) || (name === 'add' && i === 0 && /meter/i.test(strip(c.object)?.name ?? strip(c.object)?.property?.name ?? ''))));
+      node.arguments.forEach((a, i) => walk(a, (name === 'h' && i >= 2) || (/^(?:point|setSeries|plot|series)$/.test(name) && i === 0) || (/^(?:mark|bar|state)$/.test(name) && i === 1) || (name === 'caption' && i === 2) || (/^(fillText|text)$/.test(name) && i === 0) || (name === 'setAttribute' && i === 1 && SHOWN.has(text(node.arguments[0]))) || (name === 'stat' && i === 0) || (name === 'add' && i === 0 && /meter/i.test(strip(c.object)?.name ?? strip(c.object)?.property?.name ?? ''))));
       return;
     }
     if (node.type === 'AssignmentExpression') {
@@ -316,7 +325,7 @@ export function readTexts(root, locale) {
 }
 export const readOwed = (s) => s.split('\n').filter((l) => l && !l.startsWith('#'));
 
-export const TEXT_CODES = ['missing', 'orphan', 'untranslated', 'holes', 'owed-paid', 'owed-orphan', 'owed-grew', 'figures', 'raw-value'];
+export const TEXT_CODES = ['missing', 'orphan', 'untranslated', 'holes', 'owed-paid', 'owed-orphan', 'owed-grew', 'figures', 'raw-value', 'uncounted'];
 const holes = (s) => new Set([...s.matchAll(/\{(\d+)(?:\?[^}]*)?\}/g)].map((m) => m[1]));
 const context = (key) => key.replace(/@[a-z]+$/, '');
 
@@ -344,6 +353,7 @@ export function judgeTexts(want, { texts, same, owed, also = new Map() }, { loca
     if (to === k) out.push({ code: 'untranslated', where: file, message: `${JSON.stringify(k)} is the English text; list it under same if it is the same word` });
     const a = holes(k); const b = holes(to);
     if ([...a].some((x) => !b.has(x)) || [...b].some((x) => !a.has(x))) out.push({ code: 'holes', where: file, message: `${JSON.stringify(k)} and its translation fill in different values` });
+    if (locale === 'cs' && uncounted(k, to)) out.push({ code: 'uncounted', where: file, message: `${JSON.stringify(k)} counts, and its translation has one form for every number; write {0?one|two to four|more}` });
     out.push(...judgeFigures(k, to, file, locale));
   }
   for (const k of also.keys()) if (!has(k)) out.push({ code: 'orphan', where: TEXTS_DIR(locale), message: `${JSON.stringify(k)} is listed under also and has no translation` });
@@ -495,25 +505,29 @@ export const shape = (s) => s.replace(/\d+(?:[.,\u00a0]\d+)*/g, '#');
  * What a page showed in English against the lists: a text is owed by name (OWED_FILE, its values
  * filled in) or by shape (SHOWN_FILE); every other one is refused.
  */
-export function judgeShown(seen, { owed, shown, prose = '' }) {
+export function judgeShown(seen, { owed, shown, prose = '' }, foreign = english) {
   const names = new Say(Object.fromEntries(owed.map((k) => [k, `${k}\u200b`])));
   const shapes = new Set(shown);
   const plain = (t) => t.replace(/[`*]/g, '').trim();
   // a caption may name what it shows first, "Zkusit: <title>"
   const ofProse = (t) => prose.includes(plain(t)) || (t.includes(': ') && prose.includes(plain(t.slice(t.indexOf(': ') + 2))));
-  return seen.filter(({ text }) => !text.replace(/^[✓✗●•▶→:] /u, '').split(' · ').every((t) => !english(t) || ALIKE.some(([form]) => form.test(t)) || (prose && ofProse(t)) || names.say(t) !== undefined || shapes.has(shape(t))));
+  return seen.filter(({ text }) => !text.replace(/^[✓✗●•▶→:] /u, '').split(' · ').every((t) => !foreign(t) || ALIKE.some(([form]) => form.test(t)) || (prose && ofProse(t)) || names.say(t) !== undefined || shapes.has(shape(t))));
 }
+
+/** What a canvas drew without a translation, a short label too, and no list knows: `seen` are the lookup's own records. */
+export const judgeDrawn = (seen, lists, alike) => judgeShown(judgeAlike(seen, seen, alike), lists, () => true);
 
 export const NAMES_FILE = 'shown-names.txt';
 /** Texts that read alike in both languages by their form, each with its reason. */
 const ALIKE = [
   [/^\(?(?=\S*[\w$][._/:@]\w)[^\s()]+\)?(?: v\d+\)?)?$/, 'a file, an address or an id'],
-  [/^[a-z]+(?:_[a-z0-9]+)+$|^[0-9a-f]{12,}$|^(?=[a-f]*\d)[0-9a-f]{7}$/, 'an identifier, a digest or a commit'],
+  [/^[a-z]+(?:_[a-z0-9]+)+$|^[0-9a-f]{12,}$|^[0-9A-F]{12,}$|^(?=[a-f]*\d)[0-9a-f]{7}$/, 'an identifier, a digest or a commit'],
   [/^(?:GET|POST) https?:\S+$|^\w+(?:\/\w+)?(?:, \w+(?:\/\w+)?)*, \w+\/\w+$/, 'a request, or the methods of a protocol'],
   [/^algoglyph \d+(?:\.\d+)+$/, 'the name and the version of the server'],
   [/^[\w.-]+ ❯$/, 'a prompt'],
   [/^(?:[a-zA-Z]\w* [\w./-]+, )*seed \d+$/, 'the parameters of a run, as its link names them'],
   [/^[^\p{L}\d]{0,3}\d[\d.,\s]*(?:[\p{L}%°µ/²³·]{0,3}|dBFS)$/u, 'a number and its unit'],
+  [/^[+−]\p{Ll}+$/u, 'an element that a replica adds or removes'],
   [/^\w = \w+(?:, \w = \w+)*$/, 'the values of variables'],
   [/^\w+<.*>$|^\S+ ← \S+ \(\w+\)$/, 'a type or a binding of the flow'],
   [/^(?:log|max|min|(?<!\p{L})\p{L}(?!\p{L})|[^\p{L}])+$/u, 'a formula'],
@@ -556,6 +570,14 @@ export function judgeAlike(seen, twin, { same, names }) {
   const alike = (t) => !worded(t) || names.has(t) || ALIKE.some(([form]) => form.test(t)) || known.say(t) !== undefined;
   return seen.filter(({ text }) => there.has(text) && !names.has(text) && !text.split(' · ').every(alike));
 }
+
+/** Nouns in the plural after a count, in the case of five and more: beside one or two they are wrong. */
+const MANY = /^(?:\p{L}+ů|buněk|hran|hodnot|položek|skupin|přihrádek|iterací|slov|těles|period|otáček|vrstev|řádek|kol|dávek)$/u;
+/** Before these a count of any size takes this form: "{0} z {1} vrcholů". */
+const ANY = /(?:^|\s)(?:z|ze|až|do|od|bez|kolem|dalších|všech) $/iu;
+/** Whether `key` counts something, "{0} poles", and its translation has one form for every number. */
+export const uncounted = (key, to) => [...to.matchAll(/\{(\d+)\}[ \u00a0](\p{L}+)/gu)].some((m) => MANY.test(m[2]) && !ANY.test(to.slice(0, m.index))
+  && new RegExp(`\\{${m[1]}\\} (?:\\p{Ll}+ )?\\p{Ll}{2,}(?:s|vertices)\\b`, 'u').test(key));
 
 /** The tables the site ships: area -> { English: translation }, `same` texts included so they are known. */
 export function tables(want, { texts, same, also = new Map() }) {

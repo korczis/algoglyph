@@ -606,6 +606,10 @@ Alpine.data('app', () => ({
   experiment: BOOKS.map((b) => ({ id: b.id, title: b.doc.title })).find((b) => b.id === 'pathfinding-laboratory'),
   nodeKey: '',
   currentId: '',
+  /** The plate the address names while its words load: the next arrow press counts from it. */
+  awaited: '',
+  /** The page the address names waits for its words. */
+  waiting: false,
   /** `<collection>/<vol>/<ch>/<fig>` on a figure page; the collection or chapter on its index. */
   figureKey: '',
   defs: [] as ParamDef[],
@@ -826,7 +830,7 @@ Alpine.data('app', () => ({
   pct(n: TaxNode): number { return Math.round((100 * n.live) / Math.max(1, n.live + n.planned)); },
 
   neighbour(offset: number): Entry {
-    const i = LIVE.findIndex((p) => p.id === this.currentId);
+    const i = LIVE.findIndex((p) => p.id === (this.awaited || this.currentId));
     return LIVE[(Math.max(0, i) + offset + LIVE.length) % LIVE.length];
   },
 
@@ -895,10 +899,15 @@ Alpine.data('app', () => ({
     const areas = LANG === 'en' ? [] : routeAreas(r);
     // a table that comes after the wait still turns the page's texts and the ones Alpine holds
     for (const area of areas) void loadTexts(area).then(() => { this.tables += 1; });
-    if (areas.every((x) => wordsHere.has(x))) this.show(r);
+    const here = areas.every((x) => wordsHere.has(x));
+    this.waiting = !here;
+    this.awaited = !here && r.view === 'plate' ? r.id : '';
+    if (here) this.show(r);
     else void wordsOf(areas).then(() => { if (turn === routeTurn) this.show(r); });
   },
   show(r: ReturnType<typeof parseRoute>) {
+    this.waiting = false;
+    this.awaited = '';
     // another list opens at its top, however far down the page the link was; Back and Forward come to
     // an entry this page has already marked, and return to the place the reader left
     const list = r.view === 'browse' ? `browse ${r.key} ${r.facet ?? ''} ${!!r.collection}` : '';

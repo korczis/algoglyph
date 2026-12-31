@@ -21,6 +21,19 @@ same:
   - "params: {0}"
   - "{places: [{id, x, y}], demands: [{id, from, to, cargo, volume, payment, td1, td2, two_way?, production_cost?}], modes: [{mode, build_per_tile, terminal, vehicle?: {name, price, running_per_year, capacity, speed_kmh}, vehicles?: {"
 texts:
+  "frontier": "fronta"
+  "groups": "skupiny"
+  "tasks": "úkoly"
+  "marked": "označené"
+  "flow": "tok"
+  "pairs": "dvojice"
+  "swing": "výkyv"
+  "total": "celkem"
+  "distance": "vzdálenost"
+  "labels": "značky"
+  "modularity": "modularita"
+  "L1 change": "změna L1"
+  "unseen": "neviděné"
   "acyclic": "bez cyklů"
   Flags: Příznaky
   Every third edge carries one flag, the flags taken in turn; a path's labels are the flags of all its edges.: Každá třetí hrana nese jeden příznak, příznaky se střídají; označení cesty tvoří příznaky všech jejích hran.
@@ -111,8 +124,8 @@ texts:
   "The path costs differ: Dijkstra {0}, A* {1}.": "Ceny cest se liší: Dijkstra {0}, A* {1}."
   "With h = 0, A*'s priority g + h is just g, the cost so far: Dijkstra's priority. Both also try the neighbours in the same order and break ties the same way (first in, first out), so here they processed the same cells in the same order: {0} each.": "Při h = 0 je priorita A* g + h jen g, dosavadní cena, tedy priorita Dijkstrova algoritmu. Obě hledání také zkoušejí sousedy ve stejném pořadí a shody rozhodují stejně (kdo dřív přijde), proto tu zpracovala stejné buňky ve stejném pořadí: každé {0}."
   "Each processed {0}: to be sure there is no path a search must rule out every cell it can reach, and an estimate of the distance left cannot spare any of them.": "Každé zpracovalo {0}: aby si hledání bylo jisté, že cesta neexistuje, musí vyloučit každou dosažitelnou buňku a odhad zbývající vzdálenosti žádnou z nich neušetří."
-  the same {0} cells: stejných {0} buněk
-  "{0} and {1} cells": "{0} a {1} buněk"
+  "the same {0} cells": "{0?stejná|stejné|stejných} {0} {0?buňka|buňky|buněk}"
+  "{0} and {1} cells": "{0} a {1} {1?buňka|buňky|buněk|buňky}"
   "Both processed {0} cells: on this map the estimate let A* skip nothing.": "Obě zpracovala {0} {0?buňku|buňky|buněk}: na této mapě odhad algoritmu A* nic neušetřil."
   This is one map. How many cells an estimate saves depends on the walls, the goal and the estimate itself; change one and run again. The replay speed is a pace for watching, not a measurement of running time.: Toto je jedna mapa. Kolik buněk odhad ušetří, závisí na zdech, cíli i na odhadu samotném; něco změňte a spusťte to znovu. Rychlost přehrávání je tempo pro sledování, ne měření doby běhu.
   processed {0} · queue 99: zpracováno {0} · fronta 99
@@ -258,7 +271,7 @@ texts:
   Largest effective owner: Největší efektivní vlastník
   "vertex {0}: {1} % of vertex {2}": "vrchol {0}: {1} % vrcholu {2}"
   Not converged: Nezkonvergovalo
-  "still moving after {0} rounds, so the shares shown are not final: holdings that pass on 100 % or more round a cycle have no finite answer": "po {0} kolech se podíly ještě mění, zobrazené tedy nejsou konečné: podíly, které v cyklu předávají 100 % nebo víc za kolo, konečnou odpověď nemají"
+  "still moving after {0} rounds, so the shares shown are not final: holdings that pass on 100 % or more round a cycle have no finite answer": "po {0} {0?kole|kolech|kolech} se podíly ještě mění, zobrazené tedy nejsou konečné: podíly, které v cyklu předávají 100 % nebo víc za kolo, konečnou odpověď nemají"
   Hops k: Kroků k
   Newest ring: Nejnovější prstenec
   Discovery edges: Objevné hrany
@@ -315,7 +328,7 @@ texts:
   Labels in use: Použité značky
   Settled: Uzavřené
   after {0} rounds: po {0} {0?kole|kolech|kolech}
-  not within {0} rounds: ne během {0} kol
+  "not within {0} rounds": "ne během {0} {0?kola|kol|kol}"
   Leiden (greedy refinement): Leiden (hladové zjemnění)
   Modularity, sweep by sweep: Modularita průchod po průchodu
   Flow value (it stays while the cost falls): Velikost toku (zůstává, zatímco cena klesá)
@@ -366,7 +379,7 @@ texts:
   0 (target not reachable): 0 (cíl není dosažitelný)
   Path costs: Ceny cest
   "A* processed {0} cells, Dijkstra {1}: {2} fewer on this map. Dijkstra spreads out evenly in every direction; A* takes first the cells whose cost so far plus Manhattan distance to the goal is smallest, so cells pointing away from the goal wait, and many are never needed.": "A* zpracoval {0} {0?buňku|buňky|buněk}, Dijkstra {1}: na této mapě o {2} méně. Dijkstrův algoritmus se šíří do všech stran stejně; A* bere nejdřív buňky s nejmenším součtem dosavadní ceny a manhattanské vzdálenosti k cíli, takže buňky mířící pryč od cíle čekají a mnohé nejsou nikdy potřeba."
-  "Dijkstra processed {0} fewer cells here ({1} against {2}): on this grid the proof in algorithm.lean rules that out, so this result is a fault of the engine and worth reporting.": "Dijkstrův algoritmus tu zpracoval o {0} buněk méně ({1} proti {2}): na této mřížce to důkaz v algorithm.lean vylučuje, takže je tento výsledek chyba enginu a stojí za nahlášení."
+  "Dijkstra processed {0} fewer cells here ({1} against {2}): on this grid the proof in algorithm.lean rules that out, so this result is a fault of the engine and worth reporting.": "Dijkstrův algoritmus tu zpracoval o {0} {0?buňku|buňky|buněk} méně ({1} proti {2}): na této mřížce to důkaz v algorithm.lean vylučuje, takže je tento výsledek chyba enginu a stojí za nahlášení."
   a non-negative integer: nezáporné celé číslo
   blocked must list [x, y] tiles: blocked musí vypisovat políčka [x, y]
   blocked[{0}] must be [x, y] inside the map: blocked[{0}] musí být [x, y] uvnitř mapy

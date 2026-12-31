@@ -459,10 +459,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const self = `#/p/${opts.id}`;
     const link = linker(names, { self, ids: CATALOGUE.entries.map((x) => x.id) });
     // a file is shown in the language it is written in
-    preview.lang = /\bcs\.md$/.test(t.path) ? 'cs' : 'en';
-    preview.translate = false;
-    preview.innerHTML = renderDoc(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` }).html;
-    if (t.path === data?.plate.docs) preview.append(citedSection());
+    const doc = h('div', { 'data-ide-doc': '', lang: /\bcs\.md$/.test(t.path) ? 'cs' : 'en', translate: 'no' });
+    doc.innerHTML = renderDoc(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` }).html;
+    preview.replaceChildren(doc, ...(t.path === data?.plate.docs ? [citedSection()] : [])); // what the page adds is in the page's language
     void renderFigures(preview);
     preview.querySelectorAll<HTMLAnchorElement>('[data-heading-link]').forEach((a) => a.addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -483,7 +482,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     if (cited.length) {
       out.append(h('ul', {}, ...cited.map(({ c, s }) => {
         const label = `${s!.author ? `${s!.author}, ` : ''}${s!.title}${s!.year ? ` (${s!.year})` : ''}${c.ref ? `, ${c.ref}` : ''}`;
-        return h('li', { 'data-ide-source': c.id }, s!.url ? h('a', { href: s!.url, target: '_blank', rel: 'noopener' }, label) : label);
+        return h('li', { 'data-ide-source': c.id, lang: 'en', translate: 'no' }, s!.url ? h('a', { href: s!.url, target: '_blank', rel: 'noopener' }, label) : label);
       })));
     }
     const rel = e.links.filter((l) => entry(l.to));

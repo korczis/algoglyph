@@ -4,6 +4,20 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "0 bits damaged in reception; CRC remainder 0; the other report is {0} s old, past the {1} s pairing limit": "příjmem poškozené bity: 0; zbytek CRC 0; druhé hlášení je {0} s staré, limit párování je {1} s"
+  "time →": "čas →"
+  "zero-padded": "doplněno nulami"
+  "z-plane": "rovina z"
+  "o zeros x poles": "o nuly x póly"
+  "band": "pásmo"
+  "high": "horní"
+  "low": "dolní"
+  "position": "poloha"
+  "sent": "vysláno"
+  "got": "přijato"
+  "cut": "řez"
+  "cubic": "kubická"
+  "roll-off {0}": "rozšíření {0}"
   "{0} at f = {1}": "{0} při f = {1}"
   "{0} Hz, bin {1}": "{0} Hz, pásmo {1}"
   "{0} kHz, bin {1}": "{0} kHz, pásmo {1}"
@@ -1438,6 +1452,7 @@ texts:
   Analysis window W: Okno analýzy W
   Second harmonic strength: Síla druhé harmonické
 same:
+  - "Blackman-Harris"
   - (4 · N · log₂ N + 6 · N) / (N - t + 1)
   - Roll-off
   - n · log₂ f

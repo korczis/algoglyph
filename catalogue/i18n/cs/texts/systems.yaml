@@ -4,6 +4,42 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "up": "běží"
+  "degraded": "zhoršená"
+  "writing": "zapisuje"
+  "repairing": "opravuje se"
+  "tampered": "pozměněný"
+  "follower": "následovník"
+  "bursting": "v náporu"
+  "timeout": "vypršel čas"
+  "converged": "shoda"
+  "clients · lockstep": "klienti · současně"
+  "server · lockstep": "server · současně"
+  "clients · jitter": "klienti · s rozptylem"
+  "server · jitter": "server · s rozptylem"
+  "down": "výpadek"
+  "back": "opět běží"
+  "client": "klient"
+  "breaker": "jistič"
+  "dependency": "závislost"
+  "storage": "úložiště"
+  "replica A": "replika A"
+  "replica B": "replika B"
+  "auditor": "kontrolor"
+  "tamper e{0}": "zásah do e{0}"
+  "leader T{0}": "vedoucí T{0}"
+  "crash": "pád"
+  "slots": "místa"
+  "limiter": "omezovač"
+  "backend": "služba"
+  "writes": "zápisy"
+  "requests": "požadavky"
+  "pages": "stránky"
+  "timestamp": "časová značka"
+  "term": "období"
+  "workers": "pracovníci"
+  "offered": "nabídnuto"
+  "admitted": "přijato"
   Admitted: Přijato
   Audit found the break at entry: Audit našel porušení v záznamu
   Audits: Audity
@@ -128,7 +164,7 @@ texts:
   Requests sent: Odeslané požadavky
   Resource units: Jednotky zdroje
   Run length (s): Délka běhu (s)
-  Run {0} months: Provozovat {0} měsíců
+  "Run {0} months": "Provozovat {0} {0?měsíc|měsíce|měsíců|měsíce}"
   Server capacity (requests per 100 ms): Kapacita serveru (požadavků za 100 ms)
   Session timeouts: Vypršené relace
   Sessions started: Zahájené relace
@@ -279,7 +315,7 @@ texts:
   loan_step must be a positive amount (openttd://companies loan_step): loan_step musí být kladná částka (openttd://companies loan_step)
   max_loan must be a non-negative number: max_loan musí být nezáporné číslo
   the input must be an object {actions, cash, loan?, max_loan?}: vstup musí být objekt {actions, cash, loan?, max_loan?}
-  the plan would take more than {0} presses: plán by potřeboval víc než {0} stisků
+  "the plan would take more than {0} presses": "plán by potřeboval víc než {0} {0?stisk|stisky|stisků}"
   "{0} comes after {1}, which is not an action of the plan": "{0} čeká na {1}, což není akce plánu"
   "{0}: a {1} action needs its step or the game's loan_step to know what one press moves": "{0}: akce {1} potřebuje svůj step nebo loan_step ze hry, aby bylo jasné, kolik jeden stisk přesune"
   "{0}: amount {1} is not a whole number of steps of {2}": "{0}: amount {1} není celý počet kroků po {2}"

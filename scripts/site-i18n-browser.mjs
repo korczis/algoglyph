@@ -14,6 +14,7 @@
 // after a link (src/main.ts wordsOf); one served later than the page waits is the control.
 //   --plates opens every live plate, not one of every wing
 // AUDIT_COVERAGE=<folder> records what the pages ran (scripts/coverage.mjs).
+//   --waits tries only what happens while the words load
 //   --shown judges the texts only: with --url it reads a dev server, which has the app and no static page
 // SHOTS=<folder> keeps a screenshot of each step; --owe writes owed-shown.txt from what was met.
 import { createServer } from 'node:http';
@@ -21,7 +22,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { loadCatalogue } from './lib/catalogue.mjs';
-import { entryProse, judgeAlike, judgeShown, OWED_FILE, packageTexts, readOwed, shape, SHOWN_FILE, TEXTS_DIR } from './lib/say.mjs';
+import { entryProse, judgeAlike, judgeDrawn, judgeShown, OWED_FILE, packageTexts, readOwed, shape, SHOWN_FILE, TEXTS_DIR } from './lib/say.mjs';
+import { settled as still } from './lib/settled.mjs';
 import { alikeOf } from './lib/site-twins.mjs';
 import { mainRoutes } from './lib/site-files.mjs';
 import { readLocale, readUi } from './lib/site-i18n.mjs';
@@ -132,9 +134,11 @@ const readEnglish = () => {
     const text = walk.currentNode.data.replace(/\s+/g, ' ').trim();
     if (is(text) && !el.closest(leave) && el.checkVisibility()) out.push({ text, where: 'dom' });
   }
-  for (const [text, where] of globalThis.__ALGOGLYPH_SAY__?.missing ?? []) if (where === 'canvas' && is(text)) out.push({ text, where });
   return out;
 };
+
+/** In the page: every text a canvas drew and the lookup had no translation for, a short label too. */
+const readDrawn = () => [...globalThis.__ALGOGLYPH_SAY__?.missing ?? []].filter(([, where]) => where === 'canvas').map(([text, where]) => ({ text, where }));
 
 /** In the page: every visible text and accessible name, a single word too. */
 const readTold = () => {
@@ -148,11 +152,7 @@ const readTold = () => {
   return [...out.values()];
 };
 /** What `read` finds once two looks in a row find as much. */
-const settled = async (page, read) => {
-  let seen = [];
-  for (let last = -1, i = 0; i < 12 && last !== seen.length; i++) { last = seen.length; await page.waitForTimeout(1200); seen = await page.evaluate(read); }
-  return seen;
-};
+const settled = (page, read) => still(() => page.evaluate(read), () => page.waitForTimeout(1200));
 
 const SEARCH = 'input[type="search"]:visible';
 const LATE_MS = 2500;
@@ -196,6 +196,53 @@ async function flash() {
   console.log(`site-i18n-browser: ${pages.length * 2} pages watched while their words were late, ${looks} looks`);
 }
 
+/** A reader who goes on while the words load, a table that fails once, and what the page adds to a document. */
+async function waits() {
+  const open = async (route, on) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+    if (on) await context.route('**/cs/texts/**', on);
+    const page = await context.newPage();
+    await cover(page);
+    await page.goto(`${site}cs/${route}`, { timeout: 120000 });
+    await page.waitForFunction(() => globalThis.__ALGOGLYPH_SAY__ && document.querySelector('main h1'), undefined, { timeout: 120000 });
+    return { page, close: async () => { await flush(page); await context.close(); } };
+  };
+  const at = (page) => page.evaluate(() => location.hash.split('?')[0]);
+  const still = async (page) => { await page.waitForFunction(() => document.querySelector('main').getAttribute('aria-busy') !== 'true', undefined, { timeout: 60000 }); await page.waitForTimeout(800); };
+  // two presses, one after the other has arrived, and two while the words are late: the same plate
+  const calm = await open('#/p/dijkstra?seed=7');
+  await still(calm.page);
+  for (const _ of [1, 2]) { const was = await at(calm.page); await calm.page.keyboard.press('ArrowRight'); await calm.page.waitForFunction((h) => !location.hash.startsWith(`${h}?`) && location.hash !== h, was, { timeout: 30000 }); await still(calm.page); }
+  const want = await at(calm.page);
+  await calm.close();
+  const late = await open('#/p/dijkstra?seed=7', async (r) => { await new Promise((done) => { setTimeout(done, r.request().url().endsWith('/dijkstra.json') ? 0 : LATE_MS); }); await r.continue().catch(() => undefined); });
+  await late.page.waitForTimeout(LATE_MS + 1500);
+  await still(late.page);
+  for (const _ of [1, 2]) { await late.page.keyboard.press('ArrowRight'); await late.page.waitForTimeout(300); }
+  const told = await late.page.waitForFunction(() => { const p = document.querySelector('[data-page-loading]'); return p?.checkVisibility({ visibilityProperty: true }) && document.querySelector('main').getAttribute('aria-busy') === 'true' && p.textContent; }, undefined, { timeout: LATE_MS }).then((v) => v.jsonValue(), () => '');
+  if (!/[ěščřžýáíéů]/i.test(told)) failures.push(`a page whose words are late does not say in Czech that it loads: "${told}"`);
+  await late.page.waitForTimeout(LATE_MS);
+  await still(late.page);
+  if (await at(late.page) !== want) failures.push(`two presses of the arrow while the words load lead to ${await at(late.page)}, not ${want}`);
+  if (await late.page.locator('[data-page-loading]').isVisible()) failures.push('the page still says it loads after it came');
+  await late.close();
+  // a table the server fails to give once comes with the same visit
+  let asked = 0;
+  const failing = await open('#/p/heapsort?seed=7', (r) => (r.request().url().endsWith('/p/heapsort.json') && (asked += 1) === 1 ? r.fulfill({ status: 503, body: '' }) : r.continue()));
+  const [own, ...others] = await Promise.all(['p/heapsort', 'plates', 'ide'].map(async (a) => (await fetch(`${site}cs/texts/${a}.json`)).json()));
+  const key = Object.keys(own).find((k) => !k.startsWith('@') && !k.includes('{') && k.length > 40 && !others.some((o) => k in o)); // a sentence only this table says
+  await failing.page.waitForFunction((k) => globalThis.__ALGOGLYPH_SAY__.own(k) !== undefined, key, { timeout: 20000 }).catch(() => failures.push(`a table that answered 503 once was not asked for again (${asked} request)`));
+  await failing.close();
+  // the document stays in its own language, the section the page adds to it does not
+  const ide = await open('#/ide/dijkstra');
+  await ide.page.waitForSelector('[data-ide-cited] h2', { timeout: 120000, state: 'attached' }).catch(() => undefined);
+  await ide.page.waitForTimeout(1500);
+  const heads = await ide.page.evaluate(() => [...document.querySelectorAll('[data-ide-cited] :is(h2, h3)')].map((x) => x.textContent));
+  if (heads.length < 2 || heads.some((t) => /^(Cited|Related)/.test(t))) failures.push(`the section of cited sources is headed ${JSON.stringify(heads)}`);
+  await ide.close();
+  console.log('site-i18n-browser: arrows while the words load, a table that fails once and the cited section were tried');
+}
+
 const PLANTED = 'This sentence was planted by the gate and is owed by nobody.';
 async function language() {
   const dir = join(process.cwd(), TEXTS_DIR('cs'));
@@ -226,15 +273,17 @@ async function language() {
     const seen = await settled(page, readEnglish);
     const told = await page.evaluate(readTold);
     read += 1;
-    for (const x of judgeShown(seen, lists)) met.set(`${x.where}\0${x.text}`, { ...x, route: r });
+    const drawn = await page.evaluate(readDrawn);
+    for (const x of [...judgeShown(seen, lists), ...judgeDrawn(drawn, lists, alike)]) met.set(`${x.where}\0${x.text}`, { ...x, route: r });
     if (r === '#/mcp') { // the control: one planted in the document and one drawn on a canvas are both met
-      await page.evaluate((t) => { const p = document.createElement('p'); p.textContent = t; document.body.append(p); document.createElement('canvas').getContext('2d').fillText(`${t} Drawn.`, 0, 0); }, PLANTED);
+      await page.evaluate((t) => { const p = document.createElement('p'); p.textContent = t; document.body.append(p); document.createElement('canvas').getContext('2d').fillText('Planted label', 0, 0); }, PLANTED);
       await page.waitForTimeout(200);
       await page.evaluate(() => { const b = document.createElement('button'); b.textContent = 'Plantedword'; b.title = 'Plantedname'; document.body.append(b); });
       const planted = (await page.evaluate(readTold)).filter((x) => x.text.startsWith('Planted'));
       if (judgeAlike(planted, planted, alike).length !== 2) failures.push('the negative control was not refused: one English word and one accessible name on both pages');
-      const got = new Set(judgeShown((await page.evaluate(readEnglish)).filter((x) => x.text.startsWith(PLANTED)), lists).map((x) => x.where));
-      for (const where of ['dom', 'canvas']) if (!got.has(where)) failures.push(`the negative control was not refused: an English sentence in the ${where}`);
+      const ours = (xs) => xs.filter((x) => x.text.startsWith('Planted label') || x.text.startsWith(PLANTED));
+      const got = new Set([...judgeShown(ours(await page.evaluate(readEnglish)), lists), ...judgeDrawn(ours(await page.evaluate(readDrawn)), lists, alike)].map((x) => x.where));
+      for (const where of ['dom', 'canvas']) if (!got.has(where)) failures.push(`the negative control was not refused: English in the ${where}`);
     }
     const before = new URL(page.url());
     const to = page.locator('[data-lang-switch] [data-lang="en"]').first();
@@ -269,7 +318,7 @@ async function language() {
   console.log(`site-i18n-browser: ${read} Czech pages read, ${met.size} English text(s) beyond the lists`);
 }
 
-try { if (!args.includes('--shown')) await Promise.all([390, 1280].map(at)); await flash(); await language(); } catch (e) { failures.push(String(e.message).split('\n')[0]); } finally { await browser.close(); server?.close(); server?.closeAllConnections(); }
+try { if (!args.includes('--shown') && !args.includes('--waits')) await Promise.all([390, 1280].map(at)); await waits(); if (!args.includes('--waits')) { await flash(); await language(); } } catch (e) { failures.push(String(e.message).split('\n')[0]); } finally { await browser.close(); server?.close(); server?.closeAllConnections(); }
 for (const f of failures) console.error(`FAIL ${f}`);
 console.log(`site-i18n-browser: ${failures.length} finding(s)`);
 process.exit(failures.length ? 1 : 0);

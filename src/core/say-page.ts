@@ -4,7 +4,7 @@
 // Left alone: what a reader wrote, code, and whatever says translate="no" (data, names, titles of
 // works). A text without a translation stays in English and says so (lang="en"), for a screen reader.
 import { BASE, LANG } from './base';
-import { english, Say, setPage, tidy, type Texts, worded } from './say';
+import { drawnByP5, english, Say, setPage, tidy, type Texts, worded } from './say';
 
 const LEAVE = 'script,style,noscript,template,code,pre,kbd,samp,textarea,[contenteditable="true"],.cm-editor,[translate="no"],[lang="en"]:not([data-say-en])';
 const ATTRIBUTES = ['aria-label', 'aria-description', 'aria-roledescription', 'title', 'placeholder', 'alt', 'label'];
@@ -84,7 +84,7 @@ export function holdCanvas(say: Say, proto: Draws): void {
   for (const name of ['fillText', 'strokeText', 'measureText'] as const) {
     const was = proto[name] as (this: Draws, t: string, ...rest: number[]) => unknown;
     (proto as unknown as Record<string, unknown>)[name] = function (this: Draws, t: string, ...rest: number[]) {
-      return was.call(this, say.say(tidy(String(t)), 'canvas') ?? t, ...rest);
+      return was.call(this, (drawnByP5() ? undefined : say.say(tidy(String(t)), 'canvas')) ?? t, ...rest);
     };
   }
 }
@@ -112,14 +112,27 @@ export function holdAll(texts: Texts = page.__ALGOGLYPH_TEXTS__ ?? {}, summaries
   return say;
 }
 
+/** Pauses before a table is asked for again, after an answer that says nothing about it (a 503, a cut connection). */
+export const AGAIN_MS = [400, 1600];
+async function table(area: string, pauses: readonly number[]): Promise<Texts | undefined> {
+  try {
+    const r = await fetch(`${BASE}${LANG}/texts/${area}.json`);
+    if (r.status === 404) return undefined; // an area without a table of its own
+    if (!r.ok) throw new Error(`${r.status}`);
+    return await r.json() as Texts;
+  } catch (e) {
+    if (!pauses.length) throw e;
+    await new Promise((done) => { setTimeout(done, pauses[0]); });
+    return table(area, pauses.slice(1));
+  }
+}
+
 /** The table of a screen or of one algorithm, once; the page shows its words as soon as it is here. */
-export function loadTexts(area: string): Promise<void> {
+export function loadTexts(area: string, pauses: readonly number[] = AGAIN_MS): Promise<void> {
   let job = asked.get(area);
   if (!job) {
-    job = fetch(`${BASE}${LANG}/texts/${area}.json`).then(async (r) => {
-      if (!r.ok) return; // an area without a table of its own
-      const table = await r.json() as Texts;
-      if (held) { take(area, table, held.say, tell); held.again(); }
+    job = table(area, pauses).then((texts) => {
+      if (texts && held) { take(area, texts, held.say, tell); held.again(); }
     }).catch(() => { asked.delete(area); }); // offline: English, and asked for again with the next visit
     asked.set(area, job);
   }

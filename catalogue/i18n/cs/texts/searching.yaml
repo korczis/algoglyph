@@ -51,7 +51,7 @@ texts:
   Mean probes, all searches: Průměr pokusů, všechna hledání
   Mean probes, last {0}: Průměr pokusů, posledních {0}
   Probes of the search shown: Pokusy zobrazeného hledání
-  Mean probes over the last {0} searches: Průměr pokusů za posledních {0} hledání
+  "Mean probes over the last {0} searches": "Průměr pokusů za {0?poslední|poslední|posledních} {0} hledání"
   Mean probes: Průměr pokusů
   Keys to hold: Klíčů k uložení
   Chance to rise a level: Pravděpodobnost postupu o úroveň

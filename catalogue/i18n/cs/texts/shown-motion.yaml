@@ -4,6 +4,12 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "UP": "NAHOŘE"
+  "DOWN": "DOLE"
+  "hips": "boky"
+  "trunk": "trup"
+  "forearm": "předloktí"
+  "back-dated": "zpětně určený"
   "hips {0}": "boky {0}"
   "trunk {0}": "trup {0}"
   "upper arm {0}": "paže {0}"

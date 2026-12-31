@@ -3,7 +3,17 @@ locale: cs
 provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
+also:
+  - "rounds"
+  - "passes"
 texts:
+  "stack {0}": "sloupec {0}"
+  "{0} flips": "{0} {0?otočení|otočení|otočení|otočení}"
+  "sorted, burnt sides down": "seřazeno, spálenou stranou dolů"
+  "shuffles per run": "zamíchání na běh"
+  "swaps per run": "prohození na běh"
+  "array: survivors compacted to the front": "pole: přeživší sražené dopředu"
+  "partitions": "rozdělení"
   "{0} flips, in order, every burnt side down (checked)": "obratů {0}, seřazeno, každá připálená strana dole (ověřeno)"
   "flipping the top {0}": "otáčí se horních {0}"
   "{0} survivors, {1} comparisons, a sorted subsequence of the input (checked)": "přeživších {0}, porovnání {1}, seřazená podposloupnost vstupu (ověřeno)"

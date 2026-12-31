@@ -34,3 +34,7 @@ plus = the same word in both languages
 : y = top[0] x + top[1] x' + ... - low[1] y' - ... = a formula of the paper
 = sinh(asinh(1/e)/ = a formula of the paper
 to] = the columns of an edge, as the request names them
+NaN = the value of a number that is none, measured by the chart library
+id = the name of a table's column, as the exported file has it
+16-QAM = the name of a modulation
+noisy-OR = the name of a model

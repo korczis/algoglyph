@@ -30,7 +30,7 @@ export const kernel: StringKernel<'text', number[]> = {
     ops.row('in', ascii ? [...text] : input.map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')),
       { label: ascii ? 'Input' : 'Input, UTF-8 bytes in hex', w: ascii ? 1 : 2 });
     ops.list('out', [], { label: 'Codes out', lines: 2 });
-    ops.list('dict', [], { label: 'New phrases', lines: 3 });
+    ops.list('dict', [], { label: 'New phrases', data: true, lines: 3 });
     const dict = new Map<string, number>();
     for (let c = 0; c < 256; c++) dict.set(String.fromCharCode(c), c);
     const out: number[] = [];

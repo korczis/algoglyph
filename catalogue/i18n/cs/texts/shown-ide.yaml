@@ -18,7 +18,7 @@ texts:
   "{0}: declares the wasm functions the plate calls ({1})": "{0}: deklaruje funkce wasm, které tabule volá ({1})"
   Inferred from the reference request (: Odvozeno z referenčního požadavku (
   ), bounded by: ), v mezích podle
-  at most {0} items: nejvýše {0} položek
+  "at most {0} items": "nejvýše {0} {0?položka|položky|položek|položky}"
   Result of the reference request: Výsledek referenčního požadavku
   Run it: Spustit
   The package's own: Vlastní orákulum balíčku,

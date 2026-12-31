@@ -24,7 +24,7 @@ export const kernel: StringKernel<'documents', MinhashResult> = {
     const w = Math.max(1, Number(params.shingle ?? 3) || 3);
     // a cell's colour is a function of its minimum, so equal minima show as equal colours
     const sets = docs.map((d) => [...new Set(shingles(d.text, w).map(fnv1a))]);
-    ops.table('sig', docs.length, k, { label: 'Signatures', rowHead: docs.map((d) => `${d.id} ${d.outlet}`) });
+    ops.table('sig', docs.length, k, { label: 'Signatures', data: true, rowHead: docs.map((d) => `${d.id} ${d.outlet}`) });
     const sig = docs.map(() => new Array<number>(k).fill(0));
     for (const [r, set] of sets.entries()) {
       for (let h = 0; h < k; h++) {

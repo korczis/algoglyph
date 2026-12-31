@@ -4,6 +4,7 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "open a sub-expression": "začíná podvýraz"
   "waits: it starts past {0} and waits": "čeká: začíná až za {0} a čeká"
   Choose how many intervals, the seed of their order of arrival and whether to leave a gap; step arrival by arrival and watch each interval fall behind the covered prefix, extend it or wait past it, the prefix absorb what it reaches, and the answer turn true once.: Zvolte, kolik intervalů, semínko pořadí jejich příchodu a zda nechat mezeru; krokujte příchod po příchodu a sledujte, jak každý interval zapadne za pokrytý začátek, prodlouží ho, nebo za ním čeká, jak začátek pohltí, na co dosáhne, a jak se odpověď jednou změní na pravdu.
   A decision that waits for silence may count it only where every moment of the window was watched, and the reports of that watching arrive late and in any order.: Rozhodnutí, které čeká na ticho, ho smí započítat jen tam, kde se hlídal každý okamžik okna, a hlášení o tom hlídání přicházejí pozdě a v libovolném pořadí.

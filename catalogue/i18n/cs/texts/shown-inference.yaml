@@ -4,6 +4,7 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "P(effect)": "P(následek)"
   "event": "událost nastala"
   the row's input in its own unit: vstup řádku v jeho vlastní jednotce
   "{0} = v(all) − v(none) {1}": "{0} = v(všichni) − v(nikdo) {1}"
@@ -490,6 +491,8 @@ texts:
   Jump probability: Pravděpodobnost skoku
   Degrees of freedom: Stupně volnosti
 same:
+  - "Bel(H1)"
+  - "Pl(H1)"
   - ⌈log2 n⌉
   - AUC
 also:

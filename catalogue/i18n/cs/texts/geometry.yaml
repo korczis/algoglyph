@@ -45,7 +45,7 @@ texts:
   "{0} of {1} positions": "{0} z {1} poloh"
   Signed margin to a geofence: Odstup od geografické hranice se znaménkem
   ", largest shift {0} px": ", největší posun {0} px"
-  "settled: largest shift below ε after {0} steps{1}": "ustáleno: po {0} krocích{1} je největší posun pod ε"
+  "settled: largest shift below ε after {0} steps{1}": "ustáleno: po {0} {0?kroku|krocích|krocích}{1} je největší posun pod ε"
   "step budget reached: {0} steps{1}": "vyčerpán počet kroků: {0}{1}"
   "paused: relaxation per frame is 0": "pozastaveno: relaxace na snímek je 0"
   "not yet: {0} steps{1}": "ještě ne: kroků {0}{1}"
@@ -103,7 +103,7 @@ texts:
   visit an overlapping cell: navštiv překrývající se buňku
   query answered: dotaz zodpovězen
   Grid: Mřížka
-  "{0} × {1} cells of side {2}": "{0} × {1} buněk o straně {2}"
+  "{0} × {1} cells of side {2}": "{0} × {1} {1?buňka|buňky|buněk|buňky} o straně {2}"
   Hexagon radius: Poloměr šestiúhelníku
   Points binned: Zařazené body
   bin into the nearest hexagon centre: zařaď k nejbližšímu středu šestiúhelníku
@@ -142,7 +142,7 @@ texts:
   "iteration {0}: assign to the nearest centre": "iterace {0}: přiřaď k nejbližšímu středu"
   "iteration {0}: move each centre to its mean": "iterace {0}: posuň každý střed do průměru"
   "converged: no point changes cluster": "konvergováno: žádný bod nemění shluk"
-  "stopped at the cap of {0} iterations: points still change cluster": "zastaveno na stropu {0} iterací: body ještě mění shluk"
+  "stopped at the cap of {0} iterations: points still change cluster": "zastaveno na stropu {0} {0?iterace|iterací|iterací}: body ještě mění shluk"
   Inertia (sum of squared distances): Inercie (součet čtverců vzdáleností)
   Iterations to converge: Iterací ke konvergenci
   "{0}, stopped at the cap": "{0}, zastaveno na stropu"

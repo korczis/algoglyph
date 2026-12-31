@@ -209,7 +209,7 @@ texts:
   "sort the keys and the buffer, merge them in": "řazení klíčů a vyrovnávací paměti a jejich vlití"
   "sort/spill: every mapper sorts its output by (partition, key)": "sort/spill: každý mapper řadí svůj výstup podle (oddíl, klíč)"
   "sort: the framework sorts every reduce task's pairs by key; reduce = identity": "sort: systém řadí dvojice každé úlohy reduce podle klíče; reduce = identita"
-  "spawn {0} threads; thread i sleeps key - min = key - {1} ticks": "spuštění vláken, celkem {0}; vlákno i spí klíč - min = klíč - {1} tiků"
+  "spawn {0} threads; thread i sleeps key - min = key - {1} ticks": "spuštění vláken, celkem {0}; vlákno i spí klíč - min = klíč - {1} {1?tik|tiky|tiků|tiku}"
   "split {0}-bit keys into {1}-bit halves": "dělení klíčů po {0} bitech na poloviny po {1} bitech"
   "stable rotation partition by < pivot": "stabilní dělení rotacemi podle < pivot"
   "strand {0}": "pramen {0}"

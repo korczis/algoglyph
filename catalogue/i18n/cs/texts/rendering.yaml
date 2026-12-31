@@ -24,7 +24,7 @@ texts:
   tests against brute force: testy proti hrubé síle
   triangle tests / shadow ray: testy trojúhelníků / stínový paprsek
   "{0} % of N per ray": "{0} % z N na paprsek"
-  "{0} ({1} leaves, depth {2})": "{0} ({1} listů, hloubka {2})"
+  "{0} ({1} leaves, depth {2})": "{0} ({1} {1?list|listy|listů|listu}, hloubka {2})"
   (row {0} of {1}): (řádek {0} z {1})
   A lit box with a mirror and a glass ball: Osvětlená krabice se zrcadlovou a skleněnou koulí
   From bounce {0} a path survives with a chance set by its weight, and the survivors are weighted up.: Od odrazu {0} přežije cesta se šancí danou její vahou a přeživší dostanou větší váhu.

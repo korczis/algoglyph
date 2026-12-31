@@ -3,12 +3,16 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CATALOGUE, ENTRIES, entry, search, tellSummaries } from '../src/core/catalogue';
 import { type Inputs, saidInputs } from '../src/core/inputs';
-import { areasOf, cut, czechNumber, english, form, holdP5, said, Say, setPage } from '../src/core/say';
-import { holdCanvas, take, turned } from '../src/core/say-page';
+import { areasOf, cut, czechNumber, english, form, holdP5, said, Say, setPage, verbatim } from '../src/core/say';
+import { holdCanvas, loadTexts, take, turned } from '../src/core/say-page';
 import { wrapLines } from '../src/core/wrap';
+import { Board, drawBoard } from '../src/engines/string/board';
+import { trace, type StringKernel } from '../src/engines/string/trace';
+import type { PlateContext } from '../src/core/plate';
+import type p5 from 'p5';
 import { expectationText, setupText } from '../src/core/claims';
 // @ts-expect-error a plain module without types
 import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
@@ -17,7 +21,9 @@ import { heavyPlates, owners, PLATE_TEXTS_MAX, plateTables, plateWeights } from 
 // @ts-expect-error a plain module without types
 import { phases, rustTexts } from '../scripts/lib/rust-texts.mjs';
 // @ts-expect-error a plain module without types
-import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, ownerOf, judgeAlike, judgeDebt, judgeShown, judgeTexts, packageTexts, readDebt, readNames, readTags, readTexts, tagTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords } from '../scripts/lib/say.mjs';
+import { settled } from '../scripts/lib/settled.mjs';
+// @ts-expect-error a plain module without types
+import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, ownerOf, judgeAlike, judgeDebt, judgeDrawn, judgeShown, judgeTexts, packageTexts, readDebt, readNames, readTags, readTexts, tagTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords, uncounted } from '../scripts/lib/say.mjs';
 
 afterEach(() => setPage(null));
 const hard = '\u00a0';
@@ -200,7 +206,101 @@ describe('short forms round a word', () => {
   });
 });
 
+describe('one text after another', () => {
+  it('judges each text itself, whatever text of the same shape came before', () => {
+    const say = new Say({ '{0} · {1}': '{0} · {1}', 'queue {0}': 'fronta {0}', 'processed {0}': 'zpracováno {0}', 'processed {0} · queue {1}': 'zpracováno {0} · fronta {1}', '{0} ms, back-dated {1} ms': '{0} ms, zpětně {1} ms', '{0} of 3': '{0} ze 3', '{0} of {1}': '{0} z {1}', 'row{0}2': 'řada{0}2' });
+    const texts = ['processed 273 · queue 99', 'processed 5 · queue 7', '+12 ms, back-dated +3 ms', '+14 ms, back-dated -2 ms', '2 of 4', '2 of 3', '1 of 3', 'row12'];
+    const alone = texts.map((x) => new Say({ '{0} · {1}': '{0} · {1}', 'queue {0}': 'fronta {0}', 'processed {0}': 'zpracováno {0}', 'processed {0} · queue {1}': 'zpracováno {0} · fronta {1}', '{0} ms, back-dated {1} ms': '{0} ms, zpětně {1} ms', '{0} of 3': '{0} ze 3', '{0} of {1}': '{0} z {1}', 'row{0}2': 'řada{0}2' }).say(x));
+    expect(texts.map((x) => say.say(x))).toEqual(alone);
+    expect(alone.slice(0, 4)).toEqual(['zpracováno 273 · fronta 99', 'zpracováno 5 · fronta 7', '+12 ms, zpětně +3 ms', '+14 ms, zpětně -2 ms']);
+    expect(alone[7]).toBe('řada12');
+  });
+  it('gives the pathfinding and the reaction plates every one of their notes', () => {
+    const table = Object.fromEntries([...readTexts('.', 'cs').texts].map(([k, v]) => [k, (v as { to: string }).to]));
+    const say = new Say(table);
+    expect(say.say('processed 273 · queue 99')).toBe('zpracováno 273 · fronta 99');
+    expect(say.say('processed 5 · queue 7')).toBe('zpracováno 5 · fronta 7');
+    expect(say.say('firing +12 ms, back-dated +3 ms')).toMatch(/^sepnutí \+12 ms/);
+    expect(say.say('firing +14 ms, back-dated -2 ms')).toMatch(/^sepnutí \+14 ms/);
+  });
+  it('leaves the number of a section as it is', () => {
+    const say = new Say();
+    expect(say.say('§3.3')).toBeUndefined();
+    expect(say.say('3.3')).toBe('3,3');
+  });
+  it('turns 1,000 after 1.000 was written as 1,000', () => {
+    const say = new Say({ '{0} kHz': '{0} kHz', 'level {0}': 'úroveň {0}' });
+    expect([say.say('1.000'), say.say('1,000')]).toEqual(['1,000', '1\u00a0000']);
+    expect([say.say('1.000 kHz'), say.say('1,000 kHz')]).toEqual(['1,000 kHz', '1\u00a0000 kHz']);
+    expect([say.say('level 1.000'), say.say('úroveň 1,000')]).toEqual(['úroveň 1,000', undefined]);
+  });
+  it('gives a word after a number its form, before the number is read with a unit', () => {
+    const say = new Say({ '{0} bin': '{0} {0?přihrádka|přihrádky|přihrádek|přihrádky}', 'tone offset {0}': 'posun tónu {0}' });
+    expect(['1 bin', '5 bin', '0.25 bin', '2.5 Hz', 'tone offset 0.25 bin'].map((x) => say.say(x))).toEqual(['1 přihrádka', '5 přihrádek', '0,25 přihrádky', '2,5 Hz', 'posun tónu 0,25 přihrádky']);
+  });
+  it('finds a count with one form for every number, and leaves the ones a preposition governs', () => {
+    expect(uncounted('{0} poles', '{0} pólů')).toBe(true);
+    expect(uncounted('{0} poles', '{0} {0?pól|póly|pólů}')).toBe(false);
+    expect(uncounted('{0} of {1} vertices', '{0} z {1} vrcholů')).toBe(false);
+    expect([...readTexts('.', 'cs').texts].filter(([k, v]) => uncounted(k, (v as { to: string }).to)).map(([k]) => k)).toEqual([]);
+  });
+});
+
+describe('a table the server does not give', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const answers = (...status: number[]) => { let n = 0; const ask = vi.fn(async () => { const s = status[Math.min(n++, status.length - 1)]; return { ok: s === 200, status: s, json: async () => ({ 'Heap size': 'Velikost haldy' }) }; }); vi.stubGlobal('fetch', ask); return ask; };
+  it('is asked for again after a failure, at once and with the next visit, and once only when there is none', async () => {
+    const twice = answers(503, 200);
+    await loadTexts('test-503', [0]);
+    await loadTexts('test-503', [0]);
+    expect(twice).toHaveBeenCalledTimes(2);
+    const down = answers(503);
+    await loadTexts('test-down', [0]);
+    await loadTexts('test-down', [0]);
+    expect(down).toHaveBeenCalledTimes(4);
+    const none = answers(404);
+    await loadTexts('test-404', [0]);
+    await loadTexts('test-404', [0]);
+    expect(none).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('what the browser gate reads', () => {
+  it('waits for two looks alike, and does not take an empty first look for the end', async () => {
+    const looks = [[], ['a'], ['a', 'b'], ['a', 'b'], ['late']];
+    let n = 0;
+    expect(await settled(async () => looks[n++], async () => undefined)).toEqual(['a', 'b']);
+    let m = 0;
+    expect((await settled(async () => Array(m++).fill('x'), async () => undefined, 5))!.length).toBe(4);
+  });
+  it('finds a short English label on a canvas, and none a list knows', () => {
+    const alike = { same: ['{0} kHz'], names: new Map([['Dijkstra', 'a name']]) };
+    const seen = ['Planted label', 'Dijkstra', '5 kHz', 'back-dated'].map((text) => ({ text, where: 'canvas' }));
+    expect(judgeDrawn(seen, { owed: [], shown: [] }, alike).map((x: { text: string }) => x.text)).toEqual(['Planted label', 'back-dated']);
+    expect(judgeDrawn(seen, { owed: ['back-dated'], shown: ['Planted label'] }, alike)).toEqual([]);
+  });
+});
+
 describe('text on a canvas', () => {
+  it('turns a number once where p5 or a cut hands it to the canvas, and a line of a text is not missing', () => {
+    const say = new Say({ 'fast merge of parts': 'svižné slévání dat' });
+    const drawn: string[] = [];
+    const proto = { fillText: (t: string) => { drawn.push(t); }, strokeText: () => undefined, measureText: (t: string) => ({ width: t.length }) as TextMetrics };
+    holdCanvas(say, proto);
+    setPage(say);
+    const p = { text: (t: unknown) => { proto.fillText(String(t)); }, textWidth: (t: unknown) => String(t).length };
+    holdP5(p);
+    p.text('1.000');
+    p.text(1.5);
+    p.text(cut('2.000', () => true));
+    proto.fillText('1,000');
+    expect(drawn).toEqual(['1,000', '1,5', '2,000', '1\u00a0000']);
+    for (const l of wrapLines('fast merge of parts', 8, (s) => s.length)) proto.fillText(l);
+    expect([...say.missing.keys()]).toEqual([]);
+    p.text('Pick a start');
+    expect([...say.missing.keys()]).toEqual(['Pick a start']);
+    setPage(null);
+  });
   it('draws and measures the same words, and breaks a line in its own language', () => {
     const say = new Say({ 'Merge sort': 'Řazení sléváním' });
     const drawn: string[] = [];
@@ -230,6 +330,43 @@ describe('text on a canvas', () => {
     expect(cut('the other one here', fits(9), '…')).toBe('the othe…');
     expect(cut('abc', fits(0), '', 2)).toBe('ab');
     expect([...say.missing.keys()]).toEqual(['the other one here', 'abc']);
+  });
+  it('takes a declared word in lower case on a canvas, and leaves it in a page', () => {
+    const say = new Say({ Rounds: 'Kola' });
+    expect(say.say('rounds', 'canvas')).toBe('kola');
+    expect(say.say('rounds')).toBeUndefined(); // it may be a field of a contract
+    expect(say.say('n', 'canvas')).toBeUndefined();
+  });
+  it('knows the word a broken line begins with', () => {
+    const say = new Say({ 'depth of the queue': 'fronta a hloubka' });
+    setPage(say);
+    for (const l of wrapLines('depth of the queue', 9, (t) => t.length)) say.say(l, 'canvas');
+    expect([...say.missing.keys()]).toEqual([]);
+  });
+  it('draws the data of a board as it is and its texts in the language', () => {
+    const say = new Say({ Tokens: 'Slova', town: 'město', agree: 'shoda', 'drop titles': 'tituly pryč' });
+    setPage(say);
+    const drawn: string[] = [];
+    const proto = { text: (t: unknown) => { drawn.push(String(t)); }, textWidth: (t: unknown) => String(t).length };
+    holdP5(proto);
+    const p = new Proxy({}, { get: (_, k) => (k in proto ? proto[k as 'text'] : () => undefined) }) as p5;
+    const ctx = { fg: [0, 0, 0], bg: [255, 255, 255], palette: () => [[0, 0, 0], [255, 255, 255]] } as unknown as PlateContext;
+    const run = (data: boolean): string[] => {
+      const kernel = { counters: [['x', 'X']], input: 'names', run(ops: Parameters<StringKernel['run']>[0]) {
+        ops.list('tok', ['town'], { label: 'Tokens', data });
+        ops.table('t', 1, 1, { rowHead: ['town'], colHead: ['agree'], data });
+        ops.note(data ? 'town' : 'drop titles', data);
+      } } as unknown as StringKernel;
+      const b = new Board(trace(kernel, {} as never));
+      b.seek(1); drawn.length = 0;
+      drawBoard(p, ctx, b, 0, 0, 400, 300);
+      return drawn.filter((t) => /\p{L}/u.test(t));
+    };
+    expect(run(true).sort()).toEqual(['Slova', 'shoda', 'town', 'town', 'town']);
+    expect(run(false).sort()).toEqual(['Slova', 'město', 'město', 'shoda', 'tituly pryč']);
+    expect([...say.missing.keys()]).toEqual([]);
+    expect(verbatim(() => said('town'))).toBe('town');
+    expect(said('town')).toBe('město');
   });
   it('leaves p5 as it is on an English page', () => {
     const text = () => 1;
@@ -372,6 +509,9 @@ describe('the words of one plate', () => {
     }
     expect(held).toBeGreaterThan(15_000);
     expect(left).toEqual([]);
+    // names its module only holds, though another plate of the wing says or declares them
+    for (const k of ['low', 'band', 'high']) expect(keys('p/state-variable-filter').has(k), k).toBe(true);
+    expect(keys('p/one-euro-filter').has('filtered')).toBe(true);
     expect(heavyPlates(F, 'cs', PLATE_TEXTS_MAX)).toEqual([]);
     expect([...F.keys()].filter((f) => /texts\/(physics|sorting|graphs)\.json/.test(f))).toEqual([]);
   }, 180_000);
@@ -387,6 +527,9 @@ describe('the texts the code declares', () => {
     expect(of("const k = { counters: [['iter', 'Bearings']], names: { done: 'Matched' } }; meter?.add('Turns', n); set.add('left'); const R = { level: 'S-meter' };")).toEqual(['Bearings', 'Matched', 'S-meter', 'Turns']);
   });
   const of = (code: string) => [...declared(code)].sort();
+  it('reads the names a plate gives to its series, its marks, its lanes and the heads of a table', () => {
+    expect(of("ops.point('kept', 1, 2); ops.setSeries('before', p); net.mark(i, 'crash', 0.1); const k = { lanes: ['client', 'breaker'] }; ops.table('w', 1, 2, { colHead: ['agree', 'm'] });")).toEqual(['agree', 'before', 'breaker', 'client', 'crash', 'kept']);
+  });
   it('reads the names a run counts under and the values of a readout, and no code of a choice', () => {
     expect(of("export const FRAME = 'Frames'; const TOP = 'x1'; const Low = 'Lower';")).toEqual(['Frames']);
     expect(of("const r = [{ label: 'Outcome', value: done ? end(lp) : 'pivoting' }, { label: 'Envelope', value: `${a} vs ${b}` }];")).toEqual(['Envelope', 'Outcome', 'pivoting', '{0} vs {1}']);

@@ -42,8 +42,9 @@ name a control or a readout by its English label, so a plate that declared Czech
    screen a text belongs to; the shared words come with the page, the rest when a route opens. An
    algorithm has one small file (`scripts/lib/plate-texts.mjs`): what its modules and the ones they
    import declare, what its entry says, the phases of its kernel and its package's own Czech. A route
-   is shown once its words are here, so no text stands in English first; after 10 s it is shown
-   without them. The names of all algorithms come at the start; their summaries only with a page that
+   is shown once its words are here, so no text stands in English first; until then the page says that
+   it loads and the arrows count from the plate that is coming. After 10 s it is shown without them, and
+   a table the server failed to give is asked for again. The names of all algorithms come at the start; their summaries only with a page that
    lists or searches them (`summaries.json`), and a plate's own with its file. A whole wing's table was 62 to 664 kB on one page; the limit is `PLATE_TEXTS_MAX`.
 5. **What is owed is listed and only shrinks**: by text for the code, by entry and field for the
    catalogue's prose, by shape for what a page shows and nothing declares. The lists are compared with
@@ -57,11 +58,14 @@ name a control or a readout by its English label, so a plate that declared Czech
 - Untranslated text is shown in English and marked `lang="en"`, so a screen reader reads it as English
   and the browser gate can count it.
 - The observer costs work on a Czech page only. A text that changes every frame is matched by its
-  shape, and the caches are bounded.
+  shape, and the caches are bounded. A shape only narrows the search: whether a pattern fits depends on
+  the values, so each text is judged itself, never by the one before it.
 - A sentence with inline code is shown in pieces, so its catalogue text cannot be looked up as a whole.
   It stays owed until the document it comes from is translated.
-- The browser gate knows English by its function words, so a label of one or two words that data brings
-  is met only by reading the lookup's record of missing texts.
+- The browser gate knows English in the document by its function words and by the English twin. On a
+  canvas it reads the lookup's record of missing texts, where a short label counts as much as a sentence.
+  A name or a code from the input is no text of the site: it is drawn inside `verbatim` (a part of the
+  string board says `data: true`), so it stays as it is and is not missing.
 - What an `Error` says is not read by the static gate; the browser gate meets it where a page shows it.
 - The browser gate reads one plate of every wing and one page of every kind, not every plate.
 

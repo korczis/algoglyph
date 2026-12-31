@@ -2,6 +2,7 @@
 // (rule project.bilingual-site: a phone pays for what it reads). Nothing is listed by hand. A text
 // belongs to an algorithm when
 //   - a module of its plate declares it, or a module that one imports (followed to the end);
+//   - a module of its own holds it as a string, though the reader cannot tell that it is shown;
 //   - its catalogue entry says it: prose, claims, tags, controls, and a list the page joins;
 //   - the Rust kernel it plays reaches it as a phase (catalogue/sorting-sidecar.yaml names the kernel).
 // What the engines and the shared modules say is the `plates` table, one for every plate. A text of a
@@ -36,16 +37,24 @@ export function owners(root, model, want) {
   for (const f of files.keys()) { const id = ownerOf(f); if (id) mine.set(id, [...(mine.get(id) ?? []), f]); }
   const declared = new Map();
   for (const [key, { files: at }] of want) for (const f of at) declared.set(f, [...(declared.get(f) ?? []), key]);
+  const held = [];
+  const read = new Map();
+  const literals = (f) => read.get(f) ?? read.set(f, new Set([...files.get(f).matchAll(/'([^'\\\n]{2,60})'/g)].map((m) => m[1]))).get(f);
   const tags = new Set(model.entries.flatMap((e) => e.tags ?? []));
   for (const e of model.entries) {
     // `string` is a tag of one algorithm and a type in the contract of another
     for (const t of strings(e)) if (!tags.has(t) || e.tags?.includes(t)) own(t, e.id);
     for (const list of Object.values(entryProse(e))) for (const t of [...list, list.join(' ')]) own(t, e.id);
-    for (const f of reach(mine.get(e.id) ?? [])) for (const key of declared.get(f) ?? []) own(key, e.id);
+    for (const f of reach(mine.get(e.id) ?? [])) {
+      for (const key of declared.get(f) ?? []) own(key, e.id);
+      if (/^(?:algorithms|src\/kernels)\//.test(f)) for (const t of literals(f)) held.push([t, e.id]);
+    }
   }
   const plays = new Map();
   for (const [id, s] of Object.entries(model.sidecar ?? {})) plays.set(s.kernel, [...(plays.get(s.kernel) ?? []), id]);
   for (const [, kernel, said] of rustTexts(root)) for (const id of [kernel, ...(plays.get(kernel) ?? [])]) for (const key of said) own(key, id);
+  // last, when it is known what is claimed at all: a text nobody claims goes to the whole wing
+  for (const [t, id] of held) if (want.has(t) || of.has(t)) own(t, id);
   return of;
 }
 

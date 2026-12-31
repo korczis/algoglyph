@@ -8,10 +8,9 @@
 /** Key (English) -> translation. */
 export type Texts = Record<string, string>;
 
-const NUMBER = /[-−+]?\d+(?:,\d{3})*(?:\.\d+)?(?:e[-+]?\d+)?/gi;
 const ONE_NUMBER = /^[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?$/i;
-/** A number that stands alone, with a sign before it or a unit after it. */
-const READOUT = /^([^\p{L}\d]{0,3})([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?)(\s?(?:[\p{L}%°µ/²³·]{0,3}|dBFS|m?rad\/s|[pn]A\/m²|V\/cm|J\/mol|cm⁻³))$/iu;
+/** A number that stands alone, with a sign before it or a unit after it; "§3.3" is a section, no number. */
+const READOUT = /^([^\p{L}\d§]{0,3})([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?)(\s?(?:[\p{L}%°µ/²³·]{0,3}|dBFS|m?rad\/s|[pn]A\/m²|V\/cm|J\/mol|cm⁻³))$/iu;
 const MARKED = /^([✓✗✔✘●○•▶▸→:]+ |[\w.-]+(?:\/[\w.-]+)+: )(.+)$/su;
 /** A title with a tool's name after it, "Shortest path (algoglyph_graph_dijkstra)", or an arrow: "Quality ↑". */
 const NAMED = /^(.+)( \([a-z]+_[\w-]+\)| \(algoglyph\.[\w.-]+(?: v\d+)?\)| [↑↓])$/su;
@@ -24,7 +23,7 @@ const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
 const OWN_LETTERS = 8;
 /** Short keys whose holes hold words all the same: a label with a colon ("Used in: {0}") and a claim ("{0} minus {1}"). */
 /** Forms the pages write around a name, too short to be a pattern for prose: their holes hold any name, a work's title too. */
-const FORMS = new Set(['Star {0}', 'refused, {0}', 'refused, {0}: {1}', 'Close {0}', 'Block {0} ({1})', 'in:{0}', 'out:{0}', 'insert {0}', 'search {0}', 'leaf {0} ({1})', '{0}, every seed of {1}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
+const FORMS = new Set(['Star {0}', 'add wins: {0}', 'refused, {0}', 'refused, {0}: {1}', 'Close {0}', 'Block {0} ({1})', 'in:{0}', 'out:{0}', 'insert {0}', 'search {0}', 'leaf {0} ({1})', '{0}, every seed of {1}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
   '{0}: {1} against {2}.', '{0} {1}, line {2}', 'Input {0} of {1} ({2}), {3}', 'Output {0} of {1} ({2}), {3}']);
 const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$|^\{0\} engine$/u;
 /** Two names and a word between them: a claim (src/core/claims.ts), a step of a run, a series. It is split only where each name in it is known. */
@@ -58,14 +57,22 @@ export const english = (s: string): boolean =>
   /\b(the|and|is|are|of|for|with|by|from|each|every|not|its|per|or|as|that|this|when|than|which|your|an|it|in|be|was|were|has|have|at|into|where)\b/i.test(s)
   && !CZECH.test(s);
 
-interface Pattern { match: RegExp; numbers: boolean; to: string; own: number; room: number; cited: boolean; claim: boolean }
+/** A decimal comma that reads as a comma between thousands: "1,000" is 1.000 in Czech and a thousand in English. */
+const UNSURE = /\d,\d{3}(?!\d)/;
+/** The words of a text without its numbers. */
+const frame = (s: string): string => s.replace(/[\d.,;\s]+/g, '');
+/** Numbers in the text are taken out for its shape, `loose` is the key's; null where a hole touches a digit and the shape cannot tell. */
+const digits = (s: string): string => s.replace(/\d+/g, '#');
+interface Pattern { match: RegExp; loose: RegExp | null; numbers: boolean; to: string; own: number; room: number; cited: boolean; claim: boolean }
 
 export class Say {
   private readonly exact = new Map<string, string>();
   private patterns: Pattern[] = [];
-  /** A text with its numbers taken out -> the pattern it follows: a readout changes every frame, its words do not. */
-  private readonly shapes = new Map<string, Pattern | null>();
+  /** A text with its numbers taken out -> the patterns it may follow, in their order: a readout changes every frame, its words do not. */
+  private readonly shapes = new Map<string, Pattern[]>();
   private readonly outputs = new Set<string>();
+  /** Lines and beginnings of a text already looked up: no text of their own, so not missing. */
+  private readonly parts = new Set<string>();
   /** Texts asked for and not found: where each was shown. What the browser gate reads. */
   readonly missing = new Map<string, string>();
 
@@ -83,7 +90,8 @@ export class Say {
         const source = escape(key).replace(/\\\{(\d+)\\\}/g, (_, i: string) => { holes.push(i); return `(?<v${holes.length - 1}>.+?)`; });
         // the holes of a key are numbered as they come (scripts/lib/say.mjs), so the group's place is its number
         const cited = CITING.test(key);
-        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), numbers, to, own, room: cited || named ? Infinity : labelled ? SENTENCE : 2 * own, cited, claim: CLAIM.test(key) });
+        const loose = /\d\{|\}\d/.test(key) ? null : new RegExp(`^${key.split(/\{\d+\}/).map((x) => escape(digits(x))).join('.+?')}$`, 'u');
+        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), loose, numbers, to, own, room: cited || named ? Infinity : labelled ? SENTENCE : 2 * own, cited, claim: CLAIM.test(key) });
       } else {
         this.exact.set(key, to);
         this.outputs.add(to);
@@ -94,13 +102,22 @@ export class Say {
     this.missing.clear();
   }
 
-  /** A text that is no text of its own (the beginning of one, cut to fit): neither looked up nor missing. */
-  hush(text: string): string { return this.note(text); }
-
   /** What the lookup wrote itself: asked for again, it is neither missing nor translated twice. */
   wrote(text: string): boolean { return this.outputs.has(text); }
 
-  private note(text: string): string {
+  /** A line or a beginning of what was looked up. */
+  part(text: string): string {
+    if (this.parts.size > CACHE) this.parts.clear();
+    this.parts.add(text);
+    return text;
+  }
+
+  /** Whether `to`, said for `text`, could be an English text of its own: the same words round "1,000". */
+  unsure(text: string, to: string): boolean { return UNSURE.test(to) && frame(text) === frame(to); }
+
+  /** Remembers `text` as the lookup's own, unless a page may show the same letters in English (`from` is what it was said for). */
+  private note(text: string, from = ''): string {
+    if (from && this.unsure(from, text)) return text;
     if (this.outputs.size > CACHE + this.exact.size) { this.outputs.clear(); for (const t of this.exact.values()) this.outputs.add(t); }
     this.outputs.add(text);
     return text;
@@ -115,29 +132,37 @@ export class Say {
     return low && low[0].toUpperCase() + low.slice(1);
   }
 
+  /** "rounds" on an axis for the declared "Rounds". Only on a canvas: in a page a lower-case word may be a field of a contract. */
+  private lower(text: string): string | undefined {
+    const to = /^\p{Ll}{2}/u.test(text) ? this.exact.get(text[0].toUpperCase() + text.slice(1)) : undefined;
+    return to && to[0].toLowerCase() + to.slice(1);
+  }
+
   /** The value of a hole: a number in the page's notation, a declared word translated, data as it is. */
   private value(v: string): string {
     if (ONE_NUMBER.test(v)) return czechNumber(v);
     const alone = READOUT.exec(v);
-    return alone ? `${alone[1]}${czechNumber(alone[2])}${alone[3]}` : this.find(v) ?? v;
+    return (alone && !worded(alone[3]) ? undefined : this.find(v)) ?? (alone ? `${alone[1]}${czechNumber(alone[2])}${alone[3]}` : v);
   }
 
   private find(text: string, context?: string): string | undefined {
     const plain = this.own(text, context);
     if (plain !== undefined) return plain;
-    const shape = text.replace(NUMBER, '#');
-    let p = this.shapes.get(shape);
-    if (p === undefined) {
-      p = this.patterns.find((x) => {
-        const m = x.match.exec(text);
-        // prose with more letters than the key has room for fits no hole: "between {0} and {1}" is not
-        // what a paragraph with both words says
-        return m && m.slice(1).every((v) => (x.claim ? !worded(v) || this.find(v) !== undefined : (x.room === Infinity || !v.includes(' · ')) // a dot joins texts of their own
-          && (x.numbers ? !worded(v) : v.length < x.room || !english(v))));
-      }) ?? null;
+    const shape = digits(text);
+    let may = this.shapes.get(shape);
+    if (may === undefined) {
+      may = this.patterns.filter((x) => !x.loose || x.loose.test(shape));
       if (this.shapes.size > CACHE) this.shapes.clear();
-      this.shapes.set(shape, p);
+      this.shapes.set(shape, may);
     }
+    // the shape only narrows the search: whether a pattern fits depends on the values, so each text is judged itself
+    const p = may.find((x) => {
+      const m = x.match.exec(text);
+      // prose with more letters than the key has room for fits no hole: "between {0} and {1}" is not
+      // what a paragraph with both words says
+      return m && m.slice(1).every((v) => (x.claim ? !worded(v) || this.find(v) !== undefined : (x.room === Infinity || !v.includes(' · ')) // a dot joins texts of their own
+        && (x.numbers ? !worded(v) : v.length < x.room || !english(v))));
+    });
     const m = p?.match.exec(text);
     if (!p || !m) return undefined;
     const values = m.slice(1);
@@ -152,35 +177,37 @@ export class Say {
   say(text: string, where = 'dom', context?: string): string | undefined {
     if (this.outputs.has(text)) return undefined;
     const pair = PAIR.exec(text);
-    if (pair) return this.note(`${czechNumber(pair[1])} (${czechNumber(pair[2])}${pair[3] ? '\u00a0%' : ''})`);
+    if (pair) return this.note(`${czechNumber(pair[1])} (${czechNumber(pair[2])}${pair[3] ? '\u00a0%' : ''})`, text);
     const list = text.split(', ').map((p) => VALUED.exec(p)); // a semicolon between: the comma is the decimal's
     const name = (s: string) => this.find(s) ?? (s.length === 1 ? s : undefined); // a quantity's letter is its name
-    if (list.length > 1 && list.every((m) => m && name(m[1]) !== undefined)) return this.note(list.map((m) => `${name(m![1])} ${czechNumber(m![2])}`).join('; '));
+    if (list.length > 1 && list.every((m) => m && name(m[1]) !== undefined)) return this.note(list.map((m) => `${name(m![1])} ${czechNumber(m![2])}`).join('; '), text);
     if (!worded(text) || READOUT.test(text)) {
       const m = READOUT.exec(text);
       if (!m) return undefined;
+      const counted = worded(m[3]) ? this.find(text) : undefined; // "5 bin": a word after the number has its forms
+      if (counted !== undefined) return this.note(counted, text);
       const to = `${m[1]}${czechNumber(m[2])}${m[3] === '%' ? '\u00a0%' : m[3]}`; // 90 %: ninety per cent
-      return to === text ? undefined : this.note(to);
+      return to === text ? undefined : this.note(to, text);
     }
-    const whole = this.find(text, context);
-    if (whole !== undefined) return this.note(whole);
+    const whole = this.find(text, context) ?? (where === 'canvas' ? this.lower(text) : undefined);
+    if (whole !== undefined) return this.note(whole, text);
     const mark = MARKED.exec(text); // a tick, a bullet or a file's path before the text is no part of it
     if (mark) {
       const to = this.say(mark[2], where, context);
-      return to === undefined ? undefined : this.note(mark[1] + to);
+      return to === undefined ? undefined : this.note(mark[1] + to, text);
     }
     const named = NAMED.exec(text); // nor is a tool's name, which no language translates
     if (named) {
       const to = this.say(named[1], where, context);
-      return to === undefined ? undefined : this.note(to + named[2]);
+      return to === undefined ? undefined : this.note(to + named[2], text);
     }
     // badges and titles are joined with a dot between: each part is a text of its own
     if (text.includes(' · ')) {
       const parts = text.split(' · ');
       const to = parts.map((p) => this.say(p, where, context) ?? p).join(' · ');
-      return to === text ? undefined : this.note(to);
+      return to === text ? undefined : this.note(to, text);
     }
-    if (this.missing.size < CACHE && !CZECH.test(text)) this.missing.set(text, where);
+    if (this.missing.size < CACHE && !CZECH.test(text) && !this.parts.has(text)) this.missing.set(text, where);
     return undefined;
   }
 }
@@ -188,6 +215,14 @@ export class Say {
 /** The page's lookup, once src/core/say-page.ts has set it; an English page has none. */
 let page: Say | null = null;
 export const setPage = (s: Say | null): void => { page = s; };
+/** While p5 draws or measures a text it was given in the page's language, the canvas under it takes the words as they are. */
+let inP5 = 0;
+export const drawnByP5 = (): boolean => inP5 > 0;
+/** What `draw` puts on the canvas is a plate's data, a name or a code, and no text of the site: it is drawn as it is and is not missing. */
+export function verbatim<T>(draw: () => T): T {
+  inP5 += 1;
+  try { return draw(); } finally { inP5 -= 1; }
+}
 /** p5's part, from src/core/p5.ts: p5 breaks a text given a width into lines before it draws them: the words are looked up before that. */
 export function holdP5(proto: { text: unknown; textWidth: unknown }): void {
   const say = page;
@@ -195,22 +230,30 @@ export function holdP5(proto: { text: unknown; textWidth: unknown }): void {
   for (const name of ['text', 'textWidth'] as const) {
     const was = proto[name] as (this: unknown, t: unknown, ...rest: unknown[]) => unknown;
     proto[name] = function (this: unknown, t: unknown, ...rest: unknown[]) {
-      return was.call(this, typeof t === 'string' ? say.say(tidy(t), 'canvas') ?? t : t, ...rest);
+      if (typeof t !== 'string') return was.call(this, t, ...rest); // a number is turned where the canvas draws it
+      const to = inP5 ? t : say.say(tidy(t), 'canvas') ?? t;
+      inP5 += 1;
+      try { return was.call(this, to, ...rest); } finally { inP5 -= 1; }
     };
   }
 }
 
-/** For code that must know the words before it draws them, to break or to measure a line. */
-export const said = (text: string): string => page?.say(text, 'canvas') ?? text;
+/** For code that must know the words before it draws them, to break or to measure a line. "1.000" stays: the canvas turns it, and only once. */
+export const said = (text: string): string => {
+  if (inP5) return text;
+  const to = page?.say(text, 'canvas');
+  return to === undefined || page?.unsure(text, to) ? text : to;
+};
+/** A line or a beginning of a text that was looked up as a whole: measured and drawn, it is no text that is missing. */
+export const part = (text: string): string => page?.part(text) ?? text;
 
 /** `text` in the page's language, cut from its end until `fits` holds, with `tail` where it was cut; `least` letters stay. */
 export function cut(text: string, fits: (s: string) => boolean, tail = '', least = 1): string {
   const whole = said(text);
-  const hush = (s: string) => page?.hush(s) ?? s;
   if (whole.length <= least || fits(whole)) return whole;
   let t = whole.slice(0, -1);
-  while (t.length > least && !fits(hush(`${t}${tail}`))) t = t.slice(0, -1);
-  return hush(`${t.trimEnd()}${tail}`);
+  while (t.length > least && !fits(part(`${t}${tail}`))) t = t.slice(0, -1);
+  return part(`${t.trimEnd()}${tail}`);
 }
 
 const SCREEN: Record<string, string[]> = {

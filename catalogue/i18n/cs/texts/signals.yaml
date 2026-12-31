@@ -13,7 +13,7 @@ texts:
   how late every frequency is, and the burst as measured: jak se která frekvence opozdí a dávka, jak byla naměřena
   share of the rate: podíl vzorkovací frekvence
   what one click becomes: co se stane z jednoho cvaknutí
-  "{0} and {1} samples": "{0} a {1} vzorků"
+  "{0} and {1} samples": "{0} a {1} {1?vzorek|vzorky|vzorků|vzorku}"
   By the phase, at the start: Podle fáze, na začátku
   By the phase, in the middle: Podle fáze, uprostřed
   Energy out of the moving chain: Energie ven z pohyblivého řetězu
@@ -73,7 +73,7 @@ texts:
   of full scale: plného rozsahu
   of the register: registru
   response: odezva
-  the last running sum in its register of {0} bits, wrapping: poslední průběžný součet v registru o {0} bitech, přetáčí se
+  "the last running sum in its register of {0} bits, wrapping": "poslední průběžný součet v registru o {0} {0?bitu|bitech|bitech}, přetáčí se"
   the samples coming in: příchozí vzorky
   time in samples of the new rate: čas ve vzorcích nové vzorkovací frekvence
   tone, and the one that folds onto it: tón a ten, který se na něj překládá
@@ -162,7 +162,7 @@ texts:
   the delay, and the delays at which this tone is weakest: zpoždění a ta zpoždění, při nichž je tento tón nejslabší
   "{0} and {1} of the rate": "{0} a {1} vzorkovací frekvence"
   "{0} and {1} times": "{0}krát a {1}krát"
-  "{0} samples late": o {0} vzorků později
+  "{0} samples late": "o {0} {0?vzorek|vzorky|vzorků|vzorku} později"
   A tone in noise: Tón v šumu
   Amplitude a tone alone would give: Amplituda, jakou by dal samotný tón
   Amplitude the recursion answers around the tone: Amplituda, kterou rekurze odpovídá kolem tónu
@@ -180,7 +180,7 @@ texts:
   asked frequency (bins from the tone): dotazovaná frekvence (přihrádek od tónu)
   fs/8 holds {0} % of the energy: fs/8 nese {0} % energie
   no reference on your data: na vašich datech bez reference
-  "{0} samples at {1}": "{0} vzorků při {1}"
+  "{0} samples at {1}": "{0} {0?vzorek|vzorky|vzorků|vzorku} při {1}"
   "{0}, bin {1}": "{0}, přihrádka {1}"
   By the response: Podle odezvy
   Length of the filter: Délka filtru
@@ -351,7 +351,7 @@ texts:
   "the blocks as they come in; the name so far: {0}": "bloky, jak přicházejí; jméno zatím: {0}"
   with this repair: s touto opravou
   without: bez ní
-  "{0} groups": "{0} skupin"
+  "{0} groups": "{0} {0?skupina|skupiny|skupin|skupiny}"
   By the binomial law: Podle binomického zákona
   Clicks that survive the median: Lupnutí, která medián přežijí
   Error of the mean: Chyba průměru
@@ -435,7 +435,7 @@ texts:
   edge, share of the rate: okraj, podíl vzorkovací frekvence
   "how strongly a tone passes: once, and both ways": "jak silně tón projde: jednou a oběma směry"
   the recording (pale), after the pass from its start, and after the pass from its end: nahrávka (bledě), po průchodu od začátku a po průchodu od konce
-  "{0} poles": "{0} pólů"
+  "{0} poles": "{0} {0?pól|póly|pólů|pólu}"
   Close to the jump: Zblízka u skoku
   Gibbs limit Si(π)/π − 1/2: Gibbsova mez Si(π)/π − 1/2
   Harmonic amplitudes |b_k|: Amplitudy harmonických |b_k|
@@ -450,8 +450,8 @@ texts:
   "{0} % (no jump)": "{0} % (bez skoku)"
   "{0} harmonic, one period": "{0} harmonická, jedna perioda"
   "{0} harmonic, σ-weighted, one period": "{0} harmonická, vážená σ, jedna perioda"
-  "{0} harmonics, one period": "{0} harmonických, jedna perioda"
-  "{0} harmonics, σ-weighted, one period": "{0} harmonických, vážených σ, jedna perioda"
+  "{0} harmonics, one period": "{0} {0?harmonická|harmonické|harmonických}, jedna perioda"
+  "{0} harmonics, σ-weighted, one period": "{0} {0?harmonická, vážená|harmonické, vážené|harmonických, vážených} σ, jedna perioda"
   frame: rámec
   ; the other report is {0} s old, past the {1} s pairing limit: ; druhá zpráva je stará {0} s, za mezí párování {1} s
   Altitude decoded vs sent: Výška dekódovaná proti vyslané
@@ -479,7 +479,7 @@ texts:
   "{0} bits damaged in reception; {1}": "příjmem poškozené bity: {0}; {1}"
   "{0} vs {1} ft": "{0} proti {1} ft"
   H(z) evaluated: H(z) vyčíslené
-  Impulse response, first {0} samples: Impulzová odezva, prvních {0} vzorků
+  "Impulse response, first {0} samples": "Impulzová odezva, {0?první|první|prvních} {0} {0?vzorek|vzorky|vzorků}"
   Magnitude response: Amplitudová charakteristika
   Notch: Pásmová zádrž
   Peak gain (measured): Zisk na vrcholu (naměřený)
@@ -492,7 +492,7 @@ texts:
   −∞ dB, a zero on the circle: −∞ dB, nula na kružnici
   Approximation a{0}, rebuilt to full length: Aproximace a{0}, obnovená na plnou délku
   Coefficients after {0} level: Koeficienty po {0} úrovni
-  Coefficients after {0} levels: Koeficienty po {0} úrovních
+  "Coefficients after {0} levels": "Koeficienty po {0} {0?úrovni|úrovních|úrovních}"
   Coefficients kept: Ponechané koeficienty
   Compression SNR (measured): SNR komprese (naměřený)
   D4 coefficients, five octaves: Koeficienty D4, pět oktáv
@@ -523,10 +523,10 @@ texts:
   not available here: tady není k dispozici
   square, period {0} samples: obdélník, perioda {0} {0?vzorek|vzorky|vzorků}
   stage: stupeň
-  the microphone, its newest {0} samples at {1}: mikrofon, nejnovějších {0} vzorků při {1}
+  "the microphone, its newest {0} samples at {1}": "mikrofon, {0?nejnovější|nejnovější|nejnovějších} {0} {0?vzorek|vzorky|vzorků} při {1}"
   the microphone, silent until it answers: mikrofon, ticho, dokud neodpoví
   tones at {0} and {1}: tóny na {0} a {1}
-  your data, the first {0} samples: vaše data, prvních {0} vzorků
+  "your data, the first {0} samples": "vaše data, {0?první|první|prvních} {0} {0?vzorek|vzorky|vzorků}"
   "{0} of {1} (bit-reversed input)": "{0} z {1} (vstup v bitově obráceném pořadí)"
   "|values| after stage {0}, in memory order": "|hodnoty| po stupni {0}, v pořadí v paměti"
   Carrier {0} Hz, modulator {1} Hz, β = {2} (first {3} ms): Nosná {0} Hz, modulátor {1} Hz, β = {2} (první {3} ms)
@@ -559,8 +559,8 @@ texts:
   "{0}, {1} and {2} Hz": "{0}, {1} a {2} Hz"
   "|z| measured": "|z| naměřená"
   Frames averaged: Zprůměrované rámce
-  Latest {0} samples of each: Posledních {0} vzorků od každého
-  Latest {0} samples of your data: Posledních {0} vzorků vašich dat
+  "Latest {0} samples of each": "{0?Poslední|Poslední|Posledních} {0} {0?vzorek|vzorky|vzorků} od každého"
+  "Latest {0} samples of your data": "{0?Poslední|Poslední|Posledních} {0} {0?vzorek|vzorky|vzorků} vašich dat"
   Power in third-octave bands: Výkon v třetinooktávových pásmech
   Samples generated: Vytvořené vzorky
   Welch average of {0} frames (log frequency): Welchův průměr, rámců {0} (logaritmická frekvence)
@@ -585,7 +585,7 @@ texts:
   playing the sweep: přehrává se rozmítaný tón
   recording the room: nahrává se místnost
   "{0} vs {1} ms early": "{0} proti {1} ms dřív"
-  "{0} vs {1} samples": "{0} proti {1} vzorkům"
+  "{0} vs {1} samples": "{0} proti {1} {1?vzorku|vzorkům|vzorkům|vzorku}"
   "|H| error, 100 Hz to 3 kHz, within 20 dB of the peak": Chyba |H|, 100 Hz až 3 kHz, do 20 dB od vrcholu
   "|H|: true room and measured": "|H|: skutečná místnost a naměřená"
   amplitude (dB): amplituda (dB)
@@ -604,7 +604,7 @@ texts:
   chirp: čirp
   spectrogram: spektrogram
   "{0} (tone at {1})": "{0} (tón na {1})"
-  "{0} bins (closed form {1})": "{0} přihrádek (uzavřený tvar {1})"
+  "{0} bins (closed form {1})": "{0} {0?přihrádka|přihrádky|přihrádek|přihrádky} (uzavřený tvar {1})"
   "{0} per bin, {1} ms per hop": "{0} na přihrádku, {1} ms na krok"
   ", zero-padded to {0}": ", doplněných nulami na {0}"
   A tone sliding off its bin, and a weak tone: Tón, který sklouzává ze své přihrádky, a slabý tón
@@ -617,7 +617,7 @@ texts:
   Tone offset from its bin: Posun tónu od jeho přihrádky
   Weak tone at {0} dB: Slabý tón na {0} dB
   Your data's DFT bins under every window: Přihrádky DFT vašich dat pod každým oknem
-  Your first {0} samples{1}, and the {2} window: Vašich prvních {0} vzorků{1} a okno {2}
+  "Your first {0} samples{1}, and the {2} window": "{0?Váš první|Vaše první|Vašich prvních} {0} {0?vzorek|vzorky|vzorků}{1} a okno {2}"
   bin (Hz): přihrádka (Hz)
   bin {0}, {1} dB: přihrádka {0}, {1} dB
   buried in leakage: utopený v prosakování
@@ -629,9 +629,9 @@ texts:
   weak: slabý
   window: okno
   windowed: po okně
-  "{0} bin": "{0} přihrádka"
-  "{0} bins": "{0} {0?přihrádka|přihrádky|přihrádek}"
-  "{0} samples, tone at {1} bins, and its {2} window": "{0} vzorků, tón v {1} přihrádkách, a jeho okno {2}"
+  "{0} bin": "{0} {0?přihrádka|přihrádky|přihrádek|přihrádky}"
+  "{0} bins": "{0} {0?přihrádka|přihrádky|přihrádek|přihrádky}"
+  "{0} samples, tone at {1} bins, and its {2} window": "{0} {0?vzorek|vzorky|vzorků|vzorku}, tón v {1} {1?přihrádce|přihrádkách|přihrádkách|přihrádky}, a jeho okno {2}"
   Capture a and capture b moved back by lag {0}: Záznam a a záznam b posunutý zpět o zpoždění {0}
   Cross-correlation r[lag]: Vzájemná korelace r[lag]
   Lag now: Zpoždění teď
@@ -656,7 +656,7 @@ texts:
   d'(τ), the cumulative mean normalised difference: d'(τ), rozdíl normovaný kumulativním průměrem
   "no reference: your data has no known pitch": "bez reference: vaše data nemají známou výšku"
   one period: jedna perioda
-  "{0} cents": "{0} centů"
+  "{0} cents": "{0} {0?cent|centy|centů|centu}"
   "{0} of {1} frames": "{0} z {1} rámců"
   (not yet decoded): (zatím nedekódováno)
   ", right {0} Hz": ", pravý {0} Hz"
@@ -728,7 +728,7 @@ texts:
   moves: pohyby
   seed must be a non-negative integer: seed musí být nezáporné celé číslo
   the input must be an object {from, to, width, seed, model?, drag?}: vstup musí být objekt {from, to, width, seed, model?, drag?}
-  the move would take more than {0} samples; lower rate_hz or the distance: pohyb by zabral víc než {0} vzorků; snižte rate_hz nebo vzdálenost
+  "the move would take more than {0} samples; lower rate_hz or the distance": "pohyb by zabral víc než {0} {0?vzorek|vzorky|vzorků|vzorku}; snižte rate_hz nebo vzdálenost"
   to must be [x, y], integers within ±{0}: to musí být [x, y], celá čísla v mezích ±{0}
   width must be a positive number of pixels, at most 10000: width musí být kladný počet pixelů, nejvýš 10000
   "{0} ms per bit": "{0} ms na bit"
@@ -765,7 +765,7 @@ texts:
   receiving the band in the capability worker: pásmo se přijímá ve workeru schopností
   "unreadable: a run is lost or split": "nečitelné: běh se ztratil nebo rozdělil"
   worst error: nejhorší chyba
-  "{0} in {1} runs of {2} µs units, {3} dB over the band's noise": "{0} v {1} bězích s jednotkami {2} µs, {3} dB nad šumem pásma"
+  "{0} in {1} runs of {2} µs units, {3} dB over the band's noise": "{0} v {1} {1?běhu|bězích|bězích} s jednotkami {2} µs, {3} dB nad šumem pásma"
   "{0}, as sent": "{0}, jak vysláno"
   "{0}, not as sent": "{0}, jinak, než vysláno"
   "{0}: {1} ms of the band": "{0}: {1} ms pásma"
@@ -787,9 +787,9 @@ texts:
   no, {0} dB short: ne, chybí {0} dB
   "one design per setting: the kernel designs and measures the filter in the worker and the plate draws its response and taps; nothing in it moves": "na každé nastavení jeden návrh: jádro ve workeru filtr navrhne a změří a tabule nakreslí jeho odezvu a koeficienty; nic se v ní nehýbe"
   open the plate to design it: otevřete tabuli a filtr se navrhne
-  pass to {0} Hz, stop from {1} Hz at {2} dB, at {3} samples a second: propouští do {0} Hz, od {1} Hz tlumí o {2} dB, při {3} vzorcích za sekundu
+  "pass to {0} Hz, stop from {1} Hz at {2} dB, at {3} samples a second": "propouští do {0} Hz, od {1} Hz tlumí o {2} dB, při {3} {3?vzorku|vzorcích|vzorcích} za sekundu"
   "{0} samples, {1} ms": "{0} {0?vzorek|vzorky|vzorků}, {1} ms"
-  "{0}: measured at {1} frequencies": "{0}: změřeno na {1} frekvencích"
+  "{0}: measured at {1} frequencies": "{0}: změřeno na {1} {1?frekvenci|frekvencích|frekvencích}"
 same:
   - dB
   - kHz

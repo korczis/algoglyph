@@ -110,7 +110,7 @@ texts:
   parameter {0} is not a choice: parametr {0} není výběr
   parameter {0} is of no known kind: parametr {0} je neznámého druhu
   the contract carries {0}: kontrakt obsahuje {0}
-  the title and the summary are at most {0} characters: název a popis mají nejvýš {0} znaků
+  "the title and the summary are at most {0} characters": "název a popis mají nejvýš {0} {0?znak|znaky|znaků|znaku}"
   the contract has no list of at most {0} {1}: kontrakt nemá seznam nejvýš {0} {1}
   the contract names a port or a parameter twice: kontrakt uvádí port nebo parametr dvakrát
   the block's state carries {0}: stav bloku obsahuje {0}
@@ -142,8 +142,8 @@ texts:
   schema {0} is not {1}: schéma {0} není {1}
   seed must be an integer from 1: semínko musí být celé číslo od 1
   nodes and edges must be lists: nodes a edges musí být seznamy
-  more than {0} nodes: více než {0} uzlů
-  more than {0} edges: více než {0} hran
+  "more than {0} nodes": "více než {0} {0?uzel|uzly|uzlů|uzlu}"
+  "more than {0} edges": "více než {0} {0?hrana|hrany|hran|hrany}"
   "{0}: not an object": "{0}: není objekt"
   "{0}: id must match {1}": "{0}: id musí odpovídat {1}"
   "{0}: at must be two finite numbers": "{0}: at musí být dvě konečná čísla"
@@ -155,7 +155,7 @@ texts:
   the part is over {0} bytes: část je delší než {0} B
   "{0}: the part is not": "{0}: část není"
   "{0}: this build does not read codec {1} (it reads {2})": "{0}: toto sestavení nečte kodek {1} (čte {2})"
-  "{0}: the part is over {1} characters": "{0}: část je delší než {1} znaků"
+  "{0}: the part is over {1} characters": "{0}: část je delší než {1} {1?znak|znaky|znaků|znaku}"
   "{0}: the part is not base64url": "{0}: část není base64url"
   "{0}: the part is not the canonical base64url of its bytes": "{0}: část není kanonické base64url svých bajtů"
   "{0}: the part is not UTF-8": "{0}: část není UTF-8"
@@ -164,8 +164,8 @@ texts:
   "{0}: the part is not an object": "{0}: část není objekt"
   "g: schema {0} is not {1}": "g: schéma {0} není {1}"
   "g: a topology is a schema, a list of nodes and a list of edges": "g: topologie je schéma, seznam uzlů a seznam hran"
-  "g: more than {0} nodes": "g: více než {0} uzlů"
-  "g: more than {0} edges": "g: více než {0} hran"
+  "g: more than {0} nodes": "g: více než {0} {0?uzel|uzly|uzlů|uzlu}"
+  "g: more than {0} edges": "g: více než {0} {0?hrana|hrany|hran|hrany}"
   "g: node {0} is not an id and a type": "g: uzel {0} není id a typ"
   "g: edge {0} is not from [node, port] to [node, port]": "g: hrana {0} není z [uzel, port] do [uzel, port]"
   "p: schema {0} is not {1}": "p: schéma {0} není {1}"
@@ -175,7 +175,7 @@ texts:
   "ui: schema {0} is not {1}": "ui: schéma {0} není {1}"
   "ui: a presentation is a schema and positions": "ui: rozvržení je schéma a polohy"
   "ui: {0} is not placed at two numbers": "ui: {0} není umístěno na dvou číslech"
-  the link is {0} characters; a link is at most {1}: odkaz má {0} znaků; může mít nejvýš {1}
+  "the link is {0} characters; a link is at most {1}": "odkaz má {0} {0?znak|znaky|znaků|znaku}; může mít nejvýš {1}"
   the link carries no graph: odkaz neobsahuje graf
   the link's graph is neither a version 1 token nor ag: graf v odkazu není token verze 1 ani ag
   the link is FlowLink version {0}; this build reads versions 1 and {1}: odkaz je FlowLink verze {0}; toto sestavení čte verze 1 a {1}
@@ -210,9 +210,9 @@ texts:
   no such point: takový bod není
   a point stays inside the box: bod zůstává uvnitř rámu
   Add a point: Přidat bod
-  at most {0} points: nejvýš {0} bodů
+  "at most {0} points": "nejvýš {0} {0?bod|body|bodů|bodu}"
   Remove a point: Odebrat bod
-  at least {0} points: aspoň {0} bodů
+  "at least {0} points": "aspoň {0} {0?bod|body|bodů|bodu}"
   points: body
   Column: Sloupec
   One column of a table as a series, in the unit its approved schema gives it.: Jeden sloupec tabulky jako řada, v jednotce podle schváleného schématu.
@@ -483,7 +483,7 @@ texts:
   Runs the code of: Spouští kód záznamu
   "{0} removed.": "{0} odebrán."
   Remove node: Odebrat uzel
-  "Not copied: this graph's link is {0} characters, over the {1} this site shares as a link, and a cut link is refused. Export JSON carries it whole.": "Nezkopírováno: odkaz na tento graf má {0} znaků, víc než {1}, které tento web v odkazu sdílí, a zkrácený odkaz se odmítá. Celý graf uloží Export JSON."
+  "Not copied: this graph's link is {0} characters, over the {1} this site shares as a link, and a cut link is refused. Export JSON carries it whole.": "Nezkopírováno: odkaz na tento graf má {0} {0?znak|znaky|znaků}, víc než {1}, které tento web v odkazu sdílí, a zkrácený odkaz se odmítá. Celý graf uloží Export JSON."
   Link copied. It carries the graph, not the table you attached.: Odkaz zkopírován. Obsahuje graf, ne tabulku, kterou jste připojili.
   Link copied.: Odkaz zkopírován.
   The clipboard is not available here; the address bar holds the link.: Schránka tu není dostupná; odkaz je v adresním řádku.

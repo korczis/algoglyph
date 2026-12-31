@@ -80,7 +80,7 @@ texts:
   Measured rounds as n grows: Naměřená kola s rostoucím n
   rounds, layers or passes (each kernel's own count): kola, vrstvy nebo průchody (podle počítání každého jádra)
   tracing {0} of {1} kernels on the same input: zaznamenává se {0} z {1} jader na stejném vstupu
-  "{0} cmp · {1} writes · growth n^{2}": "{0} porovnání · {1} zápisů · růst n^{2}"
+  "{0} cmp · {1} writes · growth n^{2}": "{0} porovnání · {1} {1?zápis|zápisy|zápisů} · růst n^{2}"
   Random permutation: Náhodná permutace
   Nearly sorted: Téměř seřazeno
   Few distinct keys: Málo různých klíčů
@@ -157,7 +157,7 @@ texts:
   Measured work as the graph grows: Naměřená práce s rostoucím grafem
   vertices n: vrcholů n
   counted operations: počítané operace
-  "{0} counted operations in {1} events replayed · growth n^{2}": počítaných operací {0} v {1} přehraných událostech · růst n^{2}
+  "{0} counted operations in {1} events replayed · growth n^{2}": "počítaných operací {0} v {1} {1?přehrané události|přehraných událostech|přehraných událostech} · růst n^{2}"
   "· finished #{0} (same events per frame)": · dokončeno jako {0}. (stejně událostí na snímek)
   your data, {0} vertices and {1} directed edges{2}: vaše data, vrcholů {0}, orientovaných hran {1}{2}
   your data, {0} vertices and {1} edges{2}: vaše data, vrcholů {0}, hran {1}{2}
@@ -348,7 +348,7 @@ texts:
   "{0} per search": "{0} na jedno hledání"
   lg n (reference): lg n (pro srovnání)
   "{0} rotations": "{0} {0?rotace|rotace|rotací}"
-  "{0} probes/hit · {1} probes/miss": "{0} pokusů na nález · {1} pokusů na nenalezený"
+  "{0} probes/hit · {1} probes/miss": "{0} {0?pokus|pokusy|pokusů|pokusu} na nález · {1} {1?pokus|pokusy|pokusů|pokusu} na nenalezený"
   "{0} compared/hit · {1} compared/miss": "{0} porovnání na nález · {1} porovnání na nenalezený"
   "{0} splits": "{0} dělení"
   "{0} array accesses": "{0} {0?přístup|přístupy|přístupů} do pole"

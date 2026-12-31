@@ -455,6 +455,9 @@
    timeline is inactive, so nothing fades; a browser without scroll timelines draws a shadow there */
 @property --cue-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --cue-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* shown only when it lasts: a page whose words come at once never flashes it */
+.ag-late { animation: ag-late 1ms linear 400ms both; }
+@keyframes ag-late { from { visibility: hidden; } to { visibility: visible; } }
 @keyframes ag-cue { 0% { --cue-start: 0px; --cue-end: 2.5rem; } 10% { --cue-start: 2.5rem; } 90% { --cue-end: 2.5rem; } 100% { --cue-start: 2.5rem; --cue-end: 0px; } }
 @supports (animation-timeline: scroll(self inline)) {
   .ag-formula-math { mask-image: linear-gradient(to right, transparent, #000 var(--cue-start), #000 calc(100% - var(--cue-end)), transparent); animation: ag-cue linear both; animation-timeline: scroll(self inline); }

@@ -106,7 +106,7 @@ texts:
   "{0} files, at most {1}": souborů {0}, nejvýš {1}
   "{0} bytes, at most {1}": "{0} B, nejvýš {1}"
   Pace (× calm): Tempo (× klidné)
-  At 1× a default run lasts about {0} s and shows at most {1} changes a second.: Při 1× trvá výchozí běh asi {0} s a ukáže nejvýš {1} změn za sekundu.
+  "At 1× a default run lasts about {0} s and shows at most {1} changes a second.": "Při 1× trvá výchozí běh asi {0} s a ukáže nejvýš {1} {1?změnu|změny|změn|změny} za sekundu."
   Pace: Tempo
   "{0} · run length still being recorded": "{0} · délka běhu se ještě měří"
   Palette: Paleta
