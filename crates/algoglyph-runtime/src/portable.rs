@@ -5,22 +5,32 @@
 //! request with two texts. Here every one of them comes from the `libm` crate, compiled into the
 //! native binary and into the wasm module alike. The four operations and the square root need
 //! nothing: IEEE 754 fixes their every digit.
-use rhai::{Engine, EvalAltResult, LexError, OptimizationLevel, Position, Token, TokenizerControlBlock};
+use rhai::{Engine, EvalAltResult, LexError, Position, Token, TokenizerControlBlock};
 use std::cell::RefCell;
 use std::rc::Rc;
 
 /// Rhai's own precedence of `**`.
 const POWER: u8 = 190;
 
+/// What `**` is called once it is read: nothing a script could write, or define a function by.
+///
+/// Under its own name the optimizer would write `x = x ** y` as `x **= y`, which Rhai computes with
+/// the system's power. The optimizer has to stay on: it keeps a constant that a closure reads from
+/// being shared, and without that `c.list.all(|v| v < c.top)` ends in a data race.
+const READ_AS: &str = "(**)";
+
 /// Gives `engine` the functions, over the ones its packages brought, and the operator `**`.
 ///
 /// Rhai computes `**` of two numbers itself, before it looks for a registered function. So the
 /// built-in operator is switched off and one of the same name and precedence takes its place.
 /// Two ways back to the built-in one are closed as well: `x **= y` does not compile, and the
-/// optimizer, which would write `x = x ** y` that way, is off.
+/// optimizer does not write `x = x ** y` that way, because it meets the operator as [`READ_AS`].
 ///
 /// Rhai lets no registered operator bind to the right, so `a ** b ** c` would quietly mean
 /// `(a ** b) ** c`. It does not compile either; brackets say which power comes first.
+///
+/// One difference to Rhai's own operator is left: in `x ** { x = 3; 2 }` the right side runs first,
+/// as it does in a call of a function.
 ///
 /// ```
 /// let mut engine = rhai::Engine::new();
@@ -35,14 +45,15 @@ pub fn register(engine: &mut Engine) {
     engine.register_fn("atan", libm::atan2);
     engine.register_fn("hypot", libm::hypot);
     engine.register_fn("log", |x: f64, base: f64| libm::log(x) / libm::log(base));
-    engine.set_optimization_level(OptimizationLevel::None);
     engine.disable_symbol("**=");
     engine.disable_symbol("**");
-    engine.register_custom_operator("**", POWER).expect("a disabled operator can be registered");
-    engine.register_fn("**", whole_power);
-    engine.register_fn("**", libm::pow);
-    engine.register_fn("**", |x: f64, n: i64| libm::pow(x, n as f64));
-    engine.register_fn("**", |n: i64, y: f64| libm::pow(n as f64, y));
+    for name in ["**", READ_AS] {
+        engine.register_custom_operator(name, POWER).expect("a disabled operator or a free name");
+    }
+    engine.register_fn(READ_AS, whole_power);
+    engine.register_fn(READ_AS, libm::pow);
+    engine.register_fn(READ_AS, |x: f64, n: i64| libm::pow(x, n as f64));
+    engine.register_fn(READ_AS, |n: i64, y: f64| libm::pow(n as f64, y));
     let open = RefCell::new(Powers::default());
     #[allow(deprecated)] // Rhai's word for an interface that may change; its version is pinned
     engine.on_parse_token(move |token, _, reader| open.borrow_mut().read(token, &reader.tokenizer_control));
@@ -50,42 +61,52 @@ pub fn register(engine: &mut Engine) {
 
 /// Where a script being read stands: for every bracket still open, and for the script itself,
 /// whether the operand to the right of a `**` goes on.
+///
+/// What does not surely end the operand leaves it open. A power that is then refused wants a pair
+/// of brackets; one that was let through would quietly be another number.
 #[derive(Default)]
 struct Powers {
     exponent: Vec<bool>,
+    /// Whether the token before was a `}`: the end of a statement, unless the next one goes on with it.
+    after_block: bool,
     /// The reader of this script. Held, so that the next script's is never taken for it.
     reader: Option<Rc<RefCell<TokenizerControlBlock>>>,
 }
 
 impl Powers {
-    /// Hands the token on, or an error in place of a `**` that follows another one's exponent.
+    /// Hands the token on: a `**` as [`READ_AS`], or as an error where it follows another one's exponent.
     fn read(&mut self, token: Token, reader: &Rc<RefCell<TokenizerControlBlock>>) -> Token {
         // an engine reads one script after another, the one before perhaps only up to its error
         if !self.reader.as_ref().is_some_and(|r| Rc::ptr_eq(r, reader)) {
-            *self = Powers { exponent: vec![false], reader: Some(reader.clone()) };
+            *self = Powers { exponent: vec![false], after_block: false, reader: Some(reader.clone()) };
         }
-        let opens = matches!(token, Token::LeftParen | Token::LeftBracket | Token::LeftBrace | Token::MapStart);
+        if matches!(token, Token::Comment(..)) {
+            return token;
+        }
+        let after_block = std::mem::replace(&mut self.after_block, token == Token::RightBrace);
+        let opens = matches!(token, Token::LeftParen | Token::LeftBracket | Token::LeftBrace | Token::MapStart | Token::QuestionBracket);
         let closes = matches!(token, Token::RightParen | Token::RightBracket | Token::RightBrace);
         if closes && self.exponent.len() > 1 {
             self.exponent.pop();
         }
         let here = self.exponent.last_mut().expect("the script's own level is never closed");
-        match &token {
-            Token::Custom(name) if name.as_str() == "**" => {
-                if std::mem::replace(here, true) {
-                    let why = "a ** b ** c needs brackets: (a ** b) ** c or a ** (b ** c)";
-                    return Token::LexError(LexError::ImproperSymbol("**".into(), why.into()).into());
-                }
+        if matches!(&token, Token::Custom(name) if name.as_str() == "**") {
+            if std::mem::replace(here, true) {
+                let why = "a ** b ** c needs brackets: (a ** b) ** c or a ** (b ** c)";
+                return Token::LexError(LexError::ImproperSymbol("**".into(), why.into()).into());
             }
-            // what an operand is made of: a sign, a value, a call, an index, a property
-            Token::UnaryMinus | Token::UnaryPlus | Token::Bang | Token::Period | Token::Elvis | Token::QuestionBracket => (),
-            Token::IntegerConstant(..) | Token::FloatConstant(..) | Token::CharConstant(..) => (),
-            Token::StringConstant(..) | Token::InterpolatedString(..) | Token::True | Token::False => (),
-            Token::Identifier(..) | Token::Comment(..) => (),
-            _ if opens || closes => (),
-            _ => *here = false,
+            return Token::Custom(Box::new(READ_AS.into()));
         }
-        if opens || token == Token::QuestionBracket {
+        let looser = token.precedence().is_some_and(|p| p.get() < POWER);
+        let next = matches!(token, Token::SemiColon | Token::Comma | Token::Colon | Token::DoubleArrow | Token::Equals);
+        // `if x ** 2 > y ** 2 { .. } z ** 2`: a block ended the statement, unless its value is used
+        let goes_on = closes
+            || matches!(token, Token::Else | Token::Period | Token::Elvis | Token::LeftBracket)
+            || matches!(token, Token::QuestionBracket | Token::LeftShift | Token::RightShift);
+        if looser || next || after_block && !goes_on {
+            *here = false;
+        }
+        if opens {
             self.exponent.push(false);
         }
         token
@@ -194,9 +215,65 @@ mod tests {
     }
 
     #[test]
+    fn a_closure_reads_the_constant_it_is_called_on() {
+        // each of these runs on Rhai's own engine, and has to run on ours
+        let own = Engine::new();
+        let scripts = [
+            "const C = #{ list: [1, 2, 3], top: 4 }; C.list.all(|v| v < C.top)",
+            "const C = #{ list: [1, 2, 3], top: 2 }; C.list.filter(|v| v ** 2 < C.top ** 2).len() == 1",
+            "c.list.all(|v| v < c.top)",
+        ];
+        for engine in engines().iter().chain([&own]) {
+            for script in scripts {
+                let mut scope = rhai::Scope::new();
+                let c: rhai::Map = engine.eval("#{ list: [1, 2, 3], top: 4 }").unwrap();
+                scope.push_constant("c", c);
+                let ast = engine.compile_with_scope(&scope, script).unwrap();
+                assert!(engine.eval_ast_with_scope::<bool>(&mut scope, &ast).unwrap(), "{script}");
+            }
+        }
+    }
+
+    #[test]
+    fn no_script_takes_the_operators_place() {
+        for engine in engines() {
+            for name in ["to_the_power", "power", "pow"] {
+                assert_eq!(engine.eval::<i64>(&format!("fn {name}(a, b) {{ a - b }} 2 ** 3")).unwrap(), 8);
+            }
+            assert!(engine.compile("fn (**)(a, b) { a - b }").is_err());
+            assert!(engine.compile("(**)(2, 3)").is_err());
+            let refused = engine.eval::<i64>("\"a\" ** 2").unwrap_err().to_string();
+            assert!(refused.contains("**"), "{refused}");
+        }
+    }
+
+    #[test]
+    fn a_power_after_a_block_is_a_new_statement() {
+        let own = Engine::new();
+        for engine in engines() {
+            for script in [
+                "let x = 3; if 1 < x ** 2 { x += 1; } x ** 2",
+                "let x = 3; for i in 0..2 ** 3 { } x ** 2",
+                "let x = 3; while x < 2 ** 3 { x += 1; } x ** 2",
+                "let x = 3; if x > 2 ** 1 { x = 4 } else { x = 5 } x ** 2",
+                "let x = 3; switch x ** 2 { 9 => { x = 2 } _ => { x = 1 } } x ** 3",
+                "let x = 3; switch 2 { 1 => x ** 2, 2 => x ** 3, _ => 0 }",
+                "fn f(x) { x ** 2 } f(2) ** 2",
+                "let x = 3; if 1 < x ** 2 { } (x) ** 2",
+                "let x = 3; if 1 < x ** 2 { } /* a remark */ x ** 2",
+            ] {
+                assert_eq!(engine.eval::<i64>(script).expect(script), own.eval::<i64>(script).unwrap(), "{script}");
+            }
+        }
+    }
+
+    #[test]
     fn a_power_of_a_power_says_which_comes_first() {
         for engine in engines() {
-            for script in ["2 ** 3 ** 2", "2.0 ** -x ** 2.0", "a ** b.c[1 + 2] ** d", "f(1 ** 2 ** 3)", "2 ** (3) ** 2", "`${2 ** 3 ** 2}`"] {
+            for script in ["2 ** 3 ** 2", "2.0 ** -x ** 2.0", "a ** b.c[1 + 2] ** d", "f(1 ** 2 ** 3)", "2 ** (3) ** 2", "`${2 ** 3 ** 2}`",
+                // an operand of more than one word, and an operator that binds tighter
+                "2 ** f() ** 2", "fn f() { 2 ** this ** 2 }", "2 ** g.call(3) ** 2", "2 ** eval(\"3\") ** 2", "2 ** a?.b ** 2",
+                "2 ** 3 << 1 ** 2", "2 ** if c { 3 } else { 3 } ** 2", "2 ** switch c { _ => 3 } ** 2", "2 ** #{ a: 3 }.a ** 2"] {
                 let refused = engine.compile(script).expect_err(script).to_string();
                 assert!(refused.contains("needs brackets"), "{script}: {refused}");
             }
