@@ -102,5 +102,7 @@ describe('the words of a chart', () => {
     resizeChart(chart, { width: 900, height: 260 });
     expect(ends()).toBe(2);
     chart.dispose();
+    // a size that comes after the chart was given up changes nothing
+    expect(() => resizeChart(chart, { width: 250, height: 260 })).not.toThrow();
   });
 });

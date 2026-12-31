@@ -18,7 +18,9 @@ echarts.use([GraphChart, LineChart, ScatterChart, GridComponent, TooltipComponen
 const fmt = (v: number) => (Math.abs(v) >= 1e5 || (Math.abs(v) > 0 && Math.abs(v) < 1e-2)
   ? v.toExponential(2) : v.toLocaleString('en-US', { maximumFractionDigits: 3 }));
 
-const textWidth = (s: string) => echarts.format.getTextRect(s).width;
+const FONT = 'Inter, ui-sans-serif, system-ui, sans-serif';
+/** The width of a chart's text in the font it is drawn with; ECharts measures in its own unless told. */
+const textWidth = (s: string) => echarts.format.getTextRect(s, `12px ${FONT}`).width;
 /** The size a chart is laid out for before it has one. */
 const PANEL = { width: 640, height: 320 };
 
@@ -42,7 +44,7 @@ export function chartOption(c: Chart, theme: Theme, size = PANEL) {
   return {
     animation: false,
     aria: { enabled: true, label: { description: `${c.title}: ${c.y.label} against ${c.x.label}.` } },
-    textStyle: { color: ink.primary, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' },
+    textStyle: { color: ink.primary, fontFamily: FONT },
     grid: { ...room.grid, containLabel: false },
     legend: room.legend === 'none' ? undefined : {
       type: room.legend === 'paged' ? 'scroll' as const : 'plain' as const, top: 0, itemWidth: MARK, itemHeight: 4, itemGap: ITEM_GAP,
@@ -109,6 +111,8 @@ const drawn = new WeakMap<echarts.ECharts, { c: Chart; theme: Theme }>();
 
 /** Give a chart the size of its element: its words find their room again when that is another one. */
 export function resizeChart(chart: echarts.ECharts, size?: { width: number; height: number }): void {
+  // the element's last change of size can come after its chart was given up
+  if (chart.isDisposed()) return;
   const [width, height] = [chart.getWidth(), chart.getHeight()];
   chart.resize(size);
   const now = drawn.get(chart);
