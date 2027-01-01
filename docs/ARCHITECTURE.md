@@ -1143,7 +1143,10 @@ The build writes `robots.txt`, `sitemap.xml`, `llms.txt` and `404.html`
 
 `node scripts/site-files-check.mjs` refuses a build that lacks one, whose files differ from what it
 derives, or that names an address which does not resolve; `--negative-control` plants each defect. It
-opens the 404 page in a browser, and `--url` judges production after a deploy.
+opens the 404 page in a browser, and `--url` judges production after a deploy. There only 404 and 410
+mean that an address is missing. A 429, a 5xx and a dropped connection are asked again with a growing
+pause that honours `Retry-After`, within a bound (`scripts/lib/production-fetch.mjs`, which the other
+checks of production read their files with); what still fails is a finding that names its status.
 
 ### A reader's own data
 
@@ -1589,7 +1592,7 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
-| `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts` | verify, CI before every deploy, against production with `--url` |
+| `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts`, `test/production-fetch.test.ts` | verify, CI before every deploy, against production with `--url` |
 | `project.no-python` | the check `no-python` in both facts gates (`tools/checks/no-python.rhai`, `scripts/lib/facts-gate.mjs`); `crates/algoglyph-cli/tests/no_python.rs`; a directory is served by `algoglyph serve` | pre-commit, verify, CI |
 | `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow and links); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
 | `project.modules-take-hooks` | `test/hooks.test.ts` (every shipped hook file on every contracted package); the hooks walk of the browser gate's contract section | verify, CI |

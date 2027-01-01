@@ -146,6 +146,7 @@ import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 import { distFiles } from './lib/vite-offline.mjs';
+import { productionFile } from './lib/production-fetch.mjs';
 import { precacheList } from '../src/core/offline.ts';
 import { deal, placeSolo, unmeasured } from './lib/shard-plan.mjs';
 
@@ -331,7 +332,7 @@ const { srv: server, url: base } = URL_ARG
   ? { srv: { close() {} }, url: URL_ARG.endsWith('/') ? URL_ARG : `${URL_ARG}/` }
   : await listen();
 // the commit a deployed site was built from: the ide section reads the repository's bytes there
-const REV = URL_ARG ? (await (await fetch(`${base}revision.txt`)).text()).trim() : '';
+const REV = URL_ARG ? (await productionFile(base)('revision.txt')).trim() : '';
 
 const failures = [];
 const fail = (where, what) => failures.push(`${where}: ${what}`);
