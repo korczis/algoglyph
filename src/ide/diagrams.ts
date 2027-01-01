@@ -23,6 +23,9 @@ export function renderDiagrams(root: ParentNode): Promise<void> {
   return queue;
 }
 
+/** Mermaid's own grey behind an edge's words leaves them under 4.5:1 in the dark theme (WCAG 1.4.3). */
+const DARK = { edgeLabelBackground: '#374151' };
+
 async function draw(root: ParentNode): Promise<void> {
   const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'default';
   const figs = [...root.querySelectorAll<HTMLElement>(`[data-mermaid="pending"], [data-mermaid="drawn"]:not([data-mermaid-theme="${theme}"])`)];
@@ -35,7 +38,7 @@ async function draw(root: ParentNode): Promise<void> {
     for (const f of figs) f.dataset.mermaid = 'pending';
     return;
   }
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme });
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme, themeVariables: theme === 'dark' ? DARK : {} });
   for (const fig of figs) {
     const src = fig.dataset.mermaidSource ?? '';
     let svg: string;

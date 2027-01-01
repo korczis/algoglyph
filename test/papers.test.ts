@@ -14,6 +14,10 @@ import { blockFor } from '../scripts/lib/highlight.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { blogIndex, markdown, paperPage, papersIndex, postPage, references } from '../scripts/lib/papers-html.mjs';
 
+// @ts-expect-error -- plain ESM shared with the node tooling
+import { czechCases, formsOf, namesIn, pageNames, recordsOf } from '../scripts/lib/page-names.mjs';
+import { PLANTED_PAPERS } from '../scripts/lib/audit-docs.mjs';
+
 const root = process.cwd();
 const css = 'assets/index-x.css';
 const model = CATALOGUE;
@@ -132,6 +136,70 @@ describe('the blog', () => {
     expect(bad('no front matter')).toContain('front matter');
     expect(bad('---\ntitle: X\n---\nintro\n## Method\n\nx {{nope}} [3](#ref-3)')).toMatch(/is no fact[\s\S]*text before[\s\S]*no description[\s\S]*no tags[\s\S]*no abstract[\s\S]*abstract[\s\S]*no reference[\s\S]*cites \[3\]/);
     expect(bad('---\ntitle: X\nreferences: [{title: T}]\n---\n## Abstract\n\nx')).toMatch(/lacks its author[\s\S]*never cited/);
+  });
+});
+
+describe('the names a page links (korczis/algoglyph#55)', () => {
+  const records = recordsOf(root);
+  const cs = { ...model, entries: model.entries.map((e) => ({ ...e, title: ({ heapsort: 'Řazení haldou', dijkstra: 'Dijkstrův algoritmus' } as Record<string, string>)[e.id] ?? e.title })) };
+  const names = pageNames({ en: namesIn('en', [model], records), cs: namesIn('cs', [cs, model], records) });
+  const say = (md: string, lang = 'en', self?: string) => markdown(md, { up: '../../', from: 'x.md', lang, link: names(lang, '../../', self) }) as string;
+  const to = (html: string) => [...html.matchAll(/<a (?:class="link-alone" )?href="([^"]+)"[^>]*data-name-link/g)].map((m) => m[1]);
+
+  it('links each name once in a block, and again in the next', () => {
+    expect(to(say('Heapsort, then Heapsort.\n\nHeapsort and ADR\n0041.\n\n- Quicksort\n  - Quicksort\n\n| Heapsort |\n|---|\n| Heapsort |'))).toEqual([
+      '../../#/p/heapsort', '../../#/p/heapsort', expect.stringContaining('/blob/main/.ai/repo/adrs/0041-'), '../../#/p/quicksort', '../../#/p/quicksort', '../../#/p/heapsort']);
+  });
+
+  it('links a tool or a rule alone in a code span, and nothing in a heading, a link, a block of code or its own page', () => {
+    expect(to(say('`algoglyph_quicksort`, `project.pages-are-papers` and `quicksort`'))).toEqual(['../../#/mcp?tool=algoglyph_quicksort', expect.stringContaining('pages-are-papers.v1.md')]);
+    expect(to(say('```math\n1 < 2\n```\n\nAs Heapsort knows.'))).toEqual(['../../#/p/heapsort']);
+    expect(to(say('### Heapsort\n\n[Heapsort](#ref-1)\n\n```\nHeapsort\n```\n\nA \\* Heapsor'))).toEqual([]);
+    expect(to(say('Heapsort or heapsort.', 'en', '#/p/heapsort'))).toEqual([]);
+  });
+
+  it('knows a name in a sentence by the forms that can mean nothing else', () => {
+    expect(formsOf('Binary search tree', 'en')).toEqual(['Binary search trees', 'binary search tree', 'binary search trees']);
+    expect(formsOf('Bridges', 'en')).toEqual([]);
+    expect(formsOf('Mosty', 'cs')).toEqual([]);
+    expect(formsOf('Quick-find', 'en')).toEqual(['quick-find']);
+    expect(formsOf('Quicksort', 'cs')).toEqual(['Quicksortu', 'Quicksortem', 'quicksort', 'quicksortu', 'quicksortem']);
+    for (const [title, form] of [['Floydův–Warshallův algoritmus', 'Floydova–Warshallova algoritmu'], ['Řazení haldou', 'řazením haldou'], ['Bublinkové řazení', 'bublinkovým řazením'],
+      ['Gaussova eliminace', 'Gaussovou eliminací'], ['Kritická cesta', 'kritickou cestu'], ['Levenshteinova vzdálenost', 'Levenshteinovy vzdálenosti'], ['Binární vyhledávací strom', 'binárním vyhledávacím stromu']]) expect(czechCases(title).concat(formsOf(title, 'cs'))).toContain(form);
+    expect(czechCases('CRC jako dělení')).toEqual([]);
+    expect(czechCases('Huffman 2')).toEqual([]);
+    const html = say('Podle Dijkstrova algoritmu, řazením haldou i quicksortem; binary search tree.', 'cs');
+    expect(to(html)).toEqual(['../../#/p/dijkstra', '../../#/p/heapsort', '../../#/p/quicksort', '../../#/p/bst-search-insert']);
+  });
+
+  it('leaves out a form that several plates share', () => {
+    const two = { entries: [{ id: 'heapsort', title: 'Heap tree', status: 'live' }, { id: 'quicksort', title: 'heap tree', status: 'live' }, { id: 'dijkstra', title: 'Red tree', status: 'planned' }] };
+    const made = namesIn('en', [two], { tools: [], adrs: [], rules: [] }) as { text: string; href: string }[];
+    // 'heap trees' could be either, and a planned plate is named only as it is written
+    expect(made.map((n) => [n.text, n.href])).toEqual([['Heap tree', '#/p/heapsort'], ['heap tree', '#/p/quicksort'], ['Red tree', '#/p/dijkstra'], ['Heap trees', '#/p/heapsort']]);
+  });
+
+  it('links a paper, a post and a card, and asks for the diagrams\' script only where a diagram stands', () => {
+    const site = { names, diagrams: 'assets/diagrams-page-x.js' };
+    const page = paperPage({ ...heap, abstract: 'Unlike Quicksort, Heapsort needs no luck.' }, [], css, 'en', site) as string;
+    expect(page).toContain('Unlike <a href="../../#/p/quicksort"');
+    expect(page).not.toContain('data-name-link="plate">Heapsort</a>');
+    expect(page).not.toContain('<script type="module"');
+    const index = papersIndex([{ ...heap, abstract: 'Unlike Quicksort, Heapsort needs no luck.' }], css, 'en', site) as string;
+    expect(index).toContain('<li class="flex flex-col card" data-names-self="../#/p/heapsort">');
+    expect(index).toContain('Unlike <a class="underline" href="../#/p/quicksort"');
+    for (const lang of ['', 'cs'] as const) {
+      const post = posts(root, facts([heap, bare], 2), lang).posts.find((p: { slug: string }) => p.slug === 'a-judge-that-shares-no-code');
+      const html = postPage(post, css, lang || 'en', site) as string;
+      expect(html).toContain('data-mermaid="pending"');
+      expect(html).toContain(lang ? 'title="Zkopírovat kód"' : 'title="Copy the code"');
+      expect(html).toContain(`<script type="module" src="${lang ? '../' : ''}../../assets/diagrams-page-x.js"></script>`);
+      expect(blogIndex([{ ...post, description: 'After Quicksort' }], css, lang || 'en', site)).toContain('#/p/quicksort"');
+    }
+  });
+
+  it('has a planted page for each thing its judge refuses', () => {
+    expect([...new Set(PLANTED_PAPERS.map((t) => t.check))].sort()).toEqual(['misplaced-link', 'unlinked-name']);
   });
 });
 

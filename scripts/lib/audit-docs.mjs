@@ -7,6 +7,9 @@
 //   - unlinked-name: a name that has a page (a plate by its title, an MCP tool, an ADR, a project
 //     rule) in the prose with no link to that page anywhere in the document, or a tool or a rule
 //     alone in a code span that is no link.
+// A paper or a post (scripts/papers.mjs) is judged block by block (`each`): a name is linked where a
+// paragraph, an item, a cell or a caption first says it, and misplaced-link refuses one in a heading or a <pre>, or
+// one that leads to the page's own plate.
 // The livebooks' prose is judged the same way (scripts/lib/audit-book.mjs), its blocks as one
 // document. The names are the IDE's own (src/ide/links.ts nameIndex: test/ide-links.test.ts proves
 // docNames gives the same). negativeControl proves each check refuses a planted page
@@ -28,20 +31,22 @@ export function docNames({ entries, tools = [], adrs, rules }) {
   ].filter((n) => n.text.length > 1);
 }
 
-/** In the page: the findings on the document at `sel`, all its blocks together (see the header). */
-export function judgeDoc({ sel, names, self }) {
+/** In the page: the findings on the document at `sel`, all its blocks together, or each on its own (see the header). */
+export function judgeDoc({ sel, names, self, each = false }) {
   const roots = [...document.querySelectorAll(sel)];
   if (!roots.length) return [{ check: 'missing', what: `no ${sel}` }];
   const all = (what) => roots.flatMap((r) => [...r.querySelectorAll(what)]);
   const out = [];
-  const SKIP = 'a, code, pre, svg, figure, figcaption, script, style, button, details > summary';
+  const BLOCK = `p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote${each ? ', figcaption' : ''}`;
+  const HEADS = 'h1, h2, h3, h4, h5, h6, th';
+  const SKIP = `a, code, pre, svg, script, style, button, details > summary, ${each ? `.ag-shell, .ag-mermaid, .ag-formula-row, cite, ${HEADS}` : 'figure, figcaption'}`;
   const blocks = new Map();
   for (const root of roots) {
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       const el = n.parentElement;
       if (!el || el.closest(SKIP)) continue;
-      const block = el.closest('p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote') ?? el;
+      const block = el.closest(BLOCK) ?? el;
       blocks.set(block, (blocks.get(block) ?? '') + n.data);
     }
   }
@@ -57,25 +62,39 @@ export function judgeDoc({ sel, names, self }) {
   for (const f of all('[data-formula]')) {
     if (f.dataset.formula !== 'set' || !f.querySelector('math')) out.push({ check: 'formula', what: `${f.id} is ${f.dataset.formula}, not typeset` });
   }
-  const hrefs = new Set(all('a[href]').map((a) => a.getAttribute('href')));
-  // matched as the IDE's linker matches (src/ide/links.ts linker): the page itself left out, the
-  // longest name first, whole words only, case kept
+  // matched as the IDE's linker matches (src/ide/links.ts linker): the longest name first, whole words
+  // only, case kept, and the page itself (the card's own, in an index) asked for nowhere
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const byText = new Map(names.filter((n) => n.href !== self).map((n) => [n.text, n]));
-  const sorted = [...byText.keys()].sort((a, b) => b.length - a.length);
-  const re = sorted.length ? new RegExp(`(?<![\\w.-])(${sorted.map(esc).join('|')})(?![\\w-]|\\.\\w)`, 'g') : null;
-  const told = new Set();
-  for (const m of re ? prose.matchAll(re) : []) {
-    const n = byText.get(m[1]);
-    if (hrefs.has(n.href) || told.has(n.href)) continue;
-    told.add(n.href);
-    out.push({ check: 'unlinked-name', what: `${JSON.stringify(n.text)} is named without a link to ${n.href}` });
+  const byText = new Map(names.map((n) => [n.text, n]));
+  const flat = each ? prose.replace(/\s+/g, ' ') : prose;
+  const sorted = [...byText.keys()].filter((t) => flat.includes(t)).sort((a, b) => b.length - a.length);
+  const W = '\\wÀ-ž';
+  const re = sorted.length ? new RegExp(`(?<![${W}.-])(${sorted.map(esc).join('|')})(?![${W}-]|\\.[${W}])`, 'g') : null;
+  const unlinked = (text, links, codes, own) => {
+    const told = new Set([own, ...links.map((a) => a.getAttribute('href'))]);
+    for (const m of re ? text.matchAll(re) : []) {
+      const n = byText.get(m[1]);
+      if (told.has(n.href)) continue;
+      told.add(n.href);
+      out.push({ check: 'unlinked-name', what: `${JSON.stringify(n.text)} is named without a link to ${n.href}` });
+    }
+    for (const c of codes) {
+      const n = c.closest(each ? `a, pre, ${HEADS}` : 'a, pre') ? null : byText.get(c.textContent);
+      // in a document a link elsewhere does not excuse the span; in a block the first mention is the link
+      if (!n?.code || n.href === own || (each ? told.has(n.href) : out.some((f) => f.what.endsWith(` to ${n.href}`)))) continue;
+      told.add(n.href);
+      out.push({ check: 'unlinked-name', what: `the code span ${JSON.stringify(n.text)} is no link to ${n.href}` });
+    }
+  };
+  if (!each) { unlinked(prose, all('a[href]'), all('code'), self); return out; }
+  const ownOf = (el) => el.closest('[data-names-self]')?.dataset.namesSelf ?? self;
+  // a line break of the source is a space to a reader
+  for (const b of new Set([...blocks.keys(), ...all('code').map((c) => c.closest(BLOCK) ?? c)])) {
+    const mine = (what) => [...b.querySelectorAll(what)].filter((x) => x.closest(BLOCK) === b);
+    unlinked((blocks.get(b) ?? '').replace(/\s+/g, ' '), mine('a[href]'), mine('code'), ownOf(b));
   }
-  for (const c of all('code')) {
-    const n = c.closest('a, pre') ? null : byText.get(c.textContent);
-    if (!n?.code || told.has(n.href)) continue;
-    told.add(n.href);
-    out.push({ check: 'unlinked-name', what: `the code span ${JSON.stringify(n.text)} is no link to ${n.href}` });
+  for (const a of all('a[data-name-link]')) {
+    if (a.closest(`pre, ${HEADS}`) || a.getAttribute('href') === ownOf(a)) out.push({ check: 'misplaced-link', what: `${JSON.stringify(a.textContent)} is linked in a heading, in code or to its own page` });
   }
   return out;
 }
@@ -152,4 +171,30 @@ export async function negativeControl(context, fail, where = 'docs negative cont
   } finally {
     await p.close();
   }
+}
+
+/** Planted papers, judged block by block, each with the check it must fail. */
+export const PLANTED_PAPERS = [
+  { check: 'unlinked-name', body: '<p>Faster than <a href="#/p/heapsort">Heapsort</a>.</p><p>Heapsort again, in a block of its own.</p>' },
+  { check: 'unlinked-name', body: '<ul><li>As <a href="#/p/heapsort">Heapsort</a> does<ul><li>Heapsort, deeper</li></ul></li></ul>' },
+  { check: 'unlinked-name', body: '<p>As ADR\n0019 asks.</p>' },
+  { check: 'unlinked-name', body: '<p>Called as <code>algoglyph_heapsort</code>.</p>' },
+  { check: 'unlinked-name', body: '<figure class="ag-formula"><div class="ag-formula-row">Heapsort</div><figcaption>Heapsort, in words.</figcaption></figure>' },
+  { check: 'misplaced-link', body: '<h3><a href="#/p/heapsort" data-name-link="plate">Heapsort</a></h3>' },
+  { check: 'misplaced-link', body: '<p><a href="#/p/quicksort" data-name-link="plate">Quicksort</a> is this page.</p>' },
+];
+const CLEAN_PAPER = '<h3>Beside Heapsort</h3><p>Quicksort beats <a href="#/p/heapsort" data-name-link="plate">Heapsort</a>, and Heapsort knows it.</p>'
+  + '<p>Řazení Heapsortář is another word, <cite>Heapsort</cite> a work.</p><pre>Heapsort</pre><div data-names-self="#/p/heapsort"><p>Heapsort is its own card.</p></div>';
+
+/** The judge of the papers refuses each planted page and passes a clean one. */
+export async function paperControl(context, fail, where = 'papers negative control') {
+  const p = await context.newPage();
+  const found = async (body) => { await p.setContent(PAGE(body)); return p.evaluate(judgeDoc, { sel: '[data-doc]', names: NAMES, self: '#/p/quicksort', each: true }); };
+  for (const t of PLANTED_PAPERS) {
+    const got = await found(t.body);
+    if (!got.some((f) => f.check === t.check)) fail(where, `a page with the ${t.check} defect was not refused: ${JSON.stringify(got)}`);
+  }
+  const good = await found(CLEAN_PAPER);
+  if (good.length) fail(where, `a clean page was refused: ${JSON.stringify(good)}`);
+  await p.close();
 }

@@ -26,7 +26,17 @@ mění s každým stiskem klávesy.
 Orákulum nesmí algoritmus opakovat, jinak by opakovalo i jeho chyby. Jde jednodušší cestou, která smí
 být pomalejší. U nejkratší cesty spočítá vzdálenosti znovu jinak a každou hranu podle nich ověří. U
 řazení zkontroluje pořadí a to, že se žádný klíč neztratil. Když algoritmus umí předložit důkaz, je
-kontrola tak krátká, že jí lze uvěřit po pouhém přečtení [2](#ref-2).
+kontrola tak krátká, že jí lze uvěřit po pouhém přečtení [2](#ref-2). Oba dostanou stejný vstup a
+z jednoho k druhému přejde jen odpověď:
+
+```mermaid
+flowchart LR
+  input["Vstup"] --> script["Váš skript"]
+  input --> oracle["Orákulum bez společného kódu"]
+  script -->|"odpověď"| oracle
+  oracle --> holds["Odpověď platí"]
+  oracle --> broken["Jmenuje vlastnost, která neplatí"]
+```
 
 Orákulum pojmenuje vlastnost, která neplatí. „Špatně“ toho moc nenaučí; „uzavřená cena se později
 změnila“ ukazuje na řádek, který jste upravili.

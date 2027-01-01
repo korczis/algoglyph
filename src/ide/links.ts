@@ -114,6 +114,9 @@ export function nameIndex(src: NameSources): Name[] {
 
 const reEscape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** What a word is made of: a name inside a longer word, Czech or not, is no name. */
+const WORD = '\\wÀ-ž';
+
 export interface Linker {
   /** Plain text as HTML, each name's first occurrence a link. */
   text(raw: string): string;
@@ -123,14 +126,14 @@ export interface Linker {
 
 /**
  * A linker over `names` for one document: longest name first, whole words only, case kept, each
- * name linked once, and never `self` (the page the document is about).
+ * name linked once, and never `self` (the page the document is about), nor a shorter name inside its own.
  */
 export function linker(names: readonly Name[], opts: { self?: string; ids?: readonly string[] } = {}): Linker {
-  const usable = names.filter((n) => n.text.length > 1 && n.href !== opts.self);
+  const usable = names.filter((n) => n.text.length > 1);
   const byText = new Map(usable.map((n) => [n.text, n]));
   const ids = new Map((opts.ids ?? []).map((id) => [id, `#/p/${id}`]));
   const sorted = [...byText.keys()].sort((a, b) => b.length - a.length);
-  const re = sorted.length ? new RegExp(`(?<![\\w.-])(${sorted.map(reEscape).join('|')})(?![\\w-]|\\.\\w)`, 'g') : null;
+  const re = sorted.length ? new RegExp(`(?<![${WORD}.-])(${sorted.map(reEscape).join('|')})(?![${WORD}-]|\\.[${WORD}])`, 'g') : null;
   const done = new Set<string>();
   return {
     text(raw) {
@@ -139,7 +142,7 @@ export function linker(names: readonly Name[], opts: { self?: string; ids?: read
       let at = 0;
       for (const m of raw.matchAll(re)) {
         const n = byText.get(m[1])!;
-        if (done.has(n.href)) continue;
+        if (n.href === opts.self || done.has(n.href)) continue;
         done.add(n.href);
         html += escapeHtml(raw.slice(at, m.index));
         html += anchor(n, escapeHtml(m[1]));
@@ -149,7 +152,7 @@ export function linker(names: readonly Name[], opts: { self?: string; ids?: read
     },
     code(raw) {
       const n = byText.get(raw);
-      if (n && n.kind !== 'plate') return n;
+      if (n && n.kind !== 'plate') return n.href === opts.self ? null : n;
       const href = ids.get(raw);
       return href && href !== opts.self ? { text: raw, href, title: `The plate ${raw}`, kind: 'plate' } : null;
     },

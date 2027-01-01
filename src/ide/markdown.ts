@@ -139,11 +139,11 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
  * `data-mermaid-source` and, until it is drawn (or when it does not parse), shown as the shell's
  * block; `links` maps a node's id to the page it leads to.
  */
-export function diagramHtml(src: string, opts: { label?: string; links?: Record<string, string>; caption?: string } = {}): string {
+export function diagramHtml(src: string, opts: { label?: string; links?: Record<string, string>; caption?: string; ui?: 'en' | 'cs' } = {}): string {
   const links = opts.links ? ` data-mermaid-links="${escapeHtml(JSON.stringify(opts.links))}"` : '';
   const caption = opts.caption ? `<figcaption class="ag-mermaid-caption">${escapeHtml(opts.caption)}</figcaption>` : '';
   return `<figure class="ag-mermaid" data-mermaid="pending" data-mermaid-source="${escapeHtml(src)}"${links}>`
-    + `${codeBlockHtml(src, 'text', { label: opts.label ?? 'Mermaid' })}${caption}</figure>\n`;
+    + `${codeBlockHtml(src, 'text', { label: opts.label ?? 'Mermaid', ui: opts.ui })}${caption}</figure>\n`;
 }
 
 /** One of a plate's typed relations (catalogue `links`): the relation, and the plate it leads to. */

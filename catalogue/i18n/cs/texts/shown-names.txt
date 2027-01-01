@@ -2,6 +2,8 @@
 Mergesort = a name of the algorithm
 Union-find = a name of the structure
 Dijkstra = a person's name
+Aho–Corasick = the names of two persons, as the text on the algorithm cites them
+quick-union = a name of the algorithm
 Chaos = the same word in Czech
 p5.js · Alpine.js · Flowbite = names of libraries
 SHA-256 = the name of a digest

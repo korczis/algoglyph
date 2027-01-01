@@ -43,7 +43,7 @@ const RULES: { what: keyof typeof ALLOWED | 'library'; re: RegExp; label: string
 const EXEMPT: { path: string; what: string; count: number; because: string }[] = [
   {
     path: 'scripts/lib/papers-html.mjs', what: 'marked', count: 1,
-    because: 'the papers and the blog are pages without the bundle whose links lead out of papers/ to the site and the repository; the renderer differs from the app\'s in links, tables and raw HTML, and its code is the one block',
+    because: 'the papers and the blog are pages without the bundle whose links lead out of papers/ to the site and the repository, and whose names are linked block by block; the renderer differs from the app\'s in links, tables and raw HTML, and takes its code block, its formulas, its diagrams and its linker from the app',
   },
 ];
 
@@ -85,9 +85,9 @@ const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }
 });
 
 const page = (): Record<string, string> => Object.fromEntries(
-  // the build's own pages too: scripts/lib writes the papers, the blog and the static pages; its
+  // the build's own pages too: scripts/ writes the papers, the blog and the static pages; its
   // audits (audit-*.mjs) read such markup and plant defects of it, and write no page
-  [...walk('src'), ...walk('scripts/lib').filter((p) => !/[\\/]audit-[^\\/]*$/.test(p)), 'index.html'].map((p) => [p.split('\\').join('/'), readFileSync(p, 'utf8').replace(p === 'index.html' ? INSTALL : '\0', '').replace(p === 'index.html' ? HERO : '\0', '')]),
+  [...walk('src'), ...walk('scripts').filter((p) => !/[\\/]audit-[^\\/]*$/.test(p)), 'index.html'].map((p) => [p.split('\\').join('/'), readFileSync(p, 'utf8').replace(p === 'index.html' ? INSTALL : '\0', '').replace(p === 'index.html' ? HERO : '\0', '')]),
 );
 
 describe('every code or Markdown surface uses the terminal shell', () => {
@@ -97,7 +97,7 @@ describe('every code or Markdown surface uses the terminal shell', () => {
     expect(COPY_SCRIPT).toMatch(/^<script>\(function copyOnClick\(doc\)/);
   });
 
-  it('finds no second implementation in src/, scripts/lib or index.html', () => {
+  it('finds no second implementation in src/, scripts/ or index.html', () => {
     for (const e of EXEMPT) console.log(`code-surfaces: exempt ${e.path} (${e.count} ${e.what}): ${e.because}`);
     const bad = refused(scan(page()));
     expect(bad.map((f) => `${f.path}:${f.line} ${f.text}`)).toEqual([]);
@@ -118,6 +118,8 @@ describe('every code or Markdown surface uses the terminal shell', () => {
     const docs = Object.keys(files).filter((p) => !SHELL.includes(p) && /\brenderDoc\s*\(/.test(files[p])).sort();
     expect(docs).toEqual(['src/ide/page.ts', 'src/livebook/prose.ts']);
     expect(files['src/ide/markdown.ts']).toMatch(/codeBlockHtml\(/);
+    // the second renderer brings no part of its own that the app has
+    for (const part of [/blockFor\(ui\)\(/, /diagramHtml\(/, /\bformulas\(\{/, /\banchor\(/]) expect(files['scripts/lib/papers-html.mjs']).toMatch(part);
   });
 
   it('shows JSON in the one JSON view on every surface (src/ui/json-view.ts)', () => {

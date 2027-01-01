@@ -58,6 +58,8 @@ const foreign = (lang, html, tag = 'div') => (lang === 'en' || !html ? html : `<
 const upOf = (path) => '../'.repeat(path.split('/').filter(Boolean).length);
 /** A page's path in a language, and both paths of its two languages. */
 export const pathIn = (lang, path) => `${lang === 'en' ? '' : `${lang}/`}${path}`;
+/** Where the app of a page's language lies, seen from the page. */
+const appOf = (path, lang) => `${upOf(path)}${pathIn(lang, '')}`;
 export const twins = (path) => ({ en: path, cs: pathIn('cs', path) });
 const OG = { en: 'en_US', cs: 'cs_CZ' };
 const REPO = 'https://github.com/korczis/algoglyph/blob/main/';
@@ -67,27 +69,58 @@ const line = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
 const { formulas } = await import('../../src/ui/formula.ts');
+const { diagramHtml } = await import('../../src/ide/markdown.ts');
+const { anchor } = await import('../../src/ide/links.ts');
+
+/** What the build hands to every page: the names it links (./page-names.mjs) and the script that draws its diagrams. */
+const PLAIN = { names: null, diagrams: '' };
+/** The words of a block as its reader meets them, for the names in it. */
+const words = (tokens) => (tokens ?? []).map((t) => (t.tokens ? words(t.tokens) : unbroken(t.text ?? ''))).join(' ');
+/** A name broken over two lines of its source stands on one line of the page. */
+const unbroken = (text) => text.replace(/\s*\n\s*/g, ' ');
 
 /**
  * Markdown whose links stay inside the site or open the repository, and whose HTML is text. `count`
- * numbers the formulas on through a page made of several texts.
+ * numbers the formulas on through a page made of several texts. `link` makes the linker of one block
+ * (pageNames): every name that has a page is linked where a paragraph, an item, a cell or a caption first says it,
+ * never in a heading, in code or in a link; a tool or a rule alone in a code span is a name.
  */
-export function markdown(md, { up, from, app = up, lang: ui = 'en', count = { n: 0 } }) {
+export function markdown(md, { up, from, app = up, lang: ui = 'en', count = { n: 0 }, link = null }) {
   const m = new Marked({ gfm: true });
+  let names = null;
+  const within = (next, render) => { const was = names; names = next; const html = render(); names = was; return html; };
+  const block = (tokens, render) => within(link?.(words(tokens)) ?? null, render);
   m.use({ renderer: {
+    heading({ tokens, depth }) { return `<h${depth}>${within(null, () => this.parser.parseInline(tokens))}</h${depth}>\n`; },
+    paragraph({ tokens }) { return `<p>${block(tokens, () => this.parser.parseInline(tokens))}</p>\n`; },
+    listitem({ tokens }) { return `<li>${block(tokens, () => this.parser.parse(tokens))}</li>\n`; },
+    text({ type, text, tokens, escaped }) {
+      if (tokens) return this.parser.parseInline(tokens);
+      if (type === 'escape' || escaped || !names) return esc(text);
+      return names.text(unbroken(text));
+    },
+    codespan({ text }) {
+      const n = names?.code(text);
+      const code = `<code>${esc(text)}</code>`;
+      return n ? anchor(n, code) : code;
+    },
     html: ({ text }) => esc(text),
     // a block wider than a phone scrolls on its own, and a keyboard can reach it (WCAG 2.1.1)
-    code: ({ text, lang }) => blockFor(ui)(text, lang),
+    code: ({ text, lang }) => (/^mermaid\b/i.test((lang ?? '').trim()) ? diagramHtml(text, { ui }) : blockFor(ui)(text, lang)),
     link({ href, tokens }) {
       const to = /^[a-z]+:/i.test(href) ? href : href.startsWith('#/') ? `${app}${href}` : href.startsWith('#') || href.startsWith(up) || href.startsWith('../../') ? href : new URL(href, `${REPO}${from}`).href;
-      return `<a href="${esc(to)}">${this.parser.parseInline(tokens)}</a>`;
+      return `<a href="${esc(to)}">${within(null, () => this.parser.parseInline(tokens))}</a>`;
     },
     table(t) {
-      const row = (cells, tag) => `<tr>${cells.map((c) => `<${tag}>${this.parser.parseInline(c.tokens)}</${tag}>`).join('')}</tr>`;
+      const row = (cells, tag) => `<tr>${cells.map((c) => `<${tag}>${tag === 'th' ? within(null, () => this.parser.parseInline(c.tokens)) : block(c.tokens, () => this.parser.parseInline(c.tokens))}</${tag}>`).join('')}</tr>`;
       return `<div class="ag-table" tabindex="0"><table><thead>${row(t.header, 'th')}</thead><tbody>${t.rows.map((r) => row(r, 'td')).join('')}</tbody></table></div>`;
     },
   } });
-  m.use(formulas({ count, typeset, lang: ui }));
+  // the sentence below a formula is a block as well
+  const formula = formulas({ count, typeset, lang: ui });
+  const [{ renderer }] = formula.extensions;
+  formula.extensions[0].renderer = function caption(t) { return block(t.tokens, () => renderer.call(this, t)); };
+  m.use(formula);
   return markAlone(m.parse(md));
 }
 
@@ -102,7 +135,7 @@ const themeSwitch = (name) => `<button type="button" class="btn-icon" data-theme
 
 /** One page: the head a crawler reads, the navbar, the breadcrumb, the article and the footer. */
 // `lang` and `alternates` ({ en: path, cs: path }) name the page's language and its twin; `image` is its own card.
-export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '' }) {
+export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '', diagrams = '' }) {
   const w = WORDS[lang];
   const app = lang === 'en' ? '' : `${lang}/`;
   const url = SITE + path;
@@ -141,6 +174,7 @@ ${ld ? jsonLd({ '@context': 'https://schema.org', url, ...ld }) : ''}
 ${jsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE + c.path })) })}
 ${script}
 ${body.includes('data-shell-copy') ? COPY_SCRIPT : ''}
+${body.includes('data-mermaid=') ? `<script type="module" src="${up}${esc(diagrams)}"></script>` : ''}
 </head>
 <body class="antialiased bg-neutral-secondary-soft">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-gray-900 focus:rounded-lg">${w.skip}</a>
@@ -190,9 +224,9 @@ const cite = (r, lang) => [r.author, r.year ? `(${r.year})` : '', `<cite${lang =
 export const references = (refs, lang = 'en') => `<ol>${refs.map((r, i) => `<li id="ref-${i + 1}"${lang === 'en' ? '' : ' lang="en" translate="no"'}>${cite(r, lang)}</li>`).join('')}</ol>`;
 export const missing = (what, lang = 'en') => `<p><strong>${PAGE[lang].notYet}</strong> ${foreign(lang, esc(what), 'span')}</p>`;
 
-function theorem(p, t, n, lang, up) {
+function theorem(p, t, n, lang, at) {
   const w = PAGE[lang];
-  const says = t.says ? foreign(lang, markdown(t.says, { up, from: p.proofs.file })) : '';
+  const says = t.says ? foreign(lang, markdown(t.says, { ...at, lang: 'en', count: undefined, from: p.proofs.file })) : '';
   return `<div class="p-4 my-4 border border-default-medium rounded-lg" id="${esc(t.name)}" data-theorem="${esc(t.name)}">
 <p class="flex flex-wrap items-center gap-2 !mt-0"><strong>${w.theorem(n)}</strong> <a class="link-alone" href="${REPO}${p.proofs.file}#L${t.line}"><code>${esc(t.name)}</code></a> <span class="${t.open ? YELLOW : GREEN}">${t.open ? w.open : w.inLean}</span></p>
 ${says}${blockFor(lang)(t.statement, 'lean', { numbers: false })}
@@ -200,12 +234,12 @@ ${says}${blockFor(lang)(t.statement, 'lean', { numbers: false })}
 }
 
 /** The sections of one algorithm's paper, in the order of SECTIONS. `lacks`: what judge() found. */
-export function paperSections(p, lacks, lang = 'en') {
+export function paperSections(p, lacks, lang = 'en', site = PLAIN) {
   const w = PAGE[lang];
   const up = upOf(pathIn(lang, `${PAPERS_DIR}/${p.id}/`));
   const app = `${up}${pathIn(lang, '')}`;
   const file = (path) => `<a href="${REPO}${path}"><code>${esc(path)}</code></a>`;
-  const at = { up, app, from: `algorithms/${p.id}/README.md`, lang, count: { n: 0 } };
+  const at = { up, app, from: `algorithms/${p.id}/README.md`, lang, count: { n: 0 }, link: site.names?.(lang, app, `#/p/${p.id}`) };
   const md = (s) => (s ? markdown(s, at) : '');
   const rows = (head, body) => markdown(`| ${head.join(' | ')} |\n|${head.map(() => '---').join('|')}|\n${body.map((r) => `| ${r.map((c) => line(c).replaceAll('|', '\\|')).join(' | ')} |`).join('\n')}`, at);
   const list = (xs) => md(xs.map((x) => `- ${line(x)}`).join('\n'));
@@ -219,9 +253,9 @@ export function paperSections(p, lacks, lang = 'en') {
     method: `${md(p.method.explanation)}<h3>${w.steps}</h3>${md(p.method.steps)}`
       + `<h3>${w.listing}</h3><p>${w.script(`<a href="${REPO}algorithms/${p.id}/algorithm.rhai"><code>algorithm.rhai</code></a>`)}</p><details><summary>${w.lines(p.listing.split('\n').length - 1)}</summary>${blockFor(lang)(p.listing, 'rhai')}</details>`
       + (p.hooks.length ? `<h3>${w.extend}</h3><p>${w.hooks}</p>${p.hooks.map((k) => `<details><summary><code>${esc(k.file)}</code></summary>${blockFor(lang)(k.source, 'rhai')}<p><a class="link-alone" href="${app}#/ide/${p.id}?hooks=${k.name}">${w.runHook(esc(k.name), esc(p.title))}</a></p></details>`).join('')}` : ''),
-    complexity: `<p><span class="bound" translate="no">${esc(p.complexity.bound)}</span></p>${md(p.complexity.reading)}`,
+    complexity: `<p><span class="bound" translate="no">${at.link ? at.link(p.complexity.bound).text(p.complexity.bound) : esc(p.complexity.bound)}</span></p>${md(p.complexity.reading)}`,
     theorems: pr ? `<p>${w.proved(file(pr.file))}</p>`
-      + pr.main.map((t, i) => theorem(p, t, i + 1, lang, up)).join('')
+      + pr.main.map((t, i) => theorem(p, t, i + 1, lang, at)).join('')
       + (pr.lemmas.length ? `<details><summary>${w.lemmas(pr.lemmas.length)}</summary><ul>${pr.lemmas.map((t) => `<li><a class="link-alone" href="${REPO}${pr.file}#L${t.line}"><code>${esc(t.name)}</code></a></li>`).join('')}</ul></details>` : '')
       + (pr.cases ? `<p>${w.cases(pr.cases, file(pr.caseFile))}</p>` : '') : '',
     evaluation: `<p>${w.oracle(p.evaluation.cases.length, p.evaluation.refused)}</p>`
@@ -245,13 +279,13 @@ export function paperSections(p, lacks, lang = 'en') {
 }
 
 /** One algorithm's paper as a page. */
-export function paperPage(p, lacks, css, lang = 'en') {
+export function paperPage(p, lacks, css, lang = 'en', site = PLAIN) {
   const w = PAGE[lang];
   const path = pathIn(lang, `${PAPERS_DIR}/${p.id}/`);
   const app = `${upOf(path)}${pathIn(lang, '')}`;
   const proved = p.proofs?.main.filter((t) => !t.open).length ?? 0;
   return shell({
-    path, title: p.title, description: p.abstract.slice(0, 300), css, lang, alternates: twins(`${PAPERS_DIR}/${p.id}/`), crumbs: [{ name: w.papers, path: pathIn(lang, `${PAPERS_DIR}/`) }],
+    path, title: p.title, description: p.abstract.slice(0, 300), css, lang, diagrams: site.diagrams, alternates: twins(`${PAPERS_DIR}/${p.id}/`), crumbs: [{ name: w.papers, path: pathIn(lang, `${PAPERS_DIR}/`) }],
     ld: { '@type': 'ScholarlyArticle', headline: p.title, abstract: line(p.abstract), keywords: p.tags.join(', '), isAccessibleForFree: true, inLanguage: lang,
       author: { '@type': 'Organization', name: 'algoglyph', url: SITE }, citation: p.references.map((r) => line(`${r.author ?? ''} ${r.title}`)) },
     body: article({ lang,
@@ -259,43 +293,48 @@ export function paperPage(p, lacks, css, lang = 'en') {
       title: p.title,
       byline: w.by(esc(p.authoredBy ?? w.project), esc(p.tags.join(', ')), p.review === 'reviewed'),
       actions: `<p class="flex flex-wrap gap-2 mt-4"><a class="btn-primary" href="${app}#/p/${p.id}">${w.see}</a><a class="btn-secondary" href="${app}#/ide/${p.id}?hooks=count-events">${w.hook}</a></p>`,
-      sections: paperSections(p, lacks, lang),
+      sections: paperSections(p, lacks, lang, site),
     }),
   });
 }
 
-const cards = (items) => `<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">${items.map((x) => `<li class="flex flex-col card"><h2 class="mb-2 text-lg font-semibold"><a class="inline-flex items-center text-heading min-h-11 hover:underline" href="${esc(x.href)}">${esc(x.title)}</a></h2><p class="mb-3 sentence text-body">${esc(line(x.text))}</p><p class="mt-auto">${x.foot}</p></li>`).join('')}</ul>`;
+/** A card's text, its names linked as a paper's are; a link among words is underlined. */
+const named = (text, link) => (link ? link(text).text(text).replaceAll('<a href', '<a class="underline" href') : esc(text));
+const cards = (items) => `<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">${items.map((x) => `<li class="flex flex-col card"${x.self ? ` data-names-self="${esc(x.self)}"` : ''}><h2 class="mb-2 text-lg font-semibold"><a class="inline-flex items-center text-heading min-h-11 hover:underline" href="${esc(x.href)}">${esc(x.title)}</a></h2><p class="mb-3 sentence text-body" data-names>${named(line(x.text), x.link)}</p><p class="mt-auto">${x.foot}</p></li>`).join('')}</ul>`;
 const lead = (title, text) => `<h1 class="mb-3 page-title">${esc(title)}</h1><p class="max-w-3xl mb-6 text-lg text-body">${esc(text)}</p>`;
 
 /** papers/: every paper, with what is proved in each. */
-export function papersIndex(all, css, lang = 'en') {
+export function papersIndex(all, css, lang = 'en', site = PLAIN) {
   const w = PAGE[lang];
+  const app = appOf(pathIn(lang, `${PAPERS_DIR}/`), lang);
   return shell({ path: pathIn(lang, `${PAPERS_DIR}/`), lang, alternates: twins(`${PAPERS_DIR}/`), title: w.papers, description: w.papersLead, css, crumbs: [], type: 'website', ld: { '@type': 'CollectionPage', name: w.papers },
     body: lead(w.papers, w.papersLead) + cards(all.map((p) => {
       const n = p.proofs?.main.filter((t) => !t.open).length ?? 0;
-      return { href: `${p.id}/`, title: p.title, text: p.abstract, foot: `<span class="${n ? GREEN : GRAY}">${w.short(n)}</span>${p.proofs?.cases ? ` <span class="${GREEN}">${w.casesProved(p.proofs.cases)}</span>` : ''}` };
+      return { href: `${p.id}/`, title: p.title, text: p.abstract, self: `${app}#/p/${p.id}`, link: site.names?.(lang, app, `#/p/${p.id}`), foot: `<span class="${n ? GREEN : GRAY}">${w.short(n)}</span>${p.proofs?.cases ? ` <span class="${GREEN}">${w.casesProved(p.proofs.cases)}</span>` : ''}` };
     })) });
 }
 
 /** A blog post as a page: the same frame, and the same parts a paper owes. */
-export function postPage(post, css, lang = 'en') {
+export function postPage(post, css, lang = 'en', site = PLAIN) {
   const w = PAGE[lang];
   const path = pathIn(lang, `${BLOG_DIR}/${post.slug}/`);
-  const count = { n: 0 };
+  const app = appOf(path, lang);
+  const at = { up: upOf(path), app, from: post.file, lang, count: { n: 0 }, link: site.names?.(lang, app) };
   return shell({
-    path, title: post.title, description: post.description, css, lang, alternates: twins(`${BLOG_DIR}/${post.slug}/`), crumbs: [{ name: w.blog, path: pathIn(lang, `${BLOG_DIR}/`) }],
+    path, title: post.title, description: post.description, css, lang, diagrams: site.diagrams, alternates: twins(`${BLOG_DIR}/${post.slug}/`), crumbs: [{ name: w.blog, path: pathIn(lang, `${BLOG_DIR}/`) }],
     ld: { '@type': 'BlogPosting', headline: post.title, abstract: post.description, datePublished: post.date, keywords: post.tags.join(', '), author: { '@type': 'Organization', name: 'algoglyph', url: SITE } },
     body: article({ lang,
       kicker: `<time datetime="${esc(post.date)}">${esc(post.date)}</time>`, title: post.title, byline: w.by(esc(post.authored_by), esc(post.tags.join(', '))),
-      sections: [...post.sections.map((s) => ({ id: s.id, title: s.title, html: markdown(s.md, { up: upOf(path), app: `${upOf(path)}${pathIn(lang, '')}`, from: post.file, lang, count }) })),
+      sections: [...post.sections.map((s) => ({ id: s.id, title: s.title, html: markdown(s.md, at) })),
         { id: 'references', title: w.references, html: references(post.references, lang) }],
     }),
   });
 }
 
 /** blog/: every post, newest first. */
-export function blogIndex(posts, css, lang = 'en') {
+export function blogIndex(posts, css, lang = 'en', site = PLAIN) {
   const w = PAGE[lang];
+  const link = site.names?.(lang, appOf(pathIn(lang, `${BLOG_DIR}/`), lang));
   return shell({ path: pathIn(lang, `${BLOG_DIR}/`), lang, alternates: twins(`${BLOG_DIR}/`), title: w.blog, description: w.blogLead, css, crumbs: [], type: 'website', ld: { '@type': 'Blog', name: lang === 'en' ? 'algoglyph blog' : 'blog algoglyph' },
-    body: lead(w.blog, w.blogLead) + cards(posts.map((p) => ({ href: `${p.slug}/`, title: p.title, text: p.description, foot: `<time class="text-sm text-body" datetime="${esc(p.date)}">${esc(p.date)}</time>` }))) });
+    body: lead(w.blog, w.blogLead) + cards(posts.map((p) => ({ href: `${p.slug}/`, title: p.title, text: p.description, link, foot: `<time class="text-sm text-body" datetime="${esc(p.date)}">${esc(p.date)}</time>` }))) });
 }

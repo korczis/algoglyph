@@ -53,8 +53,8 @@ export function parsePost(file, text, known) {
   return { file, date: name[1], slug: name[2], title: fm.title, description: fm.description, authored_by: fm.authored_by, tags: fm.tags ?? [], references, sections, errors };
 }
 
-const fences = (p) => p.sections.flatMap((s) => [...s.md.matchAll(/^```[\s\S]*?^```/gm)].map((m) => m[0]));
-/** What a translated post does not share with its original: its sections, its code or the works it cites. */
+const fences = (p) => p.sections.flatMap((s) => [...s.md.matchAll(/^```[\s\S]*?^```/gm)].map((m) => (m[0].startsWith('```mermaid') ? m[0].replace(/"[^"]*"/g, '""') : m[0])));
+/** What a translated post does not share with its original: its sections, its code (a diagram's words apart) or the works it cites. */
 export function judgeTwin(en, to) {
   if (!to) return [`${en.file}: has no translation`];
   const same = (what, a, b) => (JSON.stringify(a) === JSON.stringify(b) ? [] : [`${to.file}: ${what} differ from ${en.file}`]);
