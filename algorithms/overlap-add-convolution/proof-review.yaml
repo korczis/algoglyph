@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: fe067081b78d0f582aa77833484fd468b6541aaadc15289312b207d4f3909a36
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  However a signal is cut, the blocks convolved one by one and added at their places are the convolution of
+  the whole, and no block outgrows the transform.
+open:
+  - point: The general theorems would hold for any cutting, also into single samples; the places of the cuts are fixed only by the cases.
+    why: True. The contract judges where every block starts and how much it takes.
+  - point: The transform is replaced by the direct convolution; that a circular one does not wrap round is not shown.
+    why: True. The scope says that nothing proves that the FFT convolves a block.
+  - point: The check of the script read the values at five numbers only and let another list pass.
+    why: True. It now adds up the first values from the definition, and all of them in every reference request.

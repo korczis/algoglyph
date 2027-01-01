@@ -1,20 +1,29 @@
+import { goldenDirection } from '../../core/golden';
 import { other } from '../../engines/graph/graph';
 import type { GraphKernel } from '../../engines/graph/trace';
 
+type Point = readonly [number, number, number];
+
 export interface SphereResult {
-  x: number[]; y: number[]; z: number[]; slot: number[]; meanChord: number;
+  /** The place each vertex took, and the point of each place. */
+  slot: number[]; at: Point[]; meanChord: number;
   /** The mean chord over the lattice's pairs of distinct points: the expected mean edge chord
    * when the vertices take the points in a uniformly random order. */
   randomChord: number;
 }
 
 /** The i-th of n points of the Fibonacci lattice on the unit sphere. */
-export function fibonacciPoint(i: number, n: number): [number, number, number] {
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  const y = 1 - (2 * i + 1) / n;
-  const r = Math.sqrt(Math.max(0, 1 - y * y));
-  return [r * Math.cos(golden * i), y, r * Math.sin(golden * i)];
+export function fibonacciPoint(i: number, n: number): Point {
+  const [c, s] = goldenDirection(i);
+  const r = Math.sqrt((2 * i + 1) * (2 * n - 2 * i - 1)) / n;
+  return [r * c, (n - 1 - 2 * i) / n, r * s];
 }
+
+// not Math.hypot, whose last digit is the platform's choice
+const chord = (a: Point, b: Point): number => {
+  const dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
+};
 
 // Point i sits at height 1 - (2i + 1)/n and turns by the golden angle pi (3 - sqrt 5) from the
 // last: equal heights mean equal areas (Archimedes), and the irrational turn keeps the spiral
@@ -38,7 +47,7 @@ export const kernel: GraphKernel<SphereResult> = {
   *steps(ops, { s }) {
     const g = ops.g;
     const slot = new Array<number>(g.n).fill(-1);
-    const x: number[] = []; const y: number[] = []; const z: number[] = [];
+    const at = slot.map((_, i) => fibonacciPoint(i, g.n));
     let next = 0;
     const roots = [s, ...Array.from({ length: g.n }, (_, i) => i).filter((i) => i !== s)];
     for (const root of roots) {
@@ -48,9 +57,7 @@ export const kernel: GraphKernel<SphereResult> = {
       const queue = [root];
       for (let h = 0; h < queue.length; h++) {
         const u = queue[h];
-        const [px, py, pz] = fibonacciPoint(slot[u], g.n);
-        x[u] = px; y[u] = py; z[u] = pz;
-        ops.place(u, px, py, pz);
+        ops.place(u, ...at[slot[u]]);
         ops.settle(u);
         yield;
         for (const e of g.out[u]) {
@@ -63,16 +70,22 @@ export const kernel: GraphKernel<SphereResult> = {
         }
       }
     }
-    let sum = 0;
-    for (let e = 0; e < g.m; e++) sum += Math.hypot(x[g.eu[e]] - x[g.ev[e]], y[g.eu[e]] - y[g.ev[e]], z[g.eu[e]] - z[g.ev[e]]);
-    // every vertex holds one point, so the pairs of vertices are the pairs of points
+    // a loop in a reader's rows has length 0 in every order, so neither mean speaks of it
+    let sum = 0, joined = 0;
+    for (let e = 0; e < g.m; e++) {
+      if (g.eu[e] === g.ev[e]) continue;
+      joined++;
+      sum += chord(at[slot[g.eu[e]]], at[slot[g.ev[e]]]);
+    }
     let pairSum = 0;
-    for (let u = 0; u < g.n - 1; u++) {
-      for (let v = u + 1; v < g.n; v++) pairSum += Math.hypot(x[u] - x[v], y[u] - y[v], z[u] - z[v]);
-      yield g.n - 1 - u;
+    for (let i = 1; i < g.n; i++) {
+      let row = 0;
+      for (let j = 0; j < i; j++) row += chord(at[i], at[j]);
+      pairSum += row;
+      yield i;
     }
     const pairs = (g.n * (g.n - 1)) / 2;
-    return { x, y, z, slot, meanChord: g.m ? sum / g.m : 0, randomChord: pairs ? pairSum / pairs : 0 };
+    return { slot, at, meanChord: joined ? sum / joined : 0, randomChord: pairs ? pairSum / pairs : 0 };
   },
   report(r) {
     return [

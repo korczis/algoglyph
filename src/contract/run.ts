@@ -57,6 +57,8 @@ export interface Evaluation {
   ms: number;
   /** What this result was computed from, to tell a fresh result from a stale one. */
   stamp: string;
+  /** The request it was computed from: a picture of its frames is drawn with this one, not with an edited one. */
+  input: unknown;
 }
 
 /** A short, stable stamp of the text a result was computed from (not a security digest). */
@@ -96,7 +98,7 @@ export async function invokeCapability(lab: LabClient, capability: string, reque
 /** Run `source` on `input` under `contract`; never throws. */
 export async function evaluate(lab: LabClient, contract: Contract, source: string, input: unknown, inputText = JSON.stringify(input)): Promise<Evaluation> {
   const started = performance.now();
-  const base = { failures: [], output: null, ownCheck: null, verdict: null, frames: [], frameError: null, stamp: stamp(source, inputText) } as const;
+  const base = { failures: [], output: null, ownCheck: null, verdict: null, frames: [], frameError: null, stamp: stamp(source, inputText), input } as const;
   const done = (e: Partial<Evaluation> & { status: Status }): Evaluation =>
     ({ ...base, failures: [], frames: [], message: null, ms: performance.now() - started, ...e });
   const c = contract.declarations.contract;

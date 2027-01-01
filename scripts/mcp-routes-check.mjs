@@ -327,8 +327,45 @@ try {
   const pick = 'algoglyph_euclid-gcd';
   await page.locator('[data-mcp-tool]').selectOption(pick);
   await page.waitForFunction((t) => location.hash === `#/mcp?tool=${t}`, pick);
-  const exampleNames = await page.locator('[data-mcp-example]').evaluateAll((bs) => bs.map((b) => b.dataset.mcpExample));
-  check(JSON.stringify(exampleNames) === JSON.stringify(examples[pick].map((e) => e.name)), `#/mcp: ${pick} shows examples ${exampleNames.join(' ')}`);
+  // the examples come from the tool's own file, after the address has changed: wait for them, then judge
+  const wanted = examples[pick].map((e) => e.name);
+  const shownExamples = () => page.locator('[data-mcp-example]').evaluateAll((bs) => bs.map((b) => b.dataset.mcpExample));
+  const exampleNames = async () => {
+    await page.waitForFunction((w) => JSON.stringify([...document.querySelectorAll('[data-mcp-example]')].map((b) => b.dataset.mcpExample)) === w,
+      JSON.stringify(wanted), { timeout: 20_000 }).catch(() => {});
+    return shownExamples();
+  };
+  let names = await exampleNames();
+  check(JSON.stringify(names) === JSON.stringify(wanted), `#/mcp: ${pick} shows examples ${names.join(' ')}`);
+  // a slow file of a tool chosen before does not replace the examples of the tool chosen after it
+  const slow = 'algoglyph_maze_generate';
+  await page.evaluate((name) => {
+    const real = window.fetch;
+    window.fetch = async (...a) => {
+      const res = await real(...a);
+      if (String(a[0]).includes(`${name}.json`)) {
+        await new Promise((r) => { window.releaseSlow = r; });
+        window.fetch = real;
+        setTimeout(() => { window.slowDone = true; }, 300);
+      }
+      return res;
+    };
+  }, slow);
+  await page.locator('[data-mcp-tool]').selectOption(slow);
+  await page.waitForFunction(() => !!window.releaseSlow);
+  check((await shownExamples()).length === 0, '#/mcp shows the last tool\'s examples while the next tool\'s load');
+  await page.locator('[data-mcp-tool]').selectOption(pick);
+  await exampleNames();
+  await page.evaluate(() => window.releaseSlow());
+  await page.waitForFunction(() => window.slowDone === true);
+  names = await shownExamples();
+  check(JSON.stringify(names) === JSON.stringify(wanted), `#/mcp: a late reply for ${slow} replaced the examples of ${pick}: ${names.join(' ')}`);
+  // a page that failed here is asked again, so that the rest is judged and not waited for
+  if (JSON.stringify(names) !== JSON.stringify(wanted)) {
+    await page.locator('[data-mcp-tool]').selectOption(slow);
+    await page.locator('[data-mcp-tool]').selectOption(pick);
+    await exampleNames();
+  }
   /** Click Call and hold the page's request and response to the reference. */
   const callAndCompare = async (label) => {
     // the request and the response are JSON views (src/ui/json-view.ts): data-json is the value whole

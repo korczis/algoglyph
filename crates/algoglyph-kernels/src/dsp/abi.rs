@@ -46,7 +46,15 @@
 //!   ag_dsp_run(h, n) / ag_dsp_run_i16(h, n) -> u32
 //!                                               process the n samples written; how many came out:
 //!                                               audio samples, or complex samples for a channelizer
-//!                                               (for a spectrum analyser, below, the blocks added)
+//!                                               (for a spectrum analyser, below, the blocks added).
+//!                                               A float sample that is NaN, infinite or past 1e15
+//!                                               counts as silence in every receiver, and nothing
+//!                                               counts or reports it. A sound receiver is itself
+//!                                               again within 0.25 s of one and 1.4 s of 0.2 s of
+//!                                               them, points hold again within 0.1 s at 40 000
+//!                                               symbols a second. A finite sample far too loud is
+//!                                               taken: from 1e15 AM needs 2 s, a sideband's level
+//!                                               2.3 s for each power of ten, up to 35 s
 //!   ag_dsp_input_i8(h, n) -> *i8, ag_dsp_run_i8(h, n) -> u32
 //!                                               the same as signed 8-bit integers (full scale 128)
 //!   ag_dsp_output(h) -> *f32                    the output, valid until the next run on h
@@ -86,7 +94,8 @@
 //!                                               take: read it, or write another in its place for
 //!                                               the next search; valid until the next take
 //!   ag_dsp_spectrum_dropped(h) -> u32           the blocks dropped since new for a sample that is
-//!                                               no number (they are in no average)
+//!                                               no number or past 1e30, this analyser's own limit
+//!                                               (they are in no average)
 //!   ag_dsp_spectrum_peaks(h, count, min_separation, margin_db) -> u32
 //!                                               find its peaks, strongest first: at most count,
 //!                                               margin_db above the floor, min_separation bins
@@ -173,8 +182,16 @@
 //!                                                1 values a moment of ag_dsp_output holds: 1 sound,
 //!                                                  2 left and right, or a point's two axes
 //!                                                2 moments a second: sound samples, or symbols
-//!                                                3 1 when a pilot or the points are held, else 0;
-//!                                                  NaN where there is nothing to hold
+//!                                                3 1 when a pilot, or the points at the sender's
+//!                                                  symbol rate, look held, else 0; NaN where there
+//!                                                  is nothing to hold. A carrier without symbols
+//!                                                  reads 0. Of points it is a judgement of the last
+//!                                                  symbols: it comes after about 500, or up to 2000
+//!                                                  after something 60 dB louder, stays for up to
+//!                                                  some 600 once they end, can go and come back with
+//!                                                  a small roll-off or in noise, and at a wrong rate
+//!                                                  shows for a few symbols now and then, or up to
+//!                                                  some 250 if told a roll-off under the sender's
 //!                                                4 the error vector's magnitude, or NaN
 //!                                                5 the carrier's distance from offset, Hz, or NaN
 //!                                               run, run_i16 and run_i8 answer how many moments
@@ -1123,6 +1140,60 @@ mod tests {
         assert!(!p.is_null());
         // SAFETY: ag_dsp_input made room for iq.len() complex samples at p.
         unsafe { core::ptr::copy_nonoverlapping(iq.as_ptr() as *const f32, p, 2 * iq.len()) };
+    }
+
+    /// The host's samples come through this door unread, so the door is where it has to hold.
+    #[test]
+    fn a_bad_sample_from_the_host_silences_no_receiver() {
+        let station = |m, deviation| {
+            let mut iq = Vec::new();
+            synth::Transmitter::new(400_000.0, m, 0.0, -20.0, 1_000.0, deviation).process(400_000, &mut iq);
+            iq
+        };
+        use synth::Modulation::{Am, Nfm, Wfm};
+        let receivers = [
+            (ag_dsp_wfm_new(400_000, 0.0, 50.0, fm::CHANNEL_PASS, fm::CHANNEL_STOP), station(Wfm, 40_000.0)),
+            (ag_dsp_nfm_new(400_000, 0.0, 6_000.0, 5_000.0, 3_000.0), station(Nfm, 2_500.0)),
+            (ag_dsp_am_new(400_000, 0.0, 9_000.0), station(Am, 0.5)),
+        ];
+        for (k, (h, mut iq)) in receivers.into_iter().enumerate() {
+            assert_ne!(h, 0);
+            iq[100_000] = C32::new(f32::NAN, 0.0);
+            iq[100_001] = C32::new(0.0, f32::INFINITY);
+            let mut last = 0.0;
+            for block in iq.chunks(40_000) {
+                write_f32(h, block);
+                let n = ag_dsp_run(h, block.len()) as usize;
+                assert!(n > 0);
+                // SAFETY: the output holds the n samples the run just gave.
+                let out = unsafe { core::slice::from_raw_parts(ag_dsp_output(h), n) };
+                assert!(out.iter().all(|v| v.is_finite()), "{k}");
+                last = out.iter().fold(0f32, |a, v| a.max(v.abs()));
+            }
+            assert!(last > 0.1 && ag_dsp_level(h).is_finite(), "{k}: {last}");
+            ag_dsp_free(h);
+        }
+    }
+
+    #[test]
+    fn a_parameter_that_is_no_number_is_refused() {
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let (p, s) = (fm::CHANNEL_PASS, fm::CHANNEL_STOP);
+            assert_eq!(ag_dsp_chan_new(400_000, bad, p, s), 0, "{bad}");
+            assert_eq!(ag_dsp_wfm_new(400_000, bad, 50.0, p, s), 0, "{bad}");
+            assert_eq!(ag_dsp_wfm_new(400_000, 0.0, bad, p, s), 0, "{bad}");
+            assert_eq!(ag_dsp_nfm_new(400_000, bad, 6_000.0, 5_000.0, 3_000.0), 0, "{bad}");
+            assert_eq!(ag_dsp_nfm_new(400_000, 0.0, 6_000.0, bad, 3_000.0), 0, "{bad}");
+            assert_eq!(ag_dsp_am_new(400_000, bad, 9_000.0), 0, "{bad}");
+            // a modem is told what to receive later, and refuses then
+            let h = ag_dsp_modem_new(400_000, bad);
+            for name in ["am", "usb", "qpsk"] {
+                // SAFETY: ag_dsp_text made room for the name's bytes.
+                unsafe { core::ptr::copy_nonoverlapping(name.as_ptr(), ag_dsp_text(h, name.len()), name.len()) };
+                assert_eq!(ag_dsp_modem_open(h, name.len() as u32), StreamError::Plan.code(), "{name}, {bad}");
+            }
+            ag_dsp_free(h);
+        }
     }
 
     #[test]

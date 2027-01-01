@@ -6,7 +6,7 @@ title: "Graphs and networks: Rhai and Lean, batch 5"
 slug: graphs-and-networks-rhai-packages-batch-5
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: label-propagation, louvain-leiden, pagerank, personalised-pagerank, spreading-activation, fibonacci-sphere, force-atlas2, geo-graph, sugiyama-layout."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: label-propagation, louvain-leiden, pagerank, personalised-pagerank, spreading-activation, force-atlas2, geo-graph, sugiyama-layout."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
   - algorithms/label-propagation
@@ -19,8 +19,6 @@ scope:
   - algorithms/personalised-pagerank/README.md
   - algorithms/spreading-activation
   - algorithms/spreading-activation/README.md
-  - algorithms/fibonacci-sphere
-  - algorithms/fibonacci-sphere/README.md
   - algorithms/force-atlas2
   - algorithms/force-atlas2/README.md
   - algorithms/geo-graph

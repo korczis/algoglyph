@@ -341,6 +341,8 @@ whether the C ABI receives it from a stream (`live`) and what that receiver may 
 wideband IQ in, sound (AM, SSB, narrow and wide FM) or symbols (PSK, differential PSK, QAM to 64,
 APSK to 32) out. A setting is told by its id and a number, a refusal has a code and changes nothing,
 and a test holds every setting to changing what comes out. A new live row is a line in `live.rs`.
+A float sample that is not a number, or is past 1e15 (`dsp::MAX_SAMPLE`), counts as silence where it
+enters any receiver, and nothing reports it (`abi.rs` gives the times to recover).
 `just dsp-bench` times each direction, every row and the live receivers.
 
 - **Contract and engine**: `crates/algoglyph-kernels/src/pathfinding/mod.rs` and
@@ -380,6 +382,11 @@ and a test holds every setting to changing what comes out. A new live row is a l
   (`rhai_host.rs`, `invoke(id, map)` and one function per capability, sandboxed: no modules,
   operation limits, collection limits derived from the largest result the contract allows, and
   at most `MAX_CALLS` capability calls per script, since operations do not count kernel time).
+  A script's sines, logarithms, exponentials and powers (`**`) come from the pinned `libm` crate
+  (`portable.rs`), never from the system, so the native server and the page give one text; the
+  check of WebMCP in the page and the MCP proof hold them to it. `**=` does not compile, nor does
+  `a ** b ** c` without brackets: Rhai would take the one from the system and read the other from
+  the left.
 - **A program outside that depends on it**: [weapon](https://github.com/korczis/weapon) loads
   `algoglyph_lab.wasm` as a library and asks `algoglyph.connected-components` to group the hosts of
   a scan (`{"op":"invoke","id":…,"input":{"vertices":…,"edges":…}}`). It sends only numbered

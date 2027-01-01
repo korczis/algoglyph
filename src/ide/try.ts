@@ -26,10 +26,16 @@ export interface TryOptions {
 /** The package a plate's shell runs, from the build's facts; null when no package computes it. */
 export const tryPackage = (id: string): string | null => codeDocs.rhai?.[id] ?? null;
 
-/** Said in place of the shell while the plate's record cannot be read (issue #215). */
+/** Said in place of the shell while the plate's record cannot be read, and in a tab's while its file cannot (issue #215). */
 const AWAY = {
-  en: 'You are offline and this code has not been read here before. It opens by itself once the network is back.',
-  cs: 'Jste bez sítě a tento kód tu ještě nebyl načten. Otevře se sám, jakmile bude síť zpět.',
+  en: {
+    record: 'You are offline and this code has not been read here before. It opens by itself once the network is back.',
+    file: 'You are offline and this file has not been read here before. It opens by itself once the network is back.',
+  },
+  cs: {
+    record: 'Jste bez sítě a tento kód tu ještě nebyl načten. Otevře se sám, jakmile bude síť zpět.',
+    file: 'Jste bez sítě a tento soubor tu ještě nebyl načten. Otevře se sám, jakmile bude síť zpět.',
+  },
 };
 
 /** Mount the shell for plate `id` into `host`; null when the plate has no package or the fetch fails. */
@@ -43,7 +49,7 @@ export async function mountTryShell(host: HTMLElement, opts: TryOptions): Promis
     note.className = 'text-sm text-gray-600 dark:text-gray-400';
     note.setAttribute('role', 'status');
     note.dataset.tryAway = '';
-    note.textContent = AWAY[LANG];
+    note.textContent = AWAY[LANG].record;
     host.replaceChildren(note);
     opts.signal.addEventListener('abort', () => note?.remove(), { once: true });
   };
@@ -59,7 +65,7 @@ export async function mountTryShell(host: HTMLElement, opts: TryOptions): Promis
   (note as HTMLElement | null)?.remove();
   const tools = rec.plate.tools.map((t) => t.name);
   const pkg = rhai.split('/').at(-2) ?? opts.id;
-  const text = (path: string) => () => get(rec.files[path].url).then((r) => r.text());
+  const text = (path: string) => (waiting?: (says: string) => void) => get(rec.files[path].url, () => waiting?.(AWAY[LANG].file)).then((r) => r.text());
   const source = text(rhai);
   let cached: Promise<string> | null = null;
   const file = (id: string, path: string): ShellFile => {

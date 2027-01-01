@@ -32,9 +32,9 @@ units:
     summary: Urychlí lineárně konvergentní posloupnost tím, že ze tří po sobě jdoucích hodnot vyloučí geometrický člen chyby.
     of: sha256:ef418508f21ad8b5
   alias-method:
-    title: Metoda aliasů
-    summary: Losuje z diskrétního rozdělení v konstantním čase pomocí tabulky pravděpodobností a aliasů sestavené v lineárním čase.
-    of: sha256:d6654caa6cfc5bee
+    title: Aliasová metoda
+    summary: Kolo štěstí má pole tak široká, jak jsou výhry pravděpodobné. Kdo chce z úhlu poznat pole, postupuje po hranicích, dokud úhel nepřekročí. Alastair Walker v 70. letech 20. století zjistil, že pole lze rozstříhat a poskládat znovu tak, že se už nemusí nic hledat.
+    of: sha256:86c9132071ff7013
   arnoldi-iteration:
     title: Arnoldiho iterace
     summary: Sestaví ortonormální bázi Krylovova prostoru a Hessenbergovu projekci, jejíž vlastní čísla aproximují vlastní čísla matice.

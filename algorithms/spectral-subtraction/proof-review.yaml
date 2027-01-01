@@ -1,0 +1,22 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 86e09fc42ee2e65a08938ae81fde48537a8a8f7bc3b6daa9d26b63c86ed2ca7b
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  With nothing to take away the whole run gives every signal back, for every length of frame and signal, and a
+  signal that nowhere stands out of the noise found comes out as the floor's share of itself.
+open:
+  - point: A click is taken away whole only where it is all that the quiet start holds, in its one frame.
+    why: True. With more quiet frames the mean is smaller and a part of it stays; the theorem names the signal it holds for.
+  - point: That a signal comes back whole needs a window whose halves add up to one, and a floor of at most one.
+    why: True. Both are hypotheses of the theorem. The script refuses another floor, and its window is such a one.
+  - point: The turning factors asked for may come in another order of the frequencies.
+    why: True. The theorems hold for every such order; that the script takes the usual one is seen in the cases.
+  - point: No size of a complex number is given over fractions, so the hypothesis has no instance here.
+    why: True. A root is needed for it, and the real numbers wait for Mathlib. The cases use a root that is right for them.
+  - point: Neither the list of the energies nor the check of the script nor the cost is covered.
+    why: True. The scope says so; the contract holds the energies against an independent sum.
+  - point: The check of the script does not compare the values of the widest frames over the longest signals.
+    why: True. It would pass the limit of operations. It bounds them by the energies, and the oracle compares every value.

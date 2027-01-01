@@ -1,0 +1,13 @@
+{
+  "requests": [],
+  "lies": [
+    {"id":"wrong-side","input":{"lines":[[0,0,0,0,0,1],[1,0,0,1,1,0]]},"set":{"/pairs/0/side":-1,"/pairs/0/relation":"clockwise"}},
+    {"id":"side-right-relation-wrong","input":{"lines":[[0,0,0,0,0,1],[1,0,0,1,1,0]]},"set":{"/pairs/0/relation":"clockwise"}},
+    {"id":"parallel-said-to-meet","input":{"lines":[[0,0,0,0,0,1],[3,1,0,3,1,7]]},"set":{"/pairs/0/relation":"meet"}},
+    {"id":"same-said-parallel","input":{"lines":[[0,0,0,0,0,1],[0,0,9,0,0,2]]},"set":{"/pairs/0/relation":"parallel"}},
+    {"id":"pair-lost","input":{"lines":[[0,0,0,0,0,1],[1,0,0,1,1,0]]},"set":{"/pairs":[]}},
+    {"id":"moment-turned","input":{"lines":[[0,0,0,0,0,1],[1,0,0,1,1,0]]},"set":{"/coordinates/1/5":-1}},
+    {"id":"wrong-count","input":{"lines":[[0,0,0,0,0,1],[0,0,9,0,0,2]]},"set":{"/coplanar":0,"/passing":1}},
+    {"id":"wrong-multiplications","input":{"lines":[[0,0,0,0,0,1],[0,0,9,0,0,2]]},"set":{"/multiplications":18}}
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "foucault-pendulum",
+  "version": 2,
+  "declarations": {
+    "contract": {
+      "version": 2,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "swing-in-range",
+          "statement": "start is [x, y, x′, y′] with x and y at most 1 and x′ and y′ at most 10 in size, omega0 is 0.1 to 10, omega_z -10 to 10, h 0.0001 to 0.1 and steps an integer 1 to 400."
+        }
+      ],
+      "oracle": "foucault-exact-steps",
+      "properties": [
+        "states-follow-the-clock",
+        "steps-are-runge-kutta",
+        "energy-and-j-keep-the-law",
+        "energy-and-j-recompute",
+        "turning-points-are-farthest"
+      ],
+      "trace": {
+        "path": "states",
+        "adapter": "pendulum-states"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for the step in exact fractions: its four stages add up to the Taylor polynomial of degree 4; it changes the energy by exactly −h⁶/72 times the energy of the third derivative plus h⁸/576 times that of the fourth, and J by the same two terms of J; for every accepted request no step adds energy; if each state misses one exact step from the state before it by at most a given amount, the last state misses the exact run by at most their sum, measured by the root of the energy; a wider swing turns alike, the southern hemisphere mirrors the northern, and with no turning about the vertical a swing keeps to its line. Not proved: that algorithm.rhai, which rounds, computes these steps (the oracle judges each one), how much rounding can do to a step (a test counts it), how near the steps are to the motion in continuous time, and the turning points.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.FoucaultPendulum",
+          "title": "The Foucault pendulum, the reference cases stated to Lean",
+          "statement": "Ends {start} {omega0} ({omega_z}) {h} {steps} {end} {tolerance}",
+          "proof": "ends_sound (by decide +kernel)"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "h / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])",
+          "replace": "h * k1[i]"
+        },
+        "editViolates": "steps-are-runge-kutta",
+        "editLabel": "the weighted sum of the four derivatives",
+        "stepWord": "State",
+        "lieViolates": [
+          "steps-are-runge-kutta"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Measure the swing plane's turning and compare it with Ω sin φ at several latitudes.",
+        "See the Coriolis force alone shorten the half-swing of these equations, from π/ω₀ to π/√(ω₀² + Ωz²), a change of the same order as that of the centrifugal force they leave out.",
+        "Find the two quantities the rotating-frame equations keep, the energy and J = xy′ − yx′ + Ωz r², and watch them held."
+      ],
+      "misconceptions": [
+        "No force pushes the plane of swing round. At a pole the plane stays put in space while the floor turns, and in the floor's frame the same turning is ascribed to the Coriolis force.",
+        "The turning is not the Earth's full rate everywhere; only the vertical component Ω sin φ turns the plane, so on the equator it does not turn.",
+        "The Coriolis force does not change the bob's energy, since it is always at right angles to its velocity."
+      ],
+      "exercises": [
+        {
+          "id": "one-derivative",
+          "prompt": "Take the whole step along the first derivative alone (Euler's method). Run it and read the energy column, which should not grow.",
+          "input": {
+            "start": [
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "omega0": 2.6,
+            "omega_z": 0.165,
+            "h": 0.1,
+            "steps": 30
+          },
+          "mutations": [
+            {
+              "find": "h / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])",
+              "replace": "h * k1[i]"
+            }
+          ],
+          "violates": [
+            "steps-are-runge-kutta",
+            "energy-and-j-keep-the-law"
+          ]
+        },
+        {
+          "id": "half-the-coriolis-force",
+          "prompt": "Drop the 2 of the Coriolis force in the eastward equation only. The force then has a part along the velocity and does work; read by how much the energy moves in one swing.",
+          "input": {
+            "start": [
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "omega0": 2.6,
+            "omega_z": 0.165,
+            "h": 0.1,
+            "steps": 30
+          },
+          "mutations": [
+            {
+              "find": "-w0 * w0 * s[0] + 2.0 * wz * s[3]",
+              "replace": "-w0 * w0 * s[0] + wz * s[3]"
+            }
+          ],
+          "violates": [
+            "steps-are-runge-kutta",
+            "energy-and-j-keep-the-law"
+          ]
+        },
+        {
+          "id": "floor-angular-momentum",
+          "prompt": "Report the angular momentum in the floor's own frame, without Ωz(x² + y²). Run it and see it swing with the bob instead of staying put.",
+          "input": {
+            "start": [
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "omega0": 2.6,
+            "omega_z": 0.165,
+            "h": 0.1,
+            "steps": 30
+          },
+          "mutations": [
+            {
+              "find": "s[0] * s[3] - s[1] * s[2] + wz * r2",
+              "replace": "s[0] * s[3] - s[1] * s[2]"
+            }
+          ],
+          "violates": [
+            "energy-and-j-recompute"
+          ]
+        },
+        {
+          "id": "one-state-late",
+          "prompt": "Name the state at which the bob is first seen to come back, not the farthest one. Run it and compare the distances around each named state.",
+          "input": {
+            "start": [
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "omega0": 2.6,
+            "omega_z": 0.165,
+            "h": 0.1,
+            "steps": 30
+          },
+          "mutations": [
+            {
+              "find": "turning_points.push(k - 1);",
+              "replace": "turning_points.push(k);"
+            }
+          ],
+          "violates": [
+            "turning-points-are-farthest"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Euler's step again, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses the answer.",
+          "input": {
+            "start": [
+              0.2,
+              0,
+              0,
+              0
+            ],
+            "omega0": 2.6,
+            "omega_z": 0.165,
+            "h": 0.1,
+            "steps": 30
+          },
+          "mutations": [
+            {
+              "find": "h / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])",
+              "replace": "h * k1[i]"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "steps-are-runge-kutta",
+            "energy-and-j-keep-the-law"
+          ]
+        }
+      ]
+    },
+    "complexity": "RK4, constant per step"
+  },
+  "declarations_digest": "sha256:bf5da87e887de13e540e276aa2a491f2874d66e51c5e587e2d16825ebd34ce91",
+  "sources": {
+    "entry": "sha256:d80245352a69c7b562aa363368046eee379b0252c7e4e9dba76dedd339f4565d",
+    "rhai": "sha256:9a66670b00194fe39a42fb1c491a6f74df2a2c1fca5ca6933dc4ab7be7982c7b",
+    "cases": "sha256:af434a0453669e8036c79522c829cb376019178d4c2e387ba91fc8ac591739fa",
+    "readme": "sha256:d80245352a69c7b562aa363368046eee379b0252c7e4e9dba76dedd339f4565d",
+    "lean": "sha256:6f59ec88d4facb11c1d9a24f71909b5d7f78e8d756027cd63651cb5f80871f80"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:04d741e6b0f5f69f1fdd3be57ea1ee492358eb32d79d596a15bb32a6d0007798"
+    }
+  },
+  "registry": {
+    "validators": [
+      "swing-in-range"
+    ],
+    "oracle": "foucault-exact-steps",
+    "properties": [
+      "states-follow-the-clock",
+      "steps-are-runge-kutta",
+      "energy-and-j-keep-the-law",
+      "energy-and-j-recompute",
+      "turning-points-are-farthest"
+    ],
+    "adapter": "pendulum-states"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/foucault-pendulum/algorithm.lean",
+      "digest": "sha256:6f59ec88d4facb11c1d9a24f71909b5d7f78e8d756027cd63651cb5f80871f80",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 10 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:2aaf8e03c3fed243d1f32d62ea19a8ec50f1af15f44b67963f288379fa784b69"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:bf5da87e887de13e540e276aa2a491f2874d66e51c5e587e2d16825ebd34ce91"
+    }
+  ],
+  "digest": "sha256:3c8216ae88add376e82110a38c61e6ba37438ab7d0d8ddf3a4e6b698ec77ee32"
+}

@@ -110,6 +110,7 @@ name = "algoglyph-runtime"
 version = "0.1.0"
 dependencies = [
  "algoglyph-kernels",
+ "libm",
  "rhai",
  "schemars",
  "serde",

@@ -52,8 +52,6 @@ const DOUBTFUL: usize = 6;
 /// frame with a repaired bit must be as sure where its address was not heard whole lately: noise is
 /// repaired into some address up to six times as often as its parity holds by itself.
 const REPLY_SURE: f32 = 0.75;
-/// A sample past this, or not a number, counts as silence.
-const MAX_SAMPLE: f32 = 1e15;
 
 /// A frame received.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -391,9 +389,7 @@ impl ModeSReceiver {
             let (now, later) = iq.split_at(iq.len().min(HOP - self.filled));
             let at = self.len - 1 + self.filled;
             for (to, x) in self.raw[at..].iter_mut().zip(now) {
-                // false for NaN too
-                let good = (x.re.abs() <= MAX_SAMPLE) & (x.im.abs() <= MAX_SAMPLE);
-                *to = if good { *x } else { C32::default() };
+                *to = x.or_silence();
             }
             self.filled += now.len();
             if self.filled == HOP {

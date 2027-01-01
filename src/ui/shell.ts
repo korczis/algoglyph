@@ -45,7 +45,8 @@ export interface ShellFile {
   /** Markdown rendered with these options (its fences highlighted); without them, shown as source. */
   render?: RenderOptions;
   text?: string;
-  load?: () => Promise<string>;
+  /** Reads the text when the tab is first shown; while it has to wait, `waiting` says why in place of it. */
+  load?: (waiting: (says: string) => void) => Promise<string>;
   /** Attributes of the code's `<pre>` (data hooks, an aria-label). */
   attrs?: Record<string, string>;
 }
@@ -192,11 +193,14 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   const defaults: ShellState = { tab: opts.tab ?? (opts.runner ? TERMINAL : tabs[0] ?? ''), theme: opts.theme ?? 'auto', max: false };
   let st = parseShellState(opts.state, defaults, tabs);
   const texts = new Map<string, string>();
+  /** The tabs whose text is being read, and what each says meanwhile (empty: only that it loads). */
+  const reading = new Map<string, string>();
   const jsonViews = new Map<string, JsonView>();
   const history = new History();
   const uid = `shell-${opts.id}-${Math.random().toString(36).slice(2, 8)}`;
   let lastInput: unknown;
   let busy = false;
+  let closed = false;
 
   // ---------- the frame ----------
   const themeBtn = h('button', { type: 'button', class: BTN, 'data-shell-theme-toggle': '' });
@@ -256,7 +260,10 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     const panel = panels.get(f.id)!;
     const text = texts.get(f.id);
     const content = h('div', { class: 'ag-shell-scroll flex-1 min-h-0 overflow-auto' });
-    if (text === undefined) {
+    const says = reading.get(f.id);
+    if (text === undefined && says) {
+      content.append(h('p', { class: `p-3 text-sm ${MUTED}`, role: 'status', 'data-shell-away': '' }, says));
+    } else if (text === undefined) {
       content.append(h('p', { class: `p-3 font-mono text-xs ${MUTED}`, 'data-shell-loading': '' }, 'loading…'));
     } else if (f.render && f.lang === 'markdown') {
       const art = h('article', { class: 'ag-markdown px-4 py-3 text-sm', 'data-shell-doc': f.id });
@@ -281,12 +288,15 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     renderFile(f);
   }
   async function load(f: ShellFile): Promise<void> {
-    if (texts.has(f.id) || !f.load) return;
-    try {
-      texts.set(f.id, await f.load());
-    } catch (e) {
-      texts.set(f.id, `could not read ${f.path ?? f.label}: ${e instanceof Error ? e.message : String(e)}`);
-    }
+    // shown again while it is read, a tab is still one read
+    if (texts.has(f.id) || reading.has(f.id) || !f.load) return;
+    reading.set(f.id, '');
+    const text = await f.load((says) => { reading.set(f.id, says); renderFile(f); })
+      .catch((e: unknown) => `could not read ${f.path ?? f.label}: ${e instanceof Error ? e.message : String(e)}`);
+    reading.delete(f.id);
+    // closed, or given another text by the host, meanwhile
+    if (closed || texts.has(f.id)) return;
+    texts.set(f.id, text);
     renderFile(f);
   }
 
@@ -490,6 +500,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     show: (id) => show(id, true),
     exec,
     destroy() {
+      closed = true;
       window.removeEventListener('keydown', onKey, true);
       for (const v of jsonViews.values()) v.destroy();
       opts.runner?.close?.();

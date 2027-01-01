@@ -1,0 +1,17 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 5263ee4be2c0ba3a1aac156132d581fe47f524de4164b3d19735ccd70cb38b6d
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The two stacks never get stuck, and the finished table gives every entry exactly its weight.
+open:
+  - point: The steps are counted without what is left of the entry that pays.
+    why: True. Both judges now work out what is left at every step, and a made-up number is refused.
+  - point: Near a border the script took numbers a hair apart for equal and drew the other entry.
+    why: True. It now compares by the sign of the difference; a request just under a border holds it.
+  - point: Both judges let an entry without weight be drawn from a sliver of a column.
+    why: True. Such an entry must now have nothing at all.
+  - point: The tables of the cases need not be those of the model.
+    why: True. The header and the scope say so.

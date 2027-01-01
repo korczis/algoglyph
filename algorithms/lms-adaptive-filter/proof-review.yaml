@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 2e73caea257364d0b42a613d01c1ab34e437a0140d065962ece493d5927e5c12
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  Over a whole signal without noise the squared distance to the wanted weights changes by exactly the account
+  of the steps, and within the step bound it never grows.
+open:
+  - point: The header says that the distance falls; that needs the bound on the step.
+    why: True. With h = 1, w = 0, x = 2 and a step of 1 it goes from 1 to 9; never_further and run_never_further state the bound.
+  - point: The account alone would allow a loop that returns nothing; the length and the recurrence of the output stand only in the cases.
+    why: True. The contract judges every guess and every weight.
+  - point: The normalised rule, its cut-off and the refusal of weights that run away are not modelled.
+    why: True. The scope speaks of the plain rule.

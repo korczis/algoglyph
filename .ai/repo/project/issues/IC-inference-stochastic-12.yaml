@@ -6,7 +6,7 @@ title: "Evidence and decisions: batch 12, the stochastic plates"
 slug: evidence-and-decisions-batch-12-stochastic-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: adaptive-metropolis, adaptive-rejection-sampling, ancestral-sampling, annealed-importance-sampling, approximate-bayesian-computation, collapsed-gibbs-sampling, gibbs-sampling, hamiltonian-monte-carlo, importance-sampling, inverse-transform-sampling, metropolis-hastings, nested-sampling, no-u-turn-sampler, parallel-tempering, rejection-sampling, reversible-jump-mcmc, sampling-importance-resampling."
+objective: "Make live, each with its Rhai package: adaptive-metropolis, adaptive-rejection-sampling, ancestral-sampling, annealed-importance-sampling, approximate-bayesian-computation, collapsed-gibbs-sampling, hamiltonian-monte-carlo, nested-sampling, no-u-turn-sampler, parallel-tempering, reversible-jump-mcmc, sampling-importance-resampling."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/stochastic/adaptive-metropolis.ts
@@ -27,21 +27,9 @@ scope:
   - src/kernels/stochastic/collapsed-gibbs-sampling.ts
   - algorithms/collapsed-gibbs-sampling
   - catalogue/entries/collapsed-gibbs-sampling.md
-  - src/kernels/stochastic/gibbs-sampling.ts
-  - algorithms/gibbs-sampling
-  - catalogue/entries/gibbs-sampling.md
   - src/kernels/stochastic/hamiltonian-monte-carlo.ts
   - algorithms/hamiltonian-monte-carlo
   - catalogue/entries/hamiltonian-monte-carlo.md
-  - src/kernels/stochastic/importance-sampling.ts
-  - algorithms/importance-sampling
-  - catalogue/entries/importance-sampling.md
-  - src/kernels/stochastic/inverse-transform-sampling.ts
-  - algorithms/inverse-transform-sampling
-  - catalogue/entries/inverse-transform-sampling.md
-  - src/kernels/stochastic/metropolis-hastings.ts
-  - algorithms/metropolis-hastings
-  - catalogue/entries/metropolis-hastings.md
   - src/kernels/stochastic/nested-sampling.ts
   - algorithms/nested-sampling
   - catalogue/entries/nested-sampling.md
@@ -51,9 +39,6 @@ scope:
   - src/kernels/stochastic/parallel-tempering.ts
   - algorithms/parallel-tempering
   - catalogue/entries/parallel-tempering.md
-  - src/kernels/stochastic/rejection-sampling.ts
-  - algorithms/rejection-sampling
-  - catalogue/entries/rejection-sampling.md
   - src/kernels/stochastic/reversible-jump-mcmc.ts
   - algorithms/reversible-jump-mcmc
   - catalogue/entries/reversible-jump-mcmc.md

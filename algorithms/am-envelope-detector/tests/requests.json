@@ -1,0 +1,28 @@
+{
+  "requests": [
+    {"id":"silence-all-along","input":{"i":[0,0],"q":[0,0],"average":3}},
+    {"id":"no-samples","input":{"i":[],"q":[],"average":3},"refused":"every sample needs its in-phase and its quadrature part"},
+    {"id":"a-part-missing","input":{"i":[1,2],"q":[1],"average":3},"refused":"every sample needs its in-phase and its quadrature part"},
+    {"id":"a-carrier-weaker-than-the-rounding","input":{"i":[3e-18,6e-18],"q":[4e-18,8e-18],"average":2}},
+    {"id":"a-fall-of-sixty-bits","input":{"i":[1,8.673617379884035e-19],"q":[0,0],"average":1}}
+  ],
+  "lies": [
+    {"id":"a-step-left-out","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps":[]}},
+    {"id":"a-step-out-of-order","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/n":0}},
+    {"id":"another-envelope","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/envelope":11}},
+    {"id":"an-envelope-below-zero","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/envelope":-10}},
+    {"id":"another-carrier","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/carrier":8}},
+    {"id":"another-audio","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/steps/1/audio":0.5}},
+    {"id":"a-sound-out-of-silence","input":{"i":[0,0],"q":[0,0],"average":3},"set":{"/steps/1/audio":0.5}},
+    {"id":"another-last-carrier","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/carrier":5}},
+    {"id":"another-peak","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/peak":5}},
+    {"id":"another-valley","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/valley":10}},
+    {"id":"another-depth","input":{"i":[3,6],"q":[4,8],"average":2},"set":{"/depth":0.5}},
+    {"id":"a-depth-out-of-silence","input":{"i":[0,0],"q":[0,0],"average":3},"set":{"/depth":1}},
+    {"id":"a-loud-sound-of-a-weak-carrier","input":{"i":[1e-13,1],"q":[0,0],"average":2},"set":{"/steps/0/carrier":1e-15,"/steps/0/audio":99}},
+    {"id":"another-audio-of-a-weak-carrier","input":{"i":[1e-13,1],"q":[0,0],"average":2},"set":{"/steps/0/audio":0.5}},
+    {"id":"a-weak-carrier-taken-for-silence","input":{"i":[3e-18,6e-18],"q":[4e-18,8e-18],"average":2},"set":{"/steps/1/audio":0}},
+    {"id":"a-carrier-forged-after-a-fall","input":{"i":[1,5.684341886080802e-14],"q":[0,0],"average":1},"set":{"/steps/1/carrier":8.673617379884035e-19,"/steps/1/audio":65535,"/carrier":8.673617379884035e-19}},
+    {"id":"a-carrier-left-in-silence","input":{"i":[1,0],"q":[0,0],"average":1},"set":{"/steps/1/carrier":1e-13,"/steps/1/audio":-1,"/carrier":1e-13}}
+  ]
+}

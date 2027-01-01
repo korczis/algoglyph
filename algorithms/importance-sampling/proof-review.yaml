@@ -1,0 +1,18 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: a4c9ba5a71d0012bb43ec8e64daed9ae02f7d8b73cdc94a6b787be0c03ab7780
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  Over any number of independent draws the estimate is on average the truth, whatever the proposal, and its
+  squared error falls with their number.
+open:
+  - point: No theorem carries numbers drawn evenly through pick into the chances that the average takes.
+    why: True. pick_exactly gives the length of every span; that a number falls in it with that chance is under what is not proved.
+  - point: The page promised one draw as enough for any values.
+    why: True. That holds only where no value is below zero; the page now says it.
+  - point: Both judges let a number on a border draw the entry that ends there.
+    why: True. The border now belongs to the entry that begins there, and the other is refused.
+  - point: The script refused a proposal with a weight below 2e-16.
+    why: True. It now asks for the sign alone; a request with 2^-54 holds it.

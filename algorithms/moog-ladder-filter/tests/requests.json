@@ -1,0 +1,24 @@
+{
+  "requests": [
+    {"id":"no-samples","input":{"samples":[],"sample_rate":48000,"cutoffs":[12000],"resonance":1},"refused":"there are no samples"},
+    {"id":"two-cutoffs-for-three","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[1000,2000],"resonance":1},"refused":"cutoffs must hold one value, or one for each sample"},
+    {"id":"no-cutoff","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[],"resonance":1},"refused":"cutoffs must hold one value, or one for each sample"},
+    {"id":"cutoff-too-high","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[24000],"resonance":1},"refused":"every cut-off must lie from 0.001 to 0.499 of the sample rate"},
+    {"id":"one-cutoff-too-low","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[12000,12000,1],"resonance":1},"refused":"every cut-off must lie from 0.001 to 0.499 of the sample rate"},
+    {"id":"whole-numbers","input":{"samples":[3,-1,2],"sample_rate":48000,"cutoffs":[12000],"resonance":2}},
+    {"id":"silence","input":{"samples":[0,0],"sample_rate":48000,"cutoffs":[12000],"resonance":4}},
+    {"id":"one-sample","input":{"samples":[2],"sample_rate":48000,"cutoffs":[12000],"resonance":1}},
+    {"id":"thrown-about","input":{"samples":[1,0,0,0,0],"sample_rate":48000,"cutoffs":[23952,48,12000,23952,48],"resonance":4}},
+    {"id":"hardest-pull","input":{"samples":[1000000,-1000000,1000000],"sample_rate":48000,"cutoffs":[23952],"resonance":4}}
+  ],
+  "lies": [
+    {"id":"a-sample-left-out","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[12000],"resonance":1},"set":{"/steps":[]}},
+    {"id":"out-of-order","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[12000],"resonance":1},"set":{"/steps/1/n":0}},
+    {"id":"another-pull","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[12000],"resonance":1},"set":{"/steps/1/pull":1.1}},
+    {"id":"something-else-fed","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[12000],"resonance":1},"set":{"/steps/1/fed":3}},
+    {"id":"another-first","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[12000],"resonance":1},"set":{"/steps/0/first":0}},
+    {"id":"another-second","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[12000],"resonance":1},"set":{"/steps/1/second":0}},
+    {"id":"another-third","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[12000],"resonance":1},"set":{"/steps/1/third":0}},
+    {"id":"another-value","input":{"samples":[4,0,0],"sample_rate":48000,"cutoffs":[12000],"resonance":1},"set":{"/steps/1/value":0}}
+  ]
+}

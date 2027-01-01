@@ -1,0 +1,220 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "am-envelope-detector",
+  "version": 2,
+  "declarations": {
+    "contract": {
+      "version": 2,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "iq-in-pairs",
+          "statement": "i and q are equally long and hold 1 to 512 numbers within ±1e6."
+        },
+        {
+          "id": "average-in-samples",
+          "statement": "average is a whole number from 1 to 4096."
+        }
+      ],
+      "oracle": "lengths-and-weights",
+      "properties": [
+        "envelopes-are-lengths",
+        "carriers-are-the-running-average",
+        "audio-is-in-carriers",
+        "depth-from-peak-and-valley"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "envelope-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model in exact fractions of the loop over the envelopes, a carrier of zero set to the envelope first as in the script: that the envelopes less their carriers add up to the average less one times the way the carrier has come from the first envelope that is not zero; that the carrier never leaves the range of the envelopes; that the audio lies between minus one and the average less one; that every carrier of the loop is one weighted sum of the envelopes so far and every sound what its envelope has above that carrier, in carriers, or nothing without one; that a stronger station has carriers stronger by as much and the same audio at every sample, silence included; and that two carriers above zero under the same envelopes draw together by a fixed factor a sample. It proves that turning a sample leaves the square of its envelope as it was, that the envelope of a modulated carrier is the message on its carrier while that is not negative and its mirror image when it is, that with the true carrier the audio is then the message and with another one off by a stated amount, and that a message reaching both its ends has the depth it was sent with, up to a depth of one. Whole samples have at most one list of whole envelopes, and each reference case has the envelopes and the exact last carrier stated. The square root is not computed: an envelope is any number, not negative, with the right square. Nothing proves anything about rounding, how far the carrier swings with the message, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.AmEnvelopeDetector",
+          "title": "AM envelope detection, the reference cases stated to Lean",
+          "statement": "Answers {i} {q} {average} {envelope} {carrier_num} {carrier_den}",
+          "proof": "answers_of (by decide +kernel)"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "(re * re + im * im).sqrt()",
+          "replace": "re.abs()"
+        },
+        "editViolates": "envelopes-are-lengths",
+        "editLabel": "the envelopes",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "envelopes-are-lengths"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Read the message off the length of an IQ sample, whatever its angle.",
+        "Explain why dividing by the carrier makes a weak and a strong station equally loud.",
+        "Predict when the envelope stops being the message, from the depth of the modulation."
+      ],
+      "misconceptions": [
+        "The receiver need not be tuned exactly; a tuning error turns the samples and leaves their lengths as they are.",
+        "The in-phase part alone is not the envelope; its size also swings with the angle, so a tuning error becomes a whistle.",
+        "Over-modulation is not loudness that can be turned down later; the envelope has folded at zero and the message cannot be read back from it."
+      ],
+      "exercises": [
+        {
+          "id": "in-phase-only",
+          "prompt": "Take the size of the in-phase part for the envelope, as if a rectifier on one wire were enough, then run it and read which property the independent oracle names. It would be right only for a sample with no quadrature part.",
+          "input": {
+            "i": [
+              4,
+              6,
+              8,
+              6,
+              4,
+              2,
+              0,
+              2,
+              4
+            ],
+            "q": [
+              3,
+              8,
+              15,
+              8,
+              3,
+              0,
+              1,
+              0,
+              3
+            ],
+            "average": 4
+          },
+          "mutations": [
+            {
+              "find": "(re * re + im * im).sqrt()",
+              "replace": "re.abs()"
+            }
+          ],
+          "violates": [
+            "envelopes-are-lengths"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same one-wire detector with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "i": [
+              4,
+              6,
+              8,
+              6,
+              4,
+              2,
+              0,
+              2,
+              4
+            ],
+            "q": [
+              3,
+              8,
+              15,
+              8,
+              3,
+              0,
+              1,
+              0,
+              3
+            ],
+            "average": 4
+          },
+          "mutations": [
+            {
+              "find": "(re * re + im * im).sqrt()",
+              "replace": "re.abs()"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "envelopes-are-lengths"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) a sample, four multiplications, a square root and at most one division, and one number kept between samples"
+  },
+  "declarations_digest": "sha256:3ccb03e635510984d567a022281ce40f48e6babdebe4e7592c90e0a0c5b373e7",
+  "sources": {
+    "entry": "sha256:fc562087cf3de23cc720e73da3b8b73866eb3b588957414e1a11b7ca4a296b53",
+    "rhai": "sha256:b2f35c31904b4aebef0f711de33d76b095788f0f78d6c27e5e1bc04de34694e2",
+    "cases": "sha256:40c16736bd6f10ef44213bc1776af8713ba4522733d8393a820e779d267edc6e",
+    "readme": "sha256:fc562087cf3de23cc720e73da3b8b73866eb3b588957414e1a11b7ca4a296b53",
+    "lean": "sha256:ec403108aaceb8ef824ee4af47b96276857310ac828e92d2418d2f8ec980be52"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:8aaa97a67f19478d9ec003d40f9190c47cd2564c8ae540f954551db8d858b820"
+    }
+  },
+  "registry": {
+    "validators": [
+      "iq-in-pairs",
+      "average-in-samples"
+    ],
+    "oracle": "lengths-and-weights",
+    "properties": [
+      "envelopes-are-lengths",
+      "carriers-are-the-running-average",
+      "audio-is-in-carriers",
+      "depth-from-peak-and-valley"
+    ],
+    "adapter": "envelope-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/am-envelope-detector/algorithm.lean",
+      "digest": "sha256:ec403108aaceb8ef824ee4af47b96276857310ac828e92d2418d2f8ec980be52",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 9 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:683d736032425ee29f7554b3323ea340570723ab64d8f018d65ba9586381d5ae"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:3ccb03e635510984d567a022281ce40f48e6babdebe4e7592c90e0a0c5b373e7"
+    }
+  ],
+  "digest": "sha256:5ffaf18a5b13a3131a5cb90ebc5b86d04da83d90d884ae0c703161af2c069cc2"
+}

@@ -8,10 +8,15 @@
 //                  asked for again; a picture in a document of the repository is shown
 //   auditRetry     the code of a plate opens although the first request after the network came back
 //                  fails: a browser says "online" a moment before a request gets through
+//   auditOfflineCode (audit-offline-code.mjs) without a network, code and files never read here say so
+//                  in the reader's language, ask for nothing and open by themselves once it is back
+//   auditLattice   a reader picks lines on a lattice instead of random ones: pairs of them now share a
+//                  plane, which no pair of the random lines does
 //   auditBlocks    a block with a choice and a number as input computes from another block's number;
 //                  the editor offers the block's own names; a graph whose block declares an unknown
 //                  control or a choice it does not offer, or that runs in a circle, is refused by name
 import { spawnSync } from 'node:child_process';
+import { auditOfflineCode } from './audit-offline-code.mjs';
 
 const WAIT = 60000;
 const until = (p, fn, arg, timeout = WAIT) => p.waitForFunction(fn, arg, { timeout, polling: 100 }).then(() => true, () => false);
@@ -107,6 +112,19 @@ export async function auditRetry({ p, base, id, where, fail }) {
   if (failed < 2) fail(where, `the control: ${failed} request(s) were made, not a failed one and another`);
 }
 
+export async function auditLattice({ p, base, id, where, fail }) {
+  const COPLANAR = '[data-readout="Coplanar pairs"]';
+  const pairs = async (query) => {
+    await p.goto(`${base}#/p/${id}?seed=4242&${query}`, { waitUntil: 'load' });
+    await p.reload({ waitUntil: 'load' });
+    // the run is over when every pair has its side product: 20 · 19 / 2
+    if (!(await until(p, () => /(^|\D)190(\D|$)/.test(document.querySelector('[data-readout="Side products"]')?.textContent ?? '')))) { fail(where, `${id}?${query} does not compare its 190 pairs`); return NaN; }
+    return Number((await p.textContent(COPLANAR)).replace(/\D/g, ''));
+  };
+  const [random, lattice] = [await pairs('shape=skew-lines&n=20'), await pairs('shape=lattice-lines&n=20')];
+  if (!(random === 0 && lattice > 0)) fail(where, `${random} pairs of random lines and ${lattice} pairs on the lattice share a plane`);
+}
+
 const LEVEL = `//! # Level
 //!
 //! Halves or keeps a number.
@@ -182,7 +200,8 @@ export async function auditBlocks({ p, base, where, fail }) {
 export async function auditWays({ browser, base, label, fail, cover, log, plate, rounds, lab }) {
   const ways = [
     ['share', auditShare, { id: plate }], ['charts', auditCharts, { id: rounds, lab }], ['diagrams', auditDiagrams, { id: plate }],
-    ['retry', auditRetry, { id: plate }], ['blocks', auditBlocks, {}],
+    ['retry', auditRetry, { id: plate }], ['offline code', auditOfflineCode, { id: plate }], ['lattice', auditLattice, { id: 'plucker-coordinates' }],
+    ['blocks', auditBlocks, {}],
   ];
   for (const [name, way, more] of ways) {
     const where = `${label} ways ${name}`;

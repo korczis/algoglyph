@@ -58,7 +58,8 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   link gives the address of the plate's own page and that address opens the plate with its seed; a
   chart is read as a table and drawn again; a diagram whose library did not arrive keeps its source
   and is drawn later; a plate's code opens although the first request after the network came back
-  fails; a function block with a choice and a number as input computes, and a graph with an unknown
+  fails; without a network, code and files never read here say so in English and Czech, ask for nothing
+  and open by themselves once it is back; a function block with a choice and a number as input computes, and a graph with an unknown
   control, a choice that is not offered or a circle is refused by name.
 
 # Failure behaviour
