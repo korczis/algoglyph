@@ -3,7 +3,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATALOGUE, ENTRIES, entry, search, tellSummaries } from '../src/core/catalogue';
 import { type Inputs, saidInputs } from '../src/core/inputs';
 import { areasOf, cut, czechNumber, english, form, holdP5, paragraphs, said, Say, setPage, verbatim } from '../src/core/say';
@@ -269,6 +269,7 @@ describe('one text after another', () => {
 });
 
 describe('a table the server does not give', () => {
+  beforeEach(() => { vi.stubGlobal('navigator', { onLine: true }); });
   afterEach(() => { vi.unstubAllGlobals(); });
   const answers = (...status: number[]) => { let n = 0; const ask = vi.fn(async () => { const s = status[Math.min(n++, status.length - 1)]; return { ok: s === 200, status: s, json: async () => ({ 'Heap size': 'Velikost haldy' }) }; }); vi.stubGlobal('fetch', ask); return ask; };
   it('is asked for again after a failure, at once and with the next visit, and once only when there is none', async () => {
@@ -288,6 +289,22 @@ describe('a table the server does not give', () => {
     await loadTexts('test-404', { pauses: [0] });
     await loadTexts('test-404', { pauses: [0] });
     expect(none).toHaveBeenCalledTimes(1);
+  });
+  it('is not asked for without a network, and comes by itself once the network is back', async () => {
+    const ask = answers(200);
+    const net = { onLine: false };
+    let back = () => {};
+    vi.stubGlobal('navigator', net);
+    vi.stubGlobal('addEventListener', (_: string, f: () => void) => { back = f; });
+    vi.stubGlobal('removeEventListener', () => {});
+    let here = false;
+    const job = loadTexts('test-away').then(() => { here = true; });
+    await new Promise((done) => { setTimeout(done, 50); });
+    expect([here, ask.mock.calls.length]).toEqual([false, 0]);
+    net.onLine = true;
+    back();
+    await job;
+    expect(ask).toHaveBeenCalledTimes(1);
   });
 });
 

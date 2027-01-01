@@ -567,7 +567,12 @@ export async function auditIde({ browser, context, base, label, page, fail, axe,
       fail(`${label} ide ${id}`, `stopped: ${e.message.split('\n')[0]}`);
     }
   }
-  if (whole) await formulas(p, base, fail, `${label} ide formulas`);
+  if (whole) {
+    await formulas(p, base, fail, `${label} ide formulas`);
+    const q = await page(context, `${label} ide lines`);
+    await lines(q, base, sample[0], fail, `${label} ide lines`);
+    await q.close();
+  }
   log(`ide ${label}: ${list.length} plate(s)${whole ? ' walked whole' : ''}`);
   await p.close();
   // the MCP page's shell, at both widths, in the dark passes (a context of its own: the worker)
@@ -577,6 +582,25 @@ export async function auditIde({ browser, context, base, label, page, fail, axe,
       if (rhai) { await mcpShell(ctx, `algoglyph_${rhai.split('/').at(-2)}`); break; }
     }
   }
+}
+
+/** A package's script: a symbol of the outline leads to its line, a fault typed in it is named in the status line and leads to its own. */
+export async function lines(p, base, id, fail, where) {
+  const { rhai } = (await json(`${base}sources/plates/${id}.json`)).plate;
+  await openFile(p, base, id, rhai, 'dark');
+  await p.waitForSelector('[data-ide-area="contract"]:not([hidden])', { state: 'attached' });
+  const at = () => p.locator('[data-ide-cursor]').textContent();
+  const symbol = p.locator('[data-ide-outline] [data-ide-symbol]').last();
+  const line = /line (\d+)$/.exec(await symbol.getAttribute('title'))?.[1];
+  await symbol.click();
+  if (!(await at()).startsWith(`Ln ${line},`)) fail(where, `the outline's line ${line} leads to ${await at()}`);
+  await p.keyboard.type('let = ;');
+  const fault = p.locator('[data-ide-fault="error"]');
+  await fault.waitFor({ timeout: 60000 });
+  const named = /^Line (\d+):/.exec(await fault.textContent())?.[1];
+  await p.locator('[data-ide-outline] [data-ide-symbol]').first().click();
+  await fault.click();
+  if (!named || !(await at()).startsWith(`Ln ${named},`)) fail(where, `the fault of line ${named} leads to ${await at()}`);
 }
 
 /** A document with display formulas, the first the repository holds: the IDE typesets every one of them (ADR 0056). */

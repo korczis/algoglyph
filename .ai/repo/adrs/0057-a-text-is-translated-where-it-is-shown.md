@@ -44,7 +44,8 @@ name a control or a readout by its English label, so a plate that declared Czech
    import declare, what its entry says, the phases of its kernel and its package's own Czech. A route
    is shown once its words are here, so no text stands in English first; until then the page says that
    it loads and the arrows count from the plate that is coming. After 10 s it is shown without them, and
-   a table the server failed to give is asked for again. The names of all algorithms come at the start; their summaries only with a page that
+   a table the server failed to give is asked for again. Without a network a table never read before is not
+   asked for: the page shows itself after 1 s and its words come once the network is back. The names of all algorithms come at the start; their summaries only with a page that
    lists or searches them (`summaries.json`), and a plate's own with its file. A comparison lab has a file too (`l/<id>.json`): what the modules of its algorithms say, without their prose. A whole wing's table was 62 to 664 kB on one page; the limit is `PLATE_TEXTS_MAX`.
 5. **What is owed is listed and only shrinks**: by text for the code, by entry and field for the
    catalogue's prose, by shape for what a page shows and nothing declares. The lists are compared with

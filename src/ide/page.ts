@@ -716,12 +716,19 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     markTab(t);
     for (const f of sourceListeners) f();
   }
+  /** The script as the repository has it. On its own: V8 counts no line after an await inside a condition. */
+  async function readOriginal(t: Tab) {
+    if (t.original) return;
+    const text = await (t.text ? Promise.resolve(t.text) : fetchText(t.record!));
+    t.text = text;
+    t.original = text;
+  }
   async function mountContract(rhaiPath: string) {
     const c = await loadContract(opts.id);
     if (!c || alive.signal.aborted) return;
     const t = rhaiTab();
     if (!t) return;
-    if (!t.original) { t.text = t.text || (await fetchText(t.record!)); t.original = t.text; }
+    await readOriginal(t);
     contract = mountContractPanel({
       contract: c,
       source: () => rhaiTab()?.text ?? '',

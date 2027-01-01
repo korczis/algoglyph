@@ -4,6 +4,7 @@
 // Left alone: what a reader wrote, code, and whatever says translate="no" (data, names, titles of
 // works). A text without a translation stays in English and says so (lang="en"), for a screen reader.
 import { BASE, LANG } from './base';
+import { readInReach } from './reach';
 import { drawnByP5, english, Say, setPage, tidy, type Texts, worded } from './say';
 
 const LEAVE = 'script,style,noscript,template,code,pre,kbd,samp,textarea,[contenteditable="true"],.cm-editor,[translate="no"],[lang="en"]:not([data-say-en])';
@@ -114,9 +115,12 @@ export function holdAll(texts: Texts = page.__ALGOGLYPH_TEXTS__ ?? {}, summaries
 
 /** Pauses before a table is asked for again, after an answer that says nothing about it (a 503, a cut connection). */
 export const AGAIN_MS = [400, 1600];
+/** A table is wanted as long as its page is open. */
+const OPEN = new AbortController().signal;
 async function table(area: string, pauses: readonly number[]): Promise<Texts | undefined> {
   try {
-    const r = await fetch(`${BASE}${LANG}/texts/${area}.json`);
+    // a table this browser never read waits for the network; asked for without one, it is an error in the console
+    const r = await readInReach(`${BASE}${LANG}/texts/${area}.json`, OPEN);
     if (r.status === 404) return undefined; // an area without a table of its own
     if (!r.ok) throw new Error(`${r.status}`);
     return await r.json() as Texts;
@@ -136,7 +140,7 @@ export function loadTexts(area: string, { pauses = AGAIN_MS }: { pauses?: readon
   if (!job) {
     job = table(area, pauses).then((texts) => {
       if (texts && held) { take(area, texts, held.say, tell); held.again(); }
-    }).catch(() => { asked.delete(area); }); // offline: English, and asked for again with the next visit
+    }).catch(() => { asked.delete(area); }); // English, and asked for again with the next visit
     asked.set(area, job);
   }
   return job;

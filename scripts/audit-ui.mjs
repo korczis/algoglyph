@@ -746,6 +746,8 @@ try {
         if (i === 0) await axe(p, where);
         if (!proveThumbs) continue;
         const ids = live.filter((e) => e.path[0] === wing).map((e) => e.id);
+        // a long wing lists its first cards and a button for the rest: every one of them is judged
+        for (const until = Date.now() + 30000; Date.now() < until && await p.locator('main [data-thumb]').count() < ids.length;) { await showAll(p); await p.waitForTimeout(200); }
         // thumbnails render one after another in a queue, so a card waits for every card ahead
         // of it: the budget is derived from the cards on the page, then each card is judged
         // (run 43108000193: a 3D card behind other 3D cards outran a fixed per-card budget)

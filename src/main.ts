@@ -75,6 +75,8 @@ let loadTexts: (area: string) => Promise<void> = () => Promise.resolve();
 const plateTexts = (id: string) => Promise.all(areasOf('plate', false, id).map(loadTexts));
 /** How long a page in another language waits for its words before it shows itself without them. */
 const TEXTS_WAIT_MS = 10_000;
+/** The same without a network: a table read before comes from the cache, another one not until the network is back. */
+const TEXTS_AWAY_MS = 1000;
 /** The tables that came, or that this page has given up waiting for. */
 const wordsHere = new Set<string>();
 let routeTurn = 0;
@@ -82,7 +84,7 @@ const routeAreas = (r: ReturnType<typeof parseRoute>): string[] => areasOf(r.vie
 /** Every table of `areas`, or the end of the wait. */
 const wordsOf = (areas: string[]): Promise<void> => new Promise((done) => {
   const end = () => { areas.forEach((a) => wordsHere.add(a)); done(); };
-  setTimeout(end, TEXTS_WAIT_MS);
+  setTimeout(end, navigator.onLine ? TEXTS_WAIT_MS : TEXTS_AWAY_MS);
   void Promise.all(areas.map(loadTexts)).then(end);
 });
 const FACTS = facts(CATALOGUE);
