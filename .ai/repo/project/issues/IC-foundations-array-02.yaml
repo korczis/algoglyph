@@ -6,15 +6,18 @@ title: "Foundations: batch 2, the array plates"
 slug: foundations-batch-2-array-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: greedy-change-making, interval-partitioning, jackson-edd-rule, job-sequencing-deadlines, moore-hodgson, smith-ratio-rule, binary-counter-increment, brodnik-resizable-array, dynamic-array-doubling, hashed-array-tree, redundant-binary-counter, tiered-vector, persistent-array-baker, blelloch-scan."
+objective: "Make live, each with its Rhai package: interval-partitioning, interval-set-difference, interval-union-normalisation, jackson-edd-rule, job-sequencing-deadlines, moore-hodgson, smith-ratio-rule, binary-counter-increment, brodnik-resizable-array, dynamic-array-doubling, hashed-array-tree, redundant-binary-counter, tiered-vector, persistent-array-baker."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/array/greedy-change-making.ts
-  - algorithms/greedy-change-making
-  - catalogue/entries/greedy-change-making.md
   - src/kernels/array/interval-partitioning.ts
   - algorithms/interval-partitioning
   - catalogue/entries/interval-partitioning.md
+  - src/kernels/array/interval-set-difference.ts
+  - algorithms/interval-set-difference
+  - catalogue/entries/interval-set-difference.md
+  - src/kernels/array/interval-union-normalisation.ts
+  - algorithms/interval-union-normalisation
+  - catalogue/entries/interval-union-normalisation.md
   - src/kernels/array/jackson-edd-rule.ts
   - algorithms/jackson-edd-rule
   - catalogue/entries/jackson-edd-rule.md
@@ -48,9 +51,6 @@ scope:
   - src/kernels/array/persistent-array-baker.ts
   - algorithms/persistent-array-baker
   - catalogue/entries/persistent-array-baker.md
-  - src/kernels/array/blelloch-scan.ts
-  - algorithms/blelloch-scan
-  - catalogue/entries/blelloch-scan.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

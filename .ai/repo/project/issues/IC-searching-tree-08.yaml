@@ -6,12 +6,9 @@ title: "Searching and symbol tables: batch 8, the tree plates"
 slug: searching-and-symbol-tables-batch-8-tree-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: double-array-trie, hat-trie, judy-array, lc-trie, tree-bitmap, b-link-tree, bw-tree, cache-oblivious-b-tree, cow-b-tree, lsm-tree, prefix-b-tree, veb-layout, exponential-search-tree."
+objective: "Make live, each with its Rhai package: hat-trie, judy-array, lc-trie, longest-prefix-match, tree-bitmap, b-link-tree, bw-tree, cache-oblivious-b-tree, cow-b-tree, lsm-tree, prefix-b-tree, veb-layout, exponential-search-tree."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/tree/double-array-trie.ts
-  - algorithms/double-array-trie
-  - catalogue/entries/double-array-trie.md
   - src/kernels/tree/hat-trie.ts
   - algorithms/hat-trie
   - catalogue/entries/hat-trie.md
@@ -21,6 +18,9 @@ scope:
   - src/kernels/tree/lc-trie.ts
   - algorithms/lc-trie
   - catalogue/entries/lc-trie.md
+  - src/kernels/tree/longest-prefix-match.ts
+  - algorithms/longest-prefix-match
+  - catalogue/entries/longest-prefix-match.md
   - src/kernels/tree/tree-bitmap.ts
   - algorithms/tree-bitmap
   - catalogue/entries/tree-bitmap.md

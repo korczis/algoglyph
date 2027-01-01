@@ -6,17 +6,27 @@ title: "Evidence and decisions: Rhai and Lean, batch 11"
 slug: evidence-and-decisions-rhai-packages-batch-11
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: mc-verdict-stability, pert-monte-carlo, var-cvar, hegselmann-krause."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: dempster-shafer, noisy-or, isotonic-calibration, shapley-values, sobol-indices, tornado-sensitivity, base-rate-roc, bootstrap-ci, conformal-intervals."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
-  - algorithms/mc-verdict-stability
-  - algorithms/mc-verdict-stability/README.md
-  - algorithms/pert-monte-carlo
-  - algorithms/pert-monte-carlo/README.md
-  - algorithms/var-cvar
-  - algorithms/var-cvar/README.md
-  - algorithms/hegselmann-krause
-  - algorithms/hegselmann-krause/README.md
+  - algorithms/dempster-shafer
+  - algorithms/dempster-shafer/README.md
+  - algorithms/noisy-or
+  - algorithms/noisy-or/README.md
+  - algorithms/isotonic-calibration
+  - algorithms/isotonic-calibration/README.md
+  - algorithms/shapley-values
+  - algorithms/shapley-values/README.md
+  - algorithms/sobol-indices
+  - algorithms/sobol-indices/README.md
+  - algorithms/tornado-sensitivity
+  - algorithms/tornado-sensitivity/README.md
+  - algorithms/base-rate-roc
+  - algorithms/base-rate-roc/README.md
+  - algorithms/bootstrap-ci
+  - algorithms/bootstrap-ci/README.md
+  - algorithms/conformal-intervals
+  - algorithms/conformal-intervals/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
