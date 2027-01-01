@@ -6,7 +6,7 @@
 // Czech in its frame and its catalogue; a route's page reads without JavaScript, shows its card and
 // opens the app; no page scrolls sideways, throws, or loads a file that is not there.
 // What a Czech page still says in English is owed by name (catalogue/i18n/cs/texts/owed.txt and
-// owed-shown.txt) or refused: the app's screens, one plate of every wing and one page of every kind
+// owed-shown.txt) or refused: the app's screens, one plate of every wing, one lab and one page of every kind
 // are read in the document and in the lookup's record of canvas texts; a planted sentence in each
 // must be met. Each page is then held against its English twin: a visible text or an accessible name
 // that both show letter for letter is refused unless a table, its form or shown-names.txt says why. The switch is clicked on each and must reach its twin with the route kept.
@@ -102,7 +102,7 @@ async function at(width) {
   await context.close();
 }
 
-/** The app's screens, one live plate of every wing, and one static page of every kind that has a Czech twin. */
+/** The app's screens, one live plate of every wing, one lab, and one static page of every kind that has a Czech twin. */
 function pagesToRead(model) {
   const plates = new Map();
   for (const e of model.entries) {
@@ -112,7 +112,9 @@ function pagesToRead(model) {
   // a livebook opens on any served capability: one of them, or each with --plates
   const served = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities.map((c) => `#/book/cell/${c.id}`);
   const cells = args.includes('--plates') ? served : served.filter((r) => r.endsWith('.articulation-points'));
-  const app = [...new Set([...mainRoutes(readFileSync('index.html', 'utf8')).map((r) => r.route), ...[...plates.values()].map((id) => `#/p/${id}?seed=7`), ...cells, '#/ide/dijkstra'])];
+  // a lab shows its kernels side by side, each with a line joined from its name and its numbers
+  const labs = (args.includes('--plates') ? model.labs : model.labs.slice(0, 1)).map((l) => `#/lab/${l.id}?seed=7`);
+  const app = [...new Set([...mainRoutes(readFileSync('index.html', 'utf8')).map((r) => r.route), ...[...plates.values()].map((id) => `#/p/${id}?seed=7`), ...labs, ...cells, '#/ide/dijkstra'])];
   const kinds = [];
   if (existsSync(DIST)) {
     const cs = join(DIST, 'cs');

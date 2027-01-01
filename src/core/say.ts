@@ -17,14 +17,14 @@ const NAMED = /^(.+)( \([a-z]+_[\w-]+\)| \(algoglyph\.[\w.-]+(?: v\d+)?\)| [↑�
 /** A number and another in brackets: "16,814,752 (5,248,094)". */
 const PAIR = /^(\d[\d,.]*) \((\d[\d,.]*)( %)?\)$/;
 /** One part of a list of values by name: "Quality 0.400, Coverage 0.200". */
-const VALUED = /^(\p{L}[\p{L} -]*) ([-−+]?\d+(?:\.\d+)?)$/u;
+const VALUED = /^(\p{L}[\p{L} -]*) ([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)$/u;
 const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
 /** Fewer letters of its own than this, and a key's values must be numbers: "{0} of {1}" is no pattern for prose. */
 const OWN_LETTERS = 8;
 /** Short keys whose holes hold words all the same: a label with a colon ("Used in: {0}") and a claim ("{0} minus {1}"). */
 /** Forms the pages write around a name, too short to be a pattern for prose: their holes hold any name, a work's title too. */
 const FORMS = new Set(['{0}: show as', '{0}: search keys and values', 'Star {0}', 'add wins: {0}', 'refused, {0}', 'refused, {0}: {1}', 'Close {0}', 'Block {0} ({1})', 'in:{0}', 'out:{0}', 'insert {0}', 'search {0}', 'leaf {0} ({1})', '{0}, every seed of {1}', '{0} {1}: holds, {2}', '{0} {1}: gap, {2}', '{0}: {1} of {2} live', '{0}: {1} of {2} hold',
-  '{0}: {1} against {2}.', '{0} {1}, line {2}', 'Input {0} of {1} ({2}), {3}', 'Output {0} of {1} ({2}), {3}']);
+  '{0}: {1} against {2}.', '{0} {1}, line {2}', '{0}: {1} walked', '{0}: natural', '{0}: equal', 'length {0}: {1}', 'Input {0} of {1} ({2}), {3}', 'Output {0} of {1} ({2}), {3}']);
 const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$|^\{0\} engine$/u;
 /** Two names and a word between them: a claim (src/core/claims.ts), a step of a run, a series. It is split only where each name in it is known. */
 const CLAIM = /^\{0\} minus \{1\}(?: (?:below|above) \{2\})?$|^\{0\} within ±\{1\}$|^\{0\} \(number \{1\}\)$|^\{0\} of \{1\}: \{2\}$|^(?:Hit|Miss|Pages|Directory), \{0\}$|^\{0\}, at this load$|^Swing of \{0\}$|^\{0\} \(\{1\}\)$/u;
@@ -63,7 +63,7 @@ const UNSURE = /\d,\d{3}(?!\d)/;
 const frame = (s: string): string => s.replace(/[\d.,;\s]+/g, '');
 /** Numbers in the text are taken out for its shape, `loose` is the key's; null where a hole touches a digit and the shape cannot tell. */
 const digits = (s: string): string => s.replace(/\d+/g, '#');
-interface Pattern { match: RegExp; loose: RegExp | null; numbers: boolean; to: string; own: number; room: number; cited: boolean; claim: boolean }
+interface Pattern { match: RegExp; loose: RegExp | null; numbers: boolean; to: string; own: number; signs: number; room: number; cited: boolean; claim: boolean }
 
 export class Say {
   private readonly exact = new Map<string, string>();
@@ -91,13 +91,15 @@ export class Say {
         // the holes of a key are numbered as they come (scripts/lib/say.mjs), so the group's place is its number
         const cited = CITING.test(key);
         const loose = /\d\{|\}\d/.test(key) ? null : new RegExp(`^${key.split(/\{\d+\}/).map((x) => escape(digits(x))).join('.+?')}$`, 'u');
-        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), loose, numbers, to, own, room: cited || named ? Infinity : labelled ? SENTENCE : 2 * own, cited, claim: CLAIM.test(key) });
+        this.patterns.push({ match: new RegExp(`^${source}$`, 'u'), loose, numbers, to, own, signs: key.replace(HOLE, '').length, room: cited || named ? Infinity : labelled ? SENTENCE : 2 * own, cited, claim: CLAIM.test(key) });
       } else {
         this.exact.set(key, to);
         this.outputs.add(to);
       }
     }
-    this.patterns.sort((a, b) => Number(b.claim) - Number(a.claim) || b.own - a.own);
+    // a claim is split before its words are read as prose; "{0} ({1})" has no words of its own, so it is the last guess
+    const first = (p: Pattern) => Number(p.claim && p.own > 0);
+    this.patterns.sort((a, b) => first(b) - first(a) || b.own - a.own || b.signs - a.signs);
     this.shapes.clear();
     this.missing.clear();
   }
@@ -142,7 +144,14 @@ export class Say {
   private value(v: string): string {
     if (ONE_NUMBER.test(v)) return czechNumber(v);
     const alone = READOUT.exec(v);
-    return (alone && !worded(alone[3]) ? undefined : this.find(v)) ?? (alone ? `${alone[1]}${czechNumber(alone[2])}${alone[3]}` : v);
+    return (alone && !worded(alone[3]) ? undefined : this.find(v) ?? this.valued(v)) ?? (alone ? `${alone[1]}${czechNumber(alone[2])}${alone[3]}` : v);
+  }
+
+  /** A label and its number, as a lab joins its readouts: "Sample mean 1.0373". */
+  private valued(text: string): string | undefined {
+    const m = VALUED.exec(text);
+    const name = m && m[1].length > 2 ? this.find(m[1]) : undefined;
+    return m && name !== undefined ? `${name} ${czechNumber(m[2])}` : undefined;
   }
 
   private find(text: string, context?: string): string | undefined {
@@ -160,7 +169,7 @@ export class Say {
       const m = x.match.exec(text);
       // prose with more letters than the key has room for fits no hole: "between {0} and {1}" is not
       // what a paragraph with both words says
-      return m && m.slice(1).every((v) => (x.claim ? !worded(v) || this.find(v) !== undefined : (x.room === Infinity || !v.includes(' · ')) // a dot joins texts of their own
+      return m && m.slice(1).every((v) => (x.claim ? !worded(v) || this.find(v) !== undefined : (x.cited || !v.includes(' · ')) // a dot joins texts of their own
         && (x.numbers ? !worded(v) : v.length < x.room || !english(v))));
     });
     const m = p?.match.exec(text);
@@ -191,6 +200,12 @@ export class Say {
     }
     const whole = this.find(text, context) ?? (where === 'canvas' ? this.lower(text) : undefined);
     if (whole !== undefined) return this.note(whole, text);
+    // badges and titles are joined with a dot between: each part is a text of its own
+    if (text.includes(' · ')) {
+      const parts = text.split(' · ');
+      const to = parts.map((p) => this.say(p, where, context) ?? p).join(' · ');
+      return to === text ? undefined : this.note(to, text);
+    }
     const mark = MARKED.exec(text); // a tick, a bullet, a file's path or a step's number before the text is no part of it
     if (mark) {
       const to = this.say(mark[2], where, context);
@@ -201,12 +216,8 @@ export class Say {
       const to = this.say(named[1], where, context);
       return to === undefined ? undefined : this.note(to + named[2], text);
     }
-    // badges and titles are joined with a dot between: each part is a text of its own
-    if (text.includes(' · ')) {
-      const parts = text.split(' · ');
-      const to = parts.map((p) => this.say(p, where, context) ?? p).join(' · ');
-      return to === text ? undefined : this.note(to, text);
-    }
+    const one = this.valued(text);
+    if (one !== undefined) return this.note(one, text);
     if (where && this.missing.size < CACHE && !CZECH.test(text) && !this.parts.has(text)) this.missing.set(text, where);
     return undefined;
   }

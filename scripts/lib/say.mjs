@@ -584,9 +584,11 @@ export function readNames(s) {
  */
 export function judgeAlike(seen, twin, { same, names }) {
   const there = new Set(twin.map((x) => x.text));
+  // texts joined with a dot: "AVL strom · height 0" is no text of the twin, and its second part is
+  const parts = new Set([...there].flatMap((t) => t.split(' · ')));
   const known = new Say(Object.fromEntries(same.map((k) => [k, `${k}\u200b`])));
   const alike = (t) => !worded(t) || names.has(t) || ALIKE.some(([form]) => form.test(t)) || known.say(t) !== undefined;
-  return seen.filter(({ text, where }) => there.has(text) && !names.has(text) && !(where === 'sup' && exponent(text)) && !text.split(' · ').every(alike));
+  return seen.filter(({ text, where }) => !names.has(text) && !(where === 'sup' && exponent(text)) && !text.split(' · ').every((t) => !parts.has(t) || alike(t)));
 }
 
 /** Nouns in the plural after a count, in the case of five and more: beside one or two they are wrong. */

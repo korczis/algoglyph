@@ -67,7 +67,7 @@ name a control or a readout by its English label, so a plate that declared Czech
   A name or a code from the input is no text of the site: it is drawn inside `verbatim` (a part of the
   string board says `data: true`), so it stays as it is and is not missing.
 - What an `Error` says is not read by the static gate; the browser gate meets it where a page shows it.
-- The browser gate reads one plate of every wing and one page of every kind, not every plate.
+- The browser gate reads one plate of every wing, one lab and one page of every kind, not every plate.
 
 ## Alternatives
 

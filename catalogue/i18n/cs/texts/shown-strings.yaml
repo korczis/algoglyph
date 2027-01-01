@@ -4,6 +4,15 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "{0} character comparisons": "porovnání znaků: {0}"
+  "{0} hash updates": "přepočty otisku: {0}"
+  "{0} cells written": "zapsaná políčka: {0}"
+  "{0} trigrams sliced": "nařezané trigramy: {0}"
+  "{0} set lookups": "hledání v množině: {0}"
+  "{0}: header": "{0}: hlavička"
+  "Mean entropy, header": "Průměrná entropie, hlavička"
+  "text length": "délka textu"
+  "name length at least": "délka jména aspoň"
   "{0}: zero": "{0}: nuly"
   "{0}: code": "{0}: kód"
   "{0}: random": "{0}: náhodné"

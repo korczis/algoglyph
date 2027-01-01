@@ -207,6 +207,20 @@ describe('short forms round a word', () => {
 });
 
 describe('one text after another', () => {
+  it('reads a joined text part by part before a form takes it whole, and a label with its number', () => {
+    const say = new Say({ 'insert {0}': 'vložit {0}', 'insert into the tree': 'vkládání do stromu', '{0} of {1}': '{0} z {1}', 'map/sort: every key': 'map/sort: každý klíč',
+      'Sample mean': 'Průměr výběru', '{0} (standard error {1})': '{0} (směrodatná chyba {1})', '{0} ({1})': '{0} ({1})', '{0} (speed C = {1} a step)': '{0} (rychlost C = {1} na krok)' });
+    expect(say.say('insert into the tree · 1 of 2')).toBe('vkládání do stromu · 1 z 2');
+    expect(say.say('map/sort: every key · 3 of 5')).toBe('map/sort: každý klíč · 3 z 5');
+    expect(say.say('Sample mean 1,234.5')).toBe('Průměr výběru 1\u00a0234,5');
+    expect(say.say('Sample mean 1.5 (standard error 0.25)')).toBe('Průměr výběru 1,5 (směrodatná chyba 0,25)');
+    expect(say.say('Other mean 1.5')).toBeUndefined();
+    // as many letters, and the brackets fit too: the key that says more of the text goes first
+    const range = new Say({ '{0} to {1}': '{0} až {1}', '{0} ({1} to {2})': '{0} ({1} až {2})' });
+    expect(range.say('2,732 (710 to 3,442)')).toBe('2\u00a0732 (710 až 3\u00a0442)');
+    // no words of its own: the bracket form is the last guess
+    expect(say.say('0.5 (speed C = 0.7 a step)')).toBe('0,5 (rychlost C = 0,7 na krok)');
+  });
   it('judges each text itself, whatever text of the same shape came before', () => {
     const say = new Say({ '{0} · {1}': '{0} · {1}', 'queue {0}': 'fronta {0}', 'processed {0}': 'zpracováno {0}', 'processed {0} · queue {1}': 'zpracováno {0} · fronta {1}', '{0} ms, back-dated {1} ms': '{0} ms, zpětně {1} ms', '{0} of 3': '{0} ze 3', '{0} of {1}': '{0} z {1}', 'row{0}2': 'řada{0}2' });
     const texts = ['processed 273 · queue 99', 'processed 5 · queue 7', '+12 ms, back-dated +3 ms', '+14 ms, back-dated -2 ms', '2 of 4', '2 of 3', '1 of 3', 'row12'];
@@ -220,6 +234,10 @@ describe('one text after another', () => {
     const say = new Say(table);
     expect(say.say('processed 273 · queue 99')).toBe('zpracováno 273 · fronta 99');
     expect(say.say('processed 5 · queue 7')).toBe('zpracováno 5 · fronta 7');
+    expect(['S-shape: 2614 walked', 'Largest gap: 1,975 walked', '5456 walked · 34.2% over optimal', 'remove a horizontal', '-100 ppm to 1040 ppm',
+      'AVL strom · height 3', '18 rotations · n=1024: 12.10 per search, height 21 · finished #3', '12 sent · 0 dropped', 'Kubické splajny: natural', 'length 6: ATGCCG'].map((t) => say.say(t)))
+      .toEqual(['Tvar S: ujito 2614', 'Největší mezera: ujito 1\u00a0975', 'ujito 5456 · 34,2 % nad optimem', 'odebrání vodorovné úsečky', '-100 ppm až 1040 ppm',
+        'AVL strom · výška 3', '18 rotací · n=1024: 12,10 na jedno hledání, výška 21 · dokončeno jako 3.', 'odesláno 12 · ztraceno 0', 'Kubické splajny: přirozený', 'délka 6: ATGCCG']);
     expect(say.say('firing +12 ms, back-dated +3 ms')).toMatch(/^sepnutí \+12 ms/);
     expect(say.say('firing +14 ms, back-dated -2 ms')).toMatch(/^sepnutí \+14 ms/);
   });
@@ -820,6 +838,8 @@ describe('texts that come from data', () => {
     const all = page('Copy', 'Kopírovat', 'Model', '440 Hz', 'Dijkstra', 'src/core/say.ts', 'n log² n', 'mcp ❯', 'Points<1, 1>', 'Model · Dijkstra', 'Model · Copy');
     expect(judgeAlike(all, all.filter((x) => x.text !== 'Kopírovat'), known).map((x: { text: string }) => x.text)).toEqual(['Copy', 'Model · Copy']);
     expect(judgeAlike(all, [], known)).toEqual([]);
+    // one part of a joined text left in English, beside a name that is not
+    expect(judgeAlike(page('AVL strom · height 0', 'AVL strom · výška 0', 'Model · 440 Hz'), page('AVL tree · height 0', 'Model · 440 Hz'), known).map((x: { text: string }) => x.text)).toEqual(['AVL strom · height 0']);
     // an exponent is a formula, and a word in one is still a word; so is a hex number beside a word
     const at = (where: string, ...l: string[]) => { const x = l.map((text) => ({ text, where })); return judgeAlike(x, x, known).map((y: { text: string }) => y.text); };
     expect(at('sup', 'iπ', 'λt', '−ζπ/√(1 − ζ²)', 'i(kx − ωt)', '2πi(hu + kv + lw)', '−2πix sin θ/λ', '−2 acosh(ω/ω', '−iEₙt', 'iΔqX/ħ', '−mv²/2kT')).toEqual([]);

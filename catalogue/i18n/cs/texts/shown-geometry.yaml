@@ -6,6 +6,14 @@ provenance:
 also:
   - "clockwise"
 texts:
+  "{0} orientation tests": "testy orientace: {0}"
+  "Measured {0} as n grows (slope {1})": "Naměřeno s rostoucím n: {0} (sklon {1})"
+  "Measured {0} as n grows": "Naměřeno s rostoucím n: {0}"
+  "points tested": "testované body"
+  "tree node visits": "navštívené uzly stromu"
+  insert a horizontal: vložení vodorovné úsečky
+  remove a horizontal: odebrání vodorovné úsečky
+  "{0} ppm to {1} ppm": "{0} ppm až {1} ppm"
   "counterclockwise": "proti směru hodin"
   "push": "uložení na zásobník"
   in-circle tests: testy v kružnici

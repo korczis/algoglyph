@@ -4,6 +4,12 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "insert {0}: inserted": "vložit {0}: vloženo"
+  "insert {0}: already there": "vložit {0}: už tam je"
+  "search {0}: found": "hledat {0}: nalezeno"
+  "search {0}: not found": "hledat {0}: nenalezeno"
+  "remove {0}: removed": "odebrat {0}: odebráno"
+  "remove {0}: absent": "odebrat {0}: není tam"
   "Pages, Sedgewick's estimate for uniform keys: n / (b ln 2)": "Stránky, Sedgewickův odhad pro rovnoměrné klíče: n / (b ln 2)"
   "Directory, Sedgewick's estimate for uniform keys: (e / (b ln 2)) n^(1+1/b)": "Adresář, Sedgewickův odhad pro rovnoměrné klíče: (e / (b ln 2)) n^(1+1/b)"
   "The Keys slider sets the length of the array, and with it the most probes a search may take. The Share of searches for a present key slider sets how often the key is there to be found: at 0 every search runs until its interval is empty.": "Posuvník Klíče určuje délku pole, a tím i nejvyšší počet pokusů, který hledání smí udělat. Posuvník Podíl hledání přítomného klíče určuje, jak často v poli hledaný klíč je: při 0 běží každé hledání, dokud není interval prázdný."

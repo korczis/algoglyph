@@ -4,6 +4,7 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "extends: it starts within the prefix and moves the reach from {0} to {1}": "prodlužuje: začíná v pokryté části a posouvá dosah z {0} na {1}"
   "open a sub-expression": "začíná podvýraz"
   "waits: it starts past {0} and waits": "čeká: začíná až za {0} a čeká"
   Choose how many intervals, the seed of their order of arrival and whether to leave a gap; step arrival by arrival and watch each interval fall behind the covered prefix, extend it or wait past it, the prefix absorb what it reaches, and the answer turn true once.: Zvolte, kolik intervalů, semínko pořadí jejich příchodu a zda nechat mezeru; krokujte příchod po příchodu a sledujte, jak každý interval zapadne za pokrytý začátek, prodlouží ho, nebo za ním čeká, jak začátek pohltí, na co dosáhne, a jak se odpověď jednou změní na pravdu.
@@ -176,5 +177,8 @@ texts:
   Compare the implicit stack of the recursive orders with the explicit queue of level order.: Porovnej skrytý zásobník rekurzivních pořadí se zjevnou frontou průchodu po úrovních.
   The tree is grown by plain search-tree insertion, then traversed.: Strom vyroste obyčejným vkládáním do vyhledávacího stromu a pak se projde.
 same:
+  - preorder
+  - inorder
+  - postorder
   - Θ(mn)
   - Θ(nW)

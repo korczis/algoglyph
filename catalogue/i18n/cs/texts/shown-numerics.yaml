@@ -4,6 +4,16 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "Evaluations {0} of {1}": "Vyhodnocení {0} z {1}"
+  "Max error on [-1, 1] {0}": "Největší chyba na [-1, 1]: {0}"
+  "Nodes {0} (degree {1})": "Uzly: {0} (stupeň {1})"
+  "{0}: tolerance {1} to {2}": "{0}: tolerance {1} až {2}"
+  "{0}: trapezoid": "{0}: lichoběžníky"
+  "{0}: natural": "{0}: přirozený"
+  "{0}: equal": "{0}: stejné rozestupy"
+  "{0}: Chebyshev": "{0}: Čebyševovy uzly"
+  "{0} walked": ujito {0}
+  "{0}% over optimal": "{0} % nad optimem"
   "Newton {0} ({1} digits)": "Newton {0} ({1} {1?číslice|číslice|číslic|číslice})"
   "Secant {0} ({1} digits)": "Sečny {0} ({1} {1?číslice|číslice|číslic|číslice})"
   "Bisection {0} ({1} digits)": "Půlení {0} ({1} {1?číslice|číslice|číslic|číslice})"

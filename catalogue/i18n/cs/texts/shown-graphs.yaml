@@ -4,6 +4,7 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "flag {0}: {1}, flag {2}: {3}": "příznak {0}: {1}, příznak {2}: {3}"
   "processed": "zpracované"
   "S start": "S začátek"
   "G goal": "G cíl"
