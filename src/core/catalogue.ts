@@ -303,7 +303,7 @@ export function tellSummaries(of: Record<string, string>): void {
 export function search(entries: Entry[], query: string): Entry[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return entries;
-  const starts = words.map((w) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&')}`, 'u'));
+  const starts = words.map((w) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')}`, 'u'));
   const far = (e: Entry): number => {
     const read = HAY.get(e.id);
     if (!read) return Infinity;

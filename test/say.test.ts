@@ -449,6 +449,8 @@ describe('the summaries of the algorithms', () => {
     expect(at(sort, 'mergesort-bottom-up')).toBeGreaterThan(sort.map((e) => /\bsort/i.test(e.title)).lastIndexOf(true));
     expect(search(ENTRIES, 'heap qqq')).toEqual([]);
     expect(search(ENTRIES, 'O(n').length).toBeGreaterThan(10);
+    expect(at(search(ENTRIES, 'union-find'), 'path-compression')).toBeGreaterThanOrEqual(0);
+    for (const sign of '-/\\^$.*+?()[]{}|') expect(() => search(ENTRIES, `a${sign}b`)).not.toThrow();
     const ids = ['dijkstra', 'quicksort', 'bubble-sort']; const was = ids.map((id) => entry(id)!.summary);
     tellSummaries({ dijkstra: 'Vybírá z haldy.', quicksort: 'Bez podhaldy.', 'bubble-sort': 'Halda není třeba.' });
     expect(search(ENTRIES, 'hald').map((x) => x.id).sort()).toEqual(['bubble-sort', 'dijkstra']);
