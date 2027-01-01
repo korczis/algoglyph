@@ -79,6 +79,11 @@ describe('the names that have a page', () => {
     expect(html).toContain('target="_blank" rel="noopener">ADR 0019</a>');
     expect(html).toContain('Heaps &lt;no&gt;.');
     expect(linker([]).text('<a>')).toBe('&lt;a&gt;');
+    // a Czech letter is part of a word, and a shorter name inside the page's own is not linked
+    expect(linker(names).text('Heapář, řHeap')).toBe('Heapář, řHeap');
+    const own = nameIndex({ entries: [{ id: 'bst-search-insert', title: 'Binary search tree' }, { id: 'binary-search', title: 'Binary search' }], tools: ['algoglyph_bst'], adrs: [], rules: [] });
+    expect(linker(own, { self: '#/p/bst-search-insert' }).text('Binary search tree')).toBe('Binary search tree');
+    expect(linker(own, { self: toolHref('algoglyph_bst') }).code('algoglyph_bst')).toBeNull();
   });
 
   it('links a code span that is exactly a tool, a rule or a plate id', () => {

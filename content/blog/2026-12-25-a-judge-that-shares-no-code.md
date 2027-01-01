@@ -26,7 +26,17 @@ that fits a page where the program changes with every keystroke.
 The oracle must not repeat the algorithm, or it would repeat its mistakes. It uses a simpler route
 that is allowed to be slower. For a shortest path it recomputes distances another way and checks
 every edge against them. For a sort it checks the order and that no key was lost. When the algorithm
-can hand over evidence, the check becomes short enough to trust by reading it [2](#ref-2).
+can hand over evidence, the check becomes short enough to trust by reading it [2](#ref-2). Both get the
+same input, and only the answer passes from one to the other:
+
+```mermaid
+flowchart LR
+  input["Input"] --> script["Your script"]
+  input --> oracle["Oracle, no shared code"]
+  script -->|"answer"| oracle
+  oracle --> holds["The answer holds"]
+  oracle --> broken["Names the property that failed"]
+```
 
 The oracle names the property that failed. "Wrong" teaches little; "a settled cost changed later"
 points at the line you edited.

@@ -1142,6 +1142,14 @@ statements, the evaluation from the cases and the oracle, the limitations from w
 says is not proved. A section with nothing in it is refused, or listed in `config/papers.yaml`, which
 only shrinks.
 
+Every name that has a page (a plate, an MCP tool, an ADR, a project rule) is a link where a paragraph, a
+list item, a table cell or a caption first says it, by the IDE's own linker (`src/ide/links.ts`), and never in a
+heading, in a code block or to the page's own plate. `scripts/lib/page-names.mjs` adds the forms a
+sentence gives a plate's name: its first letter small, the English plural and the Czech cases of a
+closed table. A ```mermaid fence is the figure the IDE draws; only a page that has one asks for the
+chunk that draws it (`src/ide/diagrams-page.ts`), and every other page loads no script file.
+`scripts/papers.mjs --dist` refuses an unlinked name, a link that leads nowhere and a diagram left undrawn.
+
 A reader's hooks (rule `project.modules-take-hooks`) are Rhai functions called on a run's own events in
 the lab module: `#/ide/<id>?hooks=<file>` opens and runs one. `before(input)` may change the request,
 which the preconditions then judge; `after(input, output)` makes the report. The oracle judges the
@@ -1629,7 +1637,7 @@ just verify                        # everything CI runs, in CI's order
 | `project.formulas-are-typeset` | `scripts/papers.mjs` (words, TeX, the font's signs, both languages), its `--negative-control` and its `--dist` (each formula typeset, the font only where one stands); `test/formulas.test.ts`, `test/ui-shell-boundary.test.ts` | the build itself, verify, CI before every deploy |
 | `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts` | verify, CI before every deploy, against production with `--url` |
 | `project.no-python` | the check `no-python` in both facts gates (`tools/checks/no-python.rhai`, `scripts/lib/facts-gate.mjs`); `crates/algoglyph-cli/tests/no_python.rs`; a directory is served by `algoglyph serve` | pre-commit, verify, CI |
-| `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow and links); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
+| `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow, names linked, links resolved and diagrams drawn); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
 | `project.modules-take-hooks` | `test/hooks.test.ts` (every shipped hook file on every contracted package); the hooks walk of the browser gate's contract section | verify, CI |
 | `project.algorithm-complete` | `scripts/algo.mjs complete` (eight parts of every live algorithm, every line of a Rhai package run, `config/algorithm-completeness.yaml` only shrinks) and its `--negative-control`; `crates/algoglyph-rhai-coverage/tests`; `test/algo-complete.test.ts`, `test/bench-harness.test.ts` | verify, CI |
 | `project.rhai-is-formatted` | `crates/algoglyph-cli/tests/fmt.rs` (every script formatted, its program unchanged, time growing with the text), `proofs/rhai-format.lean`, `test/rhai-assist.test.ts`; the editor walk of the browser gate's contract section | verify, CI |
