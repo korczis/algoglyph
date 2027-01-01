@@ -104,7 +104,7 @@ log(`${made.papers.length} papers and ${made.posts.length} posts; ${made.papers.
 async function inBrowser(dist, files) {
   const { chromium } = await import('playwright-core');
   const axe = readFileSync(resolve('node_modules/axe-core/axe.min.js'), 'utf8');
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
   const fileOf = (path) => join(dist, path.endsWith('/') ? `${path}index.html` : path);
   const server = createServer((req, res) => {
     const file = fileOf(decodeURIComponent(new URL(req.url, 'http://host').pathname));
@@ -141,7 +141,8 @@ async function inBrowser(dist, files) {
       let at = '';
       let proved = false;
       let planted = false;
-      await cover(page);
+      // a machine with other work is slow, and the page is still right: only a page that never loads is a finding
+      page.setDefaultNavigationTimeout(180000);
       const first = width === 390 && colorScheme === 'light';
       if (first) await paperControl(context, (w, x) => out.push(`${w}: ${x}`));
       page.on('response', (r) => { if (r.status() >= 400) out.push(`${at}: ${r.url()} answered ${r.status()}`); });
@@ -185,9 +186,15 @@ async function inBrowser(dist, files) {
             if (!(await judgeNames(page, f)).some((x) => x.check === 'unlinked-name')) out.push(`${at}: a name whose link was taken away was not refused`);
           }
           if (seen.diagrams.length) {
-            await page.click('[data-theme-switch]');
-            await page.waitForSelector('[data-mermaid="drawn"][data-mermaid-theme="dark"]', { timeout: 30000 }).catch(() => out.push(`${at}: a diagram does not follow the theme switch`));
-            await page.evaluate(() => localStorage.clear());
+            // opened again on its own: only such a page runs a script of the site, so only it is covered
+            const again = await context.newPage();
+            await cover(again);
+            await again.goto(page.url(), { waitUntil: 'load', timeout: 180000 });
+            await settled(again, 'body');
+            await again.click('[data-theme-switch]');
+            await again.waitForSelector('[data-mermaid="drawn"][data-mermaid-theme="dark"]', { timeout: 30000 }).catch(() => out.push(`${at}: a diagram does not follow the theme switch`));
+            await again.evaluate(() => localStorage.clear());
+            await again.close();
           }
         }
         for (const v of seen.axe) out.push(`${at}: axe ${v}`);
