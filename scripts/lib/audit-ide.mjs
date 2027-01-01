@@ -584,7 +584,7 @@ export async function auditIde({ browser, context, base, label, page, fail, axe,
   }
 }
 
-/** A package's script: a symbol of the outline leads to its line, a fault typed in it is named in the status line and leads to its own. */
+/** A package's script: a symbol of the outline leads to its line, a fault typed in it is named in the status line and leads to its own. A script that came empty is asked for again. */
 export async function lines(p, base, id, fail, where) {
   const { rhai } = (await json(`${base}sources/plates/${id}.json`)).plate;
   await openFile(p, base, id, rhai, 'dark');
@@ -601,6 +601,16 @@ export async function lines(p, base, id, fail, where) {
   await p.locator('[data-ide-outline] [data-ide-symbol]').first().click();
   await fault.click();
   if (!named || !(await at()).startsWith(`Ln ${named},`)) fail(where, `the fault of line ${named} leads to ${await at()}`);
+  // beside another file the script is read on its own: when that answer is empty, the contract asks again
+  const { files, plate } = await json(`${base}sources/plates/${id}.json`);
+  const script = (url) => url.href.endsWith(files[rhai].url);
+  let asked = 0;
+  await p.route(script, (r) => (asked++ ? r.continue() : r.fulfill({ body: '' })));
+  await p.goto('about:blank');
+  await openFile(p, base, id, plate.docs, 'dark');
+  await p.waitForSelector('[data-ide-area="contract"]:not([hidden])', { state: 'attached' });
+  await p.unroute(script);
+  if (asked !== 2) fail(where, `the script was asked for ${asked} time(s) after an empty answer, not twice`);
 }
 
 /** A document with display formulas, the first the repository holds: the IDE typesets every one of them (ADR 0056). */
