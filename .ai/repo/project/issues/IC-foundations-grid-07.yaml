@@ -6,7 +6,7 @@ title: "Foundations: batch 7, the grid plates"
 slug: foundations-batch-7-grid-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: pascal-triangle-binomials, rod-cutting, seam-carving, subset-sum-dp, pentomino-tiling, warnsdorff-knights-tour, sparse-table-rmq, summed-area-table."
+objective: "Make live, each with its Rhai package: pascal-triangle-binomials, rod-cutting, seam-carving, subset-sum-dp, domino-colouring-invariant, pentomino-tiling, warnsdorff-knights-tour, sparse-table-rmq, summed-area-table."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/grid/pascal-triangle-binomials.ts
@@ -21,6 +21,9 @@ scope:
   - src/kernels/grid/subset-sum-dp.ts
   - algorithms/subset-sum-dp
   - catalogue/entries/subset-sum-dp.md
+  - src/kernels/grid/domino-colouring-invariant.ts
+  - algorithms/domino-colouring-invariant
+  - catalogue/entries/domino-colouring-invariant.md
   - src/kernels/grid/pentomino-tiling.ts
   - algorithms/pentomino-tiling
   - catalogue/entries/pentomino-tiling.md

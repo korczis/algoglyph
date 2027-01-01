@@ -227,6 +227,10 @@ units:
     title: Flajoletovo–Martinovo počítání
     summary: Počet různých prvků odhadnutý z pozic nejnižších jedničkových bitů v hašovaných hodnotách.
     of: sha256:f56e728ac5f7d19e
+  fnv-1a-hash:
+    title: Hašovací funkce FNV-1a
+    summary: "Hašuje řetězec bajtů: vyjde z pevné počáteční hodnoty, každý bajt k ní přidá operací XOR a výsledek vynásobí pevným prvočíslem modulo mocnina dvou."
+    of: sha256:957d7fa5ad1768ac
   fractional-cascading:
     title: Zlomkové kaskádování
     summary: Hledá jeden klíč v mnoha seřazených seznamech; vzorky každého seznamu jsou vpleteny do dalšího, takže jedno binární vyhledávání poslouží všem.
@@ -331,6 +335,10 @@ units:
     title: Bezzámkový skip list
     summary: Skip list, jehož úrovně se propojují operací compare-and-swap, takže se vyhledávání nikdy neblokuje.
     of: sha256:93be8c9d7762a21f
+  longest-prefix-match:
+    title: Shoda s nejdelším prefixem
+    summary: "Najde nejkonkrétnější prefix obsahující danou adresu: prochází binární trii podle bitů adresy a pamatuje si poslední uzel, který nese prefix."
+    of: sha256:0f16048ad5a01b49
   louds:
     title: Posloupnost unárních stupňů po vrstvách (LOUDS)
     summary: Strom o n vrcholech v přibližně 2n bitech; stupeň každého vrcholu je zapsán unárně v pořadí průchodu do šířky.
@@ -483,6 +491,10 @@ units:
     title: Sharovo binární vyhledávání
     summary: Binární vyhledávání s dotazy na posunech o mocniny dvou, které nepotřebuje dělení a drží se pevného vzoru dotazů.
     of: sha256:a7c04f65384d53aa
+  siphash:
+    title: Klíčovaná hašovací funkce SipHash
+    summary: "Hašuje krátké zprávy se 128bitovým klíčem: osmibajtové bloky míchá do čtyř 64bitových slov sčítáním, rotací a XOR, takže kolize v hašovací tabulce nelze snadno připravit."
+    of: sha256:3f6bd85b9ff3caf0
   skip-list:
     title: Skip list
     summary: "Spojové seznamy naskládané do úrovní, kam každý vrchol povyšuje hod mincí: vyhledávání přeskakuje vpřed."

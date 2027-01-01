@@ -75,6 +75,10 @@ units:
     title: Borůvkův algoritmus
     summary: Každá komponenta si najednou vezme svou nejlevnější odchozí hranu a počet komponent klesne alespoň na polovinu.
     of: sha256:d92eccf435e83537
+  bow-tie-decomposition:
+    title: Motýlkový rozklad orientované sítě
+    summary: Rozdělí orientovanou síť na největší silně souvislé jádro, vrcholy, z nichž je jádro dosažitelné, vrcholy dosažitelné z jádra a zbytek; stačí hledání komponent a dva průchody.
+    of: sha256:aae106c35592c158
   boyer-myrvold-planarity:
     title: Test rovinnosti Boyer–Myrvold
     summary: Test rovinnosti a vnoření v lineárním čase přidáváním hran podél stromu prohledávání do hloubky; při neúspěchu vrátí Kuratowského podgraf.
@@ -83,6 +87,10 @@ units:
     title: Mezilehlostní centralita (Brandes)
     summary: Kolik nejkratších cest prochází každým vrcholem, nasčítáno zpětným průchodem z každého zdroje.
     of: sha256:7c02933e8cf3e333
+  brandes-koepf-placement:
+    title: Přiřazení souřadnic podle Brandese a Köpfa
+    summary: "Určí souřadnice uzlů ve vrstvách: ve čtyřech směrech je zarovná s mediánovými sousedy, každý výsledek zhutní a z obou prostředních poloh vezme průměr."
+    of: sha256:93d6bcb32a8740b3
   breadth-first-search:
     title: Prohledávání do šířky na mřížce
     summary: Navštěvuje vrcholy v pořadí vzdálenosti; hranici drží ve frontě.
@@ -107,6 +115,10 @@ units:
     title: Centroidový rozklad
     summary: Rekurzivně odebírá centroid, po němž zbudou části nejvýše poloviční velikosti; vznikne strom hloubky O(log n).
     of: sha256:2065122009c4d361
+  certified-components:
+    title: Kontrola označení komponent z nedůvěryhodného kódu
+    summary: "Ověří označení komponent, aniž by věřil jeho autorovi: značky se musí shodovat podél každé hrany a jejich počet se musí rovnat nezávisle zjištěnému počtu komponent."
+    of: sha256:94e078562b1945ea
   chain-decomposition:
     title: Rozklad na řetězy
     summary: Rozdělí graf na řetězy podél stromu prohledávání do hloubky; řetězy v lineárním čase odhalí mosty, artikulace a 2-souvislost.
@@ -139,6 +151,10 @@ units:
     title: Shlukovací koeficient
     summary: Podíl dvojic sousedů vrcholu, které jsou samy spojeny hranou, zprůměrovaný na míru sklonu k tvorbě uzavřených skupin.
     of: sha256:a5db6e77a520a8f4
+  coffman-graham-layering:
+    title: Coffmanovo–Grahamovo vrstvení
+    summary: "Rozmístí uzly orientovaného acyklického grafu do vrstev o nejvýše w uzlech: očísluje je v lexikografickém pořadí čísel předchůdců a pak vrstvy hladově plní."
+    of: sha256:5cd00e59e52db8a5
   configuration-model:
     title: Konfigurační model
     summary: Náhodný graf s předepsanou posloupností stupňů, sestavený náhodným párováním půlhran.
@@ -443,6 +459,10 @@ units:
     title: Víceúrovňové silově řízené rozvržení
     summary: Zhrubí graf do hierarchie, rozvrhne nejhrubší úroveň a pak ji postupně zjemňuje s Barnesovými–Hutovými silami (sfdp).
     of: sha256:149a96822dad53be
+  network-simplex-layering:
+    title: Síťový simplex pro vrstvy a souřadnice
+    summary: "Přiřadí uzlům orientovaného acyklického grafu celočíselné vrstvy s nejmenším váženým součtem délek hran: hrany kostry se zápornou hodnotou řezu vyměňuje, dokud nějaká zbývá."
+    of: sha256:036a3f522a956627
   ownership-cycles:
     title: Kruhové vlastnictví obarvením při prohledávání do hloubky
     summary: "Bílé, šedé a černé vrcholy: šedý vrchol potkaný znovu uzavírá cyklus firem, které se navzájem vlastní."
@@ -519,6 +539,10 @@ units:
     title: Irvingův algoritmus pro stabilní spolubydlící
     summary: Najde stabilní párování pro nebipartitní preference, nebo ohlásí, že neexistuje, v čase O(n^2) pomocí eliminace rotací.
     of: sha256:89f557070075bfd2
+  stack-to-ssa-single-pass:
+    title: Přímý překlad zásobníkového kódu do SSA
+    summary: "Převede strukturovaný zásobníkový kód do formy SSA jedním průchodem: vede zásobník jmen hodnot a na začátky cyklů a konce bloků vkládá uzly phi."
+    of: sha256:c92470aa3cb83242
   steiner-tree-kmb:
     title: Aproximace Steinerova stromu (Kou–Markowsky–Berman)
     summary: Propojí množinu terminálů nejvýše za dvojnásobek optima minimální kostrou jejich metrického uzávěru nejkratších cest.

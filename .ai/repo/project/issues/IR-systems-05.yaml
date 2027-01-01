@@ -6,19 +6,17 @@ title: "Distributed systems: Rhai and Lean, batch 5"
 slug: distributed-systems-rhai-packages-batch-5
 priority: p2
 profile: implementation
-objective: "Back each live entry with its Rhai package and its Lean 4 file: backoff-jitter, circuit-breaker, crawl-frontier, ticket-lock-semaphore, token-bucket."
+objective: "Back each live entry with its Rhai package and its Lean 4 file: raft-election, backoff-jitter, circuit-breaker, crawl-frontier."
 why: "Derived from the catalogue (ADR 0020): every live entry is one capability on every interface (ADR 0015)."
 scope:
+  - algorithms/raft-election
+  - algorithms/raft-election/README.md
   - algorithms/backoff-jitter
   - algorithms/backoff-jitter/README.md
   - algorithms/circuit-breaker
   - algorithms/circuit-breaker/README.md
   - algorithms/crawl-frontier
   - algorithms/crawl-frontier/README.md
-  - algorithms/ticket-lock-semaphore
-  - algorithms/ticket-lock-semaphore/README.md
-  - algorithms/token-bucket
-  - algorithms/token-bucket/README.md
 depends_on: []
 acceptance_criteria:
   - "Each has algorithms/<id>/algorithm.rhai (fn example, fn run, fn check; README derived by just algorithms readme) and algorithms/<id>/algorithm.lean, a Lean 4 statement of what fn check asserts, proved under the Lean gate (just lean: no sorry, admit or axiom; rule project.lean-proofs); both open in the IDE (#/ide/<id>) and the package is served on every interface (MCP, WebMCP, HTTP, CLI, WebAssembly)."
