@@ -351,7 +351,8 @@ const { srv: server, url: base } = URL_ARG
 const REV = URL_ARG ? (await (await fetch(`${base}revision.txt`)).text()).trim() : '';
 
 const failures = [];
-const fail = (where, what) => failures.push(`${where}: ${what}`);
+// said as it is found, too: a browser closed from outside took three parts' findings with it
+const fail = (where, what) => { failures.push(`${where}: ${what}`); console.error(`audit-ui: finding: ${where}: ${what}`); };
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 if (PREVIEWS) mkdirSync(PREVIEWS, { recursive: true });
 
