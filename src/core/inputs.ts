@@ -32,6 +32,15 @@ export interface Inputs {
   handle?: Partial<Record<InputKind, [number, number]>>;
 }
 
+/** The words where the reader's pointer is a finger: up and down is the page's own there (src/core/touch.ts), and a key needs a keyboard. */
+const KEYBOARD = 'a connected keyboard';
+const BY_TOUCH: Partial<Record<InputKind, string>> = {
+  press: 'tap the picture', drag: 'drag sideways across the picture', orbit: 'drag sideways to turn the view, pinch to zoom', move: 'touch the picture',
+  keys: KEYBOARD,
+};
+/** An entry's own sentence that says for a mouse what the line derived for the orbit says for a finger. */
+export const spoken = (interaction: string): boolean => /^drag to orbit, scroll to zoom\.$/i.test(interaction.trim());
+
 /** One thing a plate takes, as a reader is told it. */
 export interface Said { kind: InputKind | 'none' | 'data'; label: string; text: string }
 
@@ -62,13 +71,13 @@ export function keyNames(codes: string[]): string {
 /**
  * What a plate takes besides its controls and the toolbar every plate has, one line per input, and
  * one line saying so when its picture and the devices give it nothing. `data` is the titles of the
- * reader's own data its entry declares (ADR 0010).
+ * reader's own data its entry declares (ADR 0010); `touch`: the reader has a finger, not a mouse.
  */
-export function saidInputs(i: Inputs, data: string[] = []): Said[] {
+export function saidInputs(i: Inputs, data: string[] = [], touch = false): Said[] {
   const on: Said[] = INPUT_KINDS.filter((k) => i.takes.includes(k)).map((kind) => {
     const [label, words] = INPUT_LABELS[kind];
     const when = [i.at?.[kind] ? `with ${i.at[kind].says}` : '', i.later?.includes(kind) ? 'once the run has gone on' : ''].filter(Boolean);
-    return { kind, label, text: [kind === 'keys' ? keyNames(i.keys ?? []) : words, ...when].join(', ') };
+    return { kind, label, text: [(touch && BY_TOUCH[kind]) || words, ...(kind === 'keys' ? [keyNames(i.keys ?? [])] : []), ...when].filter(Boolean).join(', ') };
   });
   const none: Said = { kind: 'none', label: 'Picture', text: 'takes no pointer, key, microphone or camera: its controls and the toolbar drive it' };
   return [...(on.length ? on : [none]), ...(data.length ? [{ kind: 'data' as const, label: 'Your data', text: data.join(', ') }] : [])];

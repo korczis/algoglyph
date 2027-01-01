@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { ENTRIES } from '../src/core/catalogue';
-import { INPUT_KINDS, keyNames, saidInputs, shortInputs, type Inputs } from '../src/core/inputs';
+import { INPUT_KINDS, keyNames, saidInputs, shortInputs, spoken, type Inputs } from '../src/core/inputs';
 import type { ParamDef, PlateCode, Sim } from '../src/core/plate';
 import { loadPlate } from '../src/registry';
 import { deriveInputs, publishesChart, unreadControls } from './support/inputs';
@@ -196,6 +196,11 @@ describe('what a reader is told', () => {
     expect(said.map((s) => s.text)).toEqual(['click or tap the picture, once the run has gone on', 'the arrows, W, /, with Input: Your pointer']);
     expect(keyNames(['ArrowUp', 'Digit1'])).toBe('Up, 1');
     for (const k of INPUT_KINDS) expect(saidInputs(takes([k]))[0].label).not.toBe('');
+  });
+  it('says it to a finger in the finger\'s words', () => {
+    const said = (kind: 'keys' | 'orbit' | 'press' | 'gamepad') => saidInputs(takes([kind], { keys: ['KeyW'] }), [], true)[0].text;
+    expect([said('orbit'), said('press'), said('keys'), said('gamepad')]).toEqual(['drag sideways to turn the view, pinch to zoom', 'tap the picture', 'a connected keyboard, W', 'a connected gamepad']);
+    expect([spoken('Drag to orbit, scroll to zoom.'), spoken('Drag to orbit, scroll to zoom. Press a key.')]).toEqual([true, false]);
   });
   it('says it short for a list', () => {
     expect(shortInputs(takes([]))).toBe('no input on the picture, 2 controls');

@@ -19,7 +19,7 @@ const NA = `${BADGE} bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300
 const STATE = `${BADGE} bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300`;
 const TH = 'px-4 py-3';
 const TD = 'px-4 py-2 text-sm text-body-strong';
-const MUTED = 'text-sm text-body';
+const MUTED = 'text-body sentence';
 const DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/CAPABILITY-COVERAGE.md';
 
 function bar(held: number, of: number, label: string): HTMLElement {
@@ -55,7 +55,7 @@ function cell(r: Row, col: string, s: CoverageState): HTMLElement {
   if (v.ok === null) return h('td', { class: TD }, h('span', { class: NA }, 'n/a'));
   return h('td', { class: TD },
     h('a', {
-      href: coverageHref({ ...s, row: r.id, col }), class: `${v.ok ? HOLD : GAP} max-sm:justify-center max-sm:min-w-11 max-sm:min-h-11`, 'data-coverage-cell': `${r.id} ${col}`,
+      href: coverageHref({ ...s, row: r.id, col }), class: `${v.ok ? HOLD : GAP} max-sm:justify-center touch:min-w-11 touch:min-h-11`, 'data-coverage-cell': `${r.id} ${col}`,
       'aria-label': `${r.id} ${col}: ${v.ok ? 'holds' : 'gap'}, ${cellText(v, col)}`,
     }, v.ok ? cellText(v, col) : `gap ${cellText(v, col)}`));
 }
@@ -87,10 +87,10 @@ function modal(c: Coverage, s: CoverageState): HTMLElement {
         h('a', { href: close, class: 'btn-icon', 'aria-label': 'Close', 'data-coverage-close': '' }, '✕')),
       h('div', { class: 'p-4 space-y-3 md:p-5' },
         h('p', { class: MUTED }, r.title),
-        h('p', { class: 'text-sm text-heading', 'data-coverage-verdict': v.ok ? 'holds' : 'gap' },
+        h('p', { class: 'sentence text-heading', 'data-coverage-verdict': v.ok ? 'holds' : 'gap' },
           h('span', { class: v.ok ? HOLD : GAP }, v.ok ? 'holds' : 'gap'), ' ', cellText(v, s.col), ', proving ', c.columns[s.col].state, ': ', c.columns[s.col].holds, '.'),
         v.note ? h('p', { class: MUTED, 'data-coverage-note': '' }, v.note) : null,
-        h('ul', { class: 'space-y-1 list-disc list-inside', 'data-coverage-evidence': '' },
+        h('ul', { class: 'space-y-1 list-disc list-outside ps-5', 'data-coverage-evidence': '' },
           ...(v.evidence ?? []).map((p) => h('li', { class: TD }, h('a', { href: evidenceHref(p), class: `${LINK} link-tap`, rel: 'noopener' }, p)))),
         v.ok ? null : h('p', { class: MUTED }, `Why the column still has gaps: ${c.ceilings[s.col].reason}.`))));
 }
@@ -100,7 +100,7 @@ export function render(c: Coverage, query: string): HTMLElement {
   const shown = visibleRows(c, s);
   const kinds = kindsOf(c).filter((k) => s.kind === 'all' || k === s.kind);
   return h('div', { class: 'min-w-0', 'data-coverage-view': '' },
-    h('p', { class: 'mb-4 max-w-3xl text-sm text-body-strong' },
+    h('p', { class: 'mb-4 max-w-3xl sentence text-body-strong' },
       `One row per capability of the registry, per lab and per algorithm folder (${c.rows.length} rows); one column per thing every capability owes. `
       + `Each column proves one state (${c.states.join(', ')}); a cell holds, is a gap, or does not apply to its row's kind for a written reason, and a column's gaps never exceed its ceiling. `
       + 'Every cell is derived from the repository when the site is built; open one to see its evidence. ',

@@ -242,6 +242,9 @@ texts:
   Compare in: "Porovnat:"
   Live plates: Živé tabule
   Planned: V plánu
+  Planned entries: Položky v plánu
+  Show more: Zobrazit další
+  Show all: Zobrazit všech
   Shelves: Police
   "% of these entries are live": " % těchto položek je živých"
   Open,: Otevřít,
@@ -255,10 +258,8 @@ texts:
   Filter by status: Filtrovat podle stavu
   Live: Živé
   PL.: TAB.
-  bespoke plate: samostatná tabule
   Complexity: Složitost
   In the lab: V laboratoři
-  Read the entry: Přečíst položku
   Nothing here matches: Nic tu neodpovídá
   Search looks in titles, summaries, tags and shelf names, with accents and case ignored.: Hledá se v názvech, popisech, štítcích a názvech polic, bez ohledu na diakritiku a velikost písmen.
   Clear the filters: Zrušit filtry
@@ -283,6 +284,7 @@ texts:
   Reset view: Obnovit pohled
   Defaults: Výchozí
   Full screen: Celá obrazovka
+  Exit full screen: Ukončit celou obrazovku
   More: Další možnosti
   Try it over MCP: Vyzkoušet přes MCP
   Previous and next live plate: Předchozí a následující živá tabule

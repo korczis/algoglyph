@@ -196,12 +196,12 @@ ${css ? `<link rel="stylesheet" href="${up}${esc(css)}">` : ''}
 </head>
 <body class="bg-neutral-secondary-soft">
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
-<nav class="flex flex-wrap items-center justify-between gap-2 mb-5" aria-label="${w.crumbs}"><ol class="inline-flex items-center space-x-2 text-sm"><li><a class="crumb" href="${up}${dir}">algoglyph</a></li><li aria-current="page" class="text-body-subtle">/ ${w.title}</li></ol><span class="btn-group" role="group" aria-label="${w.language}" data-lang-switch>${languages}</span></nav>
-<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">${w.title}</h1>
+<nav class="flex flex-wrap items-center justify-between gap-x-2 crumbs" aria-label="${w.crumbs}"><ol><li><a class="crumb" href="${up}${dir}">algoglyph</a></li><li aria-current="page">${w.title}</li></ol><span class="btn-group" role="group" aria-label="${w.language}" data-lang-switch>${languages}</span></nav>
+<h1 class="mb-2 page-title">${w.title}</h1>
 <p class="mb-6 max-w-3xl text-body">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, ${w.lead(`<code class="font-mono text-sm">${esc(card.revision)}</code>`, card.tools.count, `<code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code>`, `<a class="link" href="${up}${dir}${PAGE_ROUTE}">${w.live}</a>`, `<a class="link" href="${up}${CARD_FILE}">${w.card}</a>`)} · <a class="link" href="${up}${TOOLS_FILE}">tools.json</a> · <a class="link" href="${esc(card.links.docs)}">${w.how}</a></p>
 <section class="p-4 mb-6 bg-neutral-primary-medium rounded-lg shadow sm:p-6" aria-labelledby="install-title">
 <h2 id="install-title" class="mb-2 text-lg font-semibold text-heading">${w.outside}</h2>
-<p class="mb-2 text-sm text-body">${w.install}</p>
+<p class="mb-2 sentence text-body">${w.install}</p>
 ${code(card.transports.stdio.install, lang)}
 </section>
 <div class="relative overflow-x-auto bg-neutral-primary-medium rounded-lg shadow">

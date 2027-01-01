@@ -26,6 +26,7 @@
 // (the prompt calls the tool through the service worker); in each, the theme toggle changes the
 // shell's colours and its link, Maximise fills the viewport and Escape restores it without
 // leaving the page, and axe passes with the shell in either theme.
+import { ideArea } from './audit-hands.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { plateLink } from './audit-plate-page.mjs';
@@ -133,6 +134,7 @@ async function runs(p, base, rec, where, fail, log) {
   const fixture = await json(`${base}mcp/tools/algoglyph_${pkg}.json`);
   const ref = fixture.examples?.[0]?.response?.result;
   const want = ref?.structuredContent ?? JSON.parse(ref?.content?.[0]?.text ?? 'null');
+  await ideArea(p, 'run');
   await p.locator('[data-ide-run-button]').waitFor({ state: 'visible', timeout: 30000 });
   await p.waitForFunction(() => document.querySelector('[data-ide-input] .cm-content')?.textContent?.trim(), null, { timeout: 30000 });
   const status = async () => p.waitForFunction(() => {
@@ -147,10 +149,12 @@ async function runs(p, base, rec, where, fail, log) {
   if (out !== JSON.stringify(want)) fail(where, `${rhai} returned ${out?.slice(0, 120)}…, not its tool's reference ${JSON.stringify(want).slice(0, 120)}…`);
   if (last?.checkValue !== 'true') fail(where, `${rhai}: its own check returned ${last?.checkValue}`);
   // a planted syntax error is reported with its reason, and Reset restores the repository's script
+  await ideArea(p, 'document');
   await p.click('[data-ide-editor] .cm-content');
   await p.keyboard.press('ControlOrMeta+End');
   await p.keyboard.type('\nlet planted = ;');
   if ((await p.getAttribute(`[data-ide-tab="${rhai}"] [data-ide-modified]`, 'data-ide-modified')) !== 'true') fail(where, 'an edit does not mark the tab modified');
+  await ideArea(p, 'run');
   await p.click('[data-ide-run-button]');
   if ((await status()) !== 'error') fail(where, 'a planted syntax error ran');
   const reason = await p.getAttribute('[data-ide-error]', 'data-reason');
@@ -391,6 +395,7 @@ async function ideShell(p, ctx, id, rec) {
   const { base, fail, axe, overflow } = ctx;
   const where = `${ctx.label} shell ide ${id}`;
   await p.locator('[data-shell="ide"] [data-shell-input]').waitFor({ state: 'attached', timeout: 60000 });
+  await ideArea(p, 'run');
   const pkg = rec.plate.rhai.split('/').at(-2);
   const want = JSON.stringify(await reference(base, `algoglyph_${pkg}`));
   const r = await prompt(p, 'ide', 'example');

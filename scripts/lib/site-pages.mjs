@@ -71,7 +71,7 @@ export function routePage(p, css) {
   const facts = p.facts.filter(([, v]) => v);
   const body = `<article class="card" data-route-page="${esc(p.key)}">
 <p class="mb-2 text-sm text-body">${esc(p.kind)}${p.live ? '' : ` · ${esc(w.planned)}`}</p>
-<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl">${esc(p.title)}</h1>
+<h1 class="mb-3 page-title">${esc(p.title)}</h1>
 <p class="max-w-3xl mb-6 text-lg text-body">${esc(line(p.text))}</p>
 ${p.live ? '' : `<p class="mb-6 text-body">${esc(w.status)}</p>`}
 <p class="flex flex-wrap gap-2 mb-6"><a class="btn-primary btn-lg" href="${app}${esc(p.route)}" data-open-app>${esc(action)}</a>${p.paper ? `<a class="btn-secondary btn-lg" href="${app}papers/${esc(p.key)}/">${esc(w.read)}</a>` : ''}</p>

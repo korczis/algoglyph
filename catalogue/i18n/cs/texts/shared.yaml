@@ -88,6 +88,11 @@ texts:
   algorithms compared side by side: algoritmy porovnané vedle sebe
   click or tap the picture: klepněte do obrázku
   drag across the picture: táhněte přes obrázek
+  tap the picture: klepněte do obrázku
+  touch the picture: dotkněte se obrázku
+  drag sideways across the picture: táhněte přes obrázek do strany
+  drag sideways to turn the view, pinch to zoom: tažením do strany otočíte pohled, dvěma prsty přiblížíte
+  a connected keyboard: připojená klávesnice
   drag to turn the view, scroll to zoom: tažením otočíte pohled, kolečkem přiblížíte
   move the pointer over the picture: pohybujte ukazatelem nad obrázkem
   a connected gamepad: připojený gamepad
@@ -287,3 +292,4 @@ texts:
   Microphone: Mikrofon
   Keys@input: Klávesy
   Camera@input: Kamera
+  More: Další

@@ -13,6 +13,8 @@ const NAMES = 96;
 const BARE = 24;
 /** The most of a chart's width its lines' names may take; past it they go to the legend. */
 const SHARE = 0.42;
+/** Under this width the names stand in the legend alone: at the lines' ends too, they left a phone's plot half its chart. */
+const NARROW = 480;
 /** The most of a chart's height its legend may take; past it the names go below the chart. */
 const LEGEND_SHARE = 0.3;
 /** From a line's end to its name, and from the name to the edge. */
@@ -51,15 +53,14 @@ function legendHeight(names: string[], width: number, measure: Measure): number 
 /** Where a chart of this size keeps its words; `ending` are the names that stand at the end of a line. */
 export function chartRoom(c: { names: string[]; ending: string[]; x: string; y: string }, size: { width: number; height: number }, measure: Measure): Room {
   const need = Math.max(0, ...c.ending.map(measure)) + AIR;
-  const few = c.names.length <= 4;
-  const ends = c.ending.length > 0 && need <= size.width * SHARE;
+  const ends = c.ending.length > 0 && size.width >= NARROW && need <= size.width * SHARE;
   const moved = c.ending.length > 0 && !ends;
   const inside = size.width - 2 * PAD;
   const names = c.names.map((n) => wrapLines(n, inside - MARK - PAD, measure).join('\n'));
   const rows = legendHeight(names, inside, measure);
   const legend = !moved && names.length < 2 ? 'none' : rows > size.height * LEGEND_SHARE ? 'list' : 'rows';
   const top = legend === 'rows' ? Math.max(moved ? 0 : 40, PAD + rows + 16) : 16;
-  const right = moved ? BARE : ends ? Math.max(NAMES, need) : few ? NAMES : 16;
+  const right = ends ? Math.max(NAMES, need) : c.names.length <= 4 ? BARE : 16;
   // an axis's name stands at the middle of its side, so it may pass the plot by the nearer edge on both
   const yLines = wrapLines(c.y, size.height - top - BOTTOM + 2 * Math.min(top, BOTTOM) - AIR, measure);
   const left = LEFT + (yLines.length - 1) * LINE;

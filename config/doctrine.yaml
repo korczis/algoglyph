@@ -37,6 +37,25 @@ checks:
     pattern: '\bconst \w*(BTN|BUTTON|INPUT|FIELD|CHIP|LINK|SEG|TOOL)\w*\s*=\s*[`''"][^`''"]*(\bbg-|\bpx?-\d|\bborder\b|\btext-primary)'
     include: ['src/**/*.ts']
     exclude: []
+  - id: one-title
+    why: >-
+      A page's title is one class, page-title of src/styles/app.css: the pages had it in five sizes. The
+      landing's own is a headline and is told by its size, text-4xl.
+    pattern: '<h1(?=[^>]*\bclass=)(?![^>]*(\bpage-title\b|\bsr-only\b|\btext-4xl\b))|h\(''h1'', \{(?=[^}]*\bclass:)(?![^}]*(\bpage-title\b|flow-title))'
+    include: ['index.html', 'src/**/*.ts', 'scripts/lib/papers-html.mjs', 'scripts/lib/site-pages.mjs', 'scripts/lib/site-files.mjs']
+    exclude: []
+  - id: one-breadcrumb
+    why: >-
+      A breadcrumb is one class, crumbs of src/styles/app.css, which parts its steps and lets the row wrap: three
+      hand-made ones cut a step in the middle of a word on a phone. The flow studio's stands in its toolbar.
+    pattern: '<nav(?=[^>]*(Breadcrumb|\.crumbs\}))(?![^>]*class="[^"]*\bcrumbs\b)|h\(''nav'', \{(?=[^}]*Breadcrumb)(?![^}]*class: ''crumbs'')'
+    include: ['index.html', 'src/**/*.ts', 'scripts/lib/papers-html.mjs']
+    exclude: ['src/flow/studio.ts']
+  - id: one-word
+    why: One act has one word on every screen (Maximize), and a list's marks stand outside its text (list-outside).
+    pattern: '[''">]Maximise\b|\blist-inside\b'
+    include: ['index.html', 'src/**/*.ts']
+    exclude: []
 
 # How often a pattern stands in each file, held by a file of counts that only falls: a new use is
 # refused, and a removed one is written down with node scripts/check-doctrine.mjs --write-counts.

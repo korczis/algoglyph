@@ -436,6 +436,24 @@ describe('the summaries of the algorithms', () => {
     tellSummaries({ dijkstra: was });
     expect(search(ENTRIES, 'žlutoučký kůň')).toEqual([]);
   });
+  it('are found by a word that starts in them, after the titles and the tags, in either language', () => {
+    const at = (list: { id: string }[], id: string) => list.findIndex((x) => x.id === id);
+    const heap = search(ENTRIES, 'heap');
+    const inTitle = heap.findIndex((e) => !/\bheap/i.test(e.title));
+    expect(inTitle).toBeGreaterThan(3);
+    expect(heap.slice(inTitle).some((e) => /\bheap/i.test(e.title))).toBe(false);
+    expect(at(heap, 'heapsort')).toBeGreaterThanOrEqual(0);
+    expect(ENTRIES.filter((e) => /cheap/i.test(e.summary) && !/\bheap/i.test([e.title, e.complexity, ...e.tags, ...e.path, e.summary].join(' '))).filter((e) => at(heap, e.id) >= 0).map((e) => e.id)).toEqual([]);
+    // inside a title's word last, every word of the query, and signs as they are typed
+    const sort = search(ENTRIES, 'sort');
+    expect(at(sort, 'mergesort-bottom-up')).toBeGreaterThan(sort.map((e) => /\bsort/i.test(e.title)).lastIndexOf(true));
+    expect(search(ENTRIES, 'heap qqq')).toEqual([]);
+    expect(search(ENTRIES, 'O(n').length).toBeGreaterThan(10);
+    const ids = ['dijkstra', 'quicksort', 'bubble-sort']; const was = ids.map((id) => entry(id)!.summary);
+    tellSummaries({ dijkstra: 'Vybírá z haldy.', quicksort: 'Bez podhaldy.', 'bubble-sort': 'Halda není třeba.' });
+    expect(search(ENTRIES, 'hald').map((x) => x.id).sort()).toEqual(['bubble-sort', 'dijkstra']);
+    tellSummaries(Object.fromEntries(ids.map((id, i) => [id, was[i]])));
+  });
   it('are in the build whole, each in the list and with its page, and not at the start', async () => {
     const V: { localeFiles: (r: string, l: string) => Map<string, string> } = await import(String('../scripts/lib/vite-locales.mjs'));
     const F = V.localeFiles('.', 'cs');

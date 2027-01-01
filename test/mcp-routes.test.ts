@@ -82,7 +82,7 @@ describe('static routes', () => {
     expect(page).not.toContain('rel="stylesheet"');
     const cs = files[`cs/${INDEX_FILE}`];
     expect(cs).toContain('<html lang="cs"');
-    expect(cs).toContain('<h1 class="mb-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Cesty MCP</h1>');
+    expect(cs).toContain('<h1 class="mb-2 page-title">Cesty MCP</h1>');
     expect(cs).toContain('href="../../mcp/tools.json"');
     // a tool's Czech comes from its package and the tables; one without any stays English and says so
     expect(cs).toContain('<td class="px-4 py-3">Laboratoř union-find</td>');

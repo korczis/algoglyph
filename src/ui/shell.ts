@@ -183,7 +183,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   const themeBtn = h('button', { type: 'button', class: BTN, 'data-shell-theme-toggle': '' });
   const maxBtn = h('button', { type: 'button', class: BTN, 'data-shell-max': '', 'aria-pressed': 'false' });
   const bar = h('div', { class: 'ag-shell-bar flex items-center gap-2 px-3 py-2' }, dots(),
-    h('span', { class: 'ag-shell-title flex-1 min-w-0 font-mono text-xs font-semibold truncate text-gray-900 dark:text-gray-100', 'data-shell-title': '' }, opts.title),
+    h('span', { class: 'ag-shell-title flex-1 min-w-0 font-mono text-xs font-semibold truncate text-heading', 'data-shell-title': '' }, opts.title),
     themeBtn, maxBtn);
   const tablist = h('div', { role: 'tablist', 'aria-label': `${opts.title}: tabs`, class: 'ag-shell-tabs flex overflow-x-auto text-xs font-medium text-center border-b border-default-medium' });
   const body = h('div', { class: `ag-shell-body relative flex flex-col min-h-0 ${opts.height ?? 'h-80'}` });
@@ -198,7 +198,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     const f = opts.files.find((x) => x.id === id);
     const btn = h('button', {
       type: 'button', role: 'tab', id: `${uid}-tab-${id}`, 'aria-controls': `${uid}-panel-${id}`, 'data-shell-tab': id,
-      class: 'inline-flex items-center gap-1.5 px-3 py-2 font-mono border-b-2 max-sm:min-h-11 border-transparent rounded-t-lg whitespace-nowrap hover:text-gray-900 hover:border-gray-300 dark:hover:text-gray-100',
+      class: 'inline-flex items-center gap-1.5 px-3 py-2 font-mono border-b-2 touch:min-h-11 border-transparent rounded-t-lg whitespace-nowrap hover:text-heading hover:border-gray',
       onclick: () => show(id, true),
     }, id === TERMINAL ? '❯_ terminal' : f!.label, f?.provenance ? h('span', { class: `${BADGE} ${PROVENANCE[f.provenance].cls}`, 'data-provenance': f.provenance }, PROVENANCE[f.provenance].label) : null);
     tabBtn.set(id, btn);
@@ -224,7 +224,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     const copyBtn = h('button', { type: 'button', class: BTN, 'data-shell-copy-file': f.id }, 'Copy');
     copyBtn.addEventListener('click', () => void copy(code(), copyBtn));
     return h('div', { class: 'ag-shell-filebar flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 text-xs border-b border-default-medium', 'data-shell-filebar': f.id },
-      h('span', { class: 'font-mono text-gray-900 break-all dark:text-gray-100' }, f.path ?? f.label),
+      h('span', { class: 'font-mono text-heading break-all' }, f.path ?? f.label),
       f.provenance ? h('span', { class: `${BADGE} ${PROVENANCE[f.provenance].cls}`, 'data-provenance': f.provenance, title: f.why ?? '' }, PROVENANCE[f.provenance].label) : null,
       h('span', { class: MUTED }, LANG_LABEL[f.lang]),
       h('span', { class: 'flex-1' }),
@@ -282,7 +282,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   // ---------- the terminal ----------
   const log = h('div', { class: 'ag-shell-log flex-1 min-h-0 overflow-auto px-3 py-2 font-mono text-xs space-y-1', role: 'log', 'aria-live': 'polite', 'aria-label': 'Terminal output', tabindex: 0, 'data-shell-log': '' });
   const input = h('input', {
-    type: 'text', id: `${uid}-input`, class: 'ag-shell-input flex-1 min-w-24 p-0 font-mono text-xs bg-transparent border-0 focus:ring-0 text-gray-900 dark:text-gray-100 placeholder-body-subtle',
+    type: 'text', id: `${uid}-input`, class: 'ag-shell-input flex-1 min-w-24 p-0 font-mono text-xs bg-transparent border-0 focus:ring-0 text-heading placeholder-body-subtle',
     autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', 'data-shell-input': '',
     placeholder: 'JSON input, example, or help',
   });
@@ -322,7 +322,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
     const cmd = parseCommand(text);
     if (cmd.kind === 'noop') return null;
     history.push(text);
-    log.append(h('div', { class: 'flex gap-2', 'data-shell-echo': '' }, h('span', { class: 'ag-shell-prompt shrink-0 font-semibold' }, promptOf()), h('span', { class: 'break-all text-gray-900 dark:text-gray-100' }, text.trim())));
+    log.append(h('div', { class: 'flex gap-2', 'data-shell-echo': '' }, h('span', { class: 'ag-shell-prompt shrink-0 font-semibold' }, promptOf()), h('span', { class: 'break-all text-heading' }, text.trim())));
     if (st.tab !== TERMINAL && opts.runner && cmd.kind !== 'open') show(TERMINAL, true);
     let out: RunOutcome | null = null;
     switch (cmd.kind) {
@@ -428,7 +428,7 @@ export function mountShell(host: HTMLElement, opts: ShellOptions): Shell {
   function applyMax(): void {
     root.toggleAttribute('data-max', st.max);
     maxBtn.setAttribute('aria-pressed', String(st.max));
-    maxBtn.textContent = st.max ? 'Restore' : 'Maximise';
+    maxBtn.textContent = st.max ? 'Restore' : 'Maximize';
     maxBtn.title = st.max ? 'Restore (Escape)' : 'Fill the window';
     if (st.max) window.addEventListener('keydown', onKey, true); else window.removeEventListener('keydown', onKey, true);
   }

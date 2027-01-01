@@ -151,7 +151,7 @@ export class SchemaEditor {
       accepted: `Fits the input schema of ${this.name}.`,
     }[state];
     this.list.replaceChildren(...found.map((x, i) => h('li', {}, h('button', {
-      type: 'button', class: 'w-full min-h-11 px-3 py-2 text-sm text-left break-words text-red-800 rounded-lg bg-red-50 hover:underline focus:ring-2 focus:ring-red-400 dark:bg-gray-700 dark:text-red-300',
+      type: 'button', class: 'w-full min-h-11 px-3 py-2 text-sm text-left break-words text-red-800 rounded-lg bg-red-50 hover:underline focus:ring-2 focus:ring-red-400 dark:bg-neutral-secondary-strong dark:text-red-300',
       'data-schema-problem': '', onclick: () => this.go(i),
     }, x.message))));
   }

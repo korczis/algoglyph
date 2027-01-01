@@ -4,6 +4,7 @@
 // transform and held to the selection rules; a diffractometer scan in 2θ is the paced run. A
 // reader's own basis replaces the lattice.
 import { optionId } from '../../../src/core/data';
+import { wrapLines } from '../../../src/core/wrap';
 import { Pacer, paceParam } from '../../../src/core/pace';
 import { mix, paletteParam, ramp } from '../../../src/core/palette';
 import { num, str, type PlateCode, type Stat } from '../../../src/core/plate';
@@ -14,6 +15,8 @@ import {
 import { rgba } from '../../../src/plates/_shared/two-slit/draw';
 
 export const SAMPLES = 600;
+/** Below this width the diffractogram stands under the cell and the layer, and each caption has room. */
+export const NARROW = 640;
 export const MAX_PER_FRAME = 30;
 /** A reflection whose measured |F|² is below this is absent: round-off is some 1e−28 of the cell's. */
 export const ABSENT = 1e-9;
@@ -43,6 +46,7 @@ export const crystalDiffraction: PlateCode = {
   id: 'crystal-diffraction',
   mode: '2d',
   aspect: 16 / 9,
+  aspectAt: (width) => (width < NARROW ? 4 / 5 : 16 / 9),
   params: [
     {
       kind: 'select', key: 'lattice', label: 'Crystal', value: 'bcc', rebuild: true,
@@ -154,13 +158,19 @@ export const crystalDiffraction: PlateCode = {
         const fg = ctx.fg;
         p.background(...ctx.bg);
         const g = p.drawingContext as CanvasRenderingContext2D;
+        const narrow = W < NARROW;
+        /** A caption over its picture: on two lines where one is too long for the `room`, the last at `y`. */
+        const caption = (text: string, x: number, y: number, room: number) => {
+          const said = wrapLines(text, room, (s) => g.measureText(s).width);
+          said.forEach((line, i) => g.fillText(line, x, y - 13 * (said.length - 1 - i)));
+        };
         g.save();
         g.font = '11px monospace';
         g.fillStyle = rgba(fg, 0.75);
         // left: the cubic cell and its atoms (each atom with its images on the cell's faces)
-        const cx = W * 0.15;
-        const cy = H * 0.55;
-        const sc = Math.min(W * 0.12, H * 0.3);
+        const cx = W * (narrow ? 0.25 : 0.15);
+        const cy = narrow ? 34 + W * 0.22 : H * 0.55;
+        const sc = narrow ? W * 0.2 : Math.min(W * 0.12, H * 0.3);
         const P = (x: number, y: number, z: number) => project(x - 0.5, y - 0.5, z - 0.5, cx, cy, sc);
         g.strokeStyle = rgba(mix(ctx.bg, fg, 0.4), 1);
         g.beginPath();
@@ -188,12 +198,12 @@ export const crystalDiffraction: PlateCode = {
           }
         }
         g.fillStyle = rgba(fg, 0.75);
-        g.fillText('the cubic cell (drag to turn)', W * 0.02, H * 0.08);
+        caption('the cubic cell (drag to turn)', W * 0.02, narrow ? 26 : H * 0.08, W * (narrow ? 0.46 : 0.27));
         // middle: the layer l of the reciprocal lattice, spots by measured |F|², absent ones hollow
         const layer = Math.round(num(params, 'layer'));
-        const mx = W * 0.31;
-        const side = Math.min(W * 0.3, H * 0.76);
-        const my = H * 0.13;
+        const mx = W * (narrow ? 0.53 : 0.31);
+        const side = narrow ? W * 0.45 : Math.min(W * 0.3, H * 0.76);
+        const my = narrow ? 34 : H * 0.13;
         const cell = side / (2 * HMAX + 1);
         for (const r of refl) {
           if (r.l !== layer) continue;
@@ -211,13 +221,14 @@ export const crystalDiffraction: PlateCode = {
           }
         }
         g.fillStyle = rgba(fg, 0.75);
-        g.fillText(`(h, k, ${layer}); hollow: absent`, mx, my - 8);
+        caption(`(h, k, ${layer}); hollow: absent`, mx, my - 8, side);
         // right: the powder diffractogram, scanned in 2θ
-        const px = mx + side + W * 0.03;
-        const pw = W - px - W * 0.03;
-        const ph = side;
+        const px = narrow ? W * 0.02 : mx + side + W * 0.03;
+        const pw = W - px - W * (narrow ? 0.02 : 0.03);
+        const py = narrow ? my + side + 34 : my;
+        const ph = narrow ? H - py - 8 : side;
         g.strokeStyle = rgba(mix(ctx.bg, fg, 0.3), 1);
-        g.strokeRect(px, my, pw, ph);
+        g.strokeRect(px, py, pw, ph);
         const lmax = Math.max(1e-12, ...lines.map((l) => l.F2));
         g.strokeStyle = rgba(ramp(pal, 0.75), 1);
         g.lineWidth = 2;
@@ -226,18 +237,18 @@ export const crystalDiffraction: PlateCode = {
           const tt = twoTheta(l.n);
           if (tt === null || tt > scan) continue;
           const X = px + (tt / 180) * pw;
-          g.moveTo(X, my + ph);
-          g.lineTo(X, my + ph - (l.F2 / lmax) * ph * 0.9);
+          g.moveTo(X, py + ph);
+          g.lineTo(X, py + ph - (l.F2 / lmax) * ph * 0.9);
         }
         g.stroke();
         g.lineWidth = 1;
         g.strokeStyle = rgba(fg, 0.5);
         g.beginPath();
-        g.moveTo(px + (scan / 180) * pw, my);
-        g.lineTo(px + (scan / 180) * pw, my + ph);
+        g.moveTo(px + (scan / 180) * pw, py);
+        g.lineTo(px + (scan / 180) * pw, py + ph);
         g.stroke();
         g.fillStyle = rgba(fg, 0.75);
-        g.fillText('powder lines, 2θ 0°–180°', px, my - 8);
+        caption('powder lines, 2θ 0°–180°', px, py - 8, pw);
         g.restore();
         ctx.stats([pacer.row(params), { label: 'Input', value: input }, { label: 'scan 2θ (degrees)', value: scan.toFixed(1) }, ...fixed]);
       },

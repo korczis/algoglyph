@@ -13,7 +13,7 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { json } from '@codemirror/lang-json';
 import { bracketMatching, foldAll, foldGutter, foldKeymap, syntaxHighlighting, unfoldAll } from '@codemirror/language';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
-import { EditorState, type Extension } from '@codemirror/state';
+import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { siteHighlighter } from '../ide/highlighter';
 import { h } from '../core/dom';
@@ -26,6 +26,8 @@ import { pathAt, rangeOfPath } from './json-paths';
 export const MODE_LABEL: Record<JsonMode, string> = { compact: 'Compact', pretty: 'Pretty', tree: 'Tree' };
 const SEG = 'btn-segment btn-xs';
 const TOOL = 'btn-secondary btn-xs';
+const NARROW = matchMedia('(width < 40rem)');
+let views = 0;
 /** How many children of one node the tree renders before it offers the next page. */
 export const PAGE = 100;
 /** The longest value the root's data-json carries (the gate reads it; a larger value is not copied). */
@@ -76,6 +78,8 @@ export class JsonView {
   private hits = new Set<string>();
   private matches = new Set<string>();
   private readonly pages = new Map<string, number>();
+  private readonly bar: HTMLElement;
+  private readonly wrap = new Compartment();
   private readonly cmBox: HTMLElement;
   private readonly treeBox: HTMLElement;
   private readonly pathEl: HTMLElement;
@@ -97,14 +101,17 @@ export class JsonView {
       ...MODES.map((m) => h('button', { type: 'button', class: SEG, 'data-json-mode-btn': m, 'aria-pressed': 'false' }, MODE_LABEL[m])));
     this.forPretty = h('span', { class: 'inline-flex gap-1' }, tool('fold', 'Fold all'), tool('unfold', 'Unfold all'));
     const search = h('input', {
-      type: 'search', class: 'min-w-0 w-36 px-2 py-1 text-xs text-heading border border-gray-300 rounded-lg bg-neutral-secondary-strong focus:ring-primary-500 focus:border-primary-500 dark:border-gray-600 dark:placeholder-gray-300',
+      type: 'search', class: 'min-w-0 w-36 px-2 py-1 text-xs text-heading border border-gray rounded-lg bg-neutral-secondary-strong focus:ring-primary-500 focus:border-primary-500 placeholder-body-subtle',
       placeholder: 'Search keys, values', 'aria-label': `${title}: search keys and values`, 'data-json-search': '',
     });
     search.addEventListener('input', () => { this.query = search.value; this.renderTree(); });
     this.forTree = h('span', { class: 'inline-flex flex-wrap items-center gap-1' }, h('span', { class: 'text-xs text-body-strong' }, 'Depth'),
       ...[1, 2, 3, 0].map((d) => tool('depth', d ? String(d) : 'all', { 'data-depth': String(d), 'aria-label': d ? `Open ${d} level${d > 1 ? 's' : ''}` : 'Open all levels', 'aria-pressed': 'false' })), search);
-    const bar = h('div', { class: 'ag-json-bar flex flex-wrap items-center gap-1.5 px-2 py-1.5' }, group, this.forPretty, this.forTree,
-      h('span', { class: 'inline-flex flex-wrap gap-1 ms-auto' }, tool('copypath', 'Copy path'), tool('copyjson', 'Copy JSON'), o.maximize === false ? null : tool('max', 'Maximize', { title: 'Open full screen (Escape closes)' })));
+    // a phone's first row is the three modes; what else the view does opens under it
+    const restId = `json-rest-${++views}`;
+    const more = h('button', { type: 'button', class: `${TOOL} ms-auto sm:hidden`, 'data-json-act': 'more', 'aria-expanded': 'false', 'aria-controls': restId }, 'More');
+    this.bar = h('div', { class: 'ag-json-bar flex flex-wrap items-center gap-1.5 px-2 py-1.5' }, group, more,
+      h('div', { id: restId, class: 'ag-json-rest flex flex-wrap items-center grow gap-1.5 max-sm:w-full' }, this.forPretty, this.forTree, h('span', { class: 'inline-flex flex-wrap gap-1 sm:ms-auto' }, tool('copypath', 'Copy path'), tool('copyjson', 'Copy JSON'), o.maximize === false ? null : tool('max', 'Maximize', { title: 'Open full screen (Escape closes)' }))));
     this.cmBox = h('div', { class: `ag-json-cm min-w-0 ${o.fill ? 'flex-1 min-h-0' : ''}` });
     this.treeBox = h('div', { class: `ag-json-tree min-w-0 overflow-auto px-1 py-1 font-mono text-xs ${o.fill ? 'flex-1 min-h-0' : ''}`, role: 'tree', 'aria-label': title, 'data-json-tree': '' });
     this.pathEl = h('span', { class: 'min-w-0 truncate', 'data-json-path': '' }, '$');
@@ -112,12 +119,12 @@ export class JsonView {
     this.root = h('div', {
       class: `ag-json flex flex-col min-w-0 overflow-hidden rounded-lg ${o.fill ? 'h-full' : ''}`, 'data-json-view': '', 'data-json-editable': String(Boolean(o.editable)),
       ...(o.fill ? { 'data-fill': '' } : {}), ...(o.attrs ?? {}),
-    }, bar, this.cmBox, this.treeBox,
+    }, this.bar, this.cmBox, this.treeBox,
     h('div', { class: 'ag-json-status flex items-center gap-2 px-2 py-1 font-mono text-[11px]', 'aria-live': 'polite' }, this.pathEl, this.noteEl));
     if (o.maxHeight) this.root.style.setProperty('--jv-max', o.maxHeight);
     const exts: Extension[] = [
       lineNumbers(), foldGutter(), highlightActiveLineGutter(), history(), drawSelection(), bracketMatching(), highlightActiveLine(),
-      highlightSelectionMatches(), syntaxHighlighting(siteHighlighter), json(), EditorView.lineWrapping,
+      highlightSelectionMatches(), syntaxHighlighting(siteHighlighter), json(), this.wrap.of(EditorView.lineWrapping),
       keymap.of([{ key: 'Mod-Enter', run: () => { o.onRun?.(); return Boolean(o.onRun); } }, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
       EditorView.contentAttributes.of({ 'aria-label': `${title}${o.editable ? ' (JSON)' : ' (read only)'}`, ...(o.contentAttrs ?? {}) }),
       EditorView.updateListener.of((u) => {
@@ -200,6 +207,8 @@ export class JsonView {
     this.root.dataset.jsonMode = this.mode;
     this.cmBox.hidden = tree; this.treeBox.hidden = !tree;
     this.forPretty.hidden = this.mode !== 'pretty'; this.forTree.hidden = !tree;
+    // indented lines scroll sideways on a phone: wrapped, a long string left its line number beside nothing
+    this.view.dispatch({ effects: this.wrap.reconfigure(this.mode === 'pretty' && NARROW.matches && !this.o.editable ? [] : EditorView.lineWrapping) });
     if (tree) this.renderTree(); else { this.view.requestMeasure(); this.cursorPath(); }
     this.note();
   }
@@ -332,6 +341,7 @@ export class JsonView {
     if (m) this.setMode(m, true);
     else if (act === 'depth') { this.depth = Number(b.dataset.depth) || 99; this.open.clear(); this.shut.clear(); this.paintBar(); this.renderTree(); } else if (act === 'fold') foldAll(this.view);
     else if (act === 'unfold') unfoldAll(this.view);
+    else if (act === 'more') b.setAttribute('aria-expanded', String(this.bar.toggleAttribute('data-more')));
     else if (act === 'copypath') await copy(b, formatPath(this.selected));
     else if (act === 'copyjson') { const v = this.error === null ? valueAt(this.value, this.selected) : undefined; await copy(b, v === undefined ? this.text() : prettyJson(v)); } else if (act === 'max') maximizeJson(this.error === null ? { value: this.value } : { text: this.text() }, `${this.o.title ?? 'JSON'} · ${formatPath(this.selected)}`, this.selected);
   }
@@ -365,7 +375,7 @@ export function maximizeJson(src: { value?: unknown; text?: string }, title: str
   back = document.activeElement as HTMLElement | null;
   if (!dialog) {
     const close = h('button', { type: 'button', class: TOOL, 'data-json-close': '' }, 'Close');
-    const d = h('dialog', { class: 'ag-json-dialog m-0 p-0 w-dvw max-w-none h-dvh max-h-none bg-neutral-primary-medium text-gray-900 backdrop:bg-gray-900/60 dark:text-gray-100', 'aria-labelledby': 'json-dialog-title', 'data-json-dialog': '' },
+    const d = h('dialog', { class: 'ag-json-dialog m-0 p-0 w-dvw max-w-none h-dvh max-h-none bg-neutral-primary-medium text-heading backdrop:bg-gray-900/60', 'aria-labelledby': 'json-dialog-title', 'data-json-dialog': '' },
       h('div', { class: 'flex flex-col h-full' },
         h('div', { class: 'flex items-center gap-2 px-4 py-2 border-b border-default-medium' },
           h('h2', { id: 'json-dialog-title', class: 'flex-1 min-w-0 m-0 font-mono text-sm font-semibold truncate' }), close),

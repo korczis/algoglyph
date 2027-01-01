@@ -3,7 +3,8 @@
 import type p5 from 'p5';
 import { ramp, rampInto, type RGB } from '../../core/palette';
 import type { PlateContext } from '../../core/plate';
-import { cut, verbatim } from '../../core/say';
+import { cut, part, verbatim } from '../../core/say';
+import { wrapLines } from '../../core/wrap';
 import { OP, S, type Ev, type PartKind, type Trace } from './trace';
 
 /** The one colour the shading loop writes into, cell after cell. */
@@ -183,6 +184,14 @@ export class Board {
 
 const lum = (c: RGB) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
+/** A name or a note about the height `mid`: on one line where it fits, else on two, the second cut where even that is too little. */
+export function twoLines(p: Pick<p5, 'text' | 'textWidth'>, text: string, x: number, mid: number, room: number, size: number, least: number): void {
+  const fits = (t: string) => p.textWidth(t) <= room;
+  const all = wrapLines(text, room, (t) => p.textWidth(t));
+  const shown = all.length > 2 ? [all[0], part(`${all[1]}…`)] : all;
+  shown.forEach((t, i) => p.text(fits(t) ? t : cut(t, fits, '…', least), x, mid + (i - (shown.length - 1) / 2) * size * 1.15));
+}
+
 /** Draw the board in the rectangle (x, y, w, h). */
 export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: number, w: number, h: number,
   center = false): void {
@@ -207,7 +216,7 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
   const u = Math.max(5, Math.min(32, h / units));
   if (center && units * u < h) { y += (h - units * u) / 2; h = units * u; }
   const hasLabel = parts.some((q) => q.label);
-  const gw = hasLabel ? Math.min(w * 0.2, 118) : 0;
+  const gw = hasLabel ? Math.min(w * (w < 480 ? 0.26 : 0.2), 118) : 0;
   const lfs = Math.max(8, Math.min(12, u * 0.5));
   const pos = new Map<string, [number, number]>();
   p.textFont('monospace');
@@ -244,7 +253,7 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
       p.fill(fg[0], fg[1], fg[2], 190);
       p.textSize(lfs);
       p.textAlign(p.LEFT, p.CENTER);
-      as(q.data && q.kind === 'row', () => p.text(cut(q.label, (t) => p.textWidth(t) <= gw - 6, '…', 3), x, cy + u / 2));
+      as(q.data && q.kind === 'row', () => twoLines(p, q.label, x, cy + u / 2, gw - 6, lfs, 3));
     }
     p.textAlign(p.CENTER, p.CENTER);
     const x0 = x + gw; const avail = w - gw;
@@ -384,8 +393,9 @@ export function drawBoard(p: p5, ctx: PlateContext, b: Board, x: number, y: numb
   p.noStroke();
   if (b.note) {
     p.fill(fg[0], fg[1], fg[2], 210);
-    p.textSize(Math.max(9, Math.min(13, u * 0.55)));
+    const size = Math.max(9, Math.min(13, u * 0.55));
+    p.textSize(size);
     p.textAlign(p.LEFT, p.CENTER);
-    as(b.ownWords, () => p.text(cut(b.note, (t) => p.textWidth(t) <= w, '…', 4), x, Math.min(y + h - u * 0.5, cy + u * 0.5)));
+    as(b.ownWords, () => twoLines(p, b.note, x, Math.min(y + h - size * 1.2, cy + u * 0.5), w, size, 4));
   }
 }

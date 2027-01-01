@@ -59,6 +59,28 @@ describe('crystal-diffraction: the transform', () => {
   });
 });
 
+describe('crystal-diffraction: on a phone', () => {
+  it.each([[356, 'on two lines each, clear of one another'], [800, 'on one line each']])('its captions stand inside the picture at %i px, %s', (width) => {
+    const height = Math.round(width / plate.aspectAt!(width));
+    const written: { text: string; x: number; y: number }[] = [];
+    const g = new Proxy({} as Record<string, unknown>, { get: (t, k) => (k in t ? t[k as string]
+      : k === 'measureText' ? (s: string) => ({ width: 6.6 * s.length }) : k === 'fillText' ? (text: string, x: number, y: number) => written.push({ text, x, y }) : () => undefined) });
+    const p = new Proxy(p5Stub() as unknown as Record<string, unknown>, { get: (t, k) => (k === 'drawingContext' ? g : t[k as string]) });
+    const ctx: PlateContext = {
+      width, height, params: defaults(plate as never), seed: 1, rnd: mulberry32(1), theme: 'dark', bg: GROUNDS.dark.bg, fg: GROUNDS.dark.fg,
+      thumbnail: false, palette: () => palette('spectral'), stats() {}, chart() {},
+    };
+    plate.create(p as never, ctx).draw();
+    expect(written).toHaveLength(width < 640 ? 5 : 3);
+    for (const a of written) {
+      expect(a.x + 6.6 * a.text.length).toBeLessThanOrEqual(width);
+      expect(a.y).toBeGreaterThan(9);
+      expect(a.y).toBeLessThan(height);
+      for (const b of written) if (a.x < b.x && Math.abs(a.y - b.y) < 11) expect(a.x + 6.6 * a.text.length, `"${a.text}" before "${b.text}"`).toBeLessThan(b.x);
+    }
+  });
+});
+
 describe('crystal-diffraction: a reader\'s basis', () => {
   const decl = ENTRIES.find((e) => e.id === 'crystal-diffraction')!.data[0];
   it('transforms the reader\'s basis: a CsCl-like pair of unequal atoms keeps the bcc reflections it would lose', () => {

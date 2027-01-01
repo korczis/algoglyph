@@ -56,6 +56,9 @@
 //   - on a phone, every control takes a finger (44 px), a field types at 16 px and no page scrolls
 //     sideways, on one page of every kind in both languages with all that opens on it, and on every
 //     route in the doctrine section (scripts/lib/audit-targets.mjs, rule project.one-control-one-code-block)
+//   - under a thumb (scripts/lib/audit-phone.mjs), on a plate of every wing: a finger on the picture
+//     scrolls the page, the controls stand within a screen of it, a note shows no Markdown, full screen
+//     enlarges the picture and carries its way out, and the top bar's controls stay clear of one another
 //   - every game (a live entry tagged `game`) is played, in the dark theme at both widths: drawn
 //     by three.js, started by a key on the desktop and by a press on the canvas on a phone, its keys never taken by
 //     the page's shortcuts (R reseeds, D restores the defaults, arrows change the plate), every
@@ -130,6 +133,8 @@ import { auditI18n } from './lib/audit-i18n.mjs';
 import { optedIn } from './lib/i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
+import { showAll } from './lib/audit-hands.mjs';
+import { auditPhone } from './lib/audit-phone.mjs';
 import { auditTargets } from './lib/audit-targets.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
 import { toolName } from './lib/algorithm-tools.mjs';
@@ -169,7 +174,7 @@ const PREVIEWS = opt('--previews', '');
 // --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,ways,workflow,games,install,landing,journeys,ide,contract,i18n,targets,doctrine,certified,sources,coverage,json,live,inputs: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'ways', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'targets', 'live', 'inputs'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'ways', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'targets', 'phone', 'live', 'inputs'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -256,8 +261,9 @@ async function facetTools(p, f, want, where, walk) {
   const home = await cardTools(p, `[data-facet-home="${f.id}"]`, 'data-facet-member', true);
   // a phone's landing shows the first cards alone, each with its tools, and the facet's link leads to
   // the rest; every other width shows them all
-  const few = p.viewportSize().width < 640 ? want.filter((id) => home[id]) : want;
-  if (few.length < Math.min(want.length, 4) || JSON.stringify(few) !== JSON.stringify(want.slice(0, few.length))) fail(`${where} landing`, `shows the cards ${few.join(', ')}, not the first of the facet's`);
+  const inOrder = live.map((e) => e.id).filter((id) => want.includes(id)); // the catalogue's order, which the landing keeps
+  const few = p.viewportSize().width < 640 ? inOrder.filter((id) => home[id]) : inOrder;
+  if (few.length < Math.min(want.length, 4) || JSON.stringify(few) !== JSON.stringify(inOrder.slice(0, few.length))) fail(`${where} landing`, `shows the cards ${few.join(', ')}, not the first of the facet's`);
   const plates = await p.locator(`[data-facet-home="${f.id}"] [data-facet-member] > a[href^="#/p/"]`)
     .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   for (const id of few) {
@@ -445,7 +451,7 @@ const passLabel = (theme, w) => `${theme} ${w}px`;
 // The sections that run once per pass, not over a list dealt to the parts. Each (section, pass) is
 // placed in the part with the fewest seconds so far, heaviest first, by its measured seconds
 // (config/budgets.yaml browser.solo_s), so no part carries them all.
-const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'json', 'targets'];
+const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'json', 'targets', 'phone'];
 const SOLO_S = BROWSER.solo_s ?? {};
 const PASS_LABELS = PASSES.map(([theme, w]) => passLabel(theme, w));
 const missing = unmeasured({ passes: PASS_LABELS, sections: SOLO, seconds: SOLO_S });
@@ -653,6 +659,7 @@ try {
           .some((el) => el.checkVisibility() && el.textContent === t), f.title, { timeout: READOUT_MS })
           .catch(() => fail(where, `the page is not titled ${f.title}`));
         const want = f.entries.filter((id) => live.some((e) => e.id === id)).sort();
+        await showAll(p);
         const shown = (await p.locator('main [data-thumb]').evaluateAll((els) => els
           .filter((el) => el.checkVisibility()).map((el) => el.getAttribute('data-thumb')))).sort();
         if (JSON.stringify(shown) !== JSON.stringify(want)) {
@@ -675,6 +682,7 @@ try {
         await p.click('[data-wall-toggle="running"]');
         await p.waitForFunction((x) => location.hash === `#/${x}?view=running`, f.id, { timeout: READOUT_MS })
           .catch(() => fail(run, 'the toggle does not open the running view'));
+        await showAll(p);
         // every change of a card's readout from one value to another, counted in the page for the
         // whole walk: a ray tracer converges on a small card within seconds and a game waits for
         // its players, so the cards left in view at the end may all have stopped, which is a
@@ -1944,6 +1952,12 @@ try {
       // project.one-control-one-code-block): one page of every kind, in Czech too, with all that opens
       if (!desktop && alone('targets', label)) {
         await guarded(`${label} targets`, () => auditTargets({ context, base, label, page, fail, log }));
+      }
+      lap(label, 'phone');
+      // a plate of every wing under a thumb, its full screen both ways, the top bar from 360 to 1024 px
+      if (!desktop && alone('phone', label)) {
+        const wings = model.roots.map((r) => live.find((e) => e.path[0] === r)?.id).filter(Boolean);
+        await guarded(`${label} phone`, () => auditPhone({ browser, base, theme, label, page, fail, axe, log, readout, entries: wings }));
       }
       lap(label, 'json');
       // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)

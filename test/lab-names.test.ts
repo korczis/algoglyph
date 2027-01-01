@@ -30,11 +30,16 @@ describe('the names of a lab', () => {
     row.slice(1).forEach((w, i) => expect(row[i].right, `"${row[i].text}" before "${w.text}"`).toBeLessThanOrEqual(w.left));
     expect(row.at(-1)!.right).toBeLessThanOrEqual(W);
   });
+  it('stand in three columns on a phone, over a picture taller than wide', async () => {
+    const lab = (await loadLab('sorting'))!;
+    expect([lab.aspectAt!(356), lab.aspectAt!(700)]).toEqual([3 / 5, 4 / 3]);
+    expect(await names(356, 593)).toHaveLength(3);
+  });
   it('are cut in the page\'s language', async () => {
-    const [first] = await names(358, 268);
+    const [first] = await names(240, 400);
     expect(first.text).toMatch(/…$/);
     const english = (await names(4000, 3000))[0].text;
     setPage(new Say({ [english]: 'Zcela jiné a hodně dlouhé jméno' }));
-    expect((await names(358, 268))[0].text).toMatch(/^Zcela.*…$/);
+    expect((await names(240, 400))[0].text).toMatch(/^Zcela.*…$/);
   });
 });

@@ -277,10 +277,11 @@ export function linkGroups(e: Entry): { why: string; entries: Entry[] }[] {
   return [...groups].map(([why, entries]) => ({ why, entries }));
 }
 
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const hay = (e: Entry) => fold([e.title, e.summary, e.complexity,
-  ...e.tags, ...e.path.map((_, i) => NODES.get(e.path.slice(0, i + 1).join('/'))?.title ?? '')]
-  .join(' '));
+/** A text as the searches compare it: accents and case folded. */
+export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** What a search reads of an entry, the first the most telling: its title, its tags, shelves and cost, its summary. */
+const hay = (e: Entry): [string, string, string] => [fold(e.title), fold([e.complexity,
+  ...e.tags, ...e.path.map((_, i) => NODES.get(e.path.slice(0, i + 1).join('/'))?.title ?? '')].join(' ')), fold(e.summary)];
 const HAY = new Map(ENTRIES.map((e) => [e.id, hay(e)]));
 
 /** The summaries of algorithms in the page's language, by id, when their table is here: shown and searched. */
@@ -293,34 +294,29 @@ export function tellSummaries(of: Record<string, string>): void {
   }
 }
 
-/** Entries matching every word of the query (diacritics and case folded), in catalogue order. */
+/**
+ * Entries matching every word of the query (diacritics and case folded), the closest first and otherwise
+ * in catalogue order. A word that starts in the title comes before one in the tags and shelves, then in the
+ * summary; one inside another word counts in a title or a tag alone (sort in mergesort), after all of these,
+ * and in a summary not at all (heap in cheapest). An entry is as close as its farthest word.
+ */
 export function search(entries: Entry[], query: string): Entry[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return entries;
-  return entries.filter((e) => words.every((w) => HAY.get(e.id)?.includes(w)));
+  const starts = words.map((w) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&')}`, 'u'));
+  const far = (e: Entry): number => {
+    const read = HAY.get(e.id);
+    if (!read) return Infinity;
+    return Math.max(...words.map((w, i) => {
+      const at = read.findIndex((t) => starts[i].test(t));
+      if (at >= 0) return at;
+      const inside = read.slice(0, 2).findIndex((t) => t.includes(w));
+      return inside >= 0 ? read.length + inside : Infinity;
+    }));
+  };
+  return entries.map((e) => [e, far(e)] as const).filter(([, d]) => d < Infinity).sort(([, a], [, b]) => a - b).map(([e]) => e);
 }
 
-/** A run of prose: plain text, or a route to a page of the atlas with that page's title. */
-export interface Segment { text: string; href?: string }
-
-const ROUTE = /#\/(p|c|lab)\/([a-z0-9](?:[a-z0-9/-]*[a-z0-9])?)/g;
-
-/**
- * Prose split into text and links. An author writes a route (`#/p/<id>`, `#/c/<path>`,
- * `#/lab/<id>`); the link text is derived from the catalogue, so a renamed entry renames every
- * mention. A route nothing resolves stays text (scripts/check-facts.mjs refuses it at commit).
- */
-export function prose(text: string): Segment[] {
-  const out: Segment[] = [];
-  let at = 0;
-  for (const m of text.matchAll(ROUTE)) {
-    const [route, kind, key] = m;
-    const title = kind === 'p' ? entry(key)?.title : kind === 'c' ? node(key)?.title : lab(key)?.title;
-    if (!title) continue;
-    if (m.index > at) out.push({ text: text.slice(at, m.index) });
-    out.push({ text: title, href: route });
-    at = m.index + route.length;
-  }
-  if (at < text.length) out.push({ text: text.slice(at) });
-  return out;
-}
+/** The title a route's page has: an author writes `#/p/<id>`, `#/c/<path>` or `#/lab/<id>`, so a renamed entry renames every mention. */
+export const titleOf = (kind: string, key: string): string | undefined =>
+  (kind === 'p' ? entry(key) : kind === 'c' ? node(key) : lab(key))?.title;

@@ -10,7 +10,7 @@ import { cellEditor } from '../livebook/editor';
 import { mountJsonView, type JsonView } from '../ui/json-view';
 import { codeBlock } from '../ui/shell';
 import { formatEditor, rhaiAssist } from './rhai-assist';
-import { BTN, BTN_PRIMARY, h, MUTED } from './ui';
+import { BTN, BTN_PRIMARY, h, MUTED, NOTE } from './ui';
 
 export interface HooksHost {
   contract: Contract;
@@ -103,7 +103,7 @@ export function mountHooks(host: HooksHost): HooksPanel {
       h('p', { class: r.verdict!.ok ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400' }, r.verdict!.ok
         ? 'Oracle: every property of the answer still holds.'
         : `Oracle: ${r.verdict!.violations.map((v) => `${v.property}: ${v.message}`).join('; ')}`),
-      h('p', { class: MUTED }, `${r.frames.length} events; called: ${r.called.join(', ') || 'nothing'}.`),
+      h('p', { class: NOTE }, `${r.frames.length} events; called: ${r.called.join(', ') || 'nothing'}.`),
       ...r.notes.map((n) => h('p', { class: 'text-yellow-800 dark:text-yellow-300', 'data-hooks-note': '' }, n)),
       report,
       ...(r.prints.length ? [codeBlock(r.prints.join('\n'), 'text', { label: 'Printed', attrs: { 'data-hooks-prints': '' } })] : []));
