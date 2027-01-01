@@ -165,7 +165,7 @@ mod tests {
     }
 
     #[test]
-    fn one_wrong_bit_anywhere_is_never_given_out_as_a_frame() {
+    fn one_wrong_bit_anywhere_in_a_line_of_text_gives_no_wrong_frame() {
         let sent = b"ONE WRONG BIT MUST NEVER PASS".to_vec();
         let air = soft(&levels(&sent, 2));
         for i in 0..air.len() {
@@ -177,6 +177,17 @@ mod tests {
             assert!(got.is_empty() || got == [sent.clone()], "bit {i}: {got:?}");
             assert_eq!(read(&mut frames, &air), std::slice::from_ref(&sent), "the next frame after bit {i}");
         }
+    }
+
+    #[test]
+    fn a_wrong_bit_that_makes_a_flag_can_end_a_frame_early() {
+        // the check holds within a frame: these bytes hold a shorter one with its check, 8D 3C, and
+        // one wrong level turns the 66 behind it, 01100110 on the air, into a flag
+        let sent = [&[0u8; 15][..], &[0x8D, 0x3C, 0x66]].concat();
+        let mut air = soft(&levels(&sent, 2));
+        air[16 + 17 * 8 + 3] *= -1.0;
+        let mut frames = Frames::new(15, 256).unwrap();
+        assert_eq!(read(&mut frames, &air), [vec![0u8; 15]]);
     }
 
     #[test]
