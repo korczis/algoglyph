@@ -6,9 +6,12 @@ title: "Strings and text: batch 5, the string plates"
 slug: strings-and-text-batch-5-string-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: nysiis, ratcliff-obershelp, tf-idf-cosine, winnowing, bsdiff, heckel-diff, hunt-mcilroy, hunt-szymanski, operational-transformation, rsync-algorithm, tichy-block-moves, vcdiff-delta, wu-onp-diff, compressed-suffix-array."
+objective: "Make live, each with its Rhai package: normalized-compression-distance, nysiis, ratcliff-obershelp, tf-idf-cosine, winnowing, bsdiff, heckel-diff, hunt-mcilroy, hunt-szymanski, operational-transformation, rsync-algorithm, tichy-block-moves, vcdiff-delta, wu-onp-diff, compressed-suffix-array."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/string/normalized-compression-distance.ts
+  - algorithms/normalized-compression-distance
+  - catalogue/entries/normalized-compression-distance.md
   - src/kernels/string/nysiis.ts
   - algorithms/nysiis
   - catalogue/entries/nysiis.md

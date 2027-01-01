@@ -795,6 +795,66 @@ units:
     title: Syntéza a přenos pohybu
     summary: Nový pohyb z nasnímaných ukázek nebo z principů optimality a jeho přenesení na jiné kostry.
     of: sha256:2023290a5e8ea53b
+  node:security:
+    title: Bezpečnost a důkazy
+    summary: "Kdo co smí, co se doopravdy stalo a nakolik stopy podporují tvrzení: přístup, záznamy, detekce, propojené údaje a poctivé meze."
+    of: sha256:47e4a598d5a38775
+  node:security/access-control:
+    title: Řízení přístupu
+    summary: Kdo smí co s kterým objektem, jak se právo předává a jak se odebírá.
+    of: sha256:539a7bf5981cb650
+  node:security/audit-trails:
+    title: Auditní stopa a časová razítka
+    summary: Záznamy, na kterých je poznat zásah, a co se dá ověřit, i když některé chybějí.
+    of: sha256:3094c6855e9ff208
+  node:security/detection:
+    title: Detekce
+    summary: Jak odlišit útok nebo podvod od běžného provozu a jak seskupit výstrahy, které vyvolá.
+    of: sha256:bfec252d727de4ec
+  node:security/provenance-forensics:
+    title: Původ dat a forenzní analýza
+    summary: Odkud údaj pochází a co se stalo, vyčtené zpětně ze stop.
+    of: sha256:58375179ff2d6265
+  node:security/attack-graphs:
+    title: Grafy útoku a míra ohrožení
+    summary: Kroky vedoucí k cíli, ty, které se vyplatí odstranit, a skóre toho, co je vystavené.
+    of: sha256:f695db07e369e479
+  node:security/network-measurement:
+    title: Měření sítě
+    summary: Jak projít adresní prostor právě jednou, přiřadit odpovědi a opatrně vykládat ticho.
+    of: sha256:5086c42abf24743b
+  node:security/supply-chain:
+    title: Dodavatelský řetězec softwaru
+    summary: Jak doložit, že program vznikl z uvedeného zdroje a uvedenými kroky.
+    of: sha256:3138b35afc67263c
+  node:security/software-testing:
+    title: Testování testů
+    summary: Kolik dokazuje sada testů, která prošla, měřeno podle nastražených chyb a úplných malých případů.
+    of: sha256:5d90decb6330a248
+  node:security/entity-resolution:
+    title: Párování záznamů
+    summary: Které záznamy popisují téhož člověka či věc a jak jisté to je.
+    of: sha256:bba7c04454fc0499
+  node:security/evidence-weighing:
+    title: Vážení zdrojů
+    summary: O kolik má přesvědčení posunout zdroj, opsané tvrzení nebo možná nastražená stopa.
+    of: sha256:d9a5d18ae192645d
+  node:security/incomplete-data:
+    title: Neúplná data
+    summary: Co ještě plyne, když hodnoty chybějí, vyjádřené mezemi místo dohadu.
+    of: sha256:2139a9a4383eb999
+  node:security/hidden-populations:
+    title: Skryté populace
+    summary: Odhad počtu těch, které nikdo neviděl, z překryvu seznamů, které některé zachytily.
+    of: sha256:e106ae731dbe49ac
+  node:security/ownership-control:
+    title: Vlastnictví a kontrola
+    summary: Kdo ovládá firmu přes řetězce, kruhy a většiny podílů.
+    of: sha256:ff3ce80c32322f9f
+  node:security/privacy:
+    title: Soukromí
+    summary: Nakolik zveřejněná data určují člověka a jak prozradit méně.
+    of: sha256:3c266887cd0e758f
   lab:sorting:
     title: Laboratoř řazení
     summary: Všechna řazení na stejných klíčích se stejným rozpočtem operací na snímek, seřazená podle toho, kdy skončí, s prací každého změřenou od n = 16 do 512.

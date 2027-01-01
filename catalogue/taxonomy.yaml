@@ -257,3 +257,22 @@ nodes:
       - { id: biomechanics, title: "Biomechanics", summary: "Segment inertia, centre of mass, joint moments and powers, and the muscle forces behind them." }
       - { id: activity, title: "Activity recognition and segmentation", summary: "Naming what a body is doing from sensor or skeleton streams, and cutting a stream into actions." }
       - { id: motion-synthesis, title: "Motion synthesis and retargeting", summary: "Making new movement from captured clips or optimality principles, and moving it onto other skeletons." }
+
+  - id: security
+    title: Security and evidence
+    summary: "Who may do what, what really happened, and how far the traces support a claim: access, logs, detection, linked records and honest bounds."
+    children:
+      - { id: access-control, title: "Access control", summary: "Who may do what to which object, how a right is passed on, and how it is taken back." }
+      - { id: audit-trails, title: "Audit trails and time-stamps", summary: "Records that show when they were changed, and what can still be checked when some are missing." }
+      - { id: detection, title: "Detection", summary: "Telling an attack or a fraud from ordinary activity, and grouping the alarms it raises." }
+      - { id: provenance-forensics, title: "Provenance and forensics", summary: "Where a piece of data came from, and what happened, read back from the traces." }
+      - { id: attack-graphs, title: "Attack graphs and exposure", summary: "The steps that lead to a goal, the ones worth removing, and scores of what is exposed." }
+      - { id: network-measurement, title: "Network measurement", summary: "Sweeping an address space once, matching the answers, and reading silence with care." }
+      - { id: supply-chain, title: "Software supply chain", summary: "Showing that a program was built from the source and the steps it claims." }
+      - { id: software-testing, title: "Testing the tests", summary: "How much a passing test suite proves, measured by planted faults and exhaustive small cases." }
+      - { id: entity-resolution, title: "Entity resolution", summary: "Deciding which records describe the same person or thing, and how sure that is." }
+      - { id: evidence-weighing, title: "Weighing sources", summary: "How much a source, a copied claim or a possibly planted trace should move a belief." }
+      - { id: incomplete-data, title: "Incomplete data", summary: "What still follows when values are missing, given as bounds instead of a guess." }
+      - { id: hidden-populations, title: "Hidden populations", summary: "Estimating how many were never seen from the overlap of the lists that saw some." }
+      - { id: ownership-control, title: "Ownership and control", summary: "Who controls a company through chains, cycles and majorities of shares." }
+      - { id: privacy, title: "Privacy", summary: "How far released data identifies a person, and how to reveal less." }
