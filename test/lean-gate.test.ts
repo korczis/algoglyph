@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe as group, expect, it } from 'vitest';
 import {
-  ALLOWED_AXIOMS, algorithmOf, auditFindings, checkOpenGoals, code, describe, discover, enclosing,
+  ALLOWED_AXIOMS, algorithmOf, auditFailure, auditFindings, checkOpenGoals, code, describe, discover, enclosing,
   modelErrors, moduleDoc, moduleOf, OPEN_GOAL_MARKER, parseOpenGoals, pinnedVersion, PROOF_ROOTS, proofs, readOpenGoals,
   runningVersion, scan, theorems, TOOLCHAIN_FILE,
   // @ts-expect-error -- plain ESM shared with the node tooling
@@ -269,5 +269,19 @@ group('the repository', () => {
       // an algorithm that still owes its package names the engine instead (modelErrors, in p.errors)
       if (existsSync(rhai)) expect(readFileSync(rhai, 'utf8')).toContain(`entry: "${p.id}"`);
     }
+  });
+});
+
+group('an audit that ended badly', () => {
+  it('says what stopped it, and leaves the axioms it had printed out', () => {
+    const stdout = 'AXIOMS\tm\tn\tpropext\nunknown module';
+    expect(auditFailure({ status: null, signal: 'SIGTERM', error: new Error('spawnSync lake ENOBUFS'), stdout, stderr: '' }))
+      .toBe('spawnSync lake ENOBUFS\nunknown module');
+    expect(auditFailure({ status: null, signal: 'SIGKILL', stdout: null, stderr: null })).toBe('stopped by SIGKILL');
+    expect(auditFailure({ status: 1, signal: null, stdout: '', stderr: 'no such file' })).toBe('exit 1\nno such file');
+  });
+
+  it('is given room for a line a declaration', () => {
+    expect(readFileSync(join(ROOT, 'scripts/lean.mjs'), 'utf8')).toMatch(/maxBuffer: 1 << 28/);
   });
 });

@@ -6,7 +6,7 @@ title: "Geometry and space: batch 1, the geometry plates"
 slug: geometry-and-space-batch-1-geometry-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: adaptive-precision-predicates, barycentric-coordinates, floating-point-filters, incircle-test, plucker-coordinates, point-line-duality, simulation-of-simplicity, winding-number, alpha-shapes, andrew-monotone-chain, chan-convex-hull, convex-layers, dynamic-convex-hull, half-plane-intersection, incremental-convex-hull-3d."
+objective: "Make live, each with its Rhai package: adaptive-precision-predicates, barycentric-coordinates, floating-point-filters, incircle-test, point-line-duality, simulation-of-simplicity, winding-number, alpha-shapes, andrew-monotone-chain, chan-convex-hull, convex-layers, dynamic-convex-hull, half-plane-intersection, incremental-convex-hull-3d."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/geometry/adaptive-precision-predicates.ts
@@ -21,9 +21,6 @@ scope:
   - src/kernels/geometry/incircle-test.ts
   - algorithms/incircle-test
   - catalogue/entries/incircle-test.md
-  - src/kernels/geometry/plucker-coordinates.ts
-  - algorithms/plucker-coordinates
-  - catalogue/entries/plucker-coordinates.md
   - src/kernels/geometry/point-line-duality.ts
   - algorithms/point-line-duality
   - catalogue/entries/point-line-duality.md

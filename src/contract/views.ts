@@ -33,3 +33,18 @@ export const VIEWS: Record<string, ContractView> = Object.fromEntries(
   Object.values(modules).map((m) => [m.ADAPTER, m.view]));
 
 export const viewFor = (adapter: string): ContractView => VIEWS[adapter] ?? genericView;
+
+/** The picture and its caption, or why there is none: an edited script can emit rows a view cannot
+ * read, and a view that throws would leave the picture of an earlier run standing. */
+export function drawn(view: ContractView, run: { input: unknown; frames: readonly unknown[]; frameError: string | null }, upto: number, at: number, mode: string, word?: string): { svg: string; caption: string } | { error: string } {
+  if (run.frameError) return { error: run.frameError };
+  try { return { svg: view.svg(run.input, run.frames, upto), caption: captionOf(view, run.frames, at, mode, word) }; } catch (e) { return { error: e instanceof Error ? e.message : String(e) }; }
+}
+
+/** The caption of the picture drawn. Before the first step the picture is empty, and many views tell
+ * step 1 there: such a view is asked what it says of a run without steps. */
+export function captionOf(view: ContractView, frames: readonly unknown[], at: number, mode: string, word?: string): string {
+  const told = view.caption(frames, at, mode, word);
+  if (mode !== 'step' || at > 0 || !frames.length || told !== view.caption(frames, 1, mode, word)) return told;
+  return view.caption([], 0, mode, word);
+}

@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 3aad81c84d3410591e5bc451a451c7a4f4f7802026e26d3bbeb5166a18bbf3db
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The density summed over the frequencies is the mean energy of the weighted segments over the energy of the
+  window, so no power is lost or made.
+open:
+  - point: The theorem speaks of the segments, not of the whole signal; samples left over at the end count nowhere.
+    why: True. The page said the power of the signal and is corrected.
+  - point: The parts are not joined into one theorem about the run of the script.
+    why: True. The proof names the reordering, the stages, the table and the sum one by one.
+  - point: The check of the script looked at four frequencies only.
+    why: True. It now turns the density back into distances, which any other frequency would show; two swapped ones are refused.

@@ -1,0 +1,22 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: d122dc9851d72d58eeee72a4f63d747691fb85a0cd9b92f88db6068e1f4eab3e
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The curve between its heights is straight, chance is the share of the box under it, and on an even grid
+  exactly that share of all tries is kept.
+open:
+  - point: The even grid shows how many are kept, not how the places kept are spread.
+    why: True. kept_exactly and cells_kept say for one place how many of its tries are kept, and the scope claims no spread of random numbers.
+  - point: The refusals of the script and its limits are not in the model.
+    why: True. chance_valid and the grid theorems name the bound and the heights they need; the tests of the package run the refusals.
+  - point: The cases do not state where the tries lie.
+    why: True. The contract holds every place and height against the two numbers of the try.
+  - point: Both judges let a point exactly on the curve be kept, with a curve 2e-14 higher.
+    why: True. That is within the rounding of the height, which neither judge can tell from it.
+  - point: The oracle took numbers written as text for the values drawn.
+    why: True. It now compares number by number.
+  - point: The page promised the exact distribution without any condition.
+    why: True. It now names the box that covers the curve and the even, independent numbers.

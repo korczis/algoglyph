@@ -413,8 +413,8 @@ units:
     of: sha256:bcd3fc60e17f8aae
   gibbs-sampling:
     title: Gibbsovo vzorkování
-    summary: Vzorkuje sdružené rozdělení tak, že postupně losuje každou proměnnou z jejího podmíněného rozdělení při daných ostatních.
-    of: sha256:b201280cb96cccf2
+    summary: Dva lidé si domlouvají schůzku a každý ví jen to, jak by se rozhodl, kdyby znal volbu druhého. Zeptejte se prvního, kam půjde, je-li druhý na nádraží. Pak se zeptejte druhého, kam půjde, je-li první tam, kam se právě rozhodl jít. Ptejte se střídavě dál. Po nějaké době se dvojice míst objevují tak často, jako kdyby někdo znal celý plán.
+    of: sha256:ff42396e5aaf0c7d
   glm-fisher-scoring:
     title: Fisherovo skórování pro zobecněné lineární modely
     summary: Odhadne libovolný zobecněný lineární model opakovanými váženými nejmenšími čtverci s očekávanou křivostí logaritmické věrohodnosti.
@@ -477,8 +477,8 @@ units:
     of: sha256:4e914c5c53d0d5ce
   importance-sampling:
     title: Vzorkování podle důležitosti
-    summary: Odhaduje střední hodnoty při jednom rozdělení ze vzorků jiného, vážených podílem hustot.
-    of: sha256:d957bae587e367a2
+    summary: Po válce Herman Kahn v korporaci RAND počítal, kolik částic projde silným stíněním. Téměř všechny se zastaví, a tak téměř všechen výpočet padl na částice, které nic neřekly. Východiskem bylo podvádět a vést o tom podvádění přesné účty.
+    of: sha256:32b090021b30bb64
   independent-cascade:
     title: Model nezávislých kaskád
     summary: Každý nově aktivovaný vrchol dostane jedinou šanci aktivovat každého souseda s pravděpodobností dané hrany.
@@ -516,9 +516,9 @@ units:
     summary: Každé jednotce dá váhu jedna lomeno pravděpodobností ošetření, které dostala, a tím odstraní zavádějící vlivy.
     of: sha256:35e46adec2f7577f
   inverse-transform-sampling:
-    title: Vzorkování inverzní transformací
-    summary: Vzorkuje rozdělení tak, že rovnoměrná náhodná čísla dosadí do inverze jeho distribuční funkce.
-    of: sha256:e652c0a01fc5478a
+    title: Metoda inverzní transformace
+    summary: Seřaďte lidi podle výšky podél zdi, každého na stejně širokém místě. Ukažte bez dívání kamkoli na zeď. Kdo tam stojí, je náhodně vylosovaný člověk, a běžné výšky se losují často, protože lidí zhruba té výšky stojí vedle sebe mnoho.
+    of: sha256:c27489f23081344e
   isotonic-calibration:
     title: Kalibrace izotonickou regresí
     summary: Slučuje sousední narušitele, dokud jistota neroste s přesností; diagram spolehlivosti před a po.
@@ -689,8 +689,8 @@ units:
     of: sha256:857b5539a9bb9d66
   metropolis-hastings:
     title: Metropolisův–Hastingsův algoritmus
-    summary: Navrhne přesun a přijme ho s takovou pravděpodobností, aby cílové rozdělení bylo stacionární.
-    of: sha256:f6730928e5429451
+    summary: Král chce navštěvovat města na okružní cestě, každé tak často, kolik má obyvatel. Jejich seznam nemá. V každém městě se může zeptat, kolik lidí žije v něm a kolik v tom dalším, a víc nepotřebuje.
+    of: sha256:9b6894f9ed035fe1
   minimax-alpha-beta:
     title: Minimax s alfa-beta prořezáváním
     summary: Hledá minimaxovou hodnotu ve stromu hry dvou hráčů a přeskakuje větve, které nemohou výsledek změnit.
@@ -888,9 +888,9 @@ units:
     summary: Upravuje parametry strategie ve směru gradientu logaritmu pravděpodobnosti provedených akcí, násobeného celkovým výnosem.
     of: sha256:4d387abccfdd2fe8
   rejection-sampling:
-    title: Zamítací vzorkování
-    summary: Losuje z obálkového rozdělení a každý vzorek ponechá s pravděpodobností úměrnou podílu cílové hustoty a obálky.
-    of: sha256:10b0dc0a5f902d5f
+    title: Zamítací metoda
+    summary: Na dvůr s jezírkem rovnoměrně prší. Kapky, které dopadnou do jezírka, jsou po něm rozloženy rovnoměrně, ať má jakýkoli tvar. Nikdo ten tvar nemusí znát předem; stačí se u každé kapky podívat, zda to šplouchlo.
+    of: sha256:be1e1aa88247278c
   relevance-vector-machine:
     title: Relevance vector machine
     summary: Řídký jádrový model, jehož apriorní rozdělení s automatickým určením relevance ponechá nenulovou váhu jen několika trénovacím bodům.

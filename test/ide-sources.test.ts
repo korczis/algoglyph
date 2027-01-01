@@ -279,6 +279,17 @@ describe('the build plugin', () => {
     }
   });
 
+  it('names the kernel that lies in its algorithm\'s folder, whatever its engine', () => {
+    const seen = new Set<string>();
+    for (const p of Object.values(built.manifest.plates)) for (const engine of ['array', 'geometry', 'signal', 'stochastic', 'string']) {
+      const file = `algorithms/${p.id}/plate/${engine}.ts`;
+      if (!existsSync(file)) continue;
+      seen.add(engine);
+      expect(p.files, p.id).toContain(file);
+    }
+    expect([...seen].sort()).toEqual(['array', 'geometry', 'signal', 'stochastic', 'string']);
+  });
+
   it('gives every Rhai package\'s plate its script, its README as docs, its tool and the lab module', () => {
     const rhai = registry.filter((c) => c.cell?.origin?.kind === 'rhai');
     expect(rhai.length).toBeGreaterThan(0);

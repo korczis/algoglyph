@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 1e276b79f7205d1e65024c6cc108465ca31b17fb277ede6202d536a11f91fca3
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  With stable gains the error of the loop stays under a shrinking geometric bound, and it locks on from every
+  start inside the proved margin.
+open:
+  - point: rest_is_lock, the recurrence and the deadbeat frequency are about the plain recursion, and rest_is_lock needs ki other than 0.
+    why: True. The contract refuses a ki of 0 or less.
+  - point: error_decays bounds an envelope; the squared error itself can rise from zero.
+    why: True. The theorem says no more than that.
+  - point: Answers uses the plain recursion and permits zero denominators, so a difference of exactly half a turn has the other sign there.
+    why: True. The engine and its judge now fix the sign, and a refused answer in tests/requests.json holds it.

@@ -1,0 +1,20 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 66411c708f90bc9890e3d55e2fdaf29edb3a93af8d0f830bfb0d332ed67991e2
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  For a sample anywhere and numbers spread evenly over an odd count of parts, the triangular dither leaves a mean
+  error of at most half a part and a power within 1/(4 m²) below a quarter of a step squared.
+open:
+  - point: No theorem carries the sums over all pairs over to the mean and the power that the run returns.
+    why: True. The run takes the same level for every sample, which is proved; the cases hold both means exactly.
+  - point: The power with the even dither is proved for a sample between the levels nought and one.
+    why: True. Any other sample is one of these moved by whole levels, which is not stated.
+  - point: Finer parts shrink the bounds and not the error itself in every single case.
+    why: True. The scope speaks of the bounds.
+  - point: The run of the model leaves out the noise, the value and the error of each step, and has one refusal for four.
+    why: True. The contract judges every field, and the tests run the refusals.
+  - point: The judge took the lower level half-way when a number that is not used was no round one.
+    why: True. It looks only at the numbers in use now, and a test plants it. The check of the script itself still takes either level half-way.

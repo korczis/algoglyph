@@ -11,12 +11,13 @@ taxonomy = "graphs/layout"
 [parts]
 readme = true
 manifest = true
-rhai = false
-lean = false
-cases = false
-contract = false
-case_theorems = false
-i18n = false
+rhai = true
+lean = true
+proof_review = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
 plate = false
 rust = false
 tests = true
@@ -24,4 +25,49 @@ benches = true
 
 [flow]
 block = false
-reason = "no capability computes it"
+reason = "the request field edges (a list of array) has no flow port or parameter yet"
+
+[capability]
+id = "algoglyph.fibonacci-sphere"
+tool = "algoglyph_fibonacci-sphere"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/fibonacci-sphere/algorithm.rhai"
+digest = "sha256:11724bb67292096976e024f3b7bc19fc1a9a3c3c7aa4d731bd0cd706c18ecd32"
+contract_digest = "sha256:81e50f85b2536857fcd5698e7532e468074715c40ef89e3943603cc18ac37ec7"
+check = true
+
+[[capability.params]]
+default = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [5, 6], [6, 4], [2, 7], [7, 8], [9, 10], [10, 11], [11, 9]]
+help = "undirected edges [from, to], at least one of them between two different vertices"
+label = "Edges"
+max_items = 4000
+path = "edges"
+type = "json"
+
+[[capability.params]]
+default = 0
+help = "the vertex that takes the first point, the highest of all"
+label = "Start"
+max = 399
+min = 0
+path = "start"
+type = "integer"
+
+[[capability.params]]
+default = 12
+help = "how many points; the vertices are 0 to n − 1"
+label = "Vertices"
+max = 400
+min = 2
+path = "vertices"
+type = "integer"
+
+[[capability.views]]
+keys = ["edges_examined", "mean_edge_chord", "mean_pair_chord", "searches"]
+kind = "readouts"
+
+[[capability.views]]
+columns = ["from", "vertex", "x", "y", "z"]
+key = "placed"
+kind = "table"

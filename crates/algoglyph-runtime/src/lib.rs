@@ -38,6 +38,7 @@ pub mod maze;
 pub mod mcp;
 pub mod one_euro;
 pub mod pathfinding;
+pub mod portable;
 pub mod rhai_host;
 pub mod script;
 pub mod sources;

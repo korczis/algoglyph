@@ -1,0 +1,227 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "digital-pll",
+  "version": 2,
+  "declarations": {
+    "contract": {
+      "version": 2,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "tone-in-pairs",
+          "statement": "i and q are equally long and hold 1 to 512 numbers within ±1e6."
+        },
+        {
+          "id": "gains-that-hold",
+          "statement": "kp is above 0 and below 2, ki is above 0, and 2·kp + ki is below 4."
+        },
+        {
+          "id": "start-within-the-band",
+          "statement": "sample_rate is a number from 1 to 1e9, and start lies within half of it either way."
+        }
+      ],
+      "oracle": "loop-on-angles",
+      "properties": [
+        "errors-are-the-angle-left",
+        "phases-follow-the-gains",
+        "frequency-is-the-sum-of-errors",
+        "damping-and-settling"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "loop-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model in exact fractions, where a sample is known by the angle it stands at: that whatever the samples, the phase stays within half a turn, every error too, and the frequency is the start plus the second gain times the errors added up; that samples of no length leave the frequency alone; that the count of settled samples is the length of the last run of errors within a hundredth of a turn; that with every pair of gains the script accepts, the recursion without wraps brings the error of a steady tone to zero and the frequency to the tone's, from any beginning, the squared error falling at least by a fixed share a sample; that the loop with its wraps does the same from any beginning whose first two errors are small enough, with the bound stated; that the only state at rest is no error at the tone's own frequency; that both gains at 1 remove any error in two samples; and that each reference case has the last error stated, exactly, and the frequency held at that sample before its correction. Nothing proves that the loop catches a tone from farther away, that the script's sine, cosine and arctangent give the angle, or anything about noise or rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.DigitalPll",
+          "title": "The digital phase-locked loop, the reference cases stated to Lean",
+          "statement": "Answers {p} {gi} {g} ({num}) ({start_num}) {den} {n} ({error}) ({frequency}) {scale}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "frequency += ki * error;",
+          "replace": "frequency += 0.0 * error;"
+        },
+        "editViolates": "phases-follow-the-gains",
+        "editLabel": "the loop",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "phases-follow-the-gains"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why a loop with one correction trails a tone of another frequency, and one with two does not.",
+        "Choose the loop's own frequency between a fast catch and a calm phase.",
+        "Read from the damping whether the loop overshoots."
+      ],
+      "misconceptions": [
+        "A steady difference of frequency leaves no phase error in this loop; the second gain adds the error up until none is left.",
+        "A larger gain is not a better loop; it catches faster and passes more of the noise into the phase.",
+        "The error does not simply shrink from far away; it wraps round the circle, and the loop slips whole turns first."
+      ],
+      "exercises": [
+        {
+          "id": "one-gain-only",
+          "prompt": "Take the frequency correction out, as if turning the phase after the tone were enough, then run it and read which property the independent oracle names. The error settles at a constant and never reaches zero.",
+          "input": {
+            "i": [
+              1,
+              0,
+              -1,
+              0,
+              1,
+              0,
+              -1,
+              0
+            ],
+            "q": [
+              0,
+              1,
+              0,
+              -1,
+              0,
+              1,
+              0,
+              -1
+            ],
+            "sample_rate": 8000,
+            "kp": 1,
+            "ki": 0.5,
+            "start": 0
+          },
+          "mutations": [
+            {
+              "find": "frequency += ki * error;",
+              "replace": "frequency += 0.0 * error;"
+            }
+          ],
+          "violates": [
+            "phases-follow-the-gains"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The same loop of one gain with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "i": [
+              1,
+              0,
+              -1,
+              0,
+              1,
+              0,
+              -1,
+              0
+            ],
+            "q": [
+              0,
+              1,
+              0,
+              -1,
+              0,
+              1,
+              0,
+              -1
+            ],
+            "sample_rate": 8000,
+            "kp": 1,
+            "ki": 0.5,
+            "start": 0
+          },
+          "mutations": [
+            {
+              "find": "frequency += ki * error;",
+              "replace": "frequency += 0.0 * error;"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "phases-follow-the-gains"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(1) a sample, one sine and cosine, one arctangent and a few multiplications, and two numbers kept between samples"
+  },
+  "declarations_digest": "sha256:7c13d43217bac42506534c40ea8407045e12f8d4eee3afaa6ea9d5b865311be4",
+  "sources": {
+    "entry": "sha256:b63fbe4fbb84969d5e1fc2062e6bbe3695a7905b93875bf14b8e972ae2770035",
+    "rhai": "sha256:20a0a04fd971ba72c1e33065d5a802d589bdb87cfcd6a32f186abb2466954899",
+    "cases": "sha256:2e1748e961c0a62c297a1b0d5e2dab63a366763a0853001abc5effd1f41af7b1",
+    "readme": "sha256:b63fbe4fbb84969d5e1fc2062e6bbe3695a7905b93875bf14b8e972ae2770035",
+    "lean": "sha256:1e276b79f7205d1e65024c6cc108465ca31b17fb277ede6202d536a11f91fca3"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:12736d283b93137a46c4167e1466150506f90d18f4c48f41b761fce5bec0a4e5"
+    }
+  },
+  "registry": {
+    "validators": [
+      "tone-in-pairs",
+      "gains-that-hold",
+      "start-within-the-band"
+    ],
+    "oracle": "loop-on-angles",
+    "properties": [
+      "errors-are-the-angle-left",
+      "phases-follow-the-gains",
+      "frequency-is-the-sum-of-errors",
+      "damping-and-settling"
+    ],
+    "adapter": "loop-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/digital-pll/algorithm.lean",
+      "digest": "sha256:1e276b79f7205d1e65024c6cc108465ca31b17fb277ede6202d536a11f91fca3",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 8 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:cb00dd1820f841175c8d127d32d17c0a1c881bc14264d7545ba6dc2410f584e4"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:7c13d43217bac42506534c40ea8407045e12f8d4eee3afaa6ea9d5b865311be4"
+    }
+  ],
+  "digest": "sha256:92da86aa45b5fc47ee52daa50b743e15f5e2d7b9ec495ba374bddcdbad80e623"
+}

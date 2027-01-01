@@ -1,0 +1,24 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed). An earlier text was
+# read WEAK the same day: its bound on h was 1/10, while the double 0.1 the package accepts is a little
+# more, and run_near asked for one bound at every step of an endless run. Both were repaired. The same
+# reading found that the plate's meter counted a turning point at its second sample; that was repaired too.
+proof: 6f59ec88d4facb11c1d9a24f71909b5d7f78e8d756027cd63651cb5f80871f80
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-30'
+verdict: STRONG
+says: >-
+  The model has the script's derivative, stages and weights; the changes of the energy and J in one step are
+  real universal identities; no accepted request gains energy, by a proved stability bound; and errors of
+  single steps are proved to add up without being magnified.
+open:
+  - point: Nothing connects the oracle's acceptance with run_near; the caller has to choose the bounds d k from its tolerances.
+    why: True. miss_le turns the oracle's coordinate bounds into an energy; the header says that run_near takes them as a hypothesis.
+  - point: The rounding bound of a step, 19 roundings and a term for the smallest numbers, is not proved.
+    why: True. The header lists it under "Not proved"; a test counts the roundings through the step's operations.
+  - point: The oracle accepts a change that no rounding can produce, such as 5e-324 in place of 0, when it is inside the bound.
+    why: True. The README says that a change smaller than the allowed roundings passes.
+  - point: The cases are stated in decimal fractions, while the oracle reads the doubles nearest to them.
+    why: True. The two differ by far less than the cases' tolerance of 1e-12.
+  - point: The plate's rate of turning, its half-swing, its cusps and its limits on drift have no theorem.
+    why: True. They speak of continuous time or of a measurement; the header says so, and the plate's tests and claims measure them.

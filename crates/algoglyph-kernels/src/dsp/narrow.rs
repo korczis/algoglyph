@@ -110,8 +110,8 @@ impl NfmReceiver {
         deviation: f64,
         audio_cut: f64,
     ) -> Result<Self, PlanError> {
-        if !nfm_takes(channel_pass) || deviation <= 0.0 || !(300.0..=15_000.0).contains(&audio_cut)
-        {
+        let deviates = deviation > 0.0 && deviation.is_finite();
+        if !nfm_takes(channel_pass) || !deviates || !(300.0..=15_000.0).contains(&audio_cut) {
             return Err(PlanError::Offset);
         }
         let (front, narrow) = front(rate, offset)?;

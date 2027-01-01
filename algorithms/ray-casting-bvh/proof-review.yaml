@@ -1,0 +1,23 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 41cd73106a18b03016ffc0b9544a895356b704c87122acf680a3fb3207d96ce0
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-30'
+verdict: STRONG
+says: >-
+  In exact fractions the triangle test is the geometry of the triangle; a box that is skipped hides no
+  nearer hit; a walk over any tree finds a nearest hit; and casting through the tree of either split rule
+  gives the time of brute force, tests no triangle twice and has at most 2N - 1 nodes to look at. The first
+  reading was WEAK and found that the plate lost every hit of a ray along a shared box face; the plate was
+  repaired and the proof extended before this one.
+open:
+  - point: That the triangle named is the first one tested at the nearest time has no theorem.
+    why: True, and the header says that the one named depends on the tree. The oracle replays the walk and compares it.
+  - point: The plate's surface area build swaps triangles in place, so in a leaf it may name another of two triangles met at one time.
+    why: True. The times agree; the tests compare the plate with the script on rays that meet no two triangles at once.
+  - point: That the heuristic makes a leaf exactly when no cut is cheaper, and takes the first of equal cuts, is a definition.
+    why: True, and in the header. The oracle judges every node of every result by the rule.
+  - point: That every box is tested at most once is not proved, only that the tests are no more than the nodes.
+    why: True, and in the header.
+  - point: Totals over all rays, enough fuel for the build and integer overflow have no theorem.
+    why: True. The cases state the totals; coordinates of at most 100 keep every product below 2^53.

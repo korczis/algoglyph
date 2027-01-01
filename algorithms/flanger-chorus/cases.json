@@ -1,0 +1,421 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "flanger-chorus",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions: nothing is fed back, the whole sound is moved round after round and the rounds are added. expect holds every value as nums over dens; cases.lean proves them for the line. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "still-echo",
+      "why": "the delay stands still: one echo",
+      "input": {
+        "samples": [
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "delay": 3,
+        "sweep": 0,
+        "period": 4,
+        "mix": 0.5,
+        "feedback": 0
+      },
+      "expect": {
+        "period": 4,
+        "delay_of": [
+          3,
+          1
+        ],
+        "sweep_of": [
+          0,
+          1
+        ],
+        "mix_of": [
+          1,
+          2
+        ],
+        "back_of": [
+          0,
+          1
+        ],
+        "samples": [
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          4,
+          0,
+          0,
+          2,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "moving-click",
+      "why": "two clicks meet a delay that grows from one to three",
+      "input": {
+        "samples": [
+          8,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "delay": 1,
+        "sweep": 2,
+        "period": 8,
+        "mix": 1,
+        "feedback": 0
+      },
+      "expect": {
+        "period": 8,
+        "delay_of": [
+          1,
+          1
+        ],
+        "sweep_of": [
+          2,
+          1
+        ],
+        "mix_of": [
+          1,
+          1
+        ],
+        "back_of": [
+          0,
+          1
+        ],
+        "samples": [
+          8,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          0,
+          8,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "between-samples",
+      "why": "a delay of one and a half: the copy is the mean of two",
+      "input": {
+        "samples": [
+          2,
+          4,
+          -6,
+          8
+        ],
+        "delay": 1.5,
+        "sweep": 0,
+        "period": 2,
+        "mix": 1,
+        "feedback": 0
+      },
+      "expect": {
+        "period": 2,
+        "delay_of": [
+          3,
+          2
+        ],
+        "sweep_of": [
+          0,
+          1
+        ],
+        "mix_of": [
+          1,
+          1
+        ],
+        "back_of": [
+          0,
+          1
+        ],
+        "samples": [
+          2,
+          4,
+          -6,
+          8
+        ],
+        "nums": [
+          2,
+          5,
+          -3,
+          7
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "turned-round",
+      "why": "the copy is taken off: a constant is cancelled",
+      "input": {
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "delay": 1,
+        "sweep": 1,
+        "period": 4,
+        "mix": -1,
+        "feedback": 0
+      },
+      "expect": {
+        "period": 4,
+        "delay_of": [
+          1,
+          1
+        ],
+        "sweep_of": [
+          1,
+          1
+        ],
+        "mix_of": [
+          -1,
+          1
+        ],
+        "back_of": [
+          0,
+          1
+        ],
+        "samples": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "nums": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "dens": [
+          1,
+          2,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "fed-back",
+      "why": "half of the copy goes in again",
+      "input": {
+        "samples": [
+          16,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "delay": 1,
+        "sweep": 1,
+        "period": 4,
+        "mix": 1,
+        "feedback": 0.5
+      },
+      "expect": {
+        "period": 4,
+        "delay_of": [
+          1,
+          1
+        ],
+        "sweep_of": [
+          1,
+          1
+        ],
+        "mix_of": [
+          1,
+          1
+        ],
+        "back_of": [
+          1,
+          2
+        ],
+        "samples": [
+          16,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          16,
+          8,
+          16,
+          6,
+          3,
+          9
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "copy-only-late",
+      "why": "longer than the sound: no copy yet",
+      "input": {
+        "samples": [
+          3,
+          -1,
+          2
+        ],
+        "delay": 7,
+        "sweep": 2,
+        "period": 5,
+        "mix": 1,
+        "feedback": 0.25
+      },
+      "expect": {
+        "period": 5,
+        "delay_of": [
+          7,
+          1
+        ],
+        "sweep_of": [
+          2,
+          1
+        ],
+        "mix_of": [
+          1,
+          1
+        ],
+        "back_of": [
+          1,
+          4
+        ],
+        "samples": [
+          3,
+          -1,
+          2
+        ],
+        "nums": [
+          3,
+          -1,
+          2
+        ],
+        "dens": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "all-at-once",
+      "why": "a quarter in the delay, both gains, an odd period",
+      "input": {
+        "samples": [
+          4,
+          -8,
+          0,
+          12,
+          4
+        ],
+        "delay": 1.25,
+        "sweep": 1,
+        "period": 3,
+        "mix": -0.5,
+        "feedback": -0.5
+      },
+      "expect": {
+        "period": 3,
+        "delay_of": [
+          5,
+          4
+        ],
+        "sweep_of": [
+          1,
+          1
+        ],
+        "mix_of": [
+          -1,
+          2
+        ],
+        "back_of": [
+          -1,
+          2
+        ],
+        "samples": [
+          4,
+          -8,
+          0,
+          12,
+          4
+        ],
+        "nums": [
+          4,
+          -49,
+          -215,
+          5215,
+          113867
+        ],
+        "dens": [
+          1,
+          6,
+          144,
+          384,
+          27648
+        ]
+      }
+    }
+  ]
+}

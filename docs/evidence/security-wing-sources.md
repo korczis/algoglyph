@@ -678,10 +678,6 @@ Greedy removal is a heuristic, so the count can exceed the true minimum.
 
 Best shown with its countermeasure, diverse double-compiling.
 
-### rds-syndrome-sync
-
-The draft named IEC 62106, whose record was not found; EN 50067 was read instead. It has five offset words (A, B, C, C', D), so the third block may be C or C'. The code can correct bursts up to 5 bits; limiting it to 1 or 2 bits is a design choice.
-
 ### hmac
 
 The record also exists for RFC 2104 (10.17487/RFC2104), the specification to follow for exact padding. Constant-time comparison is implementation practice.

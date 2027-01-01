@@ -57,7 +57,9 @@ that of three people.
    the voters agreed to keep an entry but not on its shelf, the session chose among the shelves they
    had named. Three kept candidates were then held back, because no source was found for their steps:
    redaction of a sliding output tail, ownership bounds under unknown shares, and grammar induction
-   by description length. 268 entries were added, all `planned`.
+   by description length. 268 entries were written and
+   267 added, all `planned`: `rds-syndrome-sync` left when `rds-block-sync` became live with the same
+   method.
 
 ## Consequences
 

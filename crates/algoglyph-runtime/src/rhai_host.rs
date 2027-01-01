@@ -59,6 +59,7 @@ fn run(reg: &Registry, calls: &AtomicU32, id: &str, input: Dynamic) -> Result<Dy
 /// An engine with the registry's functions.
 pub fn engine(reg: Arc<Registry>) -> Engine {
     let mut engine = Engine::new();
+    crate::portable::register(&mut engine);
     engine.set_max_operations(MAX_OPERATIONS);
     engine.set_max_call_levels(32);
     engine.set_max_expr_depths(64, 32);
