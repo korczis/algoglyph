@@ -103,6 +103,12 @@ async function space(p, where, fail) {
       await press();
     }
   }
+  // Step brings the stage into view with a smooth scroll, which a busy machine starts late: it ends first
+  await p.evaluate(() => new Promise((done) => {
+    let y = scrollY; let same = 0;
+    const look = () => { same = scrollY === y ? same + 1 : 0; y = scrollY; if (same > 30) done(); else requestAnimationFrame(look); };
+    look();
+  }));
   // where the canvas is on top: the reader may have put the charts over it
   const at = await p.evaluate(() => {
     const c = document.querySelector('#stage canvas');

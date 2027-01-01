@@ -27,12 +27,10 @@ const PAIR: Record<string, string> = { '(': ')', '{': '}' };
 
 /** Where the bracket opened at `at` closes, or -1. */
 function closing(text: string, at: number): number {
-  let depth = 0;
-  for (let i = at; i < text.length; i++) {
-    if (text[i] === text[at]) depth++;
-    else if (text[i] === PAIR[text[at]] && --depth === 0) return i;
-  }
-  return -1;
+  let depth = 1;
+  let i = at;
+  while (depth && ++i < text.length) depth += Number(text[i] === text[at]) - Number(text[i] === PAIR[text[at]]);
+  return depth ? -1 : i;
 }
 
 /** A note, whole and in the page's language, as HTML. A route takes its page's title; one that leads nowhere stays text. */

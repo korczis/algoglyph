@@ -32,6 +32,7 @@ import { readFileSync } from 'node:fs';
 import { plateLink } from './audit-plate-page.mjs';
 import { docNames, judgeCues, judgeDoc, negativeControl as docsControl, settled } from './audit-docs.mjs';
 import { loadCatalogue } from './catalogue.mjs';
+import { documents, formulasOf } from './formulas.mjs';
 
 export const NO_TOOL = 'Not callable via MCP yet';
 const enc = encodeURIComponent;
@@ -566,6 +567,7 @@ export async function auditIde({ browser, context, base, label, page, fail, axe,
       fail(`${label} ide ${id}`, `stopped: ${e.message.split('\n')[0]}`);
     }
   }
+  if (whole) await formulas(p, base, fail, `${label} ide formulas`);
   log(`ide ${label}: ${list.length} plate(s)${whole ? ' walked whole' : ''}`);
   await p.close();
   // the MCP page's shell, at both widths, in the dark passes (a context of its own: the worker)
@@ -575,6 +577,16 @@ export async function auditIde({ browser, context, base, label, page, fail, axe,
       if (rhai) { await mcpShell(ctx, `algoglyph_${rhai.split('/').at(-2)}`); break; }
     }
   }
+}
+
+/** A document with display formulas, the first the repository holds: the IDE typesets every one of them (ADR 0056). */
+export async function formulas(p, base, fail, where) {
+  const [path, text] = Object.entries(documents(process.cwd())).find(([f]) => f.startsWith('algorithms/')) ?? [];
+  if (!path) { fail(where, 'no document holds a formula'); return; }
+  await openFile(p, base, path.split('/')[1], path, 'dark');
+  await settled(p, '[data-ide-preview]');
+  const states = await p.evaluate(() => [...document.querySelectorAll('[data-ide-preview] [data-formula]')].map((f) => (f.querySelector('math') ? f.dataset.formula : 'no math')));
+  if (states.length !== formulasOf(text).length || states.some((x) => x !== 'set')) fail(where, `${path} holds ${formulasOf(text).length} formula(s), and the IDE shows ${JSON.stringify(states)}`);
 }
 
 /**
