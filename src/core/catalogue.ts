@@ -1,6 +1,7 @@
 // The catalogue as the site reads it: the model scripts/lib/catalogue.mjs validated at build
 // time (virtual:catalogue). Navigation, numbering, counts, search and labs are derived here;
 // nothing in the interface is written by hand (ADR 0004).
+import { LANG } from './base';
 import type { Claim } from './claims';
 import type { DataDecl } from './data';
 import type { Inputs } from './inputs';
@@ -284,6 +285,18 @@ const hay = (e: Entry): [string, string, string] => [fold(e.title), fold([e.comp
   ...e.tags, ...e.path.map((_, i) => NODES.get(e.path.slice(0, i + 1).join('/'))?.title ?? '')].join(' ')), fold(e.summary)];
 const HAY = new Map(ENTRIES.map((e) => [e.id, hay(e)]));
 
+/** The endings Czech words take in their cases, folded; cut where at least four letters stay (halda and haldou are hald). */
+const ENDING = /(?<=^.{4,})(?:ich|ych|ach|ech|ami|emi|imi|ymi|iho|eho|imu|emu|ou|em|um|im|ym|am|[aeiouy])$/u;
+/** A folded word without its case ending: what a Czech query and a Czech text are compared by. */
+export const stem = (word: string): string => word.replace(ENDING, '');
+/** The stems of what a search reads of an entry, field by field, made when a Czech query first asks for them. */
+const STEMS = new Map<string, Set<string>[]>();
+const stems = (id: string, read: string[]): Set<string>[] => {
+  let of = STEMS.get(id);
+  if (!of) STEMS.set(id, of = read.map((t) => new Set((t.match(/[\p{L}\p{N}]+/gu) ?? []).map(stem))));
+  return of;
+};
+
 /** The summaries of algorithms in the page's language, by id, when their table is here: shown and searched. */
 export function tellSummaries(of: Record<string, string>): void {
   for (const [id, summary] of Object.entries(of)) {
@@ -291,6 +304,7 @@ export function tellSummaries(of: Record<string, string>): void {
     if (!e) continue;
     e.summary = summary;
     HAY.set(id, hay(e));
+    STEMS.delete(id);
   }
 }
 
@@ -298,20 +312,24 @@ export function tellSummaries(of: Record<string, string>): void {
  * Entries matching every word of the query (diacritics and case folded), the closest first and otherwise
  * in catalogue order. A word that starts in the title comes before one in the tags and shelves, then in the
  * summary; one inside another word counts in a title or a tag alone (sort in mergesort), after all of these,
- * and in a summary not at all (heap in cheapest). An entry is as close as its farthest word.
+ * and in a summary not at all (heap in cheapest). On a Czech page a word is found in its other cases too
+ * (halda in haldou), in each place after the form that was typed. An entry is as close as its farthest word.
  */
-export function search(entries: Entry[], query: string): Entry[] {
+export function search(entries: Entry[], query: string, lang: 'en' | 'cs' = LANG): Entry[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return entries;
   const starts = words.map((w) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')}`, 'u'));
+  const cases = lang === 'cs' ? words.map(stem) : null;
   const far = (e: Entry): number => {
     const read = HAY.get(e.id);
     if (!read) return Infinity;
     return Math.max(...words.map((w, i) => {
       const at = read.findIndex((t) => starts[i].test(t));
-      if (at >= 0) return at;
+      const other = cases ? stems(e.id, read).findIndex((t) => t.has(cases[i])) : -1;
+      if (at >= 0 && (other < 0 || at <= other)) return 2 * at;
+      if (other >= 0) return 2 * other + 1;
       const inside = read.slice(0, 2).findIndex((t) => t.includes(w));
-      return inside >= 0 ? read.length + inside : Infinity;
+      return inside >= 0 ? 2 * read.length + inside : Infinity;
     }));
   };
   return entries.map((e) => [e, far(e)] as const).filter(([, d]) => d < Infinity).sort(([, a], [, b]) => a - b).map(([e]) => e);

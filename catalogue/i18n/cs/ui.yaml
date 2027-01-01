@@ -261,7 +261,7 @@ texts:
   Complexity: Složitost
   In the lab: V laboratoři
   Nothing here matches: Nic tu neodpovídá
-  Search looks in titles, summaries, tags and shelf names, with accents and case ignored.: Hledá se v názvech, popisech, štítcích a názvech polic, bez ohledu na diakritiku a velikost písmen.
+  Search looks in titles, summaries, tags and shelf names, with accents and case ignored.: Hledá se v názvech, popisech, štítcích a názvech polic, bez ohledu na diakritiku, velikost písmen a pád.
   Clear the filters: Zrušit filtry
   "Say what you want computed. The page reads the intent, derives a plan from the declared steps and the facts of your data, draws it, and runs it in your browser: no server, no key, no model. Every step, binding and number below comes from that plan and that run, and the export reproduces them.": "Řekněte, co chcete spočítat. Stránka přečte záměr, z deklarovaných kroků a vlastností vašich dat odvodí plán, nakreslí ho a spustí ve vašem prohlížeči: bez serveru, bez klíče, bez modelu. Každý krok, vazba i číslo níže pochází z tohoto plánu a běhu a export je zopakuje."
   MCP connection: Připojení MCP

@@ -158,6 +158,8 @@ const readTold = () => {
 const settled = (page, read) => still(() => page.evaluate(read), () => page.waitForTimeout(1200));
 
 const SEARCH = 'input[type="search"]:visible';
+/** Cases of halda (heap): the title of heapsort has another one. */
+const CASES = ['halda', 'haldě', 'halde', 'haldami'];
 const LATE_MS = 2500;
 const OVER_MS = 14_000; // longer than src/main.ts TEXTS_WAIT_MS
 /** Opens `from`, and `to` after it, with the tables `late` ms late: what stood in English though the lookup knows its Czech. */
@@ -193,6 +195,20 @@ async function flash() {
   await found.waitForFunction(() => document.querySelector('h1'), undefined, { timeout: 120000 });
   await found.locator(SEARCH).first().fill(words);
   await found.locator('a[href*="#/p/heapsort"]').first().waitFor({ timeout: 60000 }).catch(() => failures.push(`the search for ${JSON.stringify(words)}, words of a Czech summary, does not find its algorithm`));
+  // a word finds its algorithm in another case, also without its accents, and the form that was typed comes first
+  const shown = (want) => found.waitForFunction(([id, w]) => {
+    const cards = [...document.querySelectorAll('main [data-gallery-card]')].filter((c) => c.checkVisibility());
+    const here = cards.some((c) => c.getAttribute('data-gallery-card') === id);
+    return here === w && { first: cards[0]?.innerText ?? '' };
+  }, ['heapsort', want], { timeout: 60000 }).then((h) => h.jsonValue(), () => null);
+  for (const word of CASES) {
+    await found.locator(SEARCH).first().fill('union-find'); // another list, so the one judged is this word's own
+    if (!await shown(false)) failures.push('the search for "union-find" shows heapsort');
+    await found.locator(SEARCH).first().fill(word);
+    const list = await shown(true);
+    if (!list) failures.push(`the search for "${word}" does not find Řazení haldou`);
+    else if (word === CASES[0] && !/halda/i.test(list.first)) failures.push(`the search for "${word}" begins with "${list.first.slice(0, 80)}", another case of the word`);
+  }
   await flush(found);
   await found.close();
   if (!(await early('#/p/dijkstra?seed=7', '', OVER_MS)).texts.length) failures.push('the negative control was not refused: words later than the page waits, and no English was seen');

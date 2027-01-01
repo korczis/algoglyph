@@ -456,6 +456,38 @@ describe('the summaries of the algorithms', () => {
     expect(search(ENTRIES, 'hald').map((x) => x.id).sort()).toEqual(['bubble-sort', 'dijkstra']);
     tellSummaries(Object.fromEntries(ids.map((id, i) => [id, was[i]])));
   });
+  it('are found on a Czech page in the other cases of a word, and on an English page as they were', async () => {
+    const { overlay, readLocale } = await import(String('../scripts/lib/site-i18n.mjs'));
+    const wide = globalThis as { __ALGOGLYPH_OVERLAY__?: unknown };
+    wide.__ALGOGLYPH_OVERLAY__ = overlay(readLocale('.', 'cs'));
+    vi.resetModules();
+    const C = await import('../src/core/catalogue').finally(() => { delete wide.__ALGOGLYPH_OVERLAY__; });
+    const found = (q: string) => C.search(C.ENTRIES, q, 'cs').map((x) => x.id);
+    expect(['halda', 'fronta', 'haldou', 'kopirovani', 'a', 'stromy', 'binarniho'].map(C.stem)).toEqual(['hald', 'front', 'hald', 'kopirovan', 'a', 'strom', 'binarn']);
+    // heapsort is Řazení haldou, binary-heap Prioritní fronta v binární haldě
+    for (const q of ['halda', 'HALDA', 'haldami']) expect(found(q)).toEqual(expect.arrayContaining(['heapsort', 'binary-heap']));
+    const title = (w: RegExp) => C.ENTRIES.filter((x) => w.test(x.title)).map((x) => x.id);
+    expect(title(/fronty/i).length).toBeGreaterThan(0);
+    expect(found('fronta')).toEqual(expect.arrayContaining(title(/fronty/i)));
+    expect(title(/stromy/i).length).toBeGreaterThan(0);
+    expect(found('strom')).toEqual(expect.arrayContaining(title(/stromy/i)));
+    expect(found('stromy')).toEqual(expect.arrayContaining(title(/strom(?![\p{L}])/iu)));
+    expect(found('razenim')).toContain('heapsort'); // typed without diacritics, in a case no title has
+    // the form that was typed first, then its other cases, then what only the tags or the summary say
+    const titles = C.search(C.ENTRIES, 'halda', 'cs').map((x) => (/(?<!\p{L})halda/iu.test(x.title) ? 0 : /(?<!\p{L})hald/iu.test(x.title) ? 1 : 2));
+    expect(titles).toEqual([...titles].sort()); expect(new Set(titles).size).toBe(3);
+    // no other word: letters swapped, a word inside another, one word of two that no text has, an ending that is no case
+    for (const q of ['hlada', 'chalda', 'halda qqq', 'haldovitost']) expect(found(q)).toEqual([]);
+    expect(found('halda')).not.toContain('bubble-sort');
+    // an English page compares the words as they stand
+    expect(C.search(C.ENTRIES, 'haldami', 'en')).toEqual([]);
+    expect(search(ENTRIES, 'heape')).toEqual([]);
+    // and what comes with the summaries is found by its stems as well
+    expect(found('zlutoucky')).toEqual([]);
+    const was = C.entry('dijkstra')!.summary;
+    C.tellSummaries({ dijkstra: 'Řídí se frontou.' }); expect(found('fronta')).toContain('dijkstra');
+    C.tellSummaries({ dijkstra: 'Žlutoučkého koně.' }); expect(found('žlutoučký')).toEqual(['dijkstra']); C.tellSummaries({ dijkstra: was });
+  }, 120000);
   it('are in the build whole, each in the list and with its page, and not at the start', async () => {
     const V: { localeFiles: (r: string, l: string) => Map<string, string> } = await import(String('../scripts/lib/vite-locales.mjs'));
     const F = V.localeFiles('.', 'cs');
