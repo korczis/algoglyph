@@ -3,8 +3,8 @@
 # One entry per lab, and only data: adding a lab for a tool in CERTIFIED
 # (scripts/lib/mcp-certificates.mjs) is an entry here, never markup. What is not here is derived:
 #   - the tool's checker, generator, prediction and lies: CERTIFIED[tool]
-#   - the plate, its IDE page and its algorithm folder: the capability id's last segment, when the
-#     catalogue has a live entry of that id (scripts/lib/certified-labs.mjs `links`)
+#   - the plate, its IDE page and its algorithm folder: the entry the capability names in
+#     public/capabilities.json, when it is live (scripts/lib/certified-labs.mjs `links`)
 #   - every number the lab and the evaluation show: docs/evidence/certified-labs.json, written by
 #     scripts/lab-evidence.mjs from the lab module on every commit and refused when stale (--check)
 #

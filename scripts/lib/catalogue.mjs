@@ -461,11 +461,11 @@ export function readCapabilities(file, errors, needed) {
 
 /**
  * An entry names the capability its plate computes with, and in `also_calls` any other the plate
- * calls. The manifest the runtime writes (`just capabilities`) must hold each and list the entry
+ * calls; in `also_served` one that computes the entry although its plate does not call it. The manifest the runtime writes (`just capabilities`) must hold each and list the entry
  * back, and every entry the manifest lists must name it.
  */
 export function checkCapabilities(entries, capabilities, errors) {
-  const named = (e) => [e.capability, ...(e.also_calls ?? [])].filter(Boolean);
+  const named = (e) => [e.capability, ...(e.also_calls ?? []), ...(e.also_served ?? [])].filter(Boolean);
   for (const e of entries) {
     if (e.also_calls?.length && !e.capability) errors.push(`${e.file}: also_calls needs a capability to stand beside`);
     for (const id of named(e)) {
@@ -590,6 +590,7 @@ export function loadCatalogue(root, { code = true } = {}) {
       motivation: fm.motivation ?? '', order: Number.isFinite(fm.order) ? fm.order : null,
       capability: fm.capability ?? null,
       ...(fm.also_calls ? { also_calls: fm.also_calls } : {}),
+      ...(fm.also_served ? { also_served: fm.also_served } : {}),
       aliases: fm.aliases ?? [], pedagogy: fm.pedagogy ?? null, algorithm: fm.algorithm ?? null,
       bounds: fm.bounds ?? null, experiments: fm.experiments ?? [], claims: fm.claims ?? [], data: fm.data ?? [],
       declared: [

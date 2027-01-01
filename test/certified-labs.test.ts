@@ -46,6 +46,9 @@ describe('the spec', () => {
     expect(problem((s) => { s.labs[0].presets = []; })).toContain('lab dijkstra: no presets');
     expect(problem((s) => { s.labs[0].claim = ' '; })).toContain('lab dijkstra: no claim');
     expect(problem(() => {}, new Set(['euclid-gcd']))).toContain('lab dijkstra: no live plate dijkstra for algoglyph.graph.dijkstra');
+    // the link is what the registry names, never the last segment of the id
+    const unlinked = capabilities.map((c: any) => (c.id === 'algoglyph.graph.dijkstra' ? { ...c, catalogue: [] } : c));
+    expect(checkSpec(spec, unlinked, live)).toEqual(['lab dijkstra: algoglyph.graph.dijkstra names no catalogue entry']);
     expect(checkSpec({ labs: [] }, capabilities)).toEqual(['the spec has no labs']);
     expect(() => resolveLabs({ labs: [] }, capabilities)).toThrow(/no labs/);
   });

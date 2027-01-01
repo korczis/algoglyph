@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import { entryTools, folderTools, judgeFolders, overCeilings, parseReasons, toolName, withOwed } from './lib/algorithm-tools.mjs';
+import { entryTools, folderTools, judgeFolders, overCeilings, parseReasons, toolName, toolTargets, withOwed } from './lib/algorithm-tools.mjs';
 import { readOwed } from './lib/algo-complete.mjs';
 import { callableAt, callableOf, callableRefusal, defaultBase } from './lib/callable.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
@@ -100,12 +100,12 @@ function rowsOf(model, capabilities, fm, lm) {
   for (const src of cfg.rows) {
     if (src.kind === 'capabilities') {
       for (const c of capabilities) {
-        const slug = c.id.replace(/^algoglyph\./, '');
-        const ids = [...new Set([...(c.catalogue ?? []), slug.split('.').pop()])];
+        // its entries are those the registry names, never one with a similar name
+        const ids = [...new Set(toolTargets(c).map((t) => t.id))];
         const entries = ids.map((i) => byId.get(i)).filter(Boolean);
         // a capability that runs a comparison lab has that lab's page, summary and budget suite
         const lab = model.labs.find((l) => l.id === c.cell?.origin?.lab);
-        out.push({ id: c.id, kind: 'capability', title: c.title, keys: [...ids.flatMap(spellings), c.id], entries,
+        out.push({ id: c.id, kind: 'capability', title: c.title, keys: [...ids.flatMap(spellings), c.id, toolName(c.id)], entries,
           capability: c, lab, wing: lab ? 'labs' : entries[0]?.path?.[0] ?? null, folder: folderOf.get(c.id) ?? null });
       }
     } else if (src.kind === 'labs') {

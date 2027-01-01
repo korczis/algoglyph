@@ -630,10 +630,13 @@ claude mcp add algoglyph -- "$PWD/target/release/algoglyph" capabilities mcp
 claude mcp list            # algoglyph: …/target/release/algoglyph capabilities mcp - ✔ Connected
 ```
 
-In Claude Code the tools are `algoglyph_workflow_search` (the catalogue), `_interpret` (a
-sentence to the normalised intent), `_plan` (intent and input to the validated DAG with its
-reasons) and `_run` (a plan and its input to every node's output), plus one tool per step
-(`algoglyph_graph_dijkstra`, …). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
+In Claude Code the tools are `algoglyph_workflow_search` (the catalogue),
+`algoglyph_workflow_interpret` (a sentence to the normalised intent), `algoglyph_workflow_plan`
+(intent and input to the validated DAG with its reasons) and `algoglyph_workflow_run` (a plan and
+its input to every node's output), plus one tool per step: `algoglyph_graph_import-csv`,
+`algoglyph_graph_dijkstra` (entry `dijkstra`) and `algoglyph_graph_astar` (entry `a-star-search`).
+The cited works have two tools of their own, `algoglyph_sources_list` and `algoglyph_sources_get`
+(one work with its chapters). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
 `{"kind":"csv","text":"from,to,cost\n…"}` or a typed graph `{"kind":"graph","graph":{"edges":[…]}}`.
 A fixture and a CSV are an `EdgeTable`, a typed graph a `WeightedDigraph`; a step's tool offers
 in its `inputSchema` only the kinds its port reads (`import-csv`: a fixture or a CSV; `dijkstra`

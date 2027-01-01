@@ -37,6 +37,8 @@ export interface Entry {
   capability: string | null;
   /** The other capabilities the plate calls; absent when there are none. */
   also_calls?: string[];
+  /** The capabilities that compute the entry although its plate does not call them; absent when there are none. */
+  also_served?: string[];
   summary: string;
   notes: string[];
   /** Entries this one names as related, and the entries that name it (derived). */
