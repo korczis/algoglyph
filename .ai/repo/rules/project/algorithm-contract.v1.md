@@ -42,6 +42,10 @@ capability and the gate read.
   (an unknown field, the operation limit) names none. A stale row is refused, and so is a `throw`
   of a package with several preconditions that no refused request of `tests/requests.json` reaches.
   `config/unnamed-preconditions.txt` lists the packages that were on their way to the trunk then.
+- **A new package brings a refused request** (issue #56). `cases.json` has at least one `refused`
+  request; `config/without-refused-requests.txt` lists the packages without one and only shrinks:
+  `node scripts/contract.mjs --base <rev>` refuses an id that the commit did not list, and
+  `npm run contract` takes out a package that has one now (`scripts/lib/refused-requests.mjs`).
 - **Every id is real.** A validator, oracle, property or adapter id must exist in
   `src/contract/registry.mjs`; an unknown id is a schema error, not a wish.
 - **Discovered, not listed (ADR 0032).** Registry entries live in `src/contract/<id>.mjs`;
@@ -84,5 +88,5 @@ are refused, in a real browser by ENFORCED by `scripts/graph-route-check.mjs`.
 # Verification
 
 `node scripts/contract.mjs` and `--negative-control` in `npm run verify` and CI;
-`npx vitest run test/contract.test.ts test/contract-gate.test.ts test/refusals.test.ts`; the browser gate's `contract`
+`npx vitest run test/contract.test.ts test/contract-gate.test.ts test/refusals.test.ts test/refused-requests.test.ts`; the browser gate's `contract`
 section (`node scripts/audit-ui.mjs --only contract`).

@@ -3,6 +3,8 @@
 //
 //   node scripts/contract.mjs                    judge every contract: schema, registry ids, the package,
 //                                                the derived README, the cases, the Lean file, contract.json
+//   node scripts/contract.mjs --base <rev>       the same, and the packages without a refused request are
+//                                                none that <rev> did not list (lib/refused-requests.mjs)
 //   node scripts/contract.mjs --write            compile algorithms/<id>/contract.json (npm run contract) and the
 //                                                link from a refusal to the precondition it breaks (lib/refusals.mjs)
 //   node scripts/contract.mjs --negative-control refuse each planted defect, on copies (run in verify and CI)
@@ -16,11 +18,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { ALGORITHMS, committed, compile, contractedIds, MODULES_FILE, modulesSource, negativeControls, verify, writeCaseTheorems } from './lib/contract.mjs';
 import { REFUSALS, refusalControls, refusalErrors, writeRefusals } from './lib/refusals.mjs';
+import { shrinkWithout, WITHOUT, withoutControls, withoutErrors } from './lib/refused-requests.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const say = (m) => console.log(`contract: ${m}`);
 const fail = (m, code = 1) => { console.error(`contract: ${m}`); process.exit(code); };
+const at = args.indexOf('--base');
+const base = at < 0 ? null : args.splice(at, 2)[1];
+if (at >= 0 && !base) fail('--base needs a commit', 2);
 if (args.some((a) => !['--write', '--negative-control', '--check'].includes(a))) fail(`unknown argument ${args.join(' ')}`, 2);
 
 const ids = contractedIds(ROOT);
@@ -48,18 +54,20 @@ if (args.includes('--write')) {
   if (bad) fail(`${bad} contract(s) did not compile`);
   const { rows, pruned, errors } = writeRefusals(ROOT);
   say(`wrote ${REFUSALS} (${Object.keys(rows).length} package(s))${pruned.length ? `; no longer waiting: ${pruned.join(', ')}` : ''}`);
+  const brought = shrinkWithout(ROOT);
+  if (brought.length) say(`${WITHOUT}: took out ${brought.join(', ')}`);
   if (errors.length) { for (const e of errors) console.error(`  ${e}`); fail(`${errors.length} refusal(s) without a precondition`); }
 } else if (args.includes('--negative-control')) {
   if (!ids.length) fail('no contract to plant a defect in');
   const results = ids.flatMap((id, i) => negativeControls(ROOT, id, { global: i === 0 }));
-  const planted = refusalControls(ROOT);
+  const planted = [...refusalControls(ROOT), ...withoutControls(ROOT)];
   results.push(...planted);
   for (const r of results) say(`${r.refused ? 'ok     ' : 'FAILED '} ${r.name}`);
   const bad = results.filter((r) => !r.refused);
   if (bad.length) { for (const b of bad) console.error(`  ${b.name}: ${b.errors.join(' | ') || 'not refused'}`); fail(`${bad.length} control(s) not refused`); }
-  say(`${results.length - ids.length - 1} planted defect(s) refused across ${ids.length} package(s)`);
+  say(`${results.length - ids.length - 2} planted defect(s) refused across ${ids.length} package(s)`);
 } else {
-  const errors = [...verify(ROOT), ...refusalErrors(ROOT)];
+  const errors = [...verify(ROOT), ...refusalErrors(ROOT), ...withoutErrors(ROOT, base)];
   if (errors.length) { for (const e of errors) console.error(`  ${e}`); fail(`${errors.length} refusal(s)`); }
   say(`${ids.length} contract(s) hold: ${ids.join(', ')}`);
 }
