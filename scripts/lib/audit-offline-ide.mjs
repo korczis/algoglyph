@@ -2,7 +2,8 @@
 // record never read, and a file of a read record never opened. Each says what it waits for in the
 // reader's language, is asked for once the network is back and not before, and then opens by itself;
 // no tab shows another file's text or an empty one under its name meanwhile. With a network, a file
-// that cannot be read is named, until another file is opened. Part of the browser gate's `ways`
+// that cannot be read is named, until another file is opened; one request that is lost or never answered
+// is made again. Part of the browser gate's `ways`
 // section (scripts/lib/audit-ways.mjs), whose page has no service worker.
 
 const WAIT = 60000;
@@ -96,12 +97,18 @@ export async function auditOfflineIde({ p, base, id, other, where, fail }) {
   await p.waitForTimeout(SETTLED);
   if (asked.length) fail(where, `an IDE that was left still reads ${asked[0]}`);
 
-  // with a network, what cannot be read is named: only the lack of one is waited out
+  // with a network, what cannot be read is named, here still in Czech: only the lack of one is waited out
   await p.route('**/sources/files/**/*.lean', (r) => r.abort());
   await p.evaluate((h) => { location.hash = h; }, `#/ide/${id}`);
   await file(unopened[0]).click({ timeout: WAIT });
   const notice = '[data-ide-error-notice]:not(.hidden)';
-  if (!(await until((s) => /^Could not read \S+\.lean: /.test(document.querySelector(s)?.textContent ?? ''), notice))) fail(where, 'a file that cannot be read is not named');
+  if (!(await until((s) => /^Nepodařilo se načíst \S+\.lean: /.test(document.querySelector(s)?.textContent ?? ''), notice))) fail(where, 'a file that cannot be read is not named');
+  await p.unroute('**/sources/files/**/*.lean');
+  await p.locator('[data-ide-again]').click();
+  if (!(await loaded(unopened[0]))) fail(where, 'a file does not open when it is read again');
+  await p.route('**/sources/files/**/*.lean', (r) => r.abort());
+  await file(unopened[1] ?? unopened[0]).click();
+  await until((s) => document.querySelector(s), notice);
   const [script] = await p.$$eval('[data-ide-file$=".rhai"]', (all) => all.map((n) => n.dataset.ideFile));
   await file(script).click();
   if (!(await until((s) => !document.querySelector(s), notice))) fail(where, 'the error of one file stays over the next');
@@ -115,12 +122,47 @@ export async function auditOfflineIde({ p, base, id, other, where, fail }) {
   // another plate from here on: what the page has read once it does not ask for again
   await p.route(`**/sources/plates/${other}.json`, (r) => r.abort());
   await visit(other);
-  if (!(await named(`^No sources for ${other}: `))) fail(where, 'a plate whose record cannot be read is not named');
+  if (!(await named(`^Kód pro ${other} se nepodařilo načíst: `))) fail(where, 'a plate whose record cannot be read is not named');
   await p.unroute(`**/sources/plates/${other}.json`);
-  // one lost answer costs nothing
+  // one request of any file the IDE reads, lost or never answered, costs time and not the contract
+  const ready = '[data-ide-contract][data-contract-ready="true"]';
+  for (const [what, glob, lose] of [
+    ['record that is lost', '**/sources/plates/*.json', true],
+    ['list of names that is never answered', '**/sources/names.json', false], ['script that is never answered', '**/sources/files/**/*.rhai', false],
+    ['lab that is never answered', '**/assets/algoglyph_lab-*.wasm', false], ['lab script that is never answered', '**/assets/worker-*.js', false],
+  ]) {
+    let n = 0;
+    const once = (r) => (n++ ? r.fallback() : lose ? r.abort() : undefined);
+    await p.route(glob, once);
+    await visit(other);
+    if (!(await until((s) => document.querySelector(s), ready))) fail(where, `no contract after one ${what}`);
+    if (n !== 2) fail(where, `a ${what} was asked for ${n} times`);
+    await p.unroute(glob, once);
+  }
+  // a lab whose script never runs is given up after the second: the panel opens and its runs say why
+  await p.route('**/assets/worker-*.js', () => undefined);
+  await visit(other);
+  if (!(await p.waitForSelector(ready, { timeout: 2 * WAIT }).then(() => true, () => false))) fail(where, 'a lab that never starts keeps the contract away');
+  await p.unroute('**/assets/worker-*.js');
+
+  // what is never answered at all, or always lost, is named in the reader's language, with a button that reads it again
+  const again = p.locator('[data-ide-again]');
+  for (const [dir, says, label, silent] of [['', `No sources for ${other}: no answer`, 'Try again', () => undefined], ['cs/', `Kód pro ${other} se nepodařilo načíst: `, 'Zkusit znovu', (r) => r.abort()]]) {
+    await p.route(`**/sources/plates/${other}.json`, silent);
+    await p.goto('about:blank');
+    await p.goto(`${base}${dir}#/ide/${other}`, { waitUntil: 'load' });
+    await network(true);
+    if (!(await named(`^${says}`))) { fail(where, `${dir}: a record that is never answered is not named`); return; }
+    if (!(await again.textContent()).includes(label)) fail(where, `${dir}: the button says "${await again.textContent()}"`);
+    await p.unroute(`**/sources/plates/${other}.json`, silent);
+    await again.click();
+    if (!(await until((s) => document.querySelector(s), ready))) fail(where, `${dir}: the IDE does not open when its record is read again`);
+  }
+  await p.goto('about:blank');
+  await p.goto(`${base}#/`, { waitUntil: 'load' });
+  await network(true);
   let lost = 0;
   await p.route('**/sources/files/**/*.rhai', (r) => (lost++ ? r.continue() : r.abort()));
-  const ready = '[data-ide-contract][data-contract-ready="true"]';
   await visit(other);
   if (!(await until((s) => document.querySelector(s), ready))) fail(where, 'the contract does not open after one lost answer');
   if (lost !== 2) fail(where, `a script whose first answer was lost was asked for ${lost} times`);
@@ -132,6 +174,13 @@ export async function auditOfflineIde({ p, base, id, other, where, fail }) {
   await p.reload({ waitUntil: 'load' });
   if (!(await named('^Could not read \\S+/contract\\.json: '))) { fail(where, 'a contract that cannot be read is not named'); return; }
   await p.unroute('**/assets/contract-*.js');
-  await p.locator('[data-ide-file$=".rhai"]').first().click();
-  if (!(await until((s) => document.querySelector(s), ready))) fail(where, 'the contract does not come with the script opened again');
+  await again.click();
+  if (!(await until((s) => document.querySelector(s), ready))) fail(where, 'the contract does not come when it is read again');
+  // a part of the page that is never answered: the browser does not ask for it twice, the page opened anew does
+  await p.route('**/assets/contract-*.js', () => undefined);
+  await p.reload({ waitUntil: 'load' });
+  if (!(await named('^Could not read \\S+/contract\\.json: no answer'))) { fail(where, 'a contract that is never answered is not named'); return; }
+  await p.unroute('**/assets/contract-*.js');
+  await again.click();
+  if (!(await until((s) => document.querySelector(s), ready))) fail(where, 'the contract does not come with the page opened anew');
 }

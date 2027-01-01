@@ -38,6 +38,12 @@ export const AWAY = {
   },
 };
 
+/** Said when a record or a file cannot be read although there is a network, and on the button that reads it again. */
+export const LOST = {
+  en: { record: (id: string, why: string) => `No sources for ${id}: ${why}`, file: (path: string, why: string) => `Could not read ${path}: ${why}`, silent: 'no answer', again: 'Try again' },
+  cs: { record: (id: string, why: string) => `Kód pro ${id} se nepodařilo načíst: ${why}`, file: (path: string, why: string) => `Nepodařilo se načíst ${path}: ${why}`, silent: 'bez odpovědi', again: 'Zkusit znovu' },
+};
+
 /** Mount the shell for plate `id` into `host`; null when the plate has no package or the fetch fails. */
 export async function mountTryShell(host: HTMLElement, opts: TryOptions): Promise<Shell | null> {
   const rhai = tryPackage(opts.id);

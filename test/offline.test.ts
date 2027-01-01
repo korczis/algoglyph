@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
-  adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, FILL, fill, FILL_WIDTH, installTooHeavy, KEPT, LAZY, NETWORK_FIRST, NETWORK_TIMEOUT_MS,
+  adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, FILL, fill, FILL_WIDTH, heard, installTooHeavy, KEPT, LAZY, NETWORK_FIRST, NETWORK_TIMEOUT_MS,
   precache, precacheList, prune, registerOffline, reloadOnStaleChunk, respond, shellList, SKIP_WAITING,
   STALE_CHUNK_GUARD_MS, STALE_CHUNK_KEY, staleCaches, steady, strategy, SW_FILE, TRIES,
   type CacheLike, type Container, type Offline, type Registration, type StorageLike,
@@ -51,7 +51,7 @@ async function installed(o: Offline, files: readonly string[]): Promise<void> {
 }
 const down = () => Promise.reject(new TypeError('Failed to fetch'));
 // a plain object: the Request constructor refuses mode 'navigate', which only a browser creates
-const get = (url: string, mode = 'cors') => ({ url, method: 'GET', mode }) as unknown as Request;
+const get = (url: string, mode = 'cors') => (mode === 'cors' ? new Request(url) : { url, method: 'GET', mode } as unknown as Request);
 const text = async (p: Promise<Response> | null) => (p ? (await p).text() : null);
 
 describe('the precache list is derived from the build output', () => {
@@ -167,6 +167,29 @@ describe('a first visit installs the shell, and the rest follows', () => {
     await expect(steady(silent, 0, 5)).rejects.toThrow('no answer in 5 ms');
     expect(silent).toHaveBeenCalledTimes(TRIES);
     expect((await steady(async () => new Response('', { status: 503 }), 0)).status).toBe(503);
+  });
+
+  it('asks again only after a silence: a failure is told at once, and the last silence too', async () => {
+    const never = (s: AbortSignal) => new Promise<Response>((_, no) => { s.addEventListener('abort', () => no(s.reason as Error)); });
+    let n = 0;
+    expect(await (await heard((s) => (++n < 2 ? never(s) : Promise.resolve(new Response('ok'))), 5)).text()).toBe('ok');
+    const fails = vi.fn(down);
+    await expect(heard(fails, 5)).rejects.toThrow('Failed to fetch');
+    expect(fails).toHaveBeenCalledTimes(1);
+    const silent = vi.fn(never);
+    await expect(heard(silent, 5)).rejects.toThrow('no answer in 5 ms');
+    expect(silent).toHaveBeenCalledTimes(TRIES);
+  });
+
+  it('a file whose first request is never answered reaches the page that asked, and is kept', async () => {
+    let n = 0;
+    const { o, caches } = offline((req) => (++n < 2
+      ? new Promise((_, no) => { req.signal.addEventListener('abort', () => no(req.signal.reason as Error)); })
+      : Promise.resolve(new Response('net'))));
+    o.answer = 5;
+    expect(await text(respond(o, get(at('assets/contract-1a.js'))))).toBe('net');
+    expect(caches.store.get(o.cache)!.get(at('assets/contract-1a.js'))).toBe('net');
+    expect(n).toBe(2);
   });
 
   it('names what the server refused, keeps no error page, and goes on to the next file', async () => {

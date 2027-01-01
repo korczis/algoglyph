@@ -851,7 +851,9 @@ and its sources, and every link and badge on the way is derived when the site is
   `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`), but for
   `sources/names.json`, which every livebook reads (`KEPT`). Without a network, a record or a file never
   read says so in the reader's language, in the IDE as in a plate's shell, and opens by itself once the
-  network is back (`src/core/reach.ts`).
+  network is back (`src/core/reach.ts`). With a network, a request that is lost or stays without an
+  answer for 15 s is made once more, by the page, by the lab's worker and by the service worker; what
+  then still does not come is named, with a button that reads it again.
 - **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
   file whose header names its generator is derived, a tool file is derived by
   `scripts/lib/vite-mcp-routes.mjs`, a listing is WASM, the plate as the tab runs it is dynamic,

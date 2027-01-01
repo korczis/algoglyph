@@ -22,6 +22,7 @@ import { faultRange, formatEditor, rhaiAssist, type Analysis, type Ask } from '.
 import codeDocs from 'virtual:code-docs';
 import { LANG } from '../core/base';
 import { CATALOGUE, entry } from '../core/catalogue';
+import { ANSWER_MS, heard } from '../core/offline';
 import { readInReach } from '../core/reach';
 import { RHAI_KEYWORDS } from '../livebook/editor';
 import { loadContract } from '../contract/load';
@@ -34,7 +35,7 @@ import { diagramHtml, relationsDiagram } from './markdown';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
 import { docLang, ideQueryString, localeDocs, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
 import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
-import { AWAY } from './try';
+import { AWAY, LOST } from './try';
 import { mountJsonView, type JsonView } from '../ui/json-view';
 import { enhanceBlocks, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
 import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
@@ -166,6 +167,12 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   window.addEventListener('keydown', onKey);
 
   const fail = (text: string) => { notice.textContent = text; notice.classList.remove('hidden'); };
+  /** What could not be read, and a button that reads it again. */
+  const failRead = (kind: 'record' | 'file', what: string, err: unknown, again: () => void) => {
+    const why = err instanceof Error ? err.message : String(err);
+    fail(LOST[LANG][kind](what, /^no answer in /.test(why) ? LOST[LANG].silent : why));
+    notice.append(' ', h('button', { type: 'button', class: `${BTN} min-h-11! ml-2`, 'data-ide-again': '', onclick: () => { notice.classList.add('hidden'); again(); } }, LOST[LANG].again));
+  };
   const sayAway = (why: 'record' | 'file' | null) => { away.textContent = why ? AWAY[LANG][why] : ''; away.classList.toggle('hidden', !why); };
 
   // ---------- the editor ----------
@@ -307,14 +314,10 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   }
 
   // ---------- opening a file ----------
-  /** A file's text; a request that fails is made once more, so one lost answer costs the reader nothing. */
   async function fetchText(f: SourceFile, waiting: () => void): Promise<string> {
-    const ask = async () => {
-      const r = await readInReach(new URL(f.url, base).href, alive.signal, waiting);
-      if (!r.ok) throw new Error(`${f.url}: HTTP ${r.status}`);
-      return r.text();
-    };
-    return ask().catch(ask);
+    const r = await readInReach(new URL(f.url, base).href, alive.signal, waiting);
+    if (!r.ok) throw new Error(`${f.url}: HTTP ${r.status}`);
+    return r.text();
   }
   async function runtimeText(): Promise<string> {
     const { loadPlate } = await import('../registry');
@@ -377,7 +380,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       } catch (err) {
         if (alive.signal.aborted || active !== t) return;
         sayAway(null);
-        fail(`Could not read ${path}: ${err instanceof Error ? err.message : String(err)}`);
+        failRead('file', path, err, () => void open(path));
         return;
       }
     }
@@ -695,10 +698,10 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     } catch (err) {
       if (alive.signal.aborted) return;
       sayAway(null);
-      fail(`No sources for ${opts.id}: ${err instanceof Error ? err.message : String(err)}`);
+      failRead('record', opts.id, err, () => void load());
       return;
     }
-    const n = await fetch(new URL(NAMES_FILE_PATH, base).href, { signal: alive.signal }).then((x) => x.json()).catch(() => ({ adrs: [], rules: [] }));
+    const n = await heard((silent) => fetch(new URL(NAMES_FILE_PATH, base).href, { signal: AbortSignal.any([alive.signal, silent]) })).then((x) => x.json()).catch(() => ({ adrs: [], rules: [] }));
     // every tool the server publishes has its page on #/mcp; without the file, those of the plates
     const tools: string[] = n.tools ?? [...new Set(Object.values(codeDocs.tools).flat())];
     names = nameIndex({ entries: CATALOGUE.entries, tools, adrs: n.adrs ?? [], rules: n.rules ?? [] });
@@ -736,6 +739,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     for (const f of sourceListeners) f();
   }
   /** What needs the script, once it is there: its examples and its contract. What cannot be read is named, and read again with the script's tab. */
+  const SILENT = new Error(LOST[LANG].silent);
   let mounting = false;
   let mounted = false;
   async function mountScript() {
@@ -743,12 +747,15 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     mounting = true;
     void loadExamples();
     await mountContract().then(() => { mounted = true; }, (err: unknown) => {
-      if (!alive.signal.aborted) fail(`Could not read algorithms/${opts.id}/contract.json: ${err instanceof Error ? err.message : String(err)}`);
+      // the browser does not ask again for a module it still waits for: only the page opened anew does
+      if (!alive.signal.aborted) failRead('file', `algorithms/${opts.id}/contract.json`, err, err === SILENT ? () => location.reload() : () => void mountScript());
     });
     mounting = false;
   }
   async function mountContract() {
-    const c = await loadContract(opts.id);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(SILENT), 2 * ANSWER_MS); });
+    const c = await Promise.race([loadContract(opts.id), late]).finally(() => clearTimeout(timer));
     if (!c || alive.signal.aborted) return;
     contract = mountContractPanel({
       contract: c,

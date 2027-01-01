@@ -60,7 +60,8 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   and is drawn later; a plate's code opens although the first request after the network came back
   fails; without a network, code and files never read here say so in English and Czech, ask for nothing
   and open by themselves once it is back, beside a plate and in the IDE, where no tab shows another file's
-  text or an empty one meanwhile; a function block with a choice and a number as input computes, and a graph with an unknown
+  text or an empty one meanwhile, and where one request that is lost or never answered does not keep the
+  contract away; a function block with a choice and a number as input computes, and a graph with an unknown
   control, a choice that is not offered or a circle is refused by name.
 
 # Failure behaviour
