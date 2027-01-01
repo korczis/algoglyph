@@ -391,7 +391,8 @@ jobs:
   # four or eight finished: in run 49688672394 all four were cut at 90 min, and in run 49732536804
   # (eight parts) six were cut and the doctrine pass took 2381-3916 s of each part. Without it a
   # part's sections took 1172-2347 s there, part 1's once-per-pass sections are now spread over the
-  # parts (the heaviest, ide in dark 1440, 1394 s), and the 90 min bound stays.
+  # parts (the heaviest, ide in dark 1440, 1509 s), and the 90 min bound stays. Twelve parts since
+  # job 164491111105: part 1 of eight took 89 min on a slow runner and its last step was cut.
   # On a pull request two of these parts and three of the doctrine parts run at a time, so one run
   # holds at most 5 of the account's hosted runners. Without the bound a run asked for 24: on
   # 2026-12-25 at 09:13Z the account ran 20 jobs, 9 of them from here with 39 more queued, and other
@@ -404,9 +405,9 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: ${{ github.event_name == 'pull_request' && 2 || 8 }}
+      max-parallel: ${{ github.event_name == 'pull_request' && 2 || 12 }}
       matrix:
-        shard: ${{ fromJSON((inputs.runner || 'ubuntu-latest') == 'ubuntu-latest' && '[1, 2, 3, 4, 5, 6, 7, 8]' || '[1]') }}
+        shard: ${{ fromJSON((inputs.runner || 'ubuntu-latest') == 'ubuntu-latest' && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]' || '[1]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -432,7 +433,8 @@ jobs:
           fi
           node scripts/audit-ui.mjs --skip doctrine --shard "$SHARD" --screenshots "$RUNNER_TEMP/screenshots"
       - name: Reference cases of every contracted package, certified in a real browser (ADR 0032)
-        if: matrix.shard == 1
+        # the last part: the first carries the longest section, the IDE's
+        if: matrix.shard == strategy.job-total
         env:
           AUDIT_COVERAGE: ${{ runner.temp }}/v8
         run: |
