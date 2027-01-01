@@ -4,7 +4,8 @@ import algorithms.«foucault-pendulum».algorithm
 # The Foucault pendulum, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/foucault-pendulum/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `ends_sound` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_request`: Ends [0.2, 0, 0, 0] 2.6 (0.165) 0.1 40 [-0.092452288738313, 0.058274704606828, 0.34402742955367, -0.266945204233909] 1e-12

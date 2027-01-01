@@ -4,7 +4,8 @@ import algorithms.«ach-matrix».algorithm
 # Analysis of competing hypotheses, the scores and rankings of the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/ach-matrix/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_one_item`: (List.range 2).map (score (List.zipWith item [2] [[0, -1]])) = [0, 2] ∧ [0, 1].map (position 2 (score (List.zipWith item [2] [[0, -1]]))) = List.range 2

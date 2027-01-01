@@ -4,7 +4,8 @@ import algorithms.«fibonacci-sphere».algorithm
 # Fibonacci sphere layout, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/fibonacci-sphere/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_request`: (order 12 0 [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [5, 6], [6, 4], [2, 7], [7, 8], [9, 10], [10, 11], [11, 9]], searches 12 0 [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [5, 6], [6, 4], [2, 7], [7, 8], [9, 10], [10, 11], [11, 9]], examined 12 0 [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [5, 6], [6, 4], [2, 7], [7, 8], [9, 10], [10, 11], [11, 9]]) = ([0, 1, 3, 4, 2, 5, 6, 7, 8, 9, 10, 11], 2, 26)

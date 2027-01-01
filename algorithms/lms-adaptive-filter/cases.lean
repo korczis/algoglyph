@@ -4,7 +4,8 @@ import algorithms.«lms-adaptive-filter».algorithm
 # LMS adaptive filter, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/lms-adaptive-filter/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_two_weights`: Answers 2 [1, 4] [1, 0, -1, 2, 1, -1] [2, 1, -2, 3, 4, -1] [2, 1, -3, 3, 21, 3] [1, 1, 2, 2, 8, 32] [289, 155] [128, 128]

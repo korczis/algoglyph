@@ -4,7 +4,8 @@ import algorithms.«damerau-levenshtein».algorithm
 # Damerau–Levenshtein distance, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/damerau-levenshtein/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_ie_and_ei`: distance "unrestricted" "recieve" "receive" = 1

@@ -4,7 +4,8 @@ import algorithms.«connected-components».algorithm
 # Connected components, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/connected-components/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_one_vertex`: components 1 (edges []) = [0] ∧ sizes 1 (edges []) = [1]

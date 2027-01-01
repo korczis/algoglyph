@@ -4,7 +4,8 @@ import algorithms.«spectral-subtraction».algorithm
 # Spectral subtraction, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/spectral-subtraction/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_nothing_taken`: Answers 4 [0, 1] [0, 1] [3, 8, 0, 0, 5, 0, 4, -6] [4, 4, 4] [1, 1, 1] [3, 8, 0, 0, 5, 0, 4, -6] [1, 1, 1, 1, 1, 1, 1, 1]

@@ -4,7 +4,8 @@ import algorithms.«sort-tapestry».algorithm
 # Sort Tapestry, the rows of the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/sort-tapestry/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `accepted_alone` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_no_keys`: Only [] []

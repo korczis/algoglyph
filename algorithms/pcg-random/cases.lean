@@ -4,7 +4,8 @@ import algorithms.«pcg-random».algorithm
 # PCG random number generator, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/pcg-random/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_demo`: draw 42 54 0 0 6 = [2707161783, 2068313097, 3122475824, 2211639955, 3215226955, 3421331566]

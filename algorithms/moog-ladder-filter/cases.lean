@@ -4,7 +4,8 @@ import algorithms.«moog-ladder-filter».algorithm
 # Moog ladder filter, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/moog-ladder-filter/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_quarter_rate`: Answers [0, 1] [1] [1] [16, 0, 0, 0] [16, 8, 4, 2, 1, 0, 8, 8, 6, 4, 0, 0, 4, 6, 6, 0, 0, 0, 2, 4] [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

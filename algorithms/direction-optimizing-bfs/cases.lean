@@ -4,7 +4,8 @@ import algorithms.«direction-optimizing-bfs».algorithm
 # Direction-optimizing breadth-first search, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/direction-optimizing-bfs/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `reads_sound` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_site`: Certified (linksOf [[1, 2, 3], [0, 4, 5, 6], [0, 5, 7, 8], [0, 1, 2, 9], [0, 1, 2, 3, 10], [0, 1, 2, 3, 4], [0, 1, 2, 3, 11], [0, 1, 2, 3, 6], [0, 1, 2, 3, 12], [0, 1, 2, 3, 13], [0, 4, 11], [0, 6, 10], [0, 8, 14], [0, 9, 12], [0, 12, 13], [0, 14]]) 0 (label [0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, -1])
