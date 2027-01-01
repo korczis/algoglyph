@@ -60,35 +60,40 @@ browser:
   # The sections that run once per pass, each section's seconds per pass on a hosted runner, in pass
   # order [dark 390, dark 1440, light 390, light 1440]. With --shard k/n each (section, pass) runs in
   # the part with the fewest seconds placed so far, heaviest first, so no part carries them all: part 1
-  # used to, and with them it outran the job's 90 min (run 49513347253 part 1/4). Measured from the
-  # "took" lines of run 49732536804 (eight parts); a pass that run did not reach takes the same
-  # section's nearest measured pass; draw took 5 s in #133's dark 390 pass (job 153236354867), and
-  # its dark 1440 pass, with the microphone, is a bound until a run measures it.
+  # used to, and with them it outran the job's 90 min (run 49513347253 part 1/4). Each is the
+  # larger reading of the "took" lines of two runs in eight parts, 53085349131 (main 438de9ba) and the
+  # checks of 726be301; what neither run logged keeps its earlier number.
   # Every run logs these again, so they are re-measured from any run's log. A section missing here
   # is refused.
+  # dealt_s: what the sections dealt out by the item take in all four passes together, in run
+  # 53085349131. cases_s: the step after the gate in the last part. slow: how much longer the same part
+  # took on the slowest hosted runner seen (5327 s in job 164491111105, 3940 s on 726be301), which the
+  # 90 min bound cut. test/shard-plan.test.ts refuses a part count that leaves a slow runner no time.
+  dealt_s: 18900
+  cases_s: 330
+  slow: 1.35
   solo_s:
-    collection: [25, 25, 31, 20]
-    facets: [69, 197, 74, 197]
+    collection: [45, 51, 30, 44]
+    facets: [237, 572, 187, 429]
     planned: [3, 3, 3, 3]
-    draw: [10, 90, 10, 10]
+    draw: [5, 46, 8, 11]
     figures: [1, 1, 1, 1]
-    book: [16, 58, 16, 58]
-    flow: [370, 472, 388, 472]
-    # layout: with every lab's chart in both languages, measured at load 50 to 80 on a workstation until a
-    # run logs its own
-    layout: [222, 120, 105, 170]
-    offline: [143, 56, 143, 56]
-    camera: [6, 37, 12, 7]
-    # arm: a full pass measured on a developer's machine at load 90 (2026-12-22), until a hosted run logs it
-    arm: [90, 480, 90, 105]
-    workflow: [122, 64, 30, 35]
-    install: [14, 15, 18, 15]
-    landing: [165, 126, 161, 126]
-    certified: [161, 331, 161, 161]
-    ide: [227, 1394, 227, 227]
-    sources: [13, 13, 13, 13]
-    coverage: [19, 17, 19, 17]
-    json: [9, 79, 9, 9]
+    book: [43, 85, 52, 117]
+    flow: [394, 471, 344, 335]
+    # layout: with every lab's chart in both languages on top of that run, measured at load 50 to 80 on a
+    # workstation until a run logs its own
+    layout: [222, 156, 105, 170]
+    offline: [28, 29, 23, 24]
+    camera: [7, 26, 5, 6]
+    arm: [14, 174, 14, 42]
+    workflow: [25, 47, 32, 30]
+    install: [7, 7, 5, 9]
+    landing: [62, 53, 48, 100]
+    certified: [76, 100, 77, 89]
+    ide: [112, 1509, 15, 26]
+    sources: [5, 7, 9, 13]
+    coverage: [20, 14, 12, 13]
+    json: [17, 53, 22, 17]
     # targets: the phone passes only, measured at load 110 to 165 on a workstation until a run logs its own
     targets: [229, 0, 187, 0]
     # phone: the phone passes only, measured on a workstation until a run logs its own
