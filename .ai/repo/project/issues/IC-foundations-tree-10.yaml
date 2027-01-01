@@ -6,7 +6,7 @@ title: "Foundations: batch 10, the tree plates"
 slug: foundations-batch-10-tree-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: catenable-deque, fat-node-persistence, finger-tree, path-copying, rrb-vector, skew-binary-random-access-list, zipper, fenwick-tree, fischer-heun-rmq, segment-tree, backjumping, cdcl, conflict-directed-backjumping, dpll."
+objective: "Make live, each with its Rhai package: catenable-deque, fat-node-persistence, finger-tree, path-copying, reference-count-insertion, reset-reuse-destructive-update, rrb-vector, skew-binary-random-access-list, zipper, fenwick-tree, fischer-heun-rmq, segment-tree, backjumping, cdcl, conflict-directed-backjumping, dpll, variance-computation."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/tree/catenable-deque.ts
@@ -21,6 +21,12 @@ scope:
   - src/kernels/tree/path-copying.ts
   - algorithms/path-copying
   - catalogue/entries/path-copying.md
+  - src/kernels/tree/reference-count-insertion.ts
+  - algorithms/reference-count-insertion
+  - catalogue/entries/reference-count-insertion.md
+  - src/kernels/tree/reset-reuse-destructive-update.ts
+  - algorithms/reset-reuse-destructive-update
+  - catalogue/entries/reset-reuse-destructive-update.md
   - src/kernels/tree/rrb-vector.ts
   - algorithms/rrb-vector
   - catalogue/entries/rrb-vector.md
@@ -51,6 +57,9 @@ scope:
   - src/kernels/tree/dpll.ts
   - algorithms/dpll
   - catalogue/entries/dpll.md
+  - src/kernels/tree/variance-computation.ts
+  - algorithms/variance-computation
+  - catalogue/entries/variance-computation.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

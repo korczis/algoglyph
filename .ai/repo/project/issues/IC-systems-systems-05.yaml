@@ -6,15 +6,24 @@ title: "Distributed systems: batch 5, the systems plates"
 slug: distributed-systems-batch-5-systems-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: rga-sequence-crdt, sloppy-quorum-hinted-handoff, viewstamped-replication, weighted-voting-quorums, zab-atomic-broadcast, aimd, bbr-congestion-control, codel, deficit-round-robin, gcra, leaky-bucket, sliding-window-rate-limit, tcp-cubic, tcp-slow-start."
+objective: "Make live, each with its Rhai package: primary-backup, read-repair, rga-sequence-crdt, sloppy-quorum-hinted-handoff, timestamp-state-machine-replication, viewstamped-replication, weighted-voting-quorums, zab-atomic-broadcast, aimd, bbr-congestion-control, codel, deficit-round-robin, delayed-ack, fast-retransmit-recovery, gcra."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/systems/primary-backup.ts
+  - algorithms/primary-backup
+  - catalogue/entries/primary-backup.md
+  - src/kernels/systems/read-repair.ts
+  - algorithms/read-repair
+  - catalogue/entries/read-repair.md
   - src/kernels/systems/rga-sequence-crdt.ts
   - algorithms/rga-sequence-crdt
   - catalogue/entries/rga-sequence-crdt.md
   - src/kernels/systems/sloppy-quorum-hinted-handoff.ts
   - algorithms/sloppy-quorum-hinted-handoff
   - catalogue/entries/sloppy-quorum-hinted-handoff.md
+  - src/kernels/systems/timestamp-state-machine-replication.ts
+  - algorithms/timestamp-state-machine-replication
+  - catalogue/entries/timestamp-state-machine-replication.md
   - src/kernels/systems/viewstamped-replication.ts
   - algorithms/viewstamped-replication
   - catalogue/entries/viewstamped-replication.md
@@ -36,21 +45,15 @@ scope:
   - src/kernels/systems/deficit-round-robin.ts
   - algorithms/deficit-round-robin
   - catalogue/entries/deficit-round-robin.md
+  - src/kernels/systems/delayed-ack.ts
+  - algorithms/delayed-ack
+  - catalogue/entries/delayed-ack.md
+  - src/kernels/systems/fast-retransmit-recovery.ts
+  - algorithms/fast-retransmit-recovery
+  - catalogue/entries/fast-retransmit-recovery.md
   - src/kernels/systems/gcra.ts
   - algorithms/gcra
   - catalogue/entries/gcra.md
-  - src/kernels/systems/leaky-bucket.ts
-  - algorithms/leaky-bucket
-  - catalogue/entries/leaky-bucket.md
-  - src/kernels/systems/sliding-window-rate-limit.ts
-  - algorithms/sliding-window-rate-limit
-  - catalogue/entries/sliding-window-rate-limit.md
-  - src/kernels/systems/tcp-cubic.ts
-  - algorithms/tcp-cubic
-  - catalogue/entries/tcp-cubic.md
-  - src/kernels/systems/tcp-slow-start.ts
-  - algorithms/tcp-slow-start
-  - catalogue/entries/tcp-slow-start.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

@@ -1,0 +1,729 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  access-matrix-commands:
+    title: Příkazy nad přístupovou maticí
+    summary: "Modeluje ochranu jako matici práv subjektů k objektům, kterou mění jen příkazy: nejprve ověří potřebná práva a pak provedou základní operace nad buňkami."
+    of: sha256:bff54297af387934
+  accu-truth-discovery:
+    title: Hledání pravdy s přesností zdrojů a opisováním
+    summary: "Opakuje do ustálení tři odhady: které zdroje opisují, jak přesný je každý zdroj a která tvrzená hodnota je pravdivá po snížení váhy opsaných hlasů."
+    of: sha256:cfb041fa35d245b7
+  acid-attribute-bounds:
+    title: Meze spolehlivosti identifikačního atributu
+    summary: "Omezuje každé párování podle jednoho atributu: úplnost je součin konzistence a dostupnosti, přesnost shora omezuje schopnost atributu rozlišit mnoho lidí."
+    of: sha256:f335f8d1526a127d
+  active-learning-linkage:
+    title: Aktivní učení pro propojování záznamů
+    summary: Učí klasifikátor shod tak, že člověku předkládá k označení jen dvojice záznamů, kterými si je nejméně jistý, a po každém kole se přeučí.
+    of: sha256:1e19ee8145068af1
+  adaptive-misuse-detection:
+    title: Adaptivní detekce zneužití
+    summary: Učí lineární klasifikátor na textu detekčních pravidel proti neškodným událostem, takže událost podobná pravidlu vyvolá výstrahu, i když se přesné shodě vyhne.
+    of: sha256:8d7b1d1527c91f70
+  adaptive-probe-congestion:
+    title: Plánování sond se dvěma okny zahlcení
+    summary: Počet nevyřízených sond omezuje jedním oknem pro každý stroj a jedním pro skupinu; při odpovědích okna zvětší tím víc, čím jsou odpovědi vzácnější, a při zjištěné ztrátě je zmenší.
+    of: sha256:88eb606a96816a0b
+  adversary-planner-lookahead:
+    title: Plánování emulace útočníka podle odměny
+    summary: "Vybírá další krok automatického bezpečnostního cvičení: z předpokladů a účinků akcí sestaví plány, ohodnotí je váženými odměnami a po každém kroku plánuje znovu."
+    of: sha256:620166bca19abcdd
+  alarm-clustering-aoi:
+    title: Shlukování výstrah zobecňováním atributů
+    summary: Postupně zobecňuje vždy jeden atribut výstrah podle jeho hierarchie, dokud jedna zobecněná výstraha nepokryje daný počet výstrah a neukáže na jejich společnou příčinu.
+    of: sha256:78feadbdb4e79734
+  analytic-confidence-dimensions:
+    title: Tři míry analytické jistoty
+    summary: "Popisuje jistotu odhadu pravděpodobnosti třemi mírami: závislostí na apriorním názoru, rozpětím rozumných názorů a tím, jak by odhad mohla posunout nová informace."
+    of: sha256:6377901652003a73
+  assignment-scheme-predictability:
+    title: Předvídatelnost identifikátorů vydávaných popořadě
+    summary: Měří, nakolik veřejné údaje, například místo a datum vydání, zúží možnosti u identifikátoru přidělovaného popořadě, a ukazuje tak, že takové číslo není tajemství.
+    of: sha256:f9fd70382a95f7b5
+  attack-graph-model-checking:
+    title: Graf útoku symbolickým ověřováním modelu
+    summary: Sestaví graf právě těch stavů a kroků, které vedou modelovanou síť z počátku do nebezpečného stavu, jako průnik dopředné a zpětné dosažitelnosti.
+    of: sha256:9c7789052084d8a4
+  attack-surface-measure:
+    title: Měření plochy útoku
+    summary: Sčítá poměr možné škody a námahy přes metody, kanály a data dostupné zvenčí; tři výsledná čísla slouží k porovnání dvou verzí systému.
+    of: sha256:8230a85612d050ad
+  attack-tree:
+    title: Strom útoku
+    summary: Rozkládá cíl útočníka na podcíle, z nichž stačí jeden nebo jsou nutné všechny, a vlastnosti jako proveditelnost či cenu vyhodnocuje od listů ke kořeni.
+    of: sha256:749648a406bc8d54
+  audit-hash-lattice:
+    title: Hašová mřížka mezi auditními záznamy
+    summary: Stroje si navzájem zapisují aktuální hodnotu svého hašového řetězce, takže nepozorovaně přepsat jeden záznam by znamenalo přepsat všechny, které jeho hodnotu zachytily.
+    of: sha256:50246c3df084d4ec
+  authorization-sensitivity-classification:
+    title: Klasifikace oprávnění podle citlivosti
+    summary: Seskupuje zaznamenané operace postupně podle atributů a dělí každou skupinu s různými oprávněními, čímž ukáže, na kterých atributech potřebné kontroly závisejí.
+    of: sha256:87b4dfef9fe767d5
+  backtracking-dependency-graph:
+    title: Zpětný graf závislostí od místa odhalení (GraphGen)
+    summary: Jednou projde záznam událostí od nejnovější k nejstarší a ponechá ty, které mohly ovlivnit podezřelý objekt dříve, než vypršel jeho vlastní časový limit.
+    of: sha256:23ff86f986c9012b
+  belin-rubin-threshold-calibration:
+    title: Kalibrace prahu směsí vah shody
+    summary: Rozdělením vah shody proloží s pomocí označených dvojic dvousložkovou směs a z ní odečte podíl falešných shod pro každý možný práh.
+    of: sha256:75bac4aba941f084
+  best-predictor-region:
+    title: Oblast nejlepších prediktorů při chybějících datech
+    summary: Shromáždí všechny hodnoty parametrů, které by byly nejlepším prediktorem aspoň při jednom doplnění chybějících dat; výsledkem je množina místo jediného odhadu.
+    of: sha256:70e2d086a4a696e1
+  beta-bipartite-linkage:
+    title: Bayesovské párování dvou souborů záznamů
+    summary: Vzorkuje vzájemně jednoznačné vazby mezi dvěma soubory bez duplicit a volí odhad s nejmenší očekávanou ztrátou, který může sporné záznamy nechat nerozhodnuté.
+    of: sha256:6b54cb6f121d6dec
+  blackrock-permutation:
+    title: Zobecněná Feistelova permutace libovolného rozsahu (BlackRock)
+    summary: "Zamíchá čísla 0 až N-1 pro libovolné N, aniž by ukládala seznam: Feistelova kola pracují se dvěma nestejnými částmi indexu a opakují se, dokud výsledek nepadne do rozsahu."
+    of: sha256:60f292718769c462
+  blink-string-linkage:
+    title: Empirické bayesovské propojení se zkreslením řetězců
+    summary: Gibbsovým vzorkováním přiřazuje záznamy skrytým entitám; každé pole je kopie nebo zkreslení pravé hodnoty a blízké řetězce jsou pravděpodobnější zkreslení.
+    of: sha256:328f346acebe0e57
+  build-normalisation:
+    title: Normalizace sestavení
+    summary: Odstraňuje nahodilé rozdíly mezi sestaveními, třeba čas, pořadí souborů a cesty, aby stejný zdroj a nástroje daly stejné bajty, a ověří to dvojím sestavením.
+    of: sha256:169bff2d62bde786
+  burst-outage-detection:
+    title: Krátké výpadky podle odchylky od vyhlazené řady
+    summary: Hodinové počty nezachycených strojů vyhladí klouzavým oknem čtyř hodin a hodiny, jejichž reziduum přesáhne dvě směrodatné odchylky, označí za krátké výpadky.
+    of: sha256:cfaf5a77512ac950
+  canary-name-leak-test:
+    title: Kanárková jména jako detektor úniku
+    summary: Každé náhodné jméno zveřejní jen jedním kanálem, takže pozdější dotaz na ně prozradí, že někdo daný kanál čte a jak rychle.
+    of: sha256:c541c75712a03889
+  canonical-json-contract-pin:
+    title: Připnutí rozhraní otiskem kanonického tvaru
+    summary: Zapíše popis rozhraní v jednom pevném tvaru se seřazenými klíči a nástroji, spočítá otisk a rozhraní odmítne, když se otisk liší od připnutého.
+    of: sha256:6a113509a3a9317b
+  capability-and-access-lists:
+    title: Seznamy způsobilostí a seznamy řízení přístupu
+    summary: Ukládá řídkou přístupovou matici po řádcích jako způsobilosti (capabilities) domén, nebo po sloupcích jako přístupové seznamy objektů, a z obou podob rozhoduje o přístupu.
+    of: sha256:3e0b061aba46b814
+  capability-derivation-revocation:
+    title: Odvolání pomocí stromu odvozených způsobilostí
+    summary: Odvolá způsobilost (capability) tak, že projde strom zaznamenávající, co z čeho bylo odvozeno, a smaže všechny její potomky; paměť pak lze znovu použít.
+    of: sha256:f8071795c48c0c1e
+  capture-recapture-jackknife:
+    title: Odhad jackknife při nestejné zachytitelnosti (Mh-JK)
+    summary: "Odhaduje, kolik položek uniklo, když se některé hledají hůře než jiné: počet nalezených opraví metodou jackknife podle toho, kolik jich našel jen jeden nebo několik pozorovatelů."
+    of: sha256:af76272175956010
+  cargo-dependency-resolution:
+    title: Řešení závislostí s návratem a sjednocením
+    summary: "Vybírá verze balíčků, které splní všechny požadavky: kde to jde, sdílí jednu verzi v kompatibilním rozsahu, zkouší nejdřív preferované verze a při konfliktu se vrací."
+    of: sha256:75f3c3ab8772f916
+  causal-snapshot-consistency:
+    title: Test kauzální konzistence snímku paměti
+    summary: Pomocí vektorových hodin pro každou oblast paměti ověří, že snímek kopírovaný po oblastech obsahuje příčinu každého následku, který zachycuje.
+    of: sha256:dde9efdbfa4cf7cd
+  cfi-equivalence-classes:
+    title: Třídy povolených cílů nepřímých volání
+    summary: "Měří, co typová kontrola nepřímých volání ještě dovolí: funkce v tabulce seskupí podle signatury a u každého volání uvede velikost dosažitelné skupiny."
+    of: sha256:8e8adb309b9f45fd
+  chaperones-algorithm:
+    title: Algoritmus doprovodů
+    summary: "Vzorkuje rozklady s mnoha drobnými shluky: vybere dva pravděpodobně příbuzné záznamy a Gibbsovými kroky přerozděluje jen členy jejich dvou shluků."
+    of: sha256:cffb6a2ad2b414ac
+  cidr-aggregation:
+    title: Slučování prefixů do nadsítí
+    summary: Dva stejně velké sousední bloky adres se společným rodičem sloučí do jednoho s prefixem o bit kratším a opakuje to, dokud lze nějakou dvojici sloučit.
+    of: sha256:ef985654ffbdf110
+  closed-world-query:
+    title: Dotazování za předpokladu uzavřeného světa
+    summary: Co nelze dokázat, bere jako nepravdu, takže složený dotaz zodpoví průniky, sjednoceními, rozdíly a projekcemi odpovědí na jeho atomické části.
+    of: sha256:3178a16ea2b30801
+  code-coverage-criteria:
+    title: Pokrytí příkazů, rozhodnutí a podmínek
+    summary: Spustí sadu testů na programu s měřicími body a udá, jaký podíl příkazů, výsledků větvení a samostatně účinných podmínek testy prověřily.
+    of: sha256:5de841325a65ebf1
+  communal-detection:
+    title: Detekce vazeb v proudu žádostí
+    summary: Každou novou žádost hodnotí podle přibližných shod s nedávnými v klouzavém okně a vazbám známým jako běžné, například rodinným, dává menší váhu.
+    of: sha256:2682d59c98a4e0cc
+  constant-time-comparison:
+    title: Porovnání tajných hodnot v konstantním čase
+    summary: "Porovná dva stejně dlouhé řetězce bajtů: XOR každé dvojice sbírá operací OR a výsledek testuje až na konci, takže doba běhu neprozradí, kde se liší."
+    of: sha256:9251353e284cfff4
+  constraint-based-test-generation:
+    title: Generování testu, který odhalí mutanta
+    summary: Sestaví podmínky, aby vstup dosáhl změněného příkazu a změnil tam stav programu, vyřeší je a spuštěním ověří, zda se liší i výstup.
+    of: sha256:065a554ead9ea521
+  contaminated-mean-bounds:
+    title: Meze průměru z kontaminovaných dat pomocí ořezání
+    summary: "Omezí skutečný průměr, je-li vadný nejvýše známý podíl záznamů: tento podíl vynechá nejprve shora a pak zdola a pokaždé zprůměruje zbytek."
+    of: sha256:e17ff5cb72cf93c2
+  copy-detection-shared-errors:
+    title: Odhalení opisování podle společných chyb
+    summary: Z počtů společných pravdivých, společných nepravdivých a rozdílných hodnot počítá pravděpodobnost, že jeden zdroj opisuje od druhého; nejvíc váží společné chyby.
+    of: sha256:2078221c91375b6d
+  correlation-neglect-belief:
+    title: Přesvědčení při zanedbání korelace
+    summary: Porovnává racionální průměr zpráv se společným zdrojem s naivním, který tento zdroj započítá vícekrát; míru zanedbání určuje jediný parametr.
+    of: sha256:2dea9ed6c64b54e2
+  cors-preflight:
+    title: Předběžný dotaz CORS s mezipamětí
+    summary: Požadavkem OPTIONS se zeptá serveru, zda dovolí požadavek z jiného původu, který není jednoduchý, ověří metodu a hlavičky v odpovědi a povolení na omezenou dobu uloží.
+    of: sha256:a395a0e14494348e
+  critical-attack-set-greedy:
+    title: Minimální kritická množina útoků
+    summary: "Hledá druhy útoků, jejichž odstranění přeruší všechny cesty k cíli: přidává je, dokud je cíl dosažitelný, a pak vyřadí každý, který se ukáže jako zbytečný."
+    of: sha256:2649c52fe7977f7f
+  cross-protocol-liveness:
+    title: Podmíněná dosažitelnost mezi protokoly
+    summary: Tytéž stroje osloví několika protokoly najednou a sestaví tabulku, s jakou pravděpodobností stroj, který odpoví na jeden protokol, odpoví i na každý další.
+    of: sha256:82f8dbab7effbe6b
+  cryptodrop-union-indicator:
+    title: Reputační skóre se sjednocením příznaků ransomwaru
+    summary: Boduje proces podle toho, jak mění soubory uživatele, a zastaví ho dříve, jakmile zaznamená změnu typu souborů, ztrátu podobnosti i růst entropie.
+    of: sha256:46947d8e8f01d3c1
+  cvss-v2-score:
+    title: Skóre CVSS verze 2
+    summary: "Převádí slovní hodnocení zranitelnosti pevnými vahami na závažnost od 0 do 10: základní skóre, které snižují časové faktory a upravuje konkrétní prostředí."
+    of: sha256:52f9003643e38f95
+  cyclic-group-scan-order:
+    title: Průchod adresním prostorem pomocí cyklické multiplikativní grupy
+    summary: "Každou nenulovou 32bitovou adresu navštíví právě jednou v rozptýleném pořadí: opakovaně násobí primitivním kořenem modulo prvočíslo 2^32 + 15 a pamatuje si jen tři čísla."
+    of: sha256:7839028f76d35d37
+  dangling-record-search:
+    title: Hledání osiřelých záznamů DNS
+    summary: Projde řetěz překladu každého záznamu DNS až na konec a označí záznamy, jejichž cíl (propadlou doménu, opuštěnou službu či uvolněnou cloudovou adresu) by mohl získat někdo jiný.
+    of: sha256:7eec3deecf00ff12
+  data-currency-decay:
+    title: Pravděpodobnost, že uložená hodnota je stále aktuální
+    summary: Udává pravděpodobnost, že uložená hodnota stále platí, jako exponenciální pokles s jejím stářím; rychlost poklesu se odhaduje pro každý atribut zvlášť.
+    of: sha256:030e08faa9ab8c72
+  deception-capped-likelihood-ratio:
+    title: Věrohodnostní poměr omezený falešnou stopou
+    summary: "Omezuje váhu stopy, která může být s pravděpodobností q falešná či podstrčená: věrohodnostní poměr L se změní na 1 / (q + (1−q)/L) a nikdy nepřekročí 1/q."
+    of: sha256:52c5165192fc6dd7
+  designated-authority-rule:
+    title: "Pravidlo zmateného zástupce: rozhoduje určené oprávnění"
+    summary: Každý přístup programu s více oprávněními ověří jen proti tomu, které bylo pro daný objekt určeno, a odmítne ho, i kdyby ho jiné držené oprávnění dovolilo.
+    of: sha256:323cd2db56f6ddfb
+  digital-evidence-bayesian-network:
+    title: Bayesovská síť pro digitální důkazy
+    summary: Spojuje hypotézu o případu přes dílčí hypotézy s digitálními stopami, které by měla zanechat, a počítá, jak silně ji nalezené stopy podporují.
+    of: sha256:01300815da2951e4
+  diverse-double-compiling:
+    title: Dvojí překlad různými překladači
+    summary: Sestaví překladač ze zdrojového kódu přes druhý, důvěryhodný překladač a výsledek bit po bitu porovná se zkoumanou binárkou, čímž odhalí změny, které ve zdroji nejsou.
+    of: sha256:97a38d1dbb0c5070
+  dnf-blocking-rules:
+    title: Naučená blokovací pravidla v DNF
+    summary: Naučí se disjunkci krátkých konjunkcí jednoduchých porovnání, která zachová známé shodné dvojice a propustí co nejméně ostatních.
+    of: sha256:be3e25fc92d8747b
+  ecological-bounds:
+    title: Duncanovy-Davisovy meze pro čtyřpolní tabulku
+    summary: Omezí podíl výsledku uvnitř každé skupiny čtyřpolní tabulky, jsou-li známy jen řádkové a sloupcové součty, bez předpokladů o jednotlivcích.
+    of: sha256:9412d00ca3c2a95f
+  environment-fault-fuzzing:
+    title: Fuzzing prostředí ověřeného systému
+    summary: Zachytává síťová a souborová volání programu a vrací vzácné, ale přípustné chování, třeba přeházené pakety či rozdělené zápisy, a tím odhaluje mylné předpoklady důkazu.
+    of: sha256:7ee47087dc0dcbd5
+  epss-score:
+    title: Skóre EPSS logistickou regresí
+    summary: Sečte pevné váhy za výrobce, kód exploitu, štítky a logaritmus počtu odkazů a součet převede na pravděpodobnost zneužití zranitelnosti do roka od zveřejnění.
+    of: sha256:298ef0260c61abf0
+  file-signature-identification:
+    title: Určení typu souboru podle signatury
+    summary: Určí typ souboru z pevných bajtů v jeho hlavičce, přičemž bere nejdelší odpovídající signaturu, a soubor označí, když tomu přípona jména neodpovídá.
+    of: sha256:28a2fdae47659752
+  fingerprint-match-score:
+    title: Vážená shoda otisků
+    summary: Porovná pozorovaný otisk s každým vzorem test po testu, váhu shodných testů vydělí váhou všech porovnaných a vzory podle toho seřadí.
+    of: sha256:fb29b7e045e6d82c
+  forensic-image-verification:
+    title: Ověření forenzní kopie
+    summary: Porovná otisky původního média před kopírováním a po něm s otiskem kopie; tím doloží, že kopie je přesná a originál se nezměnil.
+    of: sha256:c18bc329112d1487
+  forward-secure-audit-log:
+    title: Auditní záznam s dopřednou bezpečností
+    summary: Každou položku zašifruje klíčem z vyvíjejícího se tajemství, zřetězí a autentizuje; staré tajemství smaže, takže pozdější útočník starší položky nepřečte ani nepozorovaně nezmění.
+    of: sha256:985d64ccc76314ad
+  forward-simulation-refinement:
+    title: Důkaz zjemnění dopřednou simulací
+    summary: Ověřuje, že každému kroku podrobného automatu odpovídají kroky abstraktního automatu, které zachovají vztah mezi stavy, takže podrobný automat nedělá nic zakázaného.
+    of: sha256:e22c052ccce6ef7b
+  frequency-based-match-weights:
+    title: Váhy shody podle četnosti hodnot
+    summary: Shodu v hodnotě váží logaritmem poměru její pravděpodobnosti u shodných a neshodných dvojic, takže společné vzácné jméno znamená víc než běžné.
+    of: sha256:32fe4eecd358beda
+  goal-structure-check:
+    title: Kontrola správnosti struktury cílů
+    summary: "Kontroluje bezpečnostní argument zakreslený jako graf: jen povolené vazby, žádné cykly a každá větev zakončená důkazem nebo označená jako nerozvinutá."
+    of: sha256:66e217e3a8f9fc97
+  hash-chained-log:
+    title: Záznam zřetězený hašem
+    summary: V každém řádku ukládá jeho číslo a haš předchozího řádku, takže změněný, odstraněný nebo vložený řádek přeruší řetězec hned u následujícího.
+    of: sha256:d2b9b7aee96d3ac1
+  hash-modulo-self-reference:
+    title: Otisk obsahu bez odkazů na sebe sama
+    summary: "Určí adresu podle obsahu i pro soubor, který svou adresu obsahuje: její výskyty vynuluje, spočítá otisk obsahu i s jejich pozicemi a výslednou adresu dosadí zpět."
+    of: sha256:77e9f455b65a132b
+  hash-reference-scan:
+    title: Hledání běhových závislostí podle otisků
+    summary: Najde běhové závislosti hotového sestavení tak, že v jeho souborech hledá otisky z cest vstupů, a sledováním těchto odkazů získá celý uzávěr.
+    of: sha256:45186cfaa2d3dcc4
+  high-level-scenario-graph:
+    title: Graf scénáře útoku na vysoké úrovni
+    summary: "Z auditních událostí skládá graf fází útoku: uzel přidá, když událost odpovídá pravidlu a s předchozími potřebnými fázemi ji spojují dost silné informační toky."
+    of: sha256:6e68c5b17d2a04df
+  higher-order-mutants:
+    title: Mutanti vyššího řádu
+    summary: Spojuje několik jednoduchých chyb do jednoho mutanta a ponechá ho, když ho odhalí méně testů než jeho části, takže jeden obtížný mutant nahradí několik snadných.
+    of: sha256:3a802d71097bd510
+  history-tree:
+    title: Strom historie
+    summary: Vede přírůstkový záznam ve verzovaném Merklově stromu, který umí obnovit libovolný dřívější kořen; příslušnost i soulad verzí tak mají logaritmické důkazy.
+    of: sha256:ef7b7d04ef41e6c4
+  hit-and-miss-model:
+    title: Model zásahu a chyby při zápisu
+    summary: Udává pravděpodobnost shody dvou zápisů téže hodnoty, když každý buď hodnotu zachová, nebo ji s malou pravděpodobností nahradí náhodně vybranou.
+    of: sha256:a417466bfacebd32
+  honeychecker:
+    title: Honeywords s kontrolním serverem (honeychecker)
+    summary: Uloží haš skutečného hesla mezi haše návnad a jeho pozici drží na odděleném serveru, který spustí poplach, když se někdo přihlásí návnadou.
+    of: sha256:9f4410420bd1f1ab
+  indexed-range-pick:
+    title: I-tá adresa z množiny rozsahů
+    summary: "Převede pořadové číslo na adresu, aniž by rozsahy rozepisoval: binárně hledá v prefixových součtech jejich velikostí."
+    of: sha256:c9a9a8e82475c626
+  indirect-capability-revocation:
+    title: Odvolatelné způsobilosti přes nepřímý objekt
+    summary: Uděluje přístup přes samostatný nepřímý objekt, který ukazuje na cíl; jeho zničením vlastník odvolá toto udělení i všechny jeho kopie.
+    of: sha256:4ce773da49bd224a
+  individual-uniqueness:
+    title: Pravděpodobnost, že je záznam v populaci jedinečný
+    summary: Modeluje sdružené rozdělení atributů a pravděpodobnost záznamu p převede na (1-p)^(n-1), tedy šanci, že ho mezi n lidmi nemá nikdo další.
+    of: sha256:7e076f0d22222104
+  input-addressed-store-path:
+    title: Cesta v úložišti podle vstupů sestavení
+    summary: Pojmenuje sestavenou komponentu otiskem všech jejích vstupů včetně závislostí, takže změna kterékoli z nich dá novou cestu a verze se nikdy nepřepíšou.
+    of: sha256:db4d52719ec2e54a
+  instrumental-intersection-bounds:
+    title: Průnikové meze s instrumentální proměnnou
+    summary: V každé skupině dané instrumentem spočítá meze pro nejhorší případ a udělá jejich průnik; prázdný průnik vyvrací předpoklad, že skupiny mají stejný střední výsledek.
+    of: sha256:cefa4f86cc89a001
+  integrated-ownership-no-double-count:
+    title: Integrované vlastnictví bez dvojího započtení
+    summary: Přímé i nepřímé podíly sečte pomocí inverzní matice a pak je zbaví vlivu křížového vlastnictví, aby podíly konečných akcionářů firmy daly dohromady jedničku.
+    of: sha256:2ce8be869c558896
+  interval-covariate-bounds:
+    title: Meze při intervalově známé vysvětlující proměnné a monotonii
+    summary: Omezí rostoucí regresi v daném bodě, je-li vysvětlující proměnná známa jen jako interval, pomocí průměrných výsledků intervalů ležících celé pod bodem a celé nad ním.
+    of: sha256:9ec7a7fdb274a3ca
+  isn-generation:
+    title: Počáteční sekvenční číslo z klíčovaného haše
+    summary: K hodinám přičte klíčovaný haš adres a portů spojení, takže počáteční sekvenční čísla v rámci jednoho spojení rostou, ale z jiného spojení se nedají uhodnout.
+    of: sha256:ea345e6f5a017675
+  isn-increment-analysis:
+    title: Rychlost a rozptyl počitadla
+    summary: Popíše počitadlo ze šesti vzorků největším společným dělitelem jeho kroků a střední rychlostí a rozptylem, oběma v logaritmické stupnici o základu 2.
+    of: sha256:13bbcfffcb24be31
+  k-anonymity-check:
+    title: Kontrola k-anonymity
+    summary: Seskupí tabulku podle atributů, které může znát někdo zvenčí, a přijme ji jen tehdy, když se každá kombinace hodnot vyskytuje aspoň k-krát.
+    of: sha256:3dbcfcbe6e6708e2
+  key-schedule-memory-scan:
+    title: Hledání rozvinutého šifrovacího klíče v paměti
+    summary: Každé místo paměti zkusí jako začátek klíče AES, klíč rozvine a výsledek porovná s následujícími bajty; úplná shoda prozradí používanou šifru.
+    of: sha256:ea3a853a7a7cde5e
+  knowledge-order-logic:
+    title: Tříhodnotová logika se dvěma uspořádáními
+    summary: Uspořádá pravdu, nepravdu a neznámo podle pravdivosti i podle znalosti; spojky monotónní ve znalosti nikdy neodvolají určitou odpověď, když se dozvíme víc.
+    of: sha256:d50e732b8ecccda9
+  lahiri-larsen-regression:
+    title: Regrese s chybami propojení
+    summary: "Odstraňuje z metody nejmenších čtverců zkreslení chybnými vazbami: každý řádek vysvětlujících proměnných nahradí průměrem váženým známými pravděpodobnostmi vazeb."
+    of: sha256:7ec0a879df769ec0
+  lee-trimming-bounds:
+    title: Leeho meze ořezáním
+    summary: "Omezí účinek zásahu, který mění i to, koho pozorujeme: v častěji pozorované skupině odřízne přebytečný podíl nejvyšších, nebo nejnižších výsledků."
+    of: sha256:7540332fbfcae448
+  lincoln-petersen:
+    title: Lincolnův-Petersenův odhad
+    summary: "Odhaduje velikost uzavřené populace ze dvou nezávislých výběrů: součin jejich velikostí dělí počtem položek, které jsou v obou."
+    of: sha256:4532aad9c533ec7f
+  linear-sampling-benchmark:
+    title: Měření výkonu s rostoucím počtem iterací
+    summary: Měří vzorky o d, 2d až Nd iteracích, kde d volí podle časového limitu, a cenu jedné iterace odhadne jako směrnici přímky proložené naměřenými časy.
+    of: sha256:99643640208e115b
+  linkage-attack-join:
+    title: Opětovná identifikace propojením tabulek
+    summary: Propojí dvě tabulky přes běžné atributy, které mají společné, a spočítá kombinace, jež v obou určují jediný řádek; tím měří, jak riziková je publikace dat.
+    of: sha256:f6f6febae2d58af7
+  linkage-averaging:
+    title: Průměrování přes propojení
+    summary: Opakuje analýzu na mnoha propojeních vybraných z aposteriorního rozdělení a výsledky zprůměruje, takže se nejistota vazeb promítne do konečné nejistoty.
+    of: sha256:f999f92d486e98f6
+  linkage-method-of-moments:
+    title: Pravděpodobnosti shody metodou momentů
+    summary: Ze sedmi počtů shod ve třech nezávislých polích vypočítá počet shodných dvojic a pravděpodobnosti shody každého pole bez označených příkladů.
+    of: sha256:9c5d6a2d33a8dd20
+  linked-timestamping:
+    title: Zřetězené časové razítkování
+    summary: Podepisuje haš dokumentu spolu s odkazem na předchozí žádost, takže služba nemůže dodatečně vložit antedatované razítko.
+    of: sha256:2df3a4dd882e2754
+  loglinear-capture-recapture:
+    title: Loglineární zpětný odchyt z více seznamů
+    summary: "Počty jednotek podle toho, na kterých seznamech jsou, proloží poissonovským loglineárním modelem s interakcemi a předpoví jedinou prázdnou buňku: jednotky, které neviděl žádný seznam."
+    of: sha256:fd9e95854cf12b51
+  lookalike-domain-matching:
+    title: Hledání napodobených domén
+    summary: Nově zapsaná doménová jména porovnává se jmény známých služeb a hlásí ta, jejichž registrovatelná doména službě nepatří.
+    of: sha256:0ae2d8a6a0a091f5
+  macaroon-token:
+    title: "Macaroons: tokeny, které lze zúžit offline"
+    summary: "Vytvoří přístupový token, jehož podpis je řetězem kódů MAC přes jednotlivá omezení: držitel může omezení přidat offline, ale bez kořenového klíče ho nikdo neodebere."
+    of: sha256:57a12f1d8055513b
+  manski-worst-case-bounds:
+    title: Meze pro nejhorší případ při chybějících výsledcích
+    summary: Omezí průměr nebo pravděpodobnost tak, že všem chybějícím výsledkům dá nejprve nejnižší a pak nejvyšší možnou hodnotu; šířka je podíl chybějících krát rozpětí výsledku.
+    of: sha256:655c6467241d1be0
+  merkle-aggregation:
+    title: Merklova agregace
+    summary: Skládá vlastnosti událostí vzhůru Merklovým stromem a zahrnuje je do hašů uzlů, takže lze dokázat nejen správnost, ale i úplnost odpovědi na dotaz.
+    of: sha256:ce70d1b2de3b0bb8
+  metric-since-evaluation:
+    title: Vyhodnocení metrického operátoru since
+    summary: "Vyhodnocuje nad záznamem formuli „a od chvíle b v daném intervalu“: pro každý minulý okamžik v dosahu drží dílčí výsledek, v každém kroku ho upraví a sjednotí ty uvnitř intervalu."
+    of: sha256:f62dce2e73d212c0
+  mice-imputation:
+    title: Vícenásobná imputace zřetězenými rovnicemi
+    summary: Mezery doplňuje losováním z modelu, který každý neúplný sloupec předpovídá z ostatních; celý postup opakuje, takže rozptyl mezi vzniklými tabulkami ukazuje nejistotu.
+    of: sha256:12100c1f86603543
+  minimal-attack-extraction:
+    title: Zpětné vyhledání minimálního útoku
+    summary: Ve značeném grafu útoku postupuje od cíle zpět a vybírá přechody, které splní každou otevřenou podmínku, až zbude množina, z níž nelze žádný vypustit.
+    of: sha256:333f95e9036b6f20
+  minimum-cost-link-decision:
+    title: Rozhodnutí o vazbě s nejmenší očekávanou cenou
+    summary: Dvojici záznamů spojí, pošle k ruční kontrole, nebo zamítne podle nejmenší očekávané ceny při dané pravděpodobnosti shody; to odpovídá dvěma prahům.
+    of: sha256:f8283357c05d41c6
+  mono-operational-safety:
+    title: Bezpečnost jednooperačních ochranných systémů
+    summary: "Rozhoduje, zda se právo může někdy dostat do nové buňky přístupové matice, když každý příkaz provádí jedinou primitivní operaci: zkouší posloupnosti příkazů až do konečné meze."
+    of: sha256:97a284fa9952e3d8
+  monotone-instrument-bounds:
+    title: Meze s monotónní instrumentální proměnnou
+    summary: Předpokládá jen, že střední výsledek s rostoucím instrumentem neklesá; průběžné maximum dolních a průběžné minimum horních mezí pak zúží meze pro nejhorší případ.
+    of: sha256:3858da87d85a40af
+  monotone-treatment-response:
+    title: Meze při monotónní odezvě na zásah
+    summary: Předpokládá, že silnější zásah výsledek nikdy nezhorší; každý pozorovaný výsledek tak omezuje nepozorované výsledky téže osoby a průměrný účinek nemůže být záporný.
+    of: sha256:5331f65f4ccb915b
+  monotonic-attack-graph-marking:
+    title: Dopředné značení monotónního grafu útoku
+    summary: Po vrstvách počítá všechny podmínky, které se mohou stát pravdivými v modelu sítě, kde se nic získaného neztrácí, a u každé zapíše přechod, který ji splnil první.
+    of: sha256:c76060a99c249c91
+  multi-input-address-clustering:
+    title: Shlukování adres podle společných vstupů
+    summary: Všechny vstupní adresy každé transakce spojí do jedné množiny, a to tranzitivně, protože jejich společné utracení obvykle vyžaduje klíče ke všem.
+    of: sha256:b0e638eae0eae539
+  mutant-sampling:
+    title: Vzorkování mutantů
+    summary: Odhaduje mutační skóre sady testů z náhodně vybrané části mutantů; sekvenční varianta vybírá další, dokud o výsledku nerozhodne poměr věrohodností.
+    of: sha256:011f33327a94c916
+  mutant-schemata:
+    title: "Mutační schémata: všichni mutanti v jednom programu"
+    summary: Přeloží všechny mutanty do jediného programu, v němž se každý měnitelný operátor řídí globálním přepínačem, takže se mutant volí za běhu bez nového překladu.
+    of: sha256:bec4949df5bc011a
+  mutation-analysis:
+    title: Mutační analýza a mutační skóre
+    summary: Vytvoří mnoho kopií programu, každou s jednou drobnou chybou, spustí na nich testy a sadu ohodnotí podílem neekvivalentních kopií, které odhalila.
+    of: sha256:2d9ee70fc9902d35
+  mutation-test-prioritisation:
+    title: Řazení testů podle odhalených mutantů
+    summary: Řadí testy hladově tak, aby každý další odhalil co nejvíc dosud neodhalených mutantů, a chyby se tak projevily brzy; zastavení po odhalení všech dá menší sadu.
+    of: sha256:c8f3fb7a36cbdcfd
+  namesake-probability:
+    title: Pravděpodobnost, že nalezená shoda je ta pravá
+    summary: "Udává šanci, že člověk nalezený podle znaku s četností p mezi N cizími a jedním hledaným je ten pravý: (1 − (1−p)^(N+1)) / ((N+1)p)."
+    of: sha256:963121456555632b
+  network-control-value:
+    title: Síťová kontrola jako přímo i nepřímo ovládaná hodnota
+    summary: Každého akcionáře ohodnotí ekonomickou hodnotou všech firem, které ovládá přímo nebo přes řetězce, a to řešením soustavy lineárních rovnic nad sítí kontroly.
+    of: sha256:eb195cedd87e9439
+  notebook-execution-order-audit:
+    title: Kontrola pořadí spuštění buněk v notebooku
+    summary: Čte čítače spuštění uložené v notebooku a hlásí opakovaná čísla, nespuštěné buňky, buňky spuštěné mimo pořadí a mezery, tedy známky skrytého stavu.
+    of: sha256:c23b46726ee849f4
+  odds-ratio-sensitivity:
+    title: Velikost populace při pevném poměru šancí
+    summary: Neviděnou buňku odhadu ze dvou seznamů násobí předpokládaným poměrem šancí a ten postupně mění; ukáže tak, jak moc součet závisí na neověřitelné nezávislosti seznamů.
+    of: sha256:560a1b1d1b81efbf
+  one-time-change-detection:
+    title: Rozpoznání jednorázové adresy pro vrácení zbytku
+    summary: Výstup transakce připíše odesílateli, je-li jeho adresa mezi výstupy jediná dosud neviděná; další podmínky drží počet mylných vazeb nízko.
+    of: sha256:c7edd4c7cb03dfc9
+  out-of-order-monitoring:
+    title: Monitorování proudů s přeházeným pořadím
+    summary: "Posuzuje časovou vlastnost na proudu s opožděnými nebo chybějícími událostmi: počítá se třemi pravdivostními hodnotami a vydává jen verdikty, které pozdější zprávy nezmění."
+    of: sha256:d839e3ead8d9f97a
+  pairwise-precision-recall:
+    title: Párová přesnost a úplnost shlukování
+    summary: Hodnotí rozdělení do skupin tak, že dvojice záznamů, které spojuje, porovná s dvojicemi, jež k sobě opravdu patří; počty bere z kontingenční tabulky.
+    of: sha256:b2682b46fe061c07
+  peeling-chain-tracing:
+    title: Sledování odlupovacího řetězce plateb
+    summary: Sleduje velkou částku řetězcem transakcí tak, že v každém kroku pokračuje výstupem s drobnými, a zaznamenává malé platby, které se cestou oddělily, i jejich příjemce.
+    of: sha256:91f45c4dea9bd694
+  policy-reduce-incomplete-log:
+    title: Postupný audit politiky nad neúplným záznamem
+    summary: Vyhodnotí politiku v predikátové logice nad neúplným záznamem a vrátí menší zbytkovou politiku jen s tím, co nešlo rozhodnout; tu ověří znovu, až záznam přibude.
+    of: sha256:13934e10fe9ee411
+  population-uniqueness-estimate:
+    title: Podíl populace jedinečný podle místa, pohlaví a data narození
+    summary: "Odhaduje, kolik lidí jednoznačně určí místo, pohlaví a datum narození: přes buňky sčítání sčítá očekávaný počet těch, kdo v buňce s nikým nesdílejí narozeniny."
+    of: sha256:9b0c578533ba8438
+  port-state-classification:
+    title: Stav portu podle odpovědi na sondu
+    summary: Odpověď na sondu, chybovou zprávu nebo ticho vyhledá v tabulce pro daný typ sondy a vrátí jeden ze šesti stavů portu; dva z nich přiznávají, že ticho může mít dvě příčiny.
+    of: sha256:830d3d5ca770a1ce
+  post-hoc-blocking:
+    title: Dodatečné blokování
+    summary: "Dělí kandidátské dvojice do malých bloků: ponechá ty s vysokým levně spočteným skóre a vezme souvislé komponenty, takže náročné vzorkování běží jen uvnitř bloků."
+    of: sha256:dc27c3679e55a912
+  probe-coverage-plateau:
+    title: Odhad pokrytí opakovanými sondami
+    summary: Do téhož náhodného vzorku posílá stále více sond, dokud se počet odpovídajících neustálí; pokrytí jediné sondy je pak její počet odpovědí dělený touto ustálenou hodnotou.
+    of: sha256:e772b4b46501a8d6
+  profile-likelihood-interval:
+    title: Interval z profilové věrohodnosti pro velikost populace
+    summary: Postupně pevně volí počet neviděných, znovu odhadne ostatní parametry a ponechá hodnoty, jejichž logaritmická věrohodnost se od nejlepší neliší o víc než mez z chí-kvadrátu.
+    of: sha256:417cfab402f1822f
+  prov-event-order-check:
+    title: Kontrola pořadí událostí v záznamu původu
+    summary: Převede pravidla o pořadí událostí v záznamu původu na ostré a neostré hrany a historii odmítne, pokud některý cyklus obsahuje ostrou hranu.
+    of: sha256:291eeabd42801ba1
+  prov-inference-closure:
+    title: Odvozování záznamů původu do pevného bodu
+    summary: Na množinu tvrzení o původu dat opakovaně uplatňuje definice a odvozovací pravidla modelu PROV a doplňuje vyplývající tvrzení, dokud přibývá něco nového.
+    of: sha256:9c7a0916a3914bc8
+  prov-normalisation:
+    title: Normalizace záznamu původu
+    summary: "Převádí tvrzení o původu dat do normální formy: střídá odvozování se slučováním tvrzení se stejným klíčem a selže, když by se měly rovnat dvě různé konstanty."
+    of: sha256:2b62f43ca1e409b0
+  provable-safe-deletion:
+    title: Prokazatelně bezpečné mazání ze záznamu
+    summary: Odstraní události, které pravidlo uchovávání nechrání, a ponechá po nich zástupné uzly s hašem a vlastnostmi, jež později dokážou, že smazání bylo dovolené.
+    of: sha256:6c11d3c3dd1cf8e8
+  provenance-path-anomaly-score:
+    title: Skóre neobvyklosti příčinné cesty
+    summary: "Řadí výstrahy podle vzácnosti jejich příčinných cest: podél každé omezené cesty násobí četnosti přechodů a skóre uzlů a součin odečte od jedné."
+    of: sha256:4990e603db942331
+  qname-minimisation:
+    title: Minimalizace jména v dotazu DNS
+    summary: Sestupuje stromem DNS a pokaždé odhalí jen o jednu část jména víc, takže každý autoritativní server vidí jen to, co k odpovědi potřebuje.
+    of: sha256:46958a86e0ab7bf5
+  random-witness-timestamping:
+    title: Časové razítko od náhodných svědků
+    summary: Hašem dokumentu inicializuje pseudonáhodný generátor, který určí, kteří uživatelé musí čas podepsat, takže si autor nemůže vybrat spřízněné svědky.
+    of: sha256:1f528c077f707a92
+  range-to-cidr:
+    title: Rozdělení rozsahu adres na bloky CIDR
+    summary: "Pokryje rozsah adres nejmenším počtem zarovnaných bloků o velikosti mocniny dvou: opakovaně bere největší blok, který začíná na první nepokryté adrese a ještě se vejde."
+    of: sha256:b16e211260c8ac66
+  rebuild-consensus:
+    title: Shoda nezávislých sestavení
+    summary: Staženou binárku přijme, jen když její kontrolní součet odpovídá součtu od důvěryhodných sestavovatelů nebo aspoň od poloviny nezávislých sestavovatelů téhož zdroje.
+    of: sha256:779547474ab0a146
+  recent-response-dedup:
+    title: Omezená tabulka na zahazování opakovaných odpovědí
+    summary: "Nedávné odpovědi drží v pevné tabulce s přihrádkami po čtyřech: shodu zahodí jako duplikát, jinak přepíše jednu položku; starý duplikát tak může projít, nová položka se však neztratí."
+    of: sha256:5e854e4b8fafef34
+  record-canonicalisation:
+    title: Kanonizace záznamů
+    summary: "Sloučí záznamy jedné entity do jediného: v každém poli zvolí nejčastější, nejnovější nebo nejdůvěryhodnější hodnotu, případně vezme nejstřednější záznam."
+    of: sha256:11bed07e5df373d7
+  recursive-structural-diff:
+    title: Rekurzivní porovnání archivů podle struktury
+    summary: "Vysvětlí, čím se dva soubory liší: rozbalí vnořené archivy, spáruje jejich položky a známé binární formáty před porovnáním převede na text."
+    of: sha256:7d24a9c9d243ad46
+  reference-monitor:
+    title: Referenční monitor
+    summary: Každý přístup běžícího programu k objektu porovná s oprávněními uživatele v jediném mechanismu, který nelze obejít ani pozměnit a který je dost malý na to, aby se dal ověřit.
+    of: sha256:5d51d5463a74f69d
+  relative-control-model:
+    title: "Přímá kontrola z vlastnictví: lineární, prahový a relativní model"
+    summary: "Podíly ve firmě převede na váhy kontroly třemi způsoby: váha se rovná podílu, vše získá většinový vlastník, nebo se druhá mocnina podílu dělí součtem druhých mocnin všech podílů."
+    of: sha256:2c6a39115310b85a
+  rule-based-event-correlation:
+    title: Korelace událostí podle pravidel
+    summary: Spojuje položky více záznamů, které sdílejí hodnoty a jsou si blízké v čase, a vydá novou událost, jakmile jsou v časovém okně splněny všechny části pravidla.
+    of: sha256:3df4e92348afe4ad
+  sample-coverage-estimator:
+    title: Odhad pomocí výběrového pokrytí pro závislé seznamy
+    summary: Z podílu jednotek, které jsou jen na jednom seznamu, změří, jak dobře seznamy pokrývají populaci; pozorovaný počet tímto pokrytím vydělí a opraví o závislost mezi seznamy.
+    of: sha256:c0d2f5ee4e05f72a
+  sampled-sparsest-cut-edge-ranking:
+    title: Pořadí hran podle vzorkovaného nejřidšího řezu
+    summary: Řadí hrany obrovského orientovaného grafu podle toho, jak jejich odstranění omezí dosažitelnost; délky hran upravuje gradientně podle stromů nejkratších cest z vybraných uzlů.
+    of: sha256:b1a3c94ab56e531f
+  secret-pattern-scan:
+    title: Hledání tajných klíčů podle formátu
+    summary: Hledá v textu klíče s charakteristickou předponou, abecedou a délkou; pro každý druh má jeden regulární výraz a neuznává shody uvnitř delších řetězců.
+    of: sha256:c24f69d3fa5339d7
+  self-reported-counter-audit:
+    title: Prověrka věrohodnosti samohlášených počitadel
+    summary: "Testuje, zda zveřejněný průběžný součet působí pravě: přírůstky mají s růstem více kolísat, nemají být normálně rozdělené ani mít společného dělitele a mají odpovídat nezávislé řadě."
+    of: sha256:d6764bcdcce9daed
+  service-probe-matching:
+    title: Rozpoznání služby uspořádanými sondami
+    summary: Vyčká na uvítání, pak pošle sondy vhodné pro daný port a nakonec ostatní až po mez vzácnosti; úplná shoda se vzorem hledání ukončí, částečná ho zúží.
+    of: sha256:ccd88219ba0b2ef9
+  setup-randomization:
+    title: Znáhodnění podmínek měření
+    summary: Měří dva systémy v mnoha náhodně obměňovaných podmínkách, třeba při různém pořadí linkování a velikosti prostředí, a místo jedné dvojice běhů statisticky porovná obě rozdělení.
+    of: sha256:788d29e024dd2170
+  shadow-capability-cache:
+    title: Seznam přístupových práv se stínovými registry
+    summary: Seznam přístupových práv prohledá jen při prvním použití ukazatele a výsledek uloží do skrytého registru; další přístupy jsou rychlé, ale odebrání práva musí registr vymazat.
+    of: sha256:18ef9e2a898cb893
+  sharded-permutation-scan:
+    title: Bezstavové dělení, pozastavení a obnovení permutovaného průchodu
+    summary: Rozdělí zamíchaný průchod mezi n pracovníků tak, že k-tý bere každý n-tý index společné permutace; k pozastavení a obnovení proto stačí semínko a jediné počitadlo.
+    of: sha256:2d822b9211ed9ad7
+  shared-identifier-incident-graph:
+    title: Propojení incidentů podle sdílených identifikátorů
+    summary: Spojuje domény, účty a telefonní čísla ze stejného hlášení o podvodu a souvislé komponenty bere jako skupiny jednoho provozovatele.
+    of: sha256:5a2276fb31faff3f
+  shared-vector-twin-testing:
+    title: Rozdílové testování na společných vektorech
+    summary: Předá stejné zaznamenané vstupy dvěma či více implementacím téže funkce a při jakémkoli rozdílu ohlásí chybu, takže si implementace navzájem slouží jako orákulum.
+    of: sha256:d11648244dcae70c
+  shieldfs-incremental-forest:
+    title: Přírůstková víceúrovňová klasifikace procesů
+    summary: Proces klasifikuje znovu, jak přistupuje k dalším souborům, náhodnými lesy nad krátkou i dlouhou historií, a označí ho po K škodlivých rozhodnutích za sebou.
+    of: sha256:d4e1ad7701c0322f
+  short-long-regression-bounds:
+    title: Meze dlouhé regrese ze dvou krátkých
+    summary: "Omezí střední hodnotu podle dvou faktorů, má-li jedna datová sada výsledek a druhá jen druhý faktor: jde o konvexní obal bodů vzniklých skládáním podílů výsledku ve všech pořadích."
+    of: sha256:2dbed5a3dcfd0bf3
+  small-scope-exhaustive-check:
+    title: Úplná kontrola na malém univerzu
+    summary: Projde všechny případy v záměrně malém univerzu a odpověď kódu porovná s jednoduchým orákulem nad bitovými maskami; vychází z toho, že většina chyb se projeví už na malých příkladech.
+    of: sha256:4f9b084af3f3c15a
+  smered-split-merge:
+    title: Vzorkování propojení dělením a slučováním
+    summary: Přiřazuje záznamy skrytým skutečným entitám a prochází možná propojení návrhy na rozdělení či sloučení celých skupin, které přijímá podle Metropolisova–Hastingsova pravidla.
+    of: sha256:44a5c32750f9f5a2
+  snapshot-anachronism:
+    title: Hledání anachronismů v archivované stránce
+    summary: Porovná čas zachycení každého prvku archivované webové stránky s časem zachycení stránky samé a označí prvky, které se liší o víc než zvolenou mez.
+    of: sha256:7e9c64bc95b0b6fe
+  spike-detection-attributes:
+    title: Detekce špiček v hodnotách atributů
+    summary: Zvýší skóre žádosti, když se některá její hodnota, například telefonní číslo, objevuje v posledním kroku mnohem častěji než ve vyhlazeném nedávném průměru.
+    of: sha256:8fa523c202516c71
+  spoofed-address-filter:
+    title: Filtrování podvržených zdrojových adres
+    summary: Z bloků, o nichž se ví, že jsou prázdné, odhadne četnost podvržených adres, vyřadí bloky, jejichž záznamy vysvětlí náhoda, a ostatní úměrně náhodně proředí.
+    of: sha256:2163885ee1310f56
+  stateless-cookie-probe:
+    title: Bezstavové ověření sondy klíčovaným cookie
+    summary: Jako sekvenční číslo pošle klíčovaný haš adres a portů spojení, takže odpověď ke své sondě přiřadí novým výpočtem haše a nepotřebuje žádnou tabulku.
+    of: sha256:f3c91e3fdf26aaf9
+  stepwise-symlink-resolution:
+    title: Postupné vyhodnocení symbolických odkazů
+    summary: Vyhodnocuje cestu po jednotlivých složkách se zásobníkem zbývajících částí, zaznamená každý symbolický odkaz po cestě a po pevném počtu odkazů skončí.
+    of: sha256:68fd24f9941af9cd
+  stochastic-dominance-bounds:
+    title: Meze kvantilů při chybějících výsledcích
+    summary: Omezí medián či jiný kvantil tak, že veškerou chybějící pravděpodobnost přesune k nejnižší a pak k nejvyšší hodnotě; chybí-li příliš mnoho, je daná strana nekonečná.
+    of: sha256:16ae65db63108ea7
+  supply-chain-layout-verification:
+    title: Ověření podepsaného plánu dodavatelského řetězce
+    summary: "Zkontroluje produkt podle plánu podepsaného vlastníkem: každý krok potřebuje dost platně podepsaných záznamů od oprávněných stran a soubory musí mezi kroky přecházet podle plánu."
+    of: sha256:416b64e485f6daa4
+  support-function-regression-set:
+    title: Množina regresních přímek pro intervalové výsledky
+    summary: "Najde všechny přímky nejmenších čtverců slučitelné s výsledky známými jen jako intervaly: prochází směry a v každém volí ty konce intervalů, které odhad posunou nejdál."
+    of: sha256:ff2a90c959af2177
+  temporal-false-positive-estimate:
+    title: Odhad falešných poplachů podle pozdějších rozporů
+    summary: "Odhaduje chybovost pravidla bez znalosti správných odpovědí: přehrává události v časovém pořadí a počítá rozhodnutí, která pozdější události vyvrátí."
+    of: sha256:3c5b4dd6932629db
+  three-valued-policy-monitor:
+    title: Trojhodnotový monitor politik
+    summary: Vyhodnocuje časovou politiku zdola nahoru nad záznamem s mezerami a pro každý okamžik hlásí jistá splnění, jistá porušení a nerozhodnuté případy.
+    of: sha256:def06470d3b7413c
+  three-valued-verdict-worlds:
+    title: Verdikt jako množina odpovědí ve všech možných světech
+    summary: Požadavek označí za splněný, platí-li ve všech světech slučitelných s důkazy, za nesplněný, neplatí-li v žádném, a jinak za neprokázaný.
+    of: sha256:e7d9caa8bf63b8d1
+  threshold-control-closure:
+    title: Konsolidace kontroly s prahem (sčítání řetězců)
+    summary: "Najde všechny firmy ovládané konečným akcionářem: k jeho hlasům opakovaně přičítá hlasy firem, které už ovládá, dokud prahu dosahuje některá další firma."
+    of: sha256:3b532587082b0be0
+  timely-detection-probability:
+    title: Pravděpodobnost včasného odhalení
+    summary: "Počítá šanci, že vetřelec bude odhalen, dokud zbývá čas na zásah: od jedné odečte součin pravděpodobností přehlédnutí ve fázích, které tento čas ještě ponechají."
+    of: sha256:812d996bf98b9a17
+  token-rule-linter:
+    title: Hledání slabin podle pravidel nad tokeny
+    summary: Rozloží infrastrukturní skript na typované tokeny a každý prověří krátkými logickými pravidly se vzory řetězců; hlásí třeba hesla v kódu nebo slabé hašovací funkce.
+    of: sha256:d4bd74f0ea713e24
+  top-holder-concentration:
+    title: Křivka koncentrace a podíl největších držitelů na 80 procentech
+    summary: Seřadí držitele podle velikosti kontroly, postupně ji sčítá a uvede nejmenší podíl držitelů, kteří mají dohromady 80 procent celku.
+    of: sha256:995957b9066a9d09
+  treatment-effect-bounds:
+    title: Meze účinku zásahu pro nejhorší případ
+    summary: Omezí průměrný účinek zásahu tak, že nepozorovaný výsledek každé osoby doplní krajními hodnotami; bez dalších předpokladů interval vždy obsahuje nulu.
+    of: sha256:9a2ae237b95d1f5a
+  truck-factor:
+    title: Truck factor hladovým odebíráním autorů
+    summary: Opakovaně odebírá autora, který pokrývá nejvíc souborů, dokud víc než polovina souborů nezůstane bez autora, a vrátí počet odebraných lidí.
+    of: sha256:f35a5843970a618d
+  trust-on-first-use-pin:
+    title: Důvěra při prvním použití s připnutím klíče
+    summary: Při prvním kontaktu přijme a uloží otisk protistrany; pozdější spojení s jiným otiskem odmítá, dokud nový otisk neschválí člověk.
+    of: sha256:710214c059fefca6
+  trusted-timestamp-protocol:
+    title: Protokol důvěryhodného časového razítka
+    summary: Autoritě pošle jen haš dokumentu, ta ho podepíše s aktuálním časem a kdokoli pak může ověřit, že dokument existoval před tímto okamžikem.
+    of: sha256:d66ffead989dd568
+  trusting-trust-attack:
+    title: Skrytá změna, která přežívá v překladači
+    summary: Ukazuje, jak si binárka překladače uchová skrytou změnu, kterou její zdrojový kód neobsahuje, protože ji při každém překladu sebe sama vloží znovu.
+    of: sha256:286c0757823f718b
+  truthfinder:
+    title: TruthFinder
+    summary: Střídavě přepočítává důvěryhodnost zdrojů a věrohodnost jejich tvrzení, dokud se obojí neustálí; tlumicí faktor vyvažuje mylný předpoklad, že zdroje jsou nezávislé.
+    of: sha256:76b6ac1e10c8dda6
+  ultimate-owner-tracing:
+    title: Dohledání konečného vlastníka při prahu hlasů
+    summary: Od firmy stoupá přes každého držitele s aspoň daným podílem hlasů, dokud nenarazí na osobu, rodinu, stát nebo subjekt s rozptýleným vlastnictvím, a firmu podle něj označí.
+    of: sha256:e319cd6fc5c4dbf8
+  username-surprisal:
+    title: Informační hodnota uživatelského jména
+    summary: "Vynásobí pravděpodobnosti přechodů mezi znaky naučené z korpusu jmen a vezme záporný dvojkový logaritmus: počet bitů, kterými jméno odlišuje svého majitele."
+    of: sha256:1fa6bed9f7aa7f1e
+  value-of-information:
+    title: Hodnota informace před rozhodnutím
+    summary: Počítá, o kolik klesne nejnižší očekávaná cena, když je výsledek kontroly znám před volbou; je nulová, vede-li každý výsledek ke stejnému kroku.
+    of: sha256:d66583b61c9c51ec
+  weak-mutation:
+    title: Slabá a pevná mutace
+    summary: Mutanta považuje za odhaleného, jakmile se jeho stav liší od originálu hned za změněnou částí, u pevné varianty ve zvoleném pozdějším bodě, a nečeká na výstup.
+    of: sha256:72570eef6a91d5c2
+  where-provenance:
+    title: Odkud hodnota pochází (where-provenance)
+    summary: Pro jednu hodnotu v odpovědi na dotaz dohledá přes proměnné dotazu přesná místa ve zdrojových datech, ze kterých byla zkopírována.
+    of: sha256:5eb557c35e2bde90
+  why-provenance:
+    title: Proč je řádek v odpovědi (why-provenance)
+    summary: Pro jeden řádek odpovědi na dotaz určí množiny zdrojových faktů, takzvané svědky, z nichž každá sama stačí k jeho odvození.
+    of: sha256:3cc976d97fb5ed07

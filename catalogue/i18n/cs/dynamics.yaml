@@ -515,6 +515,10 @@ units:
     title: Replikátorová dynamika
     summary: Podíly strategií rostou úměrně tomu, o kolik jejich výplata převyšuje průměr populace.
     of: sha256:a963f18170024549
+  rolling-origin-validation:
+    title: Validace s posuvným počátkem předpovědi
+    summary: Hodnotí předpovědní model tak, že ho učí jen na datech před zvoleným počátkem, testuje na období těsně po něm, počátek posouvá vpřed a chyby průměruje.
+    of: sha256:abad7c70a630e78a
   rosenzweig-macarthur:
     title: Rosenzweigův–MacArthurův model a paradox obohacení
     summary: Model predátora a kořisti s logistickým růstem kořisti a saturující predací, který s rostoucí kapacitou prostředí ztrácí stabilitu a přechází v limitní cyklus.

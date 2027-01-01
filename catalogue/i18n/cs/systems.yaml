@@ -27,6 +27,14 @@ units:
     title: Zotavení ARIES
     summary: Zotavení po havárii ve třech průchodech, analýza, zopakování historie a vrácení nedokončených transakcí, s pořadovými čísly logu a kompenzačními záznamy.
     of: sha256:7209d753f8ab1e93
+  atomic-file-replace:
+    title: Atomické nahrazení souboru
+    summary: Nový obsah zapíše do dočasného souboru vedle původního, uloží ho na disk a přejmenuje přes originál, takže čtenář vidí starou, nebo novou verzi, nikdy směs.
+    of: sha256:efd0977927674278
+  atomic-reference-counting:
+    title: Atomické počítání referencí (Arc)
+    summary: "Sdílí hodnotu na haldě mezi vlákny pomocí atomického počtu vlastníků: klon přičte jedničku, zánik ji odečte a poslední vlastník se synchronizuje a paměť uvolní."
+    of: sha256:e9c293ced893db1f
   backoff-jitter:
     title: Ústup s náhodným rozptylem (backoff s jitterem)
     summary: Klienti, kteří opakují pokusy všichni naráz, proti klientům, kteří je náhodně rozprostřou v čase.
@@ -111,10 +119,18 @@ units:
     title: Konzistentní hašování
     summary: Uzly i klíče se hašují na kruh a každý klíč patří nejbližšímu uzlu po směru hodin, takže změna uzlu přesune jen klíče jeho sousedů.
     of: sha256:55254797793f8fe5
+  content-addressed-store:
+    title: Úložiště adresované obsahem
+    summary: Ukládá data pod otiskem jejich obsahu, takže stejná data drží jen jednou a každé čtení lze ověřit proti názvu.
+    of: sha256:e655f4c4801e9218
   content-defined-chunking:
     title: Dělení na bloky podle obsahu
     summary: Řeže data tam, kde klouzavý haš posledních bajtů odpovídá vzoru, takže vložení posune jen blízké hranice bloků.
     of: sha256:59a0770575a0fd9b
+  content-keyed-task-cache:
+    title: Mezipaměť úloh podle obsahu s navázáním běhu
+    summary: Spočítá otisk všeho, co určuje krok výpočtu, třeba skriptu, vstupů a kontejneru, a použije dřívější výsledek, pokud skončil úspěšně a jeho výstupy stále existují.
+    of: sha256:d3b6eb66d95d72a8
   crawl-frontier:
     title: Ohleduplná fronta crawleru
     summary: Objevování stránek do šířky s omezením rychlosti na každý server, takže žádný není přetížen.
@@ -143,6 +159,10 @@ units:
     title: Deficit round robin
     summary: "Spravedlivé řízení front v čase O(1) na paket: každý tok dostane v kole kvantum a nevyužitý kredit si přenáší dál."
     of: sha256:dca149a3084d811b
+  delayed-ack:
+    title: Zpožděné potvrzování
+    summary: Pozdrží potvrzení TCP o méně než půl sekundy, aby mohlo odejít s daty nebo pokrýt dva plné segmenty, a tím ušetří pakety.
+    of: sha256:98d4f2470840fa16
   delta-state-crdt:
     title: CRDT s rozdílovým stavem
     summary: Stavové CRDT, které místo celého stavu posílají malé, vůči spojení nerozložitelné rozdíly a zachovávají význam slučování.
@@ -167,6 +187,10 @@ units:
     title: Egalitarian Paxos
     summary: Konsenzus bez vůdce, v němž příkazy potvrzuje libovolná replika a pomocí grafů závislostí se řadí jen ty, které jsou v konfliktu.
     of: sha256:7967c5a359b4ba21
+  fast-retransmit-recovery:
+    title: Rychlé opakování a rychlé zotavení
+    summary: Po třech duplicitních potvrzeních pošle segment znovu, aniž by čekal na časovač, sníží rychlost odesílání na polovinu a pokračuje bez nového pomalého startu.
+    of: sha256:0bbd6e491f5e8481
   gcra:
     title: Obecný algoritmus rychlosti buněk (GCRA)
     summary: "Omezování rychlosti s jediným teoretickým časem příchodu na tok: požadavek vyhoví, nepřijde-li dříve než TAT minus tolerance."
@@ -203,6 +227,10 @@ units:
     title: HyParView
     summary: Částečné členství s malým aktivním pohledem pro záplavové šíření a větším pasivním pohledem, který ho po výpadcích opraví.
     of: sha256:4817eb70d08ea2f7
+  internet-checksum:
+    title: Internetový kontrolní součet
+    summary: Sečte 16bitová slova paketu s kruhovým přenosem a uloží invertovaný součet; příjemce sečte vše včetně kontrolního součtu a čeká samé jedničky.
+    of: sha256:d65b238eb77c92d5
   interval-tree-clocks:
     title: Hodiny s intervalovými stromy
     summary: Sledování kauzality pro proměnný počet účastníků větvením a spojováním intervalů identity, bez globálních id.
@@ -251,6 +279,10 @@ units:
     title: Lamportův jednorázový podpis
     summary: Každý bit zprávy podepíše odhalením jednoho ze dvou tajných vzorů; bezpečnost plyne z jednosměrného haše, klíč lze použít jen jednou.
     of: sha256:5b85b17dff6222fc
+  lamport-physical-clock-sync:
+    title: Synchronizace fyzických hodin zprávami
+    summary: S každou zprávou posílá stav hodin a příjemce posune své hodiny dopředu nejméně na tuto hodnotu zvětšenou o minimální zpoždění, takže rozdíl hodin zůstává omezený.
+    of: sha256:e85fef51b4e2975a
   leaky-bucket:
     title: Děravé vědro (leaky bucket)
     summary: Požadavky čekají ve vědru, které odtéká stálou rychlostí; co přeteče, se zahodí, a nárazy se tak vyhladí v rovnoměrný proud.
@@ -275,6 +307,10 @@ units:
     title: LIRS cache
     summary: Bloky hodnotí podle odstupu mezi odkazy, ne podle nedávnosti, a v paměti drží bloky s krátkou vzdáleností opětovného použití.
     of: sha256:9ecfd594740f646d
+  lock-free-ring-handover:
+    title: Kruhová fronta mezi dvěma vlákny bez zámku
+    summary: Předává položky od jednoho producenta jednomu konzumentovi přes kruhovou frontu pevné velikosti; každé vlákno posouvá jen svůj čítač, takže nikdo nečeká na zámek.
+    of: sha256:66215ab40aa77a23
   log-structured-file-system:
     title: Souborový systém strukturovaný jako log
     summary: Všechny změny zapisuje na disk sekvenčně do logu a místo získává zpět čističem segmentů.
@@ -327,6 +363,10 @@ units:
     title: Koherence cache MESI
     summary: Každý řádek cache je Modified, Exclusive, Shared nebo Invalid; přechody řízené nasloucháním na sběrnici udržují cache více procesorů koherentní.
     of: sha256:b36a057f1492ff43
+  modular-sequence-window:
+    title: Porovnání pořadových čísel modulo 2^32
+    summary: Přetékající 32bitová pořadová čísla porovnává podle znaménka rozdílu a segment přijme, když jeho první nebo poslední oktet leží v přijímacím okně.
+    of: sha256:36601684238086a2
   multi-paxos:
     title: Multi-Paxos
     summary: Stabilní vůdce provede fázi 1 jednou a pak potvrzuje posloupnost pozic logu, každou v jediném kole.
@@ -339,6 +379,10 @@ units:
     title: Řízení souběhu s více verzemi (MVCC)
     summary: Zapisující vytvářejí nové verze a čtenáři vidí verzi platnou v jejich snímku, takže čtení nikdy neblokuje zápis.
     of: sha256:b441ad6b2b5ac802
+  nagle-algorithm:
+    title: Nagleův algoritmus
+    summary: Zadržuje malé zápisy, dokud dřívější data nejsou potvrzena, a odešle je společně, jakmile přijde potvrzení nebo se naplní celý segment.
+    of: sha256:68e6e72ca0d3bb9f
   nakamoto-consensus:
     title: Nakamotův konsenzus
     summary: Uzly prodlužují řetězec s největším nahromaděným důkazem prací, takže zvrácení bloku je s každým dalším blokem méně pravděpodobné.
@@ -347,6 +391,10 @@ units:
     title: Network Time Protocol (NTP)
     summary: Z časových razítek každé výměny odhadne odchylku hodin a zpoždění obrátky, pak měření filtruje, vybírá a podle nich řídí místní hodiny.
     of: sha256:2756765ea30426d9
+  operation-budget:
+    title: Běh omezený počtem operací
+    summary: Počítá elementární operace interpretu a po dosažení limitu skript ukončí chybou, takže se zastaví i nekonečný program.
+    of: sha256:cc96fe761f25b7b4
   optimistic-concurrency-control:
     title: Optimistické řízení souběhu
     summary: Transakce běží bez zámků, při potvrzení ověří své množiny čtení a zápisů a při konfliktu začnou znovu.
@@ -431,6 +479,10 @@ units:
     title: Seznamové rozvrhování s omezenými zdroji
     summary: Úlohy začínají v pořadí priorit, jakmile jsou hotovi jejich předchůdci a je volný zdroj.
     of: sha256:fed6df85b20703eb
+  retransmission-timeout:
+    title: Časový limit pro opakované odeslání
+    summary: Průběžně vyhlazuje dobu oběhu i její odchylku, z jejich váženého součtu určí čekání před novým odesláním segmentu a po každém vypršení ho zdvojnásobí.
+    of: sha256:8d8319414f29c94d
   rga-sequence-crdt:
     title: Replikované rostoucí pole (RGA)
     summary: "Sekvenční CRDT pro společné psaní textu: každé vložení uvádí svého levého souseda a pořadí souběžných vložení určují časová razítka."
@@ -439,6 +491,10 @@ units:
     title: Ricartovo–Agrawalovo vzájemné vyloučení
     summary: Proces vstoupí do kritické sekce, až všichni ostatní odpovědí na jeho žádost s časovým razítkem; stojí to 2(n − 1) zpráv.
     of: sha256:b231834f46758a53
+  rooted-store-garbage-collection:
+    title: Úklid úložiště od kořenů
+    summary: Označí všechny komponenty dosažitelné přes odkazy z registrovaných kořenů a ostatní smaže, každou dřív než ty, na něž odkazuje, takže i přerušený úklid nechá úložiště konzistentní.
+    of: sha256:0543e24c4ba64857
   round-robin-scheduling:
     title: Cyklické plánování (round robin)
     summary: Každý připravený proces běží po pevné časové kvantum a pak jde na konec fronty.
@@ -475,6 +531,14 @@ units:
     title: Stínové stránkování
     summary: Změněné stránky zapisuje na nová místa a potvrdí je atomickým přepnutím kořene tabulky stránek.
     of: sha256:acbb07e9b1a3a7ff
+  silly-window-sender:
+    title: Ochrana proti syndromu hloupého okna u odesílatele
+    summary: Odkládá odeslání, dokud nemůže poslat plný segment, všechna čekající data nebo aspoň polovinu největšího viděného okna, aby se tok nerozpadl na drobné segmenty.
+    of: sha256:1087abc055e93028
+  single-flight-start:
+    title: "Single flight: jedno spuštění pro všechny čekající"
+    summary: Když několik volajících žádá současně o totéž, práci vykoná jeden a ostatní počkají a sdílejí jeho výsledek nebo chybu.
+    of: sha256:0993de6a02d9dff3
   size-tiered-compaction:
     title: Kompakce podle velikosti
     summary: Slévá běhy LSM podobné velikosti, jakmile se jich nahromadí dost; upřednostňuje nízké zesílení zápisu na úkor místa a ceny čtení.
@@ -523,10 +587,18 @@ units:
     title: Pomalý start TCP a předcházení zahlcení
     summary: Okno zahlcení se s každou obrátkou zdvojnásobí, dokud nedosáhne prahu, pak roste lineárně; ztráta práh sníží na polovinu.
     of: sha256:1c593091dfb9c071
+  tcp-state-machine:
+    title: Stavový automat spojení TCP
+    summary: Sleduje spojení TCP jedenácti stavy, od CLOSED přes ESTABLISHED a zpět, podle volání uživatele, příchozích segmentů a vypršení časovačů.
+    of: sha256:36ae61d4f9ce0bdd
   three-phase-commit:
     title: Třífázové potvrzení
     summary: Přidává fázi předběžného potvrzení, aby účastníci mohli skončit i bez koordinátora; při haváriích a omezených zpožděních neblokuje.
     of: sha256:34008c6a019338f5
+  three-way-handshake:
+    title: Třícestné navázání spojení TCP
+    summary: Naváže spojení TCP třemi zprávami, v nichž si obě strany oznámí a potvrdí počáteční pořadová čísla, takže se starý duplicitní požadavek pozná a odmítne.
+    of: sha256:c3b3c84ebb47c3a3
   ticket-lock-semaphore:
     title: Lístkový zámek a počítací semafor
     summary: Kdo dřív přijde, je dřív na řadě, pro jediného držitele, a pevný počet míst pro těžkou práci.
@@ -535,6 +607,14 @@ units:
     title: Uspořádání podle časových razítek
     summary: Transakce dostanou razítko na začátku; operace, která na své pořadí podle razítek přijde pozdě, svou transakci zruší.
     of: sha256:a4089e6350ea833f
+  timestamp-staleness-rebuild:
+    title: Nové sestavení podle časových razítek
+    summary: Prochází úlohy v pořadí závislostí a spustí jen tu, které chybí výstup, má výstup starší než vstup nebo se některý její vstup teprve znovu vytvoří.
+    of: sha256:2377d424dc875cb8
+  timestamp-state-machine-replication:
+    title: Replikace stavového automatu logickými časovými razítky
+    summary: Všechny procesy vykonávají tytéž příkazy v pořadí logických časových razítek, každý až ve chvíli, kdy už nemůže dorazit dřívější, takže kopie procházejí stejnými stavy.
+    of: sha256:4a59b246d74e6ddc
   tinylfu:
     title: Přijímání do cache TinyLFU
     summary: Novou položku přijme, jen když je podle úsporného přibližného náčrtu četností používanější než položka, kterou by vyřadila.
@@ -587,6 +667,10 @@ units:
     title: Kvora s váženým hlasováním
     summary: Repliky mají hlasy; čtení potřebuje r hlasů a zápis w hlasů, kde r + w převyšuje celkový počet, takže každé čtení vidí poslední zápis.
     of: sha256:8aa775cc00fb191f
+  wildcard-rule-dag-resolution:
+    title: Odvození grafu úloh ze souborových pravidel
+    summary: Vychází z požadovaných souborů, porovná je se vzory výstupů pravidel, nalezené hodnoty dosadí do vstupů a rekurzí sestaví acyklický graf úloh.
+    of: sha256:d2e4b7c42c10eb4c
   wisckey:
     title: Oddělení klíčů a hodnot WiscKey
     summary: V LSM stromu drží jen klíče a ukazatele na hodnoty, hodnoty připisuje do samostatného logu, a snižuje tak I/O při kompakci.
@@ -607,3 +691,7 @@ units:
     title: Atomické vysílání Zab
     summary: "Atomické vysílání ZooKeeperu v pořadí určeném primárním uzlem: epochy a fáze objevování, synchronizace a vysílání."
     of: sha256:9ee0b032438a1343
+  zero-window-probe:
+    title: Sondování nulového okna
+    summary: Příjemci, který ohlásil nulové okno, posílá v prodlužujících se intervalech malé sondy, aby kvůli ztracené zprávě o otevření okna nečekaly obě strany navždy.
+    of: sha256:e3d2abc4ade9a683
