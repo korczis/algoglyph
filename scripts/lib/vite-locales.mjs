@@ -1,7 +1,8 @@
 // Writes the app's page in every other language (rule project.bilingual-site): <locale>/index.html,
 // derived from the built index.html, and assets/catalogue-<locale>.js, the catalogue's titles and
 // summaries in it with the texts every page may show, <locale>/texts/<area>.json, the texts of one
-// screen, and <locale>/texts/p/<id>.json, the words of one algorithm (scripts/lib/plate-texts.mjs);
+// screen, and <locale>/texts/p/<id>.json, the words of one algorithm,
+// and <locale>/texts/l/<id>.json, those of one comparison lab (scripts/lib/plate-texts.mjs);
 // src/core/say-page.ts loads them with that page. Same bundle, same routes: only the texts, the head and the way to the root differ.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -9,7 +10,7 @@ import { SITE } from '../../src/core/site.ts';
 import { mapHtml } from './html-i18n.mjs';
 import { loadCatalogue } from './catalogue.mjs';
 import { areaFile, catalogueTexts, cellTexts, costs, joined, lessonTexts, packageTexts, readTags, readTexts, tables, TAGS_FILE, tagTexts, TEXTS_DIR, toolTitles } from './say.mjs';
-import { owners, plateTables } from './plate-texts.mjs';
+import { labTables, owners, plateTables } from './plate-texts.mjs';
 import { LOCALE_DIR, LOCALES, OG_LOCALE, overlay, PIVOT, readLocale, readUi } from './site-i18n.mjs';
 
 export const overlayFile = (locale) => `assets/catalogue-${locale}.js`;
@@ -59,7 +60,11 @@ export function localeFiles(root, locale) {
   const map = readLocale(root, locale);
   for (const [wing, texts] of Object.entries(joined(model, own, said.texts))) areas[wing] = { ...texts, ...areas[wing] };
   for (const [wing, texts] of Object.entries(tagTexts(model, readTags(readFileSync(join(root, TEXTS_DIR(locale), TAGS_FILE), 'utf8'))))) areas[wing] = { ...texts, ...areas[wing] };
-  const plates = plateTables(model, areas, owners(root, model, want), own);
+  const code = new Map();
+  const of = owners(root, model, want, code);
+  const plates = plateTables(model, areas, of, own);
+  const wingsOnly = Object.fromEntries(Object.entries(areas).filter(([a]) => model.entries.some((e) => e.taxonomy.split('/')[0] === a)));
+  const labs = labTables(model, wingsOnly, of, code);
   for (const e of model.entries) delete areas[e.taxonomy.split('/')[0]]; // no page loads a wing whole
   const titles = toolTitles(root, map);
   for (const area of ['home', 'ide']) areas[area] = { ...titles, ...areas[area] };
@@ -72,6 +77,7 @@ export function localeFiles(root, locale) {
   const summaries = Object.fromEntries(model.entries.filter((e) => map.get(e.id)?.summary).map((e) => [e.id, overlay(new Map([[e.id, map.get(e.id)]]))[e.id][1]]));
   return new Map([[overlayFile(locale), overlayScript(map, shared)], [areaFile(locale, 'summaries'), JSON.stringify(summaries)],
     ...Object.entries(plates).map(([id, texts]) => [areaFile(locale, `p/${id}`), JSON.stringify(summaries[id] ? { '@summary': summaries[id], ...texts } : texts)]),
+    ...Object.entries(labs).map(([id, texts]) => [areaFile(locale, `l/${id}`), JSON.stringify(texts)]),
     ...Object.entries(areas).map(([area, texts]) => [areaFile(locale, area), JSON.stringify(texts)])]);
 }
 
@@ -118,7 +124,7 @@ export function localesPlugin() {
       handler() {
         const html = readFileSync(join(outDir, 'index.html'), 'utf8');
         for (const locale of OTHERS) {
-          mkdirSync(join(outDir, LOCALE_DIR[locale], 'texts/p'), { recursive: true });
+          for (const d of ['p', 'l']) mkdirSync(join(outDir, LOCALE_DIR[locale], 'texts', d), { recursive: true });
           writeFileSync(join(outDir, LOCALE_DIR[locale], 'index.html'), localePage(html, locale, readUi(root, locale)));
           for (const [path, text] of localeFiles(root, locale)) writeFileSync(join(outDir, path), text);
         }

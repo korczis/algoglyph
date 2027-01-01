@@ -10,6 +10,7 @@ import { drawArray, drawOutputs, drawScene, Motion, Replay, shape, type Box } fr
 import { costOf, NIL, opGroups, SHAPES, SIZE, trace, workload, type InputKind, type OpKind, type Trace,
   type TreeKernel } from './trace';
 import { count } from '../../core/format';
+import { cut } from '../../core/say';
 import { downFrom, fitSize, HOLD_FRAMES, Pacer, paceParam } from '../../core/pace';
 
 /** The per-frame maximum the old steps slider allowed: the pace never asks more. */
@@ -357,8 +358,7 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: TreeKernel }[]): P
             p.textSize(fs);
             const sh = shape(pane.r.s, pane.kernel);
             const tail = `${pane.finished ? `  #${pane.finished}` : ''}  ·  height ${sh.height}`;
-            let title = pane.info.title;
-            while (title.length > 4 && p.textWidth(`${title}${tail}`) > cw - 12) title = `${title.slice(0, -2)}…`;
+            const title = cut(pane.info.title, (t) => p.textWidth(`${t}${tail}`) <= cw - 12, '…', 4);
             p.text(`${title}${tail}`, x + 8, y);
             draw(p, ctx, pane.r, pane.m, { x, y: y + fs + 6, w: cw, h: ch - fs - 6 }, cw > 260, ctx.thumbnail);
           });

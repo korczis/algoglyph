@@ -48,7 +48,7 @@ every route was a fragment: a shared link to any plate showed the home page's ti
   `a ${shape === 'square' ? 'square' : 'circle'} about`.
 - **The tables** are `catalogue/i18n/cs/texts/*.yaml`; the build derives from the code which algorithm
   or screen a text ships with (`scripts/lib/plate-texts.mjs`), and only the open one's table is loaded, before the
-  page is shown. The gate of the build refuses a plate whose tables weigh over `PLATE_TEXTS_MAX`. A text that data brings, and no
+  page is shown; a comparison lab has a table of what the algorithms it runs say. The gate of the build refuses a plate whose tables weigh over `PLATE_TEXTS_MAX`. A text that data brings, and no
   code declares, is in `shown-<area>.yaml`.
 - **Figures survive.** Every number with its sign and unit, every mathematical sign and every name of the
   code in the English text stands in its Czech one (`scripts/lib/kept-figures.mjs`); the static gate

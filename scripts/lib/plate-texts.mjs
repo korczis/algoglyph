@@ -27,10 +27,15 @@ const strings = (x, out = new Set()) => {
   return out;
 };
 
-/** English -> the ids of the algorithms whose page shows it; `want` is catalogueTexts(root). */
-export function owners(root, model, want) {
+/**
+ * English -> the ids of the algorithms whose page shows it; `want` is catalogueTexts(root). `code` takes
+ * the same for the texts that their modules and kernels say, without the prose about them: what a lab shows.
+ */
+export function owners(root, model, want, code = new Map()) {
   const of = new Map();
-  const own = (key, id) => (of.get(key) ?? of.set(key, new Set()).get(key)).add(id);
+  const add = (map, key, id) => (map.get(key) ?? map.set(key, new Set()).get(key)).add(id);
+  const own = (key, id) => add(of, key, id);
+  const says = (key, id) => { own(key, id); add(code, key, id); };
   const files = new Map(sources(root).map((f) => [f, readFileSync(join(root, f), 'utf8')]));
   const reach = reaches(files);
   const mine = new Map();
@@ -46,15 +51,15 @@ export function owners(root, model, want) {
     for (const t of strings(e)) if (!tags.has(t) || e.tags?.includes(t)) own(t, e.id);
     for (const list of Object.values(entryProse(e))) for (const t of [...list, list.join(' ')]) own(t, e.id);
     for (const f of reach(mine.get(e.id) ?? [])) {
-      for (const key of declared.get(f) ?? []) own(key, e.id);
+      for (const key of declared.get(f) ?? []) says(key, e.id);
       if (/^(?:algorithms|src\/kernels)\//.test(f)) for (const t of literals(f)) held.push([t, e.id]);
     }
   }
   const plays = new Map();
   for (const [id, s] of Object.entries(model.sidecar ?? {})) plays.set(s.kernel, [...(plays.get(s.kernel) ?? []), id]);
-  for (const [, kernel, said] of rustTexts(root)) for (const id of [kernel, ...(plays.get(kernel) ?? [])]) for (const key of said) own(key, id);
+  for (const [, kernel, said] of rustTexts(root)) for (const id of [kernel, ...(plays.get(kernel) ?? [])]) for (const key of said) says(key, id);
   // last, when it is known what is claimed at all: a text nobody claims goes to the whole wing
-  for (const [t, id] of held) if (want.has(t) || of.has(t)) own(t, id);
+  for (const [t, id] of held) if (want.has(t) || of.has(t)) says(t, id);
   return of;
 }
 
@@ -76,6 +81,24 @@ export function plateTables(model, areas, of, packages = {}) {
   for (const wing of ids.keys()) for (const [key, to] of Object.entries(areas[wing] ?? {})) for (const id of claims(key)) if (model.entries.some((e) => e.id === id)) put(id, key, to);
   for (const [id, texts] of Object.entries(packages)) out[id] = { ...out[id], ...texts };
   return out;
+}
+
+/**
+ * lab -> { English: translation }: what the algorithms a lab runs side by side say, and what no algorithm of their
+ * wings claims. Their prose stays on their pages.
+ */
+export function labTables(model, areas, of, code) {
+  const wing = new Map(model.entries.map((e) => [e.id, e.taxonomy.split('/')[0]]));
+  const bare = (key) => key.replace(/@[^@\s]+$/, '');
+  return Object.fromEntries(model.labs.map((l) => {
+    const here = new Set(l.entries.map((id) => wing.get(id)));
+    const out = {};
+    for (const [w, texts] of Object.entries(areas)) for (const [key, to] of Object.entries(texts)) {
+      const said = code.get(key) ?? code.get(bare(key));
+      if (said ? l.entries.some((id) => said.has(id)) : here.has(w) && !of.has(key) && !of.has(bare(key))) out[key] ??= to;
+    }
+    return [l.id, out];
+  }));
 }
 
 /**

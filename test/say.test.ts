@@ -17,7 +17,7 @@ import { expectationText, setupText } from '../src/core/claims';
 // @ts-expect-error a plain module without types
 import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
 // @ts-expect-error a plain module without types
-import { heavyPlates, owners, PLATE_TEXTS_MAX, plateTables, plateWeights } from '../scripts/lib/plate-texts.mjs';
+import { heavyPlates, labTables, owners, PLATE_TEXTS_MAX, plateTables, plateWeights } from '../scripts/lib/plate-texts.mjs';
 // @ts-expect-error a plain module without types
 import { phases, rustTexts } from '../scripts/lib/rust-texts.mjs';
 // @ts-expect-error a plain module without types
@@ -218,6 +218,10 @@ describe('one text after another', () => {
     // as many letters, and the brackets fit too: the key that says more of the text goes first
     const range = new Say({ '{0} to {1}': '{0} až {1}', '{0} ({1} to {2})': '{0} ({1} až {2})' });
     expect(range.say('2,732 (710 to 3,442)')).toBe('2\u00a0732 (710 až 3\u00a0442)');
+    // a product fills a hole, a joined text does not
+    const chart = new Say({ 'Objective at each pivot': 'Účelová funkce po každém pivotu', '{0}: {1} against {2}.': '{0}: {1} proti {2}.', pivot: 'pivot' });
+    expect(chart.say('Objective at each pivot: c · x against pivot.')).toBe('Účelová funkce po každém pivotu: c · x proti pivot.');
+    expect(chart.say('Objective at each pivot: first part · second part against pivot.')).toBeUndefined();
     // no words of its own: the bracket form is the last guess
     expect(say.say('0.5 (speed C = 0.7 a step)')).toBe('0,5 (rychlost C = 0,7 na krok)');
   });
@@ -546,6 +550,15 @@ describe('the words of one plate', () => {
       c: { 'Heap size': 'Velikost haldy', 'Heap size@big': 'Velká halda' }, d: { Plan: 'Plán' },
     });
   });
+  it('of a lab are what its algorithms say and what nobody claims, without the prose about them', () => {
+    const code = new Map<string, Set<string>>(); const said = owners(root, model, want, code);
+    expect(code.has('Linear in the keys')).toBe(false);
+    const labs = [{ id: 'race', entries: ['a', 'b'] }, { id: 'one', entries: ['c'] }];
+    const g = { 'Heap size': 'Velikost haldy', 'Heap size@big': 'Velká halda', 'Edge weight': 'Váha hrany', 'Linear in the keys': 'Lineární v klíčích', '{0} rounds': '{0} kol' };
+    const { 'Linear in the keys': prose, ...shown } = g;
+    expect(prose).toBeTruthy();
+    expect(labTables({ ...model, labs }, { g }, said, code)).toEqual({ race: shown, one: { 'Heap size': 'Velikost haldy', 'Heap size@big': 'Velká halda' } });
+  });
   it('weigh what the page loads, and one over the limit is named', () => {
     const files = new Map([['cs/texts/plates.json', '{}'], ['cs/texts/ide.json', '{}'], ['cs/texts/p/a.json', '{}'], ['cs/texts/p/b.json', JSON.stringify([...Array(400).keys()])], ['assets/catalogue-cs.js', 'x']]);
     const w = plateWeights(files, 'cs');
@@ -579,6 +592,15 @@ describe('the words of one plate', () => {
     }
     expect(held).toBeGreaterThan(15_000);
     expect(left).toEqual([]);
+    // a lab runs its algorithms' modules, so what those declare comes with the lab
+    const bare: string[] = []; let raced = 0;
+    for (const l of all.labs) for (const id of l.entries) for (const k of [...wants].filter(([, v]) => v.files.some((f) => ownerOf(f) === id)).map(([t]) => t)) {
+      if (!texts.has(k) && !alike.has(k)) continue;
+      raced += 1;
+      if (shared[k] === undefined && !areasOf('lab', false, l.id).some((a) => keys(a).has(k))) bare.push(`${l.id}: ${k}`);
+    }
+    expect(raced).toBeGreaterThan(500);
+    expect(bare).toEqual([]);
     // names its module only holds, though another plate of the wing says or declares them
     for (const k of ['low', 'band', 'high']) expect(keys('p/state-variable-filter').has(k), k).toBe(true);
     expect(keys('p/one-euro-filter').has('filtered')).toBe(true);
@@ -701,6 +723,8 @@ describe('the texts the code declares', () => {
     expect(areasOf('plate')).not.toContain('summaries');
     expect(areasOf('nowhere')).toEqual([]);
     expect(areasOf('plate', false, 'dijkstra').at(-1)).toBe('p/dijkstra');
+    expect(areasOf('lab', false, 'sorting')).toEqual(['plates', 'l/sorting']);
+    expect(areasOf('lab')).toEqual(['plates']);
   });
 });
 
@@ -840,6 +864,10 @@ describe('texts that come from data', () => {
     expect(judgeAlike(all, [], known)).toEqual([]);
     // one part of a joined text left in English, beside a name that is not
     expect(judgeAlike(page('AVL strom · height 0', 'AVL strom · výška 0', 'Model · 440 Hz'), page('AVL tree · height 0', 'Model · 440 Hz'), known).map((x: { text: string }) => x.text)).toEqual(['AVL strom · height 0']);
+    // a product in a paragraph reads alike, and a paragraph left in English does not pass for it
+    const p = (text: string) => [{ text, where: 'p' }];
+    expect(judgeAlike(p('Zmenší se o 1 − 2 · rate + rate² · weights na vzorek'), p('It shrinks by 1 − 2 · rate + rate² · weights a sample'), known)).toEqual([]);
+    expect(judgeAlike(p('It shrinks by 2 · rate a sample'), p('It shrinks by 2 · rate a sample'), known)).toHaveLength(1);
     // an exponent is a formula, and a word in one is still a word; so is a hex number beside a word
     const at = (where: string, ...l: string[]) => { const x = l.map((text) => ({ text, where })); return judgeAlike(x, x, known).map((y: { text: string }) => y.text); };
     expect(at('sup', 'iπ', 'λt', '−ζπ/√(1 − ζ²)', 'i(kx − ωt)', '2πi(hu + kv + lw)', '−2πix sin θ/λ', '−2 acosh(ω/ω', '−iEₙt', 'iΔqX/ħ', '−mv²/2kT')).toEqual([]);

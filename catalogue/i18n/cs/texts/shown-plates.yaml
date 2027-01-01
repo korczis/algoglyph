@@ -158,7 +158,15 @@ texts:
   introductory: úvodní
   advanced: pokročilé
   "{0} (a pure number)": "{0} (bezrozměrné číslo)"
+  Sample: Vzorek
 also:
+  # a chart names its measured cost, a readout its count, on a plate of any wing
+  - passes
+  - orientation tests
+  - node visits
+  - distance computations
+  - "{0} cells"
+  - "{0} bins"
   - "a pure number"
   - "yes"
   - "none"

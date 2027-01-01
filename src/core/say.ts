@@ -169,7 +169,7 @@ export class Say {
       const m = x.match.exec(text);
       // prose with more letters than the key has room for fits no hole: "between {0} and {1}" is not
       // what a paragraph with both words says
-      return m && m.slice(1).every((v) => (x.claim ? !worded(v) || this.find(v) !== undefined : (x.cited || !v.includes(' · ')) // a dot joins texts of their own
+      return m && m.slice(1).every((v) => (x.claim ? !worded(v) || this.find(v) !== undefined : (x.cited || !v.includes(' · ') || !(worded(v) || /\d/.test(v))) // a dot joins texts of their own; "c · x" is a product
         && (x.numbers ? !worded(v) : v.length < x.room || !english(v))));
     });
     const m = p?.match.exec(text);
@@ -274,6 +274,6 @@ const SCREEN: Record<string, string[]> = {
   flow: ['flow', 'ide', 'plates', 'summaries'], book: ['book', 'flow', 'ide', 'plates', 'summaries'], workflow: ['workflow'], mcp: ['mcp', 'ide'],
   ide: ['ide', 'plates', 'summaries'], graph: ['ide'], sources: ['sources'], coverage: ['coverage'], plate: ['plates', 'ide'], lab: ['plates'], figure: ['plates'],
 };
-/** The tables a route needs (scripts/lib/say.mjs areaOf names them): its screen's, and its algorithm's own (`p/<id>`, scripts/lib/plate-texts.mjs). */
+/** The tables a route needs (scripts/lib/say.mjs areaOf names them): its screen's, and its algorithm's or its lab's own (`p/<id>`, `l/<id>`, scripts/lib/plate-texts.mjs). */
 export const areasOf = (view: string, home = false, id = ''): string[] =>
-  [...(view === 'browse' && home ? ['home', 'browse', 'summaries'] : SCREEN[view] ?? []), ...(id ? [`p/${id}`] : [])];
+  [...(view === 'browse' && home ? ['home', 'browse', 'summaries'] : SCREEN[view] ?? []), ...(id ? [`${view === 'lab' ? 'l' : 'p'}/${id}`] : [])];

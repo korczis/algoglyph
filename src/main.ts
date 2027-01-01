@@ -78,7 +78,7 @@ const TEXTS_WAIT_MS = 10_000;
 /** The tables that came, or that this page has given up waiting for. */
 const wordsHere = new Set<string>();
 let routeTurn = 0;
-const routeAreas = (r: ReturnType<typeof parseRoute>): string[] => areasOf(r.view, !r.key && !r.facet && !r.collection, entry(r.id)?.id);
+const routeAreas = (r: ReturnType<typeof parseRoute>): string[] => areasOf(r.view, !r.key && !r.facet && !r.collection, r.view === 'lab' ? findLab(r.id)?.id : entry(r.id)?.id);
 /** Every table of `areas`, or the end of the wait. */
 const wordsOf = (areas: string[]): Promise<void> => new Promise((done) => {
   const end = () => { areas.forEach((a) => wordsHere.add(a)); done(); };
