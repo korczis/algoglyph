@@ -104,6 +104,9 @@ function present(names) {
   return (text) => [...new Set(text.match(WORD) ?? [])].flatMap((w) => first.get(w) ?? []).filter((n) => text.includes(n.text));
 }
 
+/** An address inside the site, a route (`#/p/heapsort`) or a page (`./docs/adr/0019/`), from a page whose app lies at `app`. */
+export const fromApp = (app, href) => (/^#|^\.\//.test(href) ? app + href.replace(/^\.\//, '') : href);
+
 /**
  * The linkers of a page's blocks. `byLang`: the names in each language; the app of a page lies at `app`,
  * since a static page lies below the site's root. A block is handed over whole (`block`), then linked text
@@ -112,7 +115,7 @@ function present(names) {
 export function pageNames(byLang) {
   const find = Object.fromEntries(Object.entries(byLang).map(([lang, names]) => [lang, present(names)]));
   return (lang, app, self) => (block) => linker(
-    find[lang](block).map((n) => ({ ...n, href: n.href.startsWith('#') ? app + n.href : n.href })),
-    { self: self ? app + self : undefined },
+    find[lang](block).map((n) => ({ ...n, href: fromApp(app, n.href) })),
+    { self: self ? fromApp(app, self) : undefined },
   );
 }

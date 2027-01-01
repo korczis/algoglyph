@@ -148,11 +148,11 @@ describe('the names a page links (korczis/algoglyph#55)', () => {
 
   it('links each name once in a block, and again in the next', () => {
     expect(to(say('Heapsort, then Heapsort.\n\nHeapsort and ADR\n0041.\n\n- Quicksort\n  - Quicksort\n\n| Heapsort |\n|---|\n| Heapsort |'))).toEqual([
-      '../../#/p/heapsort', '../../#/p/heapsort', expect.stringContaining('/blob/main/.ai/repo/adrs/0041-'), '../../#/p/quicksort', '../../#/p/quicksort', '../../#/p/heapsort']);
+      '../../#/p/heapsort', '../../#/p/heapsort', '../../docs/adr/0041/', '../../#/p/quicksort', '../../#/p/quicksort', '../../#/p/heapsort']);
   });
 
   it('links a tool or a rule alone in a code span, and nothing in a heading, a link, a block of code or its own page', () => {
-    expect(to(say('`algoglyph_quicksort`, `project.pages-are-papers` and `quicksort`'))).toEqual(['../../#/mcp?tool=algoglyph_quicksort', expect.stringContaining('pages-are-papers.v1.md')]);
+    expect(to(say('`algoglyph_quicksort`, `project.pages-are-papers` and `quicksort`'))).toEqual(['../../#/mcp?tool=algoglyph_quicksort', '../../docs/rules/pages-are-papers/']);
     expect(to(say('```math\n1 < 2\n```\n\nAs Heapsort knows.'))).toEqual(['../../#/p/heapsort']);
     expect(to(say('### Heapsort\n\n[Heapsort](#ref-1)\n\n```\nHeapsort\n```\n\nA \\* Heapsor'))).toEqual([]);
     expect(to(say('Heapsort or heapsort.', 'en', '#/p/heapsort'))).toEqual([]);

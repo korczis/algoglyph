@@ -1,6 +1,6 @@
 // The browser gate's checks of the schema-driven editor (src/ui/schema-editor.ts, issue #55),
 // called by the json section on #/mcp (scripts/lib/audit-json.mjs) and by the workflow section on
-// #/workflow (scripts/lib/audit-workflow.mjs). What an editor must offer and refuse is read from the
+// #/workflow (scripts/lib/audit-workflow.mjs), and by the book section on a livebook's cells. What an editor must offer and refuse is read from the
 // tool's published file (mcp/tools/<name>.json), never typed here. `probe` drives one editor by
 // keyboard, or by touch on a phone, and returns what it found wrong; `control` runs the same probe
 // on a page whose schema, colours and keys were taken away, where every one of its checks must fail.
@@ -473,4 +473,94 @@ export async function auditRequest({ page, base, where, fail, axe, overflow, tou
     await phase(t, 'done').catch(() => fail(where, 'Ctrl/Cmd-Enter in the textarea runs nothing'));
   }
   await t.close();
+}
+
+/** The manifest a planted livebook reads names no field of any capability. */
+const plantCards = (p) => p.addInitScript(() => {
+  const real = JSON.parse;
+  JSON.parse = (...a) => {
+    const v = real(...a);
+    if (Array.isArray(v?.capabilities)) for (const c of v.capabilities) if (c.input_schema) c.input_schema = {};
+    return v;
+  };
+});
+
+const COMPARE = 'algoglyph_pathfinding_compare';
+
+/**
+ * The cells of a livebook: a Smart Cell's request is held to its capability's schema, and a Rhai cell
+ * offers the capabilities it may call and the names of their arguments. `page()` opens a page.
+ */
+export async function auditCells({ page, base, where, fail, axe, overflow, touch, whole, shot }) {
+  const { tool } = await published(base, COMPARE);
+  const named = JSON.stringify(tool.inputSchema.properties.heuristic).match(/#\/\$defs\/(\w+)/)?.[1];
+  const values = tool.inputSchema.$defs[named].oneOf.map((m) => JSON.stringify(m.const));
+  const cell = '[data-cell="blind"]', root = `${cell} [data-schema-editor]`, content = `${root} .cm-content`;
+  const go = async (q) => {
+    await q.goto(`${base}#/book/pathfinding-laboratory`, { waitUntil: 'load' });
+    await q.locator(`${cell} summary`).first().waitFor({ timeout: 120000 });
+    await globalJsonMode(q, 'pretty');
+    await q[touch ? 'tap' : 'click'](`${cell} details:has([data-cell-source]) > summary`);
+    await q.locator(root).waitFor({ state: 'visible', timeout: 30000 });
+  };
+  const task = (q, wait) => ({
+    root, content, tool, touch, wait, bad: '"best"',
+    field: { name: 'heuristic', typed: '{"heuristic": ', values, good: values[0] },
+    doc: (v) => `{"heuristic": ${v}}`,
+    ran: async (press, ms) => { await press(); return q.waitForFunction((c) => document.querySelector(c)?.dataset.status === 'evaluated', cell, { timeout: Math.max(ms, 60000) * (wait ? 0.05 : 1) }).then(() => true, () => false); },
+  });
+  const p = await page(where);
+  await go(p);
+  const found = await probe(p, {
+    ...task(p),
+    open: async () => { await axe(p, `${where} choices`); await overflow(p, `${where} choices`); if (touch) await phone(p, root, where, fail); await shot?.(p, 'cell-choices'); },
+  });
+  for (const [k, v] of found) fail(where, `${k}: ${v}`);
+  // what another cell supplies is not asked for, and the form above and the request stay one value
+  await type(p, content, '{}');
+  const asked = await p.locator(`${root} [data-schema-problem]`).allTextContents();
+  if (asked.length) fail(where, `an empty request, its map bound to a cell, is asked for ${asked}`);
+  const other = values.at(-1);
+  await p.selectOption(`${cell} select[data-param="heuristic"]`, other);
+  if (!(await text(p, content)).includes(`"heuristic": ${other}`)) fail(where, `the form's choice is not in the request: ${await text(p, content)}`);
+
+  // a Rhai cell: a capability by its name, then its arguments, then their values, and the call runs
+  const script = '[data-cell="metrics"] .cm-content';
+  const rhai = async (q, doc, wait = 10000) => {
+    await type(q, script, doc);
+    await q.keyboard.press('Control+Space');
+    await q.waitForFunction(() => document.querySelector('.cm-tooltip-autocomplete [role=option]'), null, { timeout: wait }).catch(() => {});
+    return options(q);
+  };
+  const gcd = (await published(base, 'algoglyph_euclid-gcd')).tool.inputSchema;
+  await p.locator(script).scrollIntoViewIfNeeded();
+  if ((await rhai(p, 'euclid_g'))[0] !== 'euclid_gcd') fail(where, `after euclid_g a Rhai cell offers ${(await options(p)).slice(0, 4)}`);
+  await p.waitForTimeout(150);
+  await p.keyboard.press('Enter');
+  await p.keyboard.press('Control+Space');
+  const names = JSON.stringify(Object.keys(gcd.properties).sort());
+  await p.waitForFunction((n) => JSON.stringify([...document.querySelectorAll('.cm-tooltip-autocomplete [role=option] .cm-completionLabel')].map((o) => o.textContent).sort()) === n, names, { timeout: 10000 })
+    .catch(async () => fail(where, `inside ${await text(p, script)} it offers ${await options(p)}, not ${names}`));
+  await axe(p, `${where} call`);
+  await overflow(p, `${where} call`);
+  await shot?.(p, 'cell-call');
+  await p.keyboard.press('Escape');
+  const own = await rhai(p, 'pathfinding_compare(#{ heuristic: ');
+  if (JSON.stringify([...own].sort()) !== JSON.stringify([...values].sort())) fail(where, `a Rhai call's heuristic is offered as ${own}`);
+  await p.keyboard.press('Escape');
+  await type(p, script, 'euclid_gcd(#{ a: 12, b: 18 })');
+  await p.keyboard.press('ControlOrMeta+Enter');
+  await p.waitForFunction(() => document.querySelector('[data-cell="metrics"]')?.dataset.status === 'evaluated', null, { timeout: 60000 }).catch(() => fail(where, 'the call written from the choices does not run'));
+  await p.click('[data-revert]');
+  await p.close();
+  if (!whole) return;
+  // the control: a manifest that names no field, no colours and no run key fail every check
+  const c = await page(`${where} control`);
+  await plant(c);
+  await plantCards(c);
+  await go(c);
+  const none = missed(await probe(c, task(c, 1500)));
+  if (none.length) fail(where, `the control: ${none} passed on a page with no schema, no colours and no run key`);
+  if ((await rhai(c, 'euclid_gcd(#{ ', 1500)).includes('a')) fail(where, 'the control: an argument is offered where no schema names it');
+  await c.close();
 }

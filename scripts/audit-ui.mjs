@@ -121,6 +121,7 @@ import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
 import { auditLessons } from './lib/audit-lessons.mjs';
 import { loadLessons } from './lib/lessons.mjs';
+import { auditCells } from './lib/audit-schema-editor.mjs';
 import { auditFlowCells, auditLeave, auditLock, auditProse, auditReach, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
@@ -1408,6 +1409,11 @@ try {
         }
         await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         await guarded(`${where} shipped`, () => auditShipped(bp, { base, where, fail, until, axe, overflow }));
+        // the cells' editors (#55), on a phone under a finger, in a context of its own as on #/workflow
+        const tc = desktop ? null : await browser.newContext({ viewport: { width: w, height: h }, colorScheme: theme, serviceWorkers: 'block', hasTouch: true });
+        await tc?.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
+        await guarded(`${where} cells`, () => auditCells({ page: (at) => page(tc ?? bc, at), base, where: `${where} cells`, fail, axe, overflow, touch: !desktop, whole: desktop && theme === 'dark', shot: SHOTS ? (q, name) => q.screenshot({ path: shotAt(SHOTS, theme, w)(name) }) : null }));
+        await tc?.close();
         await guarded(`${where} prose`, async () => auditProse(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w), names: docNames({ entries: model.entries, ...(await fetch(`${base}sources/names.json`).then((r) => r.json())) }) }));
         if (desktop && theme === 'dark') await guarded(`${where} reach`, () => auditReach(browser, { base, where, fail, cover }));
         await guarded(`${where} leave`, () => auditLeave(bp, { base, where, fail, until }));

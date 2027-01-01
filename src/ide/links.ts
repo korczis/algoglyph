@@ -5,8 +5,9 @@
 // facts (virtual:code-docs, scripts/lib/vite-sources.mjs) and the names file
 // (sources/names.json); nothing is listed here. Pure: test/ide-links.test.ts passes fixtures.
 import { escapeHtml } from './languages';
+import { recordHref } from './records';
 
-/** The repository on GitHub, where a document's relative link and an ADR or rule file open. */
+/** The repository on GitHub, where a document's relative link to a file without a page opens. */
 export const REPO = 'https://github.com/korczis/algoglyph/blob/main/';
 /** The published site: a link into it is followed inside the page (its hash route). */
 export const SITE = 'https://korczis.github.io/algoglyph/';
@@ -106,9 +107,9 @@ export function nameIndex(src: NameSources): Name[] {
     out.push({ text: t.replace(/^algoglyph_/, 'algoglyph.').replaceAll('_', '.'), href: toolHref(t), title: `The capability behind the MCP tool ${t}`, kind: 'tool' });
   }
   for (const a of src.adrs) {
-    out.push({ text: `ADR ${a.n}`, href: `${REPO}${a.path}`, title: a.title, kind: 'adr' });
+    out.push({ text: `ADR ${a.n}`, href: recordHref(a.path) ?? `${REPO}${a.path}`, title: a.title, kind: 'adr' });
   }
-  for (const r of src.rules) out.push({ text: r.id, href: `${REPO}${r.path}`, title: r.title, kind: 'rule' });
+  for (const r of src.rules) out.push({ text: r.id, href: recordHref(r.path) ?? `${REPO}${r.path}`, title: r.title, kind: 'rule' });
   return out;
 }
 
@@ -167,8 +168,8 @@ export function anchor(n: Pick<Name, 'href' | 'title' | 'kind'>, inner: string):
 
 /**
  * Where a document's own link leads: a link into the published site becomes the site's hash
- * route, a relative one the file on GitHub (resolved against the document's path), an anchor
- * stays, and anything else is kept as written.
+ * route, a relative one the file's own page (src/ide/records.ts) or the file on GitHub (resolved
+ * against the document's path), an anchor stays, and anything else is kept as written.
  */
 export function resolveDocLink(href: string, docPath: string): { href: string; external: boolean } {
   if (href.startsWith(SITE)) {
@@ -182,5 +183,7 @@ export function resolveDocLink(href: string, docPath: string): { href: string; e
     if (part === '..') dir.pop();
     else if (part !== '.' && part !== '') dir.push(part);
   }
-  return { href: `${REPO}${dir.join('/')}`, external: true };
+  const [path, anchor] = dir.join('/').split('#');
+  const page = recordHref(path);
+  return page ? { href: `${page}${anchor ? `#${anchor}` : ''}`, external: false } : { href: `${REPO}${dir.join('/')}`, external: true };
 }

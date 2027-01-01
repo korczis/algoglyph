@@ -1,5 +1,5 @@
-// Writes papers/ and blog/ into the build (ADR 0041): one static page per contracted algorithm and
-// per post, with their indexes, before the sitemap and the offline list are derived from the output.
+// Writes papers/, blog/ and docs/ into the build (ADR 0041, #55): one static page per contracted
+// algorithm, per post and per document of the repository (./records.mjs), with their indexes, before the sitemap and the offline list are derived from the output.
 // Production builds only. A post or a paper the gate would refuse fails the build.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,6 +8,7 @@ import { facts, judgeTwin, posts } from './blog.mjs';
 import { loadCatalogue } from './catalogue.mjs';
 import { documents, FONT, fontCovers, formulaFindings } from './formulas.mjs';
 import { findings, judge, papers, PAPERS_DIR, readBaseline } from './papers.mjs';
+import { recordFiles, records as documentsOf } from './records.mjs';
 import { namesIn, pageNames, recordsOf } from './page-names.mjs';
 import { LOCALE_DIR, LOCALES, PIVOT, readLocale } from './site-i18n.mjs';
 import { sayModel } from './site-twins.mjs';
@@ -42,7 +43,9 @@ export function paperFiles(root, model, css, diagrams = 'assets/diagrams-page.js
     for (const p of x.all) files[`${dir}${PAPERS_DIR}/${p.id}/index.html`] = paperPage(p, judge(p), css, x.lang, site);
     for (const p of x.posts) files[`${dir}${BLOG_DIR}/${p.slug}/index.html`] = postPage(p, css, x.lang, site);
   }
-  return { files, errors, papers: all, posts: blog.posts, names };
+  // the repository's own documents, in the frame of every language
+  const docs = recordFiles(documentsOf(root), css, LOCALES, site);
+  return { files: { ...files, ...docs.files }, images: docs.images, errors, papers: all, posts: blog.posts, names };
 }
 
 export function papersPlugin() {
@@ -63,6 +66,7 @@ export function papersPlugin() {
         const made = paperFiles(root, model, css, this.getFileName(chunk));
         if (made.errors.length) this.error(`papers: ${made.errors.length} finding(s)\n  ${made.errors.join('\n  ')}`);
         for (const [fileName, source] of Object.entries(made.files)) this.emitFile({ type: 'asset', fileName, source });
+        for (const fileName of made.images) this.emitFile({ type: 'asset', fileName, source: readFileSync(join(root, fileName)) });
       },
     },
   };

@@ -521,7 +521,7 @@
                 </details>
               </div>
               <p class="mt-3 sentence text-body" data-landing-json-help>Every JSON on the site opens in the same view: <strong class="font-semibold text-heading">Compact</strong> (one line; the answer above is then the server's bytes), <strong class="font-semibold text-heading">Pretty</strong> (folds) or <strong class="font-semibold text-heading">Tree</strong> (arrows move, Enter shows the node in Pretty, search finds keys and values). The status line names the path, JSON inside a string opens as a subtree, and Maximize fills the screen. The <em>JSON</em> switch in the top bar sets every view at once and is remembered; a view's own switch wins.</p>
-              <p class="mt-4 sentence text-body">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md" class="link">Read the architecture</a></p>
+              <p class="mt-4 sentence text-body">The same request, run by the Node host, by this page and by <code class="font-mono">algoglyph capabilities mcp</code> in Rust, gets this same text; a test holds all three to the kernel's committed fixture. <a href="./docs/architecture/" class="link">Read the architecture</a></p>
             </section>
 
             <!-- The certified labs (ADR 0027, src/landing/labs): one component for every certified tool,
@@ -617,7 +617,7 @@
                   </li>
                 </template>
               </ol>
-              <p class="text-body">A browser agent finds the tools through <a :href="webmcpDocs" data-chain-webmcp class="link">WebMCP</a>, Chrome's proposed web standard for pages that offer tools to agents. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#delivery-chain" class="link">Read how the chain works</a></p>
+              <p class="text-body">A browser agent finds the tools through <a :href="webmcpDocs" data-chain-webmcp class="link">WebMCP</a>, Chrome's proposed web standard for pages that offer tools to agents. <a href="./docs/architecture/#delivery-chain" class="link">Read how the chain works</a></p>
             </section>
 
             <!-- WebMCP (ADR 0016): this page is an MCP server for browser agents; adapted from the
@@ -639,7 +639,7 @@
                 </template>
                 <li class="sm:hidden"><a href="#/mcp" data-webmcp-rest class="chip">All tools</a></li>
               </ul>
-              <p class="mb-4 text-body">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#webmcp" class="link">Read how it works</a>, or see <a href="#/coverage?kind=capability" data-coverage-link class="link">what each capability is tested, documented and served with</a>.</p>
+              <p class="mb-4 text-body">A tool's name is its capability's id with dots as underscores; in a terminal the same server runs natively. <a href="./docs/architecture/#webmcp" class="link">Read how it works</a>, or see <a href="#/coverage?kind=capability" data-coverage-link class="link">what each capability is tested, documented and served with</a>.</p>
               <div class="card-inset flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-mcp-routes-teaser>
                 <p class="sentence text-body">Any browser, no flag: the site answers MCP at <code class="font-mono">POST mcp</code> from its service worker, and publishes its <a :href="mcpRoutes.card" class="link">server card</a> and <a :href="mcpRoutes.tools" class="link">tools</a> as files.</p>
                 <a href="#/mcp" data-mcp-link class="btn-primary shrink-0">Call a tool live</a>
@@ -1044,7 +1044,7 @@
           </ol>
         </nav>
         <h1 id="mcp-title" class="mb-2 page-title">MCP connection</h1>
-        <p class="mb-4 max-w-3xl sentence text-body-strong">The site is an MCP server at <code class="font-mono">mcp</code>: its server card, its tools and an example call of each are files derived from the capability registry when the site is built, and a JSON-RPC request POSTed there is answered in this browser by the service worker, with the native server's code compiled to wasm. Claude Code and other clients outside the browser install the same server with the line below. <a href="https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes" class="link">Read how it works</a></p>
+        <p class="mb-4 max-w-3xl sentence text-body-strong">The site is an MCP server at <code class="font-mono">mcp</code>: its server card, its tools and an example call of each are files derived from the capability registry when the site is built, and a JSON-RPC request POSTed there is answered in this browser by the service worker, with the native server's code compiled to wasm. Claude Code and other clients outside the browser install the same server with the line below. <a href="./docs/architecture/#mcp-routes" class="link">Read how it works</a></p>
         <div id="mcp-host" data-mcp-host></div>
       </section>
 

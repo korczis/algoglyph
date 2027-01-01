@@ -210,6 +210,7 @@ texts:
   "The input schema of {0} refuses {1}:": "Schéma vstupu {0} odmítá {1}:"
   "{0} or more values": "{0} nebo více hodnot"
   Fits the input schema of {0}.: Odpovídá schématu vstupu {0}.
+  "Comes from {0}: what stands here is replaced.": "Pochází z {0}: co tu stojí, se nahradí."
   "The editor did not load, so this is a plain text field: nothing is suggested or checked, and it is sent as written.{0}": "Editor se nenačetl, tohle je tedy obyčejné textové pole: nic se nenabízí ani nekontroluje a odešle se tak, jak je napsáno.{0}"
   It is empty.: Je prázdné.
   "Not JSON yet: {0}": "Zatím to není JSON: {0}"

@@ -5,11 +5,12 @@
 // and never stops a call: the tool itself is the judge, and its own refusal is shown where the
 // answer is. A schema that says nothing about the arguments leaves the editor plain, and it says so.
 // Mounted by src/ui/schema-field.ts, the field of #/mcp and #/workflow, which loads this file when
-// the reader comes to it.
-import { autocompletion, completionStatus, startCompletion, type Completion, type CompletionContext } from '@codemirror/autocomplete';
+// the reader comes to it, and by a livebook's Smart Cell (src/livebook/view.ts).
+import { autocompletion, startCompletion, type Completion, type CompletionContext } from '@codemirror/autocomplete';
 import { RangeSetBuilder, StateEffect, StateField, type EditorState } from '@codemirror/state';
 import { Decoration, EditorView } from '@codemirror/view';
 import { BTN, h } from '../core/dom';
+import { reachableChoices } from './choice-list';
 import { parseJson, sameValue } from './json-model';
 import { JsonView, type JsonViewOptions } from './json-view';
 import { caretAt, choices, edit, MAX_PROBLEMS, problems, rangeOf, readDoc, usable, type Choice, type Problem, type Schema } from './schema-model';
@@ -62,13 +63,7 @@ function complete(ctx: CompletionContext) {
   };
 }
 
-/** The open list of choices, given a place in the tab order once it is drawn. */
-const REACH = {
-  read: (view: EditorView) => view.dom.querySelector<HTMLElement>('.cm-tooltip-autocomplete > ul'),
-  write: (list: HTMLElement | null) => { if (list) list.tabIndex = 0; },
-};
-
-export interface SchemaEditorOptions extends Pick<JsonViewOptions, 'title' | 'text' | 'contentAttrs' | 'maxHeight' | 'mode' | 'onRun'> {
+export interface SchemaEditorOptions extends Pick<JsonViewOptions, 'title' | 'text' | 'attrs' | 'contentAttrs' | 'maxHeight' | 'mode' | 'onRun'> {
   /** The reader changed the document's value (never the page's own set, nor the same value laid out in another mode). */
   onEdit?(): void;
 }
@@ -91,12 +86,10 @@ export class SchemaEditor {
     this.json = new JsonView({
       ...o, editable: true,
       extensions: [
-        judged, autocompletion({ override: [complete], icons: false }),
+        judged, autocompletion({ override: [complete], icons: false }), reachableChoices,
         EditorView.contentAttributes.of((v) => ({ 'aria-describedby': `${this.status.id} ${this.keys.id}`, 'aria-invalid': String(this.refused(v.state)) })),
         EditorView.updateListener.of((u) => {
           if (u.docChanged || u.transactions.some((t) => t.effects.some((e) => e.is(setSchema)))) this.say(u.state);
-          // a list longer than its box scrolls, so the keyboard may reach it (as the JSON view's scroller)
-          if (completionStatus(u.state) === 'active') u.view.requestMeasure(REACH);
         }),
       ],
       onChange: (text) => { const was = this.shown; this.shown = text; if (!this.writing && !sameValue(was, text)) o.onEdit?.(); },

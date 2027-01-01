@@ -58,6 +58,25 @@ export function usable(s: unknown): Schema | null {
   return isObject(r.properties) || Array.isArray(r.oneOf) || Array.isArray(r.anyOf) ? s as Schema : null;
 }
 
+/**
+ * `schema` for a request some of whose values come from elsewhere (a livebook cell's bindings):
+ * `from` maps a dotted path to what supplies it. Such a field is not asked for, and whatever is typed
+ * in it is taken, since it is replaced; every other field stays as the schema has it.
+ */
+export function bound(schema: Schema, from: Record<string, string>): Schema {
+  const loosen = (s: Schema, [k, ...rest]: string[], ref: string): Schema => {
+    const at = resolve(schema, s);
+    const union = at.oneOf ? 'oneOf' : at.anyOf ? 'anyOf' : null;
+    if (union) return { ...at, [union]: at[union]!.map((b) => loosen(b, [k, ...rest], ref)) };
+    const own = at.properties && Object.hasOwn(at.properties, k) ? at.properties[k] : null;
+    if (!own) return at;
+    const next = rest.length ? loosen(own, rest, ref) : { description: `Comes from ${ref}: what stands here is replaced.` };
+    // an object is still asked for while the reader owes one of its fields
+    return { ...at, properties: { ...at.properties, [k]: next }, required: at.required?.filter((x) => x !== k || (rest.length > 0 && next.required?.length)) };
+  };
+  return { ...Object.entries(from).reduce((s, [path, ref]) => loosen(s, path.split('.'), ref), schema), $defs: schema.$defs };
+}
+
 /** The schemas a value may follow: a union's branches, without those its constants rule out. */
 function branches(root: Schema, s: Schema, value: unknown): Schema[] {
   const r = resolve(root, s);

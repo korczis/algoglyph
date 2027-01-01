@@ -236,7 +236,7 @@ texts:
   Runs the livebook: Spustí živý sešit
   whole, in a session of its own.: celý, ve vlastní relaci.
   "{0}: {1} source": "{0}: zdroj {1}"
-  Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read; Shift + Alt + F formats.: Ctrl/Cmd + Enter vyhodnotí; Ctrl + mezerník doplní buňky, které smí číst; Shift + Alt + F naformátuje.
+  Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read, the capabilities it may call and their arguments; Shift + Alt + F formats.: Ctrl/Cmd + Enter vyhodnotí; Ctrl + mezerník doplní buňky, které smí číst, schopnosti, které smí volat, a jejich argumenty; Shift + Alt + F naformátuje.
   cached · {0} ms: z mezipaměti · {0} ms
   computed · {0} ms: vypočteno · {0} ms
   "{0}: the result below is for an earlier definition or input. It is not evidence until evaluated again.{1}": "{0}: výsledek níže patří k dřívější definici nebo vstupu. Dokud se znovu nevyhodnotí, není to důkaz.{1}"
