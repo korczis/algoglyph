@@ -804,6 +804,10 @@ describe('texts that come from data', () => {
     expect(paragraphs('Search from\n`start`.\n\nAnother one.')).toBe('Hledá od `start`.\n\nAnother one.');
     expect([...say.missing.keys()]).toEqual([]);
     expect(say.say('Keys: show as')).toBe('Klíče: zobrazit jako');
+    // a step's number before a text is no part of it, and a text nobody translated is still missing
+    expect(say.say('2: Keys')).toBe('2: Klíče');
+    expect(say.say('2: each column divided')).toBeUndefined();
+    expect([...say.missing.keys()]).toEqual(['each column divided']);
   });
   it('show a tool by the Czech title of the entry it runs', () => {
     const titles = toolTitles(process.cwd(), new Map([['dijkstra', { title: 'Dijkstrův algoritmus' }]]));
@@ -816,6 +820,13 @@ describe('texts that come from data', () => {
     const all = page('Copy', 'Kopírovat', 'Model', '440 Hz', 'Dijkstra', 'src/core/say.ts', 'n log² n', 'mcp ❯', 'Points<1, 1>', 'Model · Dijkstra', 'Model · Copy');
     expect(judgeAlike(all, all.filter((x) => x.text !== 'Kopírovat'), known).map((x: { text: string }) => x.text)).toEqual(['Copy', 'Model · Copy']);
     expect(judgeAlike(all, [], known)).toEqual([]);
+    // an exponent is a formula, and a word in one is still a word; so is a hex number beside a word
+    const at = (where: string, ...l: string[]) => { const x = l.map((text) => ({ text, where })); return judgeAlike(x, x, known).map((y: { text: string }) => y.text); };
+    expect(at('sup', 'iπ', 'λt', '−ζπ/√(1 − ζ²)', 'i(kx − ωt)', '2πi(hu + kv + lw)', '−2πix sin θ/λ', '−2 acosh(ω/ω', '−iEₙt', 'iΔqX/ħ', '−mv²/2kT')).toEqual([]);
+    expect(at('sup', 'th', 'up to 2', '2 runs', 'rate·t', 'Copy')).toEqual(['th', 'up to 2', '2 runs', 'rate·t', 'Copy']);
+    expect(at('p', 'iψ kT', '/2n_i) + asinh(N')).toEqual(['iψ kT']);
+    expect(at('dd', '40c248ed d016bb62', '184b1ba8')).toEqual([]);
+    expect(at('dd', 'deadbeef', '40c248ed word', 'effaced1 run')).toEqual(['deadbeef', '40c248ed word', 'effaced1 run']);
     expect(() => readNames('Copy')).toThrow('gives no reason');
   });
   it('gives a wing the words of its own tags', () => {

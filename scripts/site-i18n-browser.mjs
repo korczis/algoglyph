@@ -303,9 +303,9 @@ async function language() {
     if (r === '#/mcp') { // the control: one planted in the document and one drawn on a canvas are both met
       await page.evaluate((t) => { const p = document.createElement('p'); p.textContent = t; document.body.append(p); document.createElement('canvas').getContext('2d').fillText('Planted label', 0, 0); }, PLANTED);
       await page.waitForTimeout(200);
-      await page.evaluate(() => { const b = document.createElement('button'); b.textContent = 'Plantedword'; b.title = 'Plantedname'; document.body.append(b); });
+      await page.evaluate(() => { const b = document.createElement('button'); b.textContent = 'Plantedword'; b.title = 'Plantedname'; const u = document.createElement('sup'); u.textContent = 'Plantedpower'; document.body.append(b, u); });
       const planted = (await page.evaluate(readTold)).filter((x) => x.text.startsWith('Planted'));
-      if (judgeAlike(planted, planted, alike).length !== 2) failures.push('the negative control was not refused: one English word and one accessible name on both pages');
+      if (judgeAlike(planted, planted, alike).length !== 3) failures.push('the negative control was not refused: an English word, an accessible name and an English exponent on both pages');
       const ours = (xs) => xs.filter((x) => x.text.startsWith('Planted label') || x.text.startsWith(PLANTED));
       const got = new Set([...judgeShown(ours(await page.evaluate(readEnglish)), lists), ...judgeDrawn(ours(await page.evaluate(readDrawn)), lists, alike)].map((x) => x.where));
       for (const where of ['dom', 'canvas']) if (!got.has(where)) failures.push(`the negative control was not refused: English in the ${where}`);

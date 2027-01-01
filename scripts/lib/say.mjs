@@ -545,8 +545,11 @@ const ALIKE = [
   [/^[+−]\p{Ll}+$/u, 'an element that a replica adds or removes'],
   [/^\w = \w+(?:, \w = \w+)*$/, 'the values of variables'],
   [/^\w+<.*>$|^\S+ ← \S+ \(\w+\)$/, 'a type or a binding of the flow'],
-  [/^(?:log|max|min|(?<!\p{L})\p{L}(?!\p{L})|[^\p{L}])+$/u, 'a formula'],
+  [/^(?:log|max|min|a?(?:sin|cos|tan)h?|(?<!\p{L})\p{L}(?!\p{L})|[^\p{L}])+$/u, 'a formula'],
+  [/^(?=.*\d)(?=.*[a-f])[0-9a-f]{8}(?: [0-9a-f]{8})*$/, 'numbers of 32 bits in hex'],
 ];
+/** An exponent is a formula where each run of plain letters is a quantity or two (kT, dx) or a function's name, beside a sign or a Greek letter: "n to 2" and "th" are words. */
+const exponent = (t) => /[^A-Za-z\s]/.test(t) && !english(t) && !/\b(?:to|up|on|no|if|so|do|we|us|my|th|nd|rd|st)\b/i.test(t) && (t.match(/[A-Za-z]+/g) ?? []).every((w) => w.length < 3 || /^a?(?:sin|cos|tan)h?$|^(?:exp|log|ln)$/.test(w));
 export const TAGS_FILE = 'tags.txt';
 /** The tags in a locale: tag -> its words, one "tag = words" a line. */
 export const readTags = (s) => new Map(readOwed(s).map((l) => { const at = l.indexOf(' = '); return at < 1 ? [l, ''] : [l.slice(0, at), l.slice(at + 3)]; }));
@@ -583,7 +586,7 @@ export function judgeAlike(seen, twin, { same, names }) {
   const there = new Set(twin.map((x) => x.text));
   const known = new Say(Object.fromEntries(same.map((k) => [k, `${k}\u200b`])));
   const alike = (t) => !worded(t) || names.has(t) || ALIKE.some(([form]) => form.test(t)) || known.say(t) !== undefined;
-  return seen.filter(({ text }) => there.has(text) && !names.has(text) && !text.split(' · ').every(alike));
+  return seen.filter(({ text, where }) => there.has(text) && !names.has(text) && !(where === 'sup' && exponent(text)) && !text.split(' · ').every(alike));
 }
 
 /** Nouns in the plural after a count, in the case of five and more: beside one or two they are wrong. */

@@ -11,7 +11,7 @@ export type Texts = Record<string, string>;
 const ONE_NUMBER = /^[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?$/i;
 /** A number that stands alone, with a sign before it or a unit after it; "§3.3" is a section, no number. */
 const READOUT = /^([^\p{L}\d§]{0,3})([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?)(\s?(?:[\p{L}%°µ/²³·]{0,3}|dBFS|m?rad\/s|[pn]A\/m²|V\/cm|J\/mol|cm⁻³))$/iu;
-const MARKED = /^([✓✗✔✘●○•▶▸→:]+ |[\w.-]+(?:\/[\w.-]+)+: )(.+)$/su;
+const MARKED = /^([✓✗✔✘●○•▶▸→:]+ |[\w.-]+(?:\/[\w.-]+)+: |\d+: )(.+)$/su;
 /** A title with a tool's name after it, "Shortest path (algoglyph_graph_dijkstra)", or an arrow: "Quality ↑". */
 const NAMED = /^(.+)( \([a-z]+_[\w-]+\)| \(algoglyph\.[\w.-]+(?: v\d+)?\)| [↑↓])$/su;
 /** A number and another in brackets: "16,814,752 (5,248,094)". */
@@ -191,7 +191,7 @@ export class Say {
     }
     const whole = this.find(text, context) ?? (where === 'canvas' ? this.lower(text) : undefined);
     if (whole !== undefined) return this.note(whole, text);
-    const mark = MARKED.exec(text); // a tick, a bullet or a file's path before the text is no part of it
+    const mark = MARKED.exec(text); // a tick, a bullet, a file's path or a step's number before the text is no part of it
     if (mark) {
       const to = this.say(mark[2], where, context);
       return to === undefined ? undefined : this.note(mark[1] + to, text);
