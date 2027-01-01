@@ -3,24 +3,24 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
-  adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, LAZY, NETWORK_TIMEOUT_MS, precache, precacheList, prune, registerOffline,
-  reloadOnStaleChunk, respond, SKIP_WAITING, STALE_CHUNK_GUARD_MS, STALE_CHUNK_KEY, staleCaches, strategy, SW_FILE,
+  adoptUpdate, CACHE_PREFIX, cacheName, FALLBACK, FILL, fill, FILL_WIDTH, installTooHeavy, KEPT, LAZY, NETWORK_FIRST, NETWORK_TIMEOUT_MS,
+  precache, precacheList, prune, registerOffline, reloadOnStaleChunk, respond, shellList, SKIP_WAITING,
+  STALE_CHUNK_GUARD_MS, STALE_CHUNK_KEY, staleCaches, steady, strategy, SW_FILE, TRIES,
   type CacheLike, type Container, type Offline, type Registration, type StorageLike,
 } from '../src/core/offline';
+import { NAMES_FILE_PATH } from '../src/ide/model';
 import { DIAGRAMS_DIR } from '../scripts/lib/vite-diagrams.mjs';
-import { distFiles } from '../scripts/lib/vite-offline.mjs';
+import { distFiles, documentFiles } from '../scripts/lib/vite-offline.mjs';
 
 const SCOPE = 'https://korczis.github.io/algoglyph/';
 const at = (p: string) => `${SCOPE}${p}`;
 
 /** CacheStorage in memory: a cache maps a URL without its query to a response body. */
-function memory(): StorageLike & { store: Map<string, Map<string, string>>; added: Request[] } {
+function memory(): StorageLike & { store: Map<string, Map<string, string>> } {
   const store = new Map<string, Map<string, string>>();
-  const added: Request[] = [];
   const key = (r: Request | string) => (typeof r === 'string' ? r : r.url);
   return {
     store,
-    added,
     async open(name) {
       if (!store.has(name)) store.set(name, new Map());
       const m = store.get(name)!;
@@ -31,9 +31,7 @@ function memory(): StorageLike & { store: Map<string, Map<string, string>>; adde
           return found === undefined ? undefined : new Response(found);
         },
         async put(r, res) { m.set(key(r), await res.text()); },
-        async addAll(reqs) {
-          for (const r of reqs) { added.push(r); m.set(r.url, `cached ${r.url}`); }
-        },
+        async keys() { return [...m.keys()].map((url) => ({ url })); },
       };
       return cache;
     },
@@ -43,8 +41,13 @@ function memory(): StorageLike & { store: Map<string, Map<string, string>>; adde
 }
 
 function offline(fetcher: (req: Request) => Promise<Response>, caches = memory()) {
-  const o: Offline = { caches, fetch: fetcher, cache: cacheName('abc123'), scope: SCOPE };
+  const o: Offline = { caches, fetch: fetcher, cache: cacheName('abc123'), scope: SCOPE, pause: 0 };
   return { o, caches };
+}
+/** This build's cache as an install left it: each file answers `cached <url>`, whatever the network says. */
+async function installed(o: Offline, files: readonly string[]): Promise<void> {
+  const cache = await o.caches.open(o.cache);
+  for (const p of files) await cache.put(at(p), new Response(`cached ${at(p)}`));
 }
 const down = () => Promise.reject(new TypeError('Failed to fetch'));
 // a plain object: the Request constructor refuses mode 'navigate', which only a browser creates
@@ -81,9 +84,106 @@ describe('the precache list is derived from the build output', () => {
       .toEqual([FALLBACK, 'mcp/tools/x.json']);
   });
 
+  it('keeps the names every livebook links, though they lie in a lazy folder', () => {
+    expect(KEPT).toEqual([NAMES_FILE_PATH]);
+    expect(precacheList([FALLBACK, 'sources/manifest.json', NAMES_FILE_PATH])).toEqual([FALLBACK, NAMES_FILE_PATH]);
+  });
+
   it('leaves Mermaid\'s chunks (scripts/lib/vite-diagrams.mjs) to be cached when first read', () => {
     expect(LAZY).toContain(DIAGRAMS_DIR);
     expect(precacheList([FALLBACK, `${DIAGRAMS_DIR}mermaid.core-x.js`, 'assets/index-y.js'])).toEqual(['assets/index-y.js', FALLBACK]);
+  });
+});
+
+describe('a first visit installs the shell, and the rest follows', () => {
+  const build = [FALLBACK, ...NETWORK_FIRST, 'assets/index-a.js', 'assets/lab-b.wasm', 'assets/plate-c.js', 'assets/plate-d.js'];
+
+  it('holds the document\'s own files and the named ones, and no plate', () => {
+    expect(shellList(build, ['assets/index-a.js'], ['assets/lab-b.wasm']))
+      .toEqual(['assets/index-a.js', 'assets/lab-b.wasm', 'capabilities.json', FALLBACK, 'revision.txt'].sort());
+  });
+
+  it('refuses a file the build does not have, so a renamed one is not lost in silence', () => {
+    expect(() => shellList(build, ['assets/gone.js'])).toThrow('the build has no assets/gone.js');
+  });
+
+  it('refuses an install over either limit and names both', () => {
+    expect(installTooHeavy(10, 100, { files: 10, bytes: 100 })).toBeNull();
+    expect(installTooHeavy(11, 100, { files: 10, bytes: 100 })).toMatch(/11 files, at most 10 \(/);
+    expect(installTooHeavy(11, 101, { files: 10, bytes: 100 })).toMatch(/11 files, at most 10 and 101 bytes, at most 100/);
+  });
+
+  it('reads the document\'s files from the bundle: static imports, styles and assets, nothing behind import()', () => {
+    const chunk = (fileName: string, over: object = {}) => ({ type: 'chunk', fileName, isEntry: false, imports: [], dynamicImports: [], ...over });
+    const bundle = Object.fromEntries([
+      chunk('index.js', { isEntry: true, imports: ['shared.js'], dynamicImports: ['plate.js'], viteMetadata: { importedCss: new Set(['index.css']), importedAssets: new Set(['font.woff2']) } }),
+      chunk('shared.js', { imports: ['index.js'] }), chunk('plate.js'),
+      { type: 'asset', fileName: 'index.css' }, { type: 'asset', fileName: 'font.woff2' }, { type: 'asset', fileName: 'other.png' },
+    ].map((c) => [c.fileName, c]));
+    expect(documentFiles(bundle as never)).toEqual(['font.woff2', 'index.css', 'index.js', 'shared.js']);
+  });
+
+  it('fills what is missing past the HTTP cache, a few at a time, and fetches nothing twice', async () => {
+    let now = 0;
+    let most = 0;
+    const asked: string[] = [];
+    const { o, caches } = offline(async (req) => {
+      asked.push(req.url);
+      expect(req.cache).toBe('reload');
+      most = Math.max(most, ++now);
+      await new Promise((f) => { setTimeout(f, 1); });
+      now -= 1;
+      return new Response('net');
+    });
+    await installed(o, [FALLBACK]);
+    const plates = Array.from({ length: 12 }, (_, k) => `assets/plate-${k}.js`);
+    expect(await fill(o, [FALLBACK, ...plates])).toEqual([]);
+    expect(asked.sort()).toEqual(plates.map(at).sort());
+    expect(most).toBe(FILL_WIDTH);
+    expect(await fill(o, [FALLBACK, ...plates])).toEqual([]);
+    expect(asked).toHaveLength(plates.length);
+    expect(caches.store.get(o.cache)!.get(at('assets/plate-3.js'))).toBe('net');
+  });
+
+  it('installs through a busy answer, and fails by name on a file that stays away', async () => {
+    const seen = new Map<string, number>();
+    const { o, caches } = offline(async (req) => {
+      const n = (seen.get(req.url) ?? 0) + 1;
+      seen.set(req.url, n);
+      if (req.url.endsWith('gone.js')) return new Response('', { status: 404 });
+      return new Response('net', { status: n < TRIES ? 429 : 200 });
+    });
+    await precache(o, [FALLBACK]);
+    expect(seen.get(at(FALLBACK))).toBe(TRIES);
+    expect(caches.store.get(o.cache)!.get(at(FALLBACK))).toBe('net');
+    await expect(precache(o, ['gone.js'])).rejects.toThrow('gone.js answered HTTP 404');
+    expect(seen.get(at('gone.js'))).toBe(1);
+  });
+
+  it('asks again after a failure or a silence, and gives the last word after TRIES', async () => {
+    let n = 0;
+    expect(await (await steady(async () => { if (++n < 2) throw new TypeError('Failed to fetch'); return new Response('ok'); }, 0)).text()).toBe('ok');
+    const silent = vi.fn((s: AbortSignal) => new Promise<Response>((_, no) => { s.addEventListener('abort', () => no(s.reason as Error)); }));
+    await expect(steady(silent, 0, 5)).rejects.toThrow('no answer in 5 ms');
+    expect(silent).toHaveBeenCalledTimes(TRIES);
+    expect((await steady(async () => new Response('', { status: 503 }), 0)).status).toBe(503);
+  });
+
+  it('names what the server refused, keeps no error page, and goes on to the next file', async () => {
+    const { o, caches } = offline(async (req) => new Response('x', { status: req.url.endsWith('c.js') ? 200 : req.url.endsWith('a.js') ? 503 : 404 }));
+    expect(await fill(o, ['b.js', 'a.js', 'c.js'])).toEqual(['a.js', 'b.js']);
+    expect([...caches.store.get(o.cache)!.keys()]).toEqual([at('c.js')]);
+  });
+
+  it('ends without a network, asking for no further file, and the next run goes on', async () => {
+    let up = false;
+    const asked = new Set<string>();
+    const { o } = offline(async (req) => { asked.add(req.url); if (!up) throw new TypeError('Failed to fetch'); return new Response('x'); });
+    const files = Array.from({ length: 40 }, (_, k) => `f${String(k).padStart(2, '0')}.js`);
+    expect(await fill(o, files)).toEqual(files);
+    expect(asked.size).toBe(FILL_WIDTH);
+    up = true;
+    expect(await fill(o, files)).toEqual([]);
   });
 });
 
@@ -97,11 +197,12 @@ describe('the cache is named by the revision', () => {
   });
 
   it('precache installs every file past the HTTP cache; prune deletes the old builds', async () => {
-    const { o, caches } = offline(down);
+    const asked: Request[] = [];
+    const { o, caches } = offline(async (r) => { asked.push(r); return new Response('new'); });
     await caches.open(cacheName('old'));
     await caches.open('someone-else');
     await precache(o, ['index.html', 'assets/a.js']);
-    expect(caches.added.map((r) => [r.url, r.cache])).toEqual([[at('index.html'), 'reload'], [at('assets/a.js'), 'reload']]);
+    expect(asked.map((r) => [r.url, r.cache])).toEqual([[at('index.html'), 'reload'], [at('assets/a.js'), 'reload']]);
     expect(await prune(o)).toEqual([cacheName('old')]);
     expect(await caches.keys()).toEqual(['someone-else', o.cache]);
   });
@@ -130,10 +231,32 @@ describe('the cache policy', () => {
 
   it('serves a navigation from the network, and offline from the cached index.html', async () => {
     const { o } = offline(async () => new Response('fresh page'));
-    await precache(o, ['index.html']);
+    await installed(o, ['index.html']);
     expect(await text(respond(o, get(at('#/book'), 'navigate')))).toBe('fresh page');
     const off = offline(down, o.caches as ReturnType<typeof memory>).o;
     expect(await text(respond(off, get(at('index.html?seed=3'), 'navigate')))).toBe(`cached ${at('index.html')}`);
+  });
+
+  it('answers the Czech app from its own page, and before the fill brought it leads to the English one', async () => {
+    const { o } = offline(down);
+    await installed(o, ['index.html']);
+    const early = await respond(o, get(at('cs/'), 'navigate'));
+    expect([early?.status, early?.headers.get('location')]).toEqual([302, at('')]);
+    await installed(o, ['cs/index.html']);
+    expect(await text(respond(o, get(at('cs/'), 'navigate')))).toBe(`cached ${at('cs/index.html')}`);
+    expect(await text(respond(o, get(at('cs/index.html?seed=3'), 'navigate')))).toBe(`cached ${at('cs/index.html')}`);
+  });
+
+  it('leads the page of a route to that route of the app, whose files are found from its own address', async () => {
+    const { o } = offline(down);
+    await installed(o, ['index.html']);
+    const to = async (p: string) => (await respond(o, get(at(p), 'navigate')))?.headers.get('location');
+    expect(await to('p/quicksort/')).toBe(at('#/p/quicksort'));
+    expect(await to('c/graphs/search/index.html?seed=3')).toBe(at('#/c/graphs/search?seed=3'));
+    expect(await to('cs/p/quicksort/')).toBe(at('#/p/quicksort'));
+    expect(await to('papers/some-paper/')).toBe(at(''));
+    await installed(o, ['cs/index.html']);
+    expect(await to('cs/p/quicksort/')).toBe(at('cs/#/p/quicksort'));
   });
 
   it('fails a navigation offline when nothing was installed', async () => {
@@ -143,7 +266,7 @@ describe('the cache policy', () => {
 
   it('asks the network first for revision.txt and capabilities.json, without storing the answer', async () => {
     const { o, caches } = offline(async () => new Response('live'));
-    await precache(o, ['revision.txt']);
+    await installed(o, ['revision.txt']);
     expect(await text(respond(o, get(at('revision.txt'))))).toBe('live');
     const off = offline(down, caches).o;
     expect(await text(respond(off, get(at('revision.txt?t=1'))))).toBe(`cached ${at('revision.txt')}`);
@@ -152,7 +275,7 @@ describe('the cache policy', () => {
 
   it('answers an error page of the network with the copy this build installed', async () => {
     const { o, caches } = offline(async () => new Response('gone', { status: 503 }));
-    await precache(o, ['capabilities.json', 'index.html']);
+    await installed(o, ['capabilities.json', 'index.html']);
     expect(await text(respond(o, get(at('capabilities.json'))))).toBe(`cached ${at('capabilities.json')}`);
     expect(await text(respond(o, get(at('#/book'), 'navigate')))).toBe(`cached ${at('index.html')}`);
     // a network-first file falls back on a 4xx as well; a navigation keeps its 404
@@ -169,7 +292,7 @@ describe('the cache policy', () => {
     // the worker sees a navigation's redirect as an opaque redirect: status 0, not ok
     const redirect = { ok: false, status: 0, type: 'opaqueredirect' } as unknown as Response;
     const { o } = offline(async () => redirect);
-    await precache(o, ['index.html']);
+    await installed(o, ['index.html']);
     expect(await respond(o, get(at('docs'), 'navigate'))).toBe(redirect);
   });
 
@@ -177,7 +300,7 @@ describe('the cache policy', () => {
     const never = () => new Promise<Response>(() => undefined);
     const { o } = offline(never);
     o.timeout = 20;
-    await precache(o, ['capabilities.json']);
+    await installed(o, ['capabilities.json']);
     expect(await text(respond(o, get(at('capabilities.json'))))).toBe(`cached ${at('capabilities.json')}`);
     const slow = offline(() => new Promise((r) => setTimeout(() => r(new Response('slow but live')), 60))).o;
     slow.timeout = 20;
@@ -197,7 +320,7 @@ describe('the cache policy', () => {
     const fetcher = vi.fn(async (req: Request) => (req.url.endsWith('missing.js')
       ? new Response('gone', { status: 404 }) : new Response(`net ${req.url}`)));
     const { o, caches } = offline(fetcher);
-    await precache(o, ['assets/a.js']);
+    await installed(o, ['assets/a.js']);
     expect(await text(respond(o, get(at('assets/a.js'))))).toBe(`cached ${at('assets/a.js')}`);
     expect(fetcher).not.toHaveBeenCalled();
     expect(await text(respond(o, get(at('assets/b.js'))))).toBe(`net ${at('assets/b.js')}`);
@@ -210,7 +333,7 @@ describe('the cache policy', () => {
 describe('registration', () => {
   it('registers sw.js at the base, scoped to it, and reports a browser without workers', async () => {
     const register = vi.fn(async () => ({ waiting: null, installing: null, update: async () => undefined }));
-    const nav = { serviceWorker: { register } } as unknown as Pick<Navigator, 'serviceWorker'>;
+    const nav = { serviceWorker: { register, ready: new Promise(() => undefined) } } as unknown as Pick<Navigator, 'serviceWorker'>;
     expect(await registerOffline(nav, './', 'https://korczis.github.io/algoglyph/#/book')).toBe(true);
     expect(register).toHaveBeenCalledWith(at(SW_FILE), { scope: SCOPE });
     expect(await registerOffline({} as Pick<Navigator, 'serviceWorker'>, './', SCOPE)).toBe(false);
@@ -294,9 +417,18 @@ describe('a new build takes over at page start (issue #108)', () => {
 
   it('registers, then adopts the update', async () => {
     const waiting = worker('installed');
-    const nav = { serviceWorker: { register: async () => ({ waiting, installing: null, update: async () => undefined }) } };
+    const active = worker('activated');
+    let ready: (r: unknown) => void = () => undefined;
+    const nav = { serviceWorker: {
+      register: async () => ({ waiting, installing: null, update: async () => undefined }),
+      ready: new Promise((f) => { ready = f; }),
+    } };
     expect(await registerOffline(nav as unknown as Pick<Navigator, 'serviceWorker'>, './', SCOPE)).toBe(true);
     expect(waiting.postMessage).toHaveBeenCalledWith(SKIP_WAITING);
+    // the rest of the build is asked for once a worker is active, not before
+    expect(active.postMessage).not.toHaveBeenCalled();
+    ready({ active });
+    await vi.waitFor(() => expect(active.postMessage).toHaveBeenCalledWith(FILL));
   });
 });
 

@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: c91b3f253eceee37f54e98ed355f3a155360018a746243fe507cfa9ed1c8fa9a
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The sections as designed divide the power of every tone by 1 + w^(2n), for every order, and all their poles
+  lie inside the unit circle.
+open:
+  - point: The sines are a parameter, and only order one has a witness over fractions.
+    why: True. The header and the scope name the property that is assumed; over the reals it needs Mathlib.
+  - point: That a tone settles to the gain so computed is not shown.
+    why: True. It stands under what is not proved.
+  - point: Both judges let the signs of two sections be turned together.
+    why: True. Every section must now pass the steady end of its band by itself, and such an answer is refused.

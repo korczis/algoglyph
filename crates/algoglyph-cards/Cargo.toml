@@ -1,0 +1,13 @@
+[package]
+name = "algoglyph-cards"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Draws the preview card of every page of the site: 1200 x 630, one per route and language (rule project.bilingual-site)."
+
+[dependencies]
+ab_glyph = "0.2"
+png = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,403 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "dynamic-range-compressor",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions. The samples are powers of ten, so their levels are whole decibels; expect holds these, the ratio and the shares as fractions, and the reduction in force after every sample as nums over dens; cases.lean proves them. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "loud-then-soft",
+      "why": "the reduction grows by halves and shrinks by quarters",
+      "input": {
+        "samples": [
+          0.1,
+          -0.1,
+          1,
+          -1,
+          1,
+          -1,
+          0.1,
+          -0.1,
+          0.1
+        ],
+        "threshold": -20,
+        "ratio": 4,
+        "attack": 0.5,
+        "release": 0.75
+      },
+      "expect": {
+        "threshold": -20,
+        "ratio_of": [
+          4,
+          1
+        ],
+        "attack_of": [
+          1,
+          2
+        ],
+        "release_of": [
+          3,
+          4
+        ],
+        "levels": [
+          -20,
+          -20,
+          0,
+          0,
+          0,
+          0,
+          -20,
+          -20,
+          -20
+        ],
+        "nums": [
+          0,
+          0,
+          15,
+          45,
+          105,
+          225,
+          675,
+          2025,
+          6075
+        ],
+        "dens": [
+          1,
+          1,
+          2,
+          4,
+          8,
+          16,
+          64,
+          256,
+          1024
+        ]
+      }
+    },
+    {
+      "id": "at-once",
+      "why": "no memory: the curve alone",
+      "input": {
+        "samples": [
+          0.01,
+          -0.1,
+          1,
+          -10
+        ],
+        "threshold": -20,
+        "ratio": 2,
+        "attack": 0,
+        "release": 0
+      },
+      "expect": {
+        "threshold": -20,
+        "ratio_of": [
+          2,
+          1
+        ],
+        "attack_of": [
+          0,
+          1
+        ],
+        "release_of": [
+          0,
+          1
+        ],
+        "levels": [
+          -40,
+          -20,
+          0,
+          20
+        ],
+        "nums": [
+          0,
+          0,
+          10,
+          20
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "ratio-one",
+      "why": "a ratio of one asks for nothing",
+      "input": {
+        "samples": [
+          1,
+          -10,
+          0.1
+        ],
+        "threshold": -40,
+        "ratio": 1,
+        "attack": 0.5,
+        "release": 0.5
+      },
+      "expect": {
+        "threshold": -40,
+        "ratio_of": [
+          1,
+          1
+        ],
+        "attack_of": [
+          1,
+          2
+        ],
+        "release_of": [
+          1,
+          2
+        ],
+        "levels": [
+          0,
+          20,
+          -20
+        ],
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "all-below",
+      "why": "nothing above the threshold",
+      "input": {
+        "samples": [
+          0.001,
+          -0.01,
+          0.1
+        ],
+        "threshold": 0,
+        "ratio": 8,
+        "attack": 0.5,
+        "release": 0.5
+      },
+      "expect": {
+        "threshold": 0,
+        "ratio_of": [
+          8,
+          1
+        ],
+        "attack_of": [
+          1,
+          2
+        ],
+        "release_of": [
+          1,
+          2
+        ],
+        "levels": [
+          -60,
+          -40,
+          -20
+        ],
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "dens": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "limiter",
+      "why": "a hundred to one",
+      "input": {
+        "samples": [
+          1,
+          -1,
+          10,
+          -10,
+          0.01
+        ],
+        "threshold": 0,
+        "ratio": 100,
+        "attack": 0.25,
+        "release": 0.5
+      },
+      "expect": {
+        "threshold": 0,
+        "ratio_of": [
+          100,
+          1
+        ],
+        "attack_of": [
+          1,
+          4
+        ],
+        "release_of": [
+          1,
+          2
+        ],
+        "levels": [
+          0,
+          0,
+          20,
+          20,
+          -40
+        ],
+        "nums": [
+          0,
+          0,
+          297,
+          297,
+          297
+        ],
+        "dens": [
+          1,
+          1,
+          20,
+          16,
+          32
+        ]
+      }
+    },
+    {
+      "id": "slow-release",
+      "why": "it lets go by a tenth",
+      "input": {
+        "samples": [
+          10,
+          -0.001,
+          0.001,
+          -0.001
+        ],
+        "threshold": -10,
+        "ratio": 3,
+        "attack": 0,
+        "release": 0.9
+      },
+      "expect": {
+        "threshold": -10,
+        "ratio_of": [
+          3,
+          1
+        ],
+        "attack_of": [
+          0,
+          1
+        ],
+        "release_of": [
+          9,
+          10
+        ],
+        "levels": [
+          20,
+          -60,
+          -60,
+          -60
+        ],
+        "nums": [
+          20,
+          18,
+          81,
+          729
+        ],
+        "dens": [
+          1,
+          1,
+          5,
+          50
+        ]
+      }
+    },
+    {
+      "id": "part-ratio",
+      "why": "three to two",
+      "input": {
+        "samples": [
+          1,
+          -0.1,
+          1,
+          -0.1
+        ],
+        "threshold": -30,
+        "ratio": 1.5,
+        "attack": 0.2,
+        "release": 0.8
+      },
+      "expect": {
+        "threshold": -30,
+        "ratio_of": [
+          3,
+          2
+        ],
+        "attack_of": [
+          1,
+          5
+        ],
+        "release_of": [
+          4,
+          5
+        ],
+        "levels": [
+          0,
+          -20,
+          0,
+          -20
+        ],
+        "nums": [
+          8,
+          106,
+          706,
+          3074
+        ],
+        "dens": [
+          1,
+          15,
+          75,
+          375
+        ]
+      }
+    },
+    {
+      "id": "one-sample",
+      "why": "the first sample already meets the attack",
+      "input": {
+        "samples": [
+          1
+        ],
+        "threshold": -12,
+        "ratio": 4,
+        "attack": 0.6666666666666666,
+        "release": 0.5
+      },
+      "expect": {
+        "threshold": -12,
+        "ratio_of": [
+          4,
+          1
+        ],
+        "attack_of": [
+          2,
+          3
+        ],
+        "release_of": [
+          1,
+          2
+        ],
+        "levels": [
+          0
+        ],
+        "nums": [
+          3
+        ],
+        "dens": [
+          1
+        ]
+      }
+    }
+  ]
+}

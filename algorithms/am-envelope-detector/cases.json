@@ -1,0 +1,271 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "am-envelope-detector",
+  "note": "Reference cases written apart from algorithm.rhai: samples with whole lengths, and the last carrier as an exact fraction in whole numbers of any size. The envelopes and the last carrier of each are proved in Lean (cases.lean). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "a-single-sample",
+      "why": "one sample is its own carrier",
+      "input": {
+        "i": [
+          3
+        ],
+        "q": [
+          4
+        ],
+        "average": 4
+      },
+      "expect": {
+        "envelope": [
+          5
+        ],
+        "carrier_num": 5,
+        "carrier_den": 1
+      }
+    },
+    {
+      "id": "a-turning-carrier",
+      "why": "the sample turns through every quadrant and its length stays 5: silence",
+      "input": {
+        "i": [
+          5,
+          3,
+          0,
+          -4,
+          -5,
+          -3,
+          0,
+          4
+        ],
+        "q": [
+          0,
+          4,
+          5,
+          3,
+          0,
+          -4,
+          -5,
+          -3
+        ],
+        "average": 8
+      },
+      "expect": {
+        "envelope": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "carrier_num": 5,
+        "carrier_den": 1
+      }
+    },
+    {
+      "id": "rising-and-falling",
+      "why": "one swing of the envelope, 5 up to 17 and back",
+      "input": {
+        "i": [
+          4,
+          6,
+          8,
+          6,
+          4
+        ],
+        "q": [
+          3,
+          8,
+          15,
+          8,
+          3
+        ],
+        "average": 2
+      },
+      "expect": {
+        "envelope": [
+          5,
+          10,
+          17,
+          10,
+          5
+        ],
+        "carrier_num": 129,
+        "carrier_den": 16
+      }
+    },
+    {
+      "id": "envelope-touching-zero",
+      "why": "modulated to the full depth: the valley is nothing at all",
+      "input": {
+        "i": [
+          6,
+          3,
+          0,
+          3,
+          6
+        ],
+        "q": [
+          8,
+          4,
+          0,
+          4,
+          8
+        ],
+        "average": 4
+      },
+      "expect": {
+        "envelope": [
+          10,
+          5,
+          0,
+          5,
+          10
+        ],
+        "carrier_num": 1825,
+        "carrier_den": 256
+      }
+    },
+    {
+      "id": "silence-first",
+      "why": "the carrier waits for the first envelope above zero",
+      "input": {
+        "i": [
+          0,
+          0,
+          5,
+          0,
+          8
+        ],
+        "q": [
+          0,
+          0,
+          12,
+          1,
+          15
+        ],
+        "average": 4
+      },
+      "expect": {
+        "envelope": [
+          0,
+          0,
+          13,
+          1,
+          17
+        ],
+        "carrier_num": 47,
+        "carrier_den": 4
+      }
+    },
+    {
+      "id": "average-of-one",
+      "why": "an average over one sample is the envelope itself, so no sound is left",
+      "input": {
+        "i": [
+          3,
+          -6,
+          20
+        ],
+        "q": [
+          -4,
+          8,
+          21
+        ],
+        "average": 1
+      },
+      "expect": {
+        "envelope": [
+          5,
+          10,
+          29
+        ],
+        "carrier_num": 29,
+        "carrier_den": 1
+      }
+    },
+    {
+      "id": "nothing-on-the-air",
+      "why": "no envelope at all: no carrier, no sound, and no division by zero",
+      "input": {
+        "i": [
+          0,
+          0,
+          0
+        ],
+        "q": [
+          0,
+          0,
+          0
+        ],
+        "average": 16
+      },
+      "expect": {
+        "envelope": [
+          0,
+          0,
+          0
+        ],
+        "carrier_num": 0,
+        "carrier_den": 1
+      }
+    },
+    {
+      "id": "a-long-average",
+      "why": "over 4096 samples the carrier has hardly moved",
+      "input": {
+        "i": [
+          7,
+          -20,
+          15
+        ],
+        "q": [
+          -24,
+          21,
+          8
+        ],
+        "average": 4096
+      },
+      "expect": {
+        "envelope": [
+          25,
+          29,
+          17
+        ],
+        "carrier_num": 104853503,
+        "carrier_den": 4194304
+      }
+    },
+    {
+      "id": "every-quadrant",
+      "why": "signs do not matter to a length",
+      "input": {
+        "i": [
+          -3,
+          8,
+          -8,
+          12
+        ],
+        "q": [
+          -4,
+          -6,
+          15,
+          5
+        ],
+        "average": 2
+      },
+      "expect": {
+        "envelope": [
+          5,
+          10,
+          17,
+          13
+        ],
+        "carrier_num": 101,
+        "carrier_den": 8
+      }
+    }
+  ]
+}

@@ -1,0 +1,993 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  ach-matrix:
+    title: Analýza konkurenčních hypotéz
+    summary: Důkazy proti hypotézám v matici; pořadí určuje, které hypotéze toho odporuje nejméně.
+    of: sha256:c3feb7d33754ba27
+  adaboost:
+    title: AdaBoost
+    summary: Kombinuje slabé klasifikátory a po každém kole převáží trénovací příklady, aby se soustředil na ty chybně klasifikované.
+    of: sha256:8f57cb451ec0385a
+  adaptive-lasso:
+    title: Adaptivní (převažované) lasso
+    summary: Aproximuje nekonvexní penalizaci podporující řídkost posloupností úloh lasso, v nichž se penalizace jednotlivých vah řídí předchozím řešením.
+    of: sha256:18fa29622925851c
+  adaptive-metropolis:
+    title: Adaptivní Metropolisův algoritmus
+    summary: Ladí kovarianci návrhů Metropolisova vzorkovače z vlastní historie řetězce; adaptace postupně slábne, aby řetězec zůstal platný.
+    of: sha256:f4da800f44a4f454
+  adaptive-rejection-sampling:
+    title: Adaptivní zamítací vzorkování
+    summary: Vzorkuje log-konkávní hustotu pomocí po částech exponenciální obálky, která se s každým zamítnutým bodem zpřesní.
+    of: sha256:629bb21159ebf176
+  ahp:
+    title: Analytický hierarchický proces (AHP)
+    summary: Odvodí váhy kritérií z hlavního vlastního vektoru matice párových srovnání a ověří její konzistenci.
+    of: sha256:bae937a22cc098ba
+  alpha-beta-filter:
+    title: Alfa-beta filtr
+    summary: Sleduje polohu a rychlost s pevnými zesíleními rezidua; zjednodušení Kalmanova filtru v ustáleném stavu.
+    of: sha256:5dbab2282d7d84a9
+  ancestral-sampling:
+    title: Vzorkování od předků (ancestral sampling)
+    summary: "Vylosuje sdružený vzorek z orientovaného grafického modelu: v topologickém pořadí losuje každou proměnnou při daných, už vylosovaných rodičích."
+    of: sha256:d9850d51d7a9f5d5
+  annealed-importance-sampling:
+    title: Žíhané vzorkování podle důležitosti
+    summary: Sestaví váhy důležitosti podél cesty rozdělení od snadného k cílovému a odhadne normalizační konstanty.
+    of: sha256:ad8004752d90e984
+  approximate-bayesian-computation:
+    title: Přibližné bayesovské výpočty (ABC)
+    summary: Ponechá vzorky z apriorního rozdělení, jejichž simulovaná data padnou blízko pozorovaných, a obejde se bez vyčíslení věrohodnosti.
+    of: sha256:98dc2b8eb3f100b4
+  assumed-density-filtering:
+    title: Filtrace s předpokládanou hustotou
+    summary: Přesvědčení drží jako jednoduché rozdělení a každé aktualizované aposteriorní rozdělení promítne zpět do dané rodiny shodou momentů.
+    of: sha256:ba9a03337f87a6c4
+  autoencoder:
+    title: Autoenkodér
+    summary: Síť trénovaná k tomu, aby reprodukovala svůj vstup přes úzký kód; vrstva kódu je naučená nízkorozměrná reprezentace.
+    of: sha256:22beeb7896f86092
+  automatic-relevance-determination:
+    title: Automatické určení relevance
+    summary: Dá každé váze vlastní přesnost naučenou z marginální věrohodnosti; přesnost nepodstatných vah roste do nekonečna.
+    of: sha256:efe9e8a5ad79dbcd
+  bagging:
+    title: Bagging
+    summary: Trénuje mnoho modelů na bootstrapových výběrech dat a jejich predikce průměruje nebo o nich hlasuje, aby snížil rozptyl.
+    of: sha256:6ad0d1d6dac5db41
+  banzhaf-power-index:
+    title: Banzhafův index síly
+    summary: Měří sílu voliče ve váženém hlasování podle toho, jak často je jeho hlas rozhodující přes všechny koalice.
+    of: sha256:f6043141be70fb02
+  base-rate-roc:
+    title: Základní četnost a křivka ROC
+    summary: Proč dobrý detektor vzácného jevu hlásí většinou plané poplachy, s prahem, se kterým si lze hrát.
+    of: sha256:68b673e3c3e20309
+  basis-pursuit:
+    title: Basis pursuit (rekonstrukce při komprimovaném snímání)
+    summary: "Obnoví řídký signál z menšího počtu lineárních měření, než je neznámých: najde s nimi slučitelné řešení s nejmenší normou l1."
+    of: sha256:39ab376b98c26e1b
+  bass-diffusion:
+    title: Bassův difuzní model
+    summary: Modeluje přijímání novinky v čase jako inovaci zvenčí a napodobování dřívějších uživatelů, což dává S-křivku.
+    of: sha256:29fefbbf0cf6c345
+  baum-welch:
+    title: Baumův–Welchův algoritmus
+    summary: Učí se pravděpodobnosti přechodů a emisí skrytého Markovova modelu metodou EM nad dopředně-zpětným algoritmem.
+    of: sha256:1607155c116d9ffb
+  bayes-ball:
+    title: D-separace algoritmem Bayes-ball
+    summary: Rozhodne, které proměnné jsou při daných pozorováních podmíněně nezávislé, odrážením míčku po orientovaném grafu.
+    of: sha256:a37be768ef418d23
+  bayes-factor:
+    title: Bayesův faktor
+    summary: Porovná dvě hypotézy podílem jejich marginálních věrohodností, tedy faktorem, který mění apriorní šance na aposteriorní.
+    of: sha256:0f0e080052113f79
+  bayes-update:
+    title: Bayesovská aktualizace na mřížce
+    summary: Apriorní pravděpodobnost se mění v aposteriorní s každým dalším důkazem.
+    of: sha256:179368569f4cc2e2
+  bayesian-bootstrap:
+    title: Bayesovský bootstrap
+    summary: Místo převzorkování četností losuje Dirichletovy váhy pozorování a získá tak aposteriorní rozdělení statistiky.
+    of: sha256:c637107fb4f152b8
+  bayesian-linear-regression:
+    title: Bayesovská lineární regrese
+    summary: Udržuje normální aposteriorní rozdělení vah lineárního modelu a dává predikce s nejistotou, která roste se vzdáleností od dat.
+    of: sha256:b33b79cb2e4a5a99
+  bayesian-logistic-regression:
+    title: Bayesovská logistická regrese
+    summary: Zavede aposteriorní rozdělení vah logistického modelu, obvykle aproximované normálním, a predikce přes ně průměruje.
+    of: sha256:e42a33d2eabd8ed1
+  bayesian-model-averaging:
+    title: Bayesovské průměrování modelů
+    summary: Průměruje predikce několika modelů vážené jejich aposteriorní pravděpodobností, místo aby se upnulo na ten nejlepší.
+    of: sha256:0599c1fdf2fca7dc
+  bbq-calibration:
+    title: Bayesovské dělení do kvantilů (BBQ)
+    summary: Průměruje mnoho histogramových kalibrátorů s různým počtem přihrádek, vážených jejich bayesovským skóre.
+    of: sha256:20ea03c81307b9c1
+  belief-propagation:
+    title: Šíření přesvědčení (belief propagation)
+    summary: Posílá zprávy typu součet součinů po hranách grafického modelu; na stromech je přesné, s cykly přibližné.
+    of: sha256:7ae48aff6f5e4fda
+  benjamini-hochberg:
+    title: Benjaminiho–Hochbergova procedura
+    summary: "Řídí podíl falešných objevů: zamítne všechny p-hodnoty až po největší z těch, které leží pod svým prahem úměrným pořadí."
+    of: sha256:e7c0adc5cb6b6b2b
+  bernoulli-mixture-em:
+    title: EM pro směsi Bernoulliho rozdělení
+    summary: Shlukuje binární vektory tak, že metodou EM odhadne směs nezávislých bernoulliovských složek.
+    of: sha256:7fb7b9237e79f914
+  beta-binomial-update:
+    title: Konjugovaná aktualizace beta-binomického modelu
+    summary: Aktualizuje apriorní beta rozdělení pravděpodobnosti úspěchu pozorovanými úspěchy a neúspěchy; aposteriorní beta rozdělení vyjde v uzavřeném tvaru.
+    of: sha256:002f9223fac160b8
+  beta-calibration:
+    title: Beta kalibrace
+    summary: Odhadne tříparametrové zobrazení skóre na pravděpodobnosti, odvozené z předpokladu, že skóre tříd mají beta rozdělení.
+    of: sha256:30a7046f2bcf5c76
+  bic-model-selection:
+    title: Výběr modelu bayesovským informačním kritériem (BIC)
+    summary: Hodnotí každý kandidátní model podle shody s daty minus penalizace, která roste s počtem parametrů a logaritmem velikosti výběru; aproximuje marginální věrohodnost.
+    of: sha256:0802b9e17f27bf76
+  bootstrap-ci:
+    title: Bootstrapové intervaly spolehlivosti
+    summary: Data se převzorkují s vracením a interval se odečte z převzorkované statistiky.
+    of: sha256:f8ad29018cd3005b
+  borda-count:
+    title: Bordova metoda
+    summary: Zvolí kandidáta s nejvíce body, když každý lístek přiděluje body podle umístění.
+    of: sha256:3fb83bc374e1699e
+  brier-murphy-decomposition:
+    title: Brierovo skóre a Murphyho rozklad
+    summary: Hodnotí pravděpodobnostní předpovědi střední kvadratickou chybou a rozkládá ji na spolehlivost, rozlišení a nejistotu.
+    of: sha256:dcfc24d221ae7b81
+  cart-decision-tree:
+    title: Rozhodovací strom CART
+    summary: Pěstuje binární strom volbou dělení, které nejvíce sníží nečistotu, a pak ho prořeže podle ceny a složitosti.
+    of: sha256:0170f976dc00f050
+  collapsed-gibbs-sampling:
+    title: Kolabované Gibbsovo vzorkování
+    summary: Gibbsovo vzorkování po analytickém vyintegrování některých parametrů, které se obvykle promíchává mnohem rychleji.
+    of: sha256:f450328e80791115
+  conformal-intervals:
+    title: Konformní predikční intervaly
+    summary: Intervaly z reziduí na odložených datech, které pokrývají skutečnou hodnotu s uvedenou četností.
+    of: sha256:92ba04e34b413920
+  convolutional-neural-network:
+    title: Konvoluční neuronová síť
+    summary: Síť, jejíž vrstvy používají na každé pozici tytéž malé filtry a pooling, čímž využívají lokálnost obrazů.
+    of: sha256:2041c7d25dac3d16
+  counterfactual-regret-minimisation:
+    title: Minimalizace kontrafaktuální lítosti
+    summary: Minimalizuje lítost zvlášť v každé informační množině hry v rozvinutém tvaru a blíží se tak Nashově rovnováze.
+    of: sha256:6ced1792171c7442
+  data-envelopment-analysis:
+    title: Analýza obalu dat (DEA)
+    summary: Hodnotí efektivnost každé jednotky lineárním programem, který porovnává její výstupy a vstupy s hranicí nejlepší praxe.
+    of: sha256:409c58b2eea497e2
+  deep-belief-network:
+    title: Deep belief network (hladové trénování po vrstvách)
+    summary: Vrstvy omezených Boltzmannových strojů trénované po jedné, každá na kódech vrstvy pod ní.
+    of: sha256:b5755d09d73351a2
+  deep-boltzmann-machine:
+    title: Hluboký Boltzmannův stroj
+    summary: Několik skrytých vrstev propojených neorientovanými spoji, trénovaných inferencí středního pole a perzistentním Gibbsovým vzorkováním.
+    of: sha256:d6e08d1647502516
+  deffuant-weisbuch:
+    title: Deffuantův–Weisbuchův model
+    summary: Náhodné dvojice sbližují své názory, jen když už od sebe nejsou dál než mez důvěry.
+    of: sha256:204bb71c4b420eeb
+  degroot-consensus:
+    title: DeGrootovo učení
+    summary: Každý agent opakovaně nahrazuje svůj názor průměrem názorů sousedů váženým důvěrou, až nastane konsenzus.
+    of: sha256:23452746f789d68b
+  delta-method:
+    title: Delta metoda
+    summary: Přenese rozptyl hladkou funkcí pomocí jejího Taylorova rozvoje prvního řádu.
+    of: sha256:39f78e60e7a6c46e
+  dempster-shafer:
+    title: Dempsterova–Shaferova kombinace
+    summary: Domnění a věrohodnost jako interval a pravidlo, které spojuje dva zdroje.
+    of: sha256:995b68f04a05c211
+  denoising-autoencoder:
+    title: Odšumující autoenkodér
+    summary: Autoenkodér trénovaný k obnově čistých vstupů z poškozených, což ho nutí učit se strukturu místo identity.
+    of: sha256:7ac6a8805760d623
+  dgm-parameter-learning:
+    title: Učení parametrů orientovaných grafických modelů
+    summary: Odhadne každé podmíněné rozdělení bayesovské sítě z úplných dat počítáním četností, každý faktor zvlášť.
+    of: sha256:1f3a0e3228ed805e
+  dhondt-apportionment:
+    title: D'Hondtova metoda
+    summary: Přiděluje mandáty po jednom straně s nejvyšším podílem počtu hlasů a počtu už získaných mandátů plus jedna.
+    of: sha256:1b27657fc4ff417d
+  difference-in-differences:
+    title: Rozdíl rozdílů (difference in differences)
+    summary: Odhadne účinek jako změnu v ošetřené skupině minus změnu v kontrolní skupině za totéž období.
+    of: sha256:dc5b97a6be85c52c
+  dirichlet-calibration:
+    title: Dirichletova kalibrace
+    summary: Kalibrační zobrazení pro více tříd ve tvaru log-lineární vrstvy nad logaritmy pravděpodobností, odvozené z Dirichletových rozdělení; zobecňuje beta kalibraci.
+    of: sha256:a4fd253443c98e6c
+  dirichlet-multinomial-update:
+    title: Konjugovaná aktualizace Dirichletova-multinomického modelu
+    summary: Aktualizuje apriorní Dirichletovo rozdělení pravděpodobností kategorií pozorovanými četnostmi; dává aposteriorní Dirichletovo rozdělení a prediktivní rozdělení v uzavřeném tvaru.
+    of: sha256:12f780476d82085f
+  dirichlet-process-mixture:
+    title: Směsový model s Dirichletovým procesem
+    summary: Směs s neomezeným počtem složek, jejichž počet roste s daty, vzorkovaná procesem čínské restaurace.
+    of: sha256:2abfad5ec84b278f
+  dual-decomposition-map:
+    title: Duální dekompozice pro inferenci MAP
+    summary: Rozdělí těžkou úlohu MAP na snadné podúlohy, které se musí shodnout; shodu vynucují subgradientní aktualizace Lagrangeových multiplikátorů.
+    of: sha256:a6b846444ec8bb70
+  effective-sample-size:
+    title: Efektivní velikost výběru řetězce MCMC
+    summary: Vyjádří, kolika nezávislým vzorkům se korelovaný řetězec vyrovná, ze součtu jeho autokorelací.
+    of: sha256:630bc88248bdcebd
+  elastic-net:
+    title: Elastic net
+    summary: "Mísí penalizace lasso a hřebenové regrese: vybírá proměnné, a přitom drží skupiny korelovaných pohromadě."
+    of: sha256:47a7395d95e2b099
+  electre:
+    title: Převyšování metodou ELECTRE
+    summary: Z indexů souhlasu a nesouhlasu sestaví relaci převyšování a vybere z ní jádro preferovaných variant.
+    of: sha256:76aa540211c6a0a1
+  em-for-lasso:
+    title: EM pro lasso
+    summary: Čte penalizaci l1 jako apriorní Laplaceovo rozdělení zapsané jako škálová směs normálních a řeší ji metodou EM s převažovanými kroky hřebenové regrese.
+    of: sha256:79d51606f7cf3ae8
+  em-missing-data-gaussian:
+    title: EM pro normální rozdělení s chybějícími daty
+    summary: "Odhadne střední hodnotu a kovarianci normálního rozdělení z neúplných záznamů: každou mezeru doplní podmíněnou střední hodnotou a postup opakuje."
+    of: sha256:e21b64d420be5978
+  empirical-bayes-shrinkage:
+    title: Empirické bayesovské smršťování
+    summary: Odhadne apriorní rozdělení skupiny příbuzných veličin ze samotných dat a pak každý odhad přitáhne ke skupině.
+    of: sha256:a482eefc0caf2c3c
+  epsilon-constraint:
+    title: Metoda epsilon-omezení
+    summary: Vykreslí Paretovu frontu tak, že optimalizuje jedno kritérium, ostatní omezí mezemi a tyto meze postupně posouvá.
+    of: sha256:a7d3fdbaa834477a
+  epsilon-greedy-bandit:
+    title: Epsilon-hladový bandita
+    summary: Většinou hraje rameno, které vypadá nejlépe, a s pravděpodobností epsilon náhodné rameno.
+    of: sha256:bcbf4e22bff50026
+  error-correcting-output-codes:
+    title: Samoopravné výstupní kódy
+    summary: Převede úlohu s mnoha třídami na několik binárních, jejichž výstupy tvoří kódové slovo, dekódované na nejbližší kód třídy.
+    of: sha256:59f153e5e4b42f92
+  evidence-procedure:
+    title: Evidenční metoda pro hyperparametry regrese
+    summary: Zvolí sílu regularizace bayesovského lineárního modelu maximalizací marginální věrohodnosti dat místo křížové validace.
+    of: sha256:4903251d76f523cf
+  exact-dag-structure-learning:
+    title: Přesné učení struktury DAG dynamickým programováním
+    summary: Najde síť s nejlepším skóre nad malým počtem proměnných dynamickým programováním přes podmnožiny proměnných.
+    of: sha256:cab80f9df7f45b20
+  exp3:
+    title: EXP3
+    summary: Hraje ramena podle exponenciálních vah z odhadů odměn vážených podle důležitosti; odolný i vůči odměnám zvoleným protivníkem.
+    of: sha256:033b393b8aa6f53f
+  expectation-maximisation:
+    title: EM algoritmus (expectation–maximisation)
+    summary: Hledá maximálně věrohodné odhady při skrytých proměnných střídáním očekávaného doplnění a maximalizace.
+    of: sha256:815555598a8cb768
+  expectation-propagation:
+    title: Expectation propagation
+    summary: Aproximuje každý faktor aposteriorního rozdělení jednoduchým faktorem pomocí shody momentů v kontextu všech ostatních.
+    of: sha256:a693622d761b1bce
+  expected-calibration-error:
+    title: Očekávaná kalibrační chyba
+    summary: Měří špatnou kalibraci jako rozdíl mezi průměrnou jistotou a přesností, vážený přes přihrádky.
+    of: sha256:b6e3b7461af7f5d3
+  exponential-family-pca:
+    title: PCA pro exponenciální rodinu
+    summary: Rozšiřuje hlavní komponenty na binární, četnostní a kategoriální data modelem nízké hodnosti pro přirozené parametry.
+    of: sha256:6d90bb5fb716d25e
+  extended-kalman-filter:
+    title: Rozšířený Kalmanův filtr
+    summary: Použije Kalmanovu aktualizaci na nelineární systém tak, že jeho dynamiku i měření linearizuje kolem odhadu.
+    of: sha256:30bcd9af4167a2f1
+  factor-analysis-em:
+    title: Faktorová analýza metodou EM
+    summary: Vysvětluje korelovaná pozorování několika skrytými faktory a nezávislým šumem každé proměnné; parametry odhaduje metoda EM.
+    of: sha256:58730b3390db97ec
+  fictitious-play:
+    title: Fiktivní hra
+    summary: Každý hráč volí nejlepší odpověď na empirické četnosti dosavadních akcí soupeřů.
+    of: sha256:d41dcfece5334b6f
+  fisher-exact-test:
+    title: Fisherův exaktní test
+    summary: Spočítá přesnou hypergeometrickou pravděpodobnost tabulky 2x2 aspoň tak extrémní, jako je pozorovaná.
+    of: sha256:0775ad80bc6f9534
+  fisher-lda:
+    title: Fisherův lineární diskriminant
+    summary: Promítne data do směru, který maximalizuje poměr rozptylu mezi třídami k rozptylu uvnitř tříd.
+    of: sha256:f1a4a3b034b61bd1
+  forward-filtering-backward-sampling:
+    title: Dopředná filtrace a zpětné vzorkování
+    summary: "Vylosuje celou posloupnost skrytých stavů z jejího přesného aposteriorního rozdělení ve skrytém Markovově modelu: vpřed filtruje, zpět vzorkuje."
+    of: sha256:c1e0724bec8a3088
+  forward-stagewise-boosting:
+    title: Dopředné postupné aditivní modelování (L2 boosting)
+    summary: Přidává vždy jeden slabý model přizpůsobený tomu, v čem se současný soubor ještě mýlí, a dřívější členy už neupravuje.
+    of: sha256:fa8390cc15fbbbaf
+  friedkin-johnsen:
+    title: Friedkinův–Johnsenův model
+    summary: Agenti průměrují názory sousedů, ale zůstávají zčásti ukotveni ve svých původních postojích, takže neshoda přetrvává.
+    of: sha256:a74065e6debd57b2
+  fused-lasso:
+    title: Fúzované lasso
+    summary: Přidá penalizaci rozdílů sousedních vah, což dává po částech konstantní koeficienty podél uspořádání.
+    of: sha256:fa8222f2b4ffe15b
+  galam-majority-rule:
+    title: Galamův model většinového pravidla
+    summary: Agenti se opakovaně přeskupují do malých náhodných skupin, které přijmou místní většinu, a remízu rozhodne předpojatost, takže může zvítězit i menšinový názor.
+    of: sha256:2eb956defadc1d3e
+  gam-backfitting:
+    title: Zobecněné aditivní modely metodou backfitting
+    summary: "Odhadne součet hladkých funkcí jedné proměnné: cyklicky prochází členy a každý vyhlazuje vůči parciálním reziduím ostatních."
+    of: sha256:96f9e96102c56605
+  gaussian-belief-propagation:
+    title: Gaussovské šíření přesvědčení
+    summary: Předávání gaussovských zpráv, které počítá marginální rozdělení gaussovského modelu a řeší soustavy lineárních rovnic.
+    of: sha256:27b0a55318041ea9
+  gaussian-conjugate-update:
+    title: Konjugovaná aktualizace parametrů normálního rozdělení
+    summary: Spojí normální věrohodnost s konjugovaným apriorním rozdělením střední hodnoty a kovariance a dá aposteriorní rozdělení obou v uzavřeném tvaru.
+    of: sha256:4bafc4b0652b1689
+  gaussian-discriminant-analysis:
+    title: Gaussovská diskriminační analýza (QDA a LDA)
+    summary: Klasifikuje tak, že pro každou třídu odhadne jedno normální rozdělení a zvolí třídu s nejvyšší aposteriorní pravděpodobností; hranice jsou kvadratické, při společné kovarianci lineární.
+    of: sha256:00363539d9125efa
+  gaussian-mixture-em:
+    title: EM pro směsi normálních rozdělení
+    summary: Odhadne směs normálních rozdělení střídáním měkkého přiřazení bodů ke složkám a nových odhadů vah, středních hodnot a kovariancí.
+    of: sha256:2b9b62e33f8ffcb9
+  gaussian-process-classification:
+    title: Klasifikace gaussovským procesem
+    summary: Skryté funkci procházející sigmoidou dá za apriorní rozdělení gaussovský proces a aposteriorní rozdělení aproximuje Laplaceovou metodou nebo metodou expectation propagation.
+    of: sha256:34e78b79554fdcc8
+  gaussian-process-regression:
+    title: Regrese gaussovským procesem
+    summary: Předpovídá aposteriorní střední hodnotou a rozptylem z apriorního rozdělení nad funkcemi, které je dáno jádrem a podmíněno daty.
+    of: sha256:a701c5f3d2af7be9
+  gelman-rubin-diagnostic:
+    title: Gelmanova–Rubinova diagnostika konvergence
+    summary: Porovná rozptyl mezi řetězci a uvnitř řetězců několika běhů MCMC; poměr blízký jedné naznačuje, že zkonvergovaly.
+    of: sha256:ef45f2bc87112fc7
+  generalized-em-ecm:
+    title: Zobecněný EM a ECM
+    summary: Uvolní krok M tak, že očekávanou logaritmickou věrohodnost jen zvýší, nebo maximalizuje vždy jeden blok parametrů; monotónní stoupání EM zůstane zachováno.
+    of: sha256:bcd3fc60e17f8aae
+  gibbs-sampling:
+    title: Gibbsovo vzorkování
+    summary: Dva lidé si domlouvají schůzku a každý ví jen to, jak by se rozhodl, kdyby znal volbu druhého. Zeptejte se prvního, kam půjde, je-li druhý na nádraží. Pak se zeptejte druhého, kam půjde, je-li první tam, kam se právě rozhodl jít. Ptejte se střídavě dál. Po nějaké době se dvojice míst objevují tak často, jako kdyby někdo znal celý plán.
+    of: sha256:ff42396e5aaf0c7d
+  glm-fisher-scoring:
+    title: Fisherovo skórování pro zobecněné lineární modely
+    summary: Odhadne libovolný zobecněný lineární model opakovanými váženými nejmenšími čtverci s očekávanou křivostí logaritmické věrohodnosti.
+    of: sha256:caa0dd0506335641
+  goal-programming:
+    title: Cílové programování
+    summary: Minimalizuje vážené nebo podle priorit seřazené odchylky od cílových úrovní stanovených pro každé kritérium.
+    of: sha256:45a4837ae3bffe05
+  gplvm:
+    title: Model skrytých proměnných s gaussovským procesem (GPLVM)
+    summary: Nelineární zobecnění pravděpodobnostní PCA, které na zobrazení ze skrytých bodů do pozorování klade gaussovský proces.
+    of: sha256:4377d3eff850b5b9
+  gradient-boosting:
+    title: Gradientní boosting
+    summary: Přidává po jednom mělké stromy, každý přizpůsobený zápornému gradientu ztráty dosavadního souboru.
+    of: sha256:f6665b6ee6fa4b5c
+  graphical-lasso:
+    title: Grafické lasso
+    summary: Odhadne s penalizací l1 řídkou inverzní kovarianční matici, jejíž nuly jsou chybějící hrany gaussovského grafického modelu.
+    of: sha256:1d00752a6b2c32ca
+  group-lasso:
+    title: Skupinové lasso
+    summary: Penalizuje normu každé skupiny vah, takže celé skupiny proměnných vstupují do modelu nebo z něj odcházejí společně.
+    of: sha256:a89ab8094fa050d3
+  hamiltonian-monte-carlo:
+    title: Hamiltonovské Monte Carlo
+    summary: Navrhuje vzdálené přesuny simulací hamiltonovské dynamiky metodou leapfrog s Metropolisovou korekcí.
+    of: sha256:e35b8b264ee2f12c
+  hedge-multiplicative-weights:
+    title: Hedge (multiplikativní váhy)
+    summary: Řídí se směsí expertů a váhu každého experta násobením snižuje exponenciálně podle jeho ztráty.
+    of: sha256:497f91ceb14f2da3
+  hegselmann-krause:
+    title: Dynamika názorů s omezenou důvěrou
+    summary: Agenti průměrují jen s těmi, kdo jsou jim dost blízko; podle meze vznikne konsenzus, nebo tábory.
+    of: sha256:b9bf3ff801e83021
+  hill-climbing-structure-search:
+    title: Hladové hledání struktury stoupáním do kopce
+    summary: Prohledává struktury sítí přidáním, odebráním nebo otočením jedné hrany, dokud se skóre zlepšuje.
+    of: sha256:93b60f07e04fd8c1
+  histogram-binning:
+    title: Histogramová kalibrace
+    summary: Nahradí každé skóre pozorovaným podílem pozitivních případů v přihrádce kalibrační množiny, do níž spadá.
+    of: sha256:d4597e57e2be1246
+  hmm-forward-backward:
+    title: Dopředně-zpětný algoritmus
+    summary: Spočítá aposteriorní pravděpodobnost každého skrytého stavu skrytého Markovova modelu z dopředné a zpětné rekurze.
+    of: sha256:917dfdfb791f220d
+  holm-bonferroni:
+    title: Holmova–Bonferroniho metoda
+    summary: "Řídí celkovou pravděpodobnost chyby prvního druhu: seřazené p-hodnoty testuje proti postupně volnějším Bonferroniho prahům."
+    of: sha256:bf421e5671f0cbb9
+  hpd-interval:
+    title: Interval nejvyšší aposteriorní hustoty
+    summary: Nejkratší interval, který obsahuje daný podíl aposteriorní pravděpodobnosti; každý bod uvnitř je pravděpodobnější než kterýkoli vně.
+    of: sha256:4e914c5c53d0d5ce
+  importance-sampling:
+    title: Vzorkování podle důležitosti
+    summary: Po válce Herman Kahn v korporaci RAND počítal, kolik částic projde silným stíněním. Téměř všechny se zastaví, a tak téměř všechen výpočet padl na částice, které nic neřekly. Východiskem bylo podvádět a vést o tom podvádění přesné účty.
+    of: sha256:32b090021b30bb64
+  independent-cascade:
+    title: Model nezávislých kaskád
+    summary: Každý nově aktivovaný vrchol dostane jedinou šanci aktivovat každého souseda s pravděpodobností dané hrany.
+    of: sha256:284798d5ebf3ca14
+  infinite-relational-model:
+    title: Nekonečný relační model
+    summary: Shlukuje entity relace s Dirichletovým procesem jako apriorním rozdělením, takže počet skupin vyplyne z inference.
+    of: sha256:55e56133ae1f9917
+  influence-maximisation-greedy:
+    title: Hladová maximalizace vlivu
+    summary: Vybírá počáteční vrcholy jeden po druhém podle největšího simulovaného mezního přírůstku šíření; zaručuje podíl 1-1/e optima.
+    of: sha256:4133fbca5112754b
+  infomax-ica:
+    title: Maximálně věrohodná analýza nezávislých komponent (ICA)
+    summary: Získá nezávislé zdroje z jejich lineárních směsí maximalizací věrohodnosti separační matice při negaussovských hustotách zdrojů.
+    of: sha256:89dbc34ea45becb6
+  instant-runoff-voting:
+    title: Preferenční hlasování s postupným vyřazováním
+    summary: Opakovaně vyřadí kandidáta s nejméně prvními preferencemi a jeho lístky převede dál, dokud někdo nezíská většinu.
+    of: sha256:202940eb890343a7
+  instrumental-variables:
+    title: Instrumentální proměnné dvoustupňovou metodou nejmenších čtverců
+    summary: Získá kauzální účinek i při zavádějících vlivech pomocí proměnné, která mění ošetření, ale výsledek přímo neovlivňuje.
+    of: sha256:b8a9c5c78b78c086
+  integrated-gradients:
+    title: Integrované gradienty
+    summary: Přisoudí predikci jednotlivým vstupům integrací gradientů podél přímé cesty od referenčního vstupu.
+    of: sha256:b1bcb23751491536
+  inverse-probability-weighting:
+    title: Vážení převrácenou pravděpodobností
+    summary: Každé jednotce dá váhu jedna lomeno pravděpodobností ošetření, které dostala, a tím odstraní zavádějící vlivy.
+    of: sha256:35e46adec2f7577f
+  inverse-transform-sampling:
+    title: Metoda inverzní transformace
+    summary: Seřaďte lidi podle výšky podél zdi, každého na stejně širokém místě. Ukažte bez dívání kamkoli na zeď. Kdo tam stojí, je náhodně vylosovaný člověk, a běžné výšky se losují často, protože lidí zhruba té výšky stojí vedle sebe mnoho.
+    of: sha256:c27489f23081344e
+  isotonic-calibration:
+    title: Kalibrace izotonickou regresí
+    summary: Slučuje sousední narušitele, dokud jistota neroste s přesností; diagram spolehlivosti před a po.
+    of: sha256:1b98e48110ee9925
+  iterative-proportional-fitting:
+    title: Iterativní proporcionální přizpůsobení
+    summary: Přizpůsobí log-lineární model tak, že jej cyklicky přeškálovává, aby odpovídal každému požadovanému marginálnímu rozdělení.
+    of: sha256:df0d47ca8de4307c
+  jaakkola-jordan-bound:
+    title: Jaakkolova–Jordanova variační mez
+    summary: Kvadratická dolní mez logistické sigmoidy s laditelným parametrem, díky níž je bayesovská logistická regrese výpočetně zvládnutelná.
+    of: sha256:aa4fd0ce94dffd5a
+  jackknife:
+    title: Převzorkování jackknife
+    summary: Odhadne vychýlení a rozptyl statistiky tak, že ji přepočítá s postupným vynecháním každého pozorování.
+    of: sha256:5131b54bdbc3855b
+  james-stein-estimator:
+    title: Jamesův–Steinův odhad
+    summary: Přitáhne několik středních hodnot ke společnému bodu a od tří výše překoná výběrové průměry v celkové kvadratické chybě.
+    of: sha256:6bfd29cad0a4cfca
+  jeffrey-conditioning:
+    title: Jeffreyho podmiňování
+    summary: Aktualizuje přesvědčení, když důkaz posune pravděpodobnosti částí rozkladu, aniž by kteroukoli z nich učinil jistou.
+    of: sha256:7d00ec0851e9f1cd
+  junction-tree:
+    title: Algoritmus junction tree
+    summary: Triangulací převede bayesovskou síť na strom klik a šíří v něm potenciály, čímž získá přesná marginální rozdělení.
+    of: sha256:783889f098d530cc
+  k-fold-cross-validation:
+    title: K-násobná křížová validace
+    summary: "Odhadne, jak dobře model zobecňuje: trénuje na všech částech dat kromě jedné, testuje na té vynechané a výsledky přes všechny části zprůměruje."
+    of: sha256:6f645d110f64c463
+  kalman-filter:
+    title: Kalmanův filtr
+    summary: Sleduje střední hodnotu a kovarianci lineárního gaussovského stavu střídáním predikce a aktualizace měřením.
+    of: sha256:9f05b4c77fe2255d
+  kaplan-meier:
+    title: Kaplanův–Meierův odhad
+    summary: Odhadne křivku přežití z cenzorovaných časů jako součin podmíněných pravděpodobností přežití při každé události.
+    of: sha256:636068f8c23c1787
+  kernel-density-estimation:
+    title: Jádrový odhad hustoty
+    summary: Odhadne hustotu jako průměr jádrových kopečků se středy v pozorováních; hladkost řídí šířka pásma.
+    of: sha256:619d9bbcac12dac6
+  kernel-ridge-regression:
+    title: Jádrová hřebenová regrese
+    summary: Hřebenová regrese provedená přes jádrovou matici; proloží nelineární funkci s řešením v uzavřeném tvaru, jehož velikost určuje počet příkladů.
+    of: sha256:bab490555ca90715
+  kl-divergence:
+    title: Kullbackova–Leiblerova divergence
+    summary: Měří, jak daleko je jedno rozdělení pravděpodobnosti od druhého, jako očekávaný logaritmus podílu jejich pravděpodobností; nikdy není záporná a nulová je, jen když se shodují.
+    of: sha256:179ad06c29b70aaf
+  knn-classifier:
+    title: Klasifikátor k nejbližších sousedů
+    summary: Označí bod většinovým hlasováním mezi k trénovacími body, které jsou mu nejblíže.
+    of: sha256:2aa150e4fb5d8994
+  kolmogorov-smirnov:
+    title: Kolmogorovův–Smirnovův test
+    summary: Podle největší mezery mezi empirickými distribučními funkcemi testuje, zda výběry mají stejné rozdělení.
+    of: sha256:46f5a3f6558f81e6
+  laplace-approximation:
+    title: Laplaceova aproximace
+    summary: Aproximuje aposteriorní rozdělení normálním se středem v jeho modu a s tamní křivostí jako přesností.
+    of: sha256:6941bbcb065c0a87
+  lasso-coordinate-descent:
+    title: Lasso souřadnicovým sestupem
+    summary: Odhadne regresi s penalizací L1 cyklickým měkkým prahováním koeficientů, přičemž mnohé z nich vynuluje.
+    of: sha256:9ce7132f827b8581
+  latent-dirichlet-allocation:
+    title: Latentní Dirichletova alokace
+    summary: Modeluje každý dokument jako směs témat a každé téma jako rozdělení nad slovy; odhaduje se Gibbsovým vzorkováním nebo variační bayesovskou metodou.
+    of: sha256:18311a95163ad4f5
+  latin-hypercube-sampling:
+    title: Vzorkování latinskou hyperkrychlí
+    summary: Rozdělí rozsah každého vstupu na n stejně pravděpodobných vrstev a z každé vylosuje právě jeden vzorek.
+    of: sha256:540306f3b6636b1f
+  lds-em-learning:
+    title: EM pro lineární dynamické systémy
+    summary: Učí se parametry lineárního gaussovského stavového modelu střídáním Kalmanova vyhlazování a aktualizací v uzavřeném tvaru.
+    of: sha256:5b607f1682b381ef
+  least-angle-regression:
+    title: Regrese nejmenšího úhlu (LARS)
+    summary: Přidává prediktory ve směru, který svírá stejný úhel s těmi, jež nejvíce korelují s reziduem, a sleduje tak cestu lassa.
+    of: sha256:114971f37bac6753
+  lemke-howson:
+    title: Lemkeho–Howsonův algoritmus
+    summary: Najde Nashovu rovnováhu hry dvou hráčů komplementárním pivotováním podél cesty označených vrcholů.
+    of: sha256:5ad4c9e71f53f697
+  likelihood-weighting:
+    title: Vážení věrohodností
+    summary: Vzorkuje bayesovskou síť dopředně s pevně danými pozorováními a každému vzorku dá váhu podle věrohodnosti těchto pozorování.
+    of: sha256:1d2cf365e3c97ea0
+  lime:
+    title: Lokální náhradní vysvětlení LIME
+    summary: Vysvětlí jednu predikci tak, že na výstupech černé skříňky pro pozměněné sousedy odhadne řídký lineární model.
+    of: sha256:af61220909e803cd
+  linear-chain-crf:
+    title: Podmíněné náhodné pole (lineární řetězec)
+    summary: Diskriminativní model posloupnosti značek při daných vstupech, trénovaný gradientním stoupáním s dopředně-zpětnou inferencí.
+    of: sha256:4153793672899e25
+  linear-threshold:
+    title: Lineární prahový model
+    summary: Vrchol novinku přijme, jakmile vážený podíl sousedů, kteří ji přijali, překročí jeho vlastní práh.
+    of: sha256:c4f5f69235585a18
+  linucb:
+    title: LinUCB
+    summary: Kontextový bandita, který pro každé rameno odhadne hřebenovou regresi a přičte šířku spolehlivosti z její kovariance.
+    of: sha256:c6f4e6a846e8bf3e
+  log-rank-test:
+    title: Log-rank test
+    summary: Porovná křivky přežití součtem rozdílů pozorovaných a očekávaných událostí v každé skupině přes všechny časy událostí.
+    of: sha256:22069778fa384081
+  logistic-regression-irls:
+    title: Logistická regrese metodou IRLS
+    summary: Odhadne logistický model Newtonovými kroky zapsanými jako opakovaně převažované úlohy nejmenších čtverců.
+    of: sha256:f87883ef5c1c1fc4
+  logitboost:
+    title: LogitBoost
+    summary: Boosting pro logistickou ztrátu, který každý slabý regresor přizpůsobí Newtonovu kroku na logaritmické věrohodnosti.
+    of: sha256:594e9393661c0ac6
+  loopy-belief-propagation:
+    title: Šíření přesvědčení v grafech s cykly (loopy belief propagation)
+    summary: Použije stromová pravidla předávání zpráv na graf s cykly, dokud se zprávy neustálí, a dá přibližná marginální rozdělení.
+    of: sha256:7d15c5ff2ea22442
+  mann-whitney-u:
+    title: Mannův–Whitneyův U test
+    summary: Testuje, zda jeden výběr bývá větší než druhý, jen z pořadí sloučených pozorování.
+    of: sha256:f438ee49e1b876c3
+  maut:
+    title: Víceatributová teorie užitku
+    summary: Hodnotí varianty aditivní nebo multiplikativní kombinací užitkových funkcí jednotlivých atributů a vah.
+    of: sha256:7d58319bf500ba8e
+  max-product-belief-propagation:
+    title: Šíření přesvědčení max-product
+    summary: Posílá po stromu maximalizační zprávy a najde jediné nejpravděpodobnější společné přiřazení; Viterbiho algoritmus na stromech.
+    of: sha256:8b5be3f0e0686b98
+  maximum-mean-calibration-error:
+    title: Maximální střední kalibrační chyba
+    summary: Míra špatné kalibrace založená na jádrovém vnoření; je diferencovatelná, a tak ji lze minimalizovat spolu se ztrátou už při trénování.
+    of: sha256:99559f00e894b3c9
+  mc-verdict-stability:
+    title: Stabilita verdiktu metodou Monte Carlo
+    summary: Důkazy se mnohokrát náhodně pozmění a spočítá se, jak často verdikt obstojí.
+    of: sha256:cb30d6e51f3212db
+  mean-field-variational-inference:
+    title: Variační inference středního pole
+    summary: Aproximuje aposteriorní rozdělení plně faktorizovaným a aktualizuje vždy jeden faktor, aby zvýšila dolní mez evidence.
+    of: sha256:00429c8190564455
+  metropolis-hastings:
+    title: Metropolisův–Hastingsův algoritmus
+    summary: Král chce navštěvovat města na okružní cestě, každé tak často, kolik má obyvatel. Jejich seznam nemá. V každém městě se může zeptat, kolik lidí žije v něm a kolik v tom dalším, a víc nepotřebuje.
+    of: sha256:9b6894f9ed035fe1
+  minimax-alpha-beta:
+    title: Minimax s alfa-beta prořezáváním
+    summary: Hledá minimaxovou hodnotu ve stromu hry dvou hráčů a přeskakuje větve, které nemohou výsledek změnit.
+    of: sha256:d535a570ae3d4761
+  mixture-of-experts:
+    title: Směs expertů
+    summary: Rozdělí vstupní prostor mezi několik jednoduchých prediktorů naučeným hradlem; hradlo i experty odhaduje společně metodou EM.
+    of: sha256:067f4ed9df9ed348
+  morris-screening:
+    title: Morrisovy elementární účinky
+    summary: Levně prověří mnoho vstupů průměrováním účinků změn po jednom vstupu podél náhodných trajektorií mřížkou vstupů.
+    of: sha256:60780947e622a0f2
+  mrf-maximum-likelihood:
+    title: Maximálně věrohodné trénování Markovových náhodných polí
+    summary: Odhadne neorientovaný model gradientním stoupáním, kde gradient je rozdíl středních hodnot příznaků podle dat a podle modelu.
+    of: sha256:c7ed3fa632068b6e
+  multilayer-perceptron-backprop:
+    title: Vícevrstvý perceptron a zpětné šíření chyby
+    summary: Dopředná síť nelineárních vrstev trénovaná tak, že se gradient ztráty šíří vrstvami zpět podle řetízkového pravidla.
+    of: sha256:51c6eadebbe4932d
+  mutual-information-estimation:
+    title: Vzájemná informace mezi proměnnými
+    summary: Vyjadřuje, o kolik znalost jedné proměnné sníží nejistotu o druhé; odhaduje se z četností nebo hustot a slouží k seřazení příznaků.
+    of: sha256:b058bc501748d85a
+  naive-bayes:
+    title: Naivní bayesovský klasifikátor
+    summary: Klasifikuje podle Bayesova vzorce za předpokladu, že příznaky jsou při dané třídě nezávislé.
+    of: sha256:5e7b6e68f28cc87c
+  nearest-shrunken-centroids:
+    title: Nejbližší smrštěné centroidy
+    summary: Centroidový klasifikátor, který přitahuje centroidy tříd k celkovému centroidu a vypouští příznaky, jejichž rozdíly mezi třídami se smrští na nulu.
+    of: sha256:085484b5a2eb6c5b
+  nested-sampling:
+    title: Vnořené vzorkování
+    summary: Spočítá evidenci tak, že opakovaně nahrazuje živý bod s nejnižší věrohodností a integruje přes zmenšující se apriorní objem.
+    of: sha256:f53d0b00e736b5fa
+  no-u-turn-sampler:
+    title: Vzorkovač No-U-Turn (NUTS)
+    summary: Ladí délku dráhy hamiltonovského Monte Carla zdvojováním trajektorie, dokud se nezačne vracet.
+    of: sha256:a6651f6e0a679c5d
+  noisy-or:
+    title: Slučování důkazů modelem noisy-OR
+    summary: Nezávislé důkazy se spojí jako jedna minus součin pravděpodobností jejich selhání.
+    of: sha256:bba11781426d7a00
+  nonnegative-matrix-factorisation:
+    title: Nezáporná faktorizace matic
+    summary: Aproximuje nezápornou datovou matici součinem dvou nezáporných faktorů, což dává aditivní složky odpovídající částem celku.
+    of: sha256:936dc28fb9355ae0
+  nsga-ii:
+    title: NSGA-II
+    summary: Vyvíjí populaci směrem k Paretově frontě pomocí rychlého nedominovaného řazení a vzdálenosti nahloučení.
+    of: sha256:cce9c907ddfb62ad
+  one-way-anova:
+    title: Jednofaktorová analýza rozptylu
+    summary: Testuje, zda jsou střední hodnoty několika skupin stejné, porovnáním rozptylu mezi skupinami a uvnitř skupin pomocí F-poměru.
+    of: sha256:55dc858690223a0b
+  online-em:
+    title: Online EM
+    summary: Aktualizuje očekávané postačující statistiky modelu EM po jednom příkladu nebo malé dávce, takže se data nemusejí vejít do paměti.
+    of: sha256:b4976acd582dc211
+  online-variational-lda:
+    title: Online variační bayesovská metoda pro LDA
+    summary: Odhadne tematický model z proudu dokumentů stochastickými variačními aktualizacemi a nikdy nedrží celý korpus.
+    of: sha256:4d0a82a092190472
+  pairwise-learning-to-rank:
+    title: Učení pořadí z dvojic
+    summary: Učí se hodnoticí funkci z dvojic položek penalizací každé dvojice, kterou funkce seřadí obráceně.
+    of: sha256:495669ae9b02702e
+  parallel-tempering:
+    title: Paralelní temperování
+    summary: Spustí řetězce při několika teplotách a vyměňuje jejich stavy, aby studený řetězec unikl z lokálních modů.
+    of: sha256:d1ff6b7a899adc96
+  pareto-front:
+    title: Paretova fronta
+    summary: Varianty, které žádná jiná varianta nepřekoná ve všech kritériích.
+    of: sha256:03462d1184af2570
+  partial-dependence:
+    title: Grafy částečné závislosti
+    summary: Ukazují průměrnou predikci modelu při změně jednoho příznaku, zatímco ostatní jsou marginalizovány přes data.
+    of: sha256:56c26346fb602cb4
+  particle-filter:
+    title: Částicový filtr
+    summary: Reprezentuje aposteriorní rozdělení skrytého stavu váženými vzorky, které se posouvají, převažují a převzorkovávají.
+    of: sha256:6eed13c5bfb70e02
+  pc-algorithm:
+    title: Algoritmus PC
+    summary: Obnoví kostru a orientaci hran kauzálního grafu z testů podmíněné nezávislosti rostoucího řádu.
+    of: sha256:ae17dc9b7239f4a1
+  peaks-over-threshold:
+    title: Špičky nad prahem (peaks over threshold)
+    summary: Proloží překročení vysokého prahu zobecněným Paretovým rozdělením a odhadne riziko v chvostu.
+    of: sha256:9e2585d3fca290bb
+  pearson-chi-squared:
+    title: Pearsonův chí-kvadrát test
+    summary: Porovná pozorované a očekávané četnosti v tabulce, aby otestoval dobrou shodu nebo nezávislost.
+    of: sha256:119dabfc8df54fee
+  perceptron:
+    title: Perceptronové učicí pravidlo
+    summary: Upravuje lineární oddělovač přičtením každého chybně klasifikovaného příkladu; konverguje, jsou-li třídy oddělitelné.
+    of: sha256:52f09b7c9890c6a5
+  permutation-importance:
+    title: Permutační důležitost příznaků
+    summary: Hodnotí příznak podle toho, o kolik vzroste chyba modelu, když se jeho hodnoty zamíchají.
+    of: sha256:647679e7244a2e9c
+  permutation-test:
+    title: Permutační test
+    summary: Sestaví rozdělení statistiky při nulové hypotéze tak, že ji přepočítá pro náhodně přeházené popisky dat.
+    of: sha256:fcd4a92bda6be34c
+  pert-monte-carlo:
+    title: Harmonogram PERT metodou Monte Carlo
+    summary: Doby úkolů se losují z beta rozdělení, kritická cesta se pokaždé přepočítá a odečtou se hodnoty P50 až P90.
+    of: sha256:8e00497939607309
+  pignistic-transform:
+    title: Pignistická transformace
+    summary: "Převede Dempsterovu–Shaferovu hmotnostní funkci na pravděpodobnost pro rozhodování: hmotu každé ohniskové množiny rozdělí rovným dílem mezi její prvky."
+    of: sha256:3c38f6c58d62b03f
+  platt-scaling:
+    title: Plattovo škálování
+    summary: Převádí skóre klasifikátoru na pravděpodobnosti logistickou sigmoidou odhadnutou na odložených datech.
+    of: sha256:00d2fe492471c04a
+  policy-iteration:
+    title: Iterace strategie
+    summary: Střídá přesné vyhodnocení strategie s hladovým zlepšením, dokud se strategie nepřestane měnit.
+    of: sha256:fac716d52031e0f6
+  polynomial-chaos:
+    title: Rozvoj do polynomiálního chaosu
+    summary: Vyjádří výstup modelu jako řadu ortogonálních polynomů v náhodných vstupech, takže jeho momenty získá levně.
+    of: sha256:2b9a3b626479c408
+  probabilistic-matrix-factorisation:
+    title: Pravděpodobnostní faktorizace matic
+    summary: Předpovídá chybějící položky matice hodnocení jako skalární součiny skrytých vektorů uživatelů a položek, odhadnutých při gaussovském šumu.
+    of: sha256:2829970d364082a0
+  probabilistic-pca:
+    title: Pravděpodobnostní PCA (a EM pro PCA)
+    summary: Chápe hlavní komponenty jako skrytý gaussovský model s izotropním šumem; získá tím věrohodnost i odhad metodou EM, který nikdy nesestavuje kovarianci.
+    of: sha256:2054651abc4bd256
+  probit-regression:
+    title: Probitová regrese
+    summary: Modeluje binární výsledek jako práh na skrytém gaussovském skóre; odhaduje se maximální věrohodností nebo vzorkováním skrytých skóre.
+    of: sha256:4f70109330dc9a44
+  promethee:
+    title: PROMETHEE
+    summary: Seřadí varianty podle čistých toků převyšování spočítaných z párových preferenčních funkcí pro každé kritérium.
+    of: sha256:c2a4929c1eccad69
+  propensity-score-matching:
+    title: Párování podle propensity skóre
+    summary: Odhadne účinek ošetření párováním ošetřených a neošetřených jednotek s podobnou pravděpodobností ošetření.
+    of: sha256:01b29065aecffa15
+  pseudo-likelihood:
+    title: Pseudověrohodnost
+    summary: Odhadne neorientovaný model maximalizací součinu podmíněných pravděpodobností každé proměnné při daných sousedech a vyhne se partiční funkci.
+    of: sha256:ebda90aff0844477
+  q-learning:
+    title: Q-učení
+    summary: "Učí se optimální hodnoty akcí mimo prováděnou strategii (off-policy): každý odhad posouvá k odměně plus nejlepší následující hodnotě."
+    of: sha256:b37b9b7ea2cc3798
+  random-forest:
+    title: Náhodný les
+    summary: Průměruje mnoho rozhodovacích stromů vypěstovaných na bootstrapových výběrech s náhodnou podmnožinou příznaků při každém dělení.
+    of: sha256:efd53a6014fc8825
+  rao-blackwellised-particle-filter:
+    title: Raův–Blackwellův částicový filtr
+    summary: Vzorkuje jen obtížnou část stavu a zbytek řeší analyticky Kalmanovým filtrem pro každou částici, čímž snižuje rozptyl.
+    of: sha256:47e4051829087c81
+  regret-matching:
+    title: Regret matching (hra podle lítosti)
+    summary: Hraje každou akci s pravděpodobností úměrnou její kladné kumulativní lítosti a konverguje ke korelované rovnováze.
+    of: sha256:fbae1fb2b86e9062
+  reinforce-policy-gradient:
+    title: REINFORCE
+    summary: Upravuje parametry strategie ve směru gradientu logaritmu pravděpodobnosti provedených akcí, násobeného celkovým výnosem.
+    of: sha256:4d387abccfdd2fe8
+  rejection-sampling:
+    title: Zamítací metoda
+    summary: Na dvůr s jezírkem rovnoměrně prší. Kapky, které dopadnou do jezírka, jsou po něm rozloženy rovnoměrně, ať má jakýkoli tvar. Nikdo ten tvar nemusí znát předem; stačí se u každé kapky podívat, zda to šplouchlo.
+    of: sha256:be1e1aa88247278c
+  relevance-vector-machine:
+    title: Relevance vector machine
+    summary: Řídký jádrový model, jehož apriorní rozdělení s automatickým určením relevance ponechá nenulovou váhu jen několika trénovacím bodům.
+    of: sha256:b03a86cf0c9ec0fd
+  restricted-boltzmann-machine:
+    title: Omezený Boltzmannův stroj (kontrastivní divergence)
+    summary: Bipartitní energetický model viditelných a skrytých jednotek trénovaný kontrastivní divergencí z krátkých Gibbsových řetězců.
+    of: sha256:c28110fc9c8d3398
+  reversible-jump-mcmc:
+    title: MCMC s reverzibilními skoky
+    summary: Přechází mezi modely různé dimenze pomocí návrhů, které dimenze vyrovnávají a zachovávají detailní rovnováhu.
+    of: sha256:ad2adc3ea0f3e123
+  ridge-regression:
+    title: Hřebenová regrese
+    summary: Přidá k nejmenším čtvercům penalizaci kvadrátu normy, která zmenšuje koeficienty a stabilizuje špatně podmíněné úlohy.
+    of: sha256:d4a4fa4b66562f66
+  rts-smoother:
+    title: Vyhlazování Rauch–Tung–Striebel
+    summary: Projde výstup Kalmanova filtru zpětně, takže každý odhad stavu využije všechna pozorování.
+    of: sha256:2fea5c2469865504
+  sampling-importance-resampling:
+    title: Vzorkování s převzorkováním podle důležitosti (SIR)
+    summary: Převede vzorky vážené podle důležitosti na přibližný nevážený výběr převzorkováním úměrně vahám.
+    of: sha256:e2482dd396b165be
+  sarsa:
+    title: SARSA
+    summary: Učí se hodnoty akcí podle prováděné strategie (on-policy) ze stavu, akce, odměny, dalšího stavu a další skutečně provedené akce.
+    of: sha256:f6a71e306b90d225
+  schulze-method:
+    title: Schulzeho metoda
+    summary: Vybere vítěze v souladu s Condorcetovým kritériem z nejsilnějších cest v grafu vzájemných porážek.
+    of: sha256:3ec95fd107308dbc
+  sequential-probability-ratio-test:
+    title: Sekvenční test poměrem pravděpodobností
+    summary: Sčítá logaritmus poměru věrohodností pozorování po pozorování a skončí, jakmile překročí jednu z obou hranic.
+    of: sha256:4bdbd00d7436309d
+  shapley-values:
+    title: Shapleyho hodnoty vzorkováním
+    summary: Průměrný mezní přínos každého vstupu přes náhodná pořadí.
+    of: sha256:64895f974c21fa3c
+  sir-cascade:
+    title: Příběh, který se šíří sítí
+    summary: "Náchylné, nakažené a uzdravené vrcholy: kam až příběh dosáhne."
+    of: sha256:05c1a45ed516baab
+  slice-sampling:
+    title: Řezové vzorkování (slice sampling)
+    summary: Vzorkuje rovnoměrně pod křivkou hustoty střídáním svislého losování a vodorovného losování uvnitř řezu.
+    of: sha256:be285e06b5955460
+  sobol-indices:
+    title: Sobolovy indexy citlivosti
+    summary: Podíl rozptylu výstupu, který vysvětluje každý vstup sám a společně s ostatními.
+    of: sha256:f2d15143b0c9d98e
+  softmax-regression:
+    title: Multinomická logistická regrese (softmax)
+    summary: "Zobecňuje logistickou regresi na více tříd: jedno lineární skóre na třídu převede funkcí softmax na pravděpodobnosti a odhaduje se konvexní optimalizací."
+    of: sha256:de83852f14626fb5
+  sparse-gaussian-process:
+    title: Řídké gaussovské procesy (indukční body)
+    summary: Aproximuje gaussovský proces malou množinou indukčních bodů a snižuje kubickou cenu v počtu dat.
+    of: sha256:977601e5a395e9c7
+  spike-and-slab-selection:
+    title: Výběr proměnných spike-and-slab
+    summary: Každé regresní váze dá apriorní rozdělení, které je s jistou pravděpodobností přesně nula, a odvodí, které proměnné v modelu jsou.
+    of: sha256:e16d4759dfb4abdc
+  spline-calibration:
+    title: Splinová kalibrace
+    summary: Překalibruje klasifikátor proložením kumulativního rozdělení tříd seřazených podle skóre splinem, bez přihrádek.
+    of: sha256:e995593e7c066044
+  stacked-generalisation:
+    title: Vrstvená generalizace (stacking)
+    summary: Trénuje model druhé úrovně na predikcích několika základních modelů pro odložená data, aby se naučil, jak je nejlépe zkombinovat.
+    of: sha256:52cd1cc0b3a5c630
+  structural-em:
+    title: Strukturní EM
+    summary: Učí se strukturu sítě z neúplných dat střídáním výpočtu očekávaných statistik a prohledávání struktur.
+    of: sha256:c8be326049a19b84
+  structured-svm:
+    title: Strukturované SVM
+    summary: Trénuje strukturovaný prediktor se ztrátou založenou na odstupu a v každém kroku najde inferencí nejvíce porušující výstup.
+    of: sha256:91d3fee58bc0b099
+  student-t-em:
+    title: EM pro Studentovo t-rozdělení
+    summary: Odhadne Studentův t-model s těžkými chvosty jako škálovou směs normálních rozdělení a každému bodu dá váhu podle toho, jak je typický, takže odlehlé hodnoty váží méně.
+    of: sha256:c842439c81ae4a02
+  students-t-test:
+    title: Studentův t-test
+    summary: Pomocí t-rozdělení testuje, zda se střední hodnota nebo rozdíl středních hodnot liší od předpokládané hodnoty.
+    of: sha256:c0b90ba728e91cc6
+  subjective-logic:
+    title: Fúze v subjektivní logice
+    summary: Spojuje názory nesoucí hmotu víry, nevíry a nejistoty pomocí kumulativního a průměrujícího operátoru fúze.
+    of: sha256:650f1e235c484ac9
+  support-vector-regression:
+    title: Regrese podpůrnými vektory (SVR)
+    summary: Proloží funkci v tolerančním pásu kolem dat, penalizuje jen body mimo něj a výsledek má řídký jádrový rozvoj.
+    of: sha256:271d14c911dff416
+  svm-smo:
+    title: Metoda podpůrných vektorů algoritmem SMO
+    summary: Trénuje klasifikátor s maximálním odstupem opakovaným analytickým řešením duální úlohy pro dva multiplikátory.
+    of: sha256:556b424b66d1dc6f
+  synthetic-control:
+    title: Syntetická kontrola
+    summary: Sestaví váženou směs neošetřených jednotek, která před zásahem sleduje ošetřenou jednotku, a po zásahu je porovná.
+    of: sha256:7be84f837ddcad3e
+  sznajd-model:
+    title: Model Sznajd
+    summary: Dvojice sousedů, kteří se shodují, vnucují svůj názor okolí a vedou mřížku ke konsenzu, nebo k patové situaci.
+    of: sha256:5078e8c6e2953bca
+  td-lambda:
+    title: TD(lambda)
+    summary: Učí se hodnoty stavů z časových rozdílů a každou chybu šíří zpět slábnoucími stopami způsobilosti (eligibility traces).
+    of: sha256:10c2475e6e459ac7
+  temperature-scaling:
+    title: Teplotní škálování
+    summary: Dělí logity sítě jednou naučenou teplotou, aby jistoty ze softmaxu odpovídaly pozorované přesnosti.
+    of: sha256:fa39d482ab8701b6
+  thompson-sampling:
+    title: Thompsonovo vzorkování
+    summary: Pro každé rameno vylosuje odměnu z jejího aposteriorního rozdělení a zahraje rameno s nejvyšší vylosovanou hodnotou.
+    of: sha256:4564e7e62a5be05d
+  topsis:
+    title: TOPSIS
+    summary: Varianty seřazené podle blízkosti k ideálu a vzdálenosti od antiideálu.
+    of: sha256:2a50035189c4022c
+  tornado-sensitivity:
+    title: Tornádová analýza citlivosti
+    summary: Každý vstup se sám posune z nízké hodnoty na vysokou a výsledky se seřadí do tornáda.
+    of: sha256:445604e032312525
+  transitive-support:
+    title: Tranzitivní podpora závěru
+    summary: Kolik nezávislých důkazů nakonec stojí pod závěrem v grafu úvah.
+    of: sha256:2ae0a1b3607da3ac
+  tree-reweighted-bp:
+    title: Šíření přesvědčení s převážením podle stromů
+    summary: Předávání zpráv s vahami hran z rozdělení na kostrách grafu, které dává konvexní mez logaritmu partiční funkce.
+    of: sha256:85fbceb5b23cb4b3
+  ucb1:
+    title: UCB1
+    summary: Hraje rameno s nejvyšším průměrem plus bonusem za nejistotu, který se s počtem zahrání zmenšuje.
+    of: sha256:4bf4b9e42dcd90e2
+  unscented-kalman-filter:
+    title: Unscented Kalmanův filtr
+    summary: Místo linearizace posílá nelinearitou malou množinu deterministicky zvolených sigma bodů.
+    of: sha256:3acb1c8c3d4ea0c1
+  value-iteration:
+    title: Iterace hodnot
+    summary: Řeší markovský rozhodovací proces opakovaným použitím Bellmanovy optimalizační aktualizace na hodnotu každého stavu.
+    of: sha256:36e1a45af95a1cea
+  var-cvar:
+    title: Hodnota v riziku a očekávaná ztráta v chvostu
+    summary: Ztráta překročená s danou pravděpodobností a průměr ztrát za ní.
+    of: sha256:df686e1a89415781
+  variable-elimination:
+    title: Eliminace proměnných
+    summary: Spočítá marginální rozdělení v bayesovské síti tak, že ostatní proměnné po jedné vysčítá ze součinů faktorů.
+    of: sha256:2b973d5a40e7877a
+  variational-bayes-gmm:
+    title: Variační bayesovská metoda pro gaussovské směsi
+    summary: Odhadne bayesovskou gaussovskou směs souřadnicovým stoupáním na faktorizovaných aposteriorních rozděleních a nepotřebné složky sama odstraní.
+    of: sha256:c7151b5d91fabab6
+  variational-message-passing:
+    title: Variační předávání zpráv
+    summary: Provádí aktualizace středního pole v konjugovaně-exponenciálním grafickém modelu jako zprávy mezi sousedními uzly.
+    of: sha256:4004640dab9c2b75
+  venn-abers:
+    title: Vennovy–Abersovy prediktory
+    summary: Odhadnou izotonickou regresi dvakrát, s testovacím bodem označeným jednou a podruhé druhou třídou, a dají kalibrovaný interval pravděpodobnosti.
+    of: sha256:1ae9faed41d2ebba
+  vickrey-auction:
+    title: Vickreyova aukce s druhou nejvyšší cenou
+    summary: Předmět získá dražitel s nejvyšší nabídkou za druhou nejvyšší cenu, takže pravdivá nabídka je dominantní strategií.
+    of: sha256:53d63234e86cf8c0
+  vikor:
+    title: VIKOR
+    summary: Seřadí varianty podle kompromisu mezi skupinovým užitkem a největší individuální lítostí vzhledem k ideálu.
+    of: sha256:0b630f1e8a9b4313
+  viterbi-decoding:
+    title: Viterbiho algoritmus
+    summary: Najde nejpravděpodobnější posloupnost skrytých stavů dynamickým programováním nad mřížkovým diagramem (trellis).
+    of: sha256:3eedae5bcb7f3235
+  voter-model:
+    title: Voličský model
+    summary: Náhodný agent přebírá názor náhodného souseda, dokud jeden názor nepřevládne úplně.
+    of: sha256:4ff3e43cfcb4a664
+  wilcoxon-signed-rank:
+    title: Wilcoxonův párový test (znaménkové pořadí)
+    summary: Testuje, zda mají párové rozdíly nulový medián, součtem pořadí kladných rozdílů.
+    of: sha256:597f0b9335d75636
+  wilson-score-interval:
+    title: Wilsonův skórový interval
+    summary: Dá interval spolehlivosti binomického podílu inverzí skórového testu; spolehlivý i blízko 0 a 1.
+    of: sha256:f63b64a8aa1436f8

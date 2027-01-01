@@ -1,0 +1,633 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  adaptive-precision-predicates:
+    title: Geometrické predikáty s adaptivní přesností
+    summary: Testy orientace a polohy v kružnici, které jsou přesné, a přitom počítají jen s takovou přesností plovoucí čárky, jakou vstup vyžaduje.
+    of: sha256:0af5ba50719fced4
+  affinity-propagation:
+    title: Propagace afinity
+    summary: Předává mezi body zprávy o odpovědnosti a dostupnosti, dokud se neustálí vzorové body a jejich shluky.
+    of: sha256:536bc2812a655a84
+  albers-equal-area:
+    title: Albersovo stejnoploché kuželové zobrazení
+    summary: Kuželové zobrazení se dvěma standardními rovnoběžkami, které zachovává skutečnou plochu každé oblasti.
+    of: sha256:70c295f678703385
+  all-nearest-neighbours:
+    title: Nejbližší sousedé všech bodů
+    summary: Najde nejbližšího souseda každého bodu v O(n log n) pomocí hierarchie kvádrů.
+    of: sha256:a5f1c1c5355fb4eb
+  alpha-shapes:
+    title: Alfa tvary
+    summary: Rodina tvarů mezi množinou bodů a jejím konvexním obalem, vykrojených prázdnými kruhy o poloměru alfa.
+    of: sha256:b5dc24b0c2b30efd
+  andrew-monotone-chain:
+    title: Andrewův monotónní řetězec
+    summary: Seřadí body podle x a se zásobníkem sestaví horní a dolní obal dvěma průchody zleva doprava.
+    of: sha256:96685eaef99d831b
+  average-linkage:
+    title: Shlukování průměrnou vazbou (UPGMA)
+    summary: Aglomerativní shlukování, které slučuje dvojici shluků s nejmenší průměrnou vzdáleností mezi jejich prvky.
+    of: sha256:a0ae516afa99c422
+  balaban-intersection:
+    title: Balabanův algoritmus pro průsečíky úseček
+    summary: Vypíše všech k průsečíků mezi n úsečkami v optimálním čase O(n log n + k) a lineárním prostoru.
+    of: sha256:c302a37755ccdef6
+  ball-tree:
+    title: Kulový strom (ball tree)
+    summary: Binární strom vnořených koulí, který prořezává hledání nejbližších sousedů pomocí trojúhelníkové nerovnosti.
+    of: sha256:2adb94f75d5235a8
+  barycentric-coordinates:
+    title: Barycentrické souřadnice
+    summary: Váhy vrcholů trojúhelníku, které dávají zadaný bod; v jednom kroku poskytnou test vnitřku i lineární interpolaci.
+    of: sha256:7300032d6eb92e90
+  bayesian-hierarchical-clustering:
+    title: Bayesovské hierarchické shlukování
+    summary: Aglomerativní shlukování, jehož pravidlem slučování je bayesovský test hypotézy, že dva shluky sdílejí jeden generativní model.
+    of: sha256:4d1186464f9aa27f
+  beta-skeleton:
+    title: Beta-skelet
+    summary: Rodina grafů blízkosti, které spojí dva body, je-li mezi nimi prázdná oblast ve tvaru čočky nebo kruhů škálovaná parametrem beta.
+    of: sha256:bda12b215a4e8b7a
+  birch:
+    title: BIRCH
+    summary: Shlukuje rozsáhlá data jediným průchodem tak, že body shrnuje do výškově vyváženého stromu shlukovacích příznaků.
+    of: sha256:6163e8385fbccef2
+  bowring-ecef:
+    title: Geodetické souřadnice na ECEF a zpět
+    summary: Převádí zeměpisnou šířku, délku a výšku na geocentrické kartézské souřadnice; zpětný převod řeší Bowringovou iterací.
+    of: sha256:14e8ff3f00585865
+  bowyer-watson-delaunay:
+    title: "Prázdné kružnice: Bowyerova–Watsonova Delaunayho triangulace"
+    summary: "Bowyerovo–Watsonovo vkládání staví Delaunayho triangulaci bod po bodu, s přesnými predikáty na mřížce: každý bod vytrhne všechny trojúhelníky, do jejichž kružnice opsané padne, a díru zase zašije."
+    of: sha256:ebf8e014ef083481
+  bug2:
+    title: Bug2
+    summary: Míří k cíli po spojnici startu a cíle; při nárazu na překážku sleduje její stěnu, dokud spojnici neprotne blíže k cíli.
+    of: sha256:ae57b2605e611c7a
+  ccw-intersection:
+    title: Orientace a průsečík úseček
+    summary: Zda tři body zatáčejí vlevo, a z toho, zda se dvě úsečky protínají.
+    of: sha256:5f3958dbb1e03343
+  cell-decomposition:
+    title: Lichoběžníkový rozklad na buňky
+    summary: Rozdělí volný prostor na lichoběžníky a plánuje v grafu sousedních buněk a středů jejich hranic.
+    of: sha256:c0ef3d020238494f
+  chan-convex-hull:
+    title: Chanův algoritmus
+    summary: "Konvexní obal v O(n log h) závislém na velikosti výstupu: při odhadnuté velikosti obalu balí kolem malých skupin zpracovaných Grahamovým algoritmem."
+    of: sha256:abf746706be189a3
+  chazelle-triangulation:
+    title: Chazelleova triangulace v lineárním čase
+    summary: Trianguluje jednoduchý mnohoúhelník v čase O(n) pomocí hierarchie map viditelnosti.
+    of: sha256:2a8ee1bd693f404b
+  chew-refinement:
+    title: Chewův druhý algoritmus zjemňování
+    summary: Delaunayho zjemňování, které dělí vynucené hrany šetrněji než Ruppertovo a zaručuje úhly kolem 26 stupňů.
+    of: sha256:26629bc1121c191f
+  closest-pair:
+    title: Nejbližší dvojice bodů metodou rozděl a panuj
+    summary: Rozdělí body v mediánu, vyřeší obě poloviny a pak prověří jen pás kolem řezu.
+    of: sha256:f4850a8e8f292459
+  coherent-point-drift:
+    title: Koherentní posun bodů (CPD)
+    summary: Registruje množiny bodů tak, že jednu jako centroidy gaussovské směsi proloží druhou pomocí EM a zachovává koherentní pohyb.
+    of: sha256:32f13ecd6121dfad
+  complete-linkage:
+    title: Shlukování úplnou vazbou
+    summary: Aglomerativní shlukování, které slučuje dva shluky, jejichž nejvzdálenější prvky jsou si nejblíže, a upřednostňuje tak kompaktní shluky.
+    of: sha256:6f42daab80eaf531
+  configuration-space:
+    title: Překážky v konfiguračním prostoru
+    summary: Zvětší každou překážku o zrcadlově převrácený tvar robotu, takže se plánování pro těleso převede na plánování pro bod.
+    of: sha256:ba9d3db44f903f53
+  constrained-delaunay:
+    title: Delaunayho triangulace s vynucenými hranami
+    summary: Triangulace nejbližší Delaunayho triangulaci, která přitom obsahuje každou požadovanou hranu.
+    of: sha256:a0ae9c9af6d838d9
+  contour-tree:
+    title: Strom vrstevnic
+    summary: Reebův graf skalárního pole na jednoduše souvislé oblasti, sestavený sloučením stromu spojování a stromu štěpení.
+    of: sha256:6050ed742ae18109
+  convex-layers:
+    title: Konvexní vrstvy (loupání cibule)
+    summary: Loupe z množiny bodů jeden obal za druhým, dokud nic nezbude, a každému bodu tak určí hloubku.
+    of: sha256:8dfb1b155cc18688
+  convex-polygon-intersection:
+    title: Průnik konvexních mnohoúhelníků
+    summary: Najde průnik dvou konvexních mnohoúhelníků v lineárním čase souběžným postupem po obou hranicích.
+    of: sha256:1b412ba8265a0581
+  cover-tree:
+    title: Pokrývací strom (cover tree)
+    summary: Strom s úrovněmi sítí v měřítkách klesajících na polovinu; dotazy na nejbližšího souseda jsou omezeny expanzní konstantou dat.
+    of: sha256:eaed3bb84939defd
+  dbscan:
+    title: DBSCAN
+    summary: Shluky rostou z bodů s dostatkem sousedů; co není dosažitelné z žádného z nich, je šum.
+    of: sha256:0cbc59f3e495e73f
+  dcel:
+    title: Dvojitě souvislý seznam hran (DCEL)
+    summary: Ukládá rovinné dělení jako párové polohrany s ukazateli na následníka, dvojče a stěnu pro pohyb v konstantním čase.
+    of: sha256:a24cce3ee50c9bc3
+  discrete-morse-theory:
+    title: Diskrétní Morseova teorie
+    summary: Páruje buňky do diskrétního gradientu, takže se komplex zredukuje na několik kritických buněk se stejnou homologií.
+    of: sha256:e5687154fe6f8e22
+  divisive-clustering:
+    title: Divizivní hierarchické shlukování
+    summary: Staví strom shluků shora tak, že opakovaně dělí shluk na dva, například spuštěním k-means se dvěma středy uvnitř něj.
+    of: sha256:3dd62eff9bd0ce5e
+  dubins-path:
+    title: Dubinsova dráha
+    summary: "Nejkratší dráha s omezenou křivostí mezi dvěma polohami s orientací, jen pro jízdu vpřed, je jedním ze šesti slov: čtyř typu oblouk–úsečka–oblouk a dvou typu oblouk–oblouk–oblouk."
+    of: sha256:0790502a7fc0c2f9
+  dynamic-convex-hull:
+    title: Dynamický konvexní obal
+    summary: Udržuje obal množiny při vkládání a mazání pomocí vyváženého stromu dílčích obalů spojených mosty.
+    of: sha256:1d4b84bb92cfb7c6
+  ear-clipping:
+    title: Odřezávání uší
+    summary: Trianguluje jednoduchý mnohoúhelník tak, že opakovaně odřízne konvexní vrchol, jehož trojúhelník neobsahuje žádný jiný vrchol.
+    of: sha256:88efe05c78fced2b
+  elkan-k-means:
+    title: Elkanův zrychlený k-means
+    summary: Pomocí mezí z trojúhelníkové nerovnosti mezi body a středy vynechá většinu výpočtů vzdáleností v Lloydových iteracích.
+    of: sha256:0263f384c5ae58d9
+  farthest-point-voronoi:
+    title: Voroného diagram nejvzdálenějších bodů
+    summary: Dělí rovinu podle toho, který z daných bodů je nejvzdálenější; v jednom z jeho vrcholů leží střed nejmenší opsané kružnice.
+    of: sha256:39fd291be9026572
+  fisk-art-gallery:
+    title: Fiskův důkaz věty o galerii
+    summary: Obarví triangulaci mnohoúhelníku třemi barvami, takže nejvzácnější barva určí nejvýše ⌊n/3⌋ hlídačů, kteří vidí celou galerii.
+    of: sha256:6bee580312af7821
+  floating-point-filters:
+    title: Filtry v plovoucí čárce
+    summary: Vyhodnotí predikát v rychlé plovoucí čárce s mezí chyby a k přesné aritmetice sáhne, jen když je znaménko nejisté.
+    of: sha256:aa3e0cfbdbb2e48e
+  fortune-voronoi:
+    title: Fortuneův algoritmus
+    summary: Sestaví Voroného diagram v O(n log n) posunem zametací přímky a sledováním pobřežní linie z parabolických oblouků.
+    of: sha256:78d2d4b89586c4ee
+  frechet-distance:
+    title: Fréchetova vzdálenost
+    summary: Nejkratší vodítko, s nímž chodec a pes projdou dvě křivky jen směrem vpřed; rozhoduje se pomocí diagramu volného prostoru.
+    of: sha256:81fec7c26d7db3d0
+  gabriel-graph:
+    title: Gabrielův graf
+    summary: Spojí dva body, je-li kruh nad jejich úsečkou jako průměrem prázdný; je podgrafem Delaunayho triangulace.
+    of: sha256:d62308e02477003a
+  general-sweep:
+    title: Zametací přímka pro obecné úsečky
+    summary: Všechny průsečíky mezi n úsečkami, nalezené zametáním, které v každém průsečíku prohodí pořadí sousedů.
+    of: sha256:0de10dbb68aefaea
+  geofence-margin:
+    title: Okraj se znaménkem vůči geofence
+    summary: O kolik metrů je poloha uvnitř kruhu, mnohoúhelníku s dírami nebo koridoru, či vně, a kterou stranu to při dané přesnosti polohy dokazuje.
+    of: sha256:0acab2e3709885d3
+  geohash:
+    title: Geohash
+    summary: Prokládá půlení zeměpisné šířky a délky do řetězce o základu 32, v němž společná předpona znamená blízké buňky.
+    of: sha256:40575f036b218612
+  gift-wrapping:
+    title: Balení dárku
+    summary: "Obchází množinu a v každém kroku bere bod s nejmenším úhlem otočení: O(nh)."
+    of: sha256:dd2996d548e1faef
+  gjk-distance:
+    title: Gilbertova–Johnsonova–Keerthiho vzdálenost
+    summary: "Vzdálenost konvexních množin: simplex uvnitř jejich Minkowského rozdílu postupuje směrem k počátku."
+    of: sha256:bbc693adf63e7a27
+  gonzalez-k-center:
+    title: Problém k center výběrem nejvzdálenějšího bodu
+    summary: Za další střed volí vždy bod nejvzdálenější od dosud vybraných, což je 2-aproximace problému k center.
+    of: sha256:5e8b1b5b2be49ccd
+  graham-scan:
+    title: Grahamovo prohledávání
+    summary: "Seřadí body podle úhlu, pak udržuje zásobník a odebírá každý bod, v němž se zatáčí vpravo: O(n log n)."
+    of: sha256:168ddd840d116f94
+  greedy-triangulation:
+    title: Hladová triangulace
+    summary: Přidává hrany od nejkratší, pokud nekříží žádnou dřívější, dokud není množina bodů triangulována.
+    of: sha256:92f51c63241e1abd
+  greiner-hormann-clipping:
+    title: Greinerovo–Hormannovo ořezávání
+    summary: "Booleovské operace s libovolnými mnohoúhelníky: průsečíky se označí jako vstupní či výstupní a výsledek se obejde po obvodu."
+    of: sha256:2d756ffb3a32a37f
+  grid-method:
+    title: Intervalové vyhledávání pomocí mřížky
+    summary: Rozdělí body do buněk; dotaz na obdélník navštíví jen buňky, které překrývá.
+    of: sha256:045aa010c9102788
+  guibas-stolfi-delaunay:
+    title: Delaunayho triangulace metodou rozděl a panuj
+    summary: Rozdělí body podle x, trianguluje obě poloviny a sešije je podél obalu, v čase O(n log n).
+    of: sha256:6d3394a8f6125941
+  h3-hex-binning:
+    title: Šestiúhelníkové rozdělení do buněk
+    summary: Počítá body v šestiúhelníkových buňkách, které mají jen jeden druh sousedů, zatímco čtverce mají dva.
+    of: sha256:fa82d6f177891615
+  half-plane-intersection:
+    title: Průnik polorovin
+    summary: Konvexní oblast společná n polorovinám, získaná metodou rozděl a panuj nebo jako duál konvexního obalu.
+    of: sha256:4628fc53aa05b16f
+  ham-sandwich-cut:
+    title: Řez šunkového sendviče
+    summary: Jediná přímka, která rozpůlí dvě množiny bodů zároveň, nalezená v lineárním čase prořezáváním v duálním uspořádání přímek.
+    of: sha256:3e6826340571ffca
+  hausdorff-distance:
+    title: Hausdorffova vzdálenost
+    summary: Největší vzdálenost bodu jedné množiny od nejbližšího bodu druhé, užívaná k porovnávání tvarů.
+    of: sha256:6b3ddc4dd57cfe7b
+  haversine-hhi:
+    title: Vzdálenostní prstence a koncentrace trhu
+    summary: Vzdálenosti po hlavní kružnici rozdělí konkurenty do prstenců a Herfindahlův index změří jejich koncentraci.
+    of: sha256:ea10b5ec8f6e2b7f
+  hdbscan:
+    title: HDBSCAN
+    summary: Ze vzájemné dosažitelnosti sestaví hierarchii hustotních shluků a ponechá ty nejstabilnější.
+    of: sha256:391937323d190474
+  helmert-transformation:
+    title: Helmertova transformace
+    summary: Podobnostní transformace se sedmi parametry (posun, otočení, měřítko), která převádí souřadnice mezi geodetickými daty.
+    of: sha256:d780d5b038fa2f50
+  hertel-mehlhorn:
+    title: Hertelův–Mehlhornův konvexní rozklad
+    summary: Odstraní z triangulace nepodstatné úhlopříčky a ponechá nejvýše čtyřnásobek optimálního počtu konvexních částí.
+    of: sha256:869cbdef9431191e
+  hilbert-r-tree:
+    title: Hilbertův R-strom
+    summary: R-strom, který obdélníky uspořádá podle Hilbertovy hodnoty jejich středů, takže má zaplněné vrcholy a odkládá štěpení.
+    of: sha256:2a10416ba6ea060c
+  hnsw:
+    title: Hierarchické navigovatelné grafy malého světa (HNSW)
+    summary: Přibližní nejbližší sousedé hladovým sestupem přes vrstvy grafů blízkosti s klesající hustotou.
+    of: sha256:2dc5b7ec860b01c7
+  incircle-test:
+    title: Test polohy bodu v kružnici
+    summary: Determinant 4x4, který určí, zda bod leží uvnitř kružnice procházející třemi jinými; základní test Delaunayho triangulace.
+    of: sha256:cf5274467b78499f
+  incremental-convex-hull-3d:
+    title: Randomizovaný inkrementální konvexní obal ve 3D
+    summary: Přidává body v náhodném pořadí do 3D obalu a nahrazuje stěny, které bod vidí; s grafem konfliktů v očekávaném čase O(n log n).
+    of: sha256:79fab080fc151acf
+  interior-elimination:
+    title: Vyřazení vnitřních bodů
+    summary: Před výpočtem obalu zahodí body uvnitř čtyřúhelníku tvořeného krajními body.
+    of: sha256:f8686c116855511c
+  iterative-closest-point:
+    title: Iterativní nejbližší bod (ICP)
+    summary: Zarovná dvě mračna bodů tak, že střídavě páruje nejbližší body a pro tyto dvojice hledá nejlepší shodné přemístění.
+    of: sha256:f369846e2ae49d3a
+  jump-and-walk-point-location:
+    title: Lokalizace bodu metodou jump-and-walk
+    summary: Najde polohu dotazovaného bodu v Delaunayho triangulaci procházkou od nejbližšího z náhodně vybraných vrcholů, bez předzpracování.
+    of: sha256:910f76cddddce46b
+  k-means-lloyd:
+    title: k-means (Lloydova iterace)
+    summary: Střídavě přiřazuje každý bod nejbližšímu středu a každý střed přesouvá do průměru jeho bodů, dokud se přiřazení nepřestane měnit.
+    of: sha256:1f335072a8c53be2
+  k-means-plus-plus:
+    title: k-means++
+    summary: Počáteční středy se zvolí daleko od sebe, pak se střídá přiřazování a průměrování, dokud se něco hýbe.
+    of: sha256:eb2c06560badc6ee
+  k-medoids-pam:
+    title: k-medoidů (PAM)
+    summary: "Dělení kolem medoidů: za středy se zaměňují skutečné body dat, dokud celková vzdálenost klesá."
+    of: sha256:404d8c8ba13698ce
+  karney-geodesic:
+    title: Karneyho algoritmus pro geodetiky
+    summary: Geodetiky na elipsoidu pomocí rozvojů v řady a Newtonovy metody, konvergentní i pro téměř protilehlé body.
+    of: sha256:743444a1c7ef3105
+  kd-tree:
+    title: 2D strom
+    summary: "Dělí střídavě podle x a y: dotazy na obdélník a na nejbližšího souseda odřezávají celé poloviny."
+    of: sha256:e0ec9b51e0f70177
+  khachiyan-ellipsoid:
+    title: Opsaný elipsoid nejmenšího objemu
+    summary: Chačijanův barycentrický souřadnicový výstup najde s libovolnou přesností nejmenší elipsoid kolem množiny bodů.
+    of: sha256:da28cdaebc117757
+  kirkpatrick-hierarchy:
+    title: Kirkpatrickova hierarchie
+    summary: Kolo po kole odebírá nezávislé vrcholy nízkého stupně a sestaví O(log n) stále hrubších triangulací pro lokalizaci bodu.
+    of: sha256:b410c4b1c02419d2
+  kirkpatrick-seidel-hull:
+    title: Kirkpatrickův–Seidelův konvexní obal
+    summary: "Nejprve spojit, pak panovat: napřed najde most přes mediánové dělení, takže rovinný obal získá v O(n log h)."
+    of: sha256:8148c9b668bbdd10
+  lambert-conformal-conic:
+    title: Lambertovo konformní kuželové zobrazení
+    summary: Promítá glóbus na kužel, který jej protíná ve dvou standardních rovnoběžkách, a zachovává úhly; hodí se pro střední zeměpisné šířky.
+    of: sha256:18f58de3031d89c0
+  largest-empty-circle:
+    title: Největší prázdná kružnice
+    summary: Největší kružnice se středem v konvexním obalu, která neobsahuje žádný z daných bodů; střed leží ve vrcholu Voroného diagramu nebo na jeho průsečíku s obalem.
+    of: sha256:72359d73dec24972
+  line-arrangement:
+    title: Uspořádání přímek
+    summary: Sestaví dělení roviny n přímkami v O(n²) přidáváním přímek po jedné; mez plyne z věty o zóně.
+    of: sha256:bc6bd31d9eb0077c
+  map-overlay:
+    title: Překrytí map
+    summary: Spojí dvě rovinná dělení v jedno zametáním, které v každém průsečíku propojí jejich seznamy hran.
+    of: sha256:81bbdf27983cadb2
+  map-projections:
+    title: Web Mercator a Křovákovo zobrazení
+    summary: Jak dvě zobrazení ohýbají tutéž zeměpisnou síť, měřeno jejich zkreslením v každém bodě.
+    of: sha256:68f2a1c841c0c9ac
+  mapper:
+    title: Mapper
+    summary: Pokryje obor hodnot filtrační funkce překrývajícími se intervaly, každý vzor shlukuje a spojí shluky se společnými body.
+    of: sha256:52dc9a0bd564e9c5
+  martinez-rueda-clipping:
+    title: Martínezovy–Ruedovy booleovské operace s mnohoúhelníky
+    summary: Sjednocení, průnik a rozdíl mnohoúhelníků zametáním roviny, které každou rozdělenou hranu označí jako vnitřní nebo vnější.
+    of: sha256:76f48b3e2d34371c
+  mean-shift:
+    title: Mean shift (posun k průměru)
+    summary: Posouvá každý bod vzhůru do průměru jeho jádrového okna, dokud se neusadí v modu hustoty.
+    of: sha256:afc1732f6f8ae6b0
+  mean-value-coordinates:
+    title: Souřadnice střední hodnoty
+    summary: Hladké barycentrické váhy vrcholů libovolného mnohoúhelníku z tangent úhlů, užívané k interpolaci a deformaci.
+    of: sha256:a1d437f44c4da477
+  medial-axis:
+    title: Střední osa (medial axis)
+    summary: Středy všech maximálních kruhů uvnitř tvaru; skelet, z něhož lze tvar znovu sestavit.
+    of: sha256:f0c66a008f73472c
+  melkman-hull:
+    title: Melkmanův algoritmus
+    summary: Online konvexní obal jednoduché lomené čáry v lineárním čase, udržovaný v oboustranné frontě.
+    of: sha256:40001ec39a75a841
+  minimum-area-rectangle:
+    title: Opsaný obdélník nejmenšího obsahu
+    summary: Nejmenší obdélník kolem konvexního mnohoúhelníku má stranu ležící na některé hraně obalu, takže stačí vyzkoušet každou hranu.
+    of: sha256:f0382ab6a2109325
+  minimum-weight-triangulation:
+    title: Triangulace mnohoúhelníku s nejmenší vahou
+    summary: Dynamické programování přes úhlopříčky najde v O(n³) triangulaci konvexního mnohoúhelníku s nejmenší celkovou délkou hran.
+    of: sha256:be9ff9f3d3ffed88
+  minkowski-sum:
+    title: Minkowského součet konvexních mnohoúhelníků
+    summary: Sečte dva konvexní mnohoúhelníky v lineárním čase sléváním jejich hran v pořadí podle úhlu.
+    of: sha256:22f86be5cb923230
+  monotone-triangulation:
+    title: Triangulace přes monotónní mnohoúhelníky
+    summary: Zametáním rozdělí mnohoúhelník na y-monotónní části a každou pak se zásobníkem trianguluje v lineárním čase.
+    of: sha256:e8056e7ecaa33661
+  morse-smale-complex:
+    title: Morseův–Smaleův komplex
+    summary: Rozdělí oblast na buňky, jejichž gradientní křivky mají stejné výchozí minimum a stejné cílové maximum.
+    of: sha256:bee2e430654cb69a
+  morton-order:
+    title: Mortonovo pořadí (Z-křivka)
+    summary: Prokládá bity x a y do jednoho klíče, takže blízké body po seřazení většinou leží blízko sebe.
+    of: sha256:f6ff904d23c9188e
+  natural-neighbour-interpolation:
+    title: Interpolace přirozených sousedů
+    summary: Váží sousední vzorky podle toho, jakou část plochy Voroného buňky by dotazovaný bod každému z nich ubral.
+    of: sha256:1fe9cbe79f5a3e02
+  octree:
+    title: Oktalový strom (octree)
+    summary: Rekurzivně dělí krychli na osm potomků všude tam, kde jsou detaily, a indexuje tak body a tělesa ve 3D.
+    of: sha256:e0f4933231a33851
+  optics:
+    title: OPTICS
+    summary: Uspořádá body podle dosažitelné vzdálenosti, takže se hustotní shluky všech měřítek ukážou jako údolí v jediném grafu.
+    of: sha256:e80fede23673c2c7
+  orthogonal-sweep:
+    title: Zametací přímka pro ortogonální úsečky
+    summary: Svislá přímka se posouvá rovinou a vodorovné úsečky, které protíná, drží ve vyhledávacím stromu.
+    of: sha256:6cd776d3c71c7de2
+  persistent-homology:
+    title: Perzistentní homologie
+    summary: Sleduje, kdy s růstem filtrace vznikají a zanikají díry, a dobu života každého rysu zaznamená do čárového kódu.
+    of: sha256:fcb42811e64ebba5
+  plucker-coordinates:
+    title: Plückerovy souřadnice přímky
+    summary: Šest čísel pro přímku ve 3D, jejichž smíšený součin říká, jak se dvě přímky míjejí, bez výpočtu průsečíku.
+    of: sha256:75297dd5edf0681b
+  point-in-polygon:
+    title: Bod v mnohoúhelníku
+    summary: "Spočítá, kolikrát paprsek z bodu protne hranici: lichý počet znamená uvnitř."
+    of: sha256:2ce3c89d082f08b7
+  point-line-duality:
+    title: Dualita bodů a přímek
+    summary: Zobrazuje body na přímky a přímky na body se zachováním vztahů nad a pod, čímž převádí úlohu na duální.
+    of: sha256:7dd002b0726f8cc7
+  polygon-kernel:
+    title: Jádro mnohoúhelníku
+    summary: Množina bodů, z nichž je vidět celý mnohoúhelník, nalezená v lineárním čase ořezáváním polorovinami v pořadí podél hranice.
+    of: sha256:33503de945b1d945
+  potential-field:
+    title: Umělé potenciálové pole
+    summary: Cíl přitahuje, překážky odpuzují a robot sestupuje po součtu potenciálů, přičemž hrozí uvíznutí v lokálním minimu.
+    of: sha256:9fad7afb7eda65a4
+  power-diagram:
+    title: Mocnostní diagram
+    summary: Voroného diagram vážených kružnic, kde vzdáleností je mocnost bodu ke každé z kružnic.
+    of: sha256:2fbbace0a9011b73
+  priority-search-tree:
+    title: Prioritní vyhledávací strom
+    summary: Zároveň halda podle y a vyhledávací strom podle x, který na třístranné intervalové dotazy odpovídá v O(log n + k).
+    of: sha256:41434b6ec2c23255
+  probabilistic-roadmap:
+    title: Pravděpodobnostní síť cest (PRM)
+    summary: Vzorkuje volné konfigurace, blízké spojuje bezkolizními lokálními cestami a pak prohledává vzniklý graf.
+    of: sha256:13845a82dac66149
+  quad-edge:
+    title: Struktura quad-edge
+    summary: Jeden záznam na hranu uchovává dělení i jeho duál zároveň; upravuje se dvěma operátory MakeEdge a Splice.
+    of: sha256:3c215f7ce96758a7
+  quadtree:
+    title: Bodový kvadrantový strom (quadtree)
+    summary: V každém uloženém bodě dělí rovinu na čtyři kvadranty, takže dotazy na oblast a na sousedy přeskočí prázdné části.
+    of: sha256:41103566b4540917
+  quickhull:
+    title: Quickhull
+    summary: Bod nejvzdálenější od dělicí přímky rozdělí úlohu na dvě, podobně jako u quicksortu.
+    of: sha256:ba89842ccf7a6a1b
+  r-tree:
+    title: R-strom
+    summary: "Vnořené ohraničující obdélníky, které se při zaplnění vrcholů štěpí: index, na němž stojí prostorové databáze."
+    of: sha256:a83539be3f254a10
+  ramer-douglas-peucker:
+    title: Ramerovo–Douglasovo–Peuckerovo zjednodušení
+    summary: Ponechá bod nejvzdálenější od tětivy a rekurzivně zpracuje obě poloviny, dokud nejsou všechny body v toleranci.
+    of: sha256:b8534f5ef9b91c81
+  range-tree:
+    title: Rozsahový strom (range tree)
+    summary: Strom podle x, jehož vrcholy obsahují stromy podle y; na ortogonální intervalové dotazy odpovídá v polylogaritmickém čase.
+    of: sha256:e4568da3fede5cc3
+  reeb-graph:
+    title: Reebův graf
+    summary: Stáhne každou souvislou komponentu hladiny funkce do bodu a sleduje, jak se komponenty štěpí a spojují.
+    of: sha256:a48b8774a713fdd7
+  reeds-shepp:
+    title: Reedsovy–Sheppovy křivky
+    summary: Nejkratší dráhy s omezenou křivostí pro auto, které umí i couvat, z konečné rodiny 48 slov.
+    of: sha256:fb005d78af32fccc
+  relative-neighbourhood-graph:
+    title: Graf relativního sousedství
+    summary: Spojí dva body, pokud žádný třetí není oběma blíže; leží mezi minimální kostrou a Gabrielovým grafem.
+    of: sha256:6d0f00d4bc09bdbb
+  retraction-roadmap:
+    title: Síť cest retrakcí na Voroného diagram
+    summary: Stáhne volný prostor na jeho zobecněný Voroného diagram, tedy síť cest s největším odstupem od překážek.
+    of: sha256:edd116ab657ef382
+  rhumb-line:
+    title: Loxodroma
+    summary: Trasa se stálým azimutem mezi dvěma body, na Mercatorově mapě přímka.
+    of: sha256:26136026f6ca1b79
+  rotating-calipers:
+    title: Rotující posuvné měřítko
+    summary: Otáčí dvojici rovnoběžných opěrných přímek kolem konvexního mnohoúhelníku a najde jeho průměr, šířku a protilehlé dvojice.
+    of: sha256:de75b0bb562d805b
+  rrt:
+    title: Rychle rostoucí náhodný strom (RRT)
+    summary: Ze startu nechává růst strom směrem k náhodným vzorkům, takže je vtahován do největších neprozkoumaných oblastí.
+    of: sha256:b385c74248547984
+  rrt-star:
+    title: RRT*
+    summary: RRT, který přes každý nový vzorek přepojuje blízké vrcholy a konverguje k optimální cestě.
+    of: sha256:4d0190646d3fceae
+  ruppert-refinement:
+    title: Ruppertovo zjemňování
+    summary: Vkládá středy kružnic opsaných úzkým trojúhelníkům a dělí narušené hrany, dokud každý úhel nepřekročí danou mez.
+    of: sha256:504f499abbb590fb
+  s2-cells:
+    title: Hierarchie buněk S2
+    summary: Promítne sféru na krychli a každou stěnu indexuje Hilbertovou křivkou přes vnořené čtyřúhelníkové buňky.
+    of: sha256:4b4a183ba1b7b828
+  separating-axis-theorem:
+    title: Test oddělující osy
+    summary: Dva konvexní útvary jsou disjunktní právě tehdy, když se jejich průměty na některou z kandidátních os nepřekrývají.
+    of: sha256:95c013bd040417b8
+  shape-context:
+    title: Kontext tvaru (shape context)
+    summary: Popíše každý bod hranice log-polárním histogramem ostatních a tvary pak porovnává párováním histogramů.
+    of: sha256:d47391b4b124be28
+  shoelace-formula:
+    title: Tkaničkový vzorec (shoelace)
+    summary: Orientovaný obsah jednoduchého mnohoúhelníku z vektorových součinů po sobě jdoucích vrcholů.
+    of: sha256:3c9b6c0c3f14deb3
+  simple-closed-path:
+    title: Jednoduchá uzavřená cesta
+    summary: Seřadí body podle úhlu kolem pevného bodu a spojí je do mnohoúhelníku, který sám sebe nikdy neprotne.
+    of: sha256:db0b8d3be27b234f
+  simulation-of-simplicity:
+    title: Simulace jednoduchosti
+    summary: Symbolická perturbace, která konzistentně rozhodne každý degenerovaný případ, takže algoritmy mohou předpokládat obecnou polohu.
+    of: sha256:c2e80414bad17fa1
+  slab-decomposition:
+    title: Rozklad na pásy
+    summary: Rozřeže rovinu v každém vrcholu na svislé pásy a polohu bodu pak určí dvěma binárními vyhledáváními.
+    of: sha256:e54805e5910eb2b1
+  slink-single-linkage:
+    title: "SLINK: shlukování jednoduchou vazbou"
+    summary: Optimální hierarchické shlukování jednoduchou vazbou v O(n²) pomocí ukazatelové reprezentace dendrogramu.
+    of: sha256:9362832e85b3f383
+  spherical-excess:
+    title: Obsah sférického mnohoúhelníku
+    summary: Obsah mnohoúhelníku na sféře se rovná přebytku jeho úhlů oproti rovinnému mnohoúhelníku; počítá se L'Huilierovou větou.
+    of: sha256:813ade491ca9b310
+  str-bulk-loading:
+    title: Hromadné plnění Sort-Tile-Recursive (STR)
+    summary: "Naplní statický R-strom: seřadí podle x do svislých pruhů, každý pruh seřadí podle y a vrcholy plní popořadě."
+    of: sha256:a234faa58ac1442c
+  straight-skeleton:
+    title: Přímá kostra (straight skeleton)
+    summary: Zmenšuje mnohoúhelník posunem všech hran dovnitř stejnou rychlostí a zaznamenává dráhy jeho vrcholů.
+    of: sha256:766536930653cf42
+  sweep-and-prune:
+    title: Sweep and prune
+    summary: Řadí krajní body kvádrů podél každé osy a udržuje překrývající se dvojice; při malém posunu objektů je aktualizace levná.
+    of: sha256:f05995557c22ce84
+  topological-sweep:
+    title: Topologické zametání
+    summary: Zametá uspořádání přímek křivkou místo přímky a navštíví všechny vrcholy v čase O(n²) a prostoru O(n).
+    of: sha256:2f54d798a37da1ec
+  trapezoidal-map:
+    title: Lichoběžníková mapa
+    summary: Randomizovaný inkrementální lichoběžníkový rozklad s vyhledávacím DAG pro lokalizaci bodu v očekávaném čase O(log n).
+    of: sha256:ae175f345b018641
+  triangle-triangle-test:
+    title: Test průniku dvou trojúhelníků
+    summary: Rozhodne, zda se dva trojúhelníky ve 3D protínají, porovnáním intervalů, které vytínají na průsečnici svých rovin.
+    of: sha256:08edf41ee16a1e27
+  turning-function:
+    title: Vzdálenost podle funkce otáčení
+    summary: Porovnává mnohoúhelníky podle kumulativního úhlu otočení podél normalizovaného obvodu, nezávisle na měřítku a poloze.
+    of: sha256:c2eeee79d884f933
+  utm-projection:
+    title: Příčné Mercatorovo zobrazení (UTM)
+    summary: Konformní zobrazení na válec dotýkající se poledníku, počítané Krügerovými řadami a užívané v 60 šestistupňových zónách UTM.
+    of: sha256:6762ca74106ec477
+  vantage-point-tree:
+    title: Strom s vyhlídkovými body (VP-strom)
+    summary: Dělí metrický prostor podle vzdálenosti od zvoleného vyhlídkového bodu na část uvnitř a vně mediánového poloměru.
+    of: sha256:3e94b39118f710ae
+  vatti-clipping:
+    title: Vattiho ořezávání
+    summary: Ořezává libovolné mnohoúhelníky, i s dírami a samoprůniky, zametáním po vodorovných pásech od lokálních minim.
+    of: sha256:3b2d661e623eda9d
+  vietoris-rips-complex:
+    title: Vietorisův–Ripsův komplex
+    summary: Napne simplex na každou skupinu bodů, jejichž vzájemné vzdálenosti jsou nejvýše r.
+    of: sha256:c57c158a75494bfd
+  vincenty-inverse:
+    title: Vincentyho vzorce
+    summary: Iterační výpočet vzdálenosti a azimutů mezi dvěma body na elipsoidu s přesností na zlomky milimetru.
+    of: sha256:7f1e2e5379560cda
+  visibility-graph:
+    title: Graf viditelnosti
+    summary: Spojí každou dvojici rohů překážek, které na sebe vidí; nejkratší cesta mezi mnohoúhelníky vede po něm.
+    of: sha256:01af6a88e3eb11ec
+  visibility-polygon:
+    title: Mnohoúhelník viditelnosti
+    summary: Oblast jednoduchého mnohoúhelníku viditelná z jednoho bodu, sestavená v lineárním čase průchodem hranice se zásobníkem.
+    of: sha256:faaa49842b96e24f
+  visvalingam-whyatt:
+    title: Visvalingamové–Whyattovo zjednodušení
+    summary: Po jednom vypouští vrchol, jehož trojúhelník se sousedy má nejmenší obsah.
+    of: sha256:5c67c659162bc863
+  voronoi-diagram:
+    title: Voroného diagram a Delaunayho triangulace
+    summary: Oblasti nejbližší každému z daných bodů a triangulace, která je k nim duální.
+    of: sha256:2dd2ae0f9864d89c
+  voronoi-relax:
+    title: Lloydova vitráž
+    summary: Náhodné zárodky rozdělí rovinu na Voroného buňky; Lloydův algoritmus posouvá každý zárodek do těžiště jeho buňky, až se sklo ustálí v pravidelnou plástev.
+    of: sha256:f96bffb9357c6115
+  ward-linkage:
+    title: Wardova metoda
+    summary: Aglomerativní shlukování, které slučuje dvojici shluků, jejichž sjednocení nejméně zvýší rozptyl uvnitř shluků.
+    of: sha256:f8b07b36c4371b6c
+  weiler-atherton-clipping:
+    title: Weilerovo–Athertonovo ořezávání
+    summary: Ořeže jeden mnohoúhelník druhým tak, že obchází jejich hranice a ve vstupních a výstupních průsečících mezi nimi přechází.
+    of: sha256:02b850caeb4b4bf6
+  well-separated-pair-decomposition:
+    title: Rozklad na dobře oddělené dvojice
+    summary: Pokryje všech n² dvojic bodů pomocí O(n) dvojic vzájemně vzdálených shluků; základ spannerů a rychlých úloh o blízkosti.
+    of: sha256:93e801b2c7145536
+  welzl-minidisk:
+    title: Welzlova nejmenší opsaná kružnice
+    summary: Randomizovaná rekurze, která najde nejmenší kružnici kolem n bodů v očekávaném lineárním čase.
+    of: sha256:b1957108ecacf9a6
+  winding-number:
+    title: Index bodu vzhledem ke křivce
+    summary: Spočítá, kolikrát uzavřená křivka oběhne bod, a rozliší vnitřek a vnějšek i u mnohoúhelníků se samoprůniky.
+    of: sha256:9a3fa58d464ce816
+  winged-edge:
+    title: Struktura okřídlené hrany
+    summary: Každá hrana uchovává své dva vrcholy, dvě stěny a čtyři sousední hrany, a popisuje tak hranici mnohostěnu.
+    of: sha256:a3b122e383f933d2
+  witness-complex:
+    title: Komplex svědků (witness complex)
+    summary: Malý simpliciální komplex na význačných bodech, jehož simplexy dosvědčují blízké body, takzvaní svědci.
+    of: sha256:8f9fac32f243793c

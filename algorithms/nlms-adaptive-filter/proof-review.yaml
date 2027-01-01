@@ -1,0 +1,20 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 84878897eda56eb9dd1499191eeabd383ec2543ab80f85b454906ad2a3a405ff
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  A recording c times as loud ends at the same weights with errors c times as large, for the whole run, and with a
+  rate from 0 to 2 no sample leads the weights away from a filter that gives the wanted values.
+open:
+  - point: The power below which the script does not move is not in the model.
+    why: True. The header says so, and the page now names this exception.
+  - point: That no sample leads away is proved for one move and not by the run itself.
+    why: True. The run makes just such moves; the reference cases run it.
+  - point: The model gives errors and weights without the other fields of the trace.
+    why: True. The contract explains every error by the moves before it and adds the weights up again.
+  - point: That the weights come closer is not proved, nor how fast.
+    why: True. The header says so; the plate measures it.
+  - point: Both judges took a last weight that was off by a small share of the largest move.
+    why: True. It is refused now, and a test plants it.

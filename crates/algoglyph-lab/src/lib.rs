@@ -16,6 +16,11 @@
 //!   { "op": "eval", "script", "scope" }               a Rhai cell: { value, prints, views }
 //!   { "op": "describe", "name", "source" }            a package read, not installed: { descriptor, cell }
 //!   { "op": "install", "name", "source" }             the same, then registered as user.<name>
+//!   { "op": "block", "source" }                       { contract, digest }: a source as a flow block
+//!                                                     (algoglyph_runtime::block), not installed
+//!   { "op": "run_block", "source", "contract", "params", "inputs" }
+//!                                                     { outputs }: one checked run; a contract that
+//!                                                     is not the one the source has is refused
 //!   { "op": "views", "value" }                        the views a value's shape asks for
 //!   { "op": "mcp", "line", "legacy" }                 { reply }: the line `algoglyph capabilities
 //!                                                     mcp` writes for this one (null for none),
@@ -25,11 +30,12 @@
 //!   { "op": "analyse", "source" }                     { fault, functions, formatted }: what an editor
 //!                                                     shows about a script (algoglyph_runtime::format)
 //! ```
+use std::collections::{BTreeMap, VecDeque};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use algoglyph_runtime::script::{ScriptCapability, INSTALLED_PREFIX};
-use algoglyph_runtime::{cell, format, mcp, rhai_host, Capability, InvokeError, Registry, MAX_REQUEST_BYTES};
+use algoglyph_runtime::{block, cell, format, mcp, rhai_host, Capability, InvokeError, Registry, MAX_REQUEST_BYTES};
 use rhai::{Dynamic, EvalAltResult, Map as RhaiMap, Scope};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
@@ -38,6 +44,8 @@ use serde_json::{json, Map, Value};
 pub const LAB_CONTRACT: u32 = 1;
 /// Lines of `print` and `debug` one cell keeps; past them the output says how many were dropped.
 pub const MAX_PRINTS: usize = 1000;
+/// Blocks kept loaded: a run of a source already read neither compiles nor runs its examples again.
+pub const MAX_BLOCKS: usize = 32;
 
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
@@ -47,6 +55,8 @@ enum Request {
     Eval { script: String, #[serde(default)] scope: Map<String, Value> },
     Describe { name: String, source: String },
     Install { name: String, source: String },
+    Block { source: String },
+    RunBlock { source: String, contract: block::Contract, #[serde(default)] params: Map<String, Value>, #[serde(default)] inputs: BTreeMap<String, block::Input> },
     Views { value: Value },
     Mcp { line: String, #[serde(default)] legacy: Option<bool> },
     Analyse { source: String },
@@ -60,15 +70,24 @@ fn error(code: &str, reason: &str, message: impl Into<String>) -> InvokeError {
     InvokeError { code: code.into(), reason: reason.into(), field: None, message: message.into() }
 }
 
-/// One lab: a registry that grows by what is installed into it.
+
+/// A source read as a block.
+struct Loaded {
+    digest: String,
+    capability: ScriptCapability,
+    contract: block::Contract,
+}
+
+/// One lab: a registry that grows by what is installed into it, and the blocks last asked for.
 pub struct Lab {
     reg: Registry,
     mcp: mcp::Session,
+    blocks: VecDeque<Loaded>,
 }
 
 impl Default for Lab {
     fn default() -> Self {
-        Lab { reg: Registry::builtin(), mcp: mcp::Session::default() }
+        Lab { reg: Registry::builtin(), mcp: mcp::Session::default(), blocks: VecDeque::new() }
     }
 }
 
@@ -117,6 +136,23 @@ impl Lab {
         }
     }
 
+    /// The block of a source, read once while it is among the last [`MAX_BLOCKS`].
+    fn block(&mut self, source: &str) -> Result<&Loaded, InvokeError> {
+        let digest = cell::digest(source.as_bytes());
+        let at = match self.blocks.iter().position(|b| b.digest == digest) {
+            Some(i) => i,
+            None => {
+                let refuse = |m| error("invalid_input", "invalid_block", m);
+                let capability = ScriptCapability::new(INSTALLED_PREFIX, "block", source).map_err(refuse)?;
+                let contract = block::contract(&capability).map_err(refuse)?;
+                self.blocks.truncate(MAX_BLOCKS - 1);
+                self.blocks.push_front(Loaded { digest, capability, contract });
+                0
+            }
+        };
+        Ok(&self.blocks[at])
+    }
+
     fn handle(&mut self, req: Request) -> Result<Value, InvokeError> {
         match req {
             Request::Manifest => Ok(self.reg.manifest()),
@@ -141,6 +177,18 @@ impl Lab {
                 let d = self.reg.install(&name, &source)?;
                 let c = self.reg.get(&d.id).expect("just installed");
                 Ok(json!({ "descriptor": d, "cell": cell::card(c) }))
+            }
+            Request::Block { source } => {
+                let b = self.block(&source)?;
+                Ok(json!({ "contract": b.contract, "digest": b.digest }))
+            }
+            Request::RunBlock { source, contract, params, inputs } => {
+                let b = self.block(&source)?;
+                if b.contract != contract {
+                    return Err(error("invalid_input", "contract_mismatch",
+                        "the contract that came with this source is not the one the source has; edit it to derive the contract again"));
+                }
+                Ok(json!({ "outputs": block::run(&b.capability, &b.contract, &params, &inputs)? }))
             }
             Request::Views { value } => Ok(Value::Array(cell::views(&value))),
             Request::Analyse { source } => Ok(json!(format::analyse(&rhai_host::engine(Arc::new(self.reg.clone())), &source))),
@@ -262,6 +310,39 @@ mod tests {
 
     fn ask(lab: &mut Lab, req: Value) -> Value {
         serde_json::from_str(&lab.respond(&req.to_string())).unwrap()
+    }
+
+    #[test]
+    fn a_block_is_derived_run_and_held_to_its_contract_without_being_installed() {
+        let mut lab = Lab::default();
+        let source = |k: usize| format!("//! # C\n//!\n//! s.\nfn example() {{ #{{ n: 1.0 }} }}\nfn run(i) {{ #{{ m: i.n * {k}.0 }} }}\n");
+        let before = lab.registry().ids().count();
+        let r = ask(&mut lab, json!({ "op": "block", "source": source(2) }));
+        let contract = r["result"]["contract"].clone();
+        assert_eq!(contract["inputs"][0]["kind"], "scalar", "{r}");
+        assert_eq!(r["result"]["digest"], json!(cell::digest(source(2).as_bytes())));
+        for k in [2, 3] {
+            let r = ask(&mut lab, json!({ "op": "run_block", "source": source(k), "contract": contract, "inputs": { "n": 5.0 } }));
+            assert_eq!(r["result"]["outputs"]["m"], json!(5.0 * k as f64), "{r}");
+        }
+        let mut lie = contract.clone();
+        lie["outputs"][1]["unit"] = json!("V");
+        let r = ask(&mut lab, json!({ "op": "run_block", "source": source(2), "contract": lie }));
+        assert_eq!(r["error"]["reason"], "contract_mismatch");
+        let r = ask(&mut lab, json!({ "op": "run_block", "source": source(2), "contract": contract, "params": { "z": 1 } }));
+        assert_eq!(r["error"]["reason"], "unknown_param");
+        for broken in ["fn run(", "//! # C\n//!\n//! s.\nfn example() { #{ s: \"a\" } }\nfn run(i) { #{ m: 1 } }\n"] {
+            for op in ["block", "run_block"] {
+                let mut q = json!({ "op": op, "source": broken });
+                if op == "run_block" { q["contract"] = contract.clone(); }
+                assert_eq!(ask(&mut lab, q)["error"]["reason"], "invalid_block");
+            }
+        }
+        for k in 10..10 + MAX_BLOCKS + 3 {
+            assert_eq!(ask(&mut lab, json!({ "op": "block", "source": source(k) }))["ok"], true);
+        }
+        assert_eq!(lab.blocks.len(), MAX_BLOCKS);
+        assert_eq!(lab.registry().ids().count(), before);
     }
 
     #[test]

@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 5bfeb6e404968498569ef8607842e98b634c2e55a6e08aad0d4f3e79685fe871
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  Emphasis and de-emphasis undo each other exactly from a silent start, with the previous sample taken as the
+  script takes it.
+open:
+  - point: That noise is cut is shown as superposition only, not as a power.
+    why: True. The plate measures the power against the closed form; no theorem speaks of it.
+  - point: Answers takes an empty, a cut or an extended list of values.
+    why: True. The cases state full lists and the tests compare every value.
+  - point: The conversion from microseconds, the trace and the counts are outside the model.
+    why: True. The contract judges them.

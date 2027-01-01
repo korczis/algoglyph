@@ -18,88 +18,88 @@
   ],
   "summary": {
     "package": {
-      "total": 91,
+      "total": 133,
       "dimensions": {
         "catalogue": {
-          "real": 91,
+          "real": 133,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "rhai": {
-          "real": 91,
+          "real": 133,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "runtime-checker": {
-          "real": 91,
-          "partial": 0,
+          "real": 132,
+          "partial": 1,
           "missing": 0,
           "n/a": 0
         },
         "contract": {
-          "real": 91,
+          "real": 132,
           "partial": 0,
-          "missing": 0,
+          "missing": 1,
           "n/a": 0
         },
         "lean": {
-          "real": 91,
+          "real": 133,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "tests": {
-          "real": 91,
-          "partial": 0,
+          "real": 132,
+          "partial": 1,
           "missing": 0,
           "n/a": 0
         },
         "pedagogy": {
-          "real": 91,
-          "partial": 0,
+          "real": 132,
+          "partial": 1,
           "missing": 0,
           "n/a": 0
         },
         "doc-en": {
-          "real": 91,
+          "real": 133,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
-          "real": 91,
+          "real": 132,
           "partial": 0,
-          "missing": 0,
+          "missing": 1,
           "n/a": 0
         },
         "trace": {
-          "real": 91,
+          "real": 132,
           "partial": 0,
-          "missing": 0,
+          "missing": 1,
           "n/a": 0
         },
         "visualization": {
-          "real": 24,
-          "partial": 67,
+          "real": 64,
+          "partial": 69,
           "missing": 0,
           "n/a": 0
         },
         "smart-cell": {
-          "real": 91,
+          "real": 133,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "wasm": {
-          "real": 91,
+          "real": 133,
           "partial": 0,
           "missing": 0,
           "n/a": 0
         },
         "mcp": {
-          "real": 91,
+          "real": 133,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -107,10 +107,10 @@
       }
     },
     "legacy-live": {
-      "total": 374,
+      "total": 370,
       "dimensions": {
         "catalogue": {
-          "real": 374,
+          "real": 370,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -118,60 +118,60 @@
         "rhai": {
           "real": 0,
           "partial": 0,
-          "missing": 374,
+          "missing": 370,
           "n/a": 0
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 374
+          "n/a": 370
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 374
+          "n/a": 370
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 374
+          "n/a": 370
         },
         "tests": {
           "real": 0,
           "partial": 0,
-          "missing": 374,
+          "missing": 370,
           "n/a": 0
         },
         "pedagogy": {
           "real": 0,
-          "partial": 354,
+          "partial": 350,
           "missing": 20,
           "n/a": 0
         },
         "doc-en": {
           "real": 0,
-          "partial": 374,
+          "partial": 370,
           "missing": 0,
           "n/a": 0
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 374,
+          "missing": 370,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 374
+          "n/a": 370
         },
         "visualization": {
-          "real": 113,
-          "partial": 261,
+          "real": 111,
+          "partial": 259,
           "missing": 0,
           "n/a": 0
         },
@@ -179,27 +179,27 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 374
+          "n/a": 370
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 374
+          "n/a": 370
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 374
+          "n/a": 370
         }
       }
     },
     "legacy-planned": {
-      "total": 1761,
+      "total": 1725,
       "dimensions": {
         "catalogue": {
-          "real": 1761,
+          "real": 1725,
           "partial": 0,
           "missing": 0,
           "n/a": 0
@@ -208,79 +208,79 @@
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "runtime-checker": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "contract": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "lean": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "tests": {
           "real": 1,
           "partial": 0,
           "missing": 0,
-          "n/a": 1760
+          "n/a": 1724
         },
         "pedagogy": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "doc-en": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "doc-cs": {
           "real": 0,
           "partial": 0,
-          "missing": 1761,
+          "missing": 1725,
           "n/a": 0
         },
         "trace": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "visualization": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "smart-cell": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "wasm": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         },
         "mcp": {
           "real": 0,
           "partial": 0,
           "missing": 0,
-          "n/a": 1761
+          "n/a": 1725
         }
       }
     }
@@ -291,7 +291,6 @@
     "adaptiveshiverssort",
     "additive-gibbs",
     "address-calculation-sort",
-    "adsb-cpr",
     "aks-sorting-network",
     "american-flag-sort",
     "amplitude-arrows",
@@ -398,7 +397,6 @@
     "fellegi-sunter",
     "fft-butterfly",
     "fibonacci-memo",
-    "fibonacci-sphere",
     "finite-differences",
     "flashsort",
     "fluxsort",
@@ -408,7 +406,6 @@
     "ford-fulkerson",
     "ford-johnson",
     "forward-kinematics-of-a-limb",
-    "foucault-pendulum",
     "four-vectors",
     "fourier-epicycles",
     "funnel-sort",
@@ -555,7 +552,6 @@
     "randomized-bst",
     "randomized-quicksort",
     "rate-processes",
-    "ray-casting-bvh",
     "rays-and-lenses",
     "reaction-time",
     "recurrence-plot",
@@ -783,6 +779,317 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.additive-congruential (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "adsb-cpr",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/radio",
+      "path": "algorithms/adsb-cpr",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        "contract": {
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 85 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        "pedagogy": {
+          "status": "partial",
+          "why": "no exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "missing"
+        },
+        "trace": {
+          "status": "missing",
+          "why": "no declared trace adapter"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.adsb-cpr (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "alias-method",
+      "class": "package",
+      "engine": "stochastic",
+      "entryStatus": "live",
+      "taxonomy": "numerics/random",
+      "path": "algorithms/alias-method",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 19 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/alias-method/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/alias-method/plate/stochastic.ts via the stochastic engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.alias-method (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "allpass-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/allpass-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 11 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/allpass-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/allpass-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.allpass-filter (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "allpass-phaser",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/effects",
+      "path": "algorithms/allpass-phaser",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 10 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/allpass-phaser/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/allpass-phaser/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.allpass-phaser (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "am-envelope-detector",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/radio",
+      "path": "algorithms/am-envelope-detector",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 35 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/am-envelope-detector/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/am-envelope-detector/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.am-envelope-detector (ADR 0015)"
         }
       }
     },
@@ -1031,6 +1338,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.bellman-ford (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "bilinear-transform",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/bilinear-transform",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 59 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/bilinear-transform/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/bilinear-transform/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.bilinear-transform (ADR 0015)"
         }
       }
     },
@@ -1469,6 +1838,68 @@
       }
     },
     {
+      "id": "butterworth-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/butterworth-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 73 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/butterworth-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/butterworth-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.butterworth-filter (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "cartesian-tree-sort",
       "class": "package",
       "engine": "array",
@@ -1593,6 +2024,130 @@
       }
     },
     {
+      "id": "chebyshev-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/chebyshev-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 83 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/chebyshev-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/chebyshev-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.chebyshev-filter (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "cic-decimator",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/sampling",
+      "path": "algorithms/cic-decimator",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 17 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/cic-decimator/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/cic-decimator/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.cic-decimator (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "circle-sort",
       "class": "package",
       "engine": "array",
@@ -1713,6 +2268,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.civil-days (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "comb-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/comb-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/comb-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/comb-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.comb-filter (ADR 0015)"
         }
       }
     },
@@ -2213,6 +2830,68 @@
       }
     },
     {
+      "id": "de-emphasis",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/radio",
+      "path": "algorithms/de-emphasis",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 6 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/de-emphasis/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/de-emphasis/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.de-emphasis (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "depth-first-search",
       "class": "package",
       "engine": "graph",
@@ -2271,6 +2950,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.depth-first-search (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "digital-pll",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/radio",
+      "path": "algorithms/digital-pll",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 33 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/digital-pll/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/digital-pll/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.digital-pll (ADR 0015)"
         }
       }
     },
@@ -2585,6 +3326,68 @@
       }
     },
     {
+      "id": "dynamic-range-compressor",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/effects",
+      "path": "algorithms/dynamic-range-compressor",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 17 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/dynamic-range-compressor/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/dynamic-range-compressor/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.dynamic-range-compressor (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "dynamic-time-warping",
       "class": "package",
       "engine": "custom",
@@ -2833,6 +3636,192 @@
       }
     },
     {
+      "id": "farrow-interpolator",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/sampling",
+      "path": "algorithms/farrow-interpolator",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/farrow-interpolator/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/farrow-interpolator/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.farrow-interpolator (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "fibonacci-sphere",
+      "class": "package",
+      "engine": "graph",
+      "entryStatus": "live",
+      "taxonomy": "graphs/layout",
+      "path": "algorithms/fibonacci-sphere",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 34 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/fibonacci-sphere/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "partial",
+          "why": "generic Smart Cell views only"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.fibonacci-sphere (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "flanger-chorus",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/effects",
+      "path": "algorithms/flanger-chorus",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 7 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/flanger-chorus/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/flanger-chorus/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.flanger-chorus (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "floyd-rivest-selection",
       "class": "package",
       "engine": "array",
@@ -2957,6 +3946,68 @@
       }
     },
     {
+      "id": "foucault-pendulum",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "physics/mechanics",
+      "path": "algorithms/foucault-pendulum",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 31 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/foucault-pendulum/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/foucault-pendulum/plate"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.foucault-pendulum (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "geofence-margin",
       "class": "package",
       "engine": "custom",
@@ -3015,6 +4066,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.geofence-margin (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "gibbs-sampling",
+      "class": "package",
+      "engine": "stochastic",
+      "entryStatus": "live",
+      "taxonomy": "inference/sampling",
+      "path": "algorithms/gibbs-sampling",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/gibbs-sampling/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/gibbs-sampling/plate/stochastic.ts via the stochastic engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.gibbs-sampling (ADR 0015)"
         }
       }
     },
@@ -3267,6 +4380,68 @@
       }
     },
     {
+      "id": "halfband-decimation",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/sampling",
+      "path": "algorithms/halfband-decimation",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 9 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/halfband-decimation/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/halfband-decimation/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.halfband-decimation (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "hamilton-path",
       "class": "package",
       "engine": "graph",
@@ -3515,6 +4690,68 @@
       }
     },
     {
+      "id": "importance-sampling",
+      "class": "package",
+      "engine": "stochastic",
+      "entryStatus": "live",
+      "taxonomy": "inference/sampling",
+      "path": "algorithms/importance-sampling",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 28 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/importance-sampling/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/importance-sampling/plate/stochastic.ts via the stochastic engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.importance-sampling (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "insertion-sort",
       "class": "package",
       "engine": "array",
@@ -3697,6 +4934,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.introselect (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "inverse-transform-sampling",
+      "class": "package",
+      "engine": "stochastic",
+      "entryStatus": "live",
+      "taxonomy": "inference/sampling",
+      "path": "algorithms/inverse-transform-sampling",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 8 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/inverse-transform-sampling/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/inverse-transform-sampling/plate/stochastic.ts via the stochastic engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.inverse-transform-sampling (ADR 0015)"
         }
       }
     },
@@ -4135,6 +5434,68 @@
       }
     },
     {
+      "id": "lms-adaptive-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/adaptive",
+      "path": "algorithms/lms-adaptive-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 12 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/lms-adaptive-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/lms-adaptive-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.lms-adaptive-filter (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "longest-common-subsequence",
       "class": "package",
       "engine": "grid",
@@ -4193,6 +5554,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.longest-common-subsequence (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "matched-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/radio",
+      "path": "algorithms/matched-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 18 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/matched-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/matched-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.matched-filter (ADR 0015)"
         }
       }
     },
@@ -4321,6 +5744,68 @@
       }
     },
     {
+      "id": "metropolis-hastings",
+      "class": "package",
+      "engine": "stochastic",
+      "entryStatus": "live",
+      "taxonomy": "inference/sampling",
+      "path": "algorithms/metropolis-hastings",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 20 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/metropolis-hastings/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/metropolis-hastings/plate/stochastic.ts via the stochastic engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.metropolis-hastings (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "modulation-and-demodulation",
       "class": "package",
       "engine": "custom",
@@ -4383,6 +5868,68 @@
       }
     },
     {
+      "id": "moog-ladder-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/moog-ladder-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 20 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/moog-ladder-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/moog-ladder-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.moog-ladder-filter (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "n-queens",
       "class": "package",
       "engine": "grid",
@@ -4441,6 +5988,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.n-queens (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "nlms-adaptive-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/adaptive",
+      "path": "algorithms/nlms-adaptive-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 15 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/nlms-adaptive-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/nlms-adaptive-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.nlms-adaptive-filter (ADR 0015)"
         }
       }
     },
@@ -4565,6 +6174,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.one-euro-filter (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "overlap-add-convolution",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/effects",
+      "path": "algorithms/overlap-add-convolution",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 14 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/overlap-add-convolution/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/overlap-add-convolution/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.overlap-add-convolution (ADR 0015)"
         }
       }
     },
@@ -4879,6 +6550,68 @@
       }
     },
     {
+      "id": "plucker-coordinates",
+      "class": "package",
+      "engine": "geometry",
+      "entryStatus": "live",
+      "taxonomy": "geometry/primitives",
+      "path": "algorithms/plucker-coordinates",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 47 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/plucker-coordinates/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/plucker-coordinates/plate/geometry.ts via the geometry engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.plucker-coordinates (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "point-in-polygon",
       "class": "package",
       "engine": "geometry",
@@ -4999,6 +6732,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.poisson-grid (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "polyphase-resampler",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/sampling",
+      "path": "algorithms/polyphase-resampler",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 9 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/polyphase-resampler/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/polyphase-resampler/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.polyphase-resampler (ADR 0015)"
         }
       }
     },
@@ -5251,6 +7046,254 @@
       }
     },
     {
+      "id": "raised-cosine-pulse-shaping",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/radio",
+      "path": "algorithms/raised-cosine-pulse-shaping",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 29 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/raised-cosine-pulse-shaping/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/raised-cosine-pulse-shaping/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.raised-cosine-pulse-shaping (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "ray-casting-bvh",
+      "class": "package",
+      "engine": "custom",
+      "entryStatus": "live",
+      "taxonomy": "rendering/ray-casting",
+      "path": "algorithms/ray-casting-bvh",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 53 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/ray-casting-bvh/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/ray-casting-bvh/plate"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.ray-casting-bvh (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "rds-block-sync",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/radio",
+      "path": "algorithms/rds-block-sync",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 40 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/rds-block-sync/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/rds-block-sync/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.rds-block-sync (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "rejection-sampling",
+      "class": "package",
+      "engine": "stochastic",
+      "entryStatus": "live",
+      "taxonomy": "inference/sampling",
+      "path": "algorithms/rejection-sampling",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 21 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/rejection-sampling/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/rejection-sampling/plate/stochastic.ts via the stochastic engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.rejection-sampling (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "roots-and-logarithms",
       "class": "package",
       "engine": "numeric",
@@ -5309,6 +7352,192 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.roots-and-logarithms (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "running-median-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/running-median-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 22 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/running-median-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/running-median-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.running-median-filter (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "savitzky-golay",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/savitzky-golay",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 54 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/savitzky-golay/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/savitzky-golay/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.savitzky-golay (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "schroeder-reverb",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/effects",
+      "path": "algorithms/schroeder-reverb",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 12 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/schroeder-reverb/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/schroeder-reverb/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.schroeder-reverb (ADR 0015)"
         }
       }
     },
@@ -5747,6 +7976,130 @@
       }
     },
     {
+      "id": "spectral-subtraction",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/effects",
+      "path": "algorithms/spectral-subtraction",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 95 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/spectral-subtraction/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/spectral-subtraction/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.spectral-subtraction (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "state-variable-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/state-variable-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 10 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/state-variable-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/state-variable-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.state-variable-filter (ADR 0015)"
+        }
+      }
+    },
+    {
       "id": "stooge-sort",
       "class": "package",
       "engine": "custom",
@@ -5991,6 +8344,68 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.topological-sort (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "tpdf-dither",
+      "class": "package",
+      "engine": "stochastic",
+      "entryStatus": "live",
+      "taxonomy": "signals/sampling",
+      "path": "algorithms/tpdf-dither",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 33 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/tpdf-dither/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/tpdf-dither/plate/stochastic.ts via the stochastic engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.tpdf-dither (ADR 0015)"
         }
       }
     },
@@ -6301,6 +8716,192 @@
         "mcp": {
           "status": "real",
           "why": "capability algoglyph.weighted-quick-union (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "welch-psd",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/spectral-estimation",
+      "path": "algorithms/welch-psd",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 56 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/welch-psd/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/welch-psd/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.welch-psd (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "wiener-filter",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/adaptive",
+      "path": "algorithms/wiener-filter",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 28 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/wiener-filter/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/wiener-filter/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.wiener-filter (ADR 0015)"
+        }
+      }
+    },
+    {
+      "id": "zero-phase-filtfilt",
+      "class": "package",
+      "engine": "signal",
+      "entryStatus": "live",
+      "taxonomy": "signals/filters",
+      "path": "algorithms/zero-phase-filtfilt",
+      "dimensions": {
+        "catalogue": {
+          "status": "real"
+        },
+        "rhai": {
+          "status": "real"
+        },
+        "runtime-checker": {
+          "status": "real",
+          "why": "oracle outside the editable Rhai"
+        },
+        "contract": {
+          "status": "real"
+        },
+        "lean": {
+          "status": "real",
+          "why": "structure only: 28 theorem(s), model only; compilation is the Lean gate's verdict"
+        },
+        "tests": {
+          "status": "real",
+          "why": "test/contract-packages.test.ts runs every contracted package: cases, walk edit, lying check()"
+        },
+        "pedagogy": {
+          "status": "real",
+          "why": "objectives and exercises"
+        },
+        "doc-en": {
+          "status": "real",
+          "why": "derived README (English)"
+        },
+        "doc-cs": {
+          "status": "real",
+          "why": "algorithms/zero-phase-filtfilt/i18n/cs.md, judged complete and fresh by scripts/i18n.mjs"
+        },
+        "trace": {
+          "status": "real"
+        },
+        "visualization": {
+          "status": "real",
+          "why": "algorithms/zero-phase-filtfilt/plate/signal.ts via the signal engine"
+        },
+        "smart-cell": {
+          "status": "real",
+          "why": "derived from the package (ADR 0015)"
+        },
+        "wasm": {
+          "status": "real",
+          "why": "same runtime as WebAssembly (ADR 0015)"
+        },
+        "mcp": {
+          "status": "real",
+          "why": "capability algoglyph.zero-phase-filtfilt (ADR 0015)"
         }
       }
     }

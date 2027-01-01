@@ -1,0 +1,18 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: a88d9a8a6e9a968197fa8031a7663cca53ef9588bd8543125af95425b134f5f1
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  Turns in alternation leave the weights of the whole table as they are, also with rows and columns that have
+  none.
+open:
+  - point: What is kept is kept by the chances of a turn, not by the walk itself.
+    why: 'True. turn_exactly joins the two for one turn: the numbers that lead to a cell are as many as its chance.'
+  - point: The cases state neither whose turn it is nor the visits.
+    why: True. The contract holds both against the draws.
+  - point: The check of the script let a number on a border draw the cell that ends there, and visits with rows too long.
+    why: True. Both are refused now.
+  - point: The figures of the picture are not covered.
+    why: True. They are measured, not proved.

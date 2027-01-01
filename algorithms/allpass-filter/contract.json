@@ -1,0 +1,191 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "allpass-filter",
+  "version": 2,
+  "declarations": {
+    "contract": {
+      "version": 2,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "samples-to-pass",
+          "statement": "samples holds 1 to 4096 numbers within ±1e6."
+        },
+        {
+          "id": "gain-below-one-and-a-line",
+          "statement": "gain is from -0.999 to 0.999 and delay a whole number from 1 to 1024."
+        }
+      ],
+      "oracle": "clicks-added-up",
+      "properties": [
+        "sum-of-the-clicks",
+        "no-energy-lost"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "line-samples"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over fractions, that for every signal, gain and length of the line the energy that came in and that of the line at the start are the energy that went out and that of the line at the end, the line's counted one less the squared gain times, that the loop itself, from an empty line, obeys the recursion between input and output at every sample, that a click comes out at once and then once in every length of the line with the sizes stated, that silence weakens the line by the gain in every length, and that every reference case has the values stated. Nothing proves the strength or the delay of a single frequency, anything about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.AllpassFilter",
+          "title": "Allpass filter, the reference cases stated to Lean",
+          "statement": "Answers {delay} {gain_of} {samples} {nums} {dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "value: end - input.gain * fed",
+          "replace": "value: end"
+        },
+        "editViolates": "sum-of-the-clicks",
+        "editLabel": "the second use of the gain",
+        "stepWord": "Sample",
+        "lieViolates": [
+          "no-energy-lost"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain how a filter can change a sound without changing the strength of any frequency.",
+        "Write down what one click becomes.",
+        "Read off the gain and the delay which frequencies come latest."
+      ],
+      "misconceptions": [
+        "It is not a filter that does nothing; clicks are smeared and the ear hears that.",
+        "The delay of the line is not the delay of the sound; at some frequencies it is several times longer, at others shorter.",
+        "Mixed with the sound it came from it does change strengths; the notches of a phaser come from that sum."
+      ],
+      "exercises": [
+        {
+          "id": "one-gain-only",
+          "prompt": "Leave out the second use of the gain, run it and read which property the independent oracle names. What is left is a comb, and it makes energy.",
+          "input": {
+            "samples": [
+              16,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "gain": 0.5,
+            "delay": 2
+          },
+          "mutations": [
+            {
+              "find": "value: end - input.gain * fed",
+              "replace": "value: end"
+            }
+          ],
+          "violates": [
+            "sum-of-the-clicks",
+            "no-energy-lost"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that nothing is held in the line, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              16,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "gain": 0.5,
+            "delay": 2
+          },
+          "mutations": [
+            {
+              "find": "held: (1.0 - input.gain * input.gain) * held",
+              "replace": "held: 0.0"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "no-energy-lost"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n) for n samples, in memory for one line of delay"
+  },
+  "declarations_digest": "sha256:fb9a5149ccf769d9e6a3d6757f42d7bf60c3391d813f5c4bff515ef46bd12304",
+  "sources": {
+    "entry": "sha256:f4d20481655075f2a3e681082b4f9e570fc9e28104e20e643cb027eeb2b627fe",
+    "rhai": "sha256:c382e64eb30a79590c5b6e3a5c36dc4722f2cf1c55dcec99697df24a3aa6e621",
+    "cases": "sha256:ce35537adba8b575beb81513fab9a6351ed4798eceeb789b418b5915cae19061",
+    "readme": "sha256:f4d20481655075f2a3e681082b4f9e570fc9e28104e20e643cb027eeb2b627fe",
+    "lean": "sha256:9f6b9824a6911a33d04374066246810319a6b6672d89d9e24906af198546e95a"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:e2a5ce5aadacbfc422611a476212d780905e8e395b49c6ca06b47e1726b31601"
+    }
+  },
+  "registry": {
+    "validators": [
+      "samples-to-pass",
+      "gain-below-one-and-a-line"
+    ],
+    "oracle": "clicks-added-up",
+    "properties": [
+      "sum-of-the-clicks",
+      "no-energy-lost"
+    ],
+    "adapter": "line-samples"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/allpass-filter/algorithm.lean",
+      "digest": "sha256:9f6b9824a6911a33d04374066246810319a6b6672d89d9e24906af198546e95a",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:b8a69172fa04a7080fe6666bae4e12d86e2f92e7a6d55f501cf8d4cb88c289eb"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:fb9a5149ccf769d9e6a3d6757f42d7bf60c3391d813f5c4bff515ef46bd12304"
+    }
+  ],
+  "digest": "sha256:7115b18ac5d8fa7e10d2e5ee105716eb2cdb08524836a1d461199dbe5f962f57"
+}

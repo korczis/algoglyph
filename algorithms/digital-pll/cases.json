@@ -1,0 +1,329 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "digital-pll",
+  "note": "Reference cases written apart from algorithm.rhai: the loop run on phases in exact fractions. expect holds the gains p/g and gi/g, the tone num/den turns a sample from start_num/den, and the error and the frequency at sample n over scale. Each is proved in Lean (cases.lean). The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "already-locked",
+      "why": "the oscillator starts on the tone: nothing to correct",
+      "input": {
+        "i": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "q": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample_rate": 1,
+        "kp": 0.25,
+        "ki": 0.25,
+        "start": 0
+      },
+      "expect": {
+        "p": 1,
+        "gi": 1,
+        "g": 4,
+        "num": 0,
+        "start_num": 0,
+        "den": 16,
+        "n": 5,
+        "error": 0,
+        "frequency": 0,
+        "scale": 1
+      }
+    },
+    {
+      "id": "a-phase-behind",
+      "why": "the same frequency, an eighth of a turn ahead: the phase correction removes it",
+      "input": {
+        "i": [
+          0.7071067811865476,
+          0.7071067811865476,
+          0.7071067811865476,
+          0.7071067811865476,
+          0.7071067811865476,
+          0.7071067811865476,
+          0.7071067811865476,
+          0.7071067811865476
+        ],
+        "q": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.7071067811865475,
+          0.7071067811865475,
+          0.7071067811865475,
+          0.7071067811865475,
+          0.7071067811865475,
+          0.7071067811865475
+        ],
+        "sample_rate": 1,
+        "kp": 0.25,
+        "ki": 0.25,
+        "start": 0
+      },
+      "expect": {
+        "p": 1,
+        "gi": 1,
+        "g": 4,
+        "num": 0,
+        "start_num": 2,
+        "den": 16,
+        "n": 7,
+        "error": -54,
+        "frequency": -27,
+        "scale": 2048
+      }
+    },
+    {
+      "id": "a-frequency-to-find",
+      "why": "a sixteenth of a turn a sample, found from rest",
+      "input": {
+        "i": [
+          1,
+          0.9238795325112867,
+          0.7071067811865476,
+          0.38268343236508984,
+          0,
+          -0.3826834323650897,
+          -0.7071067811865475,
+          -0.9238795325112867,
+          -1,
+          -0.9238795325112868
+        ],
+        "q": [
+          0,
+          0.3826834323650898,
+          0.7071067811865475,
+          0.9238795325112867,
+          1,
+          0.9238795325112867,
+          0.7071067811865476,
+          0.3826834323650899,
+          0,
+          -0.3826834323650896
+        ],
+        "sample_rate": 1,
+        "kp": 0.5,
+        "ki": 0.25,
+        "start": 0
+      },
+      "expect": {
+        "p": 2,
+        "gi": 1,
+        "g": 4,
+        "num": 1,
+        "start_num": 0,
+        "den": 16,
+        "n": 9,
+        "error": -8279,
+        "frequency": 69585,
+        "scale": 1048576
+      }
+    },
+    {
+      "id": "deadbeat",
+      "why": "both gains 1: no error is left after two samples",
+      "input": {
+        "i": [
+          0.9238795325112867,
+          0,
+          -0.9238795325112867
+        ],
+        "q": [
+          0.3826834323650898,
+          1,
+          0.3826834323650899
+        ],
+        "sample_rate": 1,
+        "kp": 1,
+        "ki": 1,
+        "start": 0
+      },
+      "expect": {
+        "p": 1,
+        "gi": 1,
+        "g": 1,
+        "num": 3,
+        "start_num": 1,
+        "den": 16,
+        "n": 2,
+        "error": 0,
+        "frequency": 3,
+        "scale": 16
+      }
+    },
+    {
+      "id": "a-tone-below",
+      "why": "a negative frequency is a tone turning the other way",
+      "input": {
+        "i": [
+          0.9238795325112867,
+          1,
+          0.9238795325112867,
+          0.7071067811865476,
+          0.38268343236508984,
+          0,
+          -0.3826834323650897,
+          -0.7071067811865475,
+          -0.9238795325112867
+        ],
+        "q": [
+          0.3826834323650898,
+          0,
+          -0.3826834323650898,
+          -0.7071067811865475,
+          -0.9238795325112867,
+          -1,
+          -0.9238795325112867,
+          -0.7071067811865476,
+          -0.3826834323650899
+        ],
+        "sample_rate": 1,
+        "kp": 0.5,
+        "ki": 0.25,
+        "start": 0
+      },
+      "expect": {
+        "p": 2,
+        "gi": 1,
+        "g": 4,
+        "num": -1,
+        "start_num": 1,
+        "den": 16,
+        "n": 8,
+        "error": 8641,
+        "frequency": -73815,
+        "scale": 1048576
+      }
+    },
+    {
+      "id": "a-swinging-loop",
+      "why": "little damping: the frequency overshoots and comes back",
+      "input": {
+        "i": [
+          1,
+          0.9807852804032304,
+          0.9238795325112867,
+          0.8314696123025452,
+          0.7071067811865476,
+          0.5555702330196023,
+          0.38268343236508984,
+          0.19509032201612833,
+          0,
+          -0.1950903220161282,
+          -0.3826834323650897,
+          -0.555570233019602
+        ],
+        "q": [
+          0,
+          0.19509032201612825,
+          0.3826834323650898,
+          0.5555702330196022,
+          0.7071067811865475,
+          0.8314696123025452,
+          0.9238795325112867,
+          0.9807852804032304,
+          1,
+          0.9807852804032304,
+          0.9238795325112867,
+          0.8314696123025453
+        ],
+        "sample_rate": 1,
+        "kp": 0.5,
+        "ki": 0.5,
+        "start": 0
+      },
+      "expect": {
+        "p": 1,
+        "gi": 1,
+        "g": 2,
+        "num": 1,
+        "start_num": 0,
+        "den": 32,
+        "n": 11,
+        "error": 1,
+        "frequency": 32,
+        "scale": 1024
+      }
+    },
+    {
+      "id": "a-slow-loop",
+      "why": "small gains are a long way from there after eight samples",
+      "input": {
+        "i": [
+          1,
+          0.9951847266721969,
+          0.9807852804032304,
+          0.9569403357322088,
+          0.9238795325112867,
+          0.881921264348355,
+          0.8314696123025452,
+          0.773010453362737
+        ],
+        "q": [
+          0,
+          0.0980171403295606,
+          0.19509032201612825,
+          0.29028467725446233,
+          0.3826834323650898,
+          0.47139673682599764,
+          0.5555702330196022,
+          0.6343932841636455
+        ],
+        "sample_rate": 1,
+        "kp": 0.0625,
+        "ki": 0.0625,
+        "start": 0
+      },
+      "expect": {
+        "p": 1,
+        "gi": 1,
+        "g": 16,
+        "num": 1,
+        "start_num": 0,
+        "den": 64,
+        "n": 7,
+        "error": 1694250,
+        "frequency": 500663,
+        "scale": 33554432
+      }
+    },
+    {
+      "id": "one-sample",
+      "why": "one sample shows its error and nothing has been corrected yet",
+      "input": {
+        "i": [
+          0.38268343236508984
+        ],
+        "q": [
+          -0.9238795325112867
+        ],
+        "sample_rate": 1,
+        "kp": 0.5,
+        "ki": 0.5,
+        "start": 0
+      },
+      "expect": {
+        "p": 1,
+        "gi": 1,
+        "g": 2,
+        "num": 1,
+        "start_num": -3,
+        "den": 16,
+        "n": 0,
+        "error": -3,
+        "frequency": 0,
+        "scale": 16
+      }
+    }
+  ]
+}

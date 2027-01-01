@@ -10,10 +10,11 @@
 // Above them, the connection options (./connection.ts, issue #57): every transport the server card
 // publishes, each with its live state here; no Connect control, since the site runs no session.
 import { discovery, request } from '../../scripts/lib/mcp.mjs';
+import { steady } from '../core/offline';
 import { copyText, installCard, siteBase } from '../mcp/card';
 import { MANIFEST_FILE, MCP_DIR } from '../mcp/manifest';
 import { modelContext, registered } from '../webmcp';
-import { mountSchemaEditor } from '../ui/schema-editor';
+import { SchemaField } from '../ui/schema-field';
 import { mountShell, type Shell } from '../ui/shell';
 import { SHELL_PARAM, type RunOutcome } from '../ui/shell-model';
 import { controlled, endpoint, post, ranLocally, type Exchange } from './client';
@@ -78,9 +79,9 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
   const select = h('select', { id: 'mcp-tool', class: INPUT, 'data-mcp-tool': '', disabled: true, onchange: () => void choose(select.value, 0) });
   const exampleBar = h('div', { class: 'flex flex-wrap gap-2 mb-3', 'data-mcp-examples': '' });
   // the arguments are an editable JSON view that completes and checks them by the chosen tool's own
-  // input schema (src/ui/schema-editor.ts): Compact and Pretty reformat them, Ctrl/Cmd-Enter calls
+  // input schema (src/ui/schema-field.ts): Compact and Pretty reformat them, Ctrl/Cmd-Enter calls
   const argsHost = h('div', { class: 'min-w-0', 'data-mcp-args-view': '' });
-  const args = mountSchemaEditor(argsHost, { text: '{}', title: 'Arguments', contentAttrs: { 'data-mcp-args': '' }, onRun: () => void call() });
+  const args = new SchemaField(argsHost, { text: '{}', title: 'Arguments', contentAttrs: { 'data-mcp-args': '' }, onRun: () => void call() });
   const describe = h('p', { class: `${MUTED} mb-3`, 'data-mcp-description': '' });
   const callBtn = h('button', { type: 'button', class: BTN_PRIMARY, 'data-mcp-call': '', disabled: true, onclick: () => void call() }, 'Call through POST /mcp');
   const notice = h('div', { class: 'hidden p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400', role: 'alert', 'data-mcp-error': '' });
@@ -120,7 +121,8 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     h('dd', { class: 'font-mono text-xs break-all text-gray-600 dark:text-gray-300', 'data-conn-fact': f.key }, f.value)))))));
   window.addEventListener('webmcp', (e) => { live.webmcp.registered = (e as CustomEvent<number>).detail; renderOptions(); }, { signal: alive.signal });
   void (async () => {
-    const get = (file: string) => fetch(`${base}${file}`, { signal: alive.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // both decide whether the screen is drawn at all, so a busy host is asked again
+    const get = (file: string) => steady((s) => fetch(`${base}${file}`, { signal: AbortSignal.any([s, alive.signal]) })).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [card, manifest] = await Promise.all([get(SERVER_FILE), get(`${MCP_DIR}/${MANIFEST_FILE}`)]);
     if (alive.signal.aborted) return;
     transports = card?.transports ?? null;
@@ -244,13 +246,15 @@ export function mountPage(host: HTMLElement, opts: PageOptions): McpPage {
     args.setSchema(t.inputSchema, name);
     toolRoute.replaceChildren(routeLink(toolFile(name), `${name}.json`));
     link();
+    // the last tool's examples are not this one's, and a reply that comes after another choice is dropped
+    exampleBar.replaceChildren();
+    let found: ToolFile['examples'] = [];
     try {
       const res = await fetch(`${base}${toolFile(name)}`, { signal: alive.signal });
-      examples = res.ok ? ((await res.json()) as ToolFile).examples : [];
-    } catch {
-      if (alive.signal.aborted) return;
-      examples = [];
-    }
+      if (res.ok) found = ((await res.json()) as ToolFile).examples;
+    } catch { /* no examples: the page says none */ }
+    if (alive.signal.aborted || select.value !== name) return;
+    examples = found;
     exampleBar.replaceChildren(...examples.map((ex) => h('button', {
       type: 'button', class: BTN, 'data-mcp-example': ex.name, onclick: () => args.set(ex.request.params.arguments),
     }, ex.name)));

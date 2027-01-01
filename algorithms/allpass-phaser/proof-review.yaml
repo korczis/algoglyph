@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: c22fa3a35779aa5a52aca9f954d5b81969cb9c9c4081d9b5c9e9b9fe3b451704
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The chain is its stages one after another, also while the gain moves, and a gain that stands still keeps the
+  weighted balance of energy.
+open:
+  - point: The phase, the number of notches and the shape of the sweep are not proved.
+    why: True. The header names the notches; the plate measures them.
+  - point: Odd periods never reach the high gain.
+    why: True. The comment on the triangle says so now.
+  - point: A mix of zero hides errors of the chain in one case.
+    why: True. The other cases have another mix.

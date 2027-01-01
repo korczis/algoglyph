@@ -12,6 +12,62 @@
       "blockers": []
     },
     {
+      "id": "adsb-cpr",
+      "state": "migrating",
+      "blockers": [
+        {
+          "dimension": "runtime-checker",
+          "status": "partial",
+          "why": "only the editable check(), which a reader can rewrite to true"
+        },
+        {
+          "dimension": "contract",
+          "status": "missing",
+          "why": "package without a contract block"
+        },
+        {
+          "dimension": "tests",
+          "status": "partial",
+          "why": "covered only by the generic package tests"
+        },
+        {
+          "dimension": "pedagogy",
+          "status": "partial",
+          "why": "no exercises"
+        },
+        {
+          "dimension": "doc-cs",
+          "status": "missing",
+          "why": null
+        },
+        {
+          "dimension": "trace",
+          "status": "missing",
+          "why": "no declared trace adapter"
+        }
+      ]
+    },
+    {
+      "id": "alias-method",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "allpass-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "allpass-phaser",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "am-envelope-detector",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "articulation-points",
       "state": "migrated",
       "blockers": []
@@ -28,6 +84,11 @@
     },
     {
       "id": "bellman-ford",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "bilinear-transform",
       "state": "migrated",
       "blockers": []
     },
@@ -67,6 +128,11 @@
       "blockers": []
     },
     {
+      "id": "butterworth-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "cartesian-tree-sort",
       "state": "migrated",
       "blockers": []
@@ -77,12 +143,27 @@
       "blockers": []
     },
     {
+      "id": "chebyshev-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "cic-decimator",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "circle-sort",
       "state": "migrated",
       "blockers": []
     },
     {
       "id": "civil-days",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "comb-filter",
       "state": "migrated",
       "blockers": []
     },
@@ -127,7 +208,17 @@
       "blockers": []
     },
     {
+      "id": "de-emphasis",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "depth-first-search",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "digital-pll",
       "state": "migrated",
       "blockers": []
     },
@@ -157,6 +248,11 @@
       "blockers": []
     },
     {
+      "id": "dynamic-range-compressor",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "dynamic-time-warping",
       "state": "migrated",
       "blockers": []
@@ -177,6 +273,21 @@
       "blockers": []
     },
     {
+      "id": "farrow-interpolator",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "fibonacci-sphere",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "flanger-chorus",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "floyd-rivest-selection",
       "state": "migrated",
       "blockers": []
@@ -187,7 +298,17 @@
       "blockers": []
     },
     {
+      "id": "foucault-pendulum",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "geofence-margin",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "gibbs-sampling",
       "state": "migrated",
       "blockers": []
     },
@@ -212,6 +333,11 @@
       "blockers": []
     },
     {
+      "id": "halfband-decimation",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "hamilton-path",
       "state": "migrated",
       "blockers": []
@@ -232,6 +358,11 @@
       "blockers": []
     },
     {
+      "id": "importance-sampling",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "insertion-sort",
       "state": "migrated",
       "blockers": []
@@ -243,6 +374,11 @@
     },
     {
       "id": "introselect",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "inverse-transform-sampling",
       "state": "migrated",
       "blockers": []
     },
@@ -282,7 +418,17 @@
       "blockers": []
     },
     {
+      "id": "lms-adaptive-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "longest-common-subsequence",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "matched-filter",
       "state": "migrated",
       "blockers": []
     },
@@ -297,12 +443,27 @@
       "blockers": []
     },
     {
+      "id": "metropolis-hastings",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "modulation-and-demodulation",
       "state": "migrated",
       "blockers": []
     },
     {
+      "id": "moog-ladder-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "n-queens",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "nlms-adaptive-filter",
       "state": "migrated",
       "blockers": []
     },
@@ -313,6 +474,11 @@
     },
     {
       "id": "one-euro-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "overlap-add-convolution",
       "state": "migrated",
       "blockers": []
     },
@@ -342,12 +508,22 @@
       "blockers": []
     },
     {
+      "id": "plucker-coordinates",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "point-in-polygon",
       "state": "migrated",
       "blockers": []
     },
     {
       "id": "poisson-grid",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "polyphase-resampler",
       "state": "migrated",
       "blockers": []
     },
@@ -372,7 +548,42 @@
       "blockers": []
     },
     {
+      "id": "raised-cosine-pulse-shaping",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "ray-casting-bvh",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "rds-block-sync",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "rejection-sampling",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "roots-and-logarithms",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "running-median-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "savitzky-golay",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "schroeder-reverb",
       "state": "migrated",
       "blockers": []
     },
@@ -412,6 +623,16 @@
       "blockers": []
     },
     {
+      "id": "spectral-subtraction",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "state-variable-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
       "id": "stooge-sort",
       "state": "migrated",
       "blockers": []
@@ -428,6 +649,11 @@
     },
     {
       "id": "topological-sort",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "tpdf-dither",
       "state": "migrated",
       "blockers": []
     },
@@ -455,10 +681,25 @@
       "id": "weighted-quick-union",
       "state": "migrated",
       "blockers": []
+    },
+    {
+      "id": "welch-psd",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "wiener-filter",
+      "state": "migrated",
+      "blockers": []
+    },
+    {
+      "id": "zero-phase-filtfilt",
+      "state": "migrated",
+      "blockers": []
     }
   ],
   "legacyLive": {
-    "count": 374,
+    "count": 370,
     "note": "live entries with no Rhai package; each needs a package before any other dimension applies",
     "ids": [
       "action-plan",
@@ -466,7 +707,6 @@
       "adaptiveshiverssort",
       "additive-gibbs",
       "address-calculation-sort",
-      "adsb-cpr",
       "aks-sorting-network",
       "american-flag-sort",
       "amplitude-arrows",
@@ -573,7 +813,6 @@
       "fellegi-sunter",
       "fft-butterfly",
       "fibonacci-memo",
-      "fibonacci-sphere",
       "finite-differences",
       "flashsort",
       "fluxsort",
@@ -583,7 +822,6 @@
       "ford-fulkerson",
       "ford-johnson",
       "forward-kinematics-of-a-limb",
-      "foucault-pendulum",
       "four-vectors",
       "fourier-epicycles",
       "funnel-sort",
@@ -730,7 +968,6 @@
       "randomized-bst",
       "randomized-quicksort",
       "rate-processes",
-      "ray-casting-bvh",
       "rays-and-lenses",
       "reaction-time",
       "recurrence-plot",
@@ -837,5 +1074,5 @@
       "zig-zag-sort"
     ]
   },
-  "plannedCount": 1761
+  "plannedCount": 1725
 }

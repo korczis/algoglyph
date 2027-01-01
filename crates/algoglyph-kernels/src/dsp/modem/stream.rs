@@ -59,7 +59,16 @@ pub struct Status {
     pub width: f64,
     /// Moments a second: sound samples, or symbols as the loop has them.
     pub rate: f64,
-    /// 1 when the pilot, or the points, are held; 0 when not.
+    /// 1 when the pilot, or the points and the instants of their symbols, look held; 0 when not.
+    ///
+    /// For points it is a judgement of the last few hundred symbols, not a proof. It comes about 500
+    /// symbols after they begin, but 1500 to 2000 after something 60 dB louder, and late or never where
+    /// the points stay blurred. It stays for up to some 600 symbols after they end or their rate
+    /// changes. With a small roll-off or in noise it can go and come back while the points are good. A
+    /// carrier without symbols, or one symbol sent over and over, reads 0. So do points read at another
+    /// symbol rate than the sender's, but for a few symbols now and then, and for up to some 250 when
+    /// the roll-off told is narrower than the sender's: ask for a lock that lasts.
+    /// `LinearReceiver::locked` says more.
     pub locked: f64,
     /// The error vector's magnitude, a share of the points' level.
     pub evm: f64,
@@ -81,9 +90,8 @@ struct Sideband {
     narrow: Decimator<C32>,
     channel: Resampler<C32>,
     detector: AmplitudeDemodulator,
-    /// The sound's mean square, and how fast it follows up and down.
-    power: f32,
-    rise: f32,
+    /// The square of the sound's peak: it follows a louder sound at once, and lets go of it slowly.
+    peak: f32,
     fall: f32,
     level_db: f32,
     wide: Vec<C32>,
@@ -92,8 +100,8 @@ struct Sideband {
     other: Vec<f32>,
 }
 
-/// The level single sideband is brought to, and what a silent channel may be raised by.
-const SOUND: f32 = 0.2;
+/// The peak single sideband is brought to, and what a silent channel may be raised by.
+const SOUND: f32 = 0.5;
 const MOST_GAIN: f32 = 3000.0;
 
 impl Sideband {
@@ -101,15 +109,13 @@ impl Sideband {
         let (front, narrow) = front(rate, offset)?;
         let spec = Amplitude { sidebands, carrier: 0.0, edge: 300.0, rate: f64::from(AUDIO_RATE) };
         let detector = AmplitudeDemodulator::new(spec, AmplitudeDetector::Sideband).map_err(|_| StreamError::Plan)?;
-        let follow = |seconds: f64| (1.0 - (-1.0 / (f64::from(AUDIO_RATE) * seconds)).exp()) as f32;
         Ok(Self {
             front,
             narrow,
-            channel: Resampler::new(f64::from(NARROW_RATE), 3, 5, width, width + 600.0, 70.0),
+            channel: Self::filter(width),
             detector,
-            power: 0.0,
-            rise: follow(0.005),
-            fall: follow(0.5),
+            peak: 0.0,
+            fall: (1.0 - (-1.0 / (f64::from(AUDIO_RATE) * 0.5)).exp()) as f32,
             level_db: -120.0,
             wide: Vec::new(),
             near: Vec::new(),
@@ -125,14 +131,28 @@ impl Sideband {
         self.narrow.process(&self.wide, &mut self.near);
         self.chan.clear();
         self.channel.process(&self.near, &mut self.chan);
-        self.level_db = power_db(&self.chan).unwrap_or(self.level_db);
         let start = out.len();
         self.detector.process(&self.chan, out, &mut self.other);
+        // of the wanted side alone, before the gain below: whoever sends on the other side is not this signal
+        let own = &out[start..];
+        if !own.is_empty() {
+            let power = own.iter().map(|v| v * v).sum::<f32>() / own.len() as f32 * 2.0;
+            self.level_db = 10.0 * (power + 1e-12).log10();
+        }
         for v in &mut out[start..] {
             let now = *v * *v;
-            self.power += if now > self.power { self.rise } else { self.fall } * (now - self.power);
-            *v = (*v * (SOUND / self.power.sqrt().max(1e-9)).min(MOST_GAIN)).clamp(-1.0, 1.0);
+            self.peak = now.max(self.peak + self.fall * (now - self.peak));
+            *v *= (SOUND / self.peak.sqrt().max(1e-9)).min(MOST_GAIN);
         }
+    }
+
+    fn filter(width: f64) -> Resampler<C32> {
+        Resampler::new(f64::from(NARROW_RATE), 3, 5, width, width + 600.0, 70.0)
+    }
+
+    /// Another channel filter in front of everything else as it runs, so the sound keeps its level.
+    fn set_width(&mut self, width: f64) {
+        self.channel = Self::filter(width);
     }
 }
 
@@ -262,6 +282,7 @@ impl Stream {
             (Receiver::Wfm(w), "blend") => w.blend.enabled = value != 0.0,
             (Receiver::Nfm(r), "width") => r.set_width(value)?,
             (Receiver::Am(r), "width") => r.set_width(value)?,
+            (Receiver::Sideband(r), "width") => r.set_width(value),
             _ => {
                 let mut values = self.values.clone();
                 values[i] = value;
@@ -495,6 +516,34 @@ mod tests {
         let out = hear(&mut new("usb"), &iq);
         let end = &out[out.len() - 4_800..];
         assert!(power(end, 1_000.0) - power(end, 1_700.0) > 40.0, "{} {}", power(end, 1_000.0), power(end, 1_700.0));
+        // the level is its own side's too: the same whether the other side sends, and far down when it alone does
+        for (id, own, beside) in [("usb", (1_000.0, 0.0), (0.0, 1_700.0)), ("lsb", (0.0, 1_700.0), (1_000.0, 0.0))] {
+            let level = |(upper, lower)| {
+                let (mut s, sent) = (new(id), sidebands(upper, lower, 0.3)); // a tone of 0 Hz is silence
+                hear(&mut s, &sent);
+                (s.status().level_db, f64::from(power_db(&sent[sent.len() / 2..]).unwrap()))
+            };
+            let ((alone, sent), (both, _), (none, _)) = (level(own), level((1_000.0, 1_700.0)), level(beside));
+            assert!((alone - sent).abs() < 0.5 && (alone - both).abs() < 0.5 && alone - none > 40.0, "{id}: {sent} {alone} {both} {none}");
+        }
+        // it starts, and is given another width, without a burst: nothing is ever louder than the level it is held at
+        let mut s = new("usb");
+        let start = hear(&mut s, &iq);
+        s.set("width", 2_000.0).unwrap();
+        let after = hear(&mut s, &iq);
+        let loudest = |x: &[f32]| x.iter().fold(0.0f32, |m, v| m.max(v.abs()));
+        assert!(loudest(&start) <= SOUND * 1.001 && loudest(&after) <= SOUND * 1.001, "{} {}", loudest(&start), loudest(&after));
+        assert!(loudest(&after[after.len() - 4_800..]) > SOUND * 0.9 && s.get("width") == Some(2_000.0));
+        // a block too short to give any sound says nothing new of the level
+        let mut silent = 0;
+        for sample in iq[..200].chunks(1) {
+            let level = s.status().level_db;
+            if hear(&mut s, sample).is_empty() {
+                silent += 1;
+                assert_eq!(s.status().level_db, level);
+            }
+        }
+        assert!(silent > 100, "{silent} of 200 samples gave no sound");
         let weak = hear(&mut new("usb"), &faint);
         let rms = |x: &[f32]| (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
         assert!((rms(&weak[weak.len() - 4_800..]) / rms(end) - 1.0).abs() < 0.05, "ten times fainter sounds as loud");
@@ -526,12 +575,58 @@ mod tests {
             assert!((st.carrier - 12.0).abs() < 3.0, "{}: {st:?}", l.id);
             assert!((st.rate / 4_800.0 - 1.0).abs() < 0.002, "{}: {st:?}", l.id);
         }
+        // told another symbol rate it says so, also where the points still lie on a line
+        for (id, sent, told) in [("bpsk", 4_800, 7_000.0), ("dbpsk", 2_400, 4_800.0), ("qpsk", 4_800, 9_600.0)] {
+            let mut s = new(id);
+            s.set("symbol-rate", told).unwrap();
+            for part in symbols(id, sent, 0.0, 8_000).chunks(50_000).enumerate() {
+                hear(&mut s, part.1);
+                assert_eq!(s.status().locked, 0.0, "{id} sent at {sent}, read at {told}, part {}: {:?}", part.0, s.status());
+            }
+        }
         // and in noise nothing is
         let mut noise = vec![C32::default(); 1_000_000];
         add_noise(&mut noise, -20.0, 5);
         let mut s = new("qpsk");
         hear(&mut s, &noise);
         assert_eq!(s.status().locked, 0.0, "{:?}", s.status());
+    }
+
+    /// A sender that stops leaves zeros where the source has no noise of its own.
+    #[test]
+    fn a_long_silence_is_got_over_by_the_points() {
+        let mut s = new("qpsk");
+        s.set("symbol-rate", 40_000.0).unwrap();
+        let iq = symbols("qpsk", 40_000, 0.0, 6_000);
+        hear(&mut s, &iq);
+        assert_eq!(s.status().locked, 1.0, "{:?}", s.status());
+        for part in 0..3 {
+            let out = hear(&mut s, &vec![C32::default(); RATE as usize / 5]);
+            let st = s.status();
+            assert!(st.locked == 0.0 && st.row().iter().all(|v| v.is_finite()) && out.iter().all(|v| v.is_finite()), "{part}: {st:?}");
+        }
+        let out = hear(&mut s, &iq);
+        assert!(s.status().locked == 1.0 && s.status().evm < 0.1 && out.iter().all(|v| v.is_finite()), "{:?}", s.status());
+    }
+
+    /// The caller's samples come unread (`dsp::abi`): one that is no number costs its moment only.
+    #[test]
+    fn a_sample_that_is_no_number_is_got_over_by_the_points() {
+        for bad in [f32::NAN, f32::INFINITY] {
+            let mut iq = symbols("qpsk", 4_800, 0.0, 8_000);
+            let half = iq.len() / 2;
+            iq[half] = C32::new(bad, bad);
+            let mut s = new("qpsk");
+            hear(&mut s, &iq[..half]);
+            assert_eq!(s.status().locked, 1.0, "{:?}", s.status());
+            // 20 ms, about a hundred symbols
+            // whether the lock is lost meanwhile depends on who sees the sample first: the entry may
+            // take it for silence, and the receiver's own start over is tested in `sync`
+            let out = hear(&mut s, &iq[half..half + RATE as usize / 50]);
+            assert!(out.iter().all(|v| v.is_finite()), "{bad}: {:?}", s.status());
+            let out = hear(&mut s, &iq[half + RATE as usize / 50..]);
+            assert!(s.status().locked == 1.0 && out.iter().all(|v| v.is_finite()), "{bad}: {:?}", s.status());
+        }
     }
 
     #[test]

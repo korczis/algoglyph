@@ -1,0 +1,29 @@
+# An independent reading of proof.lean (rule project.lean-proofs-are-reviewed). The first reading, of an
+# earlier text, was WEAK: run on the engine, it found a valid graph that lost a connection. The engine
+# and the proof were repaired, and this is the reading of the repaired text.
+proof: a95c27909a3ec2bd05076fd32818a332eede89e06afbaa60a7b1d3581c4e6bed
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-29'
+verdict: STRONG
+says: >-
+  For any predicate that holds of no connections at all, what is kept is valid, in the document's
+  order and nothing new; a valid document keeps everything, a second time changes nothing, and each
+  place left out, put back alone, makes the graph invalid.
+open:
+  - point: >-
+      Valid means no message the nodes do not give without any connection, not that the graph has no error.
+    why: >-
+      True, and the header defines it so. The store refuses to commit a graph that has an error of its own.
+  - point: >-
+      The random test puts a connection back at the end (canConnect), the theorem at its own place.
+    why: >-
+      True. No theorem says that the validator ignores the order; the test holds it on 200 graphs.
+  - point: >-
+      Two connections left out may go back together, and another order may keep more.
+    why: >-
+      True, shown on the engine. The header lists both as not proved, and ARCHITECTURE.md no longer says more.
+  - point: >-
+      That the names reported as removed are exactly the places left out has no theorem.
+    why: >-
+      True. The header leaves what else a redefinition does out; test/flow-function.test.ts checks the names.

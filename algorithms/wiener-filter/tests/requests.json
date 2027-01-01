@@ -1,0 +1,21 @@
+{
+  "requests": [
+    {"id":"not-as-many","input":{"samples":[1,2],"wanted":[1],"taps":1},"refused":"one value is wanted for every sample"},
+    {"id":"silent-samples","input":{"samples":[0,0],"wanted":[1,1],"taps":1},"refused":"the samples are silent; no weights can make anything of them"},
+    {"id":"too-predictable","input":{"samples":[0.0054,0.1083,1.0284,6.1703,26.2238,83.9161,209.7902,419.5804,681.8182,909.0909,1000,909.0909,681.8182,419.5804,209.7902,83.9161,26.2238,6.1703,1.0284,0.1083,0.0054],"wanted":[1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1,-1,1],"taps":32},"refused":"the samples are too predictable for so many weights; take fewer"},
+    {"id":"one-sample","input":{"samples":[-4],"wanted":[2],"taps":3}},
+    {"id":"loud-and-soft","input":{"samples":[1000,-900,0.001,800,1000],"wanted":[0.01,0.02,-0.01,0,0.03],"taps":3}}
+  ],
+  "lies": [
+    {"id":"a-step-left-out","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/steps":[]}},
+    {"id":"a-weight-left-out","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/weights":[]}},
+    {"id":"out-of-order","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/steps/1/n":0}},
+    {"id":"another-first-filter","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/steps/0/weights/0":1}},
+    {"id":"too-few-weights-in-a-step","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/steps/1/weights":[1]}},
+    {"id":"another-last-filter","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/weights/1":1}},
+    {"id":"another-own","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/steps/1/own":3}},
+    {"id":"another-cross","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/steps/1/cross":3}},
+    {"id":"another-left","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/steps/0/left":0}},
+    {"id":"another-left-at-the-end","input":{"samples":[1,2,-1],"wanted":[2,1,0],"taps":2},"set":{"/steps/1/left":0}}
+  ]
+}

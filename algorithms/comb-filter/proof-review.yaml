@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 20e47437de8cdbbee987bf41ed02085de02e724fd94833e35422669c5c2b5f6f
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The loop is the two combs at every sample, the output is the input and its echoes, and undo gives every
+  signal back.
+open:
+  - point: A longer case, with a delay of at least 3, a signal without symmetry and a second echo, is missing.
+    why: True. run_obeys and echo_sum hold for every delay and signal; the tests run random ones.
+  - point: An empty line means one of positive length that holds zeros.
+    why: True. The theorems state it as a list of zeros.
+  - point: Stability needs a feedback below 1 in size; the trace, the peak and the cost are not covered.
+    why: True. The header lists the bound; the contract judges trace and peak.

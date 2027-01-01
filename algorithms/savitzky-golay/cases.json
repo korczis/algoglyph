@@ -1,0 +1,474 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "savitzky-golay",
+  "note": "Reference cases written apart from algorithm.rhai: the normal equations of every window solved in fractions. expect holds, over den, the coefficients of each window's polynomial with the constant first and the value for every sample; cases.lean proves that each polynomial is the best fit. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "one-wrong-in-a-parabola",
+      "why": "squares with one of them ten too high",
+      "input": {
+        "samples": [
+          0,
+          1,
+          4,
+          9,
+          16,
+          35,
+          36,
+          49,
+          64
+        ],
+        "half": 2,
+        "degree": 2
+      },
+      "expect": {
+        "half": 2,
+        "degree": 2,
+        "den": 7,
+        "samples": [
+          0,
+          1,
+          4,
+          9,
+          16,
+          35,
+          36,
+          49,
+          64
+        ],
+        "fits": [
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            13,
+            -12,
+            17
+          ],
+          [
+            18,
+            55,
+            2
+          ],
+          [
+            57,
+            82,
+            -3
+          ],
+          [
+            130,
+            69,
+            2
+          ]
+        ],
+        "nums": [
+          0,
+          7,
+          28,
+          57,
+          136,
+          209,
+          276,
+          355,
+          438
+        ]
+      }
+    },
+    {
+      "id": "running-mean",
+      "why": "degree zero is the running mean, and flattens the peak",
+      "input": {
+        "samples": [
+          0,
+          0,
+          1,
+          4,
+          1,
+          0,
+          0
+        ],
+        "half": 1,
+        "degree": 0
+      },
+      "expect": {
+        "half": 1,
+        "degree": 0,
+        "den": 3,
+        "samples": [
+          0,
+          0,
+          1,
+          4,
+          1,
+          0,
+          0
+        ],
+        "fits": [
+          [
+            1
+          ],
+          [
+            5
+          ],
+          [
+            6
+          ],
+          [
+            5
+          ],
+          [
+            1
+          ]
+        ],
+        "nums": [
+          1,
+          1,
+          5,
+          6,
+          5,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a-line-through-three",
+      "why": "degree one: the middle is the mean, the ends lie on the last line",
+      "input": {
+        "samples": [
+          1,
+          2,
+          6,
+          3
+        ],
+        "half": 1,
+        "degree": 1
+      },
+      "expect": {
+        "half": 1,
+        "degree": 1,
+        "den": 6,
+        "samples": [
+          1,
+          2,
+          6,
+          3
+        ],
+        "fits": [
+          [
+            3,
+            15
+          ],
+          [
+            19,
+            3
+          ]
+        ],
+        "nums": [
+          3,
+          18,
+          22,
+          25
+        ]
+      }
+    },
+    {
+      "id": "a-cubic-is-kept",
+      "why": "a parabola fitted, a cubic kept",
+      "input": {
+        "samples": [
+          -27,
+          -8,
+          -1,
+          0,
+          1,
+          8,
+          27
+        ],
+        "half": 2,
+        "degree": 2
+      },
+      "expect": {
+        "half": 2,
+        "degree": 2,
+        "den": 5,
+        "samples": [
+          -27,
+          -8,
+          -1,
+          0,
+          1,
+          8,
+          27
+        ],
+        "fits": [
+          [
+            -129,
+            92,
+            -15
+          ],
+          [
+            -34,
+            17,
+            0
+          ],
+          [
+            1,
+            -28,
+            15
+          ]
+        ],
+        "nums": [
+          -129,
+          -52,
+          -5,
+          0,
+          5,
+          52,
+          129
+        ]
+      }
+    },
+    {
+      "id": "a-cubic-fitted",
+      "why": "the same weights in the middle, others at the ends",
+      "input": {
+        "samples": [
+          1,
+          0,
+          0,
+          5,
+          0,
+          0,
+          2
+        ],
+        "half": 2,
+        "degree": 3
+      },
+      "expect": {
+        "half": 2,
+        "degree": 3,
+        "den": 420,
+        "samples": [
+          1,
+          0,
+          0,
+          5,
+          0,
+          0,
+          2
+        ],
+        "fits": [
+          [
+            534,
+            -2825,
+            2220,
+            -385
+          ],
+          [
+            -180,
+            1200,
+            -300,
+            0
+          ],
+          [
+            108,
+            3690,
+            -2550,
+            420
+          ]
+        ],
+        "nums": [
+          534,
+          -456,
+          684,
+          1020,
+          648,
+          -432,
+          948
+        ]
+      }
+    },
+    {
+      "id": "one-window",
+      "why": "no sample but the middle one is served by its own window",
+      "input": {
+        "samples": [
+          3,
+          -1,
+          4,
+          1,
+          -5
+        ],
+        "half": 2,
+        "degree": 2
+      },
+      "expect": {
+        "half": 2,
+        "degree": 2,
+        "den": 35,
+        "samples": [
+          3,
+          -1,
+          4,
+          1,
+          -5
+        ],
+        "fits": [
+          [
+            52,
+            71,
+            -30
+          ]
+        ],
+        "nums": [
+          52,
+          93,
+          74,
+          -5,
+          -144
+        ]
+      }
+    },
+    {
+      "id": "a-click",
+      "why": "the answer to one click is the weights, turned round",
+      "input": {
+        "samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "half": 3,
+        "degree": 2
+      },
+      "expect": {
+        "half": 3,
+        "degree": 2,
+        "den": 84,
+        "samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fits": [
+          [
+            -6,
+            6,
+            0
+          ],
+          [
+            -12,
+            21,
+            -3
+          ],
+          [
+            -8,
+            24,
+            -4
+          ],
+          [
+            6,
+            15,
+            -3
+          ],
+          [
+            30,
+            -6,
+            0
+          ]
+        ],
+        "nums": [
+          -6,
+          0,
+          6,
+          12,
+          24,
+          28,
+          24,
+          12,
+          6,
+          0,
+          -6
+        ]
+      }
+    },
+    {
+      "id": "degree-four",
+      "why": "a quartic over seven samples",
+      "input": {
+        "samples": [
+          1,
+          -1,
+          2,
+          -2,
+          3,
+          -3,
+          4,
+          -4
+        ],
+        "half": 3,
+        "degree": 4
+      },
+      "expect": {
+        "half": 3,
+        "degree": 4,
+        "den": 1386,
+        "samples": [
+          1,
+          -1,
+          2,
+          -2,
+          3,
+          -3,
+          4,
+          -4
+        ],
+        "fits": [
+          [
+            1434,
+            -7963,
+            7308,
+            -2114,
+            189
+          ],
+          [
+            -1386,
+            10483,
+            -9240,
+            2618,
+            -231
+          ]
+        ],
+        "nums": [
+          1434,
+          -1146,
+          852,
+          1548,
+          -1122,
+          1122,
+          2904,
+          -5016
+        ]
+      }
+    }
+  ]
+}

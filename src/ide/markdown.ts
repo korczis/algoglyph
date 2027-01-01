@@ -26,6 +26,16 @@ export interface RenderOptions {
   linker?: Linker;
   /** Where a heading's anchor leads (the IDE's route with the heading), by the heading's id. */
   anchorHref?: (id: string) => string;
+  /**
+   * The document may come from anyone (an imported livebook): a link leads only to http(s) or to a
+   * route of this site, and an image is its alternative text, since fetching it would tell its host
+   * who reads.
+   */
+  untrusted?: boolean;
+  /** The text is a part of a document (a livebook's prose): a rule it opens with is a rule, not front matter. */
+  fragment?: boolean;
+  /** What every heading's id starts with, where a page shows several documents. */
+  idPrefix?: string;
 }
 
 /** A heading's id: lower case, words joined by dashes, unique within the document. */
@@ -51,15 +61,17 @@ const plain = (tokens: readonly Tokens.Generic[] | undefined): string => (tokens
 
 /** A Markdown document as HTML, its headings and its front matter. */
 export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
-  const { front, body } = splitFront(md);
+  const { front, body } = opts.fragment ? { front: null, body: md } : splitFront(md);
   const headings: Heading[] = [];
   const slug = slugger();
+  // the text of a link is the author's link: a name in it is not linked again
+  let inLink = false;
   const marked = new Marked({ gfm: true, async: false });
   marked.use({
     renderer: {
       heading(this: { parser: { parseInline(t: unknown[]): string } }, { tokens, depth }: Tokens.Heading) {
         const text = plain(tokens as Tokens.Generic[]);
-        const id = slug(text);
+        const id = `${opts.idPrefix ?? ''}${slug(text)}`;
         headings.push({ depth, text, id });
         const link = opts.anchorHref
           ? ` <a class="ag-anchor" href="${escapeHtml(opts.anchorHref(id))}" data-heading-link="${id}" aria-label="Link to ${escapeHtml(text)}">#</a>` : '';
@@ -69,22 +81,30 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
         return /^mermaid\b/i.test((lang ?? '').trim()) ? diagramHtml(text) : codeBlockHtml(text, fenceLang(lang ?? ''));
       },
       codespan({ text }: Tokens.Codespan) {
-        // marked hands the span over with its entities escaped; the name is the raw text
-        const raw = text.replace(/&(amp|lt|gt|quot|#39);/g, (_, e: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]!);
-        const n = opts.linker?.code(raw);
-        const code = `<code>${escapeHtml(raw)}</code>`;
+        // marked hands the span over as written: an entity in code is text
+        const n = inLink ? null : opts.linker?.code(text);
+        const code = `<code>${escapeHtml(text)}</code>`;
         return n ? anchor(n, code) : code;
       },
       link(this: { parser: { parseInline(t: unknown[]): string } }, { href, title, tokens }: Tokens.Link) {
+        if (opts.untrusted && !/^(https?:\/\/|#\/)/i.test(href)) return this.parser.parseInline(tokens);
         const to = resolveDocLink(href, opts.path);
         const t = title ? ` title="${escapeHtml(title)}"` : '';
         const ext = to.external ? ' target="_blank" rel="noopener"' : '';
-        return `<a href="${escapeHtml(to.href)}"${t}${ext} data-doc-link>${this.parser.parseInline(tokens)}</a>`;
+        inLink = true;
+        const inner = this.parser.parseInline(tokens);
+        inLink = false;
+        return `<a href="${escapeHtml(to.href)}"${t}${ext} data-doc-link>${inner}</a>`;
+      },
+      image({ href, title, text }: Tokens.Image) {
+        // marked's own image, except that no address in a document from anyone is fetched
+        return opts.untrusted ? escapeHtml(text)
+          : `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}"${title ? ` title="${escapeHtml(title)}"` : ''}>`;
       },
       text(this: { parser: { parseInline(t: unknown[]): string } }, token: Tokens.Text | Tokens.Escape) {
         if ('tokens' in token && token.tokens) return this.parser.parseInline(token.tokens);
         if (token.type === 'escape' || ('escaped' in token && token.escaped)) return escapeHtml(token.text);
-        return opts.linker ? opts.linker.text(token.text) : escapeHtml(token.text);
+        return opts.linker && !inLink ? opts.linker.text(token.text) : escapeHtml(token.text);
       },
       html({ text }: Tokens.HTML | Tokens.Tag) {
         // a comment is a note to the tools (a derived region's markers, ADR 0021), not text

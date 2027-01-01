@@ -2,14 +2,63 @@
 // validator and runtime as the editor, so a graph an agent proposes is accepted or refused for
 // the same reason it would be in the page, and the process exits non-zero when it is refused.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ENTRIES } from '../src/core/catalogue';
-import { entries, nodes, preset, run, runKernel, runnable, sideTables, validate } from '../src/flow/cli';
+import { allow, entries, functionBlock, labFrom, link, nodes, preset, run, runKernel, runnable, sideTables, validate } from '../src/flow/cli';
 import { REGISTRY } from '../src/flow/nodes';
 import { PRESETS } from '../src/flow/presets';
+
+const DOUBLE = '//! # Double\n//!\n//! Doubles a number.\nfn example() { #{ x: 2.0 } }\nfn meta() { #{ params: #{ x: #{ unit: "V" } }, outputs: #{ y: #{ unit: "V" } } } }\nfn run(input) { #{ y: input.x * 2.0 } }\n';
+/** A document whose one block nobody here wrote. */
+const foreign = () => JSON.stringify({
+  schema: 'algoglyph.graph/v1', seed: 1, edges: [], nodes: [{
+    id: 'f', type: 'function', params: {}, at: [0, 0],
+    state: {
+      backend: 'rhai', source: DOUBLE,
+      contract: {
+        title: 'Double', summary: 'Doubles a number.', params: [],
+        inputs: [{ id: 'x', label: 'X', kind: 'scalar', unit: 'V' }],
+        outputs: [{ id: 'readouts', label: 'Readouts', kind: 'record', fields: ['y'] }, { id: 'y', label: 'Y', kind: 'scalar', unit: 'V' }],
+      },
+    },
+  }],
+});
+
+describe('flow cli: a function block (ADR 0045)', () => {
+  labFrom(() => new WebAssembly.Module(readFileSync('src/wasm/algoglyph_lab.wasm')));
+
+  it('is made from a source, its contract derived, and is the node a document holds', async () => {
+    const r = await functionBlock(DOUBLE);
+    expect(r).toMatchObject({ ok: true, backend: 'Rhai', node: { state: JSON.parse(foreign()).nodes[0].state } });
+    expect(await functionBlock('fn run(')).toMatchObject({ ok: false, errors: [expect.any(String)] });
+    expect(await functionBlock(DOUBLE, 'dll')).toEqual({ ok: false, errors: ['this build has no backend dll'] });
+  });
+
+  it('waits for --trust, and a document that does not parse allows nothing', async () => {
+    const text = foreign().replaceAll('Double', 'Twice');
+    allow('{');
+    const before = await run(text);
+    expect(before.ok && before.nodes[0].status).toBe('waiting');
+    allow(text);
+    const after = await run(text);
+    expect(after.ok && after.nodes[0].outputs.y).toMatchObject({ kind: 'scalar', value: 4, unit: 'V' });
+  });
+});
+
+describe('flow cli: a link with a function block', () => {
+  labFrom(() => new WebAssembly.Module(readFileSync('src/wasm/algoglyph_lab.wasm')));
+
+  it('records and verifies its run once its code is allowed, and not before', async () => {
+    const text = foreign().replaceAll('Double', 'Thrice').replaceAll('2.0 }', '3.0 }');
+    expect(await link('encode', text, { run: true })).toMatchObject({ ok: false, code: 'run' });
+    const e = await link('encode', text, { run: true, trust: true });
+    if (!e.ok || !('url' in e) || !e.url) throw new Error(JSON.stringify(e));
+    expect(await link('verify', e.url, { trust: true })).toMatchObject({ ok: true, level: 'verified' });
+  });
+});
 
 describe('flow cli', () => {
   it('lists every node type of the registry with its ports written out', () => {
@@ -181,6 +230,20 @@ describe('flow cli: a grid kernel on caller data', () => {
   });
 });
 
+describe('flow cli: the lab module of a built site', () => {
+  it('is the one ALGOGLYPH_LAB names, and a block says why when there is none', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'flow-lab-'));
+    const built = join(dir, 'algoglyph_lab-x.wasm');
+    copyFileSync('src/wasm/algoglyph_lab.wasm', built);
+    const block = (lab: string) => {
+      const p = spawnSync('node', ['scripts/flow.mjs', 'run', '-', '--trust'], { input: foreign(), encoding: 'utf8', env: { ...process.env, ALGOGLYPH_LAB: lab } });
+      return JSON.parse(p.stdout).nodes[0];
+    };
+    expect(block(built)).toMatchObject({ status: 'done', outputs: { y: { value: 4 } } });
+    expect(block(join(dir, 'none.wasm'))).toMatchObject({ status: 'error', reason: expect.stringContaining('ENOENT') });
+  });
+});
+
 describe('flow cli: serve', () => {
   it('answers one JSON line per request line, in order, and keeps serving after a bad one', () => {
     const reqs = [
@@ -188,11 +251,17 @@ describe('flow cli: serve', () => {
       'not json',
       { id: 2, cmd: 'nope' },
       { id: 3, cmd: 'check', graph: preset('fit') },
+      { id: 4, cmd: 'function', source: DOUBLE },
+      { id: 5, cmd: 'run', graph: preset('function') },
+      { id: 6, cmd: 'run', graph: foreign(), trust: true },
     ];
     const p = spawnSync('node', ['scripts/flow.mjs', 'serve'], { input: reqs.map((r) => (typeof r === 'string' ? r : JSON.stringify(r))).join('\n'), encoding: 'utf8' });
     expect(p.status, p.stderr).toBe(0);
     const out = p.stdout.trim().split('\n').map((l) => JSON.parse(l));
-    expect(out).toHaveLength(4);
+    expect(out).toHaveLength(7);
+    expect(out[4]).toMatchObject({ id: 4, ok: true, node: { type: 'function', state: { contract: { title: 'Double' } } } });
+    expect(out[5]).toMatchObject({ id: 5, ok: true });
+    expect(out[6].nodes[0]).toMatchObject({ status: 'done', outputs: { y: { kind: 'scalar', value: 4, unit: 'V' } } });
     expect(out[0]).toMatchObject({ id: 1, ok: true, result: { best: 7, items: [0, 1] } });
     expect(out[1]).toMatchObject({ ok: false });
     expect(out[2]).toMatchObject({ id: 2, ok: false, errors: [expect.stringContaining('unknown cmd')] });

@@ -331,6 +331,13 @@ describe('pathfinding-compare: the plate', () => {
     }
   });
 
+  it('calls a run in which Dijkstra processed fewer a fault, since the proof rules it out', () => {
+    const r = ok(compare(reference));
+    const swapped = { ...r, dijkstra: r.astar, astar: r.dijkstra, findings: { ...r.findings, fewer_processed: 'dijkstra' as const } };
+    expect(outcome(swapped).lines.join(' ')).toMatch(/Dijkstra processed 94 fewer cells here .* rules that out, so this result is a fault/);
+    expect(outcome(r).lines.join(' ')).toMatch(/one move never lowers its estimate by more than/);
+  });
+
   it('every question has the measured answer among its options', () => {
     for (const params of [{}, { map: 'closed' }, { heuristic: 'zero' }, { map: 'open' }, { map: 'pocket' }] as Params[]) {
       const m = mount(params);

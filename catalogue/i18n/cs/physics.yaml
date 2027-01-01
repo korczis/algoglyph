@@ -1,0 +1,609 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  abcd-gaussian-beam:
+    title: Matice ABCD a gaussovské svazky
+    summary: Pomocí paprskových matic šíří komplexní parametr svazku q čočkami a mezerami; dává krčky svazku a stabilitu rezonátoru.
+    of: sha256:5fb92c8fe4796851
+  amplitude-arrows:
+    title: Šipky amplitud ve skleněné desce
+    summary: "Kolik světla skleněná deska odráží: sečte se jedna šipka za každý způsob, jímž se světlo může vrátit, a délka součtu se umocní na druhou."
+    of: sha256:2e9df3333481fa11
+  angular-momentum-coupling:
+    title: Skládání momentů hybnosti
+    summary: Dva momenty hybnosti složené do stavů s určitým celkovým J, jejich Clebschovy–Gordanovy koeficienty spočtené diagonalizací J² i Racahovým vzorcem; a hyperjemné hladiny jádra a elektronu v rostoucím poli, diagonalizované a ověřené Breitovým–Rabiho vzorcem.
+    of: sha256:d387c0c20a513a18
+  apic-transfer:
+    title: Afinní metoda částic v buňkách (APIC)
+    summary: Částice si ukládají afinní matici rychlosti, takže přenosy mezi částicemi a mřížkou zachovávají moment hybnosti bez šumu metody FLIP.
+    of: sha256:7dafa6f365fbf520
+  atmospheric-electricity:
+    title: Pole za pěkného počasí a globální elektrický obvod
+    summary: "Pole za pěkného počasí: za jasného dne je ve vzduchu dolů směřující pole asi sto voltů na metr a tabule je vysvětluje jako svod kondenzátoru, který tvoří ionosféra a zem."
+    of: sha256:d4cd11c62ed361a8
+  baraff-witkin-cloth:
+    title: Baraffova–Witkinova implicitní látka
+    summary: Látka s energiemi natažení, smyku a ohybu, integrovaná implicitní Eulerovou metodou a sdruženými gradienty, aby snesla velké kroky.
+    of: sha256:39650b050c0a91d3
+  barnes-hut:
+    title: Vesmír v kvadrantovém stromu
+    summary: "Tisíce hvězd pod vlivem gravitace a kvadrantový strom, který výpočet zlevní: Barnesův–Hutův algoritmus slučuje vzdálené hvězdy do jedné hmotnosti a z N² dvojic udělá N log N."
+    of: sha256:51b54c36132d993b
+  beam:
+    title: Ohyb a vzpěr nosníku
+    summary: Tenký nosník na jednom konci vetknutý se ohýbá pod zatížením na druhém; sloup stlačovaný podél osy zůstává přímý, dokud není tlak dost velký, a pak naráz vybočí do strany. V obou případech jde o týž pružný nosník a týž řetěz článků a pružin se zde zatěžuje oběma způsoby, tak daleko, kam jej zatížení dovede.
+    of: sha256:158d34f6209c9937
+  beam-propagation-method:
+    title: Metoda šíření svazku (BPM)
+    summary: Postupuje s paraxiálním polem vlnovodem tak, že střídá difrakční kroky pomocí FFT s fázovými maskami.
+    of: sha256:980e88c2b4f31b3b
+  beeman-algorithm:
+    title: Beemanův algoritmus
+    summary: Polohy shodné s Verletovou metodou a přesnější aktualizace rychlosti ze současného a předchozího zrychlení.
+    of: sha256:27a118242431eae5
+  berendsen-thermostat:
+    title: Berendsenův termostat a barostat
+    summary: V každém kroku přeškáluje rychlosti a velikost krabice tak, aby teplota a tlak exponenciálně relaxovaly k cílovým hodnotám.
+    of: sha256:8e1a68defcb20eb3
+  bergeron-transmission-line:
+    title: Bergeronova metoda pro přenosová vedení
+    summary: Šíří charakteristické vlny po bezeztrátovém vedení jako zpožděné zdroje historie a ukazuje odrazy a zákmity.
+    of: sha256:93adc44a8850dad4
+  boris-pusher:
+    title: Borisův integrátor pohybu částic
+    summary: Rozdělí Lorentzovu sílu na dva poloviční elektrické impulsy kolem magnetické rotace, která přesně zachovává velikost, a zachová tak fázový objem.
+    of: sha256:33d2efb27533a87a
+  bound-electron-medium:
+    title: Světlo v prostředí vázaných elektronů
+    summary: "Prostředí z elektronů na pružinách, buzené světlem: jeden druh vázaného elektronu se svou rezonancí, sklo s infračervenou a ultrafialovou rezonancí a volné elektrony jako v plazmatu nebo v kovu."
+    of: sha256:01a0eb224ddc4a22
+  bound-states:
+    title: Vázané stavy v jednom rozměru
+    summary: Částice držená potenciálem může nabývat jen energií z určitého žebříčku. Tabule je najde přesně jako vlastní čísla Schrödingerovy rovnice na mřížce a nechá dva nejnižší stavy navzájem rázovat.
+    of: sha256:4275c73ccc8f432e
+  brownian-walkers:
+    title: Brownovští chodci
+    summary: Mnoho nezávislých chodců, z nichž každým cloumá okolí a brzdí ho tření; společně se rozptylují, usazují a unášejí přesně tak, jak říká statistická mechanika jejich společné tepelné lázně.
+    of: sha256:56a1daedddae0bbc
+  charged-particles:
+    title: Nabité částice v elektrickém a magnetickém poli
+    summary: Náboje hnané elektrickým a magnetickým polem podle Borisovy metody a čtyři z pokusů, které z Lorentzovy síly q(E + v × B) učinily nejprověřenější zákon fyziky.
+    of: sha256:42b67c83ed154549
+  charges-and-field-lines:
+    title: Náboje a jejich siločáry
+    summary: Bodové náboje, čáry, které kreslí jejich pole, a ekvipotenciály, jež je protínají v pravém úhlu; koule ověřuje Gaussův zákon a zrcadlový náboj zastupuje uzemněný vodič.
+    of: sha256:e94b2b6fb8773bfc
+  cheng-knorr-vlasov:
+    title: Chengův–Knorrův semilagrangeovský řešič Vlasovovy rovnice
+    summary: Posouvá rozdělení ve fázovém prostoru oddělenými posuny v x a v s interpolací a zachytí Landauův útlum.
+    of: sha256:e50aabc043cb31f8
+  cloud-in-cell:
+    title: Váhování cloud-in-cell
+    summary: Lineární plošné váhování částic na uzly mřížky a polí zpět, s menším šumem než přiřazení nejbližšímu uzlu.
+    of: sha256:fac493e5be4e73af
+  collisions:
+    title: Srážky
+    summary: "Srážky tuhých disků, nalezené přesně jádrem řízeným událostmi z #/p/hard-disk-gas a ověřené proti uzavřeným vzorcům pro hybnost, restituci a rozptyl: čelní dvojice, Galperinův kulečník počítající číslice π, Newtonova houpačka a šikmý náraz v rovině."
+    of: sha256:7a3999c4905a905a
+  colour-matching:
+    title: Srovnávání barev a metamery
+    summary: Dvě spektra, která oko nerozliší. Čtenář sestaví cíl ze světel, obdélníkových pásem, osvětleného povrchu nebo naměřeného souboru; tři primární barvy se smíchají tak, aby se mu rovnaly; tabule obě spektra integruje přes pozorovatele CIE 1931 a řekne, zda tvoří metamerní dvojici, tedy různá spektra se stejnou trojicí čísel.
+    of: sha256:a6d982192d73f7d8
+  compound-eye:
+    title: Jak velká má být faseta?
+    summary: Složené oko nerozliší menší úhel, než dovolí jeho fasety, a tabule najde velikost fasety, při níž je tento úhel nejmenší.
+    of: sha256:201e8e0c8befa53b
+  conservative-advancement:
+    title: Konzervativní postup v čase
+    summary: Posouvá tělesa o bezpečné časové kroky určené ze vzdálenosti a mezí rychlosti, až najde první okamžik dotyku.
+    of: sha256:eafe82e4254ebd69
+  constrained-motion:
+    title: Vázaný pohyb
+    summary: "Korálek na hladké dráze a kvádr na drsné nakloněné rovině, integrované metodou RATTLE: vazbová síla se v každém kroku vypočítá, zobrazí a porovná s tím, jaká musí být podle statiky a cykloidy."
+    of: sha256:9b32c3f203e6f9c9
+  corotational-fem:
+    title: Korotační konečné prvky
+    summary: Polárním rozkladem oddělí rotaci každého prvku, takže lineární pružnost obstojí i při velkých rotacích.
+    of: sha256:ef53b9424cfff56e
+  crank-nicolson-schrodinger:
+    title: Šíření vlnového balíku Crankovou–Nicolsonovou metodou
+    summary: Unitární implicitní schéma v Cayleyho tvaru pro časovou Schrödingerovu rovnici, používané k rozptylu vlnových balíků.
+    of: sha256:55cb86f58edf8d53
+  creutz-demon:
+    title: Creutzův mikrokanonický démon
+    summary: Démon s malou zásobou energie si vyměňuje energii se spiny, a vzorkuje tak mřížku při pevné celkové energii.
+    of: sha256:f3153592f7714555
+  crystal-diffraction:
+    title: Difrakce na krystalu
+    summary: "Rentgenové záření dopadá na krystal: krychlová buňka bodových rozptylových center opakovaná ve třech rozměrech, difrakce krystalu spočtená jako jedna trojrozměrná Fourierova transformace, reflexe, které v ní přetrvají, a práškový difraktogram, jaký by zaznamenal difraktometr při průchodu úhlem 2θ."
+    of: sha256:466ae0c6be1f81ad
+  crystal-lattices:
+    title: Krystalové mřížky, sféra po sféře
+    summary: Jeden atom krystalu a jeho sousedé, koordinační sféra po sféře, v pěti nejběžnějších způsobech skládání koulí.
+    of: sha256:1d5b3bf4dac4f2cc
+  currents-and-magnetic-fields:
+    title: Proudy a jejich magnetická pole
+    summary: "Magnetická pole proudů spočtená podle Biotova–Savartova zákona: kruhová smyčka, solenoid, dlouhý přímý vodič, dvě souosé smyčky a smyčka pohybující se polem jiné smyčky."
+    of: sha256:f56574de4ea00dc9
+  curved-spacetime:
+    title: Zakřivený prostor uvnitř hvězdy
+    summary: "Hvězda s konstantní hustotou a prostor uvnitř ní: naměřený poloměr koule je delší než její obvod dělený 2π a hodiny jdou tím pomaleji, čím hlouběji jsou."
+    of: sha256:26fbe6c7672b47c5
+  diffusion-monte-carlo:
+    title: Difuzní Monte Carlo
+    summary: Chodci difundují a větví se v imaginárním čase, čímž se vyprojektuje základní stav a jeho energie.
+    of: sha256:724d0bf46126010e
+  diode-newton-raphson:
+    title: Stejnosměrný pracovní bod Newtonovou–Raphsonovou metodou
+    summary: Linearizuje Shockleyho diody kolem současného odhadu a obvod řeší znovu, dokud pracovní bod nezkonverguje.
+    of: sha256:a988129bf4167d96
+  discrete-elastic-rods:
+    title: Diskrétní pružné pruty
+    summary: Středová křivka s materiálovým reperem a zkrutem podle paralelního přenosu; simuluje vlasy, lana a svíjení.
+    of: sha256:caecc3119f533b54
+  discrete-ordinates:
+    title: Metoda diskrétních ordinát
+    summary: Řeší rovnici přenosu záření podél pevné množiny kvadraturních směrů iterací přes zdrojový člen.
+    of: sha256:c7ef189c7c712e1a
+  dispersive-waves:
+    title: Disperzní vlny
+    summary: "Vlny, jejichž rychlost závisí na vlnové délce, na nejprostší možné řadě: na samotném schématu leapfrog."
+    of: sha256:080cb2a9454bcf23
+  dissipative-particle-dynamics:
+    title: Disipativní částicová dynamika
+    summary: Měkké hrubozrnné částice s párovými konzervativními, disipativními a náhodnými silami, které zachovávají hybnost.
+    of: sha256:7274be0c26427b28
+  dmrg:
+    title: Renormalizační grupa matice hustoty (DMRG)
+    summary: Prochází řetězec tam a zpět a ponechává stavy s největší vahou v redukované matici hustoty, čímž dává přesné základní stavy 1D mřížek.
+    of: sha256:da73f1d4c70a4ea0
+  driven-oscillator:
+    title: Buzený oscilátor
+    summary: "Tlumené a buzené závaží na pružině v pěti pokusech: ustálený stav, průchod rezonancí s dozníváním, uvolnění z klidu, kyvadlo s velkou amplitudou a dva oscilátory spojené pružinou."
+    of: sha256:6ec62fd1d48577d9
+  einstein-infeld-hoffmann:
+    title: Einsteinovy–Infeldovy–Hoffmannovy rovnice
+    summary: Pohybové rovnice N těles v prvním postnewtonovském řádu, které přidávají relativistické opravy, například dodatečné stáčení perihelia Merkuru.
+    of: sha256:48bacf17c7ed5475
+  elastic-lattice:
+    title: Pružná mřížka
+    summary: "List stejných hmotných bodů, z nichž každý je stejnými pružinami spojen se šesti nejbližšími sousedy. Když se zatáhne za konce, zúží se; když se jím zatřese, běží jím dva druhy vln: jedna natahuje vazby ve směru svého šíření, druhá je posouvá do strany. O kolik se list zúží a o kolik je první vlna rychlejší než druhá, určuje trojúhelník vazeb kolem jednoho uzlu a nic jiného."
+    of: sha256:495ac89d46997578
+  epa-penetration:
+    title: Algoritmus rozpínajícího se polytopu (EPA)
+    summary: Rozpíná závěrečný simplex algoritmu GJK v Minkowského rozdílu, až najde hloubku průniku a normálu kontaktu.
+    of: sha256:ba8f08b8f45e06a7
+  esirkepov-deposition:
+    title: Esirkepovovo ukládání proudu zachovávající náboj
+    summary: Ukládá proudy částic na Yeeho mřížku tak, že v elektromagnetické metodě PIC platí diskrétní rovnice kontinuity přesně.
+    of: sha256:0949042289287e88
+  ewald-summation:
+    title: Ewaldova sumace
+    summary: Rozdělí periodický coulombovský součet na krátkodosahovou část v reálném prostoru a rychle konvergující část v reciprokém prostoru.
+    of: sha256:9e2dfddcefad5c5a
+  far-field-diffraction:
+    title: Difrakce ve vzdáleném poli
+    summary: "Světlo za otvorem při pohledu z velké dálky: štěrbina, mřížka, kruhový otvor nebo obdélník, navzorkované na síti o rozměrech 256 × 256 mikrometrů, jejich obrazec ve vzdáleném poli spočtený jako jedna dvourozměrná Fourierova transformace a fotony, které na něj dopadají jeden po druhém."
+    of: sha256:2d6746805afed4be
+  fast-multipole-method:
+    title: Rychlá multipólová metoda
+    summary: Vyhodnotí všechny párové potenciály v čase O(N) pomocí multipólových a lokálních rozvojů na hierarchii buněk.
+    of: sha256:0b0521b01ce90c47
+  featherstone-articulated-body:
+    title: Featherstoneův algoritmus pro kloubová tělesa
+    summary: Spočítá přímou dynamiku kinematického stromu v čase O(n) pomocí rekurzivních setrvačností kloubových těles.
+    of: sha256:ec45e0971a5f55f2
+  fhp-lattice-gas:
+    title: Mřížkový plyn FHP
+    summary: Booleovské částice přeskakují a srážejí se na šestiúhelníkové mřížce a ve velkém měřítku dávají Navierovo–Stokesovo proudění.
+    of: sha256:1cb35f97bc2c5de5
+  flip-pic:
+    title: Kapalina metodou FLIP/PIC
+    summary: Částice přenesou rychlost na mřížku k tlakové projekci a převezmou zpět její změnu, což zmenšuje numerickou viskozitu.
+    of: sha256:07b015c0b679f3cf
+  foucault-pendulum:
+    title: Foucaultova rozeta
+    summary: "Kyvadlo v Panthéonu, se Zemí roztočenou několikatisíckrát rychleji: rovina kyvu se stáčí a stopa závaží kreslí na podlahu rozetu. Tažením se pohled otáčí."
+    of: sha256:90524cd185c13eef
+  four-vectors:
+    title: Pole a čtyřvektory v pohybující se soustavě
+    summary: Elektrické a magnetické pole, které pozorovatel naměří, závisí na tom, jak se pohybuje, kdežto dvě jejich kombinace na tom nezávisí.
+    of: sha256:1461062f99f5a5d0
+  fput-chain:
+    title: Fermiho–Pastův–Ulamův–Tsingouové řetízek
+    summary: Nelineární řetízek pružin, jehož energie vložená do jednoho módu se do něj vrací, místo aby se rozprostřela k ekvipartici.
+    of: sha256:43c8d8e08c0dd88a
+  godunov-riemann-solver:
+    title: Godunovova metoda s Riemannovým řešičem
+    summary: Schéma konečných objemů, které na každé stěně buňky řeší Riemannův problém, a zachytí tak rázové vlny v Sodově rázové trubici.
+    of: sha256:e6176d725dc66d04
+  hard-disk-gas:
+    title: Plyn z tuhých disků
+    summary: Disky v krabici s tuhými stěnami, které letí přímo a pružně se odrážejí od sebe i od stěn; každá srážka se najde přesně a zákony plynů nevyplývají z ničeho jiného.
+    of: sha256:797de983a466490d
+  harmonic-balance:
+    title: Metoda harmonické rovnováhy
+    summary: Najde periodický ustálený stav nelineárního obvodu tak, že určí Fourierovy koeficienty, při nichž jsou jeho části v rovnováze.
+    of: sha256:85de689f5d6ea23a
+  hermite-nbody:
+    title: Hermitův integrátor čtvrtého řádu pro N těles
+    summary: Prediktor–korektor využívající zrychlení a jejich časové derivace, s blokovými časovými kroky, pro srážkové hvězdné soustavy.
+    of: sha256:693ab076772e0a27
+  hertzian-dipole:
+    title: Záření Hertzova dipólu
+    summary: Blízké a vzdálené pole kmitajícího dipólu s vyzařovací charakteristikou sin²θ a Larmorovým vyzářeným výkonem.
+    of: sha256:2830af3c808a0a9e
+  higuera-cary-pusher:
+    title: Higuerův–Caryho integrátor pohybu částic
+    summary: Relativistický integrátor pohybu částic zachovávající objem, který dává správnou driftovou rychlost E × B tam, kde ji Borisův integrátor nedává.
+    of: sha256:37e8dddac5271e57
+  implicit-midpoint:
+    title: Implicitní pravidlo středního bodu
+    summary: Jednostupňová Gaussova–Legendrova Rungeova–Kuttova metoda, symplektická a A-stabilní, řešená prostou nebo Newtonovou iterací.
+    of: sha256:f60c600af6ef0e21
+  ising-model:
+    title: Magnetické počasí
+    summary: "List drobných magnetů, z nichž na každý působí čtyři sousedé a třese jím teplo: 2D Isingův model zamrzne do jedné barvy, rozvaří se v šum a při kritické teplotě se promění v oblaka všech velikostí."
+    of: sha256:0e5b7249d4056ee9
+  jiles-atherton-hysteresis:
+    title: Jilesův–Athertonův model hystereze
+    summary: Feromagnetická hystereze z bezhysterezní Langevinovy křivky a zachycování doménových stěn, zapsaná jako ODR pro magnetizaci v závislosti na poli.
+    of: sha256:fa9f29265e6c378e
+  kawasaki-dynamics:
+    title: Kawasakiho dynamika výměny spinů
+    summary: Monte Carlo se zachovanou magnetizací, které prohazuje rozdílné sousední spiny a modeluje fázovou separaci ve slitinách.
+    of: sha256:9114068e306583d7
+  kepler-orbits:
+    title: Keplerova rovnice Newtonovou metodou
+    summary: "Těleso v poli centrální síly ve čtyřech pokusech: převrácený čtverec se třemi Keplerovými zákony, jiné mocniny r a otázka, zda se jejich dráhy uzavírají, první relativistická oprava a jí způsobené stáčení perihelia a odpudivý převrácený čtverec, který rozptyluje svazek tak, jak se rozptylovaly Rutherfordovy částice alfa."
+    of: sha256:adf9086ebd6ccb5f
+  kinematics-graphs:
+    title: Grafy polohy, rychlosti a zrychlení
+    summary: Poloha, rychlost a zrychlení přímočarého pohybu, nakreslené pod sebou v závislosti na čase, přičemž každý graf je odvozen z grafu nad ním.
+    of: sha256:189b6a9b25138a94
+  klein-nishina-sampling:
+    title: Comptonův rozptyl vzorkováním podle Kleina a Nishiny
+    summary: Vzorkuje energii a úhel fotonu po Comptonově rozptylu z Kleinova–Nishinova účinného průřezu, stejně jako transportní programy.
+    of: sha256:751c06aeae3d9cd2
+  lambert-solver:
+    title: Lambertova úloha
+    summary: Najde keplerovskou dráhu, která spojuje dvě polohy za danou dobu letu; je to jádro návrhu přeletů a setkání.
+    of: sha256:7d0f860c49f65487
+  landau-lifshitz-gilbert:
+    title: Landauova–Lifšicova–Gilbertova mikromagnetika
+    summary: Počítá na mřížce precesi a tlumení magnetizace pod vlivem výměnného, anizotropního a vnějšího pole, přičemž vznikají domény a stěny.
+    of: sha256:ae03b4c3921e2635
+  langevin-baoab:
+    title: Langevinova dynamika se štěpením BAOAB
+    summary: Rozdělí Langevinovu dynamiku na impulsy, posuny a přesný Ornsteinův–Uhlenbeckův krok, aby přesně vzorkovala konfigurace.
+    of: sha256:aa65003e2a0f26e7
+  lattice-boltzmann:
+    title: Mřížková Boltzmannova metoda
+    summary: "V každé buňce čtvercové mřížky je devět čísel: kolik tamní tekutiny je v klidu, kolik se pohybuje podél každého ze čtyř osových směrů a kolik podél každého ze čtyř diagonálních. V každém kroku každá buňka posune svých devět čísel o zlomek 1/τ cesty k rovnováze, kterou určuje jejich vlastní součet a hybnost, a poté se každé číslo přesune o jednu buňku ve svém směru. Pravidlo se nikde nezmiňuje o tlaku ani o viskozitě, a přesto se hustota a hybnost, které nese, při nízké rychlosti řídí Navierovými–Stokesovými rovnicemi s kinematickou viskozitou (τ − ½)/3 v buňkách na druhou za krok: τ/3 z relaxace minus jedna šestina, kterou přispívá samotný přesun."
+    of: sha256:27db4b3fab7a0ffe
+  lcr-network:
+    title: Obvody z cívek, kondenzátorů a rezistorů
+    summary: "Pasivní obvody řešené dvěma nezávislými způsoby, časovými kroky a fázory: sériový rezonanční obvod, kondenzátor nabíjený přes rezistor, žebříček cívek a kondenzátorů, který filtruje, a dvojice vázaných cívek."
+    of: sha256:31adb00ba248d87b
+  least-action:
+    title: Nejmenší akce
+    summary: Dráha částice mezi dvěma pevnými konci, nalezená jako dráha, pro niž je diskrétní akce stacionární, a poté ověřená proti Verletově metodě, proti uzavřeným řešením oscilátoru a volného pádu a proti počtu konjugovaných bodů, který říká, zda jde o minimum.
+    of: sha256:d2ad4f5e9dd39158
+  lennard-jones-md:
+    title: Molekulární dynamika s Lennardovým-Jonesovým potenciálem
+    summary: Integruje pohyb atomů interagujících potenciálem 12-6 v periodické krabici a měří teplotu, tlak a g(r).
+    of: sha256:5b389f5576e76f20
+  lincs-constraints:
+    title: Vazbová omezení LINCS
+    summary: Po kroku bez omezení obnoví délky vazeb useknutým maticovým rozvojem; je to rychlá alternativa k metodě SHAKE.
+    of: sha256:d35c6c7d209acaf9
+  linear-fem-tetrahedra:
+    title: Lineární konečné prvky na čtyřstěnech
+    summary: Sestaví matice tuhosti čtyřstěnů s konstantní deformací do globální soustavy pro pružnost při malých deformacích.
+    of: sha256:04f8c9ea110cae63
+  luminet-black-hole-image:
+    title: Obraz černé díry s tenkým diskem
+    summary: Sleduje světelné paprsky pozpátku Schwarzschildovým prostoročasem a vykreslí přímý a sekundární obraz akrečního disku.
+    of: sha256:b16babff02754660
+  magnetism-of-matter:
+    title: Paramagnetika a molekulové pole
+    summary: "Paramagnetikum: momenty, které by pole srovnalo a teplota jimi stále cloumá, a co z nich udělá jedno další, samokonzistentní pole."
+    of: sha256:5e09ffafe222677a
+  marker-and-cell:
+    title: Metoda značek a buněk (MAC)
+    summary: Řešič nestlačitelného proudění na střídavě posunuté mřížce se značkovacími částicemi, které sledují volnou hladinu.
+    of: sha256:252b9ebefe2be04e
+  material-point-method:
+    title: Metoda materiálových bodů
+    summary: Materiálové body nesou deformaci, zatímco mřížka na pozadí řeší hybnost; zvládá sníh, písek i lom.
+    of: sha256:ec3184e1b242015a
+  maxwell-1d:
+    title: Maxwellovy rovnice na přímce
+    summary: "Maxwellovy rovnice pro rovinnou vlnu, E podél z a H podél y, řešené na řadě buněk: puls dopadající na skleněnou desku, vlna vstupující do vodiče a vlna v prostředí vázaných elektronů."
+    of: sha256:3676364bb47ebfa9
+  mcml-photon-transport:
+    title: Transport fotonů metodou Monte Carlo (MCML)
+    summary: Balíky fotonů náhodně procházejí vrstevnatým kalným prostředím s Henyeyho–Greensteinovým rozptylem a váženou absorpcí.
+    of: sha256:fb911a440e9e7a4a
+  mie-scattering:
+    title: Řada pro Mieův rozptyl
+    summary: Sečte koeficienty vektorových sférických harmonických funkcí pro světlo rozptýlené koulí; dává účinnosti a fázové funkce.
+    of: sha256:5372207f21249eb3
+  minkowski-diagram:
+    title: Prostoročasový diagram
+    summary: "Dvě soustavy na jednom listu: osy soustavy pohybující se rychlostí v se naklánějí ke světelnému kuželu a každá událost se odečítá v obou."
+    of: sha256:6b0bc1e17a267bd6
+  modified-nodal-analysis:
+    title: Modifikovaná metoda uzlových napětí
+    summary: Sestaví rovnice prvního Kirchhoffova zákona spolu s proudy větví se zdroji napětí do jedné řídké lineární soustavy.
+    of: sha256:167e4334de9b6767
+  n-body:
+    title: Galaktický valčík
+    summary: "Newtonovská gravitace mezi každou dvojicí těles: obíhající disk, srážka dvou galaxií nebo studená krychle hroutící se do hvězdokupy. Tažením se pohled otáčí."
+    of: sha256:ed5f4e9f562b8337
+  newmark-beta:
+    title: Newmarkova metoda β
+    summary: Implicitní rodina metod pro dynamiku konstrukcí; β = 1/4 a γ = 1/2 dávají nepodmíněně stabilní schéma průměrného zrychlení.
+    of: sha256:88695bc3dac146a4
+  nose-hoover-thermostat:
+    title: Noséův–Hooverův termostat
+    summary: Přidá proměnnou tření s vlastní dynamikou, takže deterministická molekulární dynamika vzorkuje kanonický soubor.
+    of: sha256:518ca24147f5ea21
+  particle-in-cell:
+    title: Elektrostatická metoda částic v buňkách (PIC)
+    summary: Makročástice ukládají náboj, mřížka řeší Poissonovu rovnici a pole částicemi pohybují; ukazuje dvousvazkovou nestabilitu.
+    of: sha256:cc252276d31b91e3
+  particle-mesh-ewald:
+    title: Ewaldova metoda s částicemi a mřížkou (PME)
+    summary: Spočítá Ewaldův reciproký součet v čase O(N log N) tak, že náboje rozprostře na mřížku a použije FFT.
+    of: sha256:cbc765b8bbe9b3dc
+  particle-mesh-gravity:
+    title: Gravitace metodou částic a mřížky (PM)
+    summary: Rozloží hmotnost na mřížku, vyřeší Poissonovu rovnici pomocí FFT a síly interpoluje zpět na částice.
+    of: sha256:d2039e0914153b3b
+  pefrl-integrator:
+    title: Polohově rozšířený integrátor Forestova–Ruthova typu (PEFRL)
+    summary: Optimalizované symplektické štěpení čtvrtého řádu s mnohem menší chybovou konstantou než Forestovo–Ruthovo schéma.
+    of: sha256:02811271220d04c4
+  perfectly-matched-layer:
+    title: Dokonale přizpůsobená vrstva (PML)
+    summary: Pohlcující okraj s postupně rostoucím komplexním protažením souřadnic, který pohltí odcházející vlny bez odrazu pod libovolným úhlem.
+    of: sha256:cfee07d73e1ccc4c
+  poisson-grid:
+    title: Poissonova rovnice na mřížce metodou sdružených gradientů
+    summary: "Poissonova rovnice řešená na mřížce uvnitř uzemněné krabice: liniový náboj, koaxiální kabel, náboj vně vodivého prstence a dielektrický válec v homogenním poli."
+    of: sha256:84a748d27cebf7f4
+  polarization-bench:
+    title: Polarizační lavice a Fresnelovo rozhraní
+    summary: Světlo procházející polarizátory a fázovými destičkami, popsané Jonesovými vektory a maticemi a posílané i po jednotlivých fotonech; a světlo na rovinném rozhraní, odražené a lomené podle Fresnelových rovnic.
+    of: sha256:c91a6055d4ad7247
+  preisach-hysteresis:
+    title: Preisachův model hystereze
+    summary: Skládá vážené reléové hysterony v rovině přepínacích polí, a reprodukuje tak hlavní i vedlejší smyčky.
+    of: sha256:36ff3b660e31ca8d
+  projective-dynamics:
+    title: Projektivní dynamika
+    summary: Pro implicitní pružnost střídá lokální projekce na množiny omezení s globálním lineárním řešením s předem rozloženou maticí.
+    of: sha256:0f5a79a609163bc9
+  quantum-jump-method:
+    title: Monte Carlo pro vlnovou funkci (kvantové skoky)
+    summary: Rozloží řídicí rovnici na stochastické trajektorie čistých stavů s náhodnými skoky, jejichž průměrem je matice hustoty.
+    of: sha256:4d7bafe19921f689
+  quantum-tunnelling:
+    title: Duch skrz zeď
+    summary: Gaussovský vlnový balík narazí na bariéru, kterou klasicky nemůže překonat, a část ho vyjde na druhé straně. Pod ním se celá historie odvíjí dolů jako prostoročasová stuha.
+    of: sha256:ac36955c09468e29
+  rate-processes:
+    title: Procesy dané rychlostí přechodu
+    summary: "Děje, které nastávají náhodně, každý svou vlastní rychlostí: atomy rozpadající se v řadě, atomy pohlcující a vyzařující světlo, částice přicházející na hladinu a opouštějící ji. Stačí provádět jednu změnu po druhé a objeví se průměry známé z fyziky: Batemanovo řešení rozpadové řady, Planckův zákon záření a Boseho–Einsteinova a Fermiho–Diracova obsazení."
+    of: sha256:ba031bb6930f6f98
+  rays-and-lenses:
+    title: Paprsky, čočky a dráha nejkratšího času
+    summary: Paprsky vedené čočkou přesně, plochu po ploše, a porovnané s paraxiální aproximací, na níž stojí učebnicové vzorce pro čočky; a dráha nejkratšího času přes rozhraní, nalezená bez Snellova zákona, a přesto jej splňující.
+    of: sha256:68af7be2f02832d7
+  restricted-three-body:
+    title: Kruhový omezený problém tří těles
+    summary: Nehmotné těleso v rotující soustavě dvou obíhajících hmot, s Lagrangeovými body a Jacobiho křivkami nulové rychlosti.
+    of: sha256:fbc2f5a05db39edb
+  retarded-fields:
+    title: Pole pohybujícího se náboje
+    summary: Bodový náboj pohybující se po předepsané dráze a jeho elektrické pole, spočtené z místa, kde byl náboj ve chvíli, kdy se pole vydalo na cestu; odjinud pole přijít nemůže.
+    of: sha256:b709e424a8219a12
+  ripple-tank:
+    title: Vlnová vana
+    summary: "Vlnová rovnice na mřížce: štěrbiny, bodové zdroje, směrovaná řada zářičů, zdroj rychlejší než jeho vlny a buben."
+    of: sha256:bba876dffadf41dd
+  scales-atlas:
+    title: Atlas měřítek daných konstantami
+    summary: Délky a časy, které určují přírodní konstanty, každá veličina spočtená ze svého vzorce a umístěná na jedno logaritmické pravítko.
+    of: sha256:763549dbcc0a09cc
+  schwarzschild-geodesics:
+    title: Schwarzschildovy geodetiky
+    summary: Integruje časupodobné a nulové geodetiky kolem černé díry a ukazuje stáčení perihelia, ISCO a fotonovou sféru.
+    of: sha256:ab449de21530efea
+  self-energy:
+    title: Energie nabité koule a bodový elektron
+    summary: Energie potřebná ke směstnání náboje Q do koule o poloměru R, spočtená třemi nezávislými způsoby, a co z ní plyne pro bodový elektron.
+    of: sha256:ca08e27cb9b00c63
+  semiconductors:
+    title: Přechod p-n v rovnováze
+    summary: "Přechod p-n v tepelné rovnováze: pásy se napříč přechodem ohýbají, dokud není Fermiho hladina vodorovná, a tabule všude spočítá potenciál."
+    of: sha256:aa12e5bd9e3ed368
+  separating-axis-test:
+    title: Test oddělující osy pro orientované kvádry
+    summary: Dva konvexní mnohostěny jsou disjunktní, pokud se jejich průměty na některou normálu stěny nebo vektorový součin hran nepřekrývají.
+    of: sha256:f6f4bb4355a666ab
+  sequential-impulses:
+    title: Sekvenční impulsy
+    summary: Iterativně aplikuje omezené kontaktní a třecí impulsy pro jednotlivé vazby, dokud rychlosti nezkonvergují, jako v enginu Box2D.
+    of: sha256:c0544f9464b400ed
+  shallow-water-equations:
+    title: Rovnice mělké vody
+    summary: Rovnice pro výšku a hybnost zprůměrované přes hloubku, řešené konečnými objemy pro protržení hráze a gravitační vlny.
+    of: sha256:5dd8c737e0cc9b03
+  shape-matching:
+    title: Bezsíťové přizpůsobování tvaru
+    summary: Přitahuje částice k nejlépe odpovídající tuhé nebo afinní transformaci klidového tvaru, čímž dává nepodmíněně stabilní měkká tělesa.
+    of: sha256:57e0f1054604e3df
+  shape-moments:
+    title: Těžiště a momenty rovinných obrazců
+    summary: Těžiště rovinného obrazce a jeho momenty setrvačnosti, integrované přesně přes mnohoúhelník, který jej vykresluje.
+    of: sha256:04bd5761cfbd4f37
+  smoothed-particle-hydrodynamics:
+    title: Hydrodynamika shlazených částic (SPH)
+    summary: Tekutina jako částice, jejichž hustota a tlakové síly vycházejí ze součtů přes sousedy vážených jádrem.
+    of: sha256:bc6649b394a36338
+  soft-body-3d:
+    title: Fyzika želé
+    summary: "Hmotné body na tlumených pružinách: krychle z želé nebo míč naplněný plynem dopadne na podlahu, případně se kývá sloupec upevněný u základny. Barva ukazuje místní deformaci."
+    of: sha256:43fd4c470633656d
+  sparse-tableau-analysis:
+    title: Metoda řídkého tabla
+    summary: Rovnice obvodu ponechané jako jedna velká řídká soustava KCL, KVL a větvových vztahů, řešená řídkým LU rozkladem bez předchozí eliminace proměnných.
+    of: sha256:56802f8cbed7aa40
+  spectra:
+    title: Spektrální čáry a rozlišovací schopnost mřížky
+    summary: Dvě blízké čáry výbojky, každá tak široká, jak ji činí pohyb a deexcitace jejích atomů, a to, co z nich zaznamená mřížkový spektrometr.
+    of: sha256:b99a5baeb03a5722
+  spice-companion-models:
+    title: Přechodová analýza s náhradními modely
+    summary: V každém kroku nahradí kondenzátory a cívky vodivostí se zdrojem podle implicitního integračního pravidla, stejně jako SPICE.
+    of: sha256:2960c9eabf51f1f8
+  spin-precession:
+    title: Spin v magnetickém poli
+    summary: "Spin v magnetickém poli: šipka je střední hodnota jeho složek, nakreslená na kouli; vedle ní je křivka samotného výpočtu proti řešení v uzavřeném tvaru."
+    of: sha256:f73bd080fe2f09b5
+  spinning-bodies:
+    title: Rotující tělesa
+    summary: Těleso volně rotující v prostoru a setrvačník rotující na hrotu v tíhovém poli. Volné těleso zachovává svůj moment hybnosti L v prostoru stálý, a přesto se kolem něj může převalovat; kvádr roztočený kolem osy prostředního momentu se v pravidelných intervalech převrací, ať je roztočen jakkoli pečlivě. Osa setrvačníku nepadá, ale pomalu se otáčí kolem svislice a přitom kývá.
+    of: sha256:0dd20f78c36e398d
+  split-operator-fourier:
+    title: Fourierova metoda štěpení operátoru
+    summary: Posouvá vlnovou funkci v čase tak, že pomocí FFT střídá potenciálové fáze v souřadnicovém prostoru a kinetické fáze v hybnostním prostoru.
+    of: sha256:b052420e506b229a
+  stable-fluids:
+    title: Stabilní tekutiny
+    summary: "Difunduje, provádí advekci pozpátku podél rychlosti a projekcí odstraní divergenci: tekutina, jejíž výpočet se nikdy nerozletí."
+    of: sha256:36dafd941a0dbda8
+  stern-gerlach-analyzers:
+    title: Sternovy–Gerlachovy analyzátory
+    summary: "Tři Sternovy–Gerlachovy analyzátory za sebou pro spin ½, 1 nebo 3/2: prostřední a poslední jsou natočené kolem svazku, prostřední propouští jeden kanál nebo všechny a dráha každé částice se losuje podle Bornova pravidla z matic rotace spočtených dvěma nezávislými způsoby."
+    of: sha256:2d0595ecbe74f31a
+  stewart-trinkle-lcp:
+    title: Stewartovo–Trinkleho časové krokování kontaktu
+    summary: Formuluje kontakt se třením jako lineární úlohu komplementarity, která se v každém kroku řeší pro impulsy.
+    of: sha256:55cdfbe8cc8a50c5
+  stoner-wohlfarth:
+    title: Stonerův–Wohlfarthův model
+    summary: Magnetizace jednodoménové částice minimalizuje součet anizotropní a Zeemanovy energie, z čehož plynou hysterezní smyčky a asteroida.
+    of: sha256:18783c94637234ce
+  stormer-verlet:
+    title: Störmerova–Verletova integrace (leapfrog)
+    summary: Časově vratné symplektické schéma druhého řádu se střídavě posunutými aktualizacemi polohy a rychlosti, standard v programech pro molekulární dynamiku a N těles.
+    of: sha256:3945516dd231f14c
+  string-and-sound:
+    title: Drnknutá struna a její harmonické
+    summary: Struna upevněná na obou koncích, drnknutá a ponechaná dozvuku, a harmonické, které slyší snímač.
+    of: sha256:37a34ced648e6d82
+  superconductivity:
+    title: Londonův průnik pole do supravodivé desky
+    summary: "Supravodivá deska v magnetickém poli rovnoběžném s jejími stěnami: pole pronikne jen do Londonovy hloubky vniku a tabule spočítá jeho průběh napříč deskou."
+    of: sha256:a0da2e10572c265c
+  swendsen-wang:
+    title: Swendsenův–Wangův algoritmus
+    summary: Rozloží celou mřížku na Fortuinovy–Kasteleynovy klastry a každý překlopí s pravděpodobností jedna polovina.
+    of: sha256:a73ef89efdf0ed35
+  symmetry-mirror:
+    title: Šroubovice v zrcadle
+    summary: "Šroubovice z korálků, které se po ní pohybují a nesou proud, a její obraz v zrcadle, jež si čtenář umístí: které veličiny zrcadlení zachová a které převrátí naruby?"
+    of: sha256:349d043bf02c3648
+  symplectic-euler:
+    title: Symplektická Eulerova metoda
+    summary: "Aktualizuje hybnost a poté s novou hybností polohu: metoda prvního řádu, která zachovává plochu ve fázovém prostoru."
+    of: sha256:3d10cc8fc160c427
+  thermo-diagrams:
+    title: Cykly tepelného stroje v rovinách p–V a T–S
+    summary: "Cyklus tepelného stroje nakreslený dvakrát: v rovině p–V, kde ohraničená plocha je vykonaná práce, a v rovině T–S, kde je plochou teplo, které stroj přemění v práci."
+    of: sha256:07bfb0bef3bb1ec7
+  tight-binding-chain:
+    title: Elektron na řetízku atomů
+    summary: "Elektron přeskakující mezi sousedními atomy řetízku: energie řetízku proti kosinovému pásu, stav, který odlišný atom váže mimo tento pás, vlnový balík pohybující se grupovou rychlostí a jeho podíl, který propustí příměs."
+    of: sha256:88954e39d64e022b
+  two-slit-amplitudes:
+    title: Dvě štěrbiny, každá s jednou amplitudou
+    summary: "Elektrony vystřelované po jednom na dvě štěrbiny dopadají jako jednotlivé celky, a přesto se skládají do proužků. Čtyři uspořádání sdílejí jeden amplitudový model: prosté elektrony, elektrony pozorované světlem, proužky příliš jemné pro detektor a stěna se štěrbinami, která se může volně odrazit."
+    of: sha256:60394aca95ef1e97
+  two-slit-classical:
+    title: Střely skrz dva otvory
+    summary: "Zbraň kropí střelami stěnu se dvěma otvory; za ní lapač počítá, kam dopadly. Ve třech bězích se vystřelí stejný počet střel: otvor 2 zavřený, otvor 1 zavřený, oba otevřené. Křivka s oběma otvory otevřenými je součtem zbylých dvou."
+    of: sha256:c7958e39f941484a
+  variational-monte-carlo:
+    title: Variační Monte Carlo
+    summary: Metropolisovým algoritmem vzorkuje |ψ|² zkušební vlnové funkce a minimalizuje střední lokální energii přes její parametry.
+    of: sha256:8939b7e412f60c7d
+  vay-pusher:
+    title: Vayův relativistický integrátor pohybu částic
+    summary: Relativistický krok, který zachovává drift E × B přesný i pro ultrarelativistické částice, kde Borisův integrátor selhává.
+    of: sha256:e9d428760b0c6e84
+  vector-algebra:
+    title: Vektory v otočených a zrcadlených osách
+    summary: Dva vektory, jejich skalární a vektorový součin a tytéž součiny spočtené znovu v osách, které byly otočeny, nebo otočeny a zrcadleny.
+    of: sha256:ed93c455f5779f2f
+  vector-calculus:
+    title: Tok, cirkulace a věty Gaussova a Stokesova
+    summary: "Vektorové pole, smyčka a čtyři integrály: tok ven smyčkou a cirkulace podél ní, každý jednou spočtený obchůzkou po hranici a podruhé sečtený přes vnitřek, kde se podle Gaussovy a Stokesovy věty musí shodovat."
+    of: sha256:35be72486b7d88c3
+  velocity-verlet:
+    title: Rychlostní Verletova metoda
+    summary: Tvar Verletovy metody impuls–posun–impuls, který drží polohy a rychlosti ve stejném časovém okamžiku.
+    of: sha256:3b9bb35541f7339b
+  verlet-cloth:
+    title: Verletova látka
+    summary: "List částic držený pohromadě vzdálenostními vazbami: lze jej zavěsit jako závěs, připnout za dva rohy nebo spustit na kouli a poté do něj foukat vítr."
+    of: sha256:5d880eb226369d80
+  verlet-neighbour-list:
+    title: Verletovy seznamy sousedů a seznamy buněk
+    summary: Rozdělí atomy do buněk a udržuje seznam blízkých dvojic s rezervní vrstvou, čímž sníží výpočet sil z O(N²) na O(N).
+    of: sha256:d8ae49ee2f613e66
+  vortex-blob-method:
+    title: Metoda vírových skvrn
+    summary: Vyjadřuje vířivost shlazenými bodovými víry, které unáší Biotova–Savartova rychlost, již si navzájem indukují.
+    of: sha256:3316589f8e368393
+  wang-landau:
+    title: Wangovo–Landauovo vzorkování
+    summary: Náhodná procházka v energii, která vyrovnává histogram a přitom zpřesňuje odhad hustoty stavů g(E).
+    of: sha256:1fb5a792a3e38582
+  water-waves-two-slit:
+    title: Vodní vlny skrz dva otvory
+    summary: Dva koherentní zdroje nebo rovinná vlna procházející dvěma otvory v nádrži s vodou, řešené jako vlnová rovnice; řada detektorů napříč nádrží měří intenzitu a nachází proužky tam, kde mají podle dráhového rozdílu být.
+    of: sha256:703362e77bda48d1
+  wisdom-holman:
+    title: Wisdomovo–Holmanovo zobrazení
+    summary: Rozdělí hamiltonián planetární soustavy na keplerovský pohyb a interakční impulsy, aby dráhy integroval symplekticky, dlouho a s velkým krokem.
+    of: sha256:845afb81aaf7b2b9
+  wolff-cluster:
+    title: Wolffův klastrový algoritmus
+    summary: Nechá narůst jeden klastr souhlasných spinů s pravděpodobností vazby 1 - exp(-2βJ) a překlopí jej, čímž překoná kritické zpomalení.
+    of: sha256:9241fb70fb992ace
+  xpbd:
+    title: Rozšířená dynamika založená na polohách (XPBD)
+    summary: Doplňuje polohová omezení o poddajnost a Lagrangeovy multiplikátory, takže tuhost nezávisí na délce kroku ani na počtu iterací.
+    of: sha256:32ca5092317a852a
+  xy-model:
+    title: XY model a Kosterlitzův–Thoulessův přechod
+    summary: Monte Carlo rovinných spinů na mřížce, v níž se dvojice vír–antivír při teplotě BKT rozpojují.
+    of: sha256:9f20aab36f9f1eaa
+  yoshida-integrator:
+    title: Yoshidova kompozice čtvrtého řádu
+    summary: Složí tři kroky leapfrog s vahami sestavenými z 2^(1/3), a dosáhne tak čtvrtého řádu při zachování symplektičnosti.
+    of: sha256:70078f5f5c615f02
+  zabusky-kruskal-kdv:
+    title: Solitony KdV podle Zabuského a Kruskala
+    summary: Integrace Kortewegovy–de Vriesovy rovnice konečnými diferencemi, při níž vznikají solitony a procházejí jeden druhým.
+    of: sha256:ad84e353fbbf5469

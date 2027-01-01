@@ -81,7 +81,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 199,
+     "n": 203,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -91,7 +91,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 317,
+     "n": 343,
      "d": 1,
      "evidence": [
       "README.md",
@@ -141,7 +141,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 25780,
+     "n": 25888,
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
@@ -160,7 +160,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 16,
+     "n": 17,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -239,7 +239,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 160,
+     "n": 205,
      "d": 1,
      "evidence": [
       "test/algo-complete.test.ts",
@@ -249,7 +249,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 294,
+     "n": 419,
      "d": 1,
      "evidence": [
       "README.md",
@@ -455,6 +455,401 @@
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.adsb-cpr",
+   "kind": "capability",
+   "title": "ADS-B position decoding",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "test/controls-adsb-cpr.test.ts",
+      "test/kernels-signal.test.ts",
+      "test/mode-s-vectors.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "docs/ARCHITECTURE.md",
+      "algorithms/adsb-cpr/README.md",
+      "algorithms/on-off-keyed-bursts/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/adsb-cpr/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/adsb-cpr/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 9654,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.alias-method",
+   "kind": "capability",
+   "title": "Alias method",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-stochastic.test.ts",
+      "algorithms/alias-method/tests/alias-method.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "algorithms/alias-method/README.md",
+      "algorithms/importance-sampling/README.md",
+      "algorithms/inverse-transform-sampling/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/alias-method/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/alias-method/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6915,
+     "d": 65536,
+     "evidence": [
+      "test/budget/numerics.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.allpass-filter",
+   "kind": "capability",
+   "title": "Allpass filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/allpass-filter/tests/allpass-filter.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-filter/README.md",
+      "algorithms/comb-filter/README.md",
+      "algorithms/allpass-filter/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 5439,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.allpass-phaser",
+   "kind": "capability",
+   "title": "Allpass phaser",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/allpass-phaser/tests/allpass-phaser.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-filter/README.md",
+      "algorithms/allpass-phaser/README.md",
+      "algorithms/allpass-phaser/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-phaser/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-phaser/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6907,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.am-envelope-detector",
+   "kind": "capability",
+   "title": "AM envelope detection",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/am-envelope-detector/tests/am-envelope-detector.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "algorithms/am-envelope-detector/README.md",
+      "algorithms/dynamic-range-compressor/README.md",
+      "algorithms/on-off-keyed-bursts/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/am-envelope-detector/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/am-envelope-detector/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7396,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
      ]
     },
     "mcp-tool": {
@@ -780,6 +1175,85 @@
    }
   },
   {
+   "id": "algoglyph.bilinear-transform",
+   "kind": "capability",
+   "title": "Bilinear transform",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "test/mna.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/bilinear-transform/README.md",
+      "algorithms/moog-ladder-filter/README.md",
+      "algorithms/bilinear-transform/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/bilinear-transform/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/bilinear-transform/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7717,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.bin-packing",
    "kind": "capability",
    "title": "First fit decreasing",
@@ -944,7 +1418,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 17,
+     "n": 18,
      "d": 1,
      "evidence": [
       "test/contract-audit.test.ts",
@@ -1333,6 +1807,85 @@
    }
   },
   {
+   "id": "algoglyph.butterworth-filter",
+   "kind": "capability",
+   "title": "Butterworth filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/butterworth-filter/tests/butterworth-filter.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 9,
+     "d": 1,
+     "evidence": [
+      "algorithms/bilinear-transform/README.md",
+      "algorithms/butterworth-filter/README.md",
+      "algorithms/chebyshev-filter/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/butterworth-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/butterworth-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8996,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.cartesian-tree-sort",
    "kind": "capability",
    "title": "Cartesian tree sort",
@@ -1428,12 +1981,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 8,
+     "n": 9,
      "d": 1,
      "evidence": [
       "algorithms/ccw-intersection/README.md",
       "algorithms/general-sweep/README.md",
-      "algorithms/point-in-polygon/README.md"
+      "algorithms/plucker-coordinates/README.md"
      ]
     },
     "route": {
@@ -1482,6 +2035,164 @@
      "d": 65536,
      "evidence": [
       "test/budget/geometry.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.chebyshev-filter",
+   "kind": "capability",
+   "title": "Chebyshev filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/chebyshev-filter/tests/chebyshev-filter.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/bilinear-transform/README.md",
+      "algorithms/chebyshev-filter/README.md",
+      "algorithms/chebyshev-filter/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/chebyshev-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/chebyshev-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 11774,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.cic-decimator",
+   "kind": "capability",
+   "title": "CIC decimation filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/cic-decimator/tests/cic-decimator.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/cic-decimator/README.md",
+      "algorithms/halfband-decimation/README.md",
+      "algorithms/cic-decimator/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/cic-decimator/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/cic-decimator/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8584,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
      ]
     },
     "mcp-tool": {
@@ -1649,6 +2360,85 @@
    }
   },
   {
+   "id": "algoglyph.comb-filter",
+   "kind": "capability",
+   "title": "Comb filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/comb-filter/tests/comb-filter.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/comb-filter/README.md",
+      "algorithms/comb-filter/i18n/README.cs.md",
+      "algorithms/comb-filter/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/comb-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/comb-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 5443,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.comb-sort",
    "kind": "capability",
    "title": "Comb sort",
@@ -1744,12 +2534,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 7,
      "d": 1,
      "evidence": [
+      "docs/ARCHITECTURE.md",
       "algorithms/connected-components/README.md",
-      "algorithms/union-find-entity-merge/README.md",
-      "algorithms/connected-components/i18n/README.cs.md"
+      "algorithms/union-find-entity-merge/README.md"
      ]
     },
     "route": {
@@ -2281,6 +3071,85 @@
    }
   },
   {
+   "id": "algoglyph.de-emphasis",
+   "kind": "capability",
+   "title": "De-emphasis",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 11,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "crates/algoglyph-kernels/src/dsp/bad_samples.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/de-emphasis/README.md",
+      "algorithms/fm-quadrature-demodulation/README.md",
+      "algorithms/de-emphasis/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/de-emphasis/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/de-emphasis/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6012,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.depth-first-search",
    "kind": "capability",
    "title": "Depth-first search",
@@ -2360,13 +3229,92 @@
    }
   },
   {
+   "id": "algoglyph.digital-pll",
+   "kind": "capability",
+   "title": "Digital phase-locked loop",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/digital-pll/tests/digital-pll.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 9,
+     "d": 1,
+     "evidence": [
+      "algorithms/digital-pll/README.md",
+      "algorithms/fm-quadrature-demodulation/README.md",
+      "algorithms/lms-adaptive-filter/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/digital-pll/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/digital-pll/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 10807,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.dijkstra",
    "kind": "capability",
    "title": "Dijkstra's algorithm",
    "cells": {
     "tests": {
      "ok": true,
-     "n": 40,
+     "n": 41,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -2445,22 +3393,22 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 4,
+     "n": 5,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
       "test/kernels-signal.test.ts",
-      "algorithms/direct-digital-synthesis/tests/direct-digital-synthesis.test.ts"
+      "test/signal-engine.test.ts"
      ]
     },
     "docs": {
      "ok": true,
-     "n": 5,
+     "n": 6,
      "d": 1,
      "evidence": [
+      "algorithms/digital-pll/README.md",
       "algorithms/direct-digital-synthesis/README.md",
-      "algorithms/direct-digital-synthesis/i18n/README.cs.md",
-      "algorithms/direct-digital-synthesis/i18n/README.en.md"
+      "algorithms/direct-digital-synthesis/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -2755,6 +3703,85 @@
    }
   },
   {
+   "id": "algoglyph.dynamic-range-compressor",
+   "kind": "capability",
+   "title": "Dynamic range compressor",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/dynamic-range-compressor/tests/dynamic-range-compressor.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/dynamic-range-compressor/README.md",
+      "algorithms/dynamic-range-compressor/i18n/README.cs.md",
+      "algorithms/dynamic-range-compressor/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dynamic-range-compressor/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dynamic-range-compressor/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6243,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.dynamic-time-warping",
    "kind": "capability",
    "title": "Dynamic time warping",
@@ -2840,7 +3867,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 20,
+     "n": 21,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -3071,6 +4098,243 @@
    }
   },
   {
+   "id": "algoglyph.farrow-interpolator",
+   "kind": "capability",
+   "title": "Farrow variable fractional delay",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/farrow-interpolator/tests/farrow-interpolator.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/farrow-interpolator/README.md",
+      "algorithms/farrow-interpolator/i18n/README.cs.md",
+      "algorithms/farrow-interpolator/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/farrow-interpolator/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/farrow-interpolator/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 5856,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.fibonacci-sphere",
+   "kind": "capability",
+   "title": "Fibonacci sphere layout",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "test/facets.test.ts",
+      "test/u-graph/fibonacci-sphere.test.ts",
+      "algorithms/fibonacci-sphere/tests/fibonacci-sphere-claims.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/fibonacci-sphere/README.md",
+      "algorithms/fibonacci-sphere/i18n/README.cs.md",
+      "algorithms/fibonacci-sphere/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/fibonacci-sphere/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/fibonacci-sphere/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 13723,
+     "d": 65536,
+     "evidence": [
+      "test/budget/graphs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.flanger-chorus",
+   "kind": "capability",
+   "title": "Flanger and chorus",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/flanger-chorus/tests/flanger-chorus.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-phaser/README.md",
+      "algorithms/comb-filter/README.md",
+      "algorithms/farrow-interpolator/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/flanger-chorus/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/flanger-chorus/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6994,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.floyd-rivest-selection",
    "kind": "capability",
    "title": "Floyd–Rivest selection",
@@ -3229,6 +4493,85 @@
    }
   },
   {
+   "id": "algoglyph.foucault-pendulum",
+   "kind": "capability",
+   "title": "Foucault's Rosette",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "algorithms/foucault-pendulum/tests/foucault-pendulum-package.test.ts",
+      "algorithms/foucault-pendulum/tests/foucault-pendulum.test.ts",
+      "algorithms/foucault-pendulum/tests/requests.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "algorithms/foucault-pendulum/README.md",
+      "algorithms/kepler-orbits/README.md",
+      "algorithms/spin-precession/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/foucault-pendulum/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/foucault-pendulum/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 22777,
+     "d": 65536,
+     "evidence": [
+      "test/budget/physics.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.geofence-margin",
    "kind": "capability",
    "title": "Signed margin to a geofence",
@@ -3299,6 +4642,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/geometry.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.gibbs-sampling",
+   "kind": "capability",
+   "title": "Gibbs sampling",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-stochastic.test.ts",
+      "algorithms/gibbs-sampling/tests/gibbs-sampling.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/gibbs-sampling/README.md",
+      "algorithms/gibbs-sampling/i18n/README.cs.md",
+      "algorithms/gibbs-sampling/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/gibbs-sampling/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/gibbs-sampling/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6807,
+     "d": 65536,
+     "evidence": [
+      "test/budget/inference.test.ts"
      ]
     },
     "mcp-tool": {
@@ -3482,12 +4904,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 5,
+     "n": 6,
      "d": 1,
      "evidence": [
+      "algorithms/digital-pll/README.md",
       "algorithms/goertzel-algorithm/README.md",
-      "algorithms/goertzel-algorithm/i18n/README.cs.md",
-      "algorithms/goertzel-algorithm/i18n/README.en.md"
+      "algorithms/goertzel-algorithm/i18n/README.cs.md"
      ]
     },
     "route": {
@@ -3624,6 +5046,85 @@
    }
   },
   {
+   "id": "algoglyph.halfband-decimation",
+   "kind": "capability",
+   "title": "Half-band decimation filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/halfband-decimation/tests/halfband-decimation.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/halfband-decimation/README.md",
+      "algorithms/halfband-decimation/i18n/README.cs.md",
+      "algorithms/halfband-decimation/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/halfband-decimation/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/halfband-decimation/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6539,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.hamilton-path",
    "kind": "capability",
    "title": "Hamilton path",
@@ -3709,7 +5210,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 23,
+     "n": 25,
      "d": 1,
      "evidence": [
       "test/algo-complete.test.ts",
@@ -3931,6 +5432,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/strings.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.importance-sampling",
+   "kind": "capability",
+   "title": "Importance sampling",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-stochastic.test.ts",
+      "algorithms/importance-sampling/tests/importance-sampling.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/importance-sampling/README.md",
+      "algorithms/importance-sampling/i18n/README.cs.md",
+      "algorithms/importance-sampling/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/importance-sampling/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/importance-sampling/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8978,
+     "d": 65536,
+     "evidence": [
+      "test/budget/inference.test.ts"
      ]
     },
     "mcp-tool": {
@@ -4168,6 +5748,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/sorting.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.inverse-transform-sampling",
+   "kind": "capability",
+   "title": "Inverse transform sampling",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-stochastic.test.ts",
+      "algorithms/inverse-transform-sampling/tests/inverse-transform-sampling.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/gibbs-sampling/README.md",
+      "algorithms/inverse-transform-sampling/README.md",
+      "algorithms/inverse-transform-sampling/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/inverse-transform-sampling/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/inverse-transform-sampling/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6564,
+     "d": 65536,
+     "evidence": [
+      "test/budget/inference.test.ts"
      ]
     },
     "mcp-tool": {
@@ -4730,6 +6389,85 @@
    }
   },
   {
+   "id": "algoglyph.lms-adaptive-filter",
+   "kind": "capability",
+   "title": "LMS adaptive filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/lms-adaptive-filter/tests/lms-adaptive-filter.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 11,
+     "d": 1,
+     "evidence": [
+      "algorithms/lms-adaptive-filter/README.md",
+      "algorithms/nlms-adaptive-filter/README.md",
+      "algorithms/wiener-filter/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/lms-adaptive-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/lms-adaptive-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7351,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.longest-common-subsequence",
    "kind": "capability",
    "title": "Longest common subsequence",
@@ -4800,6 +6538,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.matched-filter",
+   "kind": "capability",
+   "title": "Matched filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/matched-filter/tests/matched-filter.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/matched-filter/README.md",
+      "algorithms/matched-filter/i18n/README.cs.md",
+      "algorithms/matched-filter/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/matched-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/matched-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6685,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
      ]
     },
     "mcp-tool": {
@@ -4967,6 +6784,85 @@
    }
   },
   {
+   "id": "algoglyph.metropolis-hastings",
+   "kind": "capability",
+   "title": "Metropolis–Hastings algorithm",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/contract-view.test.ts",
+      "test/kernels-stochastic.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/gibbs-sampling/README.md",
+      "algorithms/metropolis-hastings/README.md",
+      "algorithms/metropolis-hastings/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/metropolis-hastings/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/metropolis-hastings/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7235,
+     "d": 65536,
+     "evidence": [
+      "test/budget/inference.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.modulation-and-demodulation",
    "kind": "capability",
    "title": "Modulation and demodulation",
@@ -5033,7 +6929,86 @@
     },
     "perf": {
      "ok": true,
-     "n": 35649,
+     "n": 35815,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.moog-ladder-filter",
+   "kind": "capability",
+   "title": "Moog ladder filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/moog-ladder-filter/tests/moog-ladder-filter.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/moog-ladder-filter/README.md",
+      "algorithms/state-variable-filter/README.md",
+      "algorithms/moog-ladder-filter/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/moog-ladder-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/moog-ladder-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8115,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -5116,6 +7091,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/foundations.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.nlms-adaptive-filter",
+   "kind": "capability",
+   "title": "Normalised LMS",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/nlms-adaptive-filter/tests/nlms-adaptive-filter.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/nlms-adaptive-filter/README.md",
+      "algorithms/nlms-adaptive-filter/i18n/README.cs.md",
+      "algorithms/nlms-adaptive-filter/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/nlms-adaptive-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/nlms-adaptive-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7703,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
      ]
     },
     "mcp-tool": {
@@ -5271,6 +7325,85 @@
     "perf": {
      "ok": true,
      "n": 40857,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.overlap-add-convolution",
+   "kind": "capability",
+   "title": "Overlap-add convolution",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/overlap-add-convolution/tests/overlap-add-convolution.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/overlap-add-convolution/README.md",
+      "algorithms/spectral-subtraction/README.md",
+      "algorithms/overlap-add-convolution/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/overlap-add-convolution/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/overlap-add-convolution/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8423,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -5678,6 +7811,85 @@
    }
   },
   {
+   "id": "algoglyph.plucker-coordinates",
+   "kind": "capability",
+   "title": "Plücker line coordinates",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "algorithms/plucker-coordinates/tests/plucker-coordinates-contract.test.ts",
+      "algorithms/plucker-coordinates/tests/plucker-coordinates-package.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/plucker-coordinates/README.md",
+      "algorithms/plucker-coordinates/i18n/README.cs.md",
+      "algorithms/plucker-coordinates/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/plucker-coordinates/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/plucker-coordinates/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 13859,
+     "d": 65536,
+     "evidence": [
+      "test/budget/geometry.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.point-in-polygon",
    "kind": "capability",
    "title": "Point in polygon",
@@ -5827,6 +8039,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/physics.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.polyphase-resampler",
+   "kind": "capability",
+   "title": "Polyphase rational resampling",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/polyphase-resampler/tests/polyphase-resampler.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "algorithms/cic-decimator/README.md",
+      "algorithms/farrow-interpolator/README.md",
+      "algorithms/halfband-decimation/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/polyphase-resampler/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/polyphase-resampler/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7336,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
      ]
     },
     "mcp-tool": {
@@ -6000,7 +8291,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 42,
+     "n": 44,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -6152,6 +8443,322 @@
    }
   },
   {
+   "id": "algoglyph.raised-cosine-pulse-shaping",
+   "kind": "capability",
+   "title": "Raised-cosine pulse shaping",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/raised-cosine-pulse-shaping/tests/raised-cosine-pulse-shaping.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/matched-filter/README.md",
+      "algorithms/raised-cosine-pulse-shaping/README.md",
+      "algorithms/raised-cosine-pulse-shaping/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/raised-cosine-pulse-shaping/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/raised-cosine-pulse-shaping/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8444,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.ray-casting-bvh",
+   "kind": "capability",
+   "title": "Ray casting with a bounding volume hierarchy",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/facets.test.ts",
+      "algorithms/ray-casting-bvh/tests/package.test.ts",
+      "algorithms/ray-casting-bvh/tests/ray-casting-bvh.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "algorithms/path-tracing/README.md",
+      "algorithms/ray-casting-bvh/README.md",
+      "algorithms/sphere-tracing/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/ray-casting-bvh/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/ray-casting-bvh/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 34477,
+     "d": 65536,
+     "evidence": [
+      "test/budget/rendering.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.rds-block-sync",
+   "kind": "capability",
+   "title": "RDS block synchronisation",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/rds-block-sync/tests/rds-block-sync.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "algorithms/matched-filter/README.md",
+      "algorithms/raised-cosine-pulse-shaping/README.md",
+      "algorithms/rds-block-sync/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/rds-block-sync/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/rds-block-sync/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 12757,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.rejection-sampling",
+   "kind": "capability",
+   "title": "Rejection sampling",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-stochastic.test.ts",
+      "algorithms/rejection-sampling/tests/rejection-sampling.test.ts"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "algorithms/importance-sampling/README.md",
+      "algorithms/inverse-transform-sampling/README.md",
+      "algorithms/metropolis-hastings/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/rejection-sampling/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/rejection-sampling/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6770,
+     "d": 65536,
+     "evidence": [
+      "test/budget/inference.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.roots-and-logarithms",
    "kind": "capability",
    "title": "Roots and Logarithms by Hand",
@@ -6222,6 +8829,243 @@
      "d": 65536,
      "evidence": [
       "test/budget/numerics.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.running-median-filter",
+   "kind": "capability",
+   "title": "Running median",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/running-median-filter/tests/requests.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/running-median-filter/README.md",
+      "algorithms/savitzky-golay/README.md",
+      "algorithms/running-median-filter/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/running-median-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/running-median-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6922,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.savitzky-golay",
+   "kind": "capability",
+   "title": "Savitzky-Golay filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/savitzky-golay/tests/requests.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/savitzky-golay/README.md",
+      "algorithms/zero-phase-filtfilt/README.md",
+      "algorithms/savitzky-golay/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/savitzky-golay/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/savitzky-golay/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 9438,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.schroeder-reverb",
+   "kind": "capability",
+   "title": "Schroeder reverberator",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/schroeder-reverb/tests/requests.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 8,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-filter/README.md",
+      "algorithms/comb-filter/README.md",
+      "algorithms/overlap-add-convolution/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/schroeder-reverb/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/schroeder-reverb/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 7867,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
      ]
     },
     "mcp-tool": {
@@ -6783,6 +9627,164 @@
    }
   },
   {
+   "id": "algoglyph.spectral-subtraction",
+   "kind": "capability",
+   "title": "Spectral subtraction",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/spectral-subtraction/tests/requests.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/spectral-subtraction/README.md",
+      "algorithms/spectral-subtraction/i18n/README.cs.md",
+      "algorithms/spectral-subtraction/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/spectral-subtraction/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/spectral-subtraction/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 14303,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.state-variable-filter",
+   "kind": "capability",
+   "title": "State-variable filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/state-variable-filter/tests/requests.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 6,
+     "d": 1,
+     "evidence": [
+      "algorithms/bilinear-transform/README.md",
+      "algorithms/state-variable-filter/README.md",
+      "algorithms/state-variable-filter/i18n/README.cs.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/state-variable-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/state-variable-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6190,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.stooge-sort",
    "kind": "capability",
    "title": "Stooge sort",
@@ -7090,6 +10092,85 @@
      "d": 65536,
      "evidence": [
       "test/budget/graphs.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.tpdf-dither",
+   "kind": "capability",
+   "title": "TPDF dither",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-stochastic.test.ts",
+      "algorithms/tpdf-dither/tests/requests.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/tpdf-dither/README.md",
+      "algorithms/tpdf-dither/i18n/README.cs.md",
+      "algorithms/tpdf-dither/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/tpdf-dither/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/tpdf-dither/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 6482,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
      ]
     },
     "mcp-tool": {
@@ -7494,13 +10575,250 @@
    }
   },
   {
+   "id": "algoglyph.welch-psd",
+   "kind": "capability",
+   "title": "Welch's method",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "crates/algoglyph-runtime/src/dsp.rs"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/welch-psd/README.md",
+      "algorithms/welch-psd/i18n/README.cs.md",
+      "algorithms/welch-psd/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/welch-psd/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/welch-psd/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 10370,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.wiener-filter",
+   "kind": "capability",
+   "title": "Wiener filter",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/wiener-filter/tests/requests.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 7,
+     "d": 1,
+     "evidence": [
+      "algorithms/nlms-adaptive-filter/README.md",
+      "algorithms/spectral-subtraction/README.md",
+      "algorithms/wiener-filter/README.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/wiener-filter/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/wiener-filter/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8600,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
+   "id": "algoglyph.zero-phase-filtfilt",
+   "kind": "capability",
+   "title": "Forward-backward zero-phase filtering",
+   "cells": {
+    "tests": {
+     "ok": true,
+     "n": 4,
+     "d": 1,
+     "evidence": [
+      "test/certified-labs.test.ts",
+      "test/kernels-signal.test.ts",
+      "algorithms/zero-phase-filtfilt/tests/requests.json"
+     ]
+    },
+    "docs": {
+     "ok": true,
+     "n": 5,
+     "d": 1,
+     "evidence": [
+      "algorithms/zero-phase-filtfilt/README.md",
+      "algorithms/zero-phase-filtfilt/i18n/README.cs.md",
+      "algorithms/zero-phase-filtfilt/i18n/README.en.md"
+     ]
+    },
+    "route": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/zero-phase-filtfilt/README.md"
+     ]
+    },
+    "ui": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/zero-phase-filtfilt/README.md"
+     ]
+    },
+    "mcp": {
+     "ok": true,
+     "n": 3,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "api": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "public/capabilities.json"
+     ]
+    },
+    "landing": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "catalogue/facets.yaml"
+     ]
+    },
+    "perf": {
+     "ok": true,
+     "n": 8818,
+     "d": 65536,
+     "evidence": [
+      "test/budget/signals.test.ts"
+     ]
+    },
+    "mcp-tool": {
+     "ok": null,
+     "na": 1
+    }
+   }
+  },
+  {
    "id": "algoglyph.workflow.search",
    "kind": "capability",
    "title": "Search the workflow catalogue",
    "cells": {
     "tests": {
      "ok": true,
-     "n": 213,
+     "n": 220,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -7510,7 +10828,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 238,
+     "n": 254,
      "d": 1,
      "evidence": [
       "README.md",
@@ -7583,7 +10901,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 185,
+     "n": 267,
      "d": 1,
      "evidence": [
       "README.md",
@@ -7646,7 +10964,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 209,
+     "n": 254,
      "d": 1,
      "evidence": [
       "test/algo-folders.test.ts",
@@ -7656,7 +10974,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 180,
+     "n": 237,
      "d": 1,
      "evidence": [
       "README.md",
@@ -7719,7 +11037,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 771,
+     "n": 836,
      "d": 1,
      "evidence": [
       "test/algo-complete.test.ts",
@@ -7729,7 +11047,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 614,
+     "n": 782,
      "d": 1,
      "evidence": [
       "README.md",
@@ -7863,7 +11181,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 40,
+     "n": 41,
      "d": 1,
      "evidence": [
       "test/certified-labs.test.ts",
@@ -8015,7 +11333,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 42,
+     "n": 43,
      "d": 1,
      "evidence": [
       "test/capability-matrix-algorithms.test.ts",
@@ -8094,7 +11412,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 16,
+     "n": 18,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -8104,12 +11422,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 6,
+     "n": 8,
      "d": 1,
      "evidence": [
       "README.md",
       "docs/ARCHITECTURE.md",
-      "algorithms/fm-quadrature-demodulation/README.md"
+      "algorithms/am-envelope-detector/README.md"
      ]
     },
     "route": {
@@ -8173,7 +11491,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 8,
+     "n": 10,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -8183,12 +11501,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 5,
+     "n": 12,
      "d": 1,
      "evidence": [
       "README.md",
       "docs/ARCHITECTURE.md",
-      "algorithms/fm-quadrature-demodulation/README.md"
+      "algorithms/butterworth-filter/README.md"
      ]
     },
     "route": {
@@ -8252,7 +11570,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 48,
+     "n": 58,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -8262,7 +11580,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 26,
+     "n": 38,
      "d": 1,
      "evidence": [
       "README.md",
@@ -8272,17 +11590,19 @@
     },
     "route": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 2,
      "evidence": [
+      "algorithms/welch-psd/README.md",
       "algorithms/modulation-and-demodulation/README.md"
      ]
     },
     "ui": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 2,
      "evidence": [
+      "algorithms/welch-psd/README.md",
       "algorithms/modulation-and-demodulation/README.md"
      ]
     },
@@ -8304,7 +11624,7 @@
     },
     "landing": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 2,
      "evidence": [
       "catalogue/facets.yaml"
@@ -8312,7 +11632,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 35649,
+     "n": 10370,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -8331,7 +11651,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 13,
+     "n": 19,
      "d": 1,
      "evidence": [
       "test/capability-host.test.ts",
@@ -8391,7 +11711,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 2554,
+     "n": 9654,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -8420,12 +11740,12 @@
     },
     "docs": {
      "ok": true,
-     "n": 3,
+     "n": 4,
      "d": 1,
      "evidence": [
       "README.md",
       "docs/ARCHITECTURE.md",
-      "algorithms/on-off-keyed-bursts/README.md"
+      "algorithms/matched-filter/README.md"
      ]
     },
     "route": {
@@ -8549,7 +11869,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 35649,
+     "n": 35815,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -8628,7 +11948,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 35649,
+     "n": 35815,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -8707,7 +12027,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 35649,
+     "n": 35815,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -8786,7 +12106,7 @@
     },
     "perf": {
      "ok": true,
-     "n": 35649,
+     "n": 35815,
      "d": 65536,
      "evidence": [
       "test/budget/signals.test.ts"
@@ -8805,7 +12125,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 321,
+     "n": 372,
      "d": 1,
      "evidence": [
       "test/algo-complete.test.ts",
@@ -8815,7 +12135,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 318,
+     "n": 384,
      "d": 1,
      "evidence": [
       "README.md",
@@ -8878,7 +12198,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 389,
+     "n": 438,
      "d": 1,
      "evidence": [
       "test/barneshut.test.ts",
@@ -8888,7 +12208,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 339,
+     "n": 419,
      "d": 1,
      "evidence": [
       "README.md",
@@ -8951,7 +12271,7 @@
    "cells": {
     "tests": {
      "ok": true,
-     "n": 122,
+     "n": 123,
      "d": 1,
      "evidence": [
       "test/algorithms.test.ts",
@@ -8961,7 +12281,7 @@
     },
     "docs": {
      "ok": true,
-     "n": 165,
+     "n": 168,
      "d": 1,
      "evidence": [
       "docs/ALGORITHM-SCHEMA.md",
@@ -11261,12 +14581,13 @@
     },
     "mcp-tool": {
      "ok": true,
-     "n": 1,
+     "n": 2,
      "d": 1,
      "evidence": [
+      "algorithms/adsb-cpr/algorithm.rhai",
       "algorithms/adsb-cpr/README.md"
      ],
-     "note": "algoglyph.dsp.mode-s"
+     "note": "algoglyph.adsb-cpr, algoglyph.dsp.mode-s"
     }
    }
   },
@@ -11315,6 +14636,198 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/alias-method",
+   "kind": "algorithm",
+   "title": "Alias method",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/alias-method/algorithm.rhai"
+     ],
+     "note": "algoglyph.alias-method"
+    }
+   }
+  },
+  {
+   "id": "algorithms/allpass-filter",
+   "kind": "algorithm",
+   "title": "Allpass filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.allpass-filter"
+    }
+   }
+  },
+  {
+   "id": "algorithms/allpass-phaser",
+   "kind": "algorithm",
+   "title": "Allpass phaser",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/allpass-phaser/algorithm.rhai"
+     ],
+     "note": "algoglyph.allpass-phaser"
+    }
+   }
+  },
+  {
+   "id": "algorithms/am-envelope-detector",
+   "kind": "algorithm",
+   "title": "AM envelope detection",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/am-envelope-detector/algorithm.rhai"
+     ],
+     "note": "algoglyph.am-envelope-detector"
     }
    }
   },
@@ -12179,6 +15692,54 @@
       "algorithms/bellman-ford/algorithm.rhai"
      ],
      "note": "algoglyph.bellman-ford"
+    }
+   }
+  },
+  {
+   "id": "algorithms/bilinear-transform",
+   "kind": "algorithm",
+   "title": "Bilinear transform",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/bilinear-transform/algorithm.rhai"
+     ],
+     "note": "algoglyph.bilinear-transform"
     }
    }
   },
@@ -14151,6 +17712,54 @@
    }
   },
   {
+   "id": "algorithms/butterworth-filter",
+   "kind": "algorithm",
+   "title": "Butterworth filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/butterworth-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.butterworth-filter"
+    }
+   }
+  },
+  {
    "id": "algorithms/cartesian-tree-sort",
    "kind": "algorithm",
    "title": "Cartesian tree sort",
@@ -14435,6 +18044,102 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/chebyshev-filter",
+   "kind": "algorithm",
+   "title": "Chebyshev filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/chebyshev-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.chebyshev-filter"
+    }
+   }
+  },
+  {
+   "id": "algorithms/cic-decimator",
+   "kind": "algorithm",
+   "title": "CIC decimation filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/cic-decimator/algorithm.rhai"
+     ],
+     "note": "algoglyph.cic-decimator"
     }
    }
   },
@@ -14867,6 +18572,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/comb-filter",
+   "kind": "algorithm",
+   "title": "Comb filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/comb-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.comb-filter"
     }
    }
   },
@@ -16071,6 +19824,54 @@
    }
   },
   {
+   "id": "algorithms/de-emphasis",
+   "kind": "algorithm",
+   "title": "De-emphasis",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/de-emphasis/algorithm.rhai"
+     ],
+     "note": "algoglyph.de-emphasis"
+    }
+   }
+  },
+  {
    "id": "algorithms/dempster-shafer",
    "kind": "algorithm",
    "title": "Dempster–Shafer combination",
@@ -16211,6 +20012,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/digital-pll",
+   "kind": "algorithm",
+   "title": "Digital phase-locked loop",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/digital-pll/algorithm.rhai"
+     ],
+     "note": "algoglyph.digital-pll"
     }
    }
   },
@@ -16931,6 +20780,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/dynamic-range-compressor",
+   "kind": "algorithm",
+   "title": "Dynamic range compressor",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/dynamic-range-compressor/algorithm.rhai"
+     ],
+     "note": "algoglyph.dynamic-range-compressor"
     }
    }
   },
@@ -17799,6 +21696,54 @@
    }
   },
   {
+   "id": "algorithms/farrow-interpolator",
+   "kind": "algorithm",
+   "title": "Farrow variable fractional delay",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/farrow-interpolator/algorithm.rhai"
+     ],
+     "note": "algoglyph.farrow-interpolator"
+    }
+   }
+  },
+  {
    "id": "algorithms/fellegi-sunter",
    "kind": "algorithm",
    "title": "Fellegi–Sunter match weights",
@@ -17980,13 +21925,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/fibonacci-sphere/algorithm.rhai"
      ],
-     "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+     "note": "algoglyph.fibonacci-sphere"
     }
    }
   },
@@ -18035,6 +21980,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/flanger-chorus",
+   "kind": "algorithm",
+   "title": "Flanger and chorus",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/flanger-chorus/algorithm.rhai"
+     ],
+     "note": "algoglyph.flanger-chorus"
     }
    }
   },
@@ -18556,13 +22549,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/foucault-pendulum/algorithm.rhai"
      ],
-     "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+     "note": "algoglyph.foucault-pendulum"
     }
    }
   },
@@ -18899,6 +22892,54 @@
       "algorithms/geofence-margin/algorithm.rhai"
      ],
      "note": "algoglyph.geofence-margin"
+    }
+   }
+  },
+  {
+   "id": "algorithms/gibbs-sampling",
+   "kind": "algorithm",
+   "title": "Gibbs sampling",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/gibbs-sampling/algorithm.rhai"
+     ],
+     "note": "algoglyph.gibbs-sampling"
     }
    }
   },
@@ -19479,6 +23520,54 @@
    }
   },
   {
+   "id": "algorithms/halfband-decimation",
+   "kind": "algorithm",
+   "title": "Half-band decimation filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/halfband-decimation/algorithm.rhai"
+     ],
+     "note": "algoglyph.halfband-decimation"
+    }
+   }
+  },
+  {
    "id": "algorithms/hamilton-path",
    "kind": "algorithm",
    "title": "Hamilton path by backtracking",
@@ -20055,6 +24144,54 @@
    }
   },
   {
+   "id": "algorithms/importance-sampling",
+   "kind": "algorithm",
+   "title": "Importance sampling",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/importance-sampling/algorithm.rhai"
+     ],
+     "note": "algoglyph.importance-sampling"
+    }
+   }
+  },
+  {
    "id": "algorithms/in-place-merge-sort",
    "kind": "algorithm",
    "title": "Mergesort, in place",
@@ -20531,6 +24668,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/inverse-transform-sampling",
+   "kind": "algorithm",
+   "title": "Inverse transform sampling",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/inverse-transform-sampling/algorithm.rhai"
+     ],
+     "note": "algoglyph.inverse-transform-sampling"
     }
    }
   },
@@ -22359,6 +26544,54 @@
    }
   },
   {
+   "id": "algorithms/lms-adaptive-filter",
+   "kind": "algorithm",
+   "title": "LMS adaptive filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/lms-adaptive-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.lms-adaptive-filter"
+    }
+   }
+  },
+  {
    "id": "algorithms/longest-common-subsequence",
    "kind": "algorithm",
    "title": "Longest common subsequence",
@@ -22835,6 +27068,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/matched-filter",
+   "kind": "algorithm",
+   "title": "Matched filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/matched-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.matched-filter"
     }
    }
   },
@@ -23319,6 +27600,54 @@
    }
   },
   {
+   "id": "algorithms/metropolis-hastings",
+   "kind": "algorithm",
+   "title": "Metropolis–Hastings algorithm",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/metropolis-hastings/algorithm.rhai"
+     ],
+     "note": "algoglyph.metropolis-hastings"
+    }
+   }
+  },
+  {
    "id": "algorithms/min-cost-flow",
    "kind": "algorithm",
    "title": "Minimum-cost flow",
@@ -23557,6 +27886,54 @@
       "algorithms/modulation-and-demodulation/README.md"
      ],
      "note": "algoglyph.modulation-and-demodulation, algoglyph.dsp.spectrum, algoglyph.dsp.modulations, algoglyph.dsp.modem-symbols, algoglyph.dsp.modem-audio, algoglyph.dsp.modem-echo"
+    }
+   }
+  },
+  {
+   "id": "algorithms/moog-ladder-filter",
+   "kind": "algorithm",
+   "title": "Moog ladder filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/moog-ladder-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.moog-ladder-filter"
     }
    }
   },
@@ -23893,6 +28270,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/nlms-adaptive-filter",
+   "kind": "algorithm",
+   "title": "Normalised LMS",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/nlms-adaptive-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.nlms-adaptive-filter"
     }
    }
   },
@@ -24326,6 +28751,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/overlap-add-convolution",
+   "kind": "algorithm",
+   "title": "Overlap-add fast convolution",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/overlap-add-convolution/algorithm.rhai"
+     ],
+     "note": "algoglyph.overlap-add-convolution"
     }
    }
   },
@@ -25770,6 +30243,54 @@
    }
   },
   {
+   "id": "algorithms/plucker-coordinates",
+   "kind": "algorithm",
+   "title": "Plücker line coordinates",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/plucker-coordinates/algorithm.rhai"
+     ],
+     "note": "algoglyph.plucker-coordinates"
+    }
+   }
+  },
+  {
    "id": "algorithms/poincare-section",
    "kind": "algorithm",
    "title": "Poincaré section",
@@ -26054,6 +30575,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/polyphase-resampler",
+   "kind": "algorithm",
+   "title": "Polyphase rational resampling",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/polyphase-resampler/algorithm.rhai"
+     ],
+     "note": "algoglyph.polyphase-resampler"
     }
    }
   },
@@ -27210,6 +31779,54 @@
    }
   },
   {
+   "id": "algorithms/raised-cosine-pulse-shaping",
+   "kind": "algorithm",
+   "title": "Raised-cosine pulse shaping",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/raised-cosine-pulse-shaping/algorithm.rhai"
+     ],
+     "note": "algoglyph.raised-cosine-pulse-shaping"
+    }
+   }
+  },
+  {
    "id": "algorithms/randomized-bst",
    "kind": "algorithm",
    "title": "Randomized binary search tree",
@@ -27391,13 +32008,13 @@
      "na": 0
     },
     "mcp-tool": {
-     "ok": false,
-     "n": 0,
+     "ok": true,
+     "n": 1,
      "d": 1,
      "evidence": [
-      "config/algorithm-mcp-reasons.txt"
+      "algorithms/ray-casting-bvh/algorithm.rhai"
      ],
-     "note": "no Rhai or Rust kernel: plate-only renderer (TypeScript, draws to a canvas)"
+     "note": "algoglyph.ray-casting-bvh"
     }
    }
   },
@@ -27446,6 +32063,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "no Rhai or Rust kernel: plate-only simulation (TypeScript)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/rds-block-sync",
+   "kind": "algorithm",
+   "title": "RDS block synchronisation",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/rds-block-sync/algorithm.rhai"
+     ],
+     "note": "algoglyph.rds-block-sync"
     }
    }
   },
@@ -27686,6 +32351,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/rejection-sampling",
+   "kind": "algorithm",
+   "title": "Rejection sampling",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/rejection-sampling/algorithm.rhai"
+     ],
+     "note": "algoglyph.rejection-sampling"
     }
    }
   },
@@ -28122,6 +32835,54 @@
    }
   },
   {
+   "id": "algorithms/running-median-filter",
+   "kind": "algorithm",
+   "title": "Running median",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/running-median-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.running-median-filter"
+    }
+   }
+  },
+  {
    "id": "algorithms/samplesort",
    "kind": "algorithm",
    "title": "Samplesort",
@@ -28170,6 +32931,54 @@
    }
   },
   {
+   "id": "algorithms/savitzky-golay",
+   "kind": "algorithm",
+   "title": "Savitzky-Golay filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/savitzky-golay/algorithm.rhai"
+     ],
+     "note": "algoglyph.savitzky-golay"
+    }
+   }
+  },
+  {
    "id": "algorithms/scales-atlas",
    "kind": "algorithm",
    "title": "An Atlas of the Scales the Constants Set",
@@ -28214,6 +33023,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "no Rhai or Rust kernel: plate-only simulation (TypeScript)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/schroeder-reverb",
+   "kind": "algorithm",
+   "title": "Schroeder reverberator",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/schroeder-reverb/algorithm.rhai"
+     ],
+     "note": "algoglyph.schroeder-reverb"
     }
    }
   },
@@ -29754,6 +34611,54 @@
    }
   },
   {
+   "id": "algorithms/spectral-subtraction",
+   "kind": "algorithm",
+   "title": "Spectral subtraction",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/spectral-subtraction/algorithm.rhai"
+     ],
+     "note": "algoglyph.spectral-subtraction"
+    }
+   }
+  },
+  {
    "id": "algorithms/sphere-tracing",
    "kind": "algorithm",
    "title": "Sphere tracing of distance fields",
@@ -30182,6 +35087,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "owes its Rhai package (config/algorithm-completeness.yaml)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/state-variable-filter",
+   "kind": "algorithm",
+   "title": "State-variable filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/state-variable-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.state-variable-filter"
     }
    }
   },
@@ -31482,6 +36435,54 @@
    }
   },
   {
+   "id": "algorithms/tpdf-dither",
+   "kind": "algorithm",
+   "title": "TPDF dither",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/tpdf-dither/algorithm.rhai"
+     ],
+     "note": "algoglyph.tpdf-dither"
+    }
+   }
+  },
+  {
    "id": "algorithms/track-planning",
    "kind": "algorithm",
    "title": "Track planner",
@@ -32730,6 +37731,55 @@
    }
   },
   {
+   "id": "algorithms/welch-psd",
+   "kind": "algorithm",
+   "title": "Welch's method",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 2,
+     "d": 1,
+     "evidence": [
+      "algorithms/welch-psd/algorithm.rhai",
+      "algorithms/welch-psd/README.md"
+     ],
+     "note": "algoglyph.welch-psd, algoglyph.dsp.spectrum"
+    }
+   }
+  },
+  {
    "id": "algorithms/whitted-ray-tracing",
    "kind": "algorithm",
    "title": "Recursive ray tracing",
@@ -32774,6 +37824,54 @@
       "config/algorithm-mcp-reasons.txt"
      ],
      "note": "no Rhai or Rust kernel: plate-only renderer (TypeScript, draws to a canvas)"
+    }
+   }
+  },
+  {
+   "id": "algorithms/wiener-filter",
+   "kind": "algorithm",
+   "title": "Wiener filter",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/wiener-filter/algorithm.rhai"
+     ],
+     "note": "algoglyph.wiener-filter"
     }
    }
   },
@@ -33162,6 +38260,54 @@
    }
   },
   {
+   "id": "algorithms/zero-phase-filtfilt",
+   "kind": "algorithm",
+   "title": "Forward-backward zero-phase filtering",
+   "cells": {
+    "tests": {
+     "ok": null,
+     "na": 0
+    },
+    "docs": {
+     "ok": null,
+     "na": 0
+    },
+    "route": {
+     "ok": null,
+     "na": 0
+    },
+    "ui": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp": {
+     "ok": null,
+     "na": 0
+    },
+    "api": {
+     "ok": null,
+     "na": 0
+    },
+    "landing": {
+     "ok": null,
+     "na": 0
+    },
+    "perf": {
+     "ok": null,
+     "na": 0
+    },
+    "mcp-tool": {
+     "ok": true,
+     "n": 1,
+     "d": 1,
+     "evidence": [
+      "algorithms/zero-phase-filtfilt/algorithm.rhai"
+     ],
+     "note": "algoglyph.zero-phase-filtfilt"
+    }
+   }
+  },
+  {
    "id": "algorithms/zig-zag-sort",
    "kind": "algorithm",
    "title": "Zig-zag sort",
@@ -33219,35 +38365,35 @@
   "api": 16,
   "landing": 9,
   "perf": 9,
-  "mcp-tool": 368
+  "mcp-tool": 365
  },
  "applicable": {
-  "tests": 139,
-  "docs": 139,
-  "route": 139,
-  "ui": 139,
-  "mcp": 139,
-  "api": 139,
-  "landing": 139,
-  "perf": 139,
-  "mcp-tool": 465
+  "tests": 181,
+  "docs": 181,
+  "route": 181,
+  "ui": 181,
+  "mcp": 181,
+  "api": 181,
+  "landing": 181,
+  "perf": 181,
+  "mcp-tool": 503
  },
  "ceilings": {
   "tests": {
-   "max": 16,
+   "max": 15,
    "reason": "labs no test file names; the matrix counts each until it has one"
   },
   "docs": {
-   "max": 17,
+   "max": 16,
    "reason": "labs documented by their summary only; docs/ARCHITECTURE.md describes the callable ones"
   },
   "route": {
-   "max": 10,
-   "reason": "capabilities whose catalogue entry is not live yet (planned plates; algoglyph.dsp.spectrum until its entry welch-psd goes live (plan issue IC-signals-signal-07)), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate"
+   "max": 9,
+   "reason": "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate"
   },
   "ui": {
-   "max": 10,
-   "reason": "capabilities with no plate to drive: algoglyph.dsp.spectrum until its entry welch-psd goes live (plan issue IC-signals-signal-07), the universal contract, the four workflow tools, graph import, graph A* and the Sources tools (sources_list, sources_get)"
+   "max": 9,
+   "reason": "capabilities with no plate to drive: the universal contract, the four workflow tools, graph import, graph A* and the Sources tools (sources_list, sources_get)"
   },
   "mcp": {
    "max": 16,
@@ -33262,16 +38408,16 @@
    "reason": "capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite"
   },
   "landing": {
-   "max": 10,
-   "reason": "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate, and algoglyph.dsp.spectrum until its entry welch-psd goes live (plan issue IC-signals-signal-07)"
+   "max": 9,
+   "reason": "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate"
   },
   "mcp-tool": {
-   "max": 368,
+   "max": 365,
    "reason": "folders with no Rhai package or Rust kernel. Every live algorithm has a folder now, so the gap that only the folders showed (68) was measured over all of them; no tool was lost. A folder has its line in config/algorithm-mcp-reasons.txt or owes its package in config/algorithm-completeness.yaml, which only shrinks (issue #92)"
   }
  },
  "plates": {
-  "live": 465,
+  "live": 503,
   "without_interaction": 0,
   "ceiling": 0
  }

@@ -29,6 +29,11 @@ describe('deal', () => {
     expect(source).toMatch(/ids: share\(contractSample\(\)\)/);
     expect(solo).not.toContain('contract');
   });
+
+  it('is how the gate deals the bilingual packages, which crashed the one tab that walked them all', () => {
+    expect(source).toMatch(/ids: share\(optedIn\(process\.cwd\(\)\)\)/);
+    expect(solo).not.toContain('i18n');
+  });
 });
 
 describe('placeSolo', () => {

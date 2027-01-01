@@ -1,0 +1,15 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 875a5a5ed910b9beab7e67d515315b09df0e19a8fbc6fa9c35859ba48defd519
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  A number lands exactly where the area up to it is that number, and the area grows with the place.
+open:
+  - point: A number equal to the area at a place can go either way; place_lt_iff gives the strict form.
+    why: True. The page said otherwise and is corrected; the contract judges the bar at a tie.
+  - point: That evenly spread numbers follow the law needs a uniform law without atoms.
+    why: True. The scope says that nothing is proved of the source of the numbers.
+  - point: The bound at the last bar, the search by halving and the trace are not modelled.
+    why: True. The contract judges them.

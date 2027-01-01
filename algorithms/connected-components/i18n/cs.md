@@ -23,7 +23,7 @@ translates:
   formal.scope: "sha256:a5f51dcff86e3aa7"
   param.edges: "sha256:ce6b23c881666e84"
   param.vertices: "sha256:f5cd4c636a15172b"
-  motivation: "sha256:e020d5a57e4bbe4d"
+  motivation: "sha256:c38c7c21dfb9463b"
   steps: "sha256:cc0bb3c985d1c89b"
   complexity-interpretation: "sha256:1857edb6f3699095"
   experiment: "sha256:5513e6b918e02e33"
@@ -125,6 +125,11 @@ vrcholy jsou 0 až n − 1
 Souvisí tu všechno se vším? Síťař se na to ptá u kabelů, biolog u sítě proteinů, grafický program u
 bodů jednoho tvaru a vyšetřovatel u lidí se společnou adresou. Odpověď rozdělí graf na kusy: uvnitř
 kusu se dá z každého vrcholu dojít do každého jiného a mezi dvěma kusy nevede žádná cesta.
+
+[weapon](https://github.com/korczis/weapon) se ho ptá, kteří hostitelé při skenu sítě odpověděli
+stejně: vrcholem je hostitel i to, co má s jinými společné, a kusy odpovědi jsou skupiny. Na co
+weapon spoléhá, říká [ARCHITECTURE.md](https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#runtime-capabilities); přečti si
+to, než změníš požadavek, odpověď nebo meze.
 
 ## steps
 

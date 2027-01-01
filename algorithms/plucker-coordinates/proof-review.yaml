@@ -1,0 +1,24 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed). An earlier text was
+# read WEAK the same day: it asked for points at rational steps, a plane defined on its own, one
+# meeting point and bounds on every step, and found a call the script could not make. All were repaired.
+proof: 83e72ad32d2b055e3810dbc148b2de4713a5ae02e90a922af950c7f66a4670a4
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-30'
+verdict: STRONG
+says: >-
+  The side product is the determinant of the four points and is zero exactly when one plane holds both
+  lines; each of the five answers is given exactly when it is true, with a constructed common point that
+  is the only one; the sign survives another choice of points in the same order; and the decision's
+  products and partial sums are bounded.
+open:
+  - point: Nothing connects algorithm.rhai, its check or the oracle with the model at run time.
+    why: True. The header lists it under "Not proved"; the oracle, the cases and the tests hold them to it.
+  - point: That every pair i < j is listed once in order, the coordinates in the output and the counts have no theorem.
+    why: True. The header lists the numbering and the counts; the contract's properties judge all three.
+  - point: The multiplication count charged a fixed amount for comparisons that stopped early.
+    why: Right about the text it read. The script and the plate now take every product they count; the proof does not speak of counts.
+  - point: That vectors e and f as side_seen_along asks for exist is not proved.
+    why: True. The header says so; the plate's own frame is tested for being right-handed and square to the view.
+  - point: On does not itself ask for a scale that is not zero.
+    why: True. Share asks for it, and every theorem about a common point goes through Share or names the scale.

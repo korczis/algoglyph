@@ -128,7 +128,6 @@ fm-synthesis
 force-atlas2
 ford-fulkerson
 ford-johnson
-foucault-pendulum
 four-vectors
 funnel-sort
 gaussian-elimination
