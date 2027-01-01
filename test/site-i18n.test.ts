@@ -131,6 +131,13 @@ describe('the built pages beside their English twins', () => {
     expect(sayModel('.', 'cs', { ...model, entries: [{ id: 'x' }] }, new Map()).entries).toEqual([{ id: 'x' }]);
     const pages = new Map<string, string>();
     for (const [l, m] of [['en', model], ['cs', cs]]) for (const p of pagesOf(m, l)) pages.set(`${l === 'cs' ? 'cs/' : ''}${p.path}index.html`, routePage(p, 'x.css'));
+    // a plan says that it does not run yet and offers neither to run nor to be watched; a live one offers both where it has the room
+    const offers = { en: ['Run it', 'Watch it run', 'not running yet'], cs: ['>Spustit<', 'Sledujte ho krok po kroku', 'zatím neběží'] };
+    for (const e of model.entries) for (const l of ['en', 'cs'] as const) {
+      const html = pages.get(`${l === 'cs' ? 'cs/' : ''}p/${e.id}/index.html`)!; const [run, watch, not] = offers[l].map((t) => html.includes(t));
+      expect([e.id, l, run, not]).toEqual([e.id, l, e.status === 'live', e.status !== 'live']);
+      if (e.status !== 'live') expect([e.id, l, watch]).toEqual([e.id, l, false]);
+    }
     const { held, met } = judgeTwins(pages, 'cs/', alike);
     expect(held).toBeGreaterThan(2000);
     expect(met).toEqual([]);

@@ -11,10 +11,10 @@ export const CARD_DIR = 'og/';
 export const ROUTE_DIRS = ['p/', 'c/', 'lab/', 's/'];
 
 const W = {
-  en: { live: 'live', planned: 'planned', run: 'Run it', open: 'Open the section', lab: 'Open the lab', status: 'This algorithm is catalogued and not running yet.',
+  en: { live: 'live', planned: 'planned', run: 'Run it', plan: 'See the plan', open: 'Open the section', lab: 'Open the lab', status: 'This algorithm is catalogued and not running yet.',
     cost: 'Cost', shelf: 'Shelf', also: 'On the same shelf', holds: 'In this section', compared: 'Compared here', tags: 'Tags', read: 'Read the paper', plate: 'plate', wing: 'section', labKind: 'lab',
     why: 'Watch it run on your own input, step by step, with every readout measured.', more: (n) => `and ${n} more` },
-  cs: { live: 'živá', planned: 'v plánu', run: 'Spustit', open: 'Otevřít oddíl', lab: 'Otevřít laboratoř', status: 'Tento algoritmus je v katalogu, ale zatím neběží.',
+  cs: { live: 'živá', planned: 'v plánu', run: 'Spustit', plan: 'Zobrazit plán', open: 'Otevřít oddíl', lab: 'Otevřít laboratoř', status: 'Tento algoritmus je v katalogu, ale zatím neběží.',
     cost: 'Cena', shelf: 'Police', also: 'Na stejné polici', holds: 'V tomto oddílu', compared: 'Porovnává se tu', tags: 'Štítky', read: 'Přečíst článek', plate: 'tabule', wing: 'oddíl', labKind: 'laboratoř',
     why: 'Sledujte ho krok po kroku na vlastním vstupu, každý údaj je změřený.', more: (n) => `a dalších ${n}` },
 };
@@ -47,9 +47,10 @@ export function pagesOf(model, locale, { papers = new Set() } = {}) {
   const count = new Map();
   for (const p of out) count.set(p.title, (count.get(p.title) ?? 0) + 1);
   for (const p of out) {
+    // a plan is not offered to be run or watched, here, in the JSON-LD or by the button
     const parent = p.crumbs.at(-1)?.name;
     p.headline = count.get(p.title) > 1 ? `${p.title} (${parent && parent !== p.title ? parent : p.kind})` : p.title;
-    p.description = brief(line(p.text).length < 60 ? `${line(p.text)} ${w.why}` : p.text);
+    p.description = brief(line(p.text).length < 60 ? `${line(p.text)} ${p.live ? w.why : w.status}` : p.text);
     p.card = `${CARD_DIR}${locale}/${p.path.slice(0, -1).replaceAll('/', '-')}.png`;
     p.locale = locale;
   }
@@ -66,7 +67,7 @@ export function routePage(p, css) {
   const path = dir + p.path;
   const up = '../'.repeat(path.split('/').filter(Boolean).length);
   const app = `${up}${dir}`;
-  const action = p.kind === w.labKind ? w.lab : p.kind === w.wing ? w.open : w.run;
+  const action = p.kind === w.labKind ? w.lab : p.kind === w.wing ? w.open : p.live ? w.run : w.plan;
   const list = p.list.slice(0, LIST);
   const facts = p.facts.filter(([, v]) => v);
   const body = `<article class="card" data-route-page="${esc(p.key)}">
