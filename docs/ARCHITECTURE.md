@@ -946,6 +946,10 @@ ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authore
   Each reference case shows its oracle verdict, its negative control (the same case with a wrong
   expectation, refused) and a Use button that runs its request in the panel; the file's `refused`
   requests are shown refused by the precondition each names (`src/contract/cases-view.ts`).
+- **Named in a refusal.** A request a package refuses is answered with the precondition it breaks, at
+  the end of `message`: `… [precondition non-negative-costs: Every cost lies in …]`. `code`, `reason`
+  and `field` are as for any capability. `Packaged::invoke` adds it for every package on every
+  transport, by the link `npm run contract` derives (`crates/algoglyph-runtime/src/refusals.{rs,json}`).
 - **Refused.** `node scripts/contract.mjs --negative-control` plants each defect on a copy;
   `test/contract.test.ts` runs the broken variants through the real lab module;
   `scripts/lib/audit-contract.mjs` drives the IDE in a real browser and its judge is itself tested.

@@ -3,7 +3,8 @@
 //
 //   node scripts/contract.mjs                    judge every contract: schema, registry ids, the package,
 //                                                the derived README, the cases, the Lean file, contract.json
-//   node scripts/contract.mjs --write            compile algorithms/<id>/contract.json (npm run contract)
+//   node scripts/contract.mjs --write            compile algorithms/<id>/contract.json (npm run contract) and the
+//                                                link from a refusal to the precondition it breaks (lib/refusals.mjs)
 //   node scripts/contract.mjs --negative-control refuse each planted defect, on copies (run in verify and CI)
 //
 // Exit 0 ok, 1 a refusal, 2 a usage error. The checks that run the Rhai (an always-true check()
@@ -14,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { ALGORITHMS, committed, compile, contractedIds, MODULES_FILE, modulesSource, negativeControls, verify, writeCaseTheorems } from './lib/contract.mjs';
+import { REFUSALS, refusalControls, refusalErrors, writeRefusals } from './lib/refusals.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -44,15 +46,20 @@ if (args.includes('--write')) {
     say(`wrote ${ALGORITHMS}/${id}/contract.json (version ${contract.version}, ${contract.digest})`);
   }
   if (bad) fail(`${bad} contract(s) did not compile`);
+  const { rows, pruned, errors } = writeRefusals(ROOT);
+  say(`wrote ${REFUSALS} (${Object.keys(rows).length} package(s))${pruned.length ? `; no longer waiting: ${pruned.join(', ')}` : ''}`);
+  if (errors.length) { for (const e of errors) console.error(`  ${e}`); fail(`${errors.length} refusal(s) without a precondition`); }
 } else if (args.includes('--negative-control')) {
   if (!ids.length) fail('no contract to plant a defect in');
   const results = ids.flatMap((id, i) => negativeControls(ROOT, id, { global: i === 0 }));
+  const planted = refusalControls(ROOT);
+  results.push(...planted);
   for (const r of results) say(`${r.refused ? 'ok     ' : 'FAILED '} ${r.name}`);
   const bad = results.filter((r) => !r.refused);
   if (bad.length) { for (const b of bad) console.error(`  ${b.name}: ${b.errors.join(' | ') || 'not refused'}`); fail(`${bad.length} control(s) not refused`); }
-  say(`${results.length - ids.length} planted defect(s) refused across ${ids.length} package(s)`);
+  say(`${results.length - ids.length - 1} planted defect(s) refused across ${ids.length} package(s)`);
 } else {
-  const errors = verify(ROOT);
+  const errors = [...verify(ROOT), ...refusalErrors(ROOT)];
   if (errors.length) { for (const e of errors) console.error(`  ${e}`); fail(`${errors.length} refusal(s)`); }
   say(`${ids.length} contract(s) hold: ${ids.join(', ')}`);
 }
