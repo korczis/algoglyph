@@ -127,8 +127,11 @@ async function table(area: string, pauses: readonly number[]): Promise<Texts | u
   }
 }
 
-/** The table of a screen or of one algorithm, once; the page shows its words as soon as it is here. */
-export function loadTexts(area: string, pauses: readonly number[] = AGAIN_MS): Promise<void> {
+/**
+ * The table of a screen or of one algorithm, once; the page shows its words as soon as it is here.
+ * The pauses have a name: `areas.map(loadTexts)` passes an index, which once stood for them.
+ */
+export function loadTexts(area: string, { pauses = AGAIN_MS }: { pauses?: readonly number[] } = {}): Promise<void> {
   let job = asked.get(area);
   if (!job) {
     job = table(area, pauses).then((texts) => {

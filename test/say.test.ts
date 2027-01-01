@@ -273,16 +273,20 @@ describe('a table the server does not give', () => {
   const answers = (...status: number[]) => { let n = 0; const ask = vi.fn(async () => { const s = status[Math.min(n++, status.length - 1)]; return { ok: s === 200, status: s, json: async () => ({ 'Heap size': 'Velikost haldy' }) }; }); vi.stubGlobal('fetch', ask); return ask; };
   it('is asked for again after a failure, at once and with the next visit, and once only when there is none', async () => {
     const twice = answers(503, 200);
-    await loadTexts('test-503', [0]);
-    await loadTexts('test-503', [0]);
+    await loadTexts('test-503', { pauses: [0] });
+    await loadTexts('test-503', { pauses: [0] });
     expect(twice).toHaveBeenCalledTimes(2);
+    // as a page asks: the index map() passes is not taken for the pauses
+    const mapped = answers(503, 200);
+    await Promise.all(['test-mapped'].map(loadTexts as (area: string) => Promise<void>));
+    expect(mapped).toHaveBeenCalledTimes(2);
     const down = answers(503);
-    await loadTexts('test-down', [0]);
-    await loadTexts('test-down', [0]);
+    await loadTexts('test-down', { pauses: [0] });
+    await loadTexts('test-down', { pauses: [0] });
     expect(down).toHaveBeenCalledTimes(4);
     const none = answers(404);
-    await loadTexts('test-404', [0]);
-    await loadTexts('test-404', [0]);
+    await loadTexts('test-404', { pauses: [0] });
+    await loadTexts('test-404', { pauses: [0] });
     expect(none).toHaveBeenCalledTimes(1);
   });
 });
@@ -868,6 +872,9 @@ describe('texts that come from data', () => {
     const p = (text: string) => [{ text, where: 'p' }];
     expect(judgeAlike(p('Zmenší se o 1 − 2 · rate + rate² · weights na vzorek'), p('It shrinks by 1 − 2 · rate + rate² · weights a sample'), known)).toEqual([]);
     expect(judgeAlike(p('It shrinks by 2 · rate a sample'), p('It shrinks by 2 · rate a sample'), known)).toHaveLength(1);
+    // so is what explains a term of a list: a product there is no label of its own, and English left in it is still met
+    expect(judgeAlike(page(': tries = n · (1 + položení)'), page(': tries = n · (1 + placements)'), known)).toEqual([]);
+    expect(judgeAlike(page(': tries = n · (1 + placements)'), page(': tries = n · (1 + placements)'), known)).toHaveLength(1);
     // an exponent is a formula, and a word in one is still a word; so is a hex number beside a word
     const at = (where: string, ...l: string[]) => { const x = l.map((text) => ({ text, where })); return judgeAlike(x, x, known).map((y: { text: string }) => y.text); };
     expect(at('sup', 'iπ', 'λt', '−ζπ/√(1 − ζ²)', 'i(kx − ωt)', '2πi(hu + kv + lw)', '−2πix sin θ/λ', '−2 acosh(ω/ω', '−iEₙt', 'iΔqX/ħ', '−mv²/2kT')).toEqual([]);

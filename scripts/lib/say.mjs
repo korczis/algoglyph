@@ -585,11 +585,14 @@ export function readNames(s) {
 export function judgeAlike(seen, twin, { same, names }) {
   const there = new Set(twin.map((x) => x.text));
   // texts joined with a dot: "AVL strom · height 0" is no text of the twin, and its second part is;
-  // in a paragraph the dot is a product, "1 − 2 · rate", which reads alike in any language
+  // in prose the dot is a product, "1 − 2 · rate", which reads alike in any language: in a paragraph,
+  // and in the words that explain a term of a list, "`name`: tries = n · (1 + …)"
+  const prose = ({ text, where }) => where === 'p' || text.startsWith(': ');
   const parts = new Set([...there].flatMap((t) => t.split(' · ')));
   const known = new Say(Object.fromEntries(same.map((k) => [k, `${k}\u200b`])));
   const alike = (t) => !worded(t) || names.has(t) || ALIKE.some(([form]) => form.test(t)) || known.say(t) !== undefined;
-  return seen.filter(({ text, where }) => !names.has(text) && !(where === 'sup' && exponent(text)) && !(where === 'p' ? [text] : text.split(' · ')).every((t) => !(where === 'p' ? there : parts).has(t) || alike(t)));
+  return seen.filter((x) => !names.has(x.text) && !(x.where === 'sup' && exponent(x.text))
+    && !(prose(x) ? [x.text] : x.text.split(' · ')).every((t) => !(prose(x) ? there : parts).has(t) || alike(t)));
 }
 
 /** Nouns in the plural after a count, in the case of five and more: beside one or two they are wrong. */
