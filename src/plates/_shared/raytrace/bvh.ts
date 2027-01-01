@@ -46,26 +46,6 @@ export interface MeshInput {
   mats?: Uint8Array;
 }
 
-/**
- * Where a ray enters the box at `b` when it runs along one of the planes of its faces: there 0 · ∞ is
- * NaN, every comparison with it is false, so that side bounds nothing and the face belongs to the
- * box. Infinity when the ray misses the box or leaves it behind.
- */
-function entry(box: Float64Array, b: number, ox: number, oy: number, oz: number, ix: number, iy: number, iz: number): number {
-  const o = [ox, oy, oz];
-  const inv = [ix, iy, iz];
-  let tn = -Infinity;
-  let tf = Infinity;
-  for (let a = 0; a < 3; a++) {
-    const back = inv[a] < 0 ? 3 : 0;
-    const near = (box[b + a + back] - o[a]) * inv[a];
-    const far = (box[b + a + 3 - back] - o[a]) * inv[a];
-    if (near > tn) tn = near;
-    if (far < tf) tf = far;
-  }
-  return tn <= tf && tf > EPS ? tn : Infinity;
-}
-
 export class Mesh {
   readonly n: number;
   /** Triangles in leaf order. */
@@ -308,9 +288,18 @@ export class Mesh {
     // the root's own box, unless brute force is asked for
     if (!this.brute) {
       boxTests++;
-      let tn = Math.max((box[nx] - ox) * ix, (box[ny] - oy) * iy, (box[nz] - oz) * iz);
-      let tf = Math.min((box[fx] - ox) * ix, (box[fy] - oy) * iy, (box[fz] - oz) * iz);
-      if (tn !== tn || tf !== tf) { tn = entry(box, 0, ox, oy, oz, ix, iy, iz); tf = Infinity; }
+      // a ray along a plane of the box's faces gives 0 · ∞, which is NaN: no comparison with it is true, so
+      // that side bounds nothing and the face belongs to the box
+      let tn = -Infinity, tf = Infinity;
+      const nxt = (box[nx] - ox) * ix, fxt = (box[fx] - ox) * ix;
+      const nyt = (box[ny] - oy) * iy, fyt = (box[fy] - oy) * iy;
+      const nzt = (box[nz] - oz) * iz, fzt = (box[fz] - oz) * iz;
+      if (nxt > tn) tn = nxt;
+      if (nyt > tn) tn = nyt;
+      if (nzt > tn) tn = nzt;
+      if (fxt < tf) tf = fxt;
+      if (fyt < tf) tf = fyt;
+      if (fzt < tf) tf = fzt;
       if (!(tn <= tf && tf > EPS && tn < best)) {
         this.boxTests += boxTests;
         return false;
@@ -362,9 +351,18 @@ export class Mesh {
         for (let s = 0; s < 2; s++) {
           const b = 6 * (l + s);
           boxTests++;
-          let tn = Math.max((box[b + nx] - ox) * ix, (box[b + ny] - oy) * iy, (box[b + nz] - oz) * iz);
-          let tf = Math.min((box[b + fx] - ox) * ix, (box[b + fy] - oy) * iy, (box[b + fz] - oz) * iz);
-          if (tn !== tn || tf !== tf) { tn = entry(box, b, ox, oy, oz, ix, iy, iz); tf = Infinity; }
+          // a ray along a plane of the box's faces gives 0 · ∞, which is NaN: no comparison with it is true, so
+          // that side bounds nothing and the face belongs to the box
+          let tn = -Infinity, tf = Infinity;
+          const nxt = (box[b + nx] - ox) * ix, fxt = (box[b + fx] - ox) * ix;
+          const nyt = (box[b + ny] - oy) * iy, fyt = (box[b + fy] - oy) * iy;
+          const nzt = (box[b + nz] - oz) * iz, fzt = (box[b + fz] - oz) * iz;
+          if (nxt > tn) tn = nxt;
+          if (nyt > tn) tn = nyt;
+          if (nzt > tn) tn = nzt;
+          if (fxt < tf) tf = fxt;
+          if (fyt < tf) tf = fyt;
+          if (fzt < tf) tf = fzt;
           if (tn <= tf && tf > EPS && tn < best) {
             if (s === 0) nearL = tn; else nearR = tn;
           }

@@ -44,3 +44,5 @@ flowchart-v2 = the kind of a diagram, as the diagram library names it
 (m) = the unit of a control
 (dB) = the unit of a control
 (µs) = the unit of a control
+Data. = the same word in Czech, over a paragraph
+Doppler. = a person's name, over a paragraph

@@ -121,6 +121,52 @@ export function judge({ small, text, over }, kind, allowed = config.allowed, use
   return out;
 }
 
+/**
+ * Runs in the page: waits until `e` stands still and nothing that ends by itself still moves (a slide, a
+ * fold), counted in the page's own frames, so a machine that draws one frame in three seconds is waited
+ * for and a fast one is not. Without an element it waits for the movements alone. False where a movement
+ * is still not over after `FRAMES` frames.
+ */
+function atRest(e) {
+  const FRAMES = 300;
+  return new Promise((done) => {
+    let last = ''; let same = 0; let n = 0;
+    const look = () => {
+      const q = e?.getBoundingClientRect();
+      const now = q ? [q.x, q.y, q.width, q.height].join() : '';
+      const moves = document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity
+        && (!e || a.effect?.target?.contains(e)));
+      same = now === last && !moves ? same + 1 : 0;
+      last = now;
+      n += 1;
+      if (same >= 2 || n >= FRAMES) done(same >= 2); else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+}
+
+/** Runs in the page: where the middle of `e` is, and why a finger there would not meet it. */
+function hit(e) {
+  const q = e.getBoundingClientRect();
+  const [x, y] = [q.x + q.width / 2, q.y + q.height / 2];
+  const says = (t) => `${t.tagName.toLowerCase()}${t.id ? `#${t.id}` : ''}${[...t.classList].slice(0, 2).map((c) => `.${c}`).join('')}`;
+  const top = document.elementFromPoint(x, y);
+  const why = !e.isConnected ? 'it is no longer on the page' : e.closest('[inert]') ? `it is inert, in ${says(e.closest('[inert]'))}`
+    : !top ? 'it stands outside the window' : top === e || e.contains(top) ? '' : `${says(top)} lies over it`;
+  return { x, y, why };
+}
+
+/** A press as a finger makes it, where the element stands once it is at rest; the reason where it meets something else, else ''. */
+async function pressAt(p, what) {
+  await what.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+  if (!(await what.evaluate(atRest))) return 'it never stands still';
+  const { x, y, why } = await what.evaluate(hit);
+  if (why) return why;
+  await p.mouse.click(x, y);
+  await p.evaluate(atRest, null);
+  return '';
+}
+
 /** What opens on a page, by the attribute that says so: a drawer, a pane, a menu. */
 const OPENERS = 'button[aria-expanded="false"][aria-controls]:not([data-copy]), [data-drawer-toggle], [data-flow-pane-toggle], [data-flow-share]';
 
@@ -147,21 +193,24 @@ export async function judgePage(p, where, kind, { fail, used, full, frame = new 
   // the elements themselves: a place in the list of what is closed moves on with each one that stays open
   for (const b of await p.locator(OPENERS).elementHandles()) {
     if (!(await b.isVisible().catch(() => false))) continue;
-    const [name, shared, away] = await b.evaluate((e) => [(e.getAttribute('aria-label') || e.textContent).trim(),
-      Boolean(e.closest('nav.fixed, #sidebar')), Boolean(e.closest('[inert]')) || e.getBoundingClientRect().right <= 0]);
+    const [name, shared] = await b.evaluate((e) => [(e.getAttribute('aria-label') || e.textContent).trim(), Boolean(e.closest('nav.fixed, #sidebar'))]);
     if (shared && frame.has(name)) continue;
     if (shared) frame.add(name);
-    const refused = (e) => /element is inert|intercepts pointer events|not visible|outside of the viewport/.exec(e.message)?.[0] ?? e.message.split('\n')[0];
-    const press = (what) => what.click({ timeout: 5000 }).then(() => p.waitForTimeout(400)).then(() => true, (e) => { fail(where, `"${name}" could not be pressed: ${refused(e)}`); return false; });
-    // what stands in the closed drawer is reached by opening it; it is inert from the moment it closes,
-    // while its place still slides
-    if (away && !(await press(p.locator('[data-drawer-toggle]')))) continue;
-    if (!(await press(b))) continue;
-    pressed.push(name);
-    if (await b.evaluate((e) => e.isConnected && e.getAttribute('aria-expanded') === 'false')) fail(where, `"${name}" was pressed and says it is still closed`);
-    await look(` with "${name}" open`);
-    await p.keyboard.press('Escape');
-    await p.waitForTimeout(300);
+    const press = async (what) => {
+      const why = await pressAt(p, what);
+      if (why) fail(where, `"${name}" could not be pressed: ${why}`);
+      return !why;
+    };
+    // what stands in the closed drawer is reached by opening it. Closed is what the page says (inert), not
+    // where the drawer stands: an open one still slides, and the button that opens it would close it
+    const away = await b.evaluate((e) => Boolean(e.closest('[inert]')));
+    if (!(away && !(await press(await p.locator('[data-drawer-toggle]').elementHandle()))) && await press(b)) {
+      pressed.push(name);
+      if (await b.evaluate((e) => e.isConnected && e.getAttribute('aria-expanded') === 'false')) fail(where, `"${name}" was pressed and says it is still closed`);
+      await look(` with "${name}" open`);
+    }
+    await p.keyboard.press('Escape'); // after a press that missed as well, or the next button would find the drawer open
+    await p.evaluate(atRest, null);
   }
   return judged;
 }
@@ -177,11 +226,23 @@ const GOOD = `<!doctype html><meta name=viewport content="width=device-width"><b
 <div style="position:relative;height:90px"><a href="#/x" class=cover>card</a></div><style>.cover::after{content:'';position:absolute;inset:0}</style>
 <button hidden>gone</button><a href="#/x" style="position:absolute;left:-300px">drawer</a></body>`;
 
-/** Folds that Escape leaves open, one that nothing can press and one that does not open. */
+/** Folds that Escape leaves open, one that nothing can press, one that does not open and one that never stands still. */
 const FOLDS = `<!doctype html><meta name=viewport content="width=device-width"><style>button{display:block;width:80px;height:44px}</style><body style="margin:0">
 ${['a', 'b', 'c'].map((n) => `<button aria-expanded="false" aria-controls="x" onclick="this.setAttribute('aria-expanded', 'true')">${n}</button>`).join('')}
-<button aria-expanded="false" aria-controls="x">dead</button><div style="position:relative"><button aria-expanded="false" aria-controls="x">covered</button>
+<button aria-expanded="false" aria-controls="x">dead</button><button class=runs aria-expanded="false" aria-controls="x">runs</button>
+<script>let n = 0; const go = () => { document.querySelector('.runs').style.marginLeft = ((n += 1) % 50) + 'px'; requestAnimationFrame(go); }; go();</script><div style="position:relative"><button aria-expanded="false" aria-controls="x">covered</button>
 <div style="position:absolute;inset:0"></div></div></body>`;
+
+/** A drawer that slides for 0.6 s in frames half a second apart, as a busy machine draws it: a cover takes the first press in it, and the next one is made while the drawer is open. */
+const DRAWER = `<!doctype html><meta name=viewport content="width=device-width"><style>button{display:block;width:80px;height:44px}aside{position:fixed;top:60px;left:0;width:200px;height:300px;transform:translateX(-100%);transition:transform .6s}aside.open{transform:none}</style><body style="margin:0">
+<button data-drawer-toggle="side">menu</button><aside id="sidebar" inert>
+<div style="position:relative"><button aria-expanded="false" aria-controls="x">first</button><div class=lid style="position:absolute;inset:0"></div></div>
+<button aria-expanded="false" aria-controls="x">second</button><button aria-expanded="false" aria-controls="x">third</button></aside>
+<script>const a = document.querySelector('aside'); const set = (on) => { a.classList.toggle('open', on); a.inert = !on; };
+document.querySelector('[data-drawer-toggle]').onclick = () => set(a.inert);
+for (const b of a.querySelectorAll('button')) b.onclick = () => b.setAttribute('aria-expanded', 'true');
+addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+const busy = () => { const t = performance.now(); while (performance.now() - t < 500); setTimeout(busy); }; setTimeout(busy);</script></body>`;
 
 /** The page with every defect is refused for each, and the sound one for none. */
 export async function targetsControl(context, fail) {
@@ -200,8 +261,13 @@ export async function targetsControl(context, fail) {
   await p.setContent(FOLDS);
   await judgePage(p, 'folds', 'planted', { fail: (_, what) => said.push(what), used: new Set(), full: true, pressed });
   if (pressed.join() !== 'a,b,c,dead') fail('targets negative control', `of the folds a, b, c and dead it pressed ${pressed.join() || 'none'}`);
-  for (const [what, re] of [['a fold under a cover', /"covered" could not be pressed/], ['a fold that stays closed', /"dead" was pressed and says it is still closed/]]) if (!said.some((s) => re.test(s))) fail('targets negative control', `${what} was not refused`);
-  if (said.length !== 2) fail('targets negative control', `the folds were refused for ${said.join('; ')}`);
+  for (const [what, re] of [['a fold under a cover', /"covered" could not be pressed: div lies over it/], ['a fold that never stands still', /"runs" could not be pressed: it never stands still/], ['a fold that stays closed', /"dead" was pressed and says it is still closed/]]) if (!said.some((s) => re.test(s))) fail('targets negative control', `${what} was not refused`);
+  if (said.length !== 3) fail('targets negative control', `the folds were refused for ${said.join('; ')}`);
+  await p.setContent(DRAWER);
+  said.length = 0;
+  pressed.length = 0;
+  await judgePage(p, 'drawer', 'planted', { fail: (_, what) => said.push(what), used: new Set(), full: true, pressed });
+  if (pressed.join() !== 'menu,second,third' || said.join() !== '"first" could not be pressed: div.lid lies over it') fail('targets negative control', `in a slow drawer it pressed ${pressed.join() || 'none'} and refused ${said.join('; ') || 'nothing'}`);
   await p.close();
 }
 

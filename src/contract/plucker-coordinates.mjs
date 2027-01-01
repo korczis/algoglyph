@@ -66,8 +66,7 @@ function wrongPair(input, out, field) {
   const k = want.findIndex((w, at) => ['i', 'j', field].some((f) => out.pairs[at]?.[f] !== w[f]));
   if (k < 0) return null;
   const w = want[k], got = out.pairs[k];
-  return got?.i === w.i && got?.j === w.j ? `the ${field} of lines ${w.i} and ${w.j} is ${got[field]}, elimination gives ${w[field]}`
-    : `pair ${k + 1} is not lines ${w.i} and ${w.j}`;
+  return `pair ${k + 1}, lines ${got?.i} and ${got?.j}, has the ${field} ${got?.[field]}, elimination gives ${w[field]} for lines ${w.i} and ${w.j}`;
 }
 
 /** Properties of an output: null when it holds, else the violated invariant in words. */
