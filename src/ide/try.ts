@@ -26,8 +26,8 @@ export interface TryOptions {
 /** The package a plate's shell runs, from the build's facts; null when no package computes it. */
 export const tryPackage = (id: string): string | null => codeDocs.rhai?.[id] ?? null;
 
-/** Said in place of the shell while the plate's record cannot be read, and in a tab's while its file cannot (issue #215). */
-const AWAY = {
+/** Said in place of the shell or the IDE while the plate's record cannot be read, and in a file's while the file cannot (issue #215). */
+export const AWAY = {
   en: {
     record: 'You are offline and this code has not been read here before. It opens by itself once the network is back.',
     file: 'You are offline and this file has not been read here before. It opens by itself once the network is back.',
