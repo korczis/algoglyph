@@ -631,6 +631,11 @@ describe('the texts the code declares', () => {
   it('are the counts and the facts of a plate, one word each', () => {
     expect(of("const k = { counters: { union: 'Unions', find: 'Roots found' }, total: 'none' }; ops.stat('Codes', String(n)); ops.mark('codes');")).toEqual(['Codes', 'Roots found', 'Unions']);
   });
+  it('are the words of a list a map hangs on the page, at the place of its item the label is read from', () => {
+    expect([...of(`const tabs = ([['document', 'Document'], ['run', 'Run']] as const).map(([area, label]) => h('button', { id: area }, label));
+      const head = ['Node', 'Type'].map((t) => h('th', {}, t)); const named = [['params', 'Parameters'], ['io', 'Ports']];
+      const all = named.map(([id, title]) => ({ id, title })); const ids = [['alpha', 'Beta']].map(([a, b]) => a + b.length);`)].sort()).toEqual(['Document', 'Node', 'Parameters', 'Ports', 'Run', 'Type']);
+  });
   it('are the words of a list a map makes labels of, and no completion of the editor', () => {
     expect(of(`const CRITERIA = ['Quality', 'Cost'] as const; const KEYS = ['quality', 'cost']; const RHAI = ['let', 'const'];
       const RULES = [{ id: 'near', name: 'Nearest' }, { id: 'far', name: 'Farthest', note: 'the last one first' }, 'Neither'];

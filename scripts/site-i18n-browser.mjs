@@ -199,11 +199,17 @@ async function flash() {
   const shown = (want) => found.waitForFunction(([id, w]) => {
     const cards = [...document.querySelectorAll('main [data-gallery-card]')].filter((c) => c.checkVisibility());
     const here = cards.some((c) => c.getAttribute('data-gallery-card') === id);
-    return here === w && { first: cards[0]?.innerText ?? '' };
+    return here === w && { first: cards[0]?.innerText ?? '', said: document.querySelector('[data-search-said]')?.innerText ?? '' };
   }, ['heapsort', want], { timeout: 60000 }).then((h) => h.jsonValue(), () => null);
+  // what a reader typed is theirs: said back as typed, though the catalogue knows a Czech word for it
+  await found.locator(SEARCH).first().fill('heap');
+  const typed = await shown(true);
+  if (!typed?.said.includes('heap')) failures.push(`the search for "heap" says ${JSON.stringify(typed?.said)}`);
   for (const word of CASES) {
     await found.locator(SEARCH).first().fill('union-find'); // another list, so the one judged is this word's own
-    if (!await shown(false)) failures.push('the search for "union-find" shows heapsort');
+    const other = await shown(false);
+    if (!other) failures.push('the search for "union-find" shows heapsort');
+    else if (!other.said.includes('union-find')) failures.push(`the search for "union-find" says ${JSON.stringify(other.said)}`);
     await found.locator(SEARCH).first().fill(word);
     const list = await shown(true);
     if (!list) failures.push(`the search for "${word}" does not find Řazení haldou`);

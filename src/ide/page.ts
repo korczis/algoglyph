@@ -87,7 +87,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   };
 
   // the shell: toolbar, three columns, the run panel and a status bar
-  const title = h('span', { class: 'font-semibold text-heading truncate', 'data-ide-title': '' }, e ? `PL. ${e.no} ${e.title}` : opts.id);
+  const title = h('span', { class: 'font-semibold text-heading truncate', 'data-ide-title': '' }, ...(e ? [h('span', {}, `PL. ${e.no}`), ` ${e.title}`] : [opts.id]));
   const back = h('a', { href: `#/p/${encodeURIComponent(opts.id)}`, class: BTN, 'data-ide-back': '', title: 'Back to the plate (Escape)' }, '← Plate');
   const treeBtn = h('button', { type: 'button', class: `${BTN} lg:hidden`, 'data-ide-toggle': 'tree', 'aria-expanded': 'false', 'aria-controls': 'ide-tree', onclick: () => toggleSide('tree') }, 'Files');
   const inspBtn = h('button', { type: 'button', class: `${BTN} lg:hidden`, 'data-ide-toggle': 'inspector', 'aria-expanded': 'false', 'aria-controls': 'ide-inspector', onclick: () => toggleSide('inspector') }, 'Inspect');

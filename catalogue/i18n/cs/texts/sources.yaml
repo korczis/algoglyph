@@ -8,6 +8,9 @@ provenance:
 same:
   - ies cite
 texts:
+  "Section": "Oddíl"
+  "Status": "Stav"
+  "Connected": "Propojeno"
   "{0}: {1} of {2} live": "{0}: živých {1} z {2}"
   "Lab: {0}": "Laboratoř: {0}"
   chapter: kapitola

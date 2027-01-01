@@ -118,9 +118,13 @@ function filled(node) {
   return [n];
 }
 
+/** Where a map's item is read, by name: itself (true), or the places of a pair, ([id, label]) => …. */
+const itemsOf = (param) => (param?.type === 'Identifier' ? [[param.name, true]] : param?.type === 'ArrayPattern' ? param.elements.flatMap((x, i) => (x?.type === 'Identifier' ? [[x.name, i]] : [])) : []);
+
 /**
  * The lists a map makes labels of, CRITERIA.map((c) => ({ value: …, label: c })): each word of such a
- * list is shown, alone (true) or under the property the label is read from (label: s.name).
+ * list is shown, alone (true), under the property the label is read from (label: s.name) or at its place in
+ * a pair: [['run', 'Run']].map(([id, label]) => h('button', {}, label)). A list is known by its name, or as it stands.
  */
 function labelLists(body) {
   const lists = new Map();
@@ -134,6 +138,7 @@ function labelLists(body) {
       if (v?.type === 'Identifier' && v.name === item) put(true);
       if (v?.type === 'MemberExpression' && !v.computed && v.object.name === item) put(v.property.name);
     }
+    if (node.type === 'CallExpression' && node.callee.name === 'h' && node.arguments.slice(2).some((a) => strip(a)?.type === 'Identifier' && strip(a).name === item)) put(true);
     for (const k in node) if (k !== 'type') shownOf(node[k], item, put);
   };
   const walk = (node) => {
@@ -141,8 +146,8 @@ function labelLists(body) {
     if (Array.isArray(node)) { node.forEach(walk); return; }
     if (node.type === 'CallExpression' && node.callee.property?.name === 'map') {
       const list = strip(node.callee.object);
-      const item = node.arguments[0]?.params?.[0]?.name;
-      if (list?.type === 'Identifier' && item) shownOf(node.arguments[0].body, item, (p) => lists.set(list.name, (lists.get(list.name) ?? new Set()).add(p)));
+      const key = list?.type === 'Identifier' ? list.name : list?.type === 'ArrayExpression' ? list : null;
+      if (key) for (const [item, at] of itemsOf(node.arguments[0]?.params?.[0])) shownOf(node.arguments[0].body, item, (p) => lists.set(key, (lists.get(key) ?? new Set()).add(p === true ? at : p)));
     }
     for (const k in node) if (k !== 'type') walk(node[k]);
   };
@@ -194,10 +199,12 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
     // so does a name a run counts under: export const FRAME = 'Frames'
     if (node.type === 'VariableDeclarator' && /^[A-Z_]+$/.test(node.id.name ?? '') && /^\p{Lu}\p{Ll}{2,}$/u.test(text(strip(node.init)) ?? '')) { walk(node.init, true); return; }
     // so does a list a map makes labels of
-    if (node.type === 'VariableDeclarator' && lists.has(node.id.name) && strip(node.init)?.type === 'ArrayExpression') {
-      const read = lists.get(node.id.name);
-      for (const x of strip(node.init).elements) {
+    const named = node.type === 'VariableDeclarator' && lists.has(node.id.name) ? strip(node.init) : null;
+    if (named?.type === 'ArrayExpression' || lists.has(node)) {
+      const read = lists.get(named ? node.id.name : node);
+      for (const x of (named ?? node).elements) {
         const e = strip(x);
+        if (e?.type === 'ArrayExpression') { e.elements.forEach((y, i) => walk(y, read.has(i))); continue; }
         if (e?.type !== 'ObjectExpression') { walk(e, read.has(true)); continue; }
         for (const p of e.properties) if (read.has(p.key?.name)) walk(p.value, true); else walk(p, false);
       }

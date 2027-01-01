@@ -39,6 +39,9 @@ same:
   - ;; scripts/lib/vite-sources.mjs (src/ide/wasm-abi.ts) when the site was built.
   - ";; {0}: the exports named ag_{1}_*, read from the module's bytes by"
 texts:
+  "Contract": "Kontrakt"
+  "Node": "Uzel"
+  "Verification": "Ověření"
   "Column {0} of {1} to be filled, number {2}": "Sloupec {0} z {1} k naplnění, číslo {2}"
   Live: Živě
   Run the edited Rhai (Ctrl/Cmd-Enter): Spustit upravený Rhai (Ctrl/Cmd-Enter)
@@ -149,7 +152,7 @@ texts:
   no proof yet: zatím bez důkazu
   Switch the IDE to light: Přepnout IDE na světlý motiv
   Switch the IDE to dark: Přepnout IDE na tmavý motiv
-  PL. {0} {1}: Tab. {0} {1}
+  PL. {0}: TAB. {0}
   Back to the plate (Escape): Zpět na tabuli (Escape)
   ← Plate: ← Tabule
   Files: Soubory
@@ -693,3 +696,5 @@ texts:
   "vertex {0}: {1} {2}": "vrchol {0}: {1} {2}"
   the edge from {0} to {1} carries {2} entr{3} of paths by labels: hrana z {0} do {1} přenáší {2} {2?položku|položky|položek}{3?||} cest podle popisků
   On demand: Na vyžádání
+also:
+  - Document

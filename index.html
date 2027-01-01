@@ -915,7 +915,7 @@
 
             <!-- Toolbar, adapted from the Pro table header: count, search on phones, status, pictures or running -->
             <div class="card flex flex-col gap-3 mb-4 sm:flex-row sm:items-center sm:justify-between" data-browse-toolbar>
-              <p class="sentence text-body" aria-live="polite">Showing <span class="font-semibold text-heading" x-text="cards().length + rows().length"></span> of <span class="font-semibold text-heading" x-text="scopeCount('all')"></span><span x-show="query.trim()">, matching “<span x-text="query.trim()"></span>”</span></p>
+              <p class="sentence text-body" aria-live="polite">Showing <span class="font-semibold text-heading" x-text="cards().length + rows().length"></span> of <span class="font-semibold text-heading" x-text="scopeCount('all')"></span><span x-show="query.trim()">, matching “<span translate="no" data-search-said x-text="query.trim()"></span>”</span></p>
               <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <!-- The cards as pictures, or each running its plate live (src/core/wall.ts) -->
                 <div x-show="(nodeKey || facetId) && scopeCount('live')" class="btn-group w-full sm:w-auto" role="group" aria-label="Show the plates as">

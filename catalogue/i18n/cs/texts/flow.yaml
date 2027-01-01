@@ -6,6 +6,7 @@ provenance:
   method: machine-translated
   review: draft
 same:
+  - "Info"
   - Rhai
   - Minimum
   - Maximum
