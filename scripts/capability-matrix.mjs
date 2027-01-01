@@ -7,7 +7,8 @@
 //                                              docs/capability-coverage.svg
 //   node scripts/capability-matrix.mjs --check   fail when a written file is stale, when a column has
 //                                              more gaps than its ceiling in config/capability-coverage.yaml,
-//                                              or when an algorithm folder's or a lab's MCP reason is missing or stale
+//                                              or when the reason of an algorithm folder or a lab without a
+//                                              tool, or of a tool without an entry, is missing or stale
 //   node scripts/capability-matrix.mjs --callable [--base <rev>]   fail when fewer live entries are
 //                                              callable as an MCP tool than at <rev> (default: the
 //                                              merge base with origin/main); exit 2 without a base
@@ -17,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import { entryTools, folderTools, judgeFolders, overCeilings, parseReasons, toolName, toolTargets, withOwed } from './lib/algorithm-tools.mjs';
+import { entryTools, folderTools, judgeFolders, judgeTools, overCeilings, parseReasons, toolName, toolTargets, withOwed } from './lib/algorithm-tools.mjs';
 import { readOwed } from './lib/algo-complete.mjs';
 import { callableAt, callableOf, callableRefusal, defaultBase } from './lib/callable.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
@@ -89,6 +90,18 @@ function labModel(model, capabilities) {
   const only = (lab) => typescriptOnly(ROOT, model, lab);
   return { labs: model.labs, tools, reasons: parsed.reasons, only, file,
     refusals: [...errors, ...parsed.errors.map((e) => `${file} ${e}`), ...judgeLabs(model.labs, tools, parsed.reasons, only)] };
+}
+
+/**
+ * The tools that belong to no entry: their written reasons, and what is wrong with them
+ * (config/tool-entry-reasons.txt).
+ */
+function toolModel(model, capabilities) {
+  const file = cfg.rows.find((r) => r.kind === 'capabilities').reasons;
+  const { reasons, errors } = parseReasons(read(join(ROOT, file)));
+  const entries = new Set(model.entries.map((e) => e.id));
+  const judge = (caps, why) => judgeTools(caps, entries, why).map((e) => `${file}: ${e}`);
+  return { file, reasons, judge, capabilities, refusals: [...errors.map((e) => `${file} ${e}`), ...judge(capabilities, reasons)] };
 }
 
 /** Sources of rows: each returns { id, kind, title, keys, entries, capability?, lab?, wing, bytes }. */
@@ -185,6 +198,7 @@ export function build({ derived = true } = {}) {
   const capabilities = JSON.parse(read(join(ROOT, cfg.rows.find((r) => r.kind === 'capabilities').from))).capabilities;
   const folders = folderModel(model, capabilities);
   const labs = labModel(model, capabilities);
+  const tools = toolModel(model, capabilities);
   const ctx = {
     folders,
     labs,
@@ -204,7 +218,7 @@ export function build({ derived = true } = {}) {
   }));
   const gaps = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => r.cells[c].ok === false).map((r) => r.id)]));
   const applicable = Object.fromEntries(COLUMNS.map((c) => [c, rows.filter((r) => r.cells[c].ok !== null).length]));
-  return { rows, gaps, applicable, folders, labs, plates: { live: model.entries.filter((e) => e.status === 'live').length,
+  return { rows, gaps, applicable, folders, labs, tools, plates: { live: model.entries.filter((e) => e.status === 'live').length,
     callable: callableOf(model).ids, silent: silent(model.entries) } };
 }
 
@@ -379,6 +393,18 @@ function negativeControl(m) {
     ['a reason that does not list the entries it is about', judged(lm.tools, new Map([...lm.reasons, [reasoned, 'nobody asked']])), `the reason of the lab ${reasoned} is not`],
     ['a reason that names an entry which has a package', judged(lm.tools, new Map([...lm.reasons, [reasoned, reason.replace('TypeScript only: ', 'TypeScript only: dijkstra, ')]])), `stale reason for the lab ${reasoned}: it lists dijkstra`],
   ]) expect(got.some((e) => e.startsWith(want)), `${what} refused`, `${what} was not refused`);
+  // the tools without an entry: today's reasons pass, and each planted defect is refused
+  const tm = m.tools;
+  expect(tm.refusals.length === 0, 'every tool names an entry or has a reason', 'the current tools were refused');
+  const [loose] = tm.reasons.keys();
+  const linked = tm.capabilities.find((c) => toolTargets(c).length).id;
+  const unlinked = tm.capabilities.map((c) => (c.id === 'algoglyph.graph.dijkstra' ? { ...c, catalogue: [] } : c));
+  for (const [what, got, want] of [
+    ['a tool with no entry and no reason', tm.judge(tm.capabilities, new Map([...tm.reasons].filter(([id]) => id !== loose))), `${loose} names no catalogue entry and has no reason`],
+    ['a tool that only has the name of an entry', tm.judge(unlinked, tm.reasons), 'algoglyph.graph.dijkstra names no catalogue entry and has no reason'],
+    ['a reason for a tool that names an entry', tm.judge(tm.capabilities, new Map([...tm.reasons, [linked, 'planted']])), `stale reason for ${linked}`],
+    ['a reason for a tool that is not served', tm.judge(tm.capabilities, new Map([...tm.reasons, ['algoglyph.gone', 'planted']])), 'stale reason for algoglyph.gone'],
+  ]) expect(got.some((e) => e.startsWith(`${tm.file}: ${want}`)), `${what} refused`, `${what} was not refused`);
   return wrong;
 }
 
@@ -426,7 +452,8 @@ function main() {
   // every run prints why each folder without a tool has none
   for (const u of m.folders.uncovered) console.log(`coverage: mcp-tool  ${u.folder}: ${u.reason ?? 'NO REASON'}`);
   for (const [lab, reason] of m.labs.reasons) console.log(`coverage: lab       ${lab}: ${reason}`);
-  for (const e of [...folderRefusals(m.folders), ...m.labs.refusals]) { console.error(`${CHECK ? 'FAIL' : 'WARN'} ${e}`); if (CHECK) bad++; }
+  for (const [id, reason] of m.tools.reasons) console.log(`coverage: tool      ${id}: ${reason}`);
+  for (const e of [...folderRefusals(m.folders), ...m.labs.refusals, ...m.tools.refusals]) { console.error(`${CHECK ? 'FAIL' : 'WARN'} ${e}`); if (CHECK) bad++; }
   for (const [f, t] of Object.entries(outs)) {
     const p = join(ROOT, f);
     if (CHECK) { if (!existsSync(p) || read(p) !== t) { console.error(`FAIL ${f} is stale; run node scripts/capability-matrix.mjs`); bad++; } } else writeFileSync(p, t);
