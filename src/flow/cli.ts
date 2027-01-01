@@ -15,17 +15,21 @@ import { check, decodeGraph, encodeGraph, LIMITS, parseGraph, SCHEMA, serialiseG
 import { capabilities, contractHash, executionHash, identity } from './identity';
 import { decodeLink, encodeLink, URL_BUDGET, type LinkOptions } from './link';
 import { assess, referenceOf } from './repro';
-import type { Registry } from './node';
+import { BACKENDS, describe, trust, trustKey, type FunctionState } from './function';
+import { useLab } from './lab';
+import { defOf, type Registry } from './node';
 import { ADAPTERS, DECLARED, REGISTRY } from './nodes';
 import { instance, layout, PRESETS } from './presets';
 import { mulberry32 } from '../core/random';
+import { labOf } from '../livebook/lab';
 import { SITE } from '../core/site';
 import { Runtime, type SideData } from './runtime';
 import { show, type Value } from './types';
 
 /** Every node type with its category, ports (types written out), parameters and origin. */
 export function nodes(reg: Registry = REGISTRY) {
-  return [...reg.values()].map((d) => ({
+  // a function block is listed with the ports of the function a new one starts from
+  return [...reg.values()].map((t) => ({ ...defOf(reg, t)!, title: t.title })).map((d) => ({
     type: d.type,
     title: d.title,
     category: d.category,
@@ -81,6 +85,7 @@ export function summarise(v: Value, keep = 8) {
     case 'points': return { kind: v.kind, x: v.x, y: v.y, n: v.xs.length, xs: head(v.xs), ys: head(v.ys) };
     case 'table': return { kind: v.kind, keys: v.keys, units: v.units, rows: v.rows };
     case 'record': return { kind: v.kind, rows: v.rows };
+    case 'scalar': return { kind: v.kind, label: v.label, value: v.value, unit: v.unit };
   }
 }
 
@@ -114,6 +119,39 @@ export async function run(text: string, side: SideData = () => undefined, reg: R
   };
 }
 
+/**
+ * Answer blocks that compute in the lab from `open`'s module, instantiated at the first request:
+ * a terminal has no worker. A run that must be ended ends with the process.
+ */
+export function labFrom(open: () => WebAssembly.Module): void {
+  useLab(() => {
+    const lab = labOf(new WebAssembly.Instance(open(), {}));
+    return { ask: async (r) => lab(r), ready: async () => ({ ok: true, result: null }), cancel() {}, close() {}, asked: 0 };
+  });
+}
+
+/** Allow the code of every function block of a document or a link: the caller read it (`--trust`). */
+export function allow(text: string, reg: Registry = REGISTRY): void {
+  const o = opened(text, reg);
+  if (!o.ok) return;
+  for (const n of o.doc.nodes) if (reg.get(n.type)?.surface) trust(trustKey(n.state as FunctionState));
+}
+
+/**
+ * A source as a function block: the node a graph document holds, with its derived contract. The
+ * lab runs the source's own example to derive it.
+ */
+export async function functionBlock(source: string, backend = 'rhai', reg: Registry = REGISTRY) {
+  try {
+    const state: FunctionState = { backend, source, contract: await describe(backend, source) };
+    const d = defOf(reg, { type: 'function', state })!;
+    const node: NodeInstance = { id: 'function', type: 'function', params: Object.fromEntries(d.params.map((p) => [p.key, p.value])), state, at: [24, 24] };
+    return { ok: true as const, backend: BACKENDS.get(backend)!.title, node };
+  } catch (e) {
+    return { ok: false as const, errors: [(e as Error).message] };
+  }
+}
+
 /** Where the site is served: the base a printed link starts with unless the caller names another. */
 export { SITE };
 
@@ -126,6 +164,8 @@ export interface LinkCliOptions {
   codec?: string;
   /** Run the graph and write a reproducible run link (repro.ts). */
   run?: boolean;
+  /** Run the code of its function blocks, which the caller read. */
+  trust?: boolean;
   base?: string;
 }
 
@@ -160,6 +200,7 @@ export async function link(sub: string, text: string, opt: LinkCliOptions = {}, 
   }
   const o = opened(text, reg);
   if (!o.ok) return o;
+  if (opt.trust) allow(text, reg);
   const { doc } = o;
   const base = opt.base ?? SITE;
   const run = async () => new Runtime(reg).run(doc);

@@ -1,0 +1,387 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "wiener-filter",
+  "note": "Reference cases written apart from algorithm.rhai: the equations are taken from the whole table of samples held and solved by elimination in fractions, without the recursion. expect holds the weights and the squared error as numerators and denominators; cases.lean proves that with these weights the errors have nothing in common with the samples. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "two-weights",
+      "why": "near to twice the sample and the one before it",
+      "input": {
+        "samples": [
+          1,
+          2,
+          -1,
+          0,
+          1,
+          1
+        ],
+        "wanted": [
+          2,
+          5,
+          0,
+          -1,
+          2,
+          3
+        ],
+        "taps": 2
+      },
+      "expect": {
+        "taps": 2,
+        "samples": [
+          1,
+          2,
+          -1,
+          0,
+          1,
+          1
+        ],
+        "wanted": [
+          2,
+          5,
+          0,
+          -1,
+          2,
+          3
+        ],
+        "wNums": [
+          127,
+          55
+        ],
+        "wDens": [
+          63,
+          63
+        ],
+        "left_of": [
+          55,
+          63
+        ]
+      }
+    },
+    {
+      "id": "one-gain",
+      "why": "one weight: what the two have in common over the power of the samples",
+      "input": {
+        "samples": [
+          1,
+          1
+        ],
+        "wanted": [
+          2,
+          4
+        ],
+        "taps": 1
+      },
+      "expect": {
+        "taps": 1,
+        "samples": [
+          1,
+          1
+        ],
+        "wanted": [
+          2,
+          4
+        ],
+        "wNums": [
+          3
+        ],
+        "wDens": [
+          1
+        ],
+        "left_of": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "late",
+      "why": "the wanted signal is the sample before",
+      "input": {
+        "samples": [
+          3,
+          -1,
+          2,
+          0
+        ],
+        "wanted": [
+          0,
+          3,
+          -1,
+          2
+        ],
+        "taps": 2
+      },
+      "expect": {
+        "taps": 2,
+        "samples": [
+          3,
+          -1,
+          2,
+          0
+        ],
+        "wanted": [
+          0,
+          3,
+          -1,
+          2
+        ],
+        "wNums": [
+          0,
+          1
+        ],
+        "wDens": [
+          1,
+          1
+        ],
+        "left_of": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "a-path",
+      "why": "three weights that made the wanted signal: found, and nothing is left",
+      "input": {
+        "samples": [
+          1,
+          2,
+          0,
+          1,
+          0,
+          0
+        ],
+        "wanted": [
+          2,
+          3,
+          -1,
+          4,
+          -1,
+          1
+        ],
+        "taps": 3
+      },
+      "expect": {
+        "taps": 3,
+        "samples": [
+          1,
+          2,
+          0,
+          1,
+          0,
+          0
+        ],
+        "wanted": [
+          2,
+          3,
+          -1,
+          4,
+          -1,
+          1
+        ],
+        "wNums": [
+          2,
+          -1,
+          1
+        ],
+        "wDens": [
+          1,
+          1,
+          1
+        ],
+        "left_of": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "unrelated",
+      "why": "nothing in common, nothing let through",
+      "input": {
+        "samples": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "wanted": [
+          1,
+          0,
+          -1,
+          0
+        ],
+        "taps": 1
+      },
+      "expect": {
+        "taps": 1,
+        "samples": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "wanted": [
+          1,
+          0,
+          -1,
+          0
+        ],
+        "wNums": [
+          0
+        ],
+        "wDens": [
+          1
+        ],
+        "left_of": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "ahead",
+      "why": "the next sample foretold from the last two",
+      "input": {
+        "samples": [
+          1,
+          2,
+          1,
+          -1,
+          -2,
+          -1,
+          1,
+          2
+        ],
+        "wanted": [
+          2,
+          1,
+          -1,
+          -2,
+          -1,
+          1,
+          2,
+          1
+        ],
+        "taps": 2
+      },
+      "expect": {
+        "taps": 2,
+        "samples": [
+          1,
+          2,
+          1,
+          -1,
+          -2,
+          -1,
+          1,
+          2
+        ],
+        "wanted": [
+          2,
+          1,
+          -1,
+          -2,
+          -1,
+          1,
+          2,
+          1
+        ],
+        "wNums": [
+          14,
+          -11
+        ],
+        "wDens": [
+          15,
+          15
+        ],
+        "left_of": [
+          4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "silence-wanted",
+      "why": "silence is wanted: every weight is 0",
+      "input": {
+        "samples": [
+          1,
+          -2,
+          3
+        ],
+        "wanted": [
+          0,
+          0,
+          0
+        ],
+        "taps": 2
+      },
+      "expect": {
+        "taps": 2,
+        "samples": [
+          1,
+          -2,
+          3
+        ],
+        "wanted": [
+          0,
+          0,
+          0
+        ],
+        "wNums": [
+          0,
+          0
+        ],
+        "wDens": [
+          1,
+          1
+        ],
+        "left_of": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "more-taps-than-samples",
+      "why": "weights reach past the recording",
+      "input": {
+        "samples": [
+          2,
+          1
+        ],
+        "wanted": [
+          1,
+          0
+        ],
+        "taps": 3
+      },
+      "expect": {
+        "taps": 3,
+        "samples": [
+          2,
+          1
+        ],
+        "wanted": [
+          1,
+          0
+        ],
+        "wNums": [
+          42,
+          -4,
+          8
+        ],
+        "wDens": [
+          85,
+          17,
+          85
+        ],
+        "left_of": [
+          1,
+          85
+        ]
+      }
+    }
+  ]
+}

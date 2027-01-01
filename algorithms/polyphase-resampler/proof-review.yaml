@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 0b89c3a462980cd0c7f13f4040ddff00959f94c78fbb4235bd42f828ed5834d4
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  Computing one phase for each output gives exactly what writing the zeros, filtering and dropping samples
+  gives.
+open:
+  - point: A total gain of L does not give each phase a gain of 1, which constant_passes assumes.
+    why: True. The assumption stands in the theorem, and the engine gives the gain of every phase.
+  - point: Answers takes empty results, prefixes, tails and bad ratios.
+    why: True. The tests compare every output, and the contract refuses the ratios.
+  - point: K/L products for an output holds only where every phase is visited alike and the history is full.
+    why: True. The engine counts the products it makes.

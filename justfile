@@ -219,9 +219,19 @@ dsp-bench:
     CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_TARGET_DIR=target/dsp-bench cargo test --quiet --release -p algoglyph-kernels --no-default-features --features dsp-capability --lib -- --ignored --nocapture --test-threads=1 throughput
 
 [group('rust')]
+[doc('How many aircraft the Mode S receiver makes up in five minutes of noise, against a bound reckoned beforehand (CI runs it)')]
+dsp-noise:
+    cargo test --quiet --release -p algoglyph-kernels --no-default-features --features dsp-capability --locked --lib -- --ignored --nocapture --test-threads=1 long_noise
+
+[group('rust')]
 [doc('Time what MCP tools/list asks of the packages: described from the recorded schemas, and from running every example')]
 describe-bench:
     cargo test --quiet --release -p algoglyph-runtime --lib -- --ignored --nocapture --test-threads=1 describing_every_package
+
+[group('rust')]
+[doc('Time deriving a function block from its source and one checked run of it (ADR 0045)')]
+block-bench:
+    cargo test --quiet --release -p algoglyph-runtime --lib -- --ignored --nocapture --test-threads=1 deriving_and_running_a_block
 
 [group('rust')]
 [doc('Carve a maze in the terminal, with the flags of maze-rs; e.g. just maze -x 20 -y 10 -a wilson -s')]

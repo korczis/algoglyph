@@ -29,7 +29,10 @@ algoglyph-kernels = { path = "../algoglyph-kernels", default-features = false, f
 # Pinned exactly, as in algoglyph-cli: a script's language is part of the repository's contract.
 # Without its default runtime-rng: the hash seed is fixed at compile time, and the wasm32 build
 # (crates/algoglyph-lab) needs no random source from JavaScript.
-rhai = { version = "=1.27.0", default-features = false, features = ["std", "serde"] }
+rhai = { version = "=1.27.0", default-features = false, features = ["std", "serde", "internals"] }
+# The functions of src/portable.rs: the same digits natively and in wasm. Pinned exactly, because
+# another version may round another way.
+libm = "=0.2.16"
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -1,6 +1,6 @@
 ---
 id: alt-landmarks
-title: ALT (A*
+title: "ALT (A*, landmarks, triangle inequality)"
 taxonomy: graphs/shortest-paths
 status: planned
 engine: graph

@@ -3,7 +3,7 @@
 // triangles' centroids, split either by the surface area heuristic (binned, MacDonald and Booth's
 // cost model as used by Wald 2007) or at the object median of the longest axis; `none` keeps one
 // leaf, so every ray tests every triangle (brute force). A ray walks it nearer child first and
-// skips any box it misses or reaches beyond its nearest hit so far.
+// skips any box that it misses, or that begins no nearer than the hit it has when the box is tested.
 //
 // Every ray-box slab test and every ray-triangle test (Möller and Trumbore 1997) is counted in
 // `boxTests` and `triTests`: the plates' readouts and their per-frame budgets are those counts.
@@ -81,6 +81,7 @@ export class Mesh {
     this.axis = new Uint8Array(cap);
     const index = new Int32Array(n);
     for (let i = 0; i < n; i++) index[i] = i;
+    // three times each centroid: undivided, whole-number corners are cut without rounding
     const cen = new Float64Array(3 * n);
     const tb = new Float64Array(6 * n);
     const src = input.verts;
@@ -91,7 +92,7 @@ export class Mesh {
         const r = src[9 * i + 6 + a];
         tb[6 * i + a] = Math.min(p, q, r);
         tb[6 * i + 3 + a] = Math.max(p, q, r);
-        cen[3 * i + a] = (p + q + r) / 3;
+        cen[3 * i + a] = p + q + r;
       }
     }
     this.build(index, cen, tb, split, Math.max(1, Math.floor(leafSize)));
@@ -184,10 +185,9 @@ export class Mesh {
             binBox[6 * j] = Infinity; binBox[6 * j + 1] = Infinity; binBox[6 * j + 2] = Infinity;
             binBox[6 * j + 3] = -Infinity; binBox[6 * j + 4] = -Infinity; binBox[6 * j + 5] = -Infinity;
           }
-          const scale = BINS / ext[a];
           for (let k = lo; k < hi; k++) {
             const i = index[k];
-            const j = Math.min(BINS - 1, Math.floor((cen[3 * i + a] - cmin[a]) * scale));
+            const j = Math.min(BINS - 1, Math.floor((BINS * (cen[3 * i + a] - cmin[a])) / ext[a]));
             binCount[j]++;
             const o = 6 * i;
             const q = 6 * j;
@@ -234,12 +234,11 @@ export class Mesh {
         }
         ax = bestAxis;
         // partition: centroids in bins 0..bestBin go left
-        const scale = BINS / ext[ax];
         let i0 = lo;
         let i1 = hi - 1;
         while (i0 <= i1) {
           const i = index[i0];
-          const j = Math.min(BINS - 1, Math.floor((cen[3 * i + ax] - cmin[ax]) * scale));
+          const j = Math.min(BINS - 1, Math.floor((BINS * (cen[3 * i + ax] - cmin[ax])) / ext[ax]));
           if (j <= bestBin) i0++;
           else {
             index[i0] = index[i1];
@@ -275,6 +274,9 @@ export class Mesh {
     tmax: number, hit: Hit, any = false): boolean {
     if (this.n === 0) return false;
     const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
+    // a slab's near and far side follow the sign of the direction
+    const nx = ix < 0 ? 3 : 0, ny = iy < 0 ? 4 : 1, nz = iz < 0 ? 5 : 2;
+    const fx = 3 - nx, fy = 5 - ny, fz = 7 - nz;
     const box = this.box;
     const v = this.v;
     const stack = this.stack;
@@ -286,12 +288,18 @@ export class Mesh {
     // the root's own box, unless brute force is asked for
     if (!this.brute) {
       boxTests++;
-      let t0 = (box[0] - ox) * ix, t1 = (box[3] - ox) * ix;
-      let tn = t0 < t1 ? t0 : t1, tf = t0 < t1 ? t1 : t0;
-      t0 = (box[1] - oy) * iy; t1 = (box[4] - oy) * iy;
-      tn = Math.max(tn, t0 < t1 ? t0 : t1); tf = Math.min(tf, t0 < t1 ? t1 : t0);
-      t0 = (box[2] - oz) * iz; t1 = (box[5] - oz) * iz;
-      tn = Math.max(tn, t0 < t1 ? t0 : t1); tf = Math.min(tf, t0 < t1 ? t1 : t0);
+      // a ray along a plane of the box's faces gives 0 · ∞, which is NaN: no comparison with it is true, so
+      // that side bounds nothing and the face belongs to the box
+      let tn = -Infinity, tf = Infinity;
+      const nxt = (box[nx] - ox) * ix, fxt = (box[fx] - ox) * ix;
+      const nyt = (box[ny] - oy) * iy, fyt = (box[fy] - oy) * iy;
+      const nzt = (box[nz] - oz) * iz, fzt = (box[fz] - oz) * iz;
+      if (nxt > tn) tn = nxt;
+      if (nyt > tn) tn = nyt;
+      if (nzt > tn) tn = nzt;
+      if (fxt < tf) tf = fxt;
+      if (fyt < tf) tf = fyt;
+      if (fzt < tf) tf = fzt;
       if (!(tn <= tf && tf > EPS && tn < best)) {
         this.boxTests += boxTests;
         return false;
@@ -343,12 +351,18 @@ export class Mesh {
         for (let s = 0; s < 2; s++) {
           const b = 6 * (l + s);
           boxTests++;
-          let t0 = (box[b] - ox) * ix, t1 = (box[b + 3] - ox) * ix;
-          let tn = t0 < t1 ? t0 : t1, tf = t0 < t1 ? t1 : t0;
-          t0 = (box[b + 1] - oy) * iy; t1 = (box[b + 4] - oy) * iy;
-          tn = Math.max(tn, t0 < t1 ? t0 : t1); tf = Math.min(tf, t0 < t1 ? t1 : t0);
-          t0 = (box[b + 2] - oz) * iz; t1 = (box[b + 5] - oz) * iz;
-          tn = Math.max(tn, t0 < t1 ? t0 : t1); tf = Math.min(tf, t0 < t1 ? t1 : t0);
+          // a ray along a plane of the box's faces gives 0 · ∞, which is NaN: no comparison with it is true, so
+          // that side bounds nothing and the face belongs to the box
+          let tn = -Infinity, tf = Infinity;
+          const nxt = (box[b + nx] - ox) * ix, fxt = (box[b + fx] - ox) * ix;
+          const nyt = (box[b + ny] - oy) * iy, fyt = (box[b + fy] - oy) * iy;
+          const nzt = (box[b + nz] - oz) * iz, fzt = (box[b + fz] - oz) * iz;
+          if (nxt > tn) tn = nxt;
+          if (nyt > tn) tn = nyt;
+          if (nzt > tn) tn = nzt;
+          if (fxt < tf) tf = fxt;
+          if (fyt < tf) tf = fyt;
+          if (fzt < tf) tf = fzt;
           if (tn <= tf && tf > EPS && tn < best) {
             if (s === 0) nearL = tn; else nearR = tn;
           }

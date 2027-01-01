@@ -3,6 +3,7 @@
 // name, the lane of every cell and the round number, and drawn as a lane row and a timeline of
 // round boundaries. A kernel that records none draws exactly as it did before they existed.
 import { describe, expect, it } from 'vitest';
+import { chartFrames, dropPanels, panelOf, putPanel } from '../src/core/chart-panels';
 import { calm, PACING } from '../src/core/pace';
 import { GROUNDS, palette as lookupPalette } from '../src/core/palette';
 import type { Chart, Params, PlateCode, PlateContext, Stat } from '../src/core/plate';
@@ -153,6 +154,44 @@ describe('array engine: the plate of a kernel with rounds', () => {
     d.sim.draw();
     expect(new Set(d.charts.map((c) => c.title))).toEqual(new Set(['Work so far']));
     expect(d.charts[0].series.map((s) => s.name)).toContain('Rounds');
+  });
+
+  /** A page that shows the charts of one mounted run after another; how many panels each frame left. */
+  const page = () => {
+    const panels: Chart[] = [];
+    const show = (m: ReturnType<typeof mount>, frames: number): number[] => {
+      const run = chartFrames({ ready: () => true, draw: (c) => { putPanel(panels, c); }, keep: (keep) => { dropPanels(panels, keep); } });
+      return Array.from({ length: frames }, () => {
+        m.charts.length = 0;
+        m.sim.draw();
+        m.charts.forEach((c) => run.chart(c));
+        run.end();
+        return panels.length;
+      });
+    };
+    return { panels, show };
+  };
+
+  it('leaves no chart of rounds when a control changes to a run that has them on the work chart', () => {
+    const { panels, show } = page();
+    show(mount(plate, { n: 64 }), 2);
+    expect(panels.map((c) => c.title)).toEqual(['Work so far', 'Layers so far']);
+    show(mount(plate, { n: 8 }), 1);
+    expect(panels.map((c) => c.title)).toEqual(['Work so far']);
+    expect(panels[0].series.map((s) => s.name)).toContain('Layers');
+  });
+
+  it('a lab keeps its chart of rounds in place while the next size is traced and measured, and loses it with the kernels that count them', () => {
+    const lab = engine.lab('t', [
+      { info: { id: 'quicksort', title: 'Quicksort', group: 'plain' }, kernel: tsKernel('quicksort') },
+      { info: { id: 'net', title: 'Network', group: 'net' }, kernel: network(true) },
+    ]);
+    const { panels, show } = page();
+    show(mount(lab, { group: 'all', n: 32 }), 20);
+    expect(panels.map(panelOf)).toEqual(['main', 'rounds']);
+    expect(new Set(show(mount(lab, { group: 'all', n: 64 }), 20))).toEqual(new Set([2]));
+    show(mount(lab, { group: 'plain', n: 64 }), 20);
+    expect(panels.map(panelOf)).toEqual(['main']);
   });
 
   it('a lab measures each kernel\'s rounds as n grows, on a chart of their own', () => {

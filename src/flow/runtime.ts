@@ -5,7 +5,7 @@
 // is not run again, and one change re-runs exactly the nodes downstream of it. A newer run
 // aborts the older one, and a result that arrives after it was superseded is dropped.
 import { check, type Diag, type GraphDoc, type NodeInstance } from './graph';
-import { Wait, type Outputs, type Registry } from './node';
+import { defOf, Wait, type Outputs, type Registry } from './node';
 import { typeOf, unify, type Value } from './types';
 
 export type Status = 'done' | 'waiting' | 'blocked' | 'error';
@@ -84,7 +84,7 @@ export class Runtime {
     }
     for (const id of c.order) {
       const n = byId.get(id) as NodeInstance;
-      const d = this.reg.get(n.type);
+      const d = defOf(this.reg, n);
       if (!d) continue;
       const edges = into.get(id) ?? [];
       const inputs: Record<string, Value | undefined> = {};

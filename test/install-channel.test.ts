@@ -247,6 +247,16 @@ describe('install channel: the line, end to end', () => {
     expect(run.stdout).not.toContain('is connected');
   });
 
+  it('registers from a folder Claude Code does not trust, and does not say it is connected', async () => {
+    const { run, calls } = await attempt({ ...files, [LAB_URL]: LAB }, true, '', 'bin', '- Not checked (folder not trusted)');
+    expect(run.stderr).toBe('');
+    expect(run.status).toBe(0);
+    expect(calls).toContain('mcp add -s user algoglyph --');
+    expect(run.stdout).toContain('passed its self-test');
+    expect(run.stdout).toContain('claude mcp get algoglyph');
+    expect(run.stdout).not.toContain('is connected');
+  });
+
   it('prints the configuration to add by hand when there is no claude command', async () => {
     const { run, data } = await attempt({ ...files, [LAB_URL]: LAB }, false);
     expect(run.status).toBe(0);

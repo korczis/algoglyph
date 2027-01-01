@@ -1,0 +1,609 @@
+# The Czech of the catalogue (rule project.bilingual-site): one unit per id; `of` is the fingerprint of
+# the English title and summary it translates. A changed English text makes its unit stale.
+schema: algoglyph.site-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+units:
+  aligned-cluster-analysis:
+    title: Aligned cluster analysis (ACA)
+    summary: Segmentuje a shlukuje pohyb současně; podobnost úseků měří jádrem s borcením času.
+    of: sha256:53edbdaa24fe8476
+  allan-variance:
+    title: Allanův rozptyl
+    summary: Vynáší rozptyl průměrů úseků proti době průměrování a odliší náhodnou procházku úhlu, nestabilitu biasu a lineární drift rychlosti.
+    of: sha256:53af3d2eb684bdbc
+  aminian-gyro-gait:
+    title: Fáze chůze z gyroskopů na bérci
+    summary: Z úhlové rychlosti bérce filtrované vlnkami odečte počáteční a koncový kontakt a získá časoprostorové parametry chůze.
+    of: sha256:4a0023fbbf6d84ff
+  analytic-limb-ik:
+    title: Analytická inverzní kinematika dvoukostní končetiny
+    summary: Řeší paži nebo nohu v uzavřeném tvaru kosinovou větou, s úhlem natočení pro loket nebo koleno.
+    of: sha256:77b171105a47933c
+  associative-embedding:
+    title: Asociativní vnoření
+    summary: Přiřadí každému nalezenému kloubu číselnou značku a klouby s blízkými značkami seskupí do jednotlivých osob.
+    of: sha256:cac2736ed9f45399
+  bao-intille-activity-features:
+    title: Rozpoznávání činností z příznaků zrychlení v oknech
+    summary: Klasifikuje činnosti podle průměru, energie, entropie a korelace v klouzavých oknech zrychlení.
+    of: sha256:22919d5bb7a2737b
+  blazepose:
+    title: BlazePose
+    summary: Úsporný detektor se sledováním, který na telefonu v reálném čase regresí určuje 33 význačných bodů těla.
+    of: sha256:8bbcdf5de6cfd387
+  bundle-adjustment:
+    title: Svazkové vyrovnání (bundle adjustment)
+    summary: Společně zpřesňuje parametry kamer a 3D body řídkými nelineárními nejmenšími čtverci reprojekční chyby.
+    of: sha256:03b6c232378ab513
+  bytetrack:
+    title: ByteTrack
+    summary: Sledování více objektů, které detekce s nízkou jistotou nezahazuje, ale páruje ve druhém průchodu, a tak znovu najde zakryté osoby.
+    of: sha256:59732b0e619eb1a0
+  centre-of-percussion:
+    title: Střed úderu
+    summary: Bod nárazu na švihaném nástroji, při němž se do osy otáčení ani do rukou nepřenáší žádný reakční impuls.
+    of: sha256:284fe4e56a54a55a
+  complementary-filter:
+    title: Komplementární filtr
+    summary: Integrovaný úhel z gyroskopu projde horní propustí, náklon z akcelerometru dolní propustí a oba se sečtou.
+    of: sha256:a862448eda3de211
+  computed-muscle-control:
+    title: Vypočtené svalové řízení
+    summary: Najde svalové excitace, s nimiž dopředná simulace sleduje naměřenou kinematiku; spojuje zpětnou vazbu a statickou optimalizaci.
+    of: sha256:3dc55ef84b22fa15
+  condensation-tracker:
+    title: Částicové sledování CONDENSATION
+    summary: Při sledování obrysu posouvá váženou množinu částic podle modelu pohybu a převažuje ji věrohodností obrazu.
+    of: sha256:e4765174967daa02
+  constant-velocity-kalman:
+    title: Kalmanovo sledování s konstantní rychlostí
+    summary: Sleduje význačný bod jako stav s konstantní rychlostí a váží předpověď a měření podle jejich kovariancí.
+    of: sha256:b333e815e32dca89
+  continuous-relative-phase:
+    title: Spojitá relativní fáze
+    summary: Porovnává fázové úhly dvou segmentů z jejich fázových portrétů úhel–rychlost a vyčísluje tak koordinaci během cyklu.
+    of: sha256:c1281722bd6de34e
+  convolutional-pose-machines:
+    title: Convolutional pose machines
+    summary: Zpřesňuje mapy věrohodnosti poloh kloubů v po sobě jdoucích stupních CNN, z nichž každý vidí mapy předchozího stupně.
+    of: sha256:847148e1e88157c2
+  curve-registration:
+    title: Registrace funkcionálních křivek
+    summary: Zarovná opakované pohybové křivky hladkými funkcemi borcení času, než se zprůměrují nebo porovnají.
+    of: sha256:a4d80835e488e19c
+  cyclic-coordinate-descent-ik:
+    title: Inverzní kinematika cyklickým souřadnicovým sestupem
+    summary: Otáčí vždy jeden kloub, od koncového efektoru dovnitř, aby zbytek řetězce mířil na cíl.
+    of: sha256:35e316ec5972e5e9
+  damped-least-squares-ik:
+    title: Inverzní kinematika tlumenými nejmenšími čtverci
+    summary: Přidá k pseudoinverzi tlumicí člen, aby rychlosti kloubů zůstaly omezené i poblíž singulárních poloh.
+    of: sha256:3cf2cfad1fe260c3
+  dark-heatmap-decoding:
+    title: Dekódování teplotní mapy s ohledem na rozdělení
+    summary: Určí polohy kloubů z teplotní mapy se subpixelovou přesností Taylorovým rozvojem jejího logaritmu v okolí maxima.
+    of: sha256:efa5cc1cf7169b6c
+  de-leva-inertia-parameters:
+    title: De Levovy setrvačné parametry segmentů
+    summary: Přepočítává Zatsiorského–Seluyanovova setrvačná data živých osob na standardní středy kloubů pro muže a ženy.
+    of: sha256:ebb85f7c27289db2
+  deep-marker-labelling:
+    title: Hluboké označování markerů
+    summary: Přiřazuje popisky neurčeným optickým markerům neuronovou sítí trénovanou na syntetických konfiguracích markerů.
+    of: sha256:658df8ea6c2eabdf
+  deep-sort:
+    title: Deep SORT
+    summary: Doplňuje párování v algoritmu SORT o vektorový popis vzhledu, takže identity přetrvají i zákryty.
+    of: sha256:094d06d3bb10fff0
+  deepconvlstm:
+    title: DeepConvLSTM
+    summary: Konvoluce přes kanály senzorů a po nich vrstvy LSTM rozpoznávají činnosti ze surových dat nositelných senzorů.
+    of: sha256:1b679f522a94ca91
+  dempster-segment-parameters:
+    title: Dempsterovy parametry segmentů
+    summary: Z dat z kadáverů udává pro každý segment těla podíl hmotnosti, polohu těžiště a poloměr setrvačnosti.
+    of: sha256:3da90a1c53fad1ff
+  denavit-hartenberg:
+    title: Denavitovy–Hartenbergovy parametry
+    summary: Popíše každý článek řetězce délkou, zkroucením, odsazením a úhlem, takže přímá kinematika je součinem standardních transformací.
+    of: sha256:124701e2146c574f
+  derivative-dtw:
+    title: Derivační dynamické borcení času
+    summary: Bortí posloupnosti podle místních sklonů místo hodnot, takže zarovnání sleduje tvar, a ne posun.
+    of: sha256:dc2a7f0a0c58411a
+  dlt-triangulation:
+    title: Přímá lineární transformace (DLT)
+    summary: Zkalibruje každou kameru jedenácti lineárními parametry a rekonstruuje 3D polohy markerů ze dvou nebo více pohledů.
+    of: sha256:f075303db0624dce
+  dollar-one-recognizer:
+    title: Rozpoznávač gest $1
+    summary: Tah převzorkuje, otočí, přeškáluje a porovná se šablonami podle průměrné vzdálenosti bodů.
+    of: sha256:ce7b831712a078d2
+  dual-quaternion-skinning:
+    title: Skinning duálními kvaterniony
+    summary: Míchá transformace kostí jako duální kvaterniony, a tím předchází zaškrcení sítě při zkrutu, kterým trpí lineární míchání.
+    of: sha256:3a9d359ec284ec92
+  dynamic-movement-primitives:
+    title: Dynamická pohybová primitiva
+    summary: Stabilní soustava pružiny a tlumiče s naučeným budicím členem reprodukuje a zobecňuje předvedený pohyb.
+    of: sha256:c76c07ae30379c9b
+  dynamic-time-warping:
+    title: Dynamické borcení času
+    summary: "Přímý úder hodnocený proti trenérově šabloně bez ohledu na tempo: dynamické borcení času spáruje každý snímek pokusu s odpovídajícím snímkem šablony, takže pomalý nebo nerovnoměrný úder správného tvaru dostane dobré skóre a rychlý, který skončí předčasně, špatné."
+    of: sha256:1bc8d8627b3c9759
+  effective-mass-punch:
+    title: Efektivní hmotnost úderu
+    summary: Odhadne hmotnost, která se uplatní při úderu, z naměřeného impulsu a změny rychlosti pěsti při nárazu.
+    of: sha256:b6f238cfe7841286
+  emg-linear-envelope:
+    title: Lineární obálka EMG
+    summary: Povrchové EMG projde pásmovou propustí, usměrněním a dolní propustí a odhadne svalovou aktivaci v čase.
+    of: sha256:ce8b8c362fe149a3
+  enmo:
+    title: Eukleidovská norma minus jedna (ENMO)
+    summary: Od velikosti zrychlení odečte 1 g a záporné hodnoty nahradí nulou; výsledek je mírou pohybové aktivity.
+    of: sha256:ee37046dfb99bace
+  epnp:
+    title: Póza kamery metodou EPnP
+    summary: Určí pózu kamery z n známých 3D bodů a jejich obrazů v čase O(n) pomocí čtyř virtuálních řídicích bodů.
+    of: sha256:8ad5d642db79b71f
+  error-state-kalman:
+    title: Kalmanův filtr chybového stavu
+    summary: Nominální stav integruje přímo a filtruje jen malý chybový stav, takže úloha s kvaternionem zůstává dobře podmíněná.
+    of: sha256:d98b2e4635fa2a5e
+  ex-gaussian-reaction-time:
+    title: Ex-gaussovské rozdělení reakčních časů
+    summary: Prokládá reakční časy normálním rozdělením s exponenciálním chvostem a odděluje obvyklou rychlost od občasných pomalých odpovědí.
+    of: sha256:c07ab1de0bde6070
+  extrapolated-centre-of-mass:
+    title: Extrapolované těžiště
+    summary: K poloze těžiště přičte rychlost dělenou kmitočtem kyvadla; vzdálenost výsledku od okraje opěrné báze je rezerva stability.
+    of: sha256:f67b69dce5ae7e11
+  fabrik:
+    title: FABRIK
+    summary: Řeší řetězec posouváním kloubů po přímkách ve střídavých zpětných a dopředných průchodech, bez úhlů a matic.
+    of: sha256:1e36506dd978b1ca
+  finite-helical-axis:
+    title: Konečná šroubová osa
+    summary: Popíše přemístění segmentu mezi dvěma polohami jako otočení kolem jedné šroubové osy a posunutí podél ní.
+    of: sha256:1b56a0292cb5c3c5
+  foot-velocity-gait-events:
+    title: Algoritmus rychlosti chodidla
+    summary: Najde dopad paty a odraz špičky z vrcholů a minim svislé rychlosti středu chodidla.
+    of: sha256:6c74a7178a5356b6
+  footskate-cleanup:
+    title: Odstranění klouzání chodidel
+    summary: Odstraní klouzání chodidel tím, že ukotví zjištěné kontakty a upraví inverzní kinematiku nohou a polohu kořene.
+    of: sha256:a274030ecd17e5bb
+  force-plate-centre-of-pressure:
+    title: Působiště reakce podložky (COP) ze silové plošiny
+    summary: Spočítá, kde působí reakční síla podložky, ze silových a momentových kanálů plošiny.
+    of: sha256:34236bc4c081e3be
+  forward-kinematics-of-a-limb:
+    title: Přímá kinematika končetiny
+    summary: "Dvoučlánková paže v rovině, tedy rameno, nadloktí, loket a předloktí: poloha zápěstí je součet vektorů obou článků, z nichž každý je otočen o součet kloubních úhlů až k němu, a ukázka tento součet kreslí, jak se úhly mění."
+    of: sha256:5d80eecc076db096
+  gadd-severity-index:
+    title: Gaddův index závažnosti
+    summary: Integruje zrychlení hlavy umocněné na 2,5 přes dobu nárazového pulsu jako ukazatel rizika zranění.
+    of: sha256:efd83b5152136b6e
+  gait-deviation-index:
+    title: Index odchylky chůze (GDI)
+    summary: Hodnotí chůzi pacienta vzdáleností od typické chůze v prostoru příznaků sestaveném singulárním rozkladem.
+    of: sha256:fb1fc0b6bfdc2bb6
+  gait-profile-score:
+    title: Skóre profilu chůze (GPS)
+    summary: Efektivní hodnota (RMS) rozdílu mezi devíti klíčovými kinematickými křivkami pacienta a typickým průměrem za cyklus chůze.
+    of: sha256:1a47d2a65380d4ba
+  gamage-lasenby-sphere-fit:
+    title: Střed kloubu proložením koule nejmenšími čtverci
+    summary: Odhadne střed kulového kloubu jako bod, od něhož si všechny markery pohyblivého segmentu udržují stálou vzdálenost.
+    of: sha256:847e0d3e859b509b
+  gcvspl-smoothing:
+    title: Vyhlazení splajnem se zobecněnou křížovou validací
+    summary: Vyhladí a zderivuje trajektorii splajnem, jehož váhu vyhlazení volí zobecněná křížová validace.
+    of: sha256:e3b44743f585f45a
+  global-optimisation-bone-pose:
+    title: Globální optimalizace s kloubními vazbami
+    summary: Přizpůsobí kožním markerům všechny segmenty propojeného modelu najednou, s vazbami v kloubech, místo segment po segmentu.
+    of: sha256:da8716868baeb3bc
+  grood-suntay-jcs:
+    title: Groodův–Suntayův kloubní souřadný systém
+    summary: Vyjádří rotace kolena kolem flekční osy pevné v těle, plovoucí osy a podélné osy, což dává klinicky srozumitelné úhly.
+    of: sha256:8dfcb67a8a0ece3b
+  hampel-filter:
+    title: Hampelův filtr odlehlých hodnot
+    summary: Nahradí vzorky vzdálené od klouzavého mediánu o více než několik mediánových absolutních odchylek, a odstraní tak skoky sledovaných bodů.
+    of: sha256:679e86e458cab871
+  harmonic-ratio:
+    title: Poměr harmonických složek chůze
+    summary: Dělí sudé harmonické složky zrychlení trupu lichými v rámci dvojkroku a hodnotí tak symetrii a plynulost jednotlivých kroků.
+    of: sha256:d79648ec306dbdc6
+  harrington-hip-centre:
+    title: Regresní střed kyčelního kloubu podle Harringtonové
+    summary: Předpoví střed kyčelního kloubu z šířky a hloubky pánve a délky nohy pomocí regresních rovnic.
+    of: sha256:1946b5a85ccf57cd
+  head-injury-criterion:
+    title: Kritérium poranění hlavy (HIC)
+    summary: Hodnotí zrychlení hlavy v nejhorším časovém okně součinem délky okna a středního zrychlení umocněného na 2,5.
+    of: sha256:785bc436a856cfba
+  hick-hyman-law:
+    title: Hickův–Hymanův zákon
+    summary: Reakční čas při volbě roste lineárně s informací, tedy s log2 počtu stejně pravděpodobných možností.
+    of: sha256:3582eb4b07095cfa
+  hill-muscle-model:
+    title: Svalový model Hillova typu
+    summary: Modeluje svalovou sílu z aktivace, křivek síla–délka a síla–rychlost a ze sériově zapojené pružné šlachy.
+    of: sha256:cbc3a824b00f63af
+  hmm-activity-segmentation:
+    title: Segmentace činností skrytým Markovovým modelem
+    summary: Každému snímku přiřadí činnost Viterbiho dekódováním skrytého Markovova modelu nad pozorovanými příznaky.
+    of: sha256:e274f4d13c4dc142
+  hrnet-pose:
+    title: HRNet
+    summary: Udržuje větev s vysokým rozlišením v celé síti a vyměňuje si informace s větvemi o nižším rozlišení.
+    of: sha256:0a1f11d8fc3ae76e
+  hunt-crossley-contact:
+    title: Huntův–Crossleyův model kontaktu
+    summary: Nelineární pružina s tlumením závislým na stlačení modeluje nárazovou sílu a ztrátu energie bez skoku síly v okamžiku dotyku.
+    of: sha256:e0c0c00122ab0405
+  imu-joint-axis-identification:
+    title: Určení osy kloubu z IMU
+    summary: Najde osu pantového kloubu v soustavě každého senzoru z kinematické vazby mezi úhlovými rychlostmi dvou IMU.
+    of: sha256:9c7ff8ce33e5fc3d
+  induced-acceleration-analysis:
+    title: Analýza indukovaných zrychlení
+    summary: Pomocí pohybových rovnic rozloží zrychlení těla na části, které způsobuje každý sval nebo kloubní moment.
+    of: sha256:bc5c1eeb7abd74fd
+  inertialization:
+    title: Inercializace
+    summary: Přejde na novou animaci tak, že rozdíl póz nechá odeznít podle polynomu, aniž by dál vyhodnocovala starý klip.
+    of: sha256:38ec0bc28c993ff8
+  integral-pose-regression:
+    title: Integrální regrese pózy
+    summary: Za polohu kloubu bere střední hodnotu teplotní mapy normalizované funkcí softmax, tedy diferencovatelný soft-argmax.
+    of: sha256:30d6dcaa9789e99b
+  interacting-multiple-model:
+    title: Filtr s více interagujícími modely (IMM)
+    summary: Banka Kalmanových filtrů pro různé modely pohybu, v každém kroku míchaných podle markovských pravděpodobností přepnutí, sleduje manévrující cíle.
+    of: sha256:b70a6892cff3551f
+  inverse-kinetics:
+    title: Inverzní kinetika
+    summary: Rozšiřuje inverzní kinematiku o úlohu pro těžiště, takže postoj celého těla dosáhne cíle a zůstane v rovnováze.
+    of: sha256:3b59bb4ba509241e
+  jacobian-transpose-ik:
+    title: Inverzní kinematika transponovaným jakobiánem
+    summary: Mění kloubní úhly o transponovaný jakobián krát chybu koncového efektoru, což je gradientní krok.
+    of: sha256:94b36502e701bf9a
+  joint-angle:
+    title: Kloubní úhel ze tří zašuměných bodů
+    summary: "Úhel v lokti měřený snímek po snímku ze tří sledovaných bodů, z nichž každý nese několik pixelů šumu: co šum s úhlem udělá, proč se natažená paže nikdy nezměří jako rovná a proč tělo odvrácené od kamery dá úplně jiný úhel."
+    of: sha256:f75439a39db1f66f
+  joint-power-and-work:
+    title: Výkon a práce v kloubu
+    summary: Násobí výsledný kloubní moment úhlovou rychlostí kloubu a ukáže, kde energie vzniká a kde se pohlcuje.
+    of: sha256:fe21cae35058f847
+  jump-height-impulse:
+    title: Výška výskoku z impulzu a hybnosti
+    summary: Integrací výsledné svislé síly získá odrazovou rychlost a převede ji na výšku výskoku, přesněji než z doby letu.
+    of: sha256:61f2063c1863fa2f
+  kalman-smoothing-gap-filling:
+    title: Doplňování mezer nízkorozměrným Kalmanovým vyhlazováním
+    summary: Vyplní mezery v záznamu markerů Kalmanovým vyhlazováním v nízkorozměrném prostoru PCA celé sady markerů.
+    of: sha256:d4986392e497e02a
+  kinetic-chain:
+    title: Kinetický řetězec úderu
+    summary: Přímý úder jako řetězec čtyř těles při pohledu shora (pánev, trup, paže, předloktí s pěstí), kde každým kloubem otáčí sval, který se zapne ve svém vlastním okamžiku. Zapínají-li se svaly od boků směrem ven ve správném rytmu, vrhnou pěst o 30 % rychleji, než když se zapnou všechny najednou; ve špatném pořadí nebo ve špatném rytmu ji vrhnou pomaleji.
+    of: sha256:9a3c4dd03954d9f8
+  landmark-filters:
+    title: Srovnání filtrů sledovaného bodu
+    summary: "Jeden záznam direktů, jak kamera sleduje zápěstí, vyčištěný čtyřmi způsoby vedle sebe (surové vzorky, exponenciální klouzavý průměr, filtr One Euro a Kalmanův filtr s konstantní rychlostí). U každého se měří to, co potřebuje trenér: jak stabilně drží v klidu, s jakým zpožděním sleduje úder a jakou část jeho rychlosti ukáže."
+    of: sha256:3708d6c565b61ed2
+  levenberg-marquardt-ik:
+    title: Levenbergova–Marquardtova inverzní kinematika
+    summary: Řeší inverzní kinematiku jako nelineární nejmenší čtverce s tlumením závislým na chybě, které konverguje i pro nedosažitelné cíle.
+    of: sha256:c93f87ac3b7f4edd
+  lifting-2d-to-3d:
+    title: Převod 2D klíčových bodů do 3D
+    summary: Malá plně propojená síť zobrazuje nalezené 2D klouby na jejich polohy ve 3D.
+    of: sha256:86a1373f77dd70e0
+  linear-blend-skinning:
+    title: Lineární skinning
+    summary: Deformuje síť tak, že transformaci každého vrcholu složí jako vážený průměr transformací kostí, které na něj působí.
+    of: sha256:a92db34d37eaa989
+  log-dimensionless-jerk:
+    title: Logaritmus bezrozměrného ryvu
+    summary: Integruje kvadrát ryvu normovaný dobou trvání a amplitudou a jeho logaritmus bere jako skóre plynulosti.
+    of: sha256:5147f1143965ebb0
+  lucas-kanade-flow:
+    title: Lucasův–Kanadeho optický tok
+    summary: Sleduje bod mezi snímky tak, že najde posunutí, které nejlépe vysvětluje změny jasu v malém okně.
+    of: sha256:f6d1df3d270d10bc
+  madgwick-filter:
+    title: Madgwickův orientační filtr
+    summary: Opravuje kvaterniony integrované z gyroskopu krokem gradientního sestupu směrem ke gravitaci a magnetickému severu.
+    of: sha256:bea80538a87fc795
+  magnetometer-ellipsoid-calibration:
+    title: Elipsoidová kalibrace magnetometru
+    summary: Proloží údaje otáčeného magnetometru elipsoidem a odstraní posun od tvrdého železa i zkreslení od měkkého železa.
+    of: sha256:0752af9a925550ce
+  mahony-filter:
+    title: Mahonyho nelineární komplementární filtr
+    summary: Chybu danou vektorovým součinem měřené a předpovězené gravitace vrací přes PI zesílení do úhlové rychlosti z gyroskopu.
+    of: sha256:35c28ab8193db805
+  manipulability-ellipsoid:
+    title: Elipsoid manipulovatelnosti
+    summary: Ze singulárních čísel jakobiánu ukáže, jak snadno se konec končetiny může pohybovat v každém směru.
+    of: sha256:d7d9432908d70544
+  minimum-jerk-trajectory:
+    title: Trajektorie s minimálním ryvem
+    summary: Dráha pátého stupně mezi dvěma body, která minimalizuje integrál čtverce ryvu a odpovídá pohybu lidské ruky k cíli.
+    of: sha256:7f23741206046328
+  motion-graphs:
+    title: Pohybové grafy
+    summary: Propojí podobné snímky zaznamenaných klipů do grafu, jehož sledy jsou nové plynulé pohyby.
+    of: sha256:2504a8a0a0febaca
+  motion-history-image:
+    title: Obraz historie pohybu
+    summary: Zakóduje nedávný pohyb do obrazu, jehož jas slábne s časem od posledního pohybu v daném pixelu.
+    of: sha256:dca4897fa6cc08c8
+  motion-matching:
+    title: Motion matching
+    summary: Každých několik snímků vyhledá v databázi pohybů pózu a budoucí trajektorii nejbližší současnému stavu a cíli.
+    of: sha256:d3c6fd2fb50f3d8a
+  motion-warping:
+    title: Deformace pohybu (motion warping)
+    summary: Upraví zaznamenaný klip hladkými křivkami posunutí procházejícími novými klíčovými snímky a zachová jeho detaily.
+    of: sha256:427ffbc724aaae44
+  mpjpe:
+    title: Střední chyba polohy kloubu (MPJPE)
+    summary: Průměruje eukleidovskou vzdálenost předpovězených a skutečných 3D kloubů po ztotožnění kořenového kloubu.
+    of: sha256:8eb0980703f25fbf
+  ms-tcn:
+    title: Vícestupňová časová konvoluční síť (MS-TCN)
+    summary: Navrstvené dilatované časové konvoluce zpřesňují značky akcí po snímcích při časové segmentaci akcí.
+    of: sha256:3d9c8db0744eb67b
+  newton-euler-inverse-dynamics:
+    title: Newtonova–Eulerova inverzní dynamika
+    summary: Postupuje od reakční síly podložky končetinou vzhůru, segment po segmentu, k výsledným silám a momentům v kloubech.
+    of: sha256:489736a605f5fab8
+  normalised-eight-point:
+    title: Normalizovaný osmibodový algoritmus
+    summary: Po normalizaci souřadnic lineárně odhadne fundamentální matici mezi dvěma pohledy z osmi korespondencí.
+    of: sha256:4ddaf77b4e7703dc
+  object-keypoint-similarity:
+    title: Podobnost klíčových bodů objektu (OKS)
+    summary: Hodnotí předpovězenou kostru gaussovským poklesem podle chyb kloubů, škálovaným velikostí objektu a tolerancí každého kloubu.
+    of: sha256:8d2ca688a1fd0ab4
+  obrien-skeleton-estimation:
+    title: Odhad kostry z pohybových dat
+    summary: Z relativního pohybu sledovaných segmentů určí polohy kloubů a topologii kostry.
+    of: sha256:5117cc05f52adf37
+  openpose-part-affinity-fields:
+    title: Pole příslušnosti částí těla v OpenPose
+    summary: Předpoví teplotní mapy kloubů a směrová pole končetin a poté bipartitním párováním sestaví kostry více osob.
+    of: sha256:5a0179815a80f1e8
+  pca-gap-filling:
+    title: Doplnění mezer pomocí PCA
+    summary: Rekonstruuje chybějící značky z hlavních komponent koordinace všech značek na těle.
+    of: sha256:8ce72abdad39389d
+  pedometer-peak-detection:
+    title: Krokoměr detekcí špiček
+    summary: Počítá kroky ve špičkách filtrované velikosti zrychlení s dynamickým prahem a časovým oknem.
+    of: sha256:1fe3fbc2b4428538
+  phase-functioned-neural-network:
+    title: Neuronová síť s fázovou funkcí
+    summary: Síť, jejíž váhy se cyklicky mění s fází kroku, vytváří chůzi a běh postavy podle ovládání uživatelem.
+    of: sha256:d6ddbfcedeb46e93
+  pictorial-structures:
+    title: Pictorial structures
+    summary: Modeluje tělo jako části spojené pružinami do stromu a nejlepší konfiguraci najde dynamickým programováním se vzdálenostní transformací.
+    of: sha256:5db8c17b29d56d59
+  point-cluster-technique:
+    title: Technika shluku bodů
+    summary: Přiděluje váhy shluku kožních markerů tak, aby zdánlivá deformace shluku byla co nejmenší, a omezuje artefakt měkkých tkání.
+    of: sha256:b471015fdf7c4f7e
+  postural-sway-measures:
+    title: Míry posturálních výchylek
+    summary: Shrnuje kolísání působiště reakce podložky délkou dráhy, střední rychlostí, plochou 95% elipsy a kmitočtovým obsahem.
+    of: sha256:10aa1881a06739a4
+  procrustes-pose-alignment:
+    title: Prokrustovské zarovnání póz
+    summary: Před měřením rozdílu dvou koster odstraní posunutí, otočení a měřítko mezi nimi.
+    of: sha256:fa8c710d25c1beaa
+  product-of-exponentials:
+    title: Součin exponenciál
+    summary: Zapíše přímou kinematiku jako součin maticových exponenciál kloubních twistů, bez soustav pro jednotlivé články.
+    of: sha256:a1cf21243a9e31e9
+  punch-impulse:
+    title: Úder jako impuls a kontakt
+    summary: "Dopad úderu zpomaleně: pěst a volný cíl jako dvě tělesa, rukavice a tkáň mezi nimi jako pružina a tlumič a kamera, která se snaží vyčíst sílu z poloh, jež vidí. Simulace se ověřuje proti svým řešením v uzavřeném tvaru, kamera proti simulaci."
+    of: sha256:a40d19ff6a7d3762
+  quaternion-ekf-orientation:
+    title: Kvaternionový rozšířený Kalmanův filtr
+    summary: Odhaduje orientaci a biasy senzorů filtrem EKF, jehož stav obsahuje kvaternion a aktualizuje se podle gravitace a magnetického pole.
+    of: sha256:b87c52146bb63c2a
+  quest-attitude:
+    title: QUEST
+    summary: "Řeší úlohu Wahbové: hledá optimální kvaternion z mnoha vážených vektorových pozorování."
+    of: sha256:f8f5eaea69ab3405
+  rate-of-force-development:
+    title: Rychlost nárůstu síly
+    summary: Sklon průběhu síly v prvních desítkách milisekund výbušného stahu, odečtený z křivky závislosti síly na čase.
+    of: sha256:86f50123b3a7c89f
+  reaction-time:
+    title: Reakční čas přes kameru
+    summary: "Cvičení na výběrovou reakci tak, jak ho vede kamerový trenažér: rozsvítí se jeden z N cílů, sportovec udeří a detektor sledující rychlost zápěstí rozhodne, kdy úder začal. Série se losuje ze známého Hickova zákona, takže ukázka dokáže říci, kolik z naměřeného je sportovec a kolik samo měření."
+    of: sha256:efdc6ec8995c0161
+  rep-counting:
+    title: Počítání opakování s hysterezí
+    summary: "Kliky počítané z úhlu v lokti, který hlásí kamera, dvěma počítadly nad týmiž vzorky: jedno započte každý pokles pod jedinou mez, druhé je Schmittův klopný obvod, dvě meze a stav, a započte každé opakování jednou, ať úhel kolísá jakkoli."
+    of: sha256:ced50a6691d3ccf2
+  resolved-motion-rate-control:
+    title: Řízení rozloženou rychlostí pohybu (RMRC)
+    summary: Převede požadovanou rychlost koncového efektoru na rychlosti kloubů pseudoinverzí jakobiánu.
+    of: sha256:605f7962ab41bf64
+  rigid-body-gap-filling:
+    title: Doplnění mezer podle tuhého tělesa
+    summary: Rekonstruuje chybějící značku ze tří viditelných značek na témže segmentu, o němž se předpokládá, že je tuhý.
+    of: sha256:18fe117c9e733b6c
+  sakoe-chiba-band:
+    title: Pás Sakoe–Chiba
+    summary: Omezí cestu DTW na pás kolem diagonály, čímž zabrání patologickému borcení a sníží výpočetní cenu.
+    of: sha256:a65e78db648a84e0
+  sara-joint-axis:
+    title: Osa kloubu metodou SARA
+    summary: Odhadne osu pantu pevnou v obou pohyblivých segmentech z nulového prostoru soustavy složené z rotací.
+    of: sha256:0fe220ddfcdee704
+  score-joint-centre:
+    title: Střed kloubu metodou SCoRE
+    summary: Najde nejmenšími čtverci střed otáčení pevný v obou sousedních segmentech, aniž by kterýkoli z nich pokládal za nehybný.
+    of: sha256:0fbc799b1bcd5f11
+  selectively-damped-least-squares:
+    title: Selektivně tlumené nejmenší čtverce
+    summary: Tlumí každý singulární směr jakobiánu zvlášť podle toho, jak moc by pohnul koncovým efektorem.
+    of: sha256:781a5cfb4f8b5f20
+  shock-attenuation:
+    title: Útlum nárazu
+    summary: Porovnává nárazové zrychlení na bérci a na hlavě a měří tak, jakou část nárazu při došlapu tělo pohltí.
+    of: sha256:58fd79031e2e5169
+  slerp:
+    title: Sférická lineární interpolace
+    summary: Interpoluje mezi dvěma rotacemi po hlavní kružnici jednotkových kvaternionů s konstantní úhlovou rychlostí.
+    of: sha256:c61715ca121c35f3
+  smplify:
+    title: SMPLify
+    summary: Přizpůsobí model těla SMPL 2D kloubům minimalizací reprojekční chyby s apriorními rozděleními pózy a tvaru.
+    of: sha256:293b3c9ff048f2ec
+  soft-dtw:
+    title: Soft-DTW
+    summary: Nahradí minimum v DTW měkkým minimem, takže cena zarovnání je diferencovatelná a použitelná jako ztrátová funkce.
+    of: sha256:d6a92a8dc5f7e083
+  sort-tracker:
+    title: Sledování více osob algoritmem SORT
+    summary: Snímek po snímku přiřazuje detekce ke stopám předpovězeným Kalmanovým filtrem podle IoU a maďarského algoritmu.
+    of: sha256:8067027cfd6c1022
+  spacetime-constraints:
+    title: Časoprostorová omezení
+    summary: Vytvoří pohyb optimalizací trajektorie na nejmenší úsilí při dodržení fyzikálních zákonů a omezení póz v čase.
+    of: sha256:006c5ab3e0bef9f6
+  spacetime-retargeting:
+    title: Časoprostorový přenos pohybu
+    summary: Přizpůsobí pohyb postavě jiných rozměrů tím, že řeší celý klip najednou při kinematických omezeních.
+    of: sha256:fd96324efed909ba
+  sparc-smoothness:
+    title: Plynulost podle délky oblouku spektra (SPARC)
+    summary: Hodnotí plynulost pohybu délkou oblouku normovaného spektra rychlosti až po adaptivní mezní kmitočet.
+    of: sha256:f4a03263e6ffde4d
+  spm1d:
+    title: Jednorozměrné statistické parametrické mapování
+    summary: Testuje rozdíly mezi celými pohybovými křivkami pomocí teorie náhodných polí místo výběru jednotlivých špiček.
+    of: sha256:893d0510cccddb82
+  spring-mass-running:
+    title: Model běhu pružina–hmota
+    summary: Modeluje běh a poskoky jako hmotný bod odrážející se na nehmotné lineární pružině místo nohy.
+    of: sha256:bf72359e743fee94
+  st-gcn:
+    title: Prostorově-časová grafová konvoluce
+    summary: Provádí konvoluci v prostoru po grafu kostry a v čase přes snímky, aby rozpoznala akce z posloupností kloubů.
+    of: sha256:708456b39444ca32
+  stabilogram-diffusion:
+    title: Difuzní analýza stabilogramu
+    summary: Chápe pohyb působiště reakce podložky jako náhodnou procházku a ze střední kvadratické výchylky vyčte krátkodobé a dlouhodobé řízení.
+    of: sha256:0a4c6169d46fcd65
+  stacked-hourglass:
+    title: Síť stacked hourglass
+    summary: Opakované moduly zdola nahoru a shora dolů s průběžným učením na mezivýstupech předpovídají teplotní mapu každého kloubu.
+    of: sha256:963ac2cc63337346
+  static-optimisation:
+    title: Statická optimalizace svalových sil
+    summary: Rozdělí kloubní moment mezi nadbytečné svaly tak, že v každém okamžiku minimalizuje součet třetích mocnin svalového napětí.
+    of: sha256:1a649fe09bb2a0ba
+  strapdown-integration:
+    title: Bezkardanová inerciální integrace (strapdown)
+    summary: Integruje úhlovou rychlost na orientaci a otočenou specifickou sílu na rychlost a polohu, s korekcemi na coning a sculling.
+    of: sha256:c94319dc5b52e479
+  svd-rigid-body-fit:
+    title: Proložení značek tuhým tělesem pomocí SVD
+    summary: Najde rotaci a posunutí skupiny značek mezi snímky ve smyslu nejmenších čtverců ze SVD jejich vzájemné kovarianční matice.
+    of: sha256:73cb8170dedd761e
+  swing-twist-decomposition:
+    title: Rozklad swing-twist
+    summary: Rozdělí rotaci kulového kloubu na výkyv podélné osy a zkrut kolem ní, pro omezení rozsahu pohybu.
+    of: sha256:9e755cf790fa08ae
+  task-priority-ik:
+    title: Řešení redundance podle priority úloh
+    summary: Plní vedlejší úlohu v nulovém prostoru té hlavní, takže ji nikdy nenaruší.
+    of: sha256:b0ed45b4d8ba74f8
+  threshold-fall-detection:
+    title: Prahová detekce pádu
+    summary: Ohlásí pád, když velikost zrychlení klesne pod dolní práh a poté překročí horní.
+    of: sha256:30e17f1c5d4f5236
+  triad-attitude:
+    title: Určení orientace metodou TRIAD
+    summary: Ze dvou referenčních vektorů a jejich měření sestaví dvě ortonormální trojice a získá orientaci v uzavřeném tvaru.
+    of: sha256:bc300be76e0cdc50
+  trunk-autocorrelation-gait:
+    title: Cyklus chůze z autokorelace trupu
+    summary: Z vrcholů nevychýlené autokorelace zrychlení trupu určí dobu kroku a dvojkroku a jejich pravidelnost.
+    of: sha256:ddcc6dfaada84008
+  vector-coding:
+    title: Vektorové kódování koordinace
+    summary: Vyčte koordinaci ze směrového úhlu mezi po sobě jdoucími body v grafu úhel–úhel dvou segmentů.
+    of: sha256:bb4dd2c55adcfee6
+  vertical-loading-rate:
+    title: Rychlost vertikálního zatížení
+    summary: Sklon svislé reakční síly podložky od dotyku chodidla po nárazový vrchol, dávaný do souvislosti s běžeckými zraněními.
+    of: sha256:c76bdc4197249c07
+  vqf-orientation:
+    title: Odhad orientace VQF
+    summary: Filtruje zrychlení v téměř inerciální soustavě a výslovně odhaduje bias gyroskopu i magnetické rušení.
+    of: sha256:694d018214d45e8d
+  wand-calibration:
+    title: Kalibrace tyčí
+    summary: Kalibruje soustavu kamer podle tyče známé délky, kterou se mává ve snímaném prostoru; délka tyče určuje měřítko.
+    of: sha256:f52a0f8ad771b75c
+  weighted-marker-ik:
+    title: Markerová inverzní kinematika váženými nejmenšími čtverci
+    summary: V každém snímku najde pózu modelu, která minimalizuje vážené kvadráty vzdáleností mezi modelovými a naměřenými markery.
+    of: sha256:bed1bd738fcc5db3
+  weinberg-step-length:
+    title: Weinbergova délka kroku
+    summary: Odhadne délku kroku jako konstantu krát čtvrtá odmocnina z rozsahu svislého zrychlení během kroku.
+    of: sha256:9b10c114aa8d70ee
+  whole-body-angular-momentum:
+    title: Moment hybnosti celého těla
+    summary: Sečte momenty hybnosti segmentů vzhledem k těžišti těla; při chůzi zůstává výsledek v těsných mezích.
+    of: sha256:ac914f1d1afeb786
+  whole-body-centre-of-mass:
+    title: Těžiště celého těla
+    summary: Sečte těžiště segmentů vážená jejich podíly hmotnosti, a tím určí polohu těžiště těla.
+    of: sha256:03d0b66549da08f7
+  winter-residual-cutoff:
+    title: Reziduální analýza pro volbu mezního kmitočtu
+    summary: Zvolí mezní kmitočet dolní propusti tam, kde reziduum mezi surovými a filtrovanými daty přestane klesat rychleji, než by klesalo pro samotný šum.
+    of: sha256:9089f3a0b5e83add
+  zeni-gait-events:
+    title: Události chůze z kinematiky
+    summary: Určí dopad paty a odraz špičky z polohy markerů na chodidle vůči pánvi, bez silových plošin.
+    of: sha256:4706c281a335233e
+  zero-velocity-crossing-segmentation:
+    title: Segmentace průchody rychlosti nulou
+    summary: Rozřeže záznam kloubních úhlů na pohybová primitiva v místech, kde úhlové rychlosti procházejí nulou.
+    of: sha256:b450e4c211ac7997
+  zero-velocity-update:
+    title: Aktualizace nulovou rychlostí (ZUPT)
+    summary: Při každé zjištěné stojné fázi vynuluje chybu rychlosti inerciální navigace na chodidle, a tím omezí drift.
+    of: sha256:7d5f37b4c4e2716a
+  zhang-camera-calibration:
+    title: Zhangova kalibrace kamery
+    summary: Pomocí homografií určí vnitřní parametry a zkreslení kamery z několika pohledů na rovinnou šachovnici.
+    of: sha256:453a8612bc0044b7
+  zijlstra-hof-step-length:
+    title: Délka kroku z obráceného kyvadla
+    summary: Odhadne délku kroku ze svislého zdvihu trupu a délky nohy podle modelu obráceného kyvadla.
+    of: sha256:7567624a1ec08ccf

@@ -1,5 +1,5 @@
-//! Mode S on 1090 MHz: [`ModeSReceiver`] finds the squitters of aircraft in a stream of IQ and
-//! reads them ([`super::squitter`]).
+//! Mode S on 1090 MHz: [`ModeSReceiver`] finds the squitters of aircraft, and their replies to
+//! radars, in a stream of IQ and reads them ([`super::squitter`]).
 //!
 //! A frame is an 8 µs preamble of four pulses and 56 or 112 bits of 1 µs, each a half-microsecond
 //! pulse in its first half (a one) or its second (a zero). The receiver
@@ -12,8 +12,12 @@
 //! 4. decides the bits together. A sample that straddles two pulses holds a part of each, and at
 //!    2 MS/s every sample may; a two-state trellis (the only memory is whether the bit before
 //!    ended in a pulse) finds the bits whose pulses, cut into samples the same way, lie nearest;
-//! 5. checks the parity, and in formats 17 and 18 flips back one bit when the parity locates it
-//!    and the trellis had held it among the most doubtful.
+//! 5. checks the parity, takes a reply to a radar only from an aircraft that proved its address
+//!    within a minute by a message no bit of which was repaired, and in formats 17 and 18 flips
+//!    back one bit when the parity locates it and the trellis had held it among the most doubtful.
+//!    A reply's parity shows no error, so the trellis must be sure of its bits, all together. What
+//!    is let go for one of these reasons is counted ([`Counts`]). The same is asked of a frame with
+//!    a repaired bit, unless a frame of that address came whole within a minute.
 //!
 //! The stream is worked through in hops of a fixed size counted from its first sample, so it gives
 //! the same frames cut into pieces of any length, and nothing is allocated after `new` but room
@@ -21,7 +25,7 @@
 //! after its last.
 
 use super::nco::Nco;
-use super::squitter::{damaged_bit, syndrome, Message, SpeedKind, Tracker, LONG, SHORT};
+use super::squitter::{damaged_bit, length, syndrome, Message, SpeedKind, Tracker, LONG, SHORT};
 use super::C32;
 
 /// The sample rates a receiver takes, in Hz.
@@ -43,8 +47,11 @@ const MISFIT: f32 = 0.25;
 const TRIES: usize = 4;
 /// A bit is repaired only when no more than this many were as doubtful.
 const DOUBTFUL: usize = 6;
-/// A sample past this, or not a number, counts as silence.
-const MAX_SAMPLE: f32 = 1e15;
+/// How sure the bits of a reply must be, all of them together. Its parity shows no error, so noise
+/// that reads as a known address would pass; the bits read out of noise are each half a guess. A
+/// frame with a repaired bit must be as sure where its address was not heard whole lately: noise is
+/// repaired into some address up to six times as often as its parity holds by itself.
+const REPLY_SURE: f32 = 0.75;
 
 /// A frame received.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -54,7 +61,8 @@ pub struct Frame {
     bytes: [u8; LONG],
     len: usize,
     pub message: Message,
-    /// Latitude and longitude, when this report completed a pair.
+    /// Latitude and longitude, when this report completed a pair, or came from the ground near the
+    /// receiver's known place.
     pub position: Option<(f64, f64)>,
     /// The height of its pulses, dBFS.
     pub level_db: f32,
@@ -74,8 +82,6 @@ impl Frame {
     /// order, NaN where the frame does not say.
     pub fn row(&self) -> [f64; ROW.len()] {
         let m = &self.message;
-        let or_nan = |v: Option<f64>| v.unwrap_or(f64::NAN);
-        let flag = |v: Option<bool>| or_nan(v.map(|b| f64::from(u8::from(b))));
         let velocity = m.velocity;
         [
             self.at,
@@ -104,7 +110,49 @@ impl Frame {
             or_nan(m.cpr.map(|c| f64::from(c.lon))),
         ]
     }
+
+    /// What the frame says of the aircraft's state and of its flight on the ground: the columns
+    /// [`STATUS`] names, in its order, NaN where the frame does not say.
+    pub fn status_row(&self) -> [f64; STATUS.len()] {
+        let m = &self.message;
+        [
+            or_nan(m.squawk.map(f64::from)),
+            flag(m.on_ground),
+            or_nan(m.surface.and_then(|s| s.speed_kt)),
+            or_nan(m.surface.and_then(|s| s.track_deg)),
+            or_nan(m.emergency.map(|e| f64::from(e.code()))),
+            or_nan(m.flight_status.map(|s| f64::from(s.code()))),
+            flag(m.alert),
+            flag(m.ident),
+            or_nan(m.target.and_then(|t| t.altitude_ft)),
+            or_nan(m.target.and_then(|t| t.heading_deg)),
+        ]
+    }
 }
+
+/// A column of a frame that does not say it is no number.
+fn or_nan(v: Option<f64>) -> f64 {
+    v.unwrap_or(f64::NAN)
+}
+
+fn flag(v: Option<bool>) -> f64 {
+    or_nan(v.map(|b| f64::from(u8::from(b))))
+}
+
+/// The columns of [`Frame::status_row`]. A host asks how many there are; new ones are only ever
+/// appended.
+pub const STATUS: [&str; 10] = [
+    "squawk, its four digits as a number, 7700",
+    "on the ground, 1 or 0",
+    "speed on the ground, kt",
+    "track on the ground, degrees",
+    "emergency: 0 none, 1 general, 2 medical, 3 minimum fuel, 4 no radio, 5 unlawful interference, 6 downed",
+    "flight status: 0 airborne, 1 ground, 2 alert airborne, 3 alert ground, 4 alert and ident, 5 ident, 6 and 7 unassigned",
+    "alert, 1 or 0",
+    "ident, 1 or 0",
+    "altitude selected, ft",
+    "heading selected, degrees",
+];
 
 /// The columns of [`Frame::row`].
 pub const ROW: [&str; 20] = [
@@ -138,6 +186,24 @@ pub struct Counts {
     /// Frames taken, and how many of them with a repaired bit.
     pub frames: u64,
     pub repaired: u64,
+    /// Frames let go, one at most in the length of a short frame. Replies of a proven address, but
+    /// with bits too unsure for a parity that shows no error;
+    pub doubtful: u64,
+    /// with bits sure enough, but of an address nobody proved lately, which noise gives too;
+    pub unproven: u64,
+    /// and answers to one interrogator, in format 11, of an aircraft not heard before.
+    pub interrogated: u64,
+    /// Frames one bit from a parity that holds, too unsure to be repaired for an address not heard whole.
+    pub unmended: u64,
+}
+
+/// Why a frame was let go.
+#[derive(Clone, Copy)]
+enum Missed {
+    Doubtful,
+    Unproven,
+    Interrogated,
+    Unmended,
 }
 
 /// How much of one sample each chip fills, for a sample of the preamble or of a bit.
@@ -242,6 +308,8 @@ pub struct ModeSReceiver {
     /// The stream's sample at `mag[0]`, and the first start still open.
     base: i64,
     open: i64,
+    /// Until this sample a frame let go is the one counted last.
+    let_go: i64,
     tracker: Tracker,
     frames: Vec<Frame>,
     counts: Counts,
@@ -264,7 +332,7 @@ impl ModeSReceiver {
         let shapes: Vec<Shape> = (0..steps)
             .map(|k| Shape::new(chip, len, k as f64 / steps as f64))
             .collect();
-        let ahead = shapes.iter().map(|s| s.first + s.data.len()).max()? + 1;
+        let ahead = shapes.iter().fold(0, |n, s| n.max(s.first + s.data.len())) + 1;
         let near = chip.ceil() as usize;
         let span = ahead + near + 2;
         Some(Self {
@@ -286,10 +354,17 @@ impl ModeSReceiver {
             contrast: vec![0.0; HOP + near + 1],
             base: -(span as i64),
             open: 0,
+            let_go: 0,
             tracker: Tracker::new(),
             frames: Vec::with_capacity(16),
             counts: Counts::default(),
         })
+    }
+
+    /// Say where the receiver stands, latitude and longitude in degrees: what a report from the ground
+    /// needs to give a position by itself ([`Tracker::set_reference`]). `false` for no such place.
+    pub fn set_reference(&mut self, here: Option<(f64, f64)>) -> bool {
+        self.tracker.set_reference(here)
     }
 
     /// The samples after a frame's last that may pass before it is out.
@@ -314,9 +389,7 @@ impl ModeSReceiver {
             let (now, later) = iq.split_at(iq.len().min(HOP - self.filled));
             let at = self.len - 1 + self.filled;
             for (to, x) in self.raw[at..].iter_mut().zip(now) {
-                // false for NaN too
-                let good = (x.re.abs() <= MAX_SAMPLE) & (x.im.abs() <= MAX_SAMPLE);
-                *to = if good { *x } else { C32::default() };
+                *to = x.or_silence();
             }
             self.filled += now.len();
             if self.filled == HOP {
@@ -417,8 +490,25 @@ impl ModeSReceiver {
         }
     }
 
-    /// Read the frame that starts near `n`; where to look on, when there is one.
+    /// Read the frame that starts near `n`; where to look on, when there is one. One let go is counted.
     fn receive(&mut self, n: usize) -> Option<usize> {
+        let mut missed = None;
+        let next = self.read_frame(n, &mut missed);
+        let at = self.base + n as i64;
+        if let (None, Some(why), true) = (next, missed, at >= self.let_go) {
+            // the same one is met again a sample or two further on
+            self.let_go = at + (self.chip * (PREAMBLE + 16 * SHORT) as f64) as i64;
+            *match why {
+                Missed::Doubtful => &mut self.counts.doubtful,
+                Missed::Unproven => &mut self.counts.unproven,
+                Missed::Interrogated => &mut self.counts.interrogated,
+                Missed::Unmended => &mut self.counts.unmended,
+            } += 1;
+        }
+        next
+    }
+
+    fn read_frame(&mut self, n: usize, missed: &mut Option<Missed>) -> Option<usize> {
         let steps = self.shapes.len();
         // the starts whose shape fits best, best first
         let mut best = [(f32::INFINITY, 0, 0); TRIES];
@@ -439,18 +529,28 @@ impl ModeSReceiver {
         let mut damaged: Option<(Read, usize, usize)> = None;
         for (_, at, k) in best.into_iter().filter(|b| b.0 < MISFIT) {
             let read = self.shapes[k].read(&self.mag[at..]);
-            let len = match read.bytes[0] >> 3 {
-                11 => SHORT,
-                17 | 18 => LONG,
-                _ => continue,
-            };
+            let df = read.bytes[0] >> 3;
+            let Some(len) = length(df) else { continue };
+            let start = at as f64 + k as f64 / steps as f64;
+            let now = (self.base as f64 + start) / self.rate;
+            if !matches!(df, 11 | 17 | 18) {
+                let known = |icao| self.tracker.proven(icao, now);
+                match (Message::reply(&read.bytes[..len], known), read.firm(len)) {
+                    (Some(m), true) => return Some(self.keep(&read, len, m, start, 0)),
+                    (Some(_), false) => *missed = Some(Missed::Doubtful),
+                    (None, true) => *missed = missed.or(Some(Missed::Unproven)),
+                    (None, false) => {}
+                }
+                continue;
+            }
             if let Some(m) = Message::read(&read.bytes[..len]) {
                 // the answer to an interrogator leaves seven bits of the parity open, so it is
                 // taken only from an aircraft already heard
                 if m.interrogator == 0 || self.tracker.knows(m.icao) {
-                    return Some(self.keep(&read, len, m, at as f64 + k as f64 / steps as f64, 0));
+                    return Some(self.keep(&read, len, m, start, 0));
                 }
-            } else if len == LONG && damaged.as_ref().is_none_or(|(d, ..)| read.error < d.error) {
+                *missed = Some(Missed::Interrogated);
+            } else if matches!(df, 17 | 18) && damaged.as_ref().is_none_or(|(d, ..)| read.error < d.error) {
                 damaged = Some((read, at, k));
             }
         }
@@ -463,7 +563,12 @@ impl ModeSReceiver {
         read.bytes[bit / 8] ^= 0x80 >> (bit % 8);
         // a repair that makes another format of it is none
         let m = Message::read(&read.bytes)?;
-        Some(self.keep(&read, LONG, m, at as f64 + k as f64 / steps as f64, 1))
+        let start = at as f64 + k as f64 / steps as f64;
+        if !read.firm(LONG) && !self.tracker.whole(m.icao, (self.base as f64 + start) / self.rate) {
+            *missed = Some(Missed::Unmended);
+            return None;
+        }
+        Some(self.keep(&read, LONG, m, start, 1))
     }
 
     fn keep(&mut self, read: &Read, len: usize, message: Message, start: f64, repaired: u32) -> usize {
@@ -472,7 +577,11 @@ impl ModeSReceiver {
         bytes[..len].copy_from_slice(&read.bytes[..len]);
         self.counts.frames += 1;
         self.counts.repaired += u64::from(repaired);
-        let position = self.tracker.take(&message, at);
+        let position = if repaired == 0 {
+            self.tracker.take(&message, at)
+        } else {
+            self.tracker.take_repaired(&message, at)
+        };
         self.frames.push(Frame {
             at,
             bytes,
@@ -498,6 +607,14 @@ struct Read {
     fit: Fit,
     /// The squared distance left, in pulse heights.
     error: f32,
+}
+
+impl Read {
+    /// Whether the bits of its first `len` bytes are sure enough where the parity alone proves too little.
+    fn firm(&self, len: usize) -> bool {
+        let sure = &self.sure[..8 * len];
+        sure.iter().sum::<f32>() >= REPLY_SURE * sure.len() as f32
+    }
 }
 
 impl Shape {
@@ -551,6 +668,7 @@ impl Shape {
 mod tests {
     use super::*;
     use crate::dsp::squitter::tests::hex;
+    use crate::dsp::squitter::{crc24, AIRCRAFT, KNOWN_S};
     use crate::dsp::Sample;
     use crate::dsp::synth::{add_noise, quantise_int8, Aircraft, Burst, Squitters};
 
@@ -627,6 +745,72 @@ mod tests {
         }
     }
 
+    /// A reply of format 5 that says squawk 7700, from this address.
+    fn emergency(icao: u32) -> String {
+        let data = [5 << 3, 0, 0x0A, 0xAA];
+        let parity = crc24(&data) ^ icao;
+        data.iter().map(|b| format!("{b:02X}")).collect::<String>() + &format!("{parity:06X}")
+    }
+
+    #[test]
+    fn a_reply_is_taken_only_from_an_aircraft_that_proved_itself_lately() {
+        let rate = 2_000_000;
+        let fs = f64::from(rate);
+        let own = emergency(0x4840D6);
+        let bursts = [burst(&own, 0.1 * fs, -20.0), burst(CALLSIGN, 0.2 * fs, -20.0),
+            burst(&own, 0.3 * fs, -20.0), burst(&emergency(0x4840D7), 0.4 * fs, -20.0)];
+        let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+        let first = r.process(&sky(&bursts, rate, (0.5 * fs) as usize, -50.0, 9)).to_vec();
+        let said: Vec<_> = first.iter().map(|f| (f.message.df, f.message.icao, f.message.squawk)).collect();
+        assert_eq!(said, [(17, 0x4840D6, None), (5, 0x4840D6, Some(7700))]);
+        assert_eq!(first[1].bytes(), hex(&own));
+        let c = r.counts();
+        assert!(c.unproven >= 2 && c.doubtful == 0, "the first one and the stranger's are counted: {c:?}");
+        // a minute later its word alone is worth nothing, however often it was believed
+        let quiet = vec![C32::default(); rate as usize];
+        let again = sky(&[burst(&own, 5000.0, -20.0)], rate, 9000, -50.0, 3);
+        let mut heard = Vec::new();
+        for second in 1..KNOWN_S as usize + 5 {
+            r.process(&quiet);
+            if second % 20 == 19 || second > KNOWN_S as usize {
+                heard.extend(r.process(&again).iter().map(|_| second));
+            }
+        }
+        assert_eq!(heard, [19, 39, 59]);
+    }
+
+    #[test]
+    fn a_reply_is_not_believed_on_the_word_of_a_repaired_squitter() {
+        let rate = 8_000_000;
+        let squitter = burst(EVEN, 5_000.0, -20.0);
+        let reply = emergency(0x40621D);
+        let bursts = [squitter, burst(&reply, 7_000.0, -20.0)];
+        let formats = |damaged: bool| -> Vec<u8> {
+            let mut iq = sky(&bursts, rate, 10_000, -50.0, 3);
+            if damaged {
+                hurt(&mut iq, &squitter, rate, 40);
+            }
+            receive(&iq, rate).iter().map(|f| f.message.df).collect()
+        };
+        assert_eq!((formats(false), formats(true)), (vec![17, 5], vec![17]));
+    }
+
+    #[test]
+    fn an_aircraft_on_the_ground_is_placed_when_the_receiver_knows_where_it_stands() {
+        let rate = 2_400_000;
+        let report = burst("8C4841753A8A35323FAEBDAC702D", 9_000.3, -20.0);
+        let iq = sky(&[report], rate, 12_000, -50.0, 3);
+        let place = |here| {
+            let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+            assert!(r.set_reference(here));
+            r.process(&iq)[0].position
+        };
+        assert_eq!(place(None), None);
+        let (lat, lon) = place(Some((51.99, 4.375))).unwrap();
+        assert!((lat - 52.320607).abs() < 1e-5 && (lon - 4.734735).abs() < 1e-5);
+        assert!(!ModeSReceiver::new(rate, 0.0).unwrap().set_reference(Some((0.0, 181.0))));
+    }
+
     #[test]
     fn a_stream_cut_anywhere_gives_the_same_frames() {
         for rate in RATES {
@@ -659,6 +843,7 @@ mod tests {
                 let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
                 let end = (start + 120e-6 * f64::from(rate)).ceil() as usize;
                 assert_eq!(r.process(&iq[..end + r.latency()]).len(), 1, "{rate} {start}");
+                assert_eq!(r.frames()[0].bytes(), &b.frame, "{rate} {start}");
             }
         }
     }
@@ -773,6 +958,72 @@ mod tests {
         assert!(receive(&sky(&[wrong], rate, 10_000, -50.0, 3), rate).is_empty());
     }
 
+    /// 1000 weak squitters of one aircraft, heard whole a moment ago or never: what became of them.
+    fn weak_repairs(rate: u32, snr_db: f64, heard: bool) -> Counts {
+        let (gap, mut s) = (0.2e-3 * f64::from(rate), 11);
+        let bursts: Vec<Burst> = (0..1000)
+            .map(|k| Burst { phase: uniform(&mut s), carrier_hz: 1e6 * (2.0 * uniform(&mut s) - 1.0), ..burst(EVEN, gap * (k as f64 + 0.2 * uniform(&mut s)), -10.0) })
+            .collect();
+        let mut all = Counts::default();
+        // each is the first its receiver meets
+        for (k, b) in bursts.iter().enumerate() {
+            let one = Burst { start: 1_000.0 + b.start.fract(), ..*b };
+            let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+            if heard {
+                r.tracker.take(&Message::read(&hex(EVEN)).unwrap(), 0.0);
+            }
+            r.process(&sky(&[one], rate, 1_000 + gap as usize + 2 * HOP, -10.0 - snr_db, 3 + k as u64));
+            let c = r.counts();
+            all.frames += c.frames;
+            all.repaired += c.repaired;
+            all.unmended += c.unmended;
+        }
+        all
+    }
+
+    #[test]
+    fn a_stranger_is_repaired_only_where_its_bits_are_sure() {
+        let (known, stranger) = (weak_repairs(8_000_000, 4.0, true), weak_repairs(8_000_000, 4.0, false));
+        println!("8 MS/s at 4 dB, of 1000: heard {known:?}, a stranger {stranger:?}");
+        assert!(known.repaired > 0 && known.unmended == 0, "{known:?}");
+        assert!(stranger.unmended > 0 && stranger.repaired > 0, "{stranger:?}");
+        assert!(stranger.frames <= known.frames, "{known:?} {stranger:?}");
+    }
+
+    #[test]
+    fn a_repair_that_makes_another_format_of_it_is_none() {
+        // format 19, a military squitter nobody reads here, with a parity that holds
+        let mut frame = [0x5A; LONG];
+        frame[0] = 19 << 3;
+        let parity = crc24(&frame[..11]);
+        frame[11..].copy_from_slice(&parity.to_be_bytes()[1..]);
+        let rate = 8_000_000;
+        let b = Burst { frame, ..burst(EVEN, 5_000.0, -20.0) };
+        let mut iq = sky(&[b], rate, 10_000, -50.0, 3);
+        // the bit that tells it from format 17
+        hurt(&mut iq, &b, rate, 3);
+        let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+        assert!(r.process(&iq).is_empty());
+        assert!(r.counts().preambles > 0);
+    }
+
+    #[test]
+    fn an_airspeed_says_which_it_is() {
+        let rate = 2_400_000;
+        // the published airspeed, and the same frame with the bit that says indicated
+        let kind = |indicated: bool| {
+            let mut b = burst("8DA05F219B06B6AF189400CBC33F", 5_000.3, -20.0);
+            if indicated {
+                b.frame[7] &= 0x7F;
+                let parity = crc24(&b.frame[..11]);
+                b.frame[11..].copy_from_slice(&parity.to_be_bytes()[1..]);
+            }
+            let row = receive(&sky(&[b], rate, 10_000, -50.0, 3), rate)[0].row();
+            (row[13], row[16])
+        };
+        assert_eq!((kind(true), kind(false)), ((375.0, 1.0), (375.0, 2.0)));
+    }
+
     #[test]
     fn of_two_frames_that_overlap_the_stronger_is_read() {
         for rate in RATES {
@@ -802,8 +1053,9 @@ mod tests {
         let mut own = craft();
         own.icao = 0x484FDE;
         let known = Burst { frame: own.identification(), len: LONG, ..answer(10_000.0) };
-        let f = receive(&sky(&[answer(1_000.0), known, answer(20_000.0)], rate, 25_000, -50.0, 3), rate);
-        assert_eq!(f.len(), 2);
+        let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+        let f = r.process(&sky(&[answer(1_000.0), known, answer(20_000.0)], rate, 25_000, -50.0, 3)).to_vec();
+        assert_eq!((f.len(), r.counts().interrogated), (2, 1));
         assert_eq!((f[1].message.interrogator, f[1].bytes().len()), (22, SHORT));
     }
 
@@ -897,6 +1149,143 @@ mod tests {
         }
     }
 
+    /// The replies that `seconds` of nothing but noise make up of a sky of 512 aircraft, all proven.
+    fn made_up(rate: u32, seconds: usize, seed: u64) -> (usize, Counts) {
+        let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+        let mut s = seed;
+        let known: Vec<Message> = (0..AIRCRAFT)
+            .map(|_| {
+                let icao = 1 + (uniform(&mut s) * 16_777_214.0) as u32;
+                Message::read(&Aircraft { icao, ..craft() }.velocity()).unwrap()
+            })
+            .collect();
+        let mut n = 0;
+        for k in 0..4 * seconds {
+            for m in &known {
+                r.tracker.take(m, k as f64 / 4.0);
+            }
+            let mut iq = vec![C32::default(); rate as usize / 4];
+            add_noise(&mut iq, -30.0, seed + k as u64);
+            n += r.process(&iq).len();
+        }
+        (n, r.counts())
+    }
+
+    #[test]
+    fn noise_makes_up_no_reply_of_a_full_sky() {
+        // the doubtful ones are those that would be taken were no certainty asked for, so the run is
+        // long enough to have met some
+        let (n, counts) = made_up(2_000_000, 40, 5);
+        assert!(n == 0 && counts.doubtful >= 3, "{n} made up, {counts:?}");
+    }
+
+    #[test]
+    fn a_weak_reply_is_read_as_often_as_a_squitter() {
+        // a short reply has half the bits to lose, so it is read at least as often as a long squitter
+        for (rate, snr_db, least) in [(8_000_000, 6.0, 0.96), (2_400_000, 14.0, 0.92), (2_000_000, 14.0, 0.68)] {
+            let gap = 0.2e-3 * f64::from(rate);
+            let mut s = 11;
+            let reply = emergency(0x40621D);
+            let place = |k: usize, s: &mut u64| gap * (k as f64 + 0.2 * uniform(s));
+            let bursts: Vec<Burst> = (0..300)
+                .map(|k| Burst { carrier_hz: 1e6 * (2.0 * uniform(&mut s) - 1.0), phase: uniform(&mut s), ..burst(&reply, place(k, &mut s), -10.0) })
+                .collect();
+            let iq = sky(&bursts, rate, (gap * 300.0) as usize, -10.0 - snr_db, 3);
+            let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+            r.tracker.take(&Message::read(&hex(EVEN)).unwrap(), 0.0);
+            let got = r.process(&iq).iter().filter(|f| f.bytes() == hex(&reply)).count();
+            assert!(got as f64 >= least * 300.0, "{rate} at {snr_db} dB: {got} of 300");
+        }
+    }
+
+    /// How many frames `READS` readings of noise may make up, reckoned before the run. A reading of noise passes
+    /// for an answer when the 24 bits it gives are the address of one of the aircraft known, so of N readings
+    /// N * AIRCRAFT / 2^24 pass. To these come the squitters: at most 0.014 whole and 0.001 repaired in 40 s.
+    /// That is 3.05 in all, and by Poisson's law more than 10 come once in 3000 runs.
+    #[test]
+    #[ignore = "five minutes of the air, on up to four threads (just dsp-noise, which CI runs)"]
+    fn long_noise_makes_up_no_more_than_was_reckoned() {
+        const RUNS: u64 = 8;
+        const READS: f64 = 11_986.0 * RUNS as f64; // sure enough and of an address nobody proved, in 40 s with seed 5
+        const MOST: usize = 10;
+        let expected = READS * AIRCRAFT as f64 / f64::from(1 << 24) + 0.015 * RUNS as f64;
+        let (mut term, mut within) = ((-expected).exp(), 0.0);
+        for k in 0..=MOST {
+            within += term;
+            term *= expected / (k + 1) as f64;
+        }
+        assert!(1.0 - within < 1e-3, "{expected:.2} expected: a false alarm in {:.0} runs", 1.0 / (1.0 - within));
+        // a run takes 160 seeds one after another, so these share none
+        let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(4)) as u64;
+        let mut runs: Vec<_> = std::thread::scope(|s| {
+            let started: Vec<_> = (0..threads)
+                .map(|t| {
+                    let mine = (1..=RUNS).filter(move |k| k % threads == t);
+                    s.spawn(move || mine.map(|k| (k, made_up(2_000_000, 40, 1000 * k))).collect::<Vec<_>>())
+                })
+                .collect();
+            started.into_iter().flat_map(|h| h.join().unwrap()).collect()
+        });
+        runs.sort_by_key(|r| r.0);
+        let n: usize = runs.iter().map(|(_, (n, _))| n).sum();
+        let reads: u64 = runs.iter().map(|(_, (_, c))| c.unproven).sum();
+        println!("mode-s, {} s of noise with {AIRCRAFT} aircraft known: {n} made up, {expected:.2} expected, {MOST} allowed, {reads} readings", 40 * RUNS);
+        for (k, (n, counts)) in &runs {
+            println!("  seed {}: {n} made up, {counts:?}", 1000 * k);
+        }
+        assert!(n <= MOST, "{n} made up where {expected:.2} were expected");
+        // the bound holds for as many readings as it was reckoned from
+        assert!((reads as f64 / READS - 1.0).abs() < 0.05, "{reads} readings, not {READS}");
+    }
+
+    #[test]
+    #[ignore = "a measurement (just dsp-bench)"]
+    fn throughput_in_a_crowded_sky_and_of_one_message() {
+        /// The seconds of the quickest of some runs: the others waited for a busy machine.
+        fn quickest(mut run: impl FnMut()) -> f64 {
+            let one = |_| {
+                let t = std::time::Instant::now();
+                run();
+                t.elapsed().as_secs_f64()
+            };
+            (0..7).map(one).fold(f64::INFINITY, f64::min)
+        }
+        // 200 aircraft near and far, some nine hundred frames a second, many over one another
+        for rate in [2_000_000u32, 10_000_000] {
+            let mut sky = Squitters::new(f64::from(rate), 0.0);
+            for i in 0..200 {
+                let far = f64::from(i % 20);
+                sky.add(Aircraft { icao: 1000 + i, lat: 50.0 + far / 10.0, level_db: -15.0 - 1.5 * far, ..craft() });
+            }
+            sky.set_noise(-45.0, 11);
+            let mut iq = Vec::new();
+            sky.process(2 * rate as usize, &mut iq);
+            quantise_int8(&mut iq);
+            let mut counts = Counts::default();
+            let times = 2.0 / quickest(|| {
+                let mut r = ModeSReceiver::new(rate, 0.0).unwrap();
+                for c in iq.chunks(131_072) {
+                    r.process(c);
+                }
+                counts = r.counts();
+            });
+            println!("mode-s {rate} S/s, crowded: {times:.1} times real time; {} sent, {counts:?}", sky.sent());
+            // slower than the radio, it would lose samples
+            assert!(times > 1.0, "{rate}: {times:.2} times real time");
+        }
+        let squitters = [CALLSIGN, EVEN, "8D485020994409940838175B284F", "8C4841753A8A35323FAEBDAC702D"].map(hex);
+        let replies = ["2000171806A983", "2A00516D492B80", "A000083E202CC371C31DE0AA1CCF"].map(hex);
+        let time = |what: &str, frames: &[Vec<u8>], read: &dyn Fn(&[u8]) -> bool| {
+            const ROUNDS: usize = 20_000;
+            let s = quickest(|| assert!((0..ROUNDS).all(|_| frames.iter().all(|f| read(std::hint::black_box(f))))));
+            let ns = s * 1e9 / (ROUNDS * frames.len()) as f64;
+            println!("mode-s, one {what} read: {ns:.0} ns");
+            assert!(ns < 5_000.0, "{what}: {ns:.0} ns");
+        };
+        time("squitter", &squitters, &|f| std::hint::black_box(Message::read(f)).is_some());
+        time("reply", &replies, &|f| std::hint::black_box(Message::reply(f, |_| true)).is_some());
+    }
+
     #[test]
     #[ignore = "a measurement (just dsp-bench)"]
     fn throughput_of_the_mode_s_receiver_and_its_decode_rates() {
@@ -912,8 +1301,14 @@ mod tests {
                 println!("mode-s {rate} S/s, carrier within {off} Hz: {}", row.join(", "));
             }
         }
+        for (rate, snr) in [(2_000_000, 12.0), (2_000_000, 14.0), (2_400_000, 14.0), (8_000_000, 4.0), (8_000_000, 6.0)] {
+            for heard in [true, false] {
+                println!("mode-s {rate} S/s at {snr} dB, 1000 squitters of one heard whole {heard}: {:?}", weak_repairs(rate, snr, heard));
+            }
+        }
         for rate in [2_400_000, 8_000_000] {
             println!("mode-s {rate} S/s, 120 s of noise: {:?}", invented(rate, 120, 1));
+            println!("mode-s {rate} S/s, 60 s of noise with 512 aircraft known, replies made up: {:?}", made_up(rate, 60, 1));
         }
         for (rate, planes) in [(8_000_000u32, 0), (8_000_000, 40), (8_000_000, 200), (2_400_000, 40), (20_000_000, 40)] {
             let mut sky = Squitters::new(f64::from(rate), 0.0);

@@ -1,0 +1,398 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "bilinear-transform",
+  "note": "Reference cases written apart from algorithm.rhai, in fractions: every coefficient is counted out by the binomial theorem, with nothing multiplied out step by step. expect holds the coefficients of the digital filter as top over top_dens and low over low_dens; cases.lean proves them for the transform itself. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "one-pole",
+      "why": "a resistor and a capacitor at a quarter of the rate",
+      "input": {
+        "above": [
+          1
+        ],
+        "below": [
+          1,
+          1
+        ],
+        "pull": 1
+      },
+      "expect": {
+        "pull_of": [
+          1,
+          1
+        ],
+        "above_of": [
+          1,
+          0
+        ],
+        "below_of": [
+          1,
+          1
+        ],
+        "top": [
+          1,
+          1
+        ],
+        "top_dens": [
+          2,
+          2
+        ],
+        "low": [
+          1,
+          0
+        ],
+        "low_dens": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "one-pole-lower",
+      "why": "the same at a lower frequency",
+      "input": {
+        "above": [
+          1
+        ],
+        "below": [
+          1,
+          1
+        ],
+        "pull": 0.3333333333333333
+      },
+      "expect": {
+        "pull_of": [
+          1,
+          3
+        ],
+        "above_of": [
+          1,
+          0
+        ],
+        "below_of": [
+          1,
+          1
+        ],
+        "top": [
+          1,
+          1
+        ],
+        "top_dens": [
+          4,
+          4
+        ],
+        "low": [
+          1,
+          -1
+        ],
+        "low_dens": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "high-pass",
+      "why": "s above the line as well: a constant is stopped",
+      "input": {
+        "above": [
+          0,
+          1
+        ],
+        "below": [
+          1,
+          1
+        ],
+        "pull": 0.5
+      },
+      "expect": {
+        "pull_of": [
+          1,
+          2
+        ],
+        "above_of": [
+          0,
+          1
+        ],
+        "below_of": [
+          1,
+          1
+        ],
+        "top": [
+          2,
+          -2
+        ],
+        "top_dens": [
+          3,
+          3
+        ],
+        "low": [
+          1,
+          -1
+        ],
+        "low_dens": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "two-poles",
+      "why": "two equal poles",
+      "input": {
+        "above": [
+          1
+        ],
+        "below": [
+          1,
+          2,
+          1
+        ],
+        "pull": 0.5
+      },
+      "expect": {
+        "pull_of": [
+          1,
+          2
+        ],
+        "above_of": [
+          1,
+          0,
+          0
+        ],
+        "below_of": [
+          1,
+          2,
+          1
+        ],
+        "top": [
+          1,
+          2,
+          1
+        ],
+        "top_dens": [
+          9,
+          9,
+          9
+        ],
+        "low": [
+          1,
+          -2,
+          1
+        ],
+        "low_dens": [
+          1,
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "resonance",
+      "why": "no damping but a little: the poles stand close to the circle",
+      "input": {
+        "above": [
+          0,
+          1
+        ],
+        "below": [
+          5,
+          1,
+          5
+        ],
+        "pull": 0.5
+      },
+      "expect": {
+        "pull_of": [
+          1,
+          2
+        ],
+        "above_of": [
+          0,
+          1,
+          0
+        ],
+        "below_of": [
+          5,
+          1,
+          5
+        ],
+        "top": [
+          2,
+          0,
+          -2
+        ],
+        "top_dens": [
+          27,
+          1,
+          27
+        ],
+        "low": [
+          1,
+          -10,
+          23
+        ],
+        "low_dens": [
+          1,
+          9,
+          27
+        ]
+      }
+    },
+    {
+      "id": "notch",
+      "why": "the same above and below but for the damping",
+      "input": {
+        "above": [
+          1,
+          0,
+          1
+        ],
+        "below": [
+          1,
+          1,
+          1
+        ],
+        "pull": 2
+      },
+      "expect": {
+        "pull_of": [
+          2,
+          1
+        ],
+        "above_of": [
+          1,
+          0,
+          1
+        ],
+        "below_of": [
+          1,
+          1,
+          1
+        ],
+        "top": [
+          5,
+          6,
+          5
+        ],
+        "top_dens": [
+          7,
+          7,
+          7
+        ],
+        "low": [
+          1,
+          6,
+          3
+        ],
+        "low_dens": [
+          1,
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "id": "three-poles",
+      "why": "the third-order Butterworth filter at a quarter of the rate: a pole falls on nothing",
+      "input": {
+        "above": [
+          1
+        ],
+        "below": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "pull": 1
+      },
+      "expect": {
+        "pull_of": [
+          1,
+          1
+        ],
+        "above_of": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "below_of": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "top": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "top_dens": [
+          6,
+          2,
+          2,
+          6
+        ],
+        "low": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "low_dens": [
+          1,
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "integrator",
+      "why": "one over s is the rule of the trapezium itself",
+      "input": {
+        "above": [
+          1
+        ],
+        "below": [
+          0,
+          1
+        ],
+        "pull": 0.5
+      },
+      "expect": {
+        "pull_of": [
+          1,
+          2
+        ],
+        "above_of": [
+          1,
+          0
+        ],
+        "below_of": [
+          0,
+          1
+        ],
+        "top": [
+          1,
+          1
+        ],
+        "top_dens": [
+          2,
+          2
+        ],
+        "low": [
+          1,
+          -1
+        ],
+        "low_dens": [
+          1,
+          1
+        ]
+      }
+    }
+  ]
+}

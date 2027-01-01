@@ -1,0 +1,20 @@
+{
+  "requests": [
+    {"id":"one-sample","input":{"samples":[2],"gain":0.5,"delay":1}},
+    {"id":"silence","input":{"samples":[0,0,0],"gain":-0.9,"delay":2}},
+    {"id":"near-the-edge","input":{"samples":[1e6,-1e6,1e6,-1e6],"gain":0.999,"delay":1}},
+    {"id":"longest-line","input":{"samples":[1,2,3],"gain":0.25,"delay":1024}},
+    {"id":"a-click-sixty-samples-on","input":{"samples":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"gain":0.5,"delay":1}}
+  ],
+  "lies": [
+    {"id":"a-sample-left-out","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps":[]}},
+    {"id":"out-of-order","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps/1/n":0}},
+    {"id":"another-value","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps/1/value":0}},
+    {"id":"another-end","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps/1/end":0}},
+    {"id":"another-feed","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/steps/1/fed":0}},
+    {"id":"nothing-held","input":{"samples":[4,0,0],"gain":0.5,"delay":1},"set":{"/held":0}},
+    {"id":"an-end-made-up","input":{"samples":[4],"gain":0.5,"delay":1},"set":{"/steps/0/end":1,"/steps/0/fed":6,"/held":12}},
+    {"id":"a-sound-before-the-first","input":{"samples":[0,1000000],"gain":0.5,"delay":1},"set":{"/steps/0/value":0.0005}},
+    {"id":"held-where-nothing-is","input":{"samples":[1000000,0],"gain":0,"delay":1},"set":{"/held":1}}
+  ]
+}

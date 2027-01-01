@@ -103,7 +103,8 @@ pub struct Stage {
 pub enum PlanError {
     /// The input rate is not a whole multiple of [`COMPOSITE_RATE`].
     Rate(u32),
-    /// The channel is too close to the band edge for its bandwidth.
+    /// The channel is too close to the band edge for its bandwidth, or a number that shapes it (the
+    /// offset, a width, a deviation, a time constant) is out of range or not finite.
     Offset,
 }
 
@@ -175,7 +176,7 @@ impl Channelizer {
     /// keeping whatever would fold within `stop` Hz of the carrier out.
     pub fn new(rate: u32, offset: f64, pass: f64, stop: f64) -> Result<Self, PlanError> {
         let plan = plan_for(rate, pass, stop)?;
-        if offset.abs() + stop > rate as f64 / 2.0 {
+        if offset.is_nan() || offset.abs() + stop > rate as f64 / 2.0 {
             return Err(PlanError::Offset);
         }
         let stages = plan
@@ -213,10 +214,12 @@ impl Channelizer {
         &self.plan
     }
 
-    /// Append the channel at [`COMPOSITE_RATE`] to `out`.
+    /// Append the channel at [`COMPOSITE_RATE`] to `out`. A sample that is no number, or past
+    /// [`super::MAX_SAMPLE`], counts as silence: this is the one way into every receiver of a
+    /// channel, and what follows it averages.
     pub fn process(&mut self, iq: &[C32], out: &mut Vec<C32>) {
         self.a.clear();
-        self.a.extend_from_slice(iq);
+        self.a.extend(iq.iter().map(|x| x.or_silence()));
         self.nco.mix(&mut self.a);
         for st in &mut self.stages {
             self.b.clear();
@@ -276,7 +279,8 @@ const SEPARATION_SECONDS: f64 = 0.3;
 
 impl WfmReceiver {
     /// Listen `offset` Hz from the centre of a band sampled at `rate`, de-emphasising with
-    /// `tau` seconds (50e-6 or 75e-6).
+    /// `tau` seconds (50e-6 or 75e-6; 0 leaves the sound as it is). A `tau` below 0 or not finite
+    /// is refused: the filter would grow without end, or give no number.
     pub fn new(rate: u32, offset: f64, tau: f64) -> Result<Self, PlanError> {
         Self::with_channel(rate, offset, tau, CHANNEL_PASS, CHANNEL_STOP)
     }
@@ -291,6 +295,9 @@ impl WfmReceiver {
         pass: f64,
         stop: f64,
     ) -> Result<Self, PlanError> {
+        if !(0.0..f64::INFINITY).contains(&tau) {
+            return Err(PlanError::Offset);
+        }
         let front = Channelizer::new(rate, offset, pass, stop)?;
         let comp = COMPOSITE_RATE as f64;
         let channel = Decimator::new(&lowpass(pass / comp, stop / comp, CHANNEL_ATTEN_DB), 1);

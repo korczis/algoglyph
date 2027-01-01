@@ -5,7 +5,7 @@
 // graph and never on the order the document happens to list it in.
 import { snap } from '../core/share';
 import type { ParamDef, ParamValue, Params } from '../core/plate';
-import type { Registry } from './node';
+import { defOf, type Registry } from './node';
 import { concrete, substitute, unify, type Bindings, type PortType } from './types';
 
 export const SCHEMA = 'algoglyph.graph/v1';
@@ -120,8 +120,8 @@ export function check(doc: GraphDoc, reg: Registry): Checked {
     seenEdge.add(k);
     const src = byId.get(e.from.node);
     const dst = byId.get(e.to.node);
-    const sd = src && reg.get(src.type);
-    const dd = dst && reg.get(dst.type);
+    const sd = src && defOf(reg, src);
+    const dd = dst && defOf(reg, dst);
     if (!src || !dst) { errors.push({ code: 'unknown-port', edge: e, message: `${k}: names a node that does not exist` }); continue; }
     if (!sd || !dd) continue;
     if (!sd.outputs.some((p) => p.id === e.from.port)) {
@@ -148,7 +148,7 @@ export function check(doc: GraphDoc, reg: Registry): Checked {
     const cyc = cycleIn(rest, edges);
     const names = cyc.map((id) => {
       const n = byId.get(id);
-      return (n && reg.get(n.type)?.title) ?? id;
+      return (n && defOf(reg, n)?.title) ?? id;
     });
     errors.push({
       code: 'cycle', node: cyc[0],
@@ -161,7 +161,7 @@ export function check(doc: GraphDoc, reg: Registry): Checked {
   // types, in topological order: each edge binds or checks the target node's unit variables
   for (const id of order) {
     const n = byId.get(id) as NodeInstance;
-    const d = reg.get(n.type);
+    const d = defOf(reg, n);
     if (!d) continue;
     let b: Bindings = {};
     const inTypes: Record<string, PortType | undefined> = {};
@@ -265,13 +265,19 @@ export function parseGraph(text: string, reg: Registry): Parsed {
     const where = `node ${i + 1}`;
     if (!n || typeof n !== 'object') { errors.push(`${where}: not an object`); continue; }
     if (typeof n.id !== 'string' || !ID.test(n.id)) { errors.push(`${where}: id must match ${ID.source}`); continue; }
-    const d = typeof n.type === 'string' ? reg.get(n.type) : undefined;
+    let d = typeof n.type === 'string' ? reg.get(n.type) : undefined;
     if (!d) { errors.push(`${n.id}: no node type ${String(n.type)}`); continue; }
     const at = n.at;
     if (!Array.isArray(at) || at.length !== 2 || !at.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e5)) {
       errors.push(`${n.id}: at must be two finite numbers`);
       continue;
     }
+    if (d.surface && d.state && n.state !== undefined) {
+      // this node's parameters are its state's to say, so the state is read first
+      const s = d.state.parse(n.state);
+      if (typeof s === 'string') { errors.push(`${n.id}: ${s}`); continue; }
+    }
+    d = defOf(reg, { type: d.type, state: n.state }) ?? d;
     const given = (n.params ?? {}) as Record<string, unknown>;
     if (typeof given !== 'object' || Array.isArray(given)) { errors.push(`${n.id}: params must be an object`); continue; }
     const params: Params = {};

@@ -1,0 +1,198 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "matched-filter",
+  "version": 2,
+  "declarations": {
+    "contract": {
+      "version": 2,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "pulse-inside-signal",
+          "statement": "pulse holds 1 to 64 numbers and samples as many or more, up to 1024, all within ±1e6."
+        },
+        {
+          "id": "pulse-with-energy",
+          "statement": "One sample of the pulse is at least 0.001 in size."
+        }
+      ],
+      "oracle": "pulse-taken-off",
+      "properties": [
+        "scores-by-quarter-squares",
+        "largest-score-first-place",
+        "least-is-left"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "pulse-along-signal"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model of the whole run over fractions, that after every place the loop holds the first of the places so far whose score is largest in size; that the pulse taken off the signal at the place found, at the strength given, leaves no more than at any other place and any other strength; that the squared answer of any filter to the pulse is at most the energy of the filter times the energy of the pulse, and reaches it only for the pulse itself, louder, softer or turned over; that the score of a pulse in noise is the sum of both scores; and that every reference case has the scores, the best places, the place, the strength and the rest stated. Nothing proves that the power of the noise goes with the energy of the filter, that a pulse is found in noise, anything about a pulse changed on its way or about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.MatchedFilter",
+          "title": "Matched filter, the reference cases stated to Lean",
+          "statement": "Answers {samples} {pulse} {energy} {scores} {bests} {at} {amplitude_of} {left_of}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "input.samples[at + i];",
+          "replace": "input.samples[at + size - 1 - i];"
+        },
+        "editViolates": "scores-by-quarter-squares",
+        "editLabel": "the direction of the pulse",
+        "stepWord": "Place",
+        "lieViolates": [
+          "scores-by-quarter-squares"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Work out the score of a pulse at a place by hand and say what it is made of.",
+        "Explain why noise grows more slowly in the score than the pulse does.",
+        "Say why no other filter lifts the pulse further out of even noise."
+      ],
+      "misconceptions": [
+        "The filter does not give the pulse back in its old shape; what comes out has another shape and one high point.",
+        "A pulse upside down is not missed; its score is as large and below zero.",
+        "Twice the loudness at half the length does not give the same score over noise; what counts is the energy."
+      ],
+      "exercises": [
+        {
+          "id": "pulse-turned-round",
+          "prompt": "Lay the pulse over the signal the wrong way round, last sample first, run it and read which properties the independent oracle names. A convolution does this unless the pulse is turned round first.",
+          "input": {
+            "samples": [
+              5,
+              1,
+              2,
+              4,
+              0
+            ],
+            "pulse": [
+              1,
+              2,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "input.samples[at + i];",
+              "replace": "input.samples[at + size - 1 - i];"
+            }
+          ],
+          "violates": [
+            "scores-by-quarter-squares",
+            "largest-score-first-place",
+            "least-is-left"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that no place was tried, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "samples": [
+              5,
+              1,
+              2,
+              4,
+              0
+            ],
+            "pulse": [
+              1,
+              2,
+              3
+            ]
+          },
+          "mutations": [
+            {
+              "find": "steps: steps }",
+              "replace": "steps: [] }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "scores-by-quarter-squares"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n · m) for n samples and a pulse of m"
+  },
+  "declarations_digest": "sha256:8d7c9820a37fd5893a9c791d20cb47f5a5b70839fbf88dc52b07fb8fcad1ed16",
+  "sources": {
+    "entry": "sha256:e90fd8dad97a239eee9954868eeaaf6c463dc23a9d1441d7aa914334ed7374c1",
+    "rhai": "sha256:14480bea49bdf2862c5b6e84e4b1e7077371ec5b2d73d0819b17c001217e8013",
+    "cases": "sha256:bbe87e2575992c6c68ed52990bb75e5dd569322e050b23e3d0ef3269f0bfbebf",
+    "readme": "sha256:e90fd8dad97a239eee9954868eeaaf6c463dc23a9d1441d7aa914334ed7374c1",
+    "lean": "sha256:cdedec453d60281b5b75b53bf5e5731fdf682862d2b0dd1f7a33ab3bfe77b9c7"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:d1a65e81de32460088898a59614ccf667674a4e572c54ccd9b53cd3878b6bff8"
+    }
+  },
+  "registry": {
+    "validators": [
+      "pulse-inside-signal",
+      "pulse-with-energy"
+    ],
+    "oracle": "pulse-taken-off",
+    "properties": [
+      "scores-by-quarter-squares",
+      "largest-score-first-place",
+      "least-is-left"
+    ],
+    "adapter": "pulse-along-signal"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/matched-filter/algorithm.lean",
+      "digest": "sha256:cdedec453d60281b5b75b53bf5e5731fdf682862d2b0dd1f7a33ab3bfe77b9c7",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 7 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:7a09cae3ff57ef2d52fe4ab3da99772194fa172874b50b904f1d9b997871d31e"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:8d7c9820a37fd5893a9c791d20cb47f5a5b70839fbf88dc52b07fb8fcad1ed16"
+    }
+  ],
+  "digest": "sha256:acd5c0330016e010f8d7b10b3810e6896a49a6a5a700f27ebe54186ac5b7d60b"
+}

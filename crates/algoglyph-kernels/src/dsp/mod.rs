@@ -22,7 +22,8 @@
 //! - [`squelch`]: silence while nobody transmits, by the noise above the voice, with a
 //!   [`squelch::Gate`] anyone may replace.
 //! - [`mode_s`]: a receiver of the squitters aircraft send on 1090 MHz, and [`squitter`]: what they
-//!   say (address, callsign, altitude, position, velocity) and the parity that guards it.
+//!   say (address, callsign, altitude, position in the air and on the ground, velocity, squawk,
+//!   flight status, emergency) and the parity that guards it.
 //! - [`burst`]: on-off keyed bursts anywhere in a band, as remotes and thermometers send them: where
 //!   each lies and the lengths of its pulses and gaps.
 //! - [`modem`]: modulation and demodulation as parametric families over shared layers.
@@ -66,6 +67,9 @@ pub mod stereo;
 pub mod synth;
 pub mod window;
 
+#[cfg(test)]
+mod bad_samples;
+
 #[cfg(feature = "dsp-abi")]
 pub mod abi;
 #[cfg(feature = "dsp-capability")]
@@ -81,9 +85,22 @@ pub struct C32 {
     pub im: f32,
 }
 
+/// The largest part a sample may have, full scale being 1. Past it a power, or the product of two
+/// samples through a filter, comes near the largest `f32`, and infinity less infinity is no number.
+pub const MAX_SAMPLE: f32 = 1e15;
+
 impl C32 {
     pub const fn new(re: f32, im: f32) -> Self {
         Self { re, im }
+    }
+    /// The sample, or silence for one that is none: a part past [`MAX_SAMPLE`], or not a number.
+    /// Every receiver takes its samples through this. What averages (a carrier's level, a loop, a
+    /// mean) would keep one NaN for good.
+    #[inline]
+    pub(crate) fn or_silence(self) -> Self {
+        // false for NaN too
+        let good = (self.re.abs() <= MAX_SAMPLE) & (self.im.abs() <= MAX_SAMPLE);
+        if good { self } else { Self::default() }
     }
     /// The complex conjugate.
     pub fn conj(self) -> Self {

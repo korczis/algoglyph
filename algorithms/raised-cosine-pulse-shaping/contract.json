@@ -1,0 +1,191 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "raised-cosine-pulse-shaping",
+  "version": 2,
+  "declarations": {
+    "contract": {
+      "version": 2,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "symbols-to-send",
+          "statement": "symbols holds 1 to 64 numbers within ±1e6."
+        },
+        {
+          "id": "pulse-to-send-with",
+          "statement": "per_symbol is a whole number from 1 to 16, reach one from 1 to 8, and rolloff from 0 to 1."
+        }
+      ],
+      "oracle": "line-taken-apart",
+      "properties": [
+        "pulse-has-its-spectrum",
+        "nothing-left-of-line",
+        "symbols-read-back"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "symbols-at-their-instants"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model over any ordered field, so for the real numbers too, that builds the pulse by the script's formula from the roll-off and the reach and adds it once for every symbol: that the pulse is one in its middle and nothing at the instants of all other symbols, whatever the roll-off; that every symbol finds its instant empty, stands there after, and still stands there at the end; that every value of the line is the sum over the symbols of each times the pulse in its own place; that the pulse is the same to both sides, and which it is with one sample to a symbol, and with two at the widest roll-off; that the spectrum usually stated for it adds up to one with its mirror image about the edge of the narrowest band; and that every reference case has the pulse, the line and the steps stated. The model is given pi and a sine by the properties it needs. Nothing proves that this spectrum is the one of the pulse, how much of a cut-off pulse lies outside the band, anything between the instants or about rounding, or that the Rhai script computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.RaisedCosinePulseShaping",
+          "title": "Raised-cosine pulse shaping, the reference cases stated to Lean",
+          "statement": "Answers {symbols} {per_symbol} {reach} {rolloff_of} {taps} {tap_dens} {values} {value_dens}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "let u = 2.0 * input.rolloff * t;",
+          "replace": "let u = 2.0 * t;"
+        },
+        "editViolates": "pulse-has-its-spectrum",
+        "editLabel": "the roll-off in the slope",
+        "stepWord": "Symbol",
+        "lieViolates": [
+          "symbols-read-back"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Say what a pulse must be at the instants of the other symbols, and why the rest of it does not matter there.",
+        "Explain what the roll-off costs and what it buys.",
+        "Read an eye diagram and find the instant at which to read the symbols."
+      ],
+      "misconceptions": [
+        "The pulses do overlap, and strongly; they only leave one another alone at the instants.",
+        "Cutting the pulse off does no harm at the instants; it lets energy out of the band.",
+        "A roll-off of nought is not the best because it is the narrowest; a small error in the clock then costs most."
+      ],
+      "exercises": [
+        {
+          "id": "wrong-slope",
+          "prompt": "Leave the roll-off out of the factor for the slope, run it and read which properties the independent oracle names. The symbols are still read well, so the instants alone do not tell whether the band is kept.",
+          "input": {
+            "symbols": [
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "per_symbol": 4,
+            "reach": 3,
+            "rolloff": 0.35
+          },
+          "mutations": [
+            {
+              "find": "let u = 2.0 * input.rolloff * t;",
+              "replace": "let u = 2.0 * t;"
+            }
+          ],
+          "violates": [
+            "pulse-has-its-spectrum",
+            "nothing-left-of-line"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "Say that no symbol was sent, and rewrite check() to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "symbols": [
+              1,
+              -1,
+              -1,
+              1
+            ],
+            "per_symbol": 4,
+            "reach": 3,
+            "rolloff": 0.35
+          },
+          "mutations": [
+            {
+              "find": "steps: steps }",
+              "replace": "steps: [] }"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "symbols-read-back"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(k · r · s) for k symbols, a reach of r symbols and s samples a symbol"
+  },
+  "declarations_digest": "sha256:0ba04f5dcfd7907f2f345d349f9d7fc8713c5bc3ce4002dbc444141a6182b603",
+  "sources": {
+    "entry": "sha256:063208fd3bcefaee09e15c7a0f327ab2ce7c2d79112193b2c009a1a3b2c41ccc",
+    "rhai": "sha256:84b65173bf6bfb5bd69d3291676ac76ecf7e2923ea40be4b276552024334a0f5",
+    "cases": "sha256:42fba087ac98fa3c5e8a92fe89eb010e188dedbd30a9903e382f5268d0bd6492",
+    "readme": "sha256:063208fd3bcefaee09e15c7a0f327ab2ce7c2d79112193b2c009a1a3b2c41ccc",
+    "lean": "sha256:809aae81552ff28f7aa7581db7d8c2d4c2763539ff2a9d5a509e1c88552b3561"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:d87c75daddeddcf7862e7931ff2c509ee96b7456f41f4a2b976b865d3fe1d68d"
+    }
+  },
+  "registry": {
+    "validators": [
+      "symbols-to-send",
+      "pulse-to-send-with"
+    ],
+    "oracle": "line-taken-apart",
+    "properties": [
+      "pulse-has-its-spectrum",
+      "nothing-left-of-line",
+      "symbols-read-back"
+    ],
+    "adapter": "symbols-at-their-instants"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/raised-cosine-pulse-shaping/algorithm.lean",
+      "digest": "sha256:809aae81552ff28f7aa7581db7d8c2d4c2763539ff2a9d5a509e1c88552b3561",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 6 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:ffcf45615295f134f2ca89cc3551d4086bca812754d295d5f0f3dd96e6bc7260"
+    },
+    {
+      "version": 2,
+      "digest": "sha256:0ba04f5dcfd7907f2f345d349f9d7fc8713c5bc3ce4002dbc444141a6182b603"
+    }
+  ],
+  "digest": "sha256:70cbaa4414952eb73197c4b0a2a33ad43391c98cb8e7b3400d450c93c2ea9ab3"
+}

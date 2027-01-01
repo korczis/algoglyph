@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 4b16acc43831ae35ca58dba9baa549c7e24e7c1015670990c31d440dab8a2767
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  A click through one comb gives exactly its decaying echoes, and the chain of allpass filters keeps the
+  energy and is never louder.
+open:
+  - point: echoes_counted counts echoes written down before and names neither a comb nor their sum.
+    why: True. click_through_comb ties one comb to them; the sum is not joined to the theorem.
+  - point: At a decay of zero an allpass filter still rings, so the length does not lie in the decay alone.
+    why: True. The tail the engine states is that of the combs.
+  - point: No theorem speaks of the whole reverberator.
+    why: True. The reference cases and the oracle do.

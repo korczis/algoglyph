@@ -11,8 +11,8 @@
    "url": null,
    "inventoried": true,
    "cited": 185,
-   "live": 9,
-   "planned": 176,
+   "live": 15,
+   "planned": 170,
    "chapters": [
     {
      "n": 1,
@@ -326,8 +326,8 @@
      "n": 8,
      "title": "Logistic regression",
      "total": 10,
-     "live": 0,
-     "planned": 10,
+     "live": 1,
+     "planned": 9,
      "algorithms": [
       {
        "section": "8.3.4",
@@ -397,7 +397,7 @@
        "name": "Least mean squares",
        "entry": "lms-adaptive-filter",
        "title": "LMS adaptive filter",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "8.6.3",
@@ -1294,15 +1294,15 @@
      "n": 23,
      "title": "Monte Carlo inference",
      "total": 9,
-     "live": 1,
-     "planned": 8,
+     "live": 4,
+     "planned": 5,
      "algorithms": [
       {
        "section": "23.2.1",
        "name": "Sampling using the cdf (inverse transform)",
        "entry": "inverse-transform-sampling",
        "title": "Inverse transform sampling",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "23.2.2",
@@ -1316,7 +1316,7 @@
        "name": "Rejection sampling",
        "entry": "rejection-sampling",
        "title": "Rejection sampling",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "23.3.4",
@@ -1330,7 +1330,7 @@
        "name": "Importance sampling",
        "entry": "importance-sampling",
        "title": "Importance sampling",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "23.4",
@@ -1366,15 +1366,15 @@
      "n": 24,
      "title": "Markov chain Monte Carlo (MCMC) inference",
      "total": 13,
-     "live": 1,
-     "planned": 12,
+     "live": 3,
+     "planned": 10,
      "algorithms": [
       {
        "section": "24.2",
        "name": "Gibbs sampling",
        "entry": "gibbs-sampling",
        "title": "Gibbs sampling",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "24.2.4",
@@ -1388,7 +1388,7 @@
        "name": "Metropolis-Hastings algorithm",
        "entry": "metropolis-hastings",
        "title": "Metropolis–Hastings algorithm",
-       "status": "planned"
+       "status": "live"
       },
       {
        "section": "24.3",
@@ -1914,6 +1914,20 @@
    "chapters": []
   },
   {
+   "id": "hairer-lubich-wanner",
+   "title": "Geometric Numerical Integration (second edition)",
+   "author": "Ernst Hairer, Christian Lubich, Gerhard Wanner",
+   "publisher": "Springer",
+   "year": 2006,
+   "kind": "book",
+   "url": null,
+   "inventoried": false,
+   "cited": 7,
+   "live": 7,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "jackson-1999",
    "title": "Classical Electrodynamics (third edition)",
    "author": "John David Jackson",
@@ -1934,20 +1948,6 @@
    "publisher": null,
    "year": null,
    "kind": "practice",
-   "url": null,
-   "inventoried": false,
-   "cited": 6,
-   "live": 6,
-   "planned": 0,
-   "chapters": []
-  },
-  {
-   "id": "hairer-lubich-wanner",
-   "title": "Geometric Numerical Integration (second edition)",
-   "author": "Ernst Hairer, Christian Lubich, Gerhard Wanner",
-   "publisher": "Springer",
-   "year": 2006,
-   "kind": "book",
    "url": null,
    "inventoried": false,
    "cited": 6,
@@ -2208,6 +2208,20 @@
    "chapters": []
   },
   {
+   "id": "haykin-communication-2001",
+   "title": "Communication Systems (fourth edition)",
+   "author": "Simon Haykin",
+   "publisher": "Wiley",
+   "year": 2001,
+   "kind": "book",
+   "url": null,
+   "inventoried": false,
+   "cited": 3,
+   "live": 3,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "kristo-2021",
    "title": "Defeating duplicates: A re-design of the LearnedSort algorithm",
    "author": "A. Kristo, K. Vaidya and T. Kraska",
@@ -2327,6 +2341,20 @@
    "year": 2002,
    "kind": "software",
    "url": "https://github.com/python/cpython/blob/main/Objects/listsort.txt",
+   "inventoried": false,
+   "cited": 3,
+   "live": 3,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "schroeder-reverb-1962",
+   "title": "Natural Sounding Artificial Reverberation (Journal of the Audio Engineering Society 10(3), 219–223)",
+   "author": "Manfred R. Schroeder",
+   "publisher": null,
+   "year": 1962,
+   "kind": "paper",
+   "url": "https://aes2.org/publications/elibrary-page/?id=849",
    "inventoried": false,
    "cited": 3,
    "live": 3,
@@ -2516,6 +2544,20 @@
    "chapters": []
   },
   {
+   "id": "widrow-hoff-1960",
+   "title": "Adaptive Switching Circuits (1960 IRE WESCON Convention Record, Part 4, 96–104)",
+   "author": "Bernard Widrow, Marcian E. Hoff",
+   "publisher": null,
+   "year": 1960,
+   "kind": "paper",
+   "url": "https://isl.stanford.edu/~widrow/publications.html",
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "vitter-1994",
    "title": "Algorithms for parallel memory, I: Two-level memories",
    "author": "J. S. Vitter and E. A. M. Shriver",
@@ -2621,6 +2663,20 @@
    "year": 1999,
    "kind": "paper",
    "url": "https://doi.org/10.1109/SFFCS.1999.814600",
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "proakis-salehi-2008",
+   "title": "Digital Communications (fifth edition)",
+   "author": "John G. Proakis, Masoud Salehi",
+   "publisher": "McGraw-Hill",
+   "year": 2008,
+   "kind": "book",
+   "url": null,
    "inventoried": false,
    "cited": 2,
    "live": 2,
@@ -2740,6 +2796,20 @@
    "chapters": []
   },
   {
+   "id": "crochiere-rabiner-1983",
+   "title": "Multirate Digital Signal Processing",
+   "author": "Ronald E. Crochiere, Lawrence R. Rabiner",
+   "publisher": "Prentice-Hall",
+   "year": 1983,
+   "kind": "book",
+   "url": null,
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "betz-1959",
    "title": "New merge sorting techniques",
    "author": "B. K. Betz and W. C. Carter",
@@ -2747,6 +2817,20 @@
    "year": 1959,
    "kind": "paper",
    "url": "https://doi.org/10.1145/612201.612219",
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "devroye-variates-1986",
+   "title": "Non-Uniform Random Variate Generation",
+   "author": "Luc Devroye",
+   "publisher": "Springer",
+   "year": 1986,
+   "kind": "book",
+   "url": "https://doi.org/10.1007/978-1-4613-8643-8",
    "inventoried": false,
    "cited": 2,
    "live": 2,
@@ -2992,6 +3076,34 @@
    "chapters": []
   },
   {
+   "id": "zavalishin-va-filters-2020",
+   "title": "The Art of VA Filter Design (revision 2.1.2)",
+   "author": "Vadim Zavalishin",
+   "publisher": null,
+   "year": 2020,
+   "kind": "book",
+   "url": "https://www.discodsp.net/VAFilterDesign_2.1.2.pdf",
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "smith-dsp-guide",
+   "title": "The Scientist and Engineer's Guide to Digital Signal Processing",
+   "author": "Steven W. Smith",
+   "publisher": "California Technical Publishing",
+   "year": 1997,
+   "kind": "book",
+   "url": "https://www.dspguide.com/",
+   "inventoried": false,
+   "cited": 2,
+   "live": 2,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "leighton-1985",
    "title": "Tight bounds on the complexity of parallel sorting",
    "author": "T. Leighton",
@@ -3076,6 +3188,20 @@
    "chapters": []
   },
   {
+   "id": "farrow-delay-1988",
+   "title": "A continuously variable digital delay element (IEEE International Symposium on Circuits and Systems 1988, 2641–2645)",
+   "author": "C. W. Farrow",
+   "publisher": null,
+   "year": 1988,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/ISCAS.1988.15483",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "tierney-rader-gold-1971",
    "title": "A Digital Frequency Synthesizer (IEEE Transactions on Audio and Electroacoustics 19(1), 48–57)",
    "author": "Joseph Tierney, Charles M. Rader, Bernard Gold",
@@ -3118,6 +3244,34 @@
    "chapters": []
   },
   {
+   "id": "nagumo-noda-1967",
+   "title": "A learning method for system identification (IEEE Transactions on Automatic Control 12(3), 282–287)",
+   "author": "Jin-ichi Nagumo, Atsuhiko Noda",
+   "publisher": null,
+   "year": 1967,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/TAC.1967.1098599",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "vose-alias-1991",
+   "title": "A Linear Algorithm for Generating Random Numbers with a Given Distribution (IEEE Transactions on Software Engineering 17(9), 972–975)",
+   "author": "Michael D. Vose",
+   "publisher": null,
+   "year": 1991,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/32.92917",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "reif-1987",
    "title": "A logarithmic time sort for linear size networks",
    "author": "J. H. Reif and L. G. Valiant",
@@ -3125,6 +3279,20 @@
    "year": 1987,
    "kind": "paper",
    "url": "https://doi.org/10.1145/7531.7532",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "tustin-time-series-1947",
+   "title": "A method of analysing the behaviour of linear systems in terms of time series (Journal of the Institution of Electrical Engineers, Part IIA 94(1), 130–142)",
+   "author": "Arnold Tustin",
+   "publisher": null,
+   "year": 1947,
+   "kind": "paper",
+   "url": "https://doi.org/10.1049/ji-2a.1947.0020",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -3223,6 +3391,20 @@
    "year": 1964,
    "kind": "paper",
    "url": "https://doi.org/10.1145/363958.363994",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "wannamaker-dither-2000",
+   "title": "A theory of nonsubtractive dither (IEEE Transactions on Signal Processing 48(2), 499–516)",
+   "author": "Robert A. Wannamaker, Stanley P. Lipshitz, John Vanderkooy, J. Nelson Wright",
+   "publisher": null,
+   "year": 2000,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/78.823976",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -3342,6 +3524,48 @@
    "chapters": []
   },
   {
+   "id": "smith-phasing-1984",
+   "title": "An Allpass Approach to Digital Phasing and Flanging (Proceedings of the International Computer Music Conference, Paris)",
+   "author": "Julius O. Smith",
+   "publisher": null,
+   "year": 1984,
+   "kind": "paper",
+   "url": "https://ccrma.stanford.edu/files/papers/stanm21.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "hogenauer-1981",
+   "title": "An economical class of digital filters for decimation and interpolation",
+   "author": "Eugene B. Hogenauer",
+   "publisher": "IEEE Transactions on Acoustics, Speech, and Signal Processing",
+   "year": 1981,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/TASSP.1981.1163535",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "walker-alias-1977",
+   "title": "An Efficient Method for Generating Discrete Random Variables with General Distributions (ACM Transactions on Mathematical Software 3(3), 253–256)",
+   "author": "Alastair J. Walker",
+   "publisher": null,
+   "year": 1977,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/355744.355749",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "dobosiewicz-1980",
    "title": "An efficient variation of bubble sort",
    "author": "W. Dobosiewicz",
@@ -3384,6 +3608,20 @@
    "chapters": []
   },
   {
+   "id": "turin-matched-1960",
+   "title": "An introduction to matched filters (IRE Transactions on Information Theory 6(3), 311–329)",
+   "author": "George L. Turin",
+   "publisher": null,
+   "year": 1960,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/TIT.1960.1057571",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "sedgewick-1996",
    "title": "Analysis of Shellsort and related algorithms",
    "author": "R. Sedgewick",
@@ -3391,6 +3629,20 @@
    "year": 1996,
    "kind": "paper",
    "url": "https://doi.org/10.1007/3-540-61680-2_42",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "stilson-smith-moog-1996",
+   "title": "Analyzing the Moog VCF with Considerations for Digital Implementation (Proceedings of the 1996 International Computer Music Conference)",
+   "author": "Tim Stilson, Julius Smith",
+   "publisher": null,
+   "year": 1996,
+   "kind": "paper",
+   "url": "https://ccrma.stanford.edu/~stilti/papers/moogvcf.pdf",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -3573,6 +3825,20 @@
    "year": 1999,
    "kind": "paper",
    "url": "https://doi.org/10.1137/S0036144599352836",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "nyquist-telegraph-1928",
+   "title": "Certain topics in telegraph transmission theory (Transactions of the American Institute of Electrical Engineers 47(2), 617–644)",
+   "author": "Harry Nyquist",
+   "publisher": null,
+   "year": 1928,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/T-AIEE.1928.5055024",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -3888,6 +4154,20 @@
    "chapters": []
   },
   {
+   "id": "gustafsson-initial-states-1996",
+   "title": "Determining the initial states in forward-backward filtering (IEEE Transactions on Signal Processing 44(4), 988–992)",
+   "author": "Fredrik Gustafsson",
+   "publisher": null,
+   "year": 1996,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/78.492552",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "lorenz-1963",
    "title": "Deterministic Nonperiodic Flow (Journal of the Atmospheric Sciences)",
    "author": "Edward N. Lorenz",
@@ -3902,13 +4182,13 @@
    "chapters": []
   },
   {
-   "id": "proakis-salehi-2008",
-   "title": "Digital Communications (fifth edition)",
-   "author": "John G. Proakis, Masoud Salehi",
-   "publisher": "McGraw-Hill",
-   "year": 2008,
-   "kind": "book",
-   "url": null,
+   "id": "giannoulis-compressor-2012",
+   "title": "Digital Dynamic Range Compressor Design: A Tutorial and Analysis (Journal of the Audio Engineering Society 60(6), 399–408)",
+   "author": "Dimitrios Giannoulis, Michael Massberg, Joshua D. Reiss",
+   "publisher": null,
+   "year": 2012,
+   "kind": "paper",
+   "url": "https://www.aes.org/e-lib/browse.cfm?elib=16354",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -4000,6 +4280,20 @@
    "chapters": []
   },
   {
+   "id": "dattorro-effects-1997",
+   "title": "Effect Design, Part 2: Delay-Line Modulation and Chorus (Journal of the Audio Engineering Society 45(10), 764–788)",
+   "author": "Jon Dattorro",
+   "publisher": null,
+   "year": 1997,
+   "kind": "paper",
+   "url": "https://ccrma.stanford.edu/~dattorro/EffectDesignPart2.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "ziegler-1979",
    "title": "Effect of Cosmic Rays on Computer Memories",
    "author": "J. F. Ziegler and W. A. Lanford",
@@ -4084,6 +4378,20 @@
    "chapters": []
   },
   {
+   "id": "metropolis-equation-1953",
+   "title": "Equation of State Calculations by Fast Computing Machines (The Journal of Chemical Physics 21(6), 1087–1092)",
+   "author": "Nicholas Metropolis, Arianna W. Rosenbluth, Marshall N. Rosenbluth, Augusta H. Teller, Edward Teller",
+   "publisher": null,
+   "year": 1953,
+   "kind": "paper",
+   "url": "https://doi.org/10.1063/1.1699114",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "gillespie-1977",
    "title": "Exact Stochastic Simulation of Coupled Chemical Reactions (The Journal of Physical Chemistry 81, 2340)",
    "author": "Daniel T. Gillespie",
@@ -4105,6 +4413,34 @@
    "year": 1975,
    "kind": "paper",
    "url": "https://people.csail.mit.edu/rivest/pubs/FR75a.pdf",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "tukey-eda-1977",
+   "title": "Exploratory Data Analysis",
+   "author": "John W. Tukey",
+   "publisher": "Addison-Wesley",
+   "year": 1977,
+   "kind": "book",
+   "url": "https://archive.org/details/exploratorydataa0000tuke_7616",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "wiener-time-series-1949",
+   "title": "Extrapolation, Interpolation, and Smoothing of Stationary Time Series, with Engineering Applications (Technology Press of MIT and Wiley)",
+   "author": "Norbert Wiener",
+   "publisher": null,
+   "year": 1949,
+   "kind": "book",
+   "url": null,
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -4441,6 +4777,20 @@
    "year": 2011,
    "kind": "paper",
    "url": "https://doi.org/10.1142/S0129626411000187",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "stockham-1966",
+   "title": "High-speed convolution and correlation (AFIPS Spring Joint Computer Conference, 229–233)",
+   "author": "Thomas G. Stockham",
+   "publisher": null,
+   "year": 1966,
+   "kind": "paper",
+   "url": "https://doi.org/10.1145/1464182.1464209",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -4812,6 +5162,20 @@
    "chapters": []
   },
   {
+   "id": "kahn-marshall-1953",
+   "title": "Methods of Reducing Sample Size in Monte Carlo Computations (Journal of the Operations Research Society of America 1(5), 263–278)",
+   "author": "Herman Kahn, Andrew W. Marshall",
+   "publisher": null,
+   "year": 1953,
+   "kind": "paper",
+   "url": "https://doi.org/10.1287/opre.1.5.263",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "euler-1744",
    "title": "Methodus inveniendi lineas curvas maximi minimive proprietate gaudentes (Additamentum I, De curvis elasticis)",
    "author": "Leonhard Euler",
@@ -4833,6 +5197,34 @@
    "year": 1999,
    "kind": "book",
    "url": null,
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "hastings-markov-1970",
+   "title": "Monte Carlo Sampling Methods Using Markov Chains and Their Applications (Biometrika 57(1), 97–109)",
+   "author": "W. K. Hastings",
+   "publisher": null,
+   "year": 1970,
+   "kind": "paper",
+   "url": "https://doi.org/10.1093/biomet/57.1.97",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "owen-importance-2013",
+   "title": "Monte Carlo Theory, Methods and Examples, chapter 9: Importance Sampling",
+   "author": "Art B. Owen",
+   "publisher": null,
+   "year": 2013,
+   "kind": "book",
+   "url": "https://artowen.su.domains/mc/Ch-var-is.pdf",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -5001,6 +5393,20 @@
    "year": 1952,
    "kind": "paper",
    "url": "https://doi.org/10.1080/17470215208416600",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "butterworth-1930",
+   "title": "On the Theory of Filter Amplifiers (Experimental Wireless and the Wireless Engineer 7, 536–541)",
+   "author": "Stephen Butterworth",
+   "publisher": null,
+   "year": 1930,
+   "kind": "paper",
+   "url": "https://www.changpuak.ch/electronics/downloads/On_the_Theory_of_Filter_Amplifiers.pdf",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -5204,6 +5610,20 @@
    "chapters": []
   },
   {
+   "id": "gardner-phaselock-2005",
+   "title": "Phaselock Techniques (third edition)",
+   "author": "Floyd M. Gardner",
+   "publisher": "Wiley",
+   "year": 2005,
+   "kind": "book",
+   "url": null,
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "sze-ng-2007",
    "title": "Physics of Semiconductor Devices (third edition)",
    "author": "S. M. Sze, Kwok K. Ng",
@@ -5239,6 +5659,20 @@
    "year": 2003,
    "kind": "paper",
    "url": "https://doi.org/10.1070/RD2003v008n04ABEH000252",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "shoemake-1998-plucker",
+   "title": "Plücker coordinate tutorial (Ray Tracing News 11(1))",
+   "author": "Ken Shoemake",
+   "publisher": null,
+   "year": 1998,
+   "kind": "report",
+   "url": null,
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -5358,6 +5792,20 @@
    "chapters": []
   },
   {
+   "id": "lipshitz-dither-1992",
+   "title": "Quantization and dither: a theoretical survey (Journal of the Audio Engineering Society 40(5), 355–375)",
+   "author": "Stanley P. Lipshitz, Robert A. Wannamaker, John Vanderkooy",
+   "publisher": null,
+   "year": 1992,
+   "kind": "paper",
+   "url": "https://www.aes.org/e-lib/browse.cfm?elib=7047",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "edelkamp-2020",
    "title": "QuickXsort: A Fast Sorting Scheme in Theory and Practice",
    "author": "S. Edelkamp, A. Weiß and S. Wild",
@@ -5442,6 +5890,20 @@
    "chapters": []
   },
   {
+   "id": "gelfand-smith-marginals-1990",
+   "title": "Sampling-Based Approaches to Calculating Marginal Densities (Journal of the American Statistical Association 85(410), 398–409)",
+   "author": "Alan E. Gelfand, Adrian F. M. Smith",
+   "publisher": null,
+   "year": 1990,
+   "kind": "paper",
+   "url": "https://doi.org/10.1080/01621459.1990.10476213",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "sleator-1985",
    "title": "Self-adjusting binary search trees",
    "author": "D. D. Sleator and R. E. Tarjan",
@@ -5491,6 +5953,20 @@
    "year": 2013,
    "kind": "paper",
    "url": "https://jcgt.org/published/0002/02/01/",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "savitzky-golay-1964",
+   "title": "Smoothing and Differentiation of Data by Simplified Least Squares Procedures (Analytical Chemistry 36(8), 1627–1639)",
+   "author": "Abraham Savitzky, Marcel J. E. Golay",
+   "publisher": null,
+   "year": 1964,
+   "kind": "paper",
+   "url": "https://doi.org/10.1021/ac60214a047",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -5554,6 +6030,20 @@
    "chapters": []
   },
   {
+   "id": "cenelec-en-50067-1998",
+   "title": "Specification of the radio data system (RDS) for VHF/FM sound broadcasting in the frequency range from 87,5 to 108,0 MHz (EN 50067:1998)",
+   "author": null,
+   "publisher": "CENELEC",
+   "year": 1998,
+   "kind": "report",
+   "url": "https://www.dinmedia.de/en/standard/en-50067/10130364",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "hart-1996-sphere-tracing",
    "title": "Sphere tracing: a geometric method for the antialiased ray tracing of implicit surfaces (The Visual Computer 12(10), 527–545)",
    "author": "J. C. Hart",
@@ -5575,6 +6065,20 @@
    "year": 1996,
    "kind": "paper",
    "url": "https://doi.org/10.1002/(SICI)1097-024X(199607)26:7<781::AID-SPE35>3.0.CO;2-B",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "laakso-unit-delay-1996",
+   "title": "Splitting the unit delay: tools for fractional delay filter design (IEEE Signal Processing Magazine 13(1), 30–60)",
+   "author": "Timo I. Laakso, Vesa Välimäki, Matti Karjalainen, Unto K. Laine",
+   "publisher": null,
+   "year": 1996,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/79.482137",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -5652,6 +6156,20 @@
    "chapters": []
   },
   {
+   "id": "geman-relaxation-1984",
+   "title": "Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images (IEEE Transactions on Pattern Analysis and Machine Intelligence 6(6), 721–741)",
+   "author": "Stuart Geman, Donald Geman",
+   "publisher": null,
+   "year": 1984,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/TPAMI.1984.4767596",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "black-2020",
    "title": "strand sort",
    "author": "P. E. Black",
@@ -5687,6 +6205,20 @@
    "year": 1986,
    "kind": "paper",
    "url": null,
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "boll-1979",
+   "title": "Suppression of acoustic noise in speech using spectral subtraction (IEEE Transactions on Acoustics, Speech, and Signal Processing 27(2), 113–120)",
+   "author": "Steven F. Boll",
+   "publisher": null,
+   "year": 1979,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/TASSP.1979.1163209",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -6016,20 +6548,6 @@
    "chapters": []
   },
   {
-   "id": "smith-dsp-guide",
-   "title": "The Scientist and Engineer's Guide to Digital Signal Processing",
-   "author": "Steven W. Smith",
-   "publisher": "California Technical Publishing",
-   "year": 1997,
-   "kind": "book",
-   "url": "https://www.dspguide.com/",
-   "inventoried": false,
-   "cited": 1,
-   "live": 1,
-   "planned": 0,
-   "chapters": []
-  },
-  {
    "id": "barlow-1952",
    "title": "The Size of Ommatidia in Apposition Eyes (Journal of Experimental Biology 29, 667–674)",
    "author": "H. B. Barlow",
@@ -6107,6 +6625,34 @@
    "year": 2007,
    "kind": "paper",
    "url": "https://doi.org/10.1007/978-3-540-74450-4_1",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "welch-1967",
+   "title": "The Use of Fast Fourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging Over Short, Modified Periodograms (IEEE Transactions on Audio and Electroacoustics 15(2), 70–73)",
+   "author": "Peter D. Welch",
+   "publisher": null,
+   "year": 1967,
+   "kind": "paper",
+   "url": "https://doi.org/10.1109/TAU.1967.1161901",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "levinson-wiener-1946",
+   "title": "The Wiener (root mean square) error criterion in filter design and prediction (Journal of Mathematics and Physics 25(1–4), 261–278)",
+   "author": "Norman Levinson",
+   "publisher": null,
+   "year": 1946,
+   "kind": "paper",
+   "url": "https://doi.org/10.1002/sapm1946251261",
    "inventoried": false,
    "cited": 1,
    "live": 1,
@@ -6261,6 +6807,20 @@
    "year": 2005,
    "kind": "paper",
    "url": "https://doi.org/10.1145/1113847.1113874",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
+   "id": "von-neumann-digits-1951",
+   "title": "Various Techniques Used in Connection with Random Digits (Monte Carlo Method, National Bureau of Standards Applied Mathematics Series 12, 36–38)",
+   "author": "John von Neumann",
+   "publisher": null,
+   "year": 1951,
+   "kind": "paper",
+   "url": "https://mcnpx.lanl.gov/pdf_files/InBook_Computing_1961_Neumann_JohnVonNeumannCollectedWorks_VariousTechniquesUsedinConnectionwithRandomDigits.pdf",
    "inventoried": false,
    "cited": 1,
    "live": 1,

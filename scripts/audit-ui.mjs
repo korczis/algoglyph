@@ -115,15 +115,18 @@ import { auditFlowLink, linkText } from './lib/audit-flowlink.mjs';
 import { auditFlowStudio } from './lib/audit-flow-studio.mjs';
 import { auditLessons } from './lib/audit-lessons.mjs';
 import { loadLessons } from './lib/lessons.mjs';
-import { auditFlowCells, auditLeave, auditLock, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
+import { auditFlowCells, auditLeave, auditLock, auditProse, auditReach, auditShipped, auditStart, auditStore, shotAt } from './lib/audit-book.mjs';
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
+import { auditCharts, rest } from './lib/audit-charts.mjs';
 import { auditContract, contractSample } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
+import { optedIn } from './lib/i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
 import { toolName } from './lib/algorithm-tools.mjs';
+import { docNames } from './lib/audit-docs.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { labTools } from './lib/lab-tools.mjs';
 import { saidInputs } from '../src/core/inputs.ts';
@@ -137,10 +140,13 @@ import { auditArm } from './lib/audit-arm.mjs';
 import { auditCamera } from './lib/audit-camera.mjs';
 import { auditJson } from './lib/audit-json.mjs';
 import { auditUpdate } from './lib/audit-update.mjs';
+import { auditWays } from './lib/audit-ways.mjs';
 import { auditInputs } from './lib/audit-inputs.mjs';
 import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
+import { distFiles } from './lib/vite-offline.mjs';
+import { precacheList } from '../src/core/offline.ts';
 import { deal, placeSolo, unmeasured } from './lib/shard-plan.mjs';
 
 const args = process.argv.slice(2);
@@ -153,10 +159,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live,inputs: run those
+// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,ways,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live,inputs: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live', 'inputs'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'ways', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live', 'inputs'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -290,10 +296,22 @@ if (!URL_ARG && !existsSync(join(DIST, 'index.html'))) {
   console.error(`audit-ui: ${DIST}/index.html missing; run npm run build first`);
   process.exit(2);
 }
+// the command line the flow checks run (scripts/flow.mjs) computes with the audited site's own lab
+// module: this job downloads dist and has no src/wasm
+if (!URL_ARG) {
+  const found = readdirSync(join(DIST, 'assets')).filter((f) => /^algoglyph_lab-[\w-]+\.wasm$/.test(f));
+  if (found.length !== 1) {
+    console.error(`audit-ui: ${DIST}/assets holds ${found.length} lab modules, not one`);
+    process.exit(2);
+  }
+  process.env.ALGOGLYPH_LAB = join(DIST, 'assets', found[0]);
+}
 
 const serveDist = (req, res) => {
   const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0])).replace(/^(\.\.[/\\])+/, '');
   let file = join(DIST, path);
+  // a folder answers with its own page, as GitHub Pages does: p/<id>/ is not the app
+  if (path.endsWith('/') && existsSync(join(file, 'index.html'))) file = join(file, 'index.html');
   if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) {
     file = join(DIST, 'index.html');
   }
@@ -416,7 +434,7 @@ const passLabel = (theme, w) => `${theme} ${w}px`;
 // The sections that run once per pass, not over a list dealt to the parts. Each (section, pass) is
 // placed in the part with the fewest seconds so far, heaviest first, by its measured seconds
 // (config/budgets.yaml browser.solo_s), so no part carries them all.
-const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'i18n', 'json'];
+const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'json'];
 const SOLO_S = BROWSER.solo_s ?? {};
 const PASS_LABELS = PASSES.map(([theme, w]) => passLabel(theme, w));
 const missing = unmeasured({ passes: PASS_LABELS, sections: SOLO, seconds: SOLO_S });
@@ -1357,6 +1375,8 @@ try {
         }
         await guarded(`${where} start`, () => auditStart(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         await guarded(`${where} shipped`, () => auditShipped(bp, { base, where, fail, until, axe, overflow }));
+        await guarded(`${where} prose`, async () => auditProse(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w), names: docNames({ entries: model.entries, ...(await fetch(`${base}sources/names.json`).then((r) => r.json())) }) }));
+        if (desktop && theme === 'dark') await guarded(`${where} reach`, () => auditReach(browser, { base, where, fail, cover }));
         await guarded(`${where} leave`, () => auditLeave(bp, { base, where, fail, until }));
         await guarded(`${where} lock`, () => auditLock(bp, { base, where, fail, until, axe, overflow, shot: shotAt(SHOTS, theme, w) }));
         if (desktop) await guarded(`${where} store`, () => auditStore(bp, { base, where, fail, until, axe }));
@@ -1508,7 +1528,7 @@ try {
         await auditFlowLink({ p, browser, base, where: `${where} link`, fail, viewport: { width: w, height: h }, colorScheme: theme, newPage: page });
         const titles = new Map(model.entries.map((e) => [e.id, e.title]));
         try {
-          await auditFlowStudio({ p, base, where: `${where} studio`, fail, desktop, theme, w, h, shots: SHOTS, axe, titleOf: (id) => titles.get(id) });
+          await auditFlowStudio({ p, base, where: `${where} studio`, fail, desktop, theme, w, h, shots: SHOTS, axe, titleOf: (id) => titles.get(id), newPage: page });
         } catch (e) {
           fail(`${where} studio`, `stopped: ${e.message.split('\n')[0]}`);
         }
@@ -1688,6 +1708,8 @@ try {
           await lp.keyboard.press('c');
           if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
         }
+        // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
+        await guarded(`${label} charts`, () => auditCharts({ context: lc, base, label, page, fail, log }));
         await lc.close();
       }
 
@@ -1705,6 +1727,8 @@ try {
         await oc.addInitScript((t) => localStorage.setItem('color-theme', t), theme);
         const op = await page(oc, where);
         const until = (fn, arg, timeout = READOUT_MS) => op.waitForFunction(fn, arg, { timeout, polling: 200 }).then(() => true, () => false);
+        // the route pages are left again and again: a plate in 2D
+        const page2d = live.find((e) => e.id === 'binary-search') ?? live[0];
         const plate = live.find((e) => e.id === 'maze-runner') ?? live.find((e) => e.id === 'pathfinding-compare') ?? live[0];
         try {
           await op.goto(ob, { waitUntil: 'load' });
@@ -1726,12 +1750,9 @@ try {
           const own = `algoglyph-offline-${revision}`;
           const cached = installed.urls[own] ?? [];
           if (!installed.names.includes(own)) fail(where, `no cache ${own}: ${installed.names.join(', ')}`);
-          // every hashed asset of this build, and the files the page asks for by name
-          // the files of assets/ itself: Mermaid's chunks sit in assets/diagrams/, read on demand and
-          // kept out of the precache on purpose (vite.config.ts, ab900f6a); the folder's name is no file
-          const assets = readdirSync(join(DIST, 'assets'), { withFileTypes: true })
-            .filter((f) => f.isFile() && !f.name.endsWith('.map')).map((f) => `assets/${f.name}`);
-          const missing = [...assets, 'index.html', 'revision.txt', 'capabilities.json'].filter((f) => !cached.includes(f));
+          // every file the worker lists: the landing page alone reads contracts, and the Czech pages
+          // open from cs/index.html, so the assets by themselves are not an installed site
+          const missing = precacheList(distFiles(DIST)).filter((f) => !cached.includes(f));
           // the install holds the shell only; the active worker fetches the rest by itself, and the
           // reader may lose the network once it has: every listed file must arrive with no further visit
           const late = missing.length ? await op.evaluate(async ({ name, want, ms }) => {
@@ -1745,19 +1766,41 @@ try {
           }, { name: own, want: missing, ms: 120000 }) : [];
           if (late.length) fail(where, `${late.length} file(s) not cached: ${late.slice(0, 5).join(', ')}`);
           if (cached.includes('sw.js')) fail(where, 'the worker precached itself');
+          // a plate with a package, its code never read here: the page says so, asks for nothing (a failed
+          // request is a console error, which fails the section) and opens the code by itself once the
+          // network is back; read then, it opens without a network on the route pages below (issue #215)
+          await oc.setOffline(true);
+          await op.goto(`${ob}#/p/${page2d.id}`);
+          const told = await until(() => /You are offline/.test(document.querySelector('[data-try-away]')?.textContent ?? ''));
+          if (!told) fail(where, `#/p/${page2d.id} does not say that its code waits for the network`);
+          await oc.setOffline(false);
+          const shell = () => !!document.querySelector('[data-try-shell] [data-shell]') && !document.querySelector('[data-try-away]');
+          if (!(await until(shell))) fail(where, `#/p/${page2d.id} does not open its code once the network is back`);
+          await rest(op);
+          await op.goto(ob, { waitUntil: 'load' });
           await new Promise((r) => { srv.close(r); srv.closeAllConnections(); });
           await oc.setOffline(true);
           // the landing page, reloaded cold
           await op.reload({ waitUntil: 'load' });
+          // a thumbnail draws when it comes into view, and on a phone the first one lies below the fold
+          await until(() => document.querySelector('main [data-thumb]'));
+          await op.evaluate(() => document.querySelector('main [data-thumb]')?.scrollIntoView());
           if (!(await until(() => document.querySelectorAll('[data-journey]').length > 0
             && [...document.querySelectorAll('main [data-thumb] img')].some((i) => i.getAttribute('src')?.startsWith('data:image'))))) {
             fail(where, 'the landing page rendered no journey or thumbnail offline');
           }
-          // a plate, reloaded cold on its own route
-          const plateUrl = `${ob}#/p/${plate.id}`;
-          await op.goto(plateUrl);
-          await op.reload({ waitUntil: 'load' });
-          await readout(op, `${where} ${plate.id}`, plateUrl);
+          // a page of a route is the app's route offline, in the page's own language, and it draws there
+          for (const [dir, lang] of [['', 'en'], ['cs/', 'cs']]) {
+            await op.goto(`${ob}${dir}p/${page2d.id}/`, { waitUntil: 'load' });
+            const want = `${ob}${dir}#/p/${page2d.id}`;
+            // the plate adds its seed to the address by itself
+            if (!(await until((u) => location.href.replace(/\?seed=\d+$/, '') === u, want))) fail(where, `${dir}p/${page2d.id}/ led to ${op.url()}, not ${want}`);
+            const said = await op.evaluate(() => document.documentElement.lang);
+            if (said !== lang) fail(where, `${dir}p/${page2d.id}/ opened a page in ${said}`);
+            await readout(op, `${where} ${dir}p/${page2d.id}/`, want);
+            if (!(await until(shell))) fail(where, `${dir}p/${page2d.id}/ does not open the code read before`);
+            await rest(op);
+          }
           // the livebooks: the index reads capabilities.json, the laboratory computes on the lab
           await op.goto(`${ob}#/book`);
           await op.reload({ waitUntil: 'load' });
@@ -1776,8 +1819,15 @@ try {
           }, null, 120000))) fail(where, 'the laboratory did not evaluate offline');
           if (!(await op.evaluate(() => document.querySelectorAll('[data-assertion]').length))) fail(where, 'the laboratory published no assertion offline');
           await overflow(op, where);
+          // last, for nothing leaves it: the 3D plate, reloaded cold on its own route. The software
+          // renderer owes its frames for longer than a navigation waits, paused or not
+          const plateUrl = `${ob}#/p/${plate.id}`;
+          await op.goto(plateUrl);
+          await op.reload({ waitUntil: 'load' });
+          await readout(op, `${where} ${plate.id}`, plateUrl);
         } catch (e) {
-          fail(where, `stopped: ${e.message.split('\n')[0]}`);
+          // with the address it was on its way to, and the one it stood at
+          fail(where, `stopped: ${e.message.split('\n')[0]} ${/navigating to "[^"]*"/.exec(e.message)?.[0] ?? ''} at ${op.url()}`);
         }
         await oc.close();
         if (srv.listening) srv.close();
@@ -1787,6 +1837,10 @@ try {
       // build's worker; once per run, its own contexts and server (scripts/lib/audit-update.mjs)
       if (section('update') && first && theme === 'dark' && !desktop) {
         await auditUpdate({ browser, serve: serveDist, dist: DIST, label, page, fail, log, width: w, height: h, theme });
+      }
+      // ways no other section takes (scripts/lib/audit-ways.mjs), once per run
+      if (section('ways') && first && theme === 'dark' && desktop) {
+        await auditWays({ browser, base, label, fail, cover, log, plate: 'binary-search', rounds: 'bitonic-sort', lab: labs.find((l) => l.entries.includes('bitonic-sort'))?.id });
       }
       // the live inputs (scripts/lib/audit-live-input.mjs): real pointer moves and arrows
       if (section('live') && theme === 'dark') {
@@ -1862,8 +1916,9 @@ try {
         await guarded(`${label} contract`, () => auditContract({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, ids: share(contractSample()) }));
       }
       lap(label, 'i18n');
-      if (alone('i18n', label)) {
-        await guarded(`${label} i18n`, () => auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w }));
+      // dealt to the parts, like the contracts: whole in one part it took 1545 s and its tab crashed (run 52944326686)
+      if (section('i18n')) {
+        await guarded(`${label} i18n`, () => auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, ids: share(optedIn(process.cwd())) }));
       }
       lap(label, 'json');
       // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)

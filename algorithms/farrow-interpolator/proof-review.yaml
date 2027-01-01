@@ -1,0 +1,20 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: e6cf759ccc4c32539e7e5acbb9f363936a5e54f4bcfe17e3f2a82a3b829b3aee
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The four fixed filters and Horner's rule give exactly what Lagrange's weights give at every place, so any cubic is
+  read exactly and a fourth power is missed by a known amount.
+open:
+  - point: The cubic is kept where all four samples are of the cubic; a signal that starts at nought is not one there.
+    why: True. The scope now says so; the reference case with a cubic shows it at its first samples.
+  - point: The miss is proved for a pure fourth power, not for any polynomial of that degree.
+    why: True. It follows since the reading is linear, but it is not stated.
+  - point: The model gives the values without the other fields of the trace, and leaves the limits of the input out.
+    why: True. The contract judges every field of every step.
+  - point: Nothing is proved about how a tone is damped, though the loss half-way could be.
+    why: True. The plate measures it, and the page claims it for the tone shown first only.
+  - point: The independent judge took a part of the delay a little below nought.
+    why: True. It is refused now, and a test plants it.

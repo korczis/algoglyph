@@ -1,0 +1,20 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 809aae81552ff28f7aa7581db7d8c2d4c2763539ff2a9d5a509e1c88552b3561
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The pulse that the script's formula gives is one in its middle and nothing at the instants of all other symbols,
+  for every roll-off, so every symbol sent finds its instant empty and still stands there at the end.
+open:
+  - point: A model whose roll-off is always one would keep the main theorems and all six cases.
+    why: True. Any other roll-off at two samples a symbol brings pi into the pulse, so no case in fractions can tell. The oracle adds the pulse up from its spectrum for every roll-off.
+  - point: The spectrum is flat down to frequencies below zero.
+    why: True. It is stated for frequencies counted from zero up; nothing uses it below.
+  - point: That the pulse is clean needs at least one sample to a symbol.
+    why: True. The contract asks for 1 to 16.
+  - point: The count of operations does not carry over, since the model goes over the whole line for every symbol.
+    why: True. The model says what stands in the line; the cost is not claimed by the proof.
+  - point: The check of the script lets a pulse pass that is off by less than a thousand-millionth.
+    why: True. That is the tolerance it states; the oracle has the same.

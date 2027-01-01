@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: d79bec7042520cc5d071b262eebe54c4c93b4ea224f4f1b86231144c8134d9ca
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The machine whose registers wrap round gives exactly the moving sums whenever they are wide enough, with the
+  decimation phase, the silence before the first sample and any delay.
+open:
+  - point: Answers takes an empty, a cut or an extended list of outputs and does not look at the register width.
+    why: True. The cases state full lists; the tests compare every output of the engine with them.
+  - point: The finite loop, the single wrap of an addition and the last incomplete block have no refinement proof against the script.
+    why: True. The header says that the script itself is not modelled; the oracle recomputes sums, values and wraps.
+  - point: The settling time stated is not the sharpest one, and no case has a register that is too narrow.
+    why: True. The tests run narrow registers through the engine.

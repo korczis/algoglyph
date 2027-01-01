@@ -62,7 +62,16 @@ pub struct Status {
     pub width: f64,
     /// Moments a second: sound samples, or symbols as the loop has them.
     pub rate: f64,
-    /// 1 when the pilot, or the points, are held; 0 when not.
+    /// 1 when the pilot, or the points and the instants of their symbols, look held; 0 when not.
+    ///
+    /// For points it is a judgement of the last few hundred symbols, not a proof. It comes about 500
+    /// symbols after they begin, but 1500 to 2000 after something 60 dB louder, and late or never where
+    /// the points stay blurred. It stays for up to some 600 symbols after they end or their rate
+    /// changes. With a small roll-off or in noise it can go and come back while the points are good. A
+    /// carrier without symbols, or one symbol sent over and over, reads 0. So do points read at another
+    /// symbol rate than the sender's, but for a few symbols now and then, and for up to some 250 when
+    /// the roll-off told is narrower than the sender's: ask for a lock that lasts.
+    /// `LinearReceiver::locked` says more.
     pub locked: f64,
     /// The error vector's magnitude, a share of the points' level.
     pub evm: f64,
@@ -698,12 +707,58 @@ mod tests {
             assert!((st.carrier - 12.0).abs() < 3.0, "{}: {st:?}", l.id);
             assert!((st.rate / 4_800.0 - 1.0).abs() < 0.002, "{}: {st:?}", l.id);
         }
+        // told another symbol rate it says so, also where the points still lie on a line
+        for (id, sent, told) in [("bpsk", 4_800, 7_000.0), ("dbpsk", 2_400, 4_800.0), ("qpsk", 4_800, 9_600.0)] {
+            let mut s = new(id);
+            s.set("symbol-rate", told).unwrap();
+            for part in symbols(id, sent, 0.0, 8_000).chunks(50_000).enumerate() {
+                hear(&mut s, part.1);
+                assert_eq!(s.status().locked, 0.0, "{id} sent at {sent}, read at {told}, part {}: {:?}", part.0, s.status());
+            }
+        }
         // and in noise nothing is
         let mut noise = vec![C32::default(); 1_000_000];
         add_noise(&mut noise, -20.0, 5);
         let mut s = new("qpsk");
         hear(&mut s, &noise);
         assert_eq!(s.status().locked, 0.0, "{:?}", s.status());
+    }
+
+    /// A sender that stops leaves zeros where the source has no noise of its own.
+    #[test]
+    fn a_long_silence_is_got_over_by_the_points() {
+        let mut s = new("qpsk");
+        s.set("symbol-rate", 40_000.0).unwrap();
+        let iq = symbols("qpsk", 40_000, 0.0, 6_000);
+        hear(&mut s, &iq);
+        assert_eq!(s.status().locked, 1.0, "{:?}", s.status());
+        for part in 0..3 {
+            let out = hear(&mut s, &vec![C32::default(); RATE as usize / 5]);
+            let st = s.status();
+            assert!(st.locked == 0.0 && st.row().iter().all(|v| v.is_finite()) && out.iter().all(|v| v.is_finite()), "{part}: {st:?}");
+        }
+        let out = hear(&mut s, &iq);
+        assert!(s.status().locked == 1.0 && s.status().evm < 0.1 && out.iter().all(|v| v.is_finite()), "{:?}", s.status());
+    }
+
+    /// The caller's samples come unread (`dsp::abi`): one that is no number costs its moment only.
+    #[test]
+    fn a_sample_that_is_no_number_is_got_over_by_the_points() {
+        for bad in [f32::NAN, f32::INFINITY] {
+            let mut iq = symbols("qpsk", 4_800, 0.0, 8_000);
+            let half = iq.len() / 2;
+            iq[half] = C32::new(bad, bad);
+            let mut s = new("qpsk");
+            hear(&mut s, &iq[..half]);
+            assert_eq!(s.status().locked, 1.0, "{:?}", s.status());
+            // 20 ms, about a hundred symbols
+            // whether the lock is lost meanwhile depends on who sees the sample first: the entry may
+            // take it for silence, and the receiver's own start over is tested in `sync`
+            let out = hear(&mut s, &iq[half..half + RATE as usize / 50]);
+            assert!(out.iter().all(|v| v.is_finite()), "{bad}: {:?}", s.status());
+            let out = hear(&mut s, &iq[half + RATE as usize / 50..]);
+            assert!(s.status().locked == 1.0 && out.iter().all(|v| v.is_finite()), "{bad}: {:?}", s.status());
+        }
     }
 
     #[test]

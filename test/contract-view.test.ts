@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ADAPTERS } from '../src/contract/registry.mjs';
 import { caption, probeSvg } from '../src/contract/probe-view';
-import { genericView, viewFor } from '../src/contract/views';
+import { captionOf, drawn, genericView, viewFor, VIEWS } from '../src/contract/views';
 
 const steps = [
   { probe: 1, lo: 0, hi: 6, mid: 3, value: 7, went: 'right' },
@@ -48,6 +48,15 @@ describe('the generic trace view (an adapter with no view of its own)', () => {
     expect(genericView.caption(trace, 9, 'step', 'Iterate')).toMatch(/^Iterate 3 of 3 /);
     expect(genericView.caption(trace, 1, 'step')).toMatch(/^Step 1 of 3 /);
   });
+  it('sets its columns apart: every header and cell padded, in a table that scrolls in its own box', () => {
+    const html = genericView.svg(null, [{ step: 1, diagnosticity: 0.5 }, { step: 2, lead: '<b>' }], 2);
+    const cells = [...html.matchAll(/<t[hd]\b([^>]*)>/g)];
+    expect(cells).toHaveLength(3 + 2 * 3);
+    for (const [, attributes] of cells) expect(attributes).toMatch(/\bpx-3\b/);
+    expect(html).toMatch(/^<div class="overflow-x-auto" tabindex="0"/);
+    expect(html).not.toContain('<b>');
+    expect(genericView.svg(null, [], 0)).toContain('No steps yet');
+  });
   it('gives the trace\'s length outside Step', () => {
     expect(genericView.caption(trace, 2, 'run', 'Placement')).toBe('3 steps in the trace the script emitted.');
     expect(genericView.caption([{ a: 1 }], 0, 'live')).toBe('1 step in the trace the script emitted.');
@@ -77,5 +86,51 @@ describe('the selection map', () => {
     expect(view.caption(bands, 1, 'step')).toContain('Partition 1 of 2 spans 0–3');
     expect(view.caption(bands, 0, 'step')).toMatch(/No partition/);
     expect(view.svg({ keys: [1], k: 0 }, [], 0)).toContain('No steps yet');
+  });
+});
+
+describe('the caption under the picture', () => {
+  const clamps = { svg: () => '', caption: (f: readonly unknown[], at: number, mode: string) => (mode !== 'step' ? `${f.length} rows` : f.length ? `Row ${Math.max(1, at)} of ${f.length}` : 'No row yet.') };
+  it('does not tell step 1 before the first step', () => {
+    expect(captionOf(clamps, [1, 2, 3], 0, 'step')).toBe('No row yet.');
+    expect(captionOf(clamps, [1, 2, 3], 1, 'step')).toBe('Row 1 of 3');
+    expect(captionOf(clamps, [1, 2, 3], 3, 'step')).toBe('Row 3 of 3');
+    expect(captionOf(clamps, [1, 2, 3], 0, 'run')).toBe('3 rows');
+    expect(captionOf(clamps, [], 0, 'step')).toBe('No row yet.');
+  });
+  it('keeps what a view says itself before the first step', () => {
+    expect(captionOf({ svg: () => '', caption } as never, frames, 0, 'step')).toBe('Before the first probe: the key may be anywhere in 0..6.');
+    expect(captionOf(genericView, [{ a: 1 }], 0, 'step', 'Turn')).toBe('Turn 0 of 1 in the trace the script emitted.');
+  });
+  it.each(Object.entries(VIEWS))('%s has words for a run without steps', (_adapter, view) => {
+    expect(view.caption([], 0, 'step', 'Step')).toMatch(/^(No|Nothing|Before|The run emitted no) .*\.$/);
+  });
+});
+
+describe('the picture of a run', () => {
+  const view = { svg: (input: unknown, f: readonly unknown[], upto: number) => `${JSON.stringify(input)} ${f.length} ${upto}`, caption: () => 'told' };
+  const run = { input: { n: 1 }, frames: [1, 2], frameError: null };
+  it('is drawn with the request it was computed from', () => expect(drawn(view, run, 1, 1, 'step')).toEqual({ svg: '{"n":1} 2 1', caption: 'told' }));
+  it('says why there is none: a trace the adapter refused, a view that throws', () => {
+    expect(drawn(view, { ...run, frameError: 'row 2 has no key' }, 1, 1, 'step')).toEqual({ error: 'row 2 has no key' });
+    expect(drawn({ ...view, svg: () => { throw new TypeError('no such body'); } }, run, 1, 1, 'step')).toEqual({ error: 'no such body' });
+    expect(drawn({ ...view, caption: () => { throw 'a word'; } }, run, 1, 1, 'step')).toEqual({ error: 'a word' });
+  });
+});
+
+describe('metropolis-hastings, when another example is chosen while a run stands', () => {
+  const six = { weights: [1, 2, 3, 4, 5, 6] };
+  const three = { weights: [1, 1, 1] };
+  const frames = [{ from: 3, to: 4, chance: 1, taken: true }, { from: 4, to: 5, chance: 1, taken: true }];
+  const ring = viewFor('steps-around-the-ring');
+
+  it('is drawn with the request of its own run, so every bar has a height', () => {
+    const picture = drawn(ring, { input: six, frames, frameError: null }, 2, 2, 'step') as { svg: string };
+    expect(picture.svg).toContain('data-state="5"');
+    expect(picture.svg).not.toContain('NaN');
+  });
+
+  it('has no picture under the newly chosen ring: the walk stands on states it does not have', () => {
+    expect(ring.svg(three, frames, 2)).toContain('NaN');
   });
 });

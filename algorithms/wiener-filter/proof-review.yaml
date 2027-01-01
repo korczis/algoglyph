@@ -1,0 +1,20 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: 9c3f839965166b95ce992097a5dd9561788869e7af85adefbd98c71d5340ec5e
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  Levinson's recursion, turn by turn, solves the equations of the best weights, no other weights leave as little
+  of the wanted signal, and the squared error it returns is exactly theirs.
+open:
+  - point: That no power is 0 is a hypothesis; for a recording that is not silent it could be proved.
+    why: True. The script refuses before a power is 0, and the scope names the condition.
+  - point: The cases do not state that no power is 0.
+    why: True. They state that the errors have nothing in common with the samples; answers_run names the condition it needs.
+  - point: The refusals of the script and the steps it lists are not in the model.
+    why: True. The contract holds every step against the samples, and the tests of the package run the refusals.
+  - point: Both judges took weights that are large against one another and leave more than no filter would.
+    why: True. No weight more may now make the squared error larger, and such an answer is refused.
+  - point: The two bounds of a quarter of a decibel fail on other recordings.
+    why: True. The page now says that they hold for the recordings shown first.

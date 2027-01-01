@@ -1,0 +1,16 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: f0825ebad09e91c2556460e797cef877eab7dccd6a229621d3a73a622bac26a0
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  The window stays sorted and holds the samples around the current one, so the value read off its middle is
+  its median, at every sample.
+open:
+  - point: The model compares whole numbers; the script took numbers a hair apart for equal and could give a wrong median.
+    why: True. It now compares by the sign of the difference; a request with 0 and 1e-17 holds it.
+  - point: The count of values moved is only bounded from above.
+    why: True. The contract counts it from the windows, and now the check of the script does too.
+  - point: A click near an end can stay, as the end sample fills several places.
+    why: True. The page said it without that limit and is corrected.

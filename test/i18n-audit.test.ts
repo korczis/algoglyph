@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { expected, judge } from '../scripts/lib/audit-i18n.mjs';
+import { auditI18n, expected, judge } from '../scripts/lib/audit-i18n.mjs';
 
 const ROOT = resolve(__dirname, '..');
 const want = expected(ROOT, 'binary-search');
@@ -64,4 +64,31 @@ describe('the i18n walk', () => {
     });
   }
   it('refuses a walk that observed nothing', () => expect(judge({}, want).length).toBeGreaterThan(10));
+});
+
+describe('the section', () => {
+  it('gives every package a page of its own, so a crashed tab is one finding and the rest are still judged', async () => {
+    const ids = ['binary-search', 'heapsort', 'quicksort'];
+    const opened: string[] = [], closed: string[] = [], failed: string[] = [], judged: string[] = [];
+    const page = async (_: unknown, label: string) => {
+      const id = label.split(' ').pop()!;
+      opened.push(id);
+      return {
+        addInitScript: async () => undefined,
+        goto: async () => { if (id === 'heapsort') throw new Error('page.goto: Page crashed\nmore'); },
+        waitForFunction: async () => undefined, waitForSelector: async () => undefined,
+        evaluate: async () => 0, close: async () => { closed.push(id); },
+      };
+    };
+    const done = await auditI18n({
+      context: {}, base: '/', label: 'dark 390px', page, theme: 'dark', width: 390, ids, shots: null,
+      fail: (where: string, what: string) => failed.push(`${where}: ${what}`), log: () => undefined,
+      axe: async (_: unknown, where: string) => { judged.push(where); }, overflow: async () => undefined,
+    });
+    expect(done).toEqual(ids);
+    expect(opened).toEqual(ids);
+    expect(closed).toEqual(ids);
+    expect(failed.filter((f) => f.includes('stopped'))).toEqual(['dark 390px i18n heapsort: stopped: page.goto: Page crashed']);
+    expect(judged).toEqual(['dark 390px i18n binary-search cs', 'dark 390px i18n quicksort cs']);
+  });
 });

@@ -1,0 +1,520 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "gibbs-sampling",
+  "note": "Reference cases written apart from algorithm.rhai, in whole numbers: a line is written out with every cell as often as it weighs, and the number names a place in it. picks over grid are the numbers; rows and cols are the cell after every draw and nums over dens its share of the line; cases.lean proves them. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "along-the-diagonal",
+      "why": "weights along a diagonal: the walk goes up it in small turns",
+      "input": {
+        "table": [
+          [
+            4,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            5
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "uniforms": [
+          0.875,
+          0.5,
+          0.75,
+          0.625,
+          0.25,
+          0.125
+        ]
+      },
+      "expect": {
+        "table": [
+          [
+            4,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            5
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "grid": 8,
+        "picks": [
+          7,
+          4,
+          6,
+          5,
+          2,
+          1
+        ],
+        "rows": [
+          0,
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "cols": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "nums": [
+          1,
+          1,
+          2,
+          5,
+          5,
+          2
+        ],
+        "dens": [
+          5,
+          2,
+          5,
+          7,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "id": "apart",
+      "why": "rows and columns that know nothing of each other",
+      "input": {
+        "table": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "uniforms": [
+          0.5,
+          0.5,
+          0.125,
+          0.25
+        ]
+      },
+      "expect": {
+        "table": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "grid": 8,
+        "picks": [
+          4,
+          4,
+          1,
+          2
+        ],
+        "rows": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "cols": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "nums": [
+          3,
+          2,
+          1,
+          1
+        ],
+        "dens": [
+          4,
+          3,
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "id": "stuck",
+      "why": "cells that share no line: the walk never leaves the first",
+      "input": {
+        "table": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "uniforms": [
+          0,
+          0.5,
+          0.75,
+          0.75
+        ]
+      },
+      "expect": {
+        "table": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "grid": 4,
+        "picks": [
+          0,
+          2,
+          3,
+          3
+        ],
+        "rows": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cols": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "dens": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "on-the-border",
+      "why": "a number on the border between cells takes the next one",
+      "input": {
+        "table": [
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "uniforms": [
+          0.25,
+          0,
+          0.5,
+          0.75,
+          0
+        ]
+      },
+      "expect": {
+        "table": [
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "grid": 4,
+        "picks": [
+          1,
+          0,
+          2,
+          3,
+          0
+        ],
+        "rows": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cols": [
+          1,
+          1,
+          2,
+          2,
+          0
+        ],
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "dens": [
+          4,
+          1,
+          2,
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "one-column",
+      "why": "a single column: every turn for the column stays",
+      "input": {
+        "table": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            5
+          ]
+        ],
+        "row": 2,
+        "col": 0,
+        "uniforms": [
+          0.875,
+          0,
+          0.375,
+          0.375,
+          0.75,
+          0.5
+        ]
+      },
+      "expect": {
+        "table": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            5
+          ]
+        ],
+        "row": 2,
+        "col": 0,
+        "grid": 8,
+        "picks": [
+          7,
+          0,
+          3,
+          3,
+          6,
+          4
+        ],
+        "rows": [
+          2,
+          0,
+          0,
+          2,
+          2,
+          2
+        ],
+        "cols": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums": [
+          1,
+          1,
+          1,
+          5,
+          1,
+          5
+        ],
+        "dens": [
+          1,
+          8,
+          1,
+          8,
+          1,
+          8
+        ]
+      }
+    },
+    {
+      "id": "over-a-gap",
+      "why": "a cell without weight is stepped over",
+      "input": {
+        "table": [
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            3
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "uniforms": [
+          0.5,
+          0.75,
+          0,
+          0.25,
+          0.75
+        ]
+      },
+      "expect": {
+        "table": [
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            3
+          ]
+        ],
+        "row": 0,
+        "col": 0,
+        "grid": 4,
+        "picks": [
+          2,
+          3,
+          0,
+          1,
+          3
+        ],
+        "rows": [
+          0,
+          2,
+          2,
+          0,
+          0
+        ],
+        "cols": [
+          2,
+          2,
+          0,
+          0,
+          2
+        ],
+        "nums": [
+          1,
+          3,
+          1,
+          2,
+          1
+        ],
+        "dens": [
+          2,
+          5,
+          4,
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "id": "no-draw",
+      "why": "no numbers, no draw",
+      "input": {
+        "table": [
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "row": 1,
+        "col": 1,
+        "uniforms": []
+      },
+      "expect": {
+        "table": [
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "row": 1,
+        "col": 1,
+        "grid": 8,
+        "picks": [],
+        "rows": [],
+        "cols": [],
+        "nums": [],
+        "dens": []
+      }
+    }
+  ]
+}

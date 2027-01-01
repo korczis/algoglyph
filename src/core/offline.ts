@@ -18,9 +18,16 @@ export const FALLBACK = 'index.html';
  * own that this document never opens; a visit pays for the files it opens and a file once opened
  * works offline (cache-first).
  */
-export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/'];
+export const LAZY: readonly string[] = ['sources/', 'assets/diagrams/', 'pose/', 'papers/', 'blog/', 'og/',
+  'p/', 'c/', 'lab/', 's/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
+/**
+ * The one small file of a LAZY folder that is precached all the same: the names a rendered document
+ * links (src/ide/model.ts NAMES_FILE_PATH). Every livebook reads it (src/livebook/prose.ts), and a
+ * livebook opens without a network on a visit that never opened one with it.
+ */
+export const KEPT: readonly string[] = ['sources/names.json'];
 /** The LAZY folders that are pages for a reader (ADR 0041), so the sitemap lists them. */
-export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/'];
+export const PAGE_DIRS: readonly string[] = ['papers/', 'blog/', 'p/', 'c/', 'lab/', 's/', 'cs/p/', 'cs/c/', 'cs/lab/', 'cs/s/'];
 /** Files that say what production serves now: the network first, the cache only offline. */
 export const NETWORK_FIRST: readonly string[] = ['revision.txt', 'capabilities.json'];
 
@@ -40,14 +47,14 @@ export function staleCaches(names: readonly string[], current: string): string[]
 
 /**
  * The precache list from the files of a build (paths relative to its root): every file but the
- * worker itself, source maps, dot files and the LAZY folders, sorted. A build without the
+ * worker itself, source maps, dot files and the LAZY folders without their KEPT files, sorted. A build without the
  * fallback page is refused.
  */
 export function precacheList(files: readonly string[]): string[] {
   const keep = files
     .map((f) => f.replaceAll('\\', '/').replace(/^\.?\//, ''))
     .filter((f) => f && f !== SW_FILE && !f.endsWith('.map')
-      && !f.split('/').some((s) => s.startsWith('.')) && !LAZY.some((d) => f.startsWith(d)));
+      && !f.split('/').some((s) => s.startsWith('.')) && (KEPT.includes(f) || !LAZY.some((d) => f.startsWith(d))));
   if (!keep.includes(FALLBACK)) throw new Error(`offline: the build has no ${FALLBACK}`);
   return [...new Set(keep)].sort();
 }
@@ -76,6 +83,35 @@ export function installTooHeavy(files: number, bytes: number, limit: InstallLimi
     ...(bytes > limit.bytes ? [`${bytes} bytes, at most ${limit.bytes}`] : []),
   ];
   return over.length ? `offline: a first visit would install ${over.join(' and ')} (config/offline.yaml)` : null;
+}
+
+/**
+ * Where a navigation lands without a network, best first, each relative to the scope: `file` is the
+ * cached document and `at` its address. A page of a route (`p/quicksort/`) is that route of the
+ * app, and a Czech address falls back to the English app while the fill has not brought the Czech one.
+ */
+export function offlinePages(url: string, scope: string): { file: string; at: string }[] {
+  const to = new URL(url);
+  const path = to.pathname.slice(new URL(scope).pathname.length);
+  const rest = path.replace(/^cs\//, '').replace(/(^|\/)index\.html$/, '$1').replace(/\/$/, '');
+  const route = /^(p|c|lab|s)\/./.test(rest) ? `#/${rest}${to.search}` : '';
+  return (path.startsWith('cs/') ? ['cs/', ''] : ['']).map((dir) => ({ file: `${dir}${FALLBACK}`, at: `${dir}${route || to.search}` }));
+}
+
+/**
+ * The cached answer to a navigation. The document finds its files from its own address, so one of
+ * another address is reached by a redirect: answered in place it would ask for `p/quicksort/assets/`
+ * and stay empty.
+ */
+async function offlinePage(cache: CacheLike, url: string, scope: string): Promise<Response | undefined> {
+  for (const p of offlinePages(url, scope)) {
+    const hit = await cache.match(new URL(p.file, scope).href);
+    if (!hit) continue;
+    const here = new URL(url).pathname.replace(/index\.html$/, '');
+    const to = new URL(p.at, scope);
+    return here === to.pathname ? hit : Response.redirect(to.href);
+  }
+  return undefined;
 }
 
 /** How the worker answers a request, given the worker's scope. */
@@ -213,10 +249,10 @@ export function respond(o: Offline, req: Request): Promise<Response> | null {
 async function serve(o: Offline, s: Strategy, req: Request): Promise<Response> {
   const cache = await o.caches.open(o.cache);
   if (s === 'navigate' || s === 'network-first') {
-    // a navigation is the one document whatever its path; the network-first files are
+    // a navigation is the app's document (offlinePages); the network-first files are
     // answered from the copy this build installed, so the cache never mixes two builds
     const cached = () => (s === 'navigate'
-      ? cache.match(new URL(FALLBACK, o.scope).href)
+      ? offlinePage(cache, req.url, o.scope)
       : cache.match(req, { ignoreSearch: true }));
     const net = o.fetch(req);
     // a late network answer that the cache has already replaced must not surface as an

@@ -16,9 +16,12 @@ import { krovak, krovakInverse, krovakSW } from '../src/kernels/geometry/_projec
 import { fromPoints, makeInput } from '../src/engines/geometry/input';
 import { record, type GeometryKernel, type Input, type Pt, type Seg, type Task, type Warehouse } from '../src/engines/geometry/trace';
 
-const modules = import.meta.glob<GeometryKernel>('../src/kernels/geometry/[!_]*.ts', { import: 'kernel', eager: true });
+const modules = {
+  ...import.meta.glob<GeometryKernel>('../src/kernels/geometry/[!_]*.ts', { import: 'kernel', eager: true }),
+  ...import.meta.glob<GeometryKernel>('../algorithms/*/plate/geometry.ts', { import: 'kernel', eager: true }),
+};
 const live = ENTRIES.filter((e) => e.engine === 'geometry' && e.status === 'live');
-const kernelOf = (id: string) => modules[`../src/kernels/geometry/${id}.ts`];
+const kernelOf = (id: string) => modules[`../algorithms/${id}/plate/geometry.ts`] ?? modules[`../src/kernels/geometry/${id}.ts`];
 const SEEDS = [1, 2, 3];
 
 const key = (p: Pt) => `${p.x},${p.y}`;
@@ -442,6 +445,37 @@ const CHECKS: Partial<Record<Task, Check>> = {
       }
     }
   },
+  'line-sides'(k, id) {
+    // the side is the determinant of the four points [1, x, y, z], expanded by its first column in BigInt
+    const volume = (rows: number[][]): bigint => {
+      if (rows.length === 1) return BigInt(rows[0][0]);
+      return rows.reduce((t, r, i) => t + (i % 2 ? -1n : 1n) * BigInt(r[0]) * volume(rows.filter((_, k2) => k2 !== i).map((q) => q.slice(1))), 0n);
+    };
+    const seen = new Set<string>();
+    for (const shape of ['skew-lines', 'lattice-lines']) for (const n of [2, 3, 9, 30]) for (const seed of SEEDS) {
+      const input = makeInput('lines3', shape, n, seed);
+      const got = run(k, input).outcome.result as { i: number; j: number; side: number; relation: string }[];
+      expect(got.length, `${id} ${shape} n=${n}`).toBe((n * (n - 1)) / 2);
+      for (const { i, j, side, relation } of got) {
+        const [l, m] = [input.lines[i], input.lines[j]];
+        const four = [l.slice(0, 3), l.slice(3), m.slice(0, 3), m.slice(3)].map((p) => [1, ...p]);
+        expect(BigInt(side), `${id} ${shape} n=${n} seed=${seed}: ${i}, ${j}`).toBe(volume(four));
+        // one line when both points lie on the other; parallel when the same step from its start stays on it
+        if (side === 0) {
+          const onLine = (p: number[], q: readonly number[]) => {
+            const d = [q[3] - q[0], q[4] - q[1], q[5] - q[2]], w = [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+            return [[0, 1], [1, 2], [2, 0]].every(([a, b]) => d[a] * w[b] === d[b] * w[a]);
+          };
+          const [a, b] = [onLine(m.slice(0, 3), l), onLine(m.slice(3), l)];
+          const same = a && b;
+          const shift = [0, 1, 2].map((t) => l[t] + m[t + 3] - m[t]);
+          expect(relation).toBe(same ? 'same' : onLine(shift, l) ? 'parallel' : 'meet');
+        } else expect(relation).toBe(side > 0 ? 'counterclockwise' : 'clockwise');
+        seen.add(relation);
+      }
+    }
+    expect([...seen].sort()).toEqual(['clockwise', 'counterclockwise', 'meet', 'parallel', 'same']);
+  },
   'simple-polygon'(k, id) {
     for (const shape of ['uniform', 'clustered', 'circle', 'disk', 'lattice']) {
       for (const n of [3, 4, 9, 40, 150]) {
@@ -493,7 +527,7 @@ const CHECKS: Partial<Record<Task, Check>> = {
 
 describe('geometry kernels', () => {
   it('every live geometry entry has its kernel and every kernel its entry', () => {
-    const files = Object.keys(modules).map((f) => f.replace(/^.*\/(.*)\.ts$/, '$1')).sort();
+    const files = Object.keys(modules).map((f) => f.replace(/^.*\/algorithms\/(.*)\/plate\/geometry\.ts$|^.*\/(.*)\.ts$/, '$1$2')).sort();
     expect(files).toEqual(live.map((e) => e.id).sort());
   });
 
@@ -520,7 +554,7 @@ describe('geometry kernels', () => {
 });
 
 function defaultShape(k: GeometryKernel): string {
-  return ({ points: 'uniform', segments: 'random', orthogonal: 'mixed', polygon: 'star', warehouse: 'warehouse', firms: 'firms', none: 'none' } as const)[k.input];
+  return ({ points: 'uniform', segments: 'random', orthogonal: 'mixed', polygon: 'star', warehouse: 'warehouse', firms: 'firms', lines3: 'skew-lines', none: 'none' } as const)[k.input];
 }
 
 /** Drive a plate headlessly: a p5 whose every member is a no-op, and a context that records. */

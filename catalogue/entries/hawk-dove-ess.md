@@ -11,6 +11,6 @@ tags:
   - game-theory
 ---
 
-Contest over a resource whose evolutionarily stable mix plays Hawk with probability V/C.
+Contest over a resource whose evolutionarily stable mix plays Hawk with probability V/C when the cost C exceeds the value V.
 
 Reference to start from: Maynard Smith & Price (1973), Nature 246.

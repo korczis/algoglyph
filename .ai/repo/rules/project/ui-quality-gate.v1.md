@@ -29,7 +29,9 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   (beside, over, below) with the charts never covering the side column or the article at any
   scroll offset, and at 1440 px finds the canvas and the first chart in view together in beside
   and over, in full screen as well (plate and lab), the overlay inside the canvas, the choice
-  surviving a reload and `C` cycling it (and doing nothing on a plate without charts).
+  surviving a reload and `C` cycling it (and doing nothing on a plate without charts). A chart
+  keeps its panel while its title changes and loses it with the run that drew it, the first of a reader's runs is drawn as its point, and
+  no text on the canvas is cut by its edge (`scripts/lib/audit-charts.mjs`).
 - The landing shows every wing at once as a card (`src/ui/wing-gallery.ts`, ADR 0029, rule
   `project.nothing-moves-unprompted`): the `landing` section (`scripts/lib/audit-wing-gallery.mjs`)
   proves that the cards equal the catalogue's derivation, each links its wing, its plate and its
@@ -52,6 +54,13 @@ control without a label, a gallery that overflows a phone, a theme with unreadab
   worker in control of both, the MCP route answering with the new revision and card from the new
   build's cache, the tab reloading itself once (never in a loop) and `tools/list` answering 200; a planted new worker that ignores the page's message is refused (it must stay
   waiting); a page whose lazy chunks are gone reloads once and never in a loop.
+- What no other section does as a reader does it is in `ways` (`scripts/lib/audit-ways.mjs`): Copy
+  link gives the address of the plate's own page and that address opens the plate with its seed; a
+  chart is read as a table and drawn again; a diagram whose library did not arrive keeps its source
+  and is drawn later; a plate's code opens although the first request after the network came back
+  fails; without a network, code and files never read here say so in English and Czech, ask for nothing
+  and open by themselves once it is back; a function block with a choice and a number as input computes, and a graph with an unknown
+  control, a choice that is not offered or a circle is refused by name.
 
 # Failure behaviour
 

@@ -100,14 +100,23 @@ describe('every published schema', () => {
     for (const c of caps) for (const ex of c.examples) expect(problems(c.input_schema, ex.input), `${c.id} ${ex.name}`).toEqual([]);
   });
 
-  it('agrees with the real tool on every changed request', () => {
-    const { falseMarks, missed, marked, asked } = compare(caps, problems);
-    expect(marked).toBeGreaterThan(2000);
-    expect(asked).toBeGreaterThan(marked);
+  // a test for each tool: one for all of them came nearer its time limit with every tool added,
+  // and a radio receiver works through a signal for each request
+  const totals = { tools: 0, marked: 0, asked: 0 };
+  // MCP's arguments are an object; four of the tools whose every field is optional read [] as {}
+  const READS_A_LIST = ['algoglyph.workflow.search', 'algoglyph.maze.generate', 'algoglyph.dsp.fm-receive', 'algoglyph.dsp.modulations'];
+  it.each(caps.map((c) => [c.id, c] as const))('agrees with the real tool on every changed request to %s', (id, c) => {
+    const { falseMarks, missed, marked, asked } = compare([c], problems);
     expect(missed).toEqual([]);
-    // MCP's arguments are an object; four of the tools whose every field is optional read [] as {}
-    expect(falseMarks).toEqual(['algoglyph.workflow.search $=[]', 'algoglyph.maze.generate $=[]', 'algoglyph.dsp.fm-receive $=[]', 'algoglyph.dsp.modulations $=[]']);
+    expect(falseMarks).toEqual(READS_A_LIST.includes(id) ? [`${id} $=[]`] : []);
+    totals.tools++; totals.marked += marked; totals.asked += asked;
   }, 180_000);
+
+  it('has asked thousands of requests, more than it marked', () => {
+    expect(totals.tools).toBe(caps.length);
+    expect(totals.marked).toBeGreaterThan(2000);
+    expect(totals.asked).toBeGreaterThan(totals.marked);
+  });
 
   it('would name an editor that skips a bound, a missing field, or marks what the tool takes (negative controls)', () => {
     const list = caps.filter((c) => c.id === 'algoglyph.euclid-gcd');
