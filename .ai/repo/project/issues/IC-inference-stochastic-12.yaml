@@ -6,45 +6,51 @@ title: "Evidence and decisions: batch 12, the stochastic plates"
 slug: evidence-and-decisions-batch-12-stochastic-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: adaptive-metropolis, adaptive-rejection-sampling, ancestral-sampling, annealed-importance-sampling, approximate-bayesian-computation, collapsed-gibbs-sampling, hamiltonian-monte-carlo, nested-sampling, no-u-turn-sampler, parallel-tempering, reversible-jump-mcmc, sampling-importance-resampling."
+objective: "Make live, each with its Rhai package: latin-hypercube-sampling, deffuant-weisbuch, galam-majority-rule, sznajd-model, voter-model, adjusted-mutual-information, forward-filtering-backward-sampling, particle-filter, rao-blackwellised-particle-filter, permutation-test, sequential-probability-ratio-test, bagging, random-forest, spike-and-slab-selection."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/stochastic/adaptive-metropolis.ts
-  - algorithms/adaptive-metropolis
-  - catalogue/entries/adaptive-metropolis.md
-  - src/kernels/stochastic/adaptive-rejection-sampling.ts
-  - algorithms/adaptive-rejection-sampling
-  - catalogue/entries/adaptive-rejection-sampling.md
-  - src/kernels/stochastic/ancestral-sampling.ts
-  - algorithms/ancestral-sampling
-  - catalogue/entries/ancestral-sampling.md
-  - src/kernels/stochastic/annealed-importance-sampling.ts
-  - algorithms/annealed-importance-sampling
-  - catalogue/entries/annealed-importance-sampling.md
-  - src/kernels/stochastic/approximate-bayesian-computation.ts
-  - algorithms/approximate-bayesian-computation
-  - catalogue/entries/approximate-bayesian-computation.md
-  - src/kernels/stochastic/collapsed-gibbs-sampling.ts
-  - algorithms/collapsed-gibbs-sampling
-  - catalogue/entries/collapsed-gibbs-sampling.md
-  - src/kernels/stochastic/hamiltonian-monte-carlo.ts
-  - algorithms/hamiltonian-monte-carlo
-  - catalogue/entries/hamiltonian-monte-carlo.md
-  - src/kernels/stochastic/nested-sampling.ts
-  - algorithms/nested-sampling
-  - catalogue/entries/nested-sampling.md
-  - src/kernels/stochastic/no-u-turn-sampler.ts
-  - algorithms/no-u-turn-sampler
-  - catalogue/entries/no-u-turn-sampler.md
-  - src/kernels/stochastic/parallel-tempering.ts
-  - algorithms/parallel-tempering
-  - catalogue/entries/parallel-tempering.md
-  - src/kernels/stochastic/reversible-jump-mcmc.ts
-  - algorithms/reversible-jump-mcmc
-  - catalogue/entries/reversible-jump-mcmc.md
-  - src/kernels/stochastic/sampling-importance-resampling.ts
-  - algorithms/sampling-importance-resampling
-  - catalogue/entries/sampling-importance-resampling.md
+  - src/kernels/stochastic/latin-hypercube-sampling.ts
+  - algorithms/latin-hypercube-sampling
+  - catalogue/entries/latin-hypercube-sampling.md
+  - src/kernels/stochastic/deffuant-weisbuch.ts
+  - algorithms/deffuant-weisbuch
+  - catalogue/entries/deffuant-weisbuch.md
+  - src/kernels/stochastic/galam-majority-rule.ts
+  - algorithms/galam-majority-rule
+  - catalogue/entries/galam-majority-rule.md
+  - src/kernels/stochastic/sznajd-model.ts
+  - algorithms/sznajd-model
+  - catalogue/entries/sznajd-model.md
+  - src/kernels/stochastic/voter-model.ts
+  - algorithms/voter-model
+  - catalogue/entries/voter-model.md
+  - src/kernels/stochastic/adjusted-mutual-information.ts
+  - algorithms/adjusted-mutual-information
+  - catalogue/entries/adjusted-mutual-information.md
+  - src/kernels/stochastic/forward-filtering-backward-sampling.ts
+  - algorithms/forward-filtering-backward-sampling
+  - catalogue/entries/forward-filtering-backward-sampling.md
+  - src/kernels/stochastic/particle-filter.ts
+  - algorithms/particle-filter
+  - catalogue/entries/particle-filter.md
+  - src/kernels/stochastic/rao-blackwellised-particle-filter.ts
+  - algorithms/rao-blackwellised-particle-filter
+  - catalogue/entries/rao-blackwellised-particle-filter.md
+  - src/kernels/stochastic/permutation-test.ts
+  - algorithms/permutation-test
+  - catalogue/entries/permutation-test.md
+  - src/kernels/stochastic/sequential-probability-ratio-test.ts
+  - algorithms/sequential-probability-ratio-test
+  - catalogue/entries/sequential-probability-ratio-test.md
+  - src/kernels/stochastic/bagging.ts
+  - algorithms/bagging
+  - catalogue/entries/bagging.md
+  - src/kernels/stochastic/random-forest.ts
+  - algorithms/random-forest
+  - catalogue/entries/random-forest.md
+  - src/kernels/stochastic/spike-and-slab-selection.ts
+  - algorithms/spike-and-slab-selection
+  - catalogue/entries/spike-and-slab-selection.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

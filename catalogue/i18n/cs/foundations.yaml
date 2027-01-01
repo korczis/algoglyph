@@ -31,6 +31,10 @@ units:
     title: Alfa-beta prořezávání
     summary: Minimax, který přeskakuje podstromy bez možného vlivu na výsledek a udržuje si okno zaručených hodnot.
     of: sha256:2d540740bdf2c878
+  ast-constant-folding:
+    title: Vícenásobné skládání konstant a odstranění mrtvého kódu
+    summary: "Zmenšuje syntaktický strom: šíří konstanty, vyhodnocuje operátory s konstantními operandy a odřezává větve, které nemohou proběhnout; průchody opakuje, dokud se něco mění."
+    of: sha256:198dbae6850ec20c
   backjumping:
     title: Backjumping (zpětný skok)
     summary: Ve slepé uličce skočí prohledávání rovnou k poslední proměnné, která je v konfliktu, a přeskočí nesouvisející úrovně.
@@ -103,6 +107,10 @@ units:
     title: Zpětný skok řízený konflikty
     summary: Backjumping, který s sebou stromem vzhůru nese množinu konfliktů, takže z vnitřních slepých uliček může skočit i opakovaně.
     of: sha256:0febf62da5b543d6
+  counter-group-testing:
+    title: Skupinové testování se společným čítačem
+    summary: "Najde pozitivní položky, i když test prozradí jen jejich počet ve skupině: skupiny s nulou vyřadí a ostatní půlí, dokud neoddělí každou pozitivní položku."
+    of: sha256:5032c10b160de000
   counting-inversions:
     title: Počítání inverzí
     summary: Počet dvojic v nesprávném pořadí, spočítaný během slévání v merge sortu v čase O(n log n).
@@ -123,6 +131,10 @@ units:
     title: Oboustranná fronta
     summary: Seznam, který umožňuje vkládání a mazání na obou koncích v konstantním čase.
     of: sha256:243a00838cef4d90
+  domino-colouring-invariant:
+    title: "Šachovnice bez dvou rohů: důkaz nemožnosti obarvením"
+    summary: "Dokazuje, že desku nelze pokrýt dominovými kostkami: při šachovnicovém obarvení zakryje každá kostka jedno pole od každé barvy, takže nestejné počty barev pokrytí vylučují."
+    of: sha256:3168311b91698501
   doubly-linked-list:
     title: Obousměrný spojový seznam
     summary: Seznam, jehož vrcholy odkazují na oba sousedy, takže vrchol lze odebrat nebo vložit vedle jiného v konstantním čase.
@@ -247,10 +259,18 @@ units:
     title: Rozdělení intervalů
     summary: Přiřazuje intervaly podle času začátku co nejmenšímu počtu zdrojů, který se rovná největší hloubce překryvu.
     of: sha256:b1110ef391e46d5b
+  interval-set-difference:
+    title: Odečtení vyloučených rozsahů od množiny intervalů
+    summary: Od seznamu rozsahů postupně odečítá vyloučené úseky a ponechává části vlevo a vpravo od každého z nich, takže jeden vyloučený úsek rozdělí rozsah nejvýše na dva kusy.
+    of: sha256:cd7bbdf444d1b497
   interval-union-find:
     title: Intervalový union-find
     summary: Zvláštní případ, kdy je strom sjednocení předem znám, řešený v lineárním čase pomocí mikromnožin o velikosti slova.
     of: sha256:f847b3d11022db33
+  interval-union-normalisation:
+    title: Slučování překrývajících se a sousedících rozsahů
+    summary: Seřadí celočíselné rozsahy podle začátku a jedním průchodem prodlužuje aktuální rozsah, dokud se s ním další překrývá nebo na něj navazuje; výsledkem je nejkratší seznam disjunktních rozsahů.
+    of: sha256:0bfda22ad079b46c
   jackson-edd-rule:
     title: Pravidlo nejbližšího termínu (EDD)
     summary: Řazení úloh podle nejbližšího termínu dokončení minimalizuje na jednom stroji největší zpoždění.
@@ -447,6 +467,10 @@ units:
     title: Quick-union
     summary: Každý objekt ukazuje na rodiče; union připojí jeden kořen pod druhý a find vystoupá ke kořeni.
     of: sha256:f281bf2e9efed7de
+  quine:
+    title: Program, který vypíše sám sebe (quine)
+    summary: "Vypíše vlastní zdrojový kód: popis programu má uložený jako data a použije ho dvakrát, jednou v uvozovkách jako data a jednou jako text programu."
+    of: sha256:84dffc68f437de2a
   real-time-queue:
     title: Hoodova–Melvilleova fronta v reálném čase
     summary: Čistě funkcionální fronta s operacemi O(1) v nejhorším případě, která zadní seznam obrací postupně, vždy po několika krocích.
@@ -455,10 +479,18 @@ units:
     title: Redundantní binární čítač
     summary: Čítač s číslicemi 0, 1 a 2, který zvládá zvýšení i snížení o jedničku s O(1) změnami číslic v nejhorším případě.
     of: sha256:0ba498f000429bee
+  reference-count-insertion:
+    title: Vkládání operací počítání referencí do funkcionálního kódu
+    summary: Doplní do funkcionálního programu zvýšení čítače před vlastněným použitím a snížení po posledním použití; obojí vynechá, je-li hodnota jen vypůjčená nebo ji poslední použití spotřebuje.
+    of: sha256:60e3d71030345195
   reservoir-sampling:
     title: Rezervoárové vzorkování
     summary: Rovnoměrně náhodný vzorek k prvků z proudu neznámé délky při jediném průchodu a s pamětí O(k).
     of: sha256:26c992927234a589
+  reset-reuse-destructive-update:
+    title: Přepis nesdílených hodnot na místě (reset a reuse)
+    summary: Spáruje již nepotřebnou buňku konstruktoru s pozdější alokací stejné velikosti; má-li buňka za běhu jedinou referenci, přepíše ji na místě, jinak alokuje novou.
+    of: sha256:07224048ccbf7858
   revolving-door-combinations:
     title: Kombinace metodou otáčivých dveří
     summary: Všechny k-prvkové podmnožiny n prvků tak, že se každá liší od předchozí jedním odcházejícím a jedním přicházejícím prvkem.
@@ -499,6 +531,10 @@ units:
     title: Generování rozkladů množiny
     summary: Všechny rozklady množiny jako řetězce s omezeným růstem, generované v lexikografickém pořadí.
     of: sha256:4d52076562ec0896
+  simp-bottom-up-rewriting:
+    title: Zjednodušování výrazu přepisovacími pravidly zdola nahoru
+    summary: Zjednodušuje booleovský výraz od listů ke kořeni a každý uzel znovu sestaví konstruktorem, který použije místní identity; zachování hodnoty se dokáže strukturální indukcí.
+    of: sha256:54697138b1fc18ea
   skew-binary-random-access-list:
     title: Seznam s náhodným přístupem v šikmé dvojkové soustavě
     summary: Funkcionální seznam úplných binárních stromů s velikostmi podle šikmých dvojkových čísel, s operací cons v O(1) a indexováním v O(log n).
@@ -535,6 +571,10 @@ units:
     title: Tabulka součtů ploch
     summary: Dvourozměrný prefixový součet, který ze čtyř nahlédnutí určí součet přes libovolný obdélník rovnoběžný s osami.
     of: sha256:0c628eec8f9b8eb2
+  tabled-typeclass-resolution:
+    title: Tabulované vyhledávání instancí typových tříd
+    summary: Prohledává deklarace instancí zpětně od cíle a pro každý různý podcíl vede jeden záznam v tabulce, takže společné podcíle řeší jen jednou a na cyklických instancích se nezacyklí.
+    of: sha256:bef23bbf2573c2b2
   takeuchi-function:
     title: Takeučiho funkce
     summary: Trojitě rekurzivní funkce s prudce rostoucím počtem volání, dlouho užívaná jako test rychlosti volání procedur.
@@ -563,6 +603,10 @@ units:
     title: Dva sledované literály
     summary: Jednotková propagace, která v každé klauzuli sleduje jen dva literály, takže při návratu není třeba sledování obnovovat.
     of: sha256:33b4c079b6b58dd6
+  typestate-tracking:
+    title: Sledování stavu typu (typestate)
+    summary: Sleduje stav každé proměnné v grafu toku řízení, v místech spojení větví bere největší dolní mez stavů a odmítne operaci, kterou aktuální stav nedovoluje.
+    of: sha256:41ae2c0f97464a5b
   uct-monte-carlo-tree-search:
     title: Stromové prohledávání Monte Carlo (UCT)
     summary: Buduje herní strom náhodnými dohrávkami a potomky volí podle horní konfidenční meze, která vyvažuje průzkum a využití známého.
@@ -587,6 +631,10 @@ units:
     title: Rozvinutý spojový seznam
     summary: Spojový seznam, jehož každý vrchol obsahuje malé pole prvků, což snižuje režii ukazatelů i počet výpadků cache.
     of: sha256:41e635683da06a0a
+  variance-computation:
+    title: Variance typových parametrů
+    summary: "Určí, zda je typový parametr kovariantní, kontravariantní, nebo invariantní: variance podél vnoření násobí, všechny výskyty spojí a u rekurzivních typů iteruje do pevného bodu."
+    of: sha256:d8452ea80597aac7
   walksat:
     title: WalkSAT
     summary: Lokální prohledávání splnitelnosti, které překlápí proměnnou z nesplněné klauzule, někdy náhodně a někdy hladově.

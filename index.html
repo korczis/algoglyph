@@ -1231,7 +1231,7 @@
             <div class="grid gap-6 lg:grid-cols-3">
               <div class="space-y-3 text-base text-body-subtle lg:col-span-2">
                 <p class="text-lg text-heading" x-text="about(current)"></p>
-                <template x-for="(n, i) in current.notes" :key="'pn' + i"><p x-html="note(n)" data-note></p></template>
+                <template x-for="(n, i) in current.notes" :key="'pn' + i"><p class="wrap-anywhere" x-html="note(n)" data-note></p></template>
                 <p x-show="current.motivation"><span class="font-semibold text-heading">Why it is here:</span> <span x-text="current.motivation"></span></p>
               </div>
               <dl class="space-y-4 sentence">
@@ -1656,7 +1656,7 @@
                 <div class="lg:col-span-2">
                   <h2 class="mb-4 text-xl font-bold leading-none text-heading">How to read it</h2>
                   <div class="space-y-3 text-base text-body-subtle">
-                    <template x-for="(n, i) in current.notes" :key="'n' + i"><p x-html="note(n)" data-note></p></template>
+                    <template x-for="(n, i) in current.notes" :key="'n' + i"><p class="wrap-anywhere" x-html="note(n)" data-note></p></template>
                   </div>
                   <div x-show="current.figures.some((f) => f.routed)" class="flex flex-wrap gap-2 mt-5">
                     <template x-for="f in current.figures.filter((x) => x.routed)" :key="'cf' + f.route">
