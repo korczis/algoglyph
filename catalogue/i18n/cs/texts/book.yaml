@@ -17,6 +17,7 @@ texts:
   "the lab stopped: {0}; evaluate again": "laboratoř se zastavila: {0}; vyhodnoťte znovu"
   unknown failure: neznámá chyba
   the lab stopped while another request ran; evaluate again: laboratoř se zastavila během jiného požadavku; vyhodnoťte znovu
+  the lab did not load; evaluate again: laboratoř se nenačetla; vyhodnoťte znovu
   its worker did not load: její worker se nenačetl
   the lab stopped (out of memory, or a trap); evaluate again: laboratoř se zastavila (došla paměť, nebo nastala past); vyhodnoťte znovu
   cell: buňka

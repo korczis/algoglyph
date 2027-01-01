@@ -29,7 +29,7 @@ const LABELLED = /^\p{Lu}[\p{L} ]+: \{0\}$|^\{0\} (?:minus|within ±) ?\{1\}$|^\
 /** Two names and a word between them: a claim (src/core/claims.ts), a step of a run, a series. It is split only where each name in it is known. */
 const CLAIM = /^\{0\} minus \{1\}(?: (?:below|above) \{2\})?$|^\{0\} within ±\{1\}$|^\{0\} \(number \{1\}\)$|^\{0\} of \{1\}: \{2\}$|^(?:Hit|Miss|Pages|Directory), \{0\}$|^\{0\}, at this load$|^Swing of \{0\}$|^\{0\} \(\{1\}\)$/u;
 /** A key that names a source: its hole holds a citation, whose title stays in its own language and is as long as it is. */
-const CITING = /^Reference[\p{L} ]*: \{0\}$/u;
+const CITING = /^Reference[\p{L} ]*(?:\([\p{L} ]+\))?: \{0\}$/u;
 const CACHE = 4000;
 /** A value of this many letters with English words in it is prose, not what a label names. */
 const SENTENCE = 60;

@@ -147,6 +147,8 @@ export interface Offline {
   scope: string;
   /** how long the network may take before a cached copy answers; NETWORK_TIMEOUT_MS by default */
   timeout?: number;
+  /** how long a file's request may stay without an answer; ANSWER_MS by default */
+  answer?: number;
   /** the wait before the first repeat of a failed download; RETRY_PAUSE_MS by default */
   pause?: number;
 }
@@ -169,21 +171,40 @@ export const ANSWER_MS = 15_000;
  * The answer of `ask`, tried again when the network fails, says nothing for ANSWER_MS, or answers
  * that it is busy or broken (408, 429, 5xx). One such answer among the files of an install left the
  * site without a worker until its next load. Any other status is an answer and is returned; after
- * TRIES the last answer is returned or the last failure thrown.
+ * `tries` of them the last answer is returned or the last failure thrown.
  */
-export async function steady(ask: (signal: AbortSignal) => Promise<Response>, pause = RETRY_PAUSE_MS, answer = ANSWER_MS): Promise<Response> {
+export async function steady(ask: (signal: AbortSignal) => Promise<Response>, pause = RETRY_PAUSE_MS, answer = ANSWER_MS, tries = TRIES): Promise<Response> {
   for (let n = 1; ; n += 1) {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(new Error(`no answer in ${answer} ms`)), answer);
     try {
       const res = await ask(stop.signal);
-      if (n === TRIES || !(res.status === 408 || res.status === 429 || res.status >= 500)) return res;
+      if (n === tries || !(res.status === 408 || res.status === 429 || res.status >= 500)) return res;
     } catch (e) {
-      if (n === TRIES) throw e;
+      if (n === tries) throw e;
     } finally {
       clearTimeout(timer);
     }
     await new Promise((r) => { setTimeout(r, pause * 3 ** (n - 1)); });
+  }
+}
+
+/**
+ * The answer of `ask`, asked again only when nothing begins to come for ANSWER_MS: a failure is told at
+ * once, so a page without a network knows at once. One request that was never answered held a page for
+ * good, and every later page that asked for the same file with it.
+ */
+export async function heard(ask: (signal: AbortSignal) => Promise<Response>, answer = ANSWER_MS): Promise<Response> {
+  for (let n = 1; ; n += 1) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(new Error(`no answer in ${answer} ms`)), answer);
+    try {
+      return await ask(stop.signal);
+    } catch (e) {
+      if (n === TRIES || !stop.signal.aborted) throw e;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }
 
@@ -286,7 +307,7 @@ async function serve(o: Offline, s: Strategy, req: Request): Promise<Response> {
   }
   const hit = await cache.match(req);
   if (hit) return hit;
-  const res = await o.fetch(req);
+  const res = await heard((signal) => o.fetch(new Request(req, { signal: AbortSignal.any([req.signal, signal]) })), o.answer);
   // a hashed name never changes its content, so a file fetched later is kept as well
   if (res.ok) await cache.put(req, res.clone()).catch(() => undefined);
   return res;

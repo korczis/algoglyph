@@ -31,6 +31,7 @@
 // Exit 1 on any finding, 2 on bad use.
 // AUDIT_CHANNEL names a browser channel as for scripts/audit-ui.mjs (the lundra runner: chrome).
 import { request } from './lib/mcp.mjs';
+import { productionFile } from './lib/production-fetch.mjs';
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -82,12 +83,7 @@ if (!base) {
   base = `http://127.0.0.1:${server.address().port}/`;
 }
 if (!base.endsWith('/')) base += '/';
-const bust = `nocache=${Date.now()}`;
-const get = async (path, as = 'text') => {
-  const res = await fetch(`${base}${path}${path.includes('?') ? '&' : '?'}${bust}`);
-  if (!res.ok) throw new Error(`${base}${path}: HTTP ${res.status}`);
-  return as === 'bytes' ? new Uint8Array(await res.arrayBuffer()) : res.text();
-};
+const get = productionFile(base);
 log(`site ${base}`);
 
 // --- the reference: the native server's code in the lab module this site serves --------------

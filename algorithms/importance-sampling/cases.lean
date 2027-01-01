@@ -4,7 +4,8 @@ import algorithms.«importance-sampling».algorithm
 # Importance sampling, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/importance-sampling/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_rare_entry`: Answers [0, 0, 0, 1] [50, 30, 18, 2] [1, 1, 1, 1] [100, 400, 600, 800, 900, 200, 700, 300] [0, 1, 2, 3, 3, 0, 2, 1] [1, 50] [1, 50] [1250, 233]

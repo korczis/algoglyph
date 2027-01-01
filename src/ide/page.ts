@@ -20,7 +20,10 @@ import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutt
 import { siteHighlighter } from './highlighter';
 import { faultRange, formatEditor, rhaiAssist, type Analysis, type Ask } from './rhai-assist';
 import codeDocs from 'virtual:code-docs';
+import { LANG } from '../core/base';
 import { CATALOGUE, entry } from '../core/catalogue';
+import { ANSWER_MS, heard } from '../core/offline';
+import { readInReach } from '../core/reach';
 import { RHAI_KEYWORDS } from '../livebook/editor';
 import { loadContract } from '../contract/load';
 import { workerClient, type LabClient } from '../livebook/client';
@@ -33,6 +36,7 @@ import { diagramHtml, relationsDiagram } from './markdown';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
 import { docLang, ideQueryString, localeDocs, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
 import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
+import { AWAY, LOST } from './try';
 import { mountJsonView, type JsonView } from '../ui/json-view';
 import { codeBlock, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
 import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
@@ -113,13 +117,15 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const jsonPane = h('div', { class: 'flex flex-col flex-1 min-h-0 p-2 bg-neutral-primary-soft hidden', 'data-ide-json': '' });
   let jsonView: JsonView | null = null;
   const notice = h('div', { class: 'hidden p-3 m-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-neutral-secondary-medium dark:text-red-400', role: 'alert', 'data-ide-error-notice': '' });
+  // what an unread record or file waits for without a network, in place of the document
+  const away = h('p', { class: `hidden flex-1 p-4 ${MUTED}`, role: 'status', 'data-ide-away': '' });
   const runPanel = h('section', { class: 'ag-ide-run flex flex-col max-lg:flex-1 max-lg:min-h-0 lg:h-60 lg:shrink-0 overflow-y-auto bg-neutral-primary-medium border-t border-default-medium', 'aria-label': 'Run', 'data-ide-run': '' });
   const contractHost = h('div', { class: 'contents', 'data-ide-contract-host': '' });
   // below lg one area has the screen: the document, its contract or its run (app.css reads data-area)
   const areaBtns = ([['document', 'Document'], ['contract', 'Contract'], ['run', 'Run']] as const).map(([area, label]) =>
     h('button', { type: 'button', class: 'btn-segment flex-1', 'data-ide-area': area, 'aria-pressed': String(area === 'document'), ...(area === 'contract' ? { hidden: true } : {}), onclick: () => showArea(area) }, label));
   const areas = h('div', { class: 'btn-group p-2 lg:hidden bg-neutral-primary-medium border-b border-default-medium', role: 'group', 'aria-label': 'Area' }, ...areaBtns);
-  const documentArea = h('div', { class: 'ag-ide-document flex flex-col flex-1 min-h-0 lg:min-h-52' }, tablist, pathBar, notice, editorHost, preview, jsonPane);
+  const documentArea = h('div', { class: 'ag-ide-document flex flex-col flex-1 min-h-0 lg:min-h-52' }, tablist, pathBar, notice, away, editorHost, preview, jsonPane);
   const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, areas, documentArea, contractHost, runPanel);
   const outlineList = h('ul', { class: 'px-2 pb-2 space-y-0.5 sentence', 'data-ide-outline': '' });
   const inspector = h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-body-strong', 'data-ide-inspector-body': '' });
@@ -172,6 +178,13 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   window.addEventListener('keydown', onKey);
 
   const fail = (text: string) => { notice.textContent = text; notice.classList.remove('hidden'); };
+  /** What could not be read, and a button that reads it again. */
+  const failRead = (kind: 'record' | 'file', what: string, err: unknown, again: () => void) => {
+    const why = err instanceof Error ? err.message : String(err);
+    fail(LOST[LANG][kind](what, /^no answer in /.test(why) ? LOST[LANG].silent : why));
+    notice.append(' ', h('button', { type: 'button', class: `${BTN} min-h-11! ml-2`, 'data-ide-again': '', onclick: () => { notice.classList.add('hidden'); again(); } }, LOST[LANG].again));
+  };
+  const sayAway = (why: 'record' | 'file' | null) => { away.textContent = why ? AWAY[LANG][why] : ''; away.classList.toggle('hidden', !why); };
 
   // ---------- the editor ----------
   const cursor = h('span', { 'data-ide-cursor': '' }, 'Ln 1, Col 1');
@@ -308,13 +321,13 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     if (active === t) {
       active = null;
       const next = tabs[Math.max(0, i - 1)];
-      if (next) void open(next.path); else { st.file = ''; write(); renderTabs(); }
+      if (next) void open(next.path); else { sayAway(null); st.file = ''; write(); renderTabs(); }
     } else renderTabs();
   }
 
   // ---------- opening a file ----------
-  async function fetchText(f: SourceFile): Promise<string> {
-    const r = await fetch(new URL(f.url, base).href, { signal: alive.signal });
+  async function fetchText(f: SourceFile, waiting: () => void): Promise<string> {
+    const r = await readInReach(new URL(f.url, base).href, alive.signal, waiting);
     if (!r.ok) throw new Error(`${f.url}: HTTP ${r.status}`);
     return r.text();
   }
@@ -324,9 +337,36 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     if (!p) return JSON.stringify({ id: opts.id, note: 'not a live plate: nothing runs' }, null, 2);
     return `${JSON.stringify(p, (_k, v) => (typeof v === 'function' ? undefined : v), 2)}\n`;
   }
+  /** The tabs being read, each once however often it is shown meanwhile, and whether it waits for the network. */
+  const reading = new Map<Tab, { waits: boolean; done: Promise<void> }>();
+  function read(t: Tab): Promise<void> {
+    if (t.state) return Promise.resolve();
+    const now = reading.get(t);
+    if (now) return now.done;
+    const it = { waits: false, done: Promise.resolve() };
+    it.done = (async () => {
+      const text = await (t.record ? fetchText(t.record, () => { it.waits = true; if (active === t) waitFor(t); }) : runtimeText());
+      t.text = text;
+      t.original = text;
+      const sum = t.record?.sha256;
+      t.record ??= { path: t.path, url: '', lang: 'json', provenance: 'dynamic', role: 'plate', why: 'computed in this tab from the plate module the page loads', plates: 1 };
+      t.state = EditorState.create({ doc: text, extensions: extensions(t) });
+      if (sum) void verify(t, text);
+    })().finally(() => reading.delete(t));
+    reading.set(t, it);
+    return it.done;
+  }
+  /** The open tab waits: nothing of the tab shown before stands under its name. */
+  function waitFor(t: Tab) {
+    for (const pane of [editorHost, preview, jsonPane]) pane.classList.add('hidden');
+    for (const part of [pathBar, outlineList, statusLang]) part.replaceChildren();
+    renderInspector(t);
+    sayAway('file');
+  }
   async function open(path: string) {
     if (!data) return;
-    if (active) active.state = view.state;
+    // a tab whose text has not arrived has no state to keep: the view still holds the tab before it
+    if (active?.state) active.state = view.state;
     let t = tabs.find((x) => x.path === path);
     const isRuntime = path === runtimePath(opts.id);
     const record = isRuntime ? null : data.files[path] ?? null;
@@ -343,21 +383,22 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     if (!st.h) write();
     renderTabs();
     markTree();
+    notice.classList.add('hidden');
+    sayAway(null);
     if (!t.state) {
+      const done = read(t);
+      if (reading.get(t)?.waits) waitFor(t);
       try {
-        const text = isRuntime ? await runtimeText() : await fetchText(record!);
-        t.text = text;
-        t.original = text;
-        t.record ??= { path, url: '', lang: 'json', provenance: 'dynamic', role: 'plate', why: 'computed in this tab from the plate module the page loads', plates: 1 };
-        t.state = EditorState.create({ doc: text, extensions: extensions(t) });
-        if (record?.sha256) void verify(t, text);
+        await done;
       } catch (err) {
-        if (alive.signal.aborted) return;
-        fail(`Could not read ${path}: ${err instanceof Error ? err.message : String(err)}`);
+        if (alive.signal.aborted || active !== t) return;
+        sayAway(null);
+        failRead('file', path, err, () => void open(path));
         return;
       }
     }
     if (active !== t) return;
+    sayAway(null);
     view.setState(t.state!);
     renderPathBar(t);
     renderInspector(t);
@@ -376,6 +417,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     statusLang.textContent = t.record?.lang ?? '';
     statusFault.classList.toggle('hidden', t.path !== data?.plate.rhai);
     root.dataset.ideLoaded = t.path;
+    if (t.path === data.plate.rhai) void mountScript();
   }
 
   // ---------- the documents' language ----------
@@ -666,18 +708,20 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   // ---------- load ----------
   async function load() {
     try {
-      const r = await fetch(new URL(plateFile(opts.id), base).href, { signal: alive.signal });
+      const r = await readInReach(new URL(plateFile(opts.id), base).href, alive.signal, () => sayAway('record'));
       if (!r.ok) throw new Error(`${plateFile(opts.id)}: HTTP ${r.status}`);
       data = await r.json() as PlateSources;
     } catch (err) {
       if (alive.signal.aborted) return;
-      fail(`No sources for ${opts.id}: ${err instanceof Error ? err.message : String(err)}`);
+      sayAway(null);
+      failRead('record', opts.id, err, () => void load());
       return;
     }
-    const n = await fetch(new URL(NAMES_FILE_PATH, base).href, { signal: alive.signal }).then((x) => x.json()).catch(() => ({ adrs: [], rules: [] }));
+    const n = await heard((silent) => fetch(new URL(NAMES_FILE_PATH, base).href, { signal: AbortSignal.any([alive.signal, silent]) })).then((x) => x.json()).catch(() => ({ adrs: [], rules: [] }));
     // every tool the server publishes has its page on #/mcp; without the file, those of the plates
     const tools: string[] = n.tools ?? [...new Set(Object.values(codeDocs.tools).flat())];
     names = nameIndex({ entries: CATALOGUE.entries, tools, adrs: n.adrs ?? [], rules: n.rules ?? [] });
+    sayAway(null);
     root.dataset.ideReady = 'true';
     const subtitle = root.querySelector('[data-ide-subtitle]')!;
     subtitle.textContent = `Code and docs · ${data.plate.files.length} files · ${data.plate.engine === 'custom' ? 'bespoke plate' : `${data.plate.engine} engine`}`;
@@ -691,17 +735,11 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const first = st.file && (data.files[st.file] || st.file === runtimePath(opts.id)) ? st.file
       // an exercise changes the script, so its link shows the script
       : st.ex && data.plate.rhai ? data.plate.rhai : chosen ?? docsFile(opts.id, codeDocs);
-    if (first !== data.plate.rhai && data.plate.rhai) {
-      // the Rhai tab is open beside the first file, ready to run
-      const rt = tabs[0];
-      rt.text = await fetchText(rt.record!).catch(() => '');
-      rt.original = rt.text;
-      rt.state = EditorState.create({ doc: rt.text, extensions: extensions(rt) });
-      if (rt.record?.sha256) void verify(rt, rt.text);
-    }
-    await open(first);
-    if (data.plate.rhai) void loadExamples();
-    if (data.plate.rhai) await mountContract(data.plate.rhai);
+    // the Rhai tab is open beside the first file, ready to run once it is read, whichever arrives first
+    const rt = tabs[0];
+    void open(first);
+    // a script that cannot be read is named where its tab is opened, and read again there
+    if (data.plate.rhai) void read(rt).then(mountScript, () => undefined);
   }
 
   // ---------- the contract (ADR 0031) ----------
@@ -716,19 +754,25 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     markTab(t);
     for (const f of sourceListeners) f();
   }
-  /** The script as the repository has it. On its own: V8 counts no line after an await inside a condition. */
-  async function readOriginal(t: Tab) {
-    if (t.original) return;
-    const text = await (t.text ? Promise.resolve(t.text) : fetchText(t.record!));
-    t.text = text;
-    t.original = text;
+  /** What needs the script, once it is there: its examples and its contract. What cannot be read is named, and read again with the script's tab. */
+  const SILENT = new Error(LOST[LANG].silent);
+  let mounting = false;
+  let mounted = false;
+  async function mountScript() {
+    if (mounting || mounted || alive.signal.aborted) return;
+    mounting = true;
+    void loadExamples();
+    await mountContract().then(() => { mounted = true; }, (err: unknown) => {
+      // the browser does not ask again for a module it still waits for: only the page opened anew does
+      if (!alive.signal.aborted) failRead('file', `algorithms/${opts.id}/contract.json`, err, err === SILENT ? () => location.reload() : () => void mountScript());
+    });
+    mounting = false;
   }
-  async function mountContract(rhaiPath: string) {
-    const c = await loadContract(opts.id);
+  async function mountContract() {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(SILENT), 2 * ANSWER_MS); });
+    const c = await Promise.race([loadContract(opts.id), late]).finally(() => clearTimeout(timer));
     if (!c || alive.signal.aborted) return;
-    const t = rhaiTab();
-    if (!t) return;
-    await readOriginal(t);
     contract = mountContractPanel({
       contract: c,
       source: () => rhaiTab()?.text ?? '',
@@ -745,7 +789,6 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     areaBtns[1].hidden = false;
     // a link to an exercise or to hooks is a link to the contract
     if (st.ex || st.hooks) showArea('contract');
-    void rhaiPath;
   }
   void load();
 

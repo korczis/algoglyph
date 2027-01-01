@@ -4,7 +4,8 @@ import algorithms.«karatsuba».algorithm
 # Karatsuba's product, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/karatsuba/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_single_coefficients`: eval 1000003 (kara 0 [7] [-6]).1 = eval 1000003 [-42] ∧ (kara 0 [7] [-6]).2 = 1

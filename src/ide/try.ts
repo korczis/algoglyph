@@ -26,8 +26,8 @@ export interface TryOptions {
 /** The package a plate's shell runs, from the build's facts; null when no package computes it. */
 export const tryPackage = (id: string): string | null => codeDocs.rhai?.[id] ?? null;
 
-/** Said in place of the shell while the plate's record cannot be read, and in a tab's while its file cannot (issue #215). */
-const AWAY = {
+/** Said in place of the shell or the IDE while the plate's record cannot be read, and in a file's while the file cannot (issue #215). */
+export const AWAY = {
   en: {
     record: 'You are offline and this code has not been read here before. It opens by itself once the network is back.',
     file: 'You are offline and this file has not been read here before. It opens by itself once the network is back.',
@@ -36,6 +36,12 @@ const AWAY = {
     record: 'Jste bez sítě a tento kód tu ještě nebyl načten. Otevře se sám, jakmile bude síť zpět.',
     file: 'Jste bez sítě a tento soubor tu ještě nebyl načten. Otevře se sám, jakmile bude síť zpět.',
   },
+};
+
+/** Said when a record or a file cannot be read although there is a network, and on the button that reads it again. */
+export const LOST = {
+  en: { record: (id: string, why: string) => `No sources for ${id}: ${why}`, file: (path: string, why: string) => `Could not read ${path}: ${why}`, silent: 'no answer', again: 'Try again' },
+  cs: { record: (id: string, why: string) => `Kód pro ${id} se nepodařilo načíst: ${why}`, file: (path: string, why: string) => `Nepodařilo se načíst ${path}: ${why}`, silent: 'bez odpovědi', again: 'Zkusit znovu' },
 };
 
 /** Mount the shell for plate `id` into `host`; null when the plate has no package or the fetch fails. */

@@ -4,7 +4,8 @@ import algorithms.«chebyshev-filter».algorithm
 # Chebyshev filter, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/chebyshev-filter/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_a_step_in_and_out`: Answers 3 0 1 1 1 2 [1, 1, 1, 1, 0, 0, 0, 0] [2, 26, 706, 2218, 23888, 31664, -4976, -214928] [15, 45, 675, 2025, 30375, 91125, 1366875, 4100625]

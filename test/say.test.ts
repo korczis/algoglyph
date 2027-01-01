@@ -152,9 +152,10 @@ describe('the lookup', () => {
     expect(readFileSync('index.html', 'utf8')).toMatch(/data-say="input" data-inputs/);
   });
   it('leaves a citation as it is cited, however long its title', () => {
-    const say = new Say({ 'Reference to start from: {0}': 'Výchozí zdroj: {0}', 'Start from: {0}': 'Začít z: {0}', '{0}, {1}': '{0} a {1}' });
+    const say = new Say({ 'Reference to start from: {0}': 'Výchozí zdroj: {0}', 'Reference to start from (no origin): {0}': 'Výchozí zdroj (ne původ): {0}', 'Start from: {0}': 'Začít z: {0}', '{0}, {1}': '{0} a {1}' });
     const cited = 'Lehman and Yao, (1981), Efficient locking for concurrent operations on B-trees, ACM TODS 6(4).';
     expect(say.say(`Reference to start from: ${cited}`)).toBe(`Výchozí zdroj: ${cited}`);
+    expect(say.say(`Reference to start from (no origin): ${cited}`)).toBe(`Výchozí zdroj (ne původ): ${cited}`);
     expect(say.say(`Start from: ${cited}`)).toBeUndefined();
   });
   it('takes a tick for no part of the text, and prose for no value of a hole', () => {
@@ -284,7 +285,7 @@ describe('a table the server does not give', () => {
     const down = answers(503);
     await loadTexts('test-down', { pauses: [0] });
     await loadTexts('test-down', { pauses: [0] });
-    expect(down).toHaveBeenCalledTimes(4);
+    expect(down).toHaveBeenCalledTimes(8); // two visits, two reads each, two requests a read
     const none = answers(404);
     await loadTexts('test-404', { pauses: [0] });
     await loadTexts('test-404', { pauses: [0] });

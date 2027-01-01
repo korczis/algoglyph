@@ -4,7 +4,8 @@ import algorithms.«alias-method».algorithm
 # Alias method, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/alias-method/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_one_to_four`: Answers [1, 2, 3, 4] [4, 8, 10, 10] [3, 2, 2, 3]

@@ -10,6 +10,8 @@
 //                  fails: a browser says "online" a moment before a request gets through
 //   auditOfflineCode (audit-offline-code.mjs) without a network, code and files never read here say so
 //                  in the reader's language, ask for nothing and open by themselves once it is back
+//   auditOfflineIde (audit-offline-ide.mjs) the same in the IDE: an unread plate and an unread file,
+//                  shown again, closed and left while they wait, and the script beside them
 //   auditLattice   a reader picks lines on a lattice instead of random ones: pairs of them now share a
 //                  plane, which no pair of the random lines does
 //   auditBlocks    a block with a choice and a number as input computes from another block's number;
@@ -17,6 +19,7 @@
 //                  control or a choice it does not offer, or that runs in a circle, is refused by name
 import { spawnSync } from 'node:child_process';
 import { auditOfflineCode } from './audit-offline-code.mjs';
+import { auditOfflineIde } from './audit-offline-ide.mjs';
 
 const WAIT = 60000;
 const until = (p, fn, arg, timeout = WAIT) => p.waitForFunction(fn, arg, { timeout, polling: 100 }).then(() => true, () => false);
@@ -114,8 +117,9 @@ export async function auditRetry({ p, base, id, where, fail }) {
 
 export async function auditLattice({ p, base, id, where, fail }) {
   const COPLANAR = '[data-readout="Coplanar pairs"]';
+  // eight times the pace: on a loaded machine without a graphics card the run takes longer than a check waits
   const pairs = async (query) => {
-    await p.goto(`${base}#/p/${id}?seed=4242&${query}`, { waitUntil: 'load' });
+    await p.goto(`${base}#/p/${id}?seed=4242&pace=8&${query}`, { waitUntil: 'load' });
     await p.reload({ waitUntil: 'load' });
     // the run is over when every pair has its side product: 20 · 19 / 2
     if (!(await until(p, () => /(^|\D)190(\D|$)/.test(document.querySelector('[data-readout="Side products"]')?.textContent ?? '')))) { fail(where, `${id}?${query} does not compare its 190 pairs`); return NaN; }
@@ -200,7 +204,7 @@ export async function auditBlocks({ p, base, where, fail }) {
 export async function auditWays({ browser, base, label, fail, cover, log, plate, rounds, lab }) {
   const ways = [
     ['share', auditShare, { id: plate }], ['charts', auditCharts, { id: rounds, lab }], ['diagrams', auditDiagrams, { id: plate }],
-    ['retry', auditRetry, { id: plate }], ['offline code', auditOfflineCode, { id: plate }], ['lattice', auditLattice, { id: 'plucker-coordinates' }],
+    ['retry', auditRetry, { id: plate }], ['offline code', auditOfflineCode, { id: plate }], ['offline ide', auditOfflineIde, { id: plate, other: 'euclid-gcd' }], ['lattice', auditLattice, { id: 'plucker-coordinates' }],
     ['blocks', auditBlocks, {}],
   ];
   for (const [name, way, more] of ways) {

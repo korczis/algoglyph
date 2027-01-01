@@ -51,31 +51,25 @@ function testFiles(): number {
   return count('test', () => true) + count('algorithms', (f) => /^[^/]+\/tests\//.test(f));
 }
 
-// The deployed site proves which commit it was built from: pages.yml polls revision.txt.
-function revision(): Plugin {
+/** A build plugin that writes `file` beside the built site, wherever this build puts it (--outDir). */
+function writes(name: string, file: string, text: () => string): Plugin {
+  let out = '';
   return {
-    name: 'algoglyph-revision',
+    name,
     apply: 'build',
+    configResolved(c) { out = resolve(c.root, c.build.outDir); },
     closeBundle() {
-      const out = resolve(process.cwd(), 'dist');
       mkdirSync(out, { recursive: true });
-      writeFileSync(resolve(out, 'revision.txt'), `${gitRevision()}\n`);
+      writeFileSync(resolve(out, file), `${text()}\n`);
     },
   };
 }
 
+// The deployed site proves which commit it was built from: pages.yml polls revision.txt.
+const revision = () => writes('algoglyph-revision', 'revision.txt', gitRevision);
+
 // the certified labs' data at a stable public path (docs/ARCHITECTURE.md "Certified labs", ADR 0027)
-function certifiedFile(): Plugin {
-  return {
-    name: 'algoglyph-certified',
-    apply: 'build',
-    closeBundle() {
-      const out = resolve(process.cwd(), 'dist');
-      mkdirSync(out, { recursive: true });
-      writeFileSync(resolve(out, PUBLISHED), `${JSON.stringify(published(process.cwd(), gitRevision()))}\n`);
-    },
-  };
-}
+const certifiedFile = () => writes('algoglyph-certified', PUBLISHED, () => JSON.stringify(published(process.cwd(), gitRevision())));
 
 export default defineConfig({
   base: process.env.ALGOGLYPH_BASE ?? './',

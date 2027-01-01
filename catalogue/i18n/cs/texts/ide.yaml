@@ -31,6 +31,7 @@ same:
   - ide-{0}.rhai
   - runtime/{0}.plate.json
   - algorithms/{0}/plate/{1}.ts
+  - algorithms/{0}/contract.json
   - crates/algoglyph-kernels/src/sorting/algorithms/{0}.rs
   - crates/{0}/src
   - sources/plates/{0}.json
@@ -177,7 +178,6 @@ texts:
   "not a live plate: nothing runs": "není to živá tabule: nic neběží"
   "{0} is not one of this plate's sources": "{0} není mezi zdroji této tabule"
   computed in this tab from the plate module the page loads: spočítáno v této kartě z modulu tabule, který stránka načítá
-  "Could not read {0}: {1}": "{0} nešlo přečíst: {1}"
   The documents in {0}: Dokumenty v jazyce {0}
   Format the script (Shift-Alt-F): Zformátovat skript (Shift-Alt-F)
   Raw: Bez úprav
@@ -222,7 +222,6 @@ texts:
   ok · check FAILED · {0} ms: v pořádku · kontrola SELHALA · {0} ms
   ok · check none · {0} ms: v pořádku · bez kontroly · {0} ms
   Go to line {0}: Přejít na řádek {0}
-  "No sources for {0}: {1}": "Pro {0} nejsou zdroje: {1}"
   Code and docs · {0} files · {1}: Kód a dokumentace · souborů {0} · {1}
   bespoke plate: samostatná tabule
   built from {0}: sestaveno z {0}

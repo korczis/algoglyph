@@ -222,11 +222,14 @@ export function addressFile(address, site = SITE) {
  * The gate's verdict on `texts` ({ name: text }) in a build of `files`: the findings, as text.
  * `complete` is false for a deployed site, whose files cannot be listed: then neither the pages the
  * sitemap leaves out nor an output that ABOUT describes and the build lacks can be judged.
+ * `unread` names the files the host did not answer for: the caller reports them as that, and nothing
+ * is said here about a file nobody saw.
  */
-export function judge({ texts, files, model, site = SITE, complete = true }) {
+export function judge({ texts, files, model, site = SITE, complete = true, unread = [] }) {
   const found = [];
-  const has = new Set(files);
+  const has = new Set([...files, ...unread]);
   for (const name of SITE_FILES) {
+    if (unread.includes(name) && texts[name] === undefined) continue;
     if (!texts[name]?.trim()) { found.push(`${name}: the build has none`); continue; }
     const named = addresses(name, texts[name], site);
     if (!named.length) found.push(`${name}: names no address`);
@@ -245,6 +248,26 @@ export function judge({ texts, files, model, site = SITE, complete = true }) {
   }
   if (complete) for (const f of Object.keys(ABOUT)) if (!has.has(f)) found.push(`${LLMS}: describes ${f}, which the build does not emit`);
   return found;
+}
+
+/**
+ * The same verdict on a deployed site at `base`: every address its files name is asked for with `read`
+ * (scripts/lib/production-fetch.mjs). An address that is missing does not resolve; one the host did not
+ * answer for is a finding with what it answered instead.
+ */
+export async function judgeServed({ base, model, read, site = SITE }) {
+  const texts = {}, files = [], unread = [], found = [];
+  const ask = async (file, init) => {
+    try {
+      const page = await read(base + file.replace(/(^|\/)index\.html$/, '$1'), init);
+      return page.missing ? undefined : page;
+    } catch (e) { unread.push(file); found.push(e.message); return undefined; }
+  };
+  for (const n of SITE_FILES) { const page = await ask(n); if (page) { texts[n] = page.text(); files.push(n); } }
+  const seen = new Set([...files, ...unread]);
+  const named = new Set(SITE_FILES.flatMap((n) => addresses(n, texts[n] ?? '', site)).filter((a) => a.startsWith(site)).map((a) => addressFile(a, site)));
+  for (const f of named) if (!seen.has(f) && await ask(f, { method: 'HEAD' })) files.push(f);
+  return { asked: named.size, findings: [...found, ...judge({ texts, files, model, site, complete: false, unread })] };
 }
 
 /** A build small enough to read, which the negative control plants its defects in. */

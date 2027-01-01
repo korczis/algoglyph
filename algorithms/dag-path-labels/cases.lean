@@ -4,7 +4,8 @@ import algorithms.«dag-path-labels».algorithm
 # Path labels, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/dag-path-labels/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `accepts_sound` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_graph`: States 9007199254740991 (edges [[0, 1, 0], [1, 2, 0], [2, 3, 0], [2, 4, 1], [2, 8, 4], [3, 8, 0], [4, 5, 0], [4, 6, 0], [5, 6, 2], [6, 7, 0], [5, 8, 0], [8, 7, 0]]) 0 9 true [[[0, 1]], [[0, 1]], [[0, 1]], [[0, 1]], [[1, 1]], [[1, 1]], [[1, 1], [3, 1]], [[0, 1], [1, 2], [3, 1], [4, 1]], [[0, 1], [1, 1], [4, 1]]]

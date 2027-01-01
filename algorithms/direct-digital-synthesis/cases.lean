@@ -4,7 +4,8 @@ import algorithms.«direct-digital-synthesis».algorithm
 # Direct digital synthesis, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/direct-digital-synthesis/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `answers_of_eq` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_one_step_a_sample`: Answers 4 1 16 20 3

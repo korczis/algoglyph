@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { loadCatalogue } from './lib/catalogue.mjs';
+import { productionFile, productionReader } from './lib/production-fetch.mjs';
 import { entryProse, judgeAlike, judgeDrawn, judgeShown, OWED_FILE, packageTexts, readOwed, shape, SHOWN_FILE, TEXTS_DIR } from './lib/say.mjs';
 import { settled as still } from './lib/settled.mjs';
 import { alikeOf } from './lib/site-twins.mjs';
@@ -53,6 +54,9 @@ async function serve() {
 }
 
 const { server, site } = value('--url') ? { site: value('--url') } : await serve();
+const again = productionReader({ log: console.log });
+const file = productionFile(site, again);
+const table = async (area) => JSON.parse(await file(`cs/texts/${area}.json`));
 const channel = process.env.AUDIT_CHANNEL ?? '';
 const browser = await chromium.launch({ ...(channel ? { channel } : {}), headless: true });
 const h1 = 'See how an algorithm works.';
@@ -65,7 +69,9 @@ async function at(width) {
   await cover(page);
   const check = (ok, what) => { if (!ok) failures.push(`${width} px: ${what}`); };
   page.on('pageerror', (e) => check(false, `${page.url()} threw ${e.message}`));
-  page.on('response', (r) => check(r.status() < 400, `${r.url()} answered ${r.status()}`));
+  // on production an answer that only says the host is busy is asked for again, and judged by what comes then
+  const refused = [];
+  page.on('response', (r) => { if (r.status() >= 400) refused.push([r.url(), r.status()]); });
   const step = async (name) => {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(over <= 0, `${name} scrolls sideways by ${over} px`);
@@ -99,6 +105,10 @@ async function at(width) {
   }
   await page.goto(`${site}cs/p/quicksort/?seed=9`, { waitUntil: 'commit' }).catch(() => undefined);
   await page.waitForURL(/\/cs\/#\/p\/quicksort\?.*seed=9/, { timeout: 60000, waitUntil: 'commit' }).catch(() => check(false, `an address with a seed stayed at ${page.url()}`));
+  for (const [url, status] of refused) {
+    const then = value('--url') ? await again(url).catch((e) => ({ missing: true, status: e.message })) : { missing: true, status };
+    check(!then.missing, `${url} answered ${then.status}`);
+  }
   await context.close();
 }
 
@@ -191,7 +201,7 @@ async function flash() {
   // a word that only a summary says finds its algorithm, from a page that had not loaded the summaries
   const found = await browser.newPage();
   await cover(found);
-  const summaries = await (await fetch(`${site}cs/texts/summaries.json`)).json();
+  const summaries = await table('summaries');
   const words = summaries.heapsort.split(' ').slice(0, 6).join(' ').replace(/[,.:;]/g, '');
   await found.goto(`${site}cs/#/p/dijkstra?seed=7`, { timeout: 120000 });
   await found.waitForFunction(() => document.querySelector('h1'), undefined, { timeout: 120000 });
@@ -256,7 +266,7 @@ async function waits() {
   // a table the server fails to give once comes with the same visit
   let asked = 0;
   const failing = await open('#/p/heapsort?seed=7', (r) => (r.request().url().endsWith('/p/heapsort.json') && (asked += 1) === 1 ? r.fulfill({ status: 503, body: '' }) : r.continue()));
-  const [own, ...others] = await Promise.all(['p/heapsort', 'plates', 'ide'].map(async (a) => (await fetch(`${site}cs/texts/${a}.json`)).json()));
+  const [own, ...others] = await Promise.all(['p/heapsort', 'plates', 'ide'].map(table));
   const key = Object.keys(own).find((k) => !k.startsWith('@') && !k.includes('{') && k.length > 40 && !others.some((o) => k in o)); // a sentence only this table says
   await failing.page.waitForFunction((k) => globalThis.__ALGOGLYPH_SAY__.own(k) !== undefined, key, { timeout: 20000 }).catch(() => failures.push(`a table that answered 503 once was not asked for again (${asked} request)`));
   await failing.close();

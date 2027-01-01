@@ -857,7 +857,11 @@ and its sources, and every link and badge on the way is derived when the site is
   `sources/names.json` (the ADRs, rules and MCP tools a document may link) and the repository's bytes under
   `sources/files/`, and fails the build when a plate names a tool it did not emit. The
   `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`), but for
-  `sources/names.json`, which every livebook reads (`KEPT`).
+  `sources/names.json`, which every livebook reads (`KEPT`). Without a network, a record or a file never
+  read says so in the reader's language, in the IDE as in a plate's shell, and opens by itself once the
+  network is back (`src/core/reach.ts`). With a network, a request that is lost or stays without an
+  answer for 15 s is made once more, by the page, by the lab's worker and by the service worker; what
+  then still does not come is named, with a button that reads it again.
 - **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
   file whose header names its generator is derived, a tool file is derived by
   `scripts/lib/vite-mcp-routes.mjs`, a listing is WASM, the plate as the tab runs it is dynamic,
@@ -1187,7 +1191,10 @@ The build writes `robots.txt`, `sitemap.xml`, `llms.txt` and `404.html`
 
 `node scripts/site-files-check.mjs` refuses a build that lacks one, whose files differ from what it
 derives, or that names an address which does not resolve; `--negative-control` plants each defect. It
-opens the 404 page in a browser, and `--url` judges production after a deploy.
+opens the 404 page in a browser, and `--url` judges production after a deploy. There only 404 and 410
+mean that an address is missing. A 429, a 5xx and a dropped connection are asked again with a growing
+pause that honours `Retry-After`, within a bound (`scripts/lib/production-fetch.mjs`, which the other
+checks of production read their files with); what still fails is a finding that names its status.
 
 ### A reader's own data
 
@@ -1635,7 +1642,7 @@ just verify                        # everything CI runs, in CI's order
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
 | `project.one-control-one-code-block` | `scripts/check-doctrine.mjs` (a class list in a constant; raw grays per file against `config/raw-gray.yaml`) and its `--negative-control`; `test/ui-shell-boundary.test.ts`, `test/copy.test.ts`, `test/theme-tokens.test.ts`, `test/targets.test.ts`, `test/alone.test.ts`; the browser gate's `targets` section (one page of every kind in both languages at 390 px, all that opens on it, planted pages refused) and its `doctrine` section (every route); what stays low is `targets.allowed` in `config/doctrine.yaml` | verify, CI before every deploy |
 | `project.formulas-are-typeset` | `scripts/papers.mjs` (words, TeX, the font's signs, both languages), its `--negative-control` and its `--dist` (each formula typeset, the font only where one stands); `test/formulas.test.ts`, `test/ui-shell-boundary.test.ts` | the build itself, verify, CI before every deploy |
-| `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts` | verify, CI before every deploy, against production with `--url` |
+| `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts`, `test/production-fetch.test.ts` | verify, CI before every deploy, against production with `--url` |
 | `project.no-python` | the check `no-python` in both facts gates (`tools/checks/no-python.rhai`, `scripts/lib/facts-gate.mjs`); `crates/algoglyph-cli/tests/no_python.rs`; a directory is served by `algoglyph serve` | pre-commit, verify, CI |
 | `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow, names linked, links resolved and diagrams drawn); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
 | `project.modules-take-hooks` | `test/hooks.test.ts` (every shipped hook file on every contracted package); the hooks walk of the browser gate's contract section | verify, CI |

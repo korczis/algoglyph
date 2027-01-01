@@ -4,7 +4,8 @@ import algorithms.«bayes-update».algorithm
 # Bayesian updating on a grid, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/bayes-update/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `accepts_sound` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_prior_only`: Answers 2 3 101 [] 0 0.4 0.019801980198019802

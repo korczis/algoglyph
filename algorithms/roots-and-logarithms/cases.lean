@@ -4,7 +4,8 @@ import algorithms.«roots-and-logarithms».algorithm
 # Roots and Logarithms by Hand, the roots of the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/roots-and-logarithms/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_least_of_everything`: Rooted 2 2 141 [100, 150] [100, 100]

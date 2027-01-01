@@ -113,8 +113,8 @@ export function holdAll(texts: Texts = page.__ALGOGLYPH_TEXTS__ ?? {}, summaries
   return say;
 }
 
-/** Pauses before a table is asked for again, after an answer that says nothing about it (a 503, a cut connection). */
-export const AGAIN_MS = [400, 1600];
+/** The pause before a table is read again, after both requests of one read (ASKS, reach.ts) said nothing about it (a 503, a cut connection). */
+export const AGAIN_MS = [1600];
 /** A table is wanted as long as its page is open. */
 const OPEN = new AbortController().signal;
 async function table(area: string, pauses: readonly number[]): Promise<Texts | undefined> {

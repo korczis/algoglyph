@@ -4,7 +4,8 @@ import algorithms.«kahn-waves».algorithm
 # Kahn's waves, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/kahn-waves/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `certified_of_checks` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_graph`: Certified (edgesOf 10 [[0, 2], [1, 2], [1, 3], [2, 4], [3, 4], [3, 5], [0, 6], [4, 7], [5, 7], [6, 7], [0, 7], [8, 5]]) (waveOf 10 [[0, 1, 8, 9], [2, 3, 6], [4, 5], [7]])

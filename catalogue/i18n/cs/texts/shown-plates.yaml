@@ -139,6 +139,8 @@ texts:
   "{0} trials/s": "{0} {0?pokus|pokusy|pokusů|pokusu}/s"
   "{0} views/s": "{0} {0?pohled|pohledy|pohledů|pohledu}/s"
   "Reference to start from: {0}": "Výchozí zdroj: {0}"
+  "Reference to start from (it uses the method and is not its origin): {0}": "Výchozí zdroj (metodu používá, nepochází z něj): {0}"
+  "Before the page is built, read what is still open about this source in docs/evidence/security-wing-sources.md.": "Než stránka vznikne, přečtěte si v docs/evidence/security-wing-sources.md, co je u tohoto zdroje ještě otevřené."
   the arrows, {0}: šipky, {0}
   the arrows, Enter, Escape, Backspace, Delete, Home, Space: šipky, Enter, Escape, Backspace, Delete, Home, mezerník
   "{0}, with Signal: Microphone (live)": "{0}, při volbě Signál: Mikrofon (živě)"

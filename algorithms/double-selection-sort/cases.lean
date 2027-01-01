@@ -4,7 +4,8 @@ import algorithms.«double-selection-sort».algorithm
 # Double selection sort, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/double-selection-sort/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `doubleSelectionSort_eq` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_empty`: doubleSelectionSort [] = []
