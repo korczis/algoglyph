@@ -299,6 +299,68 @@ fn points_get_over_a_bad_sample_and_a_silence() {
     assert!(took <= 10, "after a silence it holds after {took} times 10 ms");
 }
 
+/// `count` symbols of packet radio's tones, on the carrier of the row `id`.
+fn tones(id: &str, count: usize) -> Vec<C32> {
+    let rate = f64::from(RATE);
+    let (mut seed, mut tone, mut carrier, mut mark) = (11u32, 0.0f64, 0.0f64, false);
+    let mut next = 0.0;
+    let mut iq: Vec<C32> = (0..(count as f64 / 1_200.0 * rate) as usize).map(|i| {
+        if i as f64 >= next {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (mark, next) = (seed >> 16 & 1 == 1, next + rate / 1_200.0);
+        }
+        tone = (tone + TAU * if mark { 1_200.0 } else { 2_200.0 } / rate) % TAU;
+        let (hz, size) = match id {
+            "afsk-fm" => (OFFSET + 3_000.0 * tone.sin(), 0.1),
+            "afsk-am" => (OFFSET, 0.1 + 0.05 * tone.sin()),
+            _ => (OFFSET, 0.1),
+        };
+        carrier = (carrier + TAU * hz / rate) % TAU;
+        // the upper sideband of a tone is a carrier that far above
+        let (s, c) = (carrier + if id == "afsk-usb" { tone } else { 0.0 }).sin_cos();
+        C32::new((size * c) as f32, (size * s) as f32)
+    }).collect();
+    add_noise(&mut iq, -60.0, 3);
+    iq
+}
+
+/// Tones keyed in the sound of another receiver are over a bad sample when that receiver is.
+#[test]
+fn keyed_tones_get_over_a_bad_sample_and_a_silence() {
+    const PART: usize = RATE as usize / 100;
+    /// Whether it holds after each 10 ms.
+    fn held(s: &mut Stream, iq: &[C32]) -> Vec<bool> {
+        iq.chunks(PART).map(|c| {
+            let mut out = Vec::new();
+            s.process(c, &mut out);
+            let st = s.status();
+            assert!(finite(&out) && st.level_db.is_finite() && st.rate.is_finite(), "{st:?}");
+            st.locked == 1.0
+        }).collect()
+    }
+    for id in ["afsk-fm", "afsk-am", "afsk-usb"] {
+        let x = tones(id, 1_800);
+        let mut worst = 0;
+        for bad in &BAD {
+            for (at, long) in [(0, 1), (200_000, 1), (200_000, 1_000), (200_000, 40_000)] {
+                let mut y = x.clone();
+                y[at..at + long].fill(C32::new(*bad, *bad));
+                let got = held(&mut Stream::new(id, RATE, OFFSET).unwrap(), &y);
+                let from = (at + long).div_ceil(PART);
+                let took = got.iter().rposition(|h| !h).map_or(0, |i| (i + 1).saturating_sub(from));
+                worst = worst.max(took);
+                assert!(took <= 50, "{id}, {bad} for {long} from {at}: holds after {took} times 10 ms");
+            }
+        }
+        println!("{id}: holds again after {worst} times 10 ms");
+        let mut s = Stream::new(id, RATE, OFFSET).unwrap();
+        held(&mut s, &x);
+        let silence = held(&mut s, &vec![C32::default(); 3 * RATE as usize]);
+        assert!(!silence[silence.len() - 1], "{id}: a silence holds no tones");
+        assert!(*held(&mut s, &x).last().unwrap(), "{id} after a silence");
+    }
+}
+
 /// A sideband's level lets go of a peak with 0.5 s, by its square: 2.3 s for each power of ten. That
 /// is the same for a strong station that leaves, and a quicker one would lift the noise in every
 /// pause of a voice. So one absurd sample mutes it until then, 2.3 s more for each power of ten.

@@ -72,6 +72,10 @@ pub struct Status {
     /// symbol rate than the sender's, but for a few symbols now and then, and for up to some 250 when
     /// the roll-off told is narrower than the sender's: ask for a lock that lasts.
     /// `LinearReceiver::locked` says more.
+    ///
+    /// For keyed tones it judges the last hundred symbols or so, and comes some 25 symbols after they begin.
+    /// A single tone and tones read at another symbol rate read 0; so may right ones in much noise
+    /// (`SymbolClock::locked`).
     pub locked: f64,
     /// The error vector's magnitude, a share of the points' level.
     pub evm: f64,
@@ -687,6 +691,22 @@ mod tests {
             let mut s = new(l.id);
             hear(&mut s, &noise);
             assert_eq!(s.status().locked, 0.0, "{} in noise", l.id);
+            // told another symbol rate it says so, once it has settled: the sender sends twice as fast, and a fifth faster
+            for told in [600.0, 1_000.0] {
+                s = new(l.id);
+                s.set("symbol-rate", told).unwrap();
+                let iq = keyed(l.id, &message(1_800), [1.0, 1.0]);
+                let (settle, rest) = iq.split_at(iq.len() / 3);
+                hear(&mut s, settle);
+                for part in rest.chunks(50_000) {
+                    hear(&mut s, part);
+                    assert_eq!(s.status().locked, 0.0, "{} sent at 1200, read at {told}", l.id);
+                }
+            }
+            // nor is one tone alone, which has no symbols
+            s = new(l.id);
+            hear(&mut s, &keyed(l.id, &[true; 600], [1.0, 1.0]));
+            assert_eq!(s.status().locked, 0.0, "{} a single tone", l.id);
             // two tones that cannot be told apart are refused, and the old ones stay
             assert_eq!((s.set("space", 1_250.0), s.get("space")), (Err(StreamError::Plan), Some(2_200.0)));
         }
@@ -774,7 +794,7 @@ mod tests {
     /// However the stream is cut, the same comes out.
     #[test]
     fn a_cut_changes_nothing() {
-        for id in ["usb", "nfm", "qpsk"] {
+        for id in ["usb", "nfm", "qpsk", "afsk-fm"] {
             let iq = signal(id);
             let whole = hear(&mut new(id), &iq);
             let mut s = new(id);

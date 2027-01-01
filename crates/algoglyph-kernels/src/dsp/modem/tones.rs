@@ -165,6 +165,22 @@ mod tests {
         }
     }
 
+    /// Symbols of two levels keep to about one size at any rate, so their size alone called nearly every one of
+    /// these held.
+    #[test]
+    fn a_wrong_symbol_rate_is_not_called_held() {
+        let (mut seed, tones) = (9, [1200.0, 2200.0]);
+        for (sent, told) in [(1200.0, 1150.0), (1200.0, 1000.0), (1200.0, 800.0), (1200.0, 600.0), (1200.0, 400.0), (1150.0, 1200.0), (1000.0, 1200.0), (800.0, 1200.0), (600.0, 1200.0), (300.0, 1200.0)] {
+            let bits: Vec<bool> = (0..2000).map(|_| random(&mut seed) > 0.5).collect();
+            let (mut soft, mut clock) = (Vec::new(), SymbolClock::new(RATE / told).unwrap());
+            TonePair::new(tones[0], tones[1], told, RATE).unwrap().process(&sound(&bits, tones, sent, [0.5, 0.5], 0.0, &mut seed), &mut soft);
+            for (i, symbol) in soft.chunks((RATE / told) as usize).enumerate() {
+                clock.process(symbol, &mut Vec::new());
+                assert!(i < 200 || !clock.locked(), "{sent} Bd told as {told} is held after {i} symbols");
+            }
+        }
+    }
+
     /// Two orthogonal tones without their phase: half of exp(-Eb/2N0) is the least a receiver can err.
     #[test]
     fn errors_stay_near_theory() {

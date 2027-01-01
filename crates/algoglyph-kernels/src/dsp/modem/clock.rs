@@ -7,8 +7,17 @@
 //! symbol and measured against the step between the two: noise that touches zero in between is not
 //! heard, and a weak symbol moves the clock no more than it is worth.
 //!
-//! The clock is held when the symbols keep to one size. The square of their mean size over the mean of
-//! their squares is 1 for clean symbols, 2/pi for noise, and about a half when they are read in between.
+//! The clock is held when three things hold. The symbols keep to one size: the square of their mean size
+//! over the mean of their squares is 1 for clean symbols and 2/pi for noise. But symbols of two levels
+//! keep to about one size at any rate, so two more show that the rate is the sender's. Where one symbol
+//! turns into the other, what stands halfway is the same each time: at another rate the halves wander over
+//! the sender's symbols. It need not be zero, for two tones of unequal loudness shift it, all by as much.
+//! And some symbols stand alone, unlike both beside them: read at twice or three times the
+//! sender's rate, none does.
+//!
+//! This is measured on the tones of [`super::tones::TonePair`], the one detector that feeds this clock. A
+//! level merely averaged over a symbol, from a detector that keeps the line straight, wanders less: there
+//! symbols from two thirds to one and a half times as long as told can still be called held.
 
 /// The share of an error taken into the phase before the clock is held, and after.
 const SEEK: f64 = 0.20;
@@ -20,8 +29,20 @@ const REACH: f64 = 0.01;
 const MEAN: f64 = 1.0 / 48.0;
 const HELD: f64 = 0.84;
 const LOST: f64 = 0.74;
-/// Symbols read before the clock may be held.
+/// Of each new change in the two means over the changes, and in the share of symbols that stand alone.
+const CHANGE: f64 = 1.0 / 96.0;
+/// How far what stands halfway spreads, squared, as a share of half the step squared: under this the clock
+/// is taken hold of, and over the second it is let go. Measured on tones at fourteen wrong rates from a
+/// quarter to three times the sender's, without noise and at an Eb/N0 of 10 dB, no wrong one was held once
+/// 200 symbols had passed; the right one always was from 11 dB up, and for over half of the time at 10 dB.
+const ASTRAY: f64 = 0.30;
+const LOST_ASTRAY: f64 = 0.36;
+/// The least share of the changes that end a symbol standing alone: half of them in random symbols.
+const ALONE: f64 = 0.18;
+const LOST_ALONE: f64 = 0.12;
+/// Symbols read, and changes among them, before the clock may be held.
 const FIRST: u32 = 24;
+const FIRST_CHANGES: u32 = 12;
 /// Symbols without a change after which the clock is given up, whatever was held.
 const SILENT: u32 = 64;
 
@@ -40,6 +61,13 @@ pub struct SymbolClock {
     size: f64,
     square: f64,
     read: u32,
+    /// Over the changes: the mean of what stood halfway, its mean square and that of half the step, the share that ended
+    /// a symbol standing alone, and how many there were.
+    shift: f64,
+    astray: f64,
+    swing: f64,
+    alone: f64,
+    changes: u32,
     /// Symbols since the last change.
     same: u32,
     locked: bool,
@@ -52,10 +80,14 @@ impl SymbolClock {
             return None;
         }
         let told = 1.0 / sps;
-        Some(Self { told, step: told, phase: 0.0, last: 0.0, middle: 0.0, before: 0.0, size: 0.0, square: 0.0, read: 0, same: 0, locked: false })
+        Some(Self { told, step: told, phase: 0.0, last: 0.0, middle: 0.0, before: 0.0, size: 0.0, square: 0.0, read: 0, shift: 0.0, astray: 0.0, swing: 0.0, alone: 0.0, changes: 0, same: 0, locked: false })
     }
 
-    /// Whether symbols are being read, and not noise or a single tone.
+    /// Whether symbols are being read at the sender's rate, and not noise or a single tone. It rather says
+    /// no: where noise makes a symbol in a hundred wrong it is mostly not held, though the symbols are still
+    /// read. It is a judgement of the last hundred symbols or so, so while it settles a wrong rate may be
+    /// held for a moment. A message in which no symbol ever stands alone looks like one at half its rate,
+    /// and is not held.
     pub fn locked(&self) -> bool {
         self.locked
     }
@@ -91,8 +123,25 @@ impl SymbolClock {
         let share = MEAN.max(1.0 / f64::from(self.read));
         self.size += (size - self.size) * share;
         self.square += (size * size - self.square) * share;
-        let even = self.size * self.size / self.square.max(1e-30);
-        self.locked = self.read >= FIRST && even > if self.locked { LOST } else { HELD };
+    }
+
+    /// One change: what stood halfway beside the line between the two symbols, and half the step.
+    fn compare(&mut self, beside: f64, half: f64) {
+        self.changes = self.changes.saturating_add(1);
+        let share = CHANGE.max(1.0 / f64::from(self.changes));
+        self.shift += (beside - self.shift) * share;
+        self.astray += (beside * beside - self.astray) * share;
+        self.swing += (half * half - self.swing) * share;
+        self.alone += (f64::from(u8::from(self.same == 0)) - self.alone) * share;
+    }
+
+    fn holds(&self) -> bool {
+        let (even, astray, alone) = if self.locked { (LOST, LOST_ASTRAY, LOST_ALONE) } else { (HELD, ASTRAY, ALONE) };
+        self.read >= FIRST
+            && self.changes >= FIRST_CHANGES
+            && self.size * self.size > even * self.square
+            && self.astray - self.shift * self.shift < astray * self.swing
+            && self.alone > alone
     }
 
     /// One symbol read: how far off the clock is, where it differs from the one before.
@@ -102,15 +151,18 @@ impl SymbolClock {
         self.weigh(f64::from(now).abs());
         if before * now >= 0.0 {
             self.same += 1;
+            self.locked = self.holds();
             if self.same >= SILENT {
-                (self.locked, self.read, self.step) = (false, 0, self.told);
+                (self.locked, self.read, self.changes, self.step) = (false, 0, 0, self.told);
             }
             return;
         }
+        let beside = f64::from(self.middle) - f64::from(now + before) / 2.0;
+        self.compare(beside, jump / 2.0);
         self.same = 0;
+        self.locked = self.holds();
         // on the straight line from one to the other, over one symbol, zero lay this far before the reading: it was late
-        let off = (f64::from(self.middle) - f64::from(now + before) / 2.0) / jump;
-        let off = off.clamp(-0.5, 0.5);
+        let off = (beside / jump).clamp(-0.5, 0.5);
         let worth = (jump.abs() / 2.0).min(1.0);
         self.phase += off * worth * if self.locked { HOLD } else { SEEK };
         // late each time: the symbols are shorter than thought
@@ -181,6 +233,17 @@ mod tests {
                     assert!((0.9..=1.0).contains(&clean), "{sps} {start} {off}: a clean symbol reads {clean}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn what_a_sender_idles_with_is_held() {
+        // a change each symbol, and flags
+        let flags: Vec<bool> = (0..4_000).scan(false, |l, i| { *l ^= i % 8 == 0 || i % 8 == 7; Some(*l) }).collect();
+        for idle in [(0..4_000).map(|i| i % 2 == 0).collect(), flags] {
+            let mut clock = SymbolClock::new(40.0).unwrap();
+            clock.process(&line(&idle, 40.0, 11.0), &mut Vec::new());
+            assert!(clock.locked());
         }
     }
 
