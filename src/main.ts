@@ -1484,7 +1484,7 @@ Alpine.data('app', () => ({
     else return; // the plate is already on another input, and mounted on it
     // a chart of the input that was, and a pause the reader's press overrules
     this.resetChart();
-    if (on) { this.paused = false; this.bring('#stage-card'); }
+    if (on) { this.paused = false; this.bringPicture(); }
     this.writeHash();
     void this.mount();
   },
@@ -1528,12 +1528,12 @@ Alpine.data('app', () => ({
     this.paused = true;
     this.runStarted = true;
     this.ranKey = this.scenarioKey;
-    this.bring('#stage-card');
+    this.bringPicture();
     stage?.step();
   },
   /** Take a started run to its end at once; its outcome is what the replay would have shown. */
   skip() {
-    this.bring('#stage-card');
+    this.bringPicture();
     stage?.finish();
   },
   /** A plate that asks for a guess carries its own run controls, so the toolbar shows none. */
@@ -1551,9 +1551,11 @@ Alpine.data('app', () => ({
   bring(selector: string) {
     document.querySelector(selector)?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
   },
+  /** The picture itself: on a phone its card, with the words under it, is taller than the screen, and the card's end would be shown. */
+  bringPicture() { this.bring(document.getElementById('stage')?.offsetHeight ? '#stage' : '#stage-card'); },
   /** Run the scenario: from where it stands, or again from the start once it has finished. */
   runBoth() {
-    this.bring('#stage-card');
+    this.bringPicture();
     // the card shows before the stage has loaded: the mount on its way starts the run
     if (!this.scenarioKey) {
       this.playNext = true;
