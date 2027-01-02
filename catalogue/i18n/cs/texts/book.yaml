@@ -243,6 +243,7 @@ texts:
   "{0}: the result below is for an earlier definition or input. It is not evidence until evaluated again.{1}": "{0}: výsledek níže patří k dřívější definici nebo vstupu. Dokud se znovu nevyhodnotí, není to důkaz.{1}"
   "{0}, with a stale result": "{0}, se zastaralým výsledkem"
   Provenance: Původ
+  from the value: z hodnoty
   implemented by: implementuje
   own check: vlastní kontrola
   "{0}, {1} ms, read from this browser's cache": "{0}, {1} ms, přečteno z mezipaměti prohlížeče"

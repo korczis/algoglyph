@@ -10,6 +10,7 @@
 // are read in the document and in the lookup's record of canvas texts; a planted sentence in each
 // must be met. Each page is then held against its English twin: a visible text or an accessible name
 // that both show letter for letter is refused unless a table, its form or shown-names.txt says why. The switch is clicked on each and must reach its twin with the route kept.
+// A disclosure without a summary is refused: the browser names it in its own language.
 // The tables are then served late: no text may stand in English while they load, on a first page or
 // after a link (src/main.ts wordsOf); one served later than the page waits is the control.
 //   --plates opens every live plate, not one of every wing, and a livebook cell of every served capability, not of one
@@ -122,6 +123,10 @@ function pagesToRead(model) {
   // a livebook opens on any served capability: one of them, or each with --plates
   const served = JSON.parse(readFileSync('public/capabilities.json', 'utf8')).capabilities.map((c) => `#/book/cell/${c.id}`);
   const cells = args.includes('--plates') ? served : served.filter((r) => r.endsWith('.articulation-points'));
+  // and a shipped livebook whose form shows where a bound value comes from
+  const books = readdirSync('livebooks').filter((f) => f.endsWith('.livemd') && /"kind":"smart".*"bind":/.test(readFileSync(join('livebooks', f), 'utf8'))).sort().map((f) => `#/book/${f.replace(/\.livemd$/, '')}`);
+  if (!books.length) failures.push('no shipped livebook has a form with a bound value to read');
+  cells.push(...(args.includes('--plates') ? books : books.slice(0, 1)));
   // a lab shows its kernels side by side, each with a line joined from its name and its numbers
   const labs = (args.includes('--plates') ? model.labs : model.labs.slice(0, 1)).map((l) => `#/lab/${l.id}?seed=7`);
   const app = [...new Set([...mainRoutes(readFileSync('index.html', 'utf8')).map((r) => r.route), ...[...plates.values()].map((id) => `#/p/${id}?seed=7`), ...labs, ...cells, '#/ide/dijkstra'])];
@@ -151,6 +156,12 @@ const readEnglish = () => {
   }
   return out;
 };
+
+/** In the page: the disclosures without a summary, which the browser names itself, in its own language. */
+const readUnnamed = () => [...document.querySelectorAll('details')].filter((d) => d.checkVisibility() && !d.querySelector(':scope > summary')?.textContent.trim()).length;
+
+/** In the page: the texts of the forms of a livebook's cells. */
+const readForms = () => [...document.querySelectorAll('[data-smart-form]')].flatMap((f) => { const out = []; const walk = document.createTreeWalker(f, NodeFilter.SHOW_TEXT); while (walk.nextNode()) out.push(walk.currentNode.data.replace(/\s+/g, ' ').trim()); return out; });
 
 /** In the page: every text a canvas drew and the lookup had no translation for, a short label too. */
 const readDrawn = () => [...globalThis.__ALGOGLYPH_SAY__?.missing ?? []].filter(([, where]) => where === 'canvas').map(([text, where]) => ({ text, where }));
@@ -312,9 +323,15 @@ async function language() {
       await page.locator('[data-cell-source] .cm-content').first().fill('{"nope": 1}');
       await page.locator('[data-schema-problem]').first().waitFor({ timeout: 30000 }).catch(() => failures.push(`${r}: a request with an unknown field shows no problem line`));
     }
-    const seen = await settled(page, readEnglish);
-    const told = await page.evaluate(readTold);
+    const seenAll = await settled(page, readEnglish);
+    const toldAll = await page.evaluate(readTold);
+    // a shipped livebook is a document in English: what the page adds to it, its forms, is judged
+    const inForms = r.startsWith('#/book/') && !r.startsWith('#/book/cell/') ? new Set(await page.evaluate(readForms)) : null;
+    const [seen, told] = [seenAll, toldAll].map((xs) => (inForms ? xs.filter((x) => inForms.has(x.text)) : xs));
     read += 1;
+    if (r.startsWith('#/book/') && !r.startsWith('#/book/cell/') && !await page.locator('[data-bound]').count()) failures.push(`${r}: shows no bound value`);
+    const unnamed = await page.evaluate(readUnnamed);
+    if (unnamed) failures.push(`${r}: ${unnamed} disclosure(s) without a summary, named by the browser in its own language`);
     const drawn = await page.evaluate(readDrawn);
     for (const x of [...judgeShown(seen, lists), ...judgeDrawn(drawn, lists, alike)]) met.set(`${x.where}\0${x.text}`, { ...x, route: r });
     if (r === '#/mcp') { // the control: one planted in the document and one drawn on a canvas are both met
@@ -323,6 +340,8 @@ async function language() {
       await page.evaluate(() => { const b = document.createElement('button'); b.textContent = 'Plantedword'; b.title = 'Plantedname'; const u = document.createElement('sup'); u.textContent = 'Plantedpower'; document.body.append(b, u); });
       const planted = (await page.evaluate(readTold)).filter((x) => x.text.startsWith('Planted'));
       if (judgeAlike(planted, planted, alike).length !== 3) failures.push('the negative control was not refused: an English word, an accessible name and an English exponent on both pages');
+      await page.evaluate(() => { document.body.append(document.createElement('details')); });
+      if (await page.evaluate(readUnnamed) !== unnamed + 1) failures.push('the negative control was not refused: a disclosure without a summary');
       const ours = (xs) => xs.filter((x) => x.text.startsWith('Planted label') || x.text.startsWith(PLANTED));
       const got = new Set([...judgeShown(ours(await page.evaluate(readEnglish)), lists), ...judgeDrawn(ours(await page.evaluate(readDrawn)), lists, alike)].map((x) => x.where));
       for (const where of ['dom', 'canvas']) if (!got.has(where)) failures.push(`the negative control was not refused: English in the ${where}`);

@@ -664,7 +664,8 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       const origin = h('span', { class: 'text-xs text-body-muted', 'data-cell-origin': '' });
       const reason = h('div', {});
       const out = h('div', { class: 'mt-3' });
-      const prov = h('details', { class: 'mt-3 text-xs text-body-muted' });
+      // shown with its first content: a disclosure without a summary is named by the browser, in the browser's language
+      const prov = h('details', { class: 'hidden mt-3 text-xs text-body-muted' });
       const editors: HTMLElement[] = [];
       const card = s.card(c.capability ?? '');
       const node = s.g.nodes.get(c.id);
@@ -763,6 +764,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         const c = s.g.nodes.get(id);
         const row = (k: string, val: unknown) => (val === undefined || val === null || val === '' ? null : h('div', { class: 'flex gap-2' }, h('dt', { class: 'w-32 shrink-0 font-medium' }, k), h('dd', { class: 'font-mono break-all' }, String(val))));
         const origin = c?.cell.capability ? s.card(c.cell.capability)?.cell.origin : undefined;
+        v.prov.classList.remove('hidden');
         v.prov.replaceChildren(h('summary', { class: 'cursor-pointer' }, 'Provenance'), h('dl', { class: 'mt-2 space-y-1' },
           row('fingerprint', s.fps.get(id)),
           row('reads', c?.deps.join(', ')),

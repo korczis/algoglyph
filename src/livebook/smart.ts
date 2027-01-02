@@ -90,7 +90,7 @@ export function smartForm(cell: Cell, card: CapabilityCard, o: { text: () => str
     const label = h('label', { for: id, class: LABEL }, p.label, p.unit ? h('span', { class: 'ms-1 text-body-subtle' }, `(${p.unit})`) : null);
     if (bound) {
       return h('div', { 'data-bound': p.path }, h('span', { class: LABEL }, p.label),
-        h('span', { class: 'inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300' }, `from ${bound}`));
+        h('span', { class: 'inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium rounded bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300' }, 'from the value', h('code', { translate: 'no' }, bound)));
     }
     const made = control(p, id, (v) => {
       error.classList.add('hidden');
