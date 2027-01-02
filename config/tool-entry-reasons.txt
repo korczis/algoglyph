@@ -1,0 +1,19 @@
+# Why a served MCP tool belongs to no algorithm of the catalogue: one line per tool,
+# `<capability>: <reason>` (rule project.capability-coverage, issue #92).
+# A tool belongs to an entry when the registry says so: a Rhai package by its cell.origin.path, a
+# Rust capability by its `catalogue`. A similar name is no link. `node scripts/capability-matrix.mjs
+# --check` refuses a tool with neither an entry nor a line, and a line for a tool that names an
+# entry now or is no longer served.
+algoglyph.contract: reads the compiled contract of any algorithm; it computes none itself
+algoglyph.workflow.search: lists the declared workflow steps and goals, a catalogue query and not an algorithm
+algoglyph.workflow.interpret: reads a sentence into an intent by word lists; the catalogue has no entry for it
+algoglyph.workflow.plan: orders declared steps into a plan; the steps it plans carry the entries
+algoglyph.workflow.run: runs a plan; each step it runs carries its own entry
+algoglyph.graph.import-csv: parses a table of edges, an input format and not an algorithm
+algoglyph.sources.list: lists the cited works, data of the catalogue itself
+algoglyph.sources.get: serves one cited work with its chapters, data of the catalogue itself
+algoglyph.lab.sorting: runs many entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool
+algoglyph.lab.graph-search: runs two entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool
+algoglyph.lab.shortest-paths: runs several entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool
+algoglyph.lab.strong-components: runs two entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool
+algoglyph.lab.union-find: runs several entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool

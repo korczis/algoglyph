@@ -630,10 +630,13 @@ claude mcp add algoglyph -- "$PWD/target/release/algoglyph" capabilities mcp
 claude mcp list            # algoglyph: …/target/release/algoglyph capabilities mcp - ✔ Connected
 ```
 
-In Claude Code the tools are `algoglyph_workflow_search` (the catalogue), `_interpret` (a
-sentence to the normalised intent), `_plan` (intent and input to the validated DAG with its
-reasons) and `_run` (a plan and its input to every node's output), plus one tool per step
-(`algoglyph_graph_dijkstra`, …). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
+In Claude Code the tools are `algoglyph_workflow_search` (the catalogue),
+`algoglyph_workflow_interpret` (a sentence to the normalised intent), `algoglyph_workflow_plan`
+(intent and input to the validated DAG with its reasons) and `algoglyph_workflow_run` (a plan and
+its input to every node's output), plus one tool per step: `algoglyph_graph_import-csv`,
+`algoglyph_graph_dijkstra` (entry `dijkstra`) and `algoglyph_graph_astar` (entry `a-star-search`).
+The cited works have two tools of their own, `algoglyph_sources_list` and `algoglyph_sources_get`
+(one work with its chapters). An input is `{"kind":"fixture","id":"sample-map"}`, a CSV as
 `{"kind":"csv","text":"from,to,cost\n…"}` or a typed graph `{"kind":"graph","graph":{"edges":[…]}}`.
 A fixture and a CSV are an `EdgeTable`, a typed graph a `WeightedDigraph`; a step's tool offers
 in its `inputSchema` only the kinds its port reads (`import-csv`: a fixture or a CSV; `dijkstra`
@@ -943,6 +946,10 @@ ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authore
   Each reference case shows its oracle verdict, its negative control (the same case with a wrong
   expectation, refused) and a Use button that runs its request in the panel; the file's `refused`
   requests are shown refused by the precondition each names (`src/contract/cases-view.ts`).
+- **Named in a refusal.** A request a package refuses is answered with the precondition it breaks, at
+  the end of `message`: `… [precondition non-negative-costs: Every cost lies in …]`. `code`, `reason`
+  and `field` are as for any capability. `Packaged::invoke` adds it for every package on every
+  transport, by the link `npm run contract` derives (`crates/algoglyph-runtime/src/refusals.{rs,json}`).
 - **Refused.** `node scripts/contract.mjs --negative-control` plants each defect on a copy;
   `test/contract.test.ts` runs the broken variants through the real lab module;
   `scripts/lib/audit-contract.mjs` drives the IDE in a real browser and its judge is itself tested.

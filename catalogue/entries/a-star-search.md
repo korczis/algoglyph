@@ -4,6 +4,8 @@ title: A* search
 taxonomy: graphs/shortest-paths
 status: planned
 engine: graph
+also_served:
+  - algoglyph.graph.astar
 schema: algoglyph.entry/v2
 tags:
   - a-star

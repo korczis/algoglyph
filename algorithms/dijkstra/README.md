@@ -4,6 +4,8 @@ title: Dijkstra's algorithm
 taxonomy: graphs/shortest-paths
 status: live
 engine: graph
+also_served:
+  - algoglyph.graph.dijkstra
 labs:
   - shortest-paths
 sources:

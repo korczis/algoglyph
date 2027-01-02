@@ -268,7 +268,9 @@ jobs:
           node scripts/algo.mjs complete --negative-control
       - name: Algorithm contracts (rule project.algorithm-contract; planted defects refused)
         run: |
-          node scripts/contract.mjs
+          base="$(git cat-file -p HEAD | awk '/^parent /{print $2; exit}')"
+          git fetch --no-tags --depth=1 origin "$base"
+          node scripts/contract.mjs --base "$base"
           node scripts/contract.mjs --negative-control
       - name: Algorithm inventory and ledger (rule project.algorithm-inventory)
         run: |
