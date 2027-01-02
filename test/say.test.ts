@@ -86,6 +86,20 @@ describe('the lookup', () => {
     expect(say.say('Light', 'dom', 'physics')).toBe('Světlo');
     expect(say.say('Light', 'dom', 'other')).toBe('Světlý');
   });
+  it('takes a text for English where its place has a translation of its own, though its letters are another text\'s Czech', () => {
+    const say = new Say({ Points: 'Body', Body: 'Těleso', 'Body@control': 'Těleso' });
+    expect(say.say('Body')).toBeUndefined(); // the Czech of Points, already written
+    expect([say.wrote('Body'), say.wrote('Body', 'control'), say.wrote('Body', 'input')]).toEqual([true, false, true]);
+    expect(say.say('Body', 'dom', 'control')).toBe('Těleso');
+    expect(turned(say, 'Body', undefined, 'control')).toEqual({ en: 'Body', out: 'Těleso', hit: true });
+    expect(turned(say, 'Body')).toBeUndefined();
+    const points = turned(say, 'Points', undefined, 'control'); // a place keeps what it wrote: read again it stays
+    expect(points).toEqual({ en: 'Points', out: 'Body', hit: true });
+    expect(turned(say, 'Body', points, 'control')).toBe(points);
+    // both places that show a control's label say so
+    expect(readFileSync('index.html', 'utf8')).toMatch(/<div class="card" data-params data-say="control">/);
+    expect(readFileSync('src/ui/wing-viewer.ts', 'utf8')).toMatch(/'data-wing-param': d\.key, 'data-say': 'control'/);
+  });
   it('fills in values, in Czech notation, and chooses the plural form', () => {
     const say = new Say({ '{0} steps': '{0} {0?krok|kroky|kroků|kroku}', 'a point': 'bod', 'pick {0} for {1} seconds': 'vyberte {0} na {1} s' });
     expect(['1', '2', '4', '5', '0', '1.5', '12,345', '−3'].map((n) => say.say(`${n} steps`))).toEqual(
@@ -452,7 +466,8 @@ describe('the tables a plate loads', () => {
       const say = new Say(shared); const all: Record<string, string> = { ...shared };
       for (const a of areasOf('plate', false, e.id)) { const t = F.get(`cs/texts/${a}.json`); if (t) { say.add(JSON.parse(t)); Object.assign(all, JSON.parse(t)); } }
       const out = new Set(Object.values(all));
-      for (const [k, v] of Object.entries(all)) if (k !== v && out.has(k)) clash.add(k);
+      // a control's label has its place, and its own key for it (`Body@control`)
+      for (const [k, v] of Object.entries(all)) if (k !== v && out.has(k) && !all[`${k}@control`]) clash.add(k);
       for (const c of e.claims ?? []) for (const s of [expectationText(c), setupText(c)]) { told += 1; if (/\p{L}{3}/u.test(s) && !run.test(s) && say.say(s) === undefined) left.push(`${e.id}: ${s}`); }
     }
     expect(told).toBeGreaterThan(3000);
@@ -540,7 +555,7 @@ describe('the summaries of the algorithms', () => {
     expect(ENTRIES.filter((e) => !all[e.id]).map((e) => e.id)).toEqual([]);
     expect(ENTRIES.filter((e) => start[e.id]?.length !== 1 || JSON.parse(F.get(`cs/texts/p/${e.id}.json`)!)['@summary'] !== all[e.id]).map((e) => e.id)).toEqual([]);
     expect(CATALOGUE.nodes.filter((n) => !start[`node:${n.key}`]?.[1]).map((n) => n.key)).toEqual([]);
-  }, 60_000);
+  });
 });
 
 describe('the words of one plate', () => {
@@ -725,6 +740,36 @@ describe('the texts the code declares', () => {
     expect(judgeTexts(want, table).map((e: { code: string }) => e.code)).toEqual(['raw-value']);
     // the repository's own sources hold none
     expect([...catalogueTexts(process.cwd(), () => 'w')].filter(([, at]) => (at as { raw?: unknown }).raw)).toEqual([]);
+  });
+  it('are said whole for each option of the control that fills them, and refused where its options cannot be read', () => {
+    const plate = (options: string) => `const p = [{ kind: 'select', key: 'shape', label: 'Shape', options: ${options} }]; const raw = str(params, 'shape'); let s; s = raw as Shape; const v = { label: \`a \${s} about \${n}\` };`;
+    const raw = new Map<string, string>();
+    expect([...declared(plate("[{ value: 'box', label: 'A box' }, { value: 'disc', label: 'A disc' }]"), 'x.ts', raw)]).toEqual(['Shape', 'A box', 'A disc', 'a box about {0}', 'a disc about {0}']);
+    expect([...raw]).toEqual([]);
+    for (const options of ['SHAPES.map((value) => ({ value }))', '[{ value: FIRST }]', 'SHAPES']) {
+      raw.clear();
+      expect([...declared(plate(options), 'x.ts', raw)]).toContain('a {0} about {1}');
+      expect([...raw]).toEqual([['a {0} about {1}', 'shape']]);
+    }
+    // what one file's options are says nothing about the next
+    expect([...declared("const s = str(params, 'shape'); const v = { label: `a ${s} lens` };", 'y.ts', raw)]).toEqual(['a {0} lens']);
+  });
+  it('have their Czech where a plate puts one of its own words into them', () => {
+    const { texts } = readTexts('.', 'cs');
+    const say = new Say(Object.fromEntries([...texts].map(([k, v]: [string, { to: string }]) => [k, v.to])));
+    for (const [en, cs] of [
+      ['seeded: finite', 'ze semínka: konečná jáma'], ['seeded: wien', 'ze semínka: Wienův filtr'], ['seeded: circle', 'ze semínka: kruhový otvor'],
+      ['seeded: diamond, 8 atoms in the cell', 'ze semínka: diamantová mřížka, atomů v buňce: 8'], ['seeded: a meniscus lens', 'ze semínka: spojný meniskus'],
+      ['seeded: a square about (0.25, -0.50)', 'ze semínka: čtverec se středem (0,25, -0,50)'],
+      ['the wake behind a plate, Re = 120; coloured by speed', 'úplav za deskou, Re = 120; obarveno podle rychlosti'],
+      ['seeded photons, unpolarised light', 'fotony ze semínka, nepolarizované světlo'], ['seeded photons, p-polarised', 'fotony ze semínka, polarizace p'],
+      ['insert 41: inserted, 2 page reads', 'vložit 41: vloženo, 2 čtení stránek'], ['insert 41: already stored, 1 page read', 'vložit 41: už uloženo, 1 čtení stránky'],
+      ['search 7: found, 1 page read', 'hledat 7: nalezeno, 1 čtení stránky'], ['search 7: not found, 3 page reads', 'hledat 7: nenalezeno, 3 čtení stránek'],
+      ['largest moment, k² = 0.250000000', 'největší moment, k² = 0,250000000'], ['separatrix moment, k² = 1.000000000', 'separatrix, k² = 1,000000000'],
+      ['1,234 key comparisons, not-a-sort', 'porovnání klíčů: 1\u00a0234, neseřazeno'], ['12 key comparisons, truncated', 'porovnání klíčů: 12, zkráceno'],
+      ['Two stations 1/2', 'Dvě stanice 1/2'], ['4 trains 1/4', '4 vlaky 1/4'], ['Run 12 months 3/12', 'Provozovat 12 měsíců 3/12'],
+    ]) expect(say.say(en), en).toBe(cs);
+    expect(say.say('Nobody knows this 1/2')).toBeUndefined();
   });
   it('follows a name to the place a reader sees it', () => {
     expect(of("const l = x ? 'Open' : 'Shut'; b.textContent = l;")).toEqual(['Open', 'Shut']);

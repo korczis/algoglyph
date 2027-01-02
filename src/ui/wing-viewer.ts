@@ -33,7 +33,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', attrs: Reco
 
 /** A parameter's control, labelled; `when` hides it while its select is on another value. */
 function control(d: ParamDef, params: Params, change: () => void): HTMLElement {
-  const wrap = el('div', 'mb-3', { 'data-wing-param': d.key });
+  const wrap = el('div', 'mb-3', { 'data-wing-param': d.key, 'data-say': 'control' });
   const id = `wing-param-${d.key}`;
   const label = el('label', 'block mb-1 text-sm font-medium text-heading', { for: id }, d.label);
   const value = el('span', 'ms-2 font-mono text-xs text-body');

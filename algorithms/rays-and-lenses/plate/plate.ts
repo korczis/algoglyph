@@ -6,7 +6,6 @@
 import { optionId } from '../../../src/core/data';
 import { mix, paletteParam, ramp } from '../../../src/core/palette';
 import { num, str, type PlateCode, type Stat } from '../../../src/core/plate';
-import { wrapLines } from '../../../src/core/wrap';
 import { abcd, axisCrossing, fermatCrossing, lens, traceRay, type Surface } from '../../../src/plates/_shared/optics/rays';
 import { rgba } from '../../../src/plates/_shared/two-slit/draw';
 
@@ -16,11 +15,6 @@ const f6 = (v: number) => v.toFixed(6);
 const H0 = 1e-6;
 
 type Shape = 'biconvex' | 'plano-curved-first' | 'plano-flat-first' | 'meniscus';
-/** What the Input readout says of each, whole: another language inflects the word. */
-const SEEDED_LABELS: Record<Shape, string> = {
-  biconvex: 'seeded: a biconvex lens', 'plano-curved-first': 'seeded: a plano-curved-first lens',
-  'plano-flat-first': 'seeded: a plano-flat-first lens', meniscus: 'seeded: a meniscus lens',
-};
 
 /** A lens of a shape, index n, radius scale R and thickness t. */
 export function shaped(shape: Shape, n: number, R: number, t: number): Surface[] {
@@ -189,9 +183,8 @@ export const raysAndLenses: PlateCode = {
         rows = lensRows(`your data, a prescription of ${table.rows} surfaces`);
         return;
       }
-      const shape = str(params, 'shape') as Shape;
-      surfaces = shaped(shape, num(params, 'n'), num(params, 'R'), num(params, 't'));
-      rows = lensRows(SEEDED_LABELS[shape]);
+      surfaces = shaped(str(params, 'shape') as Shape, num(params, 'n'), num(params, 'R'), num(params, 't'));
+      rows = lensRows(`seeded: a ${str(params, 'shape')} lens`);
     }
 
     return {
@@ -273,9 +266,7 @@ export const raysAndLenses: PlateCode = {
             });
             g.stroke();
             g.fillStyle = rgba(fg, 0.75);
-            // as wide as its small chart: at one line it ran past the canvas's edge
-            const caption = wrapLines('axis crossing against ray height (spherical aberration)', pw, (s) => g.measureText(s).width);
-            caption.forEach((line, i) => g.fillText(line, px, top - 6 - (caption.length - 1 - i) * 13));
+            g.fillText('axis crossing against ray height (spherical aberration)', px, top - 6);
           }
           g.fillStyle = rgba(fg, 0.75);
           g.fillText('rays traced exactly; the paraxial focus (dot)', 10, 16);

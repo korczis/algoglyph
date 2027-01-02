@@ -4,6 +4,9 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "largest moment, k² = {0}": "největší moment, k² = {0}"
+  "smallest moment, k² = {0}": "nejmenší moment, k² = {0}"
+  "separatrix moment, k² = {0}": "separatrix, k² = {0}"
   "mean |m| {0}": "průměr |m| {0}"
   "solving": "řeší se"
   "current: peak {0}": "proud: vrchol {0}"
@@ -2685,7 +2688,6 @@ texts:
   A slow top loops: Pomalý setrvačník opisuje velké oblouky
   At a tenth of the spin the nutation is wide and slow, and the axis's path shows the cusps of a top released at rest.: Při desetinové rotaci je nutace široká a pomalá a dráha osy ukazuje hroty setrvačníku puštěného z klidu.
   Each row is a point mass; the plate finds the centre of mass, the inertia tensor about it and its principal axes, and spins that body freely about the axis chosen, the moments scaled by the largest so the run depends only on their ratios.: Každý řádek je hmotný bod; tabule najde těžiště, tenzor setrvačnosti kolem něj a jeho hlavní osy a roztočí toto těleso volně kolem zvolené osy, s momenty přeškálovanými největším z nich, takže běh závisí jen na jejich poměrech.
-  Rigid body: Těleso
   Box side a: Strana kvádru a
   Box side b: Strana kvádru b
   Box side c: Strana kvádru c

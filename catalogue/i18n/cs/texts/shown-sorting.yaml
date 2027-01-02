@@ -7,6 +7,9 @@ also:
   - "rounds"
   - "passes"
 texts:
+  truncated: zkráceno
+  unsupported: nepodporováno
+  not-a-sort: neseřazeno
   "step {0}: sort columns": "krok {0}: seřadit sloupce"
   "step {0}: transpose": "krok {0}: transpozice"
   "step {0}: untranspose": "krok {0}: zpětná transpozice"

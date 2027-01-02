@@ -20,7 +20,7 @@ export function turned(say: Say, now: string, kept?: Kept, context?: string): Ke
   const en = mine?.en ?? now;
   const key = tidy(en);
   // what a pattern made of a text gives way once a table that knows more of its words is here
-  if (!mine?.hit && (!key || say.wrote(key))) return undefined;
+  if (!mine?.hit && (!key || say.wrote(key, context))) return undefined;
   const to = (mine?.hit ? say.own(key, context) : undefined) ?? say.say(key, 'dom', context);
   if (to === undefined) return mine?.hit ? mine : { en, out: now, hit: false };
   const out = `${/^\s*/.exec(en)![0]}${to}${/\s*$/.exec(en)![0]}`;

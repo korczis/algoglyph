@@ -3,40 +3,9 @@
 // slab's lateral shift in closed form, the order of spherical aberration, total internal
 // reflection, and Snell's law out of Fermat's least time.
 import { describe, expect, it } from 'vitest';
-import { PALETTES } from '../../../src/core/palette';
-import { defaults, type PlateContext } from '../../../src/core/plate';
 import { abcd, axisCrossing, fermatCrossing, lens, traceRay, type Surface } from '../../../src/plates/_shared/optics/rays';
-import { raysAndLenses } from '../plate/plate';
-
-/** What the plate writes on a canvas this wide, in its 11 px monospace (0.6 em a letter). */
-function written(width: number): { text: string; left: number; right: number; y: number }[] {
-  const out: { text: string; left: number; right: number; y: number }[] = [];
-  const letters = (s: string) => 6.6 * s.length;
-  const answers: Record<string, unknown> = {
-    measureText: (s: string) => ({ width: letters(s) }),
-    fillText: (text: string, x: number, y: number) => { out.push({ text, left: x, right: x + letters(text), y }); },
-  };
-  const g = new Proxy({}, { get: (_t, key) => answers[String(key)] ?? (() => undefined), set: () => true });
-  const p = new Proxy({}, { get: (_t, key) => (key === 'drawingContext' ? g : () => undefined) });
-  const sim = raysAndLenses.create(p as never, {
-    width, height: Math.round(width / raysAndLenses.aspect), params: defaults(raysAndLenses as never), seed: 4242, rnd: () => 0.5,
-    theme: 'light', bg: [255, 255, 255], fg: [17, 24, 39], thumbnail: false, palette: () => PALETTES[0], stats() {}, chart() {}, data: () => null,
-  } as unknown as PlateContext);
-  sim.setup();
-  sim.draw();
-  return out;
-}
 
 describe('rays-and-lenses', () => {
-  it.each([356, 611, 900])('writes the small chart\'s caption whole on a canvas %i px wide', (width) => {
-    const all = written(width);
-    const caption = all.filter((w) => 'axis crossing against ray height (spherical aberration)'.includes(w.text));
-    expect(caption.map((w) => w.text).join(' ')).toBe('axis crossing against ray height (spherical aberration)');
-    for (const w of caption) { expect(w.left).toBeGreaterThanOrEqual(0); expect(w.right).toBeLessThanOrEqual(width); }
-    const ys = caption.map((w) => w.y);
-    expect(ys).toEqual([...new Set(ys)].sort((a, b) => a - b));
-  });
-
   it('a single sphere focuses paraxial rays at n₂R/(n₂ − n₁) behind its vertex', () => {
     const s: Surface[] = [{ z: 0, R: 2, n: 1.5 }];
     const ray = traceRay(s, 1e-5, 0, -1)!;

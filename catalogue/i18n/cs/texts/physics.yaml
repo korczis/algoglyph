@@ -4,6 +4,9 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  "{0} moment, k² = {1}": "moment: {0}, k² = {1}"
+  Body: Těleso
+  Body@control: Těleso
   "Kinetic": "Kinetická"
   "Gravitational": "Tíhová"
   "Total": "Celková"
@@ -1150,9 +1153,6 @@ texts:
   growth rate λ = ω√((I₃ − I₂)(I₂ − I₁)/(I₁I₃)) (1/s): rychlost růstu λ = ω√((I₃ − I₂)(I₂ − I₁)/(I₁I₃)) (1/s)
   gyroscope approximation Mgl/(I₃ω₃) (rad/s): gyroskopická aproximace Mgl/(I₃ω₃) (rad/s)
   "its orbit circles the axis of the": "její dráha krouží kolem osy, kterou má"
-  "largest moment, k² = {0}": "největší moment, k² = {0}"
-  "smallest moment, k² = {0}": "nejmenší moment, k² = {0}"
-  "separatrix moment, k² = {0}": "separatrix, k² = {0}"
   "lean θ (down) against azimuth φ: the nutation": "náklon θ (dolů) proti azimutu φ: nutace"
   mean precession of the reduced top, by quadrature (rad/s): průměrná precese redukovaného setrvačníku, kvadraturou (rad/s)
   "none: fewer than two nutations; run longer": "žádná: méně než dvě nutace; nechte běžet déle"

@@ -141,7 +141,7 @@ describe('the built pages beside their English twins', () => {
     const { held, met } = judgeTwins(pages, 'cs/', alike);
     expect(held).toBeGreaterThan(2000);
     expect(met).toEqual([]);
-  }, 60_000);
+  });
   it('are read with their head, their attributes and their JSON-LD, without a quotation, a list by its names', () => {
     const page = '<html lang="en"><head><meta name="description" content="What it costs"><script type="application/ld+json">{"@type":"X","name":"Heap","keywords":"heap, sorting","author":{"name":"Somebody"},"url":"https://x.y/z"}</script></head><body><p title="A hint">Cost</p><div lang="en"><div>Quoted</div> words</div><em lang="en">more</em><dd>heap, in-place</dd><code>raw words</code></body></html>';
     expect(pageTexts(page).map((x: { text: string }) => x.text).sort()).toEqual(['A hint', 'Cost', 'Heap', 'Somebody', 'What it costs', 'heap', 'in-place', 'sorting']);

@@ -27,10 +27,6 @@ const W = 0.8;
 const C = 1.4;
 
 type Preset = 'box' | 'finite' | 'double' | 'harmonic' | 'hydrogen';
-/** What the Input readout says of each, whole: another language inflects the word. */
-const SEEDED_LABELS: Record<Preset, string> = {
-  box: 'seeded: box', finite: 'seeded: finite', double: 'seeded: double', harmonic: 'seeded: harmonic', hydrogen: 'seeded: hydrogen',
-};
 const f6 = (v: number) => v.toFixed(6);
 const list = (xs: number[], d = 6) => xs.map((v) => v.toFixed(d)).join(', ');
 
@@ -108,7 +104,7 @@ export const boundStates: PlateCode = {
       }
       preset = raw as Preset;
       const v0 = num(params, 'v0');
-      input = SEEDED_LABELS[preset];
+      input = `seeded: ${raw}`;
       if (preset === 'box') { ({ x, h } = grid(-1, 1, POINTS)); V = new Float64Array(POINTS); }
       if (preset === 'finite') { ({ x, h } = grid(-5, 5, POINTS)); V = Float64Array.from(x, (s) => (Math.abs(s) < 1 ? 0 : v0)); }
       if (preset === 'harmonic') { ({ x, h } = grid(-10, 10, POINTS)); V = Float64Array.from(x, (s) => 0.5 * s * s); }

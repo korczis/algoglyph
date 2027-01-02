@@ -21,10 +21,6 @@ export const H = 2e-3;
 export const L = 4;
 
 type Scenario = 'gyration' | 'drift' | 'wien' | 'mirror';
-/** What the Input readout says of each, whole: another language inflects the word. */
-const SEEDED_LABELS: Record<Scenario, string> = {
-  gyration: 'seeded: gyration', drift: 'seeded: drift', wien: 'seeded: wien', mirror: 'seeded: mirror',
-};
 const f6 = (v: number) => v.toFixed(6);
 
 export const chargedParticles: PlateCode = {
@@ -177,9 +173,8 @@ export const chargedParticles: PlateCode = {
           input = table ? `your data, ${table.rows} particles at the mirror’s centre` : 'your data: none attached; attach a table of vx, vy, vz';
           mirrorSetup(table ? { vx: table.values[0], vy: table.values[1], vz: table.values[2] } : { vx: [], vy: [], vz: [] });
         } else {
-          const seeded = raw as Scenario;
-          scenario = seeded;
-          input = SEEDED_LABELS[seeded];
+          scenario = raw as Scenario;
+          input = `seeded: ${raw}`;
           if (scenario === 'mirror') mirrorSetup(null); else orbitSetup();
         }
         rows = measure();

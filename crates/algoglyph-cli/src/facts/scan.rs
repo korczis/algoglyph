@@ -252,7 +252,11 @@ impl<'a> Gate<'a> {
             let repo_path = if code {
                 normalize(clean)
             } else {
-                join(&[&dirname(path), clean])
+                // a post and its translation have the same address in their language
+                let home = path
+                    .strip_prefix("content/blog/cs/")
+                    .map_or_else(|| path.to_owned(), |post| format!("content/blog/{post}"));
+                join(&[&dirname(&home), clean])
             };
             let candidates = [repo_path, join(&["public", clean])];
             let found = candidates
