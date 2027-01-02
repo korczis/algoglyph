@@ -6,9 +6,12 @@ title: "Evidence and decisions: batch 3, the numeric plates"
 slug: evidence-and-decisions-batch-3-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: inverse-probability-weighting, partial-dependence, propensity-score-matching, synthetic-control, ahp, data-envelopment-analysis, epsilon-constraint, goal-programming, maut, promethee, vikor, delta-method, hpd-interval, jackknife, peaks-over-threshold, polynomial-chaos, wilson-score-interval, bass-diffusion."
+objective: "Make live, each with its Rhai package: interrupted-time-series-nb, inverse-probability-weighting, partial-dependence, propensity-score-matching, synthetic-control, ahp, data-envelopment-analysis, epsilon-constraint, goal-programming, judge-bootstrapping, maut, promethee, unit-weight-linear-model, vikor, delta-method, hpd-interval, jackknife, peaks-over-threshold."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/interrupted-time-series-nb.ts
+  - algorithms/interrupted-time-series-nb
+  - catalogue/entries/interrupted-time-series-nb.md
   - src/kernels/numeric/inverse-probability-weighting.ts
   - algorithms/inverse-probability-weighting
   - catalogue/entries/inverse-probability-weighting.md
@@ -33,12 +36,18 @@ scope:
   - src/kernels/numeric/goal-programming.ts
   - algorithms/goal-programming
   - catalogue/entries/goal-programming.md
+  - src/kernels/numeric/judge-bootstrapping.ts
+  - algorithms/judge-bootstrapping
+  - catalogue/entries/judge-bootstrapping.md
   - src/kernels/numeric/maut.ts
   - algorithms/maut
   - catalogue/entries/maut.md
   - src/kernels/numeric/promethee.ts
   - algorithms/promethee
   - catalogue/entries/promethee.md
+  - src/kernels/numeric/unit-weight-linear-model.ts
+  - algorithms/unit-weight-linear-model
+  - catalogue/entries/unit-weight-linear-model.md
   - src/kernels/numeric/vikor.ts
   - algorithms/vikor
   - catalogue/entries/vikor.md
@@ -54,15 +63,6 @@ scope:
   - src/kernels/numeric/peaks-over-threshold.ts
   - algorithms/peaks-over-threshold
   - catalogue/entries/peaks-over-threshold.md
-  - src/kernels/numeric/polynomial-chaos.ts
-  - algorithms/polynomial-chaos
-  - catalogue/entries/polynomial-chaos.md
-  - src/kernels/numeric/wilson-score-interval.ts
-  - algorithms/wilson-score-interval
-  - catalogue/entries/wilson-score-interval.md
-  - src/kernels/numeric/bass-diffusion.ts
-  - algorithms/bass-diffusion
-  - catalogue/entries/bass-diffusion.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

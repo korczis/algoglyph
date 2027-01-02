@@ -123,6 +123,10 @@ units:
     title: Průnik konvexních mnohoúhelníků
     summary: Najde průnik dvou konvexních mnohoúhelníků v lineárním čase souběžným postupem po obou hranicích.
     of: sha256:1b412ba8265a0581
+  correlation-clustering:
+    title: Korelační shlukování
+    summary: "Rozdělí položky tak, aby co nejméně odporovaly kladným a záporným značkám dvojic: opakovaně seskupí náhodný pivot s jeho kladnými sousedy; počet shluků se předem nezadává."
+    of: sha256:e4f7fc6342edb0fd
   cover-tree:
     title: Pokrývací strom (cover tree)
     summary: Strom s úrovněmi sítí v měřítkách klesajících na polovinu; dotazy na nejbližšího souseda jsou omezeny expanzní konstantou dat.
@@ -439,6 +443,10 @@ units:
     title: Pravděpodobnostní síť cest (PRM)
     summary: Vzorkuje volné konfigurace, blízké spojuje bezkolizními lokálními cestami a pak prohledává vzniklý graf.
     of: sha256:13845a82dac66149
+  qgram-leader-clustering:
+    title: Jednoprůchodové shlukování otisků stránek
+    summary: "Shlukuje stránky jedním průchodem: množinu hašů q-gramů každé stránky přiřadí k nejpodobnějšímu shluku nad prahem Jaccardovy podobnosti, jinak založí nový shluk."
+    of: sha256:655e8586c2c19655
   quad-edge:
     title: Struktura quad-edge
     summary: Jeden záznam na hranu uchovává dělení i jeho duál zároveň; upravuje se dvěma operátory MakeEdge a Splice.

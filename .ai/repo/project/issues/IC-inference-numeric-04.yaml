@@ -6,9 +6,24 @@ title: "Evidence and decisions: batch 4, the numeric plates"
 slug: evidence-and-decisions-batch-4-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: alpha-beta-filter, assumed-density-filtering, baum-welch, empirical-bayes-shrinkage, expectation-maximisation, extended-kalman-filter, hmm-forward-backward, james-stein-estimator, kalman-filter, kaplan-meier, kernel-density-estimation, kl-divergence, laplace-approximation, lds-em-learning, mutual-information-estimation, rts-smoother, unscented-kalman-filter, viterbi-decoding, bayes-factor, benjamini-hochberg."
+objective: "Make live, each with its Rhai package: polynomial-chaos, proof-test-interval, rule-of-three, wilson-score-interval, bass-diffusion, alpha-beta-filter, assumed-density-filtering, baum-welch, empirical-bayes-shrinkage, expectation-maximisation, extended-kalman-filter, hmm-forward-backward, james-stein-estimator, kalman-filter, kaplan-meier, kernel-density-estimation, kl-divergence, laplace-approximation, lds-em-learning, mutual-information-estimation."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/polynomial-chaos.ts
+  - algorithms/polynomial-chaos
+  - catalogue/entries/polynomial-chaos.md
+  - src/kernels/numeric/proof-test-interval.ts
+  - algorithms/proof-test-interval
+  - catalogue/entries/proof-test-interval.md
+  - src/kernels/numeric/rule-of-three.ts
+  - algorithms/rule-of-three
+  - catalogue/entries/rule-of-three.md
+  - src/kernels/numeric/wilson-score-interval.ts
+  - algorithms/wilson-score-interval
+  - catalogue/entries/wilson-score-interval.md
+  - src/kernels/numeric/bass-diffusion.ts
+  - algorithms/bass-diffusion
+  - catalogue/entries/bass-diffusion.md
   - src/kernels/numeric/alpha-beta-filter.ts
   - algorithms/alpha-beta-filter
   - catalogue/entries/alpha-beta-filter.md
@@ -54,21 +69,6 @@ scope:
   - src/kernels/numeric/mutual-information-estimation.ts
   - algorithms/mutual-information-estimation
   - catalogue/entries/mutual-information-estimation.md
-  - src/kernels/numeric/rts-smoother.ts
-  - algorithms/rts-smoother
-  - catalogue/entries/rts-smoother.md
-  - src/kernels/numeric/unscented-kalman-filter.ts
-  - algorithms/unscented-kalman-filter
-  - catalogue/entries/unscented-kalman-filter.md
-  - src/kernels/numeric/viterbi-decoding.ts
-  - algorithms/viterbi-decoding
-  - catalogue/entries/viterbi-decoding.md
-  - src/kernels/numeric/bayes-factor.ts
-  - algorithms/bayes-factor
-  - catalogue/entries/bayes-factor.md
-  - src/kernels/numeric/benjamini-hochberg.ts
-  - algorithms/benjamini-hochberg
-  - catalogue/entries/benjamini-hochberg.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

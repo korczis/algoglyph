@@ -6,18 +6,21 @@ title: "Graphs and networks: batch 5, the graph plates"
 slug: graphs-and-networks-batch-5-graph-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: k-core-decomposition, katz-centrality, triangle-counting, fruchterman-reingold, hierarchical-edge-bundling, kamada-kawai, multilevel-force-layout, bipartite-test, dsatur, greedy-colouring."
+objective: "Make live, each with its Rhai package: katz-centrality, triangle-counting, brandes-koepf-placement, coffman-graham-layering, fruchterman-reingold, hierarchical-edge-bundling, kamada-kawai, multilevel-force-layout, network-simplex-layering, bipartite-test, dsatur."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
-  - src/kernels/graph/k-core-decomposition.ts
-  - algorithms/k-core-decomposition
-  - catalogue/entries/k-core-decomposition.md
   - src/kernels/graph/katz-centrality.ts
   - algorithms/katz-centrality
   - catalogue/entries/katz-centrality.md
   - src/kernels/graph/triangle-counting.ts
   - algorithms/triangle-counting
   - catalogue/entries/triangle-counting.md
+  - src/kernels/graph/brandes-koepf-placement.ts
+  - algorithms/brandes-koepf-placement
+  - catalogue/entries/brandes-koepf-placement.md
+  - src/kernels/graph/coffman-graham-layering.ts
+  - algorithms/coffman-graham-layering
+  - catalogue/entries/coffman-graham-layering.md
   - src/kernels/graph/fruchterman-reingold.ts
   - algorithms/fruchterman-reingold
   - catalogue/entries/fruchterman-reingold.md
@@ -30,15 +33,15 @@ scope:
   - src/kernels/graph/multilevel-force-layout.ts
   - algorithms/multilevel-force-layout
   - catalogue/entries/multilevel-force-layout.md
+  - src/kernels/graph/network-simplex-layering.ts
+  - algorithms/network-simplex-layering
+  - catalogue/entries/network-simplex-layering.md
   - src/kernels/graph/bipartite-test.ts
   - algorithms/bipartite-test
   - catalogue/entries/bipartite-test.md
   - src/kernels/graph/dsatur.ts
   - algorithms/dsatur
   - catalogue/entries/dsatur.md
-  - src/kernels/graph/greedy-colouring.ts
-  - algorithms/greedy-colouring
-  - catalogue/entries/greedy-colouring.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.
