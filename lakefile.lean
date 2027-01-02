@@ -19,6 +19,10 @@ package algoglyph where
   -- a warning (an unused hypothesis, a `sorry` that slipped past the scan) fails the build
   moreLeanArgs := #["-DwarningAsError=true"]
 
+-- the release of Mathlib that names the compiler `lean-toolchain` pins (rule project.lean-proofs)
+require mathlib from git
+  "https://github.com/leanprover-community/mathlib4" @ "v4.36.0"
+
 @[default_target]
 lean_lib Algorithms where
   globs := #[Glob.submodules `algorithms, Glob.submodules `proofs]

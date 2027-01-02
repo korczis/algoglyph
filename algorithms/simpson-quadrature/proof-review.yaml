@@ -1,0 +1,18 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: c7a03ed15a5a7cf89ac0e145693abab29a780a5fb044faa22ed63b3ddc96834c
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2026-12-27'
+verdict: STRONG
+says: >-
+  Simpson's rule integrates every cubic exactly for every positive even number of panels, with n + 1
+  evaluations; the error bounds of both rules and their higher-order corrections are derived, not assumed.
+open:
+  - point: The theorems are about real numbers, so no digit of the floating-point engine is covered.
+    why: True. The header lists rounding under "Not proved"; core Lean and Mathlib have no model of it here.
+  - point: The halving theorems bound the errors and do not state the limits 1/4 and 1/16 or the fitted slopes.
+    why: True and provable where the endpoint derivatives differ. The header says no limit is stated.
+  - point: The rates on the square root, and the closed forms for the peak and the wave, have no theorem.
+    why: True. The square root is not smooth at 0, which the error theorems need; the header lists all three.
+  - point: The parabola theorem is about exact areas, while the plate draws each parabola as 12 chords.
+    why: True. The drawing is the engine's and is not modelled.
