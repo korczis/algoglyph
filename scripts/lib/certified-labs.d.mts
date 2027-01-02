@@ -19,7 +19,7 @@ export const SEEDS: number;
 export const MEASURES: Record<string, (req: any, answer: any) => number | string>;
 export const BOUNDS: Record<string, { label: string; at(x: number): number; step: boolean }>;
 export function boundPoints(name: string, lo: number, hi: number, log: boolean, n?: number): [number, number][];
-export const plateOf: (capabilityId: string) => string;
+export const plateOf: (capability: any) => string | null;
 export const toolOf: (capabilityId: string) => string;
 export function checkSpec(spec: any, capabilities: any[], live?: Set<string> | null): string[];
 export function resolveLabs(spec: any, capabilities: any[], opts?: { live?: Set<string>; algorithms?: Set<string> }): Lab[];

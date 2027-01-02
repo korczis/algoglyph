@@ -26,7 +26,10 @@ export function bellmanFord(edges: { from: string; to: string; cost: number }[],
 /** The graph tool's request shape from either served shape; throws on a request that is neither. */
 export function asGraphRequest(req: any): { input: { kind?: string; graph: { edges: { from: string; to: string; cost: number }[] } }; params: { start: string; target: string } };
 export function certifyShortestPath(req: any, answer: any): Verdict;
-export function predictDijkstra(req: any): { expansions: number; pushed: number; stale_skipped: number };
+export function estimateIsExact(req: any): boolean;
+export function certifyAstar(req: any, answer: any): Verdict;
+export function randomAstar(seed: number): any;
+export function predictDijkstra(req: any, h?: (v: string) => number): { expansions: number; pushed: number; stale_skipped: number };
 export function randomShortestPath(seed: number): any;
 export function certifyTopologicalSort(req: any, answer: any): Verdict;
 export function predictTopologicalSort(req: any): { acyclic: boolean; cycle: number[]; order: number[] };

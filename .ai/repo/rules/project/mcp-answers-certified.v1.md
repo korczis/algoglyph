@@ -19,7 +19,9 @@ show the checker itself works. The owner asked that it be enforced in the reposi
 
 # Required behaviour
 
-- `CERTIFIED` holds `algoglyph_graph_dijkstra` (LP-dual potentials), `algoglyph_topological-sort`
+- `CERTIFIED` holds `algoglyph_graph_dijkstra` (LP-dual potentials), `algoglyph_graph_astar`
+  (the same potentials, and the expansions between the vertices that must and those that may be
+  expanded), `algoglyph_topological-sort`
   (forward order, or a cycle of real edges), `algoglyph_euclid-gcd` (division trace and
   Bézout), `algoglyph_dynamic-time-warping` (LP-dual potentials on the band's grid and the path
   replayed), `algoglyph_bin-packing` (loads re-added, the first-fit replay and any two bins
@@ -33,6 +35,9 @@ show the checker itself works. The owner asked that it be enforced in the reposi
   algoglyph. The test sends 300 seeded requests per tool; a tool whose own answer is slow may
   declare `seeds` (at least 100, below 300) with its `seedsReason`, which the test refuses without
   (`algoglyph_poisson-grid`: 100, a Rhai-served solve takes about 45 ms a call).
+- A prediction claims no more than holds in every arithmetic. A* with a straight-line estimate off
+  the target's row and column rests on a rounded square root, whose last bit may decide a tie, so
+  there `predict` holds the theorem's bounds; elsewhere it predicts every counter.
 - Every other served tool is in `UNCERTIFIED` with a decision. A `candidate` has a certificate a
   short checker can verify and names it; it joins `CERTIFIED` in the change that next touches its
   kernel, or sooner. A tool marked `none` says why its answers cannot be certified. A new tool is

@@ -162,9 +162,9 @@ export function certifyShortestPath(req, a) {
 /**
  * The documented strategy, re-implemented to predict the counters exactly: a binary heap with lazy
  * deletion, adjacency in input order, a push only on strict improvement, ties in insertion order,
- * stop when the target is popped.
+ * stop when the target is popped. With an estimate `h` the heap is ordered by distance + h: A*.
  */
-export function predictDijkstra(req) {
+export function predictDijkstra(req, h = () => 0) {
   const edges = req.input.graph.edges, s = req.params.start, t = req.params.target;
   const adj = new Map(vertices(edges).map((v) => [v, []]));
   for (const e of edges) adj.get(e.from).push(e);
@@ -180,13 +180,13 @@ export function predictDijkstra(req) {
     return top;
   };
   let seq = 0, pushed = 1, expansions = 0, stale = 0;
-  push([0, seq++, s]);
+  push([h(s), seq++, s]);
   while (heap.length) {
-    const [d, , u] = pop();
-    if (done.has(u) || d > dist.get(u)) { stale++; continue; }
+    const u = pop()[2], d = dist.get(u);
+    if (done.has(u)) { stale++; continue; }
     done.add(u); expansions++;
     if (u === t) break;
-    for (const e of adj.get(u)) if (!dist.has(e.to) || d + e.cost < dist.get(e.to)) { dist.set(e.to, d + e.cost); push([d + e.cost, seq++, e.to]); pushed++; }
+    for (const e of adj.get(u)) if (!dist.has(e.to) || d + e.cost < dist.get(e.to)) { dist.set(e.to, d + e.cost); push([d + e.cost + h(e.to), seq++, e.to]); pushed++; }
   }
   return { expansions, pushed, stale_skipped: stale };
 }
@@ -3154,6 +3154,76 @@ export const CERTIFIED = {
   },
 };
 
+// ---------------------------------------------------------------- A* with an estimate ---------
+
+/** The estimate the request asks for: 0, or the straight line to the target over its coordinates. */
+function estimateOf(req) {
+  const at = req.input.graph.coordinates, goal = at?.[req.params.target];
+  return req.params.heuristic === 'euclidean' ? (v) => Math.hypot(at[v][0] - goal[0], at[v][1] - goal[1]) : () => 0;
+}
+
+/**
+ * Whether the estimate is the same number in every arithmetic: 0, or every vertex on the target's
+ * row or column, where the straight line is one subtraction. Elsewhere it is a rounded square root,
+ * and two correct ones may differ in the last bit, which decides a tie the other way.
+ */
+export function estimateIsExact(req) {
+  const at = req.input.graph.coordinates, goal = at?.[req.params.target];
+  return req.params.heuristic !== 'euclidean' || Object.values(at).every((p) => p[0] === goal[0] || p[1] === goal[1]);
+}
+
+/**
+ * The path by LP duality, as Dijkstra's, and the work by the theorem of Hart, Nilsson and Raphael
+ * (1968): with an estimate that never exceeds an edge's own share (here every cost is at least the
+ * straight line between its ends), A* expands every vertex v with g*(v) + h(v) < C* and none with
+ * g*(v) + h(v) > C*. Without a path it expands exactly what can be reached. Which of the vertices at
+ * equality are expanded depends on the order of ties: that is for `predict`, not for this checker.
+ */
+export function certifyAstar(req, a) {
+  const { reasons } = certifyShortestPath(req, a), h = estimateOf(req);
+  const asked = req.params.heuristic ?? 'zero';
+  if (a.heuristic !== asked) reasons.push(`the estimate is ${a.heuristic}, not ${asked}`);
+  const g = bellmanFord(req.input.graph.edges, req.params.start), best = g.get(req.params.target);
+  const reached = [...g].filter(([, d]) => d !== Infinity), f = reached.map(([v, d]) => d + h(v)), slack = 1e-9 * (1 + Math.abs(best));
+  const [least, most] = best === Infinity ? [reached.length, reached.length]
+    : [Math.max(1, f.filter((x) => x < best - slack).length), f.filter((x) => x <= best + slack).length];
+  if (!(a.expansions >= least && a.expansions <= most)) reasons.push(`${a.expansions} expansions, outside ${least} to ${most}`);
+  const popped = a.expansions + a.stale_skipped;
+  if (!(a.stale_skipped >= 0 && (best === Infinity ? a.pushed === popped : a.pushed >= popped))) reasons.push(`${a.pushed} pushes do not cover ${popped} pops`);
+  return { ok: !reasons.length, reasons };
+}
+
+/** A digraph with no coordinates, on two crossing lines (an exact estimate) or in the plane; whole or quarter costs no shorter than the straight line. */
+export function randomAstar(seed) {
+  const req = randomShortestPath(seed), r = rng(seed ^ 0x5f3759df), { edges } = req.input.graph, kind = seed % 3;
+  if (kind === 0) return seed % 2 ? req : { ...req, params: { ...req.params, heuristic: 'zero' } };
+  const some = () => Math.floor(r() * 21) - 10, goal = [some(), some()];
+  const at = Object.fromEntries(vertices(edges).map((v) => [v, v === req.params.target ? goal
+    : kind === 2 ? [some(), some()] : r() < 0.5 ? [goal[0], some()] : [some(), goal[1]]]));
+  const far = (e) => Math.ceil(Math.hypot(at[e.from][0] - at[e.to][0], at[e.from][1] - at[e.to][1]));
+  return { input: { kind: 'graph', graph: { edges: edges.map((e) => ({ ...e, cost: far(e) + (r() < 0.5 ? 0 : e.cost) })), coordinates: at } },
+    params: { ...req.params, heuristic: 'euclidean' } };
+}
+
+CERTIFIED.algoglyph_graph_astar = {
+  gen: randomAstar,
+  certify: certifyAstar,
+  // the counters one by one where the estimate is exact; elsewhere the theorem's bounds, which the
+  // checker holds: an exact count there would rest on how two libraries round a square root
+  predict: (req, a) => {
+    if (!estimateIsExact(req)) return certifyAstar(req, a).ok;
+    const p = predictDijkstra(req, estimateOf(req));
+    return p.expansions === a.expansions && p.pushed === a.pushed && p.stale_skipped === a.stale_skipped;
+  },
+  mutants: (a, req) => ({
+    ...CERTIFIED.algoglyph_graph_dijkstra.mutants(a, req),
+    'no expansion': { ...a, expansions: 0 },
+    'more vertices expanded than can be reached': { ...a, expansions: vertices(req.input.graph.edges).length + 1, pushed: a.pushed + vertices(req.input.graph.edges).length + 1 },
+    'fewer pushes than pops': { ...a, pushed: a.expansions + a.stale_skipped - 1 },
+    'the estimate renamed': { ...a, heuristic: a.heuristic === 'zero' ? 'euclidean' : 'zero' },
+  }),
+};
+
 // ---------------------------------------------------------------- every other served tool -----
 
 /**
@@ -3200,7 +3270,6 @@ export const UNCERTIFIED = {
   'algoglyph_union-by-rank': { status: 'candidate', certificate: 'the trees are the pieces a search along the connections finds, each root\'s rank the walked depth of its tree; the contract oracle already judges both' },
   'algoglyph_path-compression': { status: 'candidate', certificate: 'the trees are the pieces a search along the connections finds, each no deeper than lg of its counted sites; the contract oracle already judges both' },
   'algoglyph_union-find-entity-merge': { status: 'candidate', certificate: 'the clusters are the pieces a breadth-first search finds over the matches, the merges a spanning forest of them, and every other match comes after all the merges on the path between its records' },
-  algoglyph_graph_astar: { status: 'candidate', certificate: 'the same LP-dual potentials as Dijkstra: the path cost equals the lower bound' },
   algoglyph_lab_sorting: { status: 'candidate', certificate: 'the one sorted output is ascending and a permutation of the keys, and the counts of the sorts whose cost is a closed form (insertion, selection, bubble) are that form; scripts/lib/lab-oracle.mjs already judges both' },
   'algoglyph_lab_graph-search': { status: 'candidate', certificate: 'both paths step through open cells from start to goal, the breadth-first one as long as an independent search says, the depth-first one the recursive walk in the stated order; scripts/lib/lab-oracle.mjs already judges both' },
   'algoglyph_lab_shortest-paths': { status: 'candidate', certificate: 'every run gives the same distances, each the tail\'s plus the weight of an edge into its vertex and none above such an offer; scripts/lib/lab-oracle.mjs already judges them by a recursion against the edges' },

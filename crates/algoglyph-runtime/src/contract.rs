@@ -33,6 +33,11 @@ pub struct ContractResult {
 
 pub struct Contracts;
 
+/// The compiled contract of an algorithm, as its file has it.
+pub(crate) fn text(id: &str) -> Option<&'static str> {
+    CONTRACTS.iter().find(|(n, _)| *n == id).map(|(_, t)| *t)
+}
+
 fn ids() -> Vec<String> {
     CONTRACTS.iter().map(|(n, _)| (*n).to_string()).collect()
 }
@@ -76,13 +81,13 @@ impl Capability for Contracts {
         let contract = match &req.id {
             None => None,
             Some(id) => {
-                let text = CONTRACTS.iter().find(|(n, _)| n == id).map(|(_, t)| *t).ok_or_else(|| InvokeError {
+                let found = text(id).ok_or_else(|| InvokeError {
                     code: "invalid_input".into(),
                     reason: "unknown_algorithm".into(),
                     field: Some("id".into()),
                     message: format!("no compiled contract for '{id}'; known: {}", ids().join(", ")),
                 })?;
-                Some(serde_json::from_str(text).expect("a compiled contract is JSON (scripts/contract.mjs wrote it)"))
+                Some(serde_json::from_str(found).expect("a compiled contract is JSON (scripts/contract.mjs wrote it)"))
             }
         };
         Ok(serde_json::to_value(ContractResult { algorithms: ids(), contract }).expect("the result serialises"))

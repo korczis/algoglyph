@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
-import { CERTIFIED, SORT_CERTIFICATE, UNCERTIFIED, classify, certifyGcd, certifyShortestPath, certifyTopologicalSort, rng, shuffle } from '../scripts/lib/mcp-certificates.mjs';
+import { CERTIFIED, SORT_CERTIFICATE, UNCERTIFIED, classify, certifyGcd, certifyAstar, certifyShortestPath, certifyTopologicalSort, estimateIsExact, randomAstar, rng, shuffle } from '../scripts/lib/mcp-certificates.mjs';
 import { UNCERTIFIED as CORE_UNCERTIFIED, sortingCandidates } from '../scripts/lib/mcp-certificates-core.mjs';
 
 const SEEDS = 300;
@@ -101,6 +101,26 @@ describe('the checkers on the capabilities’ own examples', () => {
     const t = JSON.parse(lab.call('algoglyph_topological-sort', cyc).text);
     expect([t.acyclic, certifyTopologicalSort(cyc, t).ok]).toEqual([false, true]);
     expect(certifyTopologicalSort(cyc, { ...t, cycle: [0, 2] }).reasons).toContain('no edge 0 → 2');
+  });
+});
+
+describe('A* with an estimate', () => {
+  it('is asked with every kind of estimate, and the counters are predicted one by one where it is exact', () => {
+    const kinds = { zero: 0, exact: 0, rounded: 0 };
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      const req = randomAstar(seed);
+      kinds[req.params.heuristic !== 'euclidean' ? 'zero' : estimateIsExact(req) ? 'exact' : 'rounded']++;
+    }
+    expect(Math.min(...Object.values(kinds))).toBeGreaterThan(SEEDS / 5);
+  });
+
+  it('holds the expansions between the vertices that must and those that may be expanded', () => {
+    // S → M → G on a line, and a detour to X behind the start: f(X) = 1 + 3 > C* = 2
+    const req = { input: { kind: 'graph', graph: { edges: [{ from: 'S', to: 'M', cost: 1 }, { from: 'M', to: 'G', cost: 1 }, { from: 'S', to: 'X', cost: 1 }],
+      coordinates: { S: [0, 0], M: [1, 0], G: [2, 0], X: [-1, 0] } } }, params: { start: 'S', target: 'G', heuristic: 'euclidean' } };
+    const a = JSON.parse(lab.call('algoglyph_graph_astar', req).text);
+    expect([a.cost, a.expansions, certifyAstar(req, a).ok]).toEqual([2, 3, true]);
+    expect(certifyAstar(req, { ...a, expansions: 4, pushed: 5 }).reasons).toEqual(['4 expansions, outside 1 to 3']);
   });
 });
 

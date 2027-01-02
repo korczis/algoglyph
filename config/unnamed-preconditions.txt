@@ -1,0 +1,21 @@
+# Contracted packages that were on their way to the trunk when a refusal began to name the
+# precondition it breaks (issue #56, rule project.algorithm-contract). Until `npm run contract` has
+# written its row to crates/algoglyph-runtime/src/refusals.json, and a request of its
+# tests/requests.json reaches every `throw`, such a package's refusal is answered without the name.
+# The list only shrinks: npm run contract takes a package out, and no package is added.
+double-hashing
+dynamic-hash-table
+extendible-hashing
+forward-kinematics-of-a-limb
+interpolation-search
+joint-angle
+kinetic-chain
+landmark-filters
+maze-runner
+path-tracing
+punch-impulse
+reaction-time
+rep-counting
+soft-body-3d
+sphere-tracing
+whitted-ray-tracing
