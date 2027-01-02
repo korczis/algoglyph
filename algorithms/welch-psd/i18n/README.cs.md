@@ -136,7 +136,7 @@ Referenční požadavek, jak jej balíček spouští:
 
 | Co | Stav |
 |---|---|
-| Kontrakt | verze 2, `sha256:7f660cdd6684f11ecd5d20ed5c190f79caa3805764097d3f15ed691d337ea9cb` |
+| Kontrakt | verze 2, `sha256:29e87d0da5c37b2135adcef2403ddead198ffb6a215b86b8bed99cc02547ec1d` |
 | Běhové prostředí (crate) | algoglyph-runtime 0.1.0 |
 | Model v Leanu | `algorithms/welch-psd/algorithm.lean`: kompiluje se bez sorry, admit i axiomů; kontroluje `scripts/lean.mjs` |
 | Testy | `test/contract.test.ts`, `test/contract-gate.test.ts` |

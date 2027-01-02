@@ -139,7 +139,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 2, `sha256:7f660cdd6684f11ecd5d20ed5c190f79caa3805764097d3f15ed691d337ea9cb` |
+| Contract | version 2, `sha256:29e87d0da5c37b2135adcef2403ddead198ffb6a215b86b8bed99cc02547ec1d` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/welch-psd/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |
