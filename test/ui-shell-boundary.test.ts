@@ -3,8 +3,10 @@
 // implementation is refused by file and line: a <pre> made outside the shell, the highlighter or
 // the Markdown renderer called around it, another highlighting or Markdown library. Each exemption
 // carries its reason and is printed on every run; the check is proven on planted defects.
-import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { loadConfigFromFile } from 'vite';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { blockFor, COPY_SCRIPT } from '../scripts/lib/highlight.mjs';
@@ -94,7 +96,21 @@ describe('every code or Markdown surface uses the terminal shell', () => {
   it('writes the landing\'s install command as the component writes it', () => {
     expect(readFileSync('index.html', 'utf8')).toContain(INSTALL);
     expect(readFileSync('index.html', 'utf8')).toContain(HERO);
-    expect(COPY_SCRIPT).toMatch(/^<script>\(function copyOnClick\(doc\)/);
+    expect(COPY_SCRIPT).toMatch(/^<script>\(function copyOnClick\(doc\s*\)/);
+  });
+
+  it('writes the Copy script with the same bytes in the build as in the check of the build', async () => {
+    // the build loads the module through Vite's bundled config, the check through Node
+    const dir = mkdtempSync(join('test', '.copy-script-'));
+    try {
+      const file = join(dir, 'vite.config.mjs');
+      writeFileSync(file, "import { copyOnClick } from '../../src/ui/copy.ts';\nimport { COPY_SCRIPT } from '../../scripts/lib/highlight.mjs';\nexport default { define: { COPY_SCRIPT, used: String(copyOnClick) } };\n");
+      const built = (await loadConfigFromFile({ command: 'build', mode: 'production' }, file))!.config.define!;
+      const checked = execFileSync(process.execPath, ['--input-type=module', '-e', "process.stdout.write((await import('./scripts/lib/highlight.mjs')).COPY_SCRIPT)"], { encoding: 'utf8' });
+      expect(built.COPY_SCRIPT).toBe(checked);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
   });
 
   it('finds no second implementation in src/, scripts/ or index.html', () => {
