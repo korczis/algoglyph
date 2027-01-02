@@ -26,7 +26,7 @@ translates:
   param.gain: "sha256:9b7418f50af60051"
   param.samples: "sha256:889190e800d47685"
   motivation: "sha256:d225f0d7dff1fe53"
-  steps: "sha256:83b2f544a06b3f37"
+  steps: "sha256:ec59add7961fe5cc"
   complexity-interpretation: "sha256:0680fe813b659990"
   experiment: "sha256:77f7db82ff006911"
   teaching: "sha256:e1c50e914ac4a338"
@@ -121,6 +121,13 @@ sálu uvěřilo. Schroederova odpověď je šest krátkých linek.
 1. Dej vzorek každému hřebenu: ten přičte svou hodnotu z doby před jedním zpožděním krát svůj zisk.
 2. Vezmi průměr hřebenů.
 3. Pošli ho fázovacími filtry, jedním po druhém.
+
+```math
+c_n = x_n + g\,c_{n-D}, \qquad r_n = \frac{1}{K} \sum_{k=1}^{K} c_n^{(k)}
+```
+
+Hřeben přičte ke vzorku svou hodnotu z doby před D vzorky krát svůj zisk g. K fázovacím filtrům jde r,
+průměr K hřebenů.
 
 ## complexity-interpretation
 

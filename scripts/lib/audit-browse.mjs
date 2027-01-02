@@ -15,6 +15,7 @@
 //     so a light page never draws a dark scrollbar;
 //   - axe and overflow on the page and on its running view.
 
+import { showAll } from './audit-hands.mjs';
 /** The shelf the audit opens: the leaf with the most live entries that a lab compares. */
 export function browseShelf(model) {
   const live = new Set(model.entries.filter((e) => e.status === 'live').map((e) => e.id));
@@ -60,6 +61,19 @@ export async function auditBrowse({ page, context, base, label, fail, axe, overf
     if (card < row - 1) fail(where, `the one lab card is ${Math.round(card)}px of a ${Math.round(row)}px row`);
   }
 
+  // its words have the card's width, the button stands below them: beside it they had 140px
+  const narrow = await labCards.evaluateAll((els) => els.map((el) => {
+    const [card, words] = [el, el.querySelector('[x-text="l.summary"]')].map((x) => x.getBoundingClientRect().width);
+    return { id: el.getAttribute('href'), card, words };
+  }).filter((c) => c.words < 0.6 * c.card));
+  for (const c of narrow) fail(where, `the lab card ${c.id} gives its words ${Math.round(c.words)}px of ${Math.round(c.card)}px`);
+
+  // the list opens on what runs; All brings the planned entries, a line each
+  const opens = await p.locator('main [data-gallery-card]').evaluateAll((els) => els.map((el) => el.dataset.galleryCard));
+  const strays = opens.filter((id) => entries.find((e) => e.id === id)?.status !== 'live');
+  if (strays.length || !opens.length) fail(where, `the list opens with ${opens.length} entries, ${strays.length} of them not live`);
+  await showAll(p, { planned: true });
+
   // every card's complexity badges keep every word of its line
   const cards = await p.locator('[data-gallery-card]').evaluateAll((els) => els.map((el) => ({
     id: el.dataset.galleryCard,
@@ -68,11 +82,15 @@ export async function auditBrowse({ page, context, base, label, fail, axe, overf
   if (cards.length !== entries.length) fail(where, `${cards.length} card(s) for ${entries.length} entries`);
   for (const c of cards) {
     const e = entries.find((x) => x.id === c.id);
-    if (!e?.complexity) continue;
+    if (!e?.complexity || e.status !== 'live') continue;
     const shown = new Set(words(c.badges));
     const lost = words(e.complexity).filter((w) => !FILLER.has(w) && !shown.has(w));
     if (lost.length) fail(where, `${c.id}'s badges drop "${lost.join(' ')}" of "${e.complexity}"`);
   }
+
+  await p.goto(`${base}#/`, { waitUntil: 'load' });
+  await p.goto(`${base}#/c/${shelf.key}`, { waitUntil: 'load' });
+  await p.waitForSelector('[data-browse-header] #browse-title');
 
   // a live card runs on its picture under the pointer and stops when the pointer leaves (desktop);
   // Run starts it and Run again pauses it (every width)

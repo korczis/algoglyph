@@ -49,8 +49,8 @@ export const view: ContractView = {
       return `<line class="${cls}" ${extra} marker-end="url(#${mark})" x1="${n(a.x + dx)}" y1="${n(a.y + dy)}" x2="${n(b.x - dx)}" y2="${n(b.y - dy)}"/>`;
     };
     const lines = edges.map(([u, v], i) => on(u === v,
-      `<circle class="stroke-gray-300 dark:stroke-gray-600" fill="none" data-edge="${i}" cx="${n(at(u).x)}" cy="${n(at(u).y - 1.6 * R)}" r="${n(R * 0.7)}"/>`,
-      arrow(u, v, 'stroke-gray-300 dark:stroke-gray-600', `stroke-width="1" data-edge="${i}"`, 'ag-dom-arrow')));
+      `<circle class="stroke-gray" fill="none" data-edge="${i}" cx="${n(at(u).x)}" cy="${n(at(u).y - 1.6 * R)}" r="${n(R * 0.7)}"/>`,
+      arrow(u, v, 'stroke-gray', `stroke-width="1" data-edge="${i}"`, 'ag-dom-arrow')));
     const semis = [...semi].filter(([v, s]) => !idom.has(v) && s >= 0).map(([v, s]) => arrow(s, v, 'stroke-amber-500 dark:stroke-amber-400', `stroke-width="2" stroke-dasharray="5 4" data-semi="${n(v)}"`, 'ag-dom-semi'));
     const tree = [...idom].filter(([, d]) => d >= 0).map(([v, d]) => arrow(d, v, 'stroke-green-700 dark:stroke-green-400', `stroke-width="3" data-idom="${n(v)}"`, 'ag-dom-tree'));
     const ids = Array.from({ length: vertices }, (_, v) => v);
@@ -60,9 +60,9 @@ export const view: ContractView = {
       'dominator fixed': 'fill-green-600 dark:fill-green-500',
       'semidominator found': 'fill-amber-500 dark:fill-amber-400',
       numbered: 'fill-primary-500 dark:fill-primary-600',
-      'not reached yet': 'fill-gray-300 dark:fill-gray-600',
+      'not reached yet': 'fill-gray',
     };
-    const label = on(vertices <= 40, 'fill-gray-900 dark:fill-white', 'hidden');
+    const label = on(vertices <= 40, 'fill-heading', 'hidden');
     const dots = ids.map((v) => {
       const p = at(v);
       const num = number.has(v) ? ` (number ${n(number.get(v))})` : '';

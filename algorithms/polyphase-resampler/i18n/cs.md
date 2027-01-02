@@ -25,7 +25,7 @@ translates:
   param.samples: "sha256:29c68c8cbf31cd09"
   param.up: "sha256:d01ebf3729bbc522"
   motivation: "sha256:5dc79f064dc1f73e"
-  steps: "sha256:c593eea0b940aa00"
+  steps: "sha256:b0aebd7aa5a4abf4"
   complexity-interpretation: "sha256:9b942343ecc620b1"
   experiment: "sha256:47bfed8e6368b4cd"
   teaching: "sha256:ff9fe6b12575f492"
@@ -119,6 +119,13 @@ frekvenci je drahý. Díky fázím stojí stejně málo jako filtr na nízké fr
 3. Vynásob ten vzorek koeficientem číslo `phase`, vzorek před ním koeficientem o `up` dál a tak pokračuj zpět.
 4. Součet je výstup; posuň se o `down` míst.
 5. Zisky fází (`gains`) řeknou, jestli konstanta zůstane konstantou.
+
+```math
+n = \left\lfloor \frac{mM}{L} \right\rfloor, \qquad \varphi = mM \bmod L, \qquad y_m = \sum_j h_{\varphi + jL}\,x_{n-j}
+```
+
+S L za `up` a M za `down` dá místo výstupu m jako podíl nejnovější vzorek n a jako zbytek fázi φ. Výstup
+sčítá každý L-tý koeficient od φ dál krát vzorky od n zpět.
 
 ## complexity-interpretation
 

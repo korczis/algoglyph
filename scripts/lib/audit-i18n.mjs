@@ -72,7 +72,7 @@ const snap = (p) => p.evaluate(() => {
   return {
     sameIde: Boolean(ide) && ide === window.__i18nIde && c === window.__i18nContract,
     algorithm: ide?.dataset.idePlate, file: ide?.dataset.ideLoaded,
-    lang: pre?.getAttribute('lang'), title: pre?.querySelector('h1')?.textContent?.replace(/#$/, '').trim(), text: pre?.textContent ?? '',
+    lang: pre?.querySelector('[data-ide-doc]')?.getAttribute('lang'), title: pre?.querySelector('h1')?.textContent?.replace(/#$/, '').trim(), text: pre?.textContent ?? '',
     pressed: document.querySelector('[data-ide-lang][aria-pressed="true"]')?.dataset.ideLang,
     inputs: Object.fromEntries([...(c?.querySelectorAll('[data-contract-input]') ?? [])].map((x) => [x.dataset.contractInput, x.value])),
     mode: c?.dataset.contractMode, step: Number(c?.querySelector('[data-contract-step]')?.value ?? -1),
@@ -83,7 +83,7 @@ const snap = (p) => p.evaluate(() => {
 
 // the IDE of THIS package: after a hash route from another package's IDE, the old one is in the page until the new one mounts
 const ready = (p, id) => p.waitForSelector(`[data-ide][data-ide-plate="${id}"] [data-ide-contract][data-contract-ready="true"]`, { timeout: 90000 });
-const docIn = (p, l) => p.waitForFunction((x) => document.querySelector('[data-ide-preview]')?.getAttribute('lang') === x, l, { timeout: 30000 });
+const docIn = (p, l) => p.waitForFunction((x) => document.querySelector('[data-ide-preview] [data-ide-doc]')?.getAttribute('lang') === x, l, { timeout: 30000 });
 
 /** Every button the IDE put on the page since the last call had its name when it appeared. */
 async function namedButtons(p, fail, where) {

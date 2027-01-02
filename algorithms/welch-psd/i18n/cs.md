@@ -24,7 +24,7 @@ translates:
   param.segment: "sha256:9917907fc5acbdab"
   param.window: "sha256:0e5317bfeaf8bdb2"
   motivation: "sha256:f24852c1fa4ff231"
-  steps: "sha256:ae59eb7e5f2371ec"
+  steps: "sha256:7ccafc558dca5ed8"
   complexity-interpretation: "sha256:795b0f7ca2811a70"
   experiment: "sha256:a8d63250393d7150"
   teaching: "sha256:85cfbf34a75c409e"
@@ -112,6 +112,13 @@ zašuměného. Kopec je vidět, jen když zem kolem něj leží klidně. Průmě
 2. Každý úsek zvaž oknem a převeď do frekvencí.
 3. Zprůměruj čtverce velikostí všech převodů.
 4. Vyděl vzorkovací frekvencí a energií okna a započti zrcadlový obraz pod nulou.
+
+```math
+P_k = \frac{2}{f_s \sum_n w_n^2} \cdot \frac{1}{K} \sum_{j=1}^{K} \lvert X_k^{(j)} \rvert^2
+```
+
+Hustota na frekvenci k je průměr čtverců velikostí přes K úseků, dělený vzorkovací frekvencí a energií
+okna w. Dvojka započítává zrcadlový obraz pod nulou, který nulová a poslední frekvence nemají.
 
 ## complexity-interpretation
 

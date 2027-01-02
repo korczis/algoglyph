@@ -31,6 +31,12 @@ Every filter that runs in time delays what it lets through, some pitches more th
 3. Give back the first value times the gain of the whole row.
 4. Do the same from the last sample to the first, with the last value of the result and each section turned over.
 
+```math
+y_n = b_0 x_n + b_1 x_{n-1} + b_2 x_{n-2} - a_1 y_{n-1} - a_2 y_{n-2}
+```
+
+One section gives the last three inputs and the last two outputs, each times one of its five numbers.
+
 ## Assumptions
 
 - samples holds 1 to 4096 numbers within ±1e6, and settled is true or false.

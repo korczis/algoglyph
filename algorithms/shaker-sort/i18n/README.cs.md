@@ -79,7 +79,7 @@ Mez počítá srovnání a zápisy do pole. Každá výměna je mezi sousedy a o
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shaker-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každý tah: jeho směr, jeho okno, jeho srovnání a výměny a kam posunul ten konec okna. Potom spusť `[2, 3, 4, 5, 6, 7, 8, 1]` a sleduj, jak první tah zpět přenese jedničku domů šesti výměnami.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shaker-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každý tah: jeho směr, jeho okno, jeho srovnání a výměny a kam posunul ten konec okna. Potom spusť `[2, 3, 4, 5, 6, 7, 8, 1]` a sleduj, jak první tah zpět přenese jedničku domů šesti výměnami.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -108,7 +108,7 @@ Pusť stejný vstup bublinkovým a koktejlovým řazením a polož oba údaje Ar
 
 ## Přístupnost
 
-Obrázek kreslí jeden řádek na tah: světle jantarové pásmo nad oknem, které tah porovnal, a značku tam, kam posunul ten konec okna, zelenou pro tah dopředu a modrou pro tah zpět. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo tahu, jeho průchod, směr, okno, srovnání, výměny a nový konec okna slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat tah po tahu. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na tah: světle jantarové pásmo nad oknem, které tah porovnal, a značku tam, kam posunul ten konec okna, zelenou pro tah dopředu a modrou pro tah zpět. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo tahu, jeho průchod, směr, okno, srovnání, výměny a nový konec okna slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat tah po tahu. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

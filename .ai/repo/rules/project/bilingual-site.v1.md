@@ -33,11 +33,47 @@ every route was a fragment: a shared link to any plate showed the home page's ti
   lacks fails the build.
 - **Honest provenance.** Agent text stays `method: machine-translated`, `review: draft`.
 
+# Texts the code declares
+
+- **Keyed by the English, translated where it is shown** (ADR 0057). A label, a hint, a stat, a chart's
+  title, a caption, a view's sentence and an `aria-label` are declared in English in TypeScript and
+  nowhere else: a label is also an identifier. On a page that is not English `src/core/say-page.ts`
+  looks every text up as it comes into the document or is drawn on a canvas. Write no `t()` call and
+  no translation in a plate.
+- **Whole sentences with holes.** `${n} rows left` is the key `{0} rows left`; its Czech places `{0}` and
+  picks a form by it, `{0?řádek|řádky|řádků}`. A sentence joined from pieces cannot be translated.
+- **A choice is said whole.** A control's own value (`str(params, 'shape')`) is an identifier of the code, and another
+  language inflects the word for it. The static gate reads the options of the control and asks for the whole
+  phrase of each, `seeded: box` and `seeded: finite`. Where it cannot read them it refuses the text (`raw-value`):
+  give each value its own phrase, in a `<NAME>_LABELS` table or as a choice the text spells out.
+- **One word, two meanings.** A key `Body@control` is the text "Body" where the page says `data-say="control"`, as every
+  control's label does. It is looked up there even where its letters are another text's Czech ("Body" is Czech for points).
+- **The tables** are `catalogue/i18n/cs/texts/*.yaml`; the build derives from the code which algorithm
+  or screen a text ships with (`scripts/lib/plate-texts.mjs`), and only the open one's table is loaded, before the
+  page is shown; a comparison lab has a table of what the algorithms it runs say. The gate of the build refuses a plate whose tables weigh over `PLATE_TEXTS_MAX`. A text that data brings, and no
+  code declares, is in `shown-<area>.yaml`.
+- **Figures survive.** Every number with its sign and unit, every mathematical sign and every name of the
+  code in the English text stands in its Czech one (`scripts/lib/kept-figures.mjs`); the static gate
+  refuses a text that lost one. Recurring terms and the way numbers are written: `docs/CZECH-GLOSSARY.md`.
+- **No template is left unfilled.** A `{verts(300)}` or `${n}` in a README, the catalogue, the blog or the
+  docs is refused in either language, by file and line (`scripts/lib/unfilled.mjs`); braces of a formula
+  and quoted code are not one.
+- **What is owed is on a list that only shrinks**: `owed.txt` by text, `owed-catalogue.txt` by entry and
+  field (the catalogue's prose; a package's own Czech is taken by its fingerprint), `owed-shown.txt` by
+  shape (what a page shows and nothing declares). After a translation run
+  `node scripts/site-i18n.mjs --pay`. A new text comes with its Czech.
+- **Every page has its twin.** Papers, posts and the MCP index are built in both languages; the build's
+  check refuses a page without a counterpart unless `ALONE` in `scripts/site-i18n.mjs` gives its reason.
+- **What stays as it is** carries `translate="no"`, and `lang="en"` where it is English: titles of works,
+  names, code, a repository file shown as it is. A text without a translation is shown in English
+  with `lang="en"`.
+
 # Not covered yet
 
-Texts built in TypeScript (`src/`), the notes and pedagogy of an entry without a package document, the
-papers and the blog are still English on a Czech page. They are owed, and a page that shows them is not
-counted as Czech.
+What the three lists hold is still English on a Czech page, and so are theorem statements, the notes
+beside them and the reasons of the reference cases in a paper, which are quoted from the Lean and YAML
+sources. The static gate does not read what an `Error` says; the browser gate meets it where a page
+shows it.
 
 # Failure behaviour
 
@@ -48,4 +84,5 @@ untranslated text of the page and a head that is not whole, so neither can be de
 
 `node scripts/site-i18n.mjs`, `node scripts/site-i18n.mjs --negative-control`,
 `node scripts/site-i18n.mjs --dist dist`, `node scripts/site-i18n-browser.mjs --dist dist` (and `--url`
-on production), `test/site-i18n.test.ts`, `cargo test -p algoglyph-cards`.
+on production), `test/site-i18n.test.ts`, `test/say.test.ts`, `test/kept-figures.test.ts`,
+`test/unfilled.test.ts`, `cargo test -p algoglyph-cards`.

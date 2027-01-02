@@ -3,20 +3,23 @@ import Alpine from 'alpinejs';
 import 'flowbite';
 import { CATALOGUE, children, collection as findCollection, entry, ENTRIES, facet as findFacet, facetEntries, facetTools,
   figure as findFigure, lab as findLab,
-  labsUnder, linkGroups, liveCollections, node, prose, roots, routedChapters, search, source, trail, under,
-  type Chapter, type Collection, type Entry, type Facet, type Figure, type Lab, type Status, type TaxNode,
+  labsUnder, linkGroups, liveCollections, node, roots, routedChapters, search, source, titleOf, trail, under,
+  tellSummaries, type Chapter, type Collection, type Entry, type Facet, type Figure, type Lab, type Status, type TaxNode,
 } from './core/catalogue';
 import { type Claim, expectationText, setupText } from './core/claims';
 import { factCards, facts, pick, spread } from './core/facts';
 import {
   defaults, type Chart, type Outcome, type ParamDef, type Params, type Plate, type Question, type Stat, type Theme,
 } from './core/plate';
-import { saidInputs, type Said } from './core/inputs';
+import { saidInputs, spoken, type Said } from './core/inputs';
 import { dropPanels, panelOf, putPanel } from './core/chart-panels';
 import { chartLayout, LAYOUT_KEY, nextLayout, storedLayout, WIDE_PX, type ChartLayout } from './core/layout';
+import { fullScreen } from './core/full-screen';
+import { noteHtml } from './core/notes';
 import { freshSeed } from './core/random';
 import { ownsFlowLink, parseRoute } from './core/route';
 import { BASE, LANG, localeHref, shareHref } from './core/base';
+import { areasOf, said } from './core/say';
 import { citationHref, sourcesHref, sourceViews } from './core/sources';
 import { optionValue, parseData, type DataError } from './core/data';
 import { PACE_KEY } from './core/pace';
@@ -27,6 +30,7 @@ import { ARM_OFF, type ArmChoice, type ArmInput } from './core/pose/arm';
 import { downloadText, POSE_DIR } from './core/pose/files';
 import { ArmCamera, armNote, cameraOn, isTrouble, type ArmState } from './core/pose/session';
 import { ThumbQueue } from './core/thumbs';
+import { copyOnClick } from './ui/copy';
 import type { Stage } from './core/stage';
 import type { Wall } from './core/wall';
 import { labRunnable, loadLab, loadPlate } from './registry';
@@ -34,6 +38,8 @@ import { BOOKS } from './livebook/books';
 import { COPIED_MS, copyText, installCard } from './mcp/card';
 import { heroCards, wingCards } from './landing/wings';
 import { type Badge, type Case, complexityBadges } from './ui/complexity';
+import { moreMenu } from './ui/more-menu';
+import { pageKey } from './ui/page-keys';
 import { WingGallery } from './ui/wing-gallery';
 import { WingViewer } from './ui/wing-viewer';
 import { demo } from './landing/demo';
@@ -58,10 +64,29 @@ import { registerOffline, reloadOnStaleChunk } from './core/offline';
 // before the first lazy import: a tab of an older build whose chunk is gone reloads once into the
 // new build (src/core/offline.ts, issue #108)
 reloadOnStaleChunk();
+// every code block's Copy, the landing's and those the lazy pages bring (ADR 0055)
+copyOnClick(document);
 
 const LOG_STEPS = 1000;
 
-const THUMB_CACHE = 'algoglyph:thumb:v3';
+const THUMB_CACHE = `algoglyph:thumb:v3${LANG === 'en' ? '' : `:${LANG}`}`;
+// the texts of the code in the page's language (ADR 0057); an English page loads none of it
+let loadTexts: (area: string) => Promise<void> = () => Promise.resolve();
+const plateTexts = (id: string) => Promise.all(areasOf('plate', false, id).map(loadTexts));
+/** How long a page in another language waits for its words before it shows itself without them. */
+const TEXTS_WAIT_MS = 10_000;
+/** The same without a network: a table read before comes from the cache, another one not until the network is back. */
+const TEXTS_AWAY_MS = 1000;
+/** The tables that came, or that this page has given up waiting for. */
+const wordsHere = new Set<string>();
+let routeTurn = 0;
+const routeAreas = (r: ReturnType<typeof parseRoute>): string[] => areasOf(r.view, !r.key && !r.facet && !r.collection, r.view === 'lab' ? findLab(r.id)?.id : entry(r.id)?.id);
+/** Every table of `areas`, or the end of the wait. */
+const wordsOf = (areas: string[]): Promise<void> => new Promise((done) => {
+  const end = () => { areas.forEach((a) => wordsHere.add(a)); done(); };
+  setTimeout(end, navigator.onLine ? TEXTS_WAIT_MS : TEXTS_AWAY_MS);
+  void Promise.all(areas.map(loadTexts)).then(end);
+});
 const FACTS = facts(CATALOGUE);
 const LIVE = ENTRIES.filter((e) => e.status === 'live');
 // the home page's wing gallery: every wing, with its featured plate (src/landing/wings.ts)
@@ -83,6 +108,9 @@ let plateCode: Plate | null = null;
 let pendingQuery = '';
 /** The list the browse view shows ('' on another page), undefined before the first route. */
 let browseList: string | undefined;
+/** A list draws this many entries, and as many more on request; how far each was opened is kept for the visit. */
+const PAGE = 24;
+const limits = new Map<string, number>();
 /** Where the reader stood in each list of this visit, by its history entry. The browser restores a
  *  place before the list is drawn, so coming back from a short page would land at the top. */
 const places = new Map<string, number>();
@@ -352,7 +380,7 @@ function closeStudio(): void {
 /** What the data card shows of one declared input; a plain snapshot, rebuilt on every change. */
 interface DataView {
   id: string; title: string; note: string; replaces: string; ignores: string[];
-  columns: string; rows: string; accepts: string; formats: string;
+  columns: { key: string; unit: string }[]; rows: string; accepts: string; formats: string;
   selected: boolean;
   loaded: { rows: number; from: string; digest: string } | null;
   travels: boolean;
@@ -378,7 +406,7 @@ const BADGE: Record<Case, string> = {
   worst: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
   every: 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300',
   space: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
-  note: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
+  note: 'bg-neutral-tertiary-medium text-body-strong',
 };
 // the hero's own gallery of one card (index.html data-hero-stage): the plate the reader picks
 let heroGallery: WingGallery | null = null;
@@ -577,7 +605,12 @@ Alpine.data('app', () => ({
   wallStats: {} as Record<string, string>,
   open: Object.fromEntries(CATALOGUE.roots.map((k) => [k, false])) as Record<string, boolean>,
   query: '',
-  status: 'all' as Status | 'all',
+  /** The reader's choice of status; none yet opens a list on what runs (`statusShown`). */
+  status: '' as Status | 'all' | '',
+  /** How many entries of the list are drawn. */
+  limit: PAGE,
+  /** The search under a phone's top bar is open. */
+  searching: false,
   view: 'browse' as View,
   /** The shipped livebooks and runbooks (livebooks/*.livemd), for the sidebar and the journeys. */
   books: BOOKS.map((b) => ({ id: b.id, title: b.doc.title, kind: b.doc.kind })),
@@ -585,6 +618,10 @@ Alpine.data('app', () => ({
   experiment: BOOKS.map((b) => ({ id: b.id, title: b.doc.title })).find((b) => b.id === 'pathfinding-laboratory'),
   nodeKey: '',
   currentId: '',
+  /** The plate the address names while its words load: the next arrow press counts from it. */
+  awaited: '',
+  /** The page the address names waits for its words. */
+  waiting: false,
   /** `<collection>/<vol>/<ch>/<fig>` on a figure page; the collection or chapter on its index. */
   figureKey: '',
   defs: [] as ParamDef[],
@@ -747,10 +784,21 @@ Alpine.data('app', () => ({
   sourceAuthor(id: string): string { return source(id)?.author ?? ''; },
   wingOf(e: Entry): TaxNode | undefined { return node(e.path[0]); },
   linkGroups(e: Entry) { return linkGroups(e); },
-  prose(text: string) { return prose(text); },
+  /** Counts the tables of texts that came: a note is said again once its own is here. */
+  tables: 0,
+  /** A note in the page's language, whole before its links are cut out of it: a piece of a sentence has no translation. */
+  /** Texts the page joins into one line, each said by itself. */
+  /** What an algorithm, a section or a lab is about, in the page's language once its table is here. */
+  about(x?: { summary?: string } | null) { return this.tables < 0 ? '' : x?.summary ?? ''; },
+  told(texts: string[] = [], between = ' ') { return this.tables < 0 ? '' : texts.map(said).join(between); },
+  note(text: string): string { return this.tables < 0 ? '' : noteHtml(said(text), titleOf); },
   entryOf(id: string): Entry | undefined { return entry(id); },
+  /** Whether a chart can come: a comparison always measures, a plate says it by its record (catalogue/inputs.json). */
+  mayChart(): boolean { return this.charts.length > 0 || !this.current?.inputs || !!this.current.inputs.chart; },
   /** What the plate's picture takes, in a reader's words (src/core/inputs.ts, #69). */
-  inputsOf(e: Entry): Said[] { return e.inputs ? saidInputs(e.inputs, e.data.map((d) => d.title)) : []; },
+  inputsOf(e: Entry): Said[] { return e.inputs ? saidInputs(e.inputs, e.data.map((d) => d.title), this.byTouch) : []; },
+  /** The pointer is a finger: what the picture takes is said in its words. */
+  byTouch: matchMedia('(pointer: coarse)').matches, spoken,
   /** True keys of a properties map, as badge labels. */
   traits(e: Entry): { label: string; on: boolean }[] {
     const p = e.algorithm?.properties ?? {};
@@ -784,8 +832,25 @@ Alpine.data('app', () => ({
   /** The entries the browse view lists: the node's subtree, or every match of a search. */
   shown(): Entry[] {
     const q = this.query.trim();
-    if (!this.nodeKey && !this.facetId && !this.collection && !q) return [];
-    return search(this.scope(), q).filter((e) => this.status === 'all' || e.status === this.status);
+    if (this.tables < 0 || (!this.nodeKey && !this.facetId && !this.collection && !q)) return []; // a table brings words to search
+    const status = this.statusShown();
+    return search(this.scope(), q).filter((e) => status === 'all' || e.status === status);
+  },
+  /** The status listed: the reader's, or what runs where something does; a search looks everywhere. */
+  statusShown(): Status | 'all' { return this.status || (!this.query.trim() && this.scopeCount('live') ? 'live' : 'all'); },
+  setStatus(s: Status | 'all') { this.status = s; this.limit = PAGE; this.$nextTick(() => this.observeThumbs()); },
+  /** The entries drawn as cards, those with a plate, and the lines after them, three to a card's place. */
+  cards(): Entry[] { return this.shown().filter((e) => e.status === 'live').slice(0, this.limit); },
+  rows(): Entry[] {
+    const all = this.shown();
+    const live = all.filter((e) => e.status === 'live').length;
+    return all.filter((e) => e.status !== 'live').slice(0, Math.max(0, this.limit - live) * 3);
+  },
+  left(): number { return this.shown().length - this.cards().length - this.rows().length; },
+  more(all: boolean) {
+    this.limit = all ? Infinity : this.limit + PAGE;
+    limits.set(browseList ?? '', this.limit);
+    this.$nextTick(() => this.observeThumbs());
   },
   /** What the browse view lists before search and status: a facet's entries, or a node's subtree. */
   scope(): Entry[] { return this.facetId ? facetEntries(this.facetId) : under(this.nodeKey); },
@@ -796,7 +861,7 @@ Alpine.data('app', () => ({
   pct(n: TaxNode): number { return Math.round((100 * n.live) / Math.max(1, n.live + n.planned)); },
 
   neighbour(offset: number): Entry {
-    const i = LIVE.findIndex((p) => p.id === this.currentId);
+    const i = LIVE.findIndex((p) => p.id === (this.awaited || this.currentId));
     return LIVE[(Math.max(0, i) + offset + LIVE.length) % LIVE.length];
   },
 
@@ -851,20 +916,43 @@ Alpine.data('app', () => ({
     const p = pick(LIVE.filter((x) => x.id !== this.currentId));
     if (p) this.go(`#/p/${p.id}`);
   },
+  /** The search that is on the page: the top bar's, which a phone opens. */
+  openSearch() {
+    this.searching = true;
+    this.$nextTick(() => document.getElementById('topbar-search')?.focus());
+  },
   onSearch() {
+    this.limit = PAGE;
+    if (this.searching) window.scrollTo({ top: 0 });
     if (this.view !== 'browse') this.go(this.nodeKey ? `#/c/${this.nodeKey}` : '#/');
     this.$nextTick(() => this.observeThumbs());
   },
 
+  /** Shows the page the address names, once its words are here: no text is drawn in English first. */
   route() {
     hashWriter.cancel();
     closeDrawer();
     const r = parseRoute(location.hash);
+    const turn = ++routeTurn;
+    const areas = LANG === 'en' ? [] : routeAreas(r);
+    // a table that comes after the wait still turns the page's texts and the ones Alpine holds
+    for (const area of areas) void loadTexts(area).then(() => { this.tables += 1; });
+    const here = areas.every((x) => wordsHere.has(x));
+    this.waiting = !here;
+    this.awaited = !here && r.view === 'plate' ? r.id : '';
+    if (here) this.show(r);
+    else void wordsOf(areas).then(() => { if (turn === routeTurn) this.show(r); });
+  },
+  show(r: ReturnType<typeof parseRoute>) {
+    this.waiting = false;
+    this.awaited = '';
     // another list opens at its top, however far down the page the link was; Back and Forward come to
     // an entry this page has already marked, and return to the place the reader left
     const list = r.view === 'browse' ? `browse ${r.key} ${r.facet ?? ''} ${!!r.collection}` : '';
     const moved = browseList !== undefined && list !== browseList;
     browseList = list;
+    if (moved) this.limit = limits.get(list) ?? PAGE;
+    if (moved && !this.query.trim()) this.searching = false;
     placeKey = '';
     // a facet is a browse view of its own; every other route leaves it
     this.facetId = r.facet ?? '';
@@ -1083,7 +1171,7 @@ Alpine.data('app', () => ({
       thumbs?.resume();
       this.nodeKey = r.key;
       this.currentId = '';
-      this.status = r.status ?? 'all';
+      this.status = r.status ?? '';
       if (r.key) this.open[r.key.split('/')[0]] = true;
       document.title = r.key ? `${node(r.key)?.title} · algoglyph`
         : r.facet ? `${findFacet(r.facet)?.title} · algoglyph` : r.collection ? 'Collection · algoglyph' : 'algoglyph';
@@ -1290,7 +1378,7 @@ Alpine.data('app', () => ({
       const selected = this.params[d.replaces] === optionValue(d.id);
       return {
         id: d.id, title: d.title, note: d.note ?? '', replaces: d.replaces, ignores: d.ignores ?? [],
-        columns: d.columns.map((c) => `${c.key} (${c.unit === '1' ? 'a pure number' : c.unit})`).join(', '),
+        columns: d.columns.map((c) => ({ key: c.key, unit: c.unit === '1' ? 'a pure number' : c.unit })),
         rows: `${d.rows.min} to ${d.rows.max} rows`,
         accepts: d.accepts.map((f) => f.toUpperCase()).join(' or '),
         formats: [...d.accepts.flatMap((f) => (f === 'csv' ? ['.csv', '.tsv', '.txt', 'text/csv'] : ['.json', 'application/json']))].join(','),
@@ -1519,13 +1607,8 @@ Alpine.data('app', () => ({
     void this.mount();
   },
   save() { stage?.save(`algoglyph-${this.currentId}-${this.seed}`); },
-  fullscreen() {
-    // the canvas and its charts together, so a full-screen plate still shows what it measures
-    const el = document.getElementById('plate-view');
-    if (!el) return;
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void el.requestFullscreen?.();
-  },
+  // the canvas and its charts together, so a full-screen plate still shows what it measures
+  fullscreen() { fullScreen(document.getElementById('plate-view')); },
   async copyLink() {
     hashWriter.cancel();
     if (plateCode && this.view !== 'browse') this.writeHash();
@@ -1624,7 +1707,7 @@ Alpine.data('app', () => ({
   /** The address of the facet's or node's page with its status filter kept, running or as pictures. */
   browseHref(running: boolean): string {
     const q = new URLSearchParams();
-    if (this.status !== 'all') q.set('status', this.status);
+    if (this.status) q.set('status', this.status);
     if (running) q.set('view', 'running');
     const s = q.toString();
     return `#/${this.facetId || `c/${this.nodeKey}`}${s ? `?${s}` : ''}`;
@@ -1669,7 +1752,7 @@ Alpine.data('app', () => ({
     thumbs?.add(id);
   },
   async renderThumb(id: string, signal: AbortSignal) {
-    const p = await loadPlate(id);
+    const [p] = await Promise.all([loadPlate(id), plateTexts(id)]);
     if (!p || signal.aborted) return;
     const { thumbnail } = await stageModule();
     if (signal.aborted) return;
@@ -1681,15 +1764,13 @@ Alpine.data('app', () => ({
   },
 
   key(e: KeyboardEvent) {
-    const t = e.target as HTMLElement | null;
-    if (t && (t.closest('input, select, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey)) return;
+    if (!pageKey(e)) return;
     const k = e.key.toLowerCase();
     if (k === 't') this.toggleTheme();
     else if (k === 'g') this.go('#/collection');
     else if (k === '/') {
       e.preventDefault();
-      const id = window.innerWidth >= 768 ? 'topbar-search' : 'browse-search';
-      document.getElementById(id)?.focus();
+      this.openSearch();
     }
     if (this.view === 'browse' || !plateCode) return;
     if (k === ' ') { e.preventDefault(); this.togglePause(); } else if (k === '.') this.step();
@@ -1707,6 +1788,9 @@ Alpine.data('app', () => ({
 declare global {
   interface Window { Alpine: typeof Alpine }
 }
+
+// what a plate's toolbar leaves out on a phone
+Alpine.data('moreMenu', moreMenu);
 
 // the hero's stage of one card (index.html data-hero-stage), a WingGallery of its own
 Alpine.data('heroStage', () => ({
@@ -1742,7 +1826,12 @@ Alpine.data('wingGallery', () => {
 });
 
 window.Alpine = Alpine;
-Alpine.start();
+if (LANG === 'en') Alpine.start();
+else {
+  // the first page's words come before the app starts: until then its markup is cloaked
+  void import('./core/say-page').then((m) => { m.holdAll(undefined, tellSummaries); loadTexts = m.loadTexts; return wordsOf(routeAreas(parseRoute(location.hash))); })
+    .catch(console.warn).then(() => Alpine.start());
+}
 // the offline service worker (src/sw.ts, docs/ARCHITECTURE.md#offline): production builds only
 if (import.meta.env.PROD) void registerOffline(undefined, BASE);
 // WebMCP (ADR 0016): where the browser offers document.modelContext, every capability is an

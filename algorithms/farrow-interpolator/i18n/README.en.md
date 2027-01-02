@@ -31,6 +31,13 @@ For sample n the delay is cut into whole samples and a `part` from 0 to just und
 3. Let four fixed filters give the coefficients of the cubic through them.
 4. Read the cubic at the part, by Horner's rule.
 
+```math
+y = \bigl( (c_3 p + c_2)\,p + c_1 \bigr)\,p + c_0
+```
+
+The value y is the cubic at the part p: start with the highest coefficient, and three times multiply by
+p and add the next one.
+
 ## Assumptions
 
 - samples holds 1 to 4096 numbers within ±1e6.

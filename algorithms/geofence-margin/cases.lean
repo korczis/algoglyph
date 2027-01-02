@@ -4,7 +4,8 @@ import algorithms.«geofence-margin».algorithm
 # Geofence margin, the side of each reference case stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/geofence-margin/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `answersAt_sound` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_between_outline_and_hole`: Answers (222.39) 0.204 15 10 "inside"

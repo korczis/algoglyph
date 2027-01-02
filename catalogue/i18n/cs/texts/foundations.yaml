@@ -1,0 +1,136 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - Infix
+  - Postfix
+texts:
+  "naive": "naivně"
+  "memo": "s pamětí"
+  "matrices n": "matice n"
+  "row": "řádek"
+  Slots in the ring: Míst v kruhu
+  Arrival chance per tick: Pravděpodobnost příchodu za takt
+  Service chance per tick: Pravděpodobnost obsluhy za takt
+  "inner hand: head (read) · outer hand: tail (write)": "vnitřní ručička: hlava (čtení) · vnější ručička: konec (zápis)"
+  Enqueued: Zařazeno
+  Dequeued: Odebráno
+  Refused (ring full): Odmítnuto (kruh je plný)
+  Polls on an empty ring: Dotazy na prázdný kruh
+  Laps of the tail: Oběhy konce
+  Occupancy of the ring: Obsazenost kruhu
+  tick: takt
+  items queued: položek ve frontě
+  Items queued: Položky ve frontě
+  Intervals: Intervaly
+  Order of arrival (a seed): Pořadí příchodu (semínko)
+  Leave a gap (0 or 1): Nechat mezeru (0 nebo 1)
+  "reach {0}: covered": "dosah {0}: pokryto"
+  reach {0}: dosah {0}
+  Arrival: Příchod
+  Against the reach: Vůči dosahu
+  it ends within [{0}, {1}]: končí uvnitř [{0}, {1}]
+  it starts within the prefix and moves the reach from {0} to {1}: začíná v pokryté části a posouvá dosah z {0} na {1}
+  it starts past {0} and waits: začíná za {0} a čeká
+  Absorbed: Pohlceno
+  Waiting: Čeká
+  Covers [0, 100]: Pokrývá [0, 100]
+  not yet: zatím ne
+  "The window [0, 100]: the covered prefix on top, one row per arrival (light: waiting)": "Okno [0, 100]: nahoře pokrytá část, pod ní řádek za každý příchod (světlý: čeká)"
+  The reach and the waiting list, arrival by arrival: Dosah a seznam čekajících po jednotlivých příchodech
+  arrival: příchod
+  reach / intervals waiting: dosah / čekající intervaly
+  reach: dosah
+  waiting: čekající
+  Does a union of intervals cover a window: Pokrývá sjednocení intervalů okno?
+  Prefix sums: Prefixové součty
+  People (N): Lidí (N)
+  Every M-th leaves: Odchází každý M-tý
+  Start again when done: Po skončení začít znovu
+  survives: přežil
+  still in the circle: ještě v kruhu
+  Still in the circle: Ještě v kruhu
+  Removed: Odešli
+  Links followed: Prošlé odkazy
+  Last removed: Poslední odešel
+  Survivor: Přeživší
+  Heap's method (any pair): Heapova metoda (libovolná dvojice)
+  Johnson–Trotter (neighbours only): Johnsonova–Trotterova (jen sousedé)
+  Permutations: Permutace
+  Distinct so far: Různých dosud
+  Exchanges: Výměny
+  Of them between neighbours: Z toho mezi sousedy
+  Widest exchange (positions apart): Nejširší výměna (vzdálenost pozic)
+  Height of the longest mark: Výška nejdelší rysky
+  Drawing order: Pořadí kreslení
+  "Recursive: left half, mark, right half": "Rekurzivně: levá půle, ryska, pravá půle"
+  "Recursive: mark, then both halves": "Rekurzivně: ryska, pak obě půle"
+  "Bottom-up: all short marks first": "Zdola nahoru: nejdřív všechny krátké rysky"
+  Marks drawn: Nakreslené rysky
+  Calls made in all: Volání celkem
+  Calls made so far: Volání dosud
+  Recursion depth now: Hloubka rekurze teď
+  Deepest recursion seen: Největší hloubka rekurze
+  Height being drawn: Kreslená výška
+  Discs: Kotouče
+  "{0} / {1} moves": "{0} / {1} {1?tah|tahy|tahů|tahu}"
+  Moves made: Provedené tahy
+  Disc in the air: Kotouč ve vzduchu
+  "{0} (peg {1} → {2})": "{0} (kolík {1} → {2})"
+  Recursion depth of this move: Hloubka rekurze tohoto tahu
+  Moves of the smallest disc: Tahy nejmenšího kotouče
+  Moves of the largest disc: Tahy největšího kotouče
+  Deepest call so far: Nejhlubší volání dosud
+  Naive calls: Naivní volání
+  Naive recomputations: Naivní opakované výpočty
+  Memoised calls: Volání s memoizací
+  Memo hits (reused): Zásahy v paměti (znovu použito)
+  Table cells computed: Spočtené buňky tabulky
+  Naive recursion: Naivní rekurze
+  Memoised: S memoizací
+  "{0} items (weight/value) {1}, capacity {2}": položek {0} (váha/hodnota) {1}, kapacita {2}
+  best value {0}, items {1}: nejlepší hodnota {0}, položky {1}
+  Capacity per item: Kapacita na položku
+  "Capacity W = round(c n), at least 4: the table has (n + 1)(W + 1) cells.": "Kapacita W = round(c n), nejméně 4: tabulka má (n + 1)(W + 1) buněk."
+  items n (capacity grows with n): položek n (kapacita roste s n)
+  the input must be an object {weights, values, capacity}: vstup musí být objekt {weights, values, capacity}
+  weights must be 1 to {0} positive integers: weights musí být 1 až {0} kladných celých čísel
+  values must list one non-negative number per weight: values musí mít pro každou váhu jedno nezáporné číslo
+  "capacity must be a non-negative integer with (capacity + 1)(items + 1) at most {0} cells": "capacity musí být nezáporné celé číslo a (kapacita + 1)(položky + 1) nejvýš {0} {0?buňka|buňky|buněk|buňky}"
+  Length of a: Délka a
+  string length n: délka řetězce n
+  "length {0}: {1}": "délka {0}: {1}"
+  Matrices: Matice
+  dimensions {0}: rozměry {0}
+  "{0} multiplications: {1}": "{0} násobení: {1}"
+  Board size: Velikost šachovnice
+  Positions tried: Vyzkoušené pozice
+  Queens placed: Umístěné dámy
+  Backtracks (queens taken back): Návraty (vzaté dámy)
+  Solutions found: Nalezená řešení
+  Search effort by row: Námaha hledání po řádcích
+  Backtracks: Návraty
+  "{0} x {1} board": šachovnice {0} × {1}
+  "{0} solutions": "{0} řešení"
+  "frequencies of keys 0 .. {0}: {1}": "četnosti klíčů 0 .. {0}: {1}"
+  weighted cost {0}, {1} comparisons per search on average, root key {2}: vážená cena {0}, průměrně {1} porovnání na hledání, kořenový klíč {2}
+  Stack pushes and pops: Vložení a výběry zásobníku
+  Precedence comparisons: Porovnání priorit
+  Operator stack: Zásobník operátorů
+  operand {0} goes to the output: operand {0} jde na výstup
+  "close: pop back to the matching parenthesis": "závorka: vybírej až k jejímu protějšku"
+  "{0} binds at least as tightly as {1}: pop it": "{0} váže alespoň tak těsně jako {1}: vyber ho"
+  "input read: pop what remains": "vstup přečten: vyber, co zbývá"
+  Arithmetic operations: Aritmetické operace
+  Stack depth: Hloubka zásobníku
+  values on the stack: hodnot na zásobníku
+  Value stack: Zásobník hodnot
+  level order: po patrech
+  Find: Najít
+  Plain (rank = height): Prosté (hodnost = výška)
+  With path compression: S kompresí cest
+  Compression flattens paths; a rank then only bounds the height from above.: Komprese cesty zplošťuje; hodnost pak výšku omezuje jen shora.

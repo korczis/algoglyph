@@ -4,7 +4,8 @@ import algorithms.«binary-search».algorithm
 # Binary search, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/binary-search/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_empty_list`: (search ([] : List Int).toArray 5 0 ([] : List Int).length).isSome = false ∧ probes ([] : List Int).toArray 5 0 ([] : List Int).length = 0

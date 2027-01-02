@@ -134,7 +134,7 @@ Mez počítá srovnání a zápisy do pole. Průchod p porovná n − p dvojic, 
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/bubble-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každý průchod: kde končí jeho okno, jeho srovnání a výměny a klíč, který usadí. Potom přesuň jedničku na konec jinak seřazeného seznamu, `[2, 3, 4, 5, 6, 7, 8, 1]`, a sleduj, jak každý průchod vymění právě jednou.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/bubble-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každý průchod: kde končí jeho okno, jeho srovnání a výměny a klíč, který usadí. Potom přesuň jedničku na konec jinak seřazeného seznamu, `[2, 3, 4, 5, 6, 7, 8, 1]`, a sleduj, jak každý průchod vymění právě jednou.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -146,7 +146,7 @@ Nech žáky napsat pod každý klíč, kolik větších klíčů stojí před n�
 
 ## accessibility
 
-Obrázek kreslí jeden řádek na průchod: světle jantarové pásmo nad oknem, které průchod prošel, zelenou značku na konci okna, kam průchod usadil svůj největší klíč, a šedé pásmo nad klíči, které už jsou usazené. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo průchodu, jeho okno, srovnání, výměny a usazený klíč slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na průchod: světle jantarové pásmo nad oknem, které průchod prošel, zelenou značku na konci okna, kam průchod usadil svůj největší klíč, a šedé pásmo nad klíči, které už jsou usazené. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo průchodu, jeho okno, srovnání, výměny a usazený klíč slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Krok se ovládá šipkami.
 
 ## objective.sorted-one-pass
 

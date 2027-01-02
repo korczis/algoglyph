@@ -1,0 +1,305 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  "{0} of 3": "{0} ze 3"
+  "refused, {0}": "odmítnuto, {0}"
+  "0 is an arm punch: the hips and trunk only follow what the arm does to them.": "0 je úder paží: boky a trup jen následují, co s nimi dělá paže."
+  1.3 is an attempt that takes 30 % longer.: 1,3 je pokus, který trvá o 30 % déle.
+  1000 frames a second: 1000 snímků za sekundu
+  120 frames a second: 120 snímků za sekundu
+  240 frames a second: 240 snímků za sekundu
+  30 frames a second: 30 snímků za sekundu
+  60 frames a second: 60 snímků za sekundu
+  A drawn arm: Nakreslená paže
+  A round 5 kg for a head the neck does not brace; 30 kg for a heavy bag.: Zhruba 5 kg pro hlavu, kterou krk nezpevní; 30 kg pro těžký pytel.
+  All at once: Všechno najednou
+  Angle in the picture: Úhel v obraze
+  Angle sum: Součet úhlů
+  Arm: Paže
+  Arm turned from the camera (°): Natočení paže od kamery (°)
+  Attempt’s length against the template’s: Délka pokusu proti vzoru
+  "Below 1 the attempt stops short of the template’s lockout: an error of form, not of tempo.": "Pod 1 se pokus zastaví před plným propnutím vzoru: chyba provedení, ne tempa."
+  Bias: Vychýlení
+  Camera frame rate: Snímková frekvence kamery
+  Camera’s force estimate: Odhad síly z kamery
+  Coefficient of restitution: Koeficient restituce
+  Contact stiffness (kN/m): Tuhost kontaktu (kN/m)
+  Contact time: Doba kontaktu
+  Count delay after the bottom: Zpoždění počítání za spodní polohou
+  DTW cost per step: Cena DTW na krok
+  DTW path: Cesta DTW
+  Delay from one joint to the next (ms): Zpoždění mezi klouby (ms)
+  Detector latency, back-dated: Zpoždění detektoru, zpětně datované
+  Detector latency, firing: Zpoždění detektoru, okamžik sepnutí
+  Detector off line (m/s): Vypínací hranice detektoru (m/s)
+  Detector on line (m/s): Spínací hranice detektoru (m/s)
+  Distance between attempt and template as the warp grows: Vzdálenost pokusu a vzoru, jak roste zkreslení času
+  Draw in front: Kreslit vpředu
+  EMA weight, alpha: Váha EMA, alfa
+  EMA, alpha 0.1 to 1: EMA, alfa 0,1 až 1
+  Each sample moves the average this fraction of the way; 1 is no smoothing.: Každý vzorek posune průměr o tento díl cesty; 1 znamená žádné vyhlazení.
+  Each sample moves the smoothed angle this fraction of the way; 1 is no smoothing.: Každý vzorek posune vyhlazený úhel o tento díl cesty; 1 znamená žádné vyhlazení.
+  Effective mass of the fist (kg): Efektivní hmotnost pěsti (kg)
+  Elbow angle (°): Úhel v lokti (°)
+  End-point x: Koncový bod x
+  End-point y: Koncový bod y
+  Energy balance, work − kinetic energy: Energetická bilance, práce − kinetická energie
+  Energy the contact takes: Energie pohlcená kontaktem
+  Extension reached (share of the template’s): Dosažené propnutí (podíl vzoru)
+  False firings: Falešná sepnutí
+  Fastest turn of each segment: Nejrychlejší otáčení každého segmentu
+  Fist speed at contact (m/s): Rychlost pěsti při kontaktu (m/s)
+  Fist speed at lockout: Rychlost pěsti při propnutí
+  Fist speed at lockout against the delay between joints: Rychlost pěsti při propnutí podle zpoždění mezi klouby
+  Forearm (cm): Předloktí (cm)
+  Forearm in the picture (px): Předloktí v obraze (px)
+  Frame for frame, after resampling: Snímek po snímku, po převzorkování
+  Frames a second: Snímků za sekundu
+  Frames lost: Ztracené snímky
+  Frames lost (%): Ztracené snímky (%)
+  Frames read: Přečtené snímky
+  Full repetitions done: Provedená plná opakování
+  Gain from the timing: Zisk z načasování
+  Hick intercept fitted − true: Hickův průsečík, proložený − skutečný
+  Hick intercept fitted, back-dated: Proložený Hickův průsečík, zpětně datovaný
+  Hick intercept fitted, firing: Proložený Hickův průsečík, okamžik sepnutí
+  Hick intercept, a (ms): Hickův průsečík, a (ms)
+  Hick slope (ms a bit): Hickova směrnice (ms na bit)
+  Hick slope fitted: Proložená Hickova směrnice
+  Hip and trunk drive (% of their torque): Pohon boků a trupu (% jejich momentu)
+  How far from the diagonal the alignment may stray; 60 leaves it free.: Jak daleko od diagonály se smí přiřazení odchýlit; 60 je bez omezení.
+  How hard the filter believes the wrist may accelerate; higher follows faster and smooths less.: Jak velké zrychlení zápěstí filtr připouští; vyšší hodnota sleduje rychleji a vyhlazuje méně.
+  How late the detector reads the punch’s start, against its on line: O kolik později detektor pozná začátek úderu, podle jeho spínací hranice
+  How long after one joint’s muscle switches on the next one does. 0 is everything at once.: Jak dlouho po sepnutí svalu jednoho kloubu sepne další. 0 je všechno najednou.
+  How much longer each doubling of the choices, counted as log2(N + 1), makes the reaction.: O kolik prodlouží reakci každé zdvojnásobení počtu voleb, počítané jako log2(N + 1).
+  Jabs measured: Změřené direkty
+  Kalman filter: Kalmanův filtr
+  Kalman process noise, log₁₀ q (cm²/s³): Procesní šum Kalmanova filtru, log₁₀ q (cm²/s³)
+  Kalman, q 10² to 10⁷: Kalman, q 10² až 10⁷
+  Lag against jitter kept, each filter’s setting swept: Zpoždění proti zbylému chvění při různých nastaveních filtrů
+  Landmark noise (cm): Šum značek (cm)
+  Landmark noise (px): Šum značek (px)
+  Lost frames come in bursts of five and repeat the last angle reported.: Snímky se ztrácejí v dávkách po pěti a opakují poslední hlášený úhel.
+  Lower line, the bottom (°): Spodní hranice, dolní poloha (°)
+  Lowest score: Nejnižší skóre
+  Mean measured: Naměřený průměr
+  Momentum the fist brings: Hybnost, kterou pěst přináší
+  Moving average (EMA): Klouzavý průměr (EMA)
+  Naive count: Naivní počet
+  Naive extra counts: Opakování naivně napočítaná navíc
+  Neighbours peaking in order: Sousedé s vrcholem ve správném pořadí
+  Nobody in the picture: V obraze nikdo není
+  Noise on the angle (°): Šum úhlu (°)
+  Noise on the attempt (°): Šum pokusu (°)
+  Noise on the wrist speed (m/s): Šum rychlosti zápěstí (m/s)
+  "Not sure of the arm: score {0}, under {1}": "Paže není jistá: skóre {0}, pod {1}"
+  Olympic boxers’ punches measured 9.14 m/s on average, with a standard deviation of 2.06 (Walilko and colleagues).: Údery olympijských boxerů měly v měření průměrně 9,14 m/s se směrodatnou odchylkou 2,06 (Walilko a spolupracovníci).
+  One Euro cutoff at rest, min_cutoff (Hz): Klidová mezní frekvence One Euro, min_cutoff (Hz)
+  One Euro filter: Filtr One Euro
+  One Euro speed coefficient, beta (Hz per cm/s): Rychlostní koeficient One Euro, beta (Hz na cm/s)
+  One Euro, beta 0 to 0.16: One Euro, beta 0 až 0,16
+  Or drag on the arm. 180° is a straight arm.: Nebo táhněte za paži. 180° je propnutá paže.
+  Partial repetitions flagged: Označená neúplná opakování
+  Path length: Délka cesty
+  Peak force: Největší síla
+  Peak force and what a camera reads of it, against the contact’s stiffness: Největší síla a co z ní přečte kamera, podle tuhosti kontaktu
+  Peak wrist speed: Největší rychlost zápěstí
+  Punch extension time (ms): Doba natažení úderu (ms)
+  Punches missed: Přehlédnuté údery
+  Raw samples: Surové vzorky
+  Reach: Dosah
+  Reach against the elbow’s angle: Dosah podle úhlu v lokti
+  Reach bounds: Meze dosahu
+  Reading the first frame: Čte se první snímek
+  Repetitions counted against the noise on the angle: Napočítaná opakování podle šumu úhlu
+  Sakoe–Chiba band radius (frames): Poloměr pásu Sakoe–Chiba (snímky)
+  Schmitt trigger: Schmittův klopný obvod
+  Schmitt trigger count: Počet Schmittova klopného obvodu
+  Shallow repetitions done: Provedená mělká opakování
+  Shoulder angle (°): Úhel v rameni (°)
+  Single line of the naive counter (°): Jediná hranice naivního počítadla (°)
+  Smoothing weight, EMA alpha: Váha vyhlazení, alfa EMA
+  Spread from trial to trial (ms): Rozptyl mezi pokusy (ms)
+  Spread of the angle read, against the elbow’s angle: Rozptyl přečteného úhlu podle úhlu v lokti
+  Spread, measured: Rozptyl, naměřený
+  Spread, predicted: Rozptyl, předpovězený
+  Target mass (kg): Hmotnost cíle (kg)
+  Target peak acceleration: Největší zrychlení cíle
+  Target speed after: Rychlost cíle po úderu
+  "The One Euro kernel refused: {0}": "Jádro One Euro odmítlo: {0}"
+  "The angle is the picture’s, not the joint’s: an arm turned from the camera reads another angle. It is not a medical measurement.": "Je to úhel v obraze, ne v kloubu: paže odvrácená od kamery dává jiný úhel. Není to lékařské měření."
+  The angle must reach this line before the way up counts. Or drag it on the strip.: Teprve když úhel dosáhne této hranice, počítá se cesta nahoru. Nebo ji táhněte v pásu.
+  "The arm’s plane turned about the picture’s vertical axis: the camera sees it foreshortened.": "Rovina paže natočená kolem svislé osy obrazu: kamera ji vidí zkrácenou."
+  "The attempt’s time runs as s^(1 + warp): 0 is an even tempo.": "Čas pokusu běží jako s^(1 + zkreslení): 0 je rovnoměrné tempo."
+  The detector fires when the speed reaches this line. Or drag it on the strip.: Detektor sepne, když rychlost dosáhne této hranice. Nebo ji táhněte v pásu.
+  The detector re-arms below this line, and back-dates a firing to the last frame under it.: Pod touto hranicí se detektor znovu připraví a sepnutí datuje zpět na poslední snímek pod ní.
+  "The fist and the share of the body that moves with it. Measured at 2.9 kg with a standard deviation of 2.0: a camera cannot see it.": "Pěst a část těla, která se hýbe s ní. Naměřeno 2,9 kg se směrodatnou odchylkou 2,0: kamera to vidět nemůže."
+  The forearm’s turn from the upper arm’s line; 0° is a straight arm. Or drag the forearm or the wrist.: Natočení předloktí od přímky nadloktí; 0° je propnutá paže. Nebo táhněte za předloktí či zápěstí.
+  The glove’s padding and the tissue in series; a bare fist on bone is stiffer.: Výplň rukavice a tkáň za sebou; holá pěst na kost je tužší.
+  The naive counter counts every fall through this one line.: Naivní počítadlo počítá každý pokles přes tuto jednu hranici.
+  The share of the closing speed that comes back as separating speed; 1 loses no energy.: Podíl rychlosti sbližování, který se vrátí jako rychlost vzdalování; 1 neztrácí žádnou energii.
+  The standard deviation of each landmark, in x and in y.: Směrodatná odchylka každé značky, v x i v y.
+  The standard deviation of the wrist’s tracked position.: Směrodatná odchylka sledované polohy zápěstí.
+  The trigger counts a repetition when the angle comes back up to this line. Or drag it on the strip.: Obvod započítá opakování, když se úhel vrátí nahoru k této hranici. Nebo ji táhněte v pásu.
+  The upper arm’s direction from straight ahead; 90° points up. Or drag the upper arm.: Směr nadloktí od přímého směru vpřed; 90° míří nahoru. Nebo táhněte za nadloktí.
+  The wrist travels 0.5 m in this time on a minimum-jerk profile; a slower punch peaks lower.: Zápěstí za tuto dobu urazí 0,5 m po profilu s nejmenším škubnutím; pomalejší úder má nižší vrchol.
+  Time to lockout: Čas do propnutí
+  Trials: Pokusy
+  Two shallow repetitions in the set: Dvě mělká opakování v sérii
+  Upper arm (cm): Nadloktí (cm)
+  Upper arm in the picture (px): Nadloktí v obraze (px)
+  Upper line, arms locked out (°): Horní hranice, paže propnuté (°)
+  Warp recovered, mean error: Obnovené zkreslení, průměrná chyba
+  Warp strength (slow start, quick finish): Síla zkreslení (pomalý začátek, rychlý konec)
+  Where the line meets zero bits. A single cue is one bit, so the simple reaction is a + b.: Kde přímka protíná nula bitů. Jediný podnět je jeden bit, takže prostá reakce je a + b.
+  Which joint starts: Který kloub začíná
+  Widest hip–shoulder separation: Největší natočení boků proti ramenům
+  Work by each muscle: Práce jednotlivých svalů
+  Work by hip and trunk muscles: Práce svalů boků a trupu
+  Work by the range stops: Práce dorazů rozsahu
+  Work done by the joints: Práce vykonaná klouby
+  Wrist moved by 1° at the elbow: Posun zápěstí při 1° v lokti
+  Wrist moved by 1° at the shoulder: Posun zápěstí při 1° v rameni
+  Your arm, by camera: Vaše paže z kamery
+  "Your arm: press “Use your camera”. Nothing is downloaded and no camera is asked for before that.": "Vaše paže: stiskněte „Použít kameru“. Předtím se nic nestahuje a o kameru se nežádá."
+  "accumulated cost: attempt frame → , template frame ↑": "nasčítaná cena: snímek pokusu → , snímek vzoru ↑"
+  all at once: vše najednou
+  angle counted: počítaný úhel
+  angles read, frame by frame: přečtené úhly, snímek po snímku
+  angular speed of each segment (rad/s): úhlová rychlost každého segmentu (rad/s)
+  any shoulder angle: libovolný úhel v rameni
+  area = impulse {0} N·s: plocha = impulz {0} N·s
+  attempt: pokus
+  attempt, {0} frames: pokus, snímků {0}
+  back-dated to the off line: zpětně datováno k vypínací hranici
+  band edge: okraj pásu
+  camera frames and estimate: snímky kamery a odhad
+  camera samples: vzorky z kamery
+  "camera: {0} N": "kamera: {0} N"
+  camera’s estimate: odhad z kamery
+  cue: podnět
+  delay from one joint to the next (ms): zpoždění mezi klouby (ms)
+  down {0}°: dole {0}°
+  dynamic time warping, per step: dynamické borcení času, na krok
+  elbow angle (°): úhel v lokti (°)
+  elbow angle, as the camera reports it: úhel v lokti, jak ho hlásí kamera
+  elbow first (distal to proximal): loket první (od konce k tělu)
+  elbow first, hips last (distal to proximal): loket první, boky poslední (od konce k tělu)
+  every filter: všechny filtry
+  facing the camera: čelem ke kameře
+  firing: sepnutí
+  firing (on line crossed): sepnutí (překročena spínací hranice)
+  firing +{0} ms, back-dated +{1} ms: sepnutí +{0} ms, zpětně datováno +{1} ms
+  firing +{0} ms, back-dated {1} ms: sepnutí +{0} ms, zpětně datováno {1} ms
+  firing {0} ms, back-dated +{1} ms: sepnutí {0} ms, zpětně datováno +{1} ms
+  firing {0} ms, back-dated {1} ms: sepnutí {0} ms, zpětně datováno {1} ms
+  fist: pěst
+  fist speed (m/s): rychlost pěsti (m/s)
+  fist speed at lockout (m/s): rychlost pěsti při propnutí (m/s)
+  fist {0} kg: pěst {0} kg
+  force (N): síla (N)
+  force between fist and target (N): síla mezi pěstí a cílem (N)
+  forearm and its share: předloktí a jeho podíl
+  frame for frame, after resampling: snímek po snímku, po převzorkování
+  full repetitions done: provedená plná opakování
+  hips first (proximal to distal): boky první (od těla ke konci)
+  hips first, fist last (proximal to distal): boky první, pěst poslední (od těla ke konci)
+  hysteresis band: pásmo hystereze
+  impulse (area): impulz (plocha)
+  impulse × frame rate (the camera’s ceiling): impulz × snímková frekvence (strop kamery)
+  jitter kept at rest (%): zbylé chvění v klidu (%)
+  lag at half extension (ms): zpoždění v polovině natažení (ms)
+  lag undefined, it passes half extension in {0} of {1} jabs: zpoždění není určené, polovinou natažení projde v {0} z {1} direktů
+  landmarks: značky
+  line fitted to firings: přímka proložená sepnutími
+  mean difference (°): průměrný rozdíl (°)
+  mean read: průměrné čtení
+  measured, 600 frames each: naměřeno, po 600 snímcích
+  "missed: the speed never reached the on line": "přehlédnuto: rychlost nedosáhla spínací hranice"
+  ms (true {0}): ms (skutečnost {0})
+  ms a bit (true {0}): ms na bit (skutečnost {0})
+  ms after the true start: ms po skutečném začátku
+  naive count: naivní počet
+  naive {0}°: naivní {0}°
+  noise (°): šum (°)
+  off line, back-dated fit: vypínací hranice, proložení se zpětným datováním
+  off {0}: vypne {0}
+  on line (m/s): spínací hranice (m/s)
+  on {0}: sepne {0}
+  one line (naive): jedna hranice (naivní)
+  one pose at the angles the controls set, redrawn as they change; the wrist’s trace grows only as the reader moves a joint: jeden postoj při úhlech z ovládání, překreslený při každé změně; stopa zápěstí roste jen tehdy, když čtenář pohne kloubem
+  onset: začátek
+  peak force (simulated): největší síla (simulovaná)
+  peak {0} N: nejvíc {0} N
+  predicted spread: předpovězený rozptyl
+  predicted, first order: předpověď prvního řádu
+  raw: surové
+  reach (cm): dosah (cm)
+  reach bounds: meze dosahu
+  reaction (ms) against log2(N + 1): reakce (ms) podle log2(N + 1)
+  repetitions counted: napočítaná opakování
+  seen from above: pohled shora
+  "slow motion: {0} ms around the contact": "zpomaleně: {0} ms kolem kontaktu"
+  speeds (m/s): rychlosti (m/s)
+  spread (°): rozptyl (°)
+  stiffness (kN/m): tuhost (kN/m)
+  target {0} kg: cíl {0} kg
+  template frames: snímky vzoru
+  template {0}, attempt {1}: vzor {0}, pokus {1}
+  template, {0} frames: vzor, snímků {0}
+  the Kalman filter: Kalmanův filtr
+  the One Euro filter: filtr One Euro
+  the angle, last {0} s: úhel, posledních {0} s
+  the elbow’s angle: úhel v lokti
+  the moving average: klouzavý průměr
+  this pose: tento postoj
+  "trial {0}: {1} choice, {2} bits": "pokus {0}: {1} volba, bitů {2}"
+  "trial {0}: {1} choices, {2} bits": "pokus {0}: voleb {1}, bitů {2}"
+  trigger count: počet klopného obvodu
+  true angle: skutečný úhel
+  true start, true Hick line: skutečný začátek, skutečná Hickova přímka
+  true warp: skutečné zkreslení
+  truth: skutečnost
+  turned {0}° from the camera: odvráceno {0}° od kamery
+  two lines (Schmitt trigger): dvě hranice (Schmittův klopný obvod)
+  up {0}°: nahoře {0}°
+  upper arm: nadloktí
+  upper arm and its share: nadloktí a jeho podíl
+  waiting for the arms to lock out: čeká se, až se paže propnou
+  warp strength: síla zkreslení
+  wrist forward (cm): zápěstí vpřed (cm)
+  wrist speed the camera reports (m/s): rychlost zápěstí, jak ji hlásí kamera (m/s)
+  wrist speed, frame to frame (cm/s): rychlost zápěstí mezi snímky (cm/s)
+  wrist’s trace: stopa zápěstí
+  your arm, as in a mirror: vaše paže jako v zrcadle
+  your arm, live: vaše paže, živě
+  "{0} % jitter kept": zbylé chvění {0} %
+  "{0} % of peak speed": "{0} % největší rychlosti"
+  "{0} (no angle under {1})": "{0} (žádný úhel pod {1})"
+  "{0} J (closed form {1} J)": "{0} J (uzavřený tvar {1} J)"
+  "{0} J, {1} % of the work": "{0} J, {1} % práce"
+  "{0} N (undamped closed form {1} N)": "{0} N (uzavřený tvar bez tlumení {1} N)"
+  "{0} N, {1} % of the peak": "{0} N, {1} % největší síly"
+  "{0} N·s (closed form {1} N·s)": "{0} N·s (uzavřený tvar {1} N·s)"
+  "{0} m/s so far": zatím {0} m/s
+  "{0} ms (closed form {1} ms)": "{0} ms (uzavřený tvar {1} ms)"
+  "{0} ms lag": zpoždění {0} ms
+  "{0} ms · fist {1} m/s": "{0} ms · pěst {1} m/s"
+  "{0} ms, {1} of {2} steps": "{0} ms, kroků {1} z {2}"
+  "{0} of {1} steps": kroků {0} z {1}
+  "{0} to {1} cm": "{0} až {1} cm"
+  "{0} wrist positions": "poloh zápěstí: {0}"
+  — jitter kept: — zbylé chvění
+  — of peak speed: — největší rychlosti
+  ≤ {0}° down · ≥ {1}° up, count: ≤ {0}° dole · ≥ {1}° nahoře, počítá se
+  "≥ {0}°: count": "≥ {0}°: počítá se"
+  your {0}: vaše {0}
+same:
+  - EMA
+  - Kalman
+  - One Euro
+  - x = {0}·cos {1}° + {2}·cos {3}° = {4} cm
+  - y = {0}·sin {1}° + {2}·sin {3}° = {4} cm

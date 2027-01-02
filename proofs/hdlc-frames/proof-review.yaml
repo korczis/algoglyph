@@ -1,0 +1,40 @@
+# An independent reading of proof.lean (rule project.lean-proofs-are-reviewed).
+proof: 0ed549a6ed0fa28394c717db91dc8581e97a54500e02f621d95f1fca018af64b
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2027-01-01'
+verdict: STRONG
+says: >-
+  Of any payloads of the least length or longer, sent one behind the other, the receiver gives exactly those
+  in their order: through the check, the bytes, the stuffing and the flags. A new receiver needs two flags to
+  begin, at either level and with the two tones exchanged. After seven ones it stays closed until a flag. The
+  reading before this one called the proof WEAK, because the last of these was said and not proved and the
+  check was left out; both are proved now.
+open:
+  - point: >-
+      `payloads` starts from a receiver behind a flag and `start_up` from a new one. That the two together make
+      one theorem about a new receiver is not stated.
+    why: >-
+      True. `start_up` gives the same frames behind at most one empty piece, and `empty_refused` says what
+      becomes of that piece; the step between them is not written out.
+  - point: The model has no greatest length, and no count of damaged frames.
+    why: True, and the header says so. The Rust tests hold a frame that is too long, one that is too short and one damaged bit.
+  - point: >-
+      The sender's model is one stream with shared flags. `levels` begins every call at the same level and puts
+      as many flags before a frame as it is asked for.
+    why: >-
+      True. Two calls in a row are two streams, and `start_up` is what covers the second: two flags are enough
+      whatever the level was before.
+  - point: The program packs the bits into bytes as they come. The model packs them when the flag closes the frame.
+    why: True; that the two agree has no theorem. The Rust tests send every byte value through the program's own way.
+  - point: >-
+      `cut_anywhere` is about the bits. That a cut in the levels changes nothing, with the level before the cut
+      kept, is not stated.
+    why: True. The Rust tests cut the levels into pieces of 1 and of 7.
+  - point: >-
+      A Rust test said by its name that one wrong bit never gives a wrong frame. It holds for the frame it
+      sends and is no theorem. Fifteen zero bytes, then 8D 3C 66: one wrong level makes the last byte a flag, and what stands
+      before it is a whole frame with a right check.
+    why: >-
+      True. That test now says what it sends, and `a_wrong_bit_that_makes_a_flag_can_end_a_frame_early` runs
+      this case. The header says nothing is proved of a bit received wrong.

@@ -25,7 +25,7 @@ translates:
   param.day: "sha256:d9cd076939e5c7ac"
   param.year: "sha256:6a7b5910544c44ed"
   motivation: "sha256:5f6a4a3ae8237eea"
-  steps: "sha256:000d613d3f201fec"
+  steps: "sha256:44e6e752c8149dd2"
   complexity-interpretation: "sha256:54dee6d54e56e454"
   experiment: "sha256:0b8bf29eecb9f3a3"
   teaching: "sha256:74eb7ec259d31d45"
@@ -118,10 +118,23 @@ tabulky let. Na tomto převodu běží přísné okamžiky UTC projektu Grand Fi
 
 1. Posuň rok tak, aby začínal 1. března: leden a únor patří k roku předchozímu, takže přestupný den je posledním dnem svého roku.
 2. Najdi éru, posunutý rok dělený 400 a zaokrouhlený dolů, a rok éry, 0 až 399.
-3. Najdi den březnového roku z pevného posunu měsíce, `⌊(153·mp + 2) / 5⌋`, plus den, minus jedna.
-4. Najdi den éry: 365 dní za rok, přestupný den každé 4 roky, žádný každých 100: `365·yoe + ⌊yoe/4⌋ − ⌊yoe/100⌋ + doy`.
-5. Číslo dne je `146097·era + doe − 719468`: odečtou se dny od 0000-03-01 do 1970-01-01.
-6. Zpět: rozděl číslo dne na éry, ze dne éry odeber přestupné dny éry a vyděl 365, tím dostaneš rok; měsíc pak přečti ze dne roku inverzní přímkou `⌊(5·doy + 2) / 153⌋`.
+3. Najdi den březnového roku z pevného posunu měsíce plus den, minus jedna.
+4. Najdi den éry: 365 dní za rok, přestupný den každé 4 roky, žádný každých 100.
+5. Číslo dne jsou dny všech předchozích ér plus den éry; odečtou se dny od 0000-03-01 do 1970-01-01.
+6. Zpět: rozděl číslo dne na éry, ze dne éry odeber přestupné dny éry a vyděl 365, tím dostaneš rok; měsíc pak přečti ze dne roku inverzní přímkou.
+
+```math
+t = \left\lfloor \frac{153m + 2}{5} \right\rfloor + d - 1, \qquad u = 365y + \left\lfloor \frac{y}{4} \right\rfloor - \left\lfloor \frac{y}{100} \right\rfloor + t, \qquad N = 146097g + u - 719468
+```
+
+S měsícem m počítaným od března jako 0 a dnem d je t den březnového roku. S rokem éry y je u den éry a s
+érou g je N číslo dne.
+
+```math
+m = \left\lfloor \frac{5t + 2}{153} \right\rfloor
+```
+
+Na cestě zpět dá táž přímka, obrácená, měsíc ze dne březnového roku.
 
 ## complexity-interpretation
 
@@ -131,7 +144,7 @@ Mez roku, milion oběma směry, jen drží každý mezivýsledek hluboko uvnitř
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/civil-days), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/civil-days), zvol **Krok** a spusť
 referenční požadavek níže, 29. února 2000: den 11016, úterý, a cesta zpět dá totéž datum. Pak zkus
 1. března 1900, den po 28. únoru ve stoletém roce, a 24. listopadu roku -4713, den 0 juliánského
 data, před rokem 0.
@@ -154,7 +167,7 @@ proti Date z JavaScriptu a orákulum.
 Stopa jsou dva řádky čísel, jeden na každý směr, a každý jmenuje své části: éru, rok éry, den
 březnového roku a den éry. Nic není řečeno jen barvou. Plocha ukazuje éru jako 400 sloupců,
 přestupný rok vyšší než ostatní, a březnový rok jako dvanáct sloupců, s vyznačeným rokem a dnem
-data; každý krok navíc píše tutéž část jako řádek textu pod obrázkem. Posuvník Step se ovládá
+data; každý krok navíc píše tutéž část jako řádek textu pod obrázkem. Posuvník Krok se ovládá
 šipkami.
 
 ## objective.march-year

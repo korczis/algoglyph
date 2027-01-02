@@ -20,6 +20,13 @@ word that matters. This is how symbols share a narrow channel.
 3. For every symbol add the pulse, times the symbol, one symbol further on than the last.
 4. Read the line once per symbol, at the middle of its pulse.
 
+```math
+h(t) = \frac{\sin \pi t}{\pi t} \cdot \frac{\cos \pi \alpha t}{1 - (2 \alpha t)^2}
+```
+
+The pulse at the time t, counted in symbols, is the sine of pi t over pi t, times the factor that the
+roll-off α gives its slope.
+
 ## complexity-interpretation
 
 Every symbol costs one multiplication for each sample of the pulse. A low roll-off needs a long pulse to keep inside

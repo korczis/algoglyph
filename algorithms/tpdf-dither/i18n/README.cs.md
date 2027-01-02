@@ -31,6 +31,13 @@ Zaokrouhlení na celé kroky nechá chybu, která závisí na tom, kde vzorek me
 3. Přidej šum ke vzorku počítanému v krocích.
 4. Zaokrouhli na nejbližší úroveň.
 
+```math
+d = u_1 + u_2 - 1, \qquad y = \Delta \left\lfloor \frac{x}{\Delta} + d + \frac{1}{2} \right\rfloor
+```
+
+Šum d je součet dvou náhodných čísel minus jedna. Vzorek x se počítá v krocích velikosti Δ, dostane šum
+a jde na nejbližší úroveň.
+
 ## Předpoklady
 
 - step je číslo od 1e-9 do 1e6 a kind je none, even nebo triangle.

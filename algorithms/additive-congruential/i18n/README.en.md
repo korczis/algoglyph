@@ -35,6 +35,12 @@ The table starts from the seed as the plate fills it: 55 draws of the mulberry32
 
 Nothing is shifted: only the head moves, so the table always holds the last 55 numbers.
 
+```math
+x_n = (x_{n-24} + x_{n-55}) \bmod 2^{30}
+```
+
+Each number is the sum of the numbers 24 and 55 places back, less 2 to the 30th if it reaches it.
+
 ## Assumptions
 
 - seed is an integer from 0 to 2^31 - 1 and count one from 2 to 65,536.

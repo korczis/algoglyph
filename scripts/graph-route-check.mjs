@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { encodeGraph, graph } from '../src/contract/_node.mjs';
+import { cover } from './lib/v8-coverage.mjs';
 
 const args = process.argv.slice(2);
 const DIST = resolve(args.includes('--dist') ? args[args.indexOf('--dist') + 1] : 'dist');
@@ -41,6 +42,7 @@ const browser = await chromium.launch({ headless: true, args: ['--use-angle=swif
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
   const p = await context.newPage();
+  await cover(p); // AUDIT_COVERAGE=<dir>: no other check opens a graph code, so its lines are counted here
   p.setDefaultTimeout(90_000);
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));

@@ -34,6 +34,13 @@ A running sum less itself some samples ago is the sum of the samples between. So
 4. Let every register wrap round at its end; count it in `wraps`, but do not repair it.
 5. Divide by the `gain` if the size of the samples is wanted.
 
+```math
+s_n = s_{n-1} + x_n, \qquad y_m = c_m - c_{m-M}
+```
+
+A running sum adds every sample to the sum before it. A difference takes from the kept value c the one
+kept M places earlier, where M is `delay`.
+
 ## Assumptions
 
 - bits is a whole number from 2 to 48, and samples holds 1 to 1024 whole numbers that fit a register of so many bits.

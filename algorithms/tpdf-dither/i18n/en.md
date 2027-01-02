@@ -20,6 +20,13 @@ stays, in a hiss that no longer knows anything of the sound.
 3. Put the noise on the sample, counted in steps.
 4. Round to the nearest level.
 
+```math
+d = u_1 + u_2 - 1, \qquad y = \Delta \left\lfloor \frac{x}{\Delta} + d + \frac{1}{2} \right\rfloor
+```
+
+The noise d is the sum of two random numbers less one. The sample x is counted in steps of the size Δ,
+takes the noise, and goes to the nearest level.
+
 ## complexity-interpretation
 
 Two random numbers, a sum and one rounding for each sample, and no memory at all. The random numbers are the

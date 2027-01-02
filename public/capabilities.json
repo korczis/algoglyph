@@ -57971,7 +57971,7 @@
         "modulation-and-demodulation"
       ],
       "cell": {
-        "contract_digest": "sha256:e1593ae8cb531fe718c2b44b9e7e9c9e14872cc05290901634f8e4aeb4c6ef3d",
+        "contract_digest": "sha256:6eb674deabb453fe1ed78b39c811b2a950e9d202a442bcac2b6275d6206a9a57",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -57998,6 +57998,7 @@
             "columns": [
               "answers",
               "capability",
+              "domain",
               "family",
               "family_name",
               "id",
@@ -58281,6 +58282,15 @@
             ],
             "type": "object"
           },
+          "Gives": {
+            "description": "What a live receiver gives: sound to hear, points to draw, or a soft value for each keyed tone.",
+            "enum": [
+              "audio",
+              "symbols",
+              "bits"
+            ],
+            "type": "string"
+          },
           "Row": {
             "description": "A modulation or a waveform.",
             "properties": {
@@ -58297,6 +58307,17 @@
               },
               "capability": {
                 "type": "string"
+              },
+              "domain": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Gives"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What that receiver gives; nothing for a row that is not live."
               },
               "family": {
                 "description": "The family's id, for a machine, and its name.",

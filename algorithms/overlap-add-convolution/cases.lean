@@ -4,7 +4,8 @@ import algorithms.«overlap-add-convolution».algorithm
 # Overlap-add convolution, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/overlap-add-convolution/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_two_blocks`: Answers 8 [1, 0, 2] [1, 2, 3, 4, 5, 6, 7] [1, 2, 5, 8, 11, 14, 17, 12, 14]

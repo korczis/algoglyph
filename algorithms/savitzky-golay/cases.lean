@@ -4,7 +4,8 @@ import algorithms.«savitzky-golay».algorithm
 # Savitzky-Golay filter, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/savitzky-golay/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_one_wrong_in_a_parabola`: Answers 2 2 7 [0, 1, 4, 9, 16, 35, 36, 49, 64] [[0, 0, 7], [13, -12, 17], [18, 55, 2], [57, 82, -3], [130, 69, 2]] [0, 7, 28, 57, 136, 209, 276, 355, 438]

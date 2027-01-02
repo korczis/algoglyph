@@ -71,6 +71,12 @@ deseti klíčích, 3 280 na 24 a 9 841 na mezi balíčku 32 klíčů, na každé
 výměna dá ostře větší klíč za menší, takže výměn nikdy není víc než inverzí vstupu a Already sorted
 jich neudělá vůbec žádnou.
 
+```math
+C(n) = 1 + 3\,C \left( n - \left\lfloor \frac{n}{3} \right\rfloor \right), \qquad C(2) = 1
+```
+
+Porovnání C pro n klíčů jsou jedno vlastní a porovnání tří volání na tom, co zbude bez třetiny.
+
 ## Cíle učení
 
 - Přečti comparisons, počítané živě na konci běhu na 24 klíčích: 3 280 z 3 280, C(n) = 1 + 3·C(n − ⌊n/3⌋), ať je tvar vstupu jakýkoli.
@@ -90,7 +96,7 @@ jich neudělá vůbec žádnou.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/stooge-sort), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/stooge-sort), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každou výměnu: volání, které ji provedlo, jeho úsek a hloubku a dva
 klíče, které dalo do pořadí. Potom klíče nejdřív seřaď a spusť znovu: srovnání zůstane 364 a žádná
 výměna nezbude. Nakonec spusť 24 klíčů v libovolném pořadí a ověř, že srovnání je 3 280.
@@ -132,7 +138,7 @@ Obrázek kreslí jeden řádek na výměnu: šedý pruh nad úsekem volání, kt
 značku na každém z jeho dvou konců, kam vyměněné klíče dopadnou. Nic není řečeno jen barvou, protože
 popisek pod obrázkem uvádí číslo výměny, volání, jeho hloubku, jeho úsek a dva klíče, které dalo do
 pořadí, slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může
-řazení sledovat výměnu po výměně. Posuvník Step se ovládá šipkami.
+řazení sledovat výměnu po výměně. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

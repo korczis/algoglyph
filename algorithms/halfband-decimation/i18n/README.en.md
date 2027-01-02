@@ -34,6 +34,13 @@ image pyramids go down by twos.
 4. The half and the `pairs` make the value; the samples at even distances are never read.
 5. Read `passes` and `stops`: a constant is to give one and the fastest alternation nothing.
 
+```math
+y = \frac{x_c}{2} + \sum_{k=0}^{K-1} h_k \bigl( x_{c-d_k} + x_{c+d_k} \bigr), \qquad d_k = 2k + 1
+```
+
+The value is half of the middle sample, plus each of the K coefficients in `side` times the two samples
+at its odd distance d.
+
 ## Assumptions
 
 - samples holds 1 to 1024 numbers within ±1e6.

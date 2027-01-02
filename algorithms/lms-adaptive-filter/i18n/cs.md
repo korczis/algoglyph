@@ -24,7 +24,7 @@ translates:
   param.taps: "sha256:5c07a3a23b63429e"
   param.wanted: "sha256:f7d9bcc88838f295"
   motivation: "sha256:c8073e9c7a384269"
-  steps: "sha256:f5163e25f793075e"
+  steps: "sha256:175ca893e168821e"
   complexity-interpretation: "sha256:c750f1d39b29f464"
   experiment: "sha256:a376d1701963951e"
   teaching: "sha256:aeef3e550a8be1e0"
@@ -112,6 +112,14 @@ Co jde dovnitř a co vychází, se obojí změřit dá. Filtr, který se učí j
 2. Odhadni: každá váha krát vzorek, u kterého stojí, všechno sečtené.
 3. Chyba je žádaná hodnota minus odhad.
 4. Posuň každou váhu o krok krát chyba krát její vzorek; normalizovaně ještě děleno výkonem vzorků.
+
+```math
+y_n = \sum_i w_i x_{n-i}, \qquad e_n = d_n - y_n, \qquad w_i \leftarrow w_i + \mu\,e_n x_{n-i}
+```
+
+Odhad y je součet všech vah krát jejich vzorky; chyba e je žádaná hodnota d minus odhad. Každá váha se
+pak posune o krok μ krát chyba krát její vzorek. Normalizovaně se μ dělí součtem čtverců držených
+vzorků.
 
 ## complexity-interpretation
 

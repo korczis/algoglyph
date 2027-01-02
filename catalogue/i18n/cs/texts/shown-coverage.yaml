@@ -1,0 +1,63 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  a test file names the catalogue entry or the capability: položku katalogu nebo schopnost jmenuje některý soubor testů
+  a Markdown file (README, docs/, algorithms/<slug>/README.md) names the entry or the capability: položku nebo schopnost jmenuje některý soubor Markdown (README, docs/, algorithms/<slug>/README.md)
+  "the entry is live at #/p/<id>, or the lab is at #/lab/<id>": "položka je živá na #/p/<id>, nebo laboratoř na #/lab/<id>"
+  the entry declares how to drive it (`interaction`), or the lab has its summary: položka říká, jak se ovládá (`interaction`), nebo má laboratoř své shrnutí
+  the capability carries an input and an output JSON schema: schopnost nese schéma JSON vstupu i výstupu
+  gap {0} of {1}: chybí, {0} z {1}
+  gap {0} KiB of {1}: chybí, {0} KiB z {1}
+  Gaps in tests: "Mezery: testy"
+  Gaps in docs: "Mezery: dokumentace"
+  Gaps in route: "Mezery: cesta"
+  Gaps in ui: "Mezery: rozhraní"
+  Gaps in mcp: "Mezery: MCP"
+  Gaps in api: "Mezery: API"
+  Gaps in landing: "Mezery: úvod"
+  Gaps in perf: "Mezery: výkon"
+  Gaps in mcp-tool: "Mezery: nástroj MCP"
+  the capability is in the registry with an example the MCP proof runs, or a capability of the registry runs the lab (cell.origin.lab); a lab without one has its reason in config/lab-mcp-reasons.txt: schopnost je v registru s příkladem, který spouští důkaz MCP, nebo laboratoř spouští některá schopnost registru (cell.origin.lab); laboratoř bez ní má důvod v config/lab-mcp-reasons.txt
+  the entry is in a facet shown on the landing page (the derived try-mcp facet holds every live entry a served tool belongs to), or the lab is listed by the home page: položka je v pohledu, který ukazuje úvodní stránka (odvozený pohled try-mcp drží každou živou položku, ke které patří nabízený nástroj), nebo laboratoř uvádí úvodní stránka
+  State: Stav
+  Ceiling: Strop
+  Capabilities: Schopnosti
+  Capabilities ({0}): Schopnosti ({0})
+  Labs ({0}): Laboratoře ({0})
+  Algorithm folders ({0}): Složky algoritmů ({0})
+  "a served capability names the folder: a Rhai package by its cell.origin.path, a Rust kernel by its catalogue; a folder without one has its reason in config/algorithm-mcp-reasons.txt": "složku jmenuje nabízená schopnost: balíček Rhai svou cestou cell.origin.path, jádro v Rustu svým katalogem; složka bez ní má důvod v config/algorithm-mcp-reasons.txt"
+  "the main-thread budget suite covers the row's wing (or the labs) and what its folder ships to the main thread is within bytes_max: the plate module and every module it imports from the folder, eager files and the .rhai, derived from the site's import.meta.glob patterns (scripts/lib/shipped-bytes.mjs); README, i18n, tests and lazy JSON data never count": "křídlo řádku (nebo laboratoře) kryje sada rozpočtů hlavního vlákna a to, co složka posílá do hlavního vlákna, se vejde do bytes_max: modul tabule a každý modul, který ze složky importuje, soubory načtené hned a .rhai, odvozené ze vzorů import.meta.glob webu (scripts/lib/shipped-bytes.mjs); README, i18n, testy a líně načítaná data JSON se nepočítají"
+  "Not applicable here: mcp-tool, because the column asks of each algorithm folder whether a served tool belongs to it; a capability is that tool, and a lab is a page, not a folder.": "Netýká se těchto řádků: mcp-tool, protože sloupec se u každé složky algoritmu ptá, zda k ní patří nabízený nástroj; schopnost sama je tím nástrojem a laboratoř je stránka, ne složka."
+  "Not applicable here: tests, docs, route, ui, mcp, api, landing, perf, because an algorithm folder is judged here only by whether it can be tried over MCP; its tests, README and parts are judged by just algo check (rule project.algorithm-folder), and its tool's surfaces on that tool's capability row.": "Netýká se těchto řádků: tests, docs, route, ui, mcp, api, landing, perf, protože složka algoritmu se tu posuzuje jen podle toho, zda ji lze vyzkoušet přes MCP; její testy, README a části posuzuje just algo check (pravidlo project.algorithm-folder) a plochy jejího nástroje řádek jeho schopnosti."
+  tests: testy
+  docs: dokumentace
+  route: adresa
+  landing: úvodní stránka
+  perf: výkon
+  mcp-tool: nástroj mcp
+  TESTED: OTESTOVÁNO
+  DECLARED: DEKLAROVÁNO
+  IMPLEMENTED: IMPLEMENTOVÁNO
+  VERIFIED: OVĚŘENO
+  DEPLOYED: NASAZENO
+  ENFORCED: VYNUCENO
+  labs no test file names; the matrix counts each until it has one: laboratoře, které nejmenuje žádný testovací soubor; matice počítá každou, dokud ho nemá
+  labs documented by their summary only; docs/ARCHITECTURE.md describes the callable ones: laboratoře popsané jen svým shrnutím; ty, které lze volat, popisuje docs/ARCHITECTURE.md
+  "capabilities whose catalogue entry is not live yet (planned plates), and the tools with no plate: the universal contract and the Sources tools (sources_list, sources_get), which have a page, not a plate": "schopnosti, jejichž položka katalogu ještě neběží (plánované tabule), a nástroje bez tabule: univerzální kontrakt a nástroje Zdrojů (sources_list, sources_get), které mají stránku, ne tabuli"
+  "capabilities with no plate to drive: the universal contract, the four workflow tools, graph import, graph A* and the Sources tools (sources_list, sources_get)": "schopnosti bez tabule, kterou by šlo ovládat: univerzální kontrakt, čtyři nástroje pracovních postupů, import grafu, A* na grafu a nástroje Zdrojů (sources_list, sources_get)"
+  "labs with an entry that exists only in TypeScript; each has its line in config/lab-mcp-reasons.txt, which names those entries, and a lab leaves the list when a capability runs all of them (issue #68, ADR 0038)": "laboratoře s položkou, která existuje jen v TypeScriptu; každá má svůj řádek v config/lab-mcp-reasons.txt, který tyto položky jmenuje, a ze seznamu odejde, když je všechny spouští některá schopnost (issue #68, ADR 0038)"
+  "labs have no JSON API: same cause as mcp": "laboratoře nemají JSON API: stejná příčina jako u mcp"
+  capabilities with no catalogue wing (the workflow tools, graph import, graph A*, the universal contract and the Sources tools) sit under no main-thread budget suite: schopnosti bez křídla katalogu (nástroje pracovních postupů, import grafu, A* na grafu, univerzální kontrakt a nástroje Zdrojů) nespadají pod žádnou sadu rozpočtů hlavního vlákna
+  "the derived facet try-mcp (catalogue/facets.yaml, from: served-tools) holds every capability with a live entry its registry links; the rest have none: the universal contract, the four workflow tools, graph import and graph A* and the Sources tools (sources_list, sources_get) have no plate": "odvozená fazeta try-mcp (catalogue/facets.yaml, from: served-tools) drží každou schopnost s běžící položkou, na kterou odkazuje její registr; ostatní žádnou nemají: univerzální kontrakt, čtyři nástroje pracovních postupů, import grafu, A* na grafu a nástroje Zdrojů (sources_list, sources_get) jsou bez tabule"
+  "folders with no Rhai package or Rust kernel. Every live algorithm has a folder now, so the gap that only the folders showed (68) was measured over all of them; no tool was lost. A folder has its line in config/algorithm-mcp-reasons.txt or owes its package in config/algorithm-completeness.yaml, which only shrinks (issue #92)": "složky bez balíčku Rhai a bez jádra v Rustu. Každý běžící algoritmus má už svou složku, takže mezera, kterou dřív ukazovaly jen složky (68), se změřila nad všemi; žádný nástroj se neztratil. Složka má svůj řádek v config/algorithm-mcp-reasons.txt, nebo svůj balíček dluží v config/algorithm-completeness.yaml, který se jen zkracuje (issue #92)"
+also:
+  - Gaps in {0}
+  - Column
+  - Labs
+same:
+  - ui
+  - mcp
+  - api

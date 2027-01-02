@@ -32,6 +32,14 @@ Each sample's level is read in decibels. Up to `threshold` nothing is done; abov
 3. Move the reduction in force towards that, by the attack's share if it has to grow, else by the release's.
 4. Multiply the sample by the gain of the reduction in force.
 
+```math
+r = (L - T) \left( 1 - \frac{1}{R} \right), \qquad h_n = k\,h_{n-1} + (1 - k)\,r_n
+```
+
+Above the threshold T a level L asks for the reduction r, the part over T less what the ratio R lets
+through; below T it asks for none. The reduction in force h keeps the share k of itself, that of the
+attack or of the release, and takes the rest from r.
+
 ## Assumptions
 
 - samples holds 1 to 4096 numbers within ±1000.

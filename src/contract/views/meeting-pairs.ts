@@ -26,7 +26,7 @@ export const view: ContractView = {
       const [a, b, c, d] = segments[n] ?? [0, 0, 0, 0];
       return `<line ${more}class="${cls}" stroke-width="${width}" stroke-linecap="round" x1="${f(X(a))}" y1="${f(Y(b))}" x2="${f(X(c))}" y2="${f(Y(d))}"/>`;
     };
-    const out = segments.map((_, n) => line(n, 'stroke-gray-300 dark:stroke-gray-600', 2));
+    const out = segments.map((_, n) => line(n, 'stroke-gray', 2));
     const shown = (frames as Row[]).slice(0, Math.max(0, Math.min(upto, frames.length)));
     const now = shown.at(-1);
     const paired = new Set(shown.flatMap((r) => [r.i, r.j]).filter((n) => n !== now?.i && n !== now?.j));
@@ -39,7 +39,7 @@ export const view: ContractView = {
     if (segments.length <= 24) {
       segments.forEach(([a, b, c, d], n) => {
         const third = [a + (c - a) / 3, b + (d - b) / 3];
-        out.push(`<text class="fill-gray-900 dark:fill-white" font-size="22" text-anchor="middle" x="${f(X(third[0]))}" y="${f(Y(third[1]) - 6)}">${n}</text>`);
+        out.push(`<text class="fill-heading" font-size="22" text-anchor="middle" x="${f(X(third[0]))}" y="${f(Y(third[1]) - 6)}">${n}</text>`);
       });
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The segments and the pairs that share a point" viewBox="0 0 ${W} ${H}" class="w-full h-auto">${out.join('')}</svg>`;

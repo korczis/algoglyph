@@ -22,7 +22,7 @@ translates:
   param.size: "sha256:b8f5ee458481efa1"
   param.taps: "sha256:cdecf638fe431f25"
   motivation: "sha256:c3751f76ebcb0122"
-  steps: "sha256:2e3c9e919caf4e91"
+  steps: "sha256:68e62e2fb0f7c856"
   complexity-interpretation: "sha256:6dca4205861caf29"
   experiment: "sha256:f14048d423b8b646"
   teaching: "sha256:ce4a4884a3faeb81"
@@ -102,6 +102,12 @@ definice výkon nestačí. Rozřezané na bloky a poslané přes frekvence běž
 2. Vezmi další blok vzorků, tolik, aby zbylo místo na ocas, a transformuj ho také.
 3. Vynásob obojí frekvenci po frekvenci a transformuj zpět.
 4. Přičti výsledek k tomu, co tam už je: začátek bloku padne na ocas předchozího.
+
+```math
+Y_k = X_k H_k
+```
+
+Na každé frekvenci k je transformace výsledku bloku součinem transformace bloku a transformace filtru.
 
 ## complexity-interpretation
 

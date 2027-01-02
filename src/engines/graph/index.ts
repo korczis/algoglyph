@@ -13,6 +13,7 @@ import { readerGraph, readerTable, type ReaderGraph } from './reader';
 import { defaultParams, E, emptyCounts, modularity, OP, start, V, work, type GraphKernel, type Options,
   type ReadoutKey, type Running, type SeriesKey, type Trace } from './trace';
 import { count } from '../../core/format';
+import { verbatim } from '../../core/say';
 import { downFrom, fits, fitSize, HOLD_FRAMES, Pacer, paceParam } from '../../core/pace';
 
 /** The per-frame maximum the old events slider allowed: the pace never asks more. */
@@ -432,7 +433,7 @@ function drawGraph(p: p5, ctx: PlateContext, r: Replay, box: Box, room: number,
     p.textAlign(p.CENTER, p.TOP);
     for (let v = 0; v < n; v++) {
       const at = nameAt(box, room, g.names[v], size, sx[v], sy[v], rad);
-      p.text(g.names[v], at.x, at.y);
+      verbatim(() => p.text(g.names[v], at.x, at.y));
     }
   }
   return { sx, sy, r: rad };

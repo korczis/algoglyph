@@ -4,7 +4,8 @@ import algorithms.«evenly-spaced-lines».algorithm
 # Evenly spaced lines, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/evenly-spaced-lines/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_the_supply_among_strangers`: Answers 2930 [12500, 25000, 100000] [149995300, 150002700, 150098800, 150190200, 150286300, 150384800, 150440800, 150480900, 150565400, 150577000, 150673000, 150681000] 95877 (150001142) 8 [150002700, 150098800, 150190200, 150286300, 150384800, 150480900, 150577000, 150673000]

@@ -37,6 +37,13 @@ For n = 2^k that is exactly 7^k scalar multiplications, against n³ for the trip
 
 The terms that do not belong in a quadrant cancel, whatever the entries are, as long as every product keeps its A factor on the left.
 
+```math
+M_3 = A_{11}(B_{12} - B_{22}), \qquad M_5 = (A_{11} + A_{12})\,B_{22}, \qquad C_{12} = M_3 + M_5 = A_{11} B_{12} + A_{12} B_{22}
+```
+
+One quadrant as an example: in the sum of the third and the fifth product the two terms with A11 and B22
+cancel, and the quadrant of the definition is left.
+
 ## Assumptions
 
 - a and b are square matrices of the same side, a power of two up to 32, with integer entries within ±1,000,000.

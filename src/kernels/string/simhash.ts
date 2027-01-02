@@ -31,7 +31,7 @@ export const kernel: StringKernel<'documents', SimhashResult> = {
   *run(ops, { docs }, params) {
     const B = [16, 32, 64].includes(Number(params.bits)) ? Number(params.bits) : BITS;
     ops.table('v', B / 16, 16, { label: 'Bit totals' });
-    ops.list('fp', [], { label: 'Fingerprints', lines: 4 });
+    ops.list('fp', [], { label: 'Fingerprints', data: true, lines: 4 });
     const tfs = docs.map((d) => {
       const tf = new Map<string, number>();
       for (const w of d.text.toLowerCase().split(/\s+/).filter(Boolean)) tf.set(w, (tf.get(w) ?? 0) + 1);

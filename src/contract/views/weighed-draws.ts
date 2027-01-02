@@ -29,7 +29,7 @@ export const view: ContractView = {
         return `<rect data-draw="${f(s.entry)}" class="${s.value === 0 ? 'fill-gray-400 dark:fill-gray-500' : 'fill-green-600 dark:fill-green-500'}" x="${f((n + 0.1) * slot)}" width="${f(slot * 0.8)}" y="${f(HALF - PAD - tall)}" height="${f(tall)}"/>`;
       }).join('')
       + `<line class="stroke-gray-400 dark:stroke-gray-500" x1="0" x2="${W}" y1="${HALF - PAD}" y2="${HALF - PAD}"/>`
-      + `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${f(y(0))}" y2="${f(y(0))}"/>`
+      + `<line class="stroke-gray" x1="0" x2="${W}" y1="${f(y(0))}" y2="${f(y(0))}"/>`
       + `<polyline fill="none" stroke-width="2" class="stroke-blue-600 dark:stroke-blue-400" points="${points.join(' ')}"/>`
       + (last ? `<circle class="fill-blue-600 dark:fill-blue-400" cx="${last[0]}" cy="${last[1]}" r="4"/>` : '')
       + '</svg>';

@@ -4,7 +4,8 @@ import algorithms.«digital-pll».algorithm
 # The digital phase-locked loop, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/digital-pll/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_already_locked`: Answers 1 1 4 (0) (0) 16 5 (0) (0) 1

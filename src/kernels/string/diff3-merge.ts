@@ -29,10 +29,10 @@ export const kernel: StringKernel<'merge', MergeResult> = {
   // ends where the main-thread budget does (test/budget/strings.test.ts measures its minimum)
   params: [{ kind: 'range', key: 'every', label: 'Lines per edit', min: 2, max: 12, step: 1, value: 6, rebuild: true }],
   run(ops, { base, ours, theirs }) {
-    ops.list('base', base, { label: 'Ancestor', lines: 3 });
-    ops.list('ours', ours, { label: 'Ours', lines: 3 });
-    ops.list('theirs', theirs, { label: 'Theirs', lines: 3 });
-    ops.list('out', [], { label: 'Merged', lines: 4 });
+    ops.list('base', base, { label: 'Ancestor', data: true, lines: 3 });
+    ops.list('ours', ours, { label: 'Ours', data: true, lines: 3 });
+    ops.list('theirs', theirs, { label: 'Theirs', data: true, lines: 3 });
+    ops.list('out', [], { label: 'Merged', data: true, lines: 4 });
     const mo = matches(ops, base, ours);
     ops.note('ancestor against ours');
     const mt = matches(ops, base, theirs);

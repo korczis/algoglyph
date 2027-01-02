@@ -20,25 +20,30 @@ import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutt
 import { siteHighlighter } from './highlighter';
 import { faultRange, formatEditor, rhaiAssist, type Analysis, type Ask } from './rhai-assist';
 import codeDocs from 'virtual:code-docs';
+import { LANG } from '../core/base';
 import { CATALOGUE, entry } from '../core/catalogue';
+import { ANSWER_MS, heard } from '../core/offline';
+import { readInReach } from '../core/reach';
 import { RHAI_KEYWORDS } from '../livebook/editor';
 import { loadContract } from '../contract/load';
 import { workerClient, type LabClient } from '../livebook/client';
 import { siteBase } from '../mcp/card';
 import { mountContractPanel, type ContractPanel } from './contract-panel';
 import { renderDiagrams } from './diagrams';
+import { renderFigures } from './figures';
 import { languageOf } from './languages';
 import { diagramHtml, relationsDiagram } from './markdown';
 import { anchor, docsFile, linker, nameIndex, NO_TOOL, REPO, toolHref, type Name } from './links';
 import { docLang, ideQueryString, localeDocs, NAMES_FILE_PATH, outline, parseIdeQuery, provenanceNote, rhaiDriver, runCommands, type Symbol } from './model';
 import { plateFile, type PlateSources, type Provenance, type SourceFile } from './sources';
+import { AWAY, LOST } from './try';
 import { mountJsonView, type JsonView } from '../ui/json-view';
-import { enhanceBlocks, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
+import { codeBlock, mountShell, renderDoc, rhaiRunner, type Shell } from '../ui/shell';
 import { BADGE, PROVENANCE, type RunOutcome } from '../ui/shell-model';
 
-import { BTN, BTN_PRIMARY, h, LINK, MUTED, PANEL_H, type Attrs } from './ui';
+import { BTN, BTN_PRIMARY, h, LINK, MUTED, NOTE, PANEL_H, type Attrs } from './ui';
 
-const NO_PROOF = { label: 'no proof yet', cls: 'bg-white text-gray-700 border border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600' };
+const NO_PROOF = { label: 'no proof yet', cls: 'bg-neutral-primary-medium text-body-strong border border-gray' };
 
 const badge = (p: Provenance, extra: Attrs = {}) => h('span', { class: `${BADGE} ${PROVENANCE[p].cls}`, 'data-provenance': p, ...extra }, PROVENANCE[p].label);
 
@@ -86,42 +91,49 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   };
 
   // the shell: toolbar, three columns, the run panel and a status bar
-  const title = h('span', { class: 'font-semibold text-gray-900 truncate dark:text-white', 'data-ide-title': '' }, e ? `PL. ${e.no} ${e.title}` : opts.id);
+  const title = h('span', { class: 'font-semibold text-heading truncate', 'data-ide-title': '' }, ...(e ? [h('span', {}, `PL. ${e.no}`), ` ${e.title}`] : [opts.id]));
   const back = h('a', { href: `#/p/${encodeURIComponent(opts.id)}`, class: BTN, 'data-ide-back': '', title: 'Back to the plate (Escape)' }, '← Plate');
   const treeBtn = h('button', { type: 'button', class: `${BTN} lg:hidden`, 'data-ide-toggle': 'tree', 'aria-expanded': 'false', 'aria-controls': 'ide-tree', onclick: () => toggleSide('tree') }, 'Files');
   const inspBtn = h('button', { type: 'button', class: `${BTN} lg:hidden`, 'data-ide-toggle': 'inspector', 'aria-expanded': 'false', 'aria-controls': 'ide-inspector', onclick: () => toggleSide('inspector') }, 'Inspect');
-  const maxBtn = h('button', { type: 'button', class: BTN, 'data-ide-max': '', 'aria-pressed': 'false', onclick: () => { st.max = !st.max; applyMax(); write(); } }, 'Maximise');
+  const maxBtn = h('button', { type: 'button', class: BTN, 'data-ide-max': '', 'aria-pressed': 'false', onclick: () => { st.max = !st.max; applyMax(); write(); } }, 'Maximize');
   const themeBtn = h('button', { type: 'button', class: BTN, 'data-ide-theme-toggle': '', onclick: () => { st.theme = st.theme === 'dark' ? 'light' : 'dark'; applyTheme(); write(); void renderDiagrams(preview); } });
-  const fullBtn = h('button', { type: 'button', class: BTN.replace('inline-flex', 'hidden sm:inline-flex'), 'data-ide-fullscreen': '', onclick: () => void fullscreen() }, 'Full screen');
+  const fullBtn = h('button', { type: 'button', class: `${BTN} max-sm:hidden`, 'data-ide-fullscreen': '', onclick: () => void fullscreen() }, 'Full screen');
   // the documents' language (rule project.bilingual-algorithm-docs): shown when the package has its
   // documents in more than one language; switching opens the other document and leaves the run,
   // the input, the mode and the step where they are (nothing is remounted)
   const langGroup = h('div', { class: 'hidden inline-flex rounded-lg shadow-xs', role: 'group', 'aria-label': 'Language of the documents', 'data-ide-lang-switch': '' });
   // one row from sm up; on a phone the title keeps the first row and the actions wrap below it
-  const toolbar = h('header', { class: 'flex flex-wrap items-center gap-2 px-3 py-2 bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700' },
+  const toolbar = h('header', { class: 'flex flex-wrap items-center gap-2 px-3 py-2 bg-neutral-primary-medium border-b border-default-medium' },
     back, h('div', { class: 'flex flex-col min-w-0 flex-1' }, title,
       h('span', { class: `${MUTED} truncate`, 'data-ide-subtitle': '' }, 'Code and docs · loading the sources…')),
     h('div', { class: 'flex flex-wrap items-center w-full gap-2 sm:w-auto', 'data-ide-actions': '' }, treeBtn, inspBtn, langGroup, maxBtn, themeBtn, fullBtn));
 
-  const tree = h('nav', { id: 'ide-tree', class: 'ag-ide-side ag-ide-left flex-col w-64 shrink-0 overflow-y-auto bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Files of the plate', 'data-ide-tree': '' });
-  const tablist = h('div', { role: 'group', 'aria-label': 'Open files', class: 'flex shrink-0 overflow-x-auto bg-gray-100 border-b border-gray-200 dark:bg-gray-900 dark:border-gray-700', 'data-ide-tabs': '' });
-  const pathBar = h('div', { class: 'flex shrink-0 flex-wrap items-center gap-2 px-3 py-1.5 text-xs bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'data-ide-pathbar': '' });
+  const tree = h('nav', { id: 'ide-tree', class: 'ag-ide-side ag-ide-left flex-col w-64 shrink-0 overflow-y-auto bg-neutral-primary-medium border-r border-default-medium', 'aria-label': 'Files of the plate', 'data-ide-tree': '' });
+  const tablist = h('div', { role: 'group', 'aria-label': 'Open files', class: 'flex shrink-0 overflow-x-auto bg-neutral-tertiary-soft border-b border-default-medium', 'data-ide-tabs': '' });
+  const pathBar = h('div', { class: 'flex shrink-0 flex-wrap items-center gap-2 px-3 py-1.5 text-xs bg-neutral-primary-medium border-b border-default-medium', 'data-ide-pathbar': '' });
   const editorHost = h('div', { class: 'ag-editor ag-ide-editor flex-1 min-h-32 overflow-hidden', 'data-ide-editor': '' });
-  const preview = h('article', { class: 'ag-markdown flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-8 bg-white dark:bg-gray-900 hidden', 'data-ide-preview': '', tabindex: 0, 'aria-label': 'Rendered document' });
+  const preview = h('article', { class: 'ag-markdown flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-8 bg-neutral-primary-soft hidden', 'data-ide-preview': '', tabindex: 0, 'aria-label': 'Rendered document' });
   // a JSON file, shown as the JSON view (Compact, Pretty, Tree); Source is the editor over its bytes
-  const jsonPane = h('div', { class: 'flex flex-col flex-1 min-h-0 p-2 bg-white dark:bg-gray-900 hidden', 'data-ide-json': '' });
+  const jsonPane = h('div', { class: 'flex flex-col flex-1 min-h-0 p-2 bg-neutral-primary-soft hidden', 'data-ide-json': '' });
   let jsonView: JsonView | null = null;
-  const notice = h('div', { class: 'hidden p-3 m-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400', role: 'alert', 'data-ide-error-notice': '' });
-  const runPanel = h('section', { class: 'ag-ide-run flex flex-col h-48 lg:h-60 shrink-0 overflow-y-auto bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Run', 'data-ide-run': '' });
+  const notice = h('div', { class: 'hidden p-3 m-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-neutral-secondary-medium dark:text-red-400', role: 'alert', 'data-ide-error-notice': '' });
+  // what an unread record or file waits for without a network, in place of the document
+  const away = h('p', { class: `hidden flex-1 p-4 ${MUTED}`, role: 'status', 'data-ide-away': '' });
+  const runPanel = h('section', { class: 'ag-ide-run flex flex-col max-lg:flex-1 max-lg:min-h-0 lg:h-60 lg:shrink-0 overflow-y-auto bg-neutral-primary-medium border-t border-default-medium', 'aria-label': 'Run', 'data-ide-run': '' });
   const contractHost = h('div', { class: 'contents', 'data-ide-contract-host': '' });
-  const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, tablist, pathBar, notice, editorHost, preview, jsonPane, contractHost, runPanel);
-  const outlineList = h('ul', { class: 'px-2 pb-2 space-y-0.5 text-xs', 'data-ide-outline': '' });
-  const inspector = h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-gray-700 dark:text-gray-300', 'data-ide-inspector-body': '' });
-  const aside = h('aside', { id: 'ide-inspector', class: 'ag-ide-side ag-ide-right flex-col w-72 shrink-0 overflow-y-auto bg-white border-l border-gray-200 dark:bg-gray-800 dark:border-gray-700', 'aria-label': 'Outline and inspector', 'data-ide-inspector': '' },
+  // below lg one area has the screen: the document, its contract or its run (app.css reads data-area)
+  const areaBtns = ([['document', 'Document'], ['contract', 'Contract'], ['run', 'Run']] as const).map(([area, label]) =>
+    h('button', { type: 'button', class: 'btn-segment flex-1', 'data-ide-area': area, 'aria-pressed': String(area === 'document'), ...(area === 'contract' ? { hidden: true } : {}), onclick: () => showArea(area) }, label));
+  const areas = h('div', { class: 'btn-group p-2 lg:hidden bg-neutral-primary-medium border-b border-default-medium', role: 'group', 'aria-label': 'Area' }, ...areaBtns);
+  const documentArea = h('div', { class: 'ag-ide-document flex flex-col flex-1 min-h-0 lg:min-h-52' }, tablist, pathBar, notice, away, editorHost, preview, jsonPane);
+  const centre = h('div', { class: 'flex flex-col flex-1 min-w-0 min-h-0' }, areas, documentArea, contractHost, runPanel);
+  const outlineList = h('ul', { class: 'px-2 pb-2 space-y-0.5 sentence', 'data-ide-outline': '' });
+  const inspector = h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-body-strong', 'data-ide-inspector-body': '' });
+  const aside = h('aside', { id: 'ide-inspector', class: 'ag-ide-side ag-ide-right flex-col w-72 shrink-0 overflow-y-auto bg-neutral-primary-medium border-l border-default-medium', 'aria-label': 'Outline and inspector', 'data-ide-inspector': '' },
     h('h2', { class: PANEL_H }, 'Inspector'), inspector, h('h2', { class: PANEL_H }, 'Outline'), outlineList);
-  const status = h('footer', { class: 'flex items-center gap-3 px-3 py-1 font-mono text-xs text-gray-600 bg-gray-100 border-t border-gray-200 dark:bg-gray-900 dark:text-gray-400 dark:border-gray-700', 'data-ide-status': '', 'aria-live': 'polite' });
+  const status = h('footer', { class: 'flex items-center gap-3 px-3 py-1 font-mono text-xs text-body-muted bg-neutral-tertiary-soft border-t border-default-medium', 'data-ide-status': '', 'aria-live': 'polite' });
   const body = h('div', { class: 'relative flex flex-1 min-h-0' }, tree, centre, aside);
-  const root = h('div', { class: 'ag-ide fixed inset-0 z-[60] flex flex-col bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100', 'data-ide': '', 'data-ide-plate': opts.id, role: 'application', 'aria-label': `Code and docs of ${e?.title ?? opts.id}` }, toolbar, body, status);
+  const root = h('div', { class: 'ag-ide fixed inset-0 z-[60] flex flex-col bg-neutral-secondary-soft text-heading', 'data-ide': '', 'data-area': 'document', 'data-ide-plate': opts.id, role: 'application', 'aria-label': `Code and docs of ${e?.title ?? opts.id}` }, toolbar, body, status);
   host.replaceChildren(root);
   applyTheme();
 
@@ -130,6 +142,11 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   // the editor scrolls inside its pane: its scroller takes the focus too, so keys can scroll it
   view.scrollDOM.tabIndex = 0;
 
+  function showArea(area: string) {
+    root.dataset.area = area;
+    for (const b of areaBtns) b.setAttribute('aria-pressed', String(b.dataset.ideArea === area));
+    view.requestMeasure();
+  }
   function toggleSide(which: 'tree' | 'inspector') {
     const el = which === 'tree' ? tree : aside;
     const btn = which === 'tree' ? treeBtn : inspBtn;
@@ -141,7 +158,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const applyMax = () => {
     root.toggleAttribute('data-max', st.max);
     maxBtn.setAttribute('aria-pressed', String(st.max));
-    maxBtn.textContent = st.max ? 'Restore' : 'Maximise';
+    maxBtn.textContent = st.max ? 'Restore' : 'Maximize';
   };
   applyMax();
   async function fullscreen() {
@@ -161,6 +178,13 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   window.addEventListener('keydown', onKey);
 
   const fail = (text: string) => { notice.textContent = text; notice.classList.remove('hidden'); };
+  /** What could not be read, and a button that reads it again. */
+  const failRead = (kind: 'record' | 'file', what: string, err: unknown, again: () => void) => {
+    const why = err instanceof Error ? err.message : String(err);
+    fail(LOST[LANG][kind](what, /^no answer in /.test(why) ? LOST[LANG].silent : why));
+    notice.append(' ', h('button', { type: 'button', class: `${BTN} min-h-11! ml-2`, 'data-ide-again': '', onclick: () => { notice.classList.add('hidden'); again(); } }, LOST[LANG].again));
+  };
+  const sayAway = (why: 'record' | 'file' | null) => { away.textContent = why ? AWAY[LANG][why] : ''; away.classList.toggle('hidden', !why); };
 
   // ---------- the editor ----------
   const cursor = h('span', { 'data-ide-cursor': '' }, 'Ln 1, Col 1');
@@ -186,6 +210,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     statusFault.hidden = !a;
     statusFault.onclick = () => {
       if (!fault) return;
+      showArea('document');
       view.dispatch({ selection: { anchor: faultRange(view.state.doc.toString(), fault).from }, scrollIntoView: true });
       view.focus();
     };
@@ -226,41 +251,41 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       groups.set(dir, [...(groups.get(dir) ?? []), f]);
     }
     const dirs = [...groups.keys()].sort();
-    const list = h('ul', { class: 'pb-3 text-sm' });
+    const list = h('ul', { class: 'pb-3 sentence' });
     for (const dir of dirs) {
       const files = groups.get(dir)!;
       const items = h('ul', { class: 'mb-1' });
       for (const f of files) items.append(treeItem(f));
       list.append(h('li', {}, h('details', { open: true, class: 'group' },
-        h('summary', { class: 'px-3 py-1 font-mono text-xs text-gray-600 truncate cursor-pointer select-none hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700', title: dir }, `${dir}/`),
+        h('summary', { class: 'px-3 py-1 font-mono text-xs text-body-muted truncate cursor-pointer select-none hover:bg-neutral-tertiary-medium', title: dir }, `${dir}/`),
         items)));
     }
     // the plate as it runs, computed when its tab opens
     const rt = runtimePath(opts.id);
     list.append(h('li', {}, h('details', { open: true },
-      h('summary', { class: 'px-3 py-1 font-mono text-xs text-gray-600 cursor-pointer select-none hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700' }, 'runtime/'),
+      h('summary', { class: 'px-3 py-1 font-mono text-xs text-body-muted cursor-pointer select-none hover:bg-neutral-tertiary-medium' }, 'runtime/'),
       h('ul', {}, treeItem({ path: rt, url: '', lang: 'json', provenance: 'dynamic', role: 'plate', why: 'computed in this tab: the plate module loaded, its parameters and declarations as the page runs them', plates: 1 })))));
     // a proof, or the honest absence of one
     const proof = data.plate.lean4;
     list.append(h('li', { class: 'px-3 pt-2' }, proof
       ? h('span', { class: MUTED }, 'Lean 4 proof listed above')
       : h('div', { class: 'flex items-center justify-between gap-2', 'data-ide-lean4': 'none' },
-        h('span', { class: 'font-mono text-xs text-gray-600 dark:text-gray-400' }, 'proofs/ (Lean 4)'),
+        h('span', { class: 'font-mono text-xs text-body-muted' }, 'proofs/ (Lean 4)'),
         h('span', { class: `${BADGE} ${NO_PROOF.cls}`, 'data-provenance': 'lean4' }, NO_PROOF.label))));
     tree.replaceChildren(h('h2', { class: PANEL_H }, 'Files'), list, legend());
   }
   function treeItem(f: SourceFile) {
     const name = f.path.split('/').at(-1)!;
     return h('li', {}, h('button', {
-      type: 'button', class: 'flex items-center w-full gap-2 py-1 pl-5 pr-2 text-left hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:hover:bg-gray-700 aria-[current=true]:bg-primary-50 dark:aria-[current=true]:bg-gray-700',
+      type: 'button', class: 'flex items-center w-full gap-2 py-1 pl-5 pr-2 text-left touch:min-h-11 hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-2 focus:ring-primary-500 aria-[current=true]:bg-primary-50 dark:aria-[current=true]:bg-gray-700',
       'data-ide-file': f.path, 'data-provenance': f.provenance, title: `${f.path}: ${f.why}`,
       onclick: () => { void open(f.path); closeSides(); },
-    }, h('span', { class: 'flex-1 min-w-0 font-mono text-xs truncate text-gray-900 dark:text-gray-100' }, name), badge(f.provenance)));
+    }, h('span', { class: 'flex-1 min-w-0 font-mono text-xs truncate text-heading' }, name), badge(f.provenance)));
   }
   function legend() {
     const used = new Set(Object.values(data?.files ?? {}).map((f) => f.provenance));
     used.add('dynamic');
-    return h('div', { class: 'px-3 py-3 mt-auto border-t border-gray-200 dark:border-gray-700', 'data-ide-legend': '' },
+    return h('div', { class: 'px-3 py-3 mt-auto border-t border-default-medium', 'data-ide-legend': '' },
       h('p', { class: `${MUTED} mb-2` }, 'Provenance, derived from each file:'),
       h('ul', { class: 'space-y-1' }, ...(Object.keys(PROVENANCE) as Provenance[]).filter((p) => used.has(p))
         .map((p) => h('li', { class: 'flex items-start gap-2' }, badge(p), h('span', { class: MUTED }, provenanceNote(p))))));
@@ -275,14 +300,14 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       const name = t.path.split('/').at(-1)!;
       const sel = t === active;
       // a tab is two buttons side by side, never one inside the other (WCAG 4.1.2): open, close
-      const close = h('button', { type: 'button', class: 'inline-flex items-center justify-center w-6 h-6 rounded hover:bg-gray-200 dark:hover:bg-gray-600', 'aria-label': `Close ${name}`, 'data-ide-tab-close': t.path, onclick: () => closeTab(t) }, '×');
+      const close = h('button', { type: 'button', class: 'inline-flex items-center justify-center w-6 h-6 rounded touch:min-w-11 touch:min-h-11 hover:bg-neutral-quaternary-medium', 'aria-label': `Close ${name}`, 'data-ide-tab-close': t.path, onclick: () => closeTab(t) }, '×');
       const openBtn = h('button', {
-        type: 'button', 'aria-current': sel ? 'true' : 'false', title: t.path, class: 'inline-flex items-center gap-1 py-1.5 pl-3 font-mono text-xs',
+        type: 'button', 'aria-current': sel ? 'true' : 'false', title: t.path, class: 'inline-flex items-center gap-1 py-1.5 pl-3 font-mono text-xs touch:min-h-11',
         onclick: () => void open(t.path),
       }, h('span', { 'data-ide-tab-name': '' }, name), h('span', { class: 'text-primary-600', 'data-ide-modified': t.text !== t.original ? 'true' : 'false' }, t.text !== t.original ? '●' : ''));
       return h('div', {
         'data-ide-tab': t.path,
-        class: `flex items-center shrink-0 gap-1 pr-1.5 border-r border-gray-200 dark:border-gray-700 ${sel ? 'bg-white text-gray-900 dark:bg-gray-800 dark:text-white' : 'text-gray-600 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-800'}`,
+        class: `flex items-center shrink-0 gap-1 pr-1.5 border-r border-default-medium ${sel ? 'bg-neutral-primary-medium text-heading' : 'text-body-muted hover:bg-neutral-quaternary'}`,
       }, openBtn, close);
     }));
   }
@@ -296,13 +321,13 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     if (active === t) {
       active = null;
       const next = tabs[Math.max(0, i - 1)];
-      if (next) void open(next.path); else { st.file = ''; write(); renderTabs(); }
+      if (next) void open(next.path); else { sayAway(null); st.file = ''; write(); renderTabs(); }
     } else renderTabs();
   }
 
   // ---------- opening a file ----------
-  async function fetchText(f: SourceFile): Promise<string> {
-    const r = await fetch(new URL(f.url, base).href, { signal: alive.signal });
+  async function fetchText(f: SourceFile, waiting: () => void): Promise<string> {
+    const r = await readInReach(new URL(f.url, base).href, alive.signal, waiting);
     if (!r.ok) throw new Error(`${f.url}: HTTP ${r.status}`);
     return r.text();
   }
@@ -312,9 +337,36 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     if (!p) return JSON.stringify({ id: opts.id, note: 'not a live plate: nothing runs' }, null, 2);
     return `${JSON.stringify(p, (_k, v) => (typeof v === 'function' ? undefined : v), 2)}\n`;
   }
+  /** The tabs being read, each once however often it is shown meanwhile, and whether it waits for the network. */
+  const reading = new Map<Tab, { waits: boolean; done: Promise<void> }>();
+  function read(t: Tab): Promise<void> {
+    if (t.state) return Promise.resolve();
+    const now = reading.get(t);
+    if (now) return now.done;
+    const it = { waits: false, done: Promise.resolve() };
+    it.done = (async () => {
+      const text = await (t.record ? fetchText(t.record, () => { it.waits = true; if (active === t) waitFor(t); }) : runtimeText());
+      t.text = text;
+      t.original = text;
+      const sum = t.record?.sha256;
+      t.record ??= { path: t.path, url: '', lang: 'json', provenance: 'dynamic', role: 'plate', why: 'computed in this tab from the plate module the page loads', plates: 1 };
+      t.state = EditorState.create({ doc: text, extensions: extensions(t) });
+      if (sum) void verify(t, text);
+    })().finally(() => reading.delete(t));
+    reading.set(t, it);
+    return it.done;
+  }
+  /** The open tab waits: nothing of the tab shown before stands under its name. */
+  function waitFor(t: Tab) {
+    for (const pane of [editorHost, preview, jsonPane]) pane.classList.add('hidden');
+    for (const part of [pathBar, outlineList, statusLang]) part.replaceChildren();
+    renderInspector(t);
+    sayAway('file');
+  }
   async function open(path: string) {
     if (!data) return;
-    if (active) active.state = view.state;
+    // a tab whose text has not arrived has no state to keep: the view still holds the tab before it
+    if (active?.state) active.state = view.state;
     let t = tabs.find((x) => x.path === path);
     const isRuntime = path === runtimePath(opts.id);
     const record = isRuntime ? null : data.files[path] ?? null;
@@ -324,27 +376,29 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       tabs.push(t);
     }
     active = t;
+    showArea('document');
     st.file = path;
     const lang = docLang(path);
     if (lang) { st.lang = lang; markLang(); }
     if (!st.h) write();
     renderTabs();
     markTree();
+    notice.classList.add('hidden');
+    sayAway(null);
     if (!t.state) {
+      const done = read(t);
+      if (reading.get(t)?.waits) waitFor(t);
       try {
-        const text = isRuntime ? await runtimeText() : await fetchText(record!);
-        t.text = text;
-        t.original = text;
-        t.record ??= { path, url: '', lang: 'json', provenance: 'dynamic', role: 'plate', why: 'computed in this tab from the plate module the page loads', plates: 1 };
-        t.state = EditorState.create({ doc: text, extensions: extensions(t) });
-        if (record?.sha256) void verify(t, text);
+        await done;
       } catch (err) {
-        if (alive.signal.aborted) return;
-        fail(`Could not read ${path}: ${err instanceof Error ? err.message : String(err)}`);
+        if (alive.signal.aborted || active !== t) return;
+        sayAway(null);
+        failRead('file', path, err, () => void open(path));
         return;
       }
     }
     if (active !== t) return;
+    sayAway(null);
     view.setState(t.state!);
     renderPathBar(t);
     renderInspector(t);
@@ -363,15 +417,16 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     statusLang.textContent = t.record?.lang ?? '';
     statusFault.classList.toggle('hidden', t.path !== data?.plate.rhai);
     root.dataset.ideLoaded = t.path;
+    if (t.path === data.plate.rhai) void mountScript();
   }
 
   // ---------- the documents' language ----------
   function renderLang() {
     const docs = localeDocs(data?.plate.files ?? []);
     langGroup.classList.toggle('hidden', docs.length < 2);
-    langGroup.replaceChildren(...docs.map((d, i) => h('button', {
+    langGroup.replaceChildren(...docs.map((d) => h('button', {
       type: 'button', lang: d.lang, 'data-ide-lang': d.lang, 'aria-pressed': 'false',
-      class: `px-3 py-1.5 text-xs font-medium text-gray-900 bg-white border border-gray-200 hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-primary-300 dark:bg-gray-800 dark:border-gray-600 dark:text-white dark:hover:bg-gray-700 dark:focus:ring-primary-800 aria-pressed:bg-primary-700 aria-pressed:text-white aria-pressed:border-primary-700 ${i === 0 ? 'rounded-s-lg' : ''} ${i === docs.length - 1 ? 'rounded-e-lg' : ''}`,
+      class: 'btn-segment btn-xs',
       title: `The documents in ${d.lang === 'cs' ? 'Czech' : d.lang === 'en' ? 'English' : d.lang}`,
       onclick: () => { st.lang = d.lang; st.h = ''; void open(d.path); },
     }, d.lang.toUpperCase())));
@@ -393,16 +448,16 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const f = t.record!;
     const copy = h('button', { type: 'button', class: BTN, 'data-ide-copy-file': '', onclick: () => void copyText(t.text, copy, 'Copy') }, 'Copy');
     const format = t.path === data?.plate.rhai ? h('button', { type: 'button', class: BTN, 'data-ide-format': '', title: 'Format the script (Shift-Alt-F)', onclick: () => void formatEditor(view, askLab) }, 'Format') : null;
-    const raw = f.url ? h('a', { href: new URL(f.url, base).href, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-raw': '' }, 'Raw') : null;
-    const gh = f.url.startsWith('sources/files/') ? h('a', { href: `${REPO}${f.path}`, class: LINK, target: '_blank', rel: 'noopener', 'data-ide-github': '' }, 'GitHub') : null;
+    const raw = f.url ? h('a', { href: new URL(f.url, base).href, class: `${LINK} link-tap`, target: '_blank', rel: 'noopener', 'data-ide-raw': '' }, 'Raw') : null;
+    const gh = f.url.startsWith('sources/files/') ? h('a', { href: `${REPO}${f.path}`, class: `${LINK} link-tap`, target: '_blank', rel: 'noopener', 'data-ide-github': '' }, 'GitHub') : null;
     const toggle = f.lang === 'markdown' || f.lang === 'json' ? h('div', { class: 'inline-flex rounded-lg shadow-sm', role: 'group', 'aria-label': 'Show the document as' },
-      ...(['preview', 'source'] as const).map((v, i) => h('button', {
+      ...(['preview', 'source'] as const).map((v) => h('button', {
         type: 'button', 'data-ide-view': v, 'aria-pressed': String(st.view === v),
-        class: `px-2.5 py-1 text-xs font-medium border border-gray-200 dark:border-gray-600 ${i ? 'rounded-e-lg border-l-0' : 'rounded-s-lg'} ${st.view === v ? 'bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-white' : 'bg-white text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300'}`,
+        class: 'btn-segment btn-xs',
         onclick: () => { st.view = v; void open(t.path); write(); },
       }, v === 'source' ? 'Source' : f.lang === 'json' ? 'JSON view' : 'Rendered'))) : null;
     pathBar.replaceChildren(...[
-      h('span', { class: 'font-mono text-gray-900 break-all dark:text-gray-100', 'data-ide-path': '' }, f.path),
+      h('span', { class: 'font-mono text-heading break-all', 'data-ide-path': '' }, f.path),
       badge(f.provenance, { 'data-ide-badge': '' }),
       f.generator ? h('span', { class: MUTED, 'data-ide-generator': '' }, `by ${f.generator}`) : null,
       h('span', { class: 'flex-1' }), toggle, format, copy, raw, gh].filter((x): x is HTMLElement => x !== null));
@@ -428,7 +483,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     }
     if (t.text !== t.original) rows.push(['Edited', 'in this tab only; the repository is unchanged']);
     inspector.replaceChildren(h('dl', { class: 'space-y-2' }, ...rows.map(([k, v]) => h('div', {},
-      h('dt', { class: 'font-medium text-gray-900 dark:text-white' }, k), h('dd', { class: 'break-words' }, v)))));
+      h('dt', { class: 'font-medium text-heading' }, k), h('dd', { class: 'break-words' }, v)))));
   }
 
   function renderOutline() {
@@ -437,13 +492,14 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const syms: Symbol[] = outline(active.text, active.record.lang);
     outlineList.replaceChildren(...(syms.length ? syms.map((s) => h('li', {},
       h('button', {
-        type: 'button', 'data-ide-symbol': s.name, class: 'w-full px-2 py-0.5 text-left font-mono truncate rounded hover:bg-gray-100 dark:hover:bg-gray-700',
+        type: 'button', 'data-ide-symbol': s.name, class: 'w-full px-2 py-0.5 touch:min-h-11 text-left font-mono truncate rounded hover:bg-neutral-tertiary-medium',
         style: `padding-left:${0.5 + s.depth * 0.75}rem`, title: `${s.kind} ${s.name}, line ${s.line}`,
         onclick: () => (md && s.kind === 'heading' ? scrollHeading(s.name) : goLine(s.line)),
-      }, h('span', { class: 'text-gray-500 dark:text-gray-400' }, `${s.kind} `), s.name))) : [h('li', { class: `${MUTED} px-2` }, 'No symbols in this file')]));
+      }, h('span', { class: 'text-body-subtle' }, `${s.kind} `), s.name))) : [h('li', { class: `${MUTED} px-2` }, 'No symbols in this file')]));
   }
   function goLine(n: number) {
     if (!view.state.doc.lines) return;
+    showArea('document');
     const line = view.state.doc.line(Math.min(Math.max(1, n), view.state.doc.lines));
     view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: 'center' }) });
     view.focus();
@@ -457,9 +513,11 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   function renderPreview(t: Tab) {
     const self = `#/p/${opts.id}`;
     const link = linker(names, { self, ids: CATALOGUE.entries.map((x) => x.id) });
-    preview.innerHTML = renderDoc(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` }).html;
-    if (t.path === data?.plate.docs) preview.append(citedSection());
-    enhanceBlocks(preview);
+    // a file is shown in the language it is written in
+    const doc = h('div', { 'data-ide-doc': '', lang: /\bcs\.md$/.test(t.path) ? 'cs' : 'en', translate: 'no' });
+    doc.innerHTML = renderDoc(t.text, { path: t.path, linker: link, anchorHref: (hid) => `#/ide/${encodeURIComponent(opts.id)}?${ideQueryString({ ...st, file: t.path, h: hid })}` }).html;
+    preview.replaceChildren(doc, ...(t.path === data?.plate.docs ? [citedSection()] : [])); // what the page adds is in the page's language
+    void renderFigures(preview);
     preview.querySelectorAll<HTMLAnchorElement>('[data-heading-link]').forEach((a) => a.addEventListener('click', (ev) => {
       ev.preventDefault();
       st.h = a.dataset.headingLink ?? '';
@@ -470,16 +528,16 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   }
   /** The entry's cited sources and its related plates, derived from the catalogue. */
   function citedSection(): HTMLElement {
-    const out = h('section', { 'data-ide-cited': '', class: 'pt-4 mt-6 border-t border-gray-200 dark:border-gray-700' },
+    const out = h('section', { 'data-ide-cited': '', class: 'pt-4 mt-6 border-t border-default-medium' },
       h('h2', {}, 'Cited sources and related plates'),
-      h('p', { class: MUTED }, 'Derived from the plate\'s catalogue entry (algorithms/<id>/README.md or catalogue/entries, and catalogue/sources.yaml).'));
+      h('p', { class: NOTE }, 'Derived from the plate\'s catalogue entry (the README.md of its folder or catalogue/entries, and catalogue/sources.yaml).'));
     if (!e) return out;
     const srcs = (CATALOGUE as unknown as { sources: { id: string; title: string; author?: string; year?: number; url?: string }[] }).sources;
     const cited = e.sources.map((c) => ({ c, s: srcs.find((x) => x.id === c.id) })).filter((x) => x.s);
     if (cited.length) {
       out.append(h('ul', {}, ...cited.map(({ c, s }) => {
         const label = `${s!.author ? `${s!.author}, ` : ''}${s!.title}${s!.year ? ` (${s!.year})` : ''}${c.ref ? `, ${c.ref}` : ''}`;
-        return h('li', { 'data-ide-source': c.id }, s!.url ? h('a', { href: s!.url, target: '_blank', rel: 'noopener' }, label) : label);
+        return h('li', { 'data-ide-source': c.id, lang: 'en', translate: 'no' }, s!.url ? h('a', { href: s!.url, target: '_blank', rel: 'noopener' }, label) : label);
       })));
     }
     const rel = e.links.filter((l) => entry(l.to));
@@ -503,7 +561,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const examples: { name: string; input: unknown }[] = [];
   let input = '';
   let inputView: JsonView | null = null;
-  const runState = h('span', { class: `${BADGE} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300`, 'data-ide-run-status': 'idle' }, 'idle');
+  const runState = h('span', { class: `${BADGE} bg-neutral-tertiary-medium text-body-strong`, 'data-ide-run-status': 'idle' }, 'idle');
   // the terminal: a shell whose prompt runs the package as edited, beside the Run button
   const termHost = h('div', { class: 'min-w-0', 'data-ide-output': '' });
   let term: Shell | null = null;
@@ -518,13 +576,13 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     });
     return term;
   }
-  const errorBox = h('div', { class: 'hidden p-2 text-xs text-red-800 rounded-lg bg-red-50 font-mono whitespace-pre-wrap dark:bg-gray-900 dark:text-red-400', role: 'alert', 'data-ide-error': '' });
+  const errorBox = h('div', { class: 'hidden p-2 text-xs text-red-800 rounded-lg bg-red-50 font-mono whitespace-pre-wrap dark:bg-neutral-secondary-soft dark:text-red-400', role: 'alert', 'data-ide-error': '' });
 
   function renderRun() {
     const rhaiPath = data?.plate.rhai;
     if (!active || !data) return;
     if (!rhaiPath || active.path !== rhaiPath) {
-      runPanel.replaceChildren(h('h2', { class: PANEL_H }, 'Run'), h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-gray-700 dark:text-gray-300', 'data-ide-run-help': '' }, ...runHelp()));
+      runPanel.replaceChildren(h('h2', { class: PANEL_H }, 'Run'), h('div', { class: 'px-3 pb-3 space-y-2 text-xs text-body-strong', 'data-ide-run-help': '' }, ...runHelp()));
       return;
     }
     const cmds = runCommands(opts.id, rhaiPath, input || '{}');
@@ -536,20 +594,20 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     inputView?.destroy();
     inputView = mountJsonView(inputHost, {
       text: input, editable: true, title: 'Input', maxHeight: '12rem', onRun: () => void run(),
-      onChange: (text) => { input = text; cliLine.textContent = runCommands(opts.id, rhaiPath, input).native; },
+      onChange: (text) => { input = text; cliHost.replaceChildren(command(runCommands(opts.id, rhaiPath, input).native, 'data-ide-cli')); },
     });
-    const cliLine = h('code', { class: 'block p-2 font-mono text-xs break-all bg-gray-100 rounded-lg dark:bg-gray-900', 'data-ide-cli': '' }, cmds.native);
-    const copyCli = h('button', { type: 'button', class: BTN, 'data-ide-copy-cli': '', onclick: () => void copyText(runCommands(opts.id, rhaiPath, input).native, copyCli, 'Copy command') }, 'Copy command');
+    const command = (text: string, hook: string) => codeBlock(text, 'shell', { label: 'Terminal', numbers: false, wrap: true, attrs: { [hook]: '' } });
+    const cliHost = h('div', {}, command(cmds.native, 'data-ide-cli'));
     const copyScript = h('button', { type: 'button', class: BTN, 'data-ide-copy-script': '', onclick: () => void copyText(`${active!.text}\n${rhaiDriver(hasCheck)}`, copyScript, 'Copy script') }, 'Copy script');
     runPanel.replaceChildren(
-      h('div', { class: 'flex flex-wrap items-center gap-2 px-3 pt-2' }, h('h2', { class: 'text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400' }, 'Run'), runBtn, resetBtn, runState),
+      h('div', { class: 'flex flex-wrap items-center gap-2 px-3 pt-2' }, h('h2', { class: 'text-xs font-semibold tracking-wide text-body-muted uppercase' }, 'Run'), runBtn, resetBtn, runState),
       h('div', { class: 'grid gap-3 p-3 lg:grid-cols-2' },
         h('div', { class: 'min-w-0 space-y-2' },
           h('div', { class: 'flex flex-wrap items-center gap-1.5' }, h('span', { class: MUTED }, 'Input'), ...exBtns), inputHost,
-          h('p', { class: MUTED }, 'Runs here: the edited script in the lab module (the Rust runtime compiled to wasm), op eval with input bound, as the native command below does.'),
-          cliLine, h('div', { class: 'flex flex-wrap gap-2' }, copyCli, copyScript),
-          h('p', { class: MUTED }, 'Save the copied script as ', h('code', {}, cmds.file), ' first. The registered package, unedited: '),
-          h('code', { class: 'block p-2 font-mono text-xs break-all bg-gray-100 rounded-lg dark:bg-gray-900', 'data-ide-cli-invoke': '' }, cmds.invoke)),
+          h('p', { class: NOTE }, 'Runs here: the edited script in the lab module (the Rust runtime compiled to wasm), op eval with input bound, as the native command below does.'),
+          cliHost, h('div', { class: 'flex flex-wrap gap-2' }, copyScript),
+          h('p', { class: NOTE }, 'Save the copied script as ', h('code', {}, cmds.file), ' first. The registered package, unedited: '),
+          command(cmds.invoke, 'data-ide-cli-invoke')),
         h('div', { class: 'min-w-0 space-y-2' }, h('span', { class: MUTED }, 'Output'), errorBox, termHost)));
     terminal();
   }
@@ -586,7 +644,7 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   const setRun = (s: 'idle' | 'running' | 'ok' | 'error', text: string) => {
     runState.dataset.ideRunStatus = s;
     runState.textContent = text;
-    const cls = s === 'ok' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' : s === 'error' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300' : s === 'running' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+    const cls = s === 'ok' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' : s === 'error' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300' : s === 'running' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300' : 'bg-neutral-tertiary-medium text-body-strong';
     runState.className = `${BADGE} ${cls}`;
   };
   async function describe(source: string) {
@@ -650,18 +708,20 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
   // ---------- load ----------
   async function load() {
     try {
-      const r = await fetch(new URL(plateFile(opts.id), base).href, { signal: alive.signal });
+      const r = await readInReach(new URL(plateFile(opts.id), base).href, alive.signal, () => sayAway('record'));
       if (!r.ok) throw new Error(`${plateFile(opts.id)}: HTTP ${r.status}`);
       data = await r.json() as PlateSources;
     } catch (err) {
       if (alive.signal.aborted) return;
-      fail(`No sources for ${opts.id}: ${err instanceof Error ? err.message : String(err)}`);
+      sayAway(null);
+      failRead('record', opts.id, err, () => void load());
       return;
     }
-    const n = await fetch(new URL(NAMES_FILE_PATH, base).href, { signal: alive.signal }).then((x) => x.json()).catch(() => ({ adrs: [], rules: [] }));
+    const n = await heard((silent) => fetch(new URL(NAMES_FILE_PATH, base).href, { signal: AbortSignal.any([alive.signal, silent]) })).then((x) => x.json()).catch(() => ({ adrs: [], rules: [] }));
     // every tool the server publishes has its page on #/mcp; without the file, those of the plates
     const tools: string[] = n.tools ?? [...new Set(Object.values(codeDocs.tools).flat())];
     names = nameIndex({ entries: CATALOGUE.entries, tools, adrs: n.adrs ?? [], rules: n.rules ?? [] });
+    sayAway(null);
     root.dataset.ideReady = 'true';
     const subtitle = root.querySelector('[data-ide-subtitle]')!;
     subtitle.textContent = `Code and docs · ${data.plate.files.length} files · ${data.plate.engine === 'custom' ? 'bespoke plate' : `${data.plate.engine} engine`}`;
@@ -675,17 +735,11 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     const first = st.file && (data.files[st.file] || st.file === runtimePath(opts.id)) ? st.file
       // an exercise changes the script, so its link shows the script
       : st.ex && data.plate.rhai ? data.plate.rhai : chosen ?? docsFile(opts.id, codeDocs);
-    if (first !== data.plate.rhai && data.plate.rhai) {
-      // the Rhai tab is open beside the first file, ready to run
-      const rt = tabs[0];
-      rt.text = await fetchText(rt.record!).catch(() => '');
-      rt.original = rt.text;
-      rt.state = EditorState.create({ doc: rt.text, extensions: extensions(rt) });
-      if (rt.record?.sha256) void verify(rt, rt.text);
-    }
-    await open(first);
-    if (data.plate.rhai) void loadExamples();
-    if (data.plate.rhai) await mountContract(data.plate.rhai);
+    // the Rhai tab is open beside the first file, ready to run once it is read, whichever arrives first
+    const rt = tabs[0];
+    void open(first);
+    // a script that cannot be read is named where its tab is opened, and read again there
+    if (data.plate.rhai) void read(rt).then(mountScript, () => undefined);
   }
 
   // ---------- the contract (ADR 0031) ----------
@@ -700,12 +754,25 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
     markTab(t);
     for (const f of sourceListeners) f();
   }
-  async function mountContract(rhaiPath: string) {
-    const c = await loadContract(opts.id);
+  /** What needs the script, once it is there: its examples and its contract. What cannot be read is named, and read again with the script's tab. */
+  const SILENT = new Error(LOST[LANG].silent);
+  let mounting = false;
+  let mounted = false;
+  async function mountScript() {
+    if (mounting || mounted || alive.signal.aborted) return;
+    mounting = true;
+    void loadExamples();
+    await mountContract().then(() => { mounted = true; }, (err: unknown) => {
+      // the browser does not ask again for a module it still waits for: only the page opened anew does
+      if (!alive.signal.aborted) failRead('file', `algorithms/${opts.id}/contract.json`, err, err === SILENT ? () => location.reload() : () => void mountScript());
+    });
+    mounting = false;
+  }
+  async function mountContract() {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(SILENT), 2 * ANSWER_MS); });
+    const c = await Promise.race([loadContract(opts.id), late]).finally(() => clearTimeout(timer));
     if (!c || alive.signal.aborted) return;
-    const t = rhaiTab();
-    if (!t) return;
-    if (!t.original) { t.text = t.text || (await fetchText(t.record!)); t.original = t.text; }
     contract = mountContractPanel({
       contract: c,
       source: () => rhaiTab()?.text ?? '',
@@ -719,7 +786,9 @@ export function mountIde(host: HTMLElement, opts: IdeOptions): IdePage {
       onSource: (f) => sourceListeners.push(f),
     });
     contractHost.replaceChildren(contract.el);
-    void rhaiPath;
+    areaBtns[1].hidden = false;
+    // a link to an exercise or to hooks is a link to the contract
+    if (st.ex || st.hooks) showArea('contract');
   }
   void load();
 

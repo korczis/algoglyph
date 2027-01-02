@@ -15,6 +15,7 @@
 // and Copy JSON, Maximize with Escape (focus returned), the tree's pages past 100 children, and the
 // views of the workflow inspector, a livebook's input cell, value and Smart Cell JSON parameter,
 // and the IDE's JSON file (JSON view and Source) and Run input (Escape closing only the dialog).
+import { globalJsonMode, jsonAct, jsonMore } from './audit-hands.mjs';
 import { join } from 'node:path';
 import { auditArguments, plant } from './audit-schema-editor.mjs';
 
@@ -63,7 +64,7 @@ async function landing(p, { base, where, fail, axe, overflow, whole }) {
   // a view's own switch wins; the global switch moves every other view
   await p.click(`${res} [data-json-mode-btn="compact"]`);
   if ((await lines(p, res)) !== 1) fail(where, 'Compact shows the answer on more than one line');
-  await p.selectOption('#json-mode', 'tree');
+  await globalJsonMode(p, 'tree');
   if ((await mode(p, call)) !== 'tree') fail(where, `the global switch left the call in ${await mode(p, call)}`);
   if ((await mode(p, res)) !== 'compact') fail(where, 'the global switch overrode a view\'s own choice');
   if ((await p.getAttribute(`${call} [data-json-mode-btn="tree"]`, 'aria-pressed')) !== 'true') fail(where, 'the call\'s Tree button is not pressed');
@@ -78,7 +79,7 @@ async function landing(p, { base, where, fail, axe, overflow, whole }) {
   if ((await mode(p, call)) !== 'tree') fail(where, `after a reload the call opens in ${await mode(p, call)}, not tree`);
   if (!(await p.locator(`${call} [role=tree] [role=treeitem]`).count())) fail(where, 'the tree has no item');
   if (whole) await keys(p, call, { where: `${where} keys`, fail });
-  await p.selectOption('#json-mode', 'pretty');
+  await globalJsonMode(p, 'pretty');
 }
 
 /** The tree by keyboard, search, depth, reveal, fold, copy and Maximize, on the demo's call. */
@@ -180,9 +181,9 @@ async function workflow(p, { base, where, fail }) {
   await p.locator(input).waitFor({ state: 'visible' });
   if (!(await p.getAttribute(input, 'data-json'))) fail(where, 'the inspector\'s input carries no value');
   // the step's views left the page; the global switch moves the input's and frees theirs
-  await p.selectOption('#json-mode', 'compact');
+  await globalJsonMode(p, 'compact');
   if ((await mode(p, input)) !== 'compact' || (await lines(p, input)) !== 1) fail(where, 'the global switch did not make the inspector\'s input Compact');
-  await p.selectOption('#json-mode', 'pretty');
+  await globalJsonMode(p, 'pretty');
 }
 
 async function livebook(p, { base, where, fail, axe, overflow }) {
@@ -283,7 +284,7 @@ async function mcp({ browser, base, page, where, fail, axe, overflow, theme, wid
     const p = await page(c, where);
     await p.goto(base, { waitUntil: 'load' });
     await p.waitForFunction(() => navigator.serviceWorker?.ready.then(() => true), null, { timeout: 60000 });
-    await p.selectOption('#json-mode', 'tree');
+    await globalJsonMode(p, 'tree');
     await p.goto(`${base}#/mcp?tool=${enc(tool)}`, { waitUntil: 'load' });
     await p.reload({ waitUntil: 'load' });
     await p.waitForFunction((t) => document.querySelector('[data-mcp-tool]')?.value === t && document.querySelector('[data-mcp-status]')?.dataset.mcpStatus === 'ready', tool, { timeout: 60000 });
@@ -309,6 +310,7 @@ async function mcp({ browser, base, page, where, fail, axe, overflow, theme, wid
       await p.click('[data-shell="mcp"] [data-shell-tab="response"]');
       if ((await mode(p, res)) !== 'tree') fail(where, `the response is ${await mode(p, res)}, not the global tree`);
       const k = Object.keys(inner)[0];
+      await jsonMore(p, res);
       await p.fill(`${res} [data-json-search]`, k);
       const row = `${res} [data-k='${JSON.stringify(['result', 'content', 0, 'text', '⟨JSON⟩', k])}'] > .jv-row`;
       await p.click(row);
@@ -345,7 +347,7 @@ async function mcp({ browser, base, page, where, fail, axe, overflow, theme, wid
     const shell = '[data-shell="mcp"]';
     await p.click(`${shell} [data-shell-tab="response"]`);
     await p.click(`${shell} [data-shell-max]`);
-    await p.click(`${res} [data-json-act="max"]`);
+    await jsonAct(p, res, 'max');
     await p.keyboard.press('Escape');
     if (await p.locator('[data-json-dialog][open]').count()) fail(where, 'Escape did not close the maximized response');
     if (!(await p.locator(`${shell}[data-max]`).count())) fail(where, 'Escape on the maximized response also restored the shell');

@@ -4,7 +4,8 @@ import algorithms.«union-by-rank».algorithm
 # Union by rank, the parents and ranks of the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/union-by-rank/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_one_site`: onLists 1 [] = ([0], [0])

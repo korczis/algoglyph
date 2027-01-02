@@ -17,6 +17,7 @@ import { jaroWinkler, jaroWinklerSteps } from '../src/kernels/string/_normalise'
 import { kernel } from '../src/kernels/string/jaro-winkler';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
+import { unmarked } from './support/string-kernels';
 
 installBrowserStubs();
 
@@ -143,7 +144,7 @@ describe('jaro-winkler and the other users of _normalise at their defaults are w
   it('the kernel records the same trace, with the defaults passed or absent', () => {
     const runs = (extra: Params) => pairs().map((x) => {
       const t = trace(kernel, x, extra);
-      return [t.counts, hash(t.events.toArray())];
+      return [t.counts, hash(unmarked(t.events.toArray()))];
     });
     const absent = runs({});
     expect(hash(absent)).toBe(JW);
@@ -169,7 +170,7 @@ describe('jaro-winkler and the other users of _normalise at their defaults are w
       return (def.shapes.length ? def.shapes.map((s) => s.value) : ['']).flatMap((shape) => [def.size.min, def.size.value]
         .flatMap((n) => [1, SEED].map((seed) => {
           const t = trace(k, input(k.input, n, shape, seed) as never, {});
-          return [id, shape, n, seed, t.counts, hash(t.events.toArray().map((e) => [e.o, e.p, e.i, e.j, e.s, e.ss]))];
+          return [id, shape, n, seed, t.counts, hash(unmarked(t.events.toArray()).map((e) => [e.o, e.p, e.i, e.j, e.s, e.ss]))];
         })));
     });
     expect(hash(all)).toBe(USERS);

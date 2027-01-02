@@ -11,10 +11,10 @@ export const CARD_DIR = 'og/';
 export const ROUTE_DIRS = ['p/', 'c/', 'lab/', 's/'];
 
 const W = {
-  en: { live: 'live', planned: 'planned', run: 'Run it', open: 'Open the section', lab: 'Open the lab', status: 'This algorithm is catalogued and not running yet.',
+  en: { live: 'live', planned: 'planned', run: 'Run it', plan: 'See the plan', open: 'Open the section', lab: 'Open the lab', status: 'This algorithm is catalogued and not running yet.',
     cost: 'Cost', shelf: 'Shelf', also: 'On the same shelf', holds: 'In this section', compared: 'Compared here', tags: 'Tags', read: 'Read the paper', plate: 'plate', wing: 'section', labKind: 'lab',
     why: 'Watch it run on your own input, step by step, with every readout measured.', more: (n) => `and ${n} more` },
-  cs: { live: 'živá', planned: 'v plánu', run: 'Spustit', open: 'Otevřít oddíl', lab: 'Otevřít laboratoř', status: 'Tento algoritmus je v katalogu, ale zatím neběží.',
+  cs: { live: 'živá', planned: 'v plánu', run: 'Spustit', plan: 'Zobrazit plán', open: 'Otevřít oddíl', lab: 'Otevřít laboratoř', status: 'Tento algoritmus je v katalogu, ale zatím neběží.',
     cost: 'Cena', shelf: 'Police', also: 'Na stejné polici', holds: 'V tomto oddílu', compared: 'Porovnává se tu', tags: 'Štítky', read: 'Přečíst článek', plate: 'tabule', wing: 'oddíl', labKind: 'laboratoř',
     why: 'Sledujte ho krok po kroku na vlastním vstupu, každý údaj je změřený.', more: (n) => `a dalších ${n}` },
 };
@@ -47,9 +47,10 @@ export function pagesOf(model, locale, { papers = new Set() } = {}) {
   const count = new Map();
   for (const p of out) count.set(p.title, (count.get(p.title) ?? 0) + 1);
   for (const p of out) {
+    // a plan is not offered to be run or watched, here, in the JSON-LD or by the button
     const parent = p.crumbs.at(-1)?.name;
     p.headline = count.get(p.title) > 1 ? `${p.title} (${parent && parent !== p.title ? parent : p.kind})` : p.title;
-    p.description = brief(line(p.text).length < 60 ? `${line(p.text)} ${w.why}` : p.text);
+    p.description = brief(line(p.text).length < 60 ? `${line(p.text)} ${p.live ? w.why : w.status}` : p.text);
     p.card = `${CARD_DIR}${locale}/${p.path.slice(0, -1).replaceAll('/', '-')}.png`;
     p.locale = locale;
   }
@@ -66,18 +67,18 @@ export function routePage(p, css) {
   const path = dir + p.path;
   const up = '../'.repeat(path.split('/').filter(Boolean).length);
   const app = `${up}${dir}`;
-  const action = p.kind === w.labKind ? w.lab : p.kind === w.wing ? w.open : w.run;
+  const action = p.kind === w.labKind ? w.lab : p.kind === w.wing ? w.open : p.live ? w.run : w.plan;
   const list = p.list.slice(0, LIST);
   const facts = p.facts.filter(([, v]) => v);
   const body = `<article class="card" data-route-page="${esc(p.key)}">
-<p class="mb-2 text-sm text-gray-600 dark:text-gray-300">${esc(p.kind)}${p.live ? '' : ` · ${esc(w.planned)}`}</p>
-<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl dark:text-white">${esc(p.title)}</h1>
-<p class="max-w-3xl mb-6 text-lg text-gray-600 dark:text-gray-300">${esc(line(p.text))}</p>
-${p.live ? '' : `<p class="mb-6 text-gray-600 dark:text-gray-300">${esc(w.status)}</p>`}
-<p class="flex flex-wrap gap-2 mb-6"><a class="btn-primary btn-lg" href="${app}${esc(p.route)}" data-open-app>${esc(action)}</a>${p.paper ? `<a class="btn-secondary btn-lg" href="${up}papers/${esc(p.key)}/">${esc(w.read)}</a>` : ''}</p>
-${facts.length ? `<dl class="grid gap-4 mb-6 sm:grid-cols-2">${facts.map(([k, v]) => `<div><dt class="text-sm text-gray-600 dark:text-gray-300">${esc(k)}</dt><dd class="font-medium text-gray-900 break-words dark:text-white">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-${list.length ? `<h2 class="mb-3 text-xl font-semibold text-gray-900 dark:text-white">${esc(p.listTitle)}</h2>
-<ul class="flex flex-wrap gap-2">${list.map((x) => `<li><a class="btn-secondary min-h-11" href="${app}${esc(x.path)}">${esc(x.title)}</a></li>`).join('')}</ul>${p.list.length > LIST ? `<p class="mt-3 text-gray-600 dark:text-gray-300">${esc(w.more(p.list.length - LIST))}</p>` : ''}` : ''}
+<p class="mb-2 text-sm text-body">${esc(p.kind)}${p.live ? '' : ` · ${esc(w.planned)}`}</p>
+<h1 class="mb-3 page-title">${esc(p.title)}</h1>
+<p class="max-w-3xl mb-6 text-lg text-body">${esc(line(p.text))}</p>
+${p.live ? '' : `<p class="mb-6 text-body">${esc(w.status)}</p>`}
+<p class="flex flex-wrap gap-2 mb-6"><a class="btn-primary btn-lg" href="${app}${esc(p.route)}" data-open-app>${esc(action)}</a>${p.paper ? `<a class="btn-secondary btn-lg" href="${app}papers/${esc(p.key)}/">${esc(w.read)}</a>` : ''}</p>
+${facts.length ? `<dl class="grid gap-4 mb-6 sm:grid-cols-2">${facts.map(([k, v]) => `<div><dt class="text-sm text-body">${esc(k)}</dt><dd class="font-medium text-heading break-words">${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+${list.length ? `<h2 class="mb-3 text-xl font-semibold text-heading">${esc(p.listTitle)}</h2>
+<ul class="flex flex-wrap gap-2">${list.map((x) => `<li><a class="btn-secondary min-h-11" href="${app}${esc(x.path)}">${esc(x.title)}</a></li>`).join('')}</ul>${p.list.length > LIST ? `<p class="mt-3 text-body">${esc(w.more(p.list.length - LIST))}</p>` : ''}` : ''}
 </article>`;
   return shell({ path, title: p.headline, description: p.description, css, lang: p.locale, body, type: p.type === 'CollectionPage' ? 'website' : 'article',
     crumbs: p.crumbs.map((c) => ({ name: c.name, path: dir + c.path })), image: p.card, imageAlt: `${p.title}: ${brief(p.text, 120)}`,

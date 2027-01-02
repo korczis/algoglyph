@@ -142,7 +142,7 @@ pořadí vstupu, takže tu tato mez zaručena není.
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/library-sort), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/library-sort), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každé vložení: klíč, buňku, do níž dopadl, jeho dotazy, klíče,
 které posunul, a zda těsně před ním přišlo rozprostření. Potom seznam nejdřív seřaď a spusť znovu:
 žádný klíč se neposune. Nakonec ho obrať a sleduj, jak se posuny hromadí na levém konci až do
@@ -170,7 +170,7 @@ níž klíč dopadl, jantarové pásmo nad klíči, které posunul, a tenkou mod
 mu předcházelo rozprostření. Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí číslo
 vložení, zda mu předcházelo rozprostření, klíč, jeho buňku, dotazy a posunuté klíče slovy a čísly.
 `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat vložení
-po vložení. Posuvník Step se ovládá šipkami.
+po vložení. Posuvník Krok se ovládá šipkami.
 
 ## objective.watch-the-strip
 

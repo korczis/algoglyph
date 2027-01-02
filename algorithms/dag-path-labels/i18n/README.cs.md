@@ -13,7 +13,7 @@ authored_by: "agent (Claude Opus 5.5)"
 
 > **Koncept.** Napsal agent (Claude Opus 5.5); zatím jej nezkontroloval žádný člověk.
 
-Spočítá cesty ze zdroje do každého vrcholu orientovaného grafu, roztříděné podle toho, kterými štítky prošly.
+Spočítá cesty ze zdroje do každého vrcholu orientovaného grafu, roztříděné podle toho, kterými štítky prošly. Každá hrana nese štítek: množinu až osmi příznaků zapsanou jako číslo od 0 do 255. Štítky cesty jsou sjednocením štítků jejích hran, takže pro každý vrchol je odpovědí krátký seznam dvojic [štítky, cesty]: kolik cest ze zdroje dorazí tak, že prošlo právě těmito příznaky. Otázka „prochází každá cesta do v příznakem 1?“ je pak otázkou, zda má každá položka seznamu u v nastavený bit 1.
 
 ## Proč na tom záleží
 
@@ -51,6 +51,12 @@ některý skutečný počet je větší. Vrcholy, které zdroj nedosáhne, mají
 5. Zastavte počet na 2^53 − 1 a řekněte to, aby čtenář v JavaScriptu dostal každé číslo přesně.
 
 Seznam vrcholu je hotový, když na něj přijde řada, protože každá hrana do něj začíná ve vrcholu zařazeném dřív.
+
+```math
+c_v[S \cup \{l\}] \leftarrow c_v[S \cup \{l\}] + c_u[S]
+```
+
+Přes hranu z u do v se štítkem l přejde počet c cest se štítky S do položky, ke které je l připojen.
 
 ## Předpoklady
 

@@ -125,7 +125,7 @@ export function scan(path, text, { policy, model, exists }) {
         const clean = ref.split(/[#?]/)[0];
         if (!clean) continue;
         if (from === 'code' && !ROOTS.includes(clean.split('/')[0])) continue;
-        const repoPath = from === 'code' ? normalize(clean) : normalize(join(dirname(path), clean));
+        const repoPath = from === 'code' ? normalize(clean) : normalize(join(dirname(path.replace(/^content\/blog\/cs\//, 'content/blog/')), clean)); // a post and its translation have the same address in their language
         const candidates = [repoPath, normalize(join('public', clean))];
         if (!candidates.some((c) => exists(c.replace(/\/$/, '')))) out.push({ ...at, check: 'path', text: ref });
       }

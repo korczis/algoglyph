@@ -35,6 +35,13 @@ A segment is `[x1, y1, x2, y2]` on integer coordinates, where every test is exac
 4. When a sign is zero, that endpoint is on the other's line; it touches the segment exactly when it also lies in the segment's bounding box.
 5. Do this for every pair, in order, and list the pairs that meet.
 
+```math
+o(a, b, c) = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x)
+```
+
+This is the cross product for the point c against the line ab: positive to the left, negative to the
+right and zero on the line.
+
 ## Assumptions
 
 - segments is a list of 2 to 300 segments [x1, y1, x2, y2] of integers at most 100 000 000 in size, each with two distinct endpoints; segments may repeat, touch and overlap.

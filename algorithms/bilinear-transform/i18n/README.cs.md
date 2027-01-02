@@ -31,6 +31,13 @@ Analogový filtr je jeden polynom v `s` nad druhým: `above` nad `below`, konsta
 3. Co je hotové, vynásob 1 - q a přidej další koeficient s o jedním činitelem pull (1 + q) víc než předtím.
 4. Až jsou všechny mocniny pryč, vyděl vše prvním koeficientem pod čarou.
 
+```math
+T_0 = a_N, \qquad T_j = (1 - q)\,T_{j-1} + a_{N-j}\,\bigl( k\,(1 + q) \bigr)^j
+```
+
+Začni koeficientem nejvyšší mocniny N. V každém kroku vynásob hotové výrazem jedna minus q a přičti
+další koeficient krát tolik činitelů pull k a jedna plus q, kolikátý je to krok.
+
 ## Předpoklady
 
 - below je 2 až 9 čísel od 0 do 1e6, poslední aspoň 1e-6, a above 1 až stejný počet čísel v rozsahu ±1e6.

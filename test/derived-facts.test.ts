@@ -49,6 +49,8 @@ describe('derived-facts gate: what it refuses', () => {
 
   it('a relative link or a repository path that names no file', () => {
     expect(checks('docs/y.md', 'see [it](./MISSING.md)')).toEqual(['path']);
+    expect(checks('content/blog/cs/2026-01-01-x.md', 'see [it](../../docs/ARCHITECTURE.md)')).toEqual([]);
+    expect(checks('content/blog/cs/2026-01-01-x.md', 'see [it](../../../docs/ARCHITECTURE.md)')).toEqual(['path']);
     expect(checks('docs/y.md', 'in `src/no/such/file.ts`')).toEqual(['path']);
   });
 });

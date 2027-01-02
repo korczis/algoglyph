@@ -23,6 +23,9 @@ export function renderDiagrams(root: ParentNode): Promise<void> {
   return queue;
 }
 
+/** Mermaid's own grey behind an edge's words leaves them under 4.5:1 in the dark theme (WCAG 1.4.3). */
+const DARK = { edgeLabelBackground: '#374151' };
+
 async function draw(root: ParentNode): Promise<void> {
   const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'default';
   const figs = [...root.querySelectorAll<HTMLElement>(`[data-mermaid="pending"], [data-mermaid="drawn"]:not([data-mermaid-theme="${theme}"])`)];
@@ -35,24 +38,35 @@ async function draw(root: ParentNode): Promise<void> {
     for (const f of figs) f.dataset.mermaid = 'pending';
     return;
   }
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme });
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme, themeVariables: theme === 'dark' ? DARK : {} });
   for (const fig of figs) {
     const src = fig.dataset.mermaidSource ?? '';
     let svg: string;
     try {
       if (!(await mermaid.parse(src, { suppressErrors: true }))) { undrawn(fig, 'unparsed', 'does not parse'); continue; }
-      ({ svg } = await mermaid.render(`ag-mermaid-${++seq}`, src));
+      ({ svg } = await mermaid.render(`ag-mermaid-${++seq}`, laidOut(src, fig.clientWidth)));
     } catch {
       undrawn(fig, 'failed', 'cannot be drawn');
       continue;
     }
     const caption = fig.querySelector('figcaption.ag-mermaid-caption');
-    fig.innerHTML = svg;
+    fig.innerHTML = scrolled(svg);
     if (caption) fig.append(caption);
     linkNodes(fig, JSON.parse(fig.dataset.mermaidLinks ?? '{}') as Record<string, string>);
     fig.dataset.mermaidTheme = theme;
     fig.dataset.mermaid = 'drawn';
   }
+}
+
+/** Below this width a flow from left to right is laid out from top to bottom: its boxes keep their size. */
+const NARROW = 640;
+/** The source as it is laid out in `width` px (0 or nothing: not shown yet, so as it is written). */
+export const laidOut = (src: string, width?: number): string => (width && width < NARROW ? src.replace(/^(\s*(?:flowchart|graph)[ \t]+)(?:LR|RL)\b/m, '$1TB') : src);
+
+/** A drawing in its own sideways scroll, which knows how wide it was drawn: it shrinks to its column only as far as its words stay readable (app.css .ag-diagram). */
+export function scrolled(svg: string): string {
+  const wide = /\bviewBox="[-\d.]+ [-\d.]+ ([\d.]+) /.exec(svg)?.[1];
+  return wide ? `<div class="ag-diagram" tabindex="0" style="--drawn: ${wide}px">${svg}</div>` : svg;
 }
 
 /** A diagram that is not drawn: its source stays, and the figure says why. */

@@ -30,6 +30,43 @@ checks:
     pattern: '"(bootstrap|@mui/[^"]+|antd|@chakra-ui/[^"]+|bulma|daisyui|vuetify|primevue|semantic-ui[^"]*|@mantine/[^"]+|materialize-css)"\s*:'
     include: ['package.json']
     exclude: []
+  - id: one-control
+    why: >-
+      A button's, field's, chip's or link's look is a class of src/styles/app.css, 44 px high on a phone
+      (project.one-control-one-code-block); a class list kept in a constant is a copy that drifts.
+    pattern: '\bconst \w*(BTN|BUTTON|INPUT|FIELD|CHIP|LINK|SEG|TOOL)\w*\s*=\s*[`''"][^`''"]*(\bbg-|\bpx?-\d|\bborder\b|\btext-primary)'
+    include: ['src/**/*.ts']
+    exclude: []
+  - id: one-title
+    why: >-
+      A page's title is one class, page-title of src/styles/app.css: the pages had it in five sizes. The
+      landing's own is a headline and is told by its size, text-4xl.
+    pattern: '<h1(?=[^>]*\bclass=)(?![^>]*(\bpage-title\b|\bsr-only\b|\btext-4xl\b))|h\(''h1'', \{(?=[^}]*\bclass:)(?![^}]*(\bpage-title\b|flow-title))'
+    include: ['index.html', 'src/**/*.ts', 'scripts/lib/papers-html.mjs', 'scripts/lib/site-pages.mjs', 'scripts/lib/site-files.mjs']
+    exclude: []
+  - id: one-breadcrumb
+    why: >-
+      A breadcrumb is one class, crumbs of src/styles/app.css, which parts its steps and lets the row wrap: three
+      hand-made ones cut a step in the middle of a word on a phone. The flow studio's stands in its toolbar.
+    pattern: '<nav(?=[^>]*(Breadcrumb|\.crumbs\}))(?![^>]*class="[^"]*\bcrumbs\b)|h\(''nav'', \{(?=[^}]*Breadcrumb)(?![^}]*class: ''crumbs'')'
+    include: ['index.html', 'src/**/*.ts', 'scripts/lib/papers-html.mjs']
+    exclude: ['src/flow/studio.ts']
+  - id: one-word
+    why: One act has one word on every screen (Maximize), and a list's marks stand outside its text (list-outside).
+    pattern: '[''">]Maximise\b|\blist-inside\b'
+    include: ['index.html', 'src/**/*.ts']
+    exclude: []
+
+# How often a pattern stands in each file, held by a file of counts that only falls: a new use is
+# refused, and a removed one is written down with node scripts/check-doctrine.mjs --write-counts.
+counts:
+  - id: raw-gray
+    why: >-
+      A raw gray is one theme's shade written into the markup. Use a role of src/styles/app.css, or a
+      semantic colour there (ADR 0055, decision 5); the count of a file only falls.
+    pattern: '(?<![\w-])(?:[a-z-]+:)*(?:bg|text|border|ring|divide|fill|stroke|placeholder|from|to|via|accent|outline|shadow|decoration|ring-offset)-gray-\d+'
+    include: ['index.html', 'src/**/*.ts']
+    baseline: config/raw-gray.yaml
 
 # Files that must say something, so a check cannot pass by reading nothing.
 requires:
@@ -37,8 +74,8 @@ requires:
     pattern: '"flowbite"\s*:'
     why: the Flowbite dependency is declared (fleet.ui-uses-flowbite-pro)
   - file: index.html
-    pattern: 'dark:bg-gray-800'
-    why: the page is built from Flowbite's Tailwind component classes
+    pattern: 'bg-neutral-primary-medium'
+    why: the page is built from Flowbite's Tailwind component classes and its semantic colours
 
 # One component class per role (src/styles/app.css, which says what each role is for): the distinct
 # looks of every button and every card in index.html, counted. A look is the component classes plus
@@ -53,6 +90,9 @@ ratchets:
     element: button
     component: btn-
     not_component: [btn-group]
+    # a code block's Copy: codeBlockHtml writes it, byte for byte (test/ui-shell-boundary.test.ts)
+    # menu-item: a line of an open menu, a role of its own in app.css; the row it stands in is not a button's look
+    written_by_a_component: [ag-shell-copy, menu-item]
     lookalike:
       - { element: a, has: [rounded-lg, font-medium] }
       - { element: a, has: [rounded-s-lg] }
@@ -68,7 +108,9 @@ ratchets:
       - { element: 'div|article|a|section|figure|li|header|footer', has: [card] }
       - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, shadow] }
       - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, bg-white, shadow-sm] }
+      - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, bg-neutral-primary-medium, shadow-sm] }
       - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, border, border-gray-200] }
+      - { element: 'div|article|a|section|figure|li|header|footer', has: [rounded-lg, border, border-default-medium] }
     class_prefixes: ['card', 'p-', 'px-', 'py-', 'sm:p', 'md:p', 'lg:p', 'xl:p', 'bg-', 'rounded', 'shadow', 'border', 'hover:bg', 'hover:shadow']
     max: 6
     why: one card style per role; a new variant is a new component, not a new class list
@@ -76,7 +118,11 @@ ratchets:
 # Known violations being removed by a branch in flight. Printed on every run; remove the entry in
 # the change that fixes the file (a stale entry is a finding). None today: the landing carousel
 # (the cinerama) was replaced by the wing gallery (ADR 0029) and its exemptions went with it.
-exemptions: []
+exemptions:
+  - check: one-control
+    path: src/contract/graph-page.ts
+    because: the contract pages are changed by another stream, and its INPUT is this one's field-xs
+    fix: the contract stream, with its next change of that file
 
 # The browser half (scripts/lib/audit-doctrine.mjs): every page the site's own links reach is
 # judged in light and dark at 390 and 1440 px.
@@ -99,3 +145,18 @@ browser:
   # Known violations being removed by a branch in flight (printed on every run). None today: the
   # flow studio's scatter points take the pointer on a 25 px hit circle (issue #91).
   exemptions: []
+
+# The phone half of rule project.one-control-one-code-block (scripts/lib/audit-targets.mjs, ADR 0055),
+# at 390 px. `allowed` only shrinks: an entry is a kind of page (its address, ids as *), the control's
+# tag and first classes, how many may be low, and why; one that matches nothing is refused.
+targets:
+  min_px: 44
+  min_text_px: 16
+  settle_ms: 1000    # the controls are counted this often until three counts agree
+  settle_tries: 45
+  pages_at_once: 4
+  allowed:
+    - kind: '#/flow'
+      role: circle.cursor-grab
+      max: 12
+      because: a data point stands where its value is, about 27 px from the next; 44 px circles would answer for their neighbours

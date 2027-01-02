@@ -4,7 +4,8 @@ import algorithms.«welch-psd».algorithm
 # Welch's method, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/welch-psd/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_two_segments`: Answers 1 2 2 1 [2, 2] [1, 1, 3, 1] [5, 1] [1, 1]

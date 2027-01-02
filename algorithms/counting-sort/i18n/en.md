@@ -24,6 +24,12 @@ and a second array as large as the input.
 3. Take the keys in input order and write each one to the next free slot of its own run in an auxiliary array, moving that run's next slot on by one.
 4. Copy the auxiliary array back into the input array.
 
+```math
+s_v = \sum_{u < v} c_u
+```
+
+The run of the key v starts at s, the sum of the counts c of all smaller keys.
+
 ## complexity-interpretation
 
 The bound counts array writes and auxiliary writes. Every key is written once into the auxiliary

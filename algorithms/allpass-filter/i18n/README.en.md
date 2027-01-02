@@ -30,6 +30,13 @@ A line of `delay` samples holds what was fed in. For every sample its end is tak
 2. Feed in the sample and the gain times that end.
 3. Give out the end less the gain times what was just fed in.
 
+```math
+u_n = x_n + g\,u_{n-D}, \qquad y_n = u_{n-D} - g\,u_n
+```
+
+What is fed in, u, is the sample plus the gain times the end of the line, which was fed in D samples
+ago. What goes out, y, is that end less the gain times u.
+
 ## Assumptions
 
 - samples holds 1 to 4096 numbers within ±1e6.

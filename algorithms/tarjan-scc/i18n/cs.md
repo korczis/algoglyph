@@ -24,7 +24,7 @@ translates:
   param.edges: "sha256:b8aa20789a910545"
   param.vertices: "sha256:f5cd4c636a15172b"
   motivation: "sha256:696c25141378c6a5"
-  steps: "sha256:95c83b06026e1ff0"
+  steps: "sha256:0677f25a68d30bcf"
   complexity-interpretation: "sha256:38ebaa491ac88212"
   experiment: "sha256:648917f1c6cd9d32"
   teaching: "sha256:94d2ca25936ac6ae"
@@ -117,6 +117,13 @@ vrcholy jsou 0 až n − 1
 4. Hrana k vrcholu, který ještě čeká: sniž dolní odkaz na jeho číslo objevení, pokud je menší. Hrana k už odebranému vrcholu: pokračuj.
 5. Když vrcholu nezbývá žádná hrana a jeho dolní odkaz se stále rovná vlastnímu číslu, je kořenem komponenty: odeber z čekacího zásobníku vrcholy až po něj, včetně jeho.
 6. Potom předej dolní odkaz vrcholu, odkud hledání přišlo, a sniž jeho, pokud je větší.
+
+```math
+l_v \leftarrow \min(l_v, n_u), \qquad l_p \leftarrow \min(l_p, l_v)
+```
+
+Hrana z v do dosud čekajícího vrcholu u sníží dolní odkaz l na číslo objevení n vrcholu u. Dokončený v
+předá svůj dolní odkaz vrcholu p, ze kterého prohledávání přišlo.
 
 ## complexity-interpretation
 

@@ -4,7 +4,8 @@ import algorithms.«horner-evaluation».algorithm
 # Horner's rule, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/horner-evaluation/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_constant`: ([-3, 0, 5] : List Int).map (fun x => (hornerLoop x ([7] : List Int).dropLast (([7] : List Int).getLastD 0)).1) = [7, 7, 7]

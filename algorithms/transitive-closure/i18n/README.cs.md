@@ -40,6 +40,12 @@ ze všech kol je `pairs`.
 4. Totéž udělejte s vrcholem 1, potom 2 a tak dál, s každou zastávkou jednou.
 5. Po poslední zastávce jsou vyplněné buňky řádku právě vrcholy, do kterých se z jeho vrcholu dá dojít.
 
+```math
+r_{ij} \leftarrow r_{ij} \lor (r_{ik} \land r_{kj})
+```
+
+Se zastávkou k se z i dá dojít do j, pokud to šlo už dřív, nebo pokud se z i dá dojít do k a z k do j.
+
 ## Předpoklady
 
 - vertices je celé číslo od 1 do 64 a edges je seznam nejvýš 2 000 celočíselných dvojic [odkud, kam] s oběma konci od 0 do vertices − 1.

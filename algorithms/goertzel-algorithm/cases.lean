@@ -4,7 +4,8 @@ import algorithms.«goertzel-algorithm».algorithm
 # The Goertzel algorithm, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/goertzel-algorithm/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `answers_of_run` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_quarter_rate_tone`: Answers [1, 0, -1, 0, 1, 0, -1, 0] (0) 16

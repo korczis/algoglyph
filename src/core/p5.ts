@@ -12,9 +12,11 @@ import math from 'p5/math';
 import shape from 'p5/shape';
 import type from 'p5/type';
 import webgl from 'p5/webgl';
+import { holdP5 } from './say';
 
 for (const module of [shape, accessibility, color, events, image, io, math, webgl, type]) {
   module(p5);
 }
+holdP5(p5.prototype as unknown as { text: unknown; textWidth: unknown });
 
 export default p5;

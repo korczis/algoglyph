@@ -92,9 +92,12 @@ export function splitFrontMatter(text) {
   return m ? { head: m[1], body: m[2] } : null;
 }
 
-/** Paragraphs of a Markdown body: blank-line separated, inner newlines folded to spaces. */
+/** A fenced block, a diagram or code: the document draws it, and a paragraph would show its source. */
+const FENCED = /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*\r?$/gm;
+
+/** Paragraphs of a Markdown body: blank-line separated, inner newlines folded to spaces, no fenced block. */
 export function paragraphs(body) {
-  return body.split(/\r?\n\s*\r?\n/).map((s) => s.replace(/\s*\r?\n\s*/g, ' ').trim())
+  return body.replace(FENCED, '').split(/\r?\n\s*\r?\n/).map((s) => s.replace(/\s*\r?\n\s*/g, ' ').trim())
     .filter(Boolean);
 }
 

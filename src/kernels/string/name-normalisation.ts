@@ -10,7 +10,7 @@ export const kernel: StringKernel<'names', string[]> = {
   input: 'names',
   counters: { char: 'Characters folded', token: 'Tokens examined' },
   run(ops, { names, entity }) {
-    ops.list('keys', [], { label: 'Canonical', lines: 3 });
+    ops.list('keys', [], { label: 'Canonical', data: true, lines: 3 });
     const keys: string[] = [];
     for (const name of names) {
       ops.row('raw', [...name], { label: 'Name' });
@@ -23,7 +23,7 @@ export const kernel: StringKernel<'names', string[]> = {
       });
       ops.note('fold diacritics and case');
       const raw = folded.split(/[\s,;]+/).map((t) => t.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
-      ops.list('tok', raw, { label: 'Tokens', lines: 1 });
+      ops.list('tok', raw, { label: 'Tokens', data: true, lines: 1 });
       let tokens: string[] = [];
       raw.forEach((t, i) => {
         ops.tick('token');
@@ -50,7 +50,7 @@ export const kernel: StringKernel<'names', string[]> = {
       keys.push(key);
       const seen = keys.indexOf(key) < keys.length - 1;
       ops.push('keys', key, seen ? S.hit : S.done);
-      ops.note(`${name} → ${key}${seen ? ' (already seen)' : ''}`);
+      ops.note(`${name} → ${key}${seen ? ' (already seen)' : ''}`, !seen);
       ops.stat('Distinct names as written', String(new Set(names.slice(0, keys.length)).size));
       ops.stat('Distinct canonical keys', String(new Set(keys).size));
       ops.stat('Entities in the input', String(new Set(entity.slice(0, keys.length)).size));

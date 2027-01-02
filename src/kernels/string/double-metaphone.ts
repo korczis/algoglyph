@@ -14,12 +14,12 @@ export const kernel: StringKernel<'names', PhoneticKeys[]> = {
   shape: 'spellings',
   counters: { letter: 'Letters coded', rule: 'Metaphone rules applied' },
   run(ops, { names, entity }) {
-    ops.list('keys', [], { label: 'Keys', lines: 4 });
+    ops.list('keys', [], { label: 'Keys', data: true, lines: 4 });
     const out: PhoneticKeys[] = [];
     names.forEach((name) => {
       const words = normalise(name).tokens.map((t) => t.toUpperCase());
       const word = words.join(' ');
-      ops.row('w', [...word], { label: name });
+      ops.row('w', [...word], { label: name, data: true });
       ops.row('p', [], { label: 'Primary' });
       ops.row('a', [], { label: 'Alternate' });
       const sx = words.map((x) => soundex(x, () => ops.tick('letter'))).join(' ');
@@ -32,7 +32,7 @@ export const kernel: StringKernel<'names', PhoneticKeys[]> = {
           for (let i = from; i < next; i++) ops.mark('w', base + i, S.focus);
           ops.row('p', [...[...pk, pp].join(' ')], { label: 'Primary' });
           ops.row('a', [...[...ak, aa].join(' ')], { label: 'Alternate' });
-          ops.note(`${x.slice(from, next) || x[from]} → ${pp || '·'} / ${aa || '·'}`);
+          ops.note(`${x.slice(from, next) || x[from]} → ${pp || '·'} / ${aa || '·'}`, true);
         });
         pk.push(p); ak.push(a);
         base += x.length + 1;

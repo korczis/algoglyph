@@ -25,7 +25,7 @@ translates:
   param.step: "sha256:e84a944c9e2bff2f"
   param.uniforms: "sha256:14fc87e2421fb7df"
   motivation: "sha256:454b2a79a66ad021"
-  steps: "sha256:901a8ffdb3f11ef6"
+  steps: "sha256:e7013fdbc03a1a84"
   complexity-interpretation: "sha256:d803535fc4445d66"
   experiment: "sha256:5c433b9e2ca1233f"
   teaching: "sha256:b5e8da45240ce64f"
@@ -117,6 +117,13 @@ tam, v šumění, které o zvuku už nic neví.
 2. Sečti je a jednu odečti: šum od kroku dolů po krok nahoru, nejčastěji blízko nuly.
 3. Přidej šum ke vzorku počítanému v krocích.
 4. Zaokrouhli na nejbližší úroveň.
+
+```math
+d = u_1 + u_2 - 1, \qquad y = \Delta \left\lfloor \frac{x}{\Delta} + d + \frac{1}{2} \right\rfloor
+```
+
+Šum d je součet dvou náhodných čísel minus jedna. Vzorek x se počítá v krocích velikosti Δ, dostane šum
+a jde na nejbližší úroveň.
 
 ## complexity-interpretation
 

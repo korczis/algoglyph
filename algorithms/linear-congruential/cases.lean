@@ -4,7 +4,8 @@ import algorithms.«linear-congruential».algorithm
 # Linear congruential generator, the numbers of the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/linear-congruential/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_smallest_modulus`: orbit 1 1 2 4 (step 1 1 2 0) = [1, 0, 1, 0]

@@ -25,7 +25,7 @@ export const view: ContractView = {
             const tall = (Math.abs(u[key]) / top) * (LANE / 2 - 3);
             return `<rect class="${tone}" data-part="${key}" x="${f((u.n + 0.15) * slot)}" width="${f(slot * 0.7)}" y="${f(u[key] < 0 ? middle : middle - tall)}" height="${f(tall)}"/>`;
           }).join('')
-          + `<text class="fill-gray-900 dark:fill-white" font-size="12" x="4" y="${f(LANE * lane + 14)}">${key}</text>`;
+          + `<text class="fill-heading" font-size="12" x="4" y="${f(LANE * lane + 14)}">${key}</text>`;
       }).join('')
       + '</svg>';
   },

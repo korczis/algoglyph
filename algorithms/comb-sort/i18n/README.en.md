@@ -38,6 +38,12 @@ Each row of `steps` is one pass: its gap, its comparisons, n − gap of them, an
 4. If the gap is greater than 1, go back to step 2.
 5. At gap 1, repeat the pass until one exchanges nothing; then stop.
 
+```math
+g \leftarrow \max \left( 1, \left\lfloor \frac{10g}{13} \right\rfloor \right)
+```
+
+The gap g shrinks to ten thirteenths of itself, rounded down, and never below 1.
+
 ## Assumptions
 
 - keys is a list of at most 512 integers, the package's declared limit.

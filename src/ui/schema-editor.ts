@@ -81,7 +81,7 @@ export class SchemaEditor {
   private name = '';
   private writing = false;
   private shown = '';
-  private readonly status = h('p', { id: `schema-status-${++ids}`, class: 'min-w-0 text-sm text-gray-600 dark:text-gray-400', role: 'status', 'data-schema-status': 'plain' });
+  private readonly status = h('p', { id: `schema-status-${++ids}`, class: 'min-w-0 text-sm text-body-muted', role: 'status', 'data-schema-status': 'plain' });
   // Tab indents here, as in every code editor: a reader on the keyboard is told how to leave
   private readonly keys = h('p', { id: `schema-keys-${ids}`, class: 'sr-only' }, 'Ctrl-Space suggests names and values. Tab indents: press Escape, then Tab, to leave the editor.');
   private readonly list = h('ul', { class: 'mt-2 space-y-1', 'data-schema-problems': '' });
@@ -151,7 +151,7 @@ export class SchemaEditor {
       accepted: `Fits the input schema of ${this.name}.`,
     }[state];
     this.list.replaceChildren(...found.map((x, i) => h('li', {}, h('button', {
-      type: 'button', class: 'w-full min-h-11 px-3 py-2 text-sm text-left break-words text-red-800 rounded-lg bg-red-50 hover:underline focus:ring-2 focus:ring-red-400 dark:bg-gray-700 dark:text-red-300',
+      type: 'button', class: 'w-full min-h-11 px-3 py-2 text-sm text-left break-words text-red-800 rounded-lg bg-red-50 hover:underline focus:ring-2 focus:ring-red-400 dark:bg-neutral-secondary-strong dark:text-red-300',
       'data-schema-problem': '', onclick: () => this.go(i),
     }, x.message))));
   }

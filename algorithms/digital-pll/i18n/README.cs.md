@@ -29,10 +29,16 @@ Vzorek (`i`, `q`) se otočí zpět o fázi oscilátoru a úhel, který zbude, je
 ### Krok za krokem
 
 1. Otoč vzorek zpět o fázi oscilátoru; úhel, který zbude, je `error` v otáčkách.
-2. Nech frekvenci vzít jeho část: `frequency += ki · error`.
-3. Posuň fázi o frekvenci a pootoč ji o `kp · error`.
+2. Nech frekvenci vzít jeho díl `ki`.
+3. Posuň fázi o frekvenci a pootoč ji o díl `kp` té chyby.
 4. Drž fázi do půl otáčky od nuly.
 5. Po posledním vzorku přečti nalezenou `frequency` a kolik vzorků už je smyčka ustálená (`settled`).
+
+```math
+f_n = f_{n-1} + k_i e_n, \qquad \varphi_{n+1} = \varphi_n + f_n + k_p e_n
+```
+
+Frekvence f vezme z chyby e díl `ki`. Fáze φ se pak posune o novou frekvenci a o díl `kp` téže chyby.
 
 ## Předpoklady
 

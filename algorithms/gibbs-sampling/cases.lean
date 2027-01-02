@@ -4,7 +4,8 @@ import algorithms.«gibbs-sampling».algorithm
 # Gibbs sampling, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/gibbs-sampling/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_along_the_diagonal`: Answers [[4, 1, 0], [1, 2, 2], [0, 1, 5]] 0 0 8 [7, 4, 6, 5, 2, 1] [0, 1, 1, 2, 2, 1] [1, 1, 2, 2, 2, 2] [1, 1, 2, 5, 5, 2] [5, 2, 5, 7, 6, 7]

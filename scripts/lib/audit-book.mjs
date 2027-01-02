@@ -96,7 +96,18 @@ const ANYONES = [
   '![pixel](https://example.invalid/pixel.png)', '',
 ].join('\n');
 
+/** A cell whose result holds a table of distances but no map to lay it on: drawn as a grid of its own size, and named so. */
+export async function auditGrid(p, { base, where, fail, until }) {
+  await p.goto(`${base}#/book/cell/algoglyph.floyd-warshall`, { waitUntil: 'load' });
+  await p.click('[data-evaluate-all]', { timeout: LAB_START_MS });
+  if (!(await until(() => document.querySelector('[data-view="grid"] canvas'), null, LAB_START_MS))) { fail(`${where} grid`, 'the distances of Floyd-Warshall are not drawn as a grid'); return; }
+  const said = await p.evaluate(() => { const f = document.querySelector('[data-view="grid"]'); return [f.querySelector('canvas').getAttribute('aria-label'), f.querySelector('figcaption').textContent]; });
+  const [rows, columns] = (/(\d+) by (\d+)/.exec(said[0]) ?? []).slice(1);
+  if (!(rows > 1) || rows !== columns || !said[1].includes(`${rows} × ${columns}`)) fail(`${where} grid`, `the grid is named ${JSON.stringify(said)}`);
+}
+
 export async function auditProse(p, { base, where, fail, until, axe, overflow, names, shot }) {
+  await auditGrid(p, { base, where, fail, until });
   const at = `${where} prose`;
   const judge = () => p.evaluate(judgeDoc, { sel: PROSE, names, self: '' });
   // the names file is read after the first paint: a tool in a code span is linked from it

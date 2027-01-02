@@ -41,6 +41,13 @@ Rovinné soustavy neplatí přes antimeridián ani na pólu, takže tvar, který
 5. Koridor: okraj je poloviční šířka minus nejmenší vzdálenost.
 6. Strana: uvnitř nad součtem hystereze a přesnosti, venku pod jeho zápornou hodnotou, mezi nimi neznámo, včetně krajů.
 
+```math
+s = \frac{(p - a) \cdot (b - a)}{\lvert b - a \rvert^2}, \qquad t = \min(1, \max(0, s)), \qquad d = \lvert a + t\,(b - a) - p \rvert
+```
+
+Poloha p se promítne na přímku hrany z a do b. Podíl cesty s, omezený na oba konce, je t a d je
+vzdálenost k tomuto bodu.
+
 ## Předpoklady
 
 - Poloha je [zeměpisná šířka, zeměpisná délka] v mezích ±90° a ±180° ve stupních krát 10^7 a tři velikosti jsou celé metry od 0 do 4294967295; size_m je u mnohoúhelníku 0.

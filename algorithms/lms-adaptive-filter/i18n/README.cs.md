@@ -31,6 +31,14 @@ Filtr drží posledních `taps` vzorků, nejnovější první, a odpovídá jeji
 3. Chyba je žádaná hodnota minus odhad.
 4. Posuň každou váhu o krok krát chyba krát její vzorek; normalizovaně ještě děleno výkonem vzorků.
 
+```math
+y_n = \sum_i w_i x_{n-i}, \qquad e_n = d_n - y_n, \qquad w_i \leftarrow w_i + \mu\,e_n x_{n-i}
+```
+
+Odhad y je součet všech vah krát jejich vzorky; chyba e je žádaná hodnota d minus odhad. Každá váha se
+pak posune o krok μ krát chyba krát její vzorek. Normalizovaně se μ dělí součtem čtverců držených
+vzorků.
+
 ## Předpoklady
 
 - samples a wanted jsou stejně dlouhé, 1 až 2048 čísel v rozsahu ±1000.

@@ -6,6 +6,7 @@ import type p5 from 'p5';
 import { paletteParam, ramp, rampInto, type RGB } from '../../core/palette';
 import { bool, type ParamDef, type Params, type PlateCode, type PlateContext, type Stat } from '../../core/plate';
 import { Raster } from '../../core/raster';
+import { cut } from '../../core/say';
 import type { Engine, KernelInfo } from '../types';
 import { building, drain, resume, type NumericKernel, type NumericRun, type Panel, type XY } from './trace';
 import { HOLD_FRAMES, Pacer, paceParam } from '../../core/pace';
@@ -199,10 +200,7 @@ function drawRun(p: p5, ctx: PlateContext, run: NumericRun, at: number, r: Box):
 
 /** The text, shortened with an ellipsis to fit width w at the current text size. */
 function fit(p: p5, text: string, w: number): string {
-  if (p.textWidth(text) <= w) return text;
-  let t = text;
-  while (t.length > 1 && p.textWidth(`${t}…`) > w) t = t.slice(0, -1);
-  return `${t.trimEnd()}…`;
+  return cut(text, (s) => p.textWidth(s) <= w, '…');
 }
 
 /** One kernel's run as the plate replays it. */

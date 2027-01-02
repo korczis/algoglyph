@@ -31,6 +31,13 @@ Co se vložilo, zůstává v lince. U každého vzorku se linka čte `late` vzor
 3. Vlož vzorek a feedback krát přečtenou hodnotu.
 4. Vydej vzorek a mix krát přečtenou hodnotu.
 
+```math
+c_n = (1 - p)\,u_{n-d} + p\,u_{n-d-1}, \qquad u_n = x_n + b\,c_n, \qquad y_n = x_n + m\,c_n
+```
+
+Kopie c je vážený průměr dvou sousedů v lince, d celých vzorků zpět a ještě část p vzorku. Vkládá se
+vzorek plus feedback b krát kopie a ven jde vzorek plus mix m krát kopie.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1e6.

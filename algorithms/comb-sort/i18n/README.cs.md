@@ -33,6 +33,12 @@ Každý řádek `steps` je jeden průchod: jeho mezera, jeho srovnání, kterýc
 4. Je-li mezera větší než 1, vrať se ke kroku 2.
 5. S mezerou 1 opakuj průchod, dokud některý nic nevymění; pak skonči.
 
+```math
+g \leftarrow \max \left( 1, \left\lfloor \frac{10g}{13} \right\rfloor \right)
+```
+
+Mezera g se zmenší na deset třináctin, zaokrouhleno dolů, nikdy však pod 1.
+
 ## Předpoklady
 
 - keys je seznam nejvýše 512 celých čísel, tedy deklarovaná mez balíčku.
@@ -81,7 +87,7 @@ Mez počítá srovnání a zápisy do pole. Průchod s mezerou g porovná n − 
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/comb-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každý průchod: jeho mezeru, jeho srovnání a jeho výměny. Potom seznam nejdřív seřaď a spusť znovu: jeden průchod na mezeru, žádná výměna.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/comb-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každý průchod: jeho mezeru, jeho srovnání a jeho výměny. Potom seznam nejdřív seřaď a spusť znovu: jeden průchod na mezeru, žádná výměna.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -110,7 +116,7 @@ Nech žáky napsat posloupnost mezer jejich seznamu dřív, než ho spustí, od 
 
 ## Přístupnost
 
-Obrázek kreslí jeden řádek na průchod: pásmo nad klíči, které začínají porovnanou dvojici, světle jantarové, když průchod vyměňoval, a šedé, když byl klidný, se zelenou značkou širokou jako mezera. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo průchodu, jeho mezeru, srovnání a výměny slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na průchod: pásmo nad klíči, které začínají porovnanou dvojici, světle jantarové, když průchod vyměňoval, a šedé, když byl klidný, se zelenou značkou širokou jako mezera. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo průchodu, jeho mezeru, srovnání a výměny slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

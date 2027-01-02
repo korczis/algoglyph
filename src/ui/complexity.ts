@@ -19,8 +19,8 @@ const CASES: [RegExp, Case[]][] = [
   [/^(.+?)\s+average and worst$/, ['average', 'worst']],
   [/^(.+?)\s+best and average$/, ['best', 'average']],
   [/^(.+?)\s+best$/, ['best']],
-  [/^(.+?)\s+average$/, ['average']],
-  [/^(.+?)\s+worst(?: case)?$/, ['worst']],
+  [/^(.+?)\s+(?:on )?average$/, ['average']],
+  [/^(.+?)\s+(?:in the )?worst(?: case)?$/, ['worst']],
 ];
 
 const LABEL: Record<Case, string> = {

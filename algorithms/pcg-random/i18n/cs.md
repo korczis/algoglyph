@@ -27,7 +27,7 @@ translates:
   param.bound: "sha256:5604a97f4d6f201c"
   param.count: "sha256:11accf1802dd475b"
   motivation: "sha256:55d31283e5d87710"
-  steps: "sha256:03c46cd6204c5767"
+  steps: "sha256:9108e70755247e5a"
   complexity-interpretation: "sha256:d99015cae699cd64"
   experiment: "sha256:6f6d5654649a138e"
   teaching: "sha256:a4f08898c5042340"
@@ -134,6 +134,13 @@ po několika krocích opakují. PCG krok zachovává a slabinu skryje za cenu n�
 5. Posuň stav: vynásob, přičti přírůstek, nech 64 bitů.
 6. Je-li zadaná mez, slovo pod prahem `2^32 mod bound` zahoď; jinak je číslem jeho zbytek po dělení mezí.
 7. Pokračuj krokem 4, dokud není čísel dost.
+
+```math
+c = 2k + 1, \qquad s \leftarrow (a\,s + c) \bmod 2^{64}
+```
+
+Přírůstek c vychází z čísla proudu k a je vždy lichý. Krok vynásobí stav s konstantou a, přičte c a
+nechá 64 bitů.
 
 ## complexity-interpretation
 

@@ -1,0 +1,23 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+
+  "Any kernel of the grid engine on its own seeded instance: dynamic programming, memoisation, backtracking, sieving, counted cell by cell.": "Libovolné jádro mřížkového stroje na vlastní instanci ze semínka: dynamické programování, memoizace, prohledávání s návratem, prosívání, počítané buňku po buňce."
+  Kepler Orbits and Their Departures: Keplerovy dráhy a jejich odchylky
+  Grading a movement with dynamic time warping: Hodnocení pohybu dynamickým borcením času
+  Maze Runner, a 3D race for up to three: Maze Runner, závod ve 3D až pro tři
+  Sources ({0}): Zdroje ({0})
+  Processors ({0}): Zpracování ({0})
+  Views ({0}): Pohledy ({0})
+  "Source:": "Zdroj:"
+  "Processor:": "Zpracování:"
+  "View:": "Pohled:"
+also:
+  - Sources
+  - Processors
+  - Views
+same:
+  - "{0} ({1})"

@@ -79,6 +79,11 @@ describe('the names that have a page', () => {
     expect(html).toContain('target="_blank" rel="noopener">ADR 0019</a>');
     expect(html).toContain('Heaps &lt;no&gt;.');
     expect(linker([]).text('<a>')).toBe('&lt;a&gt;');
+    // a Czech letter is part of a word, and a shorter name inside the page's own is not linked
+    expect(linker(names).text('Heapář, řHeap')).toBe('Heapář, řHeap');
+    const own = nameIndex({ entries: [{ id: 'bst-search-insert', title: 'Binary search tree' }, { id: 'binary-search', title: 'Binary search' }], tools: ['algoglyph_bst'], adrs: [], rules: [] });
+    expect(linker(own, { self: '#/p/bst-search-insert' }).text('Binary search tree')).toBe('Binary search tree');
+    expect(linker(own, { self: toolHref('algoglyph_bst') }).code('algoglyph_bst')).toBeNull();
   });
 
   it('links a code span that is exactly a tool, a rule or a plate id', () => {
@@ -242,6 +247,6 @@ describe('Mermaid diagrams and derived figures (korczis/algoglyph#55)', () => {
     const ide = nameIndex(src).filter((n) => n.text.length > 1).map((n) => ({ text: n.text, href: n.href, ...(n.kind === 'tool' || n.kind === 'rule' ? { code: true } : {}) }));
     expect(docNames(src)).toEqual(ide);
     // every check of the judge has its planted page, so none goes unproven
-    expect([...new Set(PLANTED.map((t) => t.check))].sort()).toEqual(['diagram', 'raw-markdown', 'unlinked-name']);
+    expect([...new Set(PLANTED.map((t) => t.check))].sort()).toEqual(['diagram', 'formula', 'raw-markdown', 'unlinked-name']);
   });
 });

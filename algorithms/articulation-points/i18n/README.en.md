@@ -39,6 +39,14 @@ Each row of `events` is one step: a vertex entered, an edge met that climbs to a
 5. The parent is then a cut vertex, unless it is the root. A root is one only when it has two tree
    children or more.
 
+```math
+l_v = \min \left( t_v, \min_{v \to u} t_u, \min_{c} l_c \right), \qquad l_c \ge t_v
+```
+
+The low point l of v is the least of its own entry time t, of the entry times its ways back up reach,
+and of the low points of its children c. If a child's low point is not earlier than the entry of v, the
+two close a block.
+
 ## Assumptions
 
 - vertices is an integer from 1 to 300, start is one of the vertices 0 to vertices − 1, and edges is a list of at most 600 undirected edges [from, to] between those vertices; loops and repeated edges are allowed, and a third number in an edge is not read.

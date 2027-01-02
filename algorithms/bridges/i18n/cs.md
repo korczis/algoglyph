@@ -24,7 +24,7 @@ translates:
   param.start: "sha256:58734eb5b77c922d"
   param.vertices: "sha256:f5cd4c636a15172b"
   motivation: "sha256:6e7ccf77074c0c6f"
-  steps: "sha256:3d0a8ebecae56c3a"
+  steps: "sha256:43298e8876c6c060"
   complexity-interpretation: "sha256:59758b8591a18a10"
   experiment: "sha256:e600758d3f6c5f40"
   teaching: "sha256:377a2de65eac320c"
@@ -136,6 +136,13 @@ hledání; Tarjan v roce 1974 ukázal, že všechny najde jediné prohledáván�
 4. Pak porovnej: je-li low-point dokončeného vrcholu pozdější než čas vstupu rodiče, nic pod hranou
    nedosáhne na rodiče ani výš a hrana mezi nimi je most.
 5. Přeskoč jen hranu, kterou se do vrcholu vstoupilo, ne rodiče: druhá hrana k rodiči je objížďka.
+
+```math
+l_v = \min \left( t_v, \min_{v \to u} t_u, \min_{c} l_c \right), \qquad l_c > t_v
+```
+
+Low-point l vrcholu v je nejmenší z jeho času vstupu t, z časů vstupu, kam vedou jeho hrany zpět nahoru,
+a z low-pointů jeho potomků c. Je-li low-point potomka později než vstup do v, je hrana k němu most.
 
 ## complexity-interpretation
 

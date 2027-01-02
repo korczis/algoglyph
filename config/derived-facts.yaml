@@ -41,6 +41,9 @@ record_keys: [evidence, completion, completed_event, started_event, verified_eve
 
 # Paths a check does not apply to, each with the reason; reported, never silent.
 exempt:
+  - path: 'catalogue/i18n/*/texts/**'
+    checks: [count]
+    because: A key repeats, letter for letter, a text declared in the code or a livebook, and is judged where it is declared; scripts/site-i18n.mjs refuses a key nothing declares.
   - path: '.ai/repo/adrs/**'
     checks: [count, plate-number, path]
     because: A decision record states the collection as it was on its date and quotes the owner verbatim; it is history, not a description of now.

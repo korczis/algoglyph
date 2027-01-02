@@ -28,7 +28,7 @@ translates:
   param.keys: "sha256:4abfadfd09042b83"
   motivation: "sha256:e1db20f3a171069e"
   steps: "sha256:dbe0211caf79dfc2"
-  complexity-interpretation: "sha256:f0585dd59ca82faf"
+  complexity-interpretation: "sha256:6752b9d4a8608268"
   experiment: "sha256:382e52d468c2ca54"
   teaching: "sha256:74e75603e2ec3b48"
   accessibility: "sha256:61811ce7f5450c83"
@@ -145,9 +145,15 @@ V rámci průchodu jsou posuny inverze každého h-řetězce; průchod nemůže 
 vytvořil dřívější, větší průchod, a proto se průchody sčítají na tak málo. Mez O(n^(3/2)) je
 nejhorší případ; důkaz průměrného případu této posloupnosti není znám.
 
+```math
+C(n) = \sum_{h < n} (n - h)
+```
+
+Na seřazených klíčích se porovnání C sčítají jako n minus h přes všechny přírůstky h.
+
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shellsort-knuth), zvol **Step** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shellsort-knuth), zvol **Krok** a
 spusť referenční požadavek níže, pak čti každý průchod: jeho přírůstek, srovnání, klíče posunuté
 o h míst a zápisy. Potom obrať seznam 14 klíčů a spusť znovu: do posloupnosti přibude přírůstek
 13 a jeho jediné srovnání přenese největší klíč přes celý seznam najednou. Nakonec seznam nejdřív
@@ -174,7 +180,7 @@ Obrázek kreslí jeden řádek na průchod: přírůstek zapsaný jako h = …, 
 h-řazení a tenčí jantarový pruh pro klíče, které posunul, oba v měřítku nejpracovitějšího
 průchodu. Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí číslo průchodu, jeho
 přírůstek a počty srovnání, posunů a zápisů slovy a čísly. `steps` ve výsledku drží tytéž řádky
-jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Step se
+jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Krok se
 ovládá šipkami.
 
 ## objective.long-moves

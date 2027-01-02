@@ -118,7 +118,7 @@ describe('cartesian-tree-sort (algorithm.rhai)', () => {
     const svg = v.svg(input, e.frames, 3);
     expect(svg.match(/data-output="/g)).toHaveLength(3);
     expect(svg).toContain('fill-amber-400');
-    expect(svg).toContain('fill-gray-300');
+    expect(svg).toContain('class="fill-gray"');
     expect(v.svg(input, e.frames, 0)).not.toContain('data-output=');
     expect(v.svg({}, [], 0)).toContain('<svg');
     expect(v.caption(e.frames, 1, 'step')).toBe('Output 1 of 3: key 1 from position 1, 1 heap comparison, 2 nodes left in the queue');

@@ -71,6 +71,12 @@ The master method gives Θ(n^(log 3 / log 1.5)), about n^2.71, and for even n, 1
 exactly 3·C(n) + 1. Every swap puts a strictly larger key after a smaller one, so the swaps never
 outnumber the inversions of the input, and Already sorted makes none at all.
 
+```math
+C(n) = 1 + 3\,C \left( n - \left\lfloor \frac{n}{3} \right\rfloor \right), \qquad C(2) = 1
+```
+
+The comparisons C of n keys are one of its own and those of three calls on what is left without a third.
+
 ## Learning objectives
 
 - Read comparisons, counted live at the end of a run at 24 keys: 3,280 of 3,280, C(n) = 1 + 3·C(n − ⌊n/3⌋), whatever the input shape.

@@ -23,7 +23,7 @@ translates:
   param.samples: "sha256:640aec9c6ae7bd69"
   param.side: "sha256:e6993061ff95954f"
   motivation: "sha256:6ea167a7373ce58a"
-  steps: "sha256:19768542774806a8"
+  steps: "sha256:19c969c49483aa23"
   complexity-interpretation: "sha256:91bc82cf48637e8d"
   experiment: "sha256:41bb42b1ca0d9dd4"
   teaching: "sha256:6236fedc22336279"
@@ -110,6 +110,13 @@ dvou.
 3. Pro každý koeficient ze `side` sečti dva vzorky v jeho vzdálenosti a pak jednou násob.
 4. Polovina a dvojice (`pairs`) dají hodnotu; vzorky v sudých vzdálenostech se nikdy nečtou.
 5. Přečti `passes` a `stops`: konstanta má dát jedničku a nejrychlejší střídání nic.
+
+```math
+y = \frac{x_c}{2} + \sum_{k=0}^{K-1} h_k \bigl( x_{c-d_k} + x_{c+d_k} \bigr), \qquad d_k = 2k + 1
+```
+
+Hodnota je polovina prostředního vzorku a k tomu každý z K koeficientů v `side` krát dva vzorky v jeho
+liché vzdálenosti d.
 
 ## complexity-interpretation
 

@@ -39,6 +39,12 @@ došla řada: jeho konečná vzdálenost, hrany z něj a kolik z nich nabídlo k
 4. Projděte řadu zleva doprava. Má-li vrchol vzdálenost, zjistěte u každé hrany z něj, zda se přes ni dá na její konec dojít levněji, a vzdálenost tam snižte.
 5. Na konci řady jsou všechny vzdálenosti konečné.
 
+```math
+d_v \leftarrow \min(d_v, d_u + w_{uv})
+```
+
+Hrana z u do v s váhou w sníží vzdálenost svého konce, když je cesta přes ni levnější.
+
 ## Předpoklady
 
 - vertices je celé číslo od 1 do 300; edges je seznam nejvýš 3 000 celočíselných trojic [odkud, kam, váha] s oběma konci od 0 do vertices − 1, s |váhou| ≤ 1 000 000 a bez orientovaného cyklu; a source je jeden z vrcholů.

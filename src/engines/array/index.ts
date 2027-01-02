@@ -9,8 +9,11 @@ import type { Engine, KernelInfo } from '../types';
 import { apply, EVENT_CAP, input, inversions, OP, SHAPE_LABELS, SHAPES, trace, type ArrayKernel,
   type OptionValues, type Shape, type Trace } from './trace';
 import { count } from '../../core/format';
+import { cut, said } from '../../core/say';
 import { downFrom, fitSize, HOLD_FRAMES, Pacer, paceParam } from '../../core/pace';
 
+/** A lab narrower than this is on a phone. */
+const NARROW = 480;
 const SCALING_N = [16, 32, 64, 128, 256, 512];
 /**
  * Operations a lab replays per frame across all its panes, at most: a counted bound beside the
@@ -545,6 +548,8 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: ArrayKernel }[]): 
     id: `lab-${id}`,
     mode: '2d',
     aspect: 4 / 3,
+    // a phone's picture is taller than wide, so that the panes in three columns can be told apart
+    aspectAt: (width) => (width < NARROW ? 3 / 5 : 4 / 3),
     thumbnailFrames: 2,
     params,
     pace: { kind: 'replay', unit: 'operations' },
@@ -619,6 +624,13 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: ArrayKernel }[]): 
       // a thumbnail is one picture: traced at once; a live lab traces one kernel per frame
       build(ctx.thumbnail);
       let drawn = false;
+      /** A pane's name in the page's language, cut to `room`; kept, since a lab draws up to 18 of them a frame. */
+      const names = new Map<string, string>();
+      const nameIn = (title: string, room: number): string => {
+        const key = `${said(title)} ${Math.round(room)}`;
+        if (!names.has(key)) names.set(key, cut(title, (t) => !(p.textWidth(t) > room), '…', 3));
+        return names.get(key)!;
+      };
       const color = (i: number): RGB => ramp(ctx.palette(), panes.length < 2 ? 0.5 : i / (panes.length - 1));
       return {
         setup() {
@@ -653,9 +665,12 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: ArrayKernel }[]): 
           const W = ctx.width; const H = ctx.height;
           const pad = Math.max(6, Math.round(Math.min(W, H) * 0.02));
           const chartH = Math.round(H * 0.3);
-          const gridH = H - chartH - 3 * pad;
+          const line = 14;
+          // under the panes stands the chart's title, and under its axis the numbers
+          const gridH = H - chartH - 3 * pad - 2 * line;
           const m = panes.length;
-          const cols = Math.max(1, Math.round(Math.sqrt((m * (W / Math.max(1, gridH))) / 1.6)));
+          const wide = Math.max(1, Math.round(Math.sqrt((m * (W / Math.max(1, gridH))) / 1.6)));
+          const cols = W < NARROW ? Math.min(wide, 3) : wide;
           const rows = Math.ceil(m / cols);
           const cw = (W - pad * (cols + 1)) / cols;
           const ch = (gridH - pad * (rows - 1)) / Math.max(1, rows);
@@ -671,11 +686,11 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: ArrayKernel }[]): 
             p.fill(ctx.fg[0], ctx.fg[1], ctx.fg[2]);
             p.textAlign(p.LEFT, p.TOP);
             const tag = pane.finished ? `  #${pane.finished}` : '';
-            p.text(`${pane.info.title}${tag}`, x + 8, y);
+            p.text(`${nameIn(pane.info.title, cw - 8 - (tag ? p.textWidth(tag) : 0))}${tag}`, x + 8, y);
             drawBars(p, ctx, pane.r, x, y + fs + 6, cw, ch - fs - 6);
           });
           // the measured scaling curves, log-log
-          const cx = pad * 4; const cy = H - chartH - pad; const cwid = W - pad * 5; const chh = chartH;
+          const cx = pad * 4; const cy = H - chartH - pad - line; const cwid = W - pad * 5; const chh = chartH;
           const all = curves.flatMap((c) => c.pts.filter((q) => q[1] > 0 && Number.isFinite(q[1])));
           if (all.length && !still) {
             const lx = (n: number) => Math.log(n);

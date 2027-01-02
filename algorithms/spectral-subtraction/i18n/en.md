@@ -20,6 +20,13 @@ pause and taken away from everything that follows.
 3. Weaken every frequency of every frame by that mean, but never below the floor, and keep its phase.
 4. Transform back and add the halves that overlap.
 
+```math
+G_k = \max \left( \beta, 1 - \gamma\,\frac{N_k}{\lvert X_k \rvert} \right)
+```
+
+The gain G of a frequency is one less the share of its magnitude that is noise, taken γ times (`over`),
+but never below the floor β. Here N is the mean magnitude of the noise.
+
 ## complexity-interpretation
 
 Every sample lies in two frames, and each frame goes through a transform there and back. So a sample costs about

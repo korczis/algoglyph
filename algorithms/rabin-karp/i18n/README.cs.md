@@ -36,6 +36,13 @@ Shoda otisků ještě není shoda: znaky se vždy porovnají dřív, než se vý
 4. Posuň otisk o jednu pozici: odečti odcházející znak krát R^(m−1), vynásob R a přičti přicházející znak, vše modulo q: jedna aktualizace.
 5. Opakuj kroky 3 a 4 až do posledního okna; celkem n + m aktualizací.
 
+```math
+g = (h - t_s R^{m-1}) \bmod q, \qquad h \leftarrow (g\,R + t_{s+m}) \bmod q
+```
+
+Odcházející znak t na místě s odejde se svou mocninou základu R. Co zbude, g, se posune o jednu číslici
+a přičte se přicházející znak.
+
 ## Předpoklady
 
 - text má nejvýše 2048 znaků, vzor 1 až 64, základ je celé číslo od 2 do 1024 a modul celé číslo od 2 do 1000003, tedy deklarované meze balíčku.
@@ -96,7 +103,7 @@ O(n m).
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/rabin-karp), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/rabin-karp), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každý zásah: okno, jeho otisk, porovnané znaky a zda se shodl.
 Potom zvyš modul na 1000003 a spusť znovu: falešný zásah zmizí a tři výskyty zůstanou. Nakonec nastav
 základ na 2 a ověř, že výskyty jsou stále tytéž tři.
@@ -133,7 +140,7 @@ Obrázek kreslí jeden řádek na zásah otisku: tenkou šedou čáru za text a 
 zelený, když se jeho znaky shodovaly, a jantarový, když byl zásah falešný. Nic není řečeno jen barvou,
 protože popisek pod obrázkem uvádí číslo zásahu, jeho okno, otisk, porovnání a zda šlo o výskyt, nebo
 falešný zásah, slovy a čísly. `hits` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky
-může hledání sledovat zásah po zásahu. Posuvník Step se ovládá šipkami.
+může hledání sledovat zásah po zásahu. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

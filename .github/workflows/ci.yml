@@ -328,17 +328,34 @@ jobs:
       # rule project.site-files: derived from this build, every address resolves, planted defects
       # refused; the 404 page opened in Chromium, served as Pages serves it (issue #159)
       - name: robots.txt, sitemap.xml, llms.txt and 404.html (scripts/site-files-check.mjs)
+        env:
+          AUDIT_COVERAGE: ${{ runner.temp }}/v8-language
         run: |
           node scripts/site-i18n.mjs --dist dist
           AUDIT_CHANNEL='' node scripts/site-i18n-browser.mjs --dist dist
           node scripts/site-files-check.mjs --negative-control
           AUDIT_CHANNEL='' node scripts/site-files-check.mjs --dist dist
+      - name: Upload the languages' V8 coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: v8-language
+          path: ${{ runner.temp }}/v8-language
+          if-no-files-found: error
       # rule project.pages-are-papers: every paper and post has its sections, a gap is listed, planted
-      # defects refused; every page opened in Chromium at both widths and themes (ADR 0041)
+      # defects refused; every page opened in Chromium at both widths and themes (ADR 0041); every name
+      # with a page linked, every link resolved, every diagram drawn (issue #55)
       - name: Papers and blog (scripts/papers.mjs)
+        env:
+          AUDIT_COVERAGE: ${{ runner.temp }}/v8-papers
         run: |
           node scripts/papers.mjs --negative-control
           AUDIT_CHANNEL='' node scripts/papers.mjs --dist dist
+      - name: Upload the papers' V8 coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: v8-papers
+          path: ${{ runner.temp }}/v8-papers
+          if-no-files-found: error
       # one algorithm (pathfinding) through the native server and the page's service worker, each
       # path judged by an independent breadth-first search; a changed map must change the answer,
       # an oversized one must be refused, and a POST outside the browser must not be answered
@@ -391,7 +408,8 @@ jobs:
   # four or eight finished: in run 49688672394 all four were cut at 90 min, and in run 49732536804
   # (eight parts) six were cut and the doctrine pass took 2381-3916 s of each part. Without it a
   # part's sections took 1172-2347 s there, part 1's once-per-pass sections are now spread over the
-  # parts (the heaviest, ide in dark 1440, 1394 s), and the 90 min bound stays.
+  # parts (the heaviest, ide in dark 1440, 1509 s), and the 90 min bound stays. Twelve parts since
+  # job 164491111105: part 1 of eight took 89 min on a slow runner and its last step was cut.
   # On a pull request two of these parts and three of the doctrine parts run at a time, so one run
   # holds at most 5 of the account's hosted runners. Without the bound a run asked for 24: on
   # 2026-12-25 at 09:13Z the account ran 20 jobs, 9 of them from here with 39 more queued, and other
@@ -404,9 +422,9 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: ${{ github.event_name == 'pull_request' && 2 || 8 }}
+      max-parallel: ${{ github.event_name == 'pull_request' && 2 || 12 }}
       matrix:
-        shard: ${{ fromJSON((inputs.runner || 'ubuntu-latest') == 'ubuntu-latest' && '[1, 2, 3, 4, 5, 6, 7, 8]' || '[1]') }}
+        shard: ${{ fromJSON((inputs.runner || 'ubuntu-latest') == 'ubuntu-latest' && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]' || '[1]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -432,7 +450,8 @@ jobs:
           fi
           node scripts/audit-ui.mjs --skip doctrine --shard "$SHARD" --screenshots "$RUNNER_TEMP/screenshots"
       - name: Reference cases of every contracted package, certified in a real browser (ADR 0032)
-        if: matrix.shard == 1
+        # the last part: the first carries the longest section, the IDE's
+        if: matrix.shard == strategy.job-total
         env:
           AUDIT_COVERAGE: ${{ runner.temp }}/v8
         run: |

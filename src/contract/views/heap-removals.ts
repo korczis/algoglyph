@@ -23,7 +23,7 @@ export const view: ContractView = {
       const y = 4 + i * ROW;
       const ticks = Array.from({ length: Math.max(0, f.exchanges - 1) }, (_, k) =>
         `<rect class="fill-amber-400 dark:fill-amber-500" x="${n(4 + k * 6)}" y="${y + 3}" width="4" height="6"/>`).join('');
-      return `<rect class="fill-gray-300 dark:fill-gray-600" x="0" y="${y}" width="${n(Math.max(2, x(f.heap_size)))}" height="12" data-removal="${n(f.step)}"/>`
+      return `<rect class="fill-gray" x="0" y="${y}" width="${n(Math.max(2, x(f.heap_size)))}" height="12" data-removal="${n(f.step)}"/>`
         + `<rect class="fill-green-600 dark:fill-green-500" x="${n(x(f.heap_size))}" y="${y}" width="${n(cell)}" height="12"/>`
         + ticks;
     });

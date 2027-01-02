@@ -42,21 +42,21 @@ export const view: ContractView = {
       const len = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
       const [dx, dy] = [((b.x - a.x) / len) * R, ((b.y - a.y) / len) * R];
       const tree = path.some((x, k) => x === u && path[k + 1] === v);
-      const cls = on(tree, 'stroke-primary-700 dark:stroke-primary-400', 'stroke-gray-300 dark:stroke-gray-600');
+      const cls = on(tree, 'stroke-primary-700 dark:stroke-primary-400', 'stroke-gray');
       const loop = `<circle class="${cls}" fill="none" data-edge="${i}" cx="${n(a.x)}" cy="${n(a.y - 1.6 * R)}" r="${n(R * 0.7)}"/>`;
       return on(u === v, loop, `<line class="${cls}" stroke-width="${on(tree, '3', '1.2')}" marker-end="url(#ag-topo-arrow)" data-edge="${i}" x1="${n(a.x + dx)}" y1="${n(a.y + dy)}" x2="${n(b.x - dx)}" y2="${n(b.y - dy)}"/>`);
     });
     const ids = Array.from({ length: vertices }, (_, v) => v);
     const state = (v: number) => on(place.has(v), 'placed', on(path.includes(v), 'on the path', 'not entered'));
-    const fill: Record<string, string> = { placed: 'fill-green-600 dark:fill-green-500', 'on the path': 'fill-primary-600 dark:fill-primary-500', 'not entered': 'fill-gray-300 dark:fill-gray-600' };
-    const label = on(vertices <= 40, 'fill-gray-900 dark:fill-white', 'hidden');
+    const fill: Record<string, string> = { placed: 'fill-green-600 dark:fill-green-500', 'on the path': 'fill-primary-600 dark:fill-primary-500', 'not entered': 'fill-gray' };
+    const label = on(vertices <= 40, 'fill-heading', 'hidden');
     const dots = ids.map((v) => {
       const p = at(v);
       return `<circle class="${fill[state(v)]}" data-vertex="${v}" data-state="${state(v)}" cx="${n(p.x)}" cy="${n(p.y)}" r="${n(R)}"><title>vertex ${v}: ${state(v)}</title></circle>`
         + `<text class="${label}" font-size="11" text-anchor="middle" x="${n(p.x)}" y="${n(p.y + R + 12)}">${v}</text>`;
     });
     const slot = (W - 8) / vertices;
-    const slots = ids.map((i) => `<rect class="fill-none stroke-gray-300 dark:stroke-gray-600" data-place="${i}" x="${n(4 + i * slot)}" y="350" width="${n(slot)}" height="24"/>`);
+    const slots = ids.map((i) => `<rect class="fill-none stroke-gray" data-place="${i}" x="${n(4 + i * slot)}" y="350" width="${n(slot)}" height="24"/>`);
     const placed = [...place].map(([v, i]) => `<rect class="${fill.placed}" x="${n(4 + i * slot + slot * 0.1)}" y="352" width="${n(slot * 0.8)}" height="20" data-placed="${n(v)}"/>`
       + `<text class="${label}" font-size="11" text-anchor="middle" x="${n(4 + (i + 0.5) * slot)}" y="390">${n(v)}</text>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Depth-first search on ${vertices} vertices and ${edges.length} edges: ${shown} of ${frames.length} events shown, ${place.size} vertices placed, ${path.length} on the search path" viewBox="0 0 ${W} ${H}" class="w-full h-auto" data-contract-svg data-contract-frames="${frames.length}" data-contract-shown="${shown}">`

@@ -4,7 +4,8 @@ import algorithms.«breadth-first-search».algorithm
 # Breadth-first search on a grid, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/breadth-first-search/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_start_is_goal`: cost (grid 1 1 []) (cell [0, 0]) (cell [0, 0]) = 0

@@ -22,7 +22,7 @@ translates:
   param.delays: "sha256:c10f417f557df3d9"
   param.samples: "sha256:1766ac95c34aad1a"
   motivation: "sha256:9f917d59fbffe25c"
-  steps: "sha256:d169eeb35b7cee94"
+  steps: "sha256:b478f3135b9fa9bf"
   complexity-interpretation: "sha256:bfa103892b77e370"
   experiment: "sha256:9c9326fc030e1cf6"
   teaching: "sha256:4cca5141c509150f"
@@ -102,6 +102,12 @@ a filtry, které to dělají, se nikdy nemění.
 2. Vrať se o celé vzorky a vezmi tam čtyři: dva kolem místa a ještě jeden na každé straně.
 3. Ať čtyři pevné filtry dají koeficienty kubiky, která jimi prochází.
 4. Přečti kubiku v té části, Hornerovým schématem.
+
+```math
+y = \bigl( (c_3 p + c_2)\,p + c_1 \bigr)\,p + c_0
+```
+
+Hodnota y je kubika v části p: začni nejvyšším koeficientem a třikrát vynásob p a přičti další.
 
 ## complexity-interpretation
 

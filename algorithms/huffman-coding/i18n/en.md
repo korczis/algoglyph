@@ -25,6 +25,12 @@ ZIP, PNG, JPEG and MP3.
 
 Rare symbols are joined first and end deep in the tree, so they get the long codes.
 
+```math
+L = \sum_s w_s d_s
+```
+
+The encoded length L is, over all symbols s, how often each occurs times the depth of its leaf.
+
 ## complexity-interpretation
 
 There are n − 1 merges, each takes two trees out of a heap and puts one in, so the work grows as n lg n

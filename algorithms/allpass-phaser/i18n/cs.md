@@ -27,7 +27,7 @@ translates:
   param.samples: "sha256:28b578b9150312f6"
   param.stages: "sha256:d3f48a2844212949"
   motivation: "sha256:bfa6db38f61079d2"
-  steps: "sha256:63a811c690abba41"
+  steps: "sha256:1ad39dba318f4ef7"
   complexity-interpretation: "sha256:87f1affb9da09172"
   experiment: "sha256:91e9fade5af872eb"
   teaching: "sha256:01bf83e9a3a07405"
@@ -127,6 +127,19 @@ pootočí kopii a nechá je navzájem zrušit. Pootočením se hýbe snadno, a t
 2. V každém článku přičti gain krát starou hodnotu k tomu, co přichází; to je nová hodnota.
 3. Dál pošli starou hodnotu minus gain krát novou.
 4. Vydej vzorek a mix krát to, co opouští poslední článek.
+
+```math
+u_n = v_n + g_n u_{n-1}, \qquad w_n = u_{n-1} - g_n u_n
+```
+
+V jednom článku je nová hodnota u to, co přichází, v, plus gain této chvíle krát stará hodnota. Dál jde
+w, tedy stará hodnota minus gain krát nová.
+
+```math
+y_n = x_n + m\,c_n
+```
+
+Ven jde vzorek plus mix m krát c, které opouští poslední článek.
 
 ## complexity-interpretation
 

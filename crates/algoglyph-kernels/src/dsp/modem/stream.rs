@@ -1,6 +1,7 @@
 //! Receiving a row live: wideband IQ in, sound or symbols out, block after block. The analogue rows
 //! use the receivers a listener already has ([`WfmReceiver`], [`NfmReceiver`], [`AmReceiver`]), single
-//! sideband a channel of its own, and the linear rows [`LinearReceiver`] behind a resampler.
+//! sideband a channel of its own, and the linear rows [`LinearReceiver`] behind a resampler. Tones keyed
+//! in the sound of any of these are read by [`TonePair`] and [`SymbolClock`] behind that receiver.
 //!
 //! What may be told to each stands in [`live::LIVE`]; [`Stream::set`] takes nothing else.
 
@@ -10,11 +11,13 @@ use super::super::narrow::{front, power_db, AmReceiver, NfmReceiver, NARROW_RATE
 use super::super::resample::Resampler;
 use super::super::C32;
 use super::analog::{Amplitude, AmplitudeDemodulator, AmplitudeDetector, Sidebands};
+use super::clock::SymbolClock;
 use super::linear::Linear;
 use super::live::{self, Live};
 use super::pulse::Pulse;
 use super::sync::{LinearReceiver, Loops};
-use super::variants::{self, Map, Recipe};
+use super::tones::TonePair;
+use super::variants::{self, Carrier, Map, Recipe};
 
 /// Why a stream is refused, or a setting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,6 +72,10 @@ pub struct Status {
     /// symbol rate than the sender's, but for a few symbols now and then, and for up to some 250 when
     /// the roll-off told is narrower than the sender's: ask for a lock that lasts.
     /// `LinearReceiver::locked` says more.
+    ///
+    /// For keyed tones it judges the last hundred symbols or so, and comes some 25 symbols after they begin.
+    /// A single tone and tones read at another symbol rate read 0; so may right ones in much noise
+    /// (`SymbolClock::locked`).
     pub locked: f64,
     /// The error vector's magnitude, a share of the points' level.
     pub evm: f64,
@@ -234,6 +241,82 @@ enum Receiver {
     Am(Box<AmReceiver>),
     Sideband(Box<Sideband>),
     Points(Box<Points>),
+    Tones(Box<Tones>),
+}
+
+impl Receiver {
+    /// Another width as it runs. The points' receiver has none.
+    fn set_width(&mut self, width: f64) -> Result<(), StreamError> {
+        match self {
+            Self::Wfm(r) => r.set_width(width)?,
+            Self::Nfm(r) => r.set_width(width)?,
+            Self::Am(r) => r.set_width(width)?,
+            Self::Sideband(r) => r.set_width(width),
+            Self::Tones(r) => r.sound.set_width(width)?,
+            Self::Points(_) => return Err(StreamError::Setting),
+        }
+        Ok(())
+    }
+
+    fn process(&mut self, iq: &[C32], out: &mut Vec<f32>) {
+        match self {
+            Self::Wfm(r) => r.process(iq, out),
+            Self::Nfm(r) => r.process(iq, out),
+            Self::Am(r) => r.process(iq, out),
+            Self::Sideband(r) => r.process(iq, out),
+            Self::Points(r) => r.process(iq, out),
+            Self::Tones(r) => r.process(iq, out),
+        }
+    }
+
+    fn level_db(&self) -> f32 {
+        match self {
+            Self::Wfm(r) => r.level_db,
+            Self::Nfm(r) => r.level_db,
+            Self::Am(r) => r.level_db,
+            Self::Sideband(r) => r.level_db,
+            Self::Points(r) => r.level_db,
+            Self::Tones(r) => r.sound.level_db(),
+        }
+    }
+}
+
+/// Two tones keyed in the sound of another receiver.
+#[derive(Clone, Debug)]
+struct Tones {
+    sound: Receiver,
+    pair: TonePair,
+    clock: SymbolClock,
+    heard: Vec<f32>,
+    soft: Vec<f32>,
+}
+
+impl Tones {
+    /// The highest sound the tones are looked for in: the highest tone and its sidebands.
+    const TOP: f64 = 4_000.0;
+    /// Only the sound's level depends on it, and the tones are weighed by their own.
+    const DEVIATION: f64 = 5_000.0;
+
+    fn new(carrier: Carrier, rate: u32, offset: f64, told: &impl Fn(&str) -> f64) -> Result<Self, StreamError> {
+        let width = told("width");
+        let sound = match carrier {
+            Carrier::Fm => Receiver::Nfm(Box::new(NfmReceiver::new(rate, offset, width / 2.0, Self::DEVIATION, Self::TOP)?)),
+            Carrier::Am => Receiver::Am(Box::new(AmReceiver::new(rate, offset, width)?)),
+            Carrier::Usb => Receiver::Sideband(Box::new(Sideband::new(rate, offset, Sidebands::Upper, width)?)),
+        };
+        let (at, baud) = (f64::from(AUDIO_RATE), told("symbol-rate"));
+        let pair = TonePair::new(told("mark"), told("space"), baud, at).ok_or(StreamError::Plan)?;
+        let clock = SymbolClock::new(at / baud).ok_or(StreamError::Plan)?;
+        Ok(Self { sound, pair, clock, heard: Vec::new(), soft: Vec::new() })
+    }
+
+    fn process(&mut self, iq: &[C32], out: &mut Vec<f32>) {
+        self.heard.clear();
+        self.sound.process(iq, &mut self.heard);
+        self.soft.clear();
+        self.pair.process(&self.heard, &mut self.soft);
+        self.clock.process(&self.soft, out);
+    }
 }
 
 /// A row received live.
@@ -277,12 +360,9 @@ impl Stream {
             return Err(StreamError::Value);
         }
         match (&mut self.receiver, id) {
-            (Receiver::Wfm(w), "width") => w.set_width(value)?,
+            (r, "width") => r.set_width(value)?,
             (Receiver::Wfm(w), "stereo") => w.stereo_out = value != 0.0,
             (Receiver::Wfm(w), "blend") => w.blend.enabled = value != 0.0,
-            (Receiver::Nfm(r), "width") => r.set_width(value)?,
-            (Receiver::Am(r), "width") => r.set_width(value)?,
-            (Receiver::Sideband(r), "width") => r.set_width(value),
             _ => {
                 let mut values = self.values.clone();
                 values[i] = value;
@@ -295,18 +375,12 @@ impl Stream {
 
     /// Receive `iq` and append what it says to `out`, [`Status::width`] values a moment.
     pub fn process(&mut self, iq: &[C32], out: &mut Vec<f32>) {
-        match &mut self.receiver {
-            Receiver::Wfm(r) => r.process(iq, out),
-            Receiver::Nfm(r) => r.process(iq, out),
-            Receiver::Am(r) => r.process(iq, out),
-            Receiver::Sideband(r) => r.process(iq, out),
-            Receiver::Points(r) => r.process(iq, out),
-        }
+        self.receiver.process(iq, out);
     }
 
     pub fn status(&self) -> Status {
-        let sound = |level: f32| Status {
-            level_db: f64::from(level),
+        let sound = Status {
+            level_db: f64::from(self.receiver.level_db()),
             width: 1.0,
             rate: f64::from(AUDIO_RATE),
             locked: f64::NAN,
@@ -314,14 +388,17 @@ impl Stream {
             carrier: f64::NAN,
         };
         match &self.receiver {
+            Receiver::Nfm(_) | Receiver::Am(_) | Receiver::Sideband(_) => sound,
             Receiver::Wfm(r) => Status {
                 width: if r.stereo_out { 2.0 } else { 1.0 },
                 locked: f64::from(u8::from(r.pilot_locked())),
-                ..sound(r.level_db)
+                ..sound
             },
-            Receiver::Nfm(r) => sound(r.level_db),
-            Receiver::Am(r) => sound(r.level_db),
-            Receiver::Sideband(r) => sound(r.level_db),
+            Receiver::Tones(r) => Status {
+                rate: f64::from(AUDIO_RATE) / r.clock.sps(),
+                locked: f64::from(u8::from(r.clock.locked())),
+                ..sound
+            },
             Receiver::Points(r) => {
                 let symbols = r.rate / r.receiver.symbol_length();
                 Status {
@@ -330,7 +407,7 @@ impl Stream {
                     locked: f64::from(u8::from(r.receiver.locked())),
                     evm: r.receiver.evm(),
                     carrier: r.receiver.offset() * symbols,
-                    ..sound(r.level_db)
+                    ..sound
                 }
             }
         }
@@ -351,6 +428,7 @@ fn build(live: &Live, recipe: &Recipe, rate: u32, offset: f64, values: &[f64]) -
         ("nfm", _) => Receiver::Nfm(Box::new(NfmReceiver::new(rate, offset, told("width") / 2.0, told("deviation"), told("audio"))?)),
         ("am", _) => Receiver::Am(Box::new(AmReceiver::new(rate, offset, told("width"))?)),
         (_, Recipe::Amplitude { sidebands, .. }) => Receiver::Sideband(Box::new(Sideband::new(rate, offset, sidebands, told("width"))?)),
+        (_, Recipe::Audio(carrier)) => Receiver::Tones(Box::new(Tones::new(carrier, rate, offset, &told)?)),
         _ => Receiver::Points(Box::new(Points::new(rate, offset, recipe, &told)?)),
     })
 }
@@ -361,7 +439,7 @@ mod tests {
     use super::super::super::{measure, Sample};
     use super::super::analog::AmplitudeModulator;
     use super::super::linear::LinearModulator;
-    use super::super::live::{Choice, LIVE};
+    use super::super::live::{Choice, Domain, LIVE};
     use super::*;
 
     const RATE: u32 = 2_000_000;
@@ -417,12 +495,43 @@ mod tests {
         on_air(&x, baud * SPS, OFFSET + by)
     }
 
+    fn message(n: usize) -> Vec<bool> {
+        let mut seed = 5u32;
+        (0..n).map(|_| { seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223); seed >> 16 & 1 == 1 }).collect()
+    }
+
+    /// Packet radio's tones on the row's carrier, each with its loudness.
+    fn keyed(id: &str, bits: &[bool], loud: [f64; 2]) -> Vec<C32> {
+        let rate = f64::from(AUDIO_RATE);
+        let (mut tone, mut turn) = (0.0f64, 0.0f64);
+        let sound: Vec<f32> = (0..bits.len() * 40).map(|i| {
+            let k = usize::from(!bits[i / 40]);
+            tone = (tone + core::f64::consts::TAU * [1_200.0, 2_200.0][k] / rate) % core::f64::consts::TAU;
+            (0.5 * loud[k] * tone.sin()) as f32
+        }).collect();
+        let x: Vec<C32> = match id {
+            "afsk-fm" => sound.iter().map(|v| {
+                turn = (turn + core::f64::consts::TAU * 5_000.0 * f64::from(*v) / rate) % core::f64::consts::TAU;
+                C32::new(turn.cos() as f32, turn.sin() as f32)
+            }).collect(),
+            "afsk-am" => sound.iter().map(|v| C32::new(0.5 + 0.8 * v, 0.0)).collect(),
+            _ => {
+                let mut x = Vec::new();
+                let spec = Amplitude { sidebands: Sidebands::Upper, carrier: 0.0, edge: 300.0, rate };
+                AmplitudeModulator::new(spec).unwrap().process(&sound, &[], &mut x);
+                x
+            }
+        };
+        on_air(&x, AUDIO_RATE, OFFSET)
+    }
+
     fn signal(id: &str) -> Vec<C32> {
         match id {
             "wfm" => station(Modulation::Wfm, 1_000.0, 10_000.0, 0.8),
             "nfm" => station(Modulation::Nfm, 1_000.0, 2_500.0, 0.2),
             "am" => station(Modulation::Am, 1_000.0, 0.5, 0.2),
             "usb" | "lsb" => sidebands(1_000.0, 1_700.0, 0.2),
+            "afsk-fm" | "afsk-am" | "afsk-usb" => keyed(id, &message(600), [1.0, 1.0]),
             _ => symbols(id, 4_800, 0.0, 400),
         }
     }
@@ -561,10 +670,53 @@ mod tests {
         assert_eq!(new("wfm").status().locked, 0.0);
     }
 
+    /// On every carrier, with one tone far quieter too, the bits are the ones that were sent.
+    #[test]
+    fn keyed_tones_are_read_on_every_carrier_and_never_in_noise() {
+        for l in LIVE.iter().filter(|l| l.domain == Domain::Bits) {
+            for loud in [[1.0, 1.0], [1.0, 0.4], [0.4, 1.0]] {
+                let bits = message(1_200);
+                let mut s = new(l.id);
+                assert_eq!(s.status().locked, 0.0, "{}", l.id);
+                let out = hear(&mut s, &keyed(l.id, &bits, loud));
+                let st = s.status();
+                assert_eq!((st.width, st.locked), (1.0, 1.0), "{} {loud:?}: {st:?}", l.id);
+                assert!((st.rate - 1_200.0).abs() < 2.0 && st.evm.is_nan() && st.level_db > -40.0, "{}: {st:?}", l.id);
+                let wrong = |late: usize| (100..out.len().min(bits.len())).filter(|i| bits[i - late] != (out[*i] > 0.0)).count();
+                let least = (0..20).map(wrong).min().unwrap();
+                assert!(out.len() > 1_180 && least == 0, "{} {loud:?}: {least} wrong of {}", l.id, out.len());
+            }
+            let mut noise = vec![C32::default(); 1_000_000];
+            add_noise(&mut noise, -20.0, 5);
+            let mut s = new(l.id);
+            hear(&mut s, &noise);
+            assert_eq!(s.status().locked, 0.0, "{} in noise", l.id);
+            // told another symbol rate it says so, once it has settled: the sender sends twice as fast, and a fifth faster
+            for told in [600.0, 1_000.0] {
+                s = new(l.id);
+                s.set("symbol-rate", told).unwrap();
+                let iq = keyed(l.id, &message(1_800), [1.0, 1.0]);
+                let (settle, rest) = iq.split_at(iq.len() / 3);
+                hear(&mut s, settle);
+                for part in rest.chunks(50_000) {
+                    hear(&mut s, part);
+                    assert_eq!(s.status().locked, 0.0, "{} sent at 1200, read at {told}", l.id);
+                }
+            }
+            // nor is one tone alone, which has no symbols
+            s = new(l.id);
+            hear(&mut s, &keyed(l.id, &[true; 600], [1.0, 1.0]));
+            assert_eq!(s.status().locked, 0.0, "{} a single tone", l.id);
+            // two tones that cannot be told apart are refused, and the old ones stay
+            assert_eq!((s.set("space", 1_250.0), s.get("space")), (Err(StreamError::Plan), Some(2_200.0)));
+        }
+        assert_eq!(new("qpsk").receiver.set_width(5_000.0), Err(StreamError::Setting));
+    }
+
     /// Every table is held, the points lie by it, and the carrier and the rate are the sender's.
     #[test]
     fn points_are_held_and_the_carrier_is_found() {
-        for l in LIVE.iter().filter(|l| l.settings.iter().any(|s| s.id == "symbol-rate")) {
+        for l in LIVE.iter().filter(|l| l.domain == Domain::Symbols) {
             let mut s = new(l.id);
             assert_eq!(s.status().locked, 0.0, "{}", l.id);
             let out = hear(&mut s, &symbols(l.id, 4_800, 12.0, 8_000));
@@ -642,7 +794,7 @@ mod tests {
     /// However the stream is cut, the same comes out.
     #[test]
     fn a_cut_changes_nothing() {
-        for id in ["usb", "nfm", "qpsk"] {
+        for id in ["usb", "nfm", "qpsk", "afsk-fm"] {
             let iq = signal(id);
             let whole = hear(&mut new(id), &iq);
             let mut s = new(id);

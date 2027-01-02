@@ -23,7 +23,7 @@ translates:
   param.below: "sha256:7b99f748f0404027"
   param.pull: "sha256:602b5265b30ee7d0"
   motivation: "sha256:5cf3a1177260c4b4"
-  steps: "sha256:def5159e0f129eab"
+  steps: "sha256:2c10053a7d07ad68"
   complexity-interpretation: "sha256:f5a4668f03607382"
   experiment: "sha256:e4839c4173cf65a1"
   teaching: "sha256:eb18a065cc8aee8d"
@@ -107,6 +107,13 @@ z nákresu cívek a kondenzátorů udělá hrst čísel a zachová to, proč byl
 2. Začni koeficienty nejvyšší mocniny, nad čarou i pod ní.
 3. Co je hotové, vynásob 1 - q a přidej další koeficient s o jedním činitelem pull (1 + q) víc než předtím.
 4. Až jsou všechny mocniny pryč, vyděl vše prvním koeficientem pod čarou.
+
+```math
+T_0 = a_N, \qquad T_j = (1 - q)\,T_{j-1} + a_{N-j}\,\bigl( k\,(1 + q) \bigr)^j
+```
+
+Začni koeficientem nejvyšší mocniny N. V každém kroku vynásob hotové výrazem jedna minus q a přičti
+další koeficient krát tolik činitelů pull k a jedna plus q, kolikátý je to krok.
 
 ## complexity-interpretation
 

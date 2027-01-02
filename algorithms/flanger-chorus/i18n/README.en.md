@@ -31,6 +31,14 @@ What was fed in is kept in a line. For every sample the line is read `late` samp
 3. Feed in the sample and the feedback times the reading.
 4. Give out the sample and the mix times the reading.
 
+```math
+c_n = (1 - p)\,u_{n-d} + p\,u_{n-d-1}, \qquad u_n = x_n + b\,c_n, \qquad y_n = x_n + m\,c_n
+```
+
+The copy c is the weighted mean of two neighbours in the line, d whole samples back and p of a sample
+more. The sample plus the feedback b times the copy is fed in, and the sample plus the mix m times the
+copy goes out.
+
 ## Assumptions
 
 - samples holds 1 to 4096 numbers within ±1e6.

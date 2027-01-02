@@ -20,6 +20,13 @@ nobody can listen better.
 3. Keep the place if its score is larger in size than the best so far, and move on by one sample.
 4. Divide the best score by the energy. That is the strength of the pulse, below zero if it is upside down.
 
+```math
+E = \sum_i p_i^2, \qquad s_k = \sum_i p_i x_{k+i}, \qquad a = \frac{s_b}{E}
+```
+
+The energy E adds up the squares of the pulse. The score s of the place k is the pulse times the signal
+under it, added up. The strength a is the score of the best place b over the energy.
+
 ## complexity-interpretation
 
 Every place costs one multiplication for every sample of the pulse. For a long pulse the same scores come cheaper

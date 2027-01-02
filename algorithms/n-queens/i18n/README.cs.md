@@ -89,7 +89,7 @@ z testu každého pole konstantní práci.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/n-queens), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/n-queens), zvol **Krok** a spusť
 referenční požadavek níže, pak čti řádek po řádku, kolik dam který řádek vzal: nejrušnější řádky jsou
 těsně za polovinou a počet v posledním řádku je počet řešení. Potom zkus n = 2 a 3, které řešení nemají,
 a n = 6, které má méně řešení než n = 5.
@@ -128,7 +128,7 @@ Obrázek kreslí jeden pruh na řádek šachovnice, dlouhý podle počtu dam, kt
 nejrušnější řádek přes celou šířku. Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí
 číslo řádku a počet dam, které vzal, slovy a čísly. `placed_by_row` ve výsledku drží tytéž počty jako
 data a `first` sloupec prvního řešení v každém řádku, takže čtečka obrazovky může hledání sledovat
-řádek po řádku. Posuvník Step se ovládá šipkami.
+řádek po řádku. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

@@ -1,0 +1,391 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  "MISMATCH": "NESHODA"
+  "pivoting": "pivotuje se"
+  "0 (fails)": "0 (neplatí)"
+  "{0} of {1} (m {2}, τ {3}, ε {4})": "{0} z {1} (m {2}, τ {3}, ε {4})"
+  Comparisons a throw, by the table: Porovnání na hod, tabulkou
+  Largest error of the table itself: Největší chyba samotné tabulky
+  Largest gap between a side’s share and its weight: Největší rozdíl mezi podílem strany a její vahou
+  Largest gap in the throws: Největší odchylka v hodech
+  at random: náhodně
+  counts, weight as tick: počty, váha jako značka
+  one over the rank: jedna lomeno pořadím
+  one standard error of the heaviest side: jedna směrodatná chyba nejtěžší strany
+  own part, alias above: vlastní část, náhradník nad ní
+  the sum of two dice: součet dvou kostek
+  throws: hody
+  ", so {0} belongs to the year before": ", takže {0} patří do předchozího roku"
+  "Back: date": "Zpět: datum"
+  "Back: year of era": "Zpět: rok éry"
+  Date: Datum
+  Day of era: Den éry
+  Day of the March year: Den březnového roku
+  Days from a civil date and back: Dny z občanského data a zpět
+  Days since 1970-01-01: Dní od 1970-01-01
+  Era: Éra
+  Number theory: Teorie čísel
+  "One era: 400 March years, 146097 days (leap years taller)": "Jedna éra: 400 březnových let, 146097 dní (přestupné roky vyšší)"
+  Shifted year: Posunutý rok
+  "The March year: months from March, February last": "Březnový rok: měsíce od března, únor poslední"
+  The leap rule against the mean year: Pravidlo přestupných let proti střednímu roku
+  Year of era: Rok éry
+  days ahead of 365.2425 per year: dní napřed proti 365,2425 na rok
+  start of each March year: začátek každého březnového roku
+  year of era: rok éry
+  year {0} of era {1}: rok {0} éry {1}
+  "{0}, from day {1} of era {2}": "{0}, ode dne {1} éry {2}"
+  "{0}-{1}-{2}, the same date": "{0}-{1}-{2}, totéž datum"
+  "{0}: the year begins on 1 March{1}": "{0}: rok začíná 1. března{1}"
+  Folded: Přeloženo
+  How often a bit repeats after the state's own period: Jak často se bit opakuje po vlastní periodě stavu
+  Lowest bit, 2 words on: Nejnižší bit, o 2 slova dál
+  PCG random number generator: Generátor náhodných čísel PCG
+  Random numbers: Náhodná čísla
+  The state, its 8 lowest bits: Stav, jeho 8 nejnižších bitů
+  The word, its 8 lowest bits: Slovo, jeho 8 nejnižších bitů
+  Turned right by: Otočeno doprava o
+  Word: Slovo
+  Words read: Přečtená slova
+  bit, 0 is the lowest: bit, 0 je nejnižší
+  share of equal pairs: podíl shodných dvojic
+  the same in {0} % of the states, {1} % of the words: stejný v {0} % stavů, {1} % slov
+  "{0}, the top five bits": "{0}, horních pět bitů"
+  Route length as the pick list grows: Délka trasy s délkou vychystávacího seznamu
+  Shortest walks computed: Spočítané nejkratší cesty
+  distance walked: ujitá vzdálenost
+  picks on the list: položek na seznamu
+  three routes through the same list: tři trasy týmž seznamem
+  "{0} walked{1}": ujito {0}{1}
+  "{0}: {1} walked": "{0}: ujito {1}"
+  · {0}% over optimal: · {0} % nad optimem
+  Cells tested: Testované buňky
+  Composites: Složená čísla
+  Composites crossed out: Vyškrtnutá složená čísla
+  Crossed again (repeats): Škrtnuto znovu (opakovaně)
+  Primes: Prvočísla
+  "{0} primes up to {1}": "{0?prvočíslo|prvočísla|prvočísel} do {1}: {0}"
+  Error against evaluations: Chyba proti počtu vyhodnocení
+  function evaluations: vyhodnocení funkce
+  "|error|": "|chyba|"
+  Accepted area so far: Dosud přijatá plocha
+  Accepted intervals by depth: Přijaté intervaly podle hloubky
+  Adaptive Simpson: Adaptivní Simpson
+  Deepest split: Nejhlubší dělení
+  Integrand and the nodes evaluated: Integrovaná funkce a vyhodnocené uzly
+  Intervals examined: Prozkoumané intervaly
+  Uniform Simpson: Rovnoměrný Simpson
+  more than {0}: víc než {0}
+  tolerance 1e-2 to 1e-10: tolerance 1e-2 až 1e-10
+  "{0} (error {1} against tolerance {2})": "{0} (chyba {1} proti toleranci {2})"
+  "{0} ({1} accepted)": "{0} (přijato {1})"
+  "{0} evaluations (to this run's error {1}: {2})": "{0} vyhodnocení (na chybu tohoto běhu {1}: {2})"
+  Each number against the next: Každé číslo proti následujícímu
+  Numbers drawn: Vylosovaná čísla
+  Serial correlation as numbers are drawn: Sériová korelace při losování
+  numbers drawn: vylosovaných čísel
+  "|lag-one correlation|": "|korelace s krokem jedna|"
+  Lowest bit = XOR of its two taps: Nejnižší bit = XOR obou odboček
+  Lowest bits, row by row: Nejnižší bity po řádcích
+  "The table (outlined: the two taps)": "Tabulka (orámované: obě odbočky)"
+  "{0} of {1} outputs": "{0} z {1} výstupů"
+  "{0} words, taps at lags {1} and {2}": "{0} {0?slovo|slova|slov|slova}, odbočky se zpožděním {1} a {2}"
+  nodes n: uzlů n
+  Curvature at the ends: Křivost na koncích
+  Knots: Uzly splajnu
+  Largest slope jump at a knot: Největší skok sklonu v uzlu
+  Max error as knots are added: Největší chyba s přibývajícími uzly
+  Natural cubic spline: Přirozený kubický splajn
+  One polynomial through the same knots: Jeden polynom přes tytéž uzly
+  One polynomial, equal spacing: Jeden polynom, stejné rozestupy
+  Second derivative s″ (piecewise linear): Druhá derivace s″ (po částech lineární)
+  after three sizes: po třech velikostech
+  natural: přirozený
+  "{0} ± {1} (h^p fitted over n = {2}…{3})": "{0} ± {1} (h^p proložené přes n = {2}…{3})"
+  "{0}, one cubic per interval": "{0}, na každém intervalu jedna kubika"
+  Bezout: Bézoutova rovnost
+  Consecutive Fibonacci numbers: Po sobě jdoucí Fibonacciho čísla
+  Continued fraction a / b: Řetězový zlomek a / b
+  Division: Dělení
+  Division steps against input size: Kroky dělení proti velikosti vstupu
+  Fibonacci pairs: Fibonacciho dvojice
+  Lamé bound 5d: Laméova mez 5d
+  Quotients (log₂(1 + q)): Podíly (log₂(1 + q))
+  Random pair: Náhodná dvojice
+  Random pair with a common factor: Náhodná dvojice se společným dělitelem
+  Random pairs, mean: Náhodné dvojice, průměr
+  decimal digits: desítkových číslic
+  division steps: kroky dělení
+  gcd: největší společný dělitel
+  "{0} of {1} (Lamé bound {2})": "{0} z {1} (Laméova mez {2})"
+  "{0} × {1}, cut into squares": "{0} × {1}, rozřezáno na čtverce"
+  "{0}, the side of the last square": "{0}, strana posledního čtverce"
+  Central: Centrální
+  Central differences, predicted best step (3ε|f|/|f‴|)^⅓, log₂: Centrální diference, předpověděný nejlepší krok (3ε|f|/|f‴|)^⅓, log₂
+  Error against the step, halved each step: Chyba proti kroku, v každém kroku polovičnímu
+  Exact derivative f′(x₀), closed form: Přesná derivace f′(x₀) v uzavřeném tvaru
+  Forward: Dopředná
+  Measured over: Měřeno přes
+  Step h: Krok h
+  The function and the stencil: Funkce a šablona
+  This halving, log₂ of the error ratio: Toto půlení, log₂ poměru chyb
+  Zoomed to the stencil, x₀ ± 2.5h: Přiblíženo na šablonu, x₀ ± 2,5h
+  atan 4x at x₀ = 0.3: atan 4x v x₀ = 0,3
+  eˣ at x₀ = 0.5: eˣ v x₀ = 0,5
+  forward {0}, central {1}, five-point {2}: dopředná {0}, centrální {1}, pětibodová {2}
+  h = 2^−{0} … 2^−{1}, where truncation sets the error: h = 2^−{0} … 2^−{1}, kde chybu určuje useknutí
+  no error left: žádná chyba nezbývá
+  no error left to fit: nezbývá chyba k proložení
+  sin x at x₀ = 1: sin x v x₀ = 1
+  x³ at x₀ = 1: x³ v x₀ = 1
+  "{0} (estimate {1})": "{0} (odhad {1})"
+  "{0} difference, error": "{0} diference, chyba"
+  "{0} differences, measured order": "{0} {0?diference|diference|diferencí|diference}, naměřený řád"
+  "{0} differences, smallest error": "{0} {0?diference|diference|diferencí|diference}, nejmenší chyba"
+  multiplications: násobení
+  Augmented matrix [A | b], signed log scale: Rozšířená matice [A | b], logaritmická stupnice se znaménkem
+  Growth of entries: Růst prvků
+  Multiplications against unknowns: Násobení proti počtu neznámých
+  Random: Náhodný
+  Residual max |Ax − b|: Reziduum max |Ax − b|
+  Row swaps: Prohozené řádky
+  Tiny first pivot: Nepatrný první pivot
+  after back substitution ({0}): po zpětné substituci ({0})
+  row {0} −= f · row {1}: řádek {0} −= f · řádek {1}
+  swap rows {0} and pivot row: prohodit řádek {0} s řádkem pivotu
+  "{0} (with pivoting: {1})": "{0} (s výběrem pivotu: {1})"
+  "{0} (without pivoting: {1})": "{0} (bez výběru pivotu: {1})"
+  "{0} in all (measured n^{1})": celkem {0} (naměřeno n^{1})
+  Horner: Hornerovo schéma
+  Horner {0} +, running powers {1} +, powers from scratch {2} +: Horner {0} +, průběžné mocniny {1} +, mocniny od začátku {2} +
+  Horner {0} ×, running powers {1} ×, powers from scratch {2} ×: Horner {0} ×, průběžné mocniny {1} ×, mocniny od začátku {2} ×
+  Largest |Horner − naive| so far: Dosud největší |Horner − přímý výpočet|
+  Multiplications for one evaluation: Násobení na jedno vyhodnocení
+  Nested values b_n … b_0: Vnořené hodnoty b_n … b_0
+  Powers from scratch: Mocniny od začátku
+  Running powers: Průběžné mocniny
+  degree n: stupeň n
+  p(x) by Horner: p(x) Hornerovým schématem
+  p(x) of degree {0}, evaluated left to right: p(x) stupně {0}, vyhodnocované zleva doprava
+  As integers: Jako celá čísla
+  Coefficients of the product just finished: Koeficienty právě dokončeného součinu
+  Factors: Činitelé
+  Multiplications against size: Násobení proti velikosti
+  "Recursion: three products per call": "Rekurze: tři součiny na volání"
+  Schoolbook: Školní násobení
+  coefficients n: koeficientů n
+  product verified against BigInt: součin ověřený přes BigInt
+  "{0} digits each": "po {0} {0?číslici|číslicích|číslicích}"
+  "{0} of {1} (schoolbook {2})": "{0} z {1} (školní násobení {2})"
+  Best held-out degree: Nejlepší stupeň na odložených vzorcích
+  Degree: Stupeň
+  Held out: Odložené
+  RMS error: Chyba RMS
+  RMS error against degree: Chyba RMS proti stupni
+  RMS on held-out samples: RMS na odložených vzorcích
+  Residual sum of squares: Součet čtverců reziduí
+  Residuals: Rezidua
+  Training: Trénovací
+  "Your points ({0}): x in {1} mapped onto [−1, 1], y in {2}": "Vaše body ({0}): x v {1} převedené na [−1, 1], y v {2}"
+  degree: stupeň
+  x mapped onto [−1, 1] from: x převedené na [−1, 1] z
+  "your data, {0} rows: {1} train, {2} held out": "vaše data, řádků {0}: trénovacích {1}, odložených {2}"
+  "{0}: training (filled) and held-out samples": "{0}: trénovací (plné) a odložené vzorky"
+  "Minimal standard: a = 16807, m = 2^31 − 1": "Minimální standard: a = 16807, m = 2^31 − 1"
+  Spectral test, pairs: Spektrální test, dvojice
+  Triples, projected: Trojice, promítnuté
+  Triples, viewed along the planes: Trojice, pohled podél rovin
+  "longer than {0} steps (not exhausted)": "víc než {0} {0?krok|kroky|kroků|kroku} (nevyčerpáno)"
+  "ν₂ = {0}: lines {1} apart": "ν₂ = {0}: přímky {1} od sebe"
+  "ν₃ = {0}: planes {1} apart, normal ({2})": "ν₃ = {0}: roviny {1} od sebe, normála ({2})"
+  ν₃ > 40 (search bound): ν₃ > 40 (mez hledání)
+  First two coordinates, current axes: První dvě souřadnice, současné osy
+  Largest |cos| between columns: Největší |cos| mezi sloupci
+  One-sided Jacobi: Jednostranná Jacobiho metoda
+  Rotation: Rotace
+  Singular values at convergence: Singulární čísla při konvergenci
+  Sweeps to converge: Průchody do konvergence
+  Two longest rotated columns: Dva nejdelší otočené sloupce
+  Variance on the leading column: Rozptyl na vedoucím sloupci
+  Variance share: Podíl rozptylu
+  rotation: rotace
+  "{0} (columns {1} and {2})": "{0} (sloupce {1} a {2})"
+  "{0} (discarded σ² sum {1})": "{0} (součet zahozených σ² je {1})"
+  Chebyshev: Čebyševovy
+  Equally spaced: Stejně vzdálené
+  Error f − p: Chyba f − p
+  Largest Newton coefficient: Největší Newtonův koeficient
+  Max error as nodes are added: Největší chyba s přibývajícími uzly
+  Other spacing, same n: Jiné rozmístění, stejné n
+  equal: stejné
+  "{0} (degree {1})": "{0} (stupeň {1})"
+  "{0} and its interpolant": "{0} a její interpolant"
+  Iteration: Iterace
+  2ᵏ(10^(1/2ᵏ) − 1), toward ln 10: 2ᵏ(10^(1/2ᵏ) − 1), směrem k ln 10
+  Bisection: Půlení
+  Bisection, correct digits: Půlení, správné číslice
+  "Bisection, digits per step over {0} steps": "Půlení, číslic na krok přes {0} {0?krok|kroky|kroků|kroku}"
+  Bits alone, correct digits: Jen bity, správné číslice
+  Correct digits against iterations: Správné číslice proti iteracím
+  Correct digits of log₁₀ a against rungs: Správné číslice log₁₀ a proti příčkám
+  Correct digits of log₁₀ a, rung by rung: Správné číslice log₁₀ a, příčku po příčce
+  Correct digits of √{0}, iteration by iteration: Správné číslice √{0}, iteraci po iteraci
+  Digits carried: Nesené číslice
+  Golden ratio (1 + √5)/2, the secant’s order: Zlatý řez (1 + √5)/2, řád metody sečen
+  "Logarithm: Feynman’s ladder of square roots": "Logaritmus: Feynmanův žebřík odmocnin"
+  Newton, correct digits: Newton, správné číslice
+  Newton’s last iterate against the reference, digits: Poslední Newtonova iterace proti referenci, číslice
+  One bit in decimal digits, log₁₀ 2: Jeden bit v desítkových číslicích, log₁₀ 2
+  Reference {0} (pencil method): Reference {0} (metoda tužky a papíru)
+  Rung k: Příčka k
+  Secant: Sečny
+  Secant, correct digits: Sečny, správné číslice
+  "Square root: Newton, secant, bisection": "Druhá odmocnina: Newton, sečny, půlení"
+  The iterates, first 48 decimals: Iterace, prvních 48 desetinných míst
+  "The ladder: 10^(1/2ᵏ), and the bit of log₁₀ a it decides": "Žebřík: 10^(1/2ᵏ) a bit log₁₀ a, o kterém rozhoduje"
+  With the correction, correct digits: S opravou, správné číslice
+  bits alone: jen bity
+  correct digits: správné číslice
+  log₁₀ a by the atanh series (reference): log₁₀ a řadou pro atanh (reference)
+  log₁₀ a from the bits so far: log₁₀ a z dosavadních bitů
+  log₁₀ a with the correction δ / ln 10: log₁₀ a s opravou δ / ln 10
+  rung k: příčka k
+  with δ / ln 10: s δ / ln 10
+  "{0} {1} ({2} digits)": "{0} {1} (číslic {2})"
+  A must have 1 to {0} rows: A musí mít řádky v počtu 1 až {0}
+  A[{0}] must have {1} finite numbers, one per entry of c: A[{0}] musí mít konečná čísla v počtu {1}, jedno na každou složku c
+  Basis: Báze
+  Best vertex by enumeration: Nejlepší vrchol výčtem
+  Bland's rule (first improving): Blandovo pravidlo (první zlepšující)
+  Dantzig's rule (largest improvement): Dantzigovo pravidlo (největší zlepšení)
+  Feasible region and the path of vertices: Přípustná oblast a cesta po vrcholech
+  Objective at each pivot: Účelová funkce po každém pivotu
+  Outcome: Výsledek
+  Pivots, this rule / the other: Pivoty, toto pravidlo / druhé
+  Tableau [A | I | b], objective row last: Tabulka [A | I | b], řádek účelové funkce poslední
+  Vertex: Vrchol
+  b must list one non-negative number per row of A (the origin must be feasible): b musí vypisovat jedno nezáporné číslo na řádek A (počátek musí být přípustný)
+  c must be 1 to {0} finite numbers: c musí mít konečná čísla v počtu 1 až {0}
+  "cycling: pivot {0} returned to a basis already visited, with no optimum": "cyklí se: pivot {0} se vrátil k už navštívené bázi a optimum nenašel"
+  "optimal after {0} pivots: no reduced cost improves": "optimum, počet pivotů {0}: žádná redukovaná cena už nezlepšuje"
+  rule must be "bland" or "dantzig": rule musí být "bland" nebo "dantzig"
+  start at the origin (slack basis): začátek v počátku (báze z přídatných proměnných)
+  stopped at the pivot limit ({0}) without an optimum: zastaveno na mezi pivotů ({0}) bez optima
+  the input must be an object {A, b, c, rule?}: vstup musí být objekt {A, b, c, rule?}
+  "unbounded after {0} pivots: the entering column has no positive entry": "neomezené, počet pivotů {0}: vstupující sloupec nemá kladný prvek"
+  "{0} over {1} vertices": "{0} přes vrcholy v počtu {1}"
+  "{0}: {1} enters, row {2} leaves": "{0}: vstupuje {1}, odchází řádek {2}"
+  '{A: number[][], b: number[] (each >= 0), c: number[], rule?: "bland" | "dantzig"}: maximise c·x, A x <= b, x >= 0': '{A: number[][], b: number[] (každé >= 0), c: number[], rule?: "bland" | "dantzig"}: maximalizovat c·x, A x <= b, x >= 0'
+  Exact integral: Přesný integrál
+  Measured order so far: Dosud naměřený řád
+  Panels n: Panely n
+  Simpson parabolas: Simpsonovy paraboly
+  Trapezoid: Lichoběžníky
+  Trapezoids: Lichoběžníky
+  no error to fit: žádná chyba k proložení
+  trapezoid: lichoběžníky
+  trapezoid {0}, Simpson {1}: lichoběžníky {0}, Simpson {1}
+  "{0} (error {1}, {2} evaluations)": "{0} (chyba {1}, vyhodnocení {2})"
+  "{0} on {1} panels": "{0} na {1} {1?panelu|panelech|panelech}"
+  C assembled from M1 … M7: C složená z M1 … M7
+  C from the products so far: C z dosavadních součinů
+  Computing: Počítá se
+  Done: Hotovo
+  Measured growth of multiplications: Naměřený růst počtu násobení
+  Scalar operations against size: Skalární operace proti velikosti
+  Strassen additions: Strassenova sčítání
+  Strassen multiplications: Strassenova násobení
+  Triple loop multiplications: Násobení trojité smyčky
+  n^{0} (triple loop n^{1}): n^{0} (trojitá smyčka n^{1})
+  operations: operace
+  "{0} of {1} (triple loop {2})": "{0} z {1} (trojitá smyčka {2})"
+  5% critical value 1.36/√n: Kritická hodnota na úrovni 5 %, 1,36/√n
+  Distance from the normal: Vzdálenost od normálního rozdělení
+  Histogram of z and the N(0, 1) density: Histogram z a hustota N(0, 1)
+  KS distance: Vzdálenost KS
+  Latest pairs (z1, z2): Poslední dvojice (z1, z2)
+  "{0} (5% critical {1})": "{0} (kritická hodnota na úrovni 5 % {1})"
+  Best value found: Nejlepší nalezená hodnota
+  Random search: Náhodné hledání
+  best objective: nejlepší hodnota účelové funkce
+  Particle swarm: Hejno částic
+  Swarm spread: Rozptyl hejna
+  "{0} (mean distance to the centroid)": "{0} (průměrná vzdálenost od těžiště)"
+  "{0}: particles, their bests and the swarm's best": "{0}: částice, jejich nejlepší body a nejlepší bod hejna"
+  Acceptance rate: Míra přijetí
+  Simulated annealing: Simulované žíhání
+  Temperature: Teplota
+  "{0} (first {1})": "{0} (první {1})"
+  "{0}: the walk, and its best point": "{0}: procházka a její nejlepší bod"
+  "{0}; uphill moves taken {1}": "{0}; přijatých tahů do kopce {1}"
+  One start value whose orbit the readout counts; the drawing is unchanged.: Jedna počáteční hodnota, jejíž posloupnost údaj počítá; kresba se nemění.
+  draws every orbit once, progressively, into one still picture: kreslí každou posloupnost jednou, postupně, do jediného nehybného obrázku
+  longest orbit: nejdelší posloupnost
+  orbits drawn: nakreslené posloupnosti
+  steps drawn: nakreslené kroky
+  "{0} (start {1}, highest value {2})": "{0} (začátek {1}, nejvyšší hodnota {2})"
+  "{0} → {1} steps": "{0} → kroků {1}"
+  ", outside the radius of convergence: the sums diverge": ", mimo poloměr konvergence: součty divergují"
+  "a diagram of the controls: the whole sequence is computed once when a control changes and drawn as it stands": "diagram ovladačů: celá posloupnost se spočítá jednou, když se ovladač změní, a nakreslí se, jak stojí"
+  doublings k, n = 2ᵏ: zdvojnásobení k, n = 2ᵏ
+  error ratio, as the remainder predicts: poměr chyb, jak ho předpovídá zbytek
+  last of the sequence: poslední člen posloupnosti
+  limit: limita
+  limit, closed form: limita v uzavřeném tvaru
+  log₁₀ distance to the limit: log₁₀ vzdálenosti od limity
+  only for (1 + z/n)ⁿ: jen pro (1 + z/n)ⁿ
+  only for a series: jen pro řadu
+  only for the geometric series: jen pro geometrickou řadu
+  terms N: členů N
+  the sequence in the plane, first to last along the palette; the ring is the limit: posloupnost v rovině, od prvního k poslednímu podle palety; kroužek je limita
+  "{0} terms": "členů: {0}"
+  "{0}, outside the radius of convergence: the sums diverge": "{0}, mimo poloměr konvergence: součty divergují"
+  Basilica (c = −1): Bazilika (c = −1)
+  Deeper zooms need more.: Hlubší přiblížení jich potřebuje víc.
+  Dendrite (c = i): Dendrit (c = i)
+  Douady rabbit: Douadyho králík
+  Double spiral: Dvojitá spirála
+  Elephant valley: Údolí slonů
+  Follow the pointer: Podle ukazatele
+  Home: Výchozí pohled
+  Julia (fix c): Julia (pevné c)
+  Mandelbrot (vary c): Mandelbrot (proměnné c)
+  Mandelbrot starting views; choosing one resets the zoom.: Výchozí pohledy na Mandelbrotovu množinu; výběr vrátí přiblížení na začátek.
+  Mini-brot on the antenna: Malý Mandelbrot na anténě
+  Seahorse dust: Prach mořských koníků
+  Seahorse valley: Údolí mořských koníků
+  Siegel disc: Siegelův disk
+  Spiral dust: Spirálový prach
+  Used in Julia mode.: Používá se v režimu Julia.
+  Zoom in ×3: Přiblížit ×3
+  Zoom out ×3: Oddálit ×3
+  escaped: uniklo
+  max iterations: nejvíc iterací
+  mean escape count ν: průměrný počet kroků do úniku ν
+  renders one still picture progressively, finer each frame, until it is complete: vykresluje jeden nehybný obrázek postupně, s každým snímkem jemněji, dokud není úplný
+  rows rendered: vykreslené řádky
+  view centre: střed pohledu
+  view width: šířka pohledu
+  "{0} % of {1} px": "{0} % z {1} px"
+  "{0} ± {1} (binomial standard error of the count)": "{0} ± {1} (binomická směrodatná chyba počtu)"
+  Optimal: Optimální
+same:
+  - max |f - s|
+  - Karatsuba
+  - "{0} (RMS {1})"
+  - "RANDU: a = 65539, c = 0, m = 2^31"
+  - max |f - p|
+  - Newton
+  - k = {0} 10^(1/2^{1}) = {2} bit {3}
+  - Bland
+  - Dantzig
+  - Pivot
+  - pivot
+  - Simpson
+  - Σ (−1)ᵏ⁺¹ zᵏ/k → log(1 + z)
+  - Σ zᵏ → 1/(1 − z)
+  - Σ zᵏ/k! → e^z
