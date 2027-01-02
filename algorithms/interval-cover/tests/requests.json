@@ -2,7 +2,9 @@
   "requests": [
     {"id":"window-of-no-length","input":{"lo":5,"hi":5,"intervals":[[0,9]]},"refused":"the window [5, 5] is empty: lo must be less than hi"},
     {"id":"interval-of-one-number","input":{"lo":0,"hi":10,"intervals":[[0,4],[5]]},"refused":"an interval is [a, b], two integers"},
-    {"id":"interval-that-ends-first","input":{"lo":0,"hi":10,"intervals":[[0,4],[7,3]]},"refused":"the interval [7, 3] ends before it starts"}
+    {"id":"interval-that-ends-first","input":{"lo":0,"hi":10,"intervals":[[0,4],[7,3]]},"refused":"the interval [7, 3] ends before it starts"},
+    {"id":"end-past-the-upper-bound","input":{"lo":0,"hi":10,"intervals":[[0,1000000000001]]},"refused":"the interval [0, 1000000000001] has an end beyond ±10^12"},
+    {"id":"end-past-the-lower-bound","input":{"lo":0,"hi":10,"intervals":[[-1000000000001,3]]},"refused":"the interval [-1000000000001, 3] has an end beyond ±10^12"}
   ],
   "lies": [
     {"id":"covered-by-no-interval","input":{"lo":3,"hi":4,"intervals":[]},"set":{"/covered":true}},

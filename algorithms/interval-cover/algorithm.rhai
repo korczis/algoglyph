@@ -51,6 +51,9 @@ fn refuse_malformed(input) {
         if type_of(iv) != "array" || iv.len() != 2 {
             throw "an interval is [a, b], two integers";
         }
+        if iv.some(|end| end < -1_000_000_000_000 || end > 1_000_000_000_000) {
+            throw `the interval [${iv[0]}, ${iv[1]}] has an end beyond ±10^12`;
+        }
         if iv[0] > iv[1] {
             throw `the interval [${iv[0]}, ${iv[1]}] ends before it starts`;
         }
