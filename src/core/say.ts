@@ -171,9 +171,9 @@ export class Say {
     const p = may.find((x) => {
       const m = x.match.exec(text);
       // prose with more letters than the key has room for fits no hole: "between {0} and {1}" is not
-      // what a paragraph with both words says
+      // what a paragraph with both words says; one word, a path that ends in ".from", is no prose
       return m && m.slice(1).every((v) => (x.claim ? !worded(v) || this.find(v) !== undefined : (x.cited || !v.includes(' · ') || !(worded(v) || /\d/.test(v))) // a dot joins texts of their own; "c · x" is a product
-        && (x.numbers ? !worded(v) : v.length < x.room || !english(v))));
+        && (x.numbers ? !worded(v) : v.length < x.room || !v.includes(' ') || !english(v))));
     });
     const m = p?.match.exec(text);
     if (!p || !m) return undefined;

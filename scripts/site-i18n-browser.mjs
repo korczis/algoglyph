@@ -307,6 +307,11 @@ async function language() {
     await page.goto(`${site}cs/${r}`);
     if (app) await page.waitForFunction(() => globalThis.__ALGOGLYPH_SAY__ && document.querySelector('h1'), undefined, { timeout: 120000 }).catch(() => failures.push(`${r}: the lookup did not start`));
     await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined); // its tables are here
+    if (r.startsWith('#/book/cell/')) { // what the editor says of a request its schema refuses is read too
+      await page.locator('details:has([data-cell-source]) > summary').first().click();
+      await page.locator('[data-cell-source] .cm-content').first().fill('{"nope": 1}');
+      await page.locator('[data-schema-problem]').first().waitFor({ timeout: 30000 }).catch(() => failures.push(`${r}: a request with an unknown field shows no problem line`));
+    }
     const seen = await settled(page, readEnglish);
     const told = await page.evaluate(readTold);
     read += 1;

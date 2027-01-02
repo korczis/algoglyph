@@ -1,6 +1,8 @@
 // The repository's own documents as pages (korczis/algoglyph#55): which file has a page and where, what the
 // page holds, and that a name and a link lead to it from every surface that renders a document.
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { nameIndex, REPO, resolveDocLink } from '../src/ide/links';
 import { recordHref } from '../src/ide/records';
@@ -10,7 +12,9 @@ import { fromApp, namesIn, pageNames, recordsOf } from '../scripts/lib/page-name
 // @ts-expect-error a build script
 import { markdown } from '../scripts/lib/papers-html.mjs';
 // @ts-expect-error a build script
-import { recordFiles, recordPage, records, recordsIndex, SAID } from '../scripts/lib/records.mjs';
+import { plain, recordFiles, recordPage, records, recordsIndex, SAID } from '../scripts/lib/records.mjs';
+// @ts-expect-error a build script
+import { privateLines } from '../scripts/lib/private-text.mjs';
 
 interface Rec { file: string; kind: 'adr' | 'rule' | 'doc'; title: string; text: string; path: string; id: string; description: string }
 const all = records(process.cwd()) as Rec[];
@@ -32,6 +36,63 @@ describe('which file has a page', () => {
     expect(all.filter((r) => !r.title || !r.description || r.description.length > 300)).toEqual([]);
     for (const kind of ['adr', 'rule']) expect(all.filter((r) => r.kind === kind).length).toBe(sources[`${kind}s`].length);
     expect(all.some((r) => r.kind === 'doc')).toBe(true);
+  });
+});
+
+describe('what a document\'s page may not say', () => {
+  // put together here, so this file holds none of them itself
+  const planted: [string, string][] = [['/ho' + 'me/runner/x', 'home folder'], ['/Us' + 'ers/me/x', 'home folder'], ['see ~' + '/dev/ there', 'folder under ~'], ['actions.' + 'runner.a-b.c', 'service unit'],
+    ['the unit box.ser' + 'vice', 'service unit'], [['192', '168', '1', '2'].join('.'), 'private IPv4'], ['ssh box.lo' + 'cal', 'mDNS host'], ['box.tail1.ts' + '.net', 'tailnet host']];
+
+  it('each private form is refused, by file, line and kind and never by its value, and no document has one', () => {
+    for (const [text, kind] of planted) expect(privateLines(`fine\n${text}`), kind).toEqual([`2: ${kind}`]);
+    for (const fine of ['~/.config/algoglyph/private-terms', '${XDG_DATA_HOME:-~/.local/share}/algoglyph/', 'https://example.org/home/page', 'docs/Users/x', '127.0.0.1', 'src/home/x.ts', 'a service.']) expect(privateLines(fine), fine).toEqual([]);
+    const root = mkdtempSync(join(tmpdir(), 'records-'));
+    mkdirSync(join(root, 'docs'));
+    for (const [text, kind] of planted) {
+      writeFileSync(join(root, 'docs/a.md'), `# A\n\n${text}\n`);
+      const said = (() => { try { records(root, ['docs/a.md']); return ''; } catch (e) { return (e as Error).message; } })();
+      expect(said).toContain(`docs/a.md:3: ${kind}`);
+      expect(said).not.toContain(text);
+    }
+    rmSync(root, { recursive: true });
+  });
+
+  it('a description says what was decided: no prompt, no session, no opening of a quotation', () => {
+    expect(all.filter((r) => /verbatim|AskUserQuestion|session [0-9a-f]{8}|:$|\*\*/i.test(r.description)).map((r) => [r.id || r.file, r.description])).toEqual([]);
+    expect(all.find((r) => r.id === 'ADR 0002')!.description).toMatch(/^The repository is public at/);
+    expect(all.find((r) => r.id === 'ADR 0037')!.description).toMatch(/^Both plates use MoveNet/);
+  });
+
+  it('a star that is no mark stays a star', () => {
+    expect(plain('**Dijkstra** against A*: *predict* A* and `a/*/b`, [see](x) **`c*` too**')).toBe('Dijkstra against A*: predict A* and a/*/b, see c* too');
+    const rule = all.find((r) => r.id === 'project.catalogue-integrity')!;
+    expect(recordPage(rule, 'a.css', 'en', site).html).toContain('MC-*/IC-*/IR-*');
+    // emphasis that begins or ends inside a word or a path is a glob whose stars were eaten
+    const eaten = all.flatMap((r) => [...(recordPage(r, 'a.css', 'en', site).html as string).replace(/<(pre|code)[\s\S]*?<\/\1>/g, '').matchAll(/.{0,20}(?:[\w/-]<(?:em|strong)>|<\/(?:em|strong)>[\w/]|<(?:em|strong)>\/).{0,40}/g)].map((m) => `${r.file}: ${m[0]}`));
+    expect(eaten).toEqual([]);
+  });
+});
+
+describe('a link of the site to a document', () => {
+  const files = [...readdirSync('src', { recursive: true }).map((f) => `src/${f}`).filter((f) => f.endsWith('.ts')), 'index.html'];
+  const text = files.map((f) => [f, readFileSync(f, 'utf8')] as const);
+
+  it('leads to its page, never to the file on GitHub', () => {
+    const away = text.flatMap(([f, s]) => [...s.matchAll(/blob\/main\/([^'"`#\s]+)/g)].filter((m) => recordHref(m[1])).map((m) => `${f}: ${m[1]}`));
+    expect(away).toEqual([]);
+    expect(resolveDocLink(`${REPO}docs/ARCHITECTURE.md#offline`, 'README.md')).toEqual({ href: './docs/architecture/#offline', external: false });
+    expect(resolveDocLink(`${REPO}src/main.ts`, 'README.md')).toEqual({ href: `${REPO}src/main.ts`, external: true });
+  });
+
+  it('names a page that is there and a heading it has', () => {
+    const named = text.flatMap(([f, s]) => [...s.matchAll(/['"/](docs\/(?:architecture|capability-coverage|adr\/\d+|rules\/[\w-]+)\/)(?:#([\w-]+))?['"]/g)].map((m) => ({ f, path: m[1], id: m[2] })));
+    expect(named.length).toBeGreaterThan(5);
+    for (const { f, path, id } of named) {
+      const r = all.find((x) => x.path === path);
+      expect(r, `${f}: ${path}`).toBeTruthy();
+      if (id) expect(recordPage(r, 'a.css', 'en', site).html, `${f}: ${path}#${id}`).toContain(`id="${id}"`);
+    }
   });
 });
 

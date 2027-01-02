@@ -47,7 +47,9 @@ link to nothing. Each is named here as a defect.
   renderer inside the papers' frame (`scripts/lib/records.mjs`), with its address from one function
   (`src/ide/records.ts` `recordHref`), its canonical address, its entry in the sitemap and its place in
   `docs/`. An ADR, a rule or a document named or linked anywhere leads to that page, not to GitHub. The
-  text stays in English, and its Czech page says so.
+  text stays in English, and its Czech page says so. A document names a machine, an account or a private
+  repository by its role; the build refuses one that holds a private address, a home folder or a service's
+  unit (`scripts/lib/private-text.mjs`, `test/records.test.ts`).
 
 # Failure behaviour
 

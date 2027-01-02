@@ -38,7 +38,7 @@ requests. `main` is the trunk; further work lands through pull requests from bra
 
 - GitHub private: the policy already declares `ui.visibility: public`, and Pages on a
   private repository depends on the account plan.
-- GitLab private (as introspect): the CI is written for GitHub Actions.
+- GitLab private (as a private repository of the owner): the CI is written for GitHub Actions.
 - No remote: nothing could be delivered.
 
 ## Consequences

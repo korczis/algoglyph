@@ -176,6 +176,9 @@ export function resolveDocLink(href: string, docPath: string): { href: string; e
     const rest = href.slice(SITE.length);
     return { href: rest.startsWith('#') ? rest : `#/${rest}`.replace(/^#\/#/, '#'), external: false };
   }
+  // a file of the repository by its full address is the file, and may have a page here
+  const own = href.startsWith(REPO) ? recordHref(href.slice(REPO.length).split('#')[0]) : null;
+  if (own) return { href: `${own}${/#.*$/.exec(href)?.[0] ?? ''}`, external: false };
   if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return { href, external: /^https?:/i.test(href) };
   if (href.startsWith('#')) return { href, external: false };
   const dir = docPath.split('/').slice(0, -1);

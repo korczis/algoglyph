@@ -230,7 +230,7 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
   await p.waitForFunction((r) => /fm-receive/.test(document.querySelector(`${r} [data-schema-status]`)?.textContent ?? '') && document.querySelectorAll('[data-mcp-example]').length === 2, root, { timeout: 30000 });
   await type(p, content, '{"rds": {"pi": 1}}');
   const rds = await p.locator(`${root} [data-schema-problem]`).allTextContents();
-  if (JSON.stringify(rds) !== JSON.stringify(['$.rds needs "ps"'])) fail(where, `a station without its name is refused as ${rds}`);
+  if (JSON.stringify(rds) !== JSON.stringify(['$.rds lacks the field "ps"'])) fail(where, `a station without its name is refused as ${rds}`);
 
   // the views remembered as Tree, and the editor comes to a text that does not parse, the focus
   // elsewhere: it comes as a text, as typed, and the reader can finish it and then see its tree
@@ -524,6 +524,29 @@ export async function auditCells({ page, base, where, fail, axe, overflow, touch
   await p.selectOption(`${cell} select[data-param="heuristic"]`, other);
   if (!(await text(p, content)).includes(`"heuristic": ${other}`)) fail(where, `the form's choice is not in the request: ${await text(p, content)}`);
 
+  // one value for both: what was typed in the request moves the controls, and a control changes that
+  // request and no older one; while it does not parse a control leaves it alone and says so
+  const param = (name) => `${cell} select[data-param="${name}"]`;
+  const typed = { heuristic: JSON.parse(values[0]), trace: false, max_trace_events: 7 };
+  await type(p, content, JSON.stringify(typed));
+  if (await p.inputValue(param('heuristic')) !== values[0]) fail(where, `the form shows ${await p.inputValue(param('heuristic'))} for the typed ${values[0]}`);
+  const detail = await p.locator(`${param('detail')} option`).evaluateAll((o) => o.map((x) => x.value));
+  await p.selectOption(param('detail'), detail.at(-1));
+  const kept = await text(p, content);
+  const want = { ...typed, detail: JSON.parse(detail.at(-1)) };
+  const sorted = (x) => JSON.stringify(Object.entries(x).sort());
+  if (!kept.startsWith('{') || sorted(JSON.parse(kept)) !== sorted(want)) fail(where, `a control changed the typed ${JSON.stringify(typed)} into ${kept}`);
+  const unfinished = '{"heuristic": "zero", oops';
+  await type(p, content, unfinished);
+  const before = await text(p, content);
+  await p.selectOption(param('detail'), detail[0]);
+  if (await text(p, content) !== before) fail(where, `a control wrote over unfinished JSON: ${await text(p, content)}`);
+  if (await p.inputValue(param('detail')) !== detail.at(-1)) fail(where, 'a control shows a value the request does not have');
+  if (!(await p.locator(`${cell} [data-form-unread]`).isVisible())) fail(where, 'nothing says why the controls wait');
+  await axe(p, `${where} unfinished`);
+  await type(p, content, JSON.stringify(want));
+  if (await p.locator(`${cell} [data-form-unread]`).isVisible()) fail(where, 'the form still waits after the JSON parses');
+
   // a Rhai cell: a capability by its name, then its arguments, then their values, and the call runs
   const script = '[data-cell="metrics"] .cm-content';
   const rhai = async (q, doc, wait = 10000) => {
@@ -551,6 +574,28 @@ export async function auditCells({ page, base, where, fail, axe, overflow, touch
     if (given.length) fail(where, `after ${quiet} a Rhai cell offers ${given}`);
     await p.keyboard.press('Escape');
   }
+  // in a comment or a text Enter is a new line: nothing is offered there unasked
+  for (const words of ['// uses dijkstra', '// then heapsort', 'let s = "heapsort']) {
+    await type(p, script, words.slice(0, -1));
+    await p.keyboard.type(words.slice(-1));
+    await p.waitForTimeout(500);
+    await p.keyboard.press('Enter');
+    const then = await text(p, script);
+    if (then.includes('(') || !then.startsWith(words)) fail(where, `Enter after ${words} writes ${then}`);
+  }
+  // inside an argument's text its schema's values, in place of the whole of it
+  const inText = await rhai(p, 'pathfinding_compare(#{ heuristic: "ze');
+  if (!inText.length || inText.some((o) => !values.includes(o))) fail(where, `inside "ze of heuristic it offers ${inText}`);
+  await p.waitForTimeout(150);
+  await p.keyboard.press('Enter');
+  if (!/heuristic: "zero"(?!")/.test(await text(p, script))) fail(where, `the value chosen inside a text gives ${await text(p, script)}`);
+  // a field that stands after the caret is there already
+  await type(p, script, 'euclid_gcd(#{ , a: 1 })');
+  for (let i = 0; i < ', a: 1 })'.length; i++) await p.keyboard.press('ArrowLeft');
+  await p.keyboard.press('Control+Space');
+  await p.waitForFunction(() => document.querySelector('.cm-tooltip-autocomplete [role=option]'), null, { timeout: 10000 }).catch(() => {});
+  if (String(await options(p)) !== 'b') fail(where, `before "a: 1" it offers ${await options(p)}, not b`);
+  await p.keyboard.press('Escape');
   const own = await rhai(p, 'pathfinding_compare(#{ /* the guess */ "heuristic": ');
   if (JSON.stringify([...own].sort()) !== JSON.stringify([...values].sort())) fail(where, `a Rhai call's heuristic is offered as ${own}`);
   await p.keyboard.press('Escape');

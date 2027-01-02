@@ -8,6 +8,7 @@ import { dirname, join, posix } from 'node:path';
 import { DOCS_DIR, recordHref } from '../../src/ide/records.ts';
 import { typeset } from './formulas.mjs';
 import { esc, pathIn, shell, twins } from './papers-html.mjs';
+import { privateLines } from './private-text.mjs';
 import { field, trackedFiles } from './record-names.mjs';
 
 const { renderMarkdown, splitFront } = await import('../../src/ide/markdown.ts');
@@ -28,22 +29,40 @@ export const SAID = {
 };
 const KINDS = ['adr', 'rule', 'doc'];
 
-/** The first paragraph of a document's text, without its marks, for the head of its page. */
-const opening = (body) => (body.split(/\n\s*\n/).map((b) => b.trim()).find((b) => /^[\p{L}`*[]/u.test(b)) ?? '')
-  .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').replace(/\s+/g, ' ');
+/** A line of Markdown as plain text: the marks go, a star that is no mark ("A*", a glob in code) stays. */
+export const plain = (md) => {
+  const code = [];
+  return md.replace(/(`+)(.+?)(?<!`)\1(?!`)/gs, (_, marks, c) => `\u0000${code.push(c.trim()) - 1}\u0000`).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/(?<![\w*])(\*{1,2})(?=[^\s*])(.*?[^\s*])\1(?![\w*])/gs, '$2').replace(/\u0000(\d+)\u0000/g, (_, i) => code[i]).replace(/\s+/g, ' ').trim();
+};
+/** Who asked, when and in what words: the record of a decision, never what a page says it is about. */
+const ASKED = /\bverbatim\b|AskUserQuestion|\bsession\s+`?[0-9a-f]{8}/i;
+/** The first paragraph of a text that is its own, without its marks, for the head of its page. */
+const opening = (body) => plain((body.split(/\n\s*\n/).map((b) => b.trim()).find((b) => /^(?:[\p{L}`*[]|\d+\. |- )/u.test(b) && !ASKED.test(b)) ?? '').replace(/^(?:\d+\.|-)\s+/, '').split(/\n(?:\d+\.|-)\s/)[0]);
+/** An ADR says what was decided, in the first sentences of its decision; its context quotes who asked. */
+const decided = (body) => {
+  const text = opening(body.split(/^## Decision\b.*$/m)[1] ?? body);
+  const ends = [...text.matchAll(/[.!?](?=\s+[\p{Lu}`]|$)/gu)].map((m) => m.index + 1);
+  return text.slice(0, ends.find((e) => e >= 60) ?? ends.at(-1)).replace(/:$/, '.');
+};
+/** A rule's statement is a sentence of YAML with code between backticks: a star in it is a star. */
+const sentence = (s) => s.split(/(`[^`]*`)/).map((x, i) => (i % 2 ? x : x.replace(/[*_]/g, '\\$&'))).join('');
 const cut = (s) => (s.length > 300 ? `${s.slice(0, 297).replace(/\s+\S*$/, '')}…` : s);
 
 /** Every document that has a page, in the order of the index. */
 export function records(root, files = trackedFiles(root)) {
   return files.filter((f) => recordHref(f)).map((file) => {
-    const { front, body } = splitFront(readFileSync(join(root, file), 'utf8'));
+    const source = readFileSync(join(root, file), 'utf8');
+    const found = privateLines(source);
+    if (found.length) throw new Error(`a document with a page holds what a public page may not (scripts/lib/private-text.mjs): ${found.map((l) => `${file}:${l}`).join(', ')}`);
+    const { front, body } = splitFront(source);
     const of = (key) => field(front ?? '', key);
     const kind = file.startsWith('docs/') ? 'doc' : file.includes('/adrs/') ? 'adr' : 'rule';
     const title = (of('title') || /^# (.+)$/m.exec(body)[1]).replace(/`/g, '');
     // the page's own heading is the title: an ADR and a guide open with theirs, a rule has none
-    const text = kind === 'rule' ? `${of('statement')}\n\n${body}` : body.replace(/^# .+\n/m, '');
+    const text = kind === 'rule' ? `${sentence(of('statement'))}\n\n${body}` : body.replace(/^# .+\n/m, '');
     return { file, kind, title, text, path: recordHref(file).slice(2), id: kind === 'rule' ? of('id') : kind === 'adr' ? `ADR ${posix.basename(file).slice(0, 4)}` : '',
-      version: of('version'), status: of('status'), class: of('class'), date: of('date'), description: cut(of('description') || opening(body)) };
+      version: of('version'), status: of('status'), class: of('class'), date: of('date'), description: cut(of('description') || (kind === 'adr' ? decided(body) : opening(body.replace(/^# .+\n/m, '')))) };
   }).sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.id || a.title).localeCompare(b.id || b.title));
 }
 

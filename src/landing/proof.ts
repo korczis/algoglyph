@@ -8,7 +8,7 @@ declare const __ALGOGLYPH_REVISION__: string | undefined;
 declare const __ALGOGLYPH_CERTIFIED__: { certified: number; candidates: number } | undefined;
 
 /** The project rule that holds the certified tools (ADR 0026). */
-export const CERTIFIED_RULE = `${'https://github.com/korczis/algoglyph'}/blob/main/.ai/repo/rules/project/mcp-answers-certified.v1.md`;
+export const CERTIFIED_RULE = './docs/rules/mcp-answers-certified/';
 
 export const REPO = 'https://github.com/korczis/algoglyph';
 

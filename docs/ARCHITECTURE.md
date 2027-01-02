@@ -1063,9 +1063,11 @@ mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Le
   the tool judges, its refusal is shown in its own words, and `#/workflow` plans a marked request the
   planner takes. On a phone the text is 16 px and every control 44 px. A
   tool with no usable schema gets the plain editor, which says so. A livebook's Smart Cell is the same
-  editor over its capability's schema, where a field a binding supplies is not asked for; its Rhai cells
-  complete every capability as a function, then its arguments and their values
-  (`src/livebook/calls.ts`, `test/livebook-calls.test.ts`). `test/schema-model.test.ts` sends
+  editor over its capability's schema, where a field a binding supplies is not asked for. The request and the
+  controls above it are one value: a control changes the request as it stands, and waits while it does
+  not parse. Its Rhai cells complete every capability as a function, then its arguments and their values;
+  in a comment nothing, in a text only the values the argument's schema names
+  (`src/livebook/calls.ts`, `src/livebook/rhai-lex.ts`, `test/livebook-calls.test.ts`). `test/schema-model.test.ts` sends
   thousands of changed requests over every published schema to the lab module and refuses a mark on
   a request the tool takes, or a request refused for its shape that the editor leaves unmarked; it
   also refuses a schema keyword the editor does not read. `scripts/lib/audit-schema-editor.mjs`
@@ -1162,7 +1164,10 @@ The repository's own documents are pages too (issue #55): every ADR (`docs/adr/<
 `scripts/lib/records.mjs` finds them in the tracked tree and renders them with the app's renderer inside
 the papers' frame; `src/ide/records.ts` is the one function that says where a file's page lies, for the
 build, the linker and a document's own relative links. The frame is in both languages, the text in
-English. `scripts/papers.mjs --dist` opens them as it opens the papers.
+English. `scripts/papers.mjs --dist` opens them as it opens the papers. The build refuses a document that
+holds an address of a private network, a home folder or a service's unit
+(`scripts/lib/private-text.mjs`), by file, line and kind; a machine or a private repository is named by its
+role. A page's description is the decision's own first sentences, never who asked for it.
 
 A reader's hooks (rule `project.modules-take-hooks`) are Rhai functions called on a run's own events in
 the lab module: `#/ide/<id>?hooks=<file>` opens and runs one. `before(input)` may change the request,

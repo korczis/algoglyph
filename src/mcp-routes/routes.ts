@@ -33,7 +33,7 @@ export const METHODS: readonly string[] = [
   'server/discover', 'initialize', 'notifications/initialized', 'ping', 'tools/list', 'tools/call',
 ];
 /** Where the architecture says how the routes work. */
-export const ROUTES_DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#mcp-routes';
+export const ROUTES_DOC = 'docs/architecture/#mcp-routes';
 
 /** The file of one tool. */
 export const toolFile = (name: string): string => `${TOOLS_DIR}/${name}.json`;
@@ -134,7 +134,7 @@ export function serverCard(facts: ReturnType<typeof serverFacts>, input: RoutesI
     },
     tools: { count: facts.tools.length, list: TOOLS_FILE, each: `${TOOLS_DIR}/{name}.json`, names: facts.tools.map((t) => t.name) },
     lab: input.lab,
-    links: { page: `${input.site}${PAGE_ROUTE}`, index: 'mcp/', capabilities: 'capabilities.json', docs: ROUTES_DOC },
+    links: { page: `${input.site}${PAGE_ROUTE}`, index: 'mcp/', capabilities: 'capabilities.json', docs: `${input.site}${ROUTES_DOC}` },
   };
 }
 
@@ -200,7 +200,7 @@ ${css ? `<link rel="stylesheet" href="${up}${esc(css)}">` : ''}
 <main class="max-w-screen-xl px-4 py-8 mx-auto">
 <nav class="flex flex-wrap items-center justify-between gap-x-2 crumbs" aria-label="${w.crumbs}"><ol><li><a class="crumb" href="${up}${dir}">algoglyph</a></li><li aria-current="page">${w.title}</li></ol><span class="btn-group" role="group" aria-label="${w.language}" data-lang-switch>${languages}</span></nav>
 <h1 class="mb-2 page-title">${w.title}</h1>
-<p class="mb-6 max-w-3xl text-body">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, ${w.lead(`<code class="font-mono text-sm">${esc(card.revision)}</code>`, card.tools.count, `<code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code>`, `<a class="link" href="${up}${dir}${PAGE_ROUTE}">${w.live}</a>`, `<a class="link" href="${up}${CARD_FILE}">${w.card}</a>`)} · <a class="link" href="${up}${TOOLS_FILE}">tools.json</a> · <a class="link" href="${esc(card.links.docs)}">${w.how}</a></p>
+<p class="mb-6 max-w-3xl text-body">${esc(card.name)} ${esc(card.version)}, MCP ${esc(card.protocolVersion)}, ${w.lead(`<code class="font-mono text-sm">${esc(card.revision)}</code>`, card.tools.count, `<code class="font-mono text-sm">POST ${esc(card.transports['streamable-http'].url)}</code>`, `<a class="link" href="${up}${dir}${PAGE_ROUTE}">${w.live}</a>`, `<a class="link" href="${up}${CARD_FILE}">${w.card}</a>`)} · <a class="link" href="${up}${TOOLS_FILE}">tools.json</a> · <a class="link" href="${up}${dir}${ROUTES_DOC}">${w.how}</a></p>
 <section class="p-4 mb-6 bg-neutral-primary-medium rounded-lg shadow sm:p-6" aria-labelledby="install-title">
 <h2 id="install-title" class="mb-2 text-lg font-semibold text-heading">${w.outside}</h2>
 <p class="mb-2 sentence text-body">${w.install}</p>

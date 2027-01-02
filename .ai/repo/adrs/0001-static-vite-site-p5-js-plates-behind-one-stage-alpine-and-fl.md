@@ -20,7 +20,7 @@ The owner asked (2026-11-11, verbatim): "zaloz novy majordomus.dev project pro v
 ruznych sw veci jako algoritmy, chtel bych aby to vvypadalo jako beautiful data / beautifufl
 viisualization, pouzivalo p5.js ci podobne, bylo to artove a geeky, pouzivalo alpine.js,
 flowbite llm pro css ... bude to sbirka ruznych visualizaci a interaktivnich simulaci vcetne
-3d (ruzne fyzikalni pokusy(, projed si ~/dev/ a veskere me navyky, at o splmnuje nejaky moje
+3d (ruzne fyzikalni pokusy(, projed si [moje ostatni projekty] a veskere me navyky, at o splmnuje nejaky moje
 sntandards".
 
 So: a collection of algorithm visualisations and interactive simulations including 3D physics,

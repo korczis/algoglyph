@@ -20,7 +20,7 @@ const STATE = `${BADGE} bg-primary-100 text-primary-800 dark:bg-primary-900 dark
 const TH = 'px-4 py-3';
 const TD = 'px-4 py-2 text-sm text-body-strong';
 const MUTED = 'text-body sentence';
-const DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/CAPABILITY-COVERAGE.md';
+const DOC = './docs/capability-coverage/';
 
 function bar(held: number, of: number, label: string): HTMLElement {
   return h('div', { class: 'w-full h-2 bg-neutral-quaternary rounded-full', role: 'img', 'aria-label': `${label}: ${held} of ${of} hold` },
@@ -104,7 +104,7 @@ export function render(c: Coverage, query: string): HTMLElement {
       `One row per capability of the registry, per lab and per algorithm folder (${c.rows.length} rows); one column per thing every capability owes. `
       + `Each column proves one state (${c.states.join(', ')}); a cell holds, is a gap, or does not apply to its row's kind for a written reason, and a column's gaps never exceed its ceiling. `
       + 'Every cell is derived from the repository when the site is built; open one to see its evidence. ',
-      h('a', { href: DOC, class: LINK }, 'The matrix as Markdown'), ' · ',
+      h('a', { href: DOC, class: LINK }, 'The matrix as a document'), ' · ',
       h('a', { href: `${BASE}capability-coverage.json`, class: LINK, 'data-coverage-json': '' }, 'as JSON')),
     columns(c, s),
     h('div', { class: 'mb-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': 'Row kind' },

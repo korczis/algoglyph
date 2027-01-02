@@ -215,18 +215,28 @@ texts:
   "The editor did not load, so this is a plain text field: nothing is suggested or checked, and it is sent as written.{0}": "Editor se nenačetl, tohle je tedy obyčejné textové pole: nic se nenabízí ani nekontroluje a odešle se tak, jak je napsáno.{0}"
   It is empty.: Je prázdné.
   "Not JSON yet: {0}": "Zatím to není JSON: {0}"
-  an integer: celé číslo
-  true or false: true nebo false
-  one of {0}: jedna z hodnot {0}
-  must be {0}, not {1}: musí být {0}, ne {1}
-  must be at least {0}, not {1}: musí být aspoň {0}, ne {1}
-  must be at most {0}, not {1}: musí být nejvýš {0}, ne {1}
-  must have at least {0} items, not {1}: musí mít aspoň {0} {0?položku|položky|položek}, ne {1}
-  must have at most {0} items, not {1}: musí mít nejvýš {0} {0?položku|položky|položek}, ne {1}
-  needs {0}: potřebuje {0}
-  "{0} is not a field here: expected {1}": pole {0} tu není; čeká se {1}
+  "{0} must be an integer, not {1}": "{0} musí být celé číslo, ne {1}"
+  "{0} must be an integer or null, not {1}": "{0} musí být celé číslo nebo null, ne {1}"
+  "{0} must be an object, not {1}": "{0} musí být objekt, ne {1}"
+  "{0} must be an object or null, not {1}": "{0} musí být objekt nebo null, ne {1}"
+  "{0} must be a list, not {1}": "{0} musí být seznam, ne {1}"
+  "{0} must be a list or null, not {1}": "{0} musí být seznam nebo null, ne {1}"
+  "{0} must be text, not {1}": "{0} musí být text, ne {1}"
+  "{0} must be text or null, not {1}": "{0} musí být text nebo null, ne {1}"
+  "{0} must be a number, not {1}": "{0} musí být číslo, ne {1}"
+  "{0} must be a number or null, not {1}": "{0} musí být číslo nebo null, ne {1}"
+  "{0} must be true or false, not {1}": "{0} musí být true nebo false, ne {1}"
+  "{0} must be true, false or null, not {1}": "{0} musí být true, false nebo null, ne {1}"
+  "{0} must be one of {1}, not {2}": "{0} musí být jedna z hodnot {1}, ne {2}"
+  "{0} must be at least {1}, not {2}": "{0} musí být aspoň {1}, ne {2}"
+  "{0} must be at most {1}, not {2}": "{0} musí být nejvýš {1}, ne {2}"
+  "{0} must have at least {1} items, not {2}": "{0} musí mít aspoň {1} {1?položku|položky|položek}, ne {2}"
+  "{0} must have at most {1} items, not {2}": "{0} musí mít nejvýš {1} {1?položku|položky|položek}, ne {2}"
+  "{0} lacks the field {1}": "V {0} chybí pole {1}"
+  "{0} lacks the field {1}: one of {2}": "V {0} chybí pole {1}: jedna z hodnot {2}"
+  "{0} is not a field here: expected {1}": "Pole {0} tu není, čeká se {1}"
+  "{0} is not a field here: expected one of {1}": "Pole {0} tu není, čeká se jedno z {1}"
   "{0} must be {1}, not {2}": "{0} musí být {1}, ne {2}"
-  "{0} needs {1}: {2}": "{0} potřebuje {1}: {2}"
   ", at least {0}": ", aspoň {0}"
   ", at most {0}": ", nejvýš {0}"
   default: výchozí

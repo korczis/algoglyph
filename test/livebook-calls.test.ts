@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { callAt, callChoices, functionOf, functionsOf } from '../src/livebook/calls';
+import { inside } from '../src/livebook/rhai-lex';
 import { cells, parse } from '../src/livebook/format';
 import { bound, choices, caretAt, problems, type Schema } from '../src/ui/schema-model';
 
@@ -12,7 +13,7 @@ const caps: Cap[] = JSON.parse(readFileSync('public/capabilities.json', 'utf8'))
 const of = (id: string) => caps.find((c) => c.id === id)!;
 /** The choices where `|` stands. */
 const offered = (src: string) => callChoices(caps, src.replace('|', ''), src.indexOf('|'));
-const labels = (src: string) => offered(src)?.map((c) => c.label) ?? null;
+const labels = (src: string) => offered(src)?.options.map((c) => c.label) ?? null;
 
 describe('the calls of a Rhai cell', () => {
   it('names every capability as the host registers it, each once', () => {
@@ -42,7 +43,7 @@ describe('the calls of a Rhai cell', () => {
   it('offers exactly the fields the map lacks, the required first', () => {
     expect(labels('euclid_gcd(#{ |')?.sort()).toEqual(Object.keys(of('algoglyph.euclid-gcd').input_schema.properties!).sort());
     expect(labels('let x = 1; euclid_gcd(#{ a: [1, 2].len(), |})')).toEqual(['b']);
-    expect(offered('euclid_gcd(#{ |')![0]).toMatchObject({ label: 'a', apply: 'a: ' });
+    expect(offered('euclid_gcd(#{ |')!.options[0]).toMatchObject({ label: 'a', apply: 'a: ' });
     for (const c of caps) {
       const names = labels(`${functionOf(c.id)}(#{ |`);
       if (c.input_schema.properties) expect([...names!].sort(), c.id).toEqual(Object.keys(c.input_schema.properties).sort());
@@ -53,11 +54,36 @@ describe('the calls of a Rhai cell', () => {
     expect(labels('workflow_plan(#{ intent: #{ |')).toContain('heuristic');
     expect(labels('workflow_plan(#{ intent: #{ heuristic: |')).toContain('"zero"');
     expect(labels('pathfinding_compare(#{ grid: #{ width: 3, |')).toContain('height');
-    expect(offered('workflow_plan(#{ |')!.find((c) => c.label === 'intent')!.apply).toBe('intent: #{ }');
+    expect(offered('workflow_plan(#{ |')!.options.find((c) => c.label === 'intent')!.apply).toBe('intent: #{ }');
     // a field that takes null takes (), Rhai's word for it
     const nullable: Cap = { id: 'algoglyph.t', examples: [], input_schema: { properties: { a: { type: ['integer', 'null'] }, l: { items: { properties: { k: { const: 1 } } } } } } };
-    expect(callChoices([nullable], 't(#{ a: ', 8)!.map((c) => c.apply)).toEqual(['()']);
-    expect(callChoices([nullable], 't(#{ l: [#{ k: 1 }, #{ ', 23)!.map((c) => c.apply)).toEqual(['k: 1']);
+    expect(callChoices([nullable], 't(#{ a: ', 8)!.options.map((c) => c.apply)).toEqual(['()']);
+    expect(callChoices([nullable], 't(#{ l: [#{ k: 1 }, #{ ', 23)!.options.map((c) => c.apply)).toEqual(['k: 1']);
+  });
+
+  it('reads the map to its end: a field after the caret is there already, and the one at the caret is not', () => {
+    expect(labels('euclid_gcd(#{ |, a: 1 })')).toEqual(['b']);
+    expect(labels('pathfinding_compare(#{ grid: #{ |, height: 2 }, heuristic: "zero" })')).not.toContain('height');
+    expect(labels('pathfinding_compare(#{ |grid: #{ width: 3 }, heuristic: "zero" })')).toContain('grid');
+    expect(labels('pathfinding_compare(#{ |grid: #{ width: 3 }, heuristic: "zero" })')).not.toContain('heuristic');
+    // a field that has its value is only renamed, the whole of its name
+    expect(offered('euclid_gcd(#{ |x1: 1 })')).toMatchObject({ from: 14, to: 16, options: [{ apply: 'a' }, { apply: 'b' }] });
+  });
+
+  it('inside a text offers the values that are texts, in place of the whole of it, and nothing else', () => {
+    const src = 'pathfinding_compare(#{ heuristic: "ze|ro" })';
+    expect(offered(src)).toMatchObject({ from: src.indexOf('"'), to: src.lastIndexOf('"') });
+    expect(labels(src)).toEqual(['"manhattan"', '"zero"']);
+    expect(labels('pathfinding_compare(#{ heuristic: "ze|')).toEqual(['"manhattan"', '"zero"']);
+    for (const none of ['pathfinding_compare(#{ max_trace_events: "1|" })', 'pathfinding_compare(#{ trace: "tr|" })']) expect(labels(none), none).toEqual([]);
+    for (const none of ['let s = "heapsort|"', 'print("hi|")', 'euclid_gcd(#{ "a|": 1 })']) expect(labels(none), none).toBeNull();
+  });
+
+  it('knows a comment and a text by where the caret is', () => {
+    const at = (src: string) => inside(src.replace('|', ''), src.indexOf('|'))?.kind ?? null;
+    for (const src of ['// uses dijkstra|', '/* a |*/', '/* a|', '/*|']) expect(at(src), src).toBe('comment');
+    for (const src of ['"a|"', '"a|', '"a\\"|', '`a|`', "'|x'"]) expect(at(src), src).toBe('text');
+    for (const src of ['|// a', '/* a */|', '"a"|', 'a| // b', '// a\n|', "'\"'| + b"]) expect(at(src), src).toBeNull();
   });
 
   it('offers nothing outside an argument map', () => {
@@ -88,13 +114,13 @@ describe('the schema of a Smart Cell', () => {
   it('a bound field is not asked for, takes anything and says where it comes from', () => {
     const gcd = bound(of('algoglyph.euclid-gcd').input_schema, { a: 'numbers.a' });
     expect(problems(gcd, { a: 'x', b: 2 })).toEqual([]);
-    expect(problems(gcd, {}).map((p) => p.message)).toEqual(['$ needs "b"']);
+    expect(problems(gcd, {}).map((p) => p.message)).toEqual(['$ lacks the field "b"']);
     expect(choices(gcd, '{', caretAt('{', 1)!).find((c) => c.label === 'a')?.info).toBe('Comes from numbers.a: what stands here is replaced.');
   });
 
   it('a path reaches into an object, a reference and a union', () => {
     const s: Schema = { $defs: { G: { type: 'object', properties: { w: { type: 'integer' }, h: { type: 'integer' } }, required: ['w', 'h'] } }, properties: { g: { $ref: '#/$defs/G' } }, required: ['g'] };
-    expect(problems(bound(s, { 'g.w': 'c.w' }), {}).map((p) => p.message)).toEqual(['$ needs "g"']);
+    expect(problems(bound(s, { 'g.w': 'c.w' }), {}).map((p) => p.message)).toEqual(['$ lacks the field "g"']);
     expect(problems(bound(s, { 'g.w': 'c.w' }), { g: { h: 1 } })).toEqual([]);
     expect(problems(bound(s, { 'g.w': 'c.w', 'g.h': 'c.h' }), {})).toEqual([]);
     expect(bound(s, { nothing: 'c' })).toEqual(s);

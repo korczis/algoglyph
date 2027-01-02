@@ -82,6 +82,7 @@ texts:
   a whole number: celé číslo
   between {0} and {1}: mezi {0} a {1}
   valid JSON: platný JSON
+  The request as JSON is not an object yet, so these controls change nothing. Finish it first.: Požadavek jako JSON zatím není objekt, proto tyhle ovládací prvky nic nemění. Nejdřív ho dopište.
   "{0} must be {1}.": "{0} musí být {1}."
   Lab starting: Laboratoř se spouští
   the lab is starting: laboratoř se spouští

@@ -702,16 +702,16 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         const at = { text: c.source, title: `${c.id}: request as JSON`, attrs: { 'data-cell-source': c.id } };
         const editor = readonly ? null : new SchemaEditor({
           ...at,
-          onEdit: () => { clearTimeout(t); t = window.setTimeout(() => setSource(c.id, json.text()), 400); },
+          onEdit: () => { form.read(json.text()); clearTimeout(t); t = window.setTimeout(() => setSource(c.id, json.text()), 400); },
           onRun: () => { clearTimeout(t); setSource(c.id, json.text()); void s.evaluate([c.id]); },
         });
         editor?.setSchema(bound(card.input_schema as Schema, c.bind ?? {}), card.id);
         const json = editor?.json ?? new JsonView(at);
         live.push(json);
-        const form = smartForm(c, card, (src) => { json.setText(src); clearTimeout(t); setSource(c.id, src); }, readonly);
+        const form = smartForm(c, card, { text: () => json.text(), write: (src) => { json.setText(src); clearTimeout(t); setSource(c.id, src); } }, readonly);
         const request = editor?.root ?? json.root;
-        editors.push(form, request);
-        parts.push(h('p', { class: 'mb-3 sentence text-body-strong' }, card.summary), form,
+        editors.push(form.root, request);
+        parts.push(h('p', { class: 'mb-3 sentence text-body-strong' }, card.summary), form.root,
           h('details', { class: 'mt-3' }, h('summary', { class: 'mb-2 text-sm font-medium text-heading cursor-pointer' }, 'Request as JSON'), request));
       } else if (c.kind === 'notebook') {
         const b = book(c.source.trim());
