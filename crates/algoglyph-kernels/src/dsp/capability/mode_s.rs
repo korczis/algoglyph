@@ -35,7 +35,7 @@ pub const RULES: [(&str, &str); 7] = [
     ("parity", "CRC-24, generator 0x1FFF409. A carried frame whose parity fails is not repaired; its index is in unread. In a received one a single bit is repaired in formats 17 and 18, when the parity locates it and the receiver held it among its most doubtful"),
     ("formats", "11 (all-call reply), 17 and 18 (extended squitter); in those identification, airborne position (barometric in 25 ft steps, or satellite height) and airborne velocity are read, other types give their address and type code"),
     ("position", "a report is paired with the newest of the other parity from the same address at most 10 s older (compact position reporting, global decoding); a report without a pair, or with one across a change of longitude zones, has no position"),
-    ("time", "at_s is seconds from the first sample to the frame's first pulse, or the time the request gave"),
+    ("time", "at_s is seconds from the first sample to the frame's first pulse, or the time the request gave. Times are rounded to a microsecond before a limit is held against the time between two"),
     ("precision", "latitude and longitude to 1e-5 degrees, about what a report resolves; at_s to 1e-6 s, level_dbfs to 0.1 dB, confidence to 0.01, speed to 0.1 kt, track to 0.1 degrees, altitude to 1 ft. The platform's sine may differ in the last bit between machines, the rounded values do not"),
 ];
 
@@ -510,6 +510,10 @@ mod tests {
         late.frames[2].at_s = late.frames[1].at_s + PAIRING_S + 0.1;
         late.frames.truncate(3);
         assert_eq!(receive(&late).unwrap().frames[2].lat, None);
+        // ten seconds in decimal fractions are ten seconds
+        let decimal = r#"{"frames":[{"hex":"8D40621D58C386435CC412692AD6","at_s":6.1},{"hex":"8D40621D58C382D690C8AC2863A7","at_s":16.1}]}"#;
+        let last = receive(&req(decimal)).unwrap().frames.pop().unwrap();
+        assert_eq!((last.lat, last.lon), (Some(52.2572), Some(3.91937)));
     }
 
     #[test]

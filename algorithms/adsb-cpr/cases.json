@@ -1,0 +1,719 @@
+{
+  "schema": "algoglyph.cases/v1",
+  "id": "adsb-cpr",
+  "note": "Reference cases written apart from algorithm.rhai. The first is the published worked example of Junzi Sun, \"The 1090 Megahertz Riddle\" (mode-s.org), the chapter on airborne positions, https://mode-s.org/1090mhz/; the second is the same pair read the other way. expect holds both frames as bytes, which report is the newest (1 the odd), the address and the height in feet, the zones of latitude (even of 60, odd of 59), the count of longitude zones and the zones of longitude, and the place of the newest report as parts of a whole turn counted from 0: 360 times the first over the second is the angle, less 360 where it lies past the south pole or past 180 degrees. All of it is proved in Lean (cases.lean) except how many zones of longitude a latitude has, which Lean is given. The contract gate checks them against the oracle; the tests and the MCP proof run the package on them.",
+  "cases": [
+    {
+      "id": "published-even-newest",
+      "why": "the worked example of Junzi Sun, \"The 1090 Megahertz Riddle\" (mode-s.org), the chapter on airborne positions: 52.25720 N, 3.91937 E at 38000 ft, the even report last",
+      "input": {
+        "even": "8D40621D58C382D690C8AC2863A7",
+        "odd": "8D40621D58C386435CC412692AD6",
+        "newest_odd": false
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          64,
+          98,
+          29,
+          88,
+          195,
+          130,
+          214,
+          144,
+          200,
+          172,
+          40,
+          99,
+          167
+        ],
+        "odd_bytes": [
+          141,
+          64,
+          98,
+          29,
+          88,
+          195,
+          134,
+          67,
+          92,
+          196,
+          18,
+          105,
+          42,
+          214
+        ],
+        "newest": 0,
+        "aircraft": 4219421,
+        "height": 38000,
+        "rows": [
+          8,
+          8
+        ],
+        "latitude_turn": [
+          1141576,
+          7864320
+        ],
+        "zones": 36,
+        "columns": [
+          0,
+          0
+        ],
+        "longitude_turn": [
+          51372,
+          4718592
+        ]
+      }
+    },
+    {
+      "id": "published-odd-newest",
+      "why": "the same pair with the odd report last: its latitude 52.26578 N is published there too, its longitude 3.93891 E follows from the same zones",
+      "input": {
+        "even": "8D40621D58C382D690C8AC2863A7",
+        "odd": "8D40621D58C386435CC412692AD6",
+        "newest_odd": true
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          64,
+          98,
+          29,
+          88,
+          195,
+          130,
+          214,
+          144,
+          200,
+          172,
+          40,
+          99,
+          167
+        ],
+        "odd_bytes": [
+          141,
+          64,
+          98,
+          29,
+          88,
+          195,
+          134,
+          67,
+          92,
+          196,
+          18,
+          105,
+          42,
+          214
+        ],
+        "newest": 1,
+        "aircraft": 4219421,
+        "height": 38000,
+        "rows": [
+          8,
+          8
+        ],
+        "latitude_turn": [
+          1122734,
+          7733248
+        ],
+        "zones": 36,
+        "columns": [
+          0,
+          0
+        ],
+        "longitude_turn": [
+          50194,
+          4587520
+        ]
+      }
+    },
+    {
+      "id": "gillham-south-and-east",
+      "why": "an invented aircraft south of the equator, its height 3400 ft in Gillham's code",
+      "input": {
+        "even": "8DABCDEF58A6215E89275F9316DC",
+        "odd": "8DABCDEF58A625BF18505D78A744",
+        "newest_odd": true
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          171,
+          205,
+          239,
+          88,
+          166,
+          33,
+          94,
+          137,
+          39,
+          95,
+          147,
+          22,
+          220
+        ],
+        "odd_bytes": [
+          141,
+          171,
+          205,
+          239,
+          88,
+          166,
+          37,
+          191,
+          24,
+          80,
+          93,
+          120,
+          167,
+          68
+        ],
+        "newest": 1,
+        "aircraft": 11259375,
+        "height": 3400,
+        "rows": [
+          54,
+          53
+        ],
+        "latitude_turn": [
+          7004044,
+          7733248
+        ],
+        "zones": 49,
+        "columns": [
+          20,
+          20
+        ],
+        "longitude_turn": [
+          2642013,
+          6291456
+        ]
+      }
+    },
+    {
+      "id": "across-the-date-line",
+      "why": "two reports some 20 m apart on both sides of 180 degrees: the newest one counts to the west",
+      "input": {
+        "even": "8DABC12358BF010000FFFE0C077E",
+        "odd": "8DABC12358BF052EEE0002BB2417",
+        "newest_odd": true
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          191,
+          1,
+          0,
+          0,
+          255,
+          254,
+          12,
+          7,
+          126
+        ],
+        "odd_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          191,
+          5,
+          46,
+          238,
+          0,
+          2,
+          187,
+          36,
+          23
+        ],
+        "newest": 1,
+        "aircraft": 11256099,
+        "height": 37000,
+        "rows": [
+          57,
+          56
+        ],
+        "latitude_turn": [
+          7378807,
+          7733248
+        ],
+        "zones": 57,
+        "columns": [
+          28,
+          28
+        ],
+        "longitude_turn": [
+          3670018,
+          7340032
+        ]
+      }
+    },
+    {
+      "id": "at-87-degrees",
+      "why": "the even report at 87 degrees to the last bit, where two zones of longitude are left",
+      "input": {
+        "even": "8DABC12358A10200012AAB6EF1F7",
+        "odd": "8DABC12358A105088995553B4D8D",
+        "newest_odd": false
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          161,
+          2,
+          0,
+          1,
+          42,
+          171,
+          110,
+          241,
+          247
+        ],
+        "odd_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          161,
+          5,
+          8,
+          137,
+          149,
+          85,
+          59,
+          77,
+          141
+        ],
+        "newest": 0,
+        "aircraft": 11256099,
+        "height": 31000,
+        "rows": [
+          14,
+          14
+        ],
+        "latitude_turn": [
+          1900544,
+          7864320
+        ],
+        "zones": 2,
+        "columns": [
+          1,
+          0
+        ],
+        "longitude_turn": [
+          207531,
+          262144
+        ]
+      }
+    },
+    {
+      "id": "one-zone-at-the-pole",
+      "why": "past 87 degrees one zone of longitude goes all the way round for both reports",
+      "input": {
+        "even": "8DABC12358A103BBBC1C72A88383",
+        "odd": "8DABC12358A106BCE01C727A1F82",
+        "newest_odd": false
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          161,
+          3,
+          187,
+          188,
+          28,
+          114,
+          168,
+          131,
+          131
+        ],
+        "odd_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          161,
+          6,
+          188,
+          224,
+          28,
+          114,
+          122,
+          31,
+          130
+        ],
+        "newest": 0,
+        "aircraft": 11256099,
+        "height": 31000,
+        "rows": [
+          14,
+          14
+        ],
+        "latitude_turn": [
+          1957342,
+          7864320
+        ],
+        "zones": 1,
+        "columns": [
+          0,
+          0
+        ],
+        "longitude_turn": [
+          7282,
+          131072
+        ]
+      }
+    },
+    {
+      "id": "where-the-zones-begin",
+      "why": "two reports some 30 m apart on both sides of the equator and of Greenwich: the even one lies in the last zones, the odd one in the first, and there are 59 zones of longitude, the most",
+      "input": {
+        "even": "8DABC123580B03FFFDFFFEA70F71",
+        "odd": "8DABC123580B040004000283D335",
+        "newest_odd": false
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          11,
+          3,
+          255,
+          253,
+          255,
+          254,
+          167,
+          15,
+          113
+        ],
+        "odd_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          11,
+          4,
+          0,
+          4,
+          0,
+          2,
+          131,
+          211,
+          53
+        ],
+        "newest": 0,
+        "aircraft": 11256099,
+        "height": 1000,
+        "rows": [
+          59,
+          0
+        ],
+        "latitude_turn": [
+          7864318,
+          7864320
+        ],
+        "zones": 59,
+        "columns": [
+          58,
+          0
+        ],
+        "longitude_turn": [
+          7733246,
+          7733248
+        ]
+      }
+    },
+    {
+      "id": "half-a-turn-is-minus-180",
+      "why": "both reports lie at half a turn exactly, in the middle of the 20th of 39 zones: the longitude is -180, never 180, which floating point gets wrong; the height is 3400 ft in Gillham's code",
+      "input": {
+        "even": "8D40621D58A620AAAB0000246428",
+        "odd": "8D40621D58A6241F4A0000BA398B",
+        "newest_odd": false
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          64,
+          98,
+          29,
+          88,
+          166,
+          32,
+          170,
+          171,
+          0,
+          0,
+          36,
+          100,
+          40
+        ],
+        "odd_bytes": [
+          141,
+          64,
+          98,
+          29,
+          88,
+          166,
+          36,
+          31,
+          74,
+          0,
+          0,
+          186,
+          57,
+          139
+        ],
+        "newest": 0,
+        "aircraft": 4219421,
+        "height": 3400,
+        "rows": [
+          8,
+          8
+        ],
+        "latitude_turn": [
+          1070421,
+          7864320
+        ],
+        "zones": 39,
+        "columns": [
+          19,
+          19
+        ],
+        "longitude_turn": [
+          2555904,
+          5111808
+        ]
+      }
+    },
+    {
+      "id": "no-height-and-a-tie",
+      "why": "a code no height has, so none is said; and both parts are half a zone, where the zones on either side lay the two places equally near: the tie goes to the first zones",
+      "input": {
+        "even": "8D40621D58000200010000E424A4",
+        "odd": "8D40621D58000600010000E80F9C",
+        "newest_odd": true
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          64,
+          98,
+          29,
+          88,
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          228,
+          36,
+          164
+        ],
+        "odd_bytes": [
+          141,
+          64,
+          98,
+          29,
+          88,
+          0,
+          6,
+          0,
+          1,
+          0,
+          0,
+          232,
+          15,
+          156
+        ],
+        "newest": 1,
+        "aircraft": 4219421,
+        "height": null,
+        "rows": [
+          0,
+          0
+        ],
+        "latitude_turn": [
+          65536,
+          7733248
+        ],
+        "zones": 59,
+        "columns": [
+          0,
+          0
+        ],
+        "longitude_turn": [
+          65536,
+          7602176
+        ]
+      }
+    },
+    {
+      "id": "moved-between-reports",
+      "why": "3 km flown between the two reports: each still lies in its zone",
+      "input": {
+        "even": "8DABC123580B02AAAACCCD242E4A",
+        "odd": "8DABC123580B061A1CBA6237B450",
+        "newest_odd": true
+      },
+      "expect": {
+        "even_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          11,
+          2,
+          170,
+          170,
+          204,
+          205,
+          36,
+          46,
+          74
+        ],
+        "odd_bytes": [
+          141,
+          171,
+          193,
+          35,
+          88,
+          11,
+          6,
+          26,
+          28,
+          186,
+          98,
+          55,
+          180,
+          80
+        ],
+        "newest": 1,
+        "aircraft": 11256099,
+        "height": 1000,
+        "rows": [
+          8,
+          8
+        ],
+        "latitude_turn": [
+          1117454,
+          7733248
+        ],
+        "zones": 36,
+        "columns": [
+          1,
+          1
+        ],
+        "longitude_turn": [
+          178786,
+          4587520
+        ]
+      }
+    }
+  ],
+  "refused": [
+    {
+      "id": "a-bit-damaged",
+      "validator": "two-whole-position-reports",
+      "why": "one wrong bit, and the parity no longer holds",
+      "input": {
+        "even": "8D40621D58C282D690C8AC2863A7",
+        "odd": "8D40621D58C386435CC412692AD6",
+        "newest_odd": false
+      }
+    },
+    {
+      "id": "a-frame-too-short",
+      "validator": "two-whole-position-reports",
+      "why": "27 digits",
+      "input": {
+        "even": "D40621D58C382D690C8AC2863A7",
+        "odd": "8D40621D58C386435CC412692AD6",
+        "newest_odd": false
+      }
+    },
+    {
+      "id": "another-kind-of-message",
+      "validator": "two-whole-position-reports",
+      "why": "a whole frame that names a callsign and no place",
+      "input": {
+        "even": "8D4840D6202CC371C32CE0576098",
+        "odd": "8D40621D58C386435CC412692AD6",
+        "newest_odd": false
+      }
+    },
+    {
+      "id": "two-even-reports",
+      "validator": "one-aircraft-even-then-odd",
+      "why": "two reports of one kind name no zone",
+      "input": {
+        "even": "8D40621D58C382D690C8AC2863A7",
+        "odd": "8D40621D58C382D690C8AC2863A7",
+        "newest_odd": false
+      }
+    },
+    {
+      "id": "two-aircraft",
+      "validator": "one-aircraft-even-then-odd",
+      "why": "the addresses differ",
+      "input": {
+        "even": "8D40621D58C382D690C8AC2863A7",
+        "odd": "8D40621C58C386435CC41217F0F4",
+        "newest_odd": false
+      }
+    },
+    {
+      "id": "past-a-pole",
+      "validator": "one-count-of-longitude-zones",
+      "why": "the parts fit zones that lie past a pole",
+      "input": {
+        "even": "8D40621D58C3800000C8ACA04D97",
+        "odd": "8D40621D58C3860000C412E45ADA",
+        "newest_odd": false
+      }
+    },
+    {
+      "id": "across-a-change-of-zones",
+      "validator": "one-count-of-longitude-zones",
+      "why": "10.4704 and 10.4706 degrees: 59 zones of longitude on one side, 58 on the other",
+      "input": {
+        "even": "8D40621D58C382FAF2C8AC73C2DC",
+        "odd": "8D40621D58C386DD34C4122E5192",
+        "newest_odd": false
+      }
+    },
+    {
+      "id": "newest-as-a-number",
+      "validator": "newest-odd-yes-or-no",
+      "why": "1 is no truth value",
+      "input": {
+        "even": "8D40621D58C382D690C8AC2863A7",
+        "odd": "8D40621D58C386435CC412692AD6",
+        "newest_odd": 1
+      }
+    }
+  ]
+}

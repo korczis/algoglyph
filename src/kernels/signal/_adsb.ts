@@ -74,24 +74,22 @@ export function cprEncode(lat: number, lon: number, i: 0 | 1): [number, number] 
   return [mod(yz, B17), mod(xz, B17)];
 }
 
-/** Global decoding from an even and an odd report; `newest` says which arrived last. */
+/** An angle of `place` parts among `turn` in a whole turn, decided on the whole numbers: what lies at
+ * `from` quarters of a turn or past it counts back from 0. */
+const angle = (place: number, turn: number, from: number): number => ((4 * place >= from * turn ? place - turn : place) * 360) / turn;
+
+/** Global decoding from an even and an odd report; `newest` says which arrived last. Latitude within
+ * -90 .. 90, longitude from -180 up to but not 180; null where either latitude lies past a pole or
+ * the two have different numbers of longitude zones. */
 export function cprDecode(even: [number, number], odd: [number, number], newest: 0 | 1): { lat: number; lon: number } | null {
-  const [le, ge] = [even[0] / B17, even[1] / B17];
-  const [lo, go] = [odd[0] / B17, odd[1] / B17];
-  const dE = 360 / 60; const dO = 360 / 59;
-  const j = Math.floor(59 * le - 60 * lo + 0.5);
-  let latE = dE * (mod(j, 60) + le);
-  let latO = dO * (mod(j, 59) + lo);
-  if (latE >= 270) latE -= 360;
-  if (latO >= 270) latO -= 360;
-  if (NL(latE) !== NL(latO)) return null;
-  const lat = newest === 0 ? latE : latO;
-  const nl = NL(lat);
-  const ni = Math.max(nl - newest, 1);
-  const m = Math.floor(ge * (nl - 1) - go * nl + 0.5);
-  let lon = (360 / ni) * (mod(m, ni) + (newest === 0 ? ge : go));
-  if (lon >= 180) lon -= 360;
-  return { lat, lon };
+  const index = (n: number, a: number, b: number) => Math.floor(((n - 1) * a - n * b + B17 / 2) / B17);
+  const j = index(60, even[0], odd[0]);
+  const lats = [angle(B17 * mod(j, 60) + even[0], B17 * 60, 3), angle(B17 * mod(j, 59) + odd[0], B17 * 59, 3)];
+  const nl = NL(lats[0]);
+  if (lats.some((lat) => Math.abs(lat) > 90) || nl !== NL(lats[1])) return null;
+  const n = Math.max(nl - newest, 1);
+  const m = index(nl, even[1], odd[1]);
+  return { lat: lats[newest], lon: angle(B17 * mod(m, n) + (newest ? odd : even)[1], B17 * n, 2) };
 }
 
 /** A DF17 airborne position frame (type code 11, barometric altitude in 25 ft steps). */
@@ -110,14 +108,30 @@ export function positionFrame(icao: number, altFt: number, cpr: [number, number]
   return f;
 }
 
+/** The height a 12-bit code says, in feet: steps of 25 ft with the bit Q set, else Gillham's steps of
+ * 100 ft; NaN for a code no height has. */
+export function altitude(code: number): number {
+  if (code & 0x10) return (((code >> 5) << 4) | (code & 0xf)) * 25 - 1000;
+  const plain = (places: number[]) => {
+    let gray = places.reduce((v, p) => 2 * v + ((code >> p) & 1), 0); let v = 0;
+    for (; gray; gray >>= 1) v ^= gray;
+    return v;
+  };
+  // 500 ft in one Gray code; within it 100 ft in another, up and down by turns, 5 written as 7
+  const fives = plain([2, 0, 10, 8, 6, 5, 3, 1]);
+  const ones = [NaN, 1, 2, 3, 4, NaN, NaN, 5][plain([11, 9, 7])];
+  return 500 * fives + 100 * (fives % 2 ? 6 - ones : ones) - 1300;
+}
+
+/** Whether a frame is an aircraft's airborne position report with a barometric height. */
+export const isPosition = (f: Fields): boolean => f.df === 17 && f.tc >= 9 && f.tc <= 18;
+
 export interface Fields { df: number; ca: number; icao: number; tc: number; alt: number; odd: 0 | 1; cpr: [number, number] }
 
 export function fields(f: Uint8Array): Fields {
-  const a = bitsOf(f, 40, 12);
-  const n = ((a >> 5) << 4) | (a & 0xf);
   return {
     df: bitsOf(f, 0, 5), ca: bitsOf(f, 5, 3), icao: bitsOf(f, 8, 24), tc: bitsOf(f, 32, 5),
-    alt: a & 0x10 ? n * 25 - 1000 : NaN, odd: bitsOf(f, 53, 1) as 0 | 1, cpr: [bitsOf(f, 54, 17), bitsOf(f, 71, 17)],
+    alt: altitude(bitsOf(f, 40, 12)), odd: bitsOf(f, 53, 1) as 0 | 1, cpr: [bitsOf(f, 54, 17), bitsOf(f, 71, 17)],
   };
 }
 
@@ -132,12 +146,17 @@ const SINGLE = (() => {
   return table;
 })();
 
-/** Repair at most one bit in place; returns the bit repaired, -1 if none was needed, null if beyond. */
-export function repair(f: Uint8Array, meter?: Meter): number | null {
+/** A bit is repaired only when no more than this many were as doubtful, as in the Mode S receiver. */
+export const DOUBTFUL = 6;
+
+/** Repair at most one bit in place; returns the bit repaired, -1 if none was needed, null if beyond.
+ * With `sure`, how clearly each bit was heard, a bit that stood clear is not turned: three or more wrong
+ * bits can leave the syndrome of one that was right. */
+export function repair(f: Uint8Array, meter?: Meter, sure?: Float64Array): number | null {
   const s = syndrome(f, meter);
   if (s === 0) return -1;
   const i = SINGLE.get(s);
-  if (i === undefined) return null;
+  if (i === undefined || (sure && sure.filter((v) => v <= sure[i]).length > DOUBTFUL)) return null;
   flip(f, i);
   return i;
 }
@@ -155,8 +174,9 @@ export function modulate(f: Uint8Array): Float64Array {
   return out;
 }
 
-/** Find the preamble by correlation within `search` samples, then slice each bit's two halves. */
-export function demodulate(mag: Float64Array, search: number, meter?: Meter): { start: number; frame: Uint8Array } {
+/** Find the preamble by correlation within `search` samples, then slice each bit's two halves; `sure` is
+ * how far apart the halves of each bit are. */
+export function demodulate(mag: Float64Array, search: number, meter?: Meter): { start: number; frame: Uint8Array; sure: Float64Array } {
   let best = 0; let start = 0;
   for (let s = 0; s <= search; s++) {
     let c = 0;
@@ -165,6 +185,11 @@ export function demodulate(mag: Float64Array, search: number, meter?: Meter): { 
   }
   meter?.add('Samples compared', (search + 1) * PREAMBLE.length + 224);
   const f = new Uint8Array(14);
-  for (let i = 0; i < 112; i++) if (mag[start + 16 + 2 * i] > mag[start + 17 + 2 * i]) f[i >> 3] |= 1 << (7 - (i & 7));
-  return { start, frame: f };
+  const sure = new Float64Array(112);
+  for (let i = 0; i < 112; i++) {
+    const over = mag[start + 16 + 2 * i] - mag[start + 17 + 2 * i];
+    if (over > 0) f[i >> 3] |= 1 << (7 - (i & 7));
+    sure[i] = Math.abs(over);
+  }
+  return { start, frame: f, sure };
 }

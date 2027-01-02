@@ -1,8 +1,8 @@
-import { gaussian } from '../../core/random';
-import { mulberry32 } from '../../engines/signal/input';
-import type { SignalKernel, View, XYPanel } from '../../engines/signal/trace';
-import { cprDecode, cprEncode, demodulate, fields, hex, modulate, NL, positionFrame, repair,
-  syndrome } from './_adsb';
+import { gaussian } from '../../../src/core/random';
+import { mulberry32 } from '../../../src/engines/signal/input';
+import type { SignalKernel, View, XYPanel } from '../../../src/engines/signal/trace';
+import { cprDecode, cprEncode, demodulate, fields, hex, isPosition, modulate, NL, positionFrame, repair,
+  syndrome } from '../../../src/kernels/signal/_adsb';
 
 const LEAD = 24; // samples of noise before each frame
 const R = 6371008.8;
@@ -30,9 +30,11 @@ function receive(f: Uint8Array, snrDb: number, rnd: () => number): Float64Array 
   });
 }
 
-// An aircraft flies a seeded track and squitters even and odd position reports in turn. Each frame is received in noise, sliced into bits, checked (and if one bit is damaged,
-// repaired) by its CRC-24, and every fresh even/odd pair is decoded into a global position.
+// An aircraft flies a seeded track and squitters even and odd position reports in turn. Each frame is received in noise, sliced into bits, checked (and if one doubtful bit is damaged,
+// repaired) by its CRC-24, and every fresh even/odd pair of one address is decoded into a global position.
 export const kernel: SignalKernel = {
+  // three rows, the pulses and the fields over the whole width: in quarters a phone cut the words
+  aspect: 1,
   params: [
     { kind: 'range', key: 'snr', label: 'Receiver SNR (dB)', min: 4, max: 30, step: 1, value: 11 },
     { kind: 'range', key: 'gap', label: 'Seconds between even and odd', min: 1, max: 10, step: 1, value: GAP },
@@ -48,9 +50,8 @@ export const kernel: SignalKernel = {
     const gap = Number(params.gap ?? GAP);
     const truthTrack: number[] = []; const decodedTrack: number[] = [];
     const errors: [number, number][] = [];
-    const last: { 0?: [number, number]; 1?: [number, number] } = {};
-    // when each parity's last report arrived, in seconds of flight
-    const heard: [number, number] = [-Infinity, -Infinity];
+    // the last report of each parity: whose it is, its place, and when it came, in seconds of flight
+    const last: ({ icao: number; cpr: [number, number]; at: number } | undefined)[] = [undefined, undefined];
     let ok = 0; let repaired = 0; let dropped = 0;
     const frames = 24;
     const lat0 = lat; const lon0 = lon;
@@ -62,26 +63,30 @@ export const kernel: SignalKernel = {
       const odd = (k % 2) as 0 | 1;
       const sent = positionFrame(icao, alt, cprEncode(lat, lon, odd), odd, meter);
       const mag = receive(sent, snr, rnd);
-      const { start, frame } = demodulate(mag, LEAD + 8, meter);
+      const { start, frame, sure } = demodulate(mag, LEAD + 8, meter);
       const wrong = Array.from(frame).reduce((s, b, i) => s + popcount(b ^ sent[i]), 0);
       const syn = syndrome(frame, meter);
-      const fixed = repair(frame, meter);
+      const fixed = repair(frame, meter, sure);
+      const fl = fields(frame);
+      // three or more wrong bits can pass for one, and the repair then makes up a frame
+      const taken = fixed !== null && isPosition(fl);
       let decoded: { lat: number; lon: number } | null = null;
       let stale = NaN; // the age of the other report, when it is too old to pair
       let status: string;
-      if (fixed === null) { dropped++; status = `CRC failed (syndrome ${syn.toString(16).toUpperCase()}), frame dropped`; } else {
+      if (!taken) {
+        dropped++;
+        status = fixed === null ? `CRC failed (syndrome ${syn.toString(16).toUpperCase()}), frame dropped` : `DF ${fl.df}, TC ${fl.tc}: no position, frame dropped`;
+      } else {
         if (fixed >= 0) repaired++;
         ok++;
         status = fixed >= 0 ? `syndrome ${syn.toString(16).toUpperCase()}: bit ${fixed} repaired` : 'CRC remainder 0';
-        const fl = fields(frame);
-        last[fl.odd] = fl.cpr;
-        heard[fl.odd] = k * gap;
+        last[fl.odd] = { icao: fl.icao, cpr: fl.cpr, at: k * gap };
+        const other = last[1 - fl.odd];
         // a dropped frame leaves the other report a gap older: past the pairing limit the two may
         // lie in different zones, so the pair is refused rather than decoded far off
-        const age = k * gap - heard[1 - fl.odd];
-        if (last[0] && last[1] && age > PAIRING) stale = age;
-        if (last[0] && last[1] && age <= PAIRING) decoded = cprDecode(last[0], last[1], fl.odd);
-        if (Number.isFinite(stale)) status += `; the other report is ${stale} s old, past the ${PAIRING} s pairing limit`;
+        const age = k * gap - (other?.at ?? -Infinity);
+        if (other && age > PAIRING) stale = age;
+        else if (other && other.icao === fl.icao) decoded = cprDecode(last[0]!.cpr, last[1]!.cpr, fl.odd);
       }
       let err = NaN;
       if (decoded) {
@@ -89,7 +94,6 @@ export const kernel: SignalKernel = {
         decodedTrack.push(decoded.lon, decoded.lat);
         errors.push([k + 1, err]);
       }
-      const fl = fields(frame);
       const nl = NL(lat);
       // the CPR zone boundaries near the aircraft: latitude zones of 6° (even) and 360/59° (odd),
       // longitude zones of 360/NL (even) and 360/(NL−1) (odd) at this latitude
@@ -107,19 +111,22 @@ export const kernel: SignalKernel = {
       const zoom: [number, number, number, number] = [lon0 - 0.35, lon0 + 0.35, lat0 - 0.25, lat0 + 0.25];
       const meanErr = errors.length ? errors.reduce((s, e) => s + e[1], 0) / errors.length : NaN;
       yield {
-        layout: [[0, 1], [2, 3]],
+        layout: [[0], [1], [2, 3]],
         panels: [
           { kind: 'wave', title: `Frame ${k + 1}: received pulses, preamble at sample ${start}`, range: [0, 1.6],
             series: [{ name: '|r|', y: mag, tone: 0.7 }], marks: [{ at: start, label: 'preamble' }, { at: start + 16, label: 'data' }] },
           { kind: 'text', title: 'Bits, fields and parity', lines: [
             { text: hex(frame), tone: 0.7 },
             { text: `DF ${fl.df}  CA ${fl.ca}  ICAO ${fl.icao.toString(16).toUpperCase().padStart(6, '0')}  TC ${fl.tc}` },
-            { text: `ALT ${Number.isFinite(fl.alt) ? fl.alt : '?'} ft  ${fl.odd ? 'odd' : 'even'}  LAT-CPR ${fl.cpr[0]}  LON-CPR ${fl.cpr[1]}` },
-            { text: `${wrong} bit${wrong === 1 ? '' : 's'} damaged in reception; ${status}`, tone: fixed === null ? 0.95 : 0.3 },
+            { text: `ALT ${Number.isFinite(fl.alt) ? fl.alt : '?'} ft  ${fl.odd ? 'odd' : 'even'} report` },
+            { text: `LAT-CPR ${fl.cpr[0]}  LON-CPR ${fl.cpr[1]}` },
+            { text: `${wrong} bit${wrong === 1 ? '' : 's'} damaged in reception`, tone: taken ? 0.3 : 0.95 },
+            { text: status, tone: !taken ? 0.95 : 0.3 },
+            { text: Number.isFinite(stale) ? `no pair: the other report is ${stale} s old` : '' },
           ] },
-          { kind: 'xy', title: 'CPR zones near the aircraft: even and odd; track and decoded fixes', range: box, equal: false, lines, dots,
+          { kind: 'xy', title: 'Zone borders, even and odd', range: box, equal: false, lines, dots,
             xLabel: 'longitude (°)', yLabel: 'latitude (°)' },
-          { kind: 'xy', title: 'Close up: true track and decoded fixes', range: zoom, lines: [{ pts: truthTrack.slice(), tone: -1, weight: 1.5, alpha: 150 }], dots,
+          { kind: 'xy', title: 'Close up: track and fixes', range: zoom, lines: [{ pts: truthTrack.slice(), tone: -1, weight: 1.5, alpha: 150 }], dots,
             xLabel: 'longitude (°)', yLabel: 'latitude (°)' },
         ],
         stats: [
@@ -130,7 +137,7 @@ export const kernel: SignalKernel = {
           { label: 'Mean error over decoded fixes', value: Number.isFinite(meanErr) ? `${meanErr.toFixed(2)} m` : '—' },
           { label: 'Frames: passed CRC, of them repaired, dropped', value: `${ok}, ${repaired}, ${dropped}` },
           { label: 'Longitude zones NL(lat)', value: String(nl) },
-          { label: 'Altitude decoded vs sent', value: fixed === null ? 'frame dropped' : `${fl.alt} vs ${alt} ft` },
+          { label: 'Altitude decoded vs sent', value: taken ? `${Number.isFinite(fl.alt) ? fl.alt : '?'} vs ${alt} ft` : 'frame dropped' },
         ],
         counts: meter.snapshot(),
         chart: { title: 'Decoding error per fix', x: { label: 'frame' }, y: { label: 'error (m)' }, series: [{ name: 'great-circle error', points: errors.slice() }] },

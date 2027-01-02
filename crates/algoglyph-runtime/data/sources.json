@@ -6226,6 +6226,20 @@
    "chapters": []
   },
   {
+   "id": "sun-2021-1090-riddle",
+   "title": "The 1090 Megahertz Riddle: A Guide to Decoding Mode S and ADS-B Signals (second edition)",
+   "author": "Junzi Sun",
+   "publisher": "TU Delft OPEN",
+   "year": 2021,
+   "kind": "book",
+   "url": "https://doi.org/10.34641/mg.11",
+   "inventoried": false,
+   "cited": 1,
+   "live": 1,
+   "planned": 0,
+   "chapters": []
+  },
+  {
    "id": "brin-page-1998",
    "title": "The anatomy of a large-scale hypertextual Web search engine (Computer Networks and ISDN Systems 30(1–7), 107–117)",
    "author": "S. Brin, L. Page",

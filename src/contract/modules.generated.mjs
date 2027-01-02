@@ -2,6 +2,7 @@
 // Never edited; a stale copy is refused (rule project.algorithm-contract).
 import * as m_ach_matrix from './ach-matrix.mjs';
 import * as m_additive_congruential from './additive-congruential.mjs';
+import * as m_adsb_cpr from './adsb-cpr.mjs';
 import * as m_alias_method from './alias-method.mjs';
 import * as m_allpass_filter from './allpass-filter.mjs';
 import * as m_allpass_phaser from './allpass-phaser.mjs';
@@ -133,6 +134,7 @@ import * as m_zero_phase_filtfilt from './zero-phase-filtfilt.mjs';
 export const MODULES = {
   'ach-matrix.mjs': m_ach_matrix,
   'additive-congruential.mjs': m_additive_congruential,
+  'adsb-cpr.mjs': m_adsb_cpr,
   'alias-method.mjs': m_alias_method,
   'allpass-filter.mjs': m_allpass_filter,
   'allpass-phaser.mjs': m_allpass_phaser,

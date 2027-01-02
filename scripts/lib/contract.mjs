@@ -545,7 +545,7 @@ export function caseTheoremsSource(id, ct, cases) {
     `# ${ct.title}`,
     '',
     `Derived by scripts/contract.mjs (npm run contract) from algorithms/${id}/cases.json: never edited.`,
-    'Each reference case is stated to Lean and proved by the model\'s own correctness theorem.',
+    ct.grounds ?? 'Each reference case is stated to Lean and proved by the model\'s own correctness theorem.',
     '',
     'Proved (by `lake build`, with no `sorry`):',
     ...cases.map((c, i) => `- \`${names[i]}\`: ${fill(ct.statement, c)}`),
