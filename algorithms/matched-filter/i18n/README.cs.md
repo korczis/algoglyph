@@ -30,6 +30,13 @@ Pulz je známý, jeho místo a síla ne. Na každém místě `at`, kam se vejde,
 3. Je-li skóre co do velikosti větší než dosud nejlepší, místo si zapamatuj, a posuň se o vzorek.
 4. Nejlepší skóre vyděl energií. To je síla pulzu, pod nulou, když stojí vzhůru nohama.
 
+```math
+E = \sum_i p_i^2, \qquad s_k = \sum_i p_i x_{k+i}, \qquad a = \frac{s_b}{E}
+```
+
+Energie E sčítá čtverce pulzu. Skóre s místa k je součet pulzu krát signál pod ním. Síla a je skóre
+nejlepšího místa b dělené energií.
+
 ## Předpoklady
 
 - pulse je 1 až 64 čísel a samples stejně nebo víc, nejvýš 1024, vše v rozsahu ±1e6.

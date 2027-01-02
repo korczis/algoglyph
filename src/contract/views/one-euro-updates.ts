@@ -26,8 +26,8 @@ export const view: ContractView = {
       const at = (k: number): string => f(6 + (k / last) * (W - 12));
       const up = (v: number): string => f(c * H + H - 8 - ((Math.min(lo + span, Math.max(lo, v)) - lo) / span) * (H - 16));
       const shown = mine.filter((u) => u.step <= upto);
-      return `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${(c + 1) * H}" y2="${(c + 1) * H}"/>`
-        + shown.map((u) => `<circle class="${held(u) ? 'fill-none stroke-gray-500 dark:stroke-gray-400' : 'fill-gray-500 dark:fill-gray-400'}" cx="${at(u.sample)}" cy="${up(u.x)}" r="2.5"/>`).join('')
+      return `<line class="stroke-gray" x1="0" x2="${W}" y1="${(c + 1) * H}" y2="${(c + 1) * H}"/>`
+        + shown.map((u) => `<circle class="${held(u) ? 'fill-none stroke-body-subtle' : 'fill-body-subtle'}" cx="${at(u.sample)}" cy="${up(u.x)}" r="2.5"/>`).join('')
         + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${shown.map((u) => `${at(u.sample)},${up(u.y)}`).join(' ')}"/>`;
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Samples as dots and the filtered output as a line, one strip per channel" viewBox="0 0 ${W} ${channels * H}" class="w-full h-auto">${strips.join('')}</svg>`;

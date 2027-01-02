@@ -27,7 +27,7 @@ translates:
   formal.scope: sha256:de28560402ebfcc8
   param.keys: sha256:4abfadfd09042b83
   motivation: sha256:ec7df7c688fa60b6
-  steps: sha256:2694c4ad9598c7cb
+  steps: sha256:9a9d602d4ab74174
   complexity-interpretation: sha256:05e5aca4dc6aa0e2
   experiment: sha256:4d07477b57c58e3a
   teaching: sha256:3e8a2d260beb6503
@@ -128,13 +128,19 @@ Hřebenové řazení si od bublinkového řazení bere porovnání a výměnu, a
 4. Je-li mezera větší než 1, vrať se ke kroku 2.
 5. S mezerou 1 opakuj průchod, dokud některý nic nevymění; pak skonči.
 
+```math
+g \leftarrow \max \left( 1, \left\lfloor \frac{10g}{13} \right\rfloor \right)
+```
+
+Mezera g se zmenší na deset třináctin, zaokrouhleno dolů, nikdy však pod 1.
+
 ## complexity-interpretation
 
 Mez počítá srovnání a zápisy do pole. Průchod s mezerou g porovná n − g dvojic vzdálených o g, takže srovnání je součet n − g přes prošlé mezery. Mezery až po první 1 vyplývají jen z n, takže seřazený vstup stojí právě jeden průchod na mezeru a žádný zápis: 16 klíčů projde s mezerami 12, 9, 6, 4, 3, 2 a 1. Na datech závisí jen počet průchodů navíc s mezerou 1. Výměny přes mezeru přeskakují klíče mezi sebou, takže řazení je nestabilní a zápisy nejsou svázané s inverzemi.
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/comb-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každý průchod: jeho mezeru, jeho srovnání a jeho výměny. Potom seznam nejdřív seřaď a spusť znovu: jeden průchod na mezeru, žádná výměna.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/comb-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každý průchod: jeho mezeru, jeho srovnání a jeho výměny. Potom seznam nejdřív seřaď a spusť znovu: jeden průchod na mezeru, žádná výměna.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -146,7 +152,7 @@ Nech žáky napsat posloupnost mezer jejich seznamu dřív, než ho spustí, od 
 
 ## accessibility
 
-Obrázek kreslí jeden řádek na průchod: pásmo nad klíči, které začínají porovnanou dvojici, světle jantarové, když průchod vyměňoval, a šedé, když byl klidný, se zelenou značkou širokou jako mezera. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo průchodu, jeho mezeru, srovnání a výměny slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na průchod: pásmo nad klíči, které začínají porovnanou dvojici, světle jantarové, když průchod vyměňoval, a šedé, když byl klidný, se zelenou značkou širokou jako mezera. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo průchodu, jeho mezeru, srovnání a výměny slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Krok se ovládá šipkami.
 
 ## objective.shrinking-gap
 

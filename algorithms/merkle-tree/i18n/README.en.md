@@ -40,6 +40,13 @@ Every digest is SHA-256 of one 32-byte record, eight 32-bit words, big-endian. A
 6. For the log, hash each entry together with the digest before it, and let an auditor keep the digests.
 7. To audit, compute every link again and compare it with the one stored and with the one kept.
 
+```math
+h_i = H(i, b_i), \qquad h = H(h_l, h_r), \qquad c_i = H(c_{i-1}, e_i)
+```
+
+A leaf is the hash H of a block b with its number, a node the hash of its left and right child, and a
+link c of the log the hash of the link before it and the entry e.
+
 ## Assumptions
 
 - blocks and copy hold the same number of blocks, a power of two up to 64, each six 32-bit words; log holds at least one entry and at most 64, each four 32-bit words; tamper is edit, rewrite or none; and entry numbers one of the entries from 0.

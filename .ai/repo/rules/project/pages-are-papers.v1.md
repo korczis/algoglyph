@@ -24,13 +24,16 @@ must be enforced, old pages port4ed" (ADR 0041).
 - What is not proved is a section of its own, taken from the Lean file's header.
 - A gap is said on the page in the section it belongs to, and listed in `config/papers.yaml`. The list
   only shrinks: an entry that is no longer true is refused, and `--write-baseline` adds nothing.
+- Every name that has a page (a plate, an MCP tool, an ADR, a project rule) is linked where a block
+  first says it, in both languages, never in a heading, in a code block or to the page's own plate
+  (korczis/algoglyph#55).
 - The plates without a contract have no paper yet. One gets its paper when it is moved to the
   contract (`.ai/repo/workflows/contract-migration.md`); `docs/evidence/migration-ledger.json` counts them.
 
 # Failure behaviour
 
 A paper or a post without one of its sections fails the build itself, so it cannot be deployed. A page
-that overflows, fails axe, ignores the theme or links to nothing fails CI.
+that overflows, fails axe, ignores the theme, links to nothing, leaves a name unlinked or a diagram undrawn fails CI.
 
 # Verification
 

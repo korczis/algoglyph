@@ -25,6 +25,13 @@ area. To draw from it exactly all the same, throw even points at a box around it
 A try costs two numbers and one look at the curve. How many tries a value takes is a matter of chance; on
 average it is the area of the box over the area under the curve.
 
+```math
+N = \frac{M\,(b - a)}{\int_a^b f(x)\,dx}
+```
+
+The mean number of tries N is the area of the box, M high and from a to b wide, over the area under the
+curve f.
+
 ## experiment
 
 Open the [IDE of the plate](https://korczis.github.io/algoglyph/#/ide/rejection-sampling) and run the request

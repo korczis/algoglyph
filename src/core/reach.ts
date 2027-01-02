@@ -1,6 +1,8 @@
 // A file the site keeps out of the offline install (LAZY, src/core/offline.ts) is there without a
 // network only when it was read before. Asked for all the same, it fails and logs an error, so a page
-// asks here first and waits for the network where it has to (issue #215).
+// asks here first and waits for the network where it has to (issue #215). With a network, a request that
+// is lost or never answered is asked for again (steady): one such request left the IDE without its contract.
+import { ANSWER_MS, RETRY_PAUSE_MS, steady } from './offline';
 
 /** What the wait needs of the browser (a test passes a stand-in). */
 export interface Reach {
@@ -12,11 +14,14 @@ export interface Reach {
   readonly pause: (ms: number, signal: AbortSignal) => Promise<void>;
 }
 
+/** How often a page asks for a file before it says that it cannot be read: a reader waits for the answer. */
+const ASKS = 2;
+
 export const browserReach: Reach = {
   online: () => navigator.onLine,
   held: async (url) => typeof caches !== 'undefined' && !!(await caches.match(url)),
   events: globalThis,
-  fetch: (url, init) => fetch(url, init),
+  fetch: (url, { signal }) => steady((silent) => fetch(url, { signal: AbortSignal.any([signal, silent]) }), RETRY_PAUSE_MS, ANSWER_MS, ASKS),
   pause: (ms, signal) => until(signal, (done) => {
     const timer = setTimeout(done, ms);
     return () => clearTimeout(timer);
@@ -46,7 +51,7 @@ function until(signal: AbortSignal, listen: (done: () => void) => () => void): P
  * Read `url`: at once with a network or a cached copy, otherwise when the network is back. `waiting` is
  * called once when it has to wait. A browser says "online" a moment before a request gets through, so
  * the read then waits a little and, where it fails, is repeated with longer pauses until it succeeds or
- * `signal` aborts. A read that never had to wait fails as fetch does.
+ * `signal` aborts. A read that never had to wait fails once the browser's fetch has given up (ASKS).
  */
 export async function readInReach(url: string, signal: AbortSignal, waiting: () => void = () => {}, reach: Reach = browserReach): Promise<Response> {
   signal.throwIfAborted();

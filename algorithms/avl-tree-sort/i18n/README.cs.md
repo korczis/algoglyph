@@ -72,6 +72,13 @@ srovnání a celé řazení O(n log n) na každém vstupu. Seřazený vstup, nej
 512, kde obyčejné řazení stromem potřebuje 2 016 a 130 816. Průchod i uzly jsou po n zápisech bez
 ohledu na pořadí; rotace přepojují uzly a nezapisují žádný klíč.
 
+```math
+C(n) = \sum_{m=1}^{n-1} \left( \lfloor \lg m \rfloor + 1 \right)
+```
+
+Na seřazených klíčích se porovnání C sčítají přes stromy o m klíčích: délka cesty, kterou nový klíč
+projde.
+
 ## Cíle učení
 
 - Spusť Already sorted s 64 klíči: 321 srovnání, kde obyčejné řazení stromem potřebuje 2 016; při 512 klíčích 4 097 proti 130 816.
@@ -91,7 +98,7 @@ ohledu na pořadí; rotace přepojují uzly a nezapisují žádný klíč.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/avl-tree-sort), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/avl-tree-sort), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každé vložení: klíč, jeho srovnání, rotace, které strom
 vyvážily, a výšku po něm. Potom spusť `[1, 2, 3, 4, 5, 6, 7, 8]` a sleduj, jak rotace drží výšku na
 čtyřech, a pak spusť `[1, 2, 3, 5, 6, 4, 7, 8]`, které stojí 18 srovnání, nejvíc ze všech pořadí
@@ -134,7 +141,7 @@ Obrázek kreslí jeden řádek na vložení: šedý pruh tak dlouhý, kolik srov
 zelený pruh tak dlouhý, jak vysoký je strom po něm, v jednom měřítku, a jantarovou značku za každou
 rotaci u pravého okraje. Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí číslo
 vložení, jeho klíč a počty srovnání, rotací a výšku slovy a čísly. `steps` ve výsledku drží tytéž
-řádky jako data, takže čtečka obrazovky může řazení sledovat vložení po vložení. Posuvník Step se
+řádky jako data, takže čtečka obrazovky může řazení sledovat vložení po vložení. Posuvník Krok se
 ovládá šipkami.
 
 ## Spuštění

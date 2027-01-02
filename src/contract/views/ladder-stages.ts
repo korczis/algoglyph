@@ -9,7 +9,7 @@ interface Step { n: number; pull: number; fed: number; first: number; second: nu
 const W = 640;
 const LANE = 44;
 const f = (v: number): string => v.toFixed(2);
-const LANES = [['fed', 'enters', 'fill-gray-500 dark:fill-gray-400'], ['first', 'stage 1', 'fill-blue-600 dark:fill-blue-500'], ['second', 'stage 2', 'fill-purple-600 dark:fill-purple-500'],
+const LANES = [['fed', 'enters', 'fill-body-subtle'], ['first', 'stage 1', 'fill-blue-600 dark:fill-blue-500'], ['second', 'stage 2', 'fill-purple-600 dark:fill-purple-500'],
   ['third', 'stage 3', 'fill-yellow-500 dark:fill-yellow-400'], ['value', 'stage 4, the output', 'fill-green-600 dark:fill-green-500']] as const;
 
 export const view: ContractView = {
@@ -26,7 +26,7 @@ export const view: ContractView = {
             const tall = (Math.abs(u[key]) / top) * (LANE / 2 - 3);
             return `<rect class="${tone}" data-part="${key}" x="${f((u.n + 0.15) * slot)}" width="${f(slot * 0.7)}" y="${f(u[key] < 0 ? middle : middle - tall)}" height="${f(tall)}"/>`;
           }).join('')
-          + `<text class="fill-gray-900 dark:fill-white" font-size="12" x="4" y="${LANE * lane + 13}">${name}</text>`;
+          + `<text class="fill-heading" font-size="12" x="4" y="${LANE * lane + 13}">${name}</text>`;
       }).join('')
       + '</svg>';
   },

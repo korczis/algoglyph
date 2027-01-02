@@ -25,7 +25,7 @@ translates:
   param.push_i: "sha256:229e296467b7e548"
   param.push_q: "sha256:1c2d6118b4a4cefd"
   motivation: "sha256:c8da718d1a7bc208"
-  steps: "sha256:121e63fe21e236fa"
+  steps: "sha256:d0cb2b104b78b47b"
   complexity-interpretation: "sha256:c85633f7c24f371e"
   experiment: "sha256:cfacfe3669a16237"
   teaching: "sha256:efd413630ee7df85"
@@ -116,10 +116,17 @@ rovnoměrně rozložené úrovně a označení zvolená tak, aby nejpravděpodob
 
 1. Vezmi na symbol `2 · bits_per_axis` bitů: první polovinu na místo vodorovně, druhou na výšku.
 2. Přečti každou polovinu jako Grayovo označení a převeď ji zpět; vyjde úroveň od 0 do `levels - 1`.
-3. Vyšli bod: úroveň `l` stojí na `2 · l - (levels - 1)`, takže sousedi jsou od sebe 2.
+3. Vyšli bod: každá úroveň má na ose své místo a sousedé jsou od sebe 2.
 4. Kanál přičte `push_i` a `push_q`, v setinách poloviny té vzdálenosti.
 5. Na každé ose přečti nejbližší úroveň, hodnotu za okrajem jako okraj, a její Grayovo označení zapiš jako bity.
 6. Do `bit_errors` spočítej bity, které se liší od zprávy.
+
+```math
+c_l = 2l - (L - 1)
+```
+
+Při L úrovních na osu stojí úroveň l na dvojnásobku svého čísla minus L minus jedna, takže místa leží
+souměrně kolem nuly a sousedé jsou od sebe 2.
 
 ## complexity-interpretation
 

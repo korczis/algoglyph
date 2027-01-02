@@ -25,6 +25,13 @@ whose subproblems overlap, turned into a table filled once.
 4. The bottom-right corner is the length of a longest common subsequence.
 5. Walk back from the corner: on a match step diagonally and take the character; otherwise step towards the larger neighbour, up on a tie, until an edge is reached. The characters taken, read backwards, are one longest common subsequence.
 
+```math
+x = L_{i-1,j-1} + 1, \qquad y = \max(L_{i-1,j}, L_{i,j-1}), \qquad L_{i,j} = \begin{cases} x & a_i = b_j \\ y & a_i \ne b_j \end{cases}
+```
+
+Where the two characters match, the cell is x, one more than its diagonal neighbour; elsewhere it is y,
+the larger of the cell above and the cell to the left.
+
 ## complexity-interpretation
 
 The bound counts table cells: every one of the m·n inner cells is computed once, in constant work,

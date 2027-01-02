@@ -39,6 +39,12 @@ Each row of `steps` is one pass, for one increment h below n: the increment, the
 4. Drop the key into the gap it stopped at (one more write, unless it did not move): the keys h apart are now in order, chain by chain.
 5. Repeat with the next smaller increment; the last pass, with h = 1, is a straight insertion sort over keys already nearly in place.
 
+```math
+h_k = 4^k + 3 \cdot 2^{k-1} + 1
+```
+
+For k = 1, 2, 3 and so on this gives the increments 8, 23, 77; the last pass takes 1.
+
 ## Assumptions
 
 - keys is a list of at most 1024 integers, the package's declared limit.

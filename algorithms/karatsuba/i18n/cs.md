@@ -23,7 +23,7 @@ translates:
   param.a: "sha256:0d65c7644645eb42"
   param.b: "sha256:0e976f28dccc9f89"
   motivation: "sha256:347c95125680a4e0"
-  steps: "sha256:5fe2c0aa90350f66"
+  steps: "sha256:c61c1d6108ce5828"
   complexity-interpretation: "sha256:b5d4e70415475be6"
   experiment: "sha256:b6c801285d61d77a"
   teaching: "sha256:29101ca11562db23"
@@ -73,13 +73,25 @@ než druhá mocnina délky. Knihovny pro velká celá čísla tuto metodu dodnes
 
 1. Doplňte oba činitele nulami na stejnou mocninu dvou, n = 2^k.
 2. Činitele o jednom koeficientu vynásobte přímo.
-3. Jinak oba rozdělte na poloviny: `x = x0 + x1·t^h` a `y = y0 + y1·t^h`.
+3. Jinak oba rozdělte na poloviny `x0`, `x1` a `y0`, `y1`.
 4. Rekurzivně spočítejte tři součiny: `x0·y0`, `x1·y1` a `(x0 + x1)·(y0 + y1)`.
 5. Prostřední člen je třetí součin bez obou prvních; všechny tři části sečtěte na pozicích 0, h a 2h.
 6. Jsou-li koeficienty desítkové číslice, proveďte přenosy a získejte celé číslo.
 
-Třetí součin obsahuje `x0·y0 + x0·y1 + x1·y0 + x1·y1`, takže po odečtení prvních dvou zbude přesně
+Třetí součin obsahuje všechny čtyři součiny polovin, takže po odečtení prvních dvou zbude přesně
 prostřední člen.
+
+```math
+x = x_0 + x_1 t^h, \qquad y = y_0 + y_1 t^h
+```
+
+Každý činitel je dolní polovina a horní polovina, která stojí o h míst výš.
+
+```math
+(x_0 + x_1)(y_0 + y_1) - x_0 y_0 - x_1 y_1 = x_0 y_1 + x_1 y_0
+```
+
+Třetí součin bez obou prvních je prostřední člen.
 
 ## complexity-interpretation
 

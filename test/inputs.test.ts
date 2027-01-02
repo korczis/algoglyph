@@ -6,10 +6,10 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { ENTRIES } from '../src/core/catalogue';
-import { INPUT_KINDS, keyNames, saidInputs, shortInputs, type Inputs } from '../src/core/inputs';
+import { INPUT_KINDS, keyNames, saidInputs, shortInputs, spoken, type Inputs } from '../src/core/inputs';
 import type { ParamDef, PlateCode, Sim } from '../src/core/plate';
 import { loadPlate } from '../src/registry';
-import { deriveInputs, unreadControls } from './support/inputs';
+import { deriveInputs, publishesChart, unreadControls } from './support/inputs';
 // @ts-expect-error -- plain ESM shared with scripts/catalogue.mjs
 import { inputErrors, INPUTS_FILE, inputsText, namedControls, readInputs, sentenceErrors, silent } from '../scripts/lib/inputs.mjs';
 
@@ -21,13 +21,16 @@ const LIVE = ENTRIES.filter((e) => e.status === 'live');
 const codeOf = (id: string, engine: string): string => [`algorithms/${id}/plate/plate.ts`, `src/plates/${id}/plate.ts`, `src/kernels/${engine}/${id}.ts`]
   .find((f) => existsSync(f)) ?? `src/engines/${engine}/index.ts (${id})`;
 
+/** A chart that takes longer than a probe runs is still in the plate's own code. */
+const chartsIn = (file: string): boolean => existsSync(file) && /\bctx\.chart\(/.test(readFileSync(file, 'utf8'));
+
 describe('every live plate takes what its record says', () => {
   const derived: Record<string, Inputs> = {};
   it.each(LIVE.map((e) => [e.id, e.engine] as const))('%s', async (id, engine) => {
     const plate = (await loadPlate(id))!;
     const unanswered = new Set<string>();
-    derived[id] = deriveInputs(plate, unanswered);
     const file = codeOf(id, engine);
+    derived[id] = { ...(chartsIn(file) || publishesChart(plate) ? { chart: true as const } : {}), ...deriveInputs(plate, unanswered) };
     expect([...unanswered], `${file} handles a gesture that changes nothing anywhere: a dead handler, or one this probe cannot reach`).toEqual([]);
     if (!WRITE) expect(derived[id], `${file} takes otherwise than ${INPUTS_FILE} says; run \`npm run inputs\``).toEqual(records[id]);
     // a three.js scene needs WebGL to draw, which no headless run has, so what it alone reads is not seen here
@@ -90,6 +93,8 @@ describe('the derivation reads behaviour, not handlers', () => {
     let drawn = 0;
     const drag = deriveInputs({ ...plate(() => ({})), create(p) { let x = 0; return { setup() {}, draw() { drawn++; p.rect(x, 0, 1, 1); }, pressed() {}, dragged(at) { x = at; } }; } });
     expect(drag.takes).toEqual(['drag']);
+    // a plate that says it takes a press is believed
+    expect(deriveInputs({ ...plate((at) => ({ pressed() {}, dragged(x) { at.x = x; } })), press: true }).takes).toEqual(['press', 'drag']);
     expect(none.takes).toEqual([]);
     expect(drawn).toBeLessThan(none.frames / 10);
   });
@@ -191,6 +196,11 @@ describe('what a reader is told', () => {
     expect(said.map((s) => s.text)).toEqual(['click or tap the picture, once the run has gone on', 'the arrows, W, /, with Input: Your pointer']);
     expect(keyNames(['ArrowUp', 'Digit1'])).toBe('Up, 1');
     for (const k of INPUT_KINDS) expect(saidInputs(takes([k]))[0].label).not.toBe('');
+  });
+  it('says it to a finger in the finger\'s words', () => {
+    const said = (kind: 'keys' | 'orbit' | 'press' | 'gamepad') => saidInputs(takes([kind], { keys: ['KeyW'] }), [], true)[0].text;
+    expect([said('orbit'), said('press'), said('keys'), said('gamepad')]).toEqual(['drag sideways to turn the view, pinch to zoom', 'tap the picture', 'a connected keyboard, W', 'a connected gamepad']);
+    expect([spoken('Drag to orbit, scroll to zoom.'), spoken('Drag to orbit, scroll to zoom. Press a key.')]).toEqual([true, false]);
   });
   it('says it short for a list', () => {
     expect(shortInputs(takes([]))).toBe('no input on the picture, 2 controls');

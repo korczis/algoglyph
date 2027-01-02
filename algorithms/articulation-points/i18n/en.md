@@ -26,6 +26,14 @@ says where a second connection is worth its price.
 5. The parent is then a cut vertex, unless it is the root. A root is one only when it has two tree
    children or more.
 
+```math
+l_v = \min \left( t_v, \min_{v \to u} t_u, \min_{c} l_c \right), \qquad l_c \ge t_v
+```
+
+The low point l of v is the least of its own entry time t, of the entry times its ways back up reach,
+and of the low points of its children c. If a child's low point is not earlier than the entry of v, the
+two close a block.
+
 ## complexity-interpretation
 
 One depth-first search finds the cut vertices and the blocks together. Every edge is examined from

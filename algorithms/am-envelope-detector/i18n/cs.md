@@ -17,7 +17,7 @@ translates:
   precondition.average-in-samples: "sha256:4fc6b72e9d83739a"
   formal.scope: "sha256:d091dddc61b80688"
   motivation: "sha256:10b10bb5d4e436ab"
-  steps: "sha256:2a0443ff73ff04f3"
+  steps: "sha256:a535cb2b95b25827"
   complexity-interpretation: "sha256:12345a2dec0b4dfc"
   experiment: "sha256:5064485d4e8d69df"
   teaching: "sha256:db970d5d8125ca6c"
@@ -109,11 +109,18 @@ posun letadla. Vezme délku každého vzorku a hlas je tam.
 
 ## steps
 
-1. Vezmi délku vzorku, `envelope = √(i² + q²)`.
+1. Vezmi délku vzorku, obálku (`envelope`).
 2. Pokud ještě žádná nosná není, začni ji na této obálce.
 3. Posuň nosnou k obálce o `1/average` rozdílu.
-4. Zvuk je `audio = (envelope − carrier)/carrier`, nebo nic tam, kde nosná není.
+4. Zvuk (`audio`) je zbylý rozdíl jako podíl nosné, nebo nic tam, kde nosná není.
 5. Na konci přečti `depth` z největší a nejmenší obálky.
+
+```math
+e_n = \sqrt{i_n^2 + q_n^2}, \qquad c_n = c_{n-1} + \frac{e_n - c_{n-1}}{N}, \qquad a_n = \frac{e_n - c_n}{c_n}
+```
+
+Obálka e je délka vzorku. Nosná c se k ní posune o N-tinu rozdílu, kde N je `average`. Zvuk a říká, o
+kolik je obálka nad nosnou, jako podíl nosné.
 
 ## complexity-interpretation
 

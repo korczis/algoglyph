@@ -28,7 +28,8 @@ link to nothing. Each is named here as a defect.
   files or tools is typed by hand.
 - **The bar.** Every live plate's page shows `[data-code-docs]` with one `mcp` link per tool
   in its record, or one `mcp-none` statement reading "Not callable via MCP yet" when it has
-  none; a `docs` link to `#/ide/<plate>?file=<docs>` and a `ide` link to `#/ide/<plate>`.
+  none; a `docs` link to `#/ide/<plate>?file=<docs>` and a `ide` link to `#/ide/<plate>`. On a
+  phone the toolbar's More menu holds the bar, and the page links each tool under the picture.
 - **The bytes.** Every file under `sources/files/` is the repository's file byte for byte, and
   its SHA-256 is in the plate's record; the IDE checks it and its Copy button copies it.
 - **Provenance.** Hand-written, generic, derived (by the generator its header names), WASM,

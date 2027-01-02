@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { leanCode, leanProved, loadCatalogue } from '../scripts/lib/catalogue.mjs';
+import { leanCode, leanProved, loadCatalogue, paragraphs } from '../scripts/lib/catalogue.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
 import { derivePlan, entryFile, fullyBacked, rhaiBacked, wingBatches } from '../scripts/lib/plan.mjs';
 // @ts-expect-error -- plain ESM shared with the node tooling
@@ -15,6 +15,17 @@ import { balancedBatches, checkShape, loadShape, wingSizeErrors } from '../scrip
 const root = resolve(__dirname, '..');
 const { model, errors } = loadCatalogue(root);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+describe('the notes of an entry', () => {
+  it('are its paragraphs without a diagram or code, whose source no reader should meet', () => {
+    const body = 'A summary\nof two lines.\n\n```mermaid\nflowchart LR\n\n  a --> b\n```\n\nA note.\n\n~~~\ncode\n~~~\n\nThe `last` one.\n';
+    expect(paragraphs(body)).toEqual(['A summary of two lines.', 'A note.', 'The `last` one.']);
+  });
+
+  it('hold no fence on any plate', () => {
+    expect(model.entries.filter((e: { notes: string[] }) => e.notes.some((n) => /`{3}|~{3}/.test(n))).map((e: { id: string }) => e.id)).toEqual([]);
+  });
+});
 
 describe('config/catalogue.yaml', () => {
   it('the repository file is sound and the catalogue keeps it', () => {

@@ -19,6 +19,13 @@ which things arrive matters: to thicken an echo, to line up two loudspeakers, to
 2. Feed in the sample and the gain times that end.
 3. Give out the end less the gain times what was just fed in.
 
+```math
+u_n = x_n + g\,u_{n-D}, \qquad y_n = u_{n-D} - g\,u_n
+```
+
+What is fed in, u, is the sample plus the gain times the end of the line, which was fed in D samples
+ago. What goes out, y, is that end less the gain times u.
+
 ## complexity-interpretation
 
 Two products and two sums for each sample, whatever the length of the line. Only the memory grows with the

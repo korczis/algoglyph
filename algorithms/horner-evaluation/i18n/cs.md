@@ -24,7 +24,7 @@ translates:
   param.coefficients: "sha256:57f4c2ef3fdc8d3e"
   param.points: "sha256:20dcb97548adad9b"
   motivation: "sha256:77d71acb30d94437"
-  steps: "sha256:8180c8946c40374b"
+  steps: "sha256:b247330f81c8df70"
   complexity-interpretation: "sha256:708e9c6b84c221e5"
   experiment: "sha256:b61713a53e8433d8"
   teaching: "sha256:9017b4814e726440"
@@ -74,7 +74,19 @@ schéma pro x = 10.
 3. Po přičtení absolutního členu je `b` rovno p(x).
 4. Opakujte pro každý bod. Balíček navíc každý bod vyhodnotí s průběžnými mocninami i s mocninami počítanými od začátku, aby bylo možné počty porovnat.
 
-Po kroku pro aₖ je hodnota `aₖ + aₖ₊₁·x + … + aₙ·xⁿ⁻ᵏ`, takže když k dojde k nule, nic nezbývá.
+Po kroku pro aₖ jsou v hodnotě všechny koeficienty od aₖ výš, takže když k dojde k nule, nic nezbývá.
+
+```math
+b_n = a_n, \qquad b_k = b_{k+1}\,x + a_k
+```
+
+Hodnota začíná vedoucím koeficientem; každý krok ji vynásobí x a přičte další koeficient a.
+
+```math
+b_k = a_k + a_{k+1} x + \ldots + a_n x^{n-k}
+```
+
+Tolik hodnota obsahuje po kroku pro koeficient k; při k = 0 je to p(x).
 
 ## complexity-interpretation
 

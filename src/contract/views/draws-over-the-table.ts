@@ -32,9 +32,9 @@ export const view: ContractView = {
     const path = [{ row: whole(given.row), col: whole(given.col) }, ...shown].slice(-TRAIL).map((s) => `${f(left + (s.col + 0.5) * side)},${f((s.row + 0.5) * side)}`);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The table as a grid: in every cell an outline as large as its share of the weight, a filled square as large as its share of the draws, and over them the last draws as a line" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
       + visits.map((r, y) => r.map((v, x) => (v ? square(y, x, v / shown.length, 'class="fill-green-600 dark:fill-green-500"') : '')).join('')).join('')
-      + table.map((r, y) => r.map((w, x) => square(y, x, w / total, `data-cell="${y}-${x}" fill="none" stroke-width="1.5" class="stroke-gray-500 dark:stroke-gray-400"`)).join('')).join('')
-      + `<polyline fill="none" stroke-width="2" class="stroke-gray-900 dark:stroke-white" points="${path.join(' ')}"/>`
-      + `<circle class="fill-gray-900 dark:fill-white" cx="${path[path.length - 1].replace(',', '" cy="')}" r="6"/>`
+      + table.map((r, y) => r.map((w, x) => square(y, x, w / total, `data-cell="${y}-${x}" fill="none" stroke-width="1.5" class="stroke-body-subtle"`)).join('')).join('')
+      + `<polyline fill="none" stroke-width="2" class="stroke-heading" points="${path.join(' ')}"/>`
+      + `<circle class="fill-heading" cx="${path[path.length - 1].replace(',', '" cy="')}" r="6"/>`
       + '</svg>';
   },
   caption(frames, at, mode) {

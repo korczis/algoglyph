@@ -37,6 +37,13 @@ Hypotheses are numbered from 0 in column order. `ranking` lists them from least 
 5. Rank the hypotheses from the lowest score. Equal scores share a place.
 6. Look for the items the ranking hangs on, and for evidence that would refute the leader.
 
+```math
+S_h = \sum_{e:\,\mathrm{I}} w_e + 2 \sum_{e:\,\mathrm{II}} w_e
+```
+
+The score S of the hypothesis h is the weight w of every item rated I against it, and twice the weight
+of every item rated II.
+
 ## Assumptions
 
 - cells holds 1 to 100 rows of the same length, 2 to 12, with integers from −2 to 2, and weights one number per row, 0.5 to 100 in steps of 0.5.

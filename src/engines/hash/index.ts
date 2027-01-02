@@ -747,10 +747,12 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: HashKernel }[]): P
           ctx.stats(panes.map((pane, i) => {
             const a = pane.r.all;
             const slope = curves[i].slope;
-            const unit = pane.kernel.layout === 'slots' ? 'probes' : 'compared';
+            const hit = dec(a.hits ? a.hit / a.hits : NaN);
+            const miss = dec(a.misses ? a.miss / a.misses : NaN);
+            const cost = pane.kernel.layout === 'slots' ? `${hit} probes/hit · ${miss} probes/miss` : `${hit} compared/hit · ${miss} compared/miss`;
             return {
               label: pane.info.title,
-              value: `${dec(a.hits ? a.hit / a.hits : NaN)} ${unit}/hit · ${dec(a.misses ? a.miss / a.misses : NaN)} ${unit}/miss · growth n^${dec(slope)}${pane.finished ? ` · finished #${pane.finished}` : ''}`,
+              value: `${cost} · growth n^${dec(slope)}${pane.finished ? ` · finished #${pane.finished}` : ''}`,
             };
           }).concat([pacer.row(ctx.params)]));
         },

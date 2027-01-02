@@ -23,6 +23,13 @@ where a block starts and which one it is.
 4. Where another syndrome comes, look for one burst of up to `repair` bits that explains it and turn those bits back.
 5. Read the `station` from block A, and from groups of type 0 two letters of the `name` at a time.
 
+```math
+s(x) = w(x) \bmod g(x), \qquad g(x) = x^{10} + x^8 + x^7 + x^5 + x^4 + x^3 + 1
+```
+
+The 26 bits are the coefficients of the polynomial w, and the syndrome s is what is left when w is
+divided by the generator g, in arithmetic where one and one make nothing.
+
 ## complexity-interpretation
 
 The search divides once for every bit, a second's worth in about a thousand small divisions. The repair

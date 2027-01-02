@@ -12,7 +12,7 @@ const A_ROW = 8;
 const LOOK: Record<string, string> = {
   good: 'fill-green-600 dark:fill-green-500',
   repaired: 'fill-green-200 stroke-green-600 dark:fill-green-900 dark:stroke-green-500',
-  lost: 'fill-none stroke-gray-500 dark:stroke-gray-400',
+  lost: 'fill-none stroke-body-subtle',
 };
 const NAMES: Record<string, string> = { A: 'A', B: 'B', C: 'C', C2: 'C2', D: 'D' };
 
@@ -28,7 +28,7 @@ export const view: ContractView = {
         const y = Math.floor(k / A_ROW) * ROW;
         const look = LOOK[u.state] ?? LOOK.lost;
         return `<rect class="${look}" data-block="${Math.round(u.at)}" x="${x + 2}" y="${y + 3}" width="${cell - 4}" height="${ROW - 6}" rx="4"/>`
-          + `<text class="${u.state === 'good' ? 'fill-white dark:fill-gray-900' : 'fill-gray-900 dark:fill-white'}" x="${x + cell / 2}" y="${y + ROW / 2 + 5}" text-anchor="middle" font-size="14">${NAMES[u.block] ?? ''}</text>`;
+          + `<text class="${u.state === 'good' ? 'fill-neutral-primary-soft' : 'fill-heading'}" x="${x + cell / 2}" y="${y + ROW / 2 + 5}" text-anchor="middle" font-size="14">${NAMES[u.block] ?? ''}</text>`;
       }).join('')
       + '</svg>';
   },

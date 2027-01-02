@@ -49,6 +49,12 @@ a·x + c odečetlo m, a číslo, které zbylo.
 Protože je a nesoudělné s m, nevedou dvě různá čísla nikdy ke stejnému dalšímu, takže každý začátek
 leží na cyklu.
 
+```math
+x_{n+1} = (a\,x_n + c) \bmod m
+```
+
+Další číslo je a krát poslední plus přírůstek c, po odečtení všech celých m.
+
 ## Předpoklady
 
 - m je celé číslo od 2 do 2^31, a celé číslo od 1 do m − 1 nesoudělné s m, c celé číslo od 0 do m − 1, seed od 0 do 2^31 − 1 a count od 2 do 65 536.

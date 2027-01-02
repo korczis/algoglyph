@@ -91,7 +91,7 @@ klíčích 16 511 srovnání a 16 639 zápisů, stále kvadraticky, jako u každ
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/pair-insertion-sort), zvol **Step** a
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/pair-insertion-sort), zvol **Krok** a
 spusť referenční požadavek níže, pak čti každé vložení: kde dvojice začala, její větší a menší klíč,
 její srovnání a zápisy. Potom seznam nejdřív seřaď a spusť znovu: každá dvojice stojí tři srovnání a
 dva zápisy a poslední klíč jedno srovnání. Nakonec spusť `[1, 2, 2]` a sleduj, jak dvojice stejných
@@ -135,7 +135,7 @@ zelenou značku nad jednou nebo dvěma pozicemi převzatými ze vstupu a tenké 
 délka odpovídá zápisům vložení. Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí číslo
 vložení, dvojici nebo samotný klíč, kde začalo, a počty srovnání a zápisů slovy a čísly. `steps` ve
 výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat vložení po vložení.
-Posuvník Step se ovládá šipkami.
+Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

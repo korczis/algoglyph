@@ -26,8 +26,8 @@ export const view: ContractView = {
     const curve = heights.map((h, i) => `${px(i / Math.max(1, heights.length - 1))},${py(h)}`).join(' ');
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A box with a curve in it; the tries kept are full marks under the curve, those thrown away empty marks above it" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
       + `<rect fill="none" class="stroke-gray-400 dark:stroke-gray-500" x="${PAD}" y="${PAD}" width="${W - 2 * PAD}" height="${H - 2 * PAD}"/>`
-      + `<polyline fill="none" stroke-width="2" class="stroke-gray-900 dark:stroke-white" points="${curve}"/>`
-      + shown.map((s, k) => `<circle data-try="${k}" cx="${px((s.x - low) / wide)}" cy="${py(s.y)}" r="${k === shown.length - 1 ? 6 : 4}" ${s.kept ? 'class="fill-green-600 dark:fill-green-500"' : 'fill="none" stroke-width="1.5" class="stroke-gray-500 dark:stroke-gray-400"'}/>`).join('')
+      + `<polyline fill="none" stroke-width="2" class="stroke-heading" points="${curve}"/>`
+      + shown.map((s, k) => `<circle data-try="${k}" cx="${px((s.x - low) / wide)}" cy="${py(s.y)}" r="${k === shown.length - 1 ? 6 : 4}" ${s.kept ? 'class="fill-green-600 dark:fill-green-500"' : 'fill="none" stroke-width="1.5" class="stroke-body-subtle"'}/>`).join('')
       + '</svg>';
   },
   caption(frames, at, mode) {

@@ -32,6 +32,13 @@ The states stand in a ring, each with its weight in `weights`; the weights need 
 3. If the flow back is at least as large, go. Else go when the second number is below the ratio of the two.
 4. Count the state the walk is on, whether it moved or not.
 
+```math
+\alpha = \min \left( 1, \frac{w_j q_{ji}}{w_i q_{ij}} \right)
+```
+
+The chance α to go from the state i to its neighbour j is the flow back over the flow there, and at most
+one. A flow is the weight w of a state times the chance q to propose the other from it.
+
 ## Assumptions
 
 - weights holds 2 to 1024 numbers, each 0 or from 1e-6 to 1e6, and start is a state whose weight is above 0.

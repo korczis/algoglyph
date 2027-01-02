@@ -34,6 +34,13 @@ Když hledání vstoupí do vrcholu, dá mu další číslo objevení a vrchol �
 5. Když vrcholu nezbývá žádná hrana a jeho dolní odkaz se stále rovná vlastnímu číslu, je kořenem komponenty: odeber z čekacího zásobníku vrcholy až po něj, včetně jeho.
 6. Potom předej dolní odkaz vrcholu, odkud hledání přišlo, a sniž jeho, pokud je větší.
 
+```math
+l_v \leftarrow \min(l_v, n_u), \qquad l_p \leftarrow \min(l_p, l_v)
+```
+
+Hrana z v do dosud čekajícího vrcholu u sníží dolní odkaz l na číslo objevení n vrcholu u. Dokončený v
+předá svůj dolní odkaz vrcholu p, ze kterého prohledávání přišlo.
+
 ## Předpoklady
 
 - vertices je celé číslo od 1 do 300 a edges je seznam nejvýše 3000 dvojic [odkud, kam], oba konce v rozsahu 0 až vertices − 1; smyčky, opakované hrany i cykly jsou povolené.

@@ -61,7 +61,11 @@ export async function auditSources({ context, base, label, page, fail, axe, over
 
     for (const inv of model.inventories ?? []) {
       const at = `${where} ${inv.source}`;
-      await p.click(`[data-source-card="${inv.source}"]`);
+      // a work past the first page is found by its title
+      const card = p.locator(`[data-source-card="${inv.source}"]`);
+      await p.fill('[data-sources-search]', model.sources.find((s) => s.id === inv.source).title);
+      if (!(await card.isVisible())) fail(at, 'its title does not find it on the page of sources');
+      await card.click();
       await p.waitForSelector(`[data-source-page="${inv.source}"]`);
       const chapters = await p.locator('[data-chapter]').count();
       if (chapters !== inv.chapters.length) fail(at, `${chapters} chapter(s), the inventory has ${inv.chapters.length}`);

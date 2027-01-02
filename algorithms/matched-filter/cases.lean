@@ -4,7 +4,8 @@ import algorithms.«matched-filter».algorithm
 # Matched filter, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/matched-filter/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_biphase_bit`: Answers [0, 0, 1, 1, -1, -1, 0, 0] [1, 1, -1, -1] 4 [-2, 1, 4, 1, -2] [0, 0, 2, 2, 2] 2 [1, 1] [0, 1]

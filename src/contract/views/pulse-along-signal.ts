@@ -31,7 +31,7 @@ export const view: ContractView = {
       + (now ? pulse.map((p, i) => bar(0, now.at + i, p / strong, 0.9, 'fill-amber-300 dark:fill-amber-700', 'pulse')).join('') : '')
       + samples.map((x, n) => bar(0, n, x / loud, 0.4, 'fill-blue-600 dark:fill-blue-500', 'signal')).join('')
       + shown.map((s) => bar(1, s.at, s.score / top, 0.6, s.at === now?.best ? 'fill-green-600 dark:fill-green-500' : 'fill-gray-400 dark:fill-gray-500', 'score')).join('')
-      + ['signal and pulse', 'score'].map((word, lane) => `<text class="fill-gray-900 dark:fill-white" font-size="12" x="4" y="${f(LANE * lane + 12)}">${word}</text>`).join('')
+      + ['signal and pulse', 'score'].map((word, lane) => `<text class="fill-heading" font-size="12" x="4" y="${f(LANE * lane + 12)}">${word}</text>`).join('')
       + '</svg>';
   },
   caption(frames, at, mode) {

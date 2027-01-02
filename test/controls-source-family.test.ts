@@ -16,6 +16,7 @@ import { trace, traceSteps } from '../src/engines/string/trace';
 import { kernel, type FamilyResult } from '../src/kernels/string/source-family';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
+import { unmarked } from './support/string-kernels';
 
 installBrowserStubs();
 
@@ -154,7 +155,7 @@ describe('source-family at its defaults is what it was before the controls', () 
   const TRACES = '4133f6aea1708e11';
   const runs = (extra: Params) => inputs().map((x) => {
     const t = trace(kernel, x, extra);
-    return [t.counts, hash(t.events.toArray())];
+    return [t.counts, hash(unmarked(t.events.toArray()))];
   });
 
   it('records the same trace, with the defaults passed or absent', () => {

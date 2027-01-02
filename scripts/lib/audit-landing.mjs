@@ -45,12 +45,12 @@ export async function auditLanding({ browser, context, base, label, page, fail, 
     if ((await clipboard(p)) !== want) fail(where, `the hero copied "${await clipboard(p)}", not the line`);
     // the line is shown whole at every width (wrapped, never clipped) and has a copy button of its own
     const box = await p.locator('[data-landing-install-code]').evaluate((el) => ({
-      text: el.textContent.replace(/^\$/, ''), clipped: el.scrollWidth > el.clientWidth + 1,
+      text: el.textContent, clipped: el.scrollWidth > el.clientWidth + 1,
       visible: el.checkVisibility() }));
     if (!box.visible || box.text !== want) fail(where, `the hero code box shows "${box.text}", not "${want}"`);
     if (box.clipped) fail(where, 'the hero install line is clipped: it does not wrap in its box');
     await p.evaluate(() => navigator.clipboard.writeText(''));
-    await p.click('[data-landing-copy="hero"]');
+    await p.locator('[data-shell-block]', { has: p.locator('[data-landing-install-code]') }).locator('[data-shell-copy]').click();
     if ((await clipboard(p)) !== want) fail(where, `the code box's copy button copied "${await clipboard(p)}", not the line`);
 
     // the sidebar: every wing drawn like the links above it, a ring derived from its live share and a count chip

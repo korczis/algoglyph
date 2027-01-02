@@ -26,10 +26,13 @@
 // (the prompt calls the tool through the service worker); in each, the theme toggle changes the
 // shell's colours and its link, Maximise fills the viewport and Escape restores it without
 // leaving the page, and axe passes with the shell in either theme.
+import { ideArea } from './audit-hands.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { docNames, judgeDoc, negativeControl as docsControl, settled } from './audit-docs.mjs';
+import { plateLink } from './audit-plate-page.mjs';
+import { docNames, judgeCues, judgeDoc, negativeControl as docsControl, settled } from './audit-docs.mjs';
 import { loadCatalogue } from './catalogue.mjs';
+import { documents, formulasOf } from './formulas.mjs';
 
 export const NO_TOOL = 'Not callable via MCP yet';
 const enc = encodeURIComponent;
@@ -68,7 +71,7 @@ const ready = (p, path) => p.waitForFunction((f) => document.querySelector('[dat
 /** The plate page's bar against the plate's record. */
 async function bar(p, base, id, rec, where, fail) {
   await p.goto(`${base}#/p/${id}`, { waitUntil: 'load' });
-  await p.locator('[data-code-docs] [data-code-docs-link="ide"]').waitFor({ state: 'visible', timeout: 60000 });
+  await p.waitForFunction((i) => document.querySelector('[data-code-docs] [data-code-docs-link="ide"]')?.getAttribute('href') === `#/ide/${i}`, id, { timeout: 60000 });
   const links = await p.locator('[data-code-docs] [data-code-docs-link]').evaluateAll((ls) => ls.map((l) => ({ kind: l.dataset.codeDocsLink, href: l.getAttribute('href'), text: l.textContent.trim() })));
   const tools = rec.plate.tools.map((t) => t.name);
   const mcp = links.filter((l) => l.kind === 'mcp').map((l) => l.href);
@@ -132,6 +135,7 @@ async function runs(p, base, rec, where, fail, log) {
   const fixture = await json(`${base}mcp/tools/algoglyph_${pkg}.json`);
   const ref = fixture.examples?.[0]?.response?.result;
   const want = ref?.structuredContent ?? JSON.parse(ref?.content?.[0]?.text ?? 'null');
+  await ideArea(p, 'run');
   await p.locator('[data-ide-run-button]').waitFor({ state: 'visible', timeout: 30000 });
   await p.waitForFunction(() => document.querySelector('[data-ide-input] .cm-content')?.textContent?.trim(), null, { timeout: 30000 });
   const status = async () => p.waitForFunction(() => {
@@ -146,10 +150,12 @@ async function runs(p, base, rec, where, fail, log) {
   if (out !== JSON.stringify(want)) fail(where, `${rhai} returned ${out?.slice(0, 120)}…, not its tool's reference ${JSON.stringify(want).slice(0, 120)}…`);
   if (last?.checkValue !== 'true') fail(where, `${rhai}: its own check returned ${last?.checkValue}`);
   // a planted syntax error is reported with its reason, and Reset restores the repository's script
+  await ideArea(p, 'document');
   await p.click('[data-ide-editor] .cm-content');
   await p.keyboard.press('ControlOrMeta+End');
   await p.keyboard.type('\nlet planted = ;');
   if ((await p.getAttribute(`[data-ide-tab="${rhai}"] [data-ide-modified]`, 'data-ide-modified')) !== 'true') fail(where, 'an edit does not mark the tab modified');
+  await ideArea(p, 'run');
   await p.click('[data-ide-run-button]');
   if ((await status()) !== 'error') fail(where, 'a planted syntax error ran');
   const reason = await p.getAttribute('[data-ide-error]', 'data-reason');
@@ -390,6 +396,7 @@ async function ideShell(p, ctx, id, rec) {
   const { base, fail, axe, overflow } = ctx;
   const where = `${ctx.label} shell ide ${id}`;
   await p.locator('[data-shell="ide"] [data-shell-input]').waitFor({ state: 'attached', timeout: 60000 });
+  await ideArea(p, 'run');
   const pkg = rec.plate.rhai.split('/').at(-2);
   const want = JSON.stringify(await reference(base, `algoglyph_${pkg}`));
   const r = await prompt(p, 'ide', 'example');
@@ -481,7 +488,7 @@ async function plate(p, ctx, id, whole) {
     await p.locator('[data-code-docs] [data-code-docs-link="docs"]').waitFor({ state: 'visible' });
   }
   // the docs, rendered
-  await p.click('[data-code-docs] [data-code-docs-link="docs"]');
+  await (await plateLink(p, 'docs')).click();
   await ready(p, rec.plate.docs);
   await openFile(p, base, id, rec.plate.docs, theme);
   const doc = await p.evaluate(() => ({ headings: document.querySelectorAll('[data-ide-preview] :is(h1, h2)').length }));
@@ -489,6 +496,7 @@ async function plate(p, ctx, id, whole) {
   // no raw Markdown, every Mermaid figure drawn (the plate's relations among them), every name linked
   await settled(p, '[data-ide-preview]');
   for (const f of await p.evaluate(judgeDoc, { sel: '[data-ide-preview]', names: await ctx.names(), self: `#/p/${id}` })) fail(where, `${rec.plate.docs}: ${f.check}: ${f.what}`);
+  for (const f of await p.evaluate(judgeCues, '[data-ide-preview]')) fail(where, `${rec.plate.docs}: ${f}`);
   if (whole && !ctx.diagramsChecked) { ctx.diagramsChecked = true; await diagrams(p, where, fail); }
   if (whole) {
     // every file of the record is in the tree with the provenance the build derived
@@ -559,6 +567,12 @@ export async function auditIde({ browser, context, base, label, page, fail, axe,
       fail(`${label} ide ${id}`, `stopped: ${e.message.split('\n')[0]}`);
     }
   }
+  if (whole) {
+    await formulas(p, base, fail, `${label} ide formulas`);
+    const q = await page(context, `${label} ide lines`);
+    await lines(q, base, sample[0], fail, `${label} ide lines`);
+    await q.close();
+  }
   log(`ide ${label}: ${list.length} plate(s)${whole ? ' walked whole' : ''}`);
   await p.close();
   // the MCP page's shell, at both widths, in the dark passes (a context of its own: the worker)
@@ -568,6 +582,35 @@ export async function auditIde({ browser, context, base, label, page, fail, axe,
       if (rhai) { await mcpShell(ctx, `algoglyph_${rhai.split('/').at(-2)}`); break; }
     }
   }
+}
+
+/** A package's script: a symbol of the outline leads to its line, a fault typed in it is named in the status line and leads to its own. */
+export async function lines(p, base, id, fail, where) {
+  const { rhai } = (await json(`${base}sources/plates/${id}.json`)).plate;
+  await openFile(p, base, id, rhai, 'dark');
+  await p.waitForSelector('[data-ide-area="contract"]:not([hidden])', { state: 'attached' });
+  const at = () => p.locator('[data-ide-cursor]').textContent();
+  const symbol = p.locator('[data-ide-outline] [data-ide-symbol]').last();
+  const line = /line (\d+)$/.exec(await symbol.getAttribute('title'))?.[1];
+  await symbol.click();
+  if (!(await at()).startsWith(`Ln ${line},`)) fail(where, `the outline's line ${line} leads to ${await at()}`);
+  await p.keyboard.type('let = ;');
+  const fault = p.locator('[data-ide-fault="error"]');
+  await fault.waitFor({ timeout: 60000 });
+  const named = /^Line (\d+):/.exec(await fault.textContent())?.[1];
+  await p.locator('[data-ide-outline] [data-ide-symbol]').first().click();
+  await fault.click();
+  if (!named || !(await at()).startsWith(`Ln ${named},`)) fail(where, `the fault of line ${named} leads to ${await at()}`);
+}
+
+/** A document with display formulas, the first the repository holds: the IDE typesets every one of them (ADR 0056). */
+export async function formulas(p, base, fail, where) {
+  const [path, text] = Object.entries(documents(process.cwd())).find(([f]) => f.startsWith('algorithms/')) ?? [];
+  if (!path) { fail(where, 'no document holds a formula'); return; }
+  await openFile(p, base, path.split('/')[1], path, 'dark');
+  await settled(p, '[data-ide-preview]');
+  const states = await p.evaluate(() => [...document.querySelectorAll('[data-ide-preview] [data-formula]')].map((f) => (f.querySelector('math') ? f.dataset.formula : 'no math')));
+  if (states.length !== formulasOf(text).length || states.some((x) => x !== 'set')) fail(where, `${path} holds ${formulasOf(text).length} formula(s), and the IDE shows ${JSON.stringify(states)}`);
 }
 
 /**

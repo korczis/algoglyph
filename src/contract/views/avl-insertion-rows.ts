@@ -22,7 +22,7 @@ export const view: ContractView = {
     const out = rows.map((f, i) => {
       const y = 4 + i * ROW;
       const marks = Array.from({ length: f.rotations }, (_, k) => `<rect class="fill-amber-500 dark:fill-amber-400" x="${n(W - 10 - k * 12)}" y="${y}" width="8" height="12"/>`);
-      return `<rect class="fill-gray-300 dark:fill-gray-600" x="0" y="${y}" width="${n(Math.max(2, x(f.comparisons)))}" height="7" data-insertion="${n(f.step)}"/>`
+      return `<rect class="fill-gray" x="0" y="${y}" width="${n(Math.max(2, x(f.comparisons)))}" height="7" data-insertion="${n(f.step)}"/>`
         + `<rect class="fill-green-600 dark:fill-green-500" x="0" y="${y + 8}" width="${n(Math.max(2, x(f.height)))}" height="4"/>`
         + marks.join('');
     });

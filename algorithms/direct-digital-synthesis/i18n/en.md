@@ -19,10 +19,23 @@ takes effect at the next sample with no jump in the wave.
 ## steps
 
 1. Give the register `accumulator_bits` bits, so its range is `2^accumulator_bits`, one whole cycle.
-2. Read the frequency off the word: `frequency = tuning_word · sample_rate / 2^accumulator_bits`.
+2. Read the `frequency` off the word: the share of the range it adds is the share of the sample rate.
 3. At every sample take the top `table_bits` bits of the phase as an address and read the sine there.
 4. Add `tuning_word` to the phase and drop the carry.
 5. The register is back at its start after `period` samples, the range divided by the powers of two the word shares with it.
+
+```math
+f = \frac{M f_s}{2^a}, \qquad \varphi_{n+1} = (\varphi_n + M) \bmod 2^a
+```
+
+The frequency f is the tuning word M times the sample rate over the range of a register of a bits. At
+every sample the phase φ grows by M and wraps at the end of the range.
+
+```math
+P = \frac{2^a}{\gcd(2^a, M)}
+```
+
+The register repeats after P samples: its range over the greatest divisor it shares with the word.
 
 ## complexity-interpretation
 

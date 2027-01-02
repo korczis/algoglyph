@@ -53,6 +53,12 @@
 //     and no request off the page, a stale result cleared, the route opened directly; the request
 //     edited as JSON and, in the json section, the #/mcp arguments, each completed and marked by the
 //     tool's own input schema (scripts/lib/audit-schema-editor.mjs)
+//   - on a phone, every control takes a finger (44 px), a field types at 16 px and no page scrolls
+//     sideways, on one page of every kind in both languages with all that opens on it, and on every
+//     route in the doctrine section (scripts/lib/audit-targets.mjs, rule project.one-control-one-code-block)
+//   - under a thumb (scripts/lib/audit-phone.mjs), on a plate of every wing: a finger on the picture
+//     scrolls the page, the controls stand within a screen of it, a note shows no Markdown, full screen
+//     enlarges the picture and carries its way out, and the top bar's controls stay clear of one another
 //   - every game (a live entry tagged `game`) is played, in the dark theme at both widths: drawn
 //     by three.js, started by a key on the desktop and by a press on the canvas on a phone, its keys never taken by
 //     the page's shortcuts (R reseeds, D restores the defaults, arrows change the plate), every
@@ -119,11 +125,17 @@ import { auditFlowCells, auditLeave, auditLock, auditProse, auditReach, auditShi
 import { auditBrowse } from './lib/audit-browse.mjs';
 import { auditHome } from './lib/audit-home.mjs';
 import { auditCharts, rest } from './lib/audit-charts.mjs';
+import { auditChartWords } from './lib/audit-chart-words.mjs';
+import { enterFull, leaveFull, proveDropOut } from './lib/audit-fullscreen.mjs';
+import { auditPlatePage, plateLink } from './lib/audit-plate-page.mjs';
 import { auditContract, contractSample } from './lib/audit-contract.mjs';
 import { auditI18n } from './lib/audit-i18n.mjs';
 import { optedIn } from './lib/i18n.mjs';
 import { auditIde, ideSample } from './lib/audit-ide.mjs';
 import { auditSources } from './lib/audit-sources.mjs';
+import { showAll } from './lib/audit-hands.mjs';
+import { auditPhone } from './lib/audit-phone.mjs';
+import { auditTargets } from './lib/audit-targets.mjs';
 import { auditCapabilityCoverage } from './lib/audit-capability-coverage.mjs';
 import { toolName } from './lib/algorithm-tools.mjs';
 import { docNames } from './lib/audit-docs.mjs';
@@ -146,6 +158,7 @@ import { auditLiveInput } from './lib/audit-live-input.mjs';
 import { auditDraw, auditMic } from './lib/audit-draw.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 import { distFiles } from './lib/vite-offline.mjs';
+import { productionFile } from './lib/production-fetch.mjs';
 import { precacheList } from '../src/core/offline.ts';
 import { deal, placeSolo, unmeasured } from './lib/shard-plan.mjs';
 
@@ -159,10 +172,10 @@ const DIST = resolve(opt('--dist', 'dist'));
 const URL_ARG = opt('--url', '');
 const SHOTS = opt('--screenshots', '');
 const PREVIEWS = opt('--previews', '');
-// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,ways,workflow,games,install,landing,journeys,ide,contract,i18n,doctrine,certified,sources,coverage,json,live,inputs: run those
+// --only collection,browse,wings,planned,plates,data,draw,camera,arm,labs,figures,flow,book,experiments,layout,offline,update,ways,workflow,games,install,landing,journeys,ide,contract,i18n,targets,doctrine,certified,sources,coverage,json,live,inputs: run those
 // sections alone (each still in both themes and both widths). The default runs every section; verify
 // never passes it. CI's doctrine job passes --only doctrine and its browser job --skip doctrine.
-const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'ways', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'live', 'inputs'];
+const SECTIONS = ['collection', 'browse', 'facets', 'wings', 'planned', 'plates', 'data', 'draw', 'camera', 'arm', 'labs', 'figures', 'flow', 'book', 'experiments', 'layout', 'offline', 'update', 'ways', 'workflow', 'games', 'install', 'landing', 'journeys', 'ide', 'contract', 'i18n', 'doctrine', 'certified', 'sources', 'coverage', 'json', 'targets', 'phone', 'live', 'inputs'];
 const ONLY = opt('--only', '').split(',').filter(Boolean);
 // --skip doctrine,...: every section but those. CI judges the doctrine pass in a job of its own, in
 // parts of its own, so the browser job skips it; together the two judge what one run judges.
@@ -247,9 +260,14 @@ async function facetTools(p, f, want, where, walk) {
   await p.goto(base, { waitUntil: 'load' });
   await p.waitForSelector(`[data-facet-home="${f.id}"]`, { timeout: READOUT_MS }).catch(() => undefined);
   const home = await cardTools(p, `[data-facet-home="${f.id}"]`, 'data-facet-member', true);
+  // a phone's landing shows the first cards alone, each with its tools, and the facet's link leads to
+  // the rest; every other width shows them all
+  const inOrder = live.map((e) => e.id).filter((id) => want.includes(id)); // the catalogue's order, which the landing keeps
+  const few = p.viewportSize().width < 640 ? inOrder.filter((id) => home[id]) : inOrder;
+  if (few.length < Math.min(want.length, 4) || JSON.stringify(few) !== JSON.stringify(inOrder.slice(0, few.length))) fail(`${where} landing`, `shows the cards ${few.join(', ')}, not the first of the facet's`);
   const plates = await p.locator(`[data-facet-home="${f.id}"] [data-facet-member] > a[href^="#/p/"]`)
     .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  for (const id of want) {
+  for (const id of few) {
     if (JSON.stringify(home[id] ?? []) !== JSON.stringify(expected[id])) {
       fail(`${where} landing`, `the card of ${id} links ${JSON.stringify(home[id] ?? [])}, not its tools ${JSON.stringify(expected[id])}`);
     }
@@ -331,10 +349,11 @@ const { srv: server, url: base } = URL_ARG
   ? { srv: { close() {} }, url: URL_ARG.endsWith('/') ? URL_ARG : `${URL_ARG}/` }
   : await listen();
 // the commit a deployed site was built from: the ide section reads the repository's bytes there
-const REV = URL_ARG ? (await (await fetch(`${base}revision.txt`)).text()).trim() : '';
+const REV = URL_ARG ? (await productionFile(base)('revision.txt')).trim() : '';
 
 const failures = [];
-const fail = (where, what) => failures.push(`${where}: ${what}`);
+// said as it is found, too: a browser closed from outside took three parts' findings with it
+const fail = (where, what) => { failures.push(`${where}: ${what}`); console.error(`audit-ui: finding: ${where}: ${what}`); };
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 if (PREVIEWS) mkdirSync(PREVIEWS, { recursive: true });
 
@@ -434,7 +453,7 @@ const passLabel = (theme, w) => `${theme} ${w}px`;
 // The sections that run once per pass, not over a list dealt to the parts. Each (section, pass) is
 // placed in the part with the fewest seconds so far, heaviest first, by its measured seconds
 // (config/budgets.yaml browser.solo_s), so no part carries them all.
-const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'json'];
+const SOLO = ['collection', 'facets', 'planned', 'draw', 'figures', 'book', 'flow', 'layout', 'offline', 'camera', 'arm', 'workflow', 'install', 'landing', 'certified', 'ide', 'sources', 'coverage', 'json', 'targets', 'phone'];
 const SOLO_S = BROWSER.solo_s ?? {};
 const PASS_LABELS = PASSES.map(([theme, w]) => passLabel(theme, w));
 const missing = unmeasured({ passes: PASS_LABELS, sections: SOLO, seconds: SOLO_S });
@@ -557,6 +576,16 @@ async function readout(p, where, url) {
 }
 
 let doctrineRoutes;
+/** The routes the site's own links reach, derived once a run (the doctrine and targets sections). */
+async function routesOnce(context, label) {
+  if (!doctrineRoutes) {
+    const d = await page(context, `${label} derive`);
+    doctrineRoutes = await deriveRoutes(d, base, model);
+    // left open, it sat on the last route it read for the rest of the run
+    await d.close();
+  }
+  return doctrineRoutes;
+}
 try {
   for (const theme of ['dark', 'light']) {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
@@ -632,6 +661,7 @@ try {
           .some((el) => el.checkVisibility() && el.textContent === t), f.title, { timeout: READOUT_MS })
           .catch(() => fail(where, `the page is not titled ${f.title}`));
         const want = f.entries.filter((id) => live.some((e) => e.id === id)).sort();
+        await showAll(p);
         const shown = (await p.locator('main [data-thumb]').evaluateAll((els) => els
           .filter((el) => el.checkVisibility()).map((el) => el.getAttribute('data-thumb')))).sort();
         if (JSON.stringify(shown) !== JSON.stringify(want)) {
@@ -654,6 +684,7 @@ try {
         await p.click('[data-wall-toggle="running"]');
         await p.waitForFunction((x) => location.hash === `#/${x}?view=running`, f.id, { timeout: READOUT_MS })
           .catch(() => fail(run, 'the toggle does not open the running view'));
+        await showAll(p);
         // every change of a card's readout from one value to another, counted in the page for the
         // whole walk: a ray tracer converges on a small card within seconds and a game waits for
         // its players, so the cards left in view at the end may all have stopped, which is a
@@ -716,6 +747,8 @@ try {
         if (i === 0) await axe(p, where);
         if (!proveThumbs) continue;
         const ids = live.filter((e) => e.path[0] === wing).map((e) => e.id);
+        // a long wing lists its first cards and a button for the rest: every one of them is judged
+        for (const until = Date.now() + 30000; Date.now() < until && await p.locator('main [data-thumb]').count() < ids.length;) { await showAll(p); await p.waitForTimeout(200); }
         // thumbnails render one after another in a queue, so a card waits for every card ahead
         // of it: the budget is derived from the cards on the page, then each card is judged
         // (run 43108000193: a 3D card behind other 3D cards outran a fixed per-card budget)
@@ -1167,13 +1200,13 @@ try {
         await overflow(p, where);
         if (i === 0) await axe(p, where);
         // the lab says how to call it: its tool, through the bar the plates use, or that it has none
-        const bar = await p.locator('[data-code-docs] [data-code-docs-link]:visible').evaluateAll((els) => els.map((x) => ({ kind: x.dataset.codeDocsLink, href: x.getAttribute('href'), title: x.title })));
+        const bar = await p.locator('[data-code-docs] [data-code-docs-link]').evaluateAll((els) => els.map((x) => ({ kind: x.dataset.codeDocsLink, href: x.getAttribute('href'), title: x.title })));
         const tool = labToolOf.get(l.id);
         const want = tool ? { kind: 'mcp', href: `#/mcp?tool=${tool}` } : { kind: 'mcp-none', href: null };
         if (bar.length !== 1 || bar[0].kind !== want.kind || bar[0].href !== want.href) fail(where, `the bar is ${JSON.stringify(bar)}, not ${JSON.stringify(want)}`);
         else if (!tool && !bar[0].title.startsWith('TypeScript only: ')) fail(where, `the lab gives no reason: ${bar[0].title}`);
         else if (tool) {
-          await p.click('[data-code-docs] [data-code-docs-link="mcp"]');
+          await (await plateLink(p, 'mcp')).click();
           // no worker answers in this context, so the tool's choice is judged by the ide section
           const opened = await p.waitForFunction((h) => location.hash === h && document.querySelector('[data-mcp-tool]'), want.href, { timeout: READOUT_MS }).then(() => true, () => false);
           if (!opened) fail(where, `its MCP link did not open ${tool}`);
@@ -1648,10 +1681,8 @@ try {
               await lp.click(`[data-layout-choice="${l}"]`);
               await charted();
               await lp.evaluate(() => document.activeElement?.blur());
-              await lp.keyboard.press('f');
-              const full = await lp.waitForFunction(() => document.fullscreenElement?.id === 'plate-view', null, { timeout: 5000 })
-                .then(() => true, () => false);
-              if (!full) { fail(where, `${l}: F did not put the plate and its charts in full screen`); continue; }
+              // a loaded machine took 7.4 s to enter (2026-12-30), and an F pressed then ends it again
+              if (!(await enterFull(lp, 'plate-view', READOUT_MS))) { fail(where, `${l}: F did not put the plate and its charts in full screen`); continue; }
               await lp.waitForTimeout(900);
               await charted();
               const t = await together();
@@ -1662,9 +1693,11 @@ try {
               }
               const hits = await covered();
               if (hits.length) fail(where, `${l} in full screen: the charts cover the side column at ${hits.length} point(s), first ${hits[0]}`);
-              await lp.evaluate(() => document.exitFullscreen());
-              await lp.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
+              const left = await leaveFull(lp);
+              if (left) fail(where, `${l}: ${left}`);
             }
+            const blind = si === 0 && await proveDropOut(lp, 'plate-view', READOUT_MS);
+            if (blind) fail(where, blind);
           if (si > 0) continue;
           // over collapses to its header and opens again
           await lp.click('[data-layout-choice="over"]');
@@ -1708,8 +1741,11 @@ try {
           await lp.keyboard.press('c');
           if (await layoutOf() !== before) fail(where, `C changed the layout of a plate without charts to ${await layoutOf()}`);
         }
+        // the plate's page itself: one row of controls on a phone, no reserved column without a chart
+        await guarded(`${label} plate page`, () => auditPlatePage({ context: lc, base, label, page, fail, log, axe, desktop }));
         // a chart keeps its panel while its title changes, shows a single run, and no canvas text is cut
         await guarded(`${label} charts`, () => auditCharts({ context: lc, base, label, page, fail, log }));
+        await guarded(`${label} chart words`, () => auditChartWords({ context: lc, base, label, page, fail, log, theme, desktop, labs: labs.map((l) => l.id).filter((id) => id !== 'sorting') }));
         await lc.close();
       }
 
@@ -1885,13 +1921,8 @@ try {
       // for motion, 3D, target size, labels, dead links and axe; a planted page proves it refuses
       if (section('doctrine')) {
         if (first) await doctrineControl(context, fail);
-        if (!doctrineRoutes) {
-          const d = await page(context, `${label} derive`);
-          doctrineRoutes = await deriveRoutes(d, base, model);
-          // left open, it sat on the last route it read for the rest of the run
-          await d.close();
-        }
-        await auditDoctrine({ context, base, label, page, fail, axe, log, routes: doctrineRoutes, share });
+        await routesOnce(context, label);
+        await auditDoctrine({ context, base, label, page, fail, axe, log, routes: doctrineRoutes, share, phone: !desktop });
       }
       lap(label, 'certified');
       if (alone('certified', label)) {
@@ -1919,6 +1950,18 @@ try {
       // dealt to the parts, like the contracts: whole in one part it took 1545 s and its tab crashed (run 52944326686)
       if (section('i18n')) {
         await guarded(`${label} i18n`, () => auditI18n({ context, base, label, page, fail, axe, overflow, log, shots: SHOTS, theme, width: w, ids: share(optedIn(process.cwd())) }));
+      }
+      lap(label, 'targets');
+      // a finger's targets, a field's text and the page's width on a phone (rule
+      // project.one-control-one-code-block): one page of every kind, in Czech too, with all that opens
+      if (!desktop && alone('targets', label)) {
+        await guarded(`${label} targets`, () => auditTargets({ context, base, label, page, fail, log }));
+      }
+      lap(label, 'phone');
+      // a plate of every wing under a thumb, its full screen both ways, the top bar from 360 to 1024 px
+      if (!desktop && alone('phone', label)) {
+        const wings = model.roots.map((r) => live.find((e) => e.path[0] === r)?.id).filter(Boolean);
+        await guarded(`${label} phone`, () => auditPhone({ browser, base, theme, label, page, fail, axe, log, readout, entries: wings }));
       }
       lap(label, 'json');
       // the JSON view on the site's JSON surfaces (scripts/lib/audit-json.mjs)

@@ -1,6 +1,7 @@
 // The DOM helpers every hand-built view shares (the flow editor, the livebook): elements made
-// from data with text set as text, never parsed as markup, and the Flowbite Pro class lists
-// the views use for buttons, inputs, labels and cards.
+// from data with text set as text, never parsed as markup, and the roles the views use for
+// buttons, inputs, links, labels and cards. A button's, field's and chip's look is a class of
+// src/styles/app.css and only there (rule project.one-control-one-code-block).
 import type { RGB } from './palette';
 
 export type Attrs = Record<string, string | number | boolean | undefined | ((e: Event) => void)>;
@@ -30,8 +31,10 @@ export const fmt = (v: number) => (!Number.isFinite(v) ? String(v) : Math.abs(v)
   ? v.toExponential(3) : Number(v.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 }));
 
 export const rgb = (c: RGB) => `rgb(${c[0]} ${c[1]} ${c[2]})`;
-export const BTN = 'inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-gray-700';
-export const BTN_PRIMARY = 'inline-flex items-center px-3 py-2 text-sm font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-700 dark:hover:bg-primary-800 dark:focus:ring-primary-800';
-export const INPUT = 'bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500';
-export const LABEL = 'block mb-1 text-sm font-medium text-gray-900 dark:text-white';
-export const CARD = 'bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700';
+export const BTN = 'btn-secondary';
+export const BTN_PRIMARY = 'btn-primary';
+export const INPUT = 'field';
+export const CHIP = 'chip';
+export const LINK = 'link';
+export const LABEL = 'block mb-1 text-sm font-medium text-heading';
+export const CARD = 'bg-neutral-primary-medium border border-default-medium rounded-lg shadow-sm';

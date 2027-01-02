@@ -36,6 +36,12 @@ The queue is a binary heap of trees ordered by weight, and `comparisons` counts 
 
 Rare symbols are joined first and end deep in the tree, so they get the long codes.
 
+```math
+L = \sum_s w_s d_s
+```
+
+The encoded length L is, over all symbols s, how often each occurs times the depth of its leaf.
+
 ## Assumptions
 
 - symbols holds 1 to 64 different characters, weights one integer from 1 to 10,000,000,000,000 for each, and message at most 1,000 of these characters, none when there is one symbol.

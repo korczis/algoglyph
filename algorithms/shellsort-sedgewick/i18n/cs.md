@@ -27,7 +27,7 @@ translates:
   formal.scope: "sha256:2f8a380010222fd3"
   param.keys: "sha256:4abfadfd09042b83"
   motivation: "sha256:ac69ba437f315948"
-  steps: "sha256:d1fc43b8ae671cfb"
+  steps: "sha256:8ab652ac35a5f4d2"
   complexity-interpretation: "sha256:5c7a907ddda2e39d"
   experiment: "sha256:f381260c3189d267"
   teaching: "sha256:78820eb81df54238"
@@ -132,6 +132,12 @@ konstanty a parametry.
 4. Vlož klíč do mezery, u které se zastavil (ještě jeden zápis, pokud se nepohnul, odpadá): klíče vzdálené h jsou teď seřazené, řetězec po řetězci.
 5. Opakuj s dalším menším přírůstkem; poslední průchod, s h = 1, je přímé řazení vkládáním nad klíči, které už jsou skoro na svém místě.
 
+```math
+h_k = 4^k + 3 \cdot 2^{k-1} + 1
+```
+
+Pro k = 1, 2, 3 a tak dál dává tento vzorec přírůstky 8, 23, 77; poslední průchod má přírůstek 1.
+
 ## complexity-interpretation
 
 Mez počítá srovnání a zápisy do pole. Na seřazeném vstupu každý průchod porovná každý klíč jednou
@@ -145,7 +151,7 @@ měření přes mnoho vstupů.
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shellsort-sedgewick), zvol **Step**
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shellsort-sedgewick), zvol **Krok**
 a spusť referenční požadavek níže, pak čti každý průchod: jeho přírůstek, srovnání, klíče posunuté
 o h míst a zápisy. Potom spusť stejný seznam ve
 [Shellově řazení 3h + 1](https://korczis.github.io/algoglyph/#/ide/shellsort-knuth) a porovnej
@@ -173,7 +179,7 @@ Obrázek kreslí jeden řádek na průchod: přírůstek zapsaný jako h = …, 
 h-řazení a tenčí jantarový pruh pro klíče, které posunul, oba v měřítku nejpracovitějšího
 průchodu. Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí číslo průchodu, jeho
 přírůstek a počty srovnání, posunů a zápisů slovy a čísly. `steps` ve výsledku drží tytéž řádky
-jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Step se
+jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Krok se
 ovládá šipkami.
 
 ## objective.compare-sequences

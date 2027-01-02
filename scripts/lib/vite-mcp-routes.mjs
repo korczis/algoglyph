@@ -9,6 +9,8 @@ import { CapabilityHost, labText } from '../../src/core/capability-host.ts';
 import { installLine } from '../../src/mcp/manifest.ts';
 import { routeFiles } from '../../src/mcp-routes/routes.ts';
 import { SITE } from '../../src/core/site.ts';
+import { commandBlock } from './highlight.mjs';
+import { czechWords } from './tool-words.mjs';
 
 /** Each tool's examples, by tool name, from the lab module's own manifest. */
 export function labExamples(exports) {
@@ -21,7 +23,7 @@ export function labExamples(exports) {
 export function mcpRouteFiles({ lab, labUrl, revision, site = SITE, css = '' }) {
   const exports = new WebAssembly.Instance(new WebAssembly.Module(lab), {}).exports;
   const server = new CapabilityHost(exports);
-  return routeFiles(server, { revision, site, lab: labUrl, install: installLine(site), examples: labExamples(exports), css });
+  return routeFiles(server, { revision, site, lab: labUrl, install: installLine(site), examples: labExamples(exports), css, code: commandBlock, words: czechWords() });
 }
 
 /**

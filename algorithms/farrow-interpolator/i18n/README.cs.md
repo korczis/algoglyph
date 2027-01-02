@@ -31,6 +31,12 @@ Pro vzorek n se zpoždění rozdělí na celé vzorky a část `part` od 0 do ne
 3. Ať čtyři pevné filtry dají koeficienty kubiky, která jimi prochází.
 4. Přečti kubiku v té části, Hornerovým schématem.
 
+```math
+y = \bigl( (c_3 p + c_2)\,p + c_1 \bigr)\,p + c_0
+```
+
+Hodnota y je kubika v části p: začni nejvyšším koeficientem a třikrát vynásob p a přičti další.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1e6.

@@ -30,6 +30,13 @@ Každý hřeben přičte ke vzorku svou vlastní hodnotu z doby před `delay` vz
 2. Vezmi průměr hřebenů.
 3. Pošli ho fázovacími filtry, jedním po druhém.
 
+```math
+c_n = x_n + g\,c_{n-D}, \qquad r_n = \frac{1}{K} \sum_{k=1}^{K} c_n^{(k)}
+```
+
+Hřeben přičte ke vzorku svou hodnotu z doby před D vzorky krát svůj zisk g. K fázovacím filtrům jde r,
+průměr K hřebenů.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1e6.

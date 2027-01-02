@@ -97,7 +97,7 @@ export const kernel: GeometryKernel = {
       yield;
       groups[side].push(p);
       g.frame(() => [...settled(), line(p, foot, { c: COLOUR[side], w: 2 }), { t: 'o', x: p.x, y: p.y, rad: accuracy, c: COLOUR[side], a: 160 },
-        ...dots([p], { c: COLOUR[side], r: 5 })], `margin ${margin.toFixed(1)} m, band ±${band} m: ${side}`);
+        ...dots([p], { c: COLOUR[side], r: 5 })], `margin ${margin.toFixed(1)} m, band ±${band} m: ${side === 'inside' ? 'inside' : side === 'outside' ? 'outside' : 'unknown'}`);
     }
     g.last(settled, 'every position judged');
     const least = Math.min(...result.map((r) => Math.abs(r.margin)));

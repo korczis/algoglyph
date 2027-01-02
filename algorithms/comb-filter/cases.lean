@@ -4,7 +4,8 @@ import algorithms.«comb-filter».algorithm
 # Comb filter, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/comb-filter/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_ringing_click`: Answers 2 [0, 1] [1, 2] [16, 0, 0, 0, 0, 0, 0, 0] [16, 0, 8, 0, 4, 0, 2, 0] [1, 1, 1, 1, 1, 1, 1, 1]

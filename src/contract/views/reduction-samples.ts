@@ -18,7 +18,7 @@ export const view: ContractView = {
     const slot = W / Math.max(1, all.length);
     const y = (v: number): string => f(6 + (v / most) * (H - 12));
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="From the top down: the reduction asked for as bars and the reduction in force as a line" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
-      + shown.map((u) => `<rect class="fill-gray-300 dark:fill-gray-600" data-sample="${f(u.n)}" x="${f(u.n * slot)}" width="${f(slot * 0.9)}" y="6" height="${f((u.asked / most) * (H - 12))}"/>`).join('')
+      + shown.map((u) => `<rect class="fill-gray" data-sample="${f(u.n)}" x="${f(u.n * slot)}" width="${f(slot * 0.9)}" y="6" height="${f((u.asked / most) * (H - 12))}"/>`).join('')
       + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2.5" points="${shown.map((u) => `${f((u.n + 0.45) * slot)},${y(u.held)}`).join(' ')}"/>`
       + shown.map((u) => `<circle class="fill-green-600 dark:fill-green-500" cx="${f((u.n + 0.45) * slot)}" cy="${y(u.held)}" r="2.5"/>`).join('')
       + '</svg>';

@@ -4,7 +4,8 @@ import algorithms.«de-emphasis».algorithm
 # De-emphasis, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/de-emphasis/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_a_step`: Answers 0 1 1 [1, 1, 1, 1] [1, 3, 7, 15]

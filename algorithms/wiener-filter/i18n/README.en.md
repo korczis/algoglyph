@@ -33,6 +33,13 @@ The filter weighs the last `taps` samples and adds them up. Of all weights it ta
 4. See what the new place still has in common with the error, and correct all weights by it, along that way.
 5. Repeat from 3 until there are enough weights.
 
+```math
+w_0 = \frac{\sum_n d_n x_n}{\sum_n x_n^2}
+```
+
+The first weight is the wanted signal d times the samples, added up, over the squares of the samples
+added up.
+
 ## Assumptions
 
 - samples and wanted hold equally many numbers within ±1000, 1 to 2048, and the samples are not silent.

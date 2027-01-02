@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { digestText, fetchGist, gistRoute, MAX_BYTES, parseGistRef } from '../src/livebook/gist';
-import { workerClient, type LabState } from '../src/livebook/client';
+import { START_MS, workerClient, type LabState } from '../src/livebook/client';
 import { buildManifest, staticManifest } from '../src/livebook/manifest';
 
 const ID = 'aa11bb22cc33dd44ee55ff6677889900';
@@ -98,6 +98,30 @@ describe('the worker client', () => {
     expect(await first).toMatchObject({ ok: false, error: { reason: 'lab_failed' } });
     expect(await second).toMatchObject({ ok: false, error: { reason: 'lab_failed' } });
     expect(w.terminated).toBe(true);
+  });
+
+  it('replaces a worker whose script never runs once, with what it was asked, and then gives up', async () => {
+    vi.useFakeTimers();
+    const { c, said, worker } = watched();
+    const first = c.ask({ op: 'manifest' });
+    const asked = worker().posted;
+    await vi.advanceTimersByTimeAsync(START_MS);
+    expect(FakeWorker.made.map((w) => w.terminated)).toEqual([true, false]);
+    expect(worker().posted).toEqual(asked);
+    // one that runs may take its time
+    worker().answer({ up: true });
+    await vi.advanceTimersByTimeAsync(10 * START_MS);
+    expect(FakeWorker.made.length).toBe(2);
+    expect(c.asked).toBe(0);
+    worker().answer({ id: asked[0].id, envelope: { ok: true, result: 'late' } });
+    expect(await first).toEqual({ ok: true, result: 'late' });
+    c.close();
+    const second = c.ask({ op: 'manifest' });
+    await vi.advanceTimersByTimeAsync(2 * START_MS);
+    expect(await second).toMatchObject({ ok: false, error: { reason: 'lab_failed', message: 'the lab did not load; evaluate again' } });
+    expect(said).toEqual([['starting', ''], ['ready', ''], ['starting', ''], ['failed', 'its worker did not load']]);
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
   });
 
   it('turns a worker error into a lab_failed answer, never an unhandled one', async () => {

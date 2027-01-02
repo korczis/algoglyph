@@ -4,7 +4,8 @@ import algorithms.«running-median-filter».algorithm
 # Running median, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/running-median-filter/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_clicks_and_a_step`: Answers 1 [1, 2, 30, 1, 2, 9, 10, -20, 9, 10] [1, 2, 2, 2, 2, 9, 9, 9, 9, 10]

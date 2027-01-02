@@ -42,6 +42,19 @@ beforeEach(async () => {
   ({ renderDiagrams } = await import('../src/ide/diagrams'));
 });
 
+describe('a diagram on a phone', () => {
+  it('runs from top to bottom where the column is narrow, and as written elsewhere', async () => {
+    const { laidOut } = await import('../src/ide/diagrams');
+    expect(laidOut('flowchart LR\n  a --> b', 358)).toBe('flowchart TB\n  a --> b');
+    for (const [src, width] of [['flowchart LR\n  a --> b', 900], ['flowchart LR\n  a --> b', 0], ['sequenceDiagram\n  A->>B: graph LR', 358]] as const) expect(laidOut(src, width)).toBe(src);
+  });
+  it('scrolls in its own box, which knows its width', async () => {
+    const { scrolled } = await import('../src/ide/diagrams');
+    expect(scrolled('<svg viewBox="0 0 812.5 90"></svg>')).toBe('<div class="ag-diagram" tabindex="0" style="--drawn: 812.5px"><svg viewBox="0 0 812.5 90"></svg></div>');
+    expect(scrolled('<svg></svg>')).toBe('<svg></svg>');
+  });
+});
+
 describe('renderDiagrams', () => {
   it('keeps the source of a diagram that throws or does not parse, says so, and draws the rest', async () => {
     const figs = ['throws', 'unparsed', 'good'].map(fig);

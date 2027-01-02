@@ -1,0 +1,22 @@
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  review: draft
+texts:
+  "Understood: the cheapest path from {0} to {1}.": "Rozumím: nejlevnější cesta z {0} do {1}."
+  "The input is of type Edge table (CSV) and the next steps read Weighted directed graph: CSV → graph converts it.": "Vstup je typu tabulka hran (CSV) a další kroky čtou vážený orientovaný graf: převede ho CSV → graf."
+  ": The input is of type Edge table (CSV) and the next steps read Weighted directed graph: CSV → graph converts it.": ": Vstup je typu tabulka hran (CSV) a další kroky čtou vážený orientovaný graf: převede ho CSV → graf."
+  "Dijkstra: the input proves {0} and {1}.": "Dijkstrův algoritmus: vstup dokládá {0} a {1}."
+  ": Dijkstra: the input proves {0} and {1}.": ": Dijkstrův algoritmus: vstup dokládá {0} a {1}."
+  "One search asked and no admissible estimate is known: Dijkstra alone answers it; A* with h = 0 would expand the same vertices.": "Jde o jedno hledání a přípustný odhad není znám: odpoví samotný Dijkstrův algoritmus; A* s h = 0 by rozvinul tytéž vrcholy."
+  ": One search asked and no admissible estimate is known: Dijkstra alone answers it; A* with h = 0 would expand the same vertices.": ": Jde o jedno hledání a přípustný odhad není znám: odpoví samotný Dijkstrův algoritmus; A* s h = 0 by rozvinul tytéž vrcholy."
+  with start = {0}, target = {1}: se start = {0}, target = {1}
+  ": Every row of the table is a directed edge from → to. Read from the data: {0}.": ": Každý řádek tabulky je orientovaná hrana odkud → kam. Přečteno z dat: {0}."
+  Goal: Cíl výpočtu
+  Cheapest path: Nejlevnější cesta
+  Edge table (CSV): Tabulka hran (CSV)
+  Sample map (CSV): Vzorová mapa (CSV)
+  "Expansions (vertices): An expansion is an accepted pop from the priority queue: a vertex not expanded before, whose outgoing edges are then relaxed. The start and the goal count; a pop of a vertex already expanded is a stale entry, skipped and counted apart. The search stops when it expands the goal or the queue is empty.": "Expanze (vrcholy): expanze je přijaté vyjmutí z prioritní fronty: vrchol, který ještě nebyl expandován a jehož odchozí hrany se pak relaxují. Začátek i cíl se počítají; vyjmutí už expandovaného vrcholu je zastaralá položka, přeskočí se a počítá zvlášť. Hledání skončí, když expanduje cíl nebo když je fronta prázdná."
+also:
+  - CSV → graph

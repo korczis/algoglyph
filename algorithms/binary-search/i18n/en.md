@@ -20,7 +20,7 @@ of equations and in `git bisect`.
 ## steps
 
 1. Start with the interval `lo = 0`, `hi = n − 1`: if the key is anywhere, it is inside.
-2. While the interval is not empty (`lo ≤ hi`), probe its middle `mid = ⌊(lo + hi) / 2⌋`.
+2. While the interval is not empty (`lo ≤ hi`), probe its middle, `mid`.
 3. If the key at `mid` is the key, stop: found at `mid`.
 4. If it is smaller, the key can only be to its right: set `lo = mid + 1`.
 5. If it is larger, the key can only be to its left: set `hi = mid − 1`.
@@ -28,6 +28,12 @@ of equations and in `git bisect`.
 
 Every probe removes the probed element and at least half of the rest, so the interval cannot shrink
 forever and the loop ends.
+
+```math
+\mathit{mid} = \left\lfloor \frac{\mathit{lo} + \mathit{hi}}{2} \right\rfloor
+```
+
+The probe is the middle of the two ends of the interval, rounded down.
 
 ## complexity-interpretation
 
@@ -55,7 +61,8 @@ why the probed element leaves the interval: the two broken exercises answer both
 counterexample the independent oracle names. Stress the precondition: on an unsorted list the
 algorithm still returns an answer, only the answer means nothing. Lean proves a model of the
 algorithm; the script itself is checked by tests against a linear scan, and the difference is
-worth saying aloud.
+worth saying aloud. That model searches the half-open interval from `lo` up to but not including
+`hi`, while the script and the formula use the closed one that includes `hi`.
 
 ## accessibility
 

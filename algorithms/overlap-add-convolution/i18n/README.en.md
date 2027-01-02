@@ -31,6 +31,13 @@ To convolve is to start the filter anew at every sample and add up: with `t` tap
 3. Multiply the two frequency by frequency and transform back.
 4. Add the result to what is there already: the block's start falls on the tail of the one before.
 
+```math
+Y_k = X_k H_k
+```
+
+At every frequency k the transform of the block's result is the transform of the block times that of the
+filter.
+
 ## Assumptions
 
 - samples holds 1 to 2048 numbers within ±1e6.

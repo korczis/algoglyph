@@ -53,6 +53,19 @@ přesnosti, ne její údaje na 200 číslic.
 5. Vydělte a každou z nich, která se ještě vejde. Každá taková přidá k logaritmu svůj exponent.
 6. Zbytek je blízko 1 a jeho logaritmus je přibližně přebytek dělený ln 10: přičtěte i ten.
 
+```math
+x \leftarrow \frac{1}{2} \left( x + \frac{a}{x} \right)
+```
+
+Newtonův krok je střed mezi odhadem x a číslem a děleným tímto odhadem.
+
+```math
+\log_{10} a \approx \sum_k 2^{-k} + \frac{q - 1}{\ln 10}
+```
+
+Logaritmus a sčítá exponenty odmocnin, které se vešly, a to málo, o co je poslední podíl q větší než 1,
+děleno přirozeným logaritmem 10.
+
 ## Předpoklady
 
 - a je celé číslo od 2 do 9, digits od 2 do 8, iterations od 1 do 30, steps od 1 do 400 a rungs od 2 do trojnásobku digits.

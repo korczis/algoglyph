@@ -79,7 +79,7 @@ Mez počítá srovnání a zápisy do pole. Každá výměna odstraní jednu inv
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/gnome-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každý klíč: kde začal, kde se zastavil, jeho výměny a srovnání jeho chůze. Potom spusť `[5, 4, 3]` a sleduj, jak oba klíče dojdou až na pozici 0.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/gnome-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každý klíč: kde začal, kde se zastavil, jeho výměny a srovnání jeho chůze. Potom spusť `[5, 4, 3]` a sleduj, jak oba klíče dojdou až na pozici 0.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -107,7 +107,7 @@ Nech žáky napsat pod každý klíč, kolik větších klíčů stojí před n�
 
 ## Přístupnost
 
-Obrázek kreslí jeden řádek na klíč: šedé pásmo nad klíči, které chůze už prošla, tmavší jantarové pásmo nad cestou, po které se klíč přenesl zpět, a zelenou značku tam, kde se zastavil. Nic není řečeno jen barvou: popisek pod obrázkem uvádí klíč, kde začal, kde se zastavil, jeho výměny a srovnání slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat klíč po klíči. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na klíč: šedé pásmo nad klíči, které chůze už prošla, tmavší jantarové pásmo nad cestou, po které se klíč přenesl zpět, a zelenou značku tam, kde se zastavil. Nic není řečeno jen barvou: popisek pod obrázkem uvádí klíč, kde začal, kde se zastavil, jeho výměny a srovnání slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat klíč po klíči. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

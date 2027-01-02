@@ -24,7 +24,7 @@ translates:
   param.rolloff: "sha256:a7097909237df0cb"
   param.symbols: "sha256:4f0a76ff115d7ea3"
   motivation: "sha256:f37757d81e10dbbc"
-  steps: "sha256:e1c988ba4f617e99"
+  steps: "sha256:5cef674e3a4a9874"
   complexity-interpretation: "sha256:2c4dca2c36671f59"
   experiment: "sha256:1c1b786f0687248f"
   teaching: "sha256:a45732f9418d619c"
@@ -112,6 +112,13 @@ záleží. Tak se symboly dělí o úzký kanál.
 2. Začni prázdným průběhem, dost dlouhým pro všechny symboly a půl pulzu na každém konci.
 3. Pro každý symbol přičti pulz vynásobený symbolem, vždy o symbol dál než minule.
 4. Čti průběh jednou za symbol, uprostřed jeho pulzu.
+
+```math
+h(t) = \frac{\sin \pi t}{\pi t} \cdot \frac{\cos \pi \alpha t}{1 - (2 \alpha t)^2}
+```
+
+Pulz v čase t, počítaném v symbolech, je sinus pí t lomeno pí t krát činitel, který sklonu dává roll-off
+α.
 
 ## complexity-interpretation
 

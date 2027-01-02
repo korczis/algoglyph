@@ -70,11 +70,12 @@ export function proofsOf(root, id) {
   };
 }
 
-/** The paper of package `id`: every section's material, null or empty where the repository has none. */
-export function paper(root, id, model) {
+/** The paper of package `id` in a language: every section's material, null or empty where the repository has none. */
+export function paper(root, id, model, locale = PIVOT) {
   const { units, ref } = sources(root, id);
   const { units: authored, fm } = parseLocale(read(root, `algorithms/${id}/i18n/${PIVOT}.md`), id, []);
-  const t = (k) => authored.get(k) ?? units.get(k)?.text ?? '';
+  const said = locale === PIVOT ? null : parseLocale(read(root, `algorithms/${id}/i18n/${locale}.md`), id, []).units;
+  const t = (k) => said?.get(k) ?? authored.get(k) ?? units.get(k)?.text ?? '';
   const keys = (prefix) => [...units.keys()].filter((k) => k.startsWith(`${prefix}.`));
   const entry = model.entries.find((e) => e.id === id);
   const works = new Map(model.sources.map((s) => [s.id, s]));
@@ -142,7 +143,7 @@ export function judge(p) {
 }
 
 /** Every paper of the repository, by id. */
-export const papers = (root, model) => optedIn(root).map((id) => paper(root, id, model));
+export const papers = (root, model, locale = PIVOT) => optedIn(root).map((id) => paper(root, id, model, locale));
 
 /** config/papers.yaml: the sections a paper may still lack, by package. It only shrinks. */
 export function readBaseline(root) {

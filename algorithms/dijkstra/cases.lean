@@ -4,7 +4,8 @@ import algorithms.«dijkstra».algorithm
 # Dijkstra, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/dijkstra/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `acceptsIn_sound` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_graph`: StatesIn 4 [("A", "B", 13), ("A", "C", 2), ("A", "D", 8), ("C", "D", 3), ("C", "E", 9), ("D", "B", 6), ("D", "E", 1), ("E", "B", 4), ("E", "F", 5), ("F", "B", 12), ("B", "F", 11), ("C", "A", 7), ("G", "B", 10)] "A" "B" (some 10)

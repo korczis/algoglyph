@@ -4,7 +4,8 @@ import algorithms.«dominator-tree».algorithm
 # Dominator tree, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/dominator-tree/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `accepts_sound` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_graph`: States 13 (edges [[0, 1], [0, 2], [0, 3], [1, 4], [2, 1], [2, 4], [2, 5], [3, 6], [3, 7], [4, 12], [5, 8], [6, 9], [7, 9], [7, 10], [8, 5], [8, 11], [9, 11], [10, 9], [11, 0], [11, 9], [12, 8]]) 0 [-1, 0, 0, 0, 0, 0, 3, 3, 0, 0, 7, 0, 4]

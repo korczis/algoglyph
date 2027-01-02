@@ -40,7 +40,19 @@ b_n … b_0 pro každý bod a počty operací platí pro jedno vyhodnocení i pr
 3. Po přičtení absolutního členu je `b` rovno p(x).
 4. Opakujte pro každý bod. Balíček navíc každý bod vyhodnotí s průběžnými mocninami i s mocninami počítanými od začátku, aby bylo možné počty porovnat.
 
-Po kroku pro aₖ je hodnota `aₖ + aₖ₊₁·x + … + aₙ·xⁿ⁻ᵏ`, takže když k dojde k nule, nic nezbývá.
+Po kroku pro aₖ jsou v hodnotě všechny koeficienty od aₖ výš, takže když k dojde k nule, nic nezbývá.
+
+```math
+b_n = a_n, \qquad b_k = b_{k+1}\,x + a_k
+```
+
+Hodnota začíná vedoucím koeficientem; každý krok ji vynásobí x a přičte další koeficient a.
+
+```math
+b_k = a_k + a_{k+1} x + \ldots + a_n x^{n-k}
+```
+
+Tolik hodnota obsahuje po kroku pro koeficient k; při k = 0 je to p(x).
 
 ## Předpoklady
 

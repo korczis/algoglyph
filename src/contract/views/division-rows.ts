@@ -17,8 +17,8 @@ export const view: ContractView = {
     const out = rows.map((f, i) => {
       const y = 4 + i * ROW;
       const w = f.b > 0 ? Math.max(1, (f.r / f.b) * 160) : 1;
-      return `<text x="4" y="${y + 13}" class="fill-gray-700 dark:fill-gray-300" font-size="12" data-division="${f.step}">${n(f.a)} = ${n(f.q)} x ${n(f.b)} + ${n(f.r)}</text>`
-        + `<rect class="${f.r === 0 ? 'fill-green-600 dark:fill-green-500' : 'fill-gray-300 dark:fill-gray-600'}" x="460" y="${y + 3}" width="${n(w)}" height="10"/>`;
+      return `<text x="4" y="${y + 13}" class="fill-body-strong" font-size="12" data-division="${f.step}">${n(f.a)} = ${n(f.q)} x ${n(f.b)} + ${n(f.r)}</text>`
+        + `<rect class="${f.r === 0 ? 'fill-green-600 dark:fill-green-500' : 'fill-gray'}" x="460" y="${y + 3}" width="${n(w)}" height="10"/>`;
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Euclid division rows" viewBox="0 0 ${W} ${height}" class="w-full h-auto">${out.join('')}</svg>`;
   },

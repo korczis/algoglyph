@@ -16,7 +16,7 @@ export const view: ContractView = {
     const rows = bands.map(({ lo, hi, lt, gt }, i) => {
       const y = 8 + i * 20;
       return `<g data-partition="${i + 1}">`
-        + `<rect class="fill-gray-300 dark:fill-gray-600" x="${lo * cell}" y="${y}"`
+        + `<rect class="fill-gray" x="${lo * cell}" y="${y}"`
         + ` width="${(hi - lo + 1) * cell}" height="12"/>`
         + `<rect class="fill-teal-700 dark:fill-teal-400" x="${lt * cell}" y="${y - 3}"`
         + ` width="${(gt - lt + 1) * cell}" height="18"/></g>`;
@@ -25,12 +25,12 @@ export const view: ContractView = {
       + 'The taller block marks keys equal to the pivot.';
     return `<svg role="img" aria-label="${label}" viewBox="0 0 640 ${height}" class="w-full">`
       + rows.join('')
-      + `<path class="stroke-gray-900 dark:stroke-white" d="M${target} 0V${height}"`
+      + `<path class="stroke-heading" d="M${target} 0V${height}"`
       + ' stroke-width="3" stroke-dasharray="6 4"/></svg>'
-      + `<p class="text-xs text-gray-700 dark:text-gray-300">${label}</p>`
+      + `<p class="text-xs text-body-strong">${label}</p>`
       + '<div class="mt-2 overflow-x-auto tabular-nums [&_table]:w-full [&_th]:text-start '
       + '[&_td]:px-1 [&_th]:px-1 [&_td]:py-0.5 [&_th]:py-1 '
-      + '[&_thead]:bg-gray-100 dark:[&_thead]:bg-gray-700">'
+      + '[&_thead]:bg-neutral-tertiary-medium">'
       + genericView.svg(input, frames, upto) + '</div>';
   },
   caption(frames, at, mode) {

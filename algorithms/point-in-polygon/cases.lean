@@ -4,7 +4,8 @@ import algorithms.«point-in-polygon».algorithm
 # Point in polygon, the crossings of the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/point-in-polygon/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_square`: List.map (crossings (List.map pointOf [[0, 0], [4, 0], [4, 4], [0, 4]])) (List.map pointOf [[1, 2], [9, 2], [-3, 2]]) = [1, 0, 2]

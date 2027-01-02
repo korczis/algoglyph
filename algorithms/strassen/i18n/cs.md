@@ -22,7 +22,7 @@ translates:
   param.a: "sha256:9d09753147567040"
   param.b: "sha256:b9735fedf1a11b7b"
   motivation: "sha256:938b8cc5699d8d63"
-  steps: "sha256:92caf0ba5a739c5d"
+  steps: "sha256:51d1bf3c59f77cb3"
   complexity-interpretation: "sha256:8e7c74f2e3eee246"
   experiment: "sha256:fe4c6bab85270586"
   teaching: "sha256:a9b2027189c22bbb"
@@ -78,6 +78,13 @@ exponentu, který dodnes neznáme.
 
 Členy, které do kvadrantu nepatří, se vyruší bez ohledu na hodnoty prvků, pokud v každém součinu
 zůstane činitel z A vlevo.
+
+```math
+M_3 = A_{11}(B_{12} - B_{22}), \qquad M_5 = (A_{11} + A_{12})\,B_{22}, \qquad C_{12} = M_3 + M_5 = A_{11} B_{12} + A_{12} B_{22}
+```
+
+Jeden kvadrant jako příklad: v součtu třetího a pátého součinu se oba členy s A11 a B22 vyruší a zbude
+kvadrant podle definice.
 
 ## complexity-interpretation
 

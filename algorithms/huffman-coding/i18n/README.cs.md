@@ -43,6 +43,12 @@ balíček neuvádí: potřebuje logaritmus, jehož poslední bity závisejí na 
 
 Vzácné symboly se spojují první a skončí hluboko ve stromu, takže dostanou dlouhé kódy.
 
+```math
+L = \sum_s w_s d_s
+```
+
+Délka zakódovaného textu L je součet přes všechny symboly s: počet výskytů krát hloubka listu.
+
 ## Předpoklady
 
 - symbols obsahuje 1 až 64 různých znaků, weights ke každému jedno celé číslo od 1 do 10 000 000 000 000 a message nejvýše 1 000 těchto znaků, při jediném symbolu žádný.

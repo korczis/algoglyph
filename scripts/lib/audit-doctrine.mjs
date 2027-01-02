@@ -6,11 +6,14 @@
 //   small-target      every control is at least 24 px square (inline text links excepted, WCAG 2.5.8)
 //   unlabeled-control every visible button, input and select has an accessible name
 //   dead-link         no link goes to '#', '' or javascript:
+//   finger-target     on a phone, 44 px controls and 16 px fields (scripts/lib/audit-targets.mjs)
 //   axe               zero WCAG 2.2 A/AA violations (target-size included)
+import { showAll } from './audit-hands.mjs';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
+import { judge as judgeTargets, kindOf, sizes } from './audit-targets.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const config = parseYaml(readFileSync(join(ROOT, 'config/doctrine.yaml'), 'utf8')).browser;
@@ -113,6 +116,7 @@ export async function derive(p, base, model) {
     for (const r of frontier) {
       await p.goto(base + r, { waitUntil: 'load' });
       await p.waitForTimeout(800);
+      await showAll(p, { planned: true });
       const hrefs = await p.evaluate(() => [...document.querySelectorAll('a[href^="#/"]')].map((a) => a.getAttribute('href')));
       for (const h of hrefs) {
         const k = h.split('?')[0];
@@ -152,7 +156,7 @@ export async function negativeControl(context, fail) {
 /** One route in a page of its own (a plate that crashed or leaked must not take the next route down),
  *  bounded by route_timeout_ms: a route that never settles is a finding with its name, and its page
  *  is closed, instead of a part that sits silent until its job is cut (run 49688672394). */
-async function judgeRoute({ context, base, label, page, fail, axe, route, exempted }) {
+async function judgeRoute({ context, base, label, page, fail, axe, route, exempted, phone }) {
   const where = `${label} ${route}`;
   const p = await page(context, where);
   let timer;
@@ -166,6 +170,7 @@ async function judgeRoute({ context, base, label, page, fail, axe, route, exempt
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (over > 1) fail(where, `horizontal overflow of ${over}px`);
     for (const f of findings) fail(where, `${f.check}: ${f.where}`);
+    if (phone) for (const f of judgeTargets({ ...await sizes(p), over: 0 }, kindOf(route))) fail(where, `finger-target: ${f}`);
     for (const f of ex) exempted.set(`${f.check} ${f.fix}`, f.because);
     await axe(p, where);
   };
@@ -183,7 +188,7 @@ async function judgeRoute({ context, base, label, page, fail, axe, route, exempt
 /** The doctrine pass over this part's share of the derived routes, in the context's theme and width,
  *  `workers` routes at a time. Its wall time and its slowest routes are logged, so the part count and
  *  the workers can be set from any run's log. */
-export async function auditDoctrine({ context, base, label, page, fail, axe, log, routes, share }) {
+export async function auditDoctrine({ context, base, label, page, fail, axe, log, routes, share, phone = false }) {
   // AUDIT_DOCTRINE_WORKERS overrides the config, to measure a machine or to judge one route at a time
   const workers = Number(process.env.AUDIT_DOCTRINE_WORKERS) || config.workers;
   const exempted = new Map();
@@ -194,9 +199,9 @@ export async function auditDoctrine({ context, base, label, page, fail, axe, log
   const worker = async () => {
     for (let route = queue.shift(); route !== undefined; route = queue.shift()) {
       const t = Date.now();
-      let got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
+      let got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted, phone });
       // a crashed or closed page is the browser's, not the site's: once more, then it is a finding
-      if (got !== true && /crash|closed|Target/i.test(got)) got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted });
+      if (got !== true && /crash|closed|Target/i.test(got)) got = await judgeRoute({ context, base, label, page, fail, axe, route, exempted, phone });
       if (got !== true) fail(`${label} ${route}`, `doctrine pass did not finish: ${got.split('\n')[0]}`);
       took.push([Date.now() - t, route]);
     }

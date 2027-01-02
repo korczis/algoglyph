@@ -62,7 +62,7 @@ export function graphSvg(v: GraphView): string {
     const tree = s.parent.get(e.to) === e.from;
     const hot = relaxing && relaxing.from === e.from && relaxing.to === e.to && relaxing.cost === e.cost;
     const cls = hot ? (relaxing.improved ? 'stroke-green-600 dark:stroke-green-400' : 'stroke-red-600 dark:stroke-red-400')
-      : tree ? 'stroke-primary-700 dark:stroke-primary-400' : 'stroke-gray-300 dark:stroke-gray-600';
+      : tree ? 'stroke-primary-700 dark:stroke-primary-400' : 'stroke-gray';
     const width = hot || tree ? 3 : 1.5;
     if (e.from === e.to) {
       out.push(`<circle class="${cls}" fill="none" stroke-width="${width}" data-edge="${i}" cx="${num(a.x)}" cy="${num(a.y - R - 8)}" r="8"/>`);
@@ -73,16 +73,16 @@ export function graphSvg(v: GraphView): string {
     const len = Math.max(1, Math.hypot(dx, dy));
     const [x1, y1, x2, y2] = [a.x + (dx / len) * R, a.y + (dy / len) * R, b.x - (dx / len) * R, b.y - (dy / len) * R];
     out.push(`<line class="${cls}" stroke-width="${width}" marker-end="url(#ag-arrow)" data-edge="${i}"${hot ? ` data-relaxing="${relaxing.improved ? 'improved' : 'kept'}"` : ''}${tree ? ' data-tree=""' : ''} x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}"><title>${esc(e.from)} → ${esc(e.to)}: ${num(e.cost)}</title></line>`);
-    out.push(`<text class="fill-gray-500 dark:fill-gray-400" font-size="10" text-anchor="middle" x="${num((x1 + x2) / 2)}" y="${num((y1 + y2) / 2 - 3)}">${num(e.cost)}</text>`);
+    out.push(`<text class="fill-body-subtle" font-size="10" text-anchor="middle" x="${num((x1 + x2) / 2)}" y="${num((y1 + y2) / 2 - 3)}">${num(e.cost)}</text>`);
   });
   for (const n of names) {
     const p = at.get(n)!;
     const state = s.settled.has(n) ? 'settled' : s.frontier.has(n) ? 'frontier' : 'unreached';
-    const cls = state === 'settled' ? 'fill-green-600 dark:fill-green-500' : state === 'frontier' ? 'fill-primary-600 dark:fill-primary-500' : 'fill-gray-300 dark:fill-gray-600';
-    const ring = n === v.start || n === v.target ? ' stroke-gray-900 dark:stroke-white' : '';
+    const cls = state === 'settled' ? 'fill-green-600 dark:fill-green-500' : state === 'frontier' ? 'fill-primary-600 dark:fill-primary-500' : 'fill-gray';
+    const ring = n === v.start || n === v.target ? ' stroke-heading' : '';
     const c = s.cost.get(n);
     out.push(`<circle class="${cls}${ring}" stroke-width="2" data-vertex="${esc(n)}" data-state="${state}" cx="${num(p.x)}" cy="${num(p.y)}" r="${R}"><title>${esc(n)}: ${state}${c === undefined ? '' : `, cost ${num(c)}`}</title></circle>`);
-    out.push(`<text class="fill-gray-900 dark:fill-white" font-size="11" text-anchor="middle" x="${num(p.x)}" y="${num(p.y + R + 13)}">${esc(n)}${c === undefined ? '' : ` · ${num(c)}`}</text>`);
+    out.push(`<text class="fill-heading" font-size="11" text-anchor="middle" x="${num(p.x)}" y="${num(p.y + R + 13)}">${esc(n)}${c === undefined ? '' : ` · ${num(c)}`}</text>`);
   }
   const shown = Math.max(0, Math.min(v.upto, v.frames.length));
   const label = `Shortest-path search from ${esc(v.start)} to ${esc(v.target)}: ${names.length} vertices, ${v.edges.length} edges; ${shown} of ${v.frames.length} operations shown, ${s.settled.size} settled`;

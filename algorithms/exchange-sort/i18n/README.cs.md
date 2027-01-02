@@ -78,7 +78,7 @@ Mez počítá srovnání a zápisy do pole. Prohledání pozice i porovná n −
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/exchange-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každou pozici: její srovnání, její výměny a klíč, se kterým skončí. Potom spusť `[5, 3, 1]` a spočítej dvě výměny prvního prohledání, jednu kvůli trojce a jednu kvůli jedničce.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/exchange-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každou pozici: její srovnání, její výměny a klíč, se kterým skončí. Potom spusť `[5, 3, 1]` a spočítej dvě výměny prvního prohledání, jednu kvůli trojce a jednu kvůli jedničce.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -107,7 +107,7 @@ Nech žáky předpovědět výměny prohledání tak, že projdou zbytek seznamu
 
 ## Přístupnost
 
-Obrázek kreslí jeden řádek na pozici: šedé pásmo nad už zaplněnými pozicemi, světle jantarové pásmo nad zbytkem, který prohledání prošlo, a zelenou značku na pozici, kterou prohledání plní. Nic není řečeno jen barvou: popisek pod obrázkem uvádí pozici, její srovnání, její výměny a klíč, se kterým skončí, slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat pozici po pozici. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na pozici: šedé pásmo nad už zaplněnými pozicemi, světle jantarové pásmo nad zbytkem, který prohledání prošlo, a zelenou značku na pozici, kterou prohledání plní. Nic není řečeno jen barvou: popisek pod obrázkem uvádí pozici, její srovnání, její výměny a klíč, se kterým skončí, slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat pozici po pozici. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

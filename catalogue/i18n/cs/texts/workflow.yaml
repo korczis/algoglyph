@@ -1,0 +1,87 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - algoglyph-workflow-{0}.json
+  - from,to,cost A,B,4
+texts:
+  main thread: hlavní vlákno
+  the worker stopped; run again: pracovní vlákno se zastavilo; spusťte to znovu
+  "{0} (your CSV)": "{0} (vaše CSV)"
+  "{0} (your graph)": "{0} (váš graf)"
+  your CSV: vaše CSV
+  your graph: váš graf
+  Every search found a path of the same cost: Každé hledání našlo cestu za stejnou cenu
+  The searches disagree on the cost: Hledání se v ceně neshodnou
+  No search found a path: Žádné hledání cestu nenašlo
+  "{0}; every path checked against the graph; all on the same graph, start and target; spread {1} expansions.": "{0}; každá cesta ověřena na grafu; vše na stejném grafu, startu i cíli; rozpětí expanzí {1}."
+  "{0}; every path checked against the graph; inputs differ; spread {1} expansions.": "{0}; každá cesta ověřena na grafu; vstupy se liší; rozpětí expanzí {1}."
+  "{0}; every path NOT valid on the graph; all on the same graph, start and target; spread {1} expansions.": "{0}; NE každá cesta je na grafu platná; vše na stejném grafu, startu i cíli; rozpětí expanzí {1}."
+  "{0}; every path NOT valid on the graph; inputs differ; spread {1} expansions.": "{0}; NE každá cesta je na grafu platná; vstupy se liší; rozpětí expanzí {1}."
+  checked against the graph: ověřeno na grafu
+  NOT valid on the graph: na grafu NEPLATNÉ
+  all on the same graph, start and target: vše na stejném grafu, startu i cíli
+  inputs differ: vstupy se liší
+  call algoglyph.workflow.run with `request` (the MCP tool algoglyph_workflow_run, or the page): zavolejte algoglyph.workflow.run s `request` (nástroj MCP algoglyph_workflow_run, nebo tato stránka)
+  Examples: Příklady
+  Your CSV (from,to,cost): Vaše CSV (from,to,cost)
+  Or upload a file: Nebo nahrajte soubor
+  "Your CSV stays in this tab: it is read here and never sent anywhere. A copied link never carries it.": "Vaše CSV zůstává v této kartě: přečte se tady a nikam se neposílá. Zkopírovaný odkaz ho nikdy neobsahuje."
+  The sample data: Ukázková data
+  Show the sample data: Zobrazit ukázková data
+  Facts read from the data: Fakta vyčtená z dat
+  Edit the request as JSON: Upravit požadavek jako JSON
+  What the form above asks the planner, as the MCP tool: Na co se formulář výše ptá plánovače, v podobě, jakou nástroj MCP
+  takes it. An edit here is planned as it stands, and fills the form where the form can say it; Ctrl/Cmd-Enter runs it. The page's link carries the form's fields, never this JSON.: přijímá. Úprava se plánuje tak, jak stojí, a vyplní formulář, kde to jde; Ctrl/Cmd-Enter ji spustí. Odkaz stránky nese pole formuláře, nikdy tento JSON.
+  Run workflow: Spustit postup
+  Intent: Záměr
+  What should be computed?: Co se má spočítat?
+  "Every CSV row is one directed edge: from → to, with its cost. A → B does not give B → A.": "Každý řádek CSV je jedna orientovaná hrana: from → to s cenou. A → B neznamená i B → A."
+  Target: Cíl
+  Derived plan: Odvozený plán
+  Steps and bindings (text): Kroky a vazby (text)
+  Why this plan: Proč tento plán
+  Embed my data in the export (else only its SHA-256): Přiložit moje data k exportu (jinak jen jejich SHA-256)
+  "The same plan and run over MCP, from Claude Code: paste this line into a terminal, restart Claude Code, and the tools are there (": "Tentýž plán a běh přes MCP z Claude Code: vložte tento řádek do terminálu, restartujte Claude Code a nástroje jsou k dispozici ("
+  "Error:": "Chyba:"
+  Your CSV (paste or upload): Vaše CSV (vložte nebo nahrajte)
+  Written in the request (JSON): Zapsáno v požadavku (JSON)
+  From the text: Z textu
+  "{0}: {1} bytes; at most {2} are read": "{0}: {1} B; přečte se nejvýš {2}"
+  "The inputs changed: the last result was cleared. Run the workflow again.": "Vstupy se změnily: poslední výsledek je smazaný. Spusťte postup znovu."
+  Run the workflow to see the result.: Výsledek uvidíte, až postup spustíte.
+  Request: Požadavek
+  No plan. {0}: Bez plánu. {0}
+  The request is not a JSON object yet, so the planner was not asked.: Požadavek zatím není objekt JSON, plánovač se proto neptal.
+  "The planner refuses the request (JSON): {0}": "Plánovač požadavek (JSON) odmítá: {0}"
+  Taken from the request (JSON) as you edited it.: Převzato z požadavku (JSON), jak jste ho upravili.
+  "No plan: fix the intent or the input; what you entered is kept.": "Bez plánu: opravte záměr nebo vstup; co jste zadali, zůstává."
+  "Plan ready: {0} step(s). Run it.": "Plán je připravený, kroků: {0}. Spusťte ho."
+  Compare expansions: Porovnat expanze
+  Heuristic asked: Požadovaná heuristika
+  How the intent was read: Jak se záměr přečetl
+  "Read from:": "Přečteno z:"
+  No plan yet.: Zatím bez plánu.
+  Plan {0} · rules v{1} · catalogue {2} · {3} step(s), {4} binding(s): Plán {0} · pravidla v{1} · katalog {2} · kroků {3}, vazeb {4}
+  "Facts:": "Fakta:"
+  planned: naplánováno
+  (inspect): (prohlédnout)
+  See it drawn on its plate: Podívat se na něj nakreslený na jeho tabuli
+  "Preconditions: {0}. Guarantees: {1}.": "Předpoklady: {0}. Záruky: {1}."
+  Parameters: Parametry
+  Why: Proč
+  Running in your browser…: Běží ve vašem prohlížeči…
+  The run was refused; nothing after the refused step ran.: Běh byl odmítnut; po odmítnutém kroku už nic neběželo.
+  Computed in your browser ({0}), run {1}, {2} ms. Nothing was sent anywhere.: Spočítáno ve vašem prohlížeči ({0}), běh {1}, {2} ms. Nikam se nic neposlalo.
+  "Done: {0} step(s) ran.": "Hotovo, provedených kroků: {0}."
+  No path: Cesta neexistuje
+  "{0}: table": "{0}: tabulka"
+  Path valid: Cesta je platná
+  fewest: nejméně
+  yes: ano
+  no: ne
+  'Czech or English: "Najdi nejlevnější cestu z A do B", "Compare Dijkstra and A* from A to B". Read by fixed rules, no model.': "Česky nebo anglicky: „Najdi nejlevnější cestu z A do B“, „Compare Dijkstra and A* from A to B“. Čte se podle pevných pravidel, bez modelu."

@@ -40,13 +40,25 @@ koeficienty: volání je vždy třikrát víc a mají poloviční velikost.
 
 1. Doplňte oba činitele nulami na stejnou mocninu dvou, n = 2^k.
 2. Činitele o jednom koeficientu vynásobte přímo.
-3. Jinak oba rozdělte na poloviny: `x = x0 + x1·t^h` a `y = y0 + y1·t^h`.
+3. Jinak oba rozdělte na poloviny `x0`, `x1` a `y0`, `y1`.
 4. Rekurzivně spočítejte tři součiny: `x0·y0`, `x1·y1` a `(x0 + x1)·(y0 + y1)`.
 5. Prostřední člen je třetí součin bez obou prvních; všechny tři části sečtěte na pozicích 0, h a 2h.
 6. Jsou-li koeficienty desítkové číslice, proveďte přenosy a získejte celé číslo.
 
-Třetí součin obsahuje `x0·y0 + x0·y1 + x1·y0 + x1·y1`, takže po odečtení prvních dvou zbude přesně
+Třetí součin obsahuje všechny čtyři součiny polovin, takže po odečtení prvních dvou zbude přesně
 prostřední člen.
+
+```math
+x = x_0 + x_1 t^h, \qquad y = y_0 + y_1 t^h
+```
+
+Každý činitel je dolní polovina a horní polovina, která stojí o h míst výš.
+
+```math
+(x_0 + x_1)(y_0 + y_1) - x_0 y_0 - x_1 y_1 = x_0 y_1 + x_1 y_0
+```
+
+Třetí součin bez obou prvních je prostřední člen.
 
 ## Předpoklady
 

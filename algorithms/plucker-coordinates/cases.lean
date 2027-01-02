@@ -4,7 +4,8 @@ import algorithms.«plucker-coordinates».algorithm
 # Plücker line coordinates, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/plucker-coordinates/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_request`: (sides [[0, 0, -5, 0, 0, 5], [2, -3, 0, 2, 3, 1], [-2, -3, 1, -2, 3, 0], [-4, 0, 0, 4, 0, 0], [3, 1, 0, 3, 1, 7], [0, 0, 9, 0, 0, 2]], relations [[0, 0, -5, 0, 0, 5], [2, -3, 0, 2, 3, 1], [-2, -3, 1, -2, 3, 0], [-4, 0, 0, 4, 0, 0], [3, 1, 0, 3, 1, 7], [0, 0, 9, 0, 0, 2]]) = ([120, -120, 0, 0, 0, -48, -24, -42, -84, -24, -210, 84, 56, 0, 0], ["counterclockwise", "clockwise", "meet", "parallel", "same", "clockwise", "clockwise", "clockwise", "clockwise", "clockwise", "clockwise", "counterclockwise", "counterclockwise", "meet", "parallel"])

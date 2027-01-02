@@ -240,7 +240,7 @@ describe('one-euro-filter: the picture of the trace', () => {
     const view = viewFor('one-euro-updates');
     expect(frames).toHaveLength(20);
     expect((view.svg(input, frames, 20).match(/<circle/g) ?? []).length).toBe(20);
-    expect((view.svg(input, frames, 20).match(/fill-none stroke-gray/g) ?? []).length).toBe(output.steps.filter((s) => s.action.startsWith('hold')).length);
+    expect((view.svg(input, frames, 20).match(/fill-none stroke-body-subtle/g) ?? []).length).toBe(output.steps.filter((s) => s.action.startsWith('hold')).length);
     expect((view.svg(input, frames, 3).match(/<circle/g) ?? []).length).toBe(3);
     expect(view.caption(frames, 2, 'step')).toMatch(/^Update 2 of 20, channel 1, sample 0: first sample,/);
     expect(view.caption(frames, 8, 'step')).toMatch(/missing, output repeated/);

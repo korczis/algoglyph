@@ -33,6 +33,13 @@ V principu přijde za každý vzorek `up` − 1 nul, přes všechno přejde filt
 4. Součet je výstup; posuň se o `down` míst.
 5. Zisky fází (`gains`) řeknou, jestli konstanta zůstane konstantou.
 
+```math
+n = \left\lfloor \frac{mM}{L} \right\rfloor, \qquad \varphi = mM \bmod L, \qquad y_m = \sum_j h_{\varphi + jL}\,x_{n-j}
+```
+
+S L za `up` a M za `down` dá místo výstupu m jako podíl nejnovější vzorek n a jako zbytek fázi φ. Výstup
+sčítá každý L-tý koeficient od φ dál krát vzorky od n zpět.
+
 ## Předpoklady
 
 - samples drží 1 až 512 čísel a filter 1 až 1024 čísel, všechna v mezích ±1e6.

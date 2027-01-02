@@ -4,7 +4,8 @@ import algorithms.«topological-sort».algorithm
 # Topological sort, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/topological-sort/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `accepts_sound` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_graph`: Certified (List.range 13) (edges [[2, 3], [0, 6], [0, 1], [2, 0], [11, 12], [9, 12], [9, 10], [9, 11], [3, 5], [8, 7], [5, 4], [0, 5], [6, 4], [6, 9], [7, 6]]) (answer true [8, 7, 2, 3, 0, 5, 1, 6, 9, 11, 10, 12, 4] [])
