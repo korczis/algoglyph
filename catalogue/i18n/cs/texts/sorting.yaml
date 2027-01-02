@@ -7,6 +7,7 @@ provenance:
   review: draft
 same: []
 texts:
+  "{0} key comparisons, {1}": "porovnání klíčů: {0}, {1}"
   "CHANGED": "ZMĚNĚNO"
   "checking": "kontroluje se"
   "measuring": "měří se"
@@ -152,10 +153,6 @@ texts:
   lexicographic comparisons / exact for this list: lexikografická porovnání / přesně pro tento seznam
   bubble swaps / inversions of the list: bublinkové výměny / inverze seznamu
   other levels than the kernel's f(n): jiné úrovně než f(n) jádra
-  "{0} key comparisons, sorted": "porovnání klíčů: {0}, seřazeno"
-  "{0} key comparisons, truncated": "porovnání klíčů: {0}, zkráceno"
-  "{0} key comparisons, unsupported": "porovnání klíčů: {0}, nepodporováno"
-  "{0} key comparisons, not-a-sort": "porovnání klíčů: {0}, neseřazeno"
   lexicographic comparisons (counted): lexikografická porovnání (počítáno)
   swaps (counted): výměny (počítáno)
   lexicographic comparisons, exact from the list: lexikografická porovnání, přesně podle seznamu

@@ -2,7 +2,8 @@
 // text is keyed by its English, as in gettext, and looked up where it is shown, never where it is
 // declared: a label is an identifier too. `{0}` in a key stands for a value the code fills in; its
 // translation says where the value goes, `{0}`, and may choose a form by it, `{0?krok|kroky|kroků}`.
-// A key `Input@port` is the text "Input" where the page says data-say="port". Pure: no DOM here;
+// A key `Input@port` is the text "Input" where the page says data-say="port"; it is English there even
+// where its letters are another text's Czech ("Body": a rigid one, or points). Pure: no DOM here;
 // src/core/say-page.ts holds the page and the canvas to it.
 
 /** Key (English) -> translation. */
@@ -16,6 +17,8 @@ const MARKED = /^([✓✗✔✘●○•▶▸→:]+ |[\w.-]+(?:\/[\w.-]+)+: |\d
 const NAMED = /^(.+)( \([a-z]+_[\w-]+\)| \(algoglyph\.[\w.-]+(?: v\d+)?\)| [↑↓])$/su;
 /** A number and another in brackets: "16,814,752 (5,248,094)". */
 const PAIR = /^(\d[\d,.]*) \((\d[\d,.]*)( %)?\)$/;
+/** A label and how many of its times are done: "Two stations 1/2", "4 trains 1/4". */
+const DONE_OF = /^(.*\p{L}{2}.*) (\d+\/\d+)$/u;
 /** One part of a list of values by name: "Quality 0.400, Coverage 0.200". */
 const VALUED = /^(\p{L}[\p{L} -]*) ([-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)$/u;
 const HOLE = /\{(\d+)(?:\?([^}]*))?\}/g;
@@ -104,8 +107,8 @@ export class Say {
     this.missing.clear();
   }
 
-  /** What the lookup wrote itself: asked for again, it is neither missing nor translated twice. */
-  wrote(text: string): boolean { return this.outputs.has(text); }
+  /** What the lookup wrote itself: asked for again, it is neither missing nor translated twice. A text the place has a translation of its own for is English. */
+  wrote(text: string, context?: string): boolean { return this.outputs.has(text) && !(context && this.exact.has(`${text}@${context}`)); }
 
   /** A line or a beginning of what was looked up. */
   part(text: string): string {
@@ -149,7 +152,7 @@ export class Say {
 
   /** A label and its number, as a lab joins its readouts: "Sample mean 1.0373". */
   private valued(text: string): string | undefined {
-    const m = VALUED.exec(text);
+    const m = VALUED.exec(text) ?? DONE_OF.exec(text);
     const name = m && m[1].length > 2 ? this.find(m[1]) : undefined;
     return m && name !== undefined ? `${name} ${czechNumber(m[2])}` : undefined;
   }
@@ -184,7 +187,7 @@ export class Say {
    * alone gets the language's notation. `where` names the place for the record of what is missing, '' for no record.
    */
   say(text: string, where = 'dom', context?: string): string | undefined {
-    if (this.outputs.has(text)) return undefined;
+    if (this.wrote(text, context)) return undefined;
     const pair = PAIR.exec(text);
     if (pair) return this.note(`${czechNumber(pair[1])} (${czechNumber(pair[2])}${pair[3] ? '\u00a0%' : ''})`, text);
     const list = text.split(', ').map((p) => VALUED.exec(p)); // a semicolon between: the comma is the decimal's

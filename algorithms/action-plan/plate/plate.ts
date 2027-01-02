@@ -1,6 +1,5 @@
 import { mix, paletteParam, ramp } from '../../../src/core/palette';
 import { bool, num, type PlateCode } from '../../../src/core/plate';
-import { part, said } from '../../../src/core/say';
 import { HOLD_FRAMES, Pacer, paceParam } from '../../../src/core/pace';
 import { demoPlan } from './demo';
 import { schedule, type ActionPlan } from './plan';
@@ -77,7 +76,7 @@ export const actionPlan: PlateCode = {
           p.rect(x - bw / 2, y - bh / 2, bw, bh, 6);
           p.noStroke(); p.fill(...ctx.fg); p.textAlign(p.CENTER, p.CENTER); p.textSize(11);
           const pressed = pl.steps.slice(0, shown).filter((s) => s.action === node.id).length;
-          p.text(node.presses > 1 ? part(`${said(node.label)} ${pressed}/${node.presses}`) : node.label, x, y);
+          p.text(node.presses > 1 ? `${node.label} ${pressed}/${node.presses}` : node.label, x, y);
         }
         // cash (bright) and loan (faint) after each step
         const y0 = top + dagH + 30; const h = ctx.height - y0 - 16;

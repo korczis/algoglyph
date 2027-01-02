@@ -138,11 +138,9 @@ export const indexedSequentialAccess: PlateCode = {
         p.textAlign(p.LEFT, p.TOP);
         p.text('index: first key of each page', pad, pad * 0.5);
         if (last) {
+          const what = last.insert ? (last.ok ? 'inserted' : 'already stored') : (last.ok ? 'found' : 'not found');
           p.textAlign(p.RIGHT, p.TOP);
-          const reads = last.look.pageReads;
-          p.text(last.insert
-            ? `insert ${last.key}: ${last.ok ? 'inserted' : 'already stored'}, ${reads} page read${reads > 1 ? 's' : ''}`
-            : `search ${last.key}: ${last.ok ? 'found' : 'not found'}, ${reads} page read${reads > 1 ? 's' : ''}`,
+          p.text(`${last.insert ? 'insert' : 'search'} ${last.key}: ${what}, ${last.look.pageReads} page read${last.look.pageReads > 1 ? 's' : ''}`,
             ctx.width - pad, pad * 0.5);
         }
 

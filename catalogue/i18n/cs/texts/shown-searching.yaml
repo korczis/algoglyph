@@ -4,6 +4,8 @@ provenance:
   authored_by: agent (Claude Opus 5.6)
   review: draft
 texts:
+  found: nalezeno
+  inserted: vloženo
   "insert {0}: inserted": "vložit {0}: vloženo"
   "insert {0}: already there": "vložit {0}: už tam je"
   "search {0}: found": "hledat {0}: nalezeno"

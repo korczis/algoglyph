@@ -13,8 +13,8 @@ import { config as targets, judge as judgeTargets, sizes } from './audit-targets
 /** The plates that move under the finger by design: their pointer draws or plays. */
 export const DRAWS = ['fourier-epicycles', 'one-euro-filter'];
 
-/** The pictures whose captions ran into one another or off the edge of a phone. */
-export const DRAWN = ['#/p/crystal-diffraction', '#/p/knuth-morris-pratt', '#/lab/sorting', '#/lab/string-search'];
+/** The pictures whose captions ran into one another or off the edge of a phone. crystal-diffraction joins with its proof, which its plate waits for (project.lean-debt-is-paid). */
+export const DRAWN = ['#/p/knuth-morris-pratt', '#/lab/sorting', '#/lab/string-search'];
 
 /** The words of one frame of a canvas `w` by `h` that are cut at its edge or lie on others. */
 export function judgeWords({ words, w, h }) {

@@ -33,14 +33,14 @@ interface Part {
   dirty: number[] | null;
 }
 
+/** Draws a part's data as it is and its texts in the page's language. */
+const as = <T>(data: boolean, draw: () => T): T => (data ? verbatim(draw) : draw());
+
 /**
  * What a replay counts as one step: a costed event (`cost`), a counter tick only (`tick`, a lab's
  * fair unit), or a note (`note`: the kernel's narrative steps, for a run whose costed events are
  * too many to watch one at a time).
  */
-/** Draws a part's data as it is and its texts in the page's language. */
-const as = <T>(data: boolean, draw: () => T): T => (data ? verbatim(draw) : draw());
-
 export type StepUnit = 'cost' | 'tick' | 'note';
 
 /** Events that cost a step of the plate's pace; marks, links and readouts are free. */

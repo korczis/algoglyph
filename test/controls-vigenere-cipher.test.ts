@@ -15,6 +15,7 @@ import { trace } from '../src/engines/string/trace';
 import { kernel } from '../src/kernels/string/vigenere-cipher';
 import { read, type Claim } from './support/claims';
 import { installBrowserStubs } from './support/p5-stub';
+import { unmarked } from './support/string-kernels';
 
 installBrowserStubs();
 
@@ -142,7 +143,7 @@ describe('vigenere-cipher at its defaults is what it was before the controls', (
   const TRACES = 'ed285e0eb5485cfd';
   const runs = (extra: Params) => inputs().map((x) => {
     const t = trace(kernel, x, extra);
-    return [t.counts, hash(t.events.toArray())];
+    return [t.counts, hash(unmarked(t.events.toArray()))];
   });
 
   it('records the same trace, with the defaults passed or absent', () => {

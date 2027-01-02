@@ -42,10 +42,12 @@ every route was a fragment: a shared link to any plate showed the home page's ti
   no translation in a plate.
 - **Whole sentences with holes.** `${n} rows left` is the key `{0} rows left`; its Czech places `{0}` and
   picks a form by it, `{0?řádek|řádky|řádků}`. A sentence joined from pieces cannot be translated.
-- **A choice is said whole.** A control's own value (`str(params, 'shape')`) is an identifier of the code and stays
-  English inside a text, so the static gate refuses a text filled with one (`raw-value`). Give each value its
-  own phrase: a `<NAME>_LABELS` table, or a choice the text spells out,
-  `a ${shape === 'square' ? 'square' : 'circle'} about`.
+- **A choice is said whole.** A control's own value (`str(params, 'shape')`) is an identifier of the code, and another
+  language inflects the word for it. The static gate reads the options of the control and asks for the whole
+  phrase of each, `seeded: box` and `seeded: finite`. Where it cannot read them it refuses the text (`raw-value`):
+  give each value its own phrase, in a `<NAME>_LABELS` table or as a choice the text spells out.
+- **One word, two meanings.** A key `Body@control` is the text "Body" where the page says `data-say="control"`, as every
+  control's label does. It is looked up there even where its letters are another text's Czech ("Body" is Czech for points).
 - **The tables** are `catalogue/i18n/cs/texts/*.yaml`; the build derives from the code which algorithm
   or screen a text ships with (`scripts/lib/plate-texts.mjs`), and only the open one's table is loaded, before the
   page is shown; a comparison lab has a table of what the algorithms it runs say. The gate of the build refuses a plate whose tables weigh over `PLATE_TEXTS_MAX`. A text that data brings, and no

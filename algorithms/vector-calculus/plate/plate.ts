@@ -96,7 +96,7 @@ export const vectorCalculus: PlateCode = {
         }
       } else {
         loop = rawLoop === 'square' ? square(cx, cy, s) : { kind: 'circle', cx, cy, r: s };
-        rows.push({ label: 'Input', value: `seeded: a ${rawLoop === 'square' ? 'square' : 'circle'} about (${cx.toFixed(2)}, ${cy.toFixed(2)})` });
+        rows.push({ label: 'Input', value: `seeded: a ${rawLoop} about (${cx.toFixed(2)}, ${cy.toFixed(2)})` });
       }
       if (loop) {
         // the polygon's quadrature is spread thinner as its corners grow, so a reader's loop costs

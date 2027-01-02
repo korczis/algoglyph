@@ -34,6 +34,9 @@ const CODE = /\[(?:role|contenteditable)=|^(?=\S+-)(?:(?:(?:fill|stroke|text|bg|
 const text = (n) => (n?.type === 'Literal' && typeof n.value === 'string' ? n.value : null);
 const strip = (n) => (n && /^(TSAsExpression|TSNonNullExpression|ParenthesizedExpression|TSSatisfiesExpression)$/.test(n.type) ? strip(n.expression) : n);
 
+/** The words a control's own value may be, where its options say them: set for the file that is read (declared). */
+let optionsOf = () => null;
+
 /** What an expression can say: lists of parts, a string or null for a value the code fills in. */
 function says(node) {
   const n = strip(node);
@@ -50,13 +53,15 @@ function says(node) {
   if (n.type === 'BinaryExpression' && n.operator === '+') return cross(says(n.left), says(n.right));
   return [[null]];
 }
-/** A hole that can only be one of two words is those words. */
+/** A hole that can only be one of a few words is those words: a choice of the code, or the options of a control. */
 function choice(node) {
   const n = strip(node);
   if (n?.type === 'ConditionalExpression') {
     const both = [...choice(n.consequent), ...choice(n.alternate)];
     if (both.every((p) => p.every((x) => x !== null)) && both.length <= 4) return both;
   }
+  const options = optionsOf(n);
+  if (options) return options.map((v) => [v]);
   return text(n) !== null ? [[text(n)]] : [[null]];
 }
 const cross = (a, b) => (a.length * b.length > 16 ? a.map((p) => [...p, null]) : a.flatMap((p) => b.map((q) => [...p, ...q])));
@@ -109,6 +114,24 @@ function controlValues(body, file) {
   }
   return (node) => { const c = of(node); return c === NAMES_OF[file] ? undefined : c; };
 }
+/** The values of each select of a plate, as its options say them: key -> ['box', 'finite']. One that reads them from elsewhere has none. */
+function selects(body) {
+  const out = new Map();
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (node.type === 'ObjectExpression') {
+      const at = Object.fromEntries(node.properties.map((p) => [p.key?.name, strip(p.value)]));
+      if (text(at.kind) === 'select' && at.options?.type === 'ArrayExpression') {
+        const values = at.options.elements.map((o) => text(strip(strip(o)?.properties?.find((p) => p.key?.name === 'value')?.value)));
+        if (values.every((v) => v !== null)) out.set(text(at.key), values);
+      }
+    }
+    for (const k in node) if (k !== 'type') walk(node[k]);
+  };
+  walk(body);
+  return out;
+}
 /** The values a text is filled with, through its joined and nested parts. */
 function filled(node) {
   const n = strip(node);
@@ -155,7 +178,10 @@ function labelLists(body) {
   return lists;
 }
 
-/** The texts one source file declares; `raw` receives those that hold a control's own value. */
+/**
+ * The texts one source file declares. A control's own value in a text is an identifier of the code, so the
+ * text is said whole for each option of the control; `raw` receives those whose options cannot be read.
+ */
 export function declared(source, file = 'x.ts', raw = new Map()) {
   const found = new Set();
   let control = () => undefined;
@@ -258,7 +284,13 @@ export function declared(source, file = 'x.ts', raw = new Map()) {
   };
   const { program, errors } = parseSync(file, source);
   if (errors?.length) throw new Error(`${file}: ${errors[0].message}`);
-  if (/\bstr\(/.test(source)) control = controlValues(program.body, file);
+  optionsOf = () => null;
+  if (/\bstr\(/.test(source)) {
+    const of = controlValues(program.body, file);
+    const values = selects(program.body);
+    optionsOf = (n) => values.get(of(n)) ?? null;
+    control = (n) => (optionsOf(n) ? undefined : of(n));
+  }
   if (/\.map\(/.test(source)) lists = labelLists(program.body);
   walk(program.body, false);
   for (const n of reached(program.body)) put(n, true);

@@ -16,10 +16,6 @@ import { envelope } from '../../../src/plates/_shared/optics/screen';
 import { rgba } from '../../../src/plates/_shared/two-slit/draw';
 
 type Kind = 'slit' | 'grating' | 'circle' | 'rectangle';
-/** What the Input readout says of each, whole: another language inflects the word. */
-const SEEDED_LABELS: Record<Kind, string> = {
-  slit: 'seeded: slit', grating: 'seeded: grating', circle: 'seeded: circle', rectangle: 'seeded: rectangle',
-};
 
 /** The grid's side, in cells of the aperture plane (one cell is one micrometre). */
 export const G = 256;
@@ -199,9 +195,8 @@ export const farFieldDiffraction: PlateCode = {
           input = 'your data: none attached; attach a column t of transmissions, one per µm (the default slit is shown)';
         }
       } else {
-        const seeded = raw as Kind;
-        kind = seeded;
-        input = SEEDED_LABELS[seeded];
+        kind = raw as Kind;
+        input = `seeded: ${raw}`;
         if (kind === 'slit') ap = slits(G, 1, num(params, 'a'), 0, SLIT_HEIGHT);
         else if (kind === 'grating') {
           const a = num(params, 'ga');
