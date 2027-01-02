@@ -22,6 +22,7 @@ same:
   - "M"
   - "N"
   - "Stereo"
+  - "Tolerance"
 texts:
   "Ready": "Připraveno"
   "Running": "Běží"
@@ -87,6 +88,7 @@ texts:
   "Eccentricity": "Výstřednost"
   "Mean anomaly": "Střední anomálie"
   "Tol": "Tolerance"
+  "Rasters": "Rastry kanálů"
   "Wanted": "Požadovaný signál"
   "Entry": "Záznam"
   "Tamper": "Zásah"
