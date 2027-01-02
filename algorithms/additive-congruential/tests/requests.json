@@ -1,6 +1,6 @@
 {
   "requests": [
-    {"id":"one-number-asked-for","input":{"count":1,"seed":7},"refused":"2 to 65,536 numbers from a seed in 0 to 2^32 − 1"},
+    {"id":"one-number-asked-for","input":{"count":1,"seed":7},"refused":"2 to 65,536 numbers from a seed in 0 to 2^32 − 1","schema":"1 is below the minimum 2"},
     {"id":"two-numbers-have-no-correlation","input":{"count":2,"seed":7}}
   ],
   "lies": [

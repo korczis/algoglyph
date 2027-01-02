@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { CapabilityHost } from '../src/core/capability-host';
-import { asked, broken, derive, judgeRows, listed, matches, REFUSALS, refusalControls, refusalErrors, rowOf, thrown, UNNAMED, writeRefusals } from '../scripts/lib/refusals.mjs';
+import { asked, derive, judgeAnswer, judgeRows, listed, matches, REFUSALS, refusalControls, refusalErrors, rowOf, thrown, UNNAMED, writeRefusals } from '../scripts/lib/refusals.mjs';
 import type { AskedRequest } from '../scripts/lib/refusals.mjs';
 
 const lab = new CapabilityHost((await WebAssembly.instantiate(readFileSync('src/wasm/algoglyph_lab.wasm'), {})).instance.exports);
@@ -33,22 +33,38 @@ describe('a refusal of a contracted package', () => {
   it('names one the request really breaks, for every refused request the packages hold', () => {
     const wrong: string[] = [];
     let seen = 0;
-    for (const id of packages.filter((p) => !waiting.includes(p))) {
+    for (const id of packages) {
       const ids = idsOfContract(id), own = `algorithms/${id}/tests/requests.json`;
       const requests: AskedRequest[] = [...(json(`algorithms/${id}/cases.json`).refused ?? []),
         ...(existsSync(own) ? json(own).requests.filter((r: AskedRequest) => r.refused) : [])];
       for (const r of requests) {
-        const input = asked(r), breaks = broken(ids, input), e = ask(id, input);
-        // refused by the contract alone, by a script limit the contract does not have, or unreadable
-        if (!e || !breaks.length || ['unknown_field', 'operation_limit', 'script_error'].includes(e.reason)) continue;
         seen++;
-        const says = named(e.message);
-        if (!says.some((n) => breaks.includes(n))) wrong.push(`${id} ${r.id}: names ${says.join(', ') || 'nothing'}, breaks ${breaks.join(', ')}: ${e.message}`);
+        wrong.push(...judgeAnswer(r, ids, ask(id, asked(r)), waiting.includes(id)).map((w) => `${id} ${w}`));
       }
     }
     expect(wrong).toEqual([]);
-    expect(seen).toBeGreaterThan(200);
+    expect(seen).toBeGreaterThan(300);
   }, 120_000);
+
+  it('is the package\'s own: an answer, a crash, another precondition and another text are each an error', () => {
+    const ids = ['weighted-digraph', 'non-negative-costs'];
+    const input = { edges: [{ from: 'A', to: 'B', cost: -1 }], start: 'A', target: 'B' };
+    const e = (reason: string, message: string) => ({ reason, message });
+    const by = { id: 'r', input, validator: 'non-negative-costs' }, text = { id: 'r', input, refused: 'low' };
+    const names = (id: string) => e('refused_by_algorithm', `low [precondition ${id}: It holds.]`);
+    const first = (r: object, answer: ReturnType<typeof e> | null, waits = false) => judgeAnswer(r as AskedRequest, ids, answer, waits)[0];
+    expect([first(by, names('non-negative-costs')), first(text, names('weighted-digraph or non-negative-costs'))]).toEqual([undefined, undefined]);
+    expect(first(by, null)).toContain('the package answers it');
+    expect(first(by, e('script_error', 'Array index 0 out of bounds'))).toContain('the script crashes');
+    expect(first(by, names('weighted-digraph'))).toContain('names weighted-digraph, breaks non-negative-costs');
+    expect(first(text, e('refused_by_algorithm', 'low'))).toContain('names nothing');
+    expect(first(text, e('wrong_type', 'expected number [precondition non-negative-costs: It holds.]'))).toContain('the file states "low"');
+    expect(first({ ...text, schema: 'expected number' }, e('wrong_type', 'expected number [precondition non-negative-costs: It holds.]'))).toBeUndefined();
+    // a package on its way may name nothing yet, and still has to refuse
+    expect([first(by, e('wrong_type', 'm'), true), first(by, null, true)]).toEqual([undefined, 'r: the package answers it']);
+    // no precondition speaks of the operation limit
+    expect(first({ ...text, refused: 'too long' }, e('operation_limit', 'too long'))).toBeUndefined();
+  });
 
   it('names nothing for a field the request may not have', () => {
     const e = ask('dijkstra', { edges: [], start: 'A', target: 'A', colour: 1 })!;

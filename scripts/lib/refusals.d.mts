@@ -14,7 +14,11 @@ export function idsOf(text: string): string[];
 export function listed(root: string, file: string): string[];
 export function prune(root: string, file: string, stale: string[]): string[];
 export function namedNow(list: string[], have: Record<string, Row>, errors: string[]): string[];
-export function judgeRows(tree: { rows: Record<string, Row>; errors: string[] }, have: Record<string, Row>, unnamed: string[]): string[];
-export function refusalErrors(root: string): string[];
+export function judgeRows(tree: { rows: Record<string, Row>; errors: string[] }, have: Record<string, Row>, unnamed: string[], base?: string[] | null): string[];
+export function listAt(root: string, file: string, rev: string): string[] | null;
+export function addedTo(file: string, list: string[], base: string[] | null): string[];
+export interface Refusal { reason: string; message: string }
+export function judgeAnswer(request: AskedRequest & { validator?: string; schema?: string }, ids: string[], answer: Refusal | null, waits?: boolean): string[];
+export function refusalErrors(root: string, rev?: string | null): string[];
 export function writeRefusals(root: string): { rows: Record<string, Row>; pruned: string[]; errors: string[] };
 export function refusalControls(root: string): Control[];

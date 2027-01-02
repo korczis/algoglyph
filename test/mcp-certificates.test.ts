@@ -120,7 +120,12 @@ describe('A* with an estimate', () => {
       coordinates: { S: [0, 0], M: [1, 0], G: [2, 0], X: [-1, 0] } } }, params: { start: 'S', target: 'G', heuristic: 'euclidean' } };
     const a = JSON.parse(lab.call('algoglyph_graph_astar', req).text);
     expect([a.cost, a.expansions, certifyAstar(req, a).ok]).toEqual([2, 3, true]);
-    expect(certifyAstar(req, { ...a, expansions: 4, pushed: 5 }).reasons).toEqual(['4 expansions, outside 1 to 3']);
+    expect(certifyAstar(req, { ...a, expansions: 4, pushed: 4 }).reasons).toEqual(['4 expansions, outside 1 to 3']);
+    // what the request asked for, how it ended, and no more pushes than the start and the three edges give
+    for (const [lie, why] of [[{ pushed: 5 }, '5 pushes, and the start with the edges out of reached vertices are 4'], [{ start: 'M' }, 'the start is M, not S'],
+      [{ target: 'X' }, 'the target is X, not G'], [{ status: 'done' }, 'the status is done, not found']] as const) {
+      expect(certifyAstar(req, { ...a, ...lie }).reasons).toEqual([why]);
+    }
   });
 });
 

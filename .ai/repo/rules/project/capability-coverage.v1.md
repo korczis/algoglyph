@@ -38,7 +38,9 @@ cell missing and nobody could say how many (review 2026-12-10).
   registry names, by the same link: a Rhai `cell.origin.path`, a Rust `catalogue`. An entry whose
   plate does not call the tool lists it in `also_served`, so the link is checked from both sides. The
   last segment of a capability's id is never a link. A tool that names no entry has one line in
-  `config/tool-entry-reasons.txt` (`<capability>: <reason>`), printed on every run; a tool with
+  `config/tool-entry-reasons.txt` (`<capability>: <reason>`), printed on every run. The reason of
+  a tool that runs a whole lab is derived, with the count of the lab's entries that have no tool of
+  their own, and may not be written. A tool with
   neither, and a reason for a tool that names an entry or is not served, are refused.
 - **Every comparison lab can be called, or says why not** (issue #68, ADR 0038). A lab's `mcp` and
   `api` cells hold when a served capability's `cell.origin.lab` names it. Any other lab has one line

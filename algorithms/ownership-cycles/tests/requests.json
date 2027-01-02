@@ -1,6 +1,6 @@
 {
   "requests": [
-    {"id":"no-companies","input":{"edges":[],"vertices":0},"refused":"a graph has at least one vertex"},
+    {"id":"no-companies","input":{"edges":[],"vertices":0},"refused":"a graph has at least one vertex","schema":"0 is below the minimum 1"},
     {"id":"holding-outside-the-graph","input":{"edges":[[0,1]],"vertices":1},"refused":"an edge is [from, to] with both ends in 0 to vertices − 1"},
     {"id":"company-without-holdings-first","input":{"edges":[[1,2],[2,0]],"vertices":3}},
     {"id":"no-holdings","input":{"edges":[],"vertices":2}}

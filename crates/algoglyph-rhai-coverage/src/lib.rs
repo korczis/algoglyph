@@ -307,7 +307,8 @@ fn told(p: &Package, lie: &Value) -> Result<Value, String> {
 
 /// Measure one package: its source, its `cases.json` and its `tests/requests.json`, when it has
 /// them. The last holds what the first two cannot: `requests` ({ id, input }) whose result
-/// `check` must accept, or which the script must refuse in the words of `refused` (a long list is written with `repeat`); `lies`
+/// `check` must accept, or which the script must refuse in the words of `refused` (a long list is written with `repeat`;
+/// `schema`, what the tool says when its schema refuses first, is judged by test/refusals.test.ts); `lies`
 /// ({ id, input, set } or { id, input, output }), results `check` must not accept; and
 /// `unreachable` ({ line, why }), the text of a line no request can reach. One that is reached, or
 /// is not in the script, is refused.

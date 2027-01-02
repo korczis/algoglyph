@@ -13,6 +13,7 @@ import { ORACLES, preconditionFailures, RELATIONS } from '../../src/contract/reg
 import { capabilityOf } from './algo.mjs';
 import { leanProved, splitFrontMatter } from './catalogue.mjs';
 import { folderEntries, REGION_BEGIN } from './folders.mjs';
+import { missingOf } from './refused-requests.mjs';
 import { check, loadSchema } from './schema.mjs';
 
 export const SCHEMA = 'algoglyph.contract/v1';
@@ -184,6 +185,8 @@ export function compile(root, id, prior = null) {
       if (doc.refused !== undefined && !Array.isArray(doc.refused)) err(`${casesPath}: refused must be a list`);
       const declared = c.preconditions.map((p) => p.id);
       for (const r of Array.isArray(doc.refused) ? doc.refused : []) {
+        const gaps = missingOf(r);
+        if (gaps.length) { err(`${casesPath}: refused ${r?.id ?? 'request'} has no ${gaps.join(', ')}`); continue; }
         if (seen.has(r.id)) err(`${casesPath}: duplicate case ${r.id}`);
         seen.add(r.id);
         if (!declared.includes(r.validator)) err(`${casesPath}: refused ${r.id} names ${r.validator}, which the contract does not declare`);

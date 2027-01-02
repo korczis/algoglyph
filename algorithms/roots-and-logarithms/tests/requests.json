@@ -1,8 +1,8 @@
 {
   "requests": [
     {"id":"more-rungs-than-the-digits-carry","input":{"a":3,"digits":3,"iterations":6,"rungs":12,"steps":20},"refused":"2 to 3·digits rungs"},
-    {"id":"number-below-two","input":{"a":1,"digits":4,"iterations":6,"rungs":12,"steps":20},"refused":"a in 2 to 9 and 2 to 8 digits"},
-    {"id":"no-iterations","input":{"a":3,"digits":4,"iterations":0,"rungs":12,"steps":20},"refused":"1 to 30 iterations and 1 to 400 bisection steps"}
+    {"id":"number-below-two","input":{"a":1,"digits":4,"iterations":6,"rungs":12,"steps":20},"refused":"a in 2 to 9 and 2 to 8 digits","schema":"1 is below the minimum 2"},
+    {"id":"no-iterations","input":{"a":3,"digits":4,"iterations":0,"rungs":12,"steps":20},"refused":"1 to 30 iterations and 1 to 400 bisection steps","schema":"0 is below the minimum 1"}
   ],
   "lies": [
     {"id":"newton-ratio-invented","input":{"a":3,"digits":4,"iterations":6,"rungs":12,"steps":20},"set":{"/newton_ratio":2}},

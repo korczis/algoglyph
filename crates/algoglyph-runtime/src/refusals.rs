@@ -13,7 +13,8 @@
 //! its validators (`scripts/lib/refusals.mjs`, `npm run contract`); nobody types it. Where one
 //! `throw` guards two preconditions both are named, joined by `or`. Where the link is not known,
 //! or the request breaks no precondition (an unknown field, the operation limit), the message
-//! stays as it was: nothing is guessed.
+//! stays as it was: nothing is guessed. So does a crash of the script (`script_error`), which may
+//! be a defect of the script as well as of the request; the package must refuse such a request.
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
@@ -131,12 +132,12 @@ mod tests {
         assert_eq!((e.reason.as_str(), e.message.contains("precondition")), ("unknown_field", false));
     }
 
-    /// Every request a package's `cases.json` says must be refused: when the runtime refuses it, the
-    /// message names a precondition the contract declares; with one declared, the one of the case.
+    /// Every request a package's `cases.json` says must be refused is refused by the package itself,
+    /// never answered and never by a crash, and the message names the precondition of the case.
     #[test]
-    fn every_refused_request_of_the_cases_is_answered_with_a_declared_precondition() {
+    fn every_refused_request_of_the_cases_is_refused_with_its_precondition() {
         let r = Registry::builtin();
-        let (mut seen, mut unnamed) = (0, vec![]);
+        let (mut seen, mut wrong) = (0, vec![]);
         for (name, _) in crate::script::packages() {
             let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../algorithms").join(name);
             let Ok(text) = std::fs::read_to_string(dir.join("cases.json")) else { continue };
@@ -145,24 +146,22 @@ mod tests {
             let ids: Vec<&str> =
                 contract["declarations"]["contract"]["preconditions"].as_array().unwrap().iter().map(|p| p["id"].as_str().unwrap()).collect();
             // a package on its way (config/unnamed-preconditions.txt) has no row until npm run contract
-            if ids.len() > 1 && !rows().contains_key(*name) {
-                continue;
-            }
+            let waits = ids.len() > 1 && !rows().contains_key(*name);
             for c in cases["refused"].as_array().into_iter().flatten() {
-                let Err(e) = r.invoke(&format!("algoglyph.{name}"), &c["input"].to_string()) else { continue };
-                if !NAMED.contains(&e.reason.as_str()) {
-                    continue;
-                }
                 seen += 1;
-                let said = |id: &str| e.message.contains(&format!("[precondition {id}: ")) || e.message.contains(&format!(" or {id}: "));
-                let ok = if ids.len() == 1 { said(c["validator"].as_str().unwrap()) } else { ids.iter().any(|id| said(id)) };
-                if !ok {
-                    unnamed.push(format!("{name} {}: {}", c["id"], e.message));
+                let Err(e) = r.invoke(&format!("algoglyph.{name}"), &c["input"].to_string()) else {
+                    wrong.push(format!("{name} {}: answered", c["id"]));
+                    continue;
+                };
+                let by = c["validator"].as_str().unwrap();
+                let named = e.message.split_once("[precondition ").and_then(|(_, m)| m.split_once(": ")).is_some_and(|(ids, _)| ids.split(" or ").any(|id| id == by));
+                if !NAMED.contains(&e.reason.as_str()) || !(named || waits) {
+                    wrong.push(format!("{name} {}: {}: {}", c["id"], e.reason, e.message));
                 }
             }
         }
         assert!(seen > 50, "only {seen} refused requests were answered");
-        assert!(unnamed.is_empty(), "{unnamed:#?}");
+        assert!(wrong.is_empty(), "{wrong:#?}");
     }
 
     #[test]
@@ -192,7 +191,14 @@ mod tests {
         assert_eq!(say(Some(&row), &two(), thrown("both")), "both [precondition a or b: A holds. | B holds.]");
         assert_eq!(say(Some(&row), &two(), thrown("x is 3")), "x is 3 [precondition a: A holds.]");
         assert_eq!(say(Some(&row), &two(), refused("wrong_type", Some("x[2].y"), "m")), "m [precondition b: B holds.]");
-        for e in [thrown("neither"), thrown("a gone one"), thrown("new"), refused("out_of_range", Some("z"), "m"), refused("unknown_field", Some("x"), "m")] {
+        for e in [
+            thrown("neither"),
+            thrown("a gone one"),
+            thrown("new"),
+            refused("out_of_range", Some("z"), "m"),
+            refused("unknown_field", Some("x"), "m"),
+            refused("script_error", None, "m"),
+        ] {
             let m = e.message.clone();
             assert_eq!(say(Some(&row), &two(), e), m);
         }

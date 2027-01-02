@@ -3,7 +3,8 @@
 # A tool belongs to an entry when the registry says so: a Rhai package by its cell.origin.path, a
 # Rust capability by its `catalogue`. A similar name is no link. `node scripts/capability-matrix.mjs
 # --check` refuses a tool with neither an entry nor a line, and a line for a tool that names an
-# entry now or is no longer served.
+# entry now or is no longer served. A tool that runs a whole lab (cell.origin.lab) has no line: its
+# reason is derived with the count of entries that owe a tool of their own, so it is never stated here.
 algoglyph.contract: reads the compiled contract of any algorithm; it computes none itself
 algoglyph.workflow.search: lists the declared workflow steps and goals, a catalogue query and not an algorithm
 algoglyph.workflow.interpret: reads a sentence into an intent by word lists; the catalogue has no entry for it
@@ -12,8 +13,3 @@ algoglyph.workflow.run: runs a plan; each step it runs carries its own entry
 algoglyph.graph.import-csv: parses a table of edges, an input format and not an algorithm
 algoglyph.sources.list: lists the cited works, data of the catalogue itself
 algoglyph.sources.get: serves one cited work with its chapters, data of the catalogue itself
-algoglyph.lab.sorting: runs many entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool
-algoglyph.lab.graph-search: runs two entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool
-algoglyph.lab.shortest-paths: runs several entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool
-algoglyph.lab.strong-components: runs two entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool
-algoglyph.lab.union-find: runs several entries beside each other for the lab it names (cell.origin.lab); each entry has its own tool

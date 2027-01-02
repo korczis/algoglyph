@@ -3251,17 +3251,24 @@ export function estimateIsExact(req) {
  * straight line between its ends), A* expands every vertex v with g*(v) + h(v) < C* and none with
  * g*(v) + h(v) > C*. Without a path it expands exactly what can be reached. Which of the vertices at
  * equality are expanded depends on the order of ties: that is for `predict`, not for this checker.
+ * A vertex is expanded once, and each edge out of it pushes at most once, so the pushes are at most
+ * the start's own and the edges out of the vertices that can be reached.
  */
 export function certifyAstar(req, a) {
   const { reasons } = certifyShortestPath(req, a), h = estimateOf(req);
   const asked = req.params.heuristic ?? 'zero';
   if (a.heuristic !== asked) reasons.push(`the estimate is ${a.heuristic}, not ${asked}`);
+  for (const k of ['start', 'target']) if (a[k] !== req.params[k]) reasons.push(`the ${k} is ${a[k]}, not ${req.params[k]}`);
   const g = bellmanFord(req.input.graph.edges, req.params.start), best = g.get(req.params.target);
+  const status = best === Infinity ? 'no_path' : 'found';
+  if (a.status !== status) reasons.push(`the status is ${a.status}, not ${status}`);
   const reached = [...g].filter(([, d]) => d !== Infinity), f = reached.map(([v, d]) => d + h(v)), slack = 1e-9 * (1 + Math.abs(best));
   const [least, most] = best === Infinity ? [reached.length, reached.length]
     : [Math.max(1, f.filter((x) => x < best - slack).length), f.filter((x) => x <= best + slack).length];
   if (!(a.expansions >= least && a.expansions <= most)) reasons.push(`${a.expansions} expansions, outside ${least} to ${most}`);
   const popped = a.expansions + a.stale_skipped;
+  const most_pushed = 1 + req.input.graph.edges.filter((e) => g.get(e.from) !== Infinity).length;
+  if (!(a.pushed <= most_pushed)) reasons.push(`${a.pushed} pushes, and the start with the edges out of reached vertices are ${most_pushed}`);
   if (!(a.stale_skipped >= 0 && (best === Infinity ? a.pushed === popped : a.pushed >= popped))) reasons.push(`${a.pushed} pushes do not cover ${popped} pops`);
   return { ok: !reasons.length, reasons };
 }
@@ -3293,6 +3300,10 @@ CERTIFIED.algoglyph_graph_astar = {
     'no expansion': { ...a, expansions: 0 },
     'more vertices expanded than can be reached': { ...a, expansions: vertices(req.input.graph.edges).length + 1, pushed: a.pushed + vertices(req.input.graph.edges).length + 1 },
     'fewer pushes than pops': { ...a, pushed: a.expansions + a.stale_skipped - 1 },
+    'another start': { ...a, start: a.target === a.start ? `${a.start}'` : a.target },
+    'another target': { ...a, target: a.target === a.start ? `${a.target}'` : a.start },
+    'a status nobody defined': { ...a, status: 'done' },
+    'more pushes than the edges give': { ...a, pushed: 2 + req.input.graph.edges.length, ...(a.status === 'no_path' ? { stale_skipped: 2 + req.input.graph.edges.length - a.expansions } : {}) },
     'the estimate renamed': { ...a, heuristic: a.heuristic === 'zero' ? 'euclidean' : 'zero' },
   }),
 };

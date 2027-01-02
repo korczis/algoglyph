@@ -1,4 +1,34 @@
 {
+ "adsb-cpr": {
+  "fields": {
+   "even": "two-whole-position-reports",
+   "odd": "two-whole-position-reports",
+   "newest_odd": "newest-odd-yes-or-no"
+  },
+  "throws": {
+   "the two reports are of different aircraft": [
+    "one-aircraft-even-then-odd"
+   ],
+   "the two reports fit no latitude": [
+    "one-count-of-longitude-zones"
+   ],
+   "the two reports lie across a change of longitude zones": [
+    "one-count-of-longitude-zones"
+   ],
+   "a report is 28 hexadecimal digits": [
+    "two-whole-position-reports"
+   ],
+   "a report's parity does not hold": [
+    "two-whole-position-reports"
+   ],
+   "a frame is no airborne position report": [
+    "two-whole-position-reports"
+   ],
+   "the first report is the even one and the second the odd": [
+    "one-aircraft-even-then-odd"
+   ]
+  }
+ },
  "alias-method": {
   "fields": {
    "weights": "weights-of-a-die",

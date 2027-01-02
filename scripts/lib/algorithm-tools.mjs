@@ -132,14 +132,31 @@ export function judgeFolders(folders, tools, reasons) {
 }
 
 /**
+ * The reason of each tool that runs a whole lab: derived, never written, because how many of the
+ * lab's entries can be called alone changes with the registry. It names the count still owed.
+ * @param {object[]} capabilities the registry
+ * @param {(lab: string) => string[]} entriesOf the live entries of a lab
+ * @returns {Map<string, string>} capability -> reason
+ */
+export function labReasons(capabilities, entriesOf) {
+  const served = new Set(capabilities.flatMap((c) => toolTargets(c).map((t) => t.id)));
+  return new Map(capabilities.filter((c) => c.cell?.origin?.lab && !toolTargets(c).length).map((c) => {
+    const all = entriesOf(c.cell.origin.lab), own = all.filter((id) => served.has(id)).length;
+    return [c.id, `runs every live entry of the lab ${c.cell.origin.lab} beside the others (cell.origin.lab); with a tool of its own: ${own} of ${all.length}, owed: ${all.length - own}`];
+  }));
+}
+
+/**
  * What is wrong with the tools' side of the link: a tool that names an entry the catalogue does not
  * have, a tool that names none and has no written reason, and a reason that no longer applies.
  * @param {object[]} capabilities the registry
  * @param {Set<string>} entries the ids of the catalogue
- * @param {Map<string, string>} reasons capability -> why it belongs to no entry
+ * @param {Map<string, string>} written capability -> why it belongs to no entry, as the file says
+ * @param {Map<string, string>} derived the same of the labs' tools, which the file may not restate
  */
-export function judgeTools(capabilities, entries, reasons) {
-  const out = [];
+export function judgeTools(capabilities, entries, written, derived = new Map()) {
+  const out = [...written.keys()].filter((id) => derived.has(id)).map((id) => `stale reason for ${id}: it runs a lab, and its reason is derived`);
+  const reasons = new Map([...written, ...derived]);
   const served = new Map(capabilities.map((c) => [c.id, toolTargets(c).map((t) => t.id)]));
   for (const [id, of] of served) {
     for (const e of of) if (!entries.has(e)) out.push(`${id} names the entry ${e}, which the catalogue does not have`);
