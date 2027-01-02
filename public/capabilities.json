@@ -52267,9 +52267,11 @@
       "title": "CSV → graph"
     },
     {
-      "catalogue": [],
+      "catalogue": [
+        "dijkstra"
+      ],
       "cell": {
-        "contract_digest": "sha256:8fd1251aab7011e4ae9bba54685080174593f3af52592db6708e03ffcd7c892b",
+        "contract_digest": "sha256:f9935cb0aaa5dc87dc9095bf51be0612cdf1b7018ecb81559e90f909402bb31f",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -52985,9 +52987,11 @@
       "title": "Dijkstra"
     },
     {
-      "catalogue": [],
+      "catalogue": [
+        "a-star-search"
+      ],
       "cell": {
-        "contract_digest": "sha256:220e6ac70699e3367379265c639d24dbb2bf3fce6d49c64e5b9ecc1243b469db",
+        "contract_digest": "sha256:231ce3f7137d891118126c02448237df795dd399305d686ea73b4440ed8eaadf",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",

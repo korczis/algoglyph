@@ -25,7 +25,7 @@ node scripts/algo.mjs complete
 node scripts/algo.mjs complete --negative-control
 
 step "algorithm contracts (registry ids, derived README, cases, Lean, contract.json; planted defects refused)"
-node scripts/contract.mjs
+node scripts/contract.mjs --base "$(git merge-base HEAD origin/main)"
 node scripts/contract.mjs --negative-control
 
 step "algorithm inventory and migration ledger (derived, fresh; planted defects refused)"

@@ -228,7 +228,6 @@ texts:
   a generator its header names: generátor uvedený v jeho hlavičce
   capabilities.json lists {0} in the catalogue of {1}: capabilities.json uvádí {0} v katalogu {1}
   the package {0} names the entry {1} in meta(): balíček {0} uvádí záznam {1} v meta()
-  the capability id {0} names the entry {1}: id schopnosti {0} uvádí záznam {1}
   the catalogue entry names {0}: záznam katalogu uvádí {0}
   the README beside the plate's Rhai package: README vedle balíčku Rhai této tabule
   the plate's catalogue entry: záznam tabule v katalogu

@@ -36,6 +36,7 @@ use rhai::{CallFnOptions, Dynamic, Engine, EvalAltResult, Scope, AST};
 use serde_json::{json, Map, Value};
 
 use crate::cell;
+use crate::refusals;
 use crate::{Capability, Descriptor, Example, InvokeError, MAX_REQUEST_BYTES};
 
 /// The file a package is, inside its directory.
@@ -730,7 +731,7 @@ impl Capability for Packaged {
     }
 
     fn invoke(&self, input: &str) -> Result<Value, InvokeError> {
-        self.load().invoke(input)
+        self.load().invoke(input).map_err(|e| refusals::name_precondition(self.name, e))
     }
 
     fn origin(&self) -> Value {

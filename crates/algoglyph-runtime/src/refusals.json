@@ -1,0 +1,848 @@
+{
+ "alias-method": {
+  "fields": {
+   "weights": "weights-of-a-die",
+   "uniforms": "uniforms-below-one"
+  },
+  "throws": {
+   "the weights add up to nothing": [
+    "weights-of-a-die"
+   ]
+  }
+ },
+ "allpass-filter": {
+  "fields": {
+   "samples": "samples-to-pass",
+   "gain": "gain-below-one-and-a-line",
+   "delay": "gain-below-one-and-a-line"
+  }
+ },
+ "allpass-phaser": {
+  "fields": {
+   "samples": "sound-to-phase",
+   "stages": "stages-and-mix-of-the-chain",
+   "low": "gain-that-sweeps",
+   "high": "gain-that-sweeps",
+   "period": "gain-that-sweeps",
+   "mix": "stages-and-mix-of-the-chain"
+  }
+ },
+ "am-envelope-detector": {
+  "fields": {
+   "i": "iq-in-pairs",
+   "q": "iq-in-pairs",
+   "average": "average-in-samples"
+  },
+  "throws": {
+   "every sample needs its in-phase and its quadrature part": [
+    "iq-in-pairs"
+   ]
+  }
+ },
+ "bayes-update": {
+  "fields": {
+   "a": "beta-prior-and-grid",
+   "b": "beta-prior-and-grid",
+   "cells": "beta-prior-and-grid",
+   "observations": "observations-are-bits"
+  },
+  "throws": {
+   "an observation is 0 or 1": [
+    "observations-are-bits"
+   ]
+  }
+ },
+ "bilinear-transform": {
+  "fields": {
+   "above": "analog-fraction",
+   "below": "analog-fraction",
+   "pull": "pull-of-the-match"
+  },
+  "throws": {
+   "the polynomial above must not be longer than the one below": [
+    "analog-fraction"
+   ]
+  }
+ },
+ "bin-packing": {
+  "fields": {
+   "capacity": "capacity-in-range",
+   "sizes": "sizes-fit-a-bin"
+  },
+  "throws": {
+   "every size is an integer from 1 to the capacity": [
+    "sizes-fit-a-bin"
+   ]
+  }
+ },
+ "binary-search": {
+  "fields": {
+   "keys": "keys-are-integers",
+   "key": "keys-are-integers"
+  },
+  "throws": {
+   "the keys are not in ascending order": [
+    "sorted-ascending"
+   ]
+  }
+ },
+ "butterworth-filter": {
+  "fields": {
+   "samples": "samples-to-filter",
+   "sample_rate": "cutoff-below-half-the-rate",
+   "cutoff": "cutoff-below-half-the-rate",
+   "order": "one-to-eight-poles",
+   "highpass": "samples-to-filter"
+  },
+  "throws": {
+   "there are no samples": [
+    "samples-to-filter"
+   ],
+   "the cut-off must lie from 0.001 to 0.499 of the sample rate": [
+    "cutoff-below-half-the-rate"
+   ]
+  }
+ },
+ "chebyshev-filter": {
+  "fields": {
+   "samples": "samples-to-ripple",
+   "sample_rate": "edge-below-half-the-rate",
+   "cutoff": "edge-below-half-the-rate",
+   "order": "one-to-eight-rippled-poles",
+   "ripple": "ripple-in-decibels",
+   "highpass": "samples-to-ripple"
+  },
+  "throws": {
+   "there are no samples": [
+    "samples-to-ripple"
+   ],
+   "the cut-off must lie from 0.001 to 0.499 of the sample rate": [
+    "edge-below-half-the-rate"
+   ]
+  }
+ },
+ "cic-decimator": {
+  "fields": {
+   "samples": "whole-samples-that-fit",
+   "down": "sizes-and-gain",
+   "stages": "sizes-and-gain",
+   "delay": "sizes-and-gain",
+   "bits": "whole-samples-that-fit"
+  },
+  "throws": {
+   "there are no samples": [
+    "whole-samples-that-fit"
+   ],
+   "a sample does not fit the register": [
+    "whole-samples-that-fit"
+   ],
+   "the gain is above 2^40": [
+    "sizes-and-gain"
+   ],
+   "the gain times the largest sample is not below 2^62": [
+    "sizes-and-gain"
+   ]
+  }
+ },
+ "civil-days": {
+  "fields": {
+   "year": "civil-date-in-range",
+   "month": "civil-date-in-range",
+   "day": "civil-date-in-range"
+  },
+  "throws": {
+   "${}-${} has ${} days, not ${}": [
+    "civil-date-exists"
+   ]
+  }
+ },
+ "comb-filter": {
+  "fields": {
+   "samples": "samples-to-comb",
+   "forward": "two-gains-and-a-line",
+   "back": "two-gains-and-a-line",
+   "delay": "two-gains-and-a-line"
+  }
+ },
+ "de-emphasis": {
+  "fields": {
+   "samples": "samples-to-emphasise",
+   "sample_rate": "rate-and-time-constant",
+   "tau": "rate-and-time-constant",
+   "boost": "samples-to-emphasise"
+  },
+  "throws": {
+   "there are no samples": [
+    "samples-to-emphasise"
+   ]
+  }
+ },
+ "digital-pll": {
+  "fields": {
+   "i": "tone-in-pairs",
+   "q": "tone-in-pairs",
+   "sample_rate": "start-within-the-band",
+   "kp": "gains-that-hold",
+   "ki": "gains-that-hold",
+   "start": "start-within-the-band"
+  },
+  "throws": {
+   "every sample needs its in-phase and its quadrature part": [
+    "tone-in-pairs"
+   ],
+   "the loop is unstable with these gains": [
+    "gains-that-hold"
+   ],
+   "the start must lie within half of the sample rate": [
+    "start-within-the-band"
+   ]
+  }
+ },
+ "dijkstra": {
+  "fields": {
+   "edges": "weighted-digraph",
+   "start": "weighted-digraph",
+   "target": "weighted-digraph"
+  },
+  "throws": {
+   "a graph needs at least one edge": [
+    "weighted-digraph"
+   ],
+   "an edge is { from, to, cost } with from and to non-empty vertex names": [
+    "weighted-digraph"
+   ],
+   "an edge cost is a number": [
+    "weighted-digraph"
+   ],
+   "an edge cost lies in 0 to 1,000,000,000: Dijkstra's algorithm needs no negative cost": [
+    "non-negative-costs"
+   ],
+   "the graph has no vertex '${}'": [
+    "endpoints-are-vertices"
+   ]
+  }
+ },
+ "direct-digital-synthesis": {
+  "fields": {
+   "accumulator_bits": "register-and-table-widths",
+   "table_bits": "register-and-table-widths",
+   "output_bits": "register-and-table-widths",
+   "tuning_word": "word-below-half-the-range",
+   "sample_rate": "word-below-half-the-range",
+   "samples": "word-below-half-the-range"
+  },
+  "throws": {
+   "the table cannot have more address bits than the register has bits": [
+    "register-and-table-widths"
+   ],
+   "the tuning word must lie below half of the register's range": [
+    "word-below-half-the-range"
+   ]
+  }
+ },
+ "dynamic-range-compressor": {
+  "fields": {
+   "samples": "samples-of-a-sound",
+   "threshold": "curve-and-shares",
+   "ratio": "curve-and-shares",
+   "attack": "curve-and-shares",
+   "release": "curve-and-shares"
+  }
+ },
+ "dynamic-time-warping": {
+  "fields": {
+   "a": "two-bounded-series",
+   "b": "two-bounded-series",
+   "band": "band-admits-a-path"
+  },
+  "throws": {
+   "each series needs at least two values": [
+    "two-bounded-series"
+   ],
+   "a value of a lies outside ±1e6": [
+    "two-bounded-series"
+   ],
+   "a value of b lies outside ±1e6": [
+    "two-bounded-series"
+   ],
+   "the band leaves no path from the first pair to the last; widen it": [
+    "band-admits-a-path"
+   ]
+  }
+ },
+ "evenly-spaced-lines": {
+  "fields": {
+   "lines": "lines-in-order",
+   "tolerance": "tolerance-in-hertz",
+   "rasters": "rasters-four-tolerances-wide"
+  },
+  "throws": {
+   "lines must be at most 42 whole numbers within ±1e10, lowest first, no two alike and none of them -0": [
+    "lines-in-order"
+   ],
+   "tolerance must be a whole number from 1 to 1e6": [
+    "tolerance-in-hertz"
+   ],
+   "rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10": [
+    "rasters-four-tolerances-wide"
+   ]
+  }
+ },
+ "farrow-interpolator": {
+  "fields": {
+   "samples": "signal-to-delay",
+   "delays": "delay-for-every-sample"
+  },
+  "throws": {
+   "there are no samples": [
+    "signal-to-delay"
+   ],
+   "every sample needs a delay of its own": [
+    "delay-for-every-sample"
+   ],
+   "a delay lies between 1 and 2048 samples": [
+    "delay-for-every-sample"
+   ]
+  }
+ },
+ "flanger-chorus": {
+  "fields": {
+   "samples": "sound-to-flange",
+   "delay": "delay-that-sweeps",
+   "sweep": "delay-that-sweeps",
+   "period": "delay-that-sweeps",
+   "mix": "mix-and-feedback-of-the-copy",
+   "feedback": "mix-and-feedback-of-the-copy"
+  }
+ },
+ "geofence-margin": {
+  "fields": {
+   "shape": "geofence-shape-in-domain",
+   "geometry": "geofence-shape-in-domain",
+   "size_m": "geofence-request-in-range",
+   "point": "geofence-request-in-range",
+   "hysteresis_m": "geofence-request-in-range",
+   "accuracy_m": "geofence-request-in-range"
+  },
+  "throws": {
+   "a position is [latitude, longitude], within ±90° and ±180° in degrees times 10^7": [
+    "geofence-request-in-range",
+    "geofence-shape-in-domain"
+   ],
+   "a circle and a corridor take one list of positions, a polygon at least its outline": [
+    "geofence-shape-in-domain"
+   ],
+   "a polygon has no size_m; give 0": [
+    "geofence-request-in-range"
+   ],
+   "a list has at most 512 positions": [
+    "geofence-shape-in-domain"
+   ],
+   "a circle has one centre, a path at least 2 distinct points and a ring at least 3": [
+    "geofence-shape-in-domain"
+   ],
+   "the shape touches a pole, where the planar frames do not hold": [
+    "geofence-shape-in-domain"
+   ],
+   "the shape spans the antimeridian, where the planar frames do not hold": [
+    "geofence-shape-in-domain"
+   ]
+  }
+ },
+ "gibbs-sampling": {
+  "fields": {
+   "table": "table-of-weights",
+   "row": "begins-on-a-weight",
+   "col": "begins-on-a-weight",
+   "uniforms": "one-number-a-draw"
+  },
+  "throws": {
+   "every row must have as many columns as the first": [
+    "table-of-weights"
+   ],
+   "the walk must start on a cell with a weight above 0": [
+    "begins-on-a-weight"
+   ]
+  }
+ },
+ "goertzel-algorithm": {
+  "fields": {
+   "samples": "block-of-samples",
+   "sample_rate": "frequency-below-nyquist",
+   "frequency": "frequency-below-nyquist"
+  },
+  "throws": {
+   "the block needs at least two samples": [
+    "block-of-samples"
+   ],
+   "the frequency must lie below half the sample rate": [
+    "frequency-below-nyquist"
+   ],
+   "a sample lies outside ±1e6": [
+    "block-of-samples"
+   ]
+  }
+ },
+ "halfband-decimation": {
+  "fields": {
+   "samples": "a-signal-to-halve",
+   "side": "one-side-of-the-filter"
+  },
+  "throws": {
+   "the signal and the side each need at least one value": [
+    "a-signal-to-halve",
+    "one-side-of-the-filter"
+   ]
+  }
+ },
+ "horner-evaluation": {
+  "fields": {
+   "coefficients": "polynomial-is-integers",
+   "points": "polynomial-is-integers"
+  },
+  "throws": {
+   "one to 17 coefficients and at least one point": [
+    "polynomial-is-integers"
+   ],
+   "every coefficient is an integer": [
+    "polynomial-is-integers"
+   ],
+   "the coefficients' sum of magnitudes passes 2^53": [
+    "polynomial-is-integers"
+   ],
+   "every point is an integer": [
+    "polynomial-is-integers"
+   ],
+   "a value would pass 2^53": [
+    "values-stay-exact"
+   ]
+  }
+ },
+ "importance-sampling": {
+  "fields": {
+   "values": "values-target-proposal",
+   "target": "values-target-proposal",
+   "proposal": "values-target-proposal",
+   "uniforms": "a-number-for-each-draw"
+  },
+  "throws": {
+   "values, target and proposal are not of one length": [
+    "values-target-proposal"
+   ],
+   "the weights add up to nothing": [
+    "values-target-proposal"
+   ],
+   "an entry of the target can never be drawn": [
+    "values-target-proposal"
+   ],
+   "nothing is drawn": [
+    "a-number-for-each-draw"
+   ]
+  }
+ },
+ "interval-cover": {
+  "fields": {
+   "lo": "window-in-range",
+   "hi": "window-in-range",
+   "intervals": "intervals-well-formed"
+  },
+  "throws": {
+   "the window [${}, ${}] is empty: lo must be less than hi": [
+    "window-in-range"
+   ],
+   "an interval is [a, b], two integers": [
+    "intervals-well-formed"
+   ],
+   "the interval [${}, ${}] ends before it starts": [
+    "intervals-well-formed"
+   ]
+  }
+ },
+ "inverse-transform-sampling": {
+  "fields": {
+   "edges": "edges-and-bar-weights",
+   "weights": "edges-and-bar-weights",
+   "uniforms": "numbers-to-invert"
+  },
+  "throws": {
+   "the weights add up to nothing": [
+    "edges-and-bar-weights"
+   ]
+  }
+ },
+ "lms-adaptive-filter": {
+  "fields": {
+   "samples": "samples-and-wanted",
+   "wanted": "samples-and-wanted",
+   "taps": "taps-and-rate",
+   "rate": "taps-and-rate",
+   "normalised": "taps-and-rate"
+  },
+  "throws": {
+   "one value is wanted for every sample": [
+    "samples-and-wanted"
+   ],
+   "the weights run away; take a smaller rate": []
+  }
+ },
+ "matched-filter": {
+  "fields": {
+   "samples": "pulse-inside-signal",
+   "pulse": "pulse-inside-signal"
+  },
+  "throws": {
+   "the pulse is longer than the signal": [
+    "pulse-inside-signal"
+   ],
+   "the pulse has no energy": [
+    "pulse-with-energy"
+   ]
+  }
+ },
+ "metropolis-hastings": {
+  "fields": {
+   "weights": "weights-around-the-ring",
+   "right": "chance-of-the-right",
+   "start": "weights-around-the-ring",
+   "uniforms": "two-numbers-a-step"
+  },
+  "throws": {
+   "the walk must start on a state with a weight above 0": [
+    "weights-around-the-ring"
+   ]
+  }
+ },
+ "modulation-and-demodulation": {
+  "fields": {
+   "bits_per_axis": "message-in-whole-symbols",
+   "bits": "message-in-whole-symbols",
+   "push_i": "push-within-the-plane",
+   "push_q": "push-within-the-plane"
+  },
+  "throws": {
+   "the message must fill whole symbols of two times bits_per_axis bits": [
+    "message-in-whole-symbols"
+   ],
+   "a bit is 0 or 1": [
+    "message-in-whole-symbols"
+   ]
+  }
+ },
+ "moog-ladder-filter": {
+  "fields": {
+   "samples": "sound-into-the-ladder",
+   "sample_rate": "cutoffs-below-half-the-rate",
+   "cutoffs": "cutoffs-below-half-the-rate",
+   "resonance": "resonance-up-to-four"
+  },
+  "throws": {
+   "there are no samples": [
+    "sound-into-the-ladder"
+   ],
+   "cutoffs must hold one value, or one for each sample": [
+    "cutoffs-below-half-the-rate"
+   ],
+   "every cut-off must lie from 0.001 to 0.499 of the sample rate": [
+    "cutoffs-below-half-the-rate"
+   ]
+  }
+ },
+ "nlms-adaptive-filter": {
+  "fields": {
+   "samples": "as-many-wanted",
+   "wanted": "as-many-wanted",
+   "taps": "taps-rate-and-small",
+   "rate": "taps-rate-and-small",
+   "small": "taps-rate-and-small"
+  },
+  "throws": {
+   "one value is wanted for every sample": [
+    "as-many-wanted"
+   ]
+  }
+ },
+ "one-euro-filter": {
+  "fields": {
+   "min_cutoff": "one-euro-parameters",
+   "beta": "one-euro-parameters",
+   "d_cutoff": "one-euro-parameters",
+   "t_ms": "one-euro-recording",
+   "channels": "one-euro-recording",
+   "missing": "one-euro-recording"
+  },
+  "throws": {
+   "missing names ${}, which is not a [channel, sample] of the recording": [
+    "one-euro-recording"
+   ],
+   "a recording needs at least one sample of one channel": [
+    "one-euro-recording"
+   ],
+   "a channel has ${} values for ${} times": [
+    "one-euro-recording"
+   ],
+   "the value ${} does not fit a 32-bit float": [
+    "one-euro-recording"
+   ],
+   "the time ${} ms lies beyond 1e15 ms": [
+    "one-euro-recording"
+   ],
+   "time advances by ${} ms; at least 0.0005, or not at all": [
+    "one-euro-recording"
+   ]
+  }
+ },
+ "overlap-add-convolution": {
+  "fields": {
+   "samples": "samples-to-convolve",
+   "taps": "taps-with-room-in-the-transform",
+   "size": "taps-with-room-in-the-transform"
+  },
+  "throws": {
+   "the length of the transform must be a power of two": [
+    "taps-with-room-in-the-transform"
+   ],
+   "the transform must be at least twice as long as the filter": [
+    "taps-with-room-in-the-transform"
+   ]
+  }
+ },
+ "poisson-grid": {
+  "fields": {
+   "cells": "grid-and-solver-in-range",
+   "charges": "charges-inside-the-box",
+   "electrodes": "electrodes-in-range",
+   "tol": "grid-and-solver-in-range",
+   "max_iterations": "grid-and-solver-in-range"
+  },
+  "throws": {
+   "an electrode's potential lies outside ±1e6": [
+    "electrodes-in-range"
+   ],
+   "a charge sits on the box's edge or outside it; i and j run from 1 to cells − 1": [
+    "charges-inside-the-box"
+   ],
+   "a charge lies outside ±1e6": [
+    "charges-inside-the-box"
+   ]
+  }
+ },
+ "polyphase-resampler": {
+  "fields": {
+   "samples": "signal-and-filter",
+   "up": "whole-ratio",
+   "down": "whole-ratio",
+   "filter": "signal-and-filter"
+  },
+  "throws": {
+   "the signal and the filter each need at least one value": [
+    "signal-and-filter"
+   ],
+   "more than 4096 values would come out": [
+    "whole-ratio"
+   ]
+  }
+ },
+ "raised-cosine-pulse-shaping": {
+  "fields": {
+   "symbols": "symbols-to-send",
+   "per_symbol": "pulse-to-send-with",
+   "reach": "pulse-to-send-with",
+   "rolloff": "pulse-to-send-with"
+  },
+  "throws": {
+   "there are no symbols": [
+    "symbols-to-send"
+   ]
+  }
+ },
+ "ray-casting-bvh": {
+  "fields": {
+   "triangles": "bvh-triangles-on-the-grid",
+   "rays": "bvh-rays-have-a-direction",
+   "split": "bvh-split-and-leaf",
+   "leaf": "bvh-split-and-leaf"
+  },
+  "throws": {
+   "${} is ${} whole numbers": [
+    "bvh-triangles-on-the-grid",
+    "bvh-rays-have-a-direction"
+   ],
+   "a ray is 6 whole numbers": [
+    "bvh-rays-have-a-direction"
+   ],
+   "a triangle is 9 whole numbers": [
+    "bvh-triangles-on-the-grid"
+   ],
+   "a coordinate is a whole number of at most 100 in size": [
+    "bvh-triangles-on-the-grid",
+    "bvh-rays-have-a-direction"
+   ],
+   "at least one triangle": [
+    "bvh-triangles-on-the-grid"
+   ],
+   "a ray needs a direction": [
+    "bvh-rays-have-a-direction"
+   ]
+  }
+ },
+ "rds-block-sync": {
+  "fields": {
+   "bits": "stream-of-bits",
+   "repair": "repair-up-to-five"
+  },
+  "throws": {
+   "the stream holds something else than 0 and 1": [
+    "stream-of-bits"
+   ]
+  }
+ },
+ "rejection-sampling": {
+  "fields": {
+   "heights": "curve-inside-the-box",
+   "bound": "curve-inside-the-box",
+   "low": "ends-of-the-box",
+   "high": "ends-of-the-box",
+   "uniforms": "two-numbers-a-try"
+  },
+  "throws": {
+   "the curve rises above the bound": [
+    "curve-inside-the-box"
+   ],
+   "there is nothing under the curve": [
+    "curve-inside-the-box"
+   ]
+  }
+ },
+ "running-median-filter": {
+  "fields": {
+   "samples": "samples-to-smooth",
+   "width": "odd-width"
+  },
+  "throws": {
+   "there are no samples": [
+    "samples-to-smooth"
+   ],
+   "the window needs an odd width, or it has no middle": [
+    "odd-width"
+   ]
+  }
+ },
+ "savitzky-golay": {
+  "fields": {
+   "samples": "samples-that-fill-a-window",
+   "half": "samples-that-fill-a-window",
+   "degree": "degree-below-the-width"
+  },
+  "throws": {
+   "the window is wider than the signal": [
+    "samples-that-fill-a-window"
+   ],
+   "a polynomial of that degree goes through any so few samples": [
+    "degree-below-the-width"
+   ]
+  }
+ },
+ "schroeder-reverb": {
+  "fields": {
+   "samples": "dry-sound",
+   "combs": "delays-of-the-hall",
+   "allpasses": "delays-of-the-hall",
+   "decay": "decay-and-reverb-gain",
+   "gain": "decay-and-reverb-gain"
+  }
+ },
+ "spectral-subtraction": {
+  "fields": {
+   "samples": "samples-with-a-quiet-start",
+   "frame": "frame-and-what-is-taken",
+   "quiet": "samples-with-a-quiet-start",
+   "over": "frame-and-what-is-taken",
+   "floor": "frame-and-what-is-taken"
+  },
+  "throws": {
+   "the length of a frame must be a power of two, 4 or more": [
+    "frame-and-what-is-taken"
+   ],
+   "the quiet part must hold a whole frame and lie within the signal": [
+    "samples-with-a-quiet-start"
+   ]
+  }
+ },
+ "state-variable-filter": {
+  "fields": {
+   "samples": "sound-to-split",
+   "pulls": "pulls-and-damping",
+   "damping": "pulls-and-damping"
+  }
+ },
+ "tpdf-dither": {
+  "fields": {
+   "samples": "samples-within-a-million-steps",
+   "step": "steps-to-round-to",
+   "kind": "steps-to-round-to",
+   "uniforms": "two-numbers-a-sample"
+  },
+  "throws": {
+   "there are no samples": [
+    "samples-within-a-million-steps"
+   ],
+   "a step must be higher than nought": [
+    "steps-to-round-to"
+   ],
+   "every sample needs two numbers": [
+    "two-numbers-a-sample"
+   ],
+   "the dither is none, even or triangle": [
+    "steps-to-round-to"
+   ]
+  }
+ },
+ "welch-psd": {
+  "fields": {
+   "samples": "signal-of-a-segment",
+   "rate": "signal-of-a-segment",
+   "segment": "segment-hop-and-window",
+   "hop": "segment-hop-and-window",
+   "window": "segment-hop-and-window"
+  },
+  "throws": {
+   "the signal is shorter than one segment": [
+    "signal-of-a-segment"
+   ]
+  }
+ },
+ "wiener-filter": {
+  "fields": {
+   "samples": "signal-and-wanted",
+   "wanted": "signal-and-wanted",
+   "taps": "taps-to-weigh"
+  },
+  "throws": {
+   "one value is wanted for every sample": [
+    "signal-and-wanted"
+   ],
+   "the samples are silent; no weights can make anything of them": [
+    "signal-and-wanted"
+   ],
+   "the samples are too predictable for so many weights; take fewer": []
+  }
+ },
+ "zero-phase-filtfilt": {
+  "fields": {
+   "samples": "recording-to-filter",
+   "sections": "sections-that-settle",
+   "settled": "recording-to-filter"
+  },
+  "throws": {
+   "there are no samples": [
+    "recording-to-filter"
+   ],
+   "a section has five numbers: b0, b1, b2, a1 and a2": [
+    "sections-that-settle"
+   ],
+   "a section does not settle": [
+    "sections-that-settle"
+   ]
+  }
+ }
+}

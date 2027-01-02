@@ -4,6 +4,7 @@
 // so the page (src/landing/labs), scripts/lab-evidence.mjs and the tests share one copy.
 // Every tool's checker, generator, prediction and lies come from CERTIFIED
 // (scripts/lib/mcp-certificates.mjs, ADR 0026); nothing here judges an answer by itself.
+import { toolTargets } from './algorithm-tools.mjs';
 import { asGraphRequest, bellmanFord, CERTIFIED, vertices } from './mcp-certificates-core.mjs';
 
 /** How a certificate is drawn: one renderer each in src/landing/labs/kinds.ts. */
@@ -54,8 +55,8 @@ export function boundPoints(name, lo, hi, log, n = 64) {
   return xs.map((x) => [x, +b.at(x).toFixed(4)]);
 }
 
-/** The catalogue id of a capability: its id's last segment (algoglyph.graph.dijkstra → dijkstra). */
-export const plateOf = (capabilityId) => capabilityId.split('.').pop();
+/** The catalogue entry a capability computes, as the registry names it, or null; a similar name is no link. */
+export const plateOf = (capability) => toolTargets(capability)[0]?.id ?? null;
 /** A tool's name from a capability id: dots as underscores (ADR 0016). */
 export const toolOf = (capabilityId) => capabilityId.replaceAll('.', '_');
 
@@ -82,7 +83,8 @@ export function checkSpec(spec, capabilities, live = null) {
     if (!lab.chart || !MEASURES[lab.chart.x] || !MEASURES[lab.chart.y]) findings.push(`${at}: the chart's x and y must be measures`);
     if (lab.chart?.series && !MEASURES[lab.chart.series]) findings.push(`${at}: unknown series measure ${lab.chart.series}`);
     for (const b of lab.chart?.bounds ?? []) if (!BOUNDS[b]) findings.push(`${at}: unknown bound ${b}`);
-    if (cap && live && !live.has(plateOf(cap.id))) findings.push(`${at}: no live plate ${plateOf(cap.id)} for ${cap.id}`);
+    if (cap && !plateOf(cap)) findings.push(`${at}: ${cap.id} names no catalogue entry`);
+    else if (cap && live && !live.has(plateOf(cap))) findings.push(`${at}: no live plate ${plateOf(cap)} for ${cap.id}`);
     if (!Array.isArray(lab.presets) || !lab.presets.length) { findings.push(`${at}: no presets`); continue; }
     const pids = new Set();
     for (const p of lab.presets) {
@@ -112,7 +114,7 @@ export function resolveLabs(spec, capabilities, opts = {}) {
   if (findings.length) throw new Error(`config/certified-labs.yaml: ${findings.join('; ')}`);
   return spec.labs.map((lab) => {
     const cap = capabilities.find((c) => toolOf(c.id) === lab.tool);
-    const plate = plateOf(cap.id);
+    const plate = plateOf(cap);
     return {
       id: lab.id, tool: lab.tool, kind: lab.kind, title: lab.title, claim: lab.claim.trim(), lie: lab.lie,
       capability: cap.id, capabilityTitle: cap.title,

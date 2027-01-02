@@ -46,6 +46,9 @@ describe('the spec', () => {
     expect(problem((s) => { s.labs[0].presets = []; })).toContain('lab dijkstra: no presets');
     expect(problem((s) => { s.labs[0].claim = ' '; })).toContain('lab dijkstra: no claim');
     expect(problem(() => {}, new Set(['euclid-gcd']))).toContain('lab dijkstra: no live plate dijkstra for algoglyph.graph.dijkstra');
+    // the link is what the registry names, never the last segment of the id
+    const unlinked = capabilities.map((c: any) => (c.id === 'algoglyph.graph.dijkstra' ? { ...c, catalogue: [] } : c));
+    expect(checkSpec(spec, unlinked, live)).toEqual(['lab dijkstra: algoglyph.graph.dijkstra names no catalogue entry']);
     expect(checkSpec({ labs: [] }, capabilities)).toEqual(['the spec has no labs']);
     expect(() => resolveLabs({ labs: [] }, capabilities)).toThrow(/no labs/);
   });
@@ -221,7 +224,7 @@ describe('the published data', () => {
       'algoglyph_alias-method', 'algoglyph_allpass-filter', 'algoglyph_allpass-phaser', 'algoglyph_am-envelope-detector', 'algoglyph_bilinear-transform', 'algoglyph_bin-packing', 'algoglyph_butterworth-filter', 'algoglyph_chebyshev-filter', 'algoglyph_cic-decimator', 'algoglyph_comb-filter', 'algoglyph_dag-path-labels', 'algoglyph_damerau-levenshtein',
       'algoglyph_de-emphasis', 'algoglyph_digital-pll', 'algoglyph_direct-digital-synthesis', 'algoglyph_direction-optimizing-bfs', 'algoglyph_dominator-tree',
       'algoglyph_dynamic-range-compressor', 'algoglyph_dynamic-time-warping', 'algoglyph_evenly-spaced-lines', 'algoglyph_farrow-interpolator', 'algoglyph_flanger-chorus', 'algoglyph_floyd-rivest-selection',
-      'algoglyph_gibbs-sampling', 'algoglyph_goertzel-algorithm', 'algoglyph_halfband-decimation', 'algoglyph_importance-sampling', 'algoglyph_introselect',
+      'algoglyph_gibbs-sampling', 'algoglyph_goertzel-algorithm', 'algoglyph_graph_astar', 'algoglyph_halfband-decimation', 'algoglyph_importance-sampling', 'algoglyph_introselect',
       'algoglyph_inverse-transform-sampling', 'algoglyph_kahn-waves', 'algoglyph_kepler-orbits', 'algoglyph_lms-adaptive-filter', 'algoglyph_matched-filter',
       'algoglyph_median-of-medians', 'algoglyph_metropolis-hastings', 'algoglyph_modulation-and-demodulation', 'algoglyph_moog-ladder-filter', 'algoglyph_nlms-adaptive-filter',
       'algoglyph_overlap-add-convolution', 'algoglyph_partial-quicksort', 'algoglyph_pcg-random', 'algoglyph_plucker-coordinates', 'algoglyph_poisson-grid', 'algoglyph_polyphase-resampler',

@@ -168,7 +168,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 3, `sha256:aaf88d6703231879a116ba95da26d378296e4717a4259152dffcdcc0b4ccb5b3` |
+| Contract | version 3, `sha256:b018d1e77939055af8334645b53453db58d0843c20e6040748c632f1e0fa1d51` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/dijkstra/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

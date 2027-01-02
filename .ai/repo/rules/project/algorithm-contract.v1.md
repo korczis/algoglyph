@@ -32,6 +32,20 @@ capability and the gate read.
   and may list `refused` requests (`id`, `why`, `input`, `validator`): each must be refused by the
   precondition it names, which `npm run contract` checks and the IDE shows. Each case also carries
   a negative control: the oracle must refuse it with a wrong expectation (its `contradict`).
+- **A refusal names the precondition it breaks** (issue #56). Whatever refuses a request of a
+  contracted package, its inferred schema or its own `throw`, the message ends with
+  `[precondition <id>: <statement>]`, from the native server and in the page alike
+  (`crates/algoglyph-runtime/src/refusals.rs`, one place for every package). The link is derived,
+  never typed: `npm run contract` reads each package's refused requests, judges them by its
+  validators and writes `crates/algoglyph-runtime/src/refusals.json` (`scripts/lib/refusals.mjs`).
+  Two ids joined by `or` mean that one `throw` guards both. A request that breaks no precondition
+  (an unknown field, the operation limit) names none. A stale row is refused, and so is a `throw`
+  of a package with several preconditions that no refused request of `tests/requests.json` reaches.
+  `config/unnamed-preconditions.txt` lists the packages that were on their way to the trunk then.
+- **A new package brings a refused request** (issue #56). `cases.json` has at least one `refused`
+  request; `config/without-refused-requests.txt` lists the packages without one and only shrinks:
+  `node scripts/contract.mjs --base <rev>` refuses an id that the commit did not list, and
+  `npm run contract` takes out a package that has one now (`scripts/lib/refused-requests.mjs`).
 - **Every id is real.** A validator, oracle, property or adapter id must exist in
   `src/contract/registry.mjs`; an unknown id is a schema error, not a wish.
 - **Discovered, not listed (ADR 0032).** Registry entries live in `src/contract/<id>.mjs`;
@@ -74,5 +88,5 @@ are refused, in a real browser by ENFORCED by `scripts/graph-route-check.mjs`.
 # Verification
 
 `node scripts/contract.mjs` and `--negative-control` in `npm run verify` and CI;
-`npx vitest run test/contract.test.ts test/contract-gate.test.ts`; the browser gate's `contract`
+`npx vitest run test/contract.test.ts test/contract-gate.test.ts test/refusals.test.ts test/refused-requests.test.ts`; the browser gate's `contract`
 section (`node scripts/audit-ui.mjs --only contract`).

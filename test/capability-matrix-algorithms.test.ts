@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readOwed } from '../scripts/lib/algo-complete.mjs';
-import { folderTools, judgeFolders, overCeilings, OWES_PACKAGE, parseReasons, withOwed } from '../scripts/lib/algorithm-tools.mjs';
+import { folderTools, judgeFolders, judgeTools, overCeilings, OWES_PACKAGE, parseReasons, withOwed } from '../scripts/lib/algorithm-tools.mjs';
 
 const rhai = (id: string, path: string) => ({ id, cell: { origin: { kind: 'rhai', path } } });
 const rust = (id: string, catalogue: string[] = []) => ({ id, catalogue, cell: { origin: { kind: 'rust' } } });
@@ -47,6 +47,20 @@ describe('algorithm folders: which served tool belongs to which folder', () => {
     expect(errors[1]).toContain('algorithms/gone/ does not exist');
     expect(errors.find((e) => e.includes('kepler-orbits'))).toContain('does not name kepler-orbits');
     expect(errors.find((e) => e.includes('euclid-gcd/README'))).toContain('which the registry does not serve');
+  });
+
+  it('gives a tool the entries the registry names, and refuses one that only has the name of an entry', () => {
+    const entries = new Set(['dijkstra', 'euclid-gcd', 'one-euro-filter', 'maze-runner']);
+    const all = [...caps.filter((c) => c.id !== 'algoglyph.kepler-orbits'), rust('algoglyph.graph.dijkstra', ['dijkstra'])];
+    expect(judgeTools(all, entries, new Map())).toEqual([]);
+    // the last segment of its id is an entry; its catalogue is empty, so it names none
+    const similar = [...all, rust('algoglyph.x.dijkstra')];
+    expect(judgeTools(similar, entries, new Map())).toEqual(['algoglyph.x.dijkstra names no catalogue entry and has no reason']);
+    expect(judgeTools(similar, entries, new Map([['algoglyph.x.dijkstra', 'a fixture']]))).toEqual([]);
+    expect(judgeTools(all, entries, new Map([['algoglyph.graph.dijkstra', 'late'], ['algoglyph.gone', 'late']]))).toEqual([
+      'stale reason for algoglyph.graph.dijkstra: it names dijkstra now', 'stale reason for algoglyph.gone: it is not served']);
+    expect(judgeTools([rust('algoglyph.y', ['nobody'])], entries, new Map())).toEqual(['algoglyph.y names the entry nobody, which the catalogue does not have']);
+    expect([...parseReasons('algoglyph.graph.import-csv: a parser\n').reasons]).toEqual([['algoglyph.graph.import-csv', 'a parser']]);
   });
 
   it('reads the reasons file and refuses a malformed or a repeated line', () => {

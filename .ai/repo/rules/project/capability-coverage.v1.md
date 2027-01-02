@@ -34,6 +34,12 @@ cell missing and nobody could say how many (review 2026-12-10).
   A folder without a tool has one line in `config/algorithm-mcp-reasons.txt` (`<folder>: <reason>`) or owes its package in `config/algorithm-completeness.yaml`,
   printed on every run; a folder with neither, and a reason for a folder that has a tool or no
   longer exists, fail. The ceiling is the count of those lines and only falls (issue #92).
+- **Every tool belongs to an entry, or says why not** (issue #92). A tool's entries are those the
+  registry names, by the same link: a Rhai `cell.origin.path`, a Rust `catalogue`. An entry whose
+  plate does not call the tool lists it in `also_served`, so the link is checked from both sides. The
+  last segment of a capability's id is never a link. A tool that names no entry has one line in
+  `config/tool-entry-reasons.txt` (`<capability>: <reason>`), printed on every run; a tool with
+  neither, and a reason for a tool that names an entry or is not served, are refused.
 - **Every comparison lab can be called, or says why not** (issue #68, ADR 0038). A lab's `mcp` and
   `api` cells hold when a served capability's `cell.origin.lab` names it. Any other lab has one line
   in `config/lab-mcp-reasons.txt`, `<lab>: TypeScript only: <entries>. <why>`, whose entries are
@@ -65,7 +71,8 @@ cell missing and nobody could say how many (review 2026-12-10).
 - `--negative-control` proves a new gap in each column is refused; that a lab with neither a tool nor
   a reason, a stale reason and a reason listing other entries than the measured ones are refused; and that a folder with no tool
   and no reason, a stale reason (a folder with a tool, a folder gone) and a README naming a
-  capability that does not name its folder are refused; and that without the derived facets the
+  capability that does not name its folder are refused; that a tool with no entry and no reason, a tool
+  that only has the name of an entry, and a stale reason of a tool are refused; and that without the derived facets the
   `landing` column exceeds its ceiling, so the facet is what holds those cells.
 
 # Failure behaviour

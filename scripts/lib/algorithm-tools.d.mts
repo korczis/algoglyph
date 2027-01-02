@@ -15,3 +15,4 @@ export function toolTargets(c: CapabilityLike): { id: string; via: 'origin.path'
 export function entryTools(ids: readonly string[], capabilities: readonly CapabilityLike[]): Map<string, string[]>;
 export const OWES_PACKAGE: string;
 export function withOwed(reasons: Map<string, string>, folders: string[], tools: Map<string, unknown[]>, owed: Record<string, string[]>): Map<string, string>;
+export function judgeTools(capabilities: readonly CapabilityLike[], entries: ReadonlySet<string>, reasons: Map<string, string>): string[];
