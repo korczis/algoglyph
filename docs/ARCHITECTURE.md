@@ -362,7 +362,10 @@ and a test holds every setting to changing what comes out. A new live row is a l
 On rings (APSK) the carrier loop can come to rest about 22 degrees beside the places, where the outer ring
 fits again. `sync.rs` finds such angles from the table when the receiver is made, compares the error there
 with the error of the table turned back, and turns it back when the points say so; until then it is not
-called locked.
+called locked. A few runs are still called locked beside their places: of those measured, 1 of 448 for
+32-APSK 3/4 (carrier loop 50 per mille, 25 dB), 2 of 448 for 16-APSK 2/3 and 3 to 7 of 56 for 64-APSK 7/9
+(both at 10 per mille). Where a table turned by some angle nearly equals itself, the points alone cannot
+tell the two apart.
 A float sample that is not a number, or is past 1e15 (`dsp::MAX_SAMPLE`), counts as silence where it
 enters any receiver, and nothing reports it (`abi.rs` gives the times to recover).
 `just dsp-bench` times each direction, every row and the live receivers.
