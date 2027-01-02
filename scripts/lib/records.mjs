@@ -20,11 +20,14 @@ export const SAID = {
     docs: 'Docs', lead: 'How algoglyph is built and what holds it: the decisions, the rules every change follows, and the guides. Each page is the file of the repository, rendered.',
     adr: 'Architecture decisions', rule: 'Project rules', doc: 'Guides and reports', contents: 'Contents', source: 'The file on GitHub', english: '',
     is: { accepted: 'accepted', proposed: 'proposed', superseded: 'superseded', active: 'active', blocking: 'blocking', advisory: 'advisory' }, version: (n) => `version ${n}`,
+    title: (t) => t, description: (d) => d,
   },
   cs: {
     docs: 'Dokumentace', lead: 'Jak je algoglyph postavený a co ho drží: rozhodnutí, pravidla, kterými se řídí každá změna, a příručky. Každá stránka je vykreslený soubor repozitáře.',
     adr: 'Architektonická rozhodnutí', rule: 'Pravidla projektu', doc: 'Příručky a zprávy', contents: 'Obsah', source: 'Soubor na GitHubu', english: 'Dokumenty repozitáře jsou anglicky. Česky je tu jen rámec stránky.',
     is: { accepted: 'přijato', proposed: 'navrženo', superseded: 'nahrazeno', active: 'platí', blocking: 'závazné', advisory: 'doporučené' }, version: (n) => `verze ${n}`,
+    // what a search result or a shared link shows before the page opens: the document is in English
+    title: (t) => `${t} (anglicky)`, description: (d) => `Anglicky: ${d}`,
   },
 };
 const KINDS = ['adr', 'rule', 'doc'];
@@ -98,8 +101,8 @@ ${text}</div>
 </article>
 </div>`;
   return { images, html: shell({
-    path, title: r.title, titleLang: 'en', description: r.description, css, lang, diagrams: site.diagrams, alternates: twins(r.path), crumbs: [{ name: w.docs, path: pathIn(lang, `${DOCS_DIR}/`) }],
-    ld: { '@type': 'TechArticle', headline: r.title, description: r.description, inLanguage: 'en', isAccessibleForFree: true, ...(r.date ? { datePublished: r.date } : {}), author: { '@type': 'Organization', name: 'algoglyph' } }, body,
+    path, title: w.title(r.title), crumb: r.title, titleLang: 'en', description: w.description(r.description), css, lang, diagrams: site.diagrams, alternates: twins(r.path), crumbs: [{ name: w.docs, path: pathIn(lang, `${DOCS_DIR}/`) }],
+    ld: { '@type': 'TechArticle', headline: w.title(r.title), description: w.description(r.description), inLanguage: 'en', isAccessibleForFree: true, ...(r.date ? { datePublished: r.date } : {}), author: { '@type': 'Organization', name: 'algoglyph' } }, body,
   }) };
 }
 

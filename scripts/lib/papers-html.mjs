@@ -136,8 +136,9 @@ const NAV = 'inline-flex items-center min-h-11 px-3 text-base font-medium text-h
 const themeSwitch = (name) => `<button type="button" class="btn-icon" data-theme-switch aria-label="${name}" aria-pressed="true"><svg class="w-5 h-5 dark:hidden" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg><svg class="hidden w-5 h-5 dark:block" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button><script>{const b=document.querySelector('[data-theme-switch]'),r=document.documentElement,say=()=>b.setAttribute('aria-pressed',r.classList.contains('dark'));say();b.onclick=()=>{const d=r.classList.toggle('dark');try{localStorage.setItem('color-theme',d?'dark':'light')}catch(e){}say()}}</script>`;
 
 /** One page: the head a crawler reads, the navbar, the breadcrumb, the article and the footer. */
+// `crumb` is the title as the trail shows it, in `titleLang`, where the head says more.
 // `lang` and `alternates` ({ en: path, cs: path }) name the page's language and its twin; `image` is its own card.
-export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '', diagrams = '', titleLang = lang }) {
+export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '', diagrams = '', titleLang = lang, crumb = title }) {
   const w = WORDS[lang];
   const app = lang === 'en' ? '' : `${lang}/`;
   const url = SITE + path;
@@ -189,7 +190,7 @@ ${body.includes('data-mermaid=') ? `<script type="module" src="${up}${esc(diagra
 </header>
 <main id="main" class="max-w-screen-xl px-4 py-6 mx-auto lg:py-10">
 <nav class="crumbs" aria-label="${w.crumbs}"><ol>
-${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page"${titleLang === lang ? '' : ` lang="${titleLang}"`}>${esc(c.name)}</li>` : `<li><a class="crumb" href="${up}${esc(c.path)}">${esc(c.name)}</a></li>`)).join('\n')}
+${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page"${titleLang === lang ? '' : ` lang="${titleLang}"`}>${esc(crumb)}</li>` : `<li><a class="crumb" href="${up}${esc(c.path)}">${esc(c.name)}</a></li>`)).join('\n')}
 </ol></nav>
 ${body}
 </main>

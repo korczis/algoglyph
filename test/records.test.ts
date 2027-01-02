@@ -14,11 +14,16 @@ import { markdown } from '../scripts/lib/papers-html.mjs';
 // @ts-expect-error a build script
 import { plain, recordFiles, recordPage, records, recordsIndex, SAID } from '../scripts/lib/records.mjs';
 // @ts-expect-error a build script
+import { alikeOf, judgeTwins } from '../scripts/lib/site-twins.mjs';
+// @ts-expect-error a build script
+import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
+// @ts-expect-error a build script
 import { privateLines } from '../scripts/lib/private-text.mjs';
 
 interface Rec { file: string; kind: 'adr' | 'rule' | 'doc'; title: string; text: string; path: string; id: string; description: string }
 const all = records(process.cwd()) as Rec[];
 const sources = recordsOf(process.cwd());
+const { model } = loadCatalogue(process.cwd(), { code: false });
 const entries = [{ id: 'heapsort', title: 'Heapsort', status: 'live' }];
 const site = { names: pageNames({ en: namesIn('en', [{ entries }], sources), cs: namesIn('cs', [{ entries }], sources) }), diagrams: 'assets/d.js' };
 const made = (r: Partial<Rec>, lang = 'en') => recordPage({ kind: 'doc', file: 'docs/x/y.md', path: 'docs/x/y/', title: 'T', id: '', description: 'D', text: '', ...r }, 'a.css', lang, site) as { html: string; images: string[] };
@@ -141,6 +146,18 @@ describe('a document\'s page', () => {
 });
 
 describe('the whole of it', () => {
+  it('a Czech page says in its head that its document is in English', () => {
+    const { files } = recordFiles(all, 'a.css', ['en', 'cs'], site) as { files: Record<string, string> };
+    const { held, met } = judgeTwins(new Map(Object.entries(files)), 'cs/', alikeOf('.', 'cs', model)) as { held: number; met: { file: string; text: string }[] };
+    expect(held).toBe(all.length + 1);
+    expect(met.map((x) => `${x.file}: ${x.text}`)).toEqual([]);
+    const html = files['cs/docs/adr/0019/index.html'];
+    const title = all.find((r) => r.id === 'ADR 0019')!.title;
+    expect(html).toContain(`${title} (anglicky) · algoglyph</title>`);
+    expect(html).toContain(`<li aria-current="page" lang="en">${title}</li>`);
+    expect(files['docs/adr/0019/index.html']).not.toContain('anglicky');
+  });
+
   it('every document has a page in both languages, listed by the index of its language', () => {
     const { files, images } = recordFiles(all, 'a.css', ['en', 'cs'], site) as { files: Record<string, string>; images: string[] };
     expect(Object.keys(files)).toHaveLength(2 * (all.length + 1));
