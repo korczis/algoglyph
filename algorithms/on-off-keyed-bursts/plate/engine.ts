@@ -84,7 +84,7 @@ export function burstAt(bursts: ReadBurst[], hz: number, within: number): ReadBu
   return near.sort((a, b) => b.runs_us.length - a.runs_us.length)[0] ?? null;
 }
 
-/** The frames whose level passes the one a burst must pass to open; of a burst's many, one opens it. */
+/** The frames whose level opens a burst. */
 export const standing = (w: Watched) => w.level_dbfs.filter((v, i) => w.opens_dbfs[i] !== null && v > w.opens_dbfs[i]!).length;
 
 /** A tools/call result as the kernel's envelope: a refusal's text is the native error JSON. */

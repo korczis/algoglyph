@@ -19,9 +19,12 @@
 //!
 //! Noise itself may rise at once: a stream may begin with something quieter than the band that
 //! follows, and a gain may be turned up. Where most bins stand over their noise and none stands out
-//! of the rest, frame after frame, it is the noise that rose, and it is learnt anew within
+//! of the rest, frame after frame, it is taken for noise that rose, and it is learnt anew within
 //! [`SETTLED_S`]: each bin there then has at least the level of those about it, and no bin is raised
-//! higher than that. Noise that looks so only now and then is followed slowly.
+//! higher than that. Noise that looks so only now and then is followed as it was before. The edges of
+//! a strong sender lift the whole band too; that is told by its coming at a few moments of a frame.
+//! A signal as flat and steady as noise over 90 kHz or more is not told from it, and is taken for
+//! it, one 170 kHz wide after 50 ms.
 //!
 //! The stream is worked through in frames counted from its first sample, so it gives the same
 //! bursts cut into pieces of any length.
@@ -47,18 +50,32 @@ pub const APART_HZ: f64 = 75_000.0;
 /// has no two levels.
 pub const OPENS_DB: f64 = 13.0;
 /// From this long after the noise rose, in seconds, bursts are received as they were before, and the
-/// risen noise is taken for none. It holds for noise that shows it rose in two of three frames: over
-/// half the bins about a place at twice their noise, and none at ten times the rest. A level that
-/// every other frame falls back from is not learnt anew, but followed as it was before.
+/// risen noise is taken for none. It holds for noise that shows it rose in two of three of its
+/// first frames, which are three times as many as `RISES_S` is long in whole frames, rounded up: over
+/// half the bins about a place over twice their noise, and none over ten times the rest. Where no
+/// two such frames follow one another it is not learnt anew, but followed as it was before. Frames
+/// that are silent, or in which someone is heard there, count as neither: they are left out of all
+/// this, and the time they take comes on top.
 pub const SETTLED_S: f64 = 0.2;
 
 /// For how long noise that rose is watched before it is learnt anew, in seconds.
 const RISES_S: f64 = 0.05;
+/// With the first neighbourhood that is sure of it, those are learnt anew that showed it in at least this
+/// many frames more than not: in one it may be chance, and noise that falls back in every other frame
+/// never has two.
+const WITH_IT: usize = 2;
 /// A bin that is this many times its noise may be one whose noise rose; of steady noise one in seven is.
 const RISEN: f32 = 2.0;
 /// What is this many times the noise about it, in one frame, is no noise. Of noise it is one bin in
 /// twenty thousand. It is less than [`OPENS_DB`]: the noise of a single frame is known less well.
 const PEAK: f32 = 10.0;
+
+/// How many bins apart two are compared for [`BurstReceiver::edges`]: from the third the noise of a
+/// Hann window agrees no more, and at the eighth edges as near as 32 µs still do.
+const EDGE_STEPS: core::ops::RangeInclusive<usize> = 3..=8;
+/// How much of it must turn alike to have come at a few moments. Two edges in a frame give about 0.6, a
+/// dozen 0.4, and noise over a hundred bins 0.15.
+const EDGY: f32 = 0.4;
 
 /// The amplitude's sample, in seconds, before a rate rounds it.
 const STEP_S: f64 = 5e-6;
@@ -133,6 +150,18 @@ struct Watch {
     opens: Vec<f32>,
 }
 
+/// What a frame says of the noise about one place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Says {
+    /// Most bins are at it.
+    Same,
+    /// Something stands out there, so nothing can be said.
+    Sent,
+    /// It is lifted, by no more than the strongest sender may splatter.
+    Under,
+    Risen,
+}
+
 /// A place in the band being followed.
 #[derive(Clone, Debug)]
 struct Open {
@@ -181,8 +210,14 @@ pub struct BurstReceiver {
     begins: u32,
     /// The mean power of each bin over the last frames, up to 64 of them, whatever stands on it.
     lately: Vec<f32>,
+    /// What the frame says of each neighbourhood, the bins of those a sender may have lifted, and the
+    /// strongest that stood out a frame ago.
+    says: Vec<Says>,
+    under: Vec<bool>,
+    loudest: f32,
     meant: f32,
-    /// For each neighbourhood, the frames that showed its noise risen less those that did not.
+    /// For each neighbourhood, the frames that showed its noise risen less those that did not; where
+    /// something stood out of it a frame is neither.
     risen: Vec<usize>,
     /// How many of the bins below each stand over their noise in this frame.
     over: Vec<usize>,
@@ -244,6 +279,9 @@ impl BurstReceiver {
             begins: 1,
             lately: vec![0.0; size],
             meant: 0.0,
+            says: vec![Says::Same; size],
+            under: vec![false; size],
+            loudest: 0.0,
             risen: vec![0; size],
             over: vec![0; size + 1],
             rises: (RISES_S / frame_s).ceil() as usize,
@@ -351,7 +389,9 @@ impl BurstReceiver {
             let full = o.amplitude.len() >= self.longest;
             if full || o.quiet >= self.quiet || o.clicks >= 2 * self.quiet {
                 let mut o = self.open.swap_remove(i);
-                if let Some(b) = o.burst(self.rate, self.down, full) {
+                // past the band's edge lies nothing: there the other edge is heard again
+                let edge = self.rate / 2.0 + self.rate / size as f64;
+                if let Some(b) = o.burst(self.rate, self.down, full).filter(|b| b.hz.abs() <= edge) {
                     self.counts.bursts += 1;
                     self.bursts.push(b);
                 }
@@ -445,16 +485,12 @@ impl BurstReceiver {
         let (size, apart) = (self.window.len(), self.bins(APART_HZ));
         self.give_way();
         // what is known as noise splatters steadily, and its splatter is known as noise with it
-        let out = |k: usize| {
-            k.abs_diff(size / 2) > DC_BINS && self.power[k] > self.opens * self.noise[k]
-        };
-        let strongest = (0..size).filter(|&k| out(k)).fold(self.keyed(), |a, k| a.max(self.power[k]));
+        let strongest = self.strongest();
         while self.open.len() < AT_ONCE {
             let mut best: Option<usize> = None;
             for k in 0..size {
                 let p = self.power[k];
-                if p > self.opens * self.noise[k]
-                    && k.abs_diff(size / 2) > DC_BINS
+                if self.out(k)
                     && p > SPLATTER * strongest
                     && best.is_none_or(|b| p > self.power[b])
                     && self.open.iter().all(|o| self.bin(o.hz).abs_diff(k) > apart)
@@ -567,8 +603,9 @@ impl BurstReceiver {
     }
 
     /// Learn the noise anew where it rose. A bin under which the noise rose looks like one someone
-    /// sends on, and is held as such; but no sender lifts most of the bins about it and stands out of
-    /// none. A place that stands out holds its neighbourhood, so that is what is judged as a whole.
+    /// sends on, and is held as such. A place that stands out holds its neighbourhood, so that is what
+    /// is judged as a whole: where most of its bins are lifted, none stands out of the rest, and it is
+    /// not the splatter of a sender elsewhere, the noise rose.
     fn settle(&mut self) {
         if self.silent() {
             return;
@@ -580,21 +617,40 @@ impl BurstReceiver {
         for (k, (p, n)) in self.power.iter().zip(&self.noise).enumerate() {
             self.over[k + 1] = self.over[k] + usize::from(*p > RISEN * n);
         }
+        // a pulse that ends as the frame begins is hardly in it, and its edge is
+        let strongest = self.strongest();
+        let splatter = SPLATTER * strongest.max(self.loudest);
+        self.loudest = strongest;
         let step = (self.bins(APART_HZ) / 4).max(1);
         let places = (0..self.power.len()).step_by(step).enumerate();
-        let mut anew = false;
+        self.under.fill(false);
         for (i, bin) in places.clone() {
+            self.says[i] = self.say(bin, splatter);
+            if self.says[i] == Says::Under {
+                let about = self.neighbours(bin);
+                self.under[about].fill(true);
+            }
+        }
+        let edges = self.says.contains(&Says::Under) && self.edges();
+        let mut anew = false;
+        for (i, _) in places.clone() {
             let n = self.risen[i];
-            self.risen[i] = if self.shows_risen(bin) { n + 1 } else { n.saturating_sub(1) };
+            self.risen[i] = match self.says[i] {
+                Says::Risen => n + 1,
+                Says::Under if !edges => n + 1,
+                Says::Sent => n,
+                Says::Under | Says::Same => n.saturating_sub(1),
+            };
             anew |= self.risen[i] >= self.rises;
         }
         if !anew {
             return;
         }
-        // with the first that is sure go those on the way: left alone, what they do not share with it
-        // would be too little to show anything
+        // with the first that is sure go all that showed it in more than one frame: left alone, what they
+        // do not share with it would be too little to show anything, and where someone sends most of the
+        // time his own neighbourhood is the last to be sure
         for (i, bin) in places {
-            if self.risen[i] >= self.rises.div_ceil(2) {
+            if self.risen[i] >= WITH_IT {
                 self.risen[i] = 0;
                 let about = self.neighbours(bin);
                 self.beside.clear();
@@ -605,14 +661,52 @@ impl BurstReceiver {
         }
     }
 
-    /// Most bins about `bin` stand over their noise in this frame, and none out of the rest.
-    fn shows_risen(&mut self, bin: usize) -> bool {
+    /// What this frame says of the noise about `bin`, where a sender elsewhere may splatter as much as
+    /// `splatter`.
+    fn say(&mut self, bin: usize, splatter: f32) -> Says {
         let about = self.neighbours(bin);
         let over = self.over[about.end() + 1] - self.over[*about.start()];
-        2 * over > about.count() && {
-            let peak = PEAK * self.beside(bin);
-            self.beside.iter().all(|&p| p <= peak)
+        if 2 * over <= about.count() {
+            return Says::Same;
         }
+        let level = self.beside(bin);
+        if self.beside.iter().any(|&p| p > PEAK * level) {
+            Says::Sent
+        } else if level <= splatter {
+            Says::Under
+        } else {
+            Says::Risen
+        }
+    }
+
+    /// Whether what lifts the bins [`BurstReceiver::settle`] marked came at a few moments of the frame,
+    /// as the edges of a keyed signal do, and not all through it as noise. What comes at one moment turns
+    /// from bin to bin by one angle; noise through this window does not from the third bin on.
+    fn edges(&self) -> bool {
+        let size = self.power.len();
+        EDGE_STEPS.into_iter().any(|step| {
+            let (mut sum, mut pairs) = (C32::default(), 0f32);
+            for k in (0..size - step).filter(|&k| self.under[k] && self.under[k + step]) {
+                let (a, b) = ((k + size / 2) % size, (k + step + size / 2) % size);
+                let (x, y) = (C32::new(self.re[a], self.im[a]), C32::new(self.re[b], self.im[b]));
+                let share = 2.0 / (self.power[k] + self.power[k + step]).max(f32::MIN_POSITIVE);
+                let turn = y * x.conj();
+                sum += C32::new(turn.re * share, turn.im * share);
+                pairs += 1.0;
+            }
+            sum.norm_sqr() > (EDGY * pairs) * (EDGY * pairs)
+        })
+    }
+
+    /// The strongest that stands out of its noise, or is keyed in the middle of the band.
+    fn strongest(&self) -> f32 {
+        let size = self.power.len();
+        (0..size).filter(|&k| self.out(k)).fold(self.keyed(), |a, k| a.max(self.power[k]))
+    }
+
+    /// A bin outside the middle of the band stands out of its noise.
+    fn out(&self, k: usize) -> bool {
+        k.abs_diff(self.power.len() / 2) > DC_BINS && self.power[k] > self.opens * self.noise[k]
     }
 
     /// Nothing at all came in: a radio that is starting or pausing, or samples that were none.
@@ -1301,9 +1395,9 @@ mod tests {
         assert!(r.power[k] > 4.0 * r.noise[k]);
     }
 
-    /// What falls back every other frame never shows its noise risen in a row: it is not learnt anew.
+    /// Where no two frames after one another show the noise risen, it is not learnt anew.
     #[test]
-    fn noise_that_rises_every_other_frame_is_not_learnt_anew() {
+    fn noise_that_falls_back_in_every_other_frame_is_not_learnt_anew() {
         let high = (0..782).map(|i| if i % 2 == 0 { 0.25 } else { 3.0 / 128.0 });
         let iq = clicked([1.0 / 64.0; 16].into_iter().chain(high), |_| C32::default());
         let mut r = BurstReceiver::new(250_000).unwrap();
@@ -1316,6 +1410,37 @@ mod tests {
         // in no frame more than the noise's own way to what it follows
         assert!(most < 1.5, "{most}");
         assert!(r.risen.iter().all(|&n| n <= 1));
+    }
+
+    /// Silence between the frames that show it is no falling back: the noise is learnt anew at the
+    /// last of as many as it takes, here the 196th. Of three frames one may fall back, and it is
+    /// learnt within three times as many.
+    #[test]
+    fn silence_or_one_frame_of_three_does_not_keep_noise_from_being_learnt_anew() {
+        let learnt_at = |rest: &[f32]| {
+            let later = rest.iter().copied().cycle().take(800);
+            let iq = clicked([1.0 / 64.0; 16].into_iter().chain(later), |_| C32::default());
+            let mut r = BurstReceiver::new(250_000).unwrap();
+            assert_eq!(r.rises, 196);
+            iq.chunks(64).position(|frame| {
+                let was = r.noise[48];
+                r.process(frame);
+                was > 0.0 && r.noise[48] > 20.0 * was
+            })
+        };
+        assert_eq!(learnt_at(&[0.25, 0.0]), Some(16 + 2 * 195));
+        let third = learnt_at(&[0.25, 0.25, 3.0 / 128.0]).unwrap();
+        assert!((16 + 196..16 + 3 * 196).contains(&third), "{third}");
+    }
+
+    /// Three times the frames it takes last less than the time stated, at every rate.
+    #[test]
+    fn noise_shown_in_two_of_three_frames_is_learnt_anew_in_the_time_stated() {
+        for rate in (RATES.0..=RATES.1).step_by(50_000) {
+            let r = BurstReceiver::new(rate).unwrap();
+            let long = (3 * r.rises * r.window.len()) as f64 / f64::from(rate);
+            assert!(long <= 0.153 && long < SETTLED_S, "{rate}: {long}");
+        }
     }
 
     /// The level that is watched is the one the frame was judged by, also where that frame taught it:
@@ -1354,10 +1479,52 @@ mod tests {
         }
     }
 
-    /// Without a rise of the noise nothing is learnt anew, so a receiver that never learns anew gives
-    /// the same to the last bit: bursts, places opened and what was known of the noise.
+    /// What the receiver gave before it learnt risen noise anew, for bands whose noise keeps its level:
+    /// places opened, and of each burst its time in s, its frequency in Hz, its level and its height over
+    /// the gaps in dB, how many runs it has, and how long they are together in µs. Two it placed beyond
+    /// the first band, where each of its transmitters is heard at the other edge, are left out.
+    const BEFORE_IT_LEARNT: [(u64, &[[f64; 6]]); 9] = [
+        (5, &[
+            [0.050007, 89_994.9, -10.065, 40.165, 201.0, 179_549.63],
+            [0.400007, -109_962.5, -15.503, 25.019, 2_001.0, 200_099.86],
+        ]),
+        (2, &[
+            [0.050008, -69_905.3, -25.057, 25.997, 201.0, 179_549.97],
+        ]),
+        (3, &[
+            [0.050007, 641.6, -14.640, 15.979, 201.0, 179_551.13],
+            [0.400005, -21_716.1, -24.097, 18.586, 2_001.0, 200_103.82],
+        ]),
+        (5, &[
+            [0.072401, 90_596.4, -37.654, 23.731, 183.0, 157_158.68],
+            [0.050005, 89_998.0, -10.095, 45.088, 201.0, 179_550.13],
+            [0.400005, -109_941.0, -15.623, 24.558, 2_001.0, 200_100.33],
+        ]),
+        (2, &[
+            [0.050008, -69_120.2, -25.074, 19.337, 201.0, 179_548.39],
+        ]),
+        (3, &[
+            [0.050004, -120.0, -15.286, 16.552, 201.0, 179_552.03],
+            [0.400000, -23_167.1, -26.570, 22.948, 2_001.0, 200_109.11],
+        ]),
+        (2, &[
+            [0.100006, -149_761.3, -5.969, 20.230, 3_751.0, 300_080.44],
+            [0.403007, 170_036.5, -56.158, 28.147, 201.0, 179_547.78],
+        ]),
+        (2, &[
+            [0.100006, -149_761.3, -5.969, 20.231, 3_751.0, 300_080.44],
+            [0.410007, 170_037.8, -56.155, 28.142, 201.0, 179_548.31],
+        ]),
+        (2, &[
+            [0.100006, -149_761.3, -5.969, 20.231, 3_751.0, 300_080.44],
+            [0.420006, 170_038.9, -56.155, 28.089, 201.0, 179_549.73],
+        ]),
+    ];
+
+    /// It still gives that, also where a strong sender splatters for longer than noise takes to be learnt.
     #[test]
     fn a_stream_whose_noise_keeps_its_level_gives_what_it_gave_before() {
+        let mut bands = vec![];
         for rate in [250_000, RATE] {
             for (hz, level, noise, offset) in [(9e4, -10.0, -60.0, 0.0), (-7e4, -25.0, -45.0, 0.1), (0.0, -15.0, -50.0, 0.03)] {
                 let fast = (0..2_001).map(|i| [60.0, 120.0, 180.0][i * i % 3]).collect();
@@ -1368,17 +1535,78 @@ mod tests {
                 ];
                 let mut iq = band(rate, sent, noise, 1.0, 21);
                 iq.iter_mut().for_each(|v| v.re += offset);
-                let hear = |rises: Option<usize>| {
-                    let mut r = BurstReceiver::new(rate).unwrap();
-                    r.rises = rises.unwrap_or(r.rises);
-                    let got = r.process(&iq).to_vec();
-                    (got, r.counts(), r.noise)
-                };
-                let now = hear(None);
-                assert!(!now.0.is_empty());
-                assert_eq!(now, hear(Some(usize::MAX)), "{rate} S/s, {hz} Hz at {level} dBFS");
+                bands.push((rate, iq));
             }
         }
+        for after_s in [0.003, 0.010, 0.020] {
+            bands.push((500_000, band(500_000, strong_then_weak(80.0, after_s), -72.0, 0.75, 1)));
+        }
+        let gave: Vec<(u64, Vec<[f64; 6]>)> = bands
+            .iter()
+            .map(|(rate, iq)| {
+                let mut r = BurstReceiver::new(*rate).unwrap();
+                let row = |b: &Burst| {
+                    let long = b.runs.iter().map(|&us| f64::from(us)).sum();
+                    [b.at, b.hz, f64::from(b.level_db), f64::from(b.snr_db), b.runs.len() as f64, long]
+                };
+                let bursts = r.process(iq).iter().map(row).collect();
+                (r.counts().opened, bursts)
+            })
+            .collect();
+        for (i, (now, before)) in gave.iter().zip(&BEFORE_IT_LEARNT).enumerate() {
+            assert_eq!((now.0, now.1.len()), (before.0, before.1.len()), "band {i}: {gave:?}");
+            for (a, b) in now.1.iter().zip(before.1) {
+                let near = a.iter().zip(b).zip([1e-5, 1.0, 0.01, 0.01, 0.0, 0.5]).all(|((a, b), by)| (a - b).abs() <= by);
+                assert!(near, "band {i}: {a:?}, not {b:?}");
+            }
+        }
+    }
+
+    /// A strong sender keyed without a pause from 0.1 to 0.4 s, and `after_s` later a weak one elsewhere.
+    fn strong_then_weak(unit: f32, after_s: f64) -> Vec<Keyer> {
+        let fast = vec![unit; 2 * (150_000.0 / unit) as usize + 1];
+        vec![keyer(-150e3, -5.0, 0.1, fast), keyer(170e3, -56.0, 0.4 + after_s, contact(350.0))]
+    }
+
+    /// In each frame it splatters over the band, which then lies lifted and flat; that is no noise that
+    /// rose, and whoever sends after it is heard as before. So it is with edges at the same places of
+    /// every frame.
+    #[test]
+    fn the_splatter_of_a_strong_sender_is_not_learnt_as_noise() {
+        for (unit, after_s) in [(80.0, 0.003), (80.0, 0.010), (80.0, 0.020), (128.0, 0.003), (50.0, 0.003), (120.0, 0.003)] {
+            for seed in 1..=2 {
+                let got = receive(500_000, &band(500_000, strong_then_weak(unit, after_s), -72.0, 0.75, seed));
+                let whole = got.iter().filter(|b| (b.hz - 170e3).abs() < 3e3 && b.runs.len() == 201).count();
+                assert_eq!(whole, 1, "{unit} µs, {after_s} s after, seed {seed}");
+            }
+        }
+    }
+
+    /// Where someone sends most of the time, the noise is learnt from what is left: each burst is received
+    /// whole, from the second at the latest, and what else is given begins before the noise was learnt.
+    #[test]
+    fn a_sender_on_most_of_the_time_is_received_soon_after_the_noise_rose() {
+        let runs: Vec<f32> = [1_500.0, 500.0].repeat(60).into_iter().chain([1_500.0]).collect();
+        for rate in [250_000, 1_000_000] {
+            let sender = Keyer { every_s: 0.16, ..keyer(37.5e3, -20.0, 0.0, runs.clone()) };
+            let mut r = BurstReceiver::new(rate).unwrap();
+            let mut got = r.process(&quieter(rate, -80.0)).to_vec();
+            got.extend_from_slice(r.process(&band(rate, vec![sender], -50.0, 3.0, 5)));
+            let (whole, others): (Vec<&Burst>, Vec<&Burst>) =
+                got.iter().partition(|b| b.runs.len() == 121 && (b.hz - 37.5e3).abs() < 1.5e3);
+            let (whole, others) = (whole.iter().map(|b| b.at), others.iter().map(|b| b.at));
+            assert!(whole.len() >= 17, "{rate}: {whole:?} whole, {others:?} not");
+            assert!(others.clone().all(|at| at < 2.0 + 0.06), "{rate}: {others:?}");
+        }
+    }
+
+    /// What lies near one edge of the band is heard at the other too, and would be placed beyond it.
+    #[test]
+    fn no_burst_is_placed_beyond_the_band() {
+        let sent = contact(350.0);
+        let got = receive(250_000, &band(250_000, vec![keyer(100e3, -12.0, 0.05, sent)], -50.0, 0.45, 3));
+        assert_eq!(got.len(), 1, "{:?}", got.iter().map(|b| b.hz).collect::<Vec<_>>());
+        assert!((got[0].hz - 100e3).abs() < 500.0);
     }
 
     /// A strong burst's keying spreads over the band; that is still not taken for others.

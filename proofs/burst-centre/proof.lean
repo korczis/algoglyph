@@ -7,62 +7,112 @@ and when the noise of a neighbourhood is learnt anew and what is then written.
 
 Proved (by `lake build`, with no `sorry`, no `admit` and no axiom beyond Lean's own):
 - `le_most`, `most_le`: of the bins in the middle the one that moved most counts, whichever it is.
-- `steady`: what keeps its magnitudes, an offset or a carrier, swings by nothing, however strong it is.
-- `holds`, `lets_go`: a swing is kept unchanged through a pause of up to `quiet` frames, and is gone after one
-  frame more, if the magnitudes stay exactly the same through it.
-- `keyed_on`: when a bin of the middle is keyed on from nothing, the middle explains at least its power, whatever
-  the receiver held before; `no_more_than_there`: and never more than the strongest bin of the middle is now. One bin
-  that goes off while another stands may leave the other explaining something.
-- `find_apart`, `find_room`: what is opened lies farther apart than `apart`, and there is never more than room for.
-- `find_rest`: when `find` ends with room left, every bin that stood out is near an open one or is splatter.
-- `strongest_is_opened`: the strongest bin that stands, if no other is as strong, is opened whenever there is room;
-  `best_first`: of several as strong the first is chosen.
-- `splatter_opens_nothing`: what is weaker than the middle's splatter may be opens no burst.
-- `steady_middle_changes_nothing`: two bands that differ only in the magnitudes of their middles open the same bins,
-  if each middle stands (`Standing`): it kept its magnitudes since the stream's first frame, or, after anything, for
-  more than `quiet` frames. What each explains is taken from its own frames. `steady_middle_hides_none`: with such a
-  middle and room left, a bin that stands out is hidden by nothing but a stronger bin outside the middle or a near
-  open one.
-- `settle_ticks`: the counter of each neighbourhood goes by `tick`, all of them before any is set back;
-  `not_learnt_early`, `learnt_in_time`: such a counter does nothing before half of `rises` frames showed the noise
-  risen, and has acted after `rises` in a row.
-- `median_halves`: what is taken for the median is one.
+- `steady`: where no swing is held, what keeps its magnitudes, an offset or a carrier, makes none, however strong it
+  is.
+- `holds`, `lets_go`: while the magnitudes stay exactly the same, a swing is kept unchanged as long as the frames
+  since it was last renewed or let go, those before the pause counted too, are at most `quiet`, and is nothing with
+  one frame more.
+- `keyed_on`: when a bin of the middle is keyed on from nothing, the middle explains at least its power, whatever the
+  receiver held before; `keyed_on_blocks_find`: so no bin with at most a thousandth of that power is newly opened.
+  `no_more_than_there`: the middle never explains more than its strongest bin is now. One bin that goes off while
+  another stands may leave the other explaining something.
+- `find_new_sound`: every bin newly opened is one of the band, outside its middle, over its opening, over a thousandth
+  of the strongest, what the middle explains counted with them, and farther than `apart` from every other place that
+  is open when `find` ends.
+- `find_apart`, `find_room`: if the places already open lie farther apart than `apart`, so do they all with the new
+  ones, and there are never more than room for.
+- `find_rest`: when `find` ends with room left, every bin that stood out is near an open one or has at most a
+  thousandth of the power of the strongest, what the middle explains counted with them.
+- `strongest_is_opened`: of the bins that may open a burst (`stands`) the strongest, if no other is as strong, is
+  opened whenever there is room; `best_first`: of several as strong the first is chosen.
+- `splatter_opens_nothing`: a bin with at most a thousandth of the power the middle explains is not newly opened.
+- `steady_middle_changes_nothing`: two bands that differ only in the magnitudes of their middles, of as many bins,
+  open the same bins beside the same open places, if each middle stands (`Standing`): it kept its magnitudes since the
+  stream's first frame, or, after anything, for more than `quiet` frames beyond its first. What each explains is taken
+  from its own frames. `steady_middle_hides_none`: with such a middle and room left, a bin that stands out is hidden
+  by nothing but a bin outside the middle at least a thousand times as strong, or an open one no farther than `apart`.
+- `says_cases`: a frame says one of three things of a neighbourhood. That its noise did not rise, where not over half
+  of its bins stand over their noise, a peak there or not; where over half do, nothing if a bin outside the middle of
+  the band is a peak, one that stands out of the rest, and else that it rose, or that it did not if the lift is given
+  as splatter.
+- `settle_ticks`: in a frame that is not silent the counter of a neighbourhood goes by `tick`: one up, one down but
+  never under nothing, or not at all, by what the frame says, and then to nothing if it is learnt anew. All counters
+  move before any is set back.
+- `settle_none_iff`: a frame that is not silent and says nothing of a neighbourhood leaves its counter as it is,
+  unless some neighbourhood is at `rises` in it and this one is at two or more, or at `rises` if that is less: then,
+  and only then, it is learnt anew and its counter set back.
+- `not_learnt_early`, `learnt_in_time`: a counter that goes by `tick`, from nothing, is not set back before two
+  frames, or `rises` if that is less, said the noise rose, and has been after `rises` such frames in a row, whatever
+  the others do.
+- `median_halves`: what is taken for the median of values, if there are any, is one.
 - `settle_writes`: a bin keeps its noise or takes the greatest level of the neighbourhoods about it that are learnt
   anew, so it is never raised over the median of the mean powers of late in one of them, and never lowered.
-- `settle_peak_protects_bin`: from counters at nothing, if in every frame that is not silent each neighbourhood that
-  holds a bin has a peak outside the middle of the band, `settle` never writes to that bin.
-- `settle_within_bound`: `rises` frames in a row that are not silent and show the noise of a neighbourhood risen have
-  it learnt anew, and each of its bins then has at least its level; `within_51_ms`: those frames last no more than
-  51 milliseconds.
-- `held_noise_growth`: the noise of a bin that something stands on in every frame is at most what slow growth makes
-  of what it was, or of the greatest level written about it; `sender_grows_slowly`, `sender_at_most_doubles`: where
-  there is such a peak in each frame as well, slow growth is all there is, twofold in a second if that is what
-  slow growth does.
+- `settle_peak_no_reset`: from counters at nothing, if in every frame that is not silent each neighbourhood that holds
+  a bin has a peak, none of those neighbourhoods is learnt anew; `settle_peak_protects_bin`: so `settle` never changes
+  the noise of that bin.
+- `settle_within_bound`: among `rises` frames in a row, of which there is at least one, that are not silent and say
+  that the noise of a neighbourhood rose there is one in which it is learnt anew, and when `settle` is done with that
+  frame each of its bins has at least its level.
+- `settle_by_majority`: so there is, from a counter below `rises`, as it is after every frame that is not silent
+  (`counter_below`), among frames of which those that say it rose are `rises` more than those that say it did not,
+  whatever lies between them.
+- `settle_two_of_three_prefix`: take the frames up to the one with which three times `rises` have said that it rose or
+  that it did not (`spoken`; `spoken_prefix`: there are such, if that many ever do). If at least two thirds of those
+  say it rose, and the counter began below `rises`, it is learnt anew in one of the frames so taken. Two thirds of
+  more frames than those are not enough for that: see the run of fifteen below.
+- `within_51_ms`, `within_153_ms`: where `rises` is a twentieth of a second in frames, rounded up, and a frame is no
+  longer than a millisecond, `rises` frames last no more than 51 milliseconds, and three times as many 153. That is
+  the time of the frames that say either; what silent ones and those that say nothing take comes on top.
+- `alternating_no_reset`: from a counter at nothing, if `rises` is at least three and no two frames after one another
+  say that the noise rose, those that are silent or say nothing left out, it is not learnt anew, and the counter never
+  passes one.
+- `held_noise_growth`: where something stands on a bin when `settle` is done, in every frame that is not silent, and
+  slow growth keeps the order and never lowers, its noise is at most what slow growth, once in each frame, makes of
+  what it was or, if that is more, of a bound on the levels of the neighbourhoods about it that are learnt anew in
+  those frames. `sender_grows_slowly`: where besides each neighbourhood that holds the bin has a peak in each of those
+  frames, and their counters began at nothing, it is exactly what slow growth, once in each frame that is not silent,
+  makes of what it was. `sender_at_most_doubles`: so, if slow growth never lowers, it at most doubles in as many
+  frames as slow growth at most doubles in; that it does in a second is taken from the code, not proved.
 
 Not proved:
-- That `burst.rs` computes these definitions: it is Rust, and no proof connects them; its tests hold the same
-  cases on whole signals.
+- That `burst.rs` computes these definitions: it is Rust, and no proof connects them; its tests hold the same cases on
+  whole signals.
 - Anything of floating-point numbers. The thresholds here are whole numbers, so that `opens` is 20 where the code has
   19.95, and a splatter of a thousandth is written as a product. `peak / unit` stands for 10 over the logarithm of 2,
   and the rounding of the means (`mean`), the growth under a sender (`grow`) and the noise that follows its power
   (`follow`) are any functions; only where it is said is `grow` taken to keep the order, never to lower, and to at
   most double in a second.
-- That noise which rose shows it in `rises` frames in a row, or ever. `settle_within_bound` holds for frames that do.
-  Where every other frame does not, the counter goes up and down and nothing is learnt anew.
+- That noise which rose is said to in as many frames as it takes, or ever: the bounds hold for frames that do. A
+  silent frame changes no counter. One that says nothing neither raises nor lowers it, but it is set back in such a
+  frame if it is at two or more and some neighbourhood is sure, and its own is then learnt anew.
+- That what lifts a neighbourhood is a sender's splatter: `Frame.splatter` gives it, for each frame and each of them,
+  and what is proved holds whatever it gives. The code takes the lift for splatter where its level is at most a
+  thousandth of the strongest of this frame and the one before it that was not silent, and the lift came at a few
+  moments of the frame (`edges`). Whether it did is one decision for all such neighbourhoods of a frame. The
+  receiver's tests measure how well it tells them.
+- That bursts are received once the noise is learnt anew, and no others: that is measured. What is proved is that the
+  neighbourhood is learnt anew and has at least its level. How near that level, a median of means, is to the noise is
+  not.
 - That a sender is a peak in every frame and in every neighbourhood. Where one is not, as a carrier among clicks that
   lift every bin alike, its bin may be raised at once to the level about it. What is in the middle of the band is no
   peak, whatever its power.
 - Counters that begin elsewhere: `settle_peak_protects_bin` says nothing of a neighbourhood already on its way.
-- `begin`, which fills the noise in the stream's first frames and in the first after silence, and the sixteen frames
-  before anything may open. The order of a frame is `swing`, `begin`, `settle`, `see`, the open places, `find`,
-  `learn`; here `settle` and `learn` follow one another, the places open at the end of a frame are given, and the
-  noise that `find` reads is given too.
-- What is done with a place once it is open: when it closes, and `peaks`, `sent` and `give_way`, by which one that
-  only clicks opened gives no burst and no hindrance. The model's `find` begins with the places that are left.
+- That `Rule` is made as the receiver is: the spacing of the neighbourhoods (`step`), how far they reach (`apart`),
+  which bins are the middle and `rises` are given each by itself, where the code takes them from the rate. What is
+  proved holds for any of them, `rises` of at least one where a theorem says so. The code sets back from two on, not
+  from `rises` if that is less: there `rises` is never under ninety.
+- `begin`, which fills the noise in the stream's first frame or, if the stream begins with silence, in each until two
+  in a row held something, and the sixteen frames before anything may open. The order of a frame is `swing`, `begin`,
+  `settle`, `see`, the open places, `find`, `learn`; here `settle` and `learn` follow one another, the places open at
+  the end of a frame are given, and the noise that `find` reads is given too.
+- What is done with a place once it is open: when it closes, its amplitude and how that is cut into pulses and gaps,
+  and `peaks`, `sent` and `give_way`, by which one that only clicks opened gives no burst and no hindrance. The
+  model's `find` begins with the places that are left, and lists the new ones before them, the last first, where the
+  code appends each. Nor what the receiver shows of a watched frequency.
 - The middle as five bins: the lists may have any length, and of two that differ the longer is cut (`most`). The code
   has five of both. The first frame, in which the code sees no movement, is here one with the same magnitudes before.
-- What a frame shows while a signal is keyed: how far real splatter reaches, how often noise itself stands out,
-  and so that a burst is found. The receiver's tests measure it.
+- What a frame shows while a signal is keyed: how far real splatter reaches, how often noise itself stands out, and so
+  that a burst is found. The receiver's tests measure it.
 -/
 namespace BurstCentre
 
@@ -124,7 +174,7 @@ def run (quiet : Nat) (before : List Nat) (s : Held) : List (List Nat) → Held
   | [] => s
   | now :: rest => run quiet now (step quiet s (most before now)) rest
 
-/-- What keeps its magnitudes swings by nothing, for as long as it stays. -/
+/-- From no swing, what keeps its magnitudes makes none, for as long as it stays. -/
 theorem steady (quiet : Nat) (m : List Nat) : ∀ n still : Nat,
     (run quiet m ⟨0, still⟩ (List.replicate n m)).swing = 0
   | 0, _ => rfl
@@ -136,7 +186,7 @@ theorem steady (quiet : Nat) (m : List Nat) : ∀ n still : Nat,
       · exact steady quiet m n 0
       · exact steady quiet m n (still + 1)
 
-/-- Through a pause no longer than `quiet` frames a swing is held, -/
+/-- While the frames since it was last renewed are at most `quiet`, a swing is held through a pause, -/
 theorem holds (quiet : Nat) (m : List Nat) : ∀ (n : Nat) (s : Held), s.still + n ≤ quiet →
     (run quiet m s (List.replicate n m)).swing = s.swing
   | 0, _, _ => rfl
@@ -334,7 +384,7 @@ theorem find_keeps (b : Band) (swung : Nat) : ∀ room opened, ∀ a ∈ opened,
     · exact h
     · exact find_keeps b swung room _ a (List.mem_cons_of_mem _ h)
 
-/-- No two places are nearer than `apart`, if none were. -/
+/-- All places lie farther apart than `apart`, if those open before did. -/
 theorem find_apart (b : Band) (swung : Nat) : ∀ room opened,
     opened.Pairwise (fun k a => b.apart < dist a k) →
     (find b swung room opened).Pairwise (fun k a => b.apart < dist a k)
@@ -420,6 +470,41 @@ theorem splatter_opens_nothing (b : Band) (swung k : Nat) (h : 1000 * b.power k 
         have := (stands_out hs).2.1
         unfold strongest at this; omega
       · exact h'
+
+theorem dist_comm (a b : Nat) : dist a b = dist b a := by unfold dist; omega
+
+/-- Every bin newly opened is one of the band, outside its middle, over its opening and over the splatter of the
+strongest, and farther than `apart` from every other place that is then open, old or new. -/
+theorem find_new_sound (b : Band) (swung : Nat) : ∀ (room : Nat) (opened : List Nat), ∀ k ∈ find b swung room opened,
+    k ∉ opened → k < b.size ∧ b.middle k = false ∧ b.opens * b.noise k < b.power k ∧
+      strongest b swung < 1000 * b.power k ∧ ∀ a ∈ find b swung room opened, a ≠ k → b.apart < dist a k
+  | 0, _, _, hk, hn => absurd hk hn
+  | room + 1, opened, k, hk, hn => by
+    unfold find at hk ⊢
+    split at hk
+    · exact absurd hk hn
+    · rename_i c hc
+      have ⟨hlt, hs, _⟩ := best_some _ _ _ _ hc
+      have ⟨ho, hst, hfar⟩ := stands_out hs
+      simp only [out, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at ho
+      by_cases e : k = c
+      · subst e
+        refine ⟨hlt, ho.1, ho.2, hst, fun a ha hne => ?_⟩
+        by_cases hm : a ∈ k :: opened
+        · rcases List.mem_cons.mp hm with h | h
+          · exact absurd h hne
+          · exact hfar a h
+        · have := (find_new_sound b swung room _ a ha hm).2.2.2.2 k hk (fun h => hne h.symm)
+          rw [dist_comm]; exact this
+      · exact find_new_sound b swung room _ k hk (by simp [e, hn])
+
+/-- When a bin of the middle is keyed on from nothing, no bin with at most a thousandth of its power is newly opened,
+whatever was held before: what explains it is reckoned from the magnitudes themselves. -/
+theorem keyed_on_blocks_find (b : Band) (quiet : Nat) (s : Held) (before now : List Nat) (i a : Nat)
+    (hb : before[i]? = some 0) (hn : now[i]? = some a) (k room : Nat) (opened : List Nat)
+    (h : 1000 * b.power k ≤ a * a) (hk : k ∉ opened) :
+    k ∉ find b (keyed now (step quiet s (most before now)).swing) room opened := fun hf =>
+  hk (splatter_opens_nothing b _ k (Nat.le_trans h (keyed_on quiet s before now i a hb hn)) room opened hf)
 
 /-- The same band with other powers in its middle. -/
 def Band.withMiddle (b : Band) (strong : Nat → Nat) : Band :=
@@ -546,57 +631,63 @@ theorem steady_middle_hides_none (b : Band) (quiet first room : Nat) (m opened :
 
 /-! ## When the noise is learnt anew -/
 
-/-- One frame of a neighbourhood's counter: the frames that showed its noise risen, less those that did not, and how
-often it was learnt anew. That happens at `rises`, or at half of it when `other`, some neighbourhood, is there. -/
-def tick (rises : Nat) (s : Nat × Nat) (shown other : Bool) : Nat × Nat :=
-  let c := if shown then s.1 + 1 else s.1 - 1
-  if (rises + 1) / 2 ≤ c ∧ (other = true ∨ rises ≤ c) then (0, s.2 + 1) else (c, s.2)
+/-- The counter with one frame more: what it says is that the noise rose, that it did not, or nothing. -/
+def told (c : Nat) : Option Bool → Nat
+  | some true => c + 1
+  | some false => c - 1
+  | none => c
 
-/-- The frames in turn, each with what it shows and whether some neighbourhood is at `rises`. -/
-def count (rises : Nat) : Nat × Nat → List (Bool × Bool) → Nat × Nat
+/-- One frame of a neighbourhood's counter: the frames that said its noise rose, less those that said it did not,
+never under nothing, and how often it was learnt anew. That happens at `rises`, or from two
+on when `other`, some neighbourhood, is there. -/
+def tick (rises : Nat) (s : Nat × Nat) (says : Option Bool) (other : Bool) : Nat × Nat :=
+  let c := told s.1 says
+  if min 2 rises ≤ c ∧ (other = true ∨ rises ≤ c) then (0, s.2 + 1) else (c, s.2)
+
+/-- The frames in turn, each with what it says and whether some neighbourhood is at `rises`. -/
+def count (rises : Nat) : Nat × Nat → List (Option Bool × Bool) → Nat × Nat
   | s, [] => s
   | s, f :: rest => count rises (tick rises s f.1 f.2) rest
 
-/-- Nothing is learnt anew before half of `rises` frames showed it, whatever its neighbours do. -/
-theorem not_learnt_early (rises : Nat) : ∀ (frames : List (Bool × Bool)) (c t : Nat),
-    c + (frames.filter fun f => f.1).length < (rises + 1) / 2 → (count rises (c, t) frames).2 = t
+/-- Nothing is learnt anew before two frames, or `rises` if that is less, said it rose, whatever its neighbours do. -/
+theorem not_learnt_early (rises : Nat) : ∀ (frames : List (Option Bool × Bool)) (c t : Nat),
+    c + (frames.filter fun f => f.1 == some true).length < min 2 rises → (count rises (c, t) frames).2 = t
   | [], _, _, _ => rfl
-  | (true, o) :: rest, c, t, h => by
-    simp only [List.filter_cons, ite_true, List.length_cons] at h
-    have e : tick rises (c, t) true o = (c + 1, t) := by
-      simp only [tick, ite_true]; exact ite_eq_right (by omega)
+  | (says, o) :: rest, c, t, h => by
+    have hc : told c says + (rest.filter fun f => f.1 == some true).length < min 2 rises := by
+      match says with
+      | some true => simp at h; simp only [told]; omega
+      | some false => simp at h; simp only [told]; omega
+      | none => simp at h; simp only [told]; omega
+    have e : tick rises (c, t) says o = (told c says, t) := by
+      simp only [tick]; exact ite_eq_right (by omega)
     simp only [count, e]
-    exact not_learnt_early rises rest (c + 1) t (by omega)
-  | (false, o) :: rest, c, t, h => by
-    simp only [List.filter_cons, Bool.false_eq_true, ite_false] at h
-    have e : tick rises (c, t) false o = (c - 1, t) := by
-      simp only [tick, Bool.false_eq_true, ite_false]; exact ite_eq_right (by omega)
-    simp only [count, e]
-    exact not_learnt_early rises rest (c - 1) t (by omega)
+    exact not_learnt_early rises rest _ t hc
 
-theorem count_grows (rises : Nat) : ∀ (frames : List (Bool × Bool)) (s : Nat × Nat), s.2 ≤ (count rises s frames).2
+theorem count_grows (rises : Nat) : ∀ (frames : List (Option Bool × Bool)) (s : Nat × Nat),
+    s.2 ≤ (count rises s frames).2
   | [], _ => Nat.le_refl _
   | f :: rest, s => by
     have h1 : s.2 ≤ (tick rises s f.1 f.2).2 := by
       unfold tick; simp only
-      split <;> split <;> first | exact Nat.le_succ _ | exact Nat.le_refl _
+      split <;> first | exact Nat.le_succ _ | exact Nat.le_refl _
     exact Nat.le_trans h1 (count_grows rises rest _)
 
-/-- And `rises` frames in a row that show it are enough, whatever was counted before and whatever its neighbours do. -/
-theorem learnt_in_time (rises : Nat) : ∀ (frames : List (Bool × Bool)) (c t : Nat), frames ≠ [] →
-    (∀ f ∈ frames, f.1 = true) → rises ≤ c + frames.length → t < (count rises (c, t) frames).2
+/-- And `rises` frames in a row that say so are enough, whatever was counted before and whatever its neighbours do. -/
+theorem learnt_in_time (rises : Nat) : ∀ (frames : List (Option Bool × Bool)) (c t : Nat), frames ≠ [] →
+    (∀ f ∈ frames, f.1 = some true) → rises ≤ c + frames.length → t < (count rises (c, t) frames).2
   | [], _, _, h, _, _ => absurd rfl h
-  | (shown, o) :: rest, c, t, _, h, hn => by
-    have hs : shown = true := h (shown, o) (by simp)
+  | (says, o) :: rest, c, t, _, h, hn => by
+    have hs : says = some true := h (says, o) (by simp)
     subst hs
     simp only [count, List.length_cons] at hn ⊢
-    by_cases hc : (rises + 1) / 2 ≤ c + 1 ∧ (o = true ∨ rises ≤ c + 1)
-    · have e : tick rises (c, t) true o = (0, t + 1) := by
-        simp only [tick, ite_true]; exact ite_eq_left hc
+    by_cases hc : min 2 rises ≤ c + 1 ∧ (o = true ∨ rises ≤ c + 1)
+    · have e : tick rises (c, t) (some true) o = (0, t + 1) := by
+        simp only [tick, told]; exact ite_eq_left hc
       rw [e]
       exact Nat.lt_of_lt_of_le (Nat.lt_succ_self t) (count_grows rises rest (0, t + 1))
-    · have e : tick rises (c, t) true o = (c + 1, t) := by
-        simp only [tick, ite_true]; exact ite_eq_right hc
+    · have e : tick rises (c, t) (some true) o = (c + 1, t) := by
+        simp only [tick, told]; exact ite_eq_right hc
       rw [e]
       cases rest with
       | nil => exact absurd ⟨by simp only [List.length_nil] at hn; omega, .inr (by simpa using hn)⟩ hc
@@ -677,10 +768,12 @@ structure State where
   meant : Nat
   counter : Nat → Nat
 
-/-- A frame: the power of each bin, and the bins of the places that are open at its end. -/
+/-- A frame: the power of each bin, the bins of the places that are open at its end, and whether what lifts the
+neighbourhood about a bin is a sender's splatter, by whatever that is told. -/
 structure Frame where
   power : Nat → Nat
   opened : List Nat
+  splatter : Nat → Bool
 
 /-- Nothing at all came in. -/
 def silent (r : Rule) (power : Nat → Nat) : Bool := (List.range r.size).all fun k => power k == 0
@@ -693,23 +786,29 @@ def beside (r : Rule) (power : Nat → Nat) (bin : Nat) : List Nat :=
 /-- The neighbourhoods, the `i`th about bin `i * step`. -/
 def places (r : Rule) : List Nat := (List.range r.size).filter fun i => decide (i * r.step < r.size)
 
-/-- A frame shows the noise about `bin` risen: over half the bins there stand over theirs, those in the middle of the
-band too, and outside the middle none stands out of the rest. -/
-def shows (r : Rule) (noise power : Nat → Nat) (bin : Nat) : Bool :=
+/-- Over half the bins about `bin` stand over their noise, those in the middle of the band too. -/
+def lifted (r : Rule) (noise power : Nat → Nat) (bin : Nat) : Bool :=
   decide ((about r bin).length < 2 * ((about r bin).filter fun k => decide (r.risen * noise k < power k)).length)
-    && (beside r power bin).all fun p => decide (r.unit * p ≤ r.peak * median (beside r power bin))
+
+/-- Outside the middle of the band none stands out of the rest. -/
+def flat (r : Rule) (power : Nat → Nat) (bin : Nat) : Bool :=
+  (beside r power bin).all fun p => decide (r.unit * p ≤ r.peak * median (beside r power bin))
+
+/-- What a frame says of the noise about `bin`: that it did not rise, where the bins are not lifted or a sender's
+splatter lifts them; nothing, where something stands out of them; else that it rose. -/
+def says (r : Rule) (noise : Nat → Nat) (f : Frame) (bin : Nat) : Option Bool :=
+  if lifted r noise f.power bin then if flat r f.power bin then some (!f.splatter bin) else none else some false
 
 /-- Every counter with this frame, before any is set back. -/
-def counted (r : Rule) (s : State) (power : Nat → Nat) (i : Nat) : Nat :=
-  if shows r s.noise power (i * r.step) then s.counter i + 1 else s.counter i - 1
+def counted (r : Rule) (s : State) (f : Frame) (i : Nat) : Nat := told (s.counter i) (says r s.noise f (i * r.step))
 
 /-- Some neighbourhood is sure. -/
-def anew (r : Rule) (s : State) (power : Nat → Nat) : Bool :=
-  (places r).any fun i => decide (r.rises ≤ counted r s power i)
+def anew (r : Rule) (s : State) (f : Frame) : Bool :=
+  (places r).any fun i => decide (r.rises ≤ counted r s f i)
 
-/-- The `i`th is learnt anew in this frame: one is sure, and it is at least halfway. -/
-def resets (r : Rule) (s : State) (power : Nat → Nat) (i : Nat) : Bool :=
-  !silent r power && anew r s power && decide ((r.rises + 1) / 2 ≤ counted r s power i)
+/-- The `i`th is learnt anew in this frame: one is sure, and it is at two or more, or sure itself. -/
+def resets (r : Rule) (s : State) (f : Frame) (i : Nat) : Bool :=
+  !silent r f.power && anew r s f && decide (min 2 r.rises ≤ counted r s f i)
 
 /-- The mean powers with this frame, and their median in the `i`th neighbourhood: here the middle counts. -/
 def later (r : Rule) (s : State) (power : Nat → Nat) (k : Nat) : Nat :=
@@ -723,12 +822,12 @@ def write (r : Rule) (s : State) (power : Nat → Nat) (noise : Nat → Nat) (i 
 
 /-- `settle`: a silent frame changes nothing; else the means, all counters, and then one neighbourhood after another
 that is learnt anew writes its level into its bins, over what the one before it wrote. -/
-def settle (r : Rule) (s : State) (power : Nat → Nat) : State :=
-  if silent r power then s else
-  { noise := ((places r).filter (resets r s power)).foldl (write r s power) s.noise
-    lately := later r s power
+def settle (r : Rule) (s : State) (f : Frame) : State :=
+  if silent r f.power then s else
+  { noise := ((places r).filter (resets r s f)).foldl (write r s f.power) s.noise
+    lately := later r s f.power
     meant := min (s.meant + 1) 64
-    counter := fun i => if resets r s power i then 0 else counted r s power i }
+    counter := fun i => if resets r s f i then 0 else counted r s f i }
 
 /-- Something stands on a bin: it is over its opening, or near an open place. -/
 def held (r : Rule) (noise : Nat → Nat) (f : Frame) (k : Nat) : Bool :=
@@ -741,7 +840,7 @@ def learn (r : Rule) (noise : Nat → Nat) (f : Frame) (k : Nat) : Nat :=
 
 /-- A whole frame: `settle`, and then `learn`. -/
 def frame (r : Rule) (s : State) (f : Frame) : State :=
-  { settle r s f.power with noise := learn r (settle r s f.power).noise f }
+  { settle r s f with noise := learn r (settle r s f).noise f }
 
 def frames (r : Rule) : State → List Frame → State := List.foldl (frame r)
 
@@ -754,22 +853,40 @@ theorem mem_places {r : Rule} {i : Nat} (h : i ∈ places r) : i * r.step < r.si
   simp [places] at h; exact h.2
 
 /-- The counters of `settle` go by `tick`, so what is proved of `count` holds of each neighbourhood. -/
-theorem settle_ticks (r : Rule) (s : State) (power : Nat → Nat) (i t : Nat) (hi : i ∈ places r)
-    (hs : silent r power = false) :
-    tick r.rises (s.counter i, t) (shows r s.noise power (i * r.step)) (anew r s power)
-      = ((settle r s power).counter i, t + if resets r s power i then 1 else 0) := by
-  have ha : r.rises ≤ counted r s power i → anew r s power = true := fun h =>
+theorem settle_ticks (r : Rule) (s : State) (f : Frame) (i t : Nat) (hi : i ∈ places r)
+    (hs : silent r f.power = false) :
+    tick r.rises (s.counter i, t) (says r s.noise f (i * r.step)) (anew r s f)
+      = ((settle r s f).counter i, t + if resets r s f i then 1 else 0) := by
+  have ha : r.rises ≤ counted r s f i → anew r s f = true := fun h =>
     List.any_eq_true.mpr ⟨i, hi, by simpa using h⟩
-  have hc : (if shows r s.noise power (i * r.step) then s.counter i + 1 else s.counter i - 1)
-      = counted r s power i := rfl
+  have hc : told (s.counter i) (says r s.noise f (i * r.step)) = counted r s f i := rfl
   simp only [tick, hc, settle, hs, Bool.false_eq_true, ite_false]
-  by_cases h : resets r s power i = true
+  by_cases h : resets r s f i = true
   · have h' := h
     simp only [resets, hs, Bool.not_false, Bool.true_and, Bool.and_eq_true, decide_eq_true_eq] at h'
     rw [ite_eq_left ⟨h'.2, .inl h'.1⟩]; simp [h]
   · have h' := h
     simp only [resets, hs, Bool.not_false, Bool.true_and, Bool.and_eq_true, decide_eq_true_eq] at h'
     rw [ite_eq_right (fun hh => h' ⟨hh.2.elim id ha, hh.1⟩)]; simp [h]
+
+/-- A frame that is not silent and says nothing of a neighbourhood leaves its counter, unless some neighbourhood is
+sure and the counter is at two already, or at `rises` if that is less: then, and only then, it is set back. -/
+theorem settle_none_iff (r : Rule) (hr : 0 < r.rises) (s : State) (f : Frame) (i : Nat)
+    (hs : silent r f.power = false) (hn : says r s.noise f (i * r.step) = none) :
+    (resets r s f i = true ↔ anew r s f = true ∧ min 2 r.rises ≤ s.counter i) ∧
+    ((settle r s f).counter i = if anew r s f = true ∧ min 2 r.rises ≤ s.counter i then 0 else s.counter i) ∧
+    ((settle r s f).counter i ≠ s.counter i ↔ anew r s f = true ∧ min 2 r.rises ≤ s.counter i) := by
+  have hc : counted r s f i = s.counter i := by simp [counted, hn, told]
+  have hres : resets r s f i = true ↔ anew r s f = true ∧ min 2 r.rises ≤ s.counter i := by
+    simp [resets, hs, hc]
+  have hv : (settle r s f).counter i
+      = if anew r s f = true ∧ min 2 r.rises ≤ s.counter i then 0 else s.counter i := by
+    simp only [settle, hs, Bool.false_eq_true, ite_false, hc, hres]
+  refine ⟨hres, hv, ?_⟩
+  rw [hv]
+  by_cases h : anew r s f = true ∧ min 2 r.rises ≤ s.counter i
+  · rw [ite_eq_left h]; exact ⟨fun _ => h, fun _ => by have := h.2; omega⟩
+  · rw [ite_eq_right h]; exact ⟨fun h' => absurd rfl h', fun h' => absurd h' h⟩
 
 theorem write_all (r : Rule) (s : State) (power : Nat → Nat) (k : Nat) : ∀ (l : List Nat) (noise : Nat → Nat),
     l.foldl (write r s power) noise k
@@ -795,29 +912,29 @@ theorem foldl_max : ∀ (l : List Nat) (a : Nat), a ≤ l.foldl max a ∧ (∀ x
 
 /-- What is written: a bin keeps its noise, or takes the level of a neighbourhood about it that is learnt anew, the
 greatest of them. So no bin is raised over the median of the powers of late about it, and none is lowered. -/
-theorem settle_writes (r : Rule) (s : State) (power : Nat → Nat) (k : Nat) :
-    s.noise k ≤ (settle r s power).noise k ∧
-    (∀ i ∈ places r, resets r s power i = true → k ∈ about r (i * r.step) →
-      level r s power i ≤ (settle r s power).noise k) ∧
-    ((settle r s power).noise k = s.noise k ∨
-      ∃ i ∈ places r, resets r s power i = true ∧ k ∈ about r (i * r.step) ∧
-        (settle r s power).noise k = level r s power i) := by
-  cases hs : silent r power
-  · have e : (settle r s power).noise k
-        = ((places r).filter (resets r s power)).foldl (write r s power) s.noise k := by
+theorem settle_writes (r : Rule) (s : State) (f : Frame) (k : Nat) :
+    s.noise k ≤ (settle r s f).noise k ∧
+    (∀ i ∈ places r, resets r s f i = true → k ∈ about r (i * r.step) →
+      level r s f.power i ≤ (settle r s f).noise k) ∧
+    ((settle r s f).noise k = s.noise k ∨
+      ∃ i ∈ places r, resets r s f i = true ∧ k ∈ about r (i * r.step) ∧
+        (settle r s f).noise k = level r s f.power i) := by
+  cases hs : silent r f.power
+  · have e : (settle r s f).noise k
+        = ((places r).filter (resets r s f)).foldl (write r s f.power) s.noise k := by
       simp only [settle, hs, Bool.false_eq_true, ite_false]
     rw [e, write_all]
     have ⟨h1, h2, h3⟩ := foldl_max
-      (((((places r).filter (resets r s power)).filter fun i => decide (k ∈ about r (i * r.step))).map
-        (level r s power))) (s.noise k)
+      (((((places r).filter (resets r s f)).filter fun i => decide (k ∈ about r (i * r.step))).map
+        (level r s f.power))) (s.noise k)
     refine ⟨h1, fun i hi hr hk => h2 _ (List.mem_map.mpr ⟨i, by simp [hi, hr, hk], rfl⟩), ?_⟩
     rcases h3 with h3 | h3
     · exact .inl h3
     · obtain ⟨i, hi, hl⟩ := List.mem_map.mp h3
       simp only [List.mem_filter, decide_eq_true_eq] at hi
       exact .inr ⟨i, hi.1.1, hi.1.2, hi.2, hl.symm⟩
-  · have hr : ∀ i, resets r s power i = false := by intro i; simp [resets, hs]
-    have e : settle r s power = s := by simp [settle, hs]
+  · have hr : ∀ i, resets r s f i = false := by intro i; simp [resets, hs]
+    have e : settle r s f = s := by simp [settle, hs]
     rw [e]
     exact ⟨Nat.le_refl _, fun i _ h => by simp [hr i] at h, .inl rfl⟩
 
@@ -825,59 +942,99 @@ theorem settle_writes (r : Rule) (s : State) (power : Nat → Nat) (k : Nat) :
 def Peak (r : Rule) (power : Nat → Nat) (bin : Nat) : Prop :=
   ∃ j ∈ about r bin, r.middle j = false ∧ r.peak * median (beside r power bin) < r.unit * power j
 
-theorem peak_shows_nothing {r : Rule} {power : Nat → Nat} {bin : Nat} (h : Peak r power bin) (noise : Nat → Nat) :
-    shows r noise power bin = false := by
+theorem flat_iff (r : Rule) (power : Nat → Nat) (bin : Nat) : flat r power bin = false ↔ Peak r power bin := by
+  unfold flat Peak
+  rw [List.all_eq_false]
+  constructor
+  · rintro ⟨p, hp, h⟩
+    obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hp
+    simp only [List.mem_filter, Bool.not_eq_true'] at hj
+    exact ⟨j, hj.1, hj.2, by simpa using h⟩
+  · rintro ⟨j, hj, hm, h⟩
+    exact ⟨power j, List.mem_map.mpr ⟨j, by simp [hj, hm], rfl⟩, by simpa using h⟩
+
+/-- What a frame says, case by case. That most bins are lifted is asked first: a peak where they are not says that the
+noise did not rise. -/
+theorem says_cases (r : Rule) (noise : Nat → Nat) (f : Frame) (bin : Nat) :
+    (says r noise f bin = none ↔ lifted r noise f.power bin = true ∧ Peak r f.power bin) ∧
+    (says r noise f bin = some true ↔
+      lifted r noise f.power bin = true ∧ ¬ Peak r f.power bin ∧ f.splatter bin = false) ∧
+    (says r noise f bin = some false ↔
+      lifted r noise f.power bin = false ∨ ¬ Peak r f.power bin ∧ f.splatter bin = true) := by
+  rw [← flat_iff]
+  unfold says
+  cases lifted r noise f.power bin <;> cases flat r f.power bin <;> cases f.splatter bin <;> simp
+
+theorem peak_says_no_rise {r : Rule} {f : Frame} {bin : Nat} (h : Peak r f.power bin) (noise : Nat → Nat) :
+    says r noise f bin = none ∨ says r noise f bin = some false := by
   obtain ⟨j, hj, hm, hlt⟩ := h
-  have : (beside r power bin).all (fun p => decide (r.unit * p ≤ r.peak * median (beside r power bin))) = false := by
+  have : flat r f.power bin = false := by
+    unfold flat
     rw [List.all_eq_false]
-    exact ⟨power j, List.mem_map.mpr ⟨j, by simp [hj, hm], rfl⟩, by simpa using hlt⟩
-  simp [shows, this]
+    exact ⟨f.power j, List.mem_map.mpr ⟨j, by simp [hj, hm], rfl⟩, by simpa using hlt⟩
+  unfold says
+  rw [this]
+  split <;> simp
 
 /-- Each frame that is not silent has a peak in every neighbourhood that holds bin `k`. -/
 def Peaks (r : Rule) (k : Nat) (fs : List Frame) : Prop :=
   ∀ f ∈ fs, silent r f.power = false → ∀ i ∈ places r, k ∈ about r (i * r.step) → Peak r f.power (i * r.step)
 
-/-- From counters at nothing, where each frame has a peak in every neighbourhood that holds a bin, `settle` never
-writes to that bin's noise. -/
-theorem settle_peak_protects_bin (r : Rule) (hr : 0 < r.rises) (k : Nat) : ∀ (fs : List Frame) (s : State),
+/-- From counters at nothing, where each frame has a peak in every neighbourhood that holds a bin, none of those
+neighbourhoods is ever learnt anew, nor is one on its way. -/
+theorem settle_peak_no_reset (r : Rule) (hr : 0 < r.rises) (k : Nat) : ∀ (fs : List Frame) (s : State),
     (∀ i ∈ places r, k ∈ about r (i * r.step) → s.counter i = 0) → Peaks r k fs →
-    Along r (fun s f => (settle r s f.power).noise k = s.noise k) s fs
+    Along r (fun s f => ∀ i ∈ places r, k ∈ about r (i * r.step) →
+      resets r s f i = false ∧ (settle r s f).counter i = 0) s fs
   | [], _, _, _ => trivial
   | f :: rest, s, h0, hp => by
-    have hc : silent r f.power = false → ∀ i ∈ places r, k ∈ about r (i * r.step) → counted r s f.power i = 0 := by
-      intro hs i hi hk
-      simp [counted, peak_shows_nothing (hp f (by simp) hs i hi hk), h0 i hi hk]
-    refine ⟨?_, settle_peak_protects_bin r hr k rest _ ?_ fun g hg => hp g (List.mem_cons_of_mem _ hg)⟩
-    · rcases (settle_writes r s f.power k).2.2 with h | ⟨i, hi, hres, hk, _⟩
-      · exact h
-      · simp only [resets, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at hres
-        have := hc hres.1.1 i hi hk
-        omega
-    · intro i hi hk
-      show (settle r s f.power).counter i = 0
+    have now : ∀ i ∈ places r, k ∈ about r (i * r.step) →
+        resets r s f i = false ∧ (settle r s f).counter i = 0 := by
+      intro i hi hk
       cases hs : silent r f.power
-      · simp only [settle, hs, Bool.false_eq_true, ite_false, hc hs i hi hk]
-        split <;> rfl
-      · simp only [settle, hs, ite_true]; exact h0 i hi hk
+      · have hc : counted r s f i = 0 := by
+          rcases peak_says_no_rise (hp f (by simp) hs i hi hk) s.noise with e | e <;>
+            simp [counted, e, told, h0 i hi hk]
+        have hz : resets r s f i = false := by
+          simp only [resets, hc, Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; omega
+        exact ⟨hz, by simp [settle, hs, hz, hc]⟩
+      · exact ⟨by simp [resets, hs], by simp only [settle, hs, ite_true]; exact h0 i hi hk⟩
+    exact ⟨now, settle_peak_no_reset r hr k rest _ (fun i hi hk => (now i hi hk).2)
+      fun g hg => hp g (List.mem_cons_of_mem _ hg)⟩
 
-/-- As many frames as `rises` in a row that are not silent and show the noise of the `i`th neighbourhood risen: in one
-of them it is learnt anew, and each of its bins then has at least its level. It holds whatever was counted before. -/
+theorem Along.imp {r : Rule} {P Q : State → Frame → Prop} (h : ∀ s f, P s f → Q s f) :
+    ∀ (fs : List Frame) (s : State), Along r P s fs → Along r Q s fs
+  | [], _, _ => trivial
+  | f :: rest, s, hp => ⟨h s f hp.1, Along.imp h rest _ hp.2⟩
+
+/-- So `settle` never writes to that bin's noise. -/
+theorem settle_peak_protects_bin (r : Rule) (hr : 0 < r.rises) (k : Nat) (fs : List Frame) (s : State)
+    (h0 : ∀ i ∈ places r, k ∈ about r (i * r.step) → s.counter i = 0) (hp : Peaks r k fs) :
+    Along r (fun s f => (settle r s f).noise k = s.noise k) s fs := by
+  refine Along.imp (fun s f h => ?_) fs s (settle_peak_no_reset r hr k fs s h0 hp)
+  rcases (settle_writes r s f k).2.2 with e | ⟨i, hi, hres, hk, _⟩
+  · exact e
+  · rw [(h i hi hk).1] at hres; exact absurd hres (by simp)
+
+/-- As many frames as `rises` in a row that are not silent and say that the noise of the `i`th neighbourhood rose: in
+one of them it is learnt anew, and each of its bins then has at least its level. It holds whatever was
+counted before. -/
 theorem settle_within_bound (r : Rule) (i : Nat) (hi : i ∈ places r) : ∀ (fs : List Frame) (s : State), fs ≠ [] →
     r.rises ≤ s.counter i + fs.length →
-    Along r (fun s f => silent r f.power = false ∧ shows r s.noise f.power (i * r.step) = true) s fs →
-    ∃ before f after, fs = before ++ f :: after ∧ resets r (frames r s before) f.power i = true ∧
+    Along r (fun s f => silent r f.power = false ∧ says r s.noise f (i * r.step) = some true) s fs →
+    ∃ before f after, fs = before ++ f :: after ∧ resets r (frames r s before) f i = true ∧
       ∀ k ∈ about r (i * r.step),
-        level r (frames r s before) f.power i ≤ (settle r (frames r s before) f.power).noise k
+        level r (frames r s before) f.power i ≤ (settle r (frames r s before) f).noise k
   | [], _, h, _, _ => absurd rfl h
   | f :: rest, s, _, hn, ⟨⟨hs, hshow⟩, hrest⟩ => by
-    cases hres : resets r s f.power i
-    · have hc : counted r s f.power i = s.counter i + 1 := by simp [counted, hshow]
-      have hlt : ¬ r.rises ≤ counted r s f.power i := by
+    cases hres : resets r s f i
+    · have hc : counted r s f i = s.counter i + 1 := by simp [counted, hshow, told]
+      have hlt : ¬ r.rises ≤ counted r s f i := by
         intro h
-        have ha : anew r s f.power = true := List.any_eq_true.mpr ⟨i, hi, by simpa using h⟩
+        have ha : anew r s f = true := List.any_eq_true.mpr ⟨i, hi, by simpa using h⟩
         simp [resets, hs, ha] at hres; omega
       have hcount : (frame r s f).counter i = s.counter i + 1 := by
-        show (settle r s f.power).counter i = _
+        show (settle r s f).counter i = _
         simp [settle, hs, hres, hc]
       simp only [List.length_cons] at hn
       have hne : rest ≠ [] := by
@@ -885,7 +1042,157 @@ theorem settle_within_bound (r : Rule) (i : Nat) (hi : i ∈ places r) : ∀ (fs
       obtain ⟨before, g, after, e, h1, h2⟩ :=
         settle_within_bound r i hi rest (frame r s f) hne (by omega) hrest
       exact ⟨f :: before, g, after, by rw [e]; rfl, h1, h2⟩
-    · exact ⟨[], f, rest, rfl, hres, fun k hk => (settle_writes r s f.power k).2.1 i hi hres hk⟩
+    · exact ⟨[], f, rest, rfl, hres, fun k hk => (settle_writes r s f k).2.1 i hi hres hk⟩
+
+/-- How many frames that are not silent say that the noise of the `i`th neighbourhood rose, each by the noise it is met
+with, and how many that it did not. -/
+def gains (r : Rule) (i : Nat) : State → List Frame → Nat
+  | _, [] => 0
+  | s, f :: rest => (if !silent r f.power && says r s.noise f (i * r.step) == some true then 1 else 0)
+      + gains r i (frame r s f) rest
+def losses (r : Rule) (i : Nat) : State → List Frame → Nat
+  | _, [] => 0
+  | s, f :: rest => (if !silent r f.power && says r s.noise f (i * r.step) == some false then 1 else 0)
+      + losses r i (frame r s f) rest
+
+/-- After a frame that is not silent no counter is at `rises`, so none is before the next. -/
+theorem counter_below (r : Rule) (hr : 0 < r.rises) (s : State) (f : Frame) (i : Nat) (hi : i ∈ places r)
+    (hs : silent r f.power = false) : (frame r s f).counter i < r.rises := by
+  show (settle r s f).counter i < _
+  cases hres : resets r s f i
+  · have : ¬ r.rises ≤ counted r s f i := by
+      intro h
+      have ha : anew r s f = true := List.any_eq_true.mpr ⟨i, hi, by simpa using h⟩
+      simp [resets, hs, ha] at hres; omega
+    simp only [settle, hs, hres, Bool.false_eq_true, ite_false]; omega
+  · simp only [settle, hs, hres, Bool.false_eq_true, ite_false, ite_true]; exact hr
+
+/-- Where the frames that say it rose are `rises` more than those that say it did not, in whatever order,
+it is learnt anew in one of them, and each of its bins then has at least its level. -/
+theorem settle_by_majority (r : Rule) (hr : 0 < r.rises) (i : Nat) (hi : i ∈ places r) :
+    ∀ (fs : List Frame) (s : State), s.counter i < r.rises →
+    r.rises + losses r i s fs ≤ s.counter i + gains r i s fs →
+    ∃ before f after, fs = before ++ f :: after ∧ resets r (frames r s before) f i = true ∧
+      ∀ k ∈ about r (i * r.step),
+        level r (frames r s before) f.power i ≤ (settle r (frames r s before) f).noise k
+  | [], s, h, hn => by simp only [gains, losses] at hn; omega
+  | f :: rest, s, h, hn => by
+    cases hres : resets r s f i
+    · have more : (frame r s f).counter i < r.rises ∧
+          r.rises + losses r i (frame r s f) rest ≤ (frame r s f).counter i + gains r i (frame r s f) rest := by
+        cases hs : silent r f.power
+        · have hc : (frame r s f).counter i = counted r s f i := by
+            show (settle r s f).counter i = _
+            simp [settle, hs, hres]
+          refine ⟨counter_below r hr s f i hi hs, ?_⟩
+          rw [hc]
+          match hw : says r s.noise f (i * r.step) with
+          | some true => simp [gains, losses, counted, told, hs, hw] at hn ⊢; omega
+          | some false => simp [gains, losses, counted, told, hs, hw] at hn ⊢; omega
+          | none => simp [gains, losses, counted, told, hs, hw] at hn ⊢; omega
+        · have hc : (frame r s f).counter i = s.counter i := by
+            show (settle r s f).counter i = _
+            simp [settle, hs]
+          simp only [gains, losses, hs, Bool.not_true, Bool.false_and, Bool.false_eq_true, ite_false] at hn
+          omega
+      obtain ⟨before, g, after, e, h1, h2⟩ := settle_by_majority r hr i hi rest (frame r s f) more.1 more.2
+      exact ⟨f :: before, g, after, by rw [e]; rfl, h1, h2⟩
+    · exact ⟨[], f, rest, rfl, hres, fun k hk => (settle_writes r s f k).2.1 i hi hres hk⟩
+
+/-- How many of the frames say anything of the `i`th neighbourhood: that its noise rose, or that it did not. -/
+def spoken (r : Rule) (i : Nat) (s : State) (fs : List Frame) : Nat := gains r i s fs + losses r i s fs
+
+theorem spoken_append (r : Rule) (i : Nat) : ∀ (a b : List Frame) (s : State),
+    spoken r i s (a ++ b) = spoken r i s a + spoken r i (frames r s a) b
+  | [], b, s => by simp [spoken, gains, losses, frames]
+  | f :: a, b, s => by
+    have := spoken_append r i a b (frame r s f)
+    simp only [spoken, List.cons_append, gains, losses, frames, List.foldl_cons] at this ⊢
+    omega
+
+/-- Frames of which at least `n` say anything begin with some of which exactly `n` do. -/
+theorem spoken_prefix (r : Rule) (i n : Nat) : ∀ (fs : List Frame) (s : State), n ≤ spoken r i s fs →
+    ∃ early late, fs = early ++ late ∧ spoken r i s early = n
+  | [], s, h => ⟨[], [], rfl, by simp only [spoken, gains, losses] at h ⊢; omega⟩
+  | f :: rest, s, h => by
+    have h1 : spoken r i s [f] ≤ 1 := by
+      simp only [spoken, gains, losses]
+      cases silent r f.power <;> rcases says r s.noise f (i * r.step) with _ | _ | _ <;> simp
+    have hc : spoken r i s (f :: rest) = spoken r i s [f] + spoken r i (frame r s f) rest :=
+      spoken_append r i [f] rest s
+    by_cases hz : n = 0
+    · exact ⟨[], f :: rest, rfl, by simp [spoken, gains, losses, hz]⟩
+    · obtain ⟨early, late, e, hn⟩ := spoken_prefix r i (n - spoken r i s [f]) rest (frame r s f) (by omega)
+      refine ⟨f :: early, late, by rw [e]; rfl, ?_⟩
+      have : spoken r i s (f :: early) = spoken r i s [f] + spoken r i (frame r s f) early :=
+        spoken_append r i [f] early s
+      omega
+
+/-- Where of three times `rises` frames that say anything two thirds say that the noise rose, others between them or
+not, it is learnt anew in one of them or between them: up to and with the frame in which it is, no more than three
+times `rises` said anything. Each of its bins then has at least its level. -/
+theorem settle_two_of_three_prefix (r : Rule) (hr : 0 < r.rises) (i : Nat) (hi : i ∈ places r)
+    (early : List Frame) (s : State) (h : s.counter i < r.rises) (hn : spoken r i s early = 3 * r.rises)
+    (h2 : 2 * r.rises ≤ gains r i s early) :
+    ∃ before f after, early = before ++ f :: after ∧ resets r (frames r s before) f i = true ∧
+      spoken r i s (before ++ [f]) ≤ 3 * r.rises ∧
+      ∀ k ∈ about r (i * r.step),
+        level r (frames r s before) f.power i ≤ (settle r (frames r s before) f).noise k := by
+  obtain ⟨before, f, after, e, h3, h4⟩ :=
+    settle_by_majority r hr i hi early s h (by unfold spoken at hn; omega)
+  refine ⟨before, f, after, e, h3, ?_, h4⟩
+  have := spoken_append r i (before ++ [f]) after s
+  rw [List.append_assoc, List.singleton_append, ← e] at this
+  omega
+
+/-- No two frames after one another say that it rose, those that say nothing left out; `last` is whether the one before
+did. -/
+def Alternating (r : Rule) (i : Nat) : Bool → State → List Frame → Prop
+  | _, _, [] => True
+  | last, s, f :: rest =>
+    if silent r f.power then Alternating r i last (frame r s f) rest
+    else match says r s.noise f (i * r.step) with
+      | none => Alternating r i last (frame r s f) rest
+      | some rose => ¬ (last = true ∧ rose = true) ∧ Alternating r i rose (frame r s f) rest
+
+/-- Then from a counter at nothing it is never learnt anew, and the counter never passes one. -/
+theorem alternating_no_reset (r : Rule) (hr : 3 ≤ r.rises) (i : Nat) :
+    ∀ (fs : List Frame) (last : Bool) (s : State), s.counter i ≤ (if last then 1 else 0) →
+    Alternating r i last s fs →
+    Along r (fun s f => resets r s f i = false ∧ (settle r s f).counter i ≤ 1) s fs
+  | [], _, _, _, _ => trivial
+  | f :: rest, last, s, hc, h => by
+    have one : ∀ b : Bool, (if b then 1 else 0) ≤ 1 := by intro b; cases b <;> simp
+    cases hs : silent r f.power
+    · have go : ∀ next : Bool, counted r s f i ≤ (if next then 1 else 0) → Alternating r i next (frame r s f) rest →
+          Along r (fun s f => resets r s f i = false ∧ (settle r s f).counter i ≤ 1) s (f :: rest) := by
+        intro next hn h'
+        have h1 := Nat.le_trans hn (one next)
+        have hz : resets r s f i = false := by
+          simp only [resets, Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; omega
+        have he : (settle r s f).counter i = counted r s f i := by simp [settle, hs, hz]
+        exact ⟨⟨hz, by omega⟩, alternating_no_reset r hr i rest next (frame r s f) (by
+          show (settle r s f).counter i ≤ _
+          omega) h'⟩
+      simp only [Alternating, hs, Bool.false_eq_true, ite_false] at h
+      match hw : says r s.noise f (i * r.step) with
+      | none =>
+        rw [hw] at h
+        exact go last (by simpa [counted, hw, told] using hc) h
+      | some true =>
+        rw [hw] at h
+        have hl : last = false := by cases last <;> simp_all
+        subst hl
+        exact go true (by simp [counted, hw, told] at hc ⊢; omega) h.2
+      | some false =>
+        rw [hw] at h
+        exact go false (by have := one last; simp [counted, hw, told]; omega) h.2
+    · simp only [Alternating, hs, ite_true] at h
+      have he : (settle r s f).counter i = s.counter i := by simp [settle, hs]
+      refine ⟨⟨by simp [resets, hs], ?_⟩, alternating_no_reset r hr i rest last (frame r s f) ?_ h⟩
+      · rw [he]; exact Nat.le_trans hc (one last)
+      · show (settle r s f).counter i ≤ _
+        omega
 
 /-- As time: with `rises` a twentieth of a second in frames, rounded up, and frames of `size` samples no longer than a
 millisecond, those frames last at most 51 milliseconds. -/
@@ -893,6 +1200,13 @@ theorem within_51_ms (rate size rises : Nat) (hs : 0 < size) (hr : rises = (rate
     (hf : 1000 * size ≤ rate) : 1000 * (rises * size) ≤ 51 * rate := by
   have h := Nat.div_mul_le_self (rate + (20 * size - 1)) (20 * size)
   rw [← hr, Nat.mul_left_comm] at h
+  omega
+
+/-- And three times as many at most 153. -/
+theorem within_153_ms (rate size rises : Nat) (hs : 0 < size) (hr : rises = (rate + (20 * size - 1)) / (20 * size))
+    (hf : 1000 * size ≤ rate) : 1000 * (3 * rises * size) ≤ 153 * rate := by
+  have h := within_51_ms rate size rises hs hr hf
+  rw [Nat.mul_assoc 3]
   omega
 
 /-- `n` times over. -/
@@ -908,20 +1222,20 @@ theorem times_mono {g : Nat → Nat} (hg : ∀ a b, a ≤ b → g a ≤ g b) : �
 or from the greatest level of a neighbourhood learnt anew about it, would give it. -/
 theorem held_noise_growth (r : Rule) (hm : ∀ a b, a ≤ b → r.grow a ≤ r.grow b) (hg : ∀ a, a ≤ r.grow a)
     (k most : Nat) : ∀ (fs : List Frame) (s : State),
-    Along r (fun s f => silent r f.power = false → held r (settle r s f.power).noise f k = true ∧
-      ∀ i ∈ places r, resets r s f.power i = true → k ∈ about r (i * r.step) → level r s f.power i ≤ most) s fs →
+    Along r (fun s f => silent r f.power = false → held r (settle r s f).noise f k = true ∧
+      ∀ i ∈ places r, resets r s f i = true → k ∈ about r (i * r.step) → level r s f.power i ≤ most) s fs →
     (frames r s fs).noise k ≤ times r.grow fs.length (max (s.noise k) most)
   | [], s, _ => by simp only [frames, List.foldl_nil, List.length_nil, times]; omega
   | f :: rest, s, ⟨h, hrest⟩ => by
     have ih := held_noise_growth r hm hg k most rest (frame r s f) hrest
     refine Nat.le_trans ih (times_mono hm _ _ _ ?_)
     have hb : (frame r s f).noise k ≤ r.grow (max (s.noise k) most) := by
-      show learn r (settle r s f.power).noise f k ≤ _
+      show learn r (settle r s f).noise f k ≤ _
       cases hs : silent r f.power
       · have ⟨hh, hl⟩ := h hs
         simp only [learn, hs, hh, Bool.false_eq_true, ite_false, ite_true]
         refine hm _ _ ?_
-        rcases (settle_writes r s f.power k).2.2 with e | ⟨i, hi, hres, hk, e⟩
+        rcases (settle_writes r s f k).2.2 with e | ⟨i, hi, hres, hk, e⟩
         · omega
         · have := hl i hi hres hk; omega
       · have := hg (max (s.noise k) most)
@@ -933,24 +1247,25 @@ theorem held_noise_growth (r : Rule) (hm : ∀ a b, a ≤ b → r.grow a ≤ r.g
 slowly and by nothing else, once in each frame that is not silent. -/
 theorem sender_grows_slowly (r : Rule) (hr : 0 < r.rises) (k : Nat) : ∀ (fs : List Frame) (s : State),
     (∀ i ∈ places r, k ∈ about r (i * r.step) → s.counter i = 0) → Peaks r k fs →
-    Along r (fun s f => silent r f.power = false → held r (settle r s f.power).noise f k = true) s fs →
+    Along r (fun s f => silent r f.power = false → held r (settle r s f).noise f k = true) s fs →
     (frames r s fs).noise k = times r.grow (fs.filter fun f => !silent r f.power).length (s.noise k)
   | [], _, _, _, _ => rfl
   | f :: rest, s, h0, hp, ⟨hh, hrest⟩ => by
     have hkeep := (settle_peak_protects_bin r hr k (f :: rest) s h0 hp).1
     have h0' : ∀ i ∈ places r, k ∈ about r (i * r.step) → (frame r s f).counter i = 0 := by
       intro i hi hk
-      show (settle r s f.power).counter i = 0
+      show (settle r s f).counter i = 0
       cases hs : silent r f.power
-      · have : counted r s f.power i = 0 := by
-          simp [counted, peak_shows_nothing (hp f (by simp) hs i hi hk), h0 i hi hk]
+      · have : counted r s f i = 0 := by
+          rcases peak_says_no_rise (hp f (by simp) hs i hi hk) s.noise with e | e <;>
+            simp [counted, e, told, h0 i hi hk]
         simp only [settle, hs, Bool.false_eq_true, ite_false, this]
         split <;> rfl
       · simp only [settle, hs, ite_true]; exact h0 i hi hk
     have ih := sender_grows_slowly r hr k rest (frame r s f) h0' (fun g hg => hp g (List.mem_cons_of_mem _ hg)) hrest
     show (frames r (frame r s f) rest).noise k = _
     rw [ih]
-    have e : (frame r s f).noise k = learn r (settle r s f.power).noise f k := rfl
+    have e : (frame r s f).noise k = learn r (settle r s f).noise f k := rfl
     cases hs : silent r f.power
     · simp [e, learn, hs, hh hs, hkeep, times]
     · simp [e, learn, hs, hkeep]
@@ -959,7 +1274,7 @@ theorem sender_grows_slowly (r : Rule) (hr : 0 < r.rises) (k : Nat) : ∀ (fs : 
 theorem sender_at_most_doubles (r : Rule) (hr : 0 < r.rises) (hg : ∀ a, a ≤ r.grow a) (second : Nat)
     (h2 : ∀ a, times r.grow second a ≤ 2 * a) (k : Nat) (fs : List Frame) (s : State) (hn : fs.length ≤ second)
     (h0 : ∀ i ∈ places r, k ∈ about r (i * r.step) → s.counter i = 0) (hp : Peaks r k fs)
-    (hh : Along r (fun s f => silent r f.power = false → held r (settle r s f.power).noise f k = true) s fs) :
+    (hh : Along r (fun s f => silent r f.power = false → held r (settle r s f).noise f k = true) s fs) :
     (frames r s fs).noise k ≤ 2 * s.noise k := by
   have more : ∀ n a, a ≤ times r.grow n a := by
     intro n
@@ -1005,8 +1320,11 @@ private def ten : Band where
 #guard find ten 0 1 [] = [7]
 #guard find (ten.withMiddle fun _ => 0) 0 8 [] = find ten 0 8 []
 #guard find (ten.around 4 [300, 0]) 0 8 [] = find ten 0 8 []
--- while the middle is keyed, what is under a thousandth of it opens nothing
-#guard find ten 10000000 8 [] = [7]
+-- a bin of the middle is keyed on: what has a thousandth of its power or less opens nothing, and then does again
+private def on : Held := run 2 [0, 0] ⟨0, 0⟩ [[0, 0], [3000, 0]]
+#guard find (ten.around 4 [3000, 0]) (keyed [3000, 0] on.swing) 8 [] = [7]
+#guard find (ten.around 4 [3000, 0]) (keyed [3000, 0] (run 2 [3000, 0] on (List.replicate 3 [3000, 0])).swing) 8 []
+  = [1, 7]
 
 #guard median [3, 1, 2] = 2
 #guard median [4, 1, 3, 2] = 3
@@ -1033,10 +1351,11 @@ private def kept (s : State) : Array Nat × Array Nat × Nat × Array Nat :=
 private def back (t : Array Nat × Array Nat × Nat × Array Nat) : State :=
   ⟨fun k => t.1[k]!, fun k => t.2.1[k]!, t.2.2.1, fun i => t.2.2.2[i]!⟩
 
-/-- The same power in every frame, from a noise of 1000 in each bin. -/
-private def after (n : Nat) (power : Nat → Nat) : State :=
-  back ((List.replicate n (Frame.mk power [])).foldl (fun t f => kept (frame twelve (back t) f))
+/-- Frames of these powers in turn, from a noise of 1000 in each bin, and the same power in every frame. -/
+private def through (powers : List (Nat → Nat)) : State :=
+  back (powers.foldl (fun t p => kept (frame twelve (back t) ⟨p, [], fun _ => false⟩))
     (kept ⟨fun _ => 1000, fun _ => 0, 0, fun _ => 0⟩))
+private def after (n : Nat) (power : Nat → Nat) : State := through (List.replicate n power)
 
 /-- Noise 30 times as strong. -/
 private def risen (_ : Nat) : Nat := 30000
@@ -1049,8 +1368,31 @@ private def risen (_ : Nat) : Nat := 30000
 -- a carrier in the middle hinders nothing, and gets the level of the noise about it, no more
 #guard (after 4 fun k => if k = 5 then 900000 else 30000).noise 5 = 30030
 #guard (settle twelve (after 3 fun k => if k = 5 then 900000 else 30000)
-  fun k => if k = 5 then 900000 else 30000).noise 5 = 30000
+  ⟨fun k => if k = 5 then 900000 else 30000, [], fun _ => false⟩).noise 5 = 30000
 -- silence counts for nothing
 #guard (after 9 fun _ => 0).noise 9 = 1000
+-- and hinders nothing: with silence between them, four frames that say the noise rose are enough, at the seventh
+private def between (gap : Nat) (n : Nat) : State :=
+  through ((List.range n).map fun j _ => if j % 2 = 0 then 30000 else gap)
+#guard (List.range 8).map (fun n => (between 0 n).counter 4) = [0, 1, 1, 2, 2, 3, 3, 0]
+#guard (between 0 6).noise 9 < 1010
+#guard (between 0 7).noise 9 = 30000
+-- a frame between them that says it did not takes back what the one before gave
+#guard (List.range 8).map (fun n => (between 1000 n).counter 4) = [0, 1, 0, 1, 0, 1, 0, 1]
+#guard (between 1000 40).noise 9 < 1100
+-- two of three over all that is given is not enough for three times `rises`: of these fifteen ten say it rose, but of
+-- the first twelve only seven, and it is learnt with the fourteenth
+private def late (n : Nat) : State := through (((List.range 15).map fun j _ =>
+  if j = 14 then 900000 else if j < 10 && j % 2 == 1 then 1000 else 30000).take n)
+#guard (List.range 16).map (fun n => (late n).counter 4) = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 3, 0, 1]
+#guard (late 13).noise 9 < 1010
+#guard (late 14).noise 9 ≥ 10000
+-- one in which someone stands out says nothing: what was counted stays, and goes from two on with the first that is sure
+private def sending (n : Nat) : State :=
+  through ((List.range n).map fun j k => if j % 2 = 1 && k == 9 then 900000 else 30000)
+#guard (List.range 5).map (fun n => (sending n).counter 4) = [0, 1, 1, 2, 0]
+-- what a sender elsewhere lifts is not learnt, however long it lasts
+#guard ((List.replicate 40 (Frame.mk risen [] fun _ => true)).foldl (fun t f => kept (frame twelve (back t) f))
+  (kept ⟨fun _ => 1000, fun _ => 0, 0, fun _ => 0⟩)).1[9]! < 1100
 
 end BurstCentre

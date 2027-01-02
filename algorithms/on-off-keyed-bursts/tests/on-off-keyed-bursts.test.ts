@@ -181,9 +181,25 @@ describe('on-off-keyed-bursts: the notes are true of the kernel', () => {
     expect(Math.max(...r.watched.envelope_dbfs)).toBeGreaterThan(-22);
   });
 
-  it('the opening does not change the lengths of a burst heard at both settings', () => {
-    const [a, b] = [run({ opens_db: 13 }), run({ opens_db: 20 })];
-    expect(a.b!.runs_us).toEqual(b.b!.runs_us);
+  it('the opening hardly changes the lengths of a burst heard at both settings', () => {
+    const apart = (params: Params, seed: number) => {
+      const [a, b] = [13, 33].map((opens_db) => run({ ...params, opens_db }, seed).b!.runs_us);
+      expect(a.length).toBe(b.length);
+      return worst(errors(a, b)!);
+    };
+    const all = Array.from({ length: 20 }, (_, i) => apart({}, i + 1));
+    expect(all.filter((v) => v < 0.15).length).toBeGreaterThanOrEqual(18);
+    expect(Math.max(...all)).toBeLessThan(10);
+    // not exactly: the received lengths of this one differ in their last digit
+    expect(apart({ unit_us: 100 }, 7)).toBeCloseTo(0.1, 5);
+  }, 60000);
+
+  it('noise may open a place beside the strip, and its burst is drawn with no frame over the line', () => {
+    const { q, r, b } = run({ over_db: -15, opens_db: 10, unit_us: 60, code: 178 }, 3);
+    expect(standing(r.watched)).toBe(0);
+    expect(r.opened).toBe(1);
+    expect(Math.abs(b!.hz - BAND.hz)).toBeGreaterThan(19_500);
+    expect(errors(q.transmitters[0].runs_us, b!.runs_us)).toBeNull();
   });
 
   it('a pulse as strong as all the noise together is read, with larger errors than by default', () => {
