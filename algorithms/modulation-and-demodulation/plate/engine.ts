@@ -21,6 +21,7 @@ export interface Row {
   order: number;
   source: string;
   live: boolean;
+  domain: 'audio' | 'symbols' | 'bits' | null;
   settings: { id: string; label: string; about: string; unit: string; kind: 'range' | 'choice' | 'switch'; min: number | null; max: number | null; step: number | null; options: { value: number; label: string }[]; default: number }[];
 }
 

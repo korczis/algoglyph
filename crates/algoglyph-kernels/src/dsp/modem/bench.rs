@@ -159,7 +159,7 @@ fn throughput_of_every_row_there_and_back() {
 fn throughput_of_live_receivers() {
     let mut iq = vec![C32::default(); 400_000];
     synth::add_noise(&mut iq, -20.0, 1);
-    for id in ["am", "usb", "nfm", "wfm", "qpsk", "qam-64"] {
+    for id in ["am", "usb", "nfm", "wfm", "qpsk", "qam-64", "afsk-fm"] {
         let mut s = super::stream::Stream::new(id, 2_000_000, 250_000.0).unwrap();
         let mut out = Vec::new();
         report(&format!("{id} live"), iq.len(), || {
