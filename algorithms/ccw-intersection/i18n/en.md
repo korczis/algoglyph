@@ -24,6 +24,13 @@ rounded slope turns a miss by one unit into a hit.
 4. When a sign is zero, that endpoint is on the other's line; it touches the segment exactly when it also lies in the segment's bounding box.
 5. Do this for every pair, in order, and list the pairs that meet.
 
+```math
+o(a, b, c) = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x)
+```
+
+This is the cross product for the point c against the line ab: positive to the left, negative to the
+right and zero on the line.
+
 ## complexity-interpretation
 
 Every pair is tested, whatever the input: n(n − 1)/2 pairs with four orientation tests each. That is

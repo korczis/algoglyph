@@ -33,7 +33,13 @@ Nikdy není horší než 11/9 optima plus konstanta a je dost rychlá, aby běž
 2. Ber předměty v tomto pořadí.
 3. Procházej otevřené koše od prvního; první, do kterého se předmět vejde, ho přijme.
 4. Pokud se nevejde do žádného otevřeného koše, otevři pro něj nový.
-5. Vrať koš každého předmětu, zatížení každého koše a dolní mez `⌈Σ velikost / kapacita⌉`.
+5. Vrať koš každého předmětu, zatížení každého koše a dolní mez.
+
+```math
+B = \left\lceil \frac{\sum_i s_i}{C} \right\rceil
+```
+
+Dolní mez B je součet velikostí s dělený kapacitou C a zaokrouhlený nahoru.
 
 ## Předpoklady
 
@@ -121,7 +127,7 @@ pro svůj vlastní model metody první vhodný a že nic nedokazuje, že skript 
 IDE ukazuje stopu jako tabulku, jeden řádek na umístění v pořadí, v jakém byly předměty vkládány:
 předmět, jeho velikost, koš, do kterého šel, zda otevřel nový koš, a jeho testy vejití. Nic nezávisí
 na barvě. `assignment` a `loads` ve výsledku jsou obyčejné seznamy, které čtečka obrazovky přečte,
-a posuvník Step prochází umístěními pomocí šipek.
+a posuvník Krok prochází umístěními pomocí šipek.
 
 ## Spuštění
 

@@ -4,7 +4,8 @@ import algorithms.«merkle-tree».algorithm
 # Merkle tree, the repairs of the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/merkle-tree/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_equal_replicas`: repair [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18], [19, 20, 21, 22, 23, 24]] [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18], [19, 20, 21, 22, 23, 24]] 2 = [] ∧ questions [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18], [19, 20, 21, 22, 23, 24]] [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18], [19, 20, 21, 22, 23, 24]] 2 = 1

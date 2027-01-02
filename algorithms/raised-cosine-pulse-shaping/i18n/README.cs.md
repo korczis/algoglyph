@@ -31,6 +31,13 @@ Každý symbol vyšle jeden pulz, `per_symbol` vzorků po předchozím, vynásob
 3. Pro každý symbol přičti pulz vynásobený symbolem, vždy o symbol dál než minule.
 4. Čti průběh jednou za symbol, uprostřed jeho pulzu.
 
+```math
+h(t) = \frac{\sin \pi t}{\pi t} \cdot \frac{\cos \pi \alpha t}{1 - (2 \alpha t)^2}
+```
+
+Pulz v čase t, počítaném v symbolech, je sinus pí t lomeno pí t krát činitel, který sklonu dává roll-off
+α.
+
 ## Předpoklady
 
 - symbols je 1 až 64 čísel v rozsahu ±1e6.

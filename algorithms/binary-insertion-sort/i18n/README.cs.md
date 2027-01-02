@@ -71,6 +71,13 @@ jako u přímého vkládání: jeden za každou inverzi a jedno vložení za ka�
 větší klíč, tedy 32 895 na tomtéž obráceném vstupu a žádný na seřazeném. Řazení je proto O(n log n)
 ve srovnáních a O(n²) v zápisech.
 
+```math
+C(n) = \sum_{i=1}^{n-1} \left( \lfloor \lg i \rfloor + 1 \right)
+```
+
+Na obrácených klíčích běží každé hledání celou svou délku a porovnání C se sčítají přes předpony o i
+klíčích.
+
 ## Cíle učení
 
 - Najdi každé místo vložení binárním vyhledáváním a sleduj, jak údaj Comparisons klesne hluboko pod hodnotu řazení vkládáním na stejném vstupu.
@@ -90,7 +97,7 @@ ve srovnáních a O(n²) v zápisech.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/binary-insertion-sort), zvol **Step**
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/binary-insertion-sort), zvol **Krok**
 a spusť referenční požadavek níže, pak čti každé vložení: klíč, pozici, kterou jeho hledání našlo,
 dotazy a klíče, které posunulo. Potom seznam obrať a spusť znovu: dotazů přibude jen málo, zatímco
 posuny vyskočí na n(n − 1)/2. Nakonec spusť `[2, 2, 1]` a sleduj, jak druhá dvojka dopadne za
@@ -133,7 +140,7 @@ Obrázek kreslí jeden řádek na vložení: šedé pásmo nad seřazeným zač�
 jantarové pásmo nad klíči, které posunulo, a zelenou značku na pozici, kterou našlo. Nic není řečeno
 jen barvou, protože popisek pod obrázkem uvádí číslo vložení, jeho klíč, pozici a počty dotazů a
 posunů slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může
-řazení sledovat vložení po vložení. Posuvník Step se ovládá šipkami.
+řazení sledovat vložení po vložení. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

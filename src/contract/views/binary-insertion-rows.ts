@@ -22,7 +22,7 @@ export const view: ContractView = {
     const cell = Math.max(2, W / span);
     const out = rows.map((f, i) => {
       const y = 4 + i * ROW;
-      return `<rect class="fill-gray-300 dark:fill-gray-600" x="0" y="${y}" width="${n(Math.max(2, x(f.step + 1)))}" height="12" data-insertion="${n(f.step)}"/>`
+      return `<rect class="fill-gray" x="0" y="${y}" width="${n(Math.max(2, x(f.step + 1)))}" height="12" data-insertion="${n(f.step)}"/>`
         + (f.shifts > 0 ? `<rect class="fill-amber-400 dark:fill-amber-500" x="${n(x(f.slot + 1))}" y="${y}" width="${n(Math.max(2, x(f.shifts)))}" height="12"/>` : '')
         + `<rect class="fill-green-600 dark:fill-green-500" x="${n(x(f.slot))}" y="${y}" width="${n(cell)}" height="12"/>`;
     });

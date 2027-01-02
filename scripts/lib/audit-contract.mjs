@@ -25,6 +25,7 @@
 // `judge` is pure: test/contract-audit.test.ts proves it refuses doctored observations (a stale
 // result shown as new, an edit that does not move the picture, an oracle that names nothing, a Lean
 // label that overclaims).
+import { ideArea } from './audit-hands.mjs';
 import { readFileSync } from 'node:fs';
 import { applyMutations, contractedIds, walkPlan } from './contract.mjs';
 
@@ -141,6 +142,7 @@ const panelReady = (p, id) => p.waitForSelector(`[data-ide-plate="${id}"] [data-
 
 const open = async (p, base, id, theme) => {
   await p.goto(`${base}#/ide/${enc(id)}?file=${enc(FILE(id))}${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
+  await ideArea(p, 'contract');
   await panelReady(p, id);
 };
 
@@ -153,6 +155,7 @@ async function earlyRun(p, { base, label, fail }, id, theme) {
   const held = [];
   await p.route(LAB_MODULE, (r) => { held.push(r); });
   await p.goto(`${base}#/ide/${enc(id)}?file=${enc(FILE(id))}${theme === 'light' ? '&theme=light' : ''}`, { waitUntil: 'load' });
+  await ideArea(p, 'contract');
   await p.click(`[data-ide-contract="${id}"] [data-contract-run]`);
   if (await p.getAttribute('[data-ide-contract]', 'data-contract-ready')) fail(where, 'the panel was ready before the lab was, so the section proves nothing');
   for (const r of held.splice(0)) await r.continue();

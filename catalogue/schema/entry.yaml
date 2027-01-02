@@ -252,7 +252,6 @@ fields:
               statement: { type: string, required: true, min_length: 3, doc: "The theorem body, e.g. `euclid {a} {b} = {gcd}`." }
               proof: { type: string, required: true, min_length: 3, doc: "The tactic block, e.g. `by rw [euclid_eq_gcd]; decide`." }
               namespace: { type: string, required: true, doc: The Lean namespace of the model. }
-              grounds: { type: string, min_length: 3, doc: "What the proofs of the cases stand on, said in the derived file, where it is not the model's own correctness theorem." }
               title: { type: string, required: true, min_length: 3 }
       cases: { type: string, required: true, doc: "The independent reference cases, relative to the package folder (cases.json)." }
       walk:

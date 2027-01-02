@@ -8,8 +8,14 @@
 // derived figure (a plate's relations, relationsDiagram). Pure: test/ide-links.test.ts.
 import { Marked, type Tokens } from 'marked';
 import { codeBlockHtml } from '../ui/shell-model';
+import { LANG } from '../core/base';
+import { formulas } from '../ui/formula';
+import { markAlone } from './alone';
 import { escapeHtml, fenceLang } from './languages';
 import { anchor, resolveDocLink, type Linker } from './links';
+
+/** For what teaches the renderer a block of its own (src/ui/formula.ts). */
+export type { MarkedExtension, Tokens } from 'marked';
 
 export interface Heading { depth: number; text: string; id: string }
 
@@ -122,7 +128,9 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
       },
     },
   });
-  const html = marked.parse(body) as string;
+  // the app loads no typesetter: src/ide/figures.ts puts in what the build typeset
+  marked.use(formulas({ count: { n: 0 }, typeset: () => null, idPrefix: opts.idPrefix, lang: LANG, href: opts.anchorHref ?? null }));
+  const html = markAlone(marked.parse(body) as string);
   return { html, headings, front };
 }
 
@@ -131,11 +139,11 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
  * `data-mermaid-source` and, until it is drawn (or when it does not parse), shown as the shell's
  * block; `links` maps a node's id to the page it leads to.
  */
-export function diagramHtml(src: string, opts: { label?: string; links?: Record<string, string>; caption?: string } = {}): string {
+export function diagramHtml(src: string, opts: { label?: string; links?: Record<string, string>; caption?: string; ui?: 'en' | 'cs' } = {}): string {
   const links = opts.links ? ` data-mermaid-links="${escapeHtml(JSON.stringify(opts.links))}"` : '';
   const caption = opts.caption ? `<figcaption class="ag-mermaid-caption">${escapeHtml(opts.caption)}</figcaption>` : '';
   return `<figure class="ag-mermaid" data-mermaid="pending" data-mermaid-source="${escapeHtml(src)}"${links}>`
-    + `${codeBlockHtml(src, 'text', { label: opts.label ?? 'Mermaid' })}${caption}</figure>\n`;
+    + `${codeBlockHtml(src, 'text', { label: opts.label ?? 'Mermaid', ui: opts.ui })}${caption}</figure>\n`;
 }
 
 /** One of a plate's typed relations (catalogue `links`): the relation, and the plate it leads to. */

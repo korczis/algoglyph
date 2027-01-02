@@ -24,7 +24,7 @@ export const view: ContractView = {
     const arm = Math.min(4, SIDE / most / 4);
     const cross = (i: number, q: number): string => `M${f(Number(x(i)) - arm)} ${y(q)}h${f(2 * arm)}M${x(i)} ${f(Number(y(q)) - arm)}v${f(2 * arm)}`;
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The table's points as crosses, and each symbol where the channel left it, joined to the point it was read as" viewBox="0 0 ${SIDE} ${SIDE}" class="mx-auto w-full max-w-sm h-auto">`
-      + `<path class="stroke-gray-500 dark:stroke-gray-400" fill="none" d="${at.flatMap((q) => at.map((i) => cross(i, q))).join('')}"/>`
+      + `<path class="stroke-body-subtle" fill="none" d="${at.flatMap((q) => at.map((i) => cross(i, q))).join('')}"/>`
       + shown.map((s) => {
         const wrong = s.i !== s.read_i || s.q !== s.read_q;
         const [line, dot] = wrong ? ['stroke-red-600 dark:stroke-red-500', 'fill-red-600 dark:fill-red-500'] : ['stroke-green-600 dark:stroke-green-500', 'fill-green-600 dark:fill-green-500'];

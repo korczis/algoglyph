@@ -49,7 +49,7 @@ export const view: ContractView = {
       const key = `${n(u)}>${n(v)}>${n(l)}`;
       const done = (left.get(key) ?? 0) > 0;
       if (done) left.set(key, left.get(key)! - 1);
-      const cls = on(done, on(key === last, 'stroke-green-700 dark:stroke-green-400', 'stroke-primary-600 dark:stroke-primary-400'), 'stroke-gray-300 dark:stroke-gray-600');
+      const cls = on(done, on(key === last, 'stroke-green-700 dark:stroke-green-400', 'stroke-primary-600 dark:stroke-primary-400'), 'stroke-gray');
       const width = on(key === last && done, '3', on(done, '2', '1'));
       const [a, b] = [at(u), at(v)];
       if (u === v) return `<circle class="${cls}" fill="none" data-edge="${i}" data-carried="${on(done, 'yes', 'no')}" cx="${n(a.x)}" cy="${n(a.y - 1.6 * R)}" r="${n(R * 0.7)}"/>`;
@@ -63,9 +63,9 @@ export const view: ContractView = {
     const fill: Record<string, string> = {
       'the source': 'fill-primary-700 dark:fill-primary-400',
       placed: 'fill-green-600 dark:fill-green-500',
-      'not placed yet': 'fill-gray-300 dark:fill-gray-600',
+      'not placed yet': 'fill-gray',
     };
-    const label = on(vertices <= 40, 'fill-gray-900 dark:fill-white', 'hidden');
+    const label = on(vertices <= 40, 'fill-heading', 'hidden');
     const dots = Array.from({ length: vertices }, (_, v) => {
       const p = at(v);
       const where = place.has(v) ? ` (place ${n(place.get(v))})` : '';

@@ -87,7 +87,7 @@ od každého.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/insertion-sort), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/insertion-sort), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každé vložení: klíč, srovnání a posuny, které stálo, a pozici, na
 kterou dopadl. Potom seznam nejdřív seřaď vzestupně a spusť znovu: každý řádek ukáže jedno srovnání a
 žádný posun. Nakonec seznam obrať a ověř, že počet posunů je n(n − 1)/2.
@@ -127,7 +127,7 @@ Obrázek kreslí jeden řádek na vložení: šedé pásmo nad seřazeným zač�
 které se posunuly doprava, a zelenou značku na pozici, kam klíč dopadl. Nic není řečeno jen barvou,
 protože popisek pod obrázkem uvádí číslo vložení, jeho klíč, pozici a počty srovnání a posunů slovy a
 čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat
-vložení po vložení. Posuvník Step se ovládá šipkami.
+vložení po vložení. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

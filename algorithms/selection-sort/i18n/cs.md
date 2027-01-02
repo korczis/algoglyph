@@ -139,7 +139,7 @@ rotaci o jedno místo, což je nejhorší případ s 2(n − 1) zápisy.
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/selection-sort), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/selection-sort), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každý průchod: pozici, kterou plní, minimum, které vybral, jeho
 srovnání a zda vyměňoval. Potom seznam nejdřív seřaď vzestupně a spusť znovu: srovnání zůstanou na
 66 a žádný průchod nevyměňuje. Nakonec spusť `[2, 2, 1]` a sleduj, jak se první dvojka ocitne za
@@ -167,7 +167,7 @@ zbytkem, který průchod prohledal, zelenou značku na pozici, kterou plní, a k
 značku tam, odkud minimum přišlo. Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí číslo
 průchodu, jeho klíč, pozici, odkud klíč přišel, a počet srovnání slovy a čísly. `steps` ve výsledku
 drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník
-Step se ovládá šipkami.
+Krok se ovládá šipkami.
 
 ## objective.count-every-pair
 

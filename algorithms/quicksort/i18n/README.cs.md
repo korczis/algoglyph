@@ -83,7 +83,7 @@ srovnání; pivot, který je vždy největším klíčem, odloupne jeden klíč 
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/quicksort), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/quicksort), zvol **Krok** a spusť
 referenční požadavek níže, pak čti každé rozdělení: podpole, pivot a místo, kde skončil. Potom
 seznam nejdřív seřaď vzestupně a porovnej počet srovnání s náhodným případem: objeví se nejhorší
 případ. Nakonec přidej opakovaný klíč a ověř, že výstup stále obsahuje každý klíč tolikrát jako vstup.
@@ -121,7 +121,7 @@ a zdokumentovanou mezí nejhoršího případu, a to je slabší tvrzení než d
 Obrázek kreslí jeden řádek na rozdělení: šedé pásmo nad podpolem a zelenou značku, kde pivot skončil.
 Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí rozsah rozdělení, pivot, konečné místo
 a počty srovnání a výměn slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka
-obrazovky může řazení sledovat rozdělení po rozdělení. Posuvník Step se ovládá šipkami.
+obrazovky může řazení sledovat rozdělení po rozdělení. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

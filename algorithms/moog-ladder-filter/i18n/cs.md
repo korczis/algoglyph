@@ -25,7 +25,7 @@ translates:
   param.sample_rate: "sha256:ef63bdf555e43d96"
   param.samples: "sha256:28b578b9150312f6"
   motivation: "sha256:79e00ac6972cc85d"
-  steps: "sha256:4fbe84462caa08de"
+  steps: "sha256:4dfc01cfd9c0c512"
   complexity-interpretation: "sha256:6384e70acc730899"
   experiment: "sha256:9c3b9e35b317d8b4"
   teaching: "sha256:e61d2e58b1c2734f"
@@ -118,6 +118,12 @@ jedoucím na zavírající se hraně, a je z ní basa nesčetných desek.
 3. S tím vyřeš smyčku pro to, co do něj vstoupí: `fed`.
 4. Projdi čtyři stupně; každý dá svůj díl vstupu a toho, co drží.
 5. Dej každému stupni druhou polovinu kroku.
+
+```math
+g = \tan \frac{\pi f_c}{f_s}
+```
+
+Pull g je tangens úhlu mezní frekvence, tedy pí krát mezní frekvence děleno vzorkovací.
 
 ## complexity-interpretation
 

@@ -25,7 +25,7 @@ translates:
   formal.scope: "sha256:7e93c82e374af232"
   motivation: "sha256:b77302d043418e52"
   steps: "sha256:23c78cd1d973549e"
-  complexity-interpretation: "sha256:e1f57f64946d3e96"
+  complexity-interpretation: "sha256:7f26b0760419e509"
   experiment: "sha256:ce462dc5547f2f86"
   teaching: "sha256:a4e4ec15849fda26"
   accessibility: "sha256:0e9a41d5d37ce6e2"
@@ -124,9 +124,15 @@ a 490 složených čísel, protože složené číslo se škrtne jednou za každ
 mocniny dosáhne. Součet 1/p přes prvočísla roste jako ln ln n, a z toho plyne Θ(n log log n) škrtnutí,
 téměř lineárně pro každé n, které počítač dokáže uložit.
 
+```math
+C(n) = \sum_{p \le \sqrt{n}} \left( \left\lfloor \frac{n}{p} \right\rfloor - p + 1 \right)
+```
+
+Škrtnutí C se sčítají přes prvočísla p do odmocniny z n, každé se svými násobky od svého čtverce do n.
+
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/sieve-of-eratosthenes), zvol **Step**
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/sieve-of-eratosthenes), zvol **Krok**
 a spusť referenční požadavek níže, pak čti každý řádek škrtání: prvočíslo a kolik jeho násobků
 škrtlo od své druhé mocniny výš. Sečti řádky a porovnej součet se `crossings` a pak se 74 složenými
 čísly od 4 do 100. Nakonec nastav n na čtverec, třeba 121, a sleduj, jak se objeví řádek čísla 11.
@@ -151,7 +157,7 @@ Obrázek kreslí jeden pruh na každé prvočíslo, jehož druhá mocnina je nej
 násobků, které škrtlo, vůči nejdelšímu pruhu, který patří dvojce. Nic není řečeno jen barvou, protože
 popisek pod obrázkem uvádí prvočíslo, jeho pořadí mezi škrtajícími prvočísly, počet škrtnutých
 násobků a druhou mocninu, od které začalo, slovy a čísly. `by_prime` ve výsledku drží tytéž řádky jako
-data, takže čtečka obrazovky může síto sledovat prvočíslo po prvočísle. Posuvník Step se ovládá
+data, takže čtečka obrazovky může síto sledovat prvočíslo po prvočísle. Posuvník Krok se ovládá
 šipkami.
 
 ## objective.read-the-readouts

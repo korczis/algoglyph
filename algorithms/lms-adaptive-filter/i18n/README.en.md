@@ -32,6 +32,14 @@ The filter holds the last `taps` samples, the newest first, and answers with the
 3. The error is the wanted value less the guess.
 4. Move every weight by the rate times the error times its sample; normalised, over the power of the samples.
 
+```math
+y_n = \sum_i w_i x_{n-i}, \qquad e_n = d_n - y_n, \qquad w_i \leftarrow w_i + \mu\,e_n x_{n-i}
+```
+
+The guess y is every weight times its sample, added up; the error e is the wanted value d less the
+guess. Every weight then moves by the rate μ times the error times its sample. Normalised, μ is divided
+by the sum of the squares of the samples held.
+
 ## Assumptions
 
 - samples and wanted hold equally many numbers within ±1000, 1 to 2048.

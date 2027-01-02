@@ -31,6 +31,12 @@ Každý filtr, který běží v čase, zpožďuje to, co propustí, některé v�
 3. Vrať první hodnotu krát zesílení celé řady.
 4. Udělej totéž od posledního vzorku k prvnímu, s poslední hodnotou výsledku a s každou sekcí obrácenou.
 
+```math
+y_n = b_0 x_n + b_1 x_{n-1} + b_2 x_{n-2} - a_1 y_{n-1} - a_2 y_{n-2}
+```
+
+Jedna sekce dá poslední tři vstupy a poslední dva výstupy, každý krát jedno z jejích pěti čísel.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1e6 a settled je true nebo false.

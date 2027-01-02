@@ -1,0 +1,81 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same: []
+texts:
+  "insert {0}: {1}, {2} page reads": "vložit {0}: {1}, {2} {2?čtení stránky|čtení stránek|čtení stránek}"
+  "insert {0}: {1}, {2} page read": "vložit {0}: {1}, {2} čtení stránky"
+  "search {0}: {1}, {2} page reads": "hledat {0}: {1}, {2} {2?čtení stránky|čtení stránek|čtení stránek}"
+  "search {0}: {1}, {2} page read": "hledat {0}: {1}, {2} čtení stránky"
+  binary search: binární vyhledávání
+  Keys at load time: Klíčů při načtení
+  Load factor of each page: Faktor zaplnění každé stránky
+  Share of operations that insert: Podíl operací, které vkládají
+  Inserts crowd into one key range: Vkládání se tlačí do jednoho rozsahu klíčů
+  Hot range width: Šířka horkého rozsahu
+  Share of the key span the crowded inserts fall in, from 0.4 of it up.: Podíl rozpětí klíčů, do něhož padá soustředěné vkládání, od 0,4 rozpětí výš.
+  An operation is one search or one insertion.: Operace je jedno hledání nebo jedno vložení.
+  index probes and page reads: pokusy v indexu a čtení stránek
+  "index: first key of each page": "index: první klíč každé stránky"
+  already stored: už uloženo
+  Inserted since the load: Vloženo od načtení
+  Primary pages: Primární stránky
+  Overflow pages: Přetokové stránky
+  Longest overflow chain: Nejdelší řetěz přetoků
+  Index comparisons per search: Porovnání v indexu na hledání
+  Page reads per search, all: Čtení stránek na hledání, všechna
+  Page reads per search, last {0}: Čtení stránek na hledání, posledních {0}
+  Index comparisons in all: Porovnání v indexu celkem
+  Page reads in all: Čtení stránek celkem
+  Page reads per search (mean of the last {0}): Čtení stránek na hledání (průměr posledních {0})
+  keys inserted since the load: klíčů vložených od načtení
+  page reads: čtení stránek
+  Page reads: Čtení stránek
+  interpolation search: interpolační vyhledávání
+  Keys in the list: Klíčů v seznamu
+  After a hit: Po nalezení
+  Leave the list alone: Nechat seznam být
+  Move the key to the front: Přesunout klíč na začátek
+  Swap it one place forward: Vyměnit ho o jedno místo dopředu
+  Popularity skew (Zipf exponent): Nerovnost oblíbenosti (Zipfův exponent)
+  "front of the list → bar height: how often the key is sought": "začátek seznamu → výška sloupce: jak často se klíč hledá"
+  Found: Nalezeno
+  Mean probes, all searches: Průměr pokusů, všechna hledání
+  Mean probes, last {0}: Průměr pokusů, posledních {0}
+  Probes of the search shown: Pokusy zobrazeného hledání
+  "Mean probes over the last {0} searches": "Průměr pokusů za {0?poslední|poslední|posledních} {0} hledání"
+  Mean probes: Průměr pokusů
+  Keys to hold: Klíčů k uložení
+  Chance to rise a level: Pravděpodobnost postupu o úroveň
+  An operation is one search, insertion or removal, the build included.: Operace je jedno hledání, vložení nebo odebrání, včetně stavby.
+  already there: už tam je
+  Levels in use: Použité úrovně
+  Nodes per level, bottom up: Uzly na úroveň, zdola nahoru
+  Mean comparisons per search: Průměr porovnání na hledání
+  Mean comparisons per insert: Průměr porovnání na vložení
+  Comparisons of the last walk: Porovnání při posledním průchodu
+  Links in all: Odkazů celkem
+  Links per node: Odkazů na uzel
+  Comparisons in all: Porovnání celkem
+  Comparisons per insert as the list grows: Porovnání na vložení, jak seznam roste
+  keys in the list: klíčů v seznamu
+  comparisons (mean of the last 16 inserts): porovnání (průměr posledních 16 vložení)
+  Comparisons per insert: Porovnání na vložení
+  Knuth's formula for uniform probing: Knuthův vzorec pro rovnoměrné zkoušení
+  Grow past load: Zvětšit nad zaplnění
+  1/2 (double once more than half full): 1/2 (zdvojit, je-li plná z více než poloviny)
+  The table doubles on the insert that takes it past this load factor.: Tabulka se zdvojí při vložení, které ji dostane nad tento faktor zaplnění.
+  Shrink below load: Zmenšit pod zaplnění
+  1/4 (with grow 3/4 only): 1/4 (jen se zvětšením při 3/4)
+  The table halves on the delete that takes it below this load factor; it must stay below half the grow threshold, so 1/4 needs grow 3/4.: Tabulka se zmenší na polovinu při smazání, které ji dostane pod tento faktor zaplnění; ten musí být pod polovinou prahu zvětšení, 1/4 tedy vyžaduje zvětšení při 3/4.
+  Sedgewick's estimate for uniform keys: Sedgewickův odhad pro rovnoměrné klíče
+  Knuth's formula for chaining: Knuthův vzorec pro řetězení
+  Minimum degree t: Nejmenší stupeň t
+  delete {0}: smazat {0}
+  before balancing: před vyvážením
+  balance by rotations: vyvážit rotacemi
+  after balancing: po vyvážení

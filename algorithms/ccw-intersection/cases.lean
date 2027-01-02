@@ -4,7 +4,8 @@ import algorithms.«ccw-intersection».algorithm
 # Segment intersection, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/ccw-intersection/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_reference_request`: hits [[0, 0, 4, 4], [0, 4, 4, 0], [4, 4, 6, 2], [2, 2, 3, 3], [5, 5, 7, 7], [1, -1, 1, 5]] = [[0, 1], [0, 2], [0, 3], [0, 5], [1, 3], [1, 5]]

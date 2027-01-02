@@ -10,6 +10,7 @@ import { drawArray, drawOutputs, drawScene, Motion, Replay, shape, type Box } fr
 import { costOf, NIL, opGroups, SHAPES, SIZE, trace, workload, type InputKind, type OpKind, type Trace,
   type TreeKernel } from './trace';
 import { count } from '../../core/format';
+import { cut } from '../../core/say';
 import { downFrom, fitSize, HOLD_FRAMES, Pacer, paceParam } from '../../core/pace';
 
 /** The per-frame maximum the old steps slider allowed: the pace never asks more. */
@@ -50,6 +51,13 @@ export function unitOf(k: TreeKernel): { name: string; of: (t: Trace, kind: OpKi
   }
   return { name: 'key and digit tests', of: (t, kind, phase) => costOf(t, kind, ['compares', 'digits'], phase) };
 }
+
+/** The cost readout of each operation kind, whole: another language inflects the word. */
+const COST_LABELS: Record<OpKind, string> = {
+  insert: 'Cost per insert', search: 'Cost per search', delete: 'Cost per delete', union: 'Cost per union',
+  remove: 'Cost per remove', traverse: 'Cost per traverse', balance: 'Cost per balance', merge: 'Cost per merge',
+  replace: 'Cost per replace', drain: 'Cost per drain',
+};
 
 /** The operation kind a lab measures cost on. */
 const probeOf = (k: TreeKernel): OpKind => (k.input === 'pairs' ? 'union' : 'search');
@@ -208,7 +216,8 @@ function plate(info: KernelInfo, kernel: TreeKernel): PlateCode {
           // an operation kind that costs nothing in this unit over the whole run gets no row
           for (const g of opGroups(r.t).filter((x) => unit.of(r.t, x.kind, x.phase).total > 0)) {
             const cost = unit.of(partial, g.kind, g.phase);
-            const label = `Cost per ${g.kind}${g.phase ? ` (${g.phase})` : ''}`;
+            // only a search is run in phases (searchAll)
+            const label = g.phase ? `Cost per search (${g.phase})` : COST_LABELS[g.kind];
             if (cost.ops) rows.push({ label, value: `${fix2(cost.total / cost.ops)} ${unitName} (max ${fmt(cost.max)})` });
           }
           if (r.hits + r.misses) rows.push({ label: kernel.input === 'pairs' ? 'Already connected' : 'Lookups', value: `${fmt(r.hits)} yes, ${fmt(r.misses)} no` });
@@ -349,15 +358,14 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: TreeKernel }[]): P
             p.textSize(fs);
             const sh = shape(pane.r.s, pane.kernel);
             const tail = `${pane.finished ? `  #${pane.finished}` : ''}  ·  height ${sh.height}`;
-            let title = pane.info.title;
-            while (title.length > 4 && p.textWidth(`${title}${tail}`) > cw - 12) title = `${title.slice(0, -2)}…`;
+            const title = cut(pane.info.title, (t) => p.textWidth(`${t}${tail}`) <= cw - 12, '…', 4);
             p.text(`${title}${tail}`, x + 8, y);
             draw(p, ctx, pane.r, pane.m, { x, y: y + fs + 6, w: cw, h: ch - fs - 6 }, cw > 260, ctx.thumbnail);
           });
           ctx.chart({
-            title: `Measured cost per ${probe} as n grows`,
+            title: `Measured cost per ${probe === 'union' ? 'union' : 'search'} as n grows`,
             x: { label: kind === 'pairs' ? 'sites n' : 'keys n', log: true },
-            y: { label: `${unit} per ${probe}`, log: kind === 'pairs' },
+            y: { label: `${unit} per ${probe === 'union' ? 'union' : 'search'}`, log: kind === 'pairs' },
             series: [
               ...curves.map((cv) => ({ name: cv.info.title, points: cv.pts.filter((q) => Number.isFinite(q[1])) })),
               ...(kind === 'pairs' ? [] : [{ name: 'lg n (reference)', points: SCALING_N.map((n) => [n, Math.log2(n)] as [number, number]) }]),
@@ -376,7 +384,7 @@ function lab(id: string, kernels: { info: KernelInfo; kernel: TreeKernel }[]): P
             return {
               label: pane.info.title,
               value: `${fmt(c.compares + c.digits)} tests${extras ? ` · ${extras}` : ''}`
-                + (last ? ` · n=${last[0]}: ${fix2(last[1])} per ${probe}, height ${hl?.[1] ?? '?'}` : '')
+                + (last ? ` · n=${last[0]}: ${fix2(last[1])} per ${probe === 'union' ? 'union' : 'search'}, height ${hl?.[1] ?? '?'}` : '')
                 + (cv?.stopped ? ` · curve stops before n=${cv.stopped}: ${cv.why} the per-frame budget` : '')
                 + (pane.finished ? ` · finished #${pane.finished}` : ''),
             };

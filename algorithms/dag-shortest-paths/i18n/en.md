@@ -22,6 +22,12 @@ instead of cost. Aligning two strings and cutting a line of text into words are 
 4. Go through the row from left to right. If the vertex has a distance, see for each edge out of it whether going over it reaches its head more cheaply, and lower the distance there.
 5. At the end of the row all distances are final.
 
+```math
+d_v \leftarrow \min(d_v, d_u + w_{uv})
+```
+
+The edge from u to v with the weight w lowers the distance of its head when the way over it is cheaper.
+
 ## complexity-interpretation
 
 Every vertex and every edge is handled once to find the order and at most once more to relax, so doubling

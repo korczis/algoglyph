@@ -112,7 +112,7 @@ export function cellEditor(o: EditorOptions): CellEditor {
   if (o.readonly) exts.push(EditorState.readOnly.of(true), EditorView.editable.of(false));
   if (o.onChange) exts.push(EditorView.updateListener.of((u) => { if (u.docChanged) o.onChange!(u.state.doc.toString()); }));
   const el = document.createElement('div');
-  el.className = 'ag-editor rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden text-sm';
+  el.className = 'ag-editor rounded-lg border border-gray overflow-hidden text-sm';
   el.dataset.editor = o.lang;
   const view = new EditorView({ state: EditorState.create({ doc: o.doc, extensions: exts }), parent: el });
   return {

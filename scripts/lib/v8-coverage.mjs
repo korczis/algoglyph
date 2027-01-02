@@ -76,7 +76,7 @@ const sameDocument = (from, to) => {
     return false;
   }
 };
-async function flush(p) {
+export async function flush(p) {
   if (!open.has(p)) return;
   if (!(await take(p))) { open.delete(p); return; }
   await p.coverage.startJSCoverage({ resetOnNavigation: false });

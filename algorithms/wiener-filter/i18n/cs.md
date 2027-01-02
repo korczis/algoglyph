@@ -23,7 +23,7 @@ translates:
   param.taps: "sha256:5c07a3a23b63429e"
   param.wanted: "sha256:c26f6b1390c4cd15"
   motivation: "sha256:c05f939ec71d49d7"
-  steps: "sha256:cc24f73f0af87ae7"
+  steps: "sha256:577a8f37085f6c39"
   complexity-interpretation: "sha256:d2688c4d6da5c7dd"
   experiment: "sha256:b847efde2d52f77b"
   teaching: "sha256:5f94cfc0e787c0e0"
@@ -109,6 +109,12 @@ co je slyšet a co se žádá.
 3. Pro další váhu najdi nejlepší způsob, jak z ostatních vzorků předpovědět nejstarší.
 4. Zjisti, co má nové místo ještě společného s chybou, a oprav o to všechny váhy, podél toho způsobu.
 5. Opakuj od bodu 3, dokud není vah dost.
+
+```math
+w_0 = \frac{\sum_n d_n x_n}{\sum_n x_n^2}
+```
+
+První váha je součet žádaného signálu d krát vzorky dělený součtem čtverců vzorků.
 
 ## complexity-interpretation
 

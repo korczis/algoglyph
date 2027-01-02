@@ -20,6 +20,12 @@ back over the recording and the shift is gone.
 3. Give back the first value times the gain of the whole row.
 4. Do the same from the last sample to the first, with the last value of the result and each section turned over.
 
+```math
+y_n = b_0 x_n + b_1 x_{n-1} + b_2 x_{n-2} - a_1 y_{n-1} - a_2 y_{n-2}
+```
+
+One section gives the last three inputs and the last two outputs, each times one of its five numbers.
+
 ## complexity-interpretation
 
 Twice the work of filtering once, and room for the whole recording. The length of the delay that is taken back

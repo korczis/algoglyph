@@ -93,7 +93,7 @@ Every further paragraph is a reading note on the plate's page.
 What a plate takes (its controls, a press, a drag, an orbit, the keys, a gamepad, the microphone, a
 camera frame) is never written in its entry: `npm run inputs` runs every live plate headless
 (`test/support/inputs.ts`), once untouched and once given each input, and writes
-`catalogue/inputs.json`. The page shows it under the picture, `catalogue.json` serves it and the
+`catalogue/inputs.json`, with whether the plate publishes a chart. The page shows it under the picture, `catalogue.json` serves it and the
 README lists it. `interaction` is the part no run can say, what a reader sees change; a sentence
 that names an input or a control the plate does not have, or leaves out one on its picture, is refused.
 
@@ -213,7 +213,9 @@ view and scrolling on their own, the readouts under the canvas), over it (a tran
 folds to its header) or below it (the default on a narrower screen). `#plate-view` in
 `index.html` is one CSS grid whose areas `src/styles/app.css` arranges by `data-layout`; the
 canvas's width depends on the layout and the viewport only, never on whether a chart has arrived,
-so a plate's first chart never remounts it, and a change of layout remounts the stage once, when
+so a plate's first chart never remounts it. A plate that publishes no chart (its record in
+`catalogue/inputs.json`, derived by running it) reserves no column for one: beside, its readouts
+take that column and its controls stand under the canvas. A change of layout remounts the stage once, when
 it changes the canvas's width. A sticky box is bounded by its parent, not by its grid area, so the
 sticky box beside is `#charts-body` inside `#charts`, which stretches over its column and nothing
 else: the charts never slide over the readouts or the article. Over measures the canvas's top from
@@ -226,7 +228,12 @@ browser gate's `layout` section proves, in both themes and both widths, every la
 axe and without overflow, the charts never covering the side column or the article at any scroll
 offset, and at 1440 px the canvas and the first chart in view at once in beside and over, in full
 screen too (plate and lab), the overlay inside the canvas, the choice surviving a reload, `C`
-cycling it, and `C` doing nothing on a plate that publishes no chart.
+cycling it, `C` doing nothing on a plate that publishes no chart, and at 1280 px a chart or the
+readouts beside every picture. A chart's words stay inside it (`src/core/chart-room.ts`): a name too
+long for the end of its line moves to the legend, an axis's name breaks into lines, and a legend that
+would take the plot's place becomes a list of buttons below the chart (`src/ui/series-names.ts`), one
+per series, which shows or hides it. The same section refuses a word past the edge and a paged legend at
+390 and 1280 px.
 
 ### WebAssembly
 
@@ -825,8 +832,9 @@ A plate publishes a declarative `Chart` (one y-axis, linear or log axes, named s
 points); the page renders it with Apache ECharts, loaded with the first chart, or as a table
 of the same data. Categorical hues come in a fixed order validated against the shell's
 surfaces in both themes; series past eight fold to a muted grey instead of a generated hue; a
-legend appears from two series, direct labels up to four, moved apart where
-their lines end together (`src/core/end-labels.ts`), and a crosshair tooltip always.
+legend appears from two series, as a list of buttons below the chart when they are many, direct
+labels up to four, moved apart where their lines end together (`src/core/end-labels.ts`), and a
+crosshair tooltip always.
 
 ### Three.js
 
@@ -863,7 +871,11 @@ and its sources, and every link and badge on the way is derived when the site is
   `sources/names.json` (the ADRs, rules and MCP tools a document may link) and the repository's bytes under
   `sources/files/`, and fails the build when a plate names a tool it did not emit. The
   `sources/` folder is cached on first read, never precached (`LAZY`, `src/core/offline.ts`), but for
-  `sources/names.json`, which every livebook reads (`KEPT`).
+  `sources/names.json`, which every livebook reads (`KEPT`). Without a network, a record or a file never
+  read says so in the reader's language, in the IDE as in a plate's shell, and opens by itself once the
+  network is back (`src/core/reach.ts`). With a network, a request that is lost or stays without an
+  answer for 15 s is made once more, by the page, by the lab's worker and by the service worker; what
+  then still does not come is named, with a button that reads it again.
 - **Provenance.** A plate's own paths are hand-written, a file several plates share is generic, a
   file whose header names its generator is derived, a tool file is derived by
   `scripts/lib/vite-mcp-routes.mjs`, a listing is WASM, the plate as the tab runs it is dynamic,
@@ -964,6 +976,34 @@ ADR 0031, rule `project.algorithm-contract`. One contract per algorithm, authore
 - **Refused.** `node scripts/contract.mjs --negative-control` plants each defect on a copy;
   `test/contract.test.ts` runs the broken variants through the real lab module;
   `scripts/lib/audit-contract.mjs` drives the IDE in a real browser and its judge is itself tested.
+
+### Controls and code blocks
+
+ADR 0055, rule `project.one-control-one-code-block`.
+
+- **A key belongs to the focus first.** The page's single-key shortcuts (`key` in `src/main.ts`) ask
+  `src/ui/page-keys.ts`, which leaves a key to the focused element that takes it: Space to a button, the
+  arrows to a slider or a tab, every key to a field.
+- **A control is a class.** The roles are in `src/styles/app.css`, which says what each is for: the
+  buttons `btn-*`, `field`, `choice`, `range`, `chip`, `link`, `link-tap`, `link-title`, `crumb` and
+  `nav-link`. Each is 44 px high below Tailwind's `sm`. `src/core/dom.ts` names the common ones
+  (`BTN`, `INPUT`, `CHIP`, `LINK`); a constant that holds a class list is refused.
+- **A code block is `codeBlockHtml`** (`src/ui/shell-model.ts`), in the app, in rendered Markdown and on
+  the papers, the blog and the tools' index. Copy is in it, in the page's language; one listener
+  (`src/ui/copy.ts`) answers it everywhere.
+- **A browser judges both** at 390 px: `scripts/lib/audit-targets.mjs` defines a control, its target and
+  a link within a sentence. A link that is all its cell, item or paragraph says is not one
+  (`src/ide/alone.ts`), so it takes a finger.
+
+### Formulas
+
+ADR 0056, rule `project.formulas-are-typeset`. A display formula is TeX in a `math` fence, followed by
+one paragraph that says it in words. The build typesets it to MathML with Temml
+(`scripts/lib/formulas.mjs`), and `src/ui/formula.ts` writes the block: ruled, numbered, with an
+anchor, scrolling on its own. On a narrow screen a formula breaks before a relation, a plus or a minus,
+and what is still wider fades at the edge that hides more. The papers hold the MathML. The app's documents wait for it, and
+`src/ide/figures.ts` puts it in from `virtual:formulas`, a chunk read only when a document has a
+formula. The font is a subset of STIX Two Math in `public/fonts/`, read only where a formula stands.
 
 ### The terminal shell
 
@@ -1124,6 +1164,14 @@ statements, the evaluation from the cases and the oracle, the limitations from w
 says is not proved. A section with nothing in it is refused, or listed in `config/papers.yaml`, which
 only shrinks.
 
+Every name that has a page (a plate, an MCP tool, an ADR, a project rule) is a link where a paragraph, a
+list item, a table cell or a caption first says it, by the IDE's own linker (`src/ide/links.ts`), and never in a
+heading, in a code block or to the page's own plate. `scripts/lib/page-names.mjs` adds the forms a
+sentence gives a plate's name: its first letter small, the English plural and the Czech cases of a
+closed table. A ```mermaid fence is the figure the IDE draws; only a page that has one asks for the
+chunk that draws it (`src/ide/diagrams-page.ts`), and every other page loads no script file.
+`scripts/papers.mjs --dist` refuses an unlinked name, a link that leads nowhere and a diagram left undrawn.
+
 A reader's hooks (rule `project.modules-take-hooks`) are Rhai functions called on a run's own events in
 the lab module: `#/ide/<id>?hooks=<file>` opens and runs one. `before(input)` may change the request,
 which the preconditions then judge; `after(input, output)` makes the report. The oracle judges the
@@ -1161,7 +1209,10 @@ The build writes `robots.txt`, `sitemap.xml`, `llms.txt` and `404.html`
 
 `node scripts/site-files-check.mjs` refuses a build that lacks one, whose files differ from what it
 derives, or that names an address which does not resolve; `--negative-control` plants each defect. It
-opens the 404 page in a browser, and `--url` judges production after a deploy.
+opens the 404 page in a browser, and `--url` judges production after a deploy. There only 404 and 410
+mean that an address is missing. A 429, a 5xx and a dropped connection are asked again with a growing
+pause that honours `Retry-After`, within a bound (`scripts/lib/production-fetch.mjs`, which the other
+checks of production read their files with); what still fails is a finding that names its status.
 
 ### A reader's own data
 
@@ -1607,9 +1658,11 @@ just verify                        # everything CI runs, in CI's order
 | no wall-clock judgement in correctness tests (`project.viz-component-layer`) | `test/suite-contract.test.ts`: no test sets a limit shorter than `testTimeout` | verify, CI |
 | `project.ui-quality-gate` | `scripts/audit-ui.mjs` (axe WCAG 2.2 AA, console, overflow, every plate, lab and thumbnail, a cold reload offline); its waits and retries are data (`config/budgets.yaml`, `browser`): a page that misses its readout is opened again once and logged, a page that misses twice fails, and more retries than `max_retries` fail the run | verify, CI before every deploy |
 | `project.doctrine-gate` | `scripts/check-doctrine.mjs` (source: no autoplay, no CSS 3D, no dead link, one UI kit, variant ratchets; `--negative-control` plants each) and the browser gate's `doctrine` section (`scripts/lib/audit-doctrine.mjs`: every route the site's links reach, motion, 3D, 24 px targets, names, axe, a planted page refused); data in `config/doctrine.yaml` | verify, CI |
-| `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts` | verify, CI before every deploy, against production with `--url` |
+| `project.one-control-one-code-block` | `scripts/check-doctrine.mjs` (a class list in a constant; raw grays per file against `config/raw-gray.yaml`) and its `--negative-control`; `test/ui-shell-boundary.test.ts`, `test/copy.test.ts`, `test/theme-tokens.test.ts`, `test/targets.test.ts`, `test/alone.test.ts`; the browser gate's `targets` section (one page of every kind in both languages at 390 px, all that opens on it, planted pages refused) and its `doctrine` section (every route); what stays low is `targets.allowed` in `config/doctrine.yaml` | verify, CI before every deploy |
+| `project.formulas-are-typeset` | `scripts/papers.mjs` (words, TeX, the font's signs, both languages), its `--negative-control` and its `--dist` (each formula typeset, the font only where one stands); `test/formulas.test.ts`, `test/ui-shell-boundary.test.ts` | the build itself, verify, CI before every deploy |
+| `project.site-files` | `scripts/site-files-check.mjs` (the files present, equal to what the build derives, every address resolving; the 404 page at 390 and 1440 px in both themes with axe, its forwards) and its `--negative-control`; `test/site-files.test.ts`, `test/production-fetch.test.ts` | verify, CI before every deploy, against production with `--url` |
 | `project.no-python` | the check `no-python` in both facts gates (`tools/checks/no-python.rhai`, `scripts/lib/facts-gate.mjs`); `crates/algoglyph-cli/tests/no_python.rs`; a directory is served by `algoglyph serve` | pre-commit, verify, CI |
-| `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow and links); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
+| `project.pages-are-papers` | `scripts/papers.mjs` (every section there or listed), its `--negative-control`, its `--dist` (every page in both themes and widths with axe, overflow, names linked, links resolved and diagrams drawn); `test/papers.test.ts` | the build itself, verify, CI before every deploy |
 | `project.modules-take-hooks` | `test/hooks.test.ts` (every shipped hook file on every contracted package); the hooks walk of the browser gate's contract section | verify, CI |
 | `project.algorithm-complete` | `scripts/algo.mjs complete` (eight parts of every live algorithm, every line of a Rhai package run, `config/algorithm-completeness.yaml` only shrinks) and its `--negative-control`; `crates/algoglyph-rhai-coverage/tests`; `test/algo-complete.test.ts`, `test/bench-harness.test.ts` | verify, CI |
 | `project.rhai-is-formatted` | `crates/algoglyph-cli/tests/fmt.rs` (every script formatted, its program unchanged, time growing with the text), `proofs/rhai-format.lean`, `test/rhai-assist.test.ts`; the editor walk of the browser gate's contract section | verify, CI |

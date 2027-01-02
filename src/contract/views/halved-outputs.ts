@@ -18,8 +18,8 @@ export const view: ContractView = {
     const x = (m: number): string => f(((m + 0.5) / Math.max(1, all.length)) * W);
     const y = (v: number): string => f(H / 2 - (v / top) * (H / 2 - 6));
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The sample in the middle of the filter and the value that comes out, at every output" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
-      + `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
-      + shown.map((u) => `<line class="stroke-gray-400 dark:stroke-gray-500" x1="${x(u.m)}" x2="${x(u.m)}" y1="${y(u.centre)}" y2="${y(u.value)}"/><circle class="fill-none stroke-gray-500 dark:stroke-gray-400" cx="${x(u.m)}" cy="${y(u.centre)}" r="4"/>`).join('')
+      + `<line class="stroke-gray" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
+      + shown.map((u) => `<line class="stroke-gray-400 dark:stroke-gray-500" x1="${x(u.m)}" x2="${x(u.m)}" y1="${y(u.centre)}" y2="${y(u.value)}"/><circle class="fill-none stroke-body-subtle" cx="${x(u.m)}" cy="${y(u.centre)}" r="4"/>`).join('')
       + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${shown.map((u) => `${x(u.m)},${y(u.value)}`).join(' ')}"/>`
       + shown.map((u) => `<circle class="fill-green-600 dark:fill-green-500" data-output="${f(u.m)}" cx="${x(u.m)}" cy="${y(u.value)}" r="3"/>`).join('')
       + '</svg>';

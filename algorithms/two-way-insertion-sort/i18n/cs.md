@@ -147,7 +147,7 @@ neposunou žádný a zapíšou n pomocných buněk.
 ## experiment
 
 Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/two-way-insertion-sort), zvol
-**Step** a spusť referenční požadavek níže, pak čti každé vložení: klíč, jeho pozici v bloku,
+**Krok** a spusť referenční požadavek níže, pak čti každé vložení: klíč, jeho pozici v bloku,
 dotazy, stranu, která se otevřela, a kolik klíčů posunula. Potom seznam obrať a spusť znovu: každý
 klíč otevře prázdnou levou stranu a nic se neposune. Nakonec spusť `[5, 1, 9, 3, 4]`: čtyřka má na
 každé straně dva klíče a remíza otevře pravou stranu.
@@ -173,7 +173,7 @@ Obrázek kreslí jeden řádek na vložení: šedé pásmo nad blokem už umíst
 nad klíči, které otevřená strana posunula, a zelenou značku na pozici, kam klíč přišel. Nic není
 řečeno jen barvou, protože popisek pod obrázkem uvádí číslo vložení, jeho klíč, pozici, dotazy a
 která strana posunula kolik klíčů slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data,
-takže čtečka obrazovky může řazení sledovat vložení po vložení. Posuvník Step se ovládá šipkami.
+takže čtečka obrazovky může řazení sledovat vložení po vložení. Posuvník Krok se ovládá šipkami.
 
 ## objective.both-directions
 

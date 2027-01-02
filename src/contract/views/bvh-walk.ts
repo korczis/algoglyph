@@ -50,7 +50,7 @@ export const view: ContractView = {
     // the nearest triangle is drawn last, over the others
     const last = (i: number): number => (now && i === now.nearest ? 1 : 0);
     for (const [i, t] of [...triangles.entries()].sort((p, q) => last(p[0]) - last(q[0]))) {
-      const tone = last(i) ? 'fill-green-200 stroke-green-700 dark:fill-green-800 dark:stroke-green-400' : 'fill-gray-100 stroke-gray-300 dark:fill-gray-700 dark:stroke-gray-600';
+      const tone = last(i) ? 'fill-green-200 stroke-green-700 dark:fill-green-800 dark:stroke-green-400' : 'fill-neutral-tertiary-medium stroke-gray';
       out.push(`<polygon data-triangle="${i}" class="${tone}" points="${[0, 3, 6].map((k) => at(flat(t[k], t[k + 1], t[k + 2])).join(',')).join(' ')}"/>`);
     }
     for (const r of rows.filter((q) => q.ray === now.ray)) {
@@ -63,7 +63,7 @@ export const view: ContractView = {
       // far enough to leave the picture; the viewBox clips it
       const far = (4 * (x1 - x0 + y1 - y0) + 400) / Math.hypot(ray[3], ray[4], ray[5]);
       const [a, b] = [at(flat(ray[0], ray[1], ray[2])), at(flat(ray[0] + far * ray[3], ray[1] + far * ray[4], ray[2] + far * ray[5]))];
-      out.push(`<line class="stroke-gray-900 dark:stroke-white" stroke-width="1.5" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><circle class="fill-gray-900 dark:fill-white" cx="${a[0]}" cy="${a[1]}" r="4"/>`);
+      out.push(`<line class="stroke-heading" stroke-width="1.5" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><circle class="fill-heading" cx="${a[0]}" cy="${a[1]}" r="4"/>`);
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The scene, one ray and the boxes it has looked at" viewBox="0 0 ${W} ${H}" class="w-full h-auto">${out.join('')}</svg>`;
   },

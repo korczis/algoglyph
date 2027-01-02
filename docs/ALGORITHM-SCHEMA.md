@@ -233,7 +233,6 @@ and `just algo sync` writes the derived manifest.
 | `contract.formal.case_theorems.statement` | string | yes | The theorem body, e.g. `euclid {a} {b} = {gcd}`. |
 | `contract.formal.case_theorems.proof` | string | yes | The tactic block, e.g. `by rw [euclid_eq_gcd]; decide`. |
 | `contract.formal.case_theorems.namespace` | string | yes | The Lean namespace of the model. |
-| `contract.formal.case_theorems.grounds` | string |  | What the proofs of the cases stand on, said in the derived file, where it is not the model's own correctness theorem. |
 | `contract.formal.case_theorems.title` | string | yes |  |
 | `contract.cases` | string | yes | The independent reference cases, relative to the package folder (cases.json). |
 | `contract.walk` | map |  | What the browser gate plants and expects (ADR 0032): a broken variant edited into the real Rhai, the property the independent oracle must name for it, and the properties the check()-rewritten variant must trip. A contract without it is refused. |

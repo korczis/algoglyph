@@ -45,14 +45,14 @@ export const view: ContractView = {
       const len = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
       const [dx, dy] = [((b.x - a.x) / len) * R, ((b.y - a.y) / len) * R];
       const joined = component.has(u) && component.get(u) === component.get(v);
-      const cls = on(joined, 'stroke-green-700 dark:stroke-green-400', 'stroke-gray-300 dark:stroke-gray-600');
+      const cls = on(joined, 'stroke-green-700 dark:stroke-green-400', 'stroke-gray');
       const loop = `<circle class="${cls}" fill="none" data-edge="${i}" cx="${n(a.x)}" cy="${n(a.y - 1.6 * R)}" r="${n(R * 0.7)}"/>`;
       return on(u === v, loop, `<line class="${cls}" stroke-width="${on(joined, '3', '1.2')}" marker-end="url(#ag-scc-arrow)" data-edge="${i}" x1="${n(a.x + dx)}" y1="${n(a.y + dy)}" x2="${n(b.x - dx)}" y2="${n(b.y - dy)}"/>`);
     });
     const ids = Array.from({ length: vertices }, (_, v) => v);
     const state = (v: number) => on(component.has(v), 'taken off', on(number.has(v), 'waiting', 'not entered'));
-    const fill: Record<string, string> = { 'taken off': 'fill-green-600 dark:fill-green-500', waiting: 'fill-primary-600 dark:fill-primary-500', 'not entered': 'fill-gray-300 dark:fill-gray-600' };
-    const label = on(vertices <= 40, 'fill-gray-900 dark:fill-white', 'hidden');
+    const fill: Record<string, string> = { 'taken off': 'fill-green-600 dark:fill-green-500', waiting: 'fill-primary-600 dark:fill-primary-500', 'not entered': 'fill-gray' };
+    const label = on(vertices <= 40, 'fill-heading', 'hidden');
     const said = (v: number) => on(component.has(v), `component ${n(component.get(v))}`, on(number.has(v), `number ${n(number.get(v))}, low ${n(low.get(v))}`, ''));
     const dots = ids.map((v) => {
       const p = at(v);
@@ -62,10 +62,10 @@ export const view: ContractView = {
     });
     const slot = Math.min(40, (W - 8) / vertices);
     const stack = waiting.map((v, i) => `<rect class="${fill.waiting}" data-waiting="${v}" x="${n(4 + i * slot + slot * 0.05)}" y="362" width="${n(slot * 0.9)}" height="20"/>`
-      + `<text class="${on(vertices <= 40, 'fill-white dark:fill-gray-900', 'hidden')}" font-size="11" text-anchor="middle" x="${n(4 + (i + 0.5) * slot)}" y="376">${v}</text>`);
+      + `<text class="${on(vertices <= 40, 'fill-neutral-primary-soft', 'hidden')}" font-size="11" text-anchor="middle" x="${n(4 + (i + 0.5) * slot)}" y="376">${v}</text>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tarjan's search on ${vertices} vertices and ${edges.length} edges: ${shown} of ${frames.length} events shown, ${waiting.length} vertices waiting, ${component.size} taken off into ${new Set(component.values()).size} components" viewBox="0 0 ${W} ${H}" class="w-full h-auto" data-contract-svg data-contract-frames="${frames.length}" data-contract-shown="${shown}">`
       + '<defs><marker id="ag-scc-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-gray-400 dark:fill-gray-500"/></marker></defs>'
-      + `${lines.join('')}${dots.join('')}<text class="fill-gray-700 dark:fill-gray-300" font-size="11" x="4" y="354">Waiting stack, the latest on the right</text>${stack.join('')}</svg>`;
+      + `${lines.join('')}${dots.join('')}<text class="fill-body-strong" font-size="11" x="4" y="354">Waiting stack, the latest on the right</text>${stack.join('')}</svg>`;
   },
   caption(all, at, mode) {
     if (mode !== 'step') return `${all.length} event${on(all.length === 1, '', 's')} in the trace the script emitted.`;

@@ -32,6 +32,19 @@ Filtr drží posledních `taps` vzorků, nejnovější první, a odhaduje jejich
 3. Sečti čtverce držených vzorků a přičti malé číslo.
 4. Posuň každou váhu o krok krát chyba krát její vzorek, děleno tím součtem.
 
+```math
+y_n = \sum_i w_i x_{n-i}, \qquad e_n = d_n - y_n
+```
+
+Odhad y je součet všech vah krát jejich vzorky; chyba e je žádaná hodnota d minus odhad.
+
+```math
+w_i \leftarrow w_i + \frac{\mu\,e_n x_{n-i}}{\varepsilon + \sum_j x_{n-j}^2}
+```
+
+Každá váha se posune o krok μ krát chyba krát její vzorek, děleno malým číslem ε plus čtverci držených
+vzorků.
+
 ## Předpoklady
 
 - samples a wanted jsou stejně dlouhé, 1 až 2048 čísel v rozsahu ±1000.

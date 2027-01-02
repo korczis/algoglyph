@@ -27,7 +27,7 @@ translates:
   param.count: "sha256:6d710f9569453c8f"
   param.m: "sha256:258b3369fbe23029"
   motivation: "sha256:2f668ff812d07880"
-  steps: "sha256:0a445422facb2b54"
+  steps: "sha256:6e9a4036eeac1a28"
   complexity-interpretation: "sha256:72219709c5fd934d"
   experiment: "sha256:af584ad81d09ac36"
   teaching: "sha256:0083dd155e506493"
@@ -85,6 +85,12 @@ dobrý nápad: RANDU se používal roky, než se někdo podíval na jeho trojice
 
 Protože je a nesoudělné s m, nevedou dvě různá čísla nikdy ke stejnému dalšímu, takže každý začátek
 leží na cyklu.
+
+```math
+x_{n+1} = (a\,x_n + c) \bmod m
+```
+
+Další číslo je a krát poslední plus přírůstek c, po odečtení všech celých m.
 
 ## complexity-interpretation
 

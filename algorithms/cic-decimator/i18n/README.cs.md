@@ -34,6 +34,13 @@ Průběžný součet bez sebe sama před několika vzorky je součet vzorků mez
 4. Nech každý registr přetočit se na jeho konci; počítej to do `wraps`, ale neopravuj.
 5. Vyděl číslem `gain`, pokud chceš velikost vzorků.
 
+```math
+s_n = s_{n-1} + x_n, \qquad y_m = c_m - c_{m-M}
+```
+
+Průběžný součet přičte každý vzorek k součtu před ním. Rozdíl odečte od ponechané hodnoty c tu, která
+byla ponechaná o M míst dřív, kde M je `delay`.
+
 ## Předpoklady
 
 - bits je celé číslo od 2 do 48 a samples drží 1 až 1024 celých čísel, která se vejdou do registru o tolika bitech.

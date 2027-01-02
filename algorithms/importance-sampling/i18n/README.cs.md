@@ -32,6 +32,13 @@ Každá položka má hodnotu, váhu v rozdělení, na které se ptáme, `target`
 4. Zprůměruj váhu krát hodnotu přes všechna losování.
 5. Než výsledku uvěříš, podívej se na efektivní počet losování.
 
+```math
+w(x) = \frac{p(x)}{q(x)}, \qquad \hat{\mu} = \frac{1}{n} \sum_{k=1}^{n} w(x_k)\,f(x_k)
+```
+
+Váha w položky je její šance p v target lomeno její šance q v proposal. Odhad je průměr váhy krát
+hodnoty f přes n losování.
+
 ## Předpoklady
 
 - values je 1 až 1024 čísel v rozsahu ±1e6; target a proposal stejný počet od 0 do 1e9, ne všechna 0, a proposal je nad 0 všude, kde target.

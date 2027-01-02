@@ -22,7 +22,7 @@ theme only, and nothing runs in it.
 # Required behaviour
 
 - **One component.** `src/ui/shell.ts` and `src/ui/shell-model.ts` are the only code that makes a
-  `<pre>`, calls `highlightToHtml`, or renders Markdown for a reader (`renderDoc`); the grammars
+  `<pre>` (the papers, the blog and the tools' index use the same block, ADR 0055), calls `highlightToHtml`, or renders Markdown for a reader (`renderDoc`); the grammars
   stay in `src/ide/languages.ts` and the renderer in `src/ide/markdown.ts`, whose fences are the
   shell's `codeBlockHtml`.
 - **No second library, no parser of its own.** No highlighting or Markdown library beside `marked`
@@ -65,7 +65,7 @@ restore, an axe violation or an overflow fails the browser gate, and the deploy 
 
 # Verification
 
-- `test/ui-shell-boundary.test.ts`: the scan of `src/` and `index.html`, the dependencies, the
+- `test/ui-shell-boundary.test.ts`: the scan of `src/`, `scripts/lib` and `index.html`, the dependencies, the
   four mounts and the block's users, and the negative controls (a planted `<pre>`, highlighter,
   renderer call, `marked` import, hand-written parser, library import and an exemption exceeded are each refused).
 - `test/ui-shell-model.test.ts`: the state in the link, the block, the links, the prompt's grammar

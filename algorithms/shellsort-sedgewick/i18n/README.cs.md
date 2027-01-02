@@ -39,6 +39,12 @@ Každý řádek `steps` je jeden průchod pro jeden přírůstek h menší než 
 4. Vlož klíč do mezery, u které se zastavil (ještě jeden zápis, pokud se nepohnul, odpadá): klíče vzdálené h jsou teď seřazené, řetězec po řetězci.
 5. Opakuj s dalším menším přírůstkem; poslední průchod, s h = 1, je přímé řazení vkládáním nad klíči, které už jsou skoro na svém místě.
 
+```math
+h_k = 4^k + 3 \cdot 2^{k-1} + 1
+```
+
+Pro k = 1, 2, 3 a tak dál dává tento vzorec přírůstky 8, 23, 77; poslední průchod má přírůstek 1.
+
 ## Předpoklady
 
 - keys je seznam nejvýše 1024 celých čísel, tedy deklarovaná mez balíčku.
@@ -90,7 +96,7 @@ měření přes mnoho vstupů.
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shellsort-sedgewick), zvol **Step**
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/shellsort-sedgewick), zvol **Krok**
 a spusť referenční požadavek níže, pak čti každý průchod: jeho přírůstek, srovnání, klíče posunuté
 o h míst a zápisy. Potom spusť stejný seznam ve
 [Shellově řazení 3h + 1](https://korczis.github.io/algoglyph/#/ide/shellsort-knuth) a porovnej
@@ -135,7 +141,7 @@ Obrázek kreslí jeden řádek na průchod: přírůstek zapsaný jako h = …, 
 h-řazení a tenčí jantarový pruh pro klíče, které posunul, oba v měřítku nejpracovitějšího
 průchodu. Nic není řečeno jen barvou, protože popisek pod obrázkem uvádí číslo průchodu, jeho
 přírůstek a počty srovnání, posunů a zápisů slovy a čísly. `steps` ve výsledku drží tytéž řádky
-jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Step se
+jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Krok se
 ovládá šipkami.
 
 ## Spuštění

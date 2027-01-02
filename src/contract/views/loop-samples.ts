@@ -17,10 +17,10 @@ export const view: ContractView = {
     const low = Math.min(0, ...all.map((u) => u.frequency));
     const span = Math.max(0, ...all.map((u) => u.frequency)) - low || 1;
     const at = (n: number): string => f(((n + 0.5) / Math.max(1, all.length)) * W);
-    const line = (y: number): string => `<line class="stroke-gray-300 dark:stroke-gray-600" x1="0" x2="${W}" y1="${y}" y2="${y}"/>`;
+    const line = (y: number): string => `<line class="stroke-gray" x1="0" x2="${W}" y1="${y}" y2="${y}"/>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The phase error above and the frequency held below" viewBox="0 0 ${W} ${2 * H}" class="w-full h-auto">`
       + line(H / 2) + line(H)
-      + shown.map((u) => `<circle class="fill-gray-500 dark:fill-gray-400" data-sample="${f(u.n)}" cx="${at(u.n)}" cy="${f(H / 2 - u.error * (H - 8))}" r="2.5"/>`).join('')
+      + shown.map((u) => `<circle class="fill-body-subtle" data-sample="${f(u.n)}" cx="${at(u.n)}" cy="${f(H / 2 - u.error * (H - 8))}" r="2.5"/>`).join('')
       + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${shown.map((u) => `${at(u.n)},${f(2 * H - 6 - ((u.frequency - low) / span) * (H - 12))}`).join(' ')}"/>`
       + '</svg>';
   },

@@ -23,7 +23,7 @@ translates:
   param.bits: "sha256:17601397c1a2bd25"
   param.repair: "sha256:e181edb99305f277"
   motivation: "sha256:13a623491a17f856"
-  steps: "sha256:d80ee132ea9afe3d"
+  steps: "sha256:8fdcf7f79cbeb7a5"
   complexity-interpretation: "sha256:73b68063cd3036c6"
   experiment: "sha256:de117a1e7b62b032"
   teaching: "sha256:3b4bc34bf7dac241"
@@ -109,6 +109,13 @@ nese, řeší obojí najednou: týchž deset bitů, které najdou chyby, řekne 
 3. Odtud ber blok po bloku a věz, které slovo čekat.
 4. Kde přijde jiný syndrom, najdi jeden shluk do `repair` bitů, který ho vysvětlí, a ty bity obrať zpátky.
 5. Přečti `station` z bloku A a ze skupin typu 0 po dvou písmenech `name`.
+
+```math
+s(x) = w(x) \bmod g(x), \qquad g(x) = x^{10} + x^8 + x^7 + x^5 + x^4 + x^3 + 1
+```
+
+Těch 26 bitů jsou koeficienty mnohočlenu w a syndrom s je to, co zbude po dělení generátorem g, v
+aritmetice, kde jedna a jedna je nula.
 
 ## complexity-interpretation
 

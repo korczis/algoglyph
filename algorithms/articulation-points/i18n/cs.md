@@ -26,7 +26,7 @@ translates:
   param.start: "sha256:58734eb5b77c922d"
   param.vertices: "sha256:f5cd4c636a15172b"
   motivation: "sha256:5ccb62ba0fde1377"
-  steps: "sha256:13f34a6d55e512b5"
+  steps: "sha256:e28e0e4df4113d22"
   complexity-interpretation: "sha256:890baa0072ae72fd"
   experiment: "sha256:05955d62b64a2c66"
   teaching: "sha256:cc779fab1e9db31e"
@@ -151,6 +151,13 @@ kteréhokoli jednoho vrcholu, a kdo zná obojí, ví, kde se druhé spojení vyp
    blok.
 5. Rodič je pak artikulační bod, pokud to není kořen. Kořen jím je, jen když má ve stromu dva
    potomky nebo víc.
+
+```math
+l_v = \min \left( t_v, \min_{v \to u} t_u, \min_{c} l_c \right), \qquad l_c \ge t_v
+```
+
+Low-point l vrcholu v je nejmenší z jeho času vstupu t, z časů vstupu, kam vedou jeho cesty zpět nahoru,
+a z low-pointů jeho potomků c. Není-li low-point potomka dřív než vstup do v, uzavírají spolu blok.
 
 ## complexity-interpretation
 

@@ -30,10 +30,17 @@ A charge q at node (i, j) is a density q / h² there. (Aφ) at a node is the fiv
 ### Step by step
 
 1. Sample the unit box at `(cells + 1)²` nodes; hold the edge at 0 and every electrode node at its potential.
-2. Put each charge `q` at its node as the density `q / h²`.
+2. Put each charge `q` at its node as a density.
 3. Start from zero on the free nodes; the starting residual `b` is the charge plus the pull of the held neighbours.
 4. Run conjugate gradients with a Jacobi preconditioner: a search direction, the step `α` along it, the new residual, the next direction.
-5. Stop when the relative residual `‖ρ − Aφ‖ / ‖b‖` is at most `tol`, or after `max_iterations`.
+5. Stop when the relative residual is at most `tol`, or after `max_iterations`.
+
+```math
+\rho = \frac{q}{h^2}, \qquad \frac{\lVert \rho - A \varphi \rVert}{\lVert b \rVert} \le \mathrm{tol}
+```
+
+A charge q at a node counts as the density ρ over a square of the side h. The run stops when what the
+operator A leaves of ρ at the potential φ is small beside the starting residual b.
 
 ## Assumptions
 

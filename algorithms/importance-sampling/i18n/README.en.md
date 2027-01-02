@@ -32,6 +32,13 @@ Each entry has a value, a weight in the distribution asked about, `target`, and 
 4. Average weight times value over all draws.
 5. Look at the effective number of draws before you believe the result.
 
+```math
+w(x) = \frac{p(x)}{q(x)}, \qquad \hat{\mu} = \frac{1}{n} \sum_{k=1}^{n} w(x_k)\,f(x_k)
+```
+
+The weight w of an entry is its chance p in the target over its chance q in the proposal. The estimate
+is the mean of weight times value f over the n draws.
+
 ## Assumptions
 
 - values holds 1 to 1024 numbers within ±1e6; target and proposal as many from 0 to 1e9, not all 0, the proposal above 0 wherever the target is.

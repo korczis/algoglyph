@@ -25,6 +25,13 @@ with the accuracy says whether the side is known at all.
 5. Corridor: the margin is the half width minus the nearest distance.
 6. Side: inside above hysteresis plus accuracy, outside below its negative, unknown between, the ends included.
 
+```math
+s = \frac{(p - a) \cdot (b - a)}{\lvert b - a \rvert^2}, \qquad t = \min(1, \max(0, s)), \qquad d = \lvert a + t\,(b - a) - p \rvert
+```
+
+The position p is projected onto the line of the edge from a to b. The share s of the way, kept between
+the two ends, is t, and d is the distance to that point.
+
 ## complexity-interpretation
 
 One position costs one pass over the edges, with a square root, a few multiplications and, for a

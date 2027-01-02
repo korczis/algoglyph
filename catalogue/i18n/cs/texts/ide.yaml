@@ -1,0 +1,707 @@
+# The Czech of the texts the code declares (rule project.bilingual-site, ADR 0057), keyed by the English.
+schema: algoglyph.texts-i18n/v1
+locale: cs
+provenance:
+  authored_by: agent (Claude Opus 5.6)
+  method: machine-translated
+  review: draft
+same:
+  - "{0} example()"
+  - after(input, output)
+  - on_{0}(event)
+  - event.{0}
+  - typescript
+  - rust
+  - wat
+  - yaml
+  - lean4
+  - shell
+  - markdown
+  - ADR {0}
+  - Mermaid
+  - proofs/ (Lean 4)
+  - // fn on_event(event) { … }
+  - target="_blank" rel="noopener"
+  - catalogue/entries/{0}.md
+  - flowchart LR
+  - "// the IDE's driver: run the package on `input` and apply its own check, as the registry does"
+  - check(input, ide_output)
+  - echo {0} | just capabilities invoke algoglyph.{1} -
+  - echo {0} | just capabilities rhai {1} --input -
+  - ide-{0}.rhai
+  - runtime/{0}.plate.json
+  - algorithms/{0}/plate/{1}.ts
+  - algorithms/{0}/contract.json
+  - crates/algoglyph-kernels/src/sorting/algorithms/{0}.rs
+  - crates/{0}/src
+  - sources/plates/{0}.json
+  - src/engines/{0}/index.ts
+  - src/kernels/{0}/index.ts
+  - ;; scripts/lib/vite-sources.mjs (src/ide/wasm-abi.ts) when the site was built.
+  - ";; {0}: the exports named ag_{1}_*, read from the module's bytes by"
+texts:
+  "Contract": "Kontrakt"
+  "Node": "Uzel"
+  "Verification": "Ověření"
+  "Column {0} of {1} to be filled, number {2}": "Sloupec {0} z {1} k naplnění, číslo {2}"
+  Live: Živě
+  Run the edited Rhai (Ctrl/Cmd-Enter): Spustit upravený Rhai (Ctrl/Cmd-Enter)
+  ▶ Run: ▶ Spustit
+  Probe to show: Který pokus ukázat
+  ◀ Back: ◀ Zpět
+  Next ▶: Dál ▶
+  Discard draft: Zahodit rozepsané
+  Reset to the repository: Vrátit verzi z repozitáře
+  Evidence and honesty: Důkazy a poctivost
+  "Lean ({0}): a model proof, no sorry, built by the pinned compiler in CI (not in your browser). {1}.": "Lean ({0}): důkaz modelu, bez sorry, sestavený připnutým překladačem v CI (ne ve vašem prohlížeči). {1}."
+  "Lean ({0}): a model proof, with a sorry, built by the pinned compiler in CI (not in your browser). {1}.": "Lean ({0}): důkaz modelu, se sorry, sestavený připnutým překladačem v CI (ne ve vašem prohlížeči). {1}."
+  no sorry: bez sorry
+  No Lean file. {0}.: Bez souboru Lean. {0}.
+  The formal scope is not stated.: Formální rozsah není uveden.
+  "Runtime: the edited script is re-executed as an AST in the lab module (Rust compiled to WebAssembly, in a worker) on every run. It is hot re-execution, not a JIT and not compiled code. Mode: {0}.": "Běh: upravený skript se při každém spuštění znovu vykoná jako AST v modulu laboratoře (Rust přeložený do WebAssembly, v pracovním vlákně). Je to nové vykonání za běhu, ne JIT ani přeložený kód. Režim: {0}."
+  "The judge:": "Rozhodčí:"
+  over: nad
+  and the trace adapter: a adaptér záznamu
+  ; all in src/contract/registry.mjs, outside this script.: ; vše v src/contract/registry.mjs, mimo tento skript.
+  Contract v{0} {1}…, runtime crate {2}, entry schema {3}.: Kontrakt v{0} {1}…, knihovna běhu {2}, schéma záznamu {3}.
+  "Tests:": "Testy:"
+  ; browser audit: ; kontrola v prohlížeči
+  ; gate: ; brána
+  Your draft stays in this browser (localStorage); nothing is uploaded.: Rozepsaná verze zůstává v tomto prohlížeči (localStorage); nic se nenahrává.
+  What to learn and what goes wrong: Co se naučit a co se nedaří
+  Objectives: Cíle
+  Common misconceptions: Časté omyly
+  Contract v{0}: Kontrakt v{0}
+  Definitions, theorems, evaluation and references: Definice, věty, vyhodnocení a odkazy
+  Paper: Článek
+  "Exercises:": "Cvičení:"
+  Run reference cases: Spustit referenční případy
+  Algorithm contract: Kontrakt algoritmu
+  "{0} (comma separated)": "{0} (oddělené čárkami)"
+  (comma separated): (oddělené čárkami)
+  no reference cases: žádné referenční případy
+  Run {0} in the panel: Spustit {0} v panelu
+  Use: Použít
+  "{0} request(s) the preconditions must refuse": "Požadavky, které musí předpoklady odmítnout: {0}"
+  ok: v pořádku
+  fail: selhalo
+  "No local draft: the script is the repository's.": "Bez místní úpravy: skript je z repozitáře."
+  Draft saved in this browser only.: Rozepsaná verze je uložená jen v tomto prohlížeči.
+  Draft discarded.: Rozepsaná verze zahozena.
+  Restore (Esc): Obnovit velikost (Esc)
+  "fresh: computed from this text": "aktuální: spočítáno z tohoto textu"
+  "stale: edited since the last run": "zastaralé: od posledního běhu upraveno"
+  not run yet: zatím neběželo
+  "Refused: {0}.": "Odmítnuto: {0}."
+  Run the script to be judged by the independent oracle.: Spusťte skript a posoudí ho nezávislý rozhodčí.
+  "Not run: {0}": "Neběželo: {0}"
+  "The script did not run: {0}": "Skript neběžel: {0}"
+  "Oracle: all {0} properties hold": "Rozhodčí: platí všechny vlastnosti ({0})"
+  (for the previous run): (pro předchozí běh)
+  "Oracle: {0} invariant violated": "Rozhodčí: porušen {0} invariant"
+  "Oracle: {0} invariant violated (previous run)": "Rozhodčí: porušen {0} invariant (předchozí běh)"
+  "Oracle: {0} invariants violated": "Rozhodčí: porušené invarianty: {0}"
+  "Oracle: {0} invariants violated (previous run)": "Rozhodčí: porušené invarianty: {0} (předchozí běh)"
+  (previous run): (předchozí běh)
+  "The script's own check(): passed. It is part of the editable script, so it is not trusted; the oracle above is.": "Vlastní kontrola skriptu check(): prošla. Je součástí upravitelného skriptu, proto se jí nevěří; platí rozhodčí výše."
+  "The script's own check(): failed. It is part of the editable script, so it is not trusted; the oracle above is.": "Vlastní kontrola skriptu check(): selhala. Je součástí upravitelného skriptu, proto se jí nevěří; platí rozhodčí výše."
+  "The script's own check(): absent. It is part of the editable script, so it is not trusted; the oracle above is.": "Vlastní kontrola skriptu check(): chybí. Je součástí upravitelného skriptu, proto se jí nevěří; platí rozhodčí výše."
+  Implementation violates the contract: Implementace porušuje kontrakt
+  "The trace cannot be drawn: {0}": "Záznam nejde nakreslit: {0}"
+  "Nothing to draw: the run was refused.": "Není co kreslit: běh byl odmítnut."
+  "Run the script: the picture is drawn from the trace it emits.": "Spusťte skript: obrázek se kreslí ze záznamu, který vydá."
+  "{0} The script is already changed; press Run.": "{0} Skript už je změněný; stiskněte Spustit."
+  The script is already changed; press Run.: Skript už je změněný; stiskněte Spustit.
+  This algorithm has no exercise '{0}'. The ones it has are listed below.: Tento algoritmus nemá cvičení „{0}“. Která má, je vypsáno níže.
+  Your own changes are open, so the exercise '{0}' was not set up over them. Press it below to replace them.: Máte otevřené vlastní úpravy, cvičení „{0}“ se proto přes ně nenastavilo. Nahradíte je, když ho stisknete níže.
+  Draft restored from this browser (never uploaded).: Rozepsaná verze obnovena z tohoto prohlížeče (nikdy se nenahrává).
+  does not parse: nejde přečíst
+  cannot be drawn: nejde nakreslit
+  This Mermaid diagram {0}, so it is shown as its source.: Tento diagram Mermaid {0}, proto se zobrazuje jako zdroj.
+  returns the request the algorithm gets: vrací požadavek, který algoritmus dostane
+  returns the map the other hooks share as this: vrací mapu, kterou ostatní háčky sdílejí jako this
+  every row of the trace, in order: každý řádek záznamu, popořadě
+  only the rows whose event is that kind: jen řádky s událostí tohoto druhu
+  returns the report: vrací zprávu
+  Hooks in Rhai: Háčky v Rhai
+  each {0} event: každá událost {0}
+  a field of this run's events: pole událostí tohoto běhu
+  Hook into it with Rhai: Napojte se na něj v Rhai
+  "Your functions are called on this run: before it, on each event and after it. Every one is optional, nothing is compiled or uploaded, and the oracle still judges the answer.": Vaše funkce se při tomto běhu volají před ním, při každé události a po něm. Každá je nepovinná, nic se nepřekládá ani nenahrává a odpověď dál posuzuje rozhodčí.
+  "Start from:": "Začít od:"
+  Run with these hooks (Ctrl/Cmd-Enter): Spustit s těmito háčky (Ctrl/Cmd-Enter)
+  ▶ Run hooks: ▶ Spustit háčky
+  The hooks you can write: Háčky, které můžete napsat
+  Report: Zpráva
+  "Oracle: every property of the answer still holds.": "Rozhodčí: každá vlastnost odpovědi dál platí."
+  "Oracle: {0}": "Rozhodčí: {0}"
+  "{0} events; called: {1}.": "{0} {0?událost|události|událostí}; zavoláno: {1}."
+  Not callable via MCP yet: Přes MCP zatím nejde zavolat
+  "No MCP tool computes this plate yet: it can be seen and run here, not called": "Tuto tabuli zatím nepočítá žádný nástroj MCP: můžete si ji tu prohlédnout a spustit, ne zavolat"
+  "Read its paper: definitions, theorems with their Lean statements, evaluation and references": "Přečtěte si její článek: definice, věty s tvrzeními v Leanu, vyhodnocení a odkazy"
+  Code: Kód
+  Open the plate's sources in the IDE: Otevřít zdroje tabule v IDE
+  No MCP tool runs this lab yet: Tuto laboratoř zatím nespouští žádný nástroj MCP
+  The MCP tool {0}: Nástroj MCP {0}
+  The capability behind the MCP tool {0}: Schopnost za nástrojem MCP {0}
+  Link to {0}: Odkaz na {0}
+  written by a person for this plate: napsal člověk pro tuto tabuli
+  written by a generator; edit its source, never it: napsal generátor; upravujte jeho zdroj, nikdy tento soubor
+  computed at run time in this tab: spočítáno za běhu v této kartě
+  shared code this plate instantiates: sdílený kód, který tato tabule používá
+  the compiled module's exports, read from its bytes: exporty přeloženého modulu, přečtené z jeho bajtů
+  no proof yet: zatím bez důkazu
+  Switch the IDE to light: Přepnout IDE na světlý motiv
+  Switch the IDE to dark: Přepnout IDE na tmavý motiv
+  PL. {0}: TAB. {0}
+  Back to the plate (Escape): Zpět na tabuli (Escape)
+  ← Plate: ← Tabule
+  Files: Soubory
+  Inspect: Prohlédnout
+  Language of the documents: Jazyk dokumentů
+  Code and docs · loading the sources…: Kód a dokumentace · načítají se zdroje…
+  Files of the plate: Soubory tabule
+  Open files: Otevřené soubory
+  Rendered document: Zobrazený dokument
+  Outline and inspector: Osnova a vlastnosti
+  Outline: Osnova
+  Code and docs of {0}: "Kód a dokumentace: {0}"
+  Code of {0}: "Kód: {0}"
+  Ln 1, Col 1: Ř 1, sl 1
+  "Line {0}: {1}": "Řádek {0}: {1}"
+  No problems: Bez problémů
+  Ln {0}, Col {1}: Ř {0}, sl {1}
+  "computed in this tab: the plate module loaded, its parameters and declarations as the page runs them": "spočítáno v této kartě: modul tabule se načetl, jeho parametry a deklarace tak, jak je spouští stránka"
+  Lean 4 proof listed above: Důkaz v Leanu 4 uvedený výše
+  "Provenance, derived from each file:": "Původ, odvozený z každého souboru:"
+  Close {0}: Zavřít {0}
+  "not a live plate: nothing runs": "není to živá tabule: nic neběží"
+  "{0} is not one of this plate's sources": "{0} není mezi zdroji této tabule"
+  computed in this tab from the plate module the page loads: spočítáno v této kartě z modulu tabule, který stránka načítá
+  The documents in {0}: Dokumenty v jazyce {0}
+  Format the script (Shift-Alt-F): Zformátovat skript (Shift-Alt-F)
+  Raw: Bez úprav
+  Show the document as: Zobrazit dokument jako
+  Source: Zdroj
+  JSON view: Zobrazení JSON
+  Rendered: Zformátovaný
+  by {0}: od {0}
+  Why it is here: Proč tu je
+  Written by: Napsal
+  "{0}… matches the build's record": "{0}… odpovídá záznamu sestavení"
+  differs from the build's record: liší se od záznamu sestavení
+  checking…: ověřuje se…
+  by {0} plates: "tabulemi: {0}"
+  Call it: Zavolat
+  in this tab only; the repository is unchanged: jen v této kartě; repozitář se nemění
+  "{0} {1}, line {2}": "{0} {1}, řádek {2}"
+  No symbols in this file: V tomto souboru nejsou žádné symboly
+  Cited sources and related plates: Citované zdroje a příbuzné tabule
+  Derived from the plate's catalogue entry (the README.md of its folder or catalogue/entries, and catalogue/sources.yaml).: Odvozeno ze záznamu tabule v katalogu (README.md její složky nebo catalogue/entries a catalogue/sources.yaml).
+  Mermaid · derived from the catalogue: Mermaid · odvozeno z katalogu
+  "{0} and its related plates, derived from its catalogue entry": "{0} a příbuzné tabule, odvozeno ze záznamu v katalogu"
+  Related plates: Příbuzné tabule
+  idle: nečinné
+  algoglyph.{0} · the edited package: algoglyph.{0} · upravený balíček
+  Runs the package as edited, in the lab module. Type JSON, example or help.: Spouští balíček s vašimi úpravami v modulu laboratoře. Napište JSON, example nebo help.
+  Run (Ctrl/Cmd-Enter): Spustit (Ctrl/Cmd-Enter)
+  ▶ Run in the browser: ▶ Spustit v prohlížeči
+  Copy script: Kopírovat skript
+  "Runs here: the edited script in the lab module (the Rust runtime compiled to wasm), op eval with input bound, as the native command below does.": "Běží tady: upravený skript v modulu laboratoře (běhové prostředí v Rustu přeložené do wasm), op eval s navázaným vstupem, stejně jako nativní příkaz níže."
+  Save the copied script as: Nejdřív uložte zkopírovaný skript jako
+  "first. The registered package, unedited:": ". Registrovaný balíček beze změn:"
+  "This file is the tool as the MCP routes serve it. Call it live:": "Tento soubor je nástroj tak, jak ho podávají cesty MCP. Zavolejte ho naživo:"
+  "Compiled to WebAssembly and run by the plate in this browser:": "Přeloženo do WebAssembly a spouštěno tabulí v tomto prohlížeči:"
+  open the plate: otevřít tabuli
+  "This code runs in the page:": "Tento kód běží ve stránce:"
+  "The plate's Rhai package runs here, editable:": "Balíček Rhai této tabule tu běží a dá se upravit:"
+  "no MCP tool computes this plate yet: it is seen and run here, not called.": "tuto tabuli zatím nepočítá žádný nástroj MCP: můžete si ji tu prohlédnout a spustit, ne zavolat."
+  input is not JSON: vstup není JSON
+  "The input is not JSON: {0}": "Vstup není JSON: {0}"
+  ok · check passed · {0} ms: v pořádku · kontrola prošla · {0} ms
+  ok · check FAILED · {0} ms: v pořádku · kontrola SELHALA · {0} ms
+  ok · check none · {0} ms: v pořádku · bez kontroly · {0} ms
+  Go to line {0}: Přejít na řádek {0}
+  Code and docs · {0} files · {1}: Kód a dokumentace · souborů {0} · {1}
+  bespoke plate: samostatná tabule
+  built from {0}: sestaveno z {0}
+  a generator its header names: generátor uvedený v jeho hlavičce
+  capabilities.json lists {0} in the catalogue of {1}: capabilities.json uvádí {0} v katalogu {1}
+  the package {0} names the entry {1} in meta(): balíček {0} uvádí záznam {1} v meta()
+  the catalogue entry names {0}: záznam katalogu uvádí {0}
+  the README beside the plate's Rhai package: README vedle balíčku Rhai této tabule
+  the plate's catalogue entry: záznam tabule v katalogu
+  the {0} documentation, rendered from the package's locale-neutral model: dokumentace ({0}) vytvořená z modelu balíčku nezávislého na jazyce
+  the {0} text the bilingual documentation is rendered from: text ({0}), z něhož se dvojjazyčná dokumentace vytváří
+  the Rhai package capabilities.json records for {0}: balíček Rhai, který capabilities.json uvádí pro {0}
+  the plate's own directory, {0}: vlastní složka tabule, {0}
+  "the {0} engine plays this kernel (catalogue engine: {1})": "toto jádro přehrává engine {0} (engine v katalogu: {1})"
+  the catalogue entry's engine, {0}: engine ze záznamu v katalogu, {0}
+  the sidecar maps the entry to this adapter: mapování přiřazuje záznam tomuto adaptéru
+  a start of the plate: začátek tabule
+  imported by the plate's code: importuje ho kód tabule
+  the compiled kernel {0} the sorting sidecar maps the entry to: přeložené jádro {0}, kterému mapování řazení záznam přiřazuje
+  declares the wasm functions the plate calls (ag_{0}_*): deklaruje funkce wasm, které tabule volá (ag_{0}_*)
+  used by the Rust that declares the plate's wasm functions: používá ho Rust, který deklaruje funkce wasm této tabule
+  the module that runs the plate's Rhai package in the browser ({0}): modul, který spouští balíček Rhai této tabule v prohlížeči ({0})
+  the plate's code calls ag_{0}_* in {1}: kód tabule volá ag_{0}_* v {1}
+  a Lean 4 file named for the plate: soubor Lean 4 pojmenovaný po tabuli
+  a part of the algorithm's folder, {0} (ADR 0021): část složky algoritmu, {0} (ADR 0021)
+  algoglyph.{0} · try it: algoglyph.{0} · vyzkoušejte
+  The package {0}, run here in the lab module.: Balíček {0} spuštěný tady v modulu laboratoře.
+  Type a JSON request, example (its reference input), examples, or help. ArrowUp recalls.: Napište požadavek JSON, example (jeho referenční vstup), examples nebo help. Šipka nahoru vrátí předchozí.
+  "{0} in the trace the script emitted.": "{0} v záznamu, který skript vydal."
+  No {0} yet.: "Zatím žádné: {0}."
+  the oracle accepts the case with a wrong expectation: orákulum přijalo případ s chybným očekáváním
+  "FAIL {0}: {1} lets the request through": "CHYBA {0}: {1} požadavek propustí"
+  "ok {0}: refused by {1}: {2}": "v pořádku {0}: odmítá {1}: {2}"
+  case certified by the oracle: případ potvrdilo orákulum
+  "case refused by the oracle: {0}": "případ orákulum odmítlo: {0}"
+  a wrong expectation refused: chybné očekávání je odmítnuto
+  the run matches: běh souhlasí
+  "the run: {0}": "běh: {0}"
+  "ok {0}: {1}": "v pořádku {0}: {1}"
+  "FAIL {0}: {1}": "CHYBA {0}: {1}"
+  "{0} of {1} reference cases hold{2}": Platí {0} z {1} referenčních případů{2}
+  ; the oracle refuses {0} as written: ; zapsané {0} orákulum odmítá
+  Graph code: Kód grafu
+  Run the graph: Spustit graf
+  Open this code: Otevřít tento kód
+  Paste a code, or open a link that carries one: Vložte kód, nebo otevřete odkaz, který ho nese
+  "The code is refused: {0}": "Kód je odmítnut: {0}"
+  "oracle {0}; Lean: {1}; {2}": "orákulum {0}; Lean: {1}; {2}"
+  unknown node type: neznámý typ uzlu
+  Nodes of the graph: Uzly grafu
+  "The graph is refused: {0}": "Graf je odmítnut: {0}"
+  "The graph holds: {0} node(s), {1} edge(s), digest {2}…": "Graf je v pořádku: uzlů {0}, hran {1}, otisk {2}…"
+  Running in the lab module…: Běží v modulu laboratoře…
+  No code yet. Paste one, or open a link that carries it.: Zatím žádný kód. Vložte ho, nebo otevřete odkaz, který ho nese.
+  ", cost {0}": ", cena {0}"
+  "Shortest-path search from {0} to {1}: {2} vertices, {3} edges; {4} of {5} operations shown, {6} settled": "Hledání nejkratší cesty z {0} do {1}: vrcholů {2}, hran {3}; zobrazeno {4} z {5} operací, uzavřeno {6}"
+  "Before the first operation: the frontier is empty and nothing is settled.": "Před první operací: fronta je prázdná a nic není uzavřené."
+  The run emitted no operations.: Běh nevydal žádné operace.
+  "Operation {0} of {1}:": "Operace {0} z {1}:"
+  "{0}settle {1} at cost {2}; it is final, no cheaper way can appear (no cost is negative).": "{0}uzavři {1} s cenou {2}; ta je konečná, levnější cesta se už objevit nemůže (žádná cena není záporná)."
+  "{0}relax {1} → {2} ({3}): {4} {5}.": "{0}uvolni {1} → {2} ({3}): {4} {5}."
+  reaches {0} for the first time: "{0} je dosažen poprvé"
+  improves on {0}: zlepšuje {0}
+  does not improve on {0}: nezlepšuje {0}
+  "{0}push {1} at {2} onto the frontier ({3} entry).": "{0}vlož {1} s cenou {2} do fronty ({3} položka)."
+  "{0}push {1} at {2} onto the frontier ({3} entries).": "{0}vlož {1} s cenou {2} do fronty (položek: {3})."
+  "{0}drop a stale entry of {1} at {2}: it is settled or has a cheaper entry.": "{0}zahoď zastaralou položku {1} s cenou {2}: vrchol je uzavřený, nebo má levnější položku."
+  "probe {0}: {1}..{2}, middle {3} holds {4}, went {5}": "dotaz {0}: {1}..{2}, uprostřed na {3} leží {4}, dál {5}"
+  "Probe map: {0} keys, looking for {1}; {2} of {3} probes shown": "Mapa dotazů: klíčů {0}, hledá se {1}; zobrazeno {2} z {3} dotazů"
+  "Before the first probe: the key may be anywhere in 0..{0}.": "Před prvním dotazem: klíč může být kdekoli v 0..{0}."
+  The run emitted no probes.: Běh nevydal žádné dotazy.
+  found the key: klíč nalezen
+  "the key is smaller: continue left": "klíč je menší: pokračuj vlevo"
+  "the key is larger: continue right": "klíč je větší: pokračuj vpravo"
+  "Probe {0} of {1}: the interval {2}..{3}, middle {4} holds {5}, {6}.": "Dotaz {0} z {1}: interval {2}..{3}, uprostřed na {4} leží {5}, {6}."
+  "This request is out of range: correct it and run again.": "Požadavek je mimo meze: opravte ho a spusťte znovu."
+  "edge {0}, {1} to {2}: {3}": "hrana {0}, {1} – {2}: {3}"
+  "{0}: {1} of {2} events shown": "{0}: zobrazeno {1} z {2} událostí"
+  "{0} event in the trace the script emitted.": "{0} událost v záznamu, který skript vydal."
+  "{0} events in the trace the script emitted.": "{0} {0?událost|události|událostí} v záznamu, který skript vydal."
+  "Event {0} of {1}: {2}.": "Událost {0} z {1}: {2}."
+  "Before the first event: {0}.": "Před první událostí: {0}."
+  No steps yet.: Zatím žádné kroky.
+  The trace, step by step: Záznam krok po kroku
+  "{0} {1} of {2} in the trace the script emitted.": "{0} {1} z {2} v záznamu, který skript vydal."
+  "{0} step in the trace the script emitted.": "{0} krok v záznamu, který skript vydal."
+  "{0} steps in the trace the script emitted.": "{0} {0?krok|kroky|kroků} v záznamu, který skript vydal."
+  The register's phase above and the value read from the table below: Nahoře fáze registru, dole hodnota přečtená z tabulky
+  "{0} samples in the trace the script emitted.": "{0} {0?vzorek|vzorky|vzorků} v záznamu, který skript vydal."
+  "Sample {0} of {1}: phase {2}, table entry {3}, value {4}.": "Vzorek {0} z {1}: fáze {2}, položka tabulky {3}, hodnota {4}."
+  No sample made yet.: Zatím žádný vzorek.
+  The signal, and below it a bar for every segment averaged, darker for more power: Signál a pod ním sloupec za každý průměrovaný úsek, tmavší pro větší výkon
+  "{0} segments in the trace the script emitted.": "{0} {0?úsek|úseky|úseků} v záznamu, který skript vydal."
+  "Segment {0} of {1}: from sample {2}, power {3}, strongest at place {4}.": "Úsek {0} z {1}: od vzorku {2}, výkon {3}, nejsilnější na místě {4}."
+  No segment read yet.: Zatím nepřečten žádný úsek.
+  AVL tree sort insertions: Vložení při řazení AVL stromem
+  "Insertion {0} of {1}: key {2} after {3}, {4}, tree height {5}": "Vložení {0} z {1}: klíč {2} za {3}, {4}, výška stromu {5}"
+  No insertion yet.: Zatím žádné vložení.
+  Binary insertion sort insertions: Vložení při binárním vkládání
+  "Insertion {0} of {1}: key {2} drops into slot {3} after {4}, {5}": "Vložení {0} z {1}: klíč {2} padne na místo {3}, {4}, {5}"
+  "The blocks in the order they came: filled where they came through, lighter where they were repaired, empty where they were lost": "Bloky v pořadí, v jakém přišly: plné, kde prošly, světlejší, kde se opravily, prázdné, kde se ztratily"
+  "{0} blocks in the trace the script emitted.": "{0} {0?blok|bloky|bloků} v záznamu, který skript vydal."
+  good, data {0}: v pořádku, data {0}
+  repaired, data {0}: opraveno, data {0}
+  "Block {0} of {1}, type {2} at bit {3}: syndrome {4}, {5}.": "Blok {0} z {1}, typ {2} od bitu {3}: syndrom {4}, {5}."
+  "one pass": "jeden průchod"
+  "Two lanes with a bar for every sample: one pass above, both passes below, before what came in, grey": "Dva pruhy se sloupcem za každý vzorek: nahoře jeden průchod, dole oba, před vstupem, který je šedý"
+  "Sample {0} of {1}: {2} after one pass, {3} after both.": "Vzorek {0} z {1}: po jednom průchodu {2}, po obou {3}."
+  No sample read yet.: Zatím nepřečten žádný vzorek.
+  tree edge: stromová hrana
+  way back up: cesta zpět nahoru
+  "Bridges: {0} of {1} vertices entered, {2} bridges found": "Mosty: navštíveno {0} z {1} vrcholů, nalezeno mostů {2}"
+  not entered: nenavštíven
+  finished, low point {0}: dokončen, nejnižší bod {0}
+  open, low point {0}: otevřen, nejnižší bod {0}
+  low {0}: min. {0}
+  not walked: neprošlá
+  no vertex is entered: žádný vrchol není navštíven
+  enter vertex {0}, entry time {1}: vstup do vrcholu {0}, čas vstupu {1}
+  ", the root of a new tree": ", kořen nového stromu"
+  an edge from {0} climbs back to {1}, so its low point is now {2}: hrana z {0} vede zpět nahoru do {1}, takže jeho nejnižší bod je teď {2}
+  finish vertex {0} with low point {1}: vrchol {0} dokončen s nejnižším bodem {1}
+  ": nothing below reaches {0} or above, so edge {1} is a bridge": ": nic pod ním nedosáhne na {0} ani výš, takže hrana {1} je most"
+  Bubble sort passes: Průchody bublinkového řazení
+  "Pass {0} of {1}: positions 0 to {2}, {3}, {4}, key {5} settles at {6}": "Průchod {0} z {1}: pozice 0 až {2}, {3}, {4}, klíč {5} se usadí na {6}"
+  the ray enters this box: paprsek vstoupil do této krabice
+  a leaf, its triangles tested: list, jeho trojúhelníky se testují
+  "the ray passes beside this box: skipped": "paprsek krabici míjí: přeskočena"
+  "the box lies behind the start: skipped": "krabice leží za počátkem: přeskočena"
+  "the box begins no nearer than the hit so far: skipped": "krabice nezačíná blíž než dosavadní zásah: přeskočena"
+  The scene, one ray and the boxes it has looked at: Scéna, jeden paprsek a krabice, na které se podíval
+  "{0} box and leaves in the trace the script emitted.": "{0} krabice a listů v záznamu, který skript vydal."
+  "{0} boxes and leaves in the trace the script emitted.": "{0} krabic a listů v záznamu, který skript vydal."
+  No box yet.: Zatím žádná krabice.
+  "Step {0} of {1}, ray {2}, node {3}: {4}; nearest so far {5}": "Krok {0} z {1}, paprsek {2}, uzel {3}: {4}; zatím nejblíž {5}"
+  triangle {0}: trojúhelník {0}
+  Cartesian tree sort output steps: Výstupní kroky řazení kartézským stromem
+  "{0} written in the trace the script emitted.": "{0} zapsáno v záznamu, který skript vydal."
+  "Output {0} of {1}: key {2} from position {3}, {4}, {5} left in the queue": "Výstup {0} z {1}: klíč {2} z pozice {3}, {4}, ve frontě zbývá {5}"
+  heap comparison: porovnání v haldě
+  No key written yet.: Zatím nezapsán žádný klíč.
+  Circle sort sweeps: Průběhy kruhového řazení
+  "Sweep {0} of {1}: {2}, {3}": "Průběh {0} z {1}: {2}, {3}"
+  "Sweep {0} of {1}: {2}, {3}, so the keys are sorted": "Průběh {0} z {1}: {2}, {3}, takže klíče jsou seřazené"
+  ", so the keys are sorted": ", takže klíče jsou seřazené"
+  "The samples, and below them two bars for every frame: pale for its strength as it came, green for what is left once the noise is taken": "Vzorky a pod nimi dva sloupce za každý rámec: světlý za sílu na vstupu, zelený za to, co zbude po odečtení šumu"
+  "{0} frames in the trace the script emitted.": "{0} {0?rámec|rámce|rámců} v záznamu, který skript vydal."
+  "Frame {0} of {1}, from place {2}: energy {3}, and {4} once the noise is taken.": "Rámec {0} z {1}, od místa {2}: energie {3}, po odečtení šumu {4}."
+  No frame read yet.: Zatím nepřečten žádný rámec.
+  Comb sort passes: Průchody hřebenového řazení
+  "Pass {0} of {1}, gap {2}: {3}, {4}": "Průchod {0} z {1}, mezera {2}: {3}, {4}"
+  "For every sample two bars from the middle: what came in, grey, and what went out, green": "Za každý vzorek dva sloupce od středu: vstup šedě, výstup zeleně"
+  "Sample {0} of {1}: {2} leaves the line, {3} is fed in, {4} goes out.": "Vzorek {0} z {1}: linku opouští {2}, vkládá se {3}, vychází {4}."
+  "Connected components: {0} of {1} vertices labelled, {2} pieces met, {3} vertices on the stack": "Souvislé komponenty: označeno {0} z {1} vrcholů, nalezeno částí {2}, na zásobníku vrcholů {3}"
+  no label yet: zatím bez značky
+  piece {0}, on the stack: část {0}, na zásobníku
+  piece {0}: část {0}
+  ", on the stack": ", na zásobníku"
+  passed a label on: předala značku dál
+  passed nothing on: nepředala nic
+  no vertex has a label: žádný vrchol nemá značku
+  vertex {0} has no label, so it starts piece {1}: vrchol {0} nemá značku, začíná tedy část {1}
+  take vertex {0} off the stack and look along its edges: vezmi ze zásobníku vrchol {0} a projdi jeho hrany
+  "vertex {0} is joined to {1}: it gets label {2} too": "vrchol {0} je spojen s {1}: dostane také značku {2}"
+  The table's points as crosses, and each symbol where the channel left it, joined to the point it was read as: Body tabulky jako křížky a každý symbol tam, kde ho nechal kanál, spojený s bodem, jako který byl přečten
+  "{0} symbols in the trace the script emitted.": "{0} {0?symbol|symboly|symbolů} v záznamu, který skript vydal."
+  No symbol sent yet.: Zatím nevyslán žádný symbol.
+  "Symbol {0} of {1}: sent ({2}, {3}), read ({4}, {5}), right.": "Symbol {0} z {1}: vyslán ({2}, {3}), přečten ({4}, {5}), správně."
+  "Symbol {0} of {1}: sent ({2}, {3}), read ({4}, {5}), wrong.": "Symbol {0} z {1}: vyslán ({2}, {3}), přečten ({4}, {5}), chybně."
+  "The samples, and below them a bar for every block: green over the samples it takes, amber for the tail that lies over the next one": "Vzorky a pod nimi pruh za každý blok: zelený nad vzorky, které bere, jantarový za dozvuk, který přesahuje do dalšího"
+  Key-indexed counting placements: Umístění při počítání podle klíče
+  "Placement {0} of {1}: key {2} from position {3} written to slot {4} of the auxiliary row": "Umístění {0} z {1}: klíč {2} z pozice {3} zapsán na místo {4} pomocného řádku"
+  No placement yet.: Zatím žádné umístění.
+  "Articulation points: {0} of {1} vertices entered, {2} cut vertices found": "Artikulace: navštíveno {0} z {1} vrcholů, nalezeno artikulací {2}"
+  cut vertex: artikulace
+  "{0}, low point {1}": "{0}, nejnižší bod {1}"
+  Cycle sort starts: Začátky cyklů cyklového řazení
+  "Start {0} ({1} of {2}), key {3}: {4}, {5}": "Začátek {0} ({1} z {2}), klíč {3}: {4}, {5}"
+  a cycle of {0}: cyklus délky {0}
+  already in place: už na svém místě
+  "Depth-first search: {0} vertices open, {1} finished, {2} back edges met": "Prohledávání do hloubky: otevřených vrcholů {0}, dokončených {1}, potkaných zpětných hran {2}"
+  back edge: zpětná hrana
+  enter vertex {0}, the root of a new tree: vstup do vrcholu {0}, kořene nového stromu
+  enter vertex {0} from {1}, at depth {2}: vstup do vrcholu {0} z {1}, v hloubce {2}
+  "the edge from {0} leads to {1}, which is still open: a back edge, and it closes a cycle": "hrana z {0} vede do {1}, který je ještě otevřený: zpětná hrana, a ta uzavírá cyklus"
+  "finish vertex {0}: it has no edge left to follow": "vrchol {0} dokončen: nezbývá mu žádná hrana"
+  Levels as lines; every sample as an empty mark, a stroke to where its noise moves it and a full mark on the level taken: Úrovně jako čáry; každý vzorek jako prázdná značka, úsečka tam, kam ho posune šum, a plná značka na zvolené úrovni
+  "Sample {0} of {1}: with a noise of {2} steps it goes to level {3}, an error of {4}.": "Vzorek {0} z {1}: s šumem {2} {2?kroku|kroků|kroků|kroku} padne na úroveň {3}, chyba {4}."
+  Euclid division rows: Řádky dělení v Eukleidově algoritmu
+  "{0} division in the trace the script emitted.": "{0} dělení v záznamu, který skript vydal."
+  "{0} divisions in the trace the script emitted.": "{0} dělení v záznamu, který skript vydal."
+  "Division {0} of {1}: {2} = {3} x {4} + {5}": "Dělení {0} z {1}: {2} = {3} × {4} + {5}"
+  No division yet.: Zatím žádné dělení.
+  the root: kořen
+  dominator fixed: dominátor určen
+  semidominator found: semidominátor nalezen
+  not reached yet: zatím nedosažen
+  "Before the first step: no vertex is numbered and no dominator is known.": "Před prvním krokem: žádný vrchol nemá číslo a žádný dominátor není znám."
+  the search enters vertex {0} and gives it number {1}: hledání vstupuje do vrcholu {0} a dává mu číslo {1}
+  ", from vertex {0}": ", z vrcholu {0}"
+  ", the root": ", kořen"
+  "vertex {0} gets semidominator {1}: the highest vertex a path can come from around the search tree": "vrchol {0} dostává semidominátor {1}: nejvyšší vrchol, ze kterého může přijít cesta kolem stromu hledání"
+  "vertex {0} gets immediate dominator {1}: every path from the root to it passes {2} last": "vrchol {0} dostává bezprostřední dominátor {1}: každá cesta z kořene k němu prochází naposledy {2}"
+  "Step {0} of {1}: {2}.": "Krok {0} z {1}: {2}."
+  Double selection sort passes: Průchody dvojitého výběrového řazení
+  "Pass {0} of {1} over {2} to {3}: minimum at {4}, maximum at {5}, {6}, {7}": "Průchod {0} z {1} od {2} do {3}: minimum na {4}, maximum na {5}, {6}, {7}"
+  "{0} draws in the trace the script emitted.": "{0} {0?losování|losování|losování} v záznamu, který skript vydal."
+  "Draw {0} of {1}: a new row, to row {2}, column {3}, which has {4} % of its line.": "Losování {0} z {1}: nový řádek, do řádku {2}, sloupce {3}, který má {4} % své linie."
+  "Draw {0} of {1}: a new column, to row {2}, column {3}, which has {4} % of its line.": "Losování {0} z {1}: nový sloupec, do řádku {2}, sloupce {3}, který má {4} % své linie."
+  No draw made yet.: Zatím žádné losování.
+  The samples as bars and the filtered values as a line over them: Vzorky jako sloupce a filtrované hodnoty jako čára přes ně
+  "Sample {0} of {1}: changed by {2} to {3}.": "Vzorek {0} z {1}: změněn o {2} na {3}."
+  The envelope and its carrier above, the audio below: Nahoře obálka a její nosná, dole zvuk
+  "Sample {0} of {1}: envelope {2}, carrier {3}, audio {4}.": "Vzorek {0} z {1}: obálka {2}, nosná {3}, zvuk {4}."
+  Exchange sort positions: Pozice výměnného řazení
+  "Position {0} ({1} of {2}): {3}, {4}, ends with key {5}": "Pozice {0} ({1} z {2}): {3}, {4}, končí s klíčem {5}"
+  "The columns of the table: below what the column's own entry keeps, above it the entry that has the rest": "Sloupce tabulky: dole, co si nechá vlastní položka sloupce, nad tím položka, která má zbytek"
+  "{0} columns in the trace the script emitted.": "{0} {0?sloupec|sloupce|sloupců} v záznamu, který skript vydal."
+  No column filled yet.: Zatím není vyplněn žádný sloupec.
+  "{0}: entry {1} fills it alone.": "{0}: položka {1} ho vyplní sama."
+  "{0}: entry {1} fills {2} of it, entry {3} the rest and has {4} left.": "{0}: položka {1} vyplní {2}, položka {3} zbytek a zůstane jí {4}."
+  The samples as dots, the window of the last value as a pale band and the fitted values as a line: Vzorky jako tečky, okno poslední hodnoty jako světlý pás a proložené hodnoty jako čára
+  "Sample {0} of {1}: moved by {2} to {3}, its window from sample {4}.": "Vzorek {0} z {1}: posunut o {2} na {3}, jeho okno začíná vzorkem {4}."
+  "For every sample two bars from the middle: what came in, grey, and what went out, green; below them the delay as a line": "Za každý vzorek dva sloupce od středu: vstup šedě, výstup zeleně; pod nimi zpoždění jako čára"
+  "Sample {0} of {1}: the line is read {2} samples back and gives {3}; {4} is fed in, {5} goes out.": "Vzorek {0} z {1}: linka se čte o {2} {2?vzorek|vzorky|vzorků|vzorku} zpět a dává {3}; vkládá se {4}, vychází {5}."
+  Geofence, its edges and the position: Geografická hranice, její hrany a poloha
+  "{0} edge in the trace the script emitted.": "{0} hrana v záznamu, který skript vydal."
+  "{0} edges in the trace the script emitted.": "{0} {0?hrana|hrany|hran} v záznamu, který skript vydal."
+  No edge yet.: Zatím žádná hrana.
+  "Edge {0} of {1}: {2} away, crossed by the ray; nearest so far {3}": "Hrana {0} z {1}: vzdálená {2}, paprsek ji protíná; zatím nejblíž {3}"
+  "Edge {0} of {1}: {2} away; nearest so far {3}": "Hrana {0} z {1}: vzdálená {2}; zatím nejblíž {3}"
+  ", crossed by the ray": ", paprsek ji protíná"
+  Gnome sort keys: Klíče trpasličího řazení
+  "Key {0} of {1}, {2}: from position {3} to {4}, {5}, {6}": "Klíč {0} z {1}, {2}: z pozice {3} na {4}, {5}, {6}"
+  "{0} operation in the trace the script emitted.": "{0} operace v záznamu, který skript vydal."
+  "{0} operations in the trace the script emitted.": "{0} {0?operace|operace|operací} v záznamu, který skript vydal."
+  The weights of this step as bars, up or down, with the outline of the last ones; below, the squared error left after every step: Váhy tohoto kroku jako sloupce nahoru nebo dolů, s obrysem předchozích; pod nimi zbylá kvadratická chyba po každém kroku
+  "{0} steps in the trace the script emitted, one weight more in each.": "{0} {0?krok|kroky|kroků} v záznamu, který skript vydal, v každém o jednu váhu víc."
+  "Weight {0} of {1}: the best {2} a squared error of {3}.": "Váha {0} z {1}: nejlepší {2} kvadratickou chybu {3}."
+  single weight leaves: váha nechává
+  "{0} weights leave": váhy ({0}) nechávají
+  No weight computed yet.: Zatím nespočtena žádná váha.
+  "For every sample two bars from the middle: the mean of the combs, grey, and what comes out of the hall, green": "Za každý vzorek dva sloupce od středu: průměr hřebenů šedě, to, co vychází ze sálu, zeleně"
+  "Sample {0} of {1}: the combs give {2}, {3} comes out of the hall.": "Vzorek {0} z {1}: hřebeny dávají {2}, ze sálu vychází {3}."
+  The sample in the middle of the filter and the value that comes out, at every output: Vzorek uprostřed filtru a hodnota, která vychází, u každého výstupu
+  "{0} outputs in the trace the script emitted.": "{0} {0?výstup|výstupy|výstupů} v záznamu, který skript vydal."
+  "Output {0} of {1}: half of {2} and {3} from the pairs make {4}.": "Výstup {0} z {1}: polovina {2} a {3} z dvojic dává {4}."
+  No output made yet.: Zatím žádný výstup.
+  Heapsort removals: Odebrání při řazení haldou
+  "Removal {0} of {1}: maximum {2} placed at slot {3}, {4} left in the heap, {5}, {6}": "Odebrání {0} z {1}: maximum {2} uloženo na místo {3}, v haldě zbývá {4}, {5}, {6}"
+  No removal yet.: Zatím žádné odebrání.
+  Insertion sort insertions: Vložení při řazení vkládáním
+  "Insertion {0} of {1}: key {2} drops into slot {3}, {4}, {5}": "Vložení {0} z {1}: klíč {2} padne na místo {3}, {4}, {5}"
+  "{0} numbers in the trace the script emitted.": "{0} {0?číslo|čísla|čísel} v záznamu, který skript vydal."
+  "Number {0} of {1}: {2} is reached in bar {3}, {4} of the way through, at {5}.": "Číslo {0} z {1}: {2} padne do sloupce {3}, v {4} jeho šířky, na {5}."
+  No number read yet.: Zatím nepřečteno žádné číslo.
+  The running sum in its register at every kept value, and the value after the differences below: Běžící součet v registru u každé ponechané hodnoty a pod ním hodnota po rozdílech
+  (param {0}): (parametr {0})
+  (place {0}): (místo {0})
+  (result {0}): (výsledek {0})
+  ", distance {0}": ", vzdálenost {0}"
+  ", the goal": ", cíl"
+  ", the source": ", zdroj"
+  ", the start": ", začátek"
+  ", wave {0}": ", vlna {0}"
+  ": nothing below climbs above {0}, so block {1} closes there": ": nic pod ním nevystoupá nad {0}, takže se tam uzavře blok {1}"
+  ;; declared in {0}: ;; deklarováno v {0}
+  ;; {0} function(s): ";; funkcí: {0}"
+  A box with a curve in it; the tries kept are full marks under the curve, those thrown away empty marks above it: Rámeček s křivkou; ponechané pokusy jsou plné značky pod křivkou, zahozené prázdné značky nad ní
+  Above the samples as bars with a cubic through four of them and a mark where it is read; below the values that came out: Nahoře vzorky jako sloupce s kubikou přes čtyři z nich a značkou v místě čtení; dole hodnoty, které vyšly
+  Above, a bar for every draw, as tall as its weight; below, the estimate from draw to draw: Nahoře sloupec za každý výběr, vysoký jako jeho váha; dole odhad od výběru k výběru
+  "Before the first event: every vertex is held back.": "Před první událostí: všechny vrcholy čekají."
+  "Before the first event: no vertex is entered, no place is filled.": "Před první událostí: žádný vrchol není otevřený, žádné místo obsazené."
+  "Before the first event: no vertex is entered, the waiting stack is empty.": "Před první událostí: žádný vrchol není otevřený, zásobník čekajících je prázdný."
+  "Before the first step: no vertex is placed and no path is counted.": "Před prvním krokem: žádný vrchol není umístěný a žádná cesta spočítaná."
+  "Before the first step: no vertex is reached.": "Před prvním krokem: žádný vrchol není dosažený."
+  "Block {0} of {1}: {2} of the samples, from place {3}. The tail left {4} there, the block adds {5}.": "Blok {0} z {1}: vzorků {2} od místa {3}. Dozvuk tam nechal {4}, blok přidává {5}."
+  "Breadth-first search on a grid of {0} by {1} cells: {2} cells reached, {3} taken, {4} waiting; {5} of {6} events shown": "Prohledávání do šířky na mřížce {0} × {1}: dosažených políček {2}, odebraných {3}, čekajících {4}; zobrazených událostí {5} z {6}"
+  Cocktail shaker sweeps: Průchody koktejlového řazení
+  Dashed line at index {0}. Each bar spans the active interval. The taller block marks keys equal to the pivot.: Přerušovaná čára na indexu {0}. Každý sloupec pokrývá aktivní interval. Vyšší blok značí klíče rovné pivotu.
+  "Depth-first search on {0} vertices and {1} edges: {2} of {3} events shown, {4} vertices placed, {5} on the search path": "Prohledávání do hloubky, vrcholů {0} a hran {1}: zobrazených událostí {2} z {3}, umístěných vrcholů {4}, na cestě hledání {5}"
+  "Distances from vertex {0} over {1} vertices: {2} of {3} steps shown, {4} vertices reached, {5} levels finished, {6} links examined": "Vzdálenosti od vrcholu {0} přes {1} {1?vrchol|vrcholy|vrcholů}: zobrazených kroků {2} z {3}, dosažených vrcholů {4}, dokončených úrovní {5}, prohlédnutých spojení {6}"
+  "Dominators of {0} vertices and {1} edges from root {2}: {3} of {4} steps shown, {5} vertices numbered, {6} semidominators found, {7} immediate dominators fixed": "Dominátory {0} {0?vrcholu|vrcholů|vrcholů} a {1} {1?hrany|hran|hran} od kořene {2}: zobrazených kroků {3} z {4}, očíslovaných vrcholů {5}, nalezených semidominátorů {6}, určených bezprostředních dominátorů {7}"
+  "Coefficient {0} of {1}, down to power {2} of s, delay {3}: {4} above the line, {5} below.": "Koeficient {0} z {1}, dolů k mocnině {2} proměnné s, zpoždění {3}: nad čarou {4}, pod ní {5}."
+  "Draw {0}: entry {1} with the value {2} counts {3} times; the estimate is {4}.": "Výběr {0}: položka {1} s hodnotou {2} se počítá {3}krát; odhad je {4}."
+  "Five lanes with a bar for every sample: what enters the ladder above, then what leaves each of its four stages": "Pět drah se sloupcem za každý vzorek: nahoře vstup do žebříku, pod ním výstup každého ze čtyř stupňů"
+  "For every sample two bars from the middle: what came in, grey, and what went out, green; below them the gain as a line": "Za každý vzorek dva sloupce od středu: šedý vstup a zelený výstup; pod nimi zesílení jako čára"
+  For every state an outline as high as its share of the weight and a bar as high as its share of the visits; a mark stands over the state the walk is on: Za každý stav obrys vysoký jako jeho podíl na váze a sloupec vysoký jako jeho podíl na návštěvách; značka stojí nad stavem, v němž procházka právě je
+  "From the top down: the reduction asked for as bars and the reduction in force as a line": "Shora dolů: požadované zeslabení jako sloupce a platné zeslabení jako čára"
+  "Hit {0} of {1}: the window at {2} hashes to {3}, {4}, a match": "Shoda {0} z {1}: okno na {2} má otisk {3}, {4}, skutečná shoda"
+  "Hit {0} of {1}: the window at {2} hashes to {3}, {4}, spurious": "Shoda {0} z {1}: okno na {2} má otisk {3}, {4}, falešná"
+  "Insertion {0} of {1}: key {2} goes into slot {3} after {4}; the left side shifts {5}": "Vložení {0} z {1}: klíč {2} jde do přihrádky {3}, předtím {4}; levá strana posune {5}"
+  "Insertion {0} of {1}: key {2} goes into slot {3} after {4}; the right side shifts {5}": "Vložení {0} z {1}: klíč {2} jde do přihrádky {3}, předtím {4}; pravá strana posune {5}"
+  "Insertion {0} of {1}: {2} from position {3}, {4}, {5}": "Vložení {0} z {1}: {2} z pozice {3}, {4}, {5}"
+  "Insertion {0} of {1}: {2}key {3} lands in cell {4} after {5}, {6} shifted": "Vložení {0} z {1}: {2}klíč {3} skončí v buňce {4}, předtím {5}, posunuto {6}"
+  Knuth–Morris–Pratt slides: Posuny Knuthova–Morrisova–Prattova algoritmu
+  Library sort insertions on the shelf: Vkládání knihovního řazení na polici
+  Longest common subsequence traceback: Zpětný průchod nejdelší společné podposloupnosti
+  No block convolved yet.: Zatím není konvolvovaný žádný blok.
+  No block read yet.: Zatím není přečtený žádný blok.
+  No coefficient yet.: Zatím žádný koeficient.
+  No hash hit yet.: Zatím žádná shoda otisku.
+  No observation yet.: Zatím žádné pozorování.
+  No pair yet.: Zatím žádná dvojice.
+  No partition shown yet.: Zatím není zobrazené žádné rozdělení.
+  No partition yet.: Zatím žádné rozdělení.
+  No pass yet.: Zatím žádný průchod.
+  No place yet.: Zatím žádné místo.
+  No prime has crossed yet.: Zatím žádné prvočíslo nevyškrtávalo.
+  No row yet.: Zatím žádný řádek.
+  No slide yet.: Zatím žádný posun.
+  No step made yet.: Zatím žádný krok.
+  Latitude: Zeměpisná šířka
+  latitude: zeměpisná šířka
+  Longitude: Zeměpisná délka
+  longitude: zeměpisná délka
+  "No round made yet.": "Zatím žádné kolo."
+  "{0} rounds in the trace the script emitted.": "{0} {0?kolo|kola|kol} v záznamu, který skript vydal."
+  "The whole turn cut into the zones of the even report above and of the odd one below, the zone found in each filled and the place marked": "Celá otáčka rozdělená na zóny, nahoře sudého hlášení a dole lichého; nalezená zóna je v obou vyplněná a místo v ní vyznačené"
+  "{0}: even zone {1} of {2}, odd zone {3} of {4}": "{0}: sudá zóna {1} z {2}, lichá zóna {3} z {4}"
+  "Round {0} of {1}, {2}: index {3}, so the even report is in zone {4} at {5}° and the odd one in zone {6} at {7}°.": "Kolo {0} z {1}, {2}: index {3}, takže sudé hlášení je v zóně {4} na {5}° a liché v zóně {6} na {7}°."
+  No swap yet.: Zatím žádná výměna.
+  No symbol yet.: Zatím žádný symbol.
+  No traceback step yet.: Zatím žádný krok zpětného průchodu.
+  No try made yet.: Zatím žádný pokus.
+  No update yet.: Zatím žádná aktualizace.
+  Nothing drawn yet.: Zatím není nic vylosováno.
+  "Observation {0} of {1}: posterior mean {2}": "Pozorování {0} z {1}: aposteriorní střední hodnota {2}"
+  Odd-even transposition rounds: Kola lichosudé transpozice
+  "Output {0} of {1}: phase {2} from sample {3} back, value {4}.": "Výstup {0} z {1}: fáze {2} od vzorku {3} zpět, hodnota {4}."
+  "Output {0} of {1}: the running sum stands at {2}, the value is {3}.": "Výstup {0} z {1}: klouzavý součet je {2}, hodnota {3}."
+  Pair insertion sort insertions: Vkládání řazení po dvojicích
+  "Pair {0} of {1}: segments {2} and {3} share a point": "Dvojice {0} z {1}: úsečky {2} a {3} mají společný bod"
+  Partition {0} of {1} spans {2}–{3}. Keys at {4}–{5} equal the pivot {6}.: Rozdělení {0} z {1} pokrývá {2}–{3}. Klíče na {4}–{5} se rovnají pivotu {6}.
+  "Partition {0} of {1}: {2}..{3}, pivot {4} ends at {5}, {6} comparisons, {7} exchanges": "Rozdělení {0} z {1}: {2}..{3}, pivot {4} skončí na {5}, porovnání {6}, výměn {7}"
+  "Pass {0} of {1}: increment {2}, {3}, {4}, {5}": "Průchod {0} z {1}: přírůstek {2}, {3}, {4}, {5}"
+  "Pass {0} of {1}: key {2} fills position {3}, {4}, {5}": "Průchod {0} z {1}: klíč {2} obsadí pozici {3}, {4}, {5}"
+  "Paths by labels over {0} vertices and {1} edges from source {2}: {3} of {4} steps shown, {5} vertices placed, {6} edges carried": "Cesty podle značek, vrcholů {0} a hran {1}, od zdroje {2}: zobrazených kroků {3} z {4}, umístěných vrcholů {5}, přenesených hran {6}"
+  Posterior mean after each observation: Aposteriorní střední hodnota po každém pozorování
+  "Prime {0} of {1}: {2} crosses {3} from {4} on": "Prvočíslo {0} z {1}: {2} vyškrtává {3} od {4} dál"
+  "Place {0} of {1}: the pulse at sample {2} has the score {3}. Best so far at {4}.": "Místo {0} z {1}: pulz na vzorku {2} má skóre {3}. Zatím nejlepší na {4}."
+  Queens placed per row: Dámy umístěné v řádcích
+  Quicksort partitions: Rozdělení quicksortu
+  Rabin–Karp hash hits: Shody otisku Rabinova–Karpova algoritmu
+  "Round {0} of {1}, even pairs: {2}, {3}": "Kolo {0} z {1}, sudé dvojice: {2}, {3}"
+  "Round {0} of {1}, odd pairs: {2}, {3}": "Kolo {0} z {1}, liché dvojice: {2}, {3}"
+  "Row {0} of {1}: the search placed {2} in it": "Řádek {0} z {1}: hledání do něj umístilo {2}"
+  "Sample {0} of {1}: a delay of {2} reads the cubic at {3}, which gives {4}.": "Vzorek {0} z {1}: zpoždění {2} čte kubiku v {3} a dostane {4}."
+  "Sample {0} of {1}: a level of {2} dB asks for {3} dB less, {4} dB are in force.": "Vzorek {0} z {1}: úroveň {2} dB žádá o {3} dB méně, platí {4} dB."
+  "Sample {0} of {1}: at a gain of {2} the chain gives {3}; {4} goes out.": "Vzorek {0} z {1}: při zesílení {2} dává řetězec {3}; ven jde {4}."
+  "Sample {0} of {1}: error {2} turns, frequency {3} Hz.": "Vzorek {0} z {1}: chyba {2} {2?otáčka|otáčky|otáček|otáčky}, frekvence {3} Hz."
+  "Sample {0} of {1}: guessed {2}, off by {3}.": "Vzorek {0} z {1}: odhad {2}, vedle o {3}."
+  "Sample {0} of {1}: high {2}, band {3}, low {4}; the integrators hold an energy of {5}.": "Vzorek {0} z {1}: výšky {2}, pásmo {3}, hloubky {4}; integrátory drží energii {5}."
+  "Sample {0} of {1}: off by {2}, and by {3} asked again after the move.": "Vzorek {0} z {1}: vedle o {2}, po kroku při novém dotazu o {3}."
+  "Sample {0} of {1}: x = {2}, s = {3}.": "Vzorek {0} z {1}: x = {2}, s = {3}."
+  "Sample {0} of {1}: {2} after the first section, {3} after the last.": "Vzorek {0} z {1}: {2} po první sekci, {3} po poslední."
+  "Sample {0} of {1}: {2} enters; the stages leave {3}, {4}, {5} and {6}.": "Vzorek {0} z {1}: vstupuje {2}; ze stupňů vychází {3}, {4}, {5} a {6}."
+  "Sample {0} of {1}: {2} out, {3} in; from {4} to {5}, median {6}.": "Vzorek {0} z {1}: ven {2}, dovnitř {3}; od {4} do {5}, medián {6}."
+  Samples as dots and the filtered output as a line, one strip per channel: Vzorky jako tečky a filtrovaný výstup jako čára, jeden pás na kanál
+  Selection sort passes: Průchody řazení výběrem
+  Shellsort passes, 3h + 1 increments: Průchody Shellova řazení, přírůstky 3h + 1
+  Shellsort passes, Sedgewick increments: Průchody Shellova řazení, Sedgewickovy přírůstky
+  Sieve of Eratosthenes crossings per prime: Vyškrtávání Eratosthenova síta podle prvočísel
+  "Slide {0} of {1}: a mismatch at text position {2} after {3}, {4} kept": "Posun {0} z {1}: neshoda na pozici {2} v textu, předtím {3}, ponecháno {4}"
+  "Step {0} of {1}: from state {2} to {3} with the chance {4}, not taken.": "Krok {0} z {1}: ze stavu {2} do {3} s pravděpodobností {4}, neproveden."
+  "Step {0} of {1}: from state {2} to {3} with the chance {4}, taken.": "Krok {0} z {1}: ze stavu {2} do {3} s pravděpodobností {4}, proveden."
+  Stooge sort swaps: Výměny řazení Stooge
+  "Swap {0} of {1}: call {2} at depth {3} on {4}..{5} puts {6} before {7}": "Výměna {0} z {1}: volání {2} v hloubce {3} na {4}..{5} dá {6} před {7}"
+  "Sweep {0} of {1}, pass {2} backward over {3} to {4}: {5}, {6}, that end of the window now at {7}": "Průchod {0} z {1}, krok {2} zpět přes {3} až {4}: {5}, {6}, tento konec okna je teď na {7}"
+  "Sweep {0} of {1}, pass {2} forward over {3} to {4}: {5}, {6}, that end of the window now at {7}": "Průchod {0} z {1}, krok {2} vpřed přes {3} až {4}: {5}, {6}, tento konec okna je teď na {7}"
+  "Symbol {0} of {1} at sample {2}: {3} stood there before, {4} now.": "Symbol {0} z {1} na vzorku {2}: předtím tam bylo {3}, teď {4}."
+  "Tarjan's search on {0} vertices and {1} edges: {2} of {3} events shown, {4} vertices waiting, {5} taken off into {6} components": "Tarjanovo hledání, vrcholů {0} a hran {1}: zobrazených událostí {2} z {3}, čekajících vrcholů {4}, odebraných {5} do komponent: {6}"
+  The line made of the symbols sent so far, the pulse of the last one, and a dot at the instant of each: Čára složená z dosud vyslaných symbolů, pulz posledního z nich a tečka v okamžiku každého
+  The phase error above and the frequency held below: Nahoře fázová chyba, dole držená frekvence
+  The samples above and the recursion's value after each below: Nahoře vzorky, dole hodnota rekurze po každém z nich
+  The samples and the outputs over the same time, and the phase of the filter under each output: Vzorky a výstupy ve stejném čase a fáze filtru pod každým výstupem
+  The samples as bars, the reach of each window as a pale band and the medians as a line: Vzorky jako sloupce, dosah každého okna jako světlý pás a mediány jako čára
+  The samples as bars, the values after the first section as a dashed line and after the last as a full one: Vzorky jako sloupce, hodnoty po první sekci přerušovanou a po poslední plnou čarou
+  The segments and the pairs that share a point: Úsečky a dvojice, které mají společný bod
+  The share of the mass to the left of every place, rising from 0 to 1, and for every number a way across to the line and down to its value: Podíl hmoty vlevo od každého místa, rostoucí od 0 do 1, a pro každé číslo cesta napříč k čáře a dolů k jeho hodnotě
+  The signal as bars with the pulse laid over it, and below it the score of every place so far: Signál jako sloupce s přiloženým pulzem a pod ním dosavadní skóre každého místa
+  "The table as a grid: in every cell an outline as large as its share of the weight, a filled square as large as its share of the draws, and over them the last draws as a line": "Tabulka jako mřížka: v každé buňce obrys velký jako její podíl na váze, plný čtverec velký jako její podíl na výběrech a přes ně poslední výběry jako čára"
+  The wanted values as dots and the guesses as a line; below them, for every sample, the size of the error before its move and after it: Požadované hodnoty jako tečky a odhady jako čára; pod nimi u každého vzorku velikost chyby před jeho krokem a po něm
+  The wanted values as dots, the guesses as a line, and the size of every error as a bar below: Požadované hodnoty jako tečky, odhady jako čára a pod nimi velikost každé chyby jako sloupec
+  "Three lanes with a bar for every sample: high above, band in the middle, low below": "Tři dráhy se sloupcem za každý vzorek: nahoře výšky, uprostřed pásmo, dole hloubky"
+  "Traceback step {0} of {1}: cell row {2}, column {3}, {4}": "Krok zpětného průchodu {0} z {1}: buňka v řádku {2}, sloupci {3}, {4}"
+  "Try {0} of {1}: at {2} the curve is {3} high and the try {4}, so it is kept.": "Pokus {0} z {1}: v bodě {2} je křivka ve výšce {3} a pokus {4}, takže se ponechá."
+  "Try {0} of {1}: at {2} the curve is {3} high and the try {4}, so it is thrown away.": "Pokus {0} z {1}: v bodě {2} je křivka ve výšce {3} a pokus {4}, takže se zahodí."
+  "Two lanes with a bar for every coefficient: the polynomial above the line and the one below it": "Dvě dráhy se sloupcem za každý koeficient: polynom nad čarou a polynom pod ní"
+  Two-way insertion sort insertions: Vkládání obousměrného řazení vkládáním
+  "Update {0} of {1}, channel {2}, sample {3}: {4}, cutoff {5} Hz, weight {6}, output {7}": "Aktualizace {0} z {1}, kanál {2}, vzorek {3}: {4}, mezní frekvence {5} Hz, váha {6}, výstup {7}"
+  Waiting stack, the latest on the right: Zásobník čekajících, nejnovější vpravo
+  "Waves of {0} vertices and {1} dependencies: {2} of {3} events shown, {4} vertices taken, {5} free, {6} held back": "Vlny, vrcholů {0} a závislostí {1}: zobrazených událostí {2} z {3}, odebraných vrcholů {4}, volných {5}, čekajících {6}"
+  a diagonal step that takes a character: krok po diagonále, který bere znak
+  a step towards the larger neighbour: krok k většímu sousedovi
+  came in: vstup
+  came out: výstup
+  "cell {0}, {1}: {2}": "buňka {0}, {1}: {2}"
+  component {0}: komponenta {0}
+  crossing prime: vyškrtávající prvočíslo
+  enter vertex {0} at depth {1}: vstup do vrcholu {0} v hloubce {1}
+  "enter vertex {0}, number {1}: it waits on the stack": "vstup do vrcholu {0}, číslo {1}: čeká na zásobníku"
+  exchanged from position {0}: vyměněno z pozice {0}
+  "finish vertex {0}: everything it points to is finished, so it takes place {1}": "vrchol {0} je hotový: vše, kam ukazuje, je hotové, takže obsadí místo {1}"
+  first sample: první vzorek
+  first sample, missing: první vzorek, chybí
+  hash hit: shoda otisku
+  held back: čeká
+  "level {0} is finished {1}: from {2} on the frontier, {3} links examined, {4} found": "úroveň {0} je hotová {1}: z hranice {2}, prohlédnutých spojení {3}, nalezeno {4}"
+  "level {0}: found {1}, {2} links examined, {3} vertices found": "úroveň {0}: nalezeno {1}, prohlédnutých spojení {2}, nalezených vrcholů {3}"
+  matched character: shodný znak
+  missing, output repeated: chybí, výstup zopakován
+  no cell is reached: žádné políčko není dosažené
+  not placed yet: zatím neumístěný
+  not taken: neproveden
+  "nothing holds vertex {0} back any more: it is free for wave {1}": "vrchol {0} už nic nezdržuje: je volný pro vlnu {1}"
+  number {0}, low {1}: číslo {0}, low {1}
+  on the path: na cestě
+  reach cell {0}, {1} at distance {2} and put it last in the queue; {3} waiting: políčko {0}, {1} dosaženo ve vzdálenosti {2} a zařazeno na konec fronty; čeká {3}
+  signal and pulse: signál a pulz
+  stage 4, the output: stupeň 4, výstup
+  take cell {0}, {1}, the first in the queue, at distance {2}; {3} left waiting: z čela fronty se bere políčko {0}, {1} ve vzdálenosti {2}; čeká dál {3}
+  take vertex {0} in wave {1}, and the edges that leave it: vrchol {0} se bere ve vlně {1} i s hranami, které z něj vedou
+  take vertex {0} off the stack into component {1}: vrchol {0} se odebírá ze zásobníku do komponenty {1}
+  taken off: odebrán
+  the corner, where the traceback starts: roh, kde začíná zpětný průchod
+  the last key {0} alone: poslední klíč {0} sám
+  the pair {0} and {1}: dvojice {0} a {1}
+  the search starts at vertex {0}, distance 0: hledání začíná ve vrcholu {0}, vzdálenost 0
+  the source: zdroj
+  thrown away: zahozeno
+  time did not advance, output repeated: čas nepostoupil, výstup zopakován
+  vertex {0} is reached from vertex {1}, distance {2}: vrchol {0} je dosažen z vrcholu {1}, vzdálenost {2}
+  "vertex {0} sees a vertex still waiting further down: its low link drops to {1}": "vrchol {0} vidí vrchol, který čeká níž: jeho low klesá na {1}"
+  vertex {0} takes place {1} in the topological order{2}: vrchol {0} obsazuje místo {1} v topologickém pořadí{2}
+  "vertex {0}: distance {1}": "vrchol {0}: vzdálenost {1}"
+  wave {0}: vlna {0}
+  with label {0}: se značkou {0}
+  "{0} coefficients in the trace the script emitted.": "Koeficientů v záznamu, který vydal skript: {0}."
+  "{0} in the trace the script emitted; the last row's queens are the solutions.": "V záznamu, který vydal skript: {0}; dámy posledního řádku jsou řešení."
+  "{0} pair in the trace the script emitted.": "{0} dvojice v záznamu, který vydal skript."
+  "{0} pairs in the trace the script emitted.": "Dvojic v záznamu, který vydal skript: {0}."
+  "{0} partition in the trace the script emitted.": "{0} rozdělení v záznamu, který vydal skript."
+  "{0} partitions in the trace the script emitted.": "Rozdělení v záznamu, který vydal skript: {0}."
+  "{0} pass in the trace the script emitted.": "{0} průchod v záznamu, který vydal skript."
+  "{0} passes in the trace the script emitted.": "Průchodů v záznamu, který vydal skript: {0}."
+  "{0} places in the trace the script emitted.": "Míst v záznamu, který vydal skript: {0}."
+  "{0} posterior mean in the trace the script emitted.": "{0} aposteriorní střední hodnota v záznamu, který vydal skript."
+  "{0} posterior means in the trace the script emitted.": "Aposteriorních středních hodnot v záznamu, který vydal skript: {0}."
+  "{0} probe in the trace the script emitted.": "{0} dotaz v záznamu, který vydal skript."
+  "{0} probes in the trace the script emitted.": "Dotazů v záznamu, který vydal skript: {0}."
+  "{0} traceback cell, {1} diagonal step taking a character.": "{0} buňka zpětného průchodu, kroků po diagonále, které berou znak: {1}."
+  "{0} traceback cell, {1} diagonal steps taking a character.": "{0} buňka zpětného průchodu, kroků po diagonále, které berou znak: {1}."
+  "{0} traceback cells, {1} diagonal step taking a character.": "Buněk zpětného průchodu: {0}, kroků po diagonále, které berou znak: {1}."
+  "{0} traceback cells, {1} diagonal steps taking a character.": "Buněk zpětného průchodu: {0}, kroků po diagonále, které berou znak: {1}."
+  "{0} tries in the trace the script emitted.": "Pokusů v záznamu, který vydal skript: {0}."
+  "{0} update in the trace the script emitted.": "{0} aktualizace v záznamu, který vydal skript."
+  "{0} updates in the trace the script emitted.": "Aktualizací v záznamu, který vydal skript: {0}."
+  pass, the second counterclockwise around the first: se míjejí, druhá obchází první proti směru hodin
+  pass, the second clockwise around the first: se míjejí, druhá obchází první po směru hodin
+  meet in one point: se protínají v jednom bodě
+  are parallel: jsou rovnoběžné
+  are the same line: jsou tatáž přímka
+  The lines in space, and the second line of the pair as seen along the first: Přímky v prostoru a druhá přímka dvojice při pohledu podél první
+  "Pair {0} of {1}: lines {2} and {3} {4}, side product {5}": "Dvojice {0} z {1}: přímky {2} a {3} {4}, smíšený součin {5}"
+  The bob's track on the floor seen from above, north up: Stopa závaží na podlaze při pohledu shora, sever nahoře
+  "{0} state in the trace the script emitted.": Ve stopě, kterou skript vydal, je {0} stav.
+  "{0} states in the trace the script emitted.": Ve stopě, kterou skript vydal, {0?je|jsou|je} {0} {0?stav|stavy|stavů}.
+  No state yet.: Zatím žádný stav.
+  "State {0} of {1}: after {2} steps, {3} s, the bob is at x {4}, y {5}; energy {6}, J {7}": "Stav {0} z {1}: po {2} {2?kroku|krocích|krocích}, v čase {3} s, je závaží na x {4}, y {5}; energie {6}, J {7}"
+  vertex {0}, place {1}: vrchol {0}, místo {1}
+  "A graph of {0} vertices on the sphere: {1} have taken their point": "Graf na kouli (vrcholů: {0}); svůj bod už {1?má|mají|má} {1}"
+  "{0} vertices placed in the trace the script emitted.": "Umístěné vrcholy ve stopě, kterou skript vydal: {0}."
+  No vertex has a point yet.: Žádný vrchol zatím nemá svůj bod.
+  was met from vertex {0}: byl potkán z vrcholu {0}
+  "Place {0} of {1}: vertex {2} {3}, at height {4}": "Místo {0} z {1}: vrchol {2} {3}, ve výšce {4}"
+  "{0} step{1} in the trace the script emitted.": Skript zapsal do záznamu {0} {0?krok|kroky|kroků}{1?||}.
+  "{0} event{1} in the trace the script emitted.": Skript zapsal do záznamu {0} {0?událost|události|událostí}{1?||}.
+  "vertex {0}: {1} {2}": "vrchol {0}: {1} {2}"
+  the edge from {0} to {1} carries {2} entr{3} of paths by labels: hrana z {0} do {1} přenáší {2} {2?položku|položky|položek}{3?||} cest podle popisků
+  On demand: Na vyžádání
+also:
+  - Document

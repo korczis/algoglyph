@@ -20,6 +20,14 @@ a drawing of coils and capacitors into a handful of numbers, and keeps what made
 3. Multiply what is there by 1 - q and add the next coefficient with one more factor of pull (1 + q) than before.
 4. When all powers are taken, divide everything by the first coefficient below.
 
+```math
+T_0 = a_N, \qquad T_j = (1 - q)\,T_{j-1} + a_{N-j}\,\bigl( k\,(1 + q) \bigr)^j
+```
+
+Start with the coefficient of the highest power N. At every step multiply what is there by one minus q,
+and add the next coefficient times as many factors of the pull k and of one plus q as there have been
+steps.
+
 ## complexity-interpretation
 
 The work is done once, when the filter is made. Running it costs two multiplications for every power and sample,

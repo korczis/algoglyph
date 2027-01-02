@@ -134,7 +134,7 @@ Mez počítá srovnání a zápisy do pole. Průchodů je ⌊n/2⌋. Průchod p�
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/double-selection-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každý průchod: jeho střed, minimum a maximum, které našel, jeho srovnání a výměny. Potom spusť `[9, 1, 5, 3, 7]`, kde maximum začíná na levém konci, a přečti, jak ho první průchod přesto umístí.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/double-selection-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každý průchod: jeho střed, minimum a maximum, které našel, jeho srovnání a výměny. Potom spusť `[9, 1, 5, 3, 7]`, kde maximum začíná na levém konci, a přečti, jak ho první průchod přesto umístí.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -146,7 +146,7 @@ Nech žáky předpovědět srovnání seřazeného a obráceného vstupu stejné
 
 ## accessibility
 
-Obrázek kreslí jeden řádek na průchod: šedá pásma nad klíči už umístěnými na obou koncích, světle jantarové pásmo nad středem, který průchod prohledal, zelenou značku na minimu a modrou značku na maximu, které našel. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo průchodu, jeho střed, kde našel minimum a maximum, jeho srovnání a výměny slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na průchod: šedá pásma nad klíči už umístěnými na obou koncích, světle jantarové pásmo nad středem, který průchod prohledal, zelenou značku na minimu a modrou značku na maximu, které našel. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo průchodu, jeho střed, kde našel minimum a maximum, jeho srovnání a výměny slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat průchod po průchodu. Posuvník Krok se ovládá šipkami.
 
 ## objective.two-bands
 

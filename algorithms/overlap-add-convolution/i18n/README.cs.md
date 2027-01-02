@@ -31,6 +31,12 @@ Konvoluce znamená začít filtr znovu u každého vzorku a vše sečíst: s `t`
 3. Vynásob obojí frekvenci po frekvenci a transformuj zpět.
 4. Přičti výsledek k tomu, co tam už je: začátek bloku padne na ocas předchozího.
 
+```math
+Y_k = X_k H_k
+```
+
+Na každé frekvenci k je transformace výsledku bloku součinem transformace bloku a transformace filtru.
+
 ## Předpoklady
 
 - samples je 1 až 2048 čísel v rozsahu ±1e6.

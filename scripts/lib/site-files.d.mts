@@ -1,3 +1,5 @@
+import type { Read } from './production-fetch.mjs';
+
 export interface SiteModel {
   entries: { id: string; status: string }[];
   nodes: { key: string; title: string; summary?: string }[];
@@ -28,6 +30,7 @@ export function notFound(build: Build): string;
 export function siteFiles(build: Build): Record<string, string>;
 export function addresses(name: string, text: string, site?: string): string[];
 export function addressFile(address: string, site?: string): string;
-export function judge(built: { texts: Record<string, string | undefined>; files: string[]; model: SiteModel; site?: string; complete?: boolean }): string[];
+export function judge(built: { texts: Record<string, string | undefined>; files: string[]; model: SiteModel; site?: string; complete?: boolean; unread?: string[] }): string[];
+export function judgeServed(site: { base: string; model: SiteModel; read: Read; site?: string }): Promise<{ asked: number; findings: string[] }>;
 export function sample(): { files: string[]; model: SiteModel; html: string };
 export function controls(): { what: string; ok: boolean }[];

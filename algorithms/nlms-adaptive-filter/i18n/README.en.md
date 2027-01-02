@@ -32,6 +32,20 @@ The filter holds the last `taps` samples, the newest first, and guesses their we
 3. Sum up the squares of the samples held, and add the small number.
 4. Move every weight by the rate times the error times its sample, over that sum.
 
+```math
+y_n = \sum_i w_i x_{n-i}, \qquad e_n = d_n - y_n
+```
+
+The guess y is every weight times its sample, added up; the error e is the wanted value d less the
+guess.
+
+```math
+w_i \leftarrow w_i + \frac{\mu\,e_n x_{n-i}}{\varepsilon + \sum_j x_{n-j}^2}
+```
+
+Every weight moves by the rate μ times the error times its sample, over the small number ε plus the
+squares of the samples held.
+
 ## Assumptions
 
 - samples and wanted hold equally many numbers within ±1000, 1 to 2048.

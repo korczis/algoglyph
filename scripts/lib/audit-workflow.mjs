@@ -74,6 +74,22 @@ async function runAndCompare(p, where, fail, name, expect) {
   return { s, plan, out };
 }
 
+/** A result of a type this page has no view for is shown by the fields its type declares. The worker's answers are changed on their way. */
+async function unknownRenderer(p, base, where, fail) {
+  await p.addInitScript(() => {
+    window.Worker = class extends Worker {
+      set onmessage(f) { super.onmessage = (ev) => f({ data: JSON.parse(JSON.stringify(ev.data).replaceAll('"renderer":"path"', '"renderer":"none"')) }); }
+    };
+  });
+  await p.goto(`${base}#/workflow`, { waitUntil: 'load' });
+  await phase(p, 'planned');
+  await p.click('#wf-run');
+  await phase(p, 'done');
+  const s = await shown(p);
+  if (s.renderer !== 'generic' || s.fields.cost !== String(native('path.run').result.cost)) fail(where, `a type without a view is shown as ${s.renderer}: ${JSON.stringify(s.fields)}`);
+  await p.close();
+}
+
 export async function auditWorkflow({ browser, context, base, label, desktop, theme, page, fail, axe, overflow, log, shots }) {
   const where = `${label} workflow`;
   log(where);
@@ -116,6 +132,11 @@ export async function auditWorkflow({ browser, context, base, label, desktop, th
   const outputs = await p.getAttribute('[data-wf-inspect="outputs"]', 'data-json') ?? '';
   if (!outputs.includes('"fewest_expansions"')) fail(where, 'the inspector does not show the node\'s output');
 
+  // the input is a node too: inspected, it shows what the plan reads
+  await p.click('[data-wf-node="input"]');
+  const read = await p.getAttribute('[data-wf-inspect="input"]', 'data-json') ?? '';
+  if (!read.includes('"fixture"')) fail(where, `the inspector of the input shows ${read.slice(0, 80) || 'nothing'}`);
+
   // an edit makes the result stale: it is cleared, never left beside a new plan
   await p.fill('#wf-intent', 'Najdi nejlevnější cestu z A do F.');
   await phase(p, 'planned');
@@ -147,6 +168,8 @@ export async function auditWorkflow({ browser, context, base, label, desktop, th
   const direct = await shown(d);
   if (direct.renderer !== 'comparison' || direct.identity !== native('compare.plan').identity) fail(`${where} direct`, `opened directly: ${direct.renderer} ${direct.identity}`);
   await d.close();
+
+  if (desktop) await unknownRenderer(await page(context, `${where} fields`), base, `${where} fields`, fail);
 
   // a phone's editor is driven by touch, in a context of its own
   const width = desktop ? 1440 : 390;

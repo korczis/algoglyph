@@ -23,7 +23,7 @@ export const kernel: StringKernel<'documents', FamilyResult> = {
     const k = Math.max(1, Number(params.shingle ?? 3) || 3);
     const n = docs.length;
     const sets = docs.map((d) => new Set(shingles(d.text, k)));
-    ops.list('docs', docs.map((d) => `${d.id} ${d.outlet}${d.credit ? ` (${d.credit})` : ''}`), { label: 'Documents', lines: 5 });
+    ops.list('docs', docs.map((d) => `${d.id} ${d.outlet}${d.credit ? ` (${d.credit})` : ''}`), { label: 'Documents', data: true, lines: 5 });
     const uf = new UnionFind(n);
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {

@@ -31,10 +31,17 @@ A symbol takes 2·`bits_per_axis` bits, the first half for the place across and 
 
 1. Take `2 · bits_per_axis` bits for a symbol: the first half for the place across, the second for the height.
 2. Read each half as a Gray label and undo it, which gives a level from 0 to `levels - 1`.
-3. Send the point: level `l` stands at `2 · l - (levels - 1)`, so neighbours are 2 apart.
+3. Send the point: each level has its place on the axis, and neighbours are 2 apart.
 4. The channel adds `push_i` and `push_q`, in hundredths of half that distance.
 5. Read the nearest level on each axis, a value past the edge as the edge, and write its Gray label out as bits.
 6. Count the bits that differ from the message in `bit_errors`.
+
+```math
+c_l = 2l - (L - 1)
+```
+
+With L levels an axis, the level l stands at twice its number less L minus one, so the places are even
+about zero and neighbours are 2 apart.
 
 ## Assumptions
 

@@ -27,6 +27,13 @@ their labels, one vertex at a time, answers every such question with one short l
 
 A vertex's list is final when its turn comes, since every edge into it starts at a vertex placed earlier.
 
+```math
+c_v[S \cup \{l\}] \leftarrow c_v[S \cup \{l\}] + c_u[S]
+```
+
+Over the edge from u to v with the label l, the count c of the paths with the labels S goes to the entry
+with l joined to them.
+
 ## complexity-interpretation
 
 The search follows each edge out of a reached vertex once, so `edges_examined` equals the edges

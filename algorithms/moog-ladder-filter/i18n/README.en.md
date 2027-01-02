@@ -32,6 +32,12 @@ Each stage lets its output follow its input, the faster the higher the cut-off. 
 4. Walk down the four stages, each giving its share of the input and of what it holds.
 5. Give every stage the second half of its step.
 
+```math
+g = \tan \frac{\pi f_c}{f_s}
+```
+
+The pull g is the tangent of the angle of the cut-off, pi times the cut-off over the sample rate.
+
 ## Assumptions
 
 - samples holds 1 to 4096 numbers within ±1e6.

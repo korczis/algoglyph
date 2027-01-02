@@ -47,6 +47,13 @@ je vždy sedmkrát víc a pracují s bloky poloviční strany.
 Členy, které do kvadrantu nepatří, se vyruší bez ohledu na hodnoty prvků, pokud v každém součinu
 zůstane činitel z A vlevo.
 
+```math
+M_3 = A_{11}(B_{12} - B_{22}), \qquad M_5 = (A_{11} + A_{12})\,B_{22}, \qquad C_{12} = M_3 + M_5 = A_{11} B_{12} + A_{12} B_{22}
+```
+
+Jeden kvadrant jako příklad: v součtu třetího a pátého součinu se oba členy s A11 a B22 vyruší a zbude
+kvadrant podle definice.
+
 ## Předpoklady
 
 - a i b jsou čtvercové matice stejné strany, která je mocninou dvou nejvýše 32, s celočíselnými prvky v rozmezí ±1 000 000.

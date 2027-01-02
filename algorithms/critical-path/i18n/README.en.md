@@ -33,6 +33,14 @@ An edge [a, b] says that task b starts only after task a has finished. The forwa
 4. Go from right to left. A task may finish as late as the first of the tasks waiting for it has to start, or at the end of the project when none waits.
 5. Subtract the two starts. The tasks with nothing between them are critical.
 
+```math
+s_v = \max_{u \to v} (s_u + t_u), \qquad l_v = \min_{v \to w} l_w - t_v, \qquad r_v = l_v - s_v
+```
+
+The earliest start s of a task is the latest finish among the tasks it waits for, each with its time t.
+The latest start l is the first latest start among the tasks that wait for it, less its own time. The
+reserve r is what lies between the two.
+
 ## Assumptions
 
 - durations is a list of 1 to 300 integers from 0 to 1,000,000, and edges is a list of at most 3,000 pairs [before, after] of tasks numbered from 0, without a cycle.

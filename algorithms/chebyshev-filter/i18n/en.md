@@ -22,6 +22,13 @@ the steepest fall its poles can give.
 4. For an even order turn the first section down by the ripple.
 5. Send every sample through all sections, each keeping two numbers for the next sample.
 
+```math
+k = \tan \frac{\pi f_c}{f_s}
+```
+
+Here k is the tangent of the angle of the band's edge, which is `cutoff` over `sample_rate` as a part of
+half a turn.
+
 ## complexity-interpretation
 
 It costs what any chain of sections costs, five multiplications a section and sample. The gain is in the

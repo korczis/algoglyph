@@ -27,8 +27,8 @@ export const view: ContractView = {
     const here = last ? (last.taken ? last.to : last.from) : -1;
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="For every state an outline as high as its share of the weight and a bar as high as its share of the visits; a mark stands over the state the walk is on" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
       + visits.map((v, k) => bar(k, v / Math.max(1, shown.length), 'class="fill-green-600 dark:fill-green-500"')).join('')
-      + weights.map((w, k) => bar(k, w / total, `data-state="${k}" fill="none" stroke-width="1.5" class="stroke-gray-900 dark:stroke-white"`)).join('')
-      + (here >= 0 ? `<circle class="fill-gray-900 dark:fill-white" cx="${f((here + 0.5) * slot)}" cy="9" r="6"/>` : '')
+      + weights.map((w, k) => bar(k, w / total, `data-state="${k}" fill="none" stroke-width="1.5" class="stroke-heading"`)).join('')
+      + (here >= 0 ? `<circle class="fill-heading" cx="${f((here + 0.5) * slot)}" cy="9" r="6"/>` : '')
       + '</svg>';
   },
   caption(frames, at, mode) {

@@ -22,7 +22,13 @@ worse than 11/9 of the optimum plus a constant, and it is fast enough to run on 
 2. Take the items in that order.
 3. Scan the open bins from the first; the first one with room for the item takes it.
 4. If no open bin has room, open a new bin for the item.
-5. Report each item's bin, every bin's load, and the lower bound `⌈Σ size / capacity⌉`.
+5. Report each item's bin, every bin's load, and the lower bound.
+
+```math
+B = \left\lceil \frac{\sum_i s_i}{C} \right\rceil
+```
+
+The lower bound B is the sum of the sizes s over the capacity C, rounded up.
 
 ## complexity-interpretation
 

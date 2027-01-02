@@ -4,7 +4,8 @@ import algorithms.«tpdf-dither».algorithm
 # TPDF dither, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/tpdf-dither/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_lost`: Answers 0 8 8 [0, 2, 3, 2, 0, -2, -3, -2] [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] [0, 0, 0, 0, 0, 0, 0, 0] [0, 1] [17, 256]

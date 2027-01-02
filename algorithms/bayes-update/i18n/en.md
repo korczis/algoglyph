@@ -21,7 +21,21 @@ calculus, and the closed form of the conjugate prior gives an independent answer
 2. Give every cell its prior weight and renormalise so the weights sum to one.
 3. For each observation, multiply every cell by its likelihood: the rate for a 1, one minus the rate for a 0.
 4. Renormalise, and record the posterior mean, the weighted mean of the rates.
-5. After the last observation the mean should equal `(a + events) / (a + b + seen)`, up to the grid's resolution.
+5. After the last observation the mean should equal the closed form, up to the grid's resolution.
+
+```math
+w_i \leftarrow \frac{w_i L_i}{\sum_j w_j L_j}, \qquad L_i = x_i \text{ or } 1 - x_i
+```
+
+The weight w of the rate x takes the likelihood L of the observation, the rate for a 1 and one minus the
+rate for a 0, and is divided by the new sum.
+
+```math
+\operatorname{E}[x] = \frac{a + s}{a + b + n}
+```
+
+After n observations with s events the closed form gives this mean for the prior with the parameters a
+and b.
 
 ## complexity-interpretation
 

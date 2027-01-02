@@ -81,7 +81,7 @@ Mez počítá kola, srovnání a zápisy do pole. Liché a sudé kolo dohromady 
 
 ## Experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/odd-even-sort), zvol **Step** a spusť referenční požadavek níže, pak čti každé kolo: liché nebo sudé, jeho srovnání a jeho výměny. Potom spusť osm klíčů v obráceném pořadí a najdi kolo poslední výměny: osmé, jak Habermannova mez dovoluje.
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/odd-even-sort), zvol **Krok** a spusť referenční požadavek níže, pak čti každé kolo: liché nebo sudé, jeho srovnání a jeho výměny. Potom spusť osm klíčů v obráceném pořadí a najdi kolo poslední výměny: osmé, jak Habermannova mez dovoluje.
 
 ```json input
 {"keys":[29,10,14,37,13,5,41,22,10,33,18,7]}
@@ -111,7 +111,7 @@ Nech žáky nakreslit dvojice lichého a sudého kola jako závorky pod seznamem
 
 ## Přístupnost
 
-Obrázek kreslí jeden řádek na kolo: značku za každou dvojici, kterou kolo porovná, zelenou značku na jejím levém klíči, dvojice světle jantarové, když kolo vyměňovalo, a šedé, když bylo klidné. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo kola, zda jsou jeho dvojice liché nebo sudé, jeho srovnání a jeho výměny slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat kolo po kole. Posuvník Step se ovládá šipkami.
+Obrázek kreslí jeden řádek na kolo: značku za každou dvojici, kterou kolo porovná, zelenou značku na jejím levém klíči, dvojice světle jantarové, když kolo vyměňovalo, a šedé, když bylo klidné. Nic není řečeno jen barvou: popisek pod obrázkem uvádí číslo kola, zda jsou jeho dvojice liché nebo sudé, jeho srovnání a jeho výměny slovy a čísly. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka obrazovky může řazení sledovat kolo po kole. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

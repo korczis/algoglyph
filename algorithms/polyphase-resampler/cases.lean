@@ -4,7 +4,8 @@ import algorithms.«polyphase-resampler».algorithm
 # Polyphase rational resampling, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/polyphase-resampler/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `answers_of` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_every_sample_twice`: Answers 2 1 [1, 1] [5, -2, 7] [5, 5, -2, -2, 7, 7]

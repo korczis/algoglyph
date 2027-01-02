@@ -14,7 +14,7 @@ export const kernel: StringKernel<'expression', { value: number; postfix: string
   chart: { title: 'Call depth while parsing', x: 'procedure call', y: 'depth' },
   run(ops: StringOps, { infix }) {
     ops.row('in', infix, { label: 'Tokens' });
-    ops.list('calls', [], { label: 'Call stack', lines: 2 });
+    ops.list('calls', [], { label: 'Call stack', data: true, lines: 2 });
     ops.list('out', [], { label: 'Postfix emitted', lines: 1 });
     let at = 0;
     let depth = 0;

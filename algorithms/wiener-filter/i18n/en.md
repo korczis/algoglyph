@@ -22,6 +22,13 @@ for it can be computed from an example of what is heard and what is wanted.
 4. See what the new place still has in common with the error, and correct all weights by it, along that way.
 5. Repeat from 3 until there are enough weights.
 
+```math
+w_0 = \frac{\sum_n d_n x_n}{\sum_n x_n^2}
+```
+
+The first weight is the wanted signal d times the samples, added up, over the squares of the samples
+added up.
+
 ## complexity-interpretation
 
 Measuring the two lists takes nearly all of the time, two products for each sample and weight. The equations

@@ -64,7 +64,7 @@ class Trace {
 
 let clock = 0;
 /** What the run now mounted records: calls, listeners, media asked for. */
-let now: { trace: Trace; canvas: Listeners; page: Listeners; orbit: boolean; media: Media } | null = null;
+let now: { trace: Trace; canvas: Listeners; page: Listeners; orbit: boolean; media: Media; charts: boolean } | null = null;
 
 const listen = (to: () => Listeners | undefined) => (type: string, f: Listener) => {
   const map = to();
@@ -164,6 +164,8 @@ export interface Mounted {
   canvas: Listeners;
   page: Listeners;
   orbit: () => boolean;
+  /** Whether it has published a chart. */
+  charts: () => boolean;
   media: Media;
   /** The parameters its code has read. */
   read: Set<string>;
@@ -184,7 +186,7 @@ function mountRecorded(plate: PlateCode, over: Params): Mounted {
   const canvas: Listeners = new Map();
   const page: Listeners = new Map();
   const media: Media = { audio: false, pads: false };
-  const rec = { trace, canvas, page, orbit: false, media };
+  const rec = { trace, canvas, page, orbit: false, media, charts: false };
   now = rec;
   clock = 0;
   const ground = GROUNDS.dark;
@@ -193,7 +195,7 @@ function mountRecorded(plate: PlateCode, over: Params): Mounted {
     width: WIDTH, height: Math.round(WIDTH / (plate.aspectAt?.(WIDTH) ?? plate.aspect)), params, seed: SEED,
     rnd: mulberry32(SEED), theme: 'dark', bg: ground.bg, fg: ground.fg, thumbnail: false,
     palette: () => lookupPalette(String(params.palette ?? plate.params.find((d) => d.key === 'palette')?.value ?? 'ember')),
-    stats(r) { rows = r; }, chart() {}, data: () => null, offer() {}, outcome() {},
+    stats(r) { rows = r; }, chart() { rec.charts = true; }, data: () => null, offer() {}, outcome() {},
   };
   // a plate may keep its last run by its seed (a race the reader left, a trace): a run of another
   // seed takes that place, so every probe starts from nothing
@@ -201,7 +203,7 @@ function mountRecorded(plate: PlateCode, over: Params): Mounted {
   const sim = plate.create(recorder(trace, new FakeElement(canvas), () => { rec.orbit = true; }), ctx);
   sim.setup();
   return {
-    sim, read, canvas, page, media, orbit: () => rec.orbit,
+    sim, read, canvas, page, media, orbit: () => rec.orbit, charts: () => rec.charts,
     frames(n) { for (let i = 0; i < n; i++) { clock = Math.ceil(clock) + 16; sim.draw(); } },
     drawn: () => trace.h,
     mark() { trace.add(JSON.stringify([values, rows.map((r) => [r.label, r.value])])); return trace.h; },
@@ -356,7 +358,9 @@ export function deriveInputs(plate: PlateCode, unanswered: Set<string> = new Set
       if (!Object.keys(over).length) prove(over, [...open], BEFORE, GRID);
     }
     // a press that nothing on the picture answered is, on a plate that takes a drag, how the drag begins,
-    // and its pointermove listener is the drag's: neither is looked for any closer
+    // and its pointermove listener is the drag's: neither is looked for any closer.
+    // The price: a plate that takes a drag and has a very small press target too could be recorded without
+    // its press. Such a plate declares it (PlateCode.press), and its word wins over the search.
     const left = () => [...open].filter((k) => k === 'drag' || !taken.has('drag'));
     // a handler nothing has answered yet: later in the run, then two selects at once
     prove({}, left(), LATER, GRID);
@@ -366,6 +370,7 @@ export function deriveInputs(plate: PlateCode, unanswered: Set<string> = new Set
     // one pointermove listener serves a drag and a passing pointer: answered by either, it is alive
     const pointer = taken.has('drag') || taken.has('move');
     for (const k of open) if (k === 'press' ? !taken.has('drag') : !pointer) unanswered.add(k);
+    if (plate.press) taken.add('press');
     if (plate.camera) taken.add('camera');
     if (plate.arm) taken.add('arm');
     return {
@@ -407,5 +412,22 @@ export function unreadControls(plate: PlateCode): string[] {
       }
     }
     return left;
+  } finally { restore(); }
+}
+/** Frames within which a plate that charts has drawn its first chart: the latest comes at frame 70. */
+const CHARTS_WITHIN = 100;
+
+/** Whether a run of the plate publishes a chart: at once in some setting, or within a while at the defaults. */
+export function publishesChart(plate: PlateCode): boolean {
+  const restore = install();
+  const within = (over: Params, frames: number) => {
+    const m = mountRecorded(plate, over);
+    try {
+      for (let f = 0; f < frames && !m.charts(); f++) m.frames(1);
+      return m.charts();
+    } finally { m.close(); }
+  };
+  try {
+    return settings(plate.params).some((over) => within(over, BEFORE)) || within({}, CHARTS_WITHIN);
   } finally { restore(); }
 }

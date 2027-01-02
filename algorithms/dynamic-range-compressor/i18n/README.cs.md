@@ -31,6 +31,13 @@ U každého vzorku se přečte úroveň v decibelech. Do prahu `threshold` se ne
 3. Posuň k tomu platný útlum, o podíl náběhu, má-li růst, jinak o podíl doběhu.
 4. Vynásob vzorek ziskem platného útlumu.
 
+```math
+r = (L - T) \left( 1 - \frac{1}{R} \right), \qquad h_n = k\,h_{n-1} + (1 - k)\,r_n
+```
+
+Nad prahem T si úroveň L žádá útlum r, tedy část nad T bez toho, co poměr R propustí; pod T žádný.
+Platný útlum h si nechá podíl k ze sebe, a to podíl náběhu, nebo doběhu, a zbytek vezme z r.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1000.

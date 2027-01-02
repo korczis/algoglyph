@@ -24,6 +24,12 @@ find the widest bridge clearance or the most reliable connection when "add" and 
 5. After the last one every way may pass every vertex, so the entries are the least distances.
 6. If an entry on the diagonal is ever negative, stop: a trip back to the start pays, so nothing is shortest.
 
+```math
+d_{ij} \leftarrow \min(d_{ij}, d_{ik} + d_{kj})
+```
+
+With the stop k allowed, the way from i to j is the shorter of the entry and of the way through k.
+
 ## complexity-interpretation
 
 Three loops over the vertices make V³ steps whatever the number of edges: 40 vertices take 64,000, twice

@@ -1,9 +1,10 @@
 // The case-theorem statements (scripts/lib/contract.mjs): a reference case's values become Lean
 // terms in the declared template, a list as a list literal item by item, so a package whose input
 // is a list of intervals states its cases to Lean as well as one whose input is two numbers.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain ESM shared with the node tooling
-import { caseTheoremsSource, fill, leanTerm } from '../scripts/lib/contract.mjs';
+import { caseLemma, casesProvedBy, caseTheoremsSource, fill, leanTerm } from '../scripts/lib/contract.mjs';
 
 describe('case theorem statements', () => {
   it('renders a scalar as its text and a list as a Lean list literal, nested', () => {
@@ -54,10 +55,31 @@ describe('case theorem statements', () => {
     ]);
     expect(text).toContain('theorem case_touching : answers (0) (10) (pairs [[5, 10], [0, 5]]) = [false, true] := by decide');
     expect(text).toContain('theorem case_nothing_yet : answers (3) (4) (pairs []) = [] := by decide');
-    expect(text).toContain('proved by the model\'s own correctness theorem.');
-    // a package whose cases stand on something else says on what
-    const own = caseTheoremsSource('interval-cover', { ...ct, grounds: 'The kernel computes both sides.' }, []);
-    expect(own).toContain('never edited.\nThe kernel computes both sides.\n');
-    expect(own).not.toContain('correctness theorem');
+    expect(text).toContain('\nEach reference case is stated to Lean and decided by computation, which the kernel checks for\nthat one input.\n');
+  });
+
+  it('says what proves the cases: the kernel alone, or a theorem of the model first', () => {
+    for (const proof of ['by decide', 'by decide +kernel', 'by unfold Answers Fits; decide +kernel']) expect(caseLemma(proof), proof).toBeNull();
+    for (const [proof, lemma] of [
+      ['accepts_sound (24 * 10 ^ 13) 70 (by decide +kernel)', 'accepts_sound'], ['acceptsIn_sound {path?} (by decide +kernel)', 'acceptsIn_sound'],
+      ['by rw [euclid_eq_gcd]; decide', 'euclid_eq_gcd'], ['by apply shellsortKnuth_eq_of <;> decide +kernel', 'shellsortKnuth_eq_of'],
+    ]) {
+      expect(caseLemma(proof), proof).toBe(lemma);
+      expect(casesProvedBy(proof).join(' ')).toBe(`Each reference case is stated to Lean. \`${lemma}\` of algorithm.lean reduces it to a condition that is decided by computation, which the kernel checks for that one input.`);
+    }
+    expect(casesProvedBy('by exact sound')).toEqual(['Each reference case is stated to Lean and proved by `by exact sound`.']);
+  });
+
+  it('names, in every package, a theorem that its own proof file holds', () => {
+    let named = 0;
+    for (const id of readdirSync('algorithms')) {
+      const file = `algorithms/${id}/cases.lean`;
+      if (!existsSync(file)) continue;
+      const lemma = /^Each reference case is stated to Lean\. `(.+)` of algorithm\.lean/m.exec(readFileSync(file, 'utf8'))?.[1];
+      if (!lemma) continue;
+      named++;
+      expect(readFileSync(`algorithms/${id}/algorithm.lean`, 'utf8'), `${id}: ${lemma}`).toMatch(new RegExp(`^\\s*(?:protected )?(?:theorem|lemma) ${lemma}\\b`, 'm'));
+    }
+    expect(named).toBeGreaterThan(0);
   });
 });

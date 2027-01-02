@@ -4,7 +4,8 @@ import algorithms.«partial-quicksort».algorithm
 # Partial quicksort reference cases
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/partial-quicksort/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_tied_middle`: (Algoglyph.MedianOfMedians.ordered [19, 3, 5, 9, 1, 8, 7, 4, 12, 0, 3, 5, 2, 10, 4, 5, 6, 11]).take (7 + 1) = [0, 1, 2, 3, 3, 4, 4, 5]

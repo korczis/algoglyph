@@ -21,7 +21,7 @@ export const view: ContractView = {
     const x = (n: number): string => f((n + 0.5) * slot);
     const y = (v: number): string => f(TOP / 2 - (v / high) * (TOP / 2 - 5));
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The wanted values as dots, the guesses as a line, and the size of every error as a bar below" viewBox="0 0 ${W} ${H}" class="w-full h-auto">`
-      + all.map((u) => `<circle class="fill-gray-500 dark:fill-gray-400" cx="${x(u.n)}" cy="${y(u.guess + u.error)}" r="3"/>`).join('')
+      + all.map((u) => `<circle class="fill-body-subtle" cx="${x(u.n)}" cy="${y(u.guess + u.error)}" r="3"/>`).join('')
       + `<polyline fill="none" class="stroke-green-600 dark:stroke-green-500" stroke-width="2" points="${shown.map((u) => `${x(u.n)},${y(u.guess)}`).join(' ')}"/>`
       + shown.map((u) => { const tall = (Math.abs(u.error) / worst) * (H - TOP - 6); return `<rect class="fill-red-500 dark:fill-red-400" data-sample="${f(u.n)}" x="${f((u.n + 0.1) * slot)}" width="${f(slot * 0.8)}" y="${f(H - tall)}" height="${f(tall)}"/>`; }).join('')
       + '</svg>';

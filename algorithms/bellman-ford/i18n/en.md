@@ -23,6 +23,12 @@ published the patient way in the 1950s: go over all edges again and again until 
 4. When a whole round changes nothing, stop: the distances are final.
 5. If round V still changes something, the source reaches a negative cycle. Walk the parents back from the last vertex changed to find it.
 
+```math
+d_v \leftarrow \min(d_v, d_u + w_{uv})
+```
+
+The edge from u to v with the weight w lowers the distance of its head when the way over it is cheaper.
+
 ## complexity-interpretation
 
 Each round looks at up to E edges and there are at most V rounds, so doubling a graph makes the worst case

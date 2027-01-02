@@ -24,6 +24,13 @@ question finds companies that own each other in a circle and modules that import
 5. When a vertex has no edge left and its low link still equals its own number, it is the root of a component: take vertices off the waiting stack up to and including it.
 6. Then pass the low link to the vertex the search came from, and lower that one's if it is greater.
 
+```math
+l_v \leftarrow \min(l_v, n_u), \qquad l_p \leftarrow \min(l_p, l_v)
+```
+
+An edge from v to a vertex u still waiting lowers the low link l to the discovery number n of u. A
+finished v passes its low link to the vertex p the search came from.
+
 ## complexity-interpretation
 
 Each vertex is entered once, waits once and is taken off once, and each listed edge is examined

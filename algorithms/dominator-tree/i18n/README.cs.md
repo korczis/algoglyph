@@ -35,6 +35,13 @@ Prohledávání začíná v `root` a hrany každého vrcholu sleduje v pořadí,
 
 Rodiče nalezení nakonec tvoří strom dominátorů; vrchol, na který kořen nedosáhne, žádného nemá.
 
+```math
+P = \{ v : v \to w \}, \qquad Q = \{ s_u : u > w,\ u \to^{*} v \in P \}, \qquad s_w = \min(P \cup Q)
+```
+
+Vrcholy zastupují svá čísla. V P jsou předchůdci v vrcholu w, v Q semidominátory vrcholů u očíslovaných
+po w, které leží na stromové cestě k některému z nich. Nejmenší ze všech je semidominátor s vrcholu w.
+
 ## Předpoklady
 
 - vertices je celé číslo od 1 do 200, root je jeden z vrcholů a edges je seznam nejvýš 1000 dvojic [from, to] s oběma konci v rozsahu 0 až vertices − 1; smyčky, opakované hrany, cykly i vrcholy, na které kořen nedosáhne, jsou povolené.

@@ -44,6 +44,12 @@ se a překrývají se na jedné přímce: na celočíselných souřadnicích je 
 4. Je-li znaménko nulové, leží ten koncový bod na přímce druhé úsečky; úsečky se dotýká právě tehdy, když leží i v obdélníku kolem ní.
 5. Udělej to pro každou dvojici po řadě a zapiš dvojice, které se potkávají.
 
+```math
+o(a, b, c) = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x)
+```
+
+To je vektorový součin pro bod c vůči přímce ab: vlevo kladný, vpravo záporný a na přímce nula.
+
 ## Předpoklady
 
 - segments je seznam 2 až 300 úseček [x1, y1, x2, y2] z celých čísel o velikosti nejvýš 100 000 000, každá se dvěma různými konci; úsečky se smějí opakovat, dotýkat i překrývat.

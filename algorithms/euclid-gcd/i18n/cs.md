@@ -21,7 +21,7 @@ translates:
   property.lame-bound: "sha256:c1d47ef246de86f6"
   formal.scope: "sha256:6a4a727c4265a241"
   motivation: "sha256:62660b1b2da657fa"
-  steps: "sha256:f2f2890bde27f016"
+  steps: "sha256:8c4bd5e5e13d24dc"
   complexity-interpretation: "sha256:1f2983c249e1efe9"
   experiment: "sha256:fe63702e632dda3c"
   teaching: "sha256:ec0365747cf91fa2"
@@ -97,11 +97,18 @@ kde se jako nejhorší případ objevují Fibonacciho čísla.
 ## steps
 
 1. Začni dvojicí `(a, b)`. Je-li `a < b`, první dělení má podíl 0 a jen čísla prohodí.
-2. Dokud `b` není nula, dělej: `a = q·b + r` s `0 ≤ r < b`.
+2. Dokud `b` není nula, děl jím `a`, s podílem `q` a zbytkem `r`.
 3. Dvojici nahraď dvojicí `(b, r)`: společný dělitel `a` a `b` dělí `r`, takže dvojice má stejné dělitele.
 4. Když je zbytek nula, poslední dělitel `a` je největší společný dělitel.
 
 Každé dělení druhé číslo přísně zmenší, takže cyklus skončí.
+
+```math
+a = q\,b + r, \quad 0 \le r < b, \qquad \gcd(a, b) = \gcd(b, r)
+```
+
+Dělení rozloží a na q celých b a zbytek r menší než b. Dvojice b a r má stejného největšího společného
+dělitele jako a a b.
 
 ## complexity-interpretation
 
@@ -112,7 +119,7 @@ dvanáct cifer, stojí 57 dělení.
 
 ## experiment
 
-Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/euclid-gcd), zvol **Step** a spusť
+Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/euclid-gcd), zvol **Krok** a spusť
 referenční požadavek níže: tři dělení. Pak čísla prohoď a uvidíš, jak první řádek prohodí zpět
 (podíl 0). Nakonec zkus Fibonacciho dvojici 956722026041 a 591286729879 a spočítej 57 řádků.
 
@@ -133,7 +140,7 @@ referenčních případů; samotný skript kontrolují testy a orákulum a ten r
 Obrázek vypisuje jeden řádek na dělení jako text, a = q × b + r, a sloupec pro zbytek proti děliteli,
 zelený, když je zbytek nula. Nic není řečeno jen barvou: každý řádek je řádek čísel a popisek pod obrázkem
 jmenuje dělení, na kterém je posuvník. `steps` ve výsledku drží tytéž řádky jako data, takže čtečka
-obrazovky může algoritmus sledovat dělení po dělení. Posuvník Step se ovládá šipkami.
+obrazovky může algoritmus sledovat dělení po dělení. Posuvník Krok se ovládá šipkami.
 
 ## objective.replace-pair
 

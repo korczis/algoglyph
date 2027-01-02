@@ -25,7 +25,7 @@ translates:
   param.taps: "sha256:5c07a3a23b63429e"
   param.wanted: "sha256:f7d9bcc88838f295"
   motivation: "sha256:fc91dbfca067a992"
-  steps: "sha256:b00ec1f854227f6a"
+  steps: "sha256:ed58db483c0f8c4e"
   complexity-interpretation: "sha256:cd95940462b7bbe7"
   experiment: "sha256:27ea52d8603c61bc"
   teaching: "sha256:5b38d31beb750270"
@@ -118,6 +118,19 @@ jež stejně drží, to ladění udělá.
 2. Odhadni: každá váha krát vzorek, u kterého stojí, všechno sečtené. Chyba je žádaná hodnota minus odhad.
 3. Sečti čtverce držených vzorků a přičti malé číslo.
 4. Posuň každou váhu o krok krát chyba krát její vzorek, děleno tím součtem.
+
+```math
+y_n = \sum_i w_i x_{n-i}, \qquad e_n = d_n - y_n
+```
+
+Odhad y je součet všech vah krát jejich vzorky; chyba e je žádaná hodnota d minus odhad.
+
+```math
+w_i \leftarrow w_i + \frac{\mu\,e_n x_{n-i}}{\varepsilon + \sum_j x_{n-j}^2}
+```
+
+Každá váha se posune o krok μ krát chyba krát její vzorek, děleno malým číslem ε plus čtverci držených
+vzorků.
 
 ## complexity-interpretation
 

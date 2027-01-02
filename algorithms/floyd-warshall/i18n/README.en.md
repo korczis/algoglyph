@@ -35,6 +35,12 @@ One round enters the edges and one follows for each of the n intermediate vertic
 5. After the last one every way may pass every vertex, so the entries are the least distances.
 6. If an entry on the diagonal is ever negative, stop: a trip back to the start pays, so nothing is shortest.
 
+```math
+d_{ij} \leftarrow \min(d_{ij}, d_{ik} + d_{kj})
+```
+
+With the stop k allowed, the way from i to j is the shorter of the entry and of the way through k.
+
 ## Assumptions
 
 - vertices is an integer from 1 to 40, and edges is a list of at most 1,600 integer triples [from, to, weight] with both ends from 0 to vertices − 1 and |weight| ≤ 1,000,000.

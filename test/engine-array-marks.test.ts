@@ -217,6 +217,8 @@ describe('array engine: the plate of a kernel with rounds', () => {
 // frame (paceFor), with the Pace readout left out and the old 90-frame hold, every hash but one
 // came out as recorded at 0c0759f; the one, quickselect at n = 64, loops within the 300 frames,
 // and its second run is paced from its own length, as every run now is.
+// The lab's hash was re-recorded when its panes left room for the chart's title and its axis numbers:
+// without that room it draws the hash of the commit before (33fff4f5), whose names were already cut to their pane.
 const BEFORE: Record<string, string> = {
   'quicksort 64': 'b2a0f28a46137bd7b705b201629134c742cfded32b4e059b3c795bf349e659da',
   'quicksort 512': '360703999b930cab98cfdd751ee007bff16b74fa089678842bfa920e7dd82dc6',
@@ -234,7 +236,7 @@ const BEFORE: Record<string, string> = {
   // a lab measuring past its own n slider (the scaling chart lost its n = 512 points), the new
   // panes were shown on a frame of their own, and a frame that traces now draws nothing; then
   // for the pace, with the plates above
-  lab: 'e81f5ed0549a7274afb3d740b364db32d5affe89767cd25ddfc5093d7616503c',
+  lab: '43d1d2cbaf19e1ec969def673897d5b4cb70e6077fca786d311b5e2555455f43',
 };
 
 /**

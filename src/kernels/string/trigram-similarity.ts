@@ -27,9 +27,9 @@ export const kernel: StringKernel<'pair', number> = {
     ops.row('a', [...a], { label: 'First' });
     ops.row('b', [...b], { label: 'Second' });
     const ga = trigrams(a, () => ops.tick('gram'));
-    ops.list('A', ga.map(show), { label: 'Trigrams 1', lines: 3 });
+    ops.list('A', ga.map(show), { label: 'Trigrams 1', data: true, lines: 3 });
     const gb = trigrams(b, () => ops.tick('gram'));
-    ops.list('B', gb.map(show), { label: 'Trigrams 2', lines: 3 });
+    ops.list('B', gb.map(show), { label: 'Trigrams 2', data: true, lines: 3 });
     const setB = new Set(gb);
     let inter = 0;
     ga.forEach((g, i) => {

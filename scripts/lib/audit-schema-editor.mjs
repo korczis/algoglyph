@@ -7,6 +7,7 @@
 // The field around it (src/ui/schema-field.ts): its code comes only when the reader is near it, what
 // was typed before stays, a finger and a phone's eye can use it (`sizes`), and where its code does
 // not load a textarea does the same work and says so (`plain`).
+import { globalJsonMode } from './audit-hands.mjs';
 import { readFileSync } from 'node:fs';
 
 /** The findings `probe` can return: the control must return each. */
@@ -126,7 +127,7 @@ export const sizes = (p, root) => p.evaluate((r) => {
 /** `sizes` finds nothing here, and finds both kinds once the phone's rules are undone (the control). */
 async function phone(p, root, where, fail) {
   for (const x of await sizes(p, root)) fail(where, `on a phone ${x}`);
-  const style = await p.addStyleTag({ content: `${root} button { min-height: 0 !important; height: 28px !important } ${root} .cm-editor { font-size: 13px !important }` });
+  const style = await p.addStyleTag({ content: `${root} button { min-height: 0 !important; height: 28px !important } ${root} .cm-editor .cm-content { font-size: 13px !important }` });
   const undone = await sizes(p, root);
   if (!undone.some((x) => /x28 px$/.test(x)) || !undone.some((x) => /is 13px$/.test(x))) fail(where, `the control: 28 px buttons and a 13 px text pass on a phone: ${undone}`);
   await style.evaluate((e) => e.remove());
@@ -182,7 +183,7 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
     await q.waitForFunction((t) => document.querySelector('[data-mcp-tool]')?.value === t && document.querySelector('[data-mcp-example]'), INTERPRET, { timeout: 60000 });
   };
   await go(p);
-  await p.selectOption('#json-mode', 'pretty');
+  await globalJsonMode(p, 'pretty');
   // the editor comes when the reader does; what was typed into the textarea before is kept, caret and all
   await p.evaluate(() => scrollTo(0, 0));
   if ((await p.locator(content).evaluate((e) => e.tagName)) !== 'TEXTAREA') fail(where, 'the editor is built while the reader is far from it');
@@ -233,7 +234,7 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
 
   // the views remembered as Tree, and the editor comes to a text that does not parse, the focus
   // elsewhere: it comes as a text, as typed, and the reader can finish it and then see its tree
-  await p.selectOption('#json-mode', 'tree');
+  await globalJsonMode(p, 'tree');
   await go(p);
   const broken = '{"text": ';
   await p.locator(content).evaluate((e, s) => { e.value = s; e.dispatchEvent(new Event('input', { bubbles: true })); }, broken);
@@ -250,7 +251,7 @@ export async function auditArguments({ p, plantedPage, base, where, fail, axe, o
     await p.click(`${root} [data-json-mode-btn="tree"]`);
     if ((await p.getAttribute(view, 'data-json-mode')) !== 'tree') fail(where, 'the text finished, its tree does not open');
   }
-  await p.selectOption('#json-mode', 'pretty');
+  await globalJsonMode(p, 'pretty');
 
   if (!whole) return;
   // the control: with no schema the editor is plain and says so, still calls by its button, and

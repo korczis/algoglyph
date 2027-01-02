@@ -4,7 +4,8 @@ import algorithms.«adsb-cpr».algorithm
 # ADS-B position decoding, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/adsb-cpr/cases.json: never edited.
-The kernel computes both sides of each statement (`decide`): no general theorem of the model is used.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_published_even_newest`: let e := ([141, 64, 98, 29, 88, 195, 130, 214, 144, 200, 172, 40, 99, 167] : List Nat).foldl (256 * · + ·) 0; let o := ([141, 64, 98, 29, 88, 195, 134, 67, 92, 196, 18, 105, 42, 214] : List Nat).foldl (256 * · + ·) 0; let f := if 0 = 1 then o else e; syndrome (bits 88 (e >>> 24)) (BitVec.ofNat 24 e) = 0#24 ∧ syndrome (bits 88 (o >>> 24)) (BitVec.ofNat 24 o) = 0#24 ∧ [field e 53 1, field o 53 1, field e 8 24, field o 8 24] = [0, 1, 4219421, 4219421] ∧ (if field f 47 1 = 1 then some (squitterHeight (field f 40 12)) else height (field f 40 6 * 128 + field f 46 6)) = (some 38000) ∧ ([8, 8] : List Int) = [index 60 (field e 54 17) (field o 54 17) % 60, index 60 (field e 54 17) (field o 54 17) % 59] ∧ ([0, 0] : List Int) = [index 36 (field e 71 17) (field o 71 17) % 36, index 36 (field e 71 17) (field o 71 17) % max (36 - 1) 1] ∧ ([1141576, 7864320] : List Int) = [fix (60 - 0) (([8, 8] : List Int)[0]!) (field f 54 17), (60 - 0) * parts] ∧ ([51372, 4718592] : List Int) = [fix (max (36 - 0) 1) (([0, 0] : List Int)[0]!) (field f 71 17), max (36 - 0) 1 * parts]

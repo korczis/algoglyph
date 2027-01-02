@@ -41,7 +41,7 @@ export const kernel: StringKernel<'cipher', { ciphertext: string; length: number
     ops.clear('pt'); ops.clear('key');
     ops.note('the attacker sees only the ciphertext');
     // Kasiski: distances between consecutive repeats of each trigram
-    ops.list('kas', [], { label: 'Repeat distances', lines: 1 });
+    ops.list('kas', [], { label: 'Repeat distances', data: true, lines: 1 });
     const seen = new Map<string, number>();
     const dist: number[] = [];
     for (let i = 0; i + 3 <= n; i++) {

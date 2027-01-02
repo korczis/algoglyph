@@ -11,6 +11,7 @@
 // are redrawn when the session says so, so an editor keeps its focus while evaluations land.
 import { BTN, BTN_PRIMARY, CARD, h, INPUT, LABEL } from '../core/dom';
 import type { Theme } from '../core/plate';
+import { said } from '../core/say';
 import { BOOKS, book } from './books';
 import { workerClient, type LabClient, type LabState } from './client';
 import { renderDiagrams } from '../ide/diagrams';
@@ -46,14 +47,14 @@ export interface BookOptions {
 export interface BookPage { unmount(): void }
 
 const BADGE: Record<Status, string> = {
-  not_evaluated: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
+  not_evaluated: 'bg-neutral-tertiary-medium text-gray-800 dark:text-gray-300',
   ready: 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300',
   running: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300',
   evaluated: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
   stale: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
   blocked: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
   failed: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
-  cancelled: 'bg-gray-200 text-gray-900 dark:bg-gray-600 dark:text-gray-100',
+  cancelled: 'bg-neutral-quaternary-medium text-gray-900 dark:text-gray-100',
 };
 /** The lab beside its digest, and what a cell that has no result says of it until it can compute. */
 const LAB: Record<LabState, { badge: string; words: string; cell: string }> = {
@@ -94,11 +95,8 @@ async function copy(text: string, button: HTMLElement) {
 }
 
 function shell(crumbs: [string, string?][]): { root: HTMLElement; body: HTMLElement } {
-  const nav = h('nav', { class: 'flex mb-5 overflow-x-auto', 'aria-label': 'Breadcrumb' }, h('ol', { class: 'inline-flex items-center space-x-1 md:space-x-2 whitespace-nowrap' },
-    ...crumbs.map(([text, href], i) => h('li', { ...(i === crumbs.length - 1 ? { 'aria-current': 'page' } : {}), class: 'inline-flex items-center' },
-      i ? h('span', { class: 'mx-1 text-gray-400', 'aria-hidden': 'true' }, '/') : null,
-      href ? h('a', { href, class: 'text-sm font-medium text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-white' }, text)
-        : h('span', { class: 'text-sm font-medium text-gray-500 dark:text-gray-400' }, text)))));
+  const nav = h('nav', { class: 'crumbs', 'aria-label': 'Breadcrumb' }, h('ol', {},
+    ...crumbs.map(([text, href], i) => h('li', i === crumbs.length - 1 ? { 'aria-current': 'page' } : {}, href ? h('a', { href, class: 'crumb' }, text) : text))));
   const body = h('div', {});
   return { root: h('div', { 'data-book-page': '' }, nav, body), body };
 }
@@ -172,22 +170,22 @@ const FIRST_LESSONS = 6;
 /** A lesson per algorithm package, derived from its contract (lessons.ts), with a search over their texts. */
 function lessonSection(card: (kids: (Node | string | null)[], attrs?: Record<string, string>) => HTMLElement): HTMLElement[] {
   const all = lessons();
-  const link = 'inline-block py-2.5 text-sm font-medium text-primary-700 hover:underline dark:text-primary-400';
+  const link = 'link-tap';
   const list = h('div', { class: 'grid gap-4 mb-3 sm:grid-cols-2 xl:grid-cols-3', 'data-lessons': '' });
-  const count = h('p', { class: 'text-sm text-gray-700 dark:text-gray-300', role: 'status', 'data-lesson-count': '' });
+  const count = h('p', { class: 'sentence text-body-strong', role: 'status', 'data-lesson-count': '' });
   const search = h('input', { id: 'lesson-search', type: 'search', class: INPUT, placeholder: 'heap, invariant, median…', autocomplete: 'off' }) as HTMLInputElement;
   const more = h('button', { type: 'button', class: `${BTN} mb-8`, 'data-lessons-all': '', onclick: () => { open = true; draw(); } }, `Show all ${all.length} lessons`);
   let open = false;
   const lessonCard = (l: (typeof all)[number]) => card([
-    h('p', { class: 'mb-1 text-xs text-gray-600 dark:text-gray-400' }, l.wing),
-    h('h3', { class: 'mb-2 font-semibold text-gray-900 dark:text-white' }, h('a', { href: lessonHref(l.id), class: 'hover:underline', 'data-lesson-link': l.id }, l.title)),
-    h('ul', { class: 'mb-3 space-y-1 text-sm list-disc ps-4 text-gray-700 dark:text-gray-300' }, ...l.objectives.map((o) => h('li', {}, o))),
-    h('details', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300', 'data-lesson-exercises': l.id },
+    h('p', { class: 'mb-1 sentence text-body-muted' }, l.wing),
+    h('h3', { class: 'mb-2 font-semibold text-heading' }, h('a', { href: lessonHref(l.id), class: 'link-title', 'data-lesson-link': l.id }, l.title)),
+    h('ul', { class: 'mb-3 space-y-1 sentence list-disc ps-4 text-body-strong' }, ...l.objectives.map((o) => h('li', {}, o))),
+    h('details', { class: 'mb-3 text-sm text-body-strong', 'data-lesson-exercises': l.id },
       h('summary', { class: 'py-1 font-medium cursor-pointer select-none' }, `Exercises (${l.exercises.length})`),
       h('ul', { class: 'mt-2 space-y-3' }, ...l.exercises.map((x) => h('li', {},
         h('p', {}, x.prompt),
         h('a', { href: lessonHref(l.id, x.id), class: link, 'data-exercise-link': `${l.id}/${x.id}` }, 'Open this exercise'))))),
-    l.misconceptions.length ? h('details', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' },
+    l.misconceptions.length ? h('details', { class: 'mb-3 text-sm text-body-strong' },
       h('summary', { class: 'py-1 font-medium cursor-pointer select-none' }, 'What often goes wrong'),
       h('ul', { class: 'mt-2 space-y-1 list-disc ps-4' }, ...l.misconceptions.map((m) => h('li', {}, m)))) : null,
     h('p', { class: 'flex flex-wrap gap-x-4 gap-y-1' },
@@ -205,8 +203,8 @@ function lessonSection(card: (kids: (Node | string | null)[], attrs?: Record<str
   search.addEventListener('input', draw);
   draw();
   return [
-    h('h2', { class: 'mb-1 text-xl font-semibold text-gray-900 dark:text-white' }, 'Learn an algorithm'),
-    h('p', { class: 'mb-3 max-w-3xl text-sm text-gray-700 dark:text-gray-300' }, 'Each lesson says what to look for and gives you something to break. An exercise opens in the editor with the change already made; run it, and a judge that never saw the script names the property that no longer holds.'),
+    h('h2', { class: 'mb-1 text-xl font-semibold text-heading' }, 'Learn an algorithm'),
+    h('p', { class: 'mb-3 max-w-3xl sentence text-body-strong' }, 'Each lesson says what to look for and gives you something to break. An exercise opens in the editor with the change already made; run it, and a judge that never saw the script names the property that no longer holds.'),
     h('div', { class: 'flex flex-col gap-2 mb-3 sm:flex-row sm:items-end' },
       h('div', { class: 'w-full sm:max-w-sm' }, h('label', { for: 'lesson-search', class: LABEL }, 'Search the lessons'), search), count),
     list, more,
@@ -218,14 +216,14 @@ function mountIndex(host: HTMLElement, opts: BookOptions): BookPage {
   host.replaceChildren(root);
   const card = (kids: (Node | string | null)[], attrs: Record<string, string> = {}) => h('div', { class: `${CARD} p-5`, ...attrs }, ...kids);
   body.append(
-    h('h1', { id: 'book-title', class: 'mb-2 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white' }, 'Livebooks'),
-    h('p', { class: 'mb-6 max-w-3xl text-gray-700 dark:text-gray-300' }, 'Live documents that compute in your browser. Prose and cells in one Markdown file; every cell runs a verified capability (a Rust kernel or an algorithm package compiled to WebAssembly) or a Rhai script, knows what it reads, and says whether its result is current. Share one as a GitHub Gist; it opens as a preview and runs only once its reader trusts it.'),
+    h('h1', { id: 'book-title', class: 'mb-2 page-title' }, 'Livebooks'),
+    h('p', { class: 'mb-6 max-w-3xl text-body-strong' }, 'Live documents that compute in your browser. Prose and cells in one Markdown file; every cell runs a verified capability (a Rust kernel or an algorithm package compiled to WebAssembly) or a Rhai script, knows what it reads, and says whether its result is current. Share one as a GitHub Gist; it opens as a preview and runs only once its reader trusts it.'),
   );
-  body.append(h('h2', { class: 'mb-3 text-xl font-semibold text-gray-900 dark:text-white' }, 'Academy'),
+  body.append(h('h2', { class: 'mb-3 text-xl font-semibold text-heading' }, 'Academy'),
     h('div', { class: 'grid gap-4 mb-8 sm:grid-cols-2 xl:grid-cols-3', 'data-academy': '' }, ...ACADEMY.map((x) => card([
-      h('h3', { class: 'mb-1 font-semibold text-gray-900 dark:text-white' }, x.title),
-      h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' }, x.text),
-      h('a', { href: `#/book/${x.book}${x.section ? `?section=${x.section}` : ''}`, class: 'text-sm font-medium text-primary-700 hover:underline dark:text-primary-400', 'data-academy-link': x.id }, 'See it working'),
+      h('h3', { class: 'mb-1 font-semibold text-heading' }, x.title),
+      h('p', { class: 'mb-3 sentence text-body-strong' }, x.text),
+      h('a', { href: `#/book/${x.book}${x.section ? `?section=${x.section}` : ''}`, class: 'link-tap', 'data-academy-link': x.id }, 'See it working'),
     ], { 'data-academy-topic': x.id }))));
   body.append(...lessonSection(card));
   const docs = h('div', { class: 'grid gap-4 mb-8 md:grid-cols-2', 'data-book-list': '' }, ...BOOKS.map((b) => {
@@ -233,27 +231,27 @@ function mountIndex(host: HTMLElement, opts: BookOptions): BookPage {
     const caps = [...new Set(cs.map((x) => x.cell.capability).filter(Boolean))];
     return card([
       h('div', { class: 'flex items-center gap-2 mb-2' }, h('span', { class: `${PILL} ${b.doc.kind === 'runbook' ? BADGE.blocked : BADGE.ready}` }, b.doc.kind === 'runbook' ? 'Runbook' : 'Livebook'),
-        h('span', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `${cs.length} cells · ${b.doc.sections.length} sections`)),
-      h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, h('a', { href: `#/book/${b.id}`, class: 'hover:underline', 'data-book-link': b.id }, b.doc.title)),
-      h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' }, b.doc.intro.split('\n\n')[0].replace(/[*`]/g, '')),
-      caps.length ? h('p', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `Capabilities: ${caps.join(', ')}`) : null,
+        h('span', { class: 'text-xs text-body-muted' }, `${cs.length} cells · ${b.doc.sections.length} sections`)),
+      h('h2', { class: 'mb-2 text-lg font-semibold text-heading' }, h('a', { href: `#/book/${b.id}`, class: 'link-title', 'data-book-link': b.id }, b.doc.title)),
+      h('p', { class: 'mb-3 sentence text-body-strong' }, b.doc.intro.split('\n\n')[0].replace(/[*`]/g, '')),
+      caps.length ? h('p', { class: 'sentence text-body-muted' }, `Capabilities: ${caps.join(', ')}`) : null,
     ]);
   }));
-  body.append(h('h2', { class: 'mb-3 text-xl font-semibold text-gray-900 dark:text-white' }, 'Livebooks and runbooks'), docs);
+  body.append(h('h2', { class: 'mb-3 text-xl font-semibold text-heading' }, 'Livebooks and runbooks'), docs);
 
-  const cellsGrid = h('div', { class: 'grid gap-4 mb-8 sm:grid-cols-2 xl:grid-cols-3', 'data-smart-cells': '' }, h('p', { class: 'text-sm text-gray-600 dark:text-gray-400' }, 'Reading the capability manifest…'));
+  const cellsGrid = h('div', { class: 'grid gap-4 mb-8 sm:grid-cols-2 xl:grid-cols-3', 'data-smart-cells': '' }, h('p', { class: 'sentence text-body-muted' }, 'Reading the capability manifest…'));
   body.append(
-    h('h2', { class: 'mb-1 text-xl font-semibold text-gray-900 dark:text-white' }, 'Every capability as a Smart Cell'),
-    h('p', { class: 'mb-3 max-w-3xl text-sm text-gray-700 dark:text-gray-300' }, 'Derived from the capability manifest: controls from each contract, views from the shape of its reference result. An algorithm package is one Rhai file in algorithms/<name>/; its README, its Smart Cell and its place here follow from that file.'),
+    h('h2', { class: 'mb-1 text-xl font-semibold text-heading' }, 'Every capability as a Smart Cell'),
+    h('p', { class: 'mb-3 max-w-3xl sentence text-body-strong' }, 'Derived from the capability manifest: controls from each contract, views from the shape of its reference result. An algorithm package is one Rhai file in algorithms/<name>/; its README, its Smart Cell and its place here follow from that file.'),
     cellsGrid,
   );
   void staticManifest().then((m) => {
     cellsGrid.replaceChildren(...m.capabilities.map((c) => card([
       h('div', { class: 'flex flex-wrap items-center gap-2 mb-2' },
         h('span', { class: `${PILL} ${c.cell.origin.kind === 'rhai' ? BADGE.evaluated : BADGE.ready}` }, c.cell.origin.kind === 'rhai' ? 'Algorithm package' : 'Rust kernel'),
-        h('code', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `${c.id}@${c.contract_version}`)),
-      h('h3', { class: 'mb-1 font-semibold text-gray-900 dark:text-white' }, c.title),
-      h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' }, c.summary),
+        h('code', { class: 'text-xs text-body-muted' }, `${c.id}@${c.contract_version}`)),
+      h('h3', { class: 'mb-1 font-semibold text-heading' }, c.title),
+      h('p', { class: 'mb-3 sentence text-body-strong' }, c.summary),
       h('div', { class: 'flex flex-wrap gap-2' },
         h('a', { href: `#/book/cell/${c.id}`, class: BTN_PRIMARY, 'data-open-cell': c.id }, 'Open as Smart Cell'),
         ...c.catalogue.map((e) => h('a', { href: `#/p/${e}`, class: BTN }, 'Its plate')),
@@ -262,7 +260,7 @@ function mountIndex(host: HTMLElement, opts: BookOptions): BookPage {
   }).catch((e: Error) => cellsGrid.replaceChildren(alert('error', `The capability manifest could not be read: ${e.message}`)));
 
   const gistIn = h('input', { id: 'gist-import', type: 'text', class: INPUT, placeholder: 'https://gist.github.com/<user>/<id>', autocomplete: 'off' }) as HTMLInputElement;
-  const gistMsg = h('p', { class: 'mt-2 text-sm text-gray-700 dark:text-gray-300', role: 'status' });
+  const gistMsg = h('p', { class: 'mt-2 sentence text-body-strong', role: 'status' });
   const importGist = async () => {
     const ref = parseGistRef(gistIn.value);
     if (!ref) { gistMsg.textContent = 'That is no gist address or id.'; return; }
@@ -275,27 +273,27 @@ function mountIndex(host: HTMLElement, opts: BookOptions): BookPage {
     }
   };
   body.append(
-    h('h2', { class: 'mb-3 text-xl font-semibold text-gray-900 dark:text-white' }, 'Import from a GitHub Gist'),
+    h('h2', { class: 'mb-3 text-xl font-semibold text-heading' }, 'Import from a GitHub Gist'),
     card([
       h('form', { class: 'flex flex-col gap-2 sm:flex-row sm:items-end', onsubmit: (e: Event) => { e.preventDefault(); void importGist(); } },
         h('div', { class: 'flex-1' }, h('label', { for: 'gist-import', class: LABEL }, 'Gist address, API address or id'), gistIn),
         h('button', { type: 'submit', class: BTN_PRIMARY }, 'Preview')),
       gistMsg,
-      h('p', { class: 'mt-2 text-xs text-gray-600 dark:text-gray-400' }, 'No account needed: the page reads a public gist from GitHub\'s API, pins the link to the revision it read and to the SHA-256 of its text, and runs nothing until you trust it.'),
+      h('p', { class: 'mt-2 sentence text-body-muted' }, 'No account needed: the page reads a public gist from GitHub\'s API, pins the link to the revision it read and to the SHA-256 of its text, and runs nothing until you trust it.'),
     ], { class: `${CARD} p-5 mb-8` }),
   );
 
   const draftList = h('div', { 'data-drafts': '' });
-  body.append(h('h2', { class: 'mb-3 text-xl font-semibold text-gray-900 dark:text-white' }, 'In this browser'), draftList);
+  body.append(h('h2', { class: 'mb-3 text-xl font-semibold text-heading' }, 'In this browser'), draftList);
   const listDrafts = async () => {
     const all = await drafts();
     draftList.replaceChildren(
       h('div', { class: 'flex flex-wrap gap-2 mb-3' }, h('a', { href: '#/book/new', class: BTN, 'data-new-book': '' }, 'New livebook')),
-      all.length ? h('ul', { class: `${CARD} divide-y divide-gray-200 dark:divide-gray-700` }, ...all.map((d) => h('li', { class: 'flex items-center justify-between gap-3 p-3' },
-        h('div', { class: 'min-w-0' }, h('a', { href: `#/book/${d.key}`, class: 'font-medium text-gray-900 hover:underline dark:text-white' }, d.title),
-          h('p', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `Edited copy, saved ${new Date(d.saved).toLocaleString()}`)),
+      all.length ? h('ul', { class: `${CARD} divide-y divide-default-medium` }, ...all.map((d) => h('li', { class: 'flex items-center justify-between gap-3 p-3' },
+        h('div', { class: 'min-w-0' }, h('a', { href: `#/book/${d.key}`, class: 'font-medium text-heading hover:underline' }, d.title),
+          h('p', { class: 'sentence text-body-muted' }, `Edited copy, saved ${new Date(d.saved).toLocaleString()}`)),
         h('button', { type: 'button', class: BTN, onclick: async () => { await dropDraft(d.key); void listDrafts(); } }, 'Discard'))))
-        : h('p', { class: 'text-sm text-gray-600 dark:text-gray-400' }, 'No edited copies yet: an edit to any livebook is kept here, in IndexedDB, and never leaves this browser.'),
+        : h('p', { class: 'sentence text-body-muted' }, 'No edited copies yet: an edit to any livebook is kept here, in IndexedDB, and never leaves this browser.'),
     );
   };
   void listDrafts();
@@ -365,13 +363,13 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
   let spare: LabClient | null = null;
   const { root, body } = shell([['Collection', '#/'], ['Livebooks', '#/book'], ['…']]);
   host.replaceChildren(root);
-  body.append(h('p', { class: 'text-gray-600 dark:text-gray-400', role: 'status' }, 'Opening…'));
+  body.append(h('p', { class: 'text-body-muted', role: 'status' }, 'Opening…'));
   void (async () => {
     let o: Opened;
     try {
       o = await open(opts.key, opts.query);
     } catch (e) {
-      body.replaceChildren(h('h1', { id: 'book-title', class: 'mb-3 text-2xl font-bold text-gray-900 dark:text-white' }, 'This document cannot be opened'),
+      body.replaceChildren(h('h1', { id: 'book-title', class: 'mb-3 page-title' }, 'This document cannot be opened'),
         alert('error', e instanceof FormatError ? `It is not AlgoGlyph Live Markdown: ${e.message}` : (e as Error).message),
         h('a', { href: '#/book', class: BTN }, 'All livebooks'));
       return;
@@ -406,7 +404,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     if (crumb) crumb.textContent = s.doc.title;
     document.title = `${s.doc.title} · algoglyph`;
     const doc = () => s.doc;
-    const status = h('p', { class: 'text-sm text-gray-700 dark:text-gray-300', role: 'status', 'data-book-status': '' });
+    const status = h('p', { class: 'sentence text-body-strong', role: 'status', 'data-book-status': '' });
     const banners = h('div', {});
     const labBadge = h('span', { role: 'status' });
     const labNote = h('div', { 'data-lab-note': '' });
@@ -485,7 +483,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     let report: RunbookReport | null = null;
     const reportBox = h('div', { 'data-runbook-report': '' });
     const runRb = async () => {
-      reportBox.replaceChildren(h('p', { class: 'text-sm', role: 'status' }, 'Running…'));
+      reportBox.replaceChildren(h('p', { class: 'sentence', role: 'status' }, 'Running…'));
       report = await runRunbook(s, () => drawReport());
       drawReport();
     };
@@ -519,10 +517,10 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     const shareOut = h('div', { class: 'mt-3 text-sm', role: 'status' });
     const copyBtn = h('button', { type: 'button', class: BTN, onclick: () => void exported().then((text) => copy(text, copyBtn)) }, 'Copy the document');
     shareBox.append(h('div', { class: `${CARD} p-5 mb-4` },
-      h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, 'Share as a GitHub Gist'),
-      h('ol', { class: 'mb-3 space-y-1 text-sm list-decimal ps-5 text-gray-700 dark:text-gray-300' },
+      h('h2', { class: 'mb-2 text-lg font-semibold text-heading' }, 'Share as a GitHub Gist'),
+      h('ol', { class: 'mb-3 space-y-1 sentence list-decimal ps-5 text-body-strong' },
         h('li', {}, 'Copy the document (it carries its lock: the contract and source digests it ran with).'),
-        h('li', {}, 'Create a gist with it, file name ', h('code', {}, `${doc().id}.livemd`), ', on ', h('a', { href: 'https://gist.github.com/', class: 'font-medium underline text-primary-700 dark:text-primary-400', rel: 'noopener noreferrer', target: '_blank' }, 'gist.github.com'), '.'),
+        h('li', {}, 'Create a gist with it, file name ', h('code', {}, `${doc().id}.livemd`), ', on ', h('a', { href: 'https://gist.github.com/', class: 'link', rel: 'noopener noreferrer', target: '_blank' }, 'gist.github.com'), '.'),
         h('li', {}, 'Paste its address here: the page reads it back and makes a link pinned to that revision and that text.')),
       h('div', { class: 'flex flex-wrap gap-2 mb-3' }, copyBtn, tb('Download', () => void exported().then((text) => download(`${doc().id}.livemd`, 'text/markdown', text)))),
       h('form', { class: 'flex flex-col gap-2 sm:flex-row sm:items-end', onsubmit: async (e: Event) => {
@@ -552,7 +550,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         const pick = h('select', { id: 'flow-start', class: INPUT }, ...all.map((f) => h('option', { value: f.flow }, `${f.title}: ${f.summary}`))) as HTMLSelectElement;
         const link = h('input', { id: 'flow-link', type: 'text', class: INPUT, placeholder: '…#/flow?g=ag2…', autocomplete: 'off' }) as HTMLInputElement;
         const name = h('input', { id: 'flow-name', type: 'text', class: INPUT, value: 'my-flow', autocomplete: 'off' }) as HTMLInputElement;
-        const msg = h('p', { class: 'mt-3 text-sm text-gray-700 dark:text-gray-300', role: 'status' });
+        const msg = h('p', { class: 'mt-3 sentence text-body-strong', role: 'status' });
         const add = (ref: { flow: string; digest: string }, carried?: string) => {
           if (!s.trusted) { msg.textContent = 'Trust the document before you change it.'; return; }
           const bad = flowRef(JSON.stringify(ref));
@@ -564,9 +562,9 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
           document.getElementById(`cell-${next.id}`)?.scrollIntoView({ block: 'center' });
         };
         flowBox.append(h('div', { class: `${CARD} p-5 mb-4` },
-          h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, 'Add a flow workflow'),
-          h('p', { class: 'mb-3 max-w-3xl text-sm text-gray-700 dark:text-gray-300' }, 'The cell names the workflow and pins the digest of what it computes. It runs in the engine of the ',
-            h('a', { href: '#/flow', class: 'font-medium underline text-primary-700 dark:text-primary-400' }, 'flow studio'), '. An exported document carries the workflow with it.'),
+          h('h2', { class: 'mb-2 text-lg font-semibold text-heading' }, 'Add a flow workflow'),
+          h('p', { class: 'mb-3 max-w-3xl sentence text-body-strong' }, 'The cell names the workflow and pins the digest of what it computes. It runs in the engine of the ',
+            h('a', { href: '#/flow', class: 'link' }, 'flow studio'), '. An exported document carries the workflow with it.'),
           h('form', { class: 'flex flex-col gap-2 mb-4 sm:flex-row sm:items-end', 'data-flow-start': '', onsubmit: (e: Event) => { e.preventDefault(); add(all.find((f) => f.flow === pick.value)!); } },
             h('div', { class: 'flex-1 min-w-0' }, h('label', { for: 'flow-start', class: LABEL }, 'A starting graph'), pick), h('button', { type: 'submit', class: BTN_PRIMARY }, 'Add the graph')),
           h('form', { class: 'flex flex-col gap-2 sm:flex-row sm:items-end', 'data-flow-linked': '', onsubmit: (e: Event) => {
@@ -583,11 +581,11 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     };
 
     // the whole document as text
-    const srcArea = h('textarea', { rows: 18, spellcheck: 'false', class: `${INPUT} font-mono text-xs`, 'aria-label': 'The document as Live Markdown' }) as HTMLTextAreaElement;
-    const srcMsg = h('p', { class: 'mt-2 text-sm', role: 'status' });
+    const srcArea = h('textarea', { rows: 18, spellcheck: 'false', class: `${INPUT} font-mono sm:text-xs`, 'aria-label': 'The document as Live Markdown' }) as HTMLTextAreaElement;
+    const srcMsg = h('p', { class: 'mt-2 sentence', role: 'status' });
     const fillSource = () => { srcArea.value = serialize(doc()); srcMsg.textContent = ''; };
     sourceBox.append(h('div', { class: `${CARD} p-5 mb-4` },
-      h('h2', { class: 'mb-2 text-lg font-semibold text-gray-900 dark:text-white' }, 'AlgoGlyph Live Markdown'),
+      h('h2', { class: 'mb-2 text-lg font-semibold text-heading' }, 'AlgoGlyph Live Markdown'),
       srcArea, srcMsg,
       h('div', { class: 'flex gap-2 mt-2' }, tb('Apply', () => {
         try {
@@ -620,19 +618,19 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       cellViews.clear();
       const d = doc();
       sectionsBox.replaceChildren(...d.sections.map((sec) => sectionView(sec)));
-      outline.replaceChildren(h('p', { class: 'mb-2 font-semibold text-gray-900 dark:text-white' }, 'Sections'),
-        h('ul', { class: 'space-y-1' }, ...d.sections.map((sec) => h('li', {}, h('a', { href: `#/book/${o.key}`, class: 'text-gray-700 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white', onclick: (e: Event) => { e.preventDefault(); document.getElementById(`sec-${sec.id}`)?.scrollIntoView({ behavior: 'smooth' }); } },
+      outline.replaceChildren(h('p', { class: 'mb-2 font-semibold text-heading' }, 'Sections'),
+        h('ul', { class: 'space-y-1' }, ...d.sections.map((sec) => h('li', {}, h('a', { href: `#/book/${o.key}`, class: 'text-body-strong hover:text-primary-700 dark:hover:text-white', onclick: (e: Event) => { e.preventDefault(); document.getElementById(`sec-${sec.id}`)?.scrollIntoView({ behavior: 'smooth' }); } },
           sec.branch ? `↳ ${sec.title}` : sec.title)))));
       redrawAll(false);
     };
     const sectionView = (sec: Section): HTMLElement => {
       const parent = sec.branch ? doc().sections.find((x) => x.id === sec.branch) : undefined;
       const head = h('div', { class: 'flex flex-wrap items-center gap-2 mb-3' },
-        h('h2', { class: 'text-xl font-semibold text-gray-900 dark:text-white' }, sec.title),
+        h('h2', { class: 'text-xl font-semibold text-heading' }, sec.title),
         parent ? h('span', { class: `${PILL} ${BADGE.blocked}`, title: 'Runs in its own worker; nothing outside it sees its cells' }, `Branch of ${parent.title}`) : null,
         sec.step?.approval ? approvalButton(sec) : null,
         sec.step?.retries ? h('span', { class: `${PILL} ${BADGE.not_evaluated}` }, `retries ${sec.step.retries}`) : null,
-        sec.blocks.some((b) => b.type === 'cell') ? h('button', { type: 'button', class: 'ms-auto text-sm font-medium text-primary-700 hover:underline dark:text-primary-400', 'data-evaluate-section': sec.id, onclick: () => void s.evaluateSection(sec.id) }, 'Evaluate section') : null);
+        sec.blocks.some((b) => b.type === 'cell') ? h('button', { type: 'button', class: 'ms-auto link-tap', 'data-evaluate-section': sec.id, onclick: () => void s.evaluateSection(sec.id) }, 'Evaluate section') : null);
       return h('section', { id: `sec-${sec.id}`, class: sec.branch ? 'ps-4 border-s-4 border-purple-200 dark:border-purple-800' : '', 'data-section': sec.id },
         head, ...sec.blocks.map((b) => (b.type === 'markdown' ? prose(b.text) : cellView(b))));
     };
@@ -648,31 +646,31 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     };
     /** What a flow cell runs, and the way to the studio with that workflow open. */
     const flowNote = (c: Cell): HTMLElement => {
-      const p = h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300', 'data-flow-note': c.id });
+      const p = h('p', { class: 'mb-3 sentence text-body-strong', 'data-flow-note': c.id });
       const ref = flowRef(c.source);
       if (typeof ref === 'string') return p;
       void import('./flow-run').then(({ studioHref }) => {
         const href = studioHref(ref, doc().flows);
-        p.replaceChildren('Runs the workflow ', href ? h('a', { href, class: 'font-medium underline text-primary-700 dark:text-primary-400', 'data-flow-open': c.id }, ref.flow) : ref.flow,
+        p.replaceChildren('Runs the workflow ', href ? h('a', { href, class: 'link', 'data-flow-open': c.id }, ref.flow) : ref.flow,
           href ? ' in the flow studio\'s engine, on this page.' : ', which is not found here under that digest.');
       });
       return p;
     };
     const cellView = (c: Cell): HTMLElement => {
       const badge = h('span', { class: PILL, 'data-cell-status': '' });
-      const origin = h('span', { class: 'text-xs text-gray-600 dark:text-gray-400', 'data-cell-origin': '' });
+      const origin = h('span', { class: 'text-xs text-body-muted', 'data-cell-origin': '' });
       const reason = h('div', {});
       const out = h('div', { class: 'mt-3' });
-      const prov = h('details', { class: 'mt-3 text-xs text-gray-600 dark:text-gray-400' });
+      const prov = h('details', { class: 'mt-3 text-xs text-body-muted' });
       const editors: HTMLElement[] = [];
       const card = s.card(c.capability ?? '');
       const node = s.g.nodes.get(c.id);
       const reads = node?.deps ?? [];
       const header = h('div', { class: 'flex flex-wrap items-center gap-2 mb-3' },
-        h('code', { class: 'text-sm font-semibold text-gray-900 dark:text-white' }, c.id),
+        h('code', { class: 'text-sm font-semibold text-heading' }, c.id),
         h('span', { class: `${PILL} ${BADGE.not_evaluated}` }, KIND_WORDS[c.kind]),
         c.role ? h('span', { class: `${PILL} ${BADGE.not_evaluated}` }, c.role === 'pre' ? 'precondition' : c.role === 'post' ? 'postcondition' : 'action') : null,
-        c.capability ? h('code', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `${c.capability}@${c.version}`) : null,
+        c.capability ? h('code', { class: 'text-xs text-body-muted' }, `${c.capability}@${c.version}`) : null,
         badge, origin,
         h('div', { class: 'flex gap-2 ms-auto' },
           c.kind !== 'foreign' ? h('button', { type: 'button', class: BTN, 'data-evaluate': c.id, onclick: () => void s.evaluate([c.id]) }, c.kind === 'package' ? 'Install' : 'Evaluate') : null,
@@ -692,7 +690,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         const source = (s.g.nodes.get(c.id)?.cell ?? c).source;
         shownPackage.replaceChildren(packagePreview(await (assistant ??= workerClient()).ask({ op: 'describe', name: c.id, source })));
       };
-      if (reads.length) parts.push(h('p', { class: 'mb-2 text-xs text-gray-600 dark:text-gray-400' }, 'Reads ', ...reads.flatMap((d, i) => [i ? ', ' : '', h('a', { href: `#cell-${d}`, class: 'font-mono underline', onclick: (e: Event) => { e.preventDefault(); document.getElementById(`cell-${d}`)?.scrollIntoView({ behavior: 'smooth' }); } }, d)])));
+      if (reads.length) parts.push(h('p', { class: 'mb-2 sentence text-body-muted' }, 'Reads ', ...reads.flatMap((d, i) => [i ? ', ' : '', h('a', { href: `#cell-${d}`, class: 'font-mono underline', onclick: (e: Event) => { e.preventDefault(); document.getElementById(`cell-${d}`)?.scrollIntoView({ behavior: 'smooth' }); } }, d)])));
       const readonly = !s.trusted || c.kind === 'foreign' || !!doc().foreign;
       if (c.kind === 'smart' && card) {
         let t = 0;
@@ -705,11 +703,11 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         live.push(json);
         const form = smartForm(c, card, (src) => { json.setText(src); clearTimeout(t); setSource(c.id, src); }, readonly);
         editors.push(form, json.root);
-        parts.push(h('p', { class: 'mb-3 text-sm text-gray-700 dark:text-gray-300' }, card.summary), form,
-          h('details', { class: 'mt-3' }, h('summary', { class: 'mb-2 text-sm font-medium text-gray-900 cursor-pointer dark:text-white' }, 'Request as JSON'), json.root));
+        parts.push(h('p', { class: 'mb-3 sentence text-body-strong' }, card.summary), form,
+          h('details', { class: 'mt-3' }, h('summary', { class: 'mb-2 text-sm font-medium text-heading cursor-pointer' }, 'Request as JSON'), json.root));
       } else if (c.kind === 'notebook') {
         const b = book(c.source.trim());
-        parts.push(h('p', { class: 'text-sm text-gray-700 dark:text-gray-300' }, 'Runs the livebook ', b ? h('a', { href: `#/book/${b.id}`, class: 'font-medium underline text-primary-700 dark:text-primary-400' }, b.doc.title) : c.source.trim(), ' whole, in a session of its own.'));
+        parts.push(h('p', { class: 'sentence text-body-strong' }, 'Runs the livebook ', b ? h('a', { href: `#/book/${b.id}`, class: 'link' }, b.doc.title) : c.source.trim(), ' whole, in a session of its own.'));
       } else {
         if (c.kind === 'flow') parts.push(flowNote(c));
         let t = 0;
@@ -724,7 +722,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         el.dataset.cellSource = c.id;
         live.push(ed);
         editors.push(el);
-        parts.push(el, readonly ? null : h('p', { class: 'mt-1 text-xs text-gray-600 dark:text-gray-400' }, 'Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read; Shift + Alt + F formats.'));
+        parts.push(el, readonly ? null : h('p', { class: 'mt-1 sentence text-body-muted' }, 'Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read; Shift + Alt + F formats.'));
       }
       parts.push(reason, out, prov);
       const el = h('article', { id: `cell-${c.id}`, class: `${CARD} p-4 sm:p-5`, 'data-cell': c.id, 'data-kind': c.kind }, ...parts);
@@ -774,7 +772,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     const summarize = () => {
       const e = s.evidence().summary;
       status.textContent = `${e.evaluated} of ${e.cells} cells evaluated (${e.computed} computed, ${e.cached} cached)`
-        + `${e.stale ? `, ${e.stale} stale` : ''}${e.failed ? `, ${e.failed} failed` : ''}${e.blocked ? `, ${e.blocked} blocked` : ''}`
+        + `${e.stale ? `, ${said(`${e.stale} stale`)}` : ''}${e.failed ? `, ${said(`${e.failed} failed`)}` : ''}${e.blocked ? `, ${said(`${e.blocked} blocked`)}` : ''}`
         + `; assertions ${e.assertions_passed} hold, ${e.assertions_failed} fail.`;
     };
     const redrawAll = (force: boolean) => {
@@ -796,8 +794,8 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
     body.replaceChildren(
       h('div', { class: 'flex flex-wrap items-center gap-2 mb-2' },
         h('span', { class: `${PILL} ${d0.kind === 'runbook' ? BADGE.blocked : BADGE.ready}` }, d0.kind === 'runbook' ? 'Runbook' : 'Livebook'),
-        h('code', { class: 'text-xs text-gray-600 dark:text-gray-400' }, `lab ${LAB_DIGEST.slice(7, 19)}`), labBadge),
-      h('h1', { id: 'book-title', class: 'mb-3 text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white' }, d0.title),
+        h('code', { class: 'text-xs text-body-muted' }, `lab ${LAB_DIGEST.slice(7, 19)}`), labBadge),
+      h('h1', { id: 'book-title', class: 'mb-3 page-title' }, d0.title),
       labNote, banners, lockNote, draftNote, tools, flowBox, shareBox, sourceBox, reportBox, status,
       h('div', { class: 'flex gap-8 mt-4' }, outline, h('div', { class: 'flex-1 min-w-0 space-y-6' }, prose(d0.intro), sectionsBox)),
     );
@@ -837,9 +835,9 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
 export function packagePreview(env: Envelope<unknown>): HTMLElement {
   if (!env.ok) return alert('error', h('strong', {}, `${env.error.reason}: `), env.error.message);
   const { descriptor: d, cell } = env.result as { descriptor: { id: string; title: string; summary: string; contract_version: number }; cell: CapabilityCard['cell'] };
-  const row = (k: string, v: string) => h('div', { class: 'flex flex-col gap-1 sm:flex-row sm:gap-2' }, h('dt', { class: 'w-32 shrink-0 font-medium text-gray-900 dark:text-white' }, k), h('dd', { class: 'min-w-0 break-words' }, v));
-  return h('div', { class: 'p-4 text-sm text-gray-700 rounded-lg bg-gray-50 dark:bg-gray-700 dark:text-gray-300', 'data-preview-id': d.id },
-    h('p', { class: 'mb-1 font-semibold text-gray-900 dark:text-white' }, d.title), h('p', { class: 'mb-3' }, d.summary),
+  const row = (k: string, v: string) => h('div', { class: 'flex flex-col gap-1 sm:flex-row sm:gap-2' }, h('dt', { class: 'w-32 shrink-0 font-medium text-heading' }, k), h('dd', { class: 'min-w-0 break-words' }, v));
+  return h('div', { class: 'p-4 text-sm text-body-strong rounded-lg bg-neutral-secondary-strong', 'data-preview-id': d.id },
+    h('p', { class: 'mb-1 font-semibold text-heading' }, d.title), h('p', { class: 'mb-3' }, d.summary),
     h('dl', { class: 'space-y-1' },
       row('installs as', `${d.id}, version ${d.contract_version}`),
       row('parameters', cell.params.map((p) => `${p.path} = ${JSON.stringify(p.default)}`).join(', ') || 'none'),

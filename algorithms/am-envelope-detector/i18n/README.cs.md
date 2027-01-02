@@ -27,11 +27,18 @@ Obálka je √(i² + q²). Otočením vzorku se nezmění, takže přijímač sm
 
 ### Krok za krokem
 
-1. Vezmi délku vzorku, `envelope = √(i² + q²)`.
+1. Vezmi délku vzorku, obálku (`envelope`).
 2. Pokud ještě žádná nosná není, začni ji na této obálce.
 3. Posuň nosnou k obálce o `1/average` rozdílu.
-4. Zvuk je `audio = (envelope − carrier)/carrier`, nebo nic tam, kde nosná není.
+4. Zvuk (`audio`) je zbylý rozdíl jako podíl nosné, nebo nic tam, kde nosná není.
 5. Na konci přečti `depth` z největší a nejmenší obálky.
+
+```math
+e_n = \sqrt{i_n^2 + q_n^2}, \qquad c_n = c_{n-1} + \frac{e_n - c_{n-1}}{N}, \qquad a_n = \frac{e_n - c_n}{c_n}
+```
+
+Obálka e je délka vzorku. Nosná c se k ní posune o N-tinu rozdílu, kde N je `average`. Zvuk a říká, o
+kolik je obálka nad nosnou, jako podíl nosné.
 
 ## Předpoklady
 

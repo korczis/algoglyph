@@ -31,6 +31,19 @@ Každý vzorek projde `stages` fázovacími články za sebou. Článek drží j
 3. Dál pošli starou hodnotu minus gain krát novou.
 4. Vydej vzorek a mix krát to, co opouští poslední článek.
 
+```math
+u_n = v_n + g_n u_{n-1}, \qquad w_n = u_{n-1} - g_n u_n
+```
+
+V jednom článku je nová hodnota u to, co přichází, v, plus gain této chvíle krát stará hodnota. Dál jde
+w, tedy stará hodnota minus gain krát nová.
+
+```math
+y_n = x_n + m\,c_n
+```
+
+Ven jde vzorek plus mix m krát c, které opouští poslední článek.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1e6.

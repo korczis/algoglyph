@@ -6,6 +6,7 @@
 // a reader opens it.
 // axe and overflow on #/collection.
 
+import { showAll } from './audit-hands.mjs';
 /** The sidebar's links in order, with the one marked current. */
 const sidebar = (p) => p.locator('#sidebar a[href]').evaluateAll((els) => els.map((a) => ({
   href: a.getAttribute('href'), home: a.hasAttribute('data-nav-home'), current: a.getAttribute('aria-current'),
@@ -43,6 +44,9 @@ export async function auditHome({ context, base, label, page, fail, axe, overflo
     await p.waitForFunction(() => document.querySelector('#browse-title')?.textContent === 'Collection', null, { timeout: 30000 })
       .catch(() => fail(where, '#/collection is not titled Collection'));
     if (await p.locator('[data-landing-hero]').count()) fail(where, '#/collection shows the landing hero');
+    const first = await p.locator('main [data-gallery-card]').count();
+    if (first > 24) fail(where, `#/collection opens with ${first} entries drawn, more than a page of 24`);
+    await showAll(p, { planned: true });
     const cards = await p.locator('main [data-gallery-card]').evaluateAll((els) => els.filter((el) => el.checkVisibility()).length);
     if (cards !== total) fail(where, `#/collection shows ${cards} card(s), not the ${total} catalogued`);
     const thumbs = await p.locator('main [data-gallery-card] [data-thumb]').count();

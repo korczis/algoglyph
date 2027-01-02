@@ -36,6 +36,13 @@ jejíž podúlohy se překrývají, převedená na tabulku vyplněnou jednou.
 4. Pravý dolní roh je délka nejdelší společné podposloupnosti.
 5. Jdi zpět od rohu: při shodě udělej diagonální krok a vezmi znak; jinak jdi k většímu sousedovi, při rovnosti nahoru, dokud nedojdeš k okraji. Vzaté znaky čtené pozpátku jsou jedna nejdelší společná podposloupnost.
 
+```math
+x = L_{i-1,j-1} + 1, \qquad y = \max(L_{i-1,j}, L_{i,j-1}), \qquad L_{i,j} = \begin{cases} x & a_i = b_j \\ y & a_i \ne b_j \end{cases}
+```
+
+Kde se oba znaky shodují, je buňka x, o jedna větší než její diagonální soused; jinde je to y, větší z
+buňky nad ní a buňky vlevo.
+
 ## Předpoklady
 
 - a a b jsou řetězce o nejvýše 64 znacích, tedy deklarovaná mez balíčku.
@@ -87,7 +94,7 @@ vlastní check balíčku, je exponenciální, a proto končí u dvanácti znaků
 ## Experiment
 
 Otevři [IDE plochy](https://korczis.github.io/algoglyph/#/ide/longest-common-subsequence), zvol
-**Step** a spusť referenční požadavek níže, pak sleduj zpětný průchod buňku po buňce od rohu: každý
+**Krok** a spusť referenční požadavek níže, pak sleduj zpětný průchod buňku po buňce od rohu: každý
 zelený, diagonální krok bere znak. Potom oba řetězce prohoď a spusť znovu: délka zůstane 4, ale svědek
 se může změnit, protože pravidlo pro rovnost se teď dívá nejdřív na druhý řetězec.
 
@@ -125,7 +132,7 @@ Obrázek kreslí tabulku jako mřížku buněk a označí každou buňku, do kte
 diagonální krok, který bere znak, jantarově krok k většímu sousedovi. Nic není řečeno jen barvou,
 protože popisek pod obrázkem uvádí číslo kroku, jeho řádek a sloupec a to, zda vzal znak, slovy a
 čísly. `path` ve výsledku drží tytéž buňky jako data, takže čtečka obrazovky může zpětný průchod
-sledovat buňku po buňce. Posuvník Step se ovládá šipkami.
+sledovat buňku po buňce. Posuvník Krok se ovládá šipkami.
 
 ## Spuštění
 

@@ -54,6 +54,13 @@ přepsání najdou jen uschované otisky.
 6. U záznamu zahašujte každou položku spolu s předchozím otiskem a otisky nechte uschovat auditora.
 7. Při auditu každý článek přepočítejte a porovnejte s uloženým i s uschovaným.
 
+```math
+h_i = H(i, b_i), \qquad h = H(h_l, h_r), \qquad c_i = H(c_{i-1}, e_i)
+```
+
+List je haš H bloku b s jeho číslem, uzel je haš levého a pravého potomka a článek c záznamu je haš
+předchozího článku a položky e.
+
 ## Předpoklady
 
 - blocks a copy obsahují stejný počet bloků, mocninu dvou do 64, každý o šesti 32bitových slovech; log obsahuje 1 až 64 položek o čtyřech 32bitových slovech; tamper je edit, rewrite nebo none; a entry je číslo jedné z položek od 0.

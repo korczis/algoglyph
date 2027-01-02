@@ -33,6 +33,12 @@ Filtr váží posledních `taps` vzorků a sčítá je. Ze všech vah bere ty s 
 4. Zjisti, co má nové místo ještě společného s chybou, a oprav o to všechny váhy, podél toho způsobu.
 5. Opakuj od bodu 3, dokud není vah dost.
 
+```math
+w_0 = \frac{\sum_n d_n x_n}{\sum_n x_n^2}
+```
+
+První váha je součet žádaného signálu d krát vzorky dělený součtem čtverců vzorků.
+
 ## Předpoklady
 
 - samples a wanted jsou stejně dlouhé, 1 až 2048 čísel v rozsahu ±1000, a vzorky nejsou ticho.

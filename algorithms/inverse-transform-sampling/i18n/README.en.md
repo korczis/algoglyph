@@ -32,6 +32,13 @@ The distribution is a row of bars between `edges`, each with a weight. The runni
 3. Find by halves the bar in which the running sum passes it.
 4. Go as far into the bar as the rest of the number is of the bar's weight.
 
+```math
+x = e_i + \frac{u W - S_i}{w_i}\,(e_{i+1} - e_i)
+```
+
+The number u is stretched to the whole weight W. What is left of it after the sum S of the bars before
+the bar i, over the weight of that bar, says how far x lies between the two edges e of the bar.
+
 ## Assumptions
 
 - edges holds 2 to 1025 numbers within ±1e6, each at least 0.001 above the one before, and weights one fewer, from 0 to 1e9 and not all 0.

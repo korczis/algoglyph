@@ -4,7 +4,8 @@ import algorithms.«metropolis-hastings».algorithm
 # Metropolis–Hastings algorithm, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/metropolis-hastings/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean and decided by computation, which the kernel checks for
+that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_a_hill`: Answers [1, 2, 4, 1] [1, 2] 0 8 [2, 4, 2, 6, 2, 4, 6, 2, 6, 6, 2, 1] [1, 2, 2, 1, 1, 2] [1, 1, 1, 1, 1, 1] [1, 1, 4, 2, 2, 1]

@@ -23,7 +23,7 @@ export const view: ContractView = {
     const out = rows.map((f, i) => {
       const y = 4 + i * ROW;
       const fill = f.matched ? 'fill-green-600 dark:fill-green-500' : 'fill-amber-400 dark:fill-amber-500';
-      return `<rect class="fill-gray-200 dark:fill-gray-700" x="0" y="${y + 5}" width="${W}" height="2"/>`
+      return `<rect class="fill-default-medium" x="0" y="${y + 5}" width="${W}" height="2"/>`
         + `<rect class="${fill}" x="${n(x(f.at))}" y="${y}" width="${n(Math.max(2, x(m)))}" height="12" data-hit="${n(f.step)}" data-matched="${f.matched ? 'true' : 'false'}"/>`;
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rabin–Karp hash hits" viewBox="0 0 ${W} ${height}" class="w-full h-auto">${out.join('')}</svg>`;

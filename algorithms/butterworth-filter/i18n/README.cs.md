@@ -21,6 +21,13 @@ Každý, kdo měří nebo nahrává, chce zahodit, co leží nad nějakou frekve
 jednoduchých filtrů zabarví i to, co nechají. Tenhle to nechá tak rovné, jak jeho počet pólů dovolí, a
 proto je v tolika přístrojích výchozí.
 
+```math
+\lvert H(f) \rvert = \frac{1}{\sqrt{1 + \left( \dfrac{\tan(\pi f / f_s)}{\tan(\pi f_c / f_s)} \right)^{2n}}}
+```
+
+Zesílení na kmitočtu f je jedna lomeno odmocnina z jedné plus mocnina. Podíl obou tangent je pod mezním
+kmitočtem malý a na něm je 1, takže zesílení je tam odmocnina z poloviny pro každý řád n.
+
 ## Jak to funguje
 
 Zesílení na frekvenci w, je-li mezní frekvence 1, je 1/√(1 + w^(2·`order`)): rovné u nuly, √½ na mezní frekvenci pro každý řád a za ní tím strmější, čím je řád vyšší. Póly leží rovnoměrně na půlce kružnice. Dva, které se zrcadlí, tvoří sekci druhého řádu s tlumením 2·sin(π(2k + 1)/(2·`order`)); z lichého řádu zbude jedna prvního řádu. Bilineární transformace udělá z každé rovnici mezi vzorky a ohne frekvence tak, že polovina vzorkovací frekvence stojí za nekonečno; mezní frekvence vzatá jako tan(π·`cutoff`/`sample_rate`) ji vrátí tam, kde byla žádaná. `sections` drží koeficienty, a0 už vydělené, nejtlumenější první. Signál prochází jednou sekcí po druhé. `steps` drží pro každý vzorek hodnotu za první sekcí a za poslední.
@@ -31,6 +38,19 @@ Zesílení na frekvenci w, je-li mezní frekvence 1, je 1/√(1 + w^(2·`order`)
 2. Pro lichý `order` udělej sekci s jedním pólem.
 3. Pro každou dvojici pólů vezmi tlumení z jejího úhlu na kružnici a udělej sekci se dvěma.
 4. Pošli každý vzorek všemi sekcemi; každá si pro další vzorek nechá dvě čísla.
+
+```math
+k = \tan \frac{\pi f_c}{f_s}, \qquad \delta_i = 2 \sin \frac{\pi (2i + 1)}{2n}
+```
+
+Zde k je tangens úhlu mezního kmitočtu a δ je tlumení dvojice pólů číslo i, vzaté z jejího úhlu
+na kružnici.
+
+```math
+y_t = b_0 x_t + b_1 x_{t-1} + b_2 x_{t-2} - a_1 y_{t-1} - a_2 y_{t-2}
+```
+
+Každý výstup sekce tvoří poslední tři vstupy a poslední dva výstupy, každý vynásobený svým koeficientem.
 
 ## Předpoklady
 

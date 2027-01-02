@@ -30,6 +30,13 @@ Linka o `delay` vzorcích drží, co se do ní vložilo. U každého vzorku se v
 2. Vlož vzorek a gain krát ten konec.
 3. Vydej konec minus gain krát to, co se právě vložilo.
 
+```math
+u_n = x_n + g\,u_{n-D}, \qquad y_n = u_{n-D} - g\,u_n
+```
+
+Vkládá se u, tedy vzorek plus gain krát konec linky, který se vložil před D vzorky. Ven jde y, tedy ten
+konec minus gain krát u.
+
 ## Předpoklady
 
 - samples je 1 až 4096 čísel v rozsahu ±1e6.

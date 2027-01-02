@@ -30,9 +30,9 @@ export const view: ContractView = {
       + `<line class="stroke-gray-400 dark:stroke-gray-500" x1="0" x2="${W}" y1="${MIDDLE}" y2="${MIDDLE}"/>`
       + samples.map((v, n) => {
         const tall = (Math.abs(v) / high) * (MIDDLE - 5);
-        return `<rect class="fill-gray-500 dark:fill-gray-400" x="${f((n + 0.2) * slot)}" width="${f(slot * 0.6)}" y="${f(v < 0 ? MIDDLE : MIDDLE - tall)}" height="${f(tall)}"/>`;
+        return `<rect class="fill-body-subtle" x="${f((n + 0.2) * slot)}" width="${f(slot * 0.6)}" y="${f(v < 0 ? MIDDLE : MIDDLE - tall)}" height="${f(tall)}"/>`;
       }).join('')
-      + shown.map((u, n) => bar(n, u.before, 'fill-gray-300 dark:fill-gray-600', ` data-frame="${f(u.frame)}"`) + bar(n, u.after, 'fill-green-600 dark:fill-green-500', '')).join('')
+      + shown.map((u, n) => bar(n, u.before, 'fill-gray', ` data-frame="${f(u.frame)}"`) + bar(n, u.after, 'fill-green-600 dark:fill-green-500', '')).join('')
       + '</svg>';
   },
   caption(frames, at, mode) {

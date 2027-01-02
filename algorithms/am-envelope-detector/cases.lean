@@ -4,7 +4,8 @@ import algorithms.«am-envelope-detector».algorithm
 # AM envelope detection, the reference cases stated to Lean
 
 Derived by scripts/contract.mjs (npm run contract) from algorithms/am-envelope-detector/cases.json: never edited.
-Each reference case is stated to Lean and proved by the model's own correctness theorem.
+Each reference case is stated to Lean. `answers_of` of algorithm.lean reduces it to a condition that is
+decided by computation, which the kernel checks for that one input.
 
 Proved (by `lake build`, with no `sorry`):
 - `case_a_single_sample`: Answers [3] [4] 4 [5] 5 1
