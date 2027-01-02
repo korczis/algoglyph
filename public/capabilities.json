@@ -51935,9 +51935,11 @@
       "title": "CSV → graph"
     },
     {
-      "catalogue": [],
+      "catalogue": [
+        "dijkstra"
+      ],
       "cell": {
-        "contract_digest": "sha256:8fd1251aab7011e4ae9bba54685080174593f3af52592db6708e03ffcd7c892b",
+        "contract_digest": "sha256:f9935cb0aaa5dc87dc9095bf51be0612cdf1b7018ecb81559e90f909402bb31f",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -52653,9 +52655,11 @@
       "title": "Dijkstra"
     },
     {
-      "catalogue": [],
+      "catalogue": [
+        "a-star-search"
+      ],
       "cell": {
-        "contract_digest": "sha256:220e6ac70699e3367379265c639d24dbb2bf3fce6d49c64e5b9ecc1243b469db",
+        "contract_digest": "sha256:231ce3f7137d891118126c02448237df795dd399305d686ea73b4440ed8eaadf",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -57639,7 +57643,7 @@
         "modulation-and-demodulation"
       ],
       "cell": {
-        "contract_digest": "sha256:e1593ae8cb531fe718c2b44b9e7e9c9e14872cc05290901634f8e4aeb4c6ef3d",
+        "contract_digest": "sha256:6eb674deabb453fe1ed78b39c811b2a950e9d202a442bcac2b6275d6206a9a57",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -57666,6 +57670,7 @@
             "columns": [
               "answers",
               "capability",
+              "domain",
               "family",
               "family_name",
               "id",
@@ -57949,6 +57954,15 @@
             ],
             "type": "object"
           },
+          "Gives": {
+            "description": "What a live receiver gives: sound to hear, points to draw, or a soft value for each keyed tone.",
+            "enum": [
+              "audio",
+              "symbols",
+              "bits"
+            ],
+            "type": "string"
+          },
           "Row": {
             "description": "A modulation or a waveform.",
             "properties": {
@@ -57965,6 +57979,17 @@
               },
               "capability": {
                 "type": "string"
+              },
+              "domain": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Gives"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "What that receiver gives; nothing for a row that is not live."
               },
               "family": {
                 "description": "The family's id, for a machine, and its name.",

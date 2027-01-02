@@ -19,6 +19,8 @@ states: [DECLARED, IMPLEMENTED, TESTED, VERIFIED, ENFORCED, DEPLOYED]
 rows:
   - kind: capabilities
     from: public/capabilities.json
+    # why a tool belongs to no catalogue entry: one line each, checked on every run (issue #92)
+    reasons: config/tool-entry-reasons.txt
   - kind: labs
     from: catalogue/labs.yaml
     # why a lab no capability runs has none: checked against the catalogue on every run (ADR 0038)

@@ -1,5 +1,7 @@
 {
-  "requests": [],
+  "requests": [
+    {"id":"april-the-thirty-first","input":{"year":2024,"month":4,"day":31},"refused":"2024-4 has 30 days, not 31"}
+  ],
   "lies": [
     {"id":"day-of-the-year-off-by-one","input":{"year":0,"month":3,"day":1},"set":{"/day_of_year":62}},
     {"id":"weekday-off-by-one","input":{"year":1970,"month":1,"day":1},"set":{"/weekday":5}},

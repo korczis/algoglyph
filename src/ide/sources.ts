@@ -281,8 +281,6 @@ export function toolsByEntry(capabilities: readonly CapabilityFacts[], entries: 
     for (const e of c.catalogue ?? []) put(e, c.id, `capabilities.json lists ${e} in the catalogue of ${c.id}`);
     const origin = c.cell?.origin;
     if (origin?.entry) put(origin.entry, c.id, `the package ${origin.path ?? c.id} names the entry ${origin.entry} in meta()`);
-    const last = c.id.split('.').at(-1)!;
-    put(last, c.id, `the capability id ${c.id} names the entry ${last}`);
   }
   for (const e of entries) if (e.capability) put(e.id, e.capability, `the catalogue entry names ${e.capability}`);
   return out;

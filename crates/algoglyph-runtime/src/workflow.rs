@@ -23,6 +23,11 @@ pub fn register(r: &mut Registry) {
     }
 }
 
+/// The catalogue entry each step computes. The kernel's catalogue names the plate that shows a step
+/// (A* is shown by the comparison of searches), which is another thing. A step that computes no
+/// entry, like the import of a CSV, has its reason in config/tool-entry-reasons.txt.
+const ENTRIES: &[(&str, &str)] = &[("algoglyph.graph.dijkstra", "dijkstra"), ("algoglyph.graph.astar", "a-star-search")];
+
 /// A step is a capability of its own when it reads one value that one input source provides.
 fn alone(s: &StepDecl) -> bool {
     s.inputs.len() == 1 && !s.inputs[0].many && !planner::source_kinds(&s.inputs[0].type_id).is_empty()
@@ -211,7 +216,7 @@ impl Capability for Step {
                 if s.preconditions.is_empty() { "none".to_string() } else { s.preconditions.join(", ") },
                 s.guarantees.join(", ")
             ),
-            catalogue: vec![],
+            catalogue: ENTRIES.iter().filter(|(step, _)| *step == s.id).map(|(_, entry)| entry.to_string()).collect(),
             input_schema: step_schema(&s.inputs[0].type_id),
             output_schema: type_schema(&s.outputs[0].type_id),
             error_schema: schema_of::<wf::ContractError>(),
@@ -250,6 +255,21 @@ mod tests {
         let e = r.invoke(wf::PLAN_ID, r#"{"intent":{"goal":"shortest_path","start":"A","target":"Z"},"input":{"kind":"fixture","id":"sample-map"}}"#).unwrap_err();
         assert_eq!((e.code.as_str(), e.reason.as_str()), ("invalid_input", "unknown_vertex"));
         assert_eq!(type_schema("ExpansionComparison"), schema_of::<runner::Comparison>());
+    }
+
+    #[test]
+    fn a_step_names_the_entry_it_computes_and_every_named_entry_is_in_the_catalogue() {
+        let r = Registry::builtin();
+        let of = |id: &str| r.get(id).unwrap().descriptor().catalogue;
+        assert_eq!(of("algoglyph.graph.dijkstra"), ["dijkstra"]);
+        assert_eq!(of("algoglyph.graph.astar"), ["a-star-search"]);
+        assert!(of("algoglyph.graph.import-csv").is_empty());
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for (step, entry) in ENTRIES {
+            assert!(r.get(step).is_some(), "{step} is served");
+            let files = [format!("algorithms/{entry}/README.md"), format!("catalogue/entries/{entry}.md")];
+            assert!(files.iter().any(|f| root.join(f).is_file()), "{entry} is an entry");
+        }
     }
 
     /// One valid input of each source kind, the sample map's edges every time.

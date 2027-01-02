@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use super::round;
 pub use crate::contract::{ErrorCode, MAX_REQUEST_BYTES};
 use crate::contract::{self, Refusal};
-use crate::dsp::modem::live::{self, Choice, Setting};
+use crate::dsp::modem::live::{self, Choice, Domain, Setting};
 use crate::dsp::modem::metrics::Errors;
 use crate::dsp::modem::radar::Target;
 use crate::dsp::modem::theory::Expected;
@@ -189,8 +189,30 @@ pub struct Row {
     pub source: String,
     /// Whether the C ABI receives it from a stream.
     pub live: bool,
+    /// What that receiver gives; nothing for a row that is not live.
+    pub domain: Option<Gives>,
     /// What that receiver may be told; none for a row that is not live.
     pub settings: Vec<Control>,
+}
+
+/// What a live receiver gives: sound to hear, points to draw, or a soft value for each keyed tone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum Gives {
+    Audio,
+    Symbols,
+    Bits,
+}
+
+impl From<Domain> for Gives {
+    fn from(d: Domain) -> Self {
+        match d {
+            Domain::Audio => Self::Audio,
+            Domain::Symbols => Self::Symbols,
+            Domain::Bits => Self::Bits,
+        }
+    }
 }
 
 /// How a setting is chosen.
@@ -278,6 +300,7 @@ fn row(v: &Variant) -> Row {
         order: v.recipe.order(),
         source: v.source.into(),
         live: live.is_some(),
+        domain: live.map(|l| l.domain.into()),
         settings: live.map_or_else(Vec::new, |l| l.settings.iter().map(Control::of).collect()),
     }
 }
