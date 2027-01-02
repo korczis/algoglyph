@@ -103,6 +103,9 @@ describe('the names that have a page', () => {
   it('resolves a document\'s own links: the site to its routes, relative files to GitHub', () => {
     expect(resolveDocLink(`${SITE}#/p/binary-heap`, 'a/b.md')).toEqual({ href: '#/p/binary-heap', external: false });
     expect(resolveDocLink(`${SITE}mcp`, 'a/b.md')).toEqual({ href: '#/mcp', external: false });
+    // a page that is a file of the site is opened, not looked up as a screen of the app
+    for (const page of ['docs/adr/0019/', 'docs/architecture/#offline', 'papers/heapsort/', 'blog/']) expect(resolveDocLink(`${SITE}${page}`, 'a/b.md')).toEqual({ href: `./${page}`, external: false });
+    for (const file of ['cs/docs/', 'api/index.json', 'llms.txt']) expect(resolveDocLink(`${SITE}${file}`, 'a/b.md')).toEqual({ href: `${SITE}${file}`, external: false });
     expect(resolveDocLink('https://e.org/x', 'a/b.md')).toEqual({ href: 'https://e.org/x', external: true });
     expect(resolveDocLink('mailto:x@y', 'a/b.md')).toEqual({ href: 'mailto:x@y', external: false });
     expect(resolveDocLink('#run-it', 'a/b.md')).toEqual({ href: '#run-it', external: false });

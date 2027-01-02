@@ -704,7 +704,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         const editor = readonly ? null : new SchemaEditor({
           ...at,
           onEdit: () => { form.read(json.text()); clearTimeout(t); t = window.setTimeout(() => setSource(c.id, json.text()), 400); },
-          onRun: () => { clearTimeout(t); setSource(c.id, json.text()); void s.evaluate([c.id]); },
+          onRun: () => { form.settle(); clearTimeout(t); setSource(c.id, json.text()); void s.evaluate([c.id]); },
         });
         editor?.setSchema(bound(card.input_schema as Schema, c.bind ?? {}), card.id);
         const json = editor?.json ?? new JsonView(at);

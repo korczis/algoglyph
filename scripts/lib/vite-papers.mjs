@@ -8,7 +8,7 @@ import { facts, judgeTwin, posts } from './blog.mjs';
 import { loadCatalogue } from './catalogue.mjs';
 import { documents, FONT, fontCovers, formulaFindings } from './formulas.mjs';
 import { findings, judge, papers, PAPERS_DIR, readBaseline } from './papers.mjs';
-import { recordFiles, records as documentsOf } from './records.mjs';
+import { pictureFindings, recordFiles, records as documentsOf } from './records.mjs';
 import { namesIn, pageNames, recordsOf } from './page-names.mjs';
 import { LOCALE_DIR, LOCALES, PIVOT, readLocale } from './site-i18n.mjs';
 import { sayModel } from './site-twins.mjs';
@@ -45,6 +45,7 @@ export function paperFiles(root, model, css, diagrams = 'assets/diagrams-page.js
   }
   // the repository's own documents, in the frame of every language
   const docs = recordFiles(documentsOf(root), css, LOCALES, site);
+  errors.push(...pictureFindings(root, docs.images));
   return { files: { ...files, ...docs.files }, images: docs.images, errors, papers: all, posts: blog.posts, names };
 }
 

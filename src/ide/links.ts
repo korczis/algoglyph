@@ -174,6 +174,9 @@ export function anchor(n: Pick<Name, 'href' | 'title' | 'kind'>, inner: string):
 export function resolveDocLink(href: string, docPath: string): { href: string; external: boolean } {
   if (href.startsWith(SITE)) {
     const rest = href.slice(SITE.length);
+    // a page of its own, which each language has under its root, and a file: neither is a screen of the app
+    if (/^(?:docs|papers|blog)\//.test(rest)) return { href: `./${rest}`, external: false };
+    if (/^(?:cs|api)\/|^[^#?]+\.[a-z]+$/.test(rest)) return { href, external: false };
     return { href: rest.startsWith('#') ? rest : `#/${rest}`.replace(/^#\/#/, '#'), external: false };
   }
   // a file of the repository by its full address is the file, and may have a page here

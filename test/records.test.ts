@@ -12,13 +12,13 @@ import { fromApp, namesIn, pageNames, recordsOf } from '../scripts/lib/page-name
 // @ts-expect-error a build script
 import { markdown } from '../scripts/lib/papers-html.mjs';
 // @ts-expect-error a build script
-import { plain, recordFiles, recordPage, records, recordsIndex, SAID } from '../scripts/lib/records.mjs';
+import { pictureFindings, plain, recordFiles, recordPage, records, recordsIndex, SAID } from '../scripts/lib/records.mjs';
 // @ts-expect-error a build script
 import { alikeOf, judgeTwins } from '../scripts/lib/site-twins.mjs';
 // @ts-expect-error a build script
 import { loadCatalogue } from '../scripts/lib/catalogue.mjs';
 // @ts-expect-error a build script
-import { privateLines } from '../scripts/lib/private-text.mjs';
+import { privateDrawing, privateLines } from '../scripts/lib/private-text.mjs';
 
 interface Rec { file: string; kind: 'adr' | 'rule' | 'doc'; title: string; text: string; path: string; id: string; description: string }
 const all = records(process.cwd()) as Rec[];
@@ -45,6 +45,35 @@ describe('which file has a page', () => {
 });
 
 describe('what a document\'s page may not say', () => {
+  it('every private form the review listed is refused, written plainly or encoded', () => {
+    const j = (...x: string[]) => x.join('');
+    const forms: [string, string][] = [
+      [j('on host.lo', 'cal.'), 'mDNS host'], [j('http://state.lo', 'cal:80/'), 'mDNS host'], [j('ssh store.lo', 'cal'), 'mDNS host'],
+      [j('fd', '00::1'), 'private IPv6'], [j('fd', '12:3456:789a::1'), 'private IPv6'], [j('[fe', '80::1]:80'), 'private IPv6'], [j('169.', '254.10.20'), 'private IPv4'], [j('10.', '0.0.0/24'), 'private IPv4'],
+      [j('a4:83:', 'e7:12:34:56'), 'MAC address'], [j('A4-83-', 'E7-12-34-56'), 'MAC address'],
+      [j('C:', '\\Users\\x'), 'home folder'], [j('see /ro', 'ot/ there'), 'home folder'], [j('/var/ho', 'me/x'), 'home folder'],
+      [j('/private/', 'tmp/x'), 'folder of a machine'], [j('/Vol', 'umes/disk'), 'folder of a machine'], [j('$HO', 'ME/dev'), 'folder under ~'], [j('${HO', 'ME}/dev'), 'folder under ~'], [j('~', 'x/dev'), 'folder under ~'],
+      [j('%2FUs', 'ers%2Fme%2Fx'), 'home folder'], [j('&#47;ho', 'me&#x2F;me'), 'home folder'], [j('&sol;Us', 'ers&sol;me'), 'home folder'], [j('%252Fho', 'me%252Fme'), 'home folder'], [j('box&#46;lo', 'cal'), 'mDNS host'],
+    ];
+    for (const [text, kind] of forms) expect(privateLines(`fine\n${text}`), text).toEqual([`2: ${kind}`]);
+  });
+
+  it('code, a standard\'s range, a version and a program\'s own folder are no private form', () => {
+    for (const fine of ['this.timer', 'performance.timer', 'session.service', 'state.local', 'store.local', 'state.local.', '10.0.0.0/8', '192.168.0.0/16 and fd00::/8', 'version 10.1.2.3', 'v10.1.2.3', '~/.cargo/config.toml', '$HOME/.cargo/bin',
+      'ff:ff:ff:ff:ff:ff', '00:00:5e:00:53:01', 'std::fd::x', '12:30:45', '50%2F50', 'a &amp; b', '~n/2']) expect(privateLines(fine), fine).toEqual([]);
+  });
+
+  it('a picture a page shows is read too, its text and not its shapes', () => {
+    const root = mkdtempSync(join(tmpdir(), 'picture-'));
+    const svg = (words: string) => `<svg>\n<path d="M${[10, 1, 2, 3].join('.')} 4"/><text>${words}</text></svg>`;
+    writeFileSync(join(root, 'a.svg'), svg('/Us' + 'ers/me/x'));
+    writeFileSync(join(root, 'b.svg'), svg('a box'));
+    writeFileSync(join(root, 'c.png'), '/Us' + 'ers/me/x');
+    expect(privateDrawing(svg('a box'))).toEqual([]);
+    expect(pictureFindings(root, ['a.svg', 'b.svg', 'c.png'])).toEqual(['a.svg:2: home folder']);
+    rmSync(root, { recursive: true });
+  });
+
   // put together here, so this file holds none of them itself
   const planted: [string, string][] = [['/ho' + 'me/runner/x', 'home folder'], ['/Us' + 'ers/me/x', 'home folder'], ['see ~' + '/dev/ there', 'folder under ~'], ['actions.' + 'runner.a-b.c', 'service unit'],
     ['the unit box.ser' + 'vice', 'service unit'], [['192', '168', '1', '2'].join('.'), 'private IPv4'], ['ssh box.lo' + 'cal', 'mDNS host'], ['box.tail1.ts' + '.net', 'tailnet host']];
@@ -156,6 +185,11 @@ describe('the whole of it', () => {
     expect(html).toContain(`${title} (anglicky) · algoglyph</title>`);
     expect(html).toContain(`<li aria-current="page" lang="en">${title}</li>`);
     expect(files['docs/adr/0019/index.html']).not.toContain('anglicky');
+  });
+
+  it('two files with one address stop the build, both named', () => {
+    const twice = [all[0], { ...all[1], path: all[0].path }];
+    expect(() => recordFiles(twice, 'a.css', ['en'], site)).toThrow(`${all[0].path}: ${all[0].file} and ${all[1].file} have one address`);
   });
 
   it('every document has a page in both languages, listed by the index of its language', () => {

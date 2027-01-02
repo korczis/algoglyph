@@ -8,7 +8,7 @@ import { dirname, join, posix } from 'node:path';
 import { DOCS_DIR, recordHref } from '../../src/ide/records.ts';
 import { typeset } from './formulas.mjs';
 import { esc, pathIn, shell, twins } from './papers-html.mjs';
-import { privateLines } from './private-text.mjs';
+import { privateDrawing, privateLines } from './private-text.mjs';
 import { field, trackedFiles } from './record-names.mjs';
 
 const { renderMarkdown, splitFront } = await import('../../src/ide/markdown.ts');
@@ -119,6 +119,11 @@ export function recordsIndex(all, css, lang) {
 export function recordFiles(all, css, langs, site) {
   const files = {};
   const images = new Set();
+  const at = new Map();
+  for (const r of all) {
+    if (at.has(r.path)) throw new Error(`${r.path}: ${at.get(r.path)} and ${r.file} have one address`);
+    at.set(r.path, r.file);
+  }
   for (const lang of langs) {
     files[`${pathIn(lang, DOCS_DIR)}/index.html`] = recordsIndex(all, css, lang);
     for (const r of all) {
@@ -129,3 +134,6 @@ export function recordFiles(all, css, langs, site) {
   }
   return { files, images: [...images] };
 }
+
+/** What a picture the pages show says and a public page may not, as `<file>:<line>: <kind>`. A drawing is text; a photograph is not read. */
+export const pictureFindings = (root, images) => images.filter((f) => f.endsWith('.svg')).flatMap((f) => privateDrawing(readFileSync(join(root, f), 'utf8')).map((l) => `${f}:${l}`));

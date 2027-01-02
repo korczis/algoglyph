@@ -9,11 +9,11 @@
 // editable view stays an input: Compact and Pretty reformat it, and JSON that does not parse is
 // named while the mode stays. The palette is the terminal shell's (src/ui/shell.ts), so a view
 // follows the theme of the shell or page around it; text is set as text, never parsed as markup.
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, indentWithTab, isolateHistory } from '@codemirror/commands';
 import { json } from '@codemirror/lang-json';
 import { bracketMatching, foldAll, foldGutter, foldKeymap, syntaxHighlighting, unfoldAll } from '@codemirror/language';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
-import { Compartment, EditorState, type Extension } from '@codemirror/state';
+import { Compartment, EditorState, Transaction, type Extension } from '@codemirror/state';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { siteHighlighter } from '../ide/highlighter';
 import { h } from '../core/dom';
@@ -165,10 +165,16 @@ export class JsonView {
     // a text given byte for byte (the server's own print) stays so in Compact
     return this.mode === 'compact' && this.raw !== undefined && !this.raw.includes('\n') ? this.raw : formatJson(this.value, this.mode);
   }
+  /** Only what differs is replaced, so the caret stays; an undo takes back this one step, and never the document it opened with. */
   private writeDoc(s: string): void {
-    if (s === this.text()) return;
+    const was = this.text();
+    if (s === was) return;
+    const most = Math.min(s.length, was.length);
+    let from = 0, tail = 0;
+    while (from < most && s[from] === was[from]) from++;
+    while (tail < most - from && s.at(-1 - tail) === was.at(-1 - tail)) tail++;
     this.writing = true;
-    try { this.view.dispatch({ changes: { from: 0, to: this.view.state.doc.length, insert: s } }); } finally { this.writing = false; }
+    try { this.view.dispatch({ changes: { from, to: was.length - tail, insert: s.slice(from, s.length - tail) }, annotations: this.ready ? isolateHistory.of('full') : Transaction.addToHistory.of(false) }); } finally { this.writing = false; }
   }
   /** Parse an input as it stands; false (and the reason named) when it is not JSON. */
   private reparse(typed = false): boolean {
