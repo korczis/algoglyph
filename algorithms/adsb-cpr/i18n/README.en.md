@@ -146,7 +146,7 @@ The reference request, as the package runs it:
 
 | What | State |
 |---|---|
-| Contract | version 1, `sha256:34e51a6db1f795bb34b0619bccc001d0aaab7f8a07bcb32abdbcac654fbaa66f` |
+| Contract | version 1, `sha256:2b0ee0fe2619d9e1d4a0a0199589bd3a5ae5252d75785bfee374361933de1a74` |
 | Runtime crate | algoglyph-runtime 0.1.0 |
 | Lean model | `algorithms/adsb-cpr/algorithm.lean`: compiles with no sorry, admit or axiom; checked by `scripts/lean.mjs` |
 | Tests | `test/contract.test.ts`, `test/contract-gate.test.ts` |

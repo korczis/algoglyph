@@ -24789,7 +24789,7 @@
         "contract_digest": "sha256:fc529890befcb774d3ff6a03cd7035c747336942009d1c52583687b493762b5a",
         "origin": {
           "check": true,
-          "digest": "sha256:17a5d072f3c9852619af0d50e167d5c11d25ece0c6b56484da6514facb0fa9f0",
+          "digest": "sha256:3b973d771a8e8fdd9177321c0e9fefaba8d40da3d61f388c4b4cd18eb314731b",
           "entry": "interval-cover",
           "kind": "rhai",
           "package": "interval-cover",

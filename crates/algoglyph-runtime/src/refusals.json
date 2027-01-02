@@ -465,6 +465,9 @@
    "an interval is [a, b], two integers": [
     "intervals-well-formed"
    ],
+   "the interval [${}, ${}] has an end beyond ±10^12": [
+    "intervals-well-formed"
+   ],
    "the interval [${}, ${}] ends before it starts": [
     "intervals-well-formed"
    ]
