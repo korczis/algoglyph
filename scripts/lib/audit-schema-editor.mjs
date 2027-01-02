@@ -550,7 +550,7 @@ export async function auditCells({ page, base, where, fail, axe, overflow, touch
   if (await p.locator(`${cell} [data-form-unread]`).isVisible()) fail(where, 'the form still waits after the JSON parses');
   await p.waitForFunction(([c, d]) => new RegExp(`"detail":\\s*${d}`).test(document.querySelector(c).innerText), [content, chosen], { timeout: 5000 }).catch(async () => fail(where, `the choice made beside unfinished JSON is not taken in: ${await text(p, content)}`));
 
-  await auditForm({ page, base, where, fail, axe, overflow });
+  await auditForm({ page, base, where, fail, axe, overflow, touch });
 
   // the other kinds of control follow the request too: a tick, and a point's two numbers
   for (const [id, name, to, shows] of [['butterworth-filter', 'highpass', true, (e) => e.checked], ['breadth-first-search', 'goal', [1, 2], (e) => [...e.querySelectorAll('input')].map((x) => Number(x.value))]]) {
@@ -643,7 +643,7 @@ export async function auditCells({ page, base, where, fail, axe, overflow, touch
  * until it is taken in or changed, a control changes its own value and nothing else of the request, and
  * one undo takes back one step.
  */
-export async function auditForm({ page, base, where, fail, axe, overflow }) {
+export async function auditForm({ page, base, where, fail, axe, overflow, touch }) {
   const source = '[data-cell-source] .cm-content';
   const box = (name) => `[data-smart-form] [data-param="${name}"]`;
   const open = async (id, at) => {
@@ -734,5 +734,16 @@ export async function auditForm({ page, base, where, fail, axe, overflow }) {
   const m = await open('maze.generate', 'default');
   await m.locator(source).fill('{}');
   if (!await m.locator(box('solution')).isChecked()) fail(where, 'a tick whose default is true shows as off while the request does not name it');
+  // the whole label is the target, a finger's height on a phone; the note about the value is no part of it
+  const label = m.locator('[data-smart-form] label:has([data-param="solution"])');
+  if (await label.count() !== 1) fail(where, 'a tick does not stand in its label');
+  else {
+    const size = await label.boundingBox();
+    if (touch && size.height < 44) fail(where, `the label of a tick is ${size.height} px high, not 44`);
+    await label[touch ? 'tap' : 'click']({ position: { x: size.width - 2, y: size.height - 2 } });
+    const after = await request(m);
+    if (await m.locator(box('solution')).isChecked() || !/"solution":\s*false/.test(after)) fail(where, `pressing the far corner of a tick's label gives ${after}`);
+    if (await label.locator('[data-control-note]').count()) fail(where, 'the note of a tick stands inside its label');
+  }
   await m.close();
 }
