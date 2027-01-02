@@ -583,6 +583,10 @@ units:
     title: Řádkový algoritmus viditelnosti
     summary: Řeší viditelnost po jednotlivých řádcích obrazu a hloubky porovnává jen tam, kde se aktivní úseky překrývají.
     of: sha256:09959c81fd65cf11
+  wcag-contrast-ratio:
+    title: Kontrastní poměr dvou barev
+    summary: "Spočte kontrast dvou barev sRGB od 1 do 21: kanály linearizuje, sečte je s vahami do relativního jasu a vydělí světlejší jas plus 0,05 tmavším plus 0,05."
+    of: sha256:f04bec10f0a3998f
   whitted-ray-tracing:
     title: Rekurzivní sledování paprsků
     summary: "Paprsky, které se odrážejí: z každého povrchu míří paprsek ke každému světlu a testuje stín, zrcadlo vyšle odražený paprsek dál a sklo rozdělí každý paprsek na odražený a lomený, dokud strom neutne omezení hloubky. Odrazy odrazů i lom v kouli, to vše z paprsků."
