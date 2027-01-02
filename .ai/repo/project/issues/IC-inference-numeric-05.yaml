@@ -6,12 +6,42 @@ title: "Evidence and decisions: batch 5, the numeric plates"
 slug: evidence-and-decisions-batch-5-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: bic-model-selection, fisher-exact-test, holm-bonferroni, kolmogorov-smirnov, log-rank-test, mann-whitney-u, one-way-anova, pearson-chi-squared, students-t-test, wilcoxon-signed-rank, adaboost, adaptive-lasso, automatic-relevance-determination, basis-pursuit, bayesian-linear-regression, bayesian-logistic-regression, bayesian-model-averaging, elastic-net, em-for-lasso, error-correcting-output-codes."
+objective: "Make live, each with its Rhai package: rts-smoother, unscented-kalman-filter, viterbi-decoding, akaike-information-criterion, bayes-factor, benjamini-hochberg, bic-model-selection, cochran-q-test, cohens-kappa, cramer-von-mises-two-sample, equivalence-of-no-difference, fisher-exact-test, holm-bonferroni, kolmogorov-smirnov, log-rank-test, mann-whitney-u, mcnemar-test, odds-ratio, one-way-anova, ordinal-alpha."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
+  - src/kernels/numeric/rts-smoother.ts
+  - algorithms/rts-smoother
+  - catalogue/entries/rts-smoother.md
+  - src/kernels/numeric/unscented-kalman-filter.ts
+  - algorithms/unscented-kalman-filter
+  - catalogue/entries/unscented-kalman-filter.md
+  - src/kernels/numeric/viterbi-decoding.ts
+  - algorithms/viterbi-decoding
+  - catalogue/entries/viterbi-decoding.md
+  - src/kernels/numeric/akaike-information-criterion.ts
+  - algorithms/akaike-information-criterion
+  - catalogue/entries/akaike-information-criterion.md
+  - src/kernels/numeric/bayes-factor.ts
+  - algorithms/bayes-factor
+  - catalogue/entries/bayes-factor.md
+  - src/kernels/numeric/benjamini-hochberg.ts
+  - algorithms/benjamini-hochberg
+  - catalogue/entries/benjamini-hochberg.md
   - src/kernels/numeric/bic-model-selection.ts
   - algorithms/bic-model-selection
   - catalogue/entries/bic-model-selection.md
+  - src/kernels/numeric/cochran-q-test.ts
+  - algorithms/cochran-q-test
+  - catalogue/entries/cochran-q-test.md
+  - src/kernels/numeric/cohens-kappa.ts
+  - algorithms/cohens-kappa
+  - catalogue/entries/cohens-kappa.md
+  - src/kernels/numeric/cramer-von-mises-two-sample.ts
+  - algorithms/cramer-von-mises-two-sample
+  - catalogue/entries/cramer-von-mises-two-sample.md
+  - src/kernels/numeric/equivalence-of-no-difference.ts
+  - algorithms/equivalence-of-no-difference
+  - catalogue/entries/equivalence-of-no-difference.md
   - src/kernels/numeric/fisher-exact-test.ts
   - algorithms/fisher-exact-test
   - catalogue/entries/fisher-exact-test.md
@@ -27,48 +57,18 @@ scope:
   - src/kernels/numeric/mann-whitney-u.ts
   - algorithms/mann-whitney-u
   - catalogue/entries/mann-whitney-u.md
+  - src/kernels/numeric/mcnemar-test.ts
+  - algorithms/mcnemar-test
+  - catalogue/entries/mcnemar-test.md
+  - src/kernels/numeric/odds-ratio.ts
+  - algorithms/odds-ratio
+  - catalogue/entries/odds-ratio.md
   - src/kernels/numeric/one-way-anova.ts
   - algorithms/one-way-anova
   - catalogue/entries/one-way-anova.md
-  - src/kernels/numeric/pearson-chi-squared.ts
-  - algorithms/pearson-chi-squared
-  - catalogue/entries/pearson-chi-squared.md
-  - src/kernels/numeric/students-t-test.ts
-  - algorithms/students-t-test
-  - catalogue/entries/students-t-test.md
-  - src/kernels/numeric/wilcoxon-signed-rank.ts
-  - algorithms/wilcoxon-signed-rank
-  - catalogue/entries/wilcoxon-signed-rank.md
-  - src/kernels/numeric/adaboost.ts
-  - algorithms/adaboost
-  - catalogue/entries/adaboost.md
-  - src/kernels/numeric/adaptive-lasso.ts
-  - algorithms/adaptive-lasso
-  - catalogue/entries/adaptive-lasso.md
-  - src/kernels/numeric/automatic-relevance-determination.ts
-  - algorithms/automatic-relevance-determination
-  - catalogue/entries/automatic-relevance-determination.md
-  - src/kernels/numeric/basis-pursuit.ts
-  - algorithms/basis-pursuit
-  - catalogue/entries/basis-pursuit.md
-  - src/kernels/numeric/bayesian-linear-regression.ts
-  - algorithms/bayesian-linear-regression
-  - catalogue/entries/bayesian-linear-regression.md
-  - src/kernels/numeric/bayesian-logistic-regression.ts
-  - algorithms/bayesian-logistic-regression
-  - catalogue/entries/bayesian-logistic-regression.md
-  - src/kernels/numeric/bayesian-model-averaging.ts
-  - algorithms/bayesian-model-averaging
-  - catalogue/entries/bayesian-model-averaging.md
-  - src/kernels/numeric/elastic-net.ts
-  - algorithms/elastic-net
-  - catalogue/entries/elastic-net.md
-  - src/kernels/numeric/em-for-lasso.ts
-  - algorithms/em-for-lasso
-  - catalogue/entries/em-for-lasso.md
-  - src/kernels/numeric/error-correcting-output-codes.ts
-  - algorithms/error-correcting-output-codes
-  - catalogue/entries/error-correcting-output-codes.md
+  - src/kernels/numeric/ordinal-alpha.ts
+  - algorithms/ordinal-alpha
+  - catalogue/entries/ordinal-alpha.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

@@ -219,6 +219,10 @@ units:
     title: Editační vzdálenost metodou čtyř Rusů
     summary: Editační vzdálenost v čase O(n^2 / log n) díky předem vypočtené tabulce všech malých bloků matice dynamického programování.
     of: sha256:f048812d081f65bd
+  glob-to-regex:
+    title: Převod globu na regulární výraz
+    summary: "Přeloží vzor cesty na ukotvený regulární výraz: běžný text ošetří, * zůstává v jedné části cesty a ** může zahrnout libovolný počet adresářů."
+    of: sha256:4e17f6f76d284760
   glushkov-automaton:
     title: Gluškovův automat
     summary: NFA bez epsilon přechodů s jedním stavem pro každou pozici symbolu v regulárním výrazu.
@@ -247,6 +251,10 @@ units:
     title: Hillova šifra
     summary: Bloky písmen násobené invertibilní maticí klíče modulo 26.
     of: sha256:b00b2972fc2e963c
+  hmac:
+    title: Autentizace zprávy klíčovaným hašem (HMAC)
+    summary: "Ověřuje pravost zprávy sdíleným klíčem: spočítá haš zprávy s jednou doplněnou podobou klíče a výsledek hašuje znovu s druhou doplněnou podobou."
+    of: sha256:2081da863c790d63
   hopcroft-minimization:
     title: Hopcroftova minimalizace DFA
     summary: Minimalizace DFA v čase O(n log n) zjemňováním rozkladu stavů, které vždy štěpí podle menšího bloku.
@@ -291,6 +299,10 @@ units:
     title: Landauův–Vishkinův algoritmus
     summary: Hledání s k rozdíly v čase O(kn), které prodlužuje diagonály dotazy na nejdelší společné rozšíření v konstantním čase.
     of: sha256:4628656b9150f31c
+  leb128-varint:
+    title: Celá čísla proměnné délky LEB128
+    summary: Zapíše celé číslo po sedmibitových skupinách od nejnižší, každou do jednoho bajtu, jehož nejvyšší bit říká, zda následuje další skupina.
+    of: sha256:581bb247595360d0
   levenshtein-automaton:
     title: Levenshteinův automat
     summary: Deterministický automat přijímající každý řetězec v editační vzdálenosti nejvýše k od slova; slouží k prohledávání slovníku.
@@ -427,6 +439,14 @@ units:
     title: Rabin–Karp
     summary: Porovnává klouzavý haš každého okna s hašem vzorku, znaky jen při shodě hašů.
     of: sha256:3a50f438feb0bd4c
+  rainbow-table:
+    title: Duhová tabulka
+    summary: Ukládá jen konce dlouhých řetězců, v nichž se haš střídá s redukční funkcí jinou pro každý sloupec, a vzor hledá obnovením řetězce; sůl ji činí nepoužitelnou.
+    of: sha256:aac0e67acc8b80ed
+  rake-keywords:
+    title: Extrakce klíčových slov ze souvýskytu (RAKE)
+    summary: Rozdělí text podle stopslov a interpunkce na kandidátní fráze a seřadí je podle součtu skóre jejich slov, tedy stupně souvýskytu děleného četností.
+    of: sha256:17e9c0c7c44da108
   ratcliff-obershelp:
     title: Ratcliffova–Obershelpova podobnost
     summary: Dvojnásobek počtu shodných znaků dělený celkovou délkou; shody se hledají rekurzivně jako nejdelší společné podřetězce.
@@ -451,6 +471,10 @@ units:
     title: Regulární výrazy simulací NFA
     summary: Přeloží vzor na nedeterministický automat a prochází celou množinu stavů najednou.
     of: sha256:7b532a764110ec0d
+  registrable-domain-extraction:
+    title: Registrovatelná doména podle Public Suffix Listu
+    summary: Porovná jméno hostitele zprava s pravidly veřejných přípon, výjimky mají přednost před zástupnými znaky a delší pravidla před kratšími, a vrátí příponu s jednou částí navíc.
+    of: sha256:ab696ac9b39e85d9
   rope:
     title: Rope
     summary: Řetězec uložený jako vyvážený strom úseků, takže se spojování a dělení obejde bez kopírování.
@@ -579,6 +603,10 @@ units:
     title: Vigenèrova šifra a frekvenční útok na ni
     summary: Opakující se klíčové slovo posouvá každé písmeno; délku klíče prozradí opakované úseky.
     of: sha256:7c918f9f3e62ac33
+  wasm-validation:
+    title: Jednoprůchodové ověření zásobníkového kódu
+    summary: "Jedním průchodem ověří zásobníkový kód: sleduje typy operandů a otevřené bloky a odmítne podtečení zásobníku, neshodu typů i skok na neplatné místo."
+    of: sha256:b0cd57b8081b2c4e
   weiner-suffix-tree:
     title: Weinerův sufixový strom
     summary: První konstrukce sufixového stromu v lineárním čase, která vkládá sufixy od nejkratšího po nejdelší.

@@ -6,7 +6,7 @@ title: "Distributed systems: batch 1, the hash plates"
 slug: distributed-systems-batch-1-hash-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: certificate-transparency-log, content-defined-chunking, hashcash-proof-of-work, lamport-one-time-signature, merkle-mountain-range, rsync-rolling-checksum, sparse-merkle-tree, lfu-cache, lru-cache, bounded-load-consistent-hashing, consistent-hashing, crush-placement, jump-consistent-hash, maglev-hashing, rendezvous-hashing, bitcask."
+objective: "Make live, each with its Rhai package: certificate-transparency-log, content-defined-chunking, hashcash-proof-of-work, internet-checksum, lamport-one-time-signature, merkle-mountain-range, rsync-rolling-checksum, sparse-merkle-tree, content-keyed-task-cache, lfu-cache, lru-cache, bounded-load-consistent-hashing, consistent-hashing, crush-placement, jump-consistent-hash, maglev-hashing, rendezvous-hashing, bitcask, content-addressed-store."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/hash/certificate-transparency-log.ts
@@ -18,6 +18,9 @@ scope:
   - src/kernels/hash/hashcash-proof-of-work.ts
   - algorithms/hashcash-proof-of-work
   - catalogue/entries/hashcash-proof-of-work.md
+  - src/kernels/hash/internet-checksum.ts
+  - algorithms/internet-checksum
+  - catalogue/entries/internet-checksum.md
   - src/kernels/hash/lamport-one-time-signature.ts
   - algorithms/lamport-one-time-signature
   - catalogue/entries/lamport-one-time-signature.md
@@ -30,6 +33,9 @@ scope:
   - src/kernels/hash/sparse-merkle-tree.ts
   - algorithms/sparse-merkle-tree
   - catalogue/entries/sparse-merkle-tree.md
+  - src/kernels/hash/content-keyed-task-cache.ts
+  - algorithms/content-keyed-task-cache
+  - catalogue/entries/content-keyed-task-cache.md
   - src/kernels/hash/lfu-cache.ts
   - algorithms/lfu-cache
   - catalogue/entries/lfu-cache.md
@@ -57,6 +63,9 @@ scope:
   - src/kernels/hash/bitcask.ts
   - algorithms/bitcask
   - catalogue/entries/bitcask.md
+  - src/kernels/hash/content-addressed-store.ts
+  - algorithms/content-addressed-store
+  - catalogue/entries/content-addressed-store.md
 depends_on: []
 acceptance_criteria:
   - Every entry named in the objective has status live, and its kernel or plate exists.

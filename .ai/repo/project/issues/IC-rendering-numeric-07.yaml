@@ -6,7 +6,7 @@ title: "Rendering and 3D: batch 7, the numeric plates"
 slug: rendering-and-3d-batch-7-numeric-plates
 priority: p2
 profile: implementation
-objective: "Make live, each with its Rhai package: ray-tracing-patches, progressive-radiosity, radiosity, emission-absorption, nerf-volume-rendering, nishita-sky, perspective-projection, arap-deformation, cotangent-laplacian, heat-method-geodesics, lscm-parameterization, poisson-surface-reconstruction, taubin-smoothing, bezier-patch, catmull-rom-spline, coons-patch, de-casteljau, kochanek-bartels, nurbs."
+objective: "Make live, each with its Rhai package: ray-tracing-patches, progressive-radiosity, radiosity, emission-absorption, nerf-volume-rendering, nishita-sky, perspective-projection, wcag-contrast-ratio, arap-deformation, cotangent-laplacian, heat-method-geodesics, lscm-parameterization, poisson-surface-reconstruction, taubin-smoothing, bezier-patch, catmull-rom-spline, coons-patch, de-casteljau, kochanek-bartels, nurbs."
 why: "Derived from the catalogue (ADR 0004, ADR 0020): these entries are planned in this wing."
 scope:
   - src/kernels/numeric/ray-tracing-patches.ts
@@ -30,6 +30,9 @@ scope:
   - src/kernels/numeric/perspective-projection.ts
   - algorithms/perspective-projection
   - catalogue/entries/perspective-projection.md
+  - src/kernels/numeric/wcag-contrast-ratio.ts
+  - algorithms/wcag-contrast-ratio
+  - catalogue/entries/wcag-contrast-ratio.md
   - src/kernels/numeric/arap-deformation.ts
   - algorithms/arap-deformation
   - catalogue/entries/arap-deformation.md

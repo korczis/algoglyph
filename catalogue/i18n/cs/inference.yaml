@@ -27,10 +27,18 @@ units:
     title: Adaptivní zamítací vzorkování
     summary: Vzorkuje log-konkávní hustotu pomocí po částech exponenciální obálky, která se s každým zamítnutým bodem zpřesní.
     of: sha256:629bb21159ebf176
+  adjusted-mutual-information:
+    title: Vzájemná informace očištěná o náhodu
+    summary: "Měří závislost dvou diskrétních veličin: od vzájemné informace odečte hodnotu očekávanou při náhodném párování a rozdíl vydělí největším možným přebytkem."
+    of: sha256:819f48d903eb1404
   ahp:
     title: Analytický hierarchický proces (AHP)
     summary: Odvodí váhy kritérií z hlavního vlastního vektoru matice párových srovnání a ověří její konzistenci.
     of: sha256:bae937a22cc098ba
+  akaike-information-criterion:
+    title: Akaikovo informační kritérium
+    summary: Ohodnotí model dvojnásobkem počtu parametrů minus dvojnásobkem maximálního logaritmu věrohodnosti; z modelů týchž dat se dává přednost nejnižší hodnotě.
+    of: sha256:60ccfe5323c35e85
   alpha-beta-filter:
     title: Alfa-beta filtr
     summary: Sleduje polohu a rychlost s pevnými zesíleními rezidua; zjednodušení Kalmanova filtru v ustáleném stavu.
@@ -59,6 +67,10 @@ units:
     title: Automatické určení relevance
     summary: Dá každé váze vlastní přesnost naučenou z marginální věrohodnosti; přesnost nepodstatných vah roste do nekonečna.
     of: sha256:efe9e8a5ad79dbcd
+  backward-stepwise-selection:
+    title: Zpětný krokový výběr proměnných
+    summary: Začne regresí se všemi prediktory a opakovaně odebírá ten, jehož vynechání nejvíce zlepší zvolené kritérium; skončí, když už žádné odebrání nepomáhá.
+    of: sha256:0dfa7da6db3e8cec
   bagging:
     title: Bagging
     summary: Trénuje mnoho modelů na bootstrapových výběrech dat a jejich predikce průměruje nebo o nich hlasuje, aby snížil rozptyl.
@@ -155,6 +167,18 @@ units:
     title: Rozhodovací strom CART
     summary: Pěstuje binární strom volbou dělení, které nejvíce sníží nečistotu, a pak ho prořeže podle ceny a složitosti.
     of: sha256:0170f976dc00f050
+  case-control-bootstrap:
+    title: Párovaná studie případů a kontrol s opakovaným výběrem
+    summary: "Odhaduje vztah expozice a výsledku: k případům náhodně vybírá kontroly shodné v matoucích proměnných, sestaví tabulku expozice a opakováním výběru získá interval."
+    of: sha256:3721efc3302ccf2d
+  cochran-q-test:
+    title: Cochranův Q test
+    summary: "Testuje, zda jsou tři či více metod na týchž položkách stejně úspěšné: ze součtů sloupců a řádků tabulky nul a jedniček spočte statistiku a porovná ji s rozdělením chí-kvadrát."
+    of: sha256:f54546dd0b15c54f
+  cohens-kappa:
+    title: Cohenovo kappa
+    summary: "Měří shodu dvou hodnotitelů nad rámec náhody: od pozorované shody odečte shodu očekávanou z četností jejich značek a rozdíl vydělí největším možným přebytkem."
+    of: sha256:50262b2333965b1e
   collapsed-gibbs-sampling:
     title: Kolabované Gibbsovo vzorkování
     summary: Gibbsovo vzorkování po analytickém vyintegrování některých parametrů, které se obvykle promíchává mnohem rychleji.
@@ -163,6 +187,10 @@ units:
     title: Konformní predikční intervaly
     summary: Intervaly z reziduí na odložených datech, které pokrývají skutečnou hodnotu s uvedenou četností.
     of: sha256:92ba04e34b413920
+  conjunctive-screening:
+    title: Konjunktivní výběr
+    summary: Přijme variantu, jen když každé kritérium dosáhne své minimální hodnoty, a zamítne ji při prvním nesplnění, takže silná stránka nevyváží slabou.
+    of: sha256:fd724744f9307d39
   convolutional-neural-network:
     title: Konvoluční neuronová síť
     summary: Síť, jejíž vrstvy používají na každé pozici tytéž malé filtry a pooling, čímž využívají lokálnost obrazů.
@@ -171,6 +199,10 @@ units:
     title: Minimalizace kontrafaktuální lítosti
     summary: Minimalizuje lítost zvlášť v každé informační množině hry v rozvinutém tvaru a blíží se tak Nashově rovnováze.
     of: sha256:6ced1792171c7442
+  cramer-von-mises-two-sample:
+    title: Dvouvýběrový Cramérův–von Misesův test
+    summary: "Testuje, zda dva výběry pocházejí ze stejného rozdělení: přes všechny hodnoty spojeného výběru sečte čtverce rozdílů jejich empirických distribučních funkcí."
+    of: sha256:11c9ae0099aa2fcc
   data-envelopment-analysis:
     title: Analýza obalu dat (DEA)
     summary: Hodnotí efektivnost každé jednotky lineárním programem, který porovnává její výstupy a vstupy s hranicí nejlepší praxe.
@@ -263,6 +295,10 @@ units:
     title: Epsilon-hladový bandita
     summary: Většinou hraje rameno, které vypadá nejlépe, a s pravděpodobností epsilon náhodné rameno.
     of: sha256:bcbf4e22bff50026
+  equivalence-of-no-difference:
+    title: Neprokázaný rozdíl není důkazem shody
+    summary: "Odliší skutečnou shodu od nejasného výsledku: interval spolehlivosti efektu porovná s nulou a s předem zvolenou mezí, pod níž je efekt nepodstatný."
+    of: sha256:102376c732ce99c8
   error-correcting-output-codes:
     title: Samoopravné výstupní kódy
     summary: Převede úlohu s mnoha třídami na několik binárních, jejichž výstupy tvoří kódové slovo, dekódované na nejbližší kód třídy.
@@ -347,6 +383,10 @@ units:
     title: Konjugovaná aktualizace parametrů normálního rozdělení
     summary: Spojí normální věrohodnost s konjugovaným apriorním rozdělením střední hodnoty a kovariance a dá aposteriorní rozdělení obou v uzavřeném tvaru.
     of: sha256:4bafc4b0652b1689
+  gaussian-copula-fit:
+    title: Gaussovská kopula pro smíšená diskrétní data
+    summary: Modeluje tabulku tak, že proloží rozdělení každého sloupce, zvolí párové korelace odpovídající vzájemné informaci a vzorky korelovaných normálních veličin převede zpět na sloupce.
+    of: sha256:eb93091a8dfdaadf
   gaussian-discriminant-analysis:
     title: Gaussovská diskriminační analýza (QDA a LDA)
     summary: Klasifikuje tak, že pro každou třídu odhadne jedno normální rozdělení a zvolí třídu s nejvyšší aposteriorní pravděpodobností; hranice jsou kvadratické, při společné kovarianci lineární.
@@ -403,6 +443,10 @@ units:
     title: Hamiltonovské Monte Carlo
     summary: Navrhuje vzdálené přesuny simulací hamiltonovské dynamiky metodou leapfrog s Metropolisovou korekcí.
     of: sha256:e35b8b264ee2f12c
+  hard-negative-training:
+    title: Trénování s obtížnými negativními příklady
+    summary: Trénuje klasifikátor na pozitivních, náhodných negativních a matoucích negativních příkladech poblízku rozhodovací hranice, aby zůstal přesný i mezi podobnými kandidáty.
+    of: sha256:b540b7b4a4c88b72
   hedge-multiplicative-weights:
     title: Hedge (multiplikativní váhy)
     summary: Řídí se směsí expertů a váhu každého experta násobením snižuje exponenciálně podle jeho ztráty.
@@ -463,6 +507,10 @@ units:
     title: Integrované gradienty
     summary: Přisoudí predikci jednotlivým vstupům integrací gradientů podél přímé cesty od referenčního vstupu.
     of: sha256:b1bcb23751491536
+  interrupted-time-series-nb:
+    title: Přerušená časová řada s negativně binomickou regresí
+    summary: "Odhaduje vliv zásahu na týdenní počty: proloží je negativně binomickou regresí s trendem, sezónností a indikátorem týdnů po události."
+    of: sha256:33127ee406384f2f
   inverse-probability-weighting:
     title: Vážení převrácenou pravděpodobností
     summary: Každé jednotce dá váhu jedna lomeno pravděpodobností ošetření, které dostala, a tím odstraní zavádějící vlivy.
@@ -495,6 +543,10 @@ units:
     title: Jeffreyho podmiňování
     summary: Aktualizuje přesvědčení, když důkaz posune pravděpodobnosti částí rozkladu, aniž by kteroukoli z nich učinil jistou.
     of: sha256:7d00ec0851e9f1cd
+  judge-bootstrapping:
+    title: Lineární model posuzovatele (judgmental bootstrapping)
+    summary: Proloží hodnocení experta regresí na znacích, které měl k dispozici, a nové případy hodnotí tímto modelem; ten zachová expertova pravidla, ale ne jeho nedůslednost.
+    of: sha256:1b296b8bfe4b084d
   junction-tree:
     title: Algoritmus junction tree
     summary: Triangulací převede bayesovskou síť na strom klik a šíří v něm potenciály, čímž získá přesná marginální rozdělení.
@@ -511,6 +563,10 @@ units:
     title: Kaplanův–Meierův odhad
     summary: Odhadne křivku přežití z cenzorovaných časů jako součin podmíněných pravděpodobností přežití při každé události.
     of: sha256:636068f8c23c1787
+  kendall-tau:
+    title: Kendallova pořadová korelace se shodami
+    summary: "Měří soulad dvou pořadí: od počtu souhlasných dvojic odečte počet nesouhlasných a vydělí jej počtem dvojic opraveným o shody v obou pořadích."
+    of: sha256:aaf3a1ab107fcb82
   kernel-density-estimation:
     title: Jádrový odhad hustoty
     summary: Odhadne hustotu jako průměr jádrových kopečků se středy v pozorováních; hladkost řídí šířka pásma.
@@ -559,6 +615,10 @@ units:
     title: Lemkeho–Howsonův algoritmus
     summary: Najde Nashovu rovnováhu hry dvou hráčů komplementárním pivotováním podél cesty označených vrcholů.
     of: sha256:5ad4c9e71f53f697
+  lemons-market-unravelling:
+    title: Rozpad trhu se skrytou kvalitou
+    summary: "Střídavě přepočítává cenu a průměrnou nabízenou kvalitu na trhu, kde kvalitu znají jen prodejci: majitelé lepšího zboží odcházejí, až se obchod ustálí v rovnováze, třeba i nulové."
+    of: sha256:782afa1c98f6800d
   likelihood-weighting:
     title: Vážení věrohodností
     summary: Vzorkuje bayesovskou síť dopředně s pevně danými pozorováními a každému vzorku dá váhu podle věrohodnosti těchto pozorování.
@@ -615,10 +675,18 @@ units:
     title: Stabilita verdiktu metodou Monte Carlo
     summary: Důkazy se mnohokrát náhodně pozmění a spočítá se, jak často verdikt obstojí.
     of: sha256:cb30d6e51f3212db
+  mcnemar-test:
+    title: McNemarův test pro párové výsledky
+    summary: "Porovná dvě metody na týchž položkách jen podle těch, na nichž se liší: čtverec rozdílu obou počtů dělený jejich součtem testuje proti rozdělení chí-kvadrát."
+    of: sha256:716febd344fa0359
   mean-field-variational-inference:
     title: Variační inference středního pole
     summary: Aproximuje aposteriorní rozdělení plně faktorizovaným a aktualizuje vždy jeden faktor, aby zvýšila dolní mez evidence.
     of: sha256:00429c8190564455
+  median-absolute-deviation:
+    title: Mediánová absolutní odchylka
+    summary: Měří rozptýlenost jako medián absolutních vzdáleností od mediánu, takže ji méně než polovina hodnot, jakkoli odlehlých, nemůže libovolně zvětšit.
+    of: sha256:857b5539a9bb9d66
   metropolis-hastings:
     title: Metropolisův–Hastingsův algoritmus
     summary: Král chce navštěvovat města na okružní cestě, každé tak často, kolik má obyvatel. Jejich seznam nemá. V každém městě se může zeptat, kolik lidí žije v něm a kolik v tom dalším, a víc nepotřebuje.
@@ -675,6 +743,10 @@ units:
     title: NSGA-II
     summary: Vyvíjí populaci směrem k Paretově frontě pomocí rychlého nedominovaného řazení a vzdálenosti nahloučení.
     of: sha256:cce9c907ddfb62ad
+  odds-ratio:
+    title: Poměr šancí
+    summary: Vydělí šanci na výsledek v exponované skupině šancí v kontrolní skupině a ze směrodatné chyby logaritmu poměru určí interval spolehlivosti.
+    of: sha256:b479a4275309fe33
   one-way-anova:
     title: Jednofaktorová analýza rozptylu
     summary: Testuje, zda jsou střední hodnoty několika skupin stejné, porovnáním rozptylu mezi skupinami a uvnitř skupin pomocí F-poměru.
@@ -687,6 +759,14 @@ units:
     title: Online variační bayesovská metoda pro LDA
     summary: Odhadne tematický model z proudu dokumentů stochastickými variačními aktualizacemi a nikdy nedrží celý korpus.
     of: sha256:4d0a82a092190472
+  optimal-deterrence:
+    title: Očekávaný užitek přestupku a optimální odstrašení
+    summary: Předpoví přestupek, je-li jeho očekávaný užitek při hrozbě trestu vyšší než užitek bez něj, a zvolí míru vymáhání a trest s nejmenší celkovou společenskou ztrátou.
+    of: sha256:2273c97bc44dca47
+  ordinal-alpha:
+    title: Ordinální alfa
+    summary: "Měří, jak soudržně několik ordinálních položek hodnotí tutéž vlastnost: Cronbachovo alfa počítá z polychorických korelací místo obyčejných."
+    of: sha256:9b3d535697d59c53
   pairwise-learning-to-rank:
     title: Učení pořadí z dvojic
     summary: Učí se hodnoticí funkci z dvojic položek penalizací každé dvojice, kterou funkce seřadí obráceně.
@@ -751,6 +831,10 @@ units:
     title: Rozvoj do polynomiálního chaosu
     summary: Vyjádří výstup modelu jako řadu ortogonálních polynomů v náhodných vstupech, takže jeho momenty získá levně.
     of: sha256:2b9a3b626479c408
+  precision-recall-curve:
+    title: Křivka přesnosti a úplnosti
+    summary: Prochází seznam seřazený podle skóre a pro každý práh vynese podíl relevantních mezi vybranými proti podílu vybraných mezi relevantními.
+    of: sha256:8ae2b6611ce39790
   probabilistic-matrix-factorisation:
     title: Pravděpodobnostní faktorizace matic
     summary: Předpovídá chybějící položky matice hodnocení jako skalární součiny skrytých vektorů uživatelů a položek, odhadnutých při gaussovském šumu.
@@ -767,6 +851,10 @@ units:
     title: PROMETHEE
     summary: Seřadí varianty podle čistých toků převyšování spočítaných z párových preferenčních funkcí pro každé kritérium.
     of: sha256:c2a4929c1eccad69
+  proof-test-interval:
+    title: Jak často testovat to, co selhává potichu
+    summary: Spočte střední pohotovost součásti, která skrytě selhává s intenzitou λ a testuje se po době τ, jako (1 − e^(−λτ))/(λτ), a zvolí nejdelší interval splňující cíl.
+    of: sha256:3170edcba9a07d8d
   propensity-score-matching:
     title: Párování podle propensity skóre
     summary: Odhadne účinek ošetření párováním ošetřených a neošetřených jednotek s podobnou pravděpodobností ošetření.
@@ -783,6 +871,10 @@ units:
     title: Náhodný les
     summary: Průměruje mnoho rozhodovacích stromů vypěstovaných na bootstrapových výběrech s náhodnou podmnožinou příznaků při každém dělení.
     of: sha256:efd53a6014fc8825
+  ransom-bargaining-game:
+    title: Hra o výkupné podle Seltena
+    summary: "Řeší sekvenční hru o výkupné zpětnou indukcí: oběť zvažuje požadavek, hrozící ztrátu a šanci na obnovu a výše požadavku je nejlepší odpovědí na její volbu."
+    of: sha256:095facd2d6c331a1
   rao-blackwellised-particle-filter:
     title: Raův–Blackwellův částicový filtr
     summary: Vzorkuje jen obtížnou část stavu a zbytek řeší analyticky Kalmanovým filtrem pro každou částici, čímž snižuje rozptyl.
@@ -803,6 +895,10 @@ units:
     title: Relevance vector machine
     summary: Řídký jádrový model, jehož apriorní rozdělení s automatickým určením relevance ponechá nenulovou váhu jen několika trénovacím bodům.
     of: sha256:b03a86cf0c9ec0fd
+  reliability-block-diagram:
+    title: Blokové schéma spolehlivosti
+    summary: "Spočte spolehlivost systému z nezávislých součástí: sériové, paralelní a bloky typu k z n postupně redukuje, až zbude jediný blok."
+    of: sha256:259468c2fc74fd6b
   restricted-boltzmann-machine:
     title: Omezený Boltzmannův stroj (kontrastivní divergence)
     summary: Bipartitní energetický model viditelných a skrytých jednotek trénovaný kontrastivní divergencí z krátkých Gibbsových řetězců.
@@ -819,6 +915,10 @@ units:
     title: Vyhlazování Rauch–Tung–Striebel
     summary: Projde výstup Kalmanova filtru zpětně, takže každý odhad stavu využije všechna pozorování.
     of: sha256:2fea5c2469865504
+  rule-of-three:
+    title: Horní mez četnosti, když jev nenastal (pravidlo tří)
+    summary: "Omezí pravděpodobnost jevu, který v n nezávislých pokusech nenastal: s 95% spolehlivostí je menší než 1 − 0,05^(1/n), tedy přibližně 3/n."
+    of: sha256:f31d2879ee70a75f
   sampling-importance-resampling:
     title: Vzorkování s převzorkováním podle důležitosti (SIR)
     summary: Převede vzorky vážené podle důležitosti na přibližný nevážený výběr převzorkováním úměrně vahám.
@@ -935,10 +1035,18 @@ units:
     title: Šíření přesvědčení s převážením podle stromů
     summary: Předávání zpráv s vahami hran z rozdělení na kostrách grafu, které dává konvexní mez logaritmu partiční funkce.
     of: sha256:85fbceb5b23cb4b3
+  tukey-fences:
+    title: Tukeyho hradby pro mírně a silně odlehlé hodnoty
+    summary: Označí hodnotu za mírně, nebo silně odlehlou, leží-li za kvartilem dál než 1,5násobek, resp. trojnásobek mezikvartilového rozpětí.
+    of: sha256:83082aa581f9cd93
   ucb1:
     title: UCB1
     summary: Hraje rameno s nejvyšším průměrem plus bonusem za nejistotu, který se s počtem zahrání zmenšuje.
     of: sha256:4bf4b9e42dcd90e2
+  unit-weight-linear-model:
+    title: Lineární model s jednotkovými vahami
+    summary: Hodnotí případy tak, že každý znak standardizuje, orientuje ve směru „více je lépe“ a znaky sečte se stejnými vahami; často předpovídá téměř stejně dobře jako model s odhadnutými vahami.
+    of: sha256:33907d49efc8941a
   unscented-kalman-filter:
     title: Unscented Kalmanův filtr
     summary: Místo linearizace posílá nelinearitou malou množinu deterministicky zvolených sigma bodů.

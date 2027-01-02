@@ -6,9 +6,10 @@ version: 1
 
 # Every wing holds this many entries, live and planned together; one outside the bounds is
 # refused. The owner, 2026-12-09: "každá z kategorií by měla mít ~ stejný počet (~100 - 250)".
+# Raised to 300 on 2026-12-31, on the owner's order, by the quorum of the security wing (ADR 0059).
 wing:
   min: 100
-  max: 250
+  max: 300
 
 # One derived issue is one batch: entries of one wing and one engine, in shelf order, at most
 # `max` per issue. The remainder of a wing and engine joins the previous batch when it is

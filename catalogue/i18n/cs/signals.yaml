@@ -399,6 +399,10 @@ units:
     title: Tvarování šumu
     summary: Vrací kvantovací chybu přes filtr zpět, a přesouvá tak její spektrum tam, kde je nejméně slyšet.
     of: sha256:654b1eaf4d7a7b39
+  noise-squelch-above-voice:
+    title: Šumová brána podle šumu nad hlasovým pásmem
+    summary: Měří šum nad hlasovým pásmem za FM demodulátorem a zvuk pustí, když ho nosná vlna stlačí pod práh, takže nezáleží na zesílení přijímače.
+    of: sha256:22b037ba925a7644
   non-local-means:
     title: Odšumění metodou non-local means
     summary: Průměruje pixely, jejichž okolní výřezy vypadají podobně, ať jsou v obrazu kdekoli.
