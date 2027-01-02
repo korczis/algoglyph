@@ -12,6 +12,8 @@
 //! - [`ofdm`]: OFDM with a cyclic prefix and DFT-s-OFDM; [`code`], which makes it COFDM.
 //! - [`spread`]: DSSS, FHSS and CSS. [`navigation`]: BOC, CBOC and AltBOC. [`radar`]: chirp, pulse
 //!   train and FMCW, whose receivers estimate. [`subcarrier`]: AFSK in its outer modulation.
+//! - [`tones`] and [`clock`]: which of two tones sounds, and when each symbol is read, with neither the
+//!   phase nor the instants known. [`hdlc`]: the frames in such symbols. [`ax25`]: the packets in those.
 //! - [`sync`]: the level, the symbol instants and the carrier of a linear signal, and a known word.
 //! - [`analog`]: AM, SSB, ISB, VSB, FM and PM. [`keying`]: PAM, PWM and PPM.
 //! - [`variants`]: every modulation and waveform, a row each. [`trial`]: send, disturb, receive and
@@ -19,15 +21,19 @@
 //! - [`live`]: the rows a stream can be received from, and their settings; [`stream`] receives them.
 //!
 //! Conventions, the same in every layer: the first bit of a symbol is its most significant; a
-//! constellation has mean energy 1; a soft bit is positive when the bit is more likely 0.
+//! constellation has mean energy 1; a soft bit is positive when the bit is more likely 0,
+//! but a soft tone ([`live::Domain::Bits`]) when it is more likely mark.
 
 pub mod analog;
 #[cfg(test)]
 mod bench;
+pub mod ax25;
 pub mod bits;
+pub mod clock;
 pub mod code;
 pub mod cpm;
 pub mod dvb;
+pub mod hdlc;
 pub mod keying;
 pub mod linear;
 pub mod live;
@@ -42,13 +48,14 @@ pub mod stream;
 pub mod subcarrier;
 pub mod sync;
 pub mod theory;
+pub mod tones;
 pub mod trial;
 pub mod variants;
 
 #[cfg(test)]
 mod tests {
     /// From the lowest: a file uses only files that stand before it.
-    const LAYERS: [(&str, &str); 22] = [
+    const LAYERS: [(&str, &str); 26] = [
         ("bits", include_str!("bits.rs")),
         ("map", include_str!("map.rs")),
         ("dvb", include_str!("dvb.rs")),
@@ -65,6 +72,10 @@ mod tests {
         ("spread", include_str!("spread.rs")),
         ("navigation", include_str!("navigation.rs")),
         ("radar", include_str!("radar.rs")),
+        ("clock", include_str!("clock.rs")),
+        ("tones", include_str!("tones.rs")),
+        ("hdlc", include_str!("hdlc.rs")),
+        ("ax25", include_str!("ax25.rs")),
         ("subcarrier", include_str!("subcarrier.rs")),
         ("variants", include_str!("variants.rs")),
         ("trial", include_str!("trial.rs")),
@@ -97,7 +108,7 @@ mod tests {
         assert_eq!(used("use super::trial::Channel;\n"), ["trial"]);
         assert_eq!(used("// super::trial::x\nuse super::super::map::X;\n#[cfg(test)]\nuse super::trial::X;"), [""; 0]);
         // and every file is in the list
-        let files = LAYERS[21].1.lines().filter_map(|l| l.strip_prefix("pub mod ")?.strip_suffix(';'));
+        let files = LAYERS[25].1.lines().filter_map(|l| l.strip_prefix("pub mod ")?.strip_suffix(';'));
         for f in files {
             assert!(LAYERS.iter().any(|x| x.0 == f), "{f} has no layer");
         }
