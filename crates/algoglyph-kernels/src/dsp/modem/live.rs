@@ -36,11 +36,23 @@ pub struct Setting {
     pub default: f64,
 }
 
+/// What a live receiver gives, and so what can be done with it next: heard, drawn, or decoded.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Domain {
+    Audio,
+    /// Points of a constellation, each as its real and imaginary part.
+    Symbols,
+    /// One value a symbol, positive for the mark tone and near 1 where it is certain. A tone is not yet
+    /// a bit of the message: the framing says what it means, as [`super::hdlc`] does.
+    Bits,
+}
+
 /// A row with a live receiver.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Live {
     /// The id in [`super::variants::VARIANTS`].
     pub id: &'static str,
+    pub domain: Domain,
     pub settings: &'static [Setting],
 }
 
@@ -78,28 +90,38 @@ const POINTS: &[Setting] = &[
         range(0.2, 5.0, 0.1), 1.0),
 ];
 
+const MARK: Setting = setting("mark", "Mark tone", "The tone of a one: 1200 Hz in packet radio at 1200 baud, 2125 Hz in amateur teletype.", "Hz", range(300.0, 3_000.0, 5.0), 1_200.0);
+const SPACE: Setting = setting("space", "Space tone", "The tone of a zero: 2200 Hz in packet radio at 1200 baud, 2295 Hz in amateur teletype.", "Hz", range(300.0, 3_000.0, 5.0), 2_200.0);
+const BAUD: Setting = setting("symbol-rate", "Symbol rate", "Tones a second: 1200 for packet radio on VHF, 300 on short waves, 45.45 for teletype.", "Bd", range(45.0, 1_200.0, 0.05), 1_200.0);
+const TONES_FM: &[Setting] = &[width(4_000.0, 16_000.0, 500.0, 12_000.0), MARK, SPACE, BAUD];
+const TONES_AM: &[Setting] = &[width(2_000.0, 16_000.0, 500.0, 10_000.0), MARK, SPACE, BAUD];
+const TONES_SSB: &[Setting] = &[width(1_200.0, 4_000.0, 100.0, 2_800.0), MARK, SPACE, BAUD];
+
 /// Every row with a live receiver.
 pub const LIVE: &[Live] = &[
-    Live { id: "am", settings: AM },
-    Live { id: "usb", settings: SSB },
-    Live { id: "lsb", settings: SSB },
-    Live { id: "nfm", settings: NFM },
-    Live { id: "wfm", settings: WFM },
-    Live { id: "bpsk", settings: POINTS },
-    Live { id: "bpsk-pi2", settings: POINTS },
-    Live { id: "qpsk", settings: POINTS },
-    Live { id: "psk-8", settings: POINTS },
-    Live { id: "psk-8-3pi8", settings: POINTS },
-    Live { id: "dbpsk", settings: POINTS },
-    Live { id: "dqpsk", settings: POINTS },
-    Live { id: "dqpsk-pi4", settings: POINTS },
-    Live { id: "d8psk", settings: POINTS },
-    Live { id: "qam-4", settings: POINTS },
-    Live { id: "qam-16", settings: POINTS },
-    Live { id: "qam-32", settings: POINTS },
-    Live { id: "qam-64", settings: POINTS },
-    Live { id: "apsk-16", settings: POINTS },
-    Live { id: "apsk-32", settings: POINTS },
+    Live { id: "am", domain: Domain::Audio, settings: AM },
+    Live { id: "usb", domain: Domain::Audio, settings: SSB },
+    Live { id: "lsb", domain: Domain::Audio, settings: SSB },
+    Live { id: "nfm", domain: Domain::Audio, settings: NFM },
+    Live { id: "wfm", domain: Domain::Audio, settings: WFM },
+    Live { id: "bpsk", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "bpsk-pi2", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "qpsk", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "psk-8", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "psk-8-3pi8", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "dbpsk", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "dqpsk", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "dqpsk-pi4", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "d8psk", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "qam-4", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "qam-16", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "qam-32", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "qam-64", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "apsk-16", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "apsk-32", domain: Domain::Symbols, settings: POINTS },
+    Live { id: "afsk-fm", domain: Domain::Bits, settings: TONES_FM },
+    Live { id: "afsk-am", domain: Domain::Bits, settings: TONES_AM },
+    Live { id: "afsk-usb", domain: Domain::Bits, settings: TONES_SSB },
 ];
 
 /// The live receiver of a row.
@@ -159,13 +181,13 @@ mod tests {
         const OUTSIDE: &[Setting] = &[Setting { default: 1.0, ..WIDTH }];
         const STILL: &[Setting] = &[Setting { choice: Choice::Range { min: 0.0, max: 9000.0, step: 0.0 }, ..WIDTH }];
         const MUTE: &[Setting] = &[Setting { about: "", ..WIDTH }];
-        let am = |settings| Live { id: "am", settings };
+        let am = |settings| Live { id: "am", domain: Domain::Audio, settings };
         assert_eq!(fault(&[am(GOOD)], &rows), None);
         for bad in [TWICE, OUTSIDE, STILL, MUTE] {
             assert!(fault(&[am(bad)], &rows).unwrap().contains("setting"));
         }
         assert!(fault(&[am(GOOD), am(GOOD)], &rows).unwrap().contains("twice"));
-        assert!(fault(&[Live { id: "none", settings: &[] }], &rows).is_some());
+        assert!(fault(&[Live { id: "none", domain: Domain::Audio, settings: &[] }], &rows).is_some());
     }
 
     /// The list is built when the program is; here its makers run.
