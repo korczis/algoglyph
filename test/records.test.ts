@@ -108,7 +108,7 @@ describe('a document\'s page', () => {
 
   it('in Czech the frame is Czech and the text is marked as English', () => {
     const { html } = recordPage(all.find((r) => r.id === 'project.no-python')!, 'a.css', 'cs', site) as { html: string };
-    for (const s of ['<html lang="cs"', SAID.cs.english, '>závazné</span>', '>verze 1</span>', 'data-record-text lang="en"']) expect(html).toContain(s);
+    for (const s of ['<html lang="cs"', SAID.cs.english, '>závazné</span>', '>verze 1</span>', 'data-record-text lang="en"', '<li aria-current="page" lang="en">']) expect(html).toContain(s);
     expect(Object.keys(SAID.cs)).toEqual(Object.keys(SAID.en));
     expect(Object.keys(SAID.cs.is)).toEqual(Object.keys(SAID.en.is));
     expect(made({ text: '```rhai\nlet x = 1;\n```' }, 'cs').html).toContain('title="Zkopírovat kód"');

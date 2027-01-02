@@ -539,13 +539,31 @@ export async function auditCells({ page, base, where, fail, axe, overflow, touch
   const unfinished = '{"heuristic": "zero", oops';
   await type(p, content, unfinished);
   const before = await text(p, content);
-  await p.selectOption(param('detail'), detail[0]);
+  const stood = await p.inputValue(param('detail'));
+  await p.selectOption(param('detail'), detail.find((d) => d !== stood));
   if (await text(p, content) !== before) fail(where, `a control wrote over unfinished JSON: ${await text(p, content)}`);
-  if (await p.inputValue(param('detail')) !== detail.at(-1)) fail(where, 'a control shows a value the request does not have');
+  if (await p.inputValue(param('detail')) !== stood) fail(where, 'a control shows a value the request does not have');
   if (!(await p.locator(`${cell} [data-form-unread]`).isVisible())) fail(where, 'nothing says why the controls wait');
   await axe(p, `${where} unfinished`);
   await type(p, content, JSON.stringify(want));
   if (await p.locator(`${cell} [data-form-unread]`).isVisible()) fail(where, 'the form still waits after the JSON parses');
+
+  // the other kinds of control follow the request too: a tick, and a point's two numbers
+  for (const [id, name, to, shows] of [['butterworth-filter', 'highpass', true, (e) => e.checked], ['breadth-first-search', 'goal', [1, 2], (e) => [...e.querySelectorAll('input')].map((x) => Number(x.value))]]) {
+    const q = await page(`${where} ${id}`);
+    await q.goto(`${base}#/book/cell/algoglyph.${id}`, { waitUntil: 'load' });
+    await q.locator('details:has([data-cell-source]) > summary').first().click({ timeout: 120000 });
+    const source = '[data-cell-source] .cm-content';
+    await globalJsonMode(q, 'pretty');
+    const now = JSON.parse(await text(q, source));
+    const box = q.locator('[data-smart-form] [id^="p-"]').and(q.locator(`[id$="-${name}"]`)).first();
+    for (const value of [Array.isArray(to) ? [0, 0] : false, to]) {
+      await q.locator(source).fill(JSON.stringify({ ...now, [name]: value }));
+      const seen = await box.evaluate(shows);
+      if (JSON.stringify(seen) !== JSON.stringify(value)) fail(where, `${id}: the control of ${name} shows ${JSON.stringify(seen)} for the typed ${JSON.stringify(value)}`);
+    }
+    await q.close();
+  }
 
   // a Rhai cell: a capability by its name, then its arguments, then their values, and the call runs
   const script = '[data-cell="metrics"] .cm-content';

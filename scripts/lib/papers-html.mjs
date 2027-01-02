@@ -137,7 +137,7 @@ const themeSwitch = (name) => `<button type="button" class="btn-icon" data-theme
 
 /** One page: the head a crawler reads, the navbar, the breadcrumb, the article and the footer. */
 // `lang` and `alternates` ({ en: path, cs: path }) name the page's language and its twin; `image` is its own card.
-export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '', diagrams = '' }) {
+export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '', diagrams = '', titleLang = lang }) {
   const w = WORDS[lang];
   const app = lang === 'en' ? '' : `${lang}/`;
   const url = SITE + path;
@@ -189,7 +189,7 @@ ${body.includes('data-mermaid=') ? `<script type="module" src="${up}${esc(diagra
 </header>
 <main id="main" class="max-w-screen-xl px-4 py-6 mx-auto lg:py-10">
 <nav class="crumbs" aria-label="${w.crumbs}"><ol>
-${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page">${esc(c.name)}</li>` : `<li><a class="crumb" href="${up}${esc(c.path)}">${esc(c.name)}</a></li>`)).join('\n')}
+${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page"${titleLang === lang ? '' : ` lang="${titleLang}"`}>${esc(c.name)}</li>` : `<li><a class="crumb" href="${up}${esc(c.path)}">${esc(c.name)}</a></li>`)).join('\n')}
 </ol></nav>
 ${body}
 </main>

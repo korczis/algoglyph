@@ -98,7 +98,7 @@ ${text}</div>
 </article>
 </div>`;
   return { images, html: shell({
-    path, title: r.title, description: r.description, css, lang, diagrams: site.diagrams, alternates: twins(r.path), crumbs: [{ name: w.docs, path: pathIn(lang, `${DOCS_DIR}/`) }],
+    path, title: r.title, titleLang: 'en', description: r.description, css, lang, diagrams: site.diagrams, alternates: twins(r.path), crumbs: [{ name: w.docs, path: pathIn(lang, `${DOCS_DIR}/`) }],
     ld: { '@type': 'TechArticle', headline: r.title, description: r.description, inLanguage: 'en', isAccessibleForFree: true, ...(r.date ? { datePublished: r.date } : {}), author: { '@type': 'Organization', name: 'algoglyph' } }, body,
   }) };
 }
