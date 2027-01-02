@@ -232,6 +232,28 @@ export function rangeOf(root: DocNode | null, p: Pick<Problem, 'path' | 'at'>): 
   return n ? { from: n.from, to: p.at === 'open' ? n.from + 1 : n.to } : { from: 0, to: 0 };
 }
 
+/**
+ * The document, JSON of an object, with the value at a dotted path set and every other character as it
+ * was: a layout, and a number JavaScript would round, are the reader's.
+ */
+export function setIn(doc: string, path: string, value: unknown): string {
+  const keys = path.split('.');
+  const nest = (rest: string[]) => rest.reduceRight((v, k) => `{${JSON.stringify(k)}: ${v}}`, JSON.stringify(value));
+  const put = (from: number, to: number, s: string) => doc.slice(0, from) + s + doc.slice(to);
+  let n = readDoc(doc);
+  if (!n) return nest(keys);
+  for (const [i, k] of keys.entries()) {
+    const at: DocNode | null | undefined = n.props.filter((p) => p.key === k).at(-1)?.value;
+    if (at && (i === keys.length - 1 || at.kind !== 'object')) return put(at.from, at.to, nest(keys.slice(i + 1)));
+    if (at) { n = at; continue; }
+    const last = n.props.at(-1);
+    if (!last) return put(n.from, n.to, nest(keys.slice(i)));
+    const gap = doc.slice(n.from + 1, n.props[0].from); // on a line of its own where the first one is
+    return put(last.value!.to, last.value!.to, `,${gap.includes('\n') ? gap : ' '}${JSON.stringify(k)}: ${nest(keys.slice(i + 1))}`);
+  }
+  return doc;
+}
+
 // ---------- completion ----------
 
 export interface Caret {

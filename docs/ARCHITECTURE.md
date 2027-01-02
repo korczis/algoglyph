@@ -1089,8 +1089,9 @@ mode) and `src/ui/json-paths.ts` (the cursor's path and a path's range in the Le
   planner takes. On a phone the text is 16 px and every control 44 px. A
   tool with no usable schema gets the plain editor, which says so. A livebook's Smart Cell is the same
   editor over its capability's schema, where a field a binding supplies is not asked for. The request and the
-  controls above it are one value: a control changes the request as it stands, and waits while it does
-  not parse. Its Rhai cells complete every capability as a function, then its arguments and their values;
+  controls above it are one value: a control changes its own value in the request as it
+  stands and no other character. Text it holds that the request does not have (refused, unfinished, or set while
+  the JSON does not parse) stays in it with a note, and what waited is taken in once the JSON parses. Its Rhai cells complete every capability as a function, then its arguments and their values;
   in a comment nothing, in a text only the values the argument's schema names
   (`src/livebook/calls.ts`, `src/livebook/rhai-lex.ts`, `test/livebook-calls.test.ts`). `test/schema-model.test.ts` sends
   thousands of changed requests over every published schema to the lab module and refuses a mark on
@@ -1191,7 +1192,8 @@ the papers' frame; `src/ide/records.ts` is the one function that says where a fi
 build, the linker and a document's own relative links. The frame is in both languages, the text in
 English. `scripts/papers.mjs --dist` opens them as it opens the papers. The build refuses a document that
 holds an address of a private network, a home folder or a service's unit
-(`scripts/lib/private-text.mjs`), by file, line and kind; a machine or a private repository is named by its
+(`scripts/lib/private-text.mjs`), by file, line and kind, and reads the text of a
+picture a page shows too; a machine or a private repository is named by its
 role. A page's description is the decision's own first sentences, never who asked for it.
 
 A reader's hooks (rule `project.modules-take-hooks`) are Rhai functions called on a run's own events in

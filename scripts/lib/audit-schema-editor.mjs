@@ -525,7 +525,7 @@ export async function auditCells({ page, base, where, fail, axe, overflow, touch
   if (!(await text(p, content)).includes(`"heuristic": ${other}`)) fail(where, `the form's choice is not in the request: ${await text(p, content)}`);
 
   // one value for both: what was typed in the request moves the controls, and a control changes that
-  // request and no older one; while it does not parse a control leaves it alone and says so
+  // request and no older one; while it does not parse a control leaves it alone, says so and is taken in after
   const param = (name) => `${cell} select[data-param="${name}"]`;
   const typed = { heuristic: JSON.parse(values[0]), trace: false, max_trace_events: 7 };
   await type(p, content, JSON.stringify(typed));
@@ -540,13 +540,17 @@ export async function auditCells({ page, base, where, fail, axe, overflow, touch
   await type(p, content, unfinished);
   const before = await text(p, content);
   const stood = await p.inputValue(param('detail'));
-  await p.selectOption(param('detail'), detail.find((d) => d !== stood));
+  const chosen = detail.find((d) => d !== stood);
+  await p.selectOption(param('detail'), chosen);
   if (await text(p, content) !== before) fail(where, `a control wrote over unfinished JSON: ${await text(p, content)}`);
-  if (await p.inputValue(param('detail')) !== stood) fail(where, 'a control shows a value the request does not have');
+  if (await p.inputValue(param('detail')) !== chosen || !await p.locator(`${cell} [data-control-note="detail"]`).isVisible()) fail(where, 'a choice made beside unfinished JSON is dropped, or not marked as waiting');
   if (!(await p.locator(`${cell} [data-form-unread]`).isVisible())) fail(where, 'nothing says why the controls wait');
   await axe(p, `${where} unfinished`);
   await type(p, content, JSON.stringify(want));
   if (await p.locator(`${cell} [data-form-unread]`).isVisible()) fail(where, 'the form still waits after the JSON parses');
+  await p.waitForFunction(([c, d]) => new RegExp(`"detail":\\s*${d}`).test(document.querySelector(c).innerText), [content, chosen], { timeout: 5000 }).catch(async () => fail(where, `the choice made beside unfinished JSON is not taken in: ${await text(p, content)}`));
+
+  await auditForm({ page, base, where, fail, axe, overflow });
 
   // the other kinds of control follow the request too: a tick, and a point's two numbers
   for (const [id, name, to, shows] of [['butterworth-filter', 'highpass', true, (e) => e.checked], ['breadth-first-search', 'goal', [1, 2], (e) => [...e.querySelectorAll('input')].map((x) => Number(x.value))]]) {
@@ -632,4 +636,103 @@ export async function auditCells({ page, base, where, fail, axe, overflow, touch
   if (none.length) fail(where, `the control: ${none} passed on a page with no schema, no colours and no run key`);
   if ((await rhai(c, 'euclid_gcd(#{ ', 1500)).includes('a')) fail(where, 'the control: an argument is offered where no schema names it');
   await c.close();
+}
+
+/**
+ * The form of a Smart Cell and its request, driven as a reader does: text in a control is the reader's
+ * until it is taken in or changed, a control changes its own value and nothing else of the request, and
+ * one undo takes back one step.
+ */
+export async function auditForm({ page, base, where, fail, axe, overflow }) {
+  const source = '[data-cell-source] .cm-content';
+  const box = (name) => `[data-smart-form] [data-param="${name}"]`;
+  const open = async (id, at) => {
+    const q = await page(`${where} ${at}`);
+    await q.goto(`${base}#/book/cell/algoglyph.${id}`, { waitUntil: 'load' });
+    await q.locator('details:has([data-cell-source]) > summary').first().click({ timeout: 120000 });
+    await globalJsonMode(q, 'pretty');
+    return q;
+  };
+  // what a control holds, its own note, and the request
+  const held = (q, name) => q.locator(box(name)).evaluate((e) => (e.matches('input') ? e.value : e.textContent));
+  const noted = (q, name) => q.locator(`[data-control-note="${name}"]`).isVisible();
+  const request = (q) => text(q, source);
+  const put = async (q, name, value) => { await q.locator(box(name)).fill(value); await q.locator(box(name)).blur(); };
+  // the view may lay the same value out anew (Compact, Pretty), which is a step of its own
+  const sameJson = (a, b) => { try { return JSON.stringify(JSON.parse(a)) === JSON.stringify(JSON.parse(b)); } catch { return false; } };
+  const START = '{"samples": [1, 2], "delay": 2, "gain": 0.5}';
+  const q = await open('allpass-filter', 'form');
+
+  // an undo before any edit takes back nothing, in the request and in a control that holds JSON
+  const first = await request(q);
+  await q.locator(source).focus();
+  await q.keyboard.press('ControlOrMeta+z');
+  if (!sameJson(await request(q), first)) fail(where, `an undo without an edit turns the request ${first} into ${JSON.stringify(await request(q))}`);
+  const list = await held(q, 'samples');
+  await q.locator(box('samples')).focus();
+  await q.keyboard.press('ControlOrMeta+z');
+  if (!sameJson(await held(q, 'samples'), list)) fail(where, `an undo without an edit turns the list ${list} into ${JSON.stringify(await held(q, 'samples'))}`);
+
+  // one undo takes back the one change a control made
+  await q.locator(source).fill(START);
+  const before = await request(q);
+  await put(q, 'gain', '0.25');
+  const changed = await request(q);
+  if (!/"gain": 0\.25/.test(changed)) fail(where, `the control's 0.25 is not in the request ${changed}`);
+  await q.locator(source).focus();
+  await q.keyboard.press('ControlOrMeta+z');
+  if (await request(q) !== before) fail(where, `one undo after a control's change gives ${JSON.stringify(await request(q))}, not ${before}`);
+
+  // a control that was entered and left changes nothing, not the layout either
+  const laid = '{"samples":[1,   2],"delay":2,  "gain":0.5}';
+  await q.locator(source).fill(laid);
+  const entered = await request(q);
+  await q.locator(box('samples')).focus();
+  await q.locator(box('gain')).focus();
+  if (await request(q) !== entered) fail(where, `entering and leaving a control turns ${entered} into ${await request(q)}`);
+  // and a change of one value leaves the others as they are written, a number past 2^53 too
+  const big = '{"samples": [9007199254740993, 2], "delay": 2, "gain": 0.5}';
+  await q.locator(source).fill(big);
+  const whole = await request(q);
+  await put(q, 'delay', '3');
+  if (await request(q) !== whole.replace('"delay": 2', '"delay": 3')) fail(where, `a change of delay turns ${whole} into ${await request(q)}`);
+
+  // unfinished and refused text stays while another control commits, each with its note
+  await q.locator(source).fill(START);
+  await put(q, 'samples', '5, 6, 7');
+  await put(q, 'delay', '9999');
+  await put(q, 'gain', '0.125');
+  if (await held(q, 'samples') !== '5, 6, 7') fail(where, `the unfinished list "5, 6, 7" became ${JSON.stringify(await held(q, 'samples'))} when another control changed`);
+  if (await held(q, 'delay') !== '9999') fail(where, `the refused 9999 became ${JSON.stringify(await held(q, 'delay'))} when another control changed`);
+  if (!/"delay": 2\b/.test(await request(q)) || !/"gain": 0\.125/.test(await request(q))) fail(where, `a refused value reached the request, or a good one did not: ${await request(q)}`);
+  for (const name of ['samples', 'delay']) if (!await noted(q, name)) fail(where, `nothing says why ${name} is not in the request`);
+  await axe(q, `${where} refused`);
+  await overflow(q, `${where} refused`);
+  await q.locator(source).fill(START.replace('"delay": 2', '"delay": 1'));
+  if (await held(q, 'delay') !== '9999' || !await noted(q, 'delay')) fail(where, `an edit of the JSON left delay at ${await held(q, 'delay')}, ${await noted(q, 'delay') ? 'with' : 'without'} its note`);
+  // the note goes with the text it is about, before the new one is committed
+  await q.locator(box('delay')).focus();
+  await q.keyboard.press('ControlOrMeta+a');
+  await q.keyboard.type('4');
+  if (await noted(q, 'delay')) fail(where, 'the note about 9999 stands beside 4');
+  await q.locator(box('delay')).blur();
+  await put(q, 'samples', '[5, 6, 7]');
+  const now = JSON.parse(await request(q));
+  if (now.delay !== 4 || String(now.samples) !== '5,6,7') fail(where, `the corrected values are not in the request ${JSON.stringify(now)}`);
+  if (await noted(q, 'samples') || await noted(q, 'delay')) fail(where, 'a note stands beside a value that was taken in');
+
+  // set while the JSON is unfinished: kept and marked, and taken in once it can be read
+  await q.locator(source).fill('{"samples": [1, 2], "gain": 0.5,');
+  await put(q, 'delay', '7');
+  if (await held(q, 'delay') !== '7' || !await noted(q, 'delay')) fail(where, `a value set beside unfinished JSON is shown as ${JSON.stringify(await held(q, 'delay'))}, ${await noted(q, 'delay') ? 'with' : 'without'} a note`);
+  await q.locator(source).fill('{"samples": [1, 2], "gain": 0.5}');
+  await q.waitForFunction((s) => /"delay": 7/.test(document.querySelector(s)?.innerText ?? ''), source, { timeout: 5000 }).catch(async () => fail(where, `the 7 set beside unfinished JSON is not taken in: ${await request(q)}`));
+  if (await noted(q, 'delay')) fail(where, 'the note stays after the value was taken in');
+  await q.close();
+
+  // a tick the request does not name shows what the tool does without it
+  const m = await open('maze.generate', 'default');
+  await m.locator(source).fill('{}');
+  if (!await m.locator(box('solution')).isChecked()) fail(where, 'a tick whose default is true shows as off while the request does not name it');
+  await m.close();
 }

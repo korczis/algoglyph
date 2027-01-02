@@ -8,7 +8,7 @@ import { dirname, join, posix } from 'node:path';
 import { DOCS_DIR, recordHref } from '../../src/ide/records.ts';
 import { typeset } from './formulas.mjs';
 import { esc, pathIn, shell, twins } from './papers-html.mjs';
-import { privateLines } from './private-text.mjs';
+import { privateDrawing, privateLines } from './private-text.mjs';
 import { field, trackedFiles } from './record-names.mjs';
 
 const { renderMarkdown, splitFront } = await import('../../src/ide/markdown.ts');
@@ -20,11 +20,14 @@ export const SAID = {
     docs: 'Docs', lead: 'How algoglyph is built and what holds it: the decisions, the rules every change follows, and the guides. Each page is the file of the repository, rendered.',
     adr: 'Architecture decisions', rule: 'Project rules', doc: 'Guides and reports', contents: 'Contents', source: 'The file on GitHub', english: '',
     is: { accepted: 'accepted', proposed: 'proposed', superseded: 'superseded', active: 'active', blocking: 'blocking', advisory: 'advisory' }, version: (n) => `version ${n}`,
+    title: (t) => t, description: (d) => d,
   },
   cs: {
     docs: 'Dokumentace', lead: 'Jak je algoglyph postavený a co ho drží: rozhodnutí, pravidla, kterými se řídí každá změna, a příručky. Každá stránka je vykreslený soubor repozitáře.',
     adr: 'Architektonická rozhodnutí', rule: 'Pravidla projektu', doc: 'Příručky a zprávy', contents: 'Obsah', source: 'Soubor na GitHubu', english: 'Dokumenty repozitáře jsou anglicky. Česky je tu jen rámec stránky.',
     is: { accepted: 'přijato', proposed: 'navrženo', superseded: 'nahrazeno', active: 'platí', blocking: 'závazné', advisory: 'doporučené' }, version: (n) => `verze ${n}`,
+    // what a search result or a shared link shows before the page opens: the document is in English
+    title: (t) => `${t} (anglicky)`, description: (d) => `Anglicky: ${d}`,
   },
 };
 const KINDS = ['adr', 'rule', 'doc'];
@@ -98,8 +101,8 @@ ${text}</div>
 </article>
 </div>`;
   return { images, html: shell({
-    path, title: r.title, titleLang: 'en', description: r.description, css, lang, diagrams: site.diagrams, alternates: twins(r.path), crumbs: [{ name: w.docs, path: pathIn(lang, `${DOCS_DIR}/`) }],
-    ld: { '@type': 'TechArticle', headline: r.title, description: r.description, inLanguage: 'en', isAccessibleForFree: true, ...(r.date ? { datePublished: r.date } : {}), author: { '@type': 'Organization', name: 'algoglyph' } }, body,
+    path, title: w.title(r.title), crumb: r.title, titleLang: 'en', description: w.description(r.description), css, lang, diagrams: site.diagrams, alternates: twins(r.path), crumbs: [{ name: w.docs, path: pathIn(lang, `${DOCS_DIR}/`) }],
+    ld: { '@type': 'TechArticle', headline: w.title(r.title), description: w.description(r.description), inLanguage: 'en', isAccessibleForFree: true, ...(r.date ? { datePublished: r.date } : {}), author: { '@type': 'Organization', name: 'algoglyph' } }, body,
   }) };
 }
 
@@ -116,6 +119,11 @@ export function recordsIndex(all, css, lang) {
 export function recordFiles(all, css, langs, site) {
   const files = {};
   const images = new Set();
+  const at = new Map();
+  for (const r of all) {
+    if (at.has(r.path)) throw new Error(`${r.path}: ${at.get(r.path)} and ${r.file} have one address`);
+    at.set(r.path, r.file);
+  }
   for (const lang of langs) {
     files[`${pathIn(lang, DOCS_DIR)}/index.html`] = recordsIndex(all, css, lang);
     for (const r of all) {
@@ -126,3 +134,6 @@ export function recordFiles(all, css, langs, site) {
   }
   return { files, images: [...images] };
 }
+
+/** What a picture the pages show says and a public page may not, as `<file>:<line>: <kind>`. A drawing is text; a photograph is not read. */
+export const pictureFindings = (root, images) => images.filter((f) => f.endsWith('.svg')).flatMap((f) => privateDrawing(readFileSync(join(root, f), 'utf8')).map((l) => `${f}:${l}`));

@@ -11,6 +11,7 @@ import { CapabilityHost, McpError } from '../src/core/capability-host';
 import { prettyJson } from '../src/ui/json-model';
 import {
   caretAt, choices, describe as inWords, edit, KEYWORDS, MAX_PROBLEMS, problems, rangeOf, readDoc, resolve, usable, type Schema,
+  setIn,
 } from '../src/ui/schema-model';
 
 interface Cap { id: string; input_schema: Schema; examples: { name: string; input: unknown }[] }
@@ -319,5 +320,17 @@ describe('completion while the text does not parse', () => {
     for (const doc of ['{}|', '"x|"', '{"intent" |}', '{"intent": {}| }', '{"a": [1 |]}', ', |', '} |']) expect(type(doc), doc).toBeNull();
     expect(type('{"unknown": |}')).toEqual([]);
     expect(type('{"unknown": {|}}')).toEqual([]);
+  });
+});
+
+describe('a value set in a document', () => {
+  it('leaves every other character as it was', () => {
+    const big = '{"n":9007199254740993,  "a": {"b": [1,2]}}';
+    expect(setIn(big, 'a.b', 3)).toBe('{"n":9007199254740993,  "a": {"b": 3}}');
+    expect(setIn(big, 'a.c', [1])).toBe('{"n":9007199254740993,  "a": {"b": [1,2], "c": [1]}}');
+    expect(setIn('{\n  "a": 1\n}\n', 'b.c', true)).toBe('{\n  "a": 1,\n  "b": {"c": true}\n}\n');
+    expect(setIn('{"a": 1, "a": 2}', 'a', 3)).toBe('{"a": 1, "a": 3}'); // the last one counts, as in JSON.parse
+    expect(setIn('{"a": null}', 'a.b', 1)).toBe('{"a": {"b": 1}}');
+    for (const empty of ['', ' ', '{}', '{ }']) expect(JSON.parse(setIn(empty, 'a.b', 'x')), empty).toEqual({ a: { b: 'x' } });
   });
 });
