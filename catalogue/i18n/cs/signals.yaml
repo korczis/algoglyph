@@ -187,6 +187,10 @@ units:
     title: ESPRIT
     summary: Odhaduje kmitočty z rotační invariance mezi dvěma posunutými kopiemi signálového podprostoru.
     of: sha256:03316ae4715aa9f1
+  evenly-spaced-lines:
+    title: Pravidelně rozmístěné čáry
+    summary: Spínaný zdroj, jaký je v každé nabíječce, dá do rádiového pásma hřeben falešných nosných. Každá vypadá jako stanice, která nic neříká. Prozradí je, že všechny stojí stejně daleko od sebe. Tady se vezmou místa úzkých, stálých čar spektra a najde se mezi nimi nejplnější pravidelně rozmístěná řada, nebo se řekne, že tu žádná není.
+    of: sha256:a39d0d66aa2bc7a0
   farrow-interpolator:
     title: Farrowovo proměnné zlomkové zpoždění
     summary: Zpozdit zvuk o tři vzorky znamená uchovat ho a číst o tři místa zpátky. Zpozdit ho o tři a čtvrt znamená vědět, jaký byl zvuk mezi dvěma vzorky. A když se zpoždění hýbe, třeba při vibratu, je to místo mezi nimi pokaždé jiné.

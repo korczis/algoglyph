@@ -1,0 +1,113 @@
+# Derived by `just algo sync` from README.md, public/capabilities.json and this folder's tree
+# (ADR 0021): edit those, never this file. Schema: catalogue/schema/algorithm.yaml.
+
+schema = "algoglyph.algorithm/v1"
+id = "evenly-spaced-lines"
+title = "Evenly spaced lines"
+status = "live"
+engine = "signal"
+taxonomy = "signals/measurement"
+
+[parts]
+readme = true
+manifest = true
+rhai = true
+lean = true
+proof_review = true
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
+rust = false
+tests = true
+benches = true
+
+[flow]
+block = true
+
+[[flow.inputs]]
+id = "lines"
+label = "Lines"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.inputs]]
+id = "rasters"
+label = "Rasters"
+kind = "series"
+unit = "1"
+index = "1"
+required = false
+
+[[flow.outputs]]
+id = "readouts"
+label = "Readouts"
+kind = "record"
+fields = ["places", "spacing", "start"]
+
+[[flow.outputs]]
+id = "at"
+label = "At"
+kind = "series"
+unit = "1"
+index = "1"
+
+[[flow.params]]
+key = "tolerance"
+label = "Tolerance"
+kind = "range"
+min = 1
+max = 1000000
+step = 1
+value = 2930
+
+[capability]
+id = "algoglyph.evenly-spaced-lines"
+tool = "algoglyph_evenly-spaced-lines"
+contract_version = 1
+kind = "rhai"
+source = "algorithms/evenly-spaced-lines/algorithm.rhai"
+digest = "sha256:bcefdbe42503629684625b68533107d075ca80aaae3aa0c0b0bfa3647054b02a"
+contract_digest = "sha256:52b140b6590a3c2a13d667cdca4ec0fe14f1d9683b688c2f771dba09990ffd63"
+check = true
+
+[[capability.params]]
+default = [149995300, 150002700, 150098800, 150190200, 150286300, 150384800, 150440800, 150480900, 150565400, 150577000, 150673000, 150681000]
+help = "where the lines stand, whole hertz within ±1e10, lowest first, at most 42"
+label = "Lines"
+max_items = 42
+path = "lines"
+type = "json"
+
+[[capability.params]]
+default = [12500, 25000, 100000]
+help = "spacings of channels, which make no row, whole hertz, each at least four tolerances"
+label = "Rasters"
+max_items = 8
+path = "rasters"
+type = "json"
+
+[[capability.params]]
+default = 2930
+help = "how far a line may stand from its place, whole hertz, 1 to 1e6"
+label = "Tolerance"
+max = 1000000
+min = 1
+path = "tolerance"
+type = "integer"
+
+[[capability.views]]
+keys = ["places", "spacing", "start"]
+kind = "readouts"
+
+[[capability.views]]
+key = "at"
+kind = "chart"
+
+[[capability.views]]
+columns = ["from", "spacing", "start", "to"]
+key = "steps"
+kind = "table"

@@ -1,0 +1,32 @@
+{
+  "requests": [
+    {"id":"a-crowd-below-the-row","input":{"lines":[0,1,2,3,4,20000,21000,22000,23000,24000,25000,26000],"tolerance":10,"rasters":[]}},
+    {"id":"a-row-that-wanders-too-far","input":{"lines":[0,101,218,299,418,500,618,699],"tolerance":10,"rasters":[]}},
+    {"id":"strangers-far-above","input":{"lines":[0,96000,192000,288000,384000,1920000],"tolerance":3000,"rasters":[]}},
+    {"id":"a-group-on-each-place","input":{"lines":[0,1,2,100,101,102,200,201,202,300,301,302,400,401,402,500,501,502,600,601,602],"tolerance":3,"rasters":[]}},
+    {"id":"the-first-line-loses-too-many","input":{"lines":[-1,35,69,107,148],"tolerance":2,"rasters":[]}},
+    {"id":"too-few-in-reach-after-trimming","input":{"lines":[0,15,29,42,58,72,141,153],"tolerance":1,"rasters":[]}},
+    {"id":"a-lesser-row-after-the-best","input":{"lines":[-3,72,140,209,277,343],"tolerance":3,"rasters":[]}},
+    {"id":"a-fraction","input":{"lines":[0,29,31.5,60,90,120],"tolerance":1,"rasters":[]},"refused":"the lines are whole numbers, and -0 is not one"},
+    {"id":"nought-below-nought","input":{"lines":[-0,29,31,60,90,120],"tolerance":1,"rasters":[]},"refused":"the lines are whole numbers, and -0 is not one"},
+    {"id":"a-single-line","input":{"lines":[150000000],"tolerance":2930,"rasters":[12500]}}
+  ],
+  "lies": [
+    {"id":"another-spacing","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/spacing":96001}},
+    {"id":"another-start","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/start":1}},
+    {"id":"another-count-of-places","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/places":5}},
+    {"id":"a-line-left-out","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/at":[0,96000,192000,288000]}},
+    {"id":"a-line-made-up","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/at/1":96001}},
+    {"id":"a-spacing-the-lines-do-not-keep","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/spacing":94000,"/steps/0/spacing":94000}},
+    {"id":"a-step-twice","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/steps":[{"from":0,"to":480000,"spacing":96000,"start":0,"at":[0,96000,192000,288000,480000]},{"from":0,"to":480000,"spacing":96000,"start":0,"at":[0,96000,192000,288000,480000]}]}},
+    {"id":"suggested-by-no-line","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/steps/0/from":1}},
+    {"id":"suggested-by-no-line-above","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/steps/0/to":1}},
+    {"id":"suggested-by-one-line","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/steps/0/to":0}},
+    {"id":"a-step-too-short","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/steps/0/at":[0,96000,192000,288000]}},
+    {"id":"no-steps","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/steps":[]}},
+    {"id":"channels-called-a-row","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[12000]},"set":{"/spacing":96000,"/places":6,"/at":[0,96000,192000,288000,480000],"/steps":[{"from":0,"to":480000,"spacing":96000,"start":0,"at":[0,96000,192000,288000,480000]}]}},
+    {"id":"a-place-counted-twice","input":{"lines":[1,98,99,100,498],"tolerance":2,"rasters":[]},"set":{"/spacing":100,"/places":5,"/at":[1,98,99,100,498],"/steps":[{"from":1,"to":498,"spacing":100,"start":0,"at":[1,98,99,100,498]}]}},
+    {"id":"a-start-below-the-first-line","input":{"lines":[0,96000,192000,288000,480000],"tolerance":3000,"rasters":[]},"set":{"/start":-96000,"/places":7,"/steps/0/start":-96000}},
+    {"id":"a-row-of-four","input":{"lines":[0,96000,192000,288000],"tolerance":3000,"rasters":[]},"set":{"/spacing":96000,"/places":4,"/at":[0,96000,192000,288000],"/steps":[{"from":0,"to":288000,"spacing":96000,"start":0,"at":[0,96000,192000,288000]}]}}
+  ]
+}

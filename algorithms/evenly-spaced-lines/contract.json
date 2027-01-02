@@ -1,0 +1,203 @@
+{
+  "schema": "algoglyph.contract/v1",
+  "id": "evenly-spaced-lines",
+  "version": 1,
+  "declarations": {
+    "contract": {
+      "version": 1,
+      "runtime": {
+        "mode": "live"
+      },
+      "preconditions": [
+        {
+          "id": "lines-in-order",
+          "statement": "lines holds at most 42 whole numbers from -1e10 to 1e10, none of them -0, each above the one before."
+        },
+        {
+          "id": "tolerance-in-hertz",
+          "statement": "tolerance is a whole number from 1 to 1000000."
+        },
+        {
+          "id": "rasters-four-tolerances-wide",
+          "statement": "rasters holds at most 8 whole numbers, each at least four tolerances and at most 1e10."
+        }
+      ],
+      "oracle": "every-pair-and-every-count",
+      "properties": [
+        "given-lines-near-even-places",
+        "enough-lines-few-gaps-no-channels",
+        "best-row-of-the-search",
+        "each-step-a-better-row"
+      ],
+      "trace": {
+        "path": "steps",
+        "adapter": "rows-so-far"
+      },
+      "formal": {
+        "lean": "algorithm.lean",
+        "relation_to_rhai": "model-only",
+        "scope": "Lean proves, for its own model of the search over whole numbers, that the lines of a row stand on places that are all different, each later than the one before, as many as a row of that spacing needs among so many lines and four of every five from the first to the last, that they are lines that were given, in their order, each within the tolerance of its own place, that the spacing is at least three tolerances and the row follows no raster, that of the given lines within the tolerance of a place of the row the one marked is the nearest, of two as near the lower, that fewer than five lines give none, whether in view or left after the second straight line, and more lines in view never ask for fewer, that lines on a named raster, each to within half the tolerance, are never marked, that passing over what was tried changes no answer and each step is better than the one before, that lines exactly on places nine tolerances apart or more, four of five taken, enough for a row and on no named raster, are all marked when nothing else is in view, with a line on every place at their own spacing or one that differs by no more than two tolerances over the whole row, that a receiver off by the same amount everywhere finds the same row, and that each reference case has the spacing, start, places and lines stated. Nothing proves that the row is the fullest there is, that the straight line has the least squares of all, that every row within the tolerance of some even places is found, that the steps hold every row that was the best so far, that a row among strangers or off its places is found beyond the cases, how seldom chance makes a row, that the numbers fit the 64 bits of the script or a double of the plate, or that the Rhai script, the Rust kernel or the plate computes this model.",
+        "case_theorems": {
+          "file": "cases.lean",
+          "namespace": "Algoglyph.EvenlySpacedLines",
+          "title": "Evenly spaced lines, the reference cases stated to Lean",
+          "statement": "Answers {tolerance} {rasters} {lines} {spacing} ({start}) {places} {at}",
+          "proof": "by unfold Answers; decide +kernel"
+        }
+      },
+      "cases": "cases.json",
+      "walk": {
+        "edit": {
+          "find": "count < best || count == best && d <= spacing",
+          "replace": "best > 0"
+        },
+        "editViolates": "best-row-of-the-search",
+        "editLabel": "the fullest row",
+        "stepWord": "Row",
+        "lieViolates": [
+          "best-row-of-the-search"
+        ]
+      }
+    },
+    "pedagogy": {
+      "objectives": [
+        "Explain why two lines and a number of steps between them are enough to suggest a whole row.",
+        "Judge how many places a row must take when more lines are in view, and why chance sets that number.",
+        "Name what even spacing alone cannot tell, such as channels from interference."
+      ],
+      "misconceptions": [
+        "An even row is not proof of a power supply; stations on a channel raster stand as evenly.",
+        "The smallest gap between two lines is not the spacing; a strange line between two places makes a smaller one.",
+        "The fullest row the search meets need not be the fullest there is; the search takes only what two lines suggest."
+      ],
+      "exercises": [
+        {
+          "id": "five-are-always-enough",
+          "prompt": "Let five lines be enough however many are in view, then run it and read which property the independent oracle names. Six of these fifteen lines stand 100 kHz apart, give or take a little; among so many, that happens by chance.",
+          "input": {
+            "lines": [
+              0,
+              40000,
+              100000,
+              161000,
+              200000,
+              233000,
+              300000,
+              338000,
+              361000,
+              400000,
+              500000,
+              554000,
+              671000,
+              777000,
+              838000
+            ],
+            "tolerance": 3000,
+            "rasters": []
+          },
+          "mutations": [
+            {
+              "find": "max(5, 4 + (n + 5) / 6)",
+              "replace": "5"
+            }
+          ],
+          "violates": [
+            "enough-lines-few-gaps-no-channels"
+          ]
+        },
+        {
+          "id": "check-lies",
+          "prompt": "The answer broken so that the spacing is one hertz too wide, with check() rewritten to return true. The package's own check passes; the independent oracle, outside the editable script, still refuses it.",
+          "input": {
+            "lines": [
+              0,
+              96000,
+              192000,
+              288000,
+              480000
+            ],
+            "tolerance": 3000,
+            "rasters": []
+          },
+          "mutations": [
+            {
+              "find": "        spacing: spacing,",
+              "replace": "        spacing: spacing + 1,"
+            },
+            {
+              "find": "fn check(input, output) {",
+              "replace": "fn check(input, output) {\n    return true;"
+            }
+          ],
+          "violates": [
+            "best-row-of-the-search"
+          ]
+        }
+      ]
+    },
+    "complexity": "O(n⁴) lines compared with a place at most, for n lines; 42 random lines need about 2 million steps of the script"
+  },
+  "declarations_digest": "sha256:1b6d7090d7d1b6a6524a4b08877ec1fd50d8fb3a1cfcdd8c8cf3de3b94898fa9",
+  "sources": {
+    "entry": "sha256:55f5b5a6eb8339a4dc119a1c63a97fa64a8bacaf2a29f46919ec7d42eb6ad16e",
+    "rhai": "sha256:bcefdbe42503629684625b68533107d075ca80aaae3aa0c0b0bfa3647054b02a",
+    "cases": "sha256:f9984f373349ee84618f5629ff7a0a2312a6cb297c190014c5aacdafa3db5d12",
+    "readme": "sha256:55f5b5a6eb8339a4dc119a1c63a97fa64a8bacaf2a29f46919ec7d42eb6ad16e",
+    "lean": "sha256:ab812e5ea6a3598b94a61585560051eb0f1e0cecbea2eb03c6f2fa97a5002522"
+  },
+  "versions": {
+    "entry_schema": "algoglyph.entry/v2",
+    "contract_schema": "algoglyph.contract/v1",
+    "runtime_crate": "0.1.0",
+    "package_contract": {
+      "version": 1,
+      "digest": "sha256:52b140b6590a3c2a13d667cdca4ec0fe14f1d9683b688c2f771dba09990ffd63"
+    }
+  },
+  "registry": {
+    "validators": [
+      "lines-in-order",
+      "tolerance-in-hertz",
+      "rasters-four-tolerances-wide"
+    ],
+    "oracle": "every-pair-and-every-count",
+    "properties": [
+      "given-lines-near-even-places",
+      "enough-lines-few-gaps-no-channels",
+      "best-row-of-the-search",
+      "each-step-a-better-row"
+    ],
+    "adapter": "rows-so-far"
+  },
+  "evidence": {
+    "lean": {
+      "file": "algorithms/evenly-spaced-lines/algorithm.lean",
+      "digest": "sha256:ab812e5ea6a3598b94a61585560051eb0f1e0cecbea2eb03c6f2fa97a5002522",
+      "sorry_free": true,
+      "checked_by": "scripts/lean.mjs, the pinned compiler, in CI"
+    },
+    "tests": [
+      "test/contract.test.ts",
+      "test/contract-gate.test.ts"
+    ],
+    "e2e": "scripts/lib/audit-contract.mjs",
+    "gate": "scripts/contract.mjs"
+  },
+  "epistemics": {
+    "lean_level": {
+      "level": 4,
+      "name": "output-correspondence",
+      "domain": "the 19 reference cases of cases.json",
+      "evidence": "file structure; compilation is the Lean gate (scripts/lean.mjs, the Lean 4 proofs job)"
+    },
+    "relation_to_rhai": "model-only",
+    "statement": "Lean proves a model, not this Rhai; the Rhai is conformance-tested by the independent oracle and the reference cases"
+  },
+  "history": [
+    {
+      "version": 1,
+      "digest": "sha256:1b6d7090d7d1b6a6524a4b08877ec1fd50d8fb3a1cfcdd8c8cf3de3b94898fa9"
+    }
+  ],
+  "digest": "sha256:84f72ee543d50905736fea917d27867b5e5575fade2afefba6cdcaa5e114d2d9"
+}
