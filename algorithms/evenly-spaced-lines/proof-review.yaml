@@ -1,0 +1,30 @@
+# An independent reading of algorithm.lean (rule project.lean-proofs-are-reviewed).
+proof: ab812e5ea6a3598b94a61585560051eb0f1e0cecbea2eb03c6f2fa97a5002522
+author: anthropic/claude-opus-5-6
+reviewer: openai/gpt-6.3-astra
+reviewed: '2027-01-01'
+verdict: STRONG
+says: >-
+  A row with gaps whose lines stand near their places is found with every one of its lines, under stated
+  conditions on the tolerance, the strangers and the rasters. Whatever the search returns holds one line to
+  a place, the nearest one, fits its own spacing and lies on no raster it was told of. Keeping the guesses
+  already tried does not change the answer.
+open:
+  - point: No theorem bounds the operations the script needs, and the reader found a request that needed too many.
+    why: >-
+      True. The script was made cheaper after this reading, without a change to its answers. That request and
+      the costliest one a search has found since are tests against the page's limit; a search is not a proof.
+  - point: That no row the search visits ranks above the one it returns is not proved.
+    why: >-
+      True. It is not the best row of all, which the README says with an example. The oracle repeats the whole
+      search for every answer.
+  - point: The theorem on the steps says that they rise, not that each names the two lines that suggested it.
+    why: True. The checker asks that the two are lines of the request, and the oracle compares every step.
+  - point: That every occupied place between the first line and the last is in the answer has no theorem.
+    why: True. The theorem on a whole row gives it for the lines of that row; for other answers the oracle judges it.
+  - point: That the straight line has the least squares before it is rounded is not proved.
+    why: True. What is proved is that the two ways of writing its formula agree, and that moving all lines moves it alike.
+  - point: How a request is read into numbers is outside the model.
+    why: >-
+      True. The reader found that -0 was taken for a number with a fraction. The contract and the script now
+      both refuse it, and a test asks each of them.

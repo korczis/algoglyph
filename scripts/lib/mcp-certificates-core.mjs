@@ -1144,6 +1144,69 @@ export function certifyCpr(req, ans) {
   return { ok: reasons.length === 0, reasons };
 }
 
+/** Up to 16 lines of a row, some missing and all a little off, among up to 26 others, some of them beside a line of the row; one raster at most, sometimes the row's own; some rows bend. */
+export function randomEvenLines(seed) {
+  const r = rng(seed), any = (n) => Math.floor(r() * n), tolerance = 1 + any(4000), d = Math.round(tolerance * (6 + 40 * r())), low = any(2e8) - 1e8;
+  const near = () => Math.round(1.1 * tolerance * (2 * r() - 1) * r()), count = any(17);
+  // one row in three bends: from some line on its spacing is another by up to a tolerance, and a fit can lose it whole
+  const turn = r() < 0.33 ? any(count) : count, bend = any(2 * tolerance + 1) - tolerance;
+  const row = Array.from({ length: count }, (_, k) => low + k * d + Math.max(0, k - turn) * bend + near()).filter(() => r() < 0.9);
+  const others = Array.from({ length: any(27) }, () => low + Math.round(d * (count + 2) * 1.3 * r()));
+  for (let k = any(6); k > 0 && row.length; k--) others.push(row[any(row.length)] + any(2 * tolerance) - tolerance);
+  const rasters = [[], [4 * tolerance + any(20 * tolerance)], [Math.max(4 * tolerance, d)]][r() < 0.15 ? 2 : any(2)];
+  return { lines: [...new Set([...row, ...others])].sort((a, b) => a - b).slice(0, 42), tolerance, rasters };
+}
+
+/**
+ * The search again in other words: the spacing of a straight line is the mean of every two lines' own, weighted by the
+ * steps between them squared, and the lines are sorted by how far they are from their places, so that the first on each
+ * place takes it. Certifies algoglyph.evenly-spaced-lines.
+ */
+export function certifyEvenLines({ lines: xs, tolerance: tol, rasters }, ans) {
+  const reasons = [], n = xs.length, rest = (x, d) => ((x % d) + d) % d;
+  const whole = (p, q) => Number((2n * p + q - (((2n * p + q) % (2n * q)) + 2n * q) % (2n * q)) / (2n * q));
+  const least = (d) => (d < 20 * tol ? Math.max(7, 5 + Math.ceil(n / 6)) : Math.max(5, 4 + Math.ceil(n / 6)));
+  const taken = (start, d, t, all = xs) => {
+    const on = all.map((x) => ({ x, k: Math.floor((x - start + t) / d), off: Math.abs(rest(x - start + t, d) - t) })).filter((m) => m.off <= t).sort((a, b) => a.off - b.off || a.x - b.x);
+    const places = new Map();
+    for (const m of on) if (!places.has(m.k)) places.set(m.k, m.x);
+    return [...places].sort((a, b) => a[0] - b[0]);
+  };
+  const dense = (m) => 5 * m.length >= 4 * (m.at(-1)[0] - m[0][0] + 1);
+  const row = (start, d, t) => {
+    let m = taken(start, d, t);
+    while (m.length > 4 && !dense(m)) m = m[1][1] - m[0][1] > m.at(-1)[1] - m.at(-2)[1] ? m.slice(1) : m.slice(0, -1);
+    return m;
+  };
+  const line = (m) => {
+    if (m.length < 5) return null;
+    let up = 0n, down = 0n, sx = 0n, sk = 0n;
+    m.forEach(([k, x], i) => { sx += BigInt(x - m[0][1]); sk += BigInt(k - m[0][0]); for (const [l, y] of m.slice(0, i)) { up += BigInt(k - l) * BigInt(x - y); down += BigInt((k - l) ** 2); } });
+    return [m[0][1] + whole(sx * down - sk * up, BigInt(m.length) * down), whole(up, down)];
+  };
+  const steps = [];
+  let best = { spacing: 0, start: 0, at: [] }, places = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 4; j < n; j++) {
+    const within = j - i + 1, floor = Math.max(least(Infinity), best.at.length);
+    for (let m = floor - 1; 4 * m + 4 <= 5 * within && xs[j] - xs[i] >= 9 * tol * m; m++) {
+      const guess = Math.floor((2 * (xs[j] - xs[i]) + m) / (2 * m)), good = new Set([0, ...taken(xs[i], guess, 2 * tol, xs.slice(i, j + 1)).map(([k]) => k)]).size;
+      if (good < floor || 5 * good < 4 * (m + 1)) continue;
+      const first = line(row(xs[i], guess, 2 * tol)), last = first && line(row(...first, tol));
+      if (!last) continue;
+      const spacing = last[1], found = row(...last, tol), at = found.map(([, x]) => x);
+      if (at.length < best.at.length || (at.length === best.at.length && spacing <= best.spacing) || at.length < least(spacing) || !dense(found)) continue;
+      if (rasters.some((r) => at.every((x) => Math.min(rest(x - at[0], r), r - rest(x - at[0], r)) <= tol))) continue;
+      places = found.at(-1)[0] - found[0][0] + 1;
+      steps.push({ from: xs[i], to: xs[j], ...(best = { spacing, start: last[0] + found[0][0] * spacing, at }) });
+    }
+  }
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), told = (s) => [s.from, s.to, s.spacing, s.start, s.at];
+  if (ans.spacing !== best.spacing || ans.start !== best.start || !same(ans.at, best.at)) reasons.push(`${ans.at?.length} lines ${ans.spacing} Hz apart from ${ans.start} on, not ${best.at.length} lines ${best.spacing} Hz apart from ${best.start} on`);
+  if (ans.places !== places) reasons.push(`${ans.places} places, not ${places}`);
+  if (!same(ans.steps?.map(told), steps.map(told))) reasons.push(`${ans.steps?.length} rows on the way, not the ${steps.length} of the search`);
+  return { ok: reasons.length === 0, reasons };
+}
+
 /** 1 to 60 samples through 1 to 8 poles, the cut-off from 0.02 to 0.47 of the rate, either side kept. */
 export function randomButterworth(seed) {
   const r = rng(seed), sample_rate = [8000, 48000, 192000][Math.floor(r() * 3)], loud = 10 ** Math.floor(r() * 4);
@@ -3106,6 +3169,20 @@ export const CERTIFIED = {
       'half the gain': { ...a, sections: a.sections.map((s, i) => (i ? s : { ...s, b0: s.b0 / 2, b1: s.b1 / 2, b2: s.b2 / 2 })) },
       'the last value left out': { ...a, steps: a.steps.slice(0, -1) },
       'the first value a thousand more': { ...a, steps: a.steps.map((s, n) => (n ? s : { ...s, value: s.value + 1000 })) },
+    }),
+  },
+  'algoglyph_evenly-spaced-lines': {
+    gen: randomEvenLines,
+    certify: certifyEvenLines,
+    predict: (req, a) => a.places === (a.at.length ? Math.round((a.at.at(-1) - a.start) / a.spacing) + 1 : 0),
+    mutants: (a, req) => ({
+      ...(a.at.length && { 'every line counted, not every place': ((at) => ({ ...a, at, places: at.length === a.at.length ? a.places + 1 : at.length }))(req.lines.filter((x) => x >= a.at[0] && x <= a.at.at(-1) && Math.abs(x - a.start - a.spacing * Math.round((x - a.start) / a.spacing)) <= req.tolerance)) }),
+      'another start': { ...a, start: a.start + 1 },
+      'one hertz wider': { ...a, spacing: a.spacing + 1 },
+      'one place more': { ...a, places: a.places + 1 },
+      'a step too many': { ...a, steps: [...a.steps, { from: 0, to: 1, spacing: 1, at: [0, 1] }] },
+      'another set of lines': { ...a, at: a.at.length ? a.at.slice(1) : req.lines.length ? req.lines : [0] },
+      ...(a.steps.length && { 'another two lines suggested it': { ...a, steps: a.steps.map((s, k) => (k ? s : { ...s, from: s.from - 1 })) }, 'the last step left out': { ...a, steps: a.steps.slice(0, -1) } }),
     }),
   },
   'algoglyph_rds-block-sync': {

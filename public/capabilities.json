@@ -17957,6 +17957,338 @@
     {
       "catalogue": [],
       "cell": {
+        "contract_digest": "sha256:52b140b6590a3c2a13d667cdca4ec0fe14f1d9683b688c2f771dba09990ffd63",
+        "origin": {
+          "check": true,
+          "digest": "sha256:589fdf59e6f533a546bcfbea38158b4c73b66f4f2a3db30a4d2e2951f8b605d6",
+          "entry": "evenly-spaced-lines",
+          "kind": "rhai",
+          "package": "evenly-spaced-lines",
+          "path": "algorithms/evenly-spaced-lines/algorithm.rhai"
+        },
+        "params": [
+          {
+            "default": [
+              149995300,
+              150002700,
+              150098800,
+              150190200,
+              150286300,
+              150384800,
+              150440800,
+              150480900,
+              150565400,
+              150577000,
+              150673000,
+              150681000
+            ],
+            "help": "where the lines stand, whole hertz within ±1e10, lowest first, at most 42",
+            "label": "Lines",
+            "max_items": 42,
+            "path": "lines",
+            "type": "json"
+          },
+          {
+            "default": [
+              12500,
+              25000,
+              100000
+            ],
+            "help": "spacings of channels, which make no row, whole hertz, each at least four tolerances",
+            "label": "Rasters",
+            "max_items": 8,
+            "path": "rasters",
+            "type": "json"
+          },
+          {
+            "default": 2930,
+            "help": "how far a line may stand from its place, whole hertz, 1 to 1e6",
+            "label": "Tolerance",
+            "max": 1000000,
+            "min": 1,
+            "path": "tolerance",
+            "type": "integer"
+          }
+        ],
+        "views": [
+          {
+            "keys": [
+              "places",
+              "spacing",
+              "start"
+            ],
+            "kind": "readouts"
+          },
+          {
+            "key": "at",
+            "kind": "chart"
+          },
+          {
+            "columns": [
+              "from",
+              "spacing",
+              "start",
+              "to"
+            ],
+            "key": "steps",
+            "kind": "table"
+          }
+        ]
+      },
+      "contract_version": 1,
+      "error_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal, the same on every transport: a stable class, a stable reason, the field at fault.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "message"
+        ],
+        "title": "ContractError",
+        "type": "object"
+      },
+      "errors": [
+        {
+          "code": "invalid_input",
+          "reason": "malformed_request"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "wrong_type"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "missing_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "unknown_field"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "out_of_range"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "not_an_option"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "refused_by_algorithm"
+        },
+        {
+          "code": "invalid_input",
+          "reason": "script_error"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "request_too_large"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "too_many_items"
+        },
+        {
+          "code": "limit_exceeded",
+          "reason": "operation_limit"
+        },
+        {
+          "code": "unsupported_version",
+          "reason": "unsupported_version"
+        }
+      ],
+      "examples": [
+        {
+          "input": {
+            "lines": [
+              149995300,
+              150002700,
+              150098800,
+              150190200,
+              150286300,
+              150384800,
+              150440800,
+              150480900,
+              150565400,
+              150577000,
+              150673000,
+              150681000
+            ],
+            "rasters": [
+              12500,
+              25000,
+              100000
+            ],
+            "tolerance": 2930
+          },
+          "name": "reference"
+        },
+        {
+          "input": {
+            "lines": [
+              150000000,
+              150100000,
+              150200000,
+              150300000,
+              150400000,
+              150500000
+            ],
+            "rasters": [
+              12500
+            ],
+            "tolerance": 2930
+          },
+          "name": "channels"
+        },
+        {
+          "input": {
+            "lines": [
+              0,
+              96000,
+              192000,
+              288000
+            ],
+            "rasters": [
+              25000
+            ],
+            "tolerance": 3000
+          },
+          "name": "four"
+        }
+      ],
+      "id": "algoglyph.evenly-spaced-lines",
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "lines": {
+            "description": "where the lines stand, whole hertz within ±1e10, lowest first, at most 42",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 42,
+            "type": "array"
+          },
+          "rasters": {
+            "description": "spacings of channels, which make no row, whole hertz, each at least four tolerances",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 8,
+            "type": "array"
+          },
+          "tolerance": {
+            "description": "how far a line may stand from its place, whole hertz, 1 to 1e6",
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "rasters",
+          "tolerance"
+        ],
+        "title": "Evenly spaced lines request",
+        "type": "object"
+      },
+      "limits": {
+        "max_items": 65536,
+        "max_operations": 200000000,
+        "max_request_bytes": 1048576
+      },
+      "output_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "at": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "places": {
+            "type": "integer"
+          },
+          "spacing": {
+            "type": "integer"
+          },
+          "start": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "properties": {
+                "at": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "from": {
+                  "type": "integer"
+                },
+                "spacing": {
+                  "type": "integer"
+                },
+                "start": {
+                  "type": "integer"
+                },
+                "to": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "at",
+                "from",
+                "spacing",
+                "start",
+                "to"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "at",
+          "places",
+          "spacing",
+          "start",
+          "steps"
+        ],
+        "title": "Evenly spaced lines result",
+        "type": "object"
+      },
+      "rules": {
+        "bounds": "a run that takes more operations than max_operations is refused as operation_limit",
+        "contract": "the input schema is inferred from the package's example; a request is checked against it before the script runs",
+        "determinism": "no clock, no randomness, no modules and no I/O: the same request gives the same result",
+        "fields": "every field of the example is required and no other field is read, except contract_version",
+        "integers": "an integer field takes an integer; a number field takes an integer or a fraction and the script reads a fraction"
+      },
+      "summary": "The fullest row of evenly spaced lines the search finds among the lines of a spectrum, or none.",
+      "title": "Evenly spaced lines"
+    },
+    {
+      "catalogue": [],
+      "cell": {
         "contract_digest": "sha256:77b5ed787f5d9daff5c4cd9816d27c21c4fdc7f0210cfb8ca5bf58765e39e2a3",
         "origin": {
           "check": true,

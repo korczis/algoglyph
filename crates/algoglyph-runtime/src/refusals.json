@@ -300,6 +300,24 @@
    ]
   }
  },
+ "evenly-spaced-lines": {
+  "fields": {
+   "lines": "lines-in-order",
+   "tolerance": "tolerance-in-hertz",
+   "rasters": "rasters-four-tolerances-wide"
+  },
+  "throws": {
+   "lines must be at most 42 whole numbers within ±1e10, lowest first, no two alike and none of them -0": [
+    "lines-in-order"
+   ],
+   "tolerance must be a whole number from 1 to 1e6": [
+    "tolerance-in-hertz"
+   ],
+   "rasters must be at most 8 whole numbers, each at least four tolerances and at most 1e10": [
+    "rasters-four-tolerances-wide"
+   ]
+  }
+ },
  "farrow-interpolator": {
   "fields": {
    "samples": "signal-to-delay",

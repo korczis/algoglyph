@@ -47,6 +47,7 @@ import * as m_dynamic_range_compressor from './dynamic-range-compressor.mjs';
 import * as m_dynamic_time_warping from './dynamic-time-warping.mjs';
 import * as m_euclid_gcd from './euclid-gcd.mjs';
 import * as m_euler_tour from './euler-tour.mjs';
+import * as m_evenly_spaced_lines from './evenly-spaced-lines.mjs';
 import * as m_exchange_sort from './exchange-sort.mjs';
 import * as m_farrow_interpolator from './farrow-interpolator.mjs';
 import * as m_fibonacci_sphere from './fibonacci-sphere.mjs';
@@ -179,6 +180,7 @@ export const MODULES = {
   'dynamic-time-warping.mjs': m_dynamic_time_warping,
   'euclid-gcd.mjs': m_euclid_gcd,
   'euler-tour.mjs': m_euler_tour,
+  'evenly-spaced-lines.mjs': m_evenly_spaced_lines,
   'exchange-sort.mjs': m_exchange_sort,
   'farrow-interpolator.mjs': m_farrow_interpolator,
   'fibonacci-sphere.mjs': m_fibonacci_sphere,
