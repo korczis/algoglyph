@@ -89,14 +89,14 @@ export function folderTools(folders, capabilities, declared = new Map()) {
   return { tools, errors };
 }
 
-/** The reasons file: `<folder>: <reason>` per line; `#` starts a comment. */
+/** The reasons file: `<folder>: <reason>` per line (a tool's file names capabilities); `#` starts a comment. */
 export function parseReasons(text) {
   const reasons = new Map();
   const errors = [];
   text.split('\n').forEach((raw, i) => {
     const line = raw.trim();
     if (!line || line.startsWith('#')) return;
-    const m = /^([a-z0-9][a-z0-9-]*):\s+(\S.*)$/.exec(line);
+    const m = /^([a-z0-9][a-z0-9.-]*):\s+(\S.*)$/.exec(line);
     if (!m) errors.push(`line ${i + 1}: not "<folder>: <reason>": ${line}`);
     else if (reasons.has(m[1])) errors.push(`line ${i + 1}: ${m[1]} has a second reason`);
     else reasons.set(m[1], m[2]);
@@ -129,6 +129,27 @@ export function judgeFolders(folders, tools, reasons) {
   const stale = [...reasons.keys()].flatMap((f) => !known.has(f) ? [{ folder: f, why: `algorithms/${f}/ does not exist` }]
     : covered.includes(f) ? [{ folder: f, why: `it has a tool now (${tools.get(f).map((t) => t.id).join(', ')})` }] : []);
   return { covered, uncovered, missing, stale };
+}
+
+/**
+ * What is wrong with the tools' side of the link: a tool that names an entry the catalogue does not
+ * have, a tool that names none and has no written reason, and a reason that no longer applies.
+ * @param {object[]} capabilities the registry
+ * @param {Set<string>} entries the ids of the catalogue
+ * @param {Map<string, string>} reasons capability -> why it belongs to no entry
+ */
+export function judgeTools(capabilities, entries, reasons) {
+  const out = [];
+  const served = new Map(capabilities.map((c) => [c.id, toolTargets(c).map((t) => t.id)]));
+  for (const [id, of] of served) {
+    for (const e of of) if (!entries.has(e)) out.push(`${id} names the entry ${e}, which the catalogue does not have`);
+    if (!of.length && !reasons.has(id)) out.push(`${id} names no catalogue entry and has no reason`);
+  }
+  for (const id of reasons.keys()) {
+    if (!served.has(id)) out.push(`stale reason for ${id}: it is not served`);
+    else if (served.get(id).length) out.push(`stale reason for ${id}: it names ${served.get(id).join(', ')} now`);
+  }
+  return out;
 }
 
 /** The columns whose gaps exceed their ceiling. */

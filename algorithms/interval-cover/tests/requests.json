@@ -1,5 +1,9 @@
 {
-  "requests": [],
+  "requests": [
+    {"id":"window-of-no-length","input":{"lo":5,"hi":5,"intervals":[[0,9]]},"refused":"the window [5, 5] is empty: lo must be less than hi"},
+    {"id":"interval-of-one-number","input":{"lo":0,"hi":10,"intervals":[[0,4],[5]]},"refused":"an interval is [a, b], two integers"},
+    {"id":"interval-that-ends-first","input":{"lo":0,"hi":10,"intervals":[[0,4],[7,3]]},"refused":"the interval [7, 3] ends before it starts"}
+  ],
   "lies": [
     {"id":"covered-by-no-interval","input":{"lo":3,"hi":4,"intervals":[]},"set":{"/covered":true}},
     {"id":"first-covered-by-no-interval","input":{"lo":3,"hi":4,"intervals":[]},"set":{"/first_covered":0}},

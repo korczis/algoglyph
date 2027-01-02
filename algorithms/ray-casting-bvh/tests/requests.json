@@ -1,5 +1,7 @@
 {
   "requests": [
+    {"id":"half-a-ray","input":{"leaf":1,"rays":[[1,1,0]],"split":"median","triangles":[[0,0,3,6,0,3,0,6,3]]},"refused":"a ray is 6 whole numbers"},
+    {"id":"ray-from-out-of-reach","input":{"leaf":1,"rays":[[101,1,0,0,0,1]],"split":"median","triangles":[[0,0,3,6,0,3,0,6,3]]},"refused":"a coordinate is a whole number of at most 100 in size"},
     {"id":"no-triangle","input":{"leaf":1,"rays":[],"split":"median","triangles":[]},"refused":"at least one triangle"},
     {"id":"two-corners","input":{"leaf":1,"rays":[],"split":"median","triangles":[[0,0,0,1,0,0]]},"refused":"a triangle is 9 whole numbers"},
     {"id":"corner-out-of-reach","input":{"leaf":1,"rays":[],"split":"median","triangles":[[0,0,101,1,0,0,0,1,0]]},"refused":"a coordinate is a whole number of at most 100 in size"},

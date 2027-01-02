@@ -69,7 +69,8 @@ const entries = [
 ];
 const capabilities = [
   { id: 'algoglyph.foo', catalogue: [], cell: { origin: { kind: 'rhai', entry: 'foo', path: 'algorithms/foo/algorithm.rhai' } } },
-  { id: 'algoglyph.graph.bar' },
+  { id: 'algoglyph.graph.bar', catalogue: ['bar'] },
+  { id: 'algoglyph.other.bar' },
   { id: 'algoglyph.extra.bar' },
   { id: 'algoglyph.x.y', catalogue: ['baz', 'nobody'] },
 ];
@@ -217,8 +218,10 @@ describe('the pieces of the derivation', () => {
     const m = toolsByEntry(capabilities, entries);
     expect(m.get('foo')).toEqual([{ name: 'algoglyph_foo', why: expect.stringContaining('names the entry foo') }]);
     expect(m.get('baz')?.[0].why).toContain('capabilities.json lists baz');
-    expect(m.get('bar')?.map((t) => t.why)).toEqual([expect.stringContaining('capability id algoglyph.graph.bar'),
-      expect.stringContaining('capability id algoglyph.extra.bar')]);
+    expect(m.get('bar')?.map((t) => t.why)).toEqual([expect.stringContaining('catalogue of algoglyph.graph.bar'),
+      expect.stringContaining('the catalogue entry names algoglyph.extra.bar')]);
+    // algoglyph.other.bar only has the name of the entry
+    expect(m.get('bar')?.map((t) => t.name)).not.toContain('algoglyph_other_bar');
     expect(m.has('nobody')).toBe(false);
   });
 
