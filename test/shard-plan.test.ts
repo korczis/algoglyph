@@ -12,13 +12,14 @@ import { deal, placeSolo, unmeasured } from '../scripts/lib/shard-plan.mjs';
 const passes = ['dark 390px', 'dark 1440px', 'light 390px', 'light 1440px'];
 const source = readFileSync('scripts/audit-ui.mjs', 'utf8');
 const solo = JSON.parse((/^const SOLO = (\[[^\]]*\]);/m.exec(source)?.[1] ?? '[]').replaceAll("'", '"')) as string[];
-const seconds = parse(readFileSync('config/budgets.yaml', 'utf8')).browser.solo_s as Record<string, number[]>;
+const browser = parse(readFileSync('config/budgets.yaml', 'utf8')).browser as { solo_s: Record<string, number[]>; dealt_s: number; cases_s: number; slow: number };
+const seconds = browser.solo_s;
 
 describe('deal', () => {
   it('gives every contracted algorithm to exactly one part, in parts of about one size', () => {
     const ids: string[] = contractSample();
     expect(ids.length).toBeGreaterThan(0);
-    for (const n of [1, 4, 8]) {
+    for (const n of [1, 4, 8, 12]) {
       const parts = Array.from({ length: n }, (_, i) => deal(ids, i + 1, n));
       expect(parts.flat().sort()).toEqual([...ids].sort());
       expect(Math.max(...parts.map((p) => p.length)) - Math.min(...parts.map((p) => p.length))).toBeLessThanOrEqual(1);
@@ -49,7 +50,7 @@ describe('placeSolo', () => {
 
   it('keeps the parts within one unit of each other (heaviest first to the lightest part)', () => {
     const heaviest = Math.max(...solo.flatMap((s) => seconds[s]));
-    for (const n of [2, 4, 8]) {
+    for (const n of [2, 4, 8, 12]) {
       const { load } = placeSolo({ passes, sections: solo, seconds, n });
       expect(Math.max(...load) - Math.min(...load)).toBeLessThanOrEqual(heaviest);
     }
@@ -64,6 +65,27 @@ describe('placeSolo', () => {
   it('puts everything in the one part of an unsharded run', () => {
     const { part } = placeSolo({ passes, sections: solo, seconds, n: 1 });
     expect(new Set(part.values())).toEqual(new Set([0]));
+  });
+});
+
+describe('the parts CI runs', () => {
+  interface Job { 'timeout-minutes': number; strategy: { matrix: { shard: string } }; steps: { name?: string; if?: string }[] }
+  const job = parse(readFileSync('.github/workflows/ci.yml', 'utf8')).jobs.browser as Job;
+  const parts = JSON.parse(/'(\[1, 2[^']*\])'/.exec(job.strategy.matrix.shard)?.[1] ?? '[]') as number[];
+  /** Minutes of each of `n` parts on the slowest runner seen, the last part's own step included. */
+  const minutes = (n: number) => placeSolo({ passes, sections: solo, seconds, n }).load
+    .map((s: number, i: number) => ((s + browser.dealt_s / n + (i === n - 1 ? browser.cases_s : 0)) * browser.slow) / 60);
+
+  it('leave a slow runner a tenth of the job\'s time', () => {
+    expect(parts).toEqual(parts.map((_, i) => i + 1));
+    expect(Math.max(...minutes(parts.length))).toBeLessThan(0.9 * job['timeout-minutes']);
+    expect(Math.max(...minutes(8)), 'eight parts, which were cut').toBeGreaterThan(0.9 * job['timeout-minutes']);
+  });
+
+  it('run the reference cases in the last part, away from the longest section', () => {
+    const cases = job.steps.filter((s) => /^Reference cases/.test(s.name ?? ''));
+    expect(cases.map((s) => s.if)).toEqual(['matrix.shard == strategy.job-total']);
+    expect(placeSolo({ passes, sections: solo, seconds, n: parts.length }).part.get('dark 1440px|ide')).toBe(0);
   });
 });
 
