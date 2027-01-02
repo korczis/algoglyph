@@ -312,6 +312,17 @@ Gillham's code and the zones of a position report promise, and says what it does
 keyed transmitters on the air with `synth::Keyers` and receives the band with
 `burst::BurstReceiver`, which finds each burst by a short FFT against every bin's own noise, mixes
 its carrier to zero from two frames before, and cuts the amplitude halfway between its two levels.
+The noise known under a sender at most doubles in a second, so one that stays is not soon taken for
+noise, unless the noise about it is judged risen. That is so, as after a quiet start of the stream, when
+most bins of a neighbourhood stand over their noise and none out of the rest, the middle of the band
+apart: the noise is then learnt anew, within 0.2 s (`burst::SETTLED_S`) where two of three frames of that time show it,
+and a bin in it, a weak carrier's too, rises at once to the level about it and no higher. Where no two
+frames after one another show it, it is not learnt anew. Frames that are silent, or in which someone is heard
+there, count as neither, and their time comes on top. A sender on three quarters of the time is received from its second burst at the
+latest; what the rise itself is taken for begins within the first 0.06 s. What the edges of a strong sender lift is told from noise, because
+it comes at a few moments of a frame, and is not learnt. A steady signal as flat as noise over 90 kHz or more is not
+told from it, and is taken for noise, one 170 kHz wide after 50 ms. `proofs/burst-centre/` proves, of a model in whole
+numbers, which bins open a burst, when the noise is learnt anew and what is then written.
 How far a bin must stand out is the caller's (`opens_db`), and `watch_hz` gives back what the
 receiver saw at one frequency: its level and the level that opens it frame by frame, and the envelope.
 It gives pulses and gaps, never what they mean: that is the caller's (waveglass reads them by its

@@ -1,27 +1,56 @@
-# An independent reading of proof.lean (rule project.lean-proofs-are-reviewed). WEAK: a change to the
-# proof has to strengthen it and have it read again.
-proof: 23cb9e735fd272f6d2f15796449df6fa0d3f74ad30b36cac039fed5b01c609f6
+# An independent reading of proof.lean (rule project.lean-proofs-are-reviewed).
+proof: 0e695247da458ba3bf33898a01b1da020c3004c6272b9ae77af74dc6d3fbeaae
 author: anthropic/claude-opus-5-6
 reviewer: openai/gpt-6.3-astra
-reviewed: '2026-12-29'
-verdict: WEAK
+reviewed: '2027-01-02'
+verdict: STRONG
 says: >-
-  In whole numbers, one bin that keeps its magnitude explains no power, one keyed on from nothing
-  explains its whole power, and no bin explains more than stands there.
+  In whole numbers: what stands still in the middle of the band hides no burst, however strong it is, and what
+  is keyed there hides at most its own splatter. Every place newly opened is over its threshold, over the
+  splatter of the strongest and apart from all others. Noise that rose is learnt anew at the latest
+  when three times as many frames as it is watched for have said that it rose or that it did not, if two thirds of
+  those say it rose, while a bin under a sender
+  that stands out in every frame is never raised that way. The readings before this one called the proof WEAK,
+  because the bins, the choice of places, the learning and the deadline were missing or said too broadly.
 open:
   - point: >-
-      The receiver takes the greatest movement of five centre bins, which need not be the bin with the most power; the model has one bin.
+      `keyed_on_blocks_find` reckons what the middle explains from its magnitudes, but takes the band beside them
+      as it is given, even one without a middle.
     why: >-
-      True, and the header does not say it.
+      True of the statement. It holds for any band, so also for the one those magnitudes belong to; the runs
+      below it use that one (`Band.around`). That the receiver searches such a band is not stated.
   - point: >-
-      The receiver lets a swing go after a quiet time; the model keeps the greatest one for ever.
+      `settle_none_iff` and `alternating_no_reset` hold for a counter of any number, and the receiver has counters
+      only for its neighbourhoods.
     why: >-
-      True. The header names the holding time as not proved, not that the value changes.
+      True. For the numbers of neighbourhoods they say what they should. The others are numbers of the model
+      alone: whether some neighbourhood is sure, and what is written, is asked of neighbourhoods only.
   - point: >-
-      What find does with the explained power, the threshold, the choice of the strongest bin and the capacity, is not modelled, so that a steady centre hides no burst is shown of one inequality alone.
+      `Rule` allows what the receiver never has: no distance between neighbourhoods, one with no bin outside the
+      middle, and then a median of nothing, which is 0.
     why: >-
-      True. The receiver's tests hold it on whole signals; a proof of the choice of bins is owed with the next change.
+      True, and the header says only that the fields are independent. The receiver spaces them by at least one
+      bin, and each reaches at least 19 bins to one side, of which the middle takes at most five.
   - point: >-
-      keyed_in_full takes the power as given: after 0, 5, 0 it explains 25 where nothing is left.
+      `sender_at_most_doubles` takes it as given that slow growth doubles at most in a second. In the 32-bit
+      numbers of the receiver it is 2.0001 at 512 kS/s, so "twofold" in the header is too strong by that much.
     why: >-
-      True of the statement; no_more_than_there bounds it by the power that is there.
+      True; reckoned again it is 2.0001 there and 2.0002 at 250 kS/s and 1 MS/s, the rounding of the factor of
+      one frame raised to some thousand frames. Where the header, the receiver or the pages say
+      twofold, that is but for this rounding. The receiver's test allows 2.02. A bound with the rounding in it is not
+      proved.
+  - point: >-
+      Whether what lifts a neighbourhood is a sender's splatter is given to the model for each frame.
+    why: >-
+      True, and the header says so. The theorems hold whatever is given. How well the receiver tells it, by the
+      phase from bin to bin, is measured on whole signals and not proved.
+  - point: >-
+      The sixteen frames before anything may open, and the watched level and its threshold, are not modelled.
+    why: >-
+      True, and the header says so. That a place opens only over the threshold is proved of the bin that opens.
+      The strip on the page shows the bins about one frequency, and a place opened elsewhere need not show there:
+      the page said it too broadly and now says it, and a test holds the reviewer's case.
+  - point: >-
+      That noise is learnt anew need not raise it: with any rounding of the means the level could be nothing.
+    why: >-
+      True of the model, where `mean` is any function. Proved is that each bin has at least the level reckoned.
