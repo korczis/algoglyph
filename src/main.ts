@@ -919,7 +919,9 @@ Alpine.data('app', () => ({
   /** The search that is on the page: the top bar's, which a phone opens. */
   openSearch() {
     this.searching = true;
-    this.$nextTick(() => document.getElementById('topbar-search')?.focus());
+    // at once, or the keys typed right after "/" are still the page's: a phone hides the form until Alpine redraws it
+    document.getElementById('bar-search')?.classList.remove('max-md:hidden');
+    document.getElementById('topbar-search')?.focus();
   },
   onSearch() {
     this.limit = PAGE;
