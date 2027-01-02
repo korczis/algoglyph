@@ -14,11 +14,11 @@ manifest = true
 rhai = true
 lean = true
 proof_review = true
-cases = false
-contract = false
-case_theorems = false
-i18n = false
-plate = false
+cases = true
+contract = true
+case_theorems = true
+i18n = true
+plate = true
 rust = false
 tests = true
 benches = true
@@ -33,8 +33,8 @@ tool = "algoglyph_adsb-cpr"
 contract_version = 1
 kind = "rhai"
 source = "algorithms/adsb-cpr/algorithm.rhai"
-digest = "sha256:861a1a3a495ec60a2b3aeb320e6e820efe53c7fa2a47649baf108ae38591bc7f"
-contract_digest = "sha256:dc744e05fd1e8fdfbc8ec658bb95c963186982eaf4c4452c7579c2930656d9e3"
+digest = "sha256:3731ef48bfd841ab79d93023371bee6b667d281b17cf907cf7a2aa9b13bae413"
+contract_digest = "sha256:d699deb32b6c377506b4590554cadb683582586e929d21d0d272817e3ad499c9"
 check = true
 
 [[capability.params]]
@@ -69,3 +69,8 @@ kind = "chart"
 [[capability.views]]
 key = "longitude_zones"
 kind = "chart"
+
+[[capability.views]]
+columns = ["even", "even_at", "even_zone", "index", "odd", "odd_at", "odd_zone", "of", "zones"]
+key = "steps"
+kind = "table"

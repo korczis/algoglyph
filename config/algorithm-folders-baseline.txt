@@ -5,7 +5,6 @@ adaptiveshiverssort
 additive-congruential
 additive-gibbs
 address-calculation-sort
-adsb-cpr
 aks-sorting-network
 american-flag-sort
 anti-entropy

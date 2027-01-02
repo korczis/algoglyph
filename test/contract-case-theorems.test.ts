@@ -54,5 +54,10 @@ describe('case theorem statements', () => {
     ]);
     expect(text).toContain('theorem case_touching : answers (0) (10) (pairs [[5, 10], [0, 5]]) = [false, true] := by decide');
     expect(text).toContain('theorem case_nothing_yet : answers (3) (4) (pairs []) = [] := by decide');
+    expect(text).toContain('proved by the model\'s own correctness theorem.');
+    // a package whose cases stand on something else says on what
+    const own = caseTheoremsSource('interval-cover', { ...ct, grounds: 'The kernel computes both sides.' }, []);
+    expect(own).toContain('never edited.\nThe kernel computes both sides.\n');
+    expect(own).not.toContain('correctness theorem');
   });
 });

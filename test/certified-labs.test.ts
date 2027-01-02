@@ -221,7 +221,7 @@ describe('the published data', () => {
     const inLab = new Set(labs.map((l) => l.tool));
     expect(withoutLab).toEqual(Object.keys(CERTIFIED).filter((id) => !inLab.has(id)).sort());
     expect(withoutLab).toEqual([
-      'algoglyph_alias-method', 'algoglyph_allpass-filter', 'algoglyph_allpass-phaser', 'algoglyph_am-envelope-detector', 'algoglyph_bilinear-transform', 'algoglyph_bin-packing', 'algoglyph_butterworth-filter', 'algoglyph_chebyshev-filter', 'algoglyph_cic-decimator', 'algoglyph_comb-filter', 'algoglyph_dag-path-labels', 'algoglyph_damerau-levenshtein',
+      'algoglyph_adsb-cpr', 'algoglyph_alias-method', 'algoglyph_allpass-filter', 'algoglyph_allpass-phaser', 'algoglyph_am-envelope-detector', 'algoglyph_bilinear-transform', 'algoglyph_bin-packing', 'algoglyph_butterworth-filter', 'algoglyph_chebyshev-filter', 'algoglyph_cic-decimator', 'algoglyph_comb-filter', 'algoglyph_dag-path-labels', 'algoglyph_damerau-levenshtein',
       'algoglyph_de-emphasis', 'algoglyph_digital-pll', 'algoglyph_direct-digital-synthesis', 'algoglyph_direction-optimizing-bfs', 'algoglyph_dominator-tree',
       'algoglyph_dynamic-range-compressor', 'algoglyph_dynamic-time-warping', 'algoglyph_farrow-interpolator', 'algoglyph_flanger-chorus', 'algoglyph_floyd-rivest-selection',
       'algoglyph_gibbs-sampling', 'algoglyph_goertzel-algorithm', 'algoglyph_graph_astar', 'algoglyph_halfband-decimation', 'algoglyph_importance-sampling', 'algoglyph_introselect',

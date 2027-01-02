@@ -29,10 +29,17 @@ struct Track {
     surface: [Option<(Cpr, f64)>; 2],
 }
 
+/// Whether `to` is at most `limit` seconds after `from`, both rounded to whole microseconds: a difference
+/// of binary fractions makes 16.1 s less 6.1 s more than ten.
+fn within(from: f64, to: f64, limit: f64) -> bool {
+    let micros = |s: f64| (s * 1e6).round();
+    micros(to) - micros(from) <= micros(limit)
+}
+
 /// The even and the odd report, when both are there and at most [`PAIRING_S`] apart.
 fn paired(reports: &[Option<(Cpr, f64)>; 2]) -> Option<(Cpr, Cpr)> {
     let [(even, te), (odd, to)] = [reports[0]?, reports[1]?];
-    ((te - to).abs() <= PAIRING_S).then_some((even, odd))
+    within(te.min(to), te.max(to), PAIRING_S).then_some((even, odd))
 }
 
 /// The angle between two places, seen from the middle of the Earth, degrees.
@@ -99,14 +106,14 @@ impl Tracker {
     /// Whether this address proved itself within [`KNOWN_S`] before `at`. A reply does not count: it
     /// was believed for being known, and would keep itself known for ever.
     pub fn proven(&self, icao: u32, at: f64) -> bool {
-        self.tracks.iter().any(|t| t.icao == icao && at - t.proven <= KNOWN_S)
+        self.tracks.iter().any(|t| t.icao == icao && within(t.proven, at, KNOWN_S))
     }
 
     /// Whether a frame that says this address in the clear came whole within [`KNOWN_S`] before `at`,
     /// from the aircraft itself or from a ground station that tells of it. Neither a repaired frame
     /// nor a reply counts.
     pub fn whole(&self, icao: u32, at: f64) -> bool {
-        self.tracks.iter().any(|t| t.icao == icao && at - t.whole <= KNOWN_S)
+        self.tracks.iter().any(|t| t.icao == icao && within(t.whole, at, KNOWN_S))
     }
 
     /// Take a message received `at` seconds, a clock that never runs back; the position it
@@ -198,6 +205,26 @@ mod tests {
         }
         assert!(!t.knows(1) && !t.knows(even.icao) && t.knows(100));
         assert_eq!(t.tracks.len(), AIRCRAFT);
+    }
+
+    #[test]
+    fn a_time_limit_is_kept_to_the_microsecond() {
+        let (even, odd) = (read("8D40621D58C382D690C8AC2863A7"), read("8D40621D58C386435CC412692AD6"));
+        for tenths in 0..1000 {
+            let from = f64::from(tenths) / 10.0;
+            let to = |tenths_later: i32| f64::from(tenths + tenths_later) / 10.0;
+            let pair = |at| {
+                let mut t = Tracker::new();
+                t.take(&odd, from);
+                t.take(&even, at)
+            };
+            assert!(pair(to(100)).is_some(), "{from}");
+            assert_eq!(pair(to(100) + 1e-6), None, "{from}");
+            let mut t = Tracker::new();
+            t.take(&odd, from);
+            assert!(t.proven(odd.icao, to(600)) && t.whole(odd.icao, to(600)), "{from}");
+            assert!(!t.proven(odd.icao, to(600) + 1e-6) && !t.whole(odd.icao, to(600) + 1e-6), "{from}");
+        }
     }
 
     /// The published pair from the ground, near Amsterdam, and the position of its odd half.

@@ -2372,3 +2372,10 @@ sources:
     year: 1975
     kind: paper
     url: https://doi.org/10.1145/321879.321880
+  - id: sun-2021-1090-riddle
+    title: 'The 1090 Megahertz Riddle: A Guide to Decoding Mode S and ADS-B Signals (second edition)'
+    author: Junzi Sun
+    publisher: TU Delft OPEN
+    year: 2021
+    kind: book
+    url: https://doi.org/10.34641/mg.11

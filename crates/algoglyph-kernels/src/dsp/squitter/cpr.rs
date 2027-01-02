@@ -27,9 +27,14 @@ impl Cpr {
     }
 }
 
-/// A value of 17 bits as a part of its zone.
-fn part(v: u32) -> f64 {
-    f64::from(v) / f64::from(1 << 17)
+/// The parts a zone has: 17 bits.
+const PARTS: i64 = 1 << 17;
+
+/// The angle of `place` parts out of `whole` in a full turn, decided on the whole numbers: what lies at
+/// `from` quarters of the turn or past it counts back from 0.
+fn angle(place: i64, whole: i64, from: i64) -> f64 {
+    let place = if 4 * place >= from * whole { place - whole } else { place };
+    (360 * place) as f64 / whole as f64
 }
 
 /// The number of longitude zones at a latitude, 1 to 59.
@@ -44,20 +49,23 @@ pub fn longitude_zones(lat: f64) -> u32 {
 }
 
 /// The position an even and an odd report give together, at the time of the odd one when
-/// `newest_odd`: latitude and longitude in degrees. `None` where the two lie in latitudes with
-/// different numbers of longitude zones, or at no latitude at all.
+/// `newest_odd`: latitude and longitude in degrees, the longitude from -180 up to but not 180. `None`
+/// where the two lie in latitudes with different numbers of longitude zones, or either at no latitude.
 pub fn position(even: Cpr, odd: Cpr, newest_odd: bool) -> Option<(f64, f64)> {
-    let wrap = |lat: f64| if lat >= 270.0 { lat - 360.0 } else { lat };
-    let (lat, lon) = pair(even, odd, newest_odd, 360.0, wrap)?;
-    Some((lat, if lon >= 180.0 { lon - 360.0 } else { lon }))
+    let (lat, (place, whole)) = pair(even, odd, newest_odd, |place, whole| angle(place, whole, 3))?;
+    Some((lat, angle(place, whole, 2)))
 }
 
 /// The same of two reports from the ground: of the places they fit, the one nearest to `near`,
 /// which may lie some thousand kilometres off.
 pub fn surface_position(even: Cpr, odd: Cpr, newest_odd: bool, near: (f64, f64)) -> Option<(f64, f64)> {
     // the zones cover the north; the south is the same 90 degrees lower
-    let wrap = |lat: f64| if near.0 < lat - 45.0 { lat - 90.0 } else { lat };
-    let (lat, lon) = pair(even, odd, newest_odd, 90.0, wrap)?;
+    let quarter = |place: i64, whole: i64| (90 * place) as f64 / whole as f64;
+    let (lat, (place, whole)) = pair(even, odd, newest_odd, |place, whole| {
+        let lat = quarter(place, whole);
+        if near.0 < lat - 45.0 { lat - 90.0 } else { lat }
+    })?;
+    let lon = quarter(place, whole);
     Some((lat, east(lon + 90.0 * ((near.1 - lon) / 90.0).round())))
 }
 
@@ -67,6 +75,7 @@ pub fn surface_position_near(report: Cpr, near: (f64, f64)) -> Option<(f64, f64)
     let odd = f64::from(u8::from(report.odd));
     // the zone whose place at this part lies nearest
     let nearest = |zone: f64, near: f64, part: f64| zone * ((near / zone - part).round() + part);
+    let part = |v: u32| f64::from(v) / PARTS as f64;
     let lat = nearest(90.0 / (60.0 - odd), near.0, part(report.lat));
     if lat.abs() > 90.0 {
         return None;
@@ -80,26 +89,25 @@ fn east(lon: f64) -> f64 {
     (lon + 180.0).rem_euclid(360.0) - 180.0
 }
 
-/// The position of a pair whose zones divide `turn` degrees: 360 in the air, 90 on the ground. The
-/// longitude lies within 0 .. `turn`; `wrap` brings a latitude from there to Earth.
-fn pair(even: Cpr, odd: Cpr, newest_odd: bool, turn: f64, wrap: impl Fn(f64) -> f64) -> Option<(f64, f64)> {
-    let (le, lo) = (part(even.lat), part(odd.lat));
-    let j = (59.0 * le - 60.0 * lo + 0.5).floor();
-    let lat_even = wrap(turn / 60.0 * (j.rem_euclid(60.0) + le));
-    let lat_odd = wrap(turn / 59.0 * (j.rem_euclid(59.0) + lo));
+/// The position of a pair whose zones divide a turn, the whole one in the air and a quarter on the
+/// ground: the latitude, and the longitude as parts out of a turn. `latitude` makes degrees on Earth of
+/// such parts. None where either latitude lies past a pole: two places beside each other do not.
+fn pair(even: Cpr, odd: Cpr, newest_odd: bool, latitude: impl Fn(i64, i64) -> f64) -> Option<(f64, (i64, i64))> {
+    let index = |n: i64, a: u32, b: u32| ((n - 1) * i64::from(a) - n * i64::from(b) + PARTS / 2).div_euclid(PARTS);
+    let place = |j: i64, n: i64, part: u32| (PARTS * j.rem_euclid(n) + i64::from(part), PARTS * n);
+    let j = index(60, even.lat, odd.lat);
+    let [lat_even, lat_odd] = [place(j, 60, even.lat), place(j, 59, odd.lat)].map(|(p, whole)| latitude(p, whole));
     let zones = longitude_zones(lat_even);
-    if zones != longitude_zones(lat_odd) {
+    if zones != longitude_zones(lat_odd) || lat_even.abs() > 90.0 || lat_odd.abs() > 90.0 {
         return None;
     }
-    let lat = if newest_odd { lat_odd } else { lat_even };
-    if lat.abs() > 90.0 {
-        return None;
-    }
-    let (ge, go) = (part(even.lon), part(odd.lon));
-    let nl = f64::from(zones);
-    let m = (ge * (nl - 1.0) - go * nl + 0.5).floor();
-    let n = (nl - f64::from(u8::from(newest_odd))).max(1.0);
-    Some((lat, turn / n * (m.rem_euclid(n) + if newest_odd { go } else { ge })))
+    let zones = i64::from(zones);
+    let m = index(zones, even.lon, odd.lon);
+    Some(if newest_odd {
+        (lat_odd, place(m, (zones - 1).max(1), odd.lon))
+    } else {
+        (lat_even, place(m, zones, even.lon))
+    })
 }
 
 #[cfg(test)]
@@ -165,6 +173,24 @@ mod tests {
             // zone 30 of 60 begins at 180 degrees
             let [even, odd] = [(false, 0), (true, 1 << 16)].map(|(odd, lat)| Cpr { odd, lat, lon: 0 });
             assert_eq!(position(even, odd, newest_odd), None);
+        }
+    }
+
+    #[test]
+    fn half_a_turn_is_minus_180_and_both_latitudes_lie_on_earth() {
+        // 39 zones: 19 and a half of them are half a turn; 360.0 / 39.0 * 19.5 comes out below 180
+        let [even, odd] = [(false, 21_845, 65_536), (true, 4_005, 0)].map(|(odd, lat, lon)| Cpr { odd, lat, lon });
+        for newest_odd in [false, true] {
+            assert_eq!(position(even, odd, newest_odd).unwrap().1, -180.0);
+        }
+        // the south pole is the last quarter of the turn, for 59 zones too
+        let south = [(false, 0), (true, 1 << 15)].map(|(odd, lat)| Cpr { odd, lat, lon: 0 });
+        assert_eq!(position(south[0], south[1], false), Some((-90.0, 0.0)));
+        assert_eq!(position(south[0], south[1], true), Some((-90.0, 0.0)));
+        // one report past the north pole, the other before it
+        let past = [(false, 200), (true, 98_304 - 100)].map(|(odd, lat)| Cpr { odd, lat, lon: 0 });
+        for newest_odd in [false, true] {
+            assert_eq!(position(past[0], past[1], newest_odd), None);
         }
     }
 

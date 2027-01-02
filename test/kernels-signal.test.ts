@@ -12,7 +12,7 @@ import { Meter, MUL, recordAll } from '../src/engines/signal/trace';
 import { cprDecode, cprEncode, crc24, fields, flip, fromHex, positionFrame, repair, syndrome } from '../src/kernels/signal/_adsb';
 import { amplitude, fft, welch, windowOf } from '../src/kernels/signal/_fft';
 import { addNoise, tones } from '../src/engines/signal/input';
-import { haversine } from '../src/kernels/signal/adsb-cpr';
+import { haversine } from '../algorithms/adsb-cpr/plate/signal';
 import { coefficient, ideal, overshoot, partialSum } from '../src/kernels/signal/additive-gibbs';
 import { design, measuredResponse, roots, type Kind } from '../src/kernels/signal/biquad-filters';
 import { dwt, FILTERS, highpass, idwt } from '../src/kernels/signal/daubechies-dwt';

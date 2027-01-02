@@ -2687,10 +2687,10 @@
     {
       "catalogue": [],
       "cell": {
-        "contract_digest": "sha256:dc744e05fd1e8fdfbc8ec658bb95c963186982eaf4c4452c7579c2930656d9e3",
+        "contract_digest": "sha256:d699deb32b6c377506b4590554cadb683582586e929d21d0d272817e3ad499c9",
         "origin": {
           "check": true,
-          "digest": "sha256:861a1a3a495ec60a2b3aeb320e6e820efe53c7fa2a47649baf108ae38591bc7f",
+          "digest": "sha256:3731ef48bfd841ab79d93023371bee6b667d281b17cf907cf7a2aa9b13bae413",
           "entry": "adsb-cpr",
           "kind": "rhai",
           "package": "adsb-cpr",
@@ -2737,6 +2737,21 @@
           {
             "key": "longitude_zones",
             "kind": "chart"
+          },
+          {
+            "columns": [
+              "even",
+              "even_at",
+              "even_zone",
+              "index",
+              "odd",
+              "odd_at",
+              "odd_zone",
+              "of",
+              "zones"
+            ],
+            "key": "steps",
+            "kind": "table"
           }
         ]
       },
@@ -2835,6 +2850,22 @@
             "odd": "8DABCDEF58A625BF18505D78A744"
           },
           "name": "gillham"
+        },
+        {
+          "input": {
+            "even": "8D40621D58000200010000E424A4",
+            "newest_odd": true,
+            "odd": "8D40621D58000600010000E80F9C"
+          },
+          "name": "no_height"
+        },
+        {
+          "input": {
+            "even": "8DABC12358A103BBBC1C72A88383",
+            "newest_odd": false,
+            "odd": "8DABC12358A106BCE01C727A1F82"
+          },
+          "name": "pole"
         }
       ],
       "id": "algoglyph.adsb-cpr",
@@ -2875,7 +2906,10 @@
             "type": "string"
           },
           "altitude_ft": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "latitude": {
             "type": "number"
@@ -2895,6 +2929,52 @@
             },
             "type": "array"
           },
+          "steps": {
+            "items": {
+              "properties": {
+                "even": {
+                  "type": "integer"
+                },
+                "even_at": {
+                  "type": "number"
+                },
+                "even_zone": {
+                  "type": "integer"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "odd": {
+                  "type": "integer"
+                },
+                "odd_at": {
+                  "type": "number"
+                },
+                "odd_zone": {
+                  "type": "integer"
+                },
+                "of": {
+                  "type": "string"
+                },
+                "zones": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "even",
+                "even_at",
+                "even_zone",
+                "index",
+                "odd",
+                "odd_at",
+                "odd_zone",
+                "of",
+                "zones"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "zones_of_longitude": {
             "type": "integer"
           }
@@ -2906,6 +2986,7 @@
           "latitude_zones",
           "longitude",
           "longitude_zones",
+          "steps",
           "zones_of_longitude"
         ],
         "title": "ADS-B position decoding result",
@@ -55919,7 +56000,7 @@
         "adsb-cpr"
       ],
       "cell": {
-        "contract_digest": "sha256:57ea0995098782bfc70420446e8bcd01879563f60ecc2cfab05d909561a18efd",
+        "contract_digest": "sha256:7528008bc4a6363600acff11bef8f8dd0ec68c58a649e412956035b985f7043b",
         "origin": {
           "crate": "algoglyph-kernels",
           "kind": "rust",
@@ -56610,7 +56691,7 @@
         "position": "a report is paired with the newest of the other parity from the same address at most 10 s older (compact position reporting, global decoding); a report without a pair, or with one across a change of longitude zones, has no position",
         "precision": "latitude and longitude to 1e-5 degrees, about what a report resolves; at_s to 1e-6 s, level_dbfs to 0.1 dB, confidence to 0.01, speed to 0.1 kt, track to 0.1 degrees, altitude to 1 ft. The platform's sine may differ in the last bit between machines, the rounded values do not",
         "signal": "either frames, read as they stand, or aircraft, sent and received: each flies on along a great circle's tangent from where it is at the first sample and sends a position and a velocity about twice a second and its callsign about every five, at times its address decides",
-        "time": "at_s is seconds from the first sample to the frame's first pulse, or the time the request gave"
+        "time": "at_s is seconds from the first sample to the frame's first pulse, or the time the request gave. Times are rounded to a microsecond before a limit is held against the time between two"
       },
       "summary": "Read up to 256 Mode S frames given as hexadecimal, or put up to 16 described aircraft on the air in noise and receive the band: the answer gives each frame's address, callsign, altitude, position from paired even and odd reports, speed, track and climb.",
       "title": "Aircraft on 1090 MHz, received and read (Mode S, ADS-B)"
