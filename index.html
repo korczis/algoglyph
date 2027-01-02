@@ -481,7 +481,7 @@
                     <figcaption class="mb-1 text-xs font-semibold tracking-wide text-body uppercase">You</figcaption>
                     <blockquote x-text="demo.prompt"></blockquote>
                   </figure>
-                  <svg class="w-full h-auto mb-2 rounded-lg bg-gray-950" :view-box.camel="'0 0 ' + demo.grid.width + ' ' + demo.grid.height" role="img" :aria-label="'The grid of the call: ' + demo.readout" data-landing-demo-grid>
+                  <svg class="w-full h-auto mb-2 rounded-lg bg-gray-950" :view-box.camel="'0 0 ' + demo.grid.width + ' ' + demo.grid.height" role="img" :aria-label="'The grid of the call: ' + (home ? told([demo.readout]) : '')" data-landing-demo-grid>
                     <path :d="demo.routes.walls" fill="#6b7280"></path>
                     <path :d="demo.routes.dijkstra" fill="none" stroke="#60a5fa" stroke-width="0.28" stroke-linejoin="round" stroke-linecap="round"></path>
                     <path :d="demo.routes.astar" fill="none" stroke="#fbbf24" stroke-width="0.28" stroke-dasharray="0.5 0.35" stroke-linejoin="round" stroke-linecap="round"></path>
@@ -1306,7 +1306,7 @@
                         </div>
                         <div>
                           <dt class="text-xs font-medium tracking-wide text-body-subtle uppercase">Run</dt>
-                          <dd class="text-body" x-text="'this page’s setup, ' + claimSetup(c)"></dd>
+                          <dd class="text-body" x-text="'this page’s setup, ' + told([claimSetup(c)])"></dd>
                         </div>
                       </dl>
                     </div>
@@ -1441,7 +1441,7 @@
                 </template>
               </div>
             </section>
-            <div x-show="error" x-cloak class="p-4 mt-4 sentence text-red-800 rounded-lg bg-red-50 dark:bg-neutral-secondary-medium dark:text-red-400" role="alert" x-text="'This could not start: ' + error"></div>
+            <div x-show="error" x-cloak class="p-4 mt-4 sentence text-red-800 rounded-lg bg-red-50 dark:bg-neutral-secondary-medium dark:text-red-400" role="alert" x-text="'This could not start: ' + told([error || ''])"></div>
             <div x-show="reducedMotion && paused" x-cloak class="flex items-center p-4 mt-4 sentence text-body-strong border border-gray rounded-lg bg-neutral-secondary-medium" role="status">
               Your system asks for reduced motion, so plates start paused. Press Play or Step to run it.
             </div>
@@ -1470,7 +1470,7 @@
                     <button type="button" @click="showChart(ci, 'table')" :aria-pressed="chartView(c) === 'table'" class="btn-segment">Table</button>
                   </div>
                 </div>
-                <div x-show="chartView(c) === 'chart'" :id="'chart-' + panelOf(c)" data-chart class="w-full h-72 sm:h-80" role="img" :aria-label="c.title + ': ' + c.y.label + ' against ' + c.x.label"></div>
+                <div x-show="chartView(c) === 'chart'" :id="'chart-' + panelOf(c)" data-chart class="w-full h-72 sm:h-80" role="img" :aria-label="told([c.title]) + ': ' + told([c.y.label]) + ' against ' + told([c.x.label])"></div>
                 <div x-show="chartView(c) === 'table'" class="overflow-x-auto max-h-80">
                   <table class="w-full text-sm text-left text-body-subtle">
                     <caption class="sr-only" x-text="c.title"></caption>
@@ -1660,7 +1660,7 @@
                   </div>
                   <div x-show="current.figures.some((f) => f.routed)" class="flex flex-wrap gap-2 mt-5">
                     <template x-for="f in current.figures.filter((x) => x.routed)" :key="'cf' + f.route">
-                      <a :href="f.route" class="btn-soft" x-text="'Fig. ' + f.id + ': ' + f.title"></a>
+                      <a :href="f.route" class="btn-soft" x-text="'Fig. ' + f.id + ': ' + told([f.title])"></a>
                     </template>
                   </div>
                   <div x-show="current.labs.length" class="flex flex-wrap gap-2 mt-5">
@@ -1707,7 +1707,7 @@
                   </template>
                   <template x-if="current.bounds">
                     <section class="mt-6 overflow-x-auto" aria-labelledby="bounds-title">
-                      <h3 id="bounds-title" class="mb-3 text-sm font-semibold tracking-wide text-heading uppercase">Bounds<span x-show="current.bounds.model" data-doc="bounds-model" class="ml-2 font-normal normal-case text-body" x-text="'counting ' + current.bounds.model"></span></h3>
+                      <h3 id="bounds-title" class="mb-3 text-sm font-semibold tracking-wide text-heading uppercase">Bounds<span x-show="current.bounds.model" data-doc="bounds-model" class="ml-2 font-normal normal-case text-body" x-text="'counting ' + told([current.bounds.model || ''])"></span></h3>
                       <table class="w-full text-sm text-left text-body">
                         <tbody>
                           <template x-for="k in ['best', 'average', 'worst', 'space']" :key="'bd' + k">
@@ -1750,7 +1750,7 @@
                       <div class="grid gap-3 sm:grid-cols-2">
                         <template x-for="x in current.experiments" :key="'ex' + x.id">
                           <div class="card-inset">
-                            <button type="button" @click="applyPreset(x)" class="btn-primary mb-2" x-text="'Try: ' + x.title"></button>
+                            <button type="button" @click="applyPreset(x)" class="btn-primary mb-2" x-text="'Try: ' + told([x.title])"></button>
                             <p class="sentence text-body" x-text="x.observe"></p>
                           </div>
                         </template>
@@ -1764,7 +1764,7 @@
                       <span class="text-xs font-medium px-2.5 py-0.5 rounded-md" :class="current.evidence.implemented ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-neutral-tertiary-medium text-body-strong'" x-text="current.evidence.implemented ? 'Implemented' : 'Not implemented'"></span>
                       <span class="text-xs font-medium px-2.5 py-0.5 rounded-md" :class="current.evidence.tested ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-neutral-tertiary-medium text-body-strong'" x-text="current.evidence.tested === 'harness' ? 'Tested by its engine harness' : (current.evidence.tested === 'unit' ? 'Unit-tested' : 'No test names it yet')"></span>
                       <span x-show="current.evidence.claims" class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-md dark:bg-green-900 dark:text-green-200" x-text="current.evidence.claims ? (current.evidence.claims.declared + (current.evidence.claims.declared === 1 ? ' claim' : ' claims') + ' checked by every build') : ''"></span>
-                      <span x-show="current.maturity.next" class="bg-neutral-tertiary-medium text-body-strong text-xs font-medium px-2.5 py-0.5 rounded-md" x-text="'Next step: ' + current.maturity.next"></span>
+                      <span x-show="current.maturity.next" class="bg-neutral-tertiary-medium text-body-strong text-xs font-medium px-2.5 py-0.5 rounded-md" x-text="'Next step: ' + told([current.maturity.next || ''])"></span>
                     </div>
                   </section>
                   <!-- Links derived from the catalogue: typed relations (declared or inverse), lab mates, shelf siblings -->

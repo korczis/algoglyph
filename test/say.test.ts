@@ -23,7 +23,7 @@ import { phases, rustTexts } from '../scripts/lib/rust-texts.mjs';
 // @ts-expect-error a plain module without types
 import { settled } from '../scripts/lib/settled.mjs';
 // @ts-expect-error a plain module without types
-import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, ownerOf, judgeAlike, judgeDebt, judgeDrawn, judgeShown, judgeTexts, packageTexts, readDebt, readNames, readTags, readTexts, tagTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords, uncounted } from '../scripts/lib/say.mjs';
+import { areaFile, areaOf, catalogueDebt, catalogueTexts, costs, declared, entryProse, joined, lessonTexts, ownerOf, judgeAlike, judgeDebt, judgeDrawn, judgeJoined, judgeShown, judgeTexts, packageTexts, readDebt, readNames, readTags, readTexts, tagTexts, segments, shape, shownArea, tables, TEXTS_DIR, toolTitles, toolWords, uncounted } from '../scripts/lib/say.mjs';
 
 afterEach(() => setPage(null));
 const hard = '\u00a0';
@@ -922,6 +922,25 @@ describe('texts that come from data', () => {
     const titles = toolTitles(process.cwd(), new Map([['dijkstra', { title: 'Dijkstrův algoritmus' }]]));
     expect(titles).toEqual({ "Dijkstra's algorithm": 'Dijkstrův algoritmus' });
     expect(toolTitles('/nowhere', new Map())).toEqual({});
+  });
+  it('meets the English rest of a line the page joined to Czech words', () => {
+    const page = (...l: string[]) => l.map((text) => ({ text, where: 'button' }));
+    const known = { same: ['{0} Hz'], names: readNames('# why\nDijkstra = a person\'s name\n') };
+    const ui: [string, string][] = [['Try:', 'Zkusit:'], ['against', 'proti'], ['Model', 'Model'], ['All', 'Vše']];
+    const met = (cs: string, en: string) => judgeJoined(page(cs), page(en), ui, known).map((x: { text: string }) => x.text);
+    expect(met('Zkusit: The opening set too low', 'Try: The opening set too low')).toEqual(['Zkusit: The opening set too low']);
+    expect(met('Error proti noise', 'Error against noise')).toEqual(['Error proti noise']);
+    // the rest in Czech, a name, a number, a line of another page and a word inside a word are right
+    expect(met('Zkusit: Otevření nastavené moc nízko', 'Try: The opening set too low')).toEqual([]);
+    expect(met('Zkusit: Dijkstra', 'Try: Dijkstra')).toEqual([]);
+    expect(met('Zkusit: 440 Hz', 'Try: 440 Hz')).toEqual([]);
+    expect(met('Zkusit: The opening', 'Try: Another')).toEqual([]);
+    expect(met('Všechno here', 'Allchno here')).toEqual([]);
+  });
+  it('reads the badge of what a run established, the one .mjs file whose words a page shows by themselves', () => {
+    const label = 'Implementation conformance-tested; Lean proves the model, not this Rhai';
+    expect(catalogueTexts(process.cwd(), () => 'sorting').get(label)?.files).toEqual(['src/contract/registry.mjs']);
+    expect(readTexts(process.cwd(), 'cs').texts.get(label)?.to).toMatch(/Lean dokazuje model/);
   });
   it('holds a Czech page against its English twin, a single word too', () => {
     const page = (...l: string[]) => l.map((text) => ({ text, where: 'button' }));

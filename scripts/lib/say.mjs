@@ -309,8 +309,10 @@ export function areaOf(file, wingOf) {
 }
 
 const below = (root, dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir), { recursive: true }).map((f) => `${dir}/${f}`) : []);
+/** The badge of what a run established; the other .mjs files beside it are validators, whose words are not read yet. */
+const REGISTRY = 'src/contract/registry.mjs';
 export const sources = (root) => [...below(root, 'src'), ...readdirSync(join(root, 'algorithms')).flatMap((a) => below(root, `algorithms/${a}/plate`))]
-  .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts') && !f.startsWith('src/wasm/') && !/\/cli\.ts$/.test(f)).sort();
+  .filter((f) => (f.endsWith('.ts') || f === REGISTRY) && !f.endsWith('.d.ts') && !f.startsWith('src/wasm/') && !/\/cli\.ts$/.test(f)).sort();
 
 /** Every declared text: Map English -> { areas: Set, files: [path] }. */
 export function catalogueTexts(root, wingOf) {
@@ -625,6 +627,30 @@ export function judgeAlike(seen, twin, { same, names }) {
   const alike = (t) => !worded(t) || names.has(t) || ALIKE.some(([form]) => form.test(t)) || known.say(t) !== undefined;
   return seen.filter((x) => !names.has(x.text) && !(x.where === 'sup' && exponent(x.text))
     && !(prose(x) ? [x.text] : x.text.split(' · ')).every((t) => !(prose(x) ? there : parts).has(t) || alike(t)));
+}
+
+/**
+ * A line the page joined, `'Try: ' + title`: the build put the page's own words into Czech, the
+ * value stayed English, and the line equals no text of the twin. `ui` is the page's table [English,
+ * Czech]: a line that is the twin's once its Czech words are put back holds the rest in English. A
+ * rest that is a name, or that a table says is alike, is right.
+ */
+export function judgeJoined(seen, twin, ui, alike) {
+  const there = new Set(twin.map((x) => x.text));
+  const pairs = ui.filter(([en, to]) => en !== to && worded(to)).sort((a, b) => b[1].length - a[1].length);
+  const inWord = (c) => /[\p{L}\d]/u.test(c ?? '');
+  return seen.flatMap((x) => {
+    if (there.has(x.text)) return []; // judgeAlike's
+    for (const [en, to] of pairs) {
+      const at = x.text.indexOf(to);
+      const end = at + to.length;
+      if (at < 0 || inWord(x.text[at - 1]) || inWord(x.text[end])) continue;
+      const rest = [x.text.slice(0, at), x.text.slice(end)].map((s) => s.replace(/^[\s:,;·]+|[\s:,;·]+$/g, '')).filter(worded).map((text) => ({ text, where: x.where }));
+      if (!rest.length || !there.has(x.text.slice(0, at) + en + x.text.slice(end))) continue;
+      return judgeAlike(rest, rest, alike).length ? [x] : [];
+    }
+    return [];
+  });
 }
 
 /** Nouns in the plural after a count, in the case of five and more: beside one or two they are wrong. */

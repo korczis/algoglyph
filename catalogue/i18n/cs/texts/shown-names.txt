@@ -48,3 +48,6 @@ flowchart-v2 = the kind of a diagram, as the diagram library names it
 (µs) = the unit of a control
 Data. = the same word in Czech, over a paragraph
 Doppler. = a person's name, over a paragraph
+Node.js 18 = a name of a program and its version, before "or newer"
+(CSV) = a name of a file format, after "Table"
+scatter scatter = a block's kind and its id, which the reader's file names

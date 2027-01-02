@@ -787,7 +787,7 @@ Alpine.data('app', () => ({
   /** Counts the tables of texts that came: a note is said again once its own is here. */
   tables: 0,
   /** A note in the page's language, whole before its links are cut out of it: a piece of a sentence has no translation. */
-  /** Texts the page joins into one line, each said by itself. */
+  /** Texts the page joins into one line, each said by itself: in `'Try: ' + title` the build has put the first words into Czech, so the line is no text the lookup knows. */
   /** What an algorithm, a section or a lab is about, in the page's language once its table is here. */
   about(x?: { summary?: string } | null) { return this.tables < 0 ? '' : x?.summary ?? ''; },
   told(texts: string[] = [], between = ' ') { return this.tables < 0 ? '' : texts.map(said).join(between); },

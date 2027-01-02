@@ -703,5 +703,10 @@ texts:
   "vertex {0}: {1} {2}": "vrchol {0}: {1} {2}"
   the edge from {0} to {1} carries {2} entr{3} of paths by labels: hrana z {0} do {1} přenáší {2} {2?položku|položky|položek}{3?||} cest podle popisků
   On demand: Na vyžádání
+  unknown registry {0}: neznámý registr {0}
+  "unknown {0} id {1} (known: {2})": "neznámé id {1} v registru {0} (známá: {2})"
+  Proved (Lean), bridged to this Rhai: Dokázáno (Lean) a převedeno na tento skript v Rhai
+  Implementation conformance-tested; Lean proves the model, not this Rhai: Implementace ověřená testy shody; Lean dokazuje model, ne tento skript v Rhai
+  Implementation conformance-tested (oracle and properties): Implementace ověřená testy shody (orákulum a vlastnosti)
 also:
   - Document

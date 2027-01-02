@@ -91,6 +91,7 @@ texts:
   wings,: křídel,
   live plates: živých tabulí
   Each picture is a plate running its own code in your browser. Point at one, focus it or press Run to watch it move; Expand opens it with its controls.: Každý obrázek je tabule, která ve vašem prohlížeči spouští vlastní kód. Najeďte na ni, vyberte ji klávesnicí nebo stiskněte Spustit a uvidíte ji v pohybu; Rozbalit ji otevře i s ovládáním.
+  ". Space runs it here, arrow keys move between cards.": ". Mezerník ji spustí zde, šipky přecházejí mezi kartami."
   wing. Space runs it, arrow keys move between wings.: (křídlo). Mezerník ji spustí, šipky přecházejí mezi křídly.
   "Planned: no plate runs yet": "V plánu: zatím žádná tabule neběží"
   live: živých
@@ -413,7 +414,7 @@ texts:
   Always true: Vždy platí
   Limits: Meze
   Bounds: Meze složitosti
-  counting: počítá se
+  counting: "co se počítá:"
   Claims: Tvrzení
   Experiments: Experimenty
   "Try:": "Zkusit:"

@@ -9,7 +9,7 @@
 // owed-shown.txt) or refused: the app's screens, one plate of every wing, one lab and one page of every kind
 // are read in the document and in the lookup's record of canvas texts; a planted sentence in each
 // must be met. Each page is then held against its English twin: a visible text or an accessible name
-// that both show letter for letter is refused unless a table, its form or shown-names.txt says why. The switch is clicked on each and must reach its twin with the route kept.
+// that both show letter for letter is refused, also as the rest of a line the page joined, unless a table, its form or shown-names.txt says why. The switch is clicked on each and must reach its twin with the route kept.
 // The tables are then served late: no text may stand in English while they load, on a first page or
 // after a link (src/main.ts wordsOf); one served later than the page waits is the control.
 //   --plates opens every live plate, not one of every wing, and a livebook cell of every served capability, not of one
@@ -23,7 +23,7 @@ import { extname, join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { productionFile, productionReader } from './lib/production-fetch.mjs';
-import { entryProse, judgeAlike, judgeDrawn, judgeShown, OWED_FILE, packageTexts, readOwed, shape, SHOWN_FILE, TEXTS_DIR } from './lib/say.mjs';
+import { entryProse, judgeAlike, judgeDrawn, judgeJoined, judgeShown, OWED_FILE, packageTexts, readOwed, shape, SHOWN_FILE, TEXTS_DIR } from './lib/say.mjs';
 import { settled as still } from './lib/settled.mjs';
 import { alikeOf } from './lib/site-twins.mjs';
 import { mainRoutes } from './lib/site-files.mjs';
@@ -276,6 +276,12 @@ async function waits() {
   await ide.page.waitForTimeout(1500);
   const heads = await ide.page.evaluate(() => [...document.querySelectorAll('[data-ide-cited] :is(h2, h3)')].map((x) => x.textContent));
   if (heads.length < 2 || heads.some((t) => /^(Cited|Related)/.test(t))) failures.push(`the section of cited sources is headed ${JSON.stringify(heads)}`);
+  // what a run established is said in Czech: the badge has its words only after a run
+  const area = ide.page.locator('[data-ide-area="contract"]');
+  if (await area.isVisible()) await area.click();
+  await ide.page.locator('[data-contract-run]').click({ timeout: 60000 }).catch(() => failures.push('the contract has no button to run it'));
+  const badge = await ide.page.waitForFunction(() => { const b = document.querySelector('[data-epistemic="conformance-tested"]'); return b?.textContent && b.innerHTML; }, undefined, { timeout: 60000 }).then((v) => v.jsonValue(), () => '');
+  if (!/[ěščřžýáíéůú]/i.test(badge)) failures.push(`the badge of what a run established is not in Czech: "${badge}"`);
   await ide.close();
   console.log('site-i18n-browser: arrows while the words load, a table that fails once and the cited section were tried');
 }
@@ -294,6 +300,8 @@ async function language() {
   // a title the locale's catalogue keeps in English is a name
   const alike = alikeOf(process.cwd(), 'cs', model);
   const both = new Map();
+  const joined = new Map();
+  const ui = Object.entries(cs);
   let twins = 0;
   const todo = pagesToRead(model);
   const met = new Map();
@@ -317,6 +325,8 @@ async function language() {
       await page.waitForTimeout(200);
       await page.evaluate(() => { const b = document.createElement('button'); b.textContent = 'Plantedword'; b.title = 'Plantedname'; const u = document.createElement('sup'); u.textContent = 'Plantedpower'; document.body.append(b, u); });
       const planted = (await page.evaluate(readTold)).filter((x) => x.text.startsWith('Planted'));
+      const line = [{ text: 'Zkusit: Planted title', where: 'button' }];
+      if (judgeJoined(line, [{ text: 'Try: Planted title', where: 'button' }], ui, alike).length !== 1) failures.push('the negative control was not refused: an English title joined to a Czech word');
       if (judgeAlike(planted, planted, alike).length !== 3) failures.push('the negative control was not refused: an English word, an accessible name and an English exponent on both pages');
       const ours = (xs) => xs.filter((x) => x.text.startsWith('Planted label') || x.text.startsWith(PLANTED));
       const got = new Set([...judgeShown(ours(await page.evaluate(readEnglish)), lists), ...judgeDrawn(ours(await page.evaluate(readDrawn)), lists, alike)].map((x) => x.where));
@@ -337,6 +347,7 @@ async function language() {
         const twin = await settled(page, readTold);
         twins += twin.length ? 1 : 0;
         for (const x of judgeAlike(told, twin, alike)) if (!both.has(x.text)) both.set(x.text, { ...x, route: r });
+        for (const x of judgeJoined(told, twin, ui, alike)) if (!joined.has(x.text)) joined.set(x.text, { ...x, route: r });
       }
     }
     await page.close();
@@ -351,6 +362,7 @@ async function language() {
     writeFileSync(join(dir, SHOWN_FILE), `# Shown in English on a Czech page and declared nowhere the static gate reads; numbers are #. It may only shrink.\n${[...shapes].sort().join('\n')}\n`);
   } else for (const x of met.values()) failures.push(`${x.route}: shows English nobody owes (${x.where}): "${x.text.slice(0, 160)}"`);
   for (const x of both.values()) failures.push(`${x.route}: reads the same in English (${x.where}): "${x.text.slice(0, 160)}"`);
+  for (const x of joined.values()) failures.push(`${x.route}: joins English to Czech words (${x.where}): "${x.text.slice(0, 160)}"`);
   console.log(`site-i18n-browser: ${twins} pages held against their English twin, ${both.size} text(s) alike without a reason`);
   console.log(`site-i18n-browser: ${read} Czech pages read, ${met.size} English text(s) beyond the lists`);
 }

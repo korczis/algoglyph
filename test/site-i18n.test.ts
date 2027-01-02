@@ -34,6 +34,7 @@ describe('the page in a second language', () => {
     expect([...texts(html).keys()]).toEqual(['A page', 'Hint here', 'One & two', 'live plates', "It's copied"]);
     expect(mapHtml(html, () => undefined)).toBe(html);
     expect(mapHtml(html, (t: string) => (t === 'live plates' ? "d'Arc" : undefined))).toContain("n + ' d\\'Arc'");
+    expect(prose('. Space runs it here') && !prose('./assets/x y')).toBe(true);
     expect(prose('/path/x') || prose('data-x-y') || prose('copied')).toBe(false);
   });
   it('derives the Czech page of the real index.html, with its own head and the way to the root', () => {

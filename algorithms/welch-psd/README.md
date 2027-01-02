@@ -70,7 +70,7 @@ algorithm:
     - A signal that changes while it is averaged gives the mean of what it was.
 experiments:
   - id: short-segments
-    title: Short segments
+    title: Short segments of the signal
     params: { segment: '64' }
     observe: The line is calmest, and the tones have become hills.
   - id: long-segments

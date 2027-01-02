@@ -42,6 +42,9 @@ every route was a fragment: a shared link to any plate showed the home page's ti
   no translation in a plate.
 - **Whole sentences with holes.** `${n} rows left` is the key `{0} rows left`; its Czech places `{0}` and
   picks a form by it, `{0?řádek|řádky|řádků}`. A sentence joined from pieces cannot be translated.
+- **A value the page joins to its own words is said by itself:** `'Try: ' + told([x.title])` in `index.html`. The build has
+  put `'Try: '` into Czech, so the joined line is no text the lookup knows. `scripts/site-i18n-browser.mjs` refuses a line
+  that is its English twin's but for its Czech words.
 - **A choice is said whole.** A control's own value (`str(params, 'shape')`) is an identifier of the code, and another
   language inflects the word for it. The static gate reads the options of the control and asks for the whole
   phrase of each, `seeded: box` and `seeded: finite`. Where it cannot read them it refuses the text (`raw-value`):
