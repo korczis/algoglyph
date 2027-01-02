@@ -129,7 +129,9 @@ export function smartForm(cell: Cell, card: CapabilityCard, o: { text: () => str
   const fields = card.cell.params.map((p) => {
     const id = `p-${cell.id}-${p.path.replace(/\W/g, '-')}`;
     const bound = boundBy(cell, p.path);
-    const label = h('label', { for: id, class: LABEL }, p.label, p.unit ? h('span', { class: 'ms-1 text-body-subtle' }, `(${p.unit})`) : null);
+    // a tick stands in its own label, which is the finger's target on a phone
+    const tick = p.type === 'boolean';
+    const label = h('label', { for: id, class: tick ? 'choice gap-2 text-sm font-medium text-heading' : LABEL }, p.label, p.unit ? h('span', { class: 'ms-1 text-body-subtle' }, `(${p.unit})`) : null);
     if (bound) {
       return h('div', { 'data-bound': p.path }, h('span', { class: LABEL }, p.label),
         h('span', { class: 'inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium rounded bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300' }, 'from the value', h('code', { translate: 'no' }, bound)));
@@ -155,7 +157,8 @@ export function smartForm(cell: Cell, card: CapabilityCard, o: { text: () => str
     x.asked = c.text(); // as the control writes it
     all.push(x);
     if (readonly) for (const el of [c.el, ...c.el.querySelectorAll('input,select,textarea')]) el.setAttribute('disabled', '');
-    return h('div', { class: p.type === 'json' ? 'sm:col-span-2' : '' }, label, c.el,
+    if (tick) label.prepend(c.el);
+    return h('div', { class: p.type === 'json' ? 'sm:col-span-2' : '' }, label, tick ? null : c.el,
       p.help ? h('p', { class: 'mt-1 sentence text-body-muted' }, p.help) : null, note);
   });
   read(o.text());
