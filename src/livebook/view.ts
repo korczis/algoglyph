@@ -29,6 +29,9 @@ import { smartForm } from './smart';
 import { drafts, dropDraft, idbCache, loadDraft, saveDraft } from './store';
 import { renderResult } from './views';
 import { JsonView } from '../ui/json-view';
+import { SchemaEditor } from '../ui/schema-editor';
+import { bound, type Schema } from '../ui/schema-model';
+import { callChoices, functionsOf } from './calls';
 import { cellEditor } from './editor';
 
 const HASH = import.meta.glob<string>('../wasm/algoglyph_lab.wasm.sha256', { query: '?raw', import: 'default', eager: true });
@@ -661,7 +664,8 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       const origin = h('span', { class: 'text-xs text-body-muted', 'data-cell-origin': '' });
       const reason = h('div', {});
       const out = h('div', { class: 'mt-3' });
-      const prov = h('details', { class: 'mt-3 text-xs text-body-muted' });
+      // shown with its first content: a disclosure without a summary is named by the browser, in the browser's language
+      const prov = h('details', { class: 'hidden mt-3 text-xs text-body-muted' });
       const editors: HTMLElement[] = [];
       const card = s.card(c.capability ?? '');
       const node = s.g.nodes.get(c.id);
@@ -694,17 +698,22 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
       const readonly = !s.trusted || c.kind === 'foreign' || !!doc().foreign;
       if (c.kind === 'smart' && card) {
         let t = 0;
-        // the request is a JSON view: Compact, Pretty or Tree, still the cell's input when it is the reader's
-        const json = new JsonView({
-          text: c.source, editable: !readonly, title: `${c.id}: request as JSON`, attrs: { 'data-cell-source': c.id },
-          onChange: (text) => { clearTimeout(t); t = window.setTimeout(() => setSource(c.id, text), 400); },
+        // the request is a JSON view: Compact, Pretty or Tree; the reader's own is held to the
+        // capability's input schema, less what the cell's bindings supply
+        const at = { text: c.source, title: `${c.id}: request as JSON`, attrs: { 'data-cell-source': c.id } };
+        const editor = readonly ? null : new SchemaEditor({
+          ...at,
+          onEdit: () => { form.read(json.text()); clearTimeout(t); t = window.setTimeout(() => setSource(c.id, json.text()), 400); },
           onRun: () => { clearTimeout(t); setSource(c.id, json.text()); void s.evaluate([c.id]); },
         });
+        editor?.setSchema(bound(card.input_schema as Schema, c.bind ?? {}), card.id);
+        const json = editor?.json ?? new JsonView(at);
         live.push(json);
-        const form = smartForm(c, card, (src) => { json.setText(src); clearTimeout(t); setSource(c.id, src); }, readonly);
-        editors.push(form, json.root);
-        parts.push(h('p', { class: 'mb-3 sentence text-body-strong' }, card.summary), form,
-          h('details', { class: 'mt-3' }, h('summary', { class: 'mb-2 text-sm font-medium text-heading cursor-pointer' }, 'Request as JSON'), json.root));
+        const form = smartForm(c, card, { text: () => json.text(), write: (src) => { json.setText(src); clearTimeout(t); setSource(c.id, src); } }, readonly);
+        const request = editor?.root ?? json.root;
+        editors.push(form.root, request);
+        parts.push(h('p', { class: 'mb-3 sentence text-body-strong' }, card.summary), form.root,
+          h('details', { class: 'mt-3' }, h('summary', { class: 'mb-2 text-sm font-medium text-heading cursor-pointer' }, 'Request as JSON'), request));
       } else if (c.kind === 'notebook') {
         const b = book(c.source.trim());
         parts.push(h('p', { class: 'sentence text-body-strong' }, 'Runs the livebook ', b ? h('a', { href: `#/book/${b.id}`, class: 'link' }, b.doc.title) : c.source.trim(), ' whole, in a session of its own.'));
@@ -717,12 +726,12 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         // a JSON cell is a JSON view (Compact, Pretty, Tree); a Rhai cell the editor with completion
         const ed = c.lang === 'json' || c.kind === 'input'
           ? new JsonView({ text: c.source, editable: !readonly, title: label, attrs: { 'data-cell-source': c.id }, onChange, onRun })
-          : cellEditor({ doc: c.source, lang: 'rhai', label, readonly, names: () => visibleNames(c.id), onChange, onRun, extensions: readonly ? [] : [rhaiAssist({ ask: (r) => (assistant ??= workerClient()).ask(r), onFocus: true })] });
+          : cellEditor({ doc: c.source, lang: 'rhai', label, readonly, names: () => [...visibleNames(c.id), ...functionsOf(s.manifest.capabilities)], call: (text, pos) => callChoices(s.manifest.capabilities, text, pos), onChange, onRun, extensions: readonly ? [] : [rhaiAssist({ ask: (r) => (assistant ??= workerClient()).ask(r), onFocus: true })] });
         const el = ed instanceof JsonView ? ed.root : ed.el;
         el.dataset.cellSource = c.id;
         live.push(ed);
         editors.push(el);
-        parts.push(el, readonly ? null : h('p', { class: 'mt-1 sentence text-body-muted' }, 'Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read; Shift + Alt + F formats.'));
+        parts.push(el, readonly ? null : h('p', { class: 'mt-1 sentence text-body-muted' }, 'Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read, the capabilities it may call and their arguments; Shift + Alt + F formats.'));
       }
       parts.push(reason, out, prov);
       const el = h('article', { id: `cell-${c.id}`, class: `${CARD} p-4 sm:p-5`, 'data-cell': c.id, 'data-kind': c.kind }, ...parts);
@@ -755,6 +764,7 @@ function mountDoc(host: HTMLElement, opts: BookOptions): BookPage {
         const c = s.g.nodes.get(id);
         const row = (k: string, val: unknown) => (val === undefined || val === null || val === '' ? null : h('div', { class: 'flex gap-2' }, h('dt', { class: 'w-32 shrink-0 font-medium' }, k), h('dd', { class: 'font-mono break-all' }, String(val))));
         const origin = c?.cell.capability ? s.card(c.cell.capability)?.cell.origin : undefined;
+        v.prov.classList.remove('hidden');
         v.prov.replaceChildren(h('summary', { class: 'cursor-pointer' }, 'Provenance'), h('dl', { class: 'mt-2 space-y-1' },
           row('fingerprint', s.fps.get(id)),
           row('reads', c?.deps.join(', ')),

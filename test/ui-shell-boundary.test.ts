@@ -19,7 +19,8 @@ const ALLOWED: Record<string, readonly string[]> = {
   pre: SHELL,
   json: SHELL,
   highlight: [...SHELL, 'src/ide/languages.ts'],
-  markdown: ['src/ui/shell.ts', 'src/ide/markdown.ts'],
+  // the pages of docs/ are written by the build, with the app's own renderer (issue #55)
+  markdown: ['src/ui/shell.ts', 'src/ide/markdown.ts', 'scripts/lib/records.mjs'],
   // the formulas' gate finds a document's fences with the lexer, and renders nothing
   marked: ['src/ide/markdown.ts', 'scripts/lib/formulas.mjs'],
   formula: ['scripts/lib/formulas.mjs'],

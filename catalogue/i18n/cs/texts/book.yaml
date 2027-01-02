@@ -82,6 +82,7 @@ texts:
   a whole number: celé číslo
   between {0} and {1}: mezi {0} a {1}
   valid JSON: platný JSON
+  The request as JSON is not an object yet, so these controls change nothing. Finish it first.: Požadavek jako JSON zatím není objekt, proto tyhle ovládací prvky nic nemění. Nejdřív ho dopište.
   "{0} must be {1}.": "{0} musí být {1}."
   Lab starting: Laboratoř se spouští
   the lab is starting: laboratoř se spouští
@@ -236,12 +237,13 @@ texts:
   Runs the livebook: Spustí živý sešit
   whole, in a session of its own.: celý, ve vlastní relaci.
   "{0}: {1} source": "{0}: zdroj {1}"
-  Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read; Shift + Alt + F formats.: Ctrl/Cmd + Enter vyhodnotí; Ctrl + mezerník doplní buňky, které smí číst; Shift + Alt + F naformátuje.
+  Ctrl/Cmd + Enter evaluates; Ctrl + Space completes the cells it may read, the capabilities it may call and their arguments; Shift + Alt + F formats.: Ctrl/Cmd + Enter vyhodnotí; Ctrl + mezerník doplní buňky, které smí číst, schopnosti, které smí volat, a jejich argumenty; Shift + Alt + F naformátuje.
   cached · {0} ms: z mezipaměti · {0} ms
   computed · {0} ms: vypočteno · {0} ms
   "{0}: the result below is for an earlier definition or input. It is not evidence until evaluated again.{1}": "{0}: výsledek níže patří k dřívější definici nebo vstupu. Dokud se znovu nevyhodnotí, není to důkaz.{1}"
   "{0}, with a stale result": "{0}, se zastaralým výsledkem"
   Provenance: Původ
+  from the value: z hodnoty
   implemented by: implementuje
   own check: vlastní kontrola
   "{0}, {1} ms, read from this browser's cache": "{0}, {1} ms, přečteno z mezipaměti prohlížeče"

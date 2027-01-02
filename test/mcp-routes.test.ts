@@ -85,9 +85,9 @@ describe('static routes', () => {
     expect(cs).toContain('<h1 class="mb-2 page-title">Cesty MCP</h1>');
     expect(cs).toContain('href="../../mcp/tools.json"');
     // a tool's Czech comes from its package and the tables; one without any stays English and says so
-    expect(cs).toContain('<td class="px-4 py-3">Laboratoř union-find</td>');
+    expect(cs).toMatch(/<td role="cell" class="[^"]*">Laboratoř union-find<\/td>/);
     const odd = indexPage(card, [{ name: 'x', title: 'Nobody wrote this', description: 'd', inputSchema: {}, outputSchema: {}, annotations: {} }], INPUT, 'cs');
-    expect(odd).toContain('<td class="px-4 py-3" lang="en">Nobody wrote this</td>');
+    expect(odd).toMatch(/<td role="cell" class="[^"]*" lang="en">Nobody wrote this<\/td>/);
     expect(indexPage(card, [], { code: commandBlock }, 'cs')).toContain('>Kopírovat</button>');
     for (const p of [files[INDEX_FILE], cs]) expect(p.match(/hreflang="(?:en|cs|x-default)"/g)).toHaveLength(5);
   });

@@ -11,6 +11,8 @@
 //                                               has a page linked where a block first says it; a page planted
 //                                               with an unlinked name is refused. AUDIT_COVERAGE=<dir> keeps
 //                                               what the pages ran
+//                                               The repository's documents (docs/, ./lib/records.mjs) are
+//                                               opened too, each at 390 px in light and 1280 px in dark
 //   node scripts/papers.mjs --out <dir>         also write the pages there, to be looked at
 // Exit 1 on any finding.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -23,7 +25,7 @@ import { judge as judgeTargets, sizes } from './lib/audit-targets.mjs';
 import { loadCatalogue } from './lib/catalogue.mjs';
 import { documents, FONT, fontCovers, formulaFindings, formulasOf } from './lib/formulas.mjs';
 import { CONFIG, findings, judge, readBaseline, shrink } from './lib/papers.mjs';
-import { recordsOf } from './lib/page-names.mjs';
+import { fromApp, recordsOf } from './lib/page-names.mjs';
 import { cover } from './lib/v8-coverage.mjs';
 import { paperFiles } from './lib/vite-papers.mjs';
 
@@ -98,7 +100,7 @@ if (args.includes('--dist')) {
   if (found.length) process.exit(1);
 }
 const gaps = Object.keys(readBaseline(root)).length;
-log(`${made.papers.length} papers and ${made.posts.length} posts; ${made.papers.length - gaps} papers whole, ${gaps} with a gap listed in ${CONFIG}`);
+log(`${made.papers.length} papers, ${made.posts.length} posts and ${Object.keys(made.files).filter((f) => /^docs\/.+\//.test(f)).length} documents; ${made.papers.length - gaps} papers whole, ${gaps} with a gap listed in ${CONFIG}`);
 
 /** Every page of the build opened as a reader opens it; what is wrong, as lines. */
 async function inBrowser(dist, files) {
@@ -123,15 +125,19 @@ async function inBrowser(dist, files) {
   let linked = 0;
   let drawn = 0;
   const names = Object.fromEntries(Object.entries(made.names).map(([lang, all]) => [lang, all.map(({ text, href, kind }) => ({ text, href, code: kind === 'tool' || kind === 'rule' }))]));
+  /** A document of the repository, judged whole as the IDE's are; the index of them names nothing. */
+  const isRecord = (f) => /^(cs\/)?docs\/.+\/index\.html$/.test(f);
   /** What the page at `f` names without a link, and its links and diagrams out of place. */
   const judgeNames = async (page, f) => {
     const [, cs, rest] = /^(cs\/)?(.*)index\.html$/.exec(f);
     const app = `${'../'.repeat(f.split('/').length - 1)}${cs ?? ''}`;
-    const self = /^papers\/([^/]+)\/$/.exec(rest)?.[1];
-    const to = (href) => (href.startsWith('#') ? app + href : href);
+    const record = isRecord(f);
+    const plate = /^papers\/([^/]+)\/$/.exec(rest)?.[1];
+    const self = record ? `./${rest}` : plate && `#/p/${plate}`;
+    const to = (href) => fromApp(app, href);
     // of thousands of names the page is handed those it holds
     const text = (await page.evaluate(() => document.body.textContent)).replace(/\s+/g, ' ');
-    return page.evaluate(judgeDoc, { sel: '[data-paper-section]:not(#references), [data-names]', each: true, self: self && to(`#/p/${self}`),
+    return page.evaluate(judgeDoc, { sel: record ? '[data-record-text]' : '[data-paper-section]:not(#references), [data-names]', each: !record, self: self && to(self),
       names: names[cs ? 'cs' : 'en'].filter((n) => text.includes(n.text)).map((n) => ({ ...n, href: to(n.href) })) });
   };
   try {
@@ -141,6 +147,7 @@ async function inBrowser(dist, files) {
       let at = '';
       let proved = false;
       let planted = false;
+      let plantedRecord = false;
       // a machine with other work is slow, and the page is still right: only a page that never loads is a finding
       page.setDefaultNavigationTimeout(180000);
       const first = width === 390 && colorScheme === 'light';
@@ -148,6 +155,8 @@ async function inBrowser(dist, files) {
       page.on('response', (r) => { if (r.status() >= 400) out.push(`${at}: ${r.url()} answered ${r.status()}`); });
       page.on('pageerror', (e) => out.push(`${at}: threw ${e.message}`));
       for (const f of files) {
+        // a document is long and its frame one: each width and each theme once
+        if (/^(cs\/)?docs\//.test(f) && (width === 390) !== (colorScheme === 'light')) continue;
         at = `${f}, ${width} px, ${colorScheme}`;
         await page.goto(base + f.replace(/index\.html$/, ''), { waitUntil: 'load' });
         await settled(page, 'body');
@@ -178,11 +187,11 @@ async function inBrowser(dist, files) {
           set += seen.shown;
           linked += seen.names;
           drawn += seen.diagrams.length;
-          for (const x of await judgeNames(page, f)) out.push(`${at}: ${x.check}: ${x.what}`);
-          if (seen.names && !planted) {
+          if (!/^(cs\/)?docs\/index/.test(f)) for (const x of await judgeNames(page, f)) out.push(`${at}: ${x.check}: ${x.what}`);
+          if (seen.names && (isRecord(f) ? !plantedRecord : !planted)) {
             // the same page with one of its links taken away
-            planted = true;
-            await page.evaluate(() => { const a = document.querySelector('[data-name-link]'); const { href } = a; for (const x of a.closest('p, li, td').querySelectorAll('a')) if (x.href === href) x.replaceWith(x.textContent); });
+            if (isRecord(f)) plantedRecord = true; else planted = true;
+            await page.evaluate(() => { const a = document.querySelector('[data-name-link]'); const { href } = a; for (const x of (a.closest('[data-record-text]') ?? a.closest('p, li, td')).querySelectorAll('a')) if (x.href === href) x.replaceWith(x.textContent); });
             if (!(await judgeNames(page, f)).some((x) => x.check === 'unlinked-name')) out.push(`${at}: a name whose link was taken away was not refused`);
           }
           if (seen.diagrams.length) {
@@ -223,7 +232,7 @@ async function inBrowser(dist, files) {
     if (plate && !model.entries.some((e) => e.id === plate)) out.push(`${hash} is linked and names no entry`);
   }
   // a paper has a source in each language; a post's translation holds the formulas of its original (judgeTwin)
-  const want = Object.entries(documents(root)).reduce((n, [p, t]) => n + formulasOf(t).length * (p.startsWith('content/') ? Object.keys(made.names).length : Number(/\/i18n\/[a-z]+\.md$/.test(p))), 0);
+  const want = Object.entries(documents(root)).reduce((n, [p, t]) => n + formulasOf(t).length * (/^(content|docs)\//.test(p) ? Object.keys(made.names).length : Number(/\/i18n\/[a-z]+\.md$/.test(p))), 0);
   if (set !== want) out.push(`${set} formulas stand on the pages, and their sources hold ${want}`);
   log(`${views} page views, ${set} formulas, ${drawn} diagrams, ${linked} names linked, ${links.size} links into the site and the repository`);
   return out;

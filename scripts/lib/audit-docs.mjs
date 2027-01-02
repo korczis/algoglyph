@@ -15,8 +15,6 @@
 // docNames gives the same). negativeControl proves each check refuses a planted page
 // and passes a clean one, so a judge that stopped seeing would fail the gate.
 
-const REPO = 'https://github.com/korczis/algoglyph/blob/main/';
-
 /**
  * The names a document must link, as the IDE derives them: each plate by its title, each published
  * MCP tool by its name and its capability id, each ADR by "ADR <n>", each project rule by its id.
@@ -26,8 +24,8 @@ export function docNames({ entries, tools = [], adrs, rules }) {
   return [
     ...entries.map((e) => ({ text: e.title, href: `#/p/${e.id}` })),
     ...tools.flatMap((t) => [t, t.replace(/^algoglyph_/, 'algoglyph.').replaceAll('_', '.')].map((text) => ({ text, href: `#/mcp?tool=${encodeURIComponent(t)}`, code: true }))),
-    ...adrs.map((a) => ({ text: `ADR ${a.n}`, href: `${REPO}${a.path}` })),
-    ...rules.map((r) => ({ text: r.id, href: `${REPO}${r.path}`, code: true })),
+    ...adrs.map((a) => ({ text: `ADR ${a.n}`, href: `./docs/adr/${a.n}/` })),
+    ...rules.map((r) => ({ text: r.id, href: `./docs/rules/${r.id.replace('project.', '')}/`, code: true })),
   ].filter((n) => n.text.length > 1);
 }
 
@@ -51,7 +49,7 @@ export function judgeDoc({ sel, names, self, each = false }) {
     }
   }
   const prose = [...blocks.values()].join('\n');
-  const raw = [[/^\s*#{1,6}\s+\S/m, 'a heading'], [/^\s*(```|~~~)/m, 'a fence'], [/\[[^\]\n]+\]\([^)\s]+\)/, 'a link'], [/\*\*[^*\n]+\*\*/, 'a strong span']];
+  const raw = [[/^\s*#{1,6}[ \t]+\S/m, 'a heading'], [/^\s*(```|~~~)/m, 'a fence'], [/\[[^\]\n]+\]\([^)\s]+\)/, 'a link'], [/\*\*[^*\n]+\*\*/, 'a strong span']];
   for (const [re, what] of raw) {
     const m = re.exec(prose);
     if (m) out.push({ check: 'raw-markdown', what: `${what} left as Markdown: ${JSON.stringify(m[0].trim().slice(0, 60))}` });
@@ -141,7 +139,7 @@ export async function settled(p, sel) {
 }
 
 const PAGE = (body) => `<!doctype html><html lang="en"><body><main><article data-doc>${body}</article></main></body></html>`;
-const NAMES = [{ text: 'Heapsort', href: '#/p/heapsort' }, { text: 'ADR 0019', href: `${REPO}.ai/repo/adrs/0019.md` },
+const NAMES = [{ text: 'Heapsort', href: '#/p/heapsort' }, { text: 'ADR 0019', href: './docs/adr/0019/' },
   { text: 'algoglyph_heapsort', href: '#/mcp?tool=algoglyph_heapsort', code: true }];
 /** Planted pages, each with the one check it must fail; the clean page must pass every check. */
 export const PLANTED = [
@@ -150,10 +148,12 @@ export const PLANTED = [
   { check: 'formula', body: '<h1>Quicksort</h1><figure id="eq-1" data-formula="pending"><pre>a \\le b</pre></figure>' },
   { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>Faster than Heapsort on average.</p>' },
   { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>Called as <code>algoglyph_heapsort</code>.</p>' },
+  // a decision has a page of its own: a link to its file elsewhere is not it
+  { check: 'unlinked-name', body: '<h1>Quicksort</h1><p>ADR 0019 asks for it (<a href="https://github.com/korczis/algoglyph/blob/main/.ai/repo/adrs/0019.md">the file</a>).</p>' },
   // a second block of the same document, as a livebook's prose is
   { check: 'raw-markdown', body: '<h1>Quicksort</h1></article><article data-doc>~~~\nfn run() {}\n~~~' },
 ];
-const CLEAN = '<h1>Quicksort</h1><p>Faster than <a href="#/p/heapsort">Heapsort</a>, as <a href="https://github.com/korczis/algoglyph/blob/main/.ai/repo/adrs/0019.md">ADR 0019</a> asks; <code>**x**</code>, called as <a href="#/mcp?tool=algoglyph_heapsort"><code>algoglyph_heapsort</code></a>.</p>'
+const CLEAN = '<h1>Quicksort</h1><table><tr><th>#</th><th>Slice</th></tr></table><p>Faster than <a href="#/p/heapsort">Heapsort</a>, as <a href="./docs/adr/0019/">ADR 0019</a> asks; <code>**x**</code>, called as <a href="#/mcp?tool=algoglyph_heapsort"><code>algoglyph_heapsort</code></a>.</p>'
   + '<figure data-mermaid="drawn"><svg></svg></figure><figure id="eq-1" data-formula="set"><math><mi>a</mi></math></figure>';
 
 /** Each planted defect is refused by its check, and the clean page by none. */

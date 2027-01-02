@@ -132,7 +132,8 @@ export async function auditProse(p, { base, where, fail, until, axe, overflow, n
   const seen = await p.evaluate((s) => ({
     names: document.querySelectorAll(`${s} [data-name-link]`).length,
     cells: document.querySelectorAll(`${s} td`).length, imgs: document.querySelectorAll(`${s} img`).length, ran: window.__ran === 1,
-    hrefs: [...document.querySelectorAll(`${s} a`)].map((a) => a.getAttribute('href')).filter((x) => !/^(https?:\/\/|#\/)/.test(x)),
+    // what the page itself links for a name (an ADR's own page) is no address of the document's
+    hrefs: [...document.querySelectorAll(`${s} a`)].filter((a) => !(a.dataset.nameLink && /^\.\/docs\/(adr|rules)\/[\w-]+\/$/.test(a.getAttribute('href')))).map((a) => a.getAttribute('href')).filter((x) => !/^(https?:\/\/|#\/)/.test(x)),
   }), PROSE);
   if (seen.cells !== 2) fail(at, `the planted table has ${seen.cells} cells, not 2`);
   if (seen.imgs || seen.ran || seen.hrefs.length || away.length) fail(at, `a document from anyone reached further than its text: ${JSON.stringify({ ...seen, away })}`);

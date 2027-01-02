@@ -25,7 +25,8 @@ export function trackedFiles(root) {
 }
 
 const front = (text) => /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '';
-const field = (fm, key) => (new RegExp(`^${key}:\\s*"?(.*?)"?\\s*$`, 'm').exec(fm)?.[1] ?? '');
+/** One line of a front matter, as it is written: a title may hold a colon no YAML reader takes. */
+export const field = (fm, key) => (new RegExp(`^${key}:\\s*"?(.*?)"?\\s*$`, 'm').exec(fm)?.[1] ?? '');
 
 /** The ADRs and project rules, by what a document calls them, with the file that holds each. */
 export function names(root, files = trackedFiles(root)) {

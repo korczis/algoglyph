@@ -38,7 +38,7 @@ const FACT = 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-prim
 /** The most bytes of a reader's CSV read, checked before reading (the kernel caps a request at 1 MiB). */
 export const CSV_BYTES = 512 * 1024;
 /** Where the how-to for Claude Code over MCP lives. */
-export const MCP_DOC = 'https://github.com/korczis/algoglyph/blob/main/docs/ARCHITECTURE.md#install-channel';
+export const MCP_DOC = './docs/architecture/#install-channel';
 
 export interface ScreenOptions {
   query: string;

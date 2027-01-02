@@ -95,6 +95,13 @@ ${pages(files).map((p) => `  <url><loc>${esc(site + p)}</loc></url>`).join('\n')
 </urlset>
 `;
 
+/** The folders of pages that have an index: its name and what it lists. */
+const SECTION = {
+  'papers/': ['Papers', 'one static page per contracted algorithm: definitions, method, theorems with their Lean statements, evaluation, limits, references'],
+  'blog/': ['Blog', 'how the collection is proved, judged and extended'],
+  'docs/': ['Docs', 'the architecture decisions, the project rules and the guides of the repository, a page each, in English'],
+};
+
 export function llms({ files, model, html, site = SITE }) {
   const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
   if (!description) throw new Error('site-files: index.html has no description');
@@ -125,9 +132,9 @@ ${mainRoutes(html).map((r) => item(r.title, r.route)).join('\n')}
 ${[...model.facets.map((f) => item(f.title, `#/${f.id}`, f.summary)), ...collections(model).map((c) => item(c.title, `#/${c.id}`, c.summary)),
     ...model.roots.map((k) => item(nodes.get(k).title, `#/c/${k}`, nodes.get(k).summary))].join('\n')}
 
-## Papers and blog
+## Papers, blog and docs
 
-${PAGE_DIRS.filter((d) => files.includes(`${d}index.html`)).map((d) => item(`${d.endsWith('blog/') ? 'Blog' : 'Papers'}${d.startsWith('cs/') ? ' (Czech)' : ''}`, d, d.endsWith('blog/') ? 'how the collection is proved, judged and extended' : 'one static page per contracted algorithm: definitions, method, theorems with their Lean statements, evaluation, limits, references')).join('\n')}
+${PAGE_DIRS.filter((d) => files.includes(`${d}index.html`)).map((d) => item(`${SECTION[d.replace(/^cs\//, '')][0]}${d.startsWith('cs/') ? ' (Czech)' : ''}`, d, SECTION[d.replace(/^cs\//, '')][1])).join('\n')}
 
 ## Labs
 

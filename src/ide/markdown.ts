@@ -42,6 +42,10 @@ export interface RenderOptions {
   fragment?: boolean;
   /** What every heading's id starts with, where a page shows several documents. */
   idPrefix?: string;
+  /** The language of the page around the document: its blocks' Copy is said in it. */
+  ui?: 'en' | 'cs';
+  /** A formula as MathML, where the page is written by the build, which has the typesetter. */
+  typeset?: (tex: string) => string | null;
 }
 
 /** A heading's id: lower case, words joined by dashes, unique within the document. */
@@ -84,7 +88,7 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
         return `<h${depth} id="${id}" data-heading="${id}">${this.parser.parseInline(tokens)}${link}</h${depth}>\n`;
       },
       code({ text, lang }: Tokens.Code) {
-        return /^mermaid\b/i.test((lang ?? '').trim()) ? diagramHtml(text) : codeBlockHtml(text, fenceLang(lang ?? ''));
+        return /^mermaid\b/i.test((lang ?? '').trim()) ? diagramHtml(text, { ui: opts.ui }) : codeBlockHtml(text, fenceLang(lang ?? ''), { ui: opts.ui });
       },
       codespan({ text }: Tokens.Codespan) {
         // marked hands the span over as written: an entity in code is text
@@ -129,7 +133,7 @@ export function renderMarkdown(md: string, opts: RenderOptions): Rendered {
     },
   });
   // the app loads no typesetter: src/ide/figures.ts puts in what the build typeset
-  marked.use(formulas({ count: { n: 0 }, typeset: () => null, idPrefix: opts.idPrefix, lang: LANG, href: opts.anchorHref ?? null }));
+  marked.use(formulas({ count: { n: 0 }, typeset: opts.typeset ?? (() => null), idPrefix: opts.idPrefix, lang: opts.ui ?? LANG, href: opts.anchorHref ?? null }));
   const html = markAlone(marked.parse(body) as string);
   return { html, headings, front };
 }

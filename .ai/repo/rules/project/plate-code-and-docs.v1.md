@@ -42,6 +42,14 @@ link to nothing. Each is named here as a defect.
   `securityLevel: 'strict'`), a related plate's node a link to its page, a diagram that does not
   parse kept as its source with a note; and every plate, MCP tool, ADR and rule the prose names
   linked to its page at least once.
+- **The repository's documents are pages** (korczis/algoglyph#55). Every ADR, every project rule and every
+  Markdown file of `docs/` has a page in both languages, found in the tracked tree and rendered by the one
+  renderer inside the papers' frame (`scripts/lib/records.mjs`), with its address from one function
+  (`src/ide/records.ts` `recordHref`), its canonical address, its entry in the sitemap and its place in
+  `docs/`. An ADR, a rule or a document named or linked anywhere leads to that page, not to GitHub. The
+  text stays in English, and its Czech page says so. A document names a machine, an account or a private
+  repository by its role; the build refuses one that holds a private address, a home folder or a service's
+  unit (`scripts/lib/private-text.mjs`, `test/records.test.ts`).
 
 # Failure behaviour
 
@@ -50,13 +58,16 @@ heading, a source not highlighted, an integrity other than `match`, a copied tex
 from the repository's, a Rhai package whose run differs from its tool's reference, or an axe
 violation or overflow in the IDE fails the browser gate, and the deploy waits for it. So does
 a document with raw Markdown, an undrawn Mermaid figure or a name without its link
-(`scripts/lib/audit-docs.mjs` `judgeDoc`).
+(`scripts/lib/audit-docs.mjs` `judgeDoc`), in the IDE, in a livebook and on a page of `docs/`.
 
 # Verification
 
 - `test/ide-sources.test.ts`, `test/ide-wasm-abi.test.ts`, `test/ide-languages.test.ts`,
   `test/ide-links.test.ts`, `test/ide-model.test.ts`: the derivation on a fixture tree and on
   the repository, the wasm reader, the grammars, the bar, the linker, the renderer.
+- `test/records.test.ts`: which file has a page, its head, its links from where it lies, and that the app,
+  the papers and the judge name the same address; `node scripts/papers.mjs --dist dist`: every page of
+  `docs/` opened in a browser, with a link taken away from one of them refused.
 - `node scripts/audit-ui.mjs --only ide` (in the whole gate of `scripts/verify-all.sh` and CI's
   sharded browser gate; `--url https://korczis.github.io/algoglyph/` after a deploy): every
   Rhai plate and one plate per wing, as `scripts/lib/audit-ide.mjs` describes.

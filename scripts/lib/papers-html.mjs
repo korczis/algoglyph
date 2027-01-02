@@ -12,8 +12,8 @@ import { PAPERS_DIR, SECTIONS } from './papers.mjs';
 export const BLOG_DIR = 'blog';
 /** The frame's own words in each language of the site (rule project.bilingual-site). */
 const WORDS = {
-  en: { skip: 'Skip to content', main: 'Main', collection: 'Collection', papers: 'Papers', blog: 'Blog', source: 'Source', crumbs: 'Breadcrumb', language: 'Language', theme: 'Dark theme', foot: 'algoglyph: algorithms drawn, tested and proved in the open.' },
-  cs: { skip: 'Přeskočit na obsah', main: 'Hlavní navigace', collection: 'Sbírka', papers: 'Články', blog: 'Blog', source: 'Zdrojový kód', crumbs: 'Drobečková navigace', language: 'Jazyk', theme: 'Tmavý motiv', foot: 'algoglyph: algoritmy kreslené, testované a dokazované veřejně.' },
+  en: { skip: 'Skip to content', main: 'Main', collection: 'Collection', papers: 'Papers', blog: 'Blog', docs: 'Docs', source: 'Source', crumbs: 'Breadcrumb', language: 'Language', theme: 'Dark theme', foot: 'algoglyph: algorithms drawn, tested and proved in the open.' },
+  cs: { skip: 'Přeskočit na obsah', main: 'Hlavní navigace', collection: 'Sbírka', papers: 'Články', blog: 'Blog', docs: 'Dokumentace', source: 'Zdrojový kód', crumbs: 'Drobečková navigace', language: 'Jazyk', theme: 'Tmavý motiv', foot: 'algoglyph: algoritmy kreslené, testované a dokazované veřejně.' },
 };
 /** The words of a paper, a post and their indexes; what a value needs is a function of it. */
 const PAGE = {
@@ -70,7 +70,7 @@ const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).re
 
 const { formulas } = await import('../../src/ui/formula.ts');
 const { diagramHtml } = await import('../../src/ide/markdown.ts');
-const { anchor } = await import('../../src/ide/links.ts');
+const { anchor, resolveDocLink } = await import('../../src/ide/links.ts');
 
 /** What the build hands to every page: the names it links (./page-names.mjs) and the script that draws its diagrams. */
 const PLAIN = { names: null, diagrams: '' };
@@ -108,7 +108,9 @@ export function markdown(md, { up, from, app = up, lang: ui = 'en', count = { n:
     // a block wider than a phone scrolls on its own, and a keyboard can reach it (WCAG 2.1.1)
     code: ({ text, lang }) => (/^mermaid\b/i.test((lang ?? '').trim()) ? diagramHtml(text, { ui }) : blockFor(ui)(text, lang)),
     link({ href, tokens }) {
-      const to = /^[a-z]+:/i.test(href) ? href : href.startsWith('#/') ? `${app}${href}` : href.startsWith('#') || href.startsWith(up) || href.startsWith('../../') ? href : new URL(href, `${REPO}${from}`).href;
+      // a document of the repository is read on its own page (./records.mjs)
+      const file = resolveDocLink(href, from).href;
+      const to = file.startsWith('./') ? app + file.slice(2) : /^[a-z]+:/i.test(href) ? href : href.startsWith('#/') ? `${app}${href}` : href.startsWith('#') || href.startsWith(up) || href.startsWith('../../') ? href : file;
       return `<a href="${esc(to)}">${within(null, () => this.parser.parseInline(tokens))}</a>`;
     },
     table(t) {
@@ -135,7 +137,7 @@ const themeSwitch = (name) => `<button type="button" class="btn-icon" data-theme
 
 /** One page: the head a crawler reads, the navbar, the breadcrumb, the article and the footer. */
 // `lang` and `alternates` ({ en: path, cs: path }) name the page's language and its twin; `image` is its own card.
-export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '', diagrams = '' }) {
+export function shell({ path, title, description, css, crumbs, ld, body, type = 'article', lang = 'en', alternates = null, image = 'og.jpg', imageAlt = title, script = '', diagrams = '', titleLang = lang }) {
   const w = WORDS[lang];
   const app = lang === 'en' ? '' : `${lang}/`;
   const url = SITE + path;
@@ -181,17 +183,18 @@ ${body.includes('data-mermaid=') ? `<script type="module" src="${up}${esc(diagra
 <header class="bg-neutral-primary-medium border-b border-default-medium">
 <nav class="flex flex-wrap items-center justify-between max-w-screen-xl px-4 py-2 mx-auto" aria-label="${w.main}">
 <a href="${up}${app}" class="inline-flex items-center text-xl font-semibold text-heading min-h-11"><img src="${up}favicon.svg" class="w-8 h-8 mr-3" alt="" width="32" height="32">algoglyph</a>
-<div class="flex flex-wrap items-center"><a class="${NAV}" href="${up}${app}#/collection">${w.collection}</a><a class="${NAV}" href="${up}${app}${PAPERS_DIR}/">${w.papers}</a><a class="${NAV}" href="${up}${app}${BLOG_DIR}/">${w.blog}</a>${alternates ? `<span class="btn-group ms-2" role="group" aria-label="${w.language}" data-lang-switch>${Object.entries(alternates).map(([l, p]) => `<a class="btn-segment min-h-11" href="${up}${esc(p)}" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</span>` : ''}${themeSwitch(w.theme)}</div>
+<div class="flex flex-wrap items-center order-last w-full -mx-3 sm:order-none sm:w-auto sm:mx-0 sm:ms-auto"><a class="${NAV}" href="${up}${app}#/collection">${w.collection}</a><a class="${NAV}" href="${up}${app}${PAPERS_DIR}/">${w.papers}</a><a class="${NAV}" href="${up}${app}${BLOG_DIR}/">${w.blog}</a><a class="${NAV}" href="${up}${app}docs/">${w.docs}</a></div>
+<div class="flex items-center">${alternates ? `<span class="btn-group ms-2" role="group" aria-label="${w.language}" data-lang-switch>${Object.entries(alternates).map(([l, p]) => `<a class="btn-segment min-h-11" href="${up}${esc(p)}" hreflang="${l}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</span>` : ''}${themeSwitch(w.theme)}</div>
 </nav>
 </header>
 <main id="main" class="max-w-screen-xl px-4 py-6 mx-auto lg:py-10">
 <nav class="crumbs" aria-label="${w.crumbs}"><ol>
-${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page">${esc(c.name)}</li>` : `<li><a class="crumb" href="${up}${esc(c.path)}">${esc(c.name)}</a></li>`)).join('\n')}
+${trail.map((c, i) => (i === trail.length - 1 ? `<li aria-current="page"${titleLang === lang ? '' : ` lang="${titleLang}"`}>${esc(c.name)}</li>` : `<li><a class="crumb" href="${up}${esc(c.path)}">${esc(c.name)}</a></li>`)).join('\n')}
 </ol></nav>
 ${body}
 </main>
 <footer class="bg-neutral-primary-medium border-t border-default-medium">
-<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-body"><span>${w.foot}</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${app}${PAPERS_DIR}/">${w.papers}</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${app}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">${w.source}</a></span></div>
+<div class="flex flex-wrap items-center justify-between max-w-screen-xl gap-2 px-4 py-6 mx-auto text-sm text-body"><span>${w.foot}</span><span class="flex flex-wrap gap-x-4"><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${app}${PAPERS_DIR}/">${w.papers}</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${app}${BLOG_DIR}/">Blog</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="${up}${app}docs/">${w.docs}</a><a class="inline-flex items-center justify-center min-w-11 min-h-11 hover:underline" href="https://github.com/korczis/algoglyph">${w.source}</a></span></div>
 </footer>
 </body>
 </html>

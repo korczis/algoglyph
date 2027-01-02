@@ -24,7 +24,7 @@ texts:
   ", proving": ", dokládá"
   "Why the column still has gaps: {0}.": "Proč má sloupec ještě mezery: {0}."
   One row per capability of the registry, per lab and per algorithm folder ({0} rows); one column per thing every capability owes. Each column proves one state ({1}); a cell holds, is a gap, or does not apply to its row's kind for a written reason, and a column's gaps never exceed its ceiling. Every cell is derived from the repository when the site is built; open one to see its evidence.: Jeden řádek na každou schopnost registru, laboratoř a složku algoritmu (řádků {0}); jeden sloupec na každou věc, kterou má mít každá schopnost. Sloupec dokládá jeden stav ({1}); buňka platí, je mezerou, nebo se jejího druhu řádku z napsaného důvodu netýká, a mezer ve sloupci není nikdy víc, než dovoluje strop. Každá buňka se odvozuje z repozitáře při sestavení webu; otevřete ji a uvidíte doklad.
-  The matrix as Markdown: Tabulka jako Markdown
+  The matrix as a document: Tabulka jako dokument
   as JSON: jako JSON
   Row kind: Druh řádku
   All rows: Všechny řádky

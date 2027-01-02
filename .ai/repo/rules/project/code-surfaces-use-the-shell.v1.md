@@ -22,7 +22,7 @@ theme only, and nothing runs in it.
 # Required behaviour
 
 - **One component.** `src/ui/shell.ts` and `src/ui/shell-model.ts` are the only code that makes a
-  `<pre>` (the papers, the blog and the tools' index use the same block, ADR 0055), calls `highlightToHtml`, or renders Markdown for a reader (`renderDoc`); the grammars
+  `<pre>` (the papers, the blog and the tools' index use the same block, ADR 0055), calls `highlightToHtml`, or renders Markdown for a reader (`renderDoc`; the pages of `docs/` call the same renderer in the build, `scripts/lib/records.mjs`); the grammars
   stay in `src/ide/languages.ts` and the renderer in `src/ide/markdown.ts`, whose fences are the
   shell's `codeBlockHtml`.
 - **No second library, no parser of its own.** No highlighting or Markdown library beside `marked`
@@ -50,7 +50,10 @@ theme only, and nothing runs in it.
   with the tool's own refusal; the editor never stops a call, and a marked request the tool takes is
   answered; a tool with no usable schema gets the plain editor, which says so. The editor's code
   loads when the reader comes to the field (`src/ui/schema-field.ts`), and where it does not load a
-  textarea does the same work. On a phone its text is 16 px and its controls 44 px.
+  textarea does the same work. On a phone its text is 16 px and its controls 44 px. A livebook's Smart
+  Cell holds its request to the same schema, less what its bindings supply (`bound`); a Rhai cell offers
+  every capability as the function the lab registers, and inside its argument map the schema's names
+  and values (`src/livebook/calls.ts`).
 - **Exemptions** are `{path, what, count, because}` in `test/ui-shell-boundary.test.ts`, printed
   on every run; a finding beyond an exemption's count is refused.
 
@@ -79,6 +82,9 @@ restore, an axe violation or an overflow fails the browser gate, and the deploy 
   (`scripts/lib/audit-schema-editor.mjs`): both editors by keyboard and by touch, each check
   refused on a page whose schema was taken away, the phone's sizes refused once its rules are undone,
   and the textarea on a page whose editor code is broken.
+- `test/livebook-calls.test.ts`: every capability's function called in the lab module, its arguments
+  offered where they are missing, every shipped Smart Cell's request held to its schema; the `book`
+  section (`auditCells`): both kinds of cell driven by keyboard and by touch, with the same control.
 - `node scripts/audit-ui.mjs --only ide` (in `scripts/verify-all.sh` and CI's browser gate,
   `--url https://korczis.github.io/algoglyph/` after a deploy): the shell on every sampled Rhai
   plate's page, in the IDE and on the MCP page, at 390 and 1440 px in both themes, as
